@@ -1,0 +1,162 @@
+//! In-house renderer for March of Civilizations.
+//!
+//! A thin, explicit wgpu renderer rather than a general-purpose engine: it owns
+//! the device and swapchain ([`gpu`]), the 2D map camera ([`camera`]) and the
+//! world map passes ([`map`]). Frames are composed by the caller, so the UI
+//! layer can insert its own pass without this crate knowing anything about it.
+
+pub mod camera;
+pub mod gpu;
+pub mod map;
+
+pub use camera::Camera2d;
+pub use gpu::{FrameSkipped, GpuContext, GpuError};
+pub use map::{MapRenderer, MapStyle};
+
+use moc_core::Color;
+use moc_geo::MapGeometry;
+
+/// A frame in progress: the acquired swapchain image and its command encoder.
+///
+/// Held by the caller between passes so the map and the UI can be recorded into
+/// one command buffer and submitted together.
+pub struct Frame {
+    surface_texture: wgpu::SurfaceTexture,
+    /// The swapchain image view, and the resolve target when multisampling.
+    pub view: wgpu::TextureView,
+    pub encoder: wgpu::CommandEncoder,
+}
+
+/// Owns the GPU context and the world map.
+pub struct Renderer {
+    pub gpu: GpuContext,
+    map: Option<MapRenderer>,
+}
+
+impl Renderer {
+    pub fn new(gpu: GpuContext) -> Self {
+        Self { gpu, map: None }
+    }
+
+    /// Uploads a tessellated world, replacing any previously loaded one.
+    pub fn set_map(&mut self, geometry: &MapGeometry, style: MapStyle) {
+        self.map = Some(MapRenderer::new(&self.gpu, geometry, style));
+    }
+
+    /// Drops the world map, freeing its GPU buffers when returning to the menu.
+    pub fn clear_map(&mut self) {
+        self.map = None;
+    }
+
+    pub fn has_map(&self) -> bool {
+        self.map.is_some()
+    }
+
+    pub fn map_mut(&mut self) -> Option<&mut MapRenderer> {
+        self.map.as_mut()
+    }
+
+    pub fn resize(&mut self, width: u32, height: u32) {
+        self.gpu.resize(width, height);
+    }
+
+    /// Acquires the next swapchain image.
+    ///
+    /// A surface that has been lost or gone out of date — a resize, a display
+    /// change, a driver reset — is reconfigured inside [`GpuContext::acquire`],
+    /// and the caller simply skips this frame and continues.
+    pub fn begin_frame(&mut self) -> Result<Frame, FrameSkipped> {
+        let surface_texture = self.gpu.acquire()?;
+
+        let view = surface_texture
+            .texture
+            .create_view(&wgpu::TextureViewDescriptor::default());
+        let encoder = self
+            .gpu
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("frame"),
+            });
+
+        Ok(Frame {
+            surface_texture,
+            view,
+            encoder,
+        })
+    }
+
+    /// Records the world map pass, clearing to the ocean colour first.
+    ///
+    /// With no map loaded this clears to `fallback` instead, which is what the
+    /// menu screens draw their background with.
+    pub fn draw_world(&mut self, frame: &mut Frame, camera: &Camera2d, fallback: Color) {
+        let clear = match &mut self.map {
+            Some(map) => {
+                map.prepare(&self.gpu.queue, camera);
+                map.clear_color()
+            }
+            None => {
+                let [r, g, b] = fallback.to_linear_rgb().map(f64::from);
+                wgpu::Color { r, g, b, a: 1.0 }
+            }
+        };
+
+        let mut pass = frame
+            .encoder
+            .begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("world map"),
+                color_attachments: &[Some(
+                    self.gpu
+                        .color_attachment(&frame.view, wgpu::LoadOp::Clear(clear)),
+                )],
+                depth_stencil_attachment: None,
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+
+        if let Some(map) = &self.map {
+            map.draw(&mut pass);
+        }
+    }
+
+    /// Submits the frame's commands and presents it.
+    pub fn finish(&mut self, frame: Frame) {
+        self.gpu
+            .queue
+            .submit(std::iter::once(frame.encoder.finish()));
+        frame.surface_texture.present();
+    }
+}
+
+#[cfg(test)]
+mod shader_tests {
+    //! Compiles the WGSL shaders on the CPU.
+    //!
+    //! Shader errors normally surface only when a pipeline is created against a
+    //! real GPU. Running the same front end wgpu uses catches syntax and type
+    //! errors in an ordinary `cargo test`, on machines with no display at all.
+
+    fn validate(name: &str, source: &str) {
+        let module = naga::front::wgsl::parse_str(source).unwrap_or_else(|error| {
+            panic!("{name} failed to parse:\n{}", error.emit_to_string(source))
+        });
+
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(),
+            naga::valid::Capabilities::default(),
+        )
+        .validate(&module)
+        .unwrap_or_else(|error| panic!("{name} failed validation: {error:?}"));
+    }
+
+    #[test]
+    fn land_shader_compiles() {
+        validate("map.wgsl", include_str!("shaders/map.wgsl"));
+    }
+
+    #[test]
+    fn border_shader_compiles() {
+        validate("border.wgsl", include_str!("shaders/border.wgsl"));
+    }
+}

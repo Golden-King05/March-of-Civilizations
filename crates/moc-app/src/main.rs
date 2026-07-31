@@ -1,0 +1,53 @@
+// Windows: in a release build, do not attach a console, so launching the game
+// from Explorer or a launcher does not flash a terminal window. Debug builds
+// keep the console so `cargo run` still shows the log.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
+//! March of Civilizations.
+//!
+//! A grand strategy game in the spirit of Victoria, built on an in-house
+//! renderer rather than a general-purpose engine. This binary wires the pieces
+//! together: it finds the game's data, opens the window and runs the event loop.
+
+mod app;
+mod assets;
+mod input;
+mod session;
+mod ui;
+mod world;
+
+use anyhow::{Context, Result};
+use moc_core::SaveManager;
+use winit::event_loop::{ControlFlow, EventLoop};
+
+fn main() -> Result<()> {
+    // Info by default; `RUST_LOG=debug` for more. wgpu and naga are noisy below
+    // warn and would drown out the game's own messages.
+    env_logger::Builder::from_env(
+        env_logger::Env::default().default_filter_or("info,wgpu_core=warn,wgpu_hal=warn,naga=warn"),
+    )
+    .format_timestamp_millis()
+    .init();
+
+    log::info!("March of Civilizations {}", moc_core::VERSION);
+
+    let assets = assets::find_assets_directory().context(
+        "could not find the `assets` directory next to the executable or in a parent \
+         directory; set MOC_ASSETS to its path",
+    )?;
+
+    let saves = SaveManager::with_platform_directory()
+        .context("could not determine where to store save files")?;
+
+    let event_loop = EventLoop::new().context("could not create the event loop")?;
+    // Poll rather than Wait: the simulation advances every frame, and the
+    // swapchain's vsync is what actually paces the loop.
+    event_loop.set_control_flow(ControlFlow::Poll);
+
+    let mut app = app::App::new(assets, saves);
+    event_loop
+        .run_app(&mut app)
+        .context("the game exited with an error")?;
+
+    Ok(())
+}

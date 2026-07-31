@@ -1,0 +1,219 @@
+//! Screens and their presentation.
+//!
+//! The UI never mutates the game directly. Each screen draws itself and returns
+//! [`Action`]s describing what the player asked for, which [`crate::app`] then
+//! carries out. That keeps state transitions in one place instead of scattered
+//! through button handlers, and lets the screens be reasoned about on their own.
+
+pub mod hud;
+pub mod menus;
+
+use std::path::PathBuf;
+
+use moc_core::{CountryTag, ScenarioId, Speed};
+
+use crate::session::MapMode;
+
+/// Something the player asked for.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Action {
+    /// Move to a different screen.
+    ShowMainMenu,
+    ShowNewGame,
+    ShowLoadGame,
+    /// Begin a campaign.
+    StartGame {
+        scenario: ScenarioId,
+        player: Option<CountryTag>,
+    },
+    LoadSave(PathBuf),
+    DeleteSave(PathBuf),
+    SaveGame(String),
+    /// Leave the campaign and return to the main menu.
+    AbandonGame,
+    SetSpeed(Speed),
+    TogglePause,
+    SetMapMode(MapMode),
+    Quit,
+}
+
+/// The game's colour scheme: ink and parchment over a dark slate ground.
+pub mod theme {
+    use egui::Color32;
+
+    pub const BACKGROUND: Color32 = Color32::from_rgb(18, 22, 28);
+    pub const PANEL: Color32 = Color32::from_rgb(26, 31, 39);
+    pub const PANEL_RAISED: Color32 = Color32::from_rgb(35, 42, 52);
+    pub const BORDER: Color32 = Color32::from_rgb(58, 68, 82);
+    pub const TEXT: Color32 = Color32::from_rgb(222, 216, 202);
+    pub const TEXT_DIM: Color32 = Color32::from_rgb(146, 148, 152);
+    pub const ACCENT: Color32 = Color32::from_rgb(198, 158, 88);
+    pub const DANGER: Color32 = Color32::from_rgb(178, 82, 74);
+
+    /// Background the menu screens clear the frame to, matched to [`BACKGROUND`]
+    /// so the GPU clear and the egui panel are the same colour.
+    pub const MENU_CLEAR: moc_core::Color = moc_core::Color([18, 22, 28]);
+}
+
+/// Applies the game's visual style to an egui context. Call once at startup.
+pub fn install_theme(ctx: &egui::Context) {
+    // The game commits to a single dark look, so the theme is pinned rather
+    // than following the desktop's light/dark preference, and it is applied to
+    // both style slots so nothing can switch out from under it.
+    ctx.set_theme(egui::ThemePreference::Dark);
+    ctx.all_styles_mut(apply_style);
+}
+
+fn apply_style(style: &mut egui::Style) {
+    use egui::{FontFamily, FontId, TextStyle};
+
+    style.text_styles = [
+        (
+            TextStyle::Heading,
+            FontId::new(30.0, FontFamily::Proportional),
+        ),
+        (TextStyle::Body, FontId::new(16.0, FontFamily::Proportional)),
+        (
+            TextStyle::Button,
+            FontId::new(17.0, FontFamily::Proportional),
+        ),
+        (
+            TextStyle::Small,
+            FontId::new(13.0, FontFamily::Proportional),
+        ),
+        (
+            TextStyle::Monospace,
+            FontId::new(15.0, FontFamily::Monospace),
+        ),
+    ]
+    .into();
+
+    let visuals = &mut style.visuals;
+    visuals.dark_mode = true;
+    visuals.panel_fill = theme::PANEL;
+    visuals.window_fill = theme::PANEL;
+    visuals.extreme_bg_color = theme::BACKGROUND;
+    visuals.override_text_color = Some(theme::TEXT);
+    visuals.window_stroke = egui::Stroke::new(1.0, theme::BORDER);
+    visuals.window_corner_radius = egui::CornerRadius::same(6);
+    visuals.selection.bg_fill = theme::ACCENT.gamma_multiply(0.45);
+    visuals.selection.stroke = egui::Stroke::new(1.0, theme::TEXT);
+
+    for widget in [
+        &mut visuals.widgets.inactive,
+        &mut visuals.widgets.hovered,
+        &mut visuals.widgets.active,
+        &mut visuals.widgets.open,
+    ] {
+        widget.corner_radius = egui::CornerRadius::same(4);
+    }
+    visuals.widgets.noninteractive.bg_fill = theme::PANEL;
+    visuals.widgets.inactive.bg_fill = theme::PANEL_RAISED;
+    visuals.widgets.inactive.weak_bg_fill = theme::PANEL_RAISED;
+    visuals.widgets.hovered.bg_fill = theme::BORDER;
+    visuals.widgets.hovered.weak_bg_fill = theme::BORDER;
+    visuals.widgets.active.bg_fill = theme::ACCENT.gamma_multiply(0.6);
+    visuals.widgets.active.weak_bg_fill = theme::ACCENT.gamma_multiply(0.6);
+
+    style.spacing.item_spacing = egui::vec2(10.0, 10.0);
+    style.spacing.button_padding = egui::vec2(14.0, 8.0);
+}
+
+/// A full-width menu button, sized consistently across the menu screens.
+pub fn menu_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
+    ui.add_sized(
+        [260.0, 44.0],
+        egui::Button::new(egui::RichText::new(label).size(18.0)),
+    )
+}
+
+/// A framed card used for grouping content on the menu screens.
+pub fn card(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui::Ui)) {
+    egui::Frame::new()
+        .fill(theme::PANEL_RAISED)
+        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .corner_radius(egui::CornerRadius::same(6))
+        .inner_margin(egui::Margin::same(14))
+        .show(ui, add_contents);
+}
+
+/// Formats a Unix timestamp as a readable date and time.
+///
+/// The save browser needs to show when each save was written, and this is the
+/// only place the game touches wall-clock time — not worth a date/time
+/// dependency when the calendar module already does the hard part.
+pub fn format_timestamp(seconds_since_epoch: u64) -> String {
+    let days = (seconds_since_epoch / 86_400) as i32;
+    let seconds_today = seconds_since_epoch % 86_400;
+    let date = moc_core::Date::from_days(days);
+    format!(
+        "{date} {:02}:{:02}",
+        seconds_today / 3600,
+        seconds_today % 3600 / 60
+    )
+}
+
+/// Formats a day count as years and days of campaign time.
+pub fn format_playtime(days: u64) -> String {
+    match (days / 365, days % 365) {
+        (0, 0) => "just started".to_owned(),
+        (0, days) => format!("{days} days"),
+        (1, 0) => "1 year".to_owned(),
+        (years, 0) => format!("{years} years"),
+        (1, days) => format!("1 year, {days} days"),
+        (years, days) => format!("{years} years, {days} days"),
+    }
+}
+
+/// Formats a population with thousands separators, or a dash when unknown.
+pub fn format_population(population: u64) -> String {
+    if population == 0 {
+        return "—".to_owned();
+    }
+    let digits = population.to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(digit);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn timestamps_render_as_date_and_time() {
+        // 2016-01-01T00:00:00Z
+        assert_eq!(format_timestamp(1_451_606_400), "2016-01-01 00:00");
+        // The same day, 13:45.
+        assert_eq!(
+            format_timestamp(1_451_606_400 + 13 * 3600 + 45 * 60),
+            "2016-01-01 13:45"
+        );
+        assert_eq!(format_timestamp(0), "1970-01-01 00:00");
+    }
+
+    #[test]
+    fn playtime_reads_naturally_at_every_scale() {
+        assert_eq!(format_playtime(0), "just started");
+        assert_eq!(format_playtime(5), "5 days");
+        assert_eq!(format_playtime(365), "1 year");
+        assert_eq!(format_playtime(370), "1 year, 5 days");
+        assert_eq!(format_playtime(730), "2 years");
+        assert_eq!(format_playtime(1000), "2 years, 270 days");
+    }
+
+    #[test]
+    fn populations_are_grouped_and_unknowns_are_dashed() {
+        assert_eq!(format_population(0), "—");
+        assert_eq!(format_population(1), "1");
+        assert_eq!(format_population(999), "999");
+        assert_eq!(format_population(1000), "1,000");
+        assert_eq!(format_population(321_000_000), "321,000,000");
+        assert_eq!(format_population(1_234_567_890), "1,234,567,890");
+    }
+}

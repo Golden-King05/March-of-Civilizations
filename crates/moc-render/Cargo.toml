@@ -1,0 +1,24 @@
+[package]
+name = "moc-render"
+description = "In-house wgpu renderer: GPU context, 2D map camera and the world map passes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+moc-core = { workspace = true }
+moc-geo = { workspace = true }
+
+wgpu = { workspace = true }
+winit = { workspace = true }
+glam = { workspace = true }
+bytemuck = { workspace = true }
+pollster = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+# Same shader front end wgpu uses, so the WGSL can be compiled and validated in
+# unit tests without a GPU or a display.
+naga = { version = "29", features = ["wgsl-in"] }

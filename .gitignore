@@ -1,0 +1,10 @@
+/target
+**/*.rs.bk
+
+# Save files, if anyone runs the game from a portable install inside the repo.
+*.mocsave
+*.mocsave.tmp
+
+.DS_Store
+.idea/
+.vscode/

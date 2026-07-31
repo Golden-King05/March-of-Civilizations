@@ -1,0 +1,535 @@
+//! The application shell: window, event loop, screen transitions and frame
+//! composition.
+
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use moc_core::{SaveManager, Speed};
+use moc_render::{Camera2d, GpuContext, MapStyle, Renderer};
+use winit::application::ApplicationHandler;
+use winit::event::WindowEvent;
+use winit::event_loop::ActiveEventLoop;
+use winit::keyboard::{KeyCode, PhysicalKey};
+use winit::window::{Window, WindowId};
+
+use crate::input::MapInput;
+use crate::session::GameSession;
+use crate::ui::hud::Dialog;
+use crate::ui::menus::{LoadGameScreen, NewGameScreen};
+use crate::ui::{self, Action};
+use crate::world::WorldLoader;
+
+/// How long a status message stays on screen.
+const STATUS_DURATION: Duration = Duration::from_secs(4);
+
+/// The status message, if one is still within its display window.
+///
+/// A free function rather than a method so it borrows only the status field,
+/// leaving the renderer and UI free to be borrowed mutably at the same time.
+fn active_status(status: &Option<(String, Instant)>) -> Option<&str> {
+    status
+        .as_ref()
+        .filter(|(_, shown_at)| shown_at.elapsed() < STATUS_DURATION)
+        .map(|(message, _)| message.as_str())
+}
+
+/// Which screen is showing.
+enum Screen {
+    MainMenu,
+    NewGame(NewGameScreen),
+    LoadGame(LoadGameScreen),
+    InGame,
+}
+
+/// egui's context and its two integration halves.
+struct Ui {
+    context: egui::Context,
+    winit: egui_winit::State,
+    renderer: egui_wgpu::Renderer,
+}
+
+/// The running application.
+pub struct App {
+    assets: PathBuf,
+    saves: SaveManager,
+    loader: WorldLoader,
+
+    window: Option<Arc<Window>>,
+    renderer: Option<Renderer>,
+    ui: Option<Ui>,
+
+    screen: Screen,
+    session: Option<GameSession>,
+    dialog: Dialog,
+    /// Camera used by the menu screens, before a session exists.
+    menu_camera: Camera2d,
+    input: MapInput,
+
+    status: Option<(String, Instant)>,
+    has_saves: bool,
+    last_frame: Instant,
+}
+
+impl App {
+    pub fn new(assets: PathBuf, saves: SaveManager) -> Self {
+        let has_saves = !saves.list().is_empty();
+        Self {
+            loader: WorldLoader::spawn(assets.clone()),
+            assets,
+            saves,
+            window: None,
+            renderer: None,
+            ui: None,
+            screen: Screen::MainMenu,
+            session: None,
+            dialog: Dialog::None,
+            menu_camera: Camera2d::new(moc_geo::Bounds::EMPTY, 1, 1),
+            input: MapInput::default(),
+            status: None,
+            has_saves,
+            last_frame: Instant::now(),
+        }
+    }
+
+    fn set_status(&mut self, message: impl Into<String>) {
+        self.status = Some((message.into(), Instant::now()));
+    }
+
+    // --- Screen transitions ------------------------------------------------
+
+    fn show_load_game(&mut self, from_game: bool) {
+        let slots = self.saves.list();
+        self.has_saves = !slots.is_empty();
+        self.screen = Screen::LoadGame(LoadGameScreen {
+            slots,
+            from_game,
+            confirming_delete: None,
+        });
+    }
+
+    fn start_session(&mut self, session: GameSession) {
+        if let Some(renderer) = &mut self.renderer {
+            renderer.set_map(&session.world.geometry, MapStyle::default());
+        }
+        self.session = Some(session);
+        self.dialog = Dialog::None;
+        self.screen = Screen::InGame;
+    }
+
+    fn abandon_session(&mut self) {
+        self.session = None;
+        self.dialog = Dialog::None;
+        if let Some(renderer) = &mut self.renderer {
+            renderer.clear_map();
+        }
+        self.screen = Screen::MainMenu;
+    }
+
+    fn load_save(&mut self, path: &std::path::Path) {
+        let Some(world) = self.loader.ready().cloned() else {
+            self.set_status("The world map is still loading.");
+            return;
+        };
+        match self.saves.load(path) {
+            Ok((metadata, state)) => {
+                let session = GameSession::resume(state, world, self.viewport());
+                let name = metadata.name.clone();
+                self.start_session(session);
+                if let Some(session) = &mut self.session {
+                    session.save_name = name.clone();
+                }
+                self.set_status(format!("Loaded “{name}”."));
+            }
+            Err(error) => {
+                log::error!("failed to load save: {error}");
+                self.set_status(format!("Could not load that save: {error}"));
+            }
+        }
+    }
+
+    fn save_game(&mut self, name: &str) {
+        let Some(session) = &mut self.session else {
+            return;
+        };
+        match self.saves.save(name, &session.state) {
+            Ok(path) => {
+                session.save_name = name.to_owned();
+                self.has_saves = true;
+                log::info!("saved to {}", path.display());
+                self.set_status(format!("Saved “{name}”."));
+            }
+            Err(error) => {
+                log::error!("failed to save: {error}");
+                self.set_status(format!("Could not save: {error}"));
+            }
+        }
+    }
+
+    fn viewport(&self) -> (u32, u32) {
+        self.renderer
+            .as_ref()
+            .map_or((1600, 900), |renderer| renderer.gpu.size())
+    }
+
+    /// Carries out what the UI asked for. Returns `true` to quit.
+    fn apply(&mut self, action: Action, event_loop: &ActiveEventLoop) {
+        match action {
+            Action::ShowMainMenu => {
+                // "Back" from the load screen must return the player to the
+                // campaign they opened it from, not discard it.
+                let return_to_game = matches!(
+                    &self.screen,
+                    Screen::LoadGame(screen) if screen.from_game
+                ) && self.session.is_some();
+                self.screen = if return_to_game {
+                    Screen::InGame
+                } else {
+                    Screen::MainMenu
+                };
+            }
+            Action::ShowNewGame => self.screen = Screen::NewGame(NewGameScreen::default()),
+            Action::ShowLoadGame => {
+                let from_game = matches!(self.screen, Screen::InGame) && self.session.is_some();
+                self.show_load_game(from_game);
+            }
+
+            Action::StartGame { scenario, player } => {
+                let Some(world) = self.loader.ready().cloned() else {
+                    self.set_status("The world map is still loading.");
+                    return;
+                };
+                let session = GameSession::start(scenario, player, world, self.viewport());
+                self.start_session(session);
+            }
+            Action::LoadSave(path) => self.load_save(&path),
+            Action::DeleteSave(path) => {
+                if let Err(error) = self.saves.delete(&path) {
+                    log::error!("failed to delete save: {error}");
+                    self.set_status(format!("Could not delete that save: {error}"));
+                }
+                let from_game = matches!(&self.screen, Screen::LoadGame(s) if s.from_game);
+                self.show_load_game(from_game);
+            }
+            Action::SaveGame(name) => self.save_game(&name),
+            Action::AbandonGame => self.abandon_session(),
+
+            Action::SetSpeed(speed) => {
+                if let Some(session) = &mut self.session {
+                    session.state.clock.set_speed(speed);
+                }
+            }
+            Action::TogglePause => {
+                if let Some(session) = &mut self.session {
+                    session.state.clock.toggle_pause();
+                }
+            }
+            Action::SetMapMode(mode) => {
+                if let Some(session) = &mut self.session {
+                    session.set_map_mode(mode);
+                }
+            }
+            Action::Quit => event_loop.exit(),
+        }
+    }
+
+    // --- Frame -------------------------------------------------------------
+
+    fn redraw(&mut self, event_loop: &ActiveEventLoop) {
+        let now = Instant::now();
+        let delta = (now - self.last_frame).as_secs_f64();
+        self.last_frame = now;
+
+        self.loader.poll();
+
+        let (Some(window), Some(renderer), Some(ui)) =
+            (&self.window, &mut self.renderer, &mut self.ui)
+        else {
+            return;
+        };
+
+        // Simulation and camera advance only in the world view; a menu should
+        // not quietly run the clock.
+        if matches!(self.screen, Screen::InGame)
+            && let Some(session) = &mut self.session
+        {
+            session.update(delta);
+            self.input.update(&mut session.camera, delta as f32);
+        }
+
+        // --- Build the UI ---------------------------------------------------
+        // The screen and dialog are moved out for the duration of the closure
+        // so it can hold them mutably while still reading the rest of `self`.
+        let context = ui.context.clone();
+        let raw_input = ui.winit.take_egui_input(window);
+        let mut actions = Vec::new();
+        let mut screen = std::mem::replace(&mut self.screen, Screen::MainMenu);
+        let mut dialog = std::mem::take(&mut self.dialog);
+        let status = active_status(&self.status).map(str::to_owned);
+
+        let output = context.run_ui(raw_input, |root| match &mut screen {
+            Screen::MainMenu => ui::menus::main_menu(root, &mut actions, self.has_saves),
+            Screen::NewGame(state) => {
+                ui::menus::new_game(root, state, &self.loader, &mut actions);
+            }
+            Screen::LoadGame(state) => ui::menus::load_game(root, state, &mut actions),
+            Screen::InGame => {
+                if let Some(session) = &self.session {
+                    ui::hud::draw(root, session, &mut dialog, status.as_deref(), &mut actions);
+                }
+            }
+        });
+
+        self.screen = screen;
+        self.dialog = dialog;
+        ui.winit
+            .handle_platform_output(window, output.platform_output);
+
+        // --- Draw -----------------------------------------------------------
+        let pixels_per_point = context.pixels_per_point();
+        let paint_jobs = context.tessellate(output.shapes, pixels_per_point);
+        let (width, height) = renderer.gpu.size();
+        let screen_descriptor = egui_wgpu::ScreenDescriptor {
+            size_in_pixels: [width, height],
+            pixels_per_point,
+        };
+
+        if let Some(session) = &mut self.session
+            && let Some(map) = renderer.map_mut()
+        {
+            session.sync_map_colors(map);
+        }
+
+        let camera = match &self.session {
+            Some(session) => &session.camera,
+            None => &self.menu_camera,
+        };
+
+        let mut frame = match renderer.begin_frame() {
+            Ok(frame) => frame,
+            Err(reason) => {
+                // Every skip reason is recoverable; the next frame tries again.
+                log::trace!("frame skipped: {reason}");
+                window.request_redraw();
+                return;
+            }
+        };
+
+        renderer.draw_world(&mut frame, camera, ui::theme::MENU_CLEAR);
+
+        for (id, delta) in &output.textures_delta.set {
+            ui.renderer
+                .update_texture(&renderer.gpu.device, &renderer.gpu.queue, *id, delta);
+        }
+        let upload_commands = ui.renderer.update_buffers(
+            &renderer.gpu.device,
+            &renderer.gpu.queue,
+            &mut frame.encoder,
+            &paint_jobs,
+            &screen_descriptor,
+        );
+        // These staging copies must run before the pass that reads them, so they
+        // are submitted as their own earlier submission.
+        if !upload_commands.is_empty() {
+            renderer.gpu.queue.submit(upload_commands);
+        }
+
+        {
+            // The UI draws on top of the already-resolved map, so this pass
+            // loads rather than clears and is not multisampled.
+            let mut pass = frame
+                .encoder
+                .begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("ui"),
+                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                        view: &frame.view,
+                        depth_slice: None,
+                        resolve_target: None,
+                        ops: wgpu::Operations {
+                            load: wgpu::LoadOp::Load,
+                            store: wgpu::StoreOp::Store,
+                        },
+                    })],
+                    depth_stencil_attachment: None,
+                    timestamp_writes: None,
+                    occlusion_query_set: None,
+                    multiview_mask: None,
+                })
+                // egui's renderer requires a `'static` pass; the pass is
+                // dropped at the end of this block, well before the encoder.
+                .forget_lifetime();
+            ui.renderer
+                .render(&mut pass, &paint_jobs, &screen_descriptor);
+        }
+
+        for id in &output.textures_delta.free {
+            ui.renderer.free_texture(id);
+        }
+
+        renderer.finish(frame);
+        window.request_redraw();
+
+        for action in actions {
+            self.apply(action, event_loop);
+        }
+    }
+
+    /// Handles the keyboard shortcuts that belong to the game rather than a
+    /// widget.
+    fn handle_shortcut(&mut self, code: KeyCode) {
+        if !matches!(self.screen, Screen::InGame) {
+            return;
+        }
+        let Some(session) = &mut self.session else {
+            return;
+        };
+
+        match code {
+            KeyCode::Escape => {
+                self.dialog = match self.dialog {
+                    Dialog::None => Dialog::Paused,
+                    _ => Dialog::None,
+                };
+            }
+            KeyCode::Space => session.state.clock.toggle_pause(),
+            KeyCode::Equal | KeyCode::NumpadAdd => session.state.clock.faster(),
+            KeyCode::Minus | KeyCode::NumpadSubtract => session.state.clock.slower(),
+            KeyCode::Home => session.camera.fit_world(),
+            KeyCode::Digit1 => session.state.clock.set_speed(Speed::Speed1),
+            KeyCode::Digit2 => session.state.clock.set_speed(Speed::Speed2),
+            KeyCode::Digit3 => session.state.clock.set_speed(Speed::Speed3),
+            KeyCode::Digit4 => session.state.clock.set_speed(Speed::Speed4),
+            KeyCode::Digit5 => session.state.clock.set_speed(Speed::Speed5),
+            _ => {}
+        }
+    }
+}
+
+impl ApplicationHandler for App {
+    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        if self.window.is_some() {
+            return;
+        }
+
+        let attributes = Window::default_attributes()
+            .with_title("March of Civilizations")
+            .with_inner_size(winit::dpi::LogicalSize::new(1600.0, 900.0))
+            .with_min_inner_size(winit::dpi::LogicalSize::new(1024.0, 640.0));
+
+        let window = match event_loop.create_window(attributes) {
+            Ok(window) => Arc::new(window),
+            Err(error) => {
+                log::error!("could not create the game window: {error}");
+                event_loop.exit();
+                return;
+            }
+        };
+
+        let gpu = match GpuContext::new(window.clone()) {
+            Ok(gpu) => gpu,
+            Err(error) => {
+                log::error!("could not initialise the graphics device: {error}");
+                event_loop.exit();
+                return;
+            }
+        };
+
+        let context = egui::Context::default();
+        ui::install_theme(&context);
+        let winit_state = egui_winit::State::new(
+            context.clone(),
+            egui::ViewportId::ROOT,
+            &window,
+            Some(window.scale_factor() as f32),
+            None,
+            Some(gpu.device.limits().max_texture_dimension_2d as usize),
+        );
+        let egui_renderer = egui_wgpu::Renderer::new(
+            &gpu.device,
+            gpu.surface_format(),
+            egui_wgpu::RendererOptions {
+                // The UI draws over the resolved image, so it is not
+                // multisampled even though the map is.
+                msaa_samples: 1,
+                ..Default::default()
+            },
+        );
+
+        let (width, height) = gpu.size();
+        self.menu_camera.set_viewport(width, height);
+        self.renderer = Some(Renderer::new(gpu));
+        self.ui = Some(Ui {
+            context,
+            winit: winit_state,
+            renderer: egui_renderer,
+        });
+        self.window = Some(window);
+        self.last_frame = Instant::now();
+
+        log::info!("assets loaded from {}", self.assets.display());
+        log::info!("saves stored in {}", self.saves.directory().display());
+    }
+
+    fn window_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        _window_id: WindowId,
+        event: WindowEvent,
+    ) {
+        let (Some(window), Some(ui)) = (self.window.clone(), &mut self.ui) else {
+            return;
+        };
+
+        // egui sees every event first and reports what it consumed.
+        let response = ui.winit.on_window_event(&window, &event);
+        let ui_has_pointer = response.consumed || ui.context.egui_wants_pointer_input();
+        let ui_has_keyboard = response.consumed || ui.context.egui_wants_keyboard_input();
+
+        match &event {
+            WindowEvent::CloseRequested => {
+                event_loop.exit();
+                return;
+            }
+            WindowEvent::Resized(size) => {
+                if let Some(renderer) = &mut self.renderer {
+                    renderer.resize(size.width, size.height);
+                }
+                self.menu_camera.set_viewport(size.width, size.height);
+                if let Some(session) = &mut self.session {
+                    session.camera.set_viewport(size.width, size.height);
+                }
+            }
+            WindowEvent::Focused(false) => self.input.release_all(),
+            WindowEvent::KeyboardInput { event, .. } => {
+                if !ui_has_keyboard
+                    && event.state.is_pressed()
+                    && let PhysicalKey::Code(code) = event.physical_key
+                {
+                    self.handle_shortcut(code);
+                }
+            }
+            WindowEvent::RedrawRequested => {
+                self.redraw(event_loop);
+                return;
+            }
+            _ => {}
+        }
+
+        // Map navigation only applies in the world view, and only when no
+        // dialog is open over it.
+        if matches!(self.screen, Screen::InGame) && self.dialog == Dialog::None {
+            let camera = match &mut self.session {
+                Some(session) => &mut session.camera,
+                None => &mut self.menu_camera,
+            };
+            self.input
+                .handle_event(&event, camera, ui_has_pointer, ui_has_keyboard);
+        }
+    }
+
+    fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
+        if let Some(window) = &self.window {
+            window.request_redraw();
+        }
+    }
+}

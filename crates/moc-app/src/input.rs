@@ -1,0 +1,289 @@
+//! Map navigation input: dragging, wheel zoom and keyboard panning.
+//!
+//! Kept apart from the event loop so the mapping from raw events to camera
+//! movement is one readable unit, and so the parts that are pure arithmetic can
+//! be tested.
+
+use glam::Vec2;
+use moc_render::Camera2d;
+use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::keyboard::{KeyCode, PhysicalKey};
+
+/// Screen widths panned per second when holding a movement key.
+const KEY_PAN_SPEED: f32 = 1.1;
+
+/// A wheel notch reported as pixels rather than lines, divided into notches.
+/// Trackpads and high-resolution wheels report pixel deltas.
+const PIXELS_PER_NOTCH: f32 = 50.0;
+
+/// Tracks pointer and key state between events.
+#[derive(Debug, Default)]
+pub struct MapInput {
+    cursor: Vec2,
+    /// Set while a drag is in progress, holding the last cursor position.
+    dragging_from: Option<Vec2>,
+    pan_left: bool,
+    pan_right: bool,
+    pan_up: bool,
+    pan_down: bool,
+}
+
+impl MapInput {
+    /// Clears held keys and any in-progress drag.
+    ///
+    /// Called when the window loses focus or the UI takes over: without it, a
+    /// key held while the window loses focus would pan forever, since its
+    /// release event is delivered to whoever has focus instead.
+    pub fn release_all(&mut self) {
+        self.dragging_from = None;
+        self.pan_left = false;
+        self.pan_right = false;
+        self.pan_up = false;
+        self.pan_down = false;
+    }
+
+    /// Applies a window event to the camera.
+    ///
+    /// `ui_has_pointer` and `ui_has_keyboard` come from the UI layer: when a
+    /// menu or a text field is using the input, the map must not also act on
+    /// it, or typing a save name would fly the camera across the world.
+    pub fn handle_event(
+        &mut self,
+        event: &WindowEvent,
+        camera: &mut Camera2d,
+        ui_has_pointer: bool,
+        ui_has_keyboard: bool,
+    ) {
+        match event {
+            WindowEvent::CursorMoved { position, .. } => {
+                let position = Vec2::new(position.x as f32, position.y as f32);
+                if let Some(previous) = self.dragging_from {
+                    camera.pan_pixels(position.x - previous.x, position.y - previous.y);
+                    self.dragging_from = Some(position);
+                }
+                self.cursor = position;
+            }
+
+            WindowEvent::MouseInput { state, button, .. } => {
+                // Left drag pans, and so does middle-drag, which players used to
+                // other map software reach for first.
+                if matches!(button, MouseButton::Left | MouseButton::Middle) {
+                    match state {
+                        ElementState::Pressed if !ui_has_pointer => {
+                            self.dragging_from = Some(self.cursor);
+                        }
+                        _ => self.dragging_from = None,
+                    }
+                }
+            }
+
+            WindowEvent::MouseWheel { delta, .. } if !ui_has_pointer => {
+                camera.zoom_at(notches_from_scroll(*delta), self.cursor);
+            }
+
+            WindowEvent::KeyboardInput { event, .. } if !ui_has_keyboard => {
+                let pressed = event.state == ElementState::Pressed;
+                let PhysicalKey::Code(code) = event.physical_key else {
+                    return;
+                };
+                match code {
+                    KeyCode::KeyA | KeyCode::ArrowLeft => self.pan_left = pressed,
+                    KeyCode::KeyD | KeyCode::ArrowRight => self.pan_right = pressed,
+                    KeyCode::KeyW | KeyCode::ArrowUp => self.pan_up = pressed,
+                    KeyCode::KeyS | KeyCode::ArrowDown => self.pan_down = pressed,
+                    _ => {}
+                }
+            }
+
+            // A drag that continues outside the window would otherwise keep
+            // panning from a stale position when the cursor returns.
+            WindowEvent::CursorLeft { .. } => self.dragging_from = None,
+
+            _ => {}
+        }
+    }
+
+    /// Applies held movement keys for a frame.
+    pub fn update(&self, camera: &mut Camera2d, delta_seconds: f32) {
+        let direction = Vec2::new(
+            f32::from(self.pan_right) - f32::from(self.pan_left),
+            // Screen y grows downward, and `pan_pixels` expects screen deltas.
+            f32::from(self.pan_up) - f32::from(self.pan_down),
+        );
+        if direction == Vec2::ZERO {
+            return;
+        }
+
+        // Panning is measured in screen widths per second, so it feels the same
+        // at every zoom level rather than crawling when zoomed in.
+        let distance = camera.viewport().x * KEY_PAN_SPEED * delta_seconds;
+        let step = direction.normalize_or_zero() * distance;
+        camera.pan_pixels(-step.x, step.y);
+    }
+}
+
+/// Converts a scroll delta into wheel notches.
+fn notches_from_scroll(delta: MouseScrollDelta) -> f32 {
+    match delta {
+        MouseScrollDelta::LineDelta(_, lines) => lines,
+        MouseScrollDelta::PixelDelta(position) => position.y as f32 / PIXELS_PER_NOTCH,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use moc_geo::Bounds;
+    use winit::dpi::PhysicalPosition;
+    use winit::event::DeviceId;
+
+    fn camera() -> Camera2d {
+        Camera2d::new(
+            Bounds {
+                min: [-180.0, -90.0],
+                max: [180.0, 90.0],
+            },
+            1920,
+            1080,
+        )
+    }
+
+    #[test]
+    fn scroll_deltas_convert_to_notches() {
+        assert_eq!(
+            notches_from_scroll(MouseScrollDelta::LineDelta(0.0, 1.0)),
+            1.0
+        );
+        assert_eq!(
+            notches_from_scroll(MouseScrollDelta::LineDelta(0.0, -2.0)),
+            -2.0
+        );
+        // A pixel-delta trackpad must not zoom fifty times faster than a wheel.
+        assert_eq!(
+            notches_from_scroll(MouseScrollDelta::PixelDelta(PhysicalPosition::new(
+                0.0, 50.0
+            ))),
+            1.0
+        );
+    }
+
+    #[test]
+    fn held_keys_pan_in_the_direction_pressed() {
+        let mut camera = camera();
+        camera.zoom(5.0); // zoom in so the pan is not clamped away
+        let start = camera.center();
+
+        let mut input = MapInput {
+            pan_right: true,
+            ..Default::default()
+        };
+        input.update(&mut camera, 0.1);
+        assert!(camera.center().x > start.x, "pressing right must move east");
+
+        input.pan_right = false;
+        input.pan_up = true;
+        let before = camera.center();
+        input.update(&mut camera, 0.1);
+        assert!(camera.center().y > before.y, "pressing up must move north");
+    }
+
+    #[test]
+    fn opposing_keys_cancel_out() {
+        let mut camera = camera();
+        camera.zoom(5.0);
+        let start = camera.center();
+
+        let input = MapInput {
+            pan_left: true,
+            pan_right: true,
+            ..Default::default()
+        };
+        input.update(&mut camera, 0.5);
+        assert_eq!(camera.center(), start);
+    }
+
+    #[test]
+    fn releasing_everything_stops_movement() {
+        // A key held as the window loses focus never gets its release event, so
+        // without this the camera would pan forever.
+        let mut camera = camera();
+        camera.zoom(5.0);
+        let mut input = MapInput {
+            pan_right: true,
+            dragging_from: Some(Vec2::new(10.0, 10.0)),
+            ..Default::default()
+        };
+
+        input.release_all();
+        let start = camera.center();
+        input.update(&mut camera, 0.5);
+        assert_eq!(camera.center(), start);
+        assert!(input.dragging_from.is_none());
+    }
+
+    #[test]
+    fn diagonal_panning_is_not_faster_than_straight_panning() {
+        let mut straight = camera();
+        straight.zoom(5.0);
+        let mut diagonal = straight.clone();
+
+        let mut input = MapInput {
+            pan_right: true,
+            ..Default::default()
+        };
+        input.update(&mut straight, 0.05);
+
+        input.pan_up = true;
+        input.update(&mut diagonal, 0.05);
+
+        let straight_distance = (straight.center() - camera().center()).length();
+        let diagonal_distance = (diagonal.center() - camera().center()).length();
+        assert!(
+            (straight_distance - diagonal_distance).abs() < 1e-3,
+            "diagonal {diagonal_distance} differs from straight {straight_distance}"
+        );
+    }
+
+    #[test]
+    fn the_ui_takes_priority_over_the_map() {
+        let mut camera = camera();
+        camera.zoom(5.0);
+        let start = camera.center();
+        let mut input = MapInput::default();
+
+        // Scrolling over a menu must not zoom the map underneath it.
+        let before_zoom = camera.half_height();
+        input.handle_event(
+            &WindowEvent::MouseWheel {
+                device_id: DeviceId::dummy(),
+                delta: MouseScrollDelta::LineDelta(0.0, 3.0),
+                phase: winit::event::TouchPhase::Moved,
+            },
+            &mut camera,
+            true,
+            false,
+        );
+        assert_eq!(camera.half_height(), before_zoom);
+        assert_eq!(camera.center(), start);
+    }
+
+    #[test]
+    fn dragging_only_starts_when_the_ui_is_not_using_the_pointer() {
+        let mut camera = camera();
+        let mut input = MapInput::default();
+
+        let press = WindowEvent::MouseInput {
+            device_id: DeviceId::dummy(),
+            state: ElementState::Pressed,
+            button: MouseButton::Left,
+        };
+        input.handle_event(&press, &mut camera, true, false);
+        assert!(input.dragging_from.is_none(), "drag began under the UI");
+
+        input.handle_event(&press, &mut camera, false, false);
+        assert!(
+            input.dragging_from.is_some(),
+            "drag did not begin on the map"
+        );
+    }
+}

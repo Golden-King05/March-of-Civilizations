@@ -1,0 +1,24 @@
+//! Simulation core for March of Civilizations.
+//!
+//! This crate holds the game's authoritative state and the rules that advance
+//! it. It deliberately knows nothing about windows, GPUs, map geometry or file
+//! formats beyond its own saves, which keeps the simulation testable without a
+//! display and lets it be driven headlessly — by tests today, by a dedicated
+//! server or AI harness later.
+
+pub mod clock;
+pub mod country;
+pub mod date;
+pub mod save;
+pub mod scenario;
+pub mod state;
+
+pub use clock::{Clock, Speed};
+pub use country::{Color, Country, CountryTag, TagError};
+pub use date::Date;
+pub use save::{SaveError, SaveManager, SaveMetadata, SaveSlot};
+pub use scenario::{ScenarioDef, ScenarioId};
+pub use state::GameState;
+
+/// Version of the game, taken from the crate manifest.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");

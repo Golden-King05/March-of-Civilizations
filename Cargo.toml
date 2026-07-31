@@ -1,0 +1,52 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/moc-core",
+    "crates/moc-geo",
+    "crates/moc-render",
+    "crates/moc-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Golden-King05/March-of-Civilizations"
+
+[workspace.dependencies]
+moc-core = { path = "crates/moc-core" }
+moc-geo = { path = "crates/moc-geo" }
+moc-render = { path = "crates/moc-render" }
+
+anyhow = "1"
+thiserror = "2"
+log = "0.4"
+env_logger = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+glam = { version = "0.30", features = ["serde"] }
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "1"
+
+# Graphics stack. wgpu is pinned to 29 because that is the version egui-wgpu
+# links against; two wgpu versions in one build would mean two incompatible
+# `Device` types and the egui pass could not share our device.
+wgpu = "29"
+winit = "0.30"
+egui = "0.35"
+egui-wgpu = "0.35"
+egui-winit = { version = "0.35", default-features = false }
+
+# Release profile tuned for a simulation-heavy PC game: one codegen unit and
+# fat LTO buy a large win in the tight per-tick loops, at the cost of build time.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+# Debug builds run the map tessellation and save codec at usable speed while
+# keeping our own crates unoptimized and debuggable.
+[profile.dev.package."*"]
+opt-level = 3

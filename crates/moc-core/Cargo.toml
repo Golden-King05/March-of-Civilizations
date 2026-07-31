@@ -1,0 +1,15 @@
+[package]
+name = "moc-core"
+description = "Simulation core: calendar, game state, clock and save/load."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+flate2 = "1.1"
+directories = "6"
