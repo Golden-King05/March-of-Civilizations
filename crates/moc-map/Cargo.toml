@@ -1,0 +1,20 @@
+[package]
+name = "moc-map"
+description = "The administrative hierarchy and the province overlay: bitmap indexing, boundary tracing and definitions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+moc-core = { workspace = true }
+moc-geo = { workspace = true }
+
+serde = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+bytemuck = { workspace = true }
+png = { workspace = true }
+csv = { workspace = true }
+rayon = { workspace = true }
+earcutr = "0.5"

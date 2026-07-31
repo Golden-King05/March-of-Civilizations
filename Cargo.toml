@@ -3,8 +3,10 @@ resolver = "3"
 members = [
     "crates/moc-core",
     "crates/moc-geo",
+    "crates/moc-map",
     "crates/moc-render",
     "crates/moc-app",
+    "crates/moc-tools",
 ]
 
 [workspace.package]
@@ -17,6 +19,7 @@ repository = "https://github.com/Golden-King05/March-of-Civilizations"
 [workspace.dependencies]
 moc-core = { path = "crates/moc-core" }
 moc-geo = { path = "crates/moc-geo" }
+moc-map = { path = "crates/moc-map" }
 moc-render = { path = "crates/moc-render" }
 
 anyhow = "1"
@@ -28,6 +31,9 @@ serde_json = "1"
 glam = { version = "0.30", features = ["serde"] }
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1"
+png = "0.18"
+rayon = "1"
+csv = "1"
 
 # Graphics stack. wgpu is pinned to 29 because that is the version egui-wgpu
 # links against; two wgpu versions in one build would mean two incompatible

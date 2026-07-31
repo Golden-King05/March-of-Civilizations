@@ -1,0 +1,20 @@
+[package]
+name = "moc-tools"
+description = "Offline tools: generating the province map and its definitions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+moc-core = { workspace = true }
+moc-geo = { workspace = true }
+moc-map = { workspace = true }
+
+anyhow = { workspace = true }
+log = { workspace = true }
+env_logger = { workspace = true }
+serde_json = { workspace = true }
+png = { workspace = true }
+rayon = { workspace = true }
