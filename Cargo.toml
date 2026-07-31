@@ -56,3 +56,12 @@ panic = "abort"
 # keeping our own crates unoptimized and debuggable.
 [profile.dev.package."*"]
 opt-level = 3
+
+# The geometry and map crates chew through tens of millions of pixels, which is
+# unusably slow unoptimized. They are optimized even in debug builds so the test
+# suite stays quick; the game and simulation crates stay debuggable.
+[profile.dev.package.moc-geo]
+opt-level = 3
+
+[profile.dev.package.moc-map]
+opt-level = 3

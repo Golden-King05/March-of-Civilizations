@@ -1,0 +1,3783 @@
+key,name,region,country
+arg_entre_rios,Entre Ríos,arg,ARG
+ury_paysandu,Paysandú,ury,URY
+idn_kalimantan_timur,Kalimantan Timur,idn,IDN
+mys_sabah,Sabah,mys,MYS
+chl_arica_y_parinacota,Arica y Parinacota,chl,CHL
+bol_la_paz,La Paz,bol,BOL
+bol_oruro,Oruro,bol,BOL
+chl_tarapaca,Tarapacá,chl,CHL
+bol_potosi,Potosí,bol,BOL
+chl_antofagasta,Antofagasta,chl,CHL
+per_tacna,Tacna,per,PER
+arg_salta,Salta,arg,ARG
+arg_jujuy,Jujuy,arg,ARG
+cyp_larnaca,Larnaca,cyp,CYP
+ind_ladakh,Ladakh,ind,IND
+chn_xinjiang,Xinjiang,chn_northwest_china,CHN
+chn_xizang,Xizang,chn_southwest_china,CHN
+isr_hadarom,HaDarom,isr,ISR
+isr_hazafon,HaZafon,isr,ISR
+psx_west_bank,West Bank,psx,PSX
+isr_haifa,Haifa,isr,ISR
+isr_hamerkaz,HaMerkaz,isr,ISR
+lbn_an_nabatiyah,An Nabatiyah,lbn,LBN
+lbn_south_lebanon,South Lebanon,lbn,LBN
+eth_southern_nations_nationalities_and_peoples,"Southern Nations, Nationalities and Peoples",eth,ETH
+sds_eastern_equatoria,Eastern Equatoria,sds_equatoria,SDS
+eth_somali,Somali,eth,ETH
+som_nugaal,Nugaal,som,SOM
+som_mudug,Mudug,som,SOM
+som_galguduud,Galguduud,som,SOM
+som_hiiraan,Hiiraan,som,SOM
+som_bakool,Bakool,som,SOM
+som_gedo,Gedo,som,SOM
+ken_rift_valley,Rift Valley,ken,KEN
+mwi_chitipa,Chitipa,mwi,MWI
+tza_mbeya,Mbeya,tza,TZA
+tza_njombe,Njombe,tza,TZA
+tza_ruvuma,Ruvuma,tza,TZA
+mwi_rumphi,Rumphi,mwi_northern,MWI
+mwi_nkhata_bay,Nkhata Bay,mwi_northern,MWI
+ind_arunachal_pradesh,Arunachal Pradesh,ind_northeast,IND
+sol_somaliland,Somaliland,sol,SOL
+som_bari,Bari,som,SOM
+fra_guyane_francaise,Guyane française,fra_guyane_francaise,FRA
+sur_sipaliwini,Sipaliwini,sur,SUR
+guy_mahaica_berbice,Mahaica-Berbice,guy,GUY
+kor_gangwon,Gangwon,kor,KOR
+prk_kangw_n_do,Kangwŏn-do,prk,PRK
+kor_gyeonggi,Gyeonggi,kor,KOR
+prk_hwanghae_bukto,Hwanghae-bukto,prk,PRK
+mar_guelmim_es_semara,Guelmim - Es-Semara,mar,MAR
+sah_western_sahara,Western Sahara,sah,SAH
+mar_laayoune_boujdour_sakia_el_hamra,Laâyoune - Boujdour - Sakia El Hamra,mar,MAR
+mar_oued_el_dahab,Oued el Dahab,mar,MAR
+cri_alajuela,Alajuela,cri,CRI
+nic_rio_san_juan,Rio San Juan,nic,NIC
+cog_likouala,Likouala,cog,COG
+cod_quateur,Équateur,cod,COD
+cog_cuvette,Cuvette,cog,COG
+cog_plateaux,Plateaux,cog,COG
+cod_bandundu,Bandundu,cod,COD
+cog_pool,Pool,cog,COG
+cog_brazzaville,Brazzaville,cog,COG
+cod_kinshasa_city,Kinshasa City,cod,COD
+cod_bas_congo,Bas-Congo,cod,COD
+cog_bouenza,Bouenza,cog,COG
+cog_niari,Niari,cog,COG
+btn_tashi_yangtse,Tashi Yangtse,btn_eastern,BTN
+btn_lhuntshi,Lhuntshi,btn_eastern,BTN
+btn_bumthang,Bumthang,btn_southern,BTN
+ukr_chernihiv,Chernihiv,ukr,UKR
+blr_gomel,Gomel,blr,BLR
+ukr_volyn,Volyn,ukr,UKR
+blr_brest,Brest,blr,BLR
+ukr_rivne,Rivne,ukr,UKR
+ukr_zhytomyr,Zhytomyr,ukr,UKR
+ukr_kiev,Kiev,ukr,UKR
+nam_karas,Karas,nam,NAM
+zaf_northern_cape,Northern Cape,zaf,ZAF
+lbn_beqaa,Beqaa,lbn,LBN
+lbn_north_lebanon,North Lebanon,lbn,LBN
+syr_homs_hims,Homs (Hims),syr,SYR
+syr_tartus,Tartus,syr,SYR
+syr_rif_dimashq,Rif Dimashq,syr,SYR
+maf_st_martin,St. Martin,maf,MAF
+sxm_sint_maarten,Sint Maarten,sxm,SXM
+are_fujayrah,Fujayrah,are,ARE
+omn_musandam,Musandam,omn,OMN
+are_sharjah,Sharjah,are,ARE
+are_ras_al_khaymah,Ras Al Khaymah,are,ARE
+uzb_ferghana,Ferghana,uzb,UZB
+kaz_east_kazakhstan,East Kazakhstan,kaz,KAZ
+kaz_almaty,Almaty,kaz,KAZ
+tjk_leninabad,Leninabad,tjk_khudzhand,TJK
+blr_vitebsk,Vitebsk,blr,BLR
+ltu_utenos,Utenos,ltu,LTU
+ltu_vilniaus,Vilniaus,ltu,LTU
+blr_grodno,Grodno,blr,BLR
+ltu_alytaus,Alytaus,ltu,LTU
+bra_rio_grande_do_sul,Rio Grande do Sul,bra,BRA
+ury_artigas,Artigas,ury,URY
+mng_dornod,Dornod,mng,MNG
+chn_inner_mongol,Inner Mongol,chn_north_china,CHN
+mng_bayan_lgiy,Bayan-Ölgiy,mng,MNG
+mng_hovd,Hovd,mng,MNG
+mng_suhbaatar,Sühbaatar,mng,MNG
+mng_dornogovi,Dornogovi,mng,MNG
+mng_govi_altay,Govi-Altay,mng,MNG
+chn_gansu,Gansu,chn_northwest_china,CHN
+mng_bayanhongor,Bayanhongor,mng,MNG
+mng_mnogovi,Ömnögovi,mng,MNG
+rus_gorno_altay,Gorno-Altay,rus_siberian,RUS
+cze_stecky,Ústecký,cze,CZE
+deu_sachsen,Sachsen,deu,DEU
+cze_liberecky,Liberecký,cze,CZE
+cze_karlovarsky,Karlovarský,cze,CZE
+deu_bayern,Bayern,deu,DEU
+cze_plzensky,Plzeňský,cze,CZE
+cze_jihocesky,Jihočeský,cze,CZE
+est_viljandi,Viljandi,est,EST
+est_parnu,Pärnu,est,EST
+lva_alojas,Alojas,lva_riga,LVA
+est_valga,Valga,est,EST
+lva_salacgrivas,Salacgrivas,lva_riga,LVA
+est_voru,Võru,est,EST
+lva_valkas,Valkas,lva_vidzeme,LVA
+lva_aluksne,Aluksne,lva_vidzeme,LVA
+rus_pskov,Pskov,rus_northwestern,RUS
+lva_vilakas,Vilakas,lva_latgale,LVA
+lva_karsavas,Karsavas,lva_latgale,LVA
+lva_ludzas,Ludzas,lva_latgale,LVA
+ltu_panevezio,Panevezio,ltu,LTU
+lva_neretas,Neretas,lva_zemgale,LVA
+lva_viesites,Viesites,lva_zemgale,LVA
+lva_vecumnieku,Vecumnieku,lva_zemgale,LVA
+ltu_telsiai,Telšiai,ltu,LTU
+lva_saldus,Saldus,lva_kurzeme,LVA
+ltu_klaipedos,Klaipedos,ltu,LTU
+lva_priekules,Priekules,lva_kurzeme,LVA
+ltu_iauliai,Šiauliai,ltu,LTU
+lva_bauska,Bauska,lva_zemgale,LVA
+lva_jelgava,Jelgava,lva_zemgale,LVA
+lva_ilukstes,Ilukstes,lva_latgale,LVA
+lva_daugavpils,Daugavpils,lva_latgale,LVA
+nor_troms,Troms,nor,NOR
+swe_norrbotten,Norrbotten,swe,SWE
+nor_nordland,Nordland,nor,NOR
+swe_vasterbotten,Västerbotten,swe,SWE
+swe_jamtland,Jämtland,swe,SWE
+nor_nord_trondelag,Nord-Trøndelag,nor,NOR
+nor_sor_trondelag,Sør-Trøndelag,nor,NOR
+nor_hedmark,Hedmark,nor,NOR
+swe_dalarna,Dalarna,swe,SWE
+swe_varmland,Värmland,swe,SWE
+nor_akershus,Akershus,nor,NOR
+nor_stfold,Østfold,nor,NOR
+swe_vastra_gotaland,Västra Götaland,swe,SWE
+fin_lapland,Lapland,fin,FIN
+nor_finnmark,Finnmark,nor,NOR
+vnm_kon_tum,Kon Tum,vnm_nam_trung_b,VNM
+khm_rotanokiri,Rôtânôkiri,khm,KHM
+vnm_k_nong,Đắk Nông,vnm_tay_nguyen,VNM
+khm_mondol_kiri,Môndól Kiri,khm,KHM
+vnm_k_l_k,Đắk Lắk,vnm_tay_nguyen,VNM
+vnm_gia_lai,Gia Lai,vnm_nam_trung_b,VNM
+vnm_binh_ph_c,Bình Phước,vnm_ong_nam_b,VNM
+khm_kracheh,Krâchéh,khm,KHM
+vnm_tay_ninh,Tây Ninh,vnm_ong_nam_b,VNM
+khm_kampong_cham,Kâmpóng Cham,khm,KHM
+khm_svay_rieng,Svay Rieng,khm,KHM
+khm_prey_veng,Prey Vêng,khm,KHM
+vnm_long_an,Long An,vnm_d_ng_b_ng_song_c_u_long,VNM
+vnm_ong_thap,Ðong Tháp,vnm_d_ng_b_ng_song_c_u_long,VNM
+vnm_an_giang,An Giang,vnm_d_ng_b_ng_song_c_u_long,VNM
+khm_kandal,Kândal,khm,KHM
+khm_takev,Takêv,khm,KHM
+vnm_kien_giang,Kiên Giang,vnm_d_ng_b_ng_song_c_u_long,VNM
+khm_kampot,Kâmpôt,khm,KHM
+deu_rheinland_pfalz,Rheinland-Pfalz,deu,DEU
+lux_diekirch,Diekirch,lux,LUX
+deu_saarland,Saarland,deu,DEU
+fra_nord,Nord,fra_hauts_de_france,FRA
+bel_west_flanders,West Flanders,bel_flemish,BEL
+bel_hainaut,Hainaut,bel_walloon,BEL
+fra_ardennes,Ardennes,fra_grand_est,FRA
+bel_namur,Namur,bel_walloon,BEL
+fra_aisne,Aisne,fra_hauts_de_france,FRA
+bel_luxembourg,Luxembourg,bel_walloon,BEL
+fra_meuse,Meuse,fra_grand_est,FRA
+fra_meurthe_et_moselle,Meurthe-et-Moselle,fra_grand_est,FRA
+bel_liege,Liege,bel_walloon,BEL
+lux_luxembourg,Luxembourg,lux,LUX
+rus_krasnodar,Krasnodar,rus_volga,RUS
+geo_abkhazia,Abkhazia,geo,GEO
+rus_karachay_cherkess,Karachay-Cherkess,rus_volga,RUS
+rus_kabardin_balkar,Kabardin-Balkar,rus_volga,RUS
+geo_samegrelo_zemo_svaneti,Samegrelo-Zemo Svaneti,geo,GEO
+rus_north_ossetia,North Ossetia,rus_volga,RUS
+geo_shida_kartli,Shida Kartli,geo,GEO
+geo_racha_lechkhumi_kvemo_svaneti,Racha-Lechkhumi-Kvemo Svaneti,geo,GEO
+rus_ingush,Ingush,rus_volga,RUS
+geo_mtskheta_mtianeti,Mtskheta-Mtianeti,geo,GEO
+rus_chechnya,Chechnya,rus_volga,RUS
+geo_kakheti,Kakheti,geo,GEO
+rus_dagestan,Dagestan,rus_volga,RUS
+alb_diber,Dibër,alb,ALB
+mkd_mavrovo_and_rostusa,Mavrovo and Rostusa,mkd_polog,MKD
+alb_kukes,Kukës,alb,ALB
+alb_korce,Korçë,alb,ALB
+alb_elbasan,Elbasan,alb,ALB
+mkd_debarca,Debarca,mkd_southwestern,MKD
+mkd_resen,Resen,mkd_southwestern,MKD
+aze_qazax,Qazax,aze_ganja_gazakh_economic_region,AZE
+tur_ardahan,Ardahan,tur,TUR
+geo_samtskhe_javakheti,Samtskhe-Javakheti,geo,GEO
+tur_artvin,Artvin,tur,TUR
+geo_ajaria,Ajaria,geo,GEO
+fra_moselle,Moselle,fra_grand_est,FRA
+mar_tanger_tetouan,Tanger - Tétouan,mar,MAR
+lao_phongsali,Phôngsali,lao,LAO
+chn_yunnan,Yunnan,chn_southwest_china,CHN
+lao_oudomxai,Oudômxai,lao,LAO
+lao_louang_namtha,Louang Namtha,lao,LAO
+kgz_ysyk_kol,Ysyk-Köl,kgz,KGZ
+kgz_naryn,Naryn,kgz,KGZ
+kgz_osh,Osh,kgz,KGZ
+arm_tavush,Tavush,arm,ARM
+geo_kvemo_kartli,Kvemo Kartli,geo,GEO
+arm_lori,Lori,arm,ARM
+arm_shirak,Shirak,arm,ARM
+kaz_zhambyl,Zhambyl,kaz,KAZ
+kgz_chuy,Chuy,kgz,KGZ
+kgz_talas,Talas,kgz,KGZ
+kaz_south_kazakhstan,South Kazakhstan,kaz,KAZ
+guy_pomeroon_supenaam,Pomeroon-Supenaam,guy,GUY
+bra_roraima,Roraima,bra,BRA
+guy_potaro_siparuni,Potaro-Siparuni,guy,GUY
+guy_upper_demerara_berbice,Upper Demerara-Berbice,guy,GUY
+bra_para,Pará,bra,BRA
+deu_schleswig_holstein,Schleswig-Holstein,deu,DEU
+dnk_syddanmark,Syddanmark,dnk,DNK
+per_madre_de_dios,Madre de Dios,per,PER
+bra_acre,Acre,bra,BRA
+lby_ghadamis,Ghadamis,lby,LBY
+tun_tataouine,Tataouine,tun,TUN
+tun_medenine,Médenine,tun,TUN
+lby_an_nuqat_al_khams,An Nuqat al Khams,lby,LBY
+aze_agstafa,Ağstafa,aze_ganja_gazakh_economic_region,AZE
+aze_tovuz,Tovuz,aze_ganja_gazakh_economic_region,AZE
+aze_g_d_b_y,Gədəbəy,aze_ganja_gazakh_economic_region,AZE
+arm_gegharkunik,Gegharkunik,arm,ARM
+aze_dask_s_n,Daşkəsən,aze_ganja_gazakh_economic_region,AZE
+aze_k_lb_c_r,Kəlbəcər,aze_kalbajar_lachin_economic_region,AZE
+arm_vayots_dzor,Vayots Dzor,arm,ARM
+arm_syunik,Syunik,arm,ARM
+aze_lankaran,Lankaran,aze_kalbajar_lachin_economic_region,AZE
+aze_z_ngilan,Zəngilan,aze_kalbajar_lachin_economic_region,AZE
+aze_rur,Şərur,aze_naxc_van_autonomous_republic,AZE
+arm_ararat,Ararat,arm,ARM
+aze_bab_k,Babək,aze_naxc_van_autonomous_republic,AZE
+aze_ahbuz,Şahbuz,aze_naxc_van_autonomous_republic,AZE
+aze_culfa,Culfa,aze_naxc_van_autonomous_republic,AZE
+aze_ordubad,Ordubad,aze_naxc_van_autonomous_republic,AZE
+rou_satu_mare,Satu Mare,rou,ROU
+hun_szabolcs_szatmar_bereg,Szabolcs-Szatmár-Bereg,hun_northern_great_plain,HUN
+rou_arad,Arad,rou,ROU
+hun_bekes,Békés,hun_great_southern_plain,HUN
+rou_bihor,Bihor,rou,ROU
+hun_hajdu_bihar,Hajdú-Bihar,hun_northern_great_plain,HUN
+hun_csongrad,Csongrád,hun_great_southern_plain,HUN
+rou_timis,Timis,rou,ROU
+kgz_jalal_abad,Jalal-Abad,kgz,KGZ
+uzb_tashkent,Tashkent,uzb,UZB
+uzb_namangan,Namangan,uzb,UZB
+uzb_andijon,Andijon,uzb,UZB
+kgz_batken,Batken,kgz,KGZ
+svk_ilinsky,Žilinský,svk,SVK
+pol_silesian,Silesian,pol,POL
+pol_lesser_poland,Lesser Poland,pol,POL
+svk_presov,Prešov,svk,SVK
+pol_subcarpathian,Subcarpathian,pol,POL
+irl_donegal,Donegal,irl_border,IRL
+gbr_strabane,Strabane,gbr_northern_ireland,GBR
+gbr_fermanagh,Fermanagh,gbr_northern_ireland,GBR
+irl_leitrim,Leitrim,irl_border,IRL
+irl_cavan,Cavan,irl_border,IRL
+irl_monaghan,Monaghan,irl_border,IRL
+gbr_dungannon,Dungannon,gbr_northern_ireland,GBR
+gbr_armagh,Armagh,gbr_northern_ireland,GBR
+gbr_newry_and_mourne,Newry and Mourne,gbr_northern_ireland,GBR
+irl_louth,Louth,irl_border,IRL
+pol_lower_silesian,Lower Silesian,pol,POL
+cze_kralovehradecky,Královéhradecký,cze,CZE
+pol_opole,Opole,pol,POL
+cze_olomoucky,Olomoucký,cze,CZE
+cze_pardubicky,Pardubický,cze,CZE
+cze_moravskoslezsky,Moravskoslezský,cze,CZE
+tjk_tadzhikistan_territories,Tadzhikistan Territories,tjk_kurgan_tyube,TJK
+tjk_gorno_badakhshan,Gorno-Badakhshan,tjk_dushanbe,TJK
+grc_dytiki_makedonia,Dytiki Makedonia,grc,GRC
+grc_ipeiros,Ipeiros,grc,GRC
+alb_gjirokaster,Gjirokastër,alb,ALB
+alb_vlore,Vlorë,alb,ALB
+mwi_chitipa_2,Chitipa,mwi,MWI
+zmb_muchinga,Muchinga,zmb,ZMB
+mwi_mzimba,Mzimba,mwi_northern,MWI
+zmb_eastern,Eastern,zmb,ZMB
+mwi_kasungu,Kasungu,mwi_central,MWI
+mwi_mchinji,Mchinji,mwi_central,MWI
+ukr_transcarpathia,Transcarpathia,ukr,UKR
+svk_kosicky,Košický,svk,SVK
+sle_northern,Northern,sle,SLE
+gin_faranah,Faranah,gin_faranah,GIN
+gin_kindia,Kindia,gin_kindia,GIN
+gin_mamou,Mamou,gin_mamou,GIN
+gin_dabola,Dabola,gin_faranah,GIN
+gin_forecariah,Forécariah,gin_kindia,GIN
+gin_gueckedou,Guéckédou,gin_nzerekore,GIN
+sle_eastern,Eastern,sle,SLE
+lbr_grand_cape_mount,Grand Cape Mount,lbr,LBR
+sle_southern,Southern,sle,SLE
+lbr_gbapolu,Gbapolu,lbr,LBR
+lbr_lofa,Lofa,lbr,LBR
+caf_vakaga,Vakaga,caf,CAF
+sdn_central_darfur,Central Darfur,sdn_darfur,SDN
+sdn_southern_darfur,Southern Darfur,sdn_darfur,SDN
+caf_haute_kotto,Haute-Kotto,caf,CAF
+sds_western_bahr_el_ghazal,Western Bahr el Ghazal,sds_bahr_al_ghazal,SDS
+caf_haut_mbomou,Haut-Mbomou,caf,CAF
+sds_western_equatoria,Western Equatoria,sds_equatoria,SDS
+cod_orientale,Orientale,cod,COD
+sds_central_equatoria,Central Equatoria,sds_equatoria,SDS
+dji_ali_sabieh,Ali Sabieh,dji,DJI
+dji_arta,Arta,dji,DJI
+dji_dikhil,Dikhil,dji,DJI
+eth_afar,Afar,eth,ETH
+dji_tadjourah,Tadjourah,dji,DJI
+cod_sud_kivu,Sud-Kivu,cod,COD
+tza_kigoma,Kigoma,tza,TZA
+cod_katanga,Katanga,cod,COD
+tza_katavi,Katavi,tza,TZA
+tza_rukwa,Rukwa,tza,TZA
+dji_obock,Obock,dji,DJI
+eri_debubawi_keyih_bahri,Debubawi Keyih Bahri,eri,ERI
+aut_niederosterreich,Niederösterreich,aut,AUT
+cze_jihomoravsky,Jihomoravský,cze,CZE
+aut_oberosterreich,Oberösterreich,aut,AUT
+irq_dihok,Dihok,irq_kurdistan,IRQ
+tur_sirnak,Sirnak,tur,TUR
+tur_hakkari,Hakkari,tur,TUR
+irq_arbil,Arbil,irq_kurdistan,IRQ
+hun_gyor_moson_sopron,Gyor-Moson-Sopron,hun_western_transdanubia,HUN
+aut_burgenland,Burgenland,aut,AUT
+hun_vas,Vas,hun_western_transdanubia,HUN
+ita_aoste,Aoste,ita_valle_d_aosta,ITA
+che_valais,Valais,che,CHE
+ita_verbano_cusio_ossola,Verbano-Cusio-Ossola,ita_piemonte,ITA
+che_ticino,Ticino,che,CHE
+ita_varese,Varese,ita_lombardia,ITA
+ita_como,Como,ita_lombardia,ITA
+che_graubunden,Graubünden,che,CHE
+ita_sondrio,Sondrio,ita_lombardia,ITA
+ita_bozen,Bozen,ita_trentino_alto_adige,ITA
+aut_vorarlberg,Vorarlberg,aut,AUT
+aut_tirol,Tirol,aut,AUT
+irn_west_azarbaijan,West Azarbaijan,irn,IRN
+tur_igdir,Iğdir,tur,TUR
+tur_agri,Agri,tur,TUR
+tur_van,Van,tur,TUR
+ltu_marijampoles,Marijampoles,ltu,LTU
+pol_podlachian,Podlachian,pol,POL
+pol_warmian_masurian,Warmian-Masurian,pol,POL
+zmb_northern,Northern,zmb,ZMB
+nld_groningen,Groningen,nld,NLD
+deu_niedersachsen,Niedersachsen,deu,DEU
+nld_drenthe,Drenthe,nld,NLD
+nld_overijssel,Overijssel,nld,NLD
+deu_nordrhein_westfalen,Nordrhein-Westfalen,deu,DEU
+nld_gelderland,Gelderland,nld,NLD
+nld_limburg,Limburg,nld,NLD
+civ_denguele,Denguélé,civ,CIV
+gin_kankan,Kankan,gin_kankan,GIN
+gin_mandiana,Mandiana,gin_kankan,GIN
+gin_beyla,Beyla,gin_nzerekore,GIN
+civ_bafing,Bafing,civ,CIV
+civ_dix_huit_montagnes,Dix-Huit Montagnes,civ,CIV
+gin_lola,Lola,gin_nzerekore,GIN
+ita_imperia,Imperia,ita_liguria,ITA
+fra_alpes_maritimes,Alpes-Maritimes,fra_provence_alpes_cote_d_azur,FRA
+ita_cuneo,Cuneo,ita_piemonte,ITA
+fra_alpes_de_haute_provence,Alpes-de-Haute-Provence,fra_provence_alpes_cote_d_azur,FRA
+fra_hautes_alpes,Hautes-Alpes,fra_provence_alpes_cote_d_azur,FRA
+ita_turin,Turin,ita_piemonte,ITA
+fra_savoie,Savoie,fra_auvergne_rhone_alpes,FRA
+fra_haute_savoie,Haute-Savoie,fra_auvergne_rhone_alpes,FRA
+rus_murmansk,Murmansk,rus_northwestern,RUS
+rus_karelia,Karelia,rus_northwestern,RUS
+fin_northern_ostrobothnia,Northern Ostrobothnia,fin,FIN
+fin_kainuu,Kainuu,fin,FIN
+fin_north_karelia,North Karelia,fin,FIN
+fin_south_karelia,South Karelia,fin,FIN
+rus_leningrad,Leningrad,rus_northwestern,RUS
+fin_kymenlaakso,Kymenlaakso,fin,FIN
+omn_al_batnah_north,Al Batnah North,omn,OMN
+are_dubay,Dubay,are,ARE
+omn_al_buraymi,Al Buraymi,omn,OMN
+are_abu_dhabi,Abu Dhabi,are,ARE
+omn_al_dhahira,Al Dhahira,omn,OMN
+aze_balak_n,Balakən,aze_shaki_zaqatala_economic_region,AZE
+aze_zaqatala,Zaqatala,aze_shaki_zaqatala_economic_region,AZE
+aze_xacmaz,Xaçmaz,aze_guba_khachmaz_economic_region,AZE
+aze_qusar,Qusar,aze_guba_khachmaz_economic_region,AZE
+aze_oguz,Oğuz,aze_shaki_zaqatala_economic_region,AZE
+aze_ki,Şəki,aze_shaki_zaqatala_economic_region,AZE
+aze_qax,Qax,aze_shaki_zaqatala_economic_region,AZE
+aze_q_b_l,Qəbələ,aze_shaki_zaqatala_economic_region,AZE
+bra_amapa,Amapá,bra,BRA
+aze_samux,Samux,aze_ganja_gazakh_economic_region,AZE
+srb_severno_backi,Severno-Backi,srb_severno_backi,SRB
+hun_bacs_kiskun,Bács-Kiskun,hun_great_southern_plain,HUN
+srb_zapadno_backi,Zapadno-Backi,srb_zapadno_backi,SRB
+srb_severno_banatski,Severno-Banatski,srb,SRB
+mli_kayes,Kayes,mli,MLI
+sen_kedougou,Kédougou,sen,SEN
+sen_tambacounda,Tambacounda,sen,SEN
+gin_koundara,Koundara,gin_boke,GIN
+sen_kolda,Kolda,sen,SEN
+gin_mali,Mali,gin_labe,GIN
+nga_kebbi,Kebbi,nga,NGA
+ben_alibori,Alibori,ben,BEN
+nga_niger,Niger,nga,NGA
+ben_borgou,Borgou,ben,BEN
+nga_kwara,Kwara,nga,NGA
+nga_ogun,Ogun,nga,NGA
+ben_plateau,Plateau,ben,BEN
+ben_collines,Collines,ben,BEN
+nga_oyo,Oyo,nga,NGA
+nga_lagos,Lagos,nga,NGA
+ben_oueme,Ouémé,ben,BEN
+ago_cabinda,Cabinda,ago,AGO
+cog_kouilou,Kouilou,cog,COG
+hun_zala,Zala,hun_western_transdanubia,HUN
+hrv_medimurska,Medimurska,hrv,HRV
+hun_somogy,Somogy,hun_southern_transdanubia,HUN
+hrv_viroviticko_podravska,Viroviticko-Podravska,hrv,HRV
+hrv_koprivnicko_krizevacka,Koprivničko-Križevačka,hrv,HRV
+hun_baranya,Baranya,hun_southern_transdanubia,HUN
+hrv_osjecko_baranjska,Osjecko-Baranjska,hrv,HRV
+hrv_istarska,Istarska,hrv,HRV
+qat_ar_rayyan,Ar Rayyān,qat,QAT
+sau_ash_sharqiyah,Ash Sharqiyah,sau,SAU
+bwa_north_west,North-West,bwa,BWA
+zwe_matabeleland_north,Matabeleland North,zwe,ZWE
+bwa_central,Central,bwa,BWA
+zwe_matabeleland_south,Matabeleland South,zwe,ZWE
+bwa_north_east,North-East,bwa,BWA
+pak_northern_areas,Northern Areas,pak,PAK
+bgr_burgas,Burgas,bgr,BGR
+tur_kirklareli,Kirklareli,tur,TUR
+bgr_yambol,Yambol,bgr,BGR
+tur_edirne,Edirne,tur,TUR
+bgr_haskovo,Haskovo,bgr,BGR
+khm_otdar_mean_chey,Otdar Mean Chey,khm,KHM
+tha_surin,Surin,tha_northeastern,THA
+khm_preah_vihear,Preah Vihéar,khm,KHM
+tha_si_sa_ket,Si Sa Ket,tha_northeastern,THA
+tha_ubon_ratchathani,Ubon Ratchathani,tha_northeastern,THA
+khm_siemreab,Siemréab,khm,KHM
+khm_banteay_meanchey,Bântéay Méanchey,khm,KHM
+tha_sa_kaeo,Sa Kaeo,tha_eastern,THA
+tha_buri_ram,Buri Ram,tha_northeastern,THA
+khm_kaoh_kong,Kaôh Kong,khm,KHM
+tha_trat,Trat,tha_eastern,THA
+khm_pouthisat,Pouthisat,khm,KHM
+khm_batdambang,Batdâmbâng,khm,KHM
+khm_krong_pailin,Krong Pailin,khm,KHM
+tha_chanthaburi,Chanthaburi,tha_eastern,THA
+mar_oriental,Oriental,mar,MAR
+ind_sikkim,Sikkim,ind_east,IND
+btn_ha,Ha,btn_western,BTN
+btn_samchi,Samchi,btn_western,BTN
+ind_west_bengal,West Bengal,ind_east,IND
+btn_chhukha,Chhukha,btn_western,BTN
+btn_geylegphug,Geylegphug,btn_central,BTN
+ind_assam,Assam,ind_northeast,IND
+btn_shemgang,Shemgang,btn_southern,BTN
+btn_samdrup_jongkhar,Samdrup Jongkhar,btn_eastern,BTN
+btn_tashigang,Tashigang,btn_eastern,BTN
+tha_satun,Satun,tha_southern,THA
+tha_songkhla,Songkhla,tha_southern,THA
+mys_kedah,Kedah,mys,MYS
+tha_yala,Yala,tha_southern,THA
+mys_kelantan,Kelantan,mys,MYS
+tha_narathiwat,Narathiwat,tha_southern,THA
+mys_perak,Perak,mys,MYS
+ita_rimini,Rimini,ita_emilia_romagna,ITA
+ita_pesaro_e_urbino,Pesaro e Urbino,ita_marche,ITA
+hti_nord_est,Nord-Est,hti,HTI
+dom_monte_cristi,Monte Cristi,dom,DOM
+dom_dajabon,Dajabón,dom,DOM
+hti_centre,Centre,hti,HTI
+dom_la_estrelleta,La Estrelleta,dom,DOM
+dom_independencia,Independencia,dom,DOM
+hti_ouest,Ouest,hti,HTI
+hti_sud_est,Sud-Est,hti,HTI
+dom_pedernales,Pedernales,dom,DOM
+tcd_lac,Lac,tcd,TCD
+nga_borno,Borno,nga,NGA
+kwt_al_jahrah,Al Jahrah,kwt,KWT
+irq_al_basrah,Al-Basrah,irq_iraq,IRQ
+irq_al_muthannia,Al-Muthannia,irq_iraq,IRQ
+slv_ahuachapan,Ahuachapán,slv,SLV
+gtm_jutiapa,Jutiapa,gtm,GTM
+slv_santa_ana,Santa Ana,slv,SLV
+gtm_chiquimula,Chiquimula,gtm,GTM
+idn_nusa_tenggara_timur,Nusa Tenggara Timur,idn,IDN
+tls_bobonaro,Bobonaro,tls,TLS
+tls_cova_lima,Cova Lima,tls,TLS
+mys_sarawak,Sarawak,mys,MYS
+brn_temburong,Temburong,brn,BRN
+idn_kalimantan_barat,Kalimantan Barat,idn,IDN
+aut_salzburg,Salzburg,aut,AUT
+ita_belluno,Belluno,ita_veneto,ITA
+aut_karnten,Kärnten,aut,AUT
+ita_udine,Udine,ita_friuli_venezia_giulia,ITA
+mli_timbuktu,Timbuktu,mli,MLI
+dza_adrar,Adrar,dza,DZA
+svn_tolmin,Tolmin,svn_goriska,SVN
+svn_nova_goriska,Nova Goriška,svn_goriska,SVN
+svn_empeter_vrtojba,Šempeter-Vrtojba,svn_goriska,SVN
+svn_miren_kostanjevica,Miren-Kostanjevica,svn_goriska,SVN
+svn_komen,Komen,svn_obalno_kraska,SVN
+ita_trieste,Trieste,ita_friuli_venezia_giulia,ITA
+svn_sezana,Sežana,svn_obalno_kraska,SVN
+moz_maputo,Maputo,moz,MOZ
+swz_lubombo,Lubombo,swz,SWZ
+bdi_muyinga,Muyinga,bdi,BDI
+rwa_eastern,Eastern,rwa,RWA
+bdi_kirundo,Kirundo,bdi,BDI
+rwa_southern,Southern,rwa,RWA
+bdi_ngozi,Ngozi,bdi,BDI
+bdi_cibitoke,Cibitoke,bdi,BDI
+rwa_western,Western,rwa,RWA
+bdi_kayanza,Kayanza,bdi,BDI
+mmr_rakhine,Rakhine,mmr,MMR
+bgd_chittagong,Chittagong,bgd,BGD
+mmr_chin,Chin,mmr,MMR
+fra_pyrenees_atlantiques,Pyrénées-Atlantiques,fra_nouvelle_aquitaine,FRA
+esp_navarra,Navarra,esp_foral_de_navarra,ESP
+esp_gipuzkoa,Gipuzkoa,esp_pais_vasco,ESP
+esp_huesca,Huesca,esp_aragon,ESP
+fra_haute_garonne,Haute-Garonne,fra_occitanie,FRA
+esp_lerida,Lérida,esp_cataluna,ESP
+fra_hautes_pyrenees,Hautes-Pyrénées,fra_occitanie,FRA
+fra_ariege,Ariège,fra_occitanie,FRA
+fra_pyrenees_orientales,Pyrénées-Orientales,fra_occitanie,FRA
+esp_gerona,Gerona,esp_cataluna,ESP
+afg_badakhshan,Badakhshan,afg,AFG
+grc_kentriki_makedonia,Kentriki Makedonia,grc,GRC
+mkd_kavadartsi,Kavadartsi,mkd_vardar,MKD
+mkd_prilep,Prilep,mkd_pelagonia,MKD
+mkd_bitola,Bitola,mkd_pelagonia,MKD
+kos_vitina,Vitina,kos_gnjilane,KOS
+mkd_ucer_sandevo,Čučer Sandevo,mkd_skopje,MKD
+kos_kacanik,Kačanik,kos_urosevac,KOS
+mkd_gjorce_petrov,Gjorče Petrov,mkd_greater_skopje,MKD
+mkd_saraj,Saraj,mkd_greater_skopje,MKD
+mkd_jegunovce,Jegunovce,mkd,MKD
+kos_trpce,Štrpce,kos_urosevac,KOS
+mkd_tearce,Tearce,mkd,MKD
+mkd_tetovo,Tetovo,mkd,MKD
+mkd_bogovinje,Bogovinje,mkd_polog,MKD
+mkd_vrapciste,Vrapcište,mkd,MKD
+srb_pcinjski,Pcinjski,srb_pcinjski,SRB
+bgr_vidin,Vidin,bgr,BGR
+srb_borski,Borski,srb,SRB
+srb_zajecarski,Zajecarski,srb_zajecarski,SRB
+srb_pirotski,Pirotski,srb,SRB
+bgr_pernik,Pernik,bgr,BGR
+bgr_sofia,Sofia,bgr,BGR
+bgr_montana,Montana,bgr,BGR
+srb_jablanicki,Jablanicki,srb_jablanicki,SRB
+bgr_kyustendil,Kyustendil,bgr,BGR
+bgr_blagoevgrad,Blagoevgrad,bgr,BGR
+hrv_dubrovacko_neretvanska,Dubrovacko-Neretvanska,hrv,HRV
+bih_herzegovina_neretva,Herzegovina-Neretva,bih_federacija_bosna_i_hercegovina,BIH
+bih_trebinje,Trebinje,bih_repuplika_srpska,BIH
+uga_ntungamo,Ntungamo,uga_western,UGA
+uga_isingiro,Isingiro,uga_western,UGA
+rwa_northern,Northern,rwa,RWA
+uga_kabale,Kabale,uga_western,UGA
+cub_guantanamo,Guantánamo,cub,CUB
+ind_uttarakhand,Uttarakhand,ind_central,IND
+srb_raski,Raški,srb,SRB
+srb_pomoravski,Pomoravski,srb_rasinski,SRB
+srb_toplicki,Toplicki,srb_toplicki,SRB
+mne_berane,Berane,mne,MNE
+mne_pljevlja,Pljevlja,mne,MNE
+srb_zlatiborski,Zlatiborski,srb,SRB
+mne_bijelo_polje,Bijelo Polje,mne,MNE
+hnd_ocotepeque,Ocotepeque,hnd,HND
+slv_chalatenango,Chalatenango,slv,SLV
+hnd_lempira,Lempira,hnd,HND
+slv_cabanas,Cabañas,slv,SLV
+hnd_intibuca,Intibucá,hnd,HND
+slv_morazan,Morazán,slv,SLV
+hnd_la_paz,La Paz,hnd,HND
+slv_san_miguel,San Miguel,slv,SLV
+slv_la_union,La Unión,slv,SLV
+hnd_valle,Valle,hnd,HND
+nic_atlantico_norte,Atlántico Norte,nic,NIC
+hnd_olancho,Olancho,hnd,HND
+hnd_gracias_a_dios,Gracias a Dios,hnd,HND
+nic_jinotega,Jinotega,nic,NIC
+hnd_el_paraiso,El Paraíso,hnd,HND
+nic_nueva_segovia,Nueva Segovia,nic,NIC
+nic_chinandega,Chinandega,nic,NIC
+hnd_choluteca,Choluteca,hnd,HND
+nic_madriz,Madriz,nic,NIC
+ecu_esmeraldas,Esmeraldas,ecu,ECU
+col_narino,Nariño,col,COL
+ecu_carchi,Carchi,ecu,ECU
+ecu_sucumbios,Sucumbios,ecu,ECU
+col_putumayo,Putumayo,col,COL
+sur_nickerie,Nickerie,sur,SUR
+sur_marowijne,Marowijne,sur,SUR
+bol_tarija,Tarija,bol,BOL
+pry_boqueron,Boquerón,pry,PRY
+arg_formosa,Formosa,arg,ARG
+pry_presidente_hayes,Presidente Hayes,pry,PRY
+pry_central,Central,pry,PRY
+pry_alto_parana,Alto Paraná,pry,PRY
+arg_misiones,Misiones,arg,ARG
+pry_itapua,Itapúa,pry,PRY
+pry_eembucu,Ñeembucú,pry,PRY
+arg_chaco,Chaco,arg,ARG
+arg_corrientes,Corrientes,arg,ARG
+pry_misiones,Misiones,pry,PRY
+bol_santa_cruz,Santa Cruz,bol,BOL
+bra_mato_grosso_do_sul,Mato Grosso do Sul,bra,BRA
+pry_alto_paraguay,Alto Paraguay,pry,PRY
+pry_concepcion,Concepción,pry,PRY
+pry_amambay,Amambay,pry,PRY
+pry_canindeyu,Canindeyú,pry,PRY
+bra_parana,Paraná,bra,BRA
+bra_santa_catarina,Santa Catarina,bra,BRA
+nld_zeeland,Zeeland,nld,NLD
+bel_east_flanders,East Flanders,bel_flemish,BEL
+nld_noord_brabant,Noord-Brabant,nld,NLD
+bel_antwerp,Antwerp,bel_flemish,BEL
+bel_limburg,Limburg,bel_flemish,BEL
+deu_baden_wurttemberg,Baden-Württemberg,deu,DEU
+che_thurgau,Thurgau,che,CHE
+che_zurich,Zürich,che,CHE
+che_aargau,Aargau,che,CHE
+fra_bas_rhin,Bas-Rhin,fra_grand_est,FRA
+fra_haute_rhin,Haute-Rhin,fra_grand_est,FRA
+che_sankt_gallen,Sankt Gallen,che,CHE
+che_solothurn,Solothurn,che,CHE
+che_jura,Jura,che,CHE
+fra_territoire_de_belfort,Territoire de Belfort,fra_bourgogne_franche_comte,FRA
+fra_doubs,Doubs,fra_bourgogne_franche_comte,FRA
+fra_ain,Ain,fra_auvergne_rhone_alpes,FRA
+che_vaud,Vaud,che,CHE
+fra_jura,Jura,fra_bourgogne_franche_comte,FRA
+che_neuchatel,Neuchâtel,che,CHE
+esp_badajoz,Badajoz,esp_extremadura,ESP
+prt_vora,Évora,prt_alentejo,PRT
+prt_portalegre,Portalegre,prt_alentejo,PRT
+aut_steiermark,Steiermark,aut,AUT
+svn_gornja_radgona,Gornja Radgona,svn_pomurska,SVN
+svn_maribor,Maribor,svn_podravska,SVN
+bih_foca,Foča,bih_repuplika_srpska,BIH
+mne_pluzine,Plužine,mne,MNE
+mne_niksic,Nikšic,mne,MNE
+hrv_sisacko_moslavacka,Sisacko-Moslavacka,hrv,HRV
+bih_banja_luka,Banja Luka,bih_repuplika_srpska,BIH
+hrv_brodsko_posavska,Brodsko-Posavska,hrv,HRV
+bih_una_sana,Una-Sana,bih_federacija_bosna_i_hercegovina,BIH
+hrv_karlovacka,Karlovacka,hrv,HRV
+hrv_zadarska,Zadarska,hrv,HRV
+bih_doboj,Doboj,bih_repuplika_srpska,BIH
+hrv_vukovarsko_srijemska,Vukovarsko-Srijemska,hrv,HRV
+bih_bijeljina,Bijeljina,bih_repuplika_srpska,BIH
+bih_west_bosnia,West Bosnia,bih_federacija_bosna_i_hercegovina,BIH
+hrv_splitsko_dalmatinska,Splitsko-Dalmatinska,hrv,HRV
+bih_west_herzegovina,West Herzegovina,bih_federacija_bosna_i_hercegovina,BIH
+srb_sremski,Sremski,srb,SRB
+srb_macvanski,Macvanski,srb_macvanski,SRB
+bih_vlasenica,Vlasenica,bih_repuplika_srpska,BIH
+srb_juzno_backi,Južno-Backi,srb_juzno_backi,SRB
+svk_bratislavsky,Bratislavský,svk,SVK
+svk_trnavsky,Trnavský,svk,SVK
+svk_trenciansky,Trenciansky,svk,SVK
+cze_zlinsky,Zlínský,cze,CZE
+hun_borsod_abauj_zemplen,Borsod-Abaúj-Zemplén,hun_northern_hungary,HUN
+svk_banskobystricky,Banskobystrický,svk,SVK
+hun_nograd,Nógrád,hun_northern_hungary,HUN
+svk_nitriansky,Nitriansky,svk,SVK
+hun_komarom_esztergom,Komárom-Esztergom,hun_central_transdanubia,HUN
+hun_pest,Pest,hun_central_hungary,HUN
+pol_lubusz,Lubusz,pol,POL
+deu_brandenburg,Brandenburg,deu,DEU
+pol_west_pomeranian,West Pomeranian,pol,POL
+deu_mecklenburg_vorpommern,Mecklenburg-Vorpommern,deu,DEU
+rou_mehedinti,Mehedinti,rou,ROU
+rou_dolj,Dolj,rou,ROU
+bgr_silistra,Silistra,bgr,BGR
+rou_calarasi,Calarasi,rou,ROU
+bgr_ruse,Ruse,bgr,BGR
+rou_teleorman,Teleorman,rou,ROU
+rou_giurgiu,Giurgiu,rou,ROU
+rou_constanta,Constanta,rou,ROU
+bgr_dobrich,Dobrich,bgr,BGR
+bgr_vratsa,Vratsa,bgr,BGR
+rou_olt,Olt,rou,ROU
+bgr_pleven,Pleven,bgr,BGR
+bgr_veliko_tarnovo,Veliko Tarnovo,bgr,BGR
+srb_srednje_banatski,Srednje-Banatski,srb,SRB
+srb_juzno_banatski,Južno-Banatski,srb,SRB
+rou_caras_severin,Caras-Severin,rou,ROU
+srb_branicevski,Branicevski,srb_branicevski,SRB
+grc_anatoliki_makedonia_kai_thraki,Anatoliki Makedonia kai Thraki,grc,GRC
+bgr_kardzhali,Kardzhali,bgr,BGR
+bgr_smolyan,Smolyan,bgr,BGR
+alb_shkoder,Shkodër,alb,ALB
+mne_podgorica,Podgorica,mne,MNE
+rou_botosani,Botosani,rou,ROU
+mda_briceni,Briceni,mda,MDA
+mda_edinet,Edineţ,mda,MDA
+mda_riscani,Rîşcani,mda,MDA
+mda_glodeni,Glodeni,mda,MDA
+mda_falesti,Făleşti,mda,MDA
+rou_iasi,Iasi,rou,ROU
+mda_ungheni,Ungheni,mda,MDA
+mda_nisporeni,Nisporeni,mda,MDA
+mda_hincesti,Hîncesti,mda,MDA
+rou_vaslui,Vaslui,rou,ROU
+mda_leova,Leova,mda,MDA
+mda_cantemir,Cantemir,mda,MDA
+mda_cahul,Cahul,mda,MDA
+rou_galati,Galati,rou,ROU
+ukr_chernivtsi,Chernivtsi,ukr,UKR
+rou_suceava,Suceava,rou,ROU
+rou_maramures,Maramures,rou,ROU
+ukr_ivano_frankivs_k,Ivano-Frankivs'k,ukr,UKR
+ukr_odessa,Odessa,ukr,UKR
+rou_tulcea,Tulcea,rou,ROU
+mda_ocnita,Ocniţa,mda,MDA
+ukr_vinnytsya,Vinnytsya,ukr,UKR
+mda_donduseni,Donduseni,mda,MDA
+mda_soroca,Soroca,mda,MDA
+mda_camenca,Camenca,mda,MDA
+mda_rezina,Rezina,mda,MDA
+mda_grigoriopol,Grigoriopol,mda,MDA
+mda_bender,Bender,mda,MDA
+mda_tefan_voda,Ștefan Vodă,mda,MDA
+mda_causeni,Causeni,mda,MDA
+mda_cimislia,Cimişlia,mda,MDA
+mda_taraclia,Taraclia,mda,MDA
+mda_comrat,Comrat,mda,MDA
+pol_lublin,Lublin,pol,POL
+ukr_l_viv,L'viv,ukr,UKR
+lva_dagdas,Dagdas,lva_latgale,LVA
+lva_kraslavas,Kraslavas,lva_latgale,LVA
+rus_kaliningrad,Kaliningrad,rus_northwestern,RUS
+ltu_taurages,Taurages,ltu,LTU
+rus_smolensk,Smolensk,rus_central,RUS
+blr_mogilev,Mogilev,blr,BLR
+rus_bryansk,Bryansk,rus_central,RUS
+ukr_sumy,Sumy,ukr,UKR
+rus_kursk,Kursk,rus_central,RUS
+rus_belgorod,Belgorod,rus_central,RUS
+ukr_kharkiv,Kharkiv,ukr,UKR
+ukr_luhans_k,Luhans'k,ukr,UKR
+rus_voronezh,Voronezh,rus_central,RUS
+rus_rostov,Rostov,rus_volga,RUS
+ukr_donets_k,Donets'k,ukr,UKR
+irn_east_azarbaijan,East Azarbaijan,irn,IRN
+tur_kars,Kars,tur,TUR
+arm_aragatsotn,Aragatsotn,arm,ARM
+arm_armavir,Armavir,arm,ARM
+irn_ardebil,Ardebil,irn,IRN
+aze_imisli,İmişli,aze_aran_economic_region,AZE
+aze_bil_suvar,Biləsuvar,aze_aran_economic_region,AZE
+aze_c_lilabad,Cəlilabad,aze_lankaran_economic_region,AZE
+aze_yard_ml,Yardımlı,aze_lankaran_economic_region,AZE
+aze_lerik,Lerik,aze_lankaran_economic_region,AZE
+aze_c_bray_l,Cəbrayıl,aze_yukhari_garabakh_economic_region,AZE
+aze_fuzuli,Füzuli,aze_yukhari_garabakh_economic_region,AZE
+aze_beyl_qan,Beyləqan,aze_aran_economic_region,AZE
+irn_gilan,Gilan,irn,IRN
+rus_buryat,Buryat,rus_siberian,RUS
+mng_hovsgol,Hövsgöl,mng,MNG
+rus_tuva,Tuva,rus_siberian,RUS
+mng_bulgan,Bulgan,mng,MNG
+mng_uvs,Uvs,mng,MNG
+mng_selenge,Selenge,mng,MNG
+rus_chita,Chita,rus_siberian,RUS
+mng_dzavhan,Dzavhan,mng,MNG
+mng_hentiy,Hentiy,mng,MNG
+chn_heilongjiang,Heilongjiang,chn_northeast_china,CHN
+rus_amur,Amur,rus_far_eastern,RUS
+rus_yevrey,Yevrey,rus_far_eastern,RUS
+rus_khabarovsk,Khabarovsk,rus_far_eastern,RUS
+rus_primor_ye,Primor'ye,rus_far_eastern,RUS
+chn_jilin,Jilin,chn_northeast_china,CHN
+prk_hamgy_ng_bukto,Hamgyŏng-bukto,prk,PRK
+prk_ras_n,Rasŏn,prk,PRK
+prk_ryanggang,Ryanggang,prk,PRK
+prk_chagang_do,Chagang-do,prk,PRK
+chn_liaoning,Liaoning,chn_northeast_china,CHN
+prk_p_y_ngan_bukto,P'yŏngan-bukto,prk,PRK
+uzb_sirdaryo,Sirdaryo,uzb,UZB
+uzb_jizzakh,Jizzakh,uzb,UZB
+uzb_samarkand,Samarkand,uzb,UZB
+uzb_kashkadarya,Kashkadarya,uzb,UZB
+uzb_surkhandarya,Surkhandarya,uzb,UZB
+tjk_khatlon,Khatlon,tjk_kulyab,TJK
+afg_takhar,Takhar,afg,AFG
+afg_kunduz,Kunduz,afg,AFG
+afg_balkh,Balkh,afg,AFG
+tkm_chardzhou,Chardzhou,tkm,TKM
+afg_jawzjan,Jawzjan,afg,AFG
+afg_faryab,Faryab,afg,AFG
+tkm_mary,Mary,tkm,TKM
+afg_badghis,Badghis,afg,AFG
+afg_hirat,Hirat,afg,AFG
+tkm_ahal,Ahal,tkm,TKM
+syr_hasaka_al_haksa,Hasaka (Al Haksa),syr,SYR
+tur_mardin,Mardin,tur,TUR
+syr_ar_raqqah,Ar Raqqah,syr,SYR
+tur_sanliurfa,Sanliurfa,tur,TUR
+syr_aleppo,Aleppo,syr,SYR
+tur_kilis,Kilis,tur,TUR
+tur_gaziantep,Gaziantep,tur,TUR
+tur_hatay,Hatay,tur,TUR
+syr_idlib,Idlib,syr,SYR
+syr_lattakia,Lattakia,syr,SYR
+irq_as_sulaymaniyah,As-Sulaymaniyah,irq_kurdistan,IRQ
+irn_kordestan,Kordestan,irn,IRN
+irn_kermanshah,Kermanshah,irn,IRN
+irq_diyala,Diyala,irq_iraq,IRQ
+irn_ilam,Ilam,irn,IRN
+irq_wasit,Wasit,irq_iraq,IRQ
+irq_maysan,Maysan,irq_iraq,IRQ
+irn_khuzestan,Khuzestan,irn,IRN
+jor_irbid,Irbid,jor,JOR
+jor_madaba,Madaba,jor,JOR
+jor_karak,Karak,jor,JOR
+jor_tafilah,Tafilah,jor,JOR
+jor_aqaba,Aqaba,jor,JOR
+jor_balqa,Balqa,jor,JOR
+npl_karnali,Karnali,npl_mid_western,NPL
+npl_mahakali,Mahakali,npl_far_western,NPL
+npl_seti,Seti,npl_far_western,NPL
+npl_dhawalagiri,Dhawalagiri,npl_west,NPL
+npl_gandaki,Gandaki,npl_west,NPL
+npl_bagmati,Bagmati,npl_central,NPL
+npl_janakpur,Janakpur,npl_central,NPL
+npl_sagarmatha,Sagarmatha,npl_east,NPL
+npl_bhojpur,Bhojpur,npl_east,NPL
+npl_mechi,Mechi,npl_east,NPL
+mmr_kachin,Kachin,mmr,MMR
+mmr_sagaing,Sagaing,mmr,MMR
+ind_nagaland,Nagaland,ind_northeast,IND
+ind_manipur,Manipur,ind_northeast,IND
+ind_mizoram,Mizoram,ind_northeast,IND
+tha_chiang_rai,Chiang Rai,tha_northern,THA
+mmr_shan,Shan,mmr,MMR
+tha_chiang_mai,Chiang Mai,tha_northern,THA
+tha_mae_hong_son,Mae Hong Son,tha_northern,THA
+mmr_kayah,Kayah,mmr,MMR
+mmr_kayin,Kayin,mmr,MMR
+tha_tak,Tak,tha_western,THA
+tha_kanchanaburi,Kanchanaburi,tha_western,THA
+mmr_mon,Mon,mmr,MMR
+mmr_tanintharyi,Tanintharyi,mmr,MMR
+tha_prachuap_khiri_khan,Prachuap Khiri Khan,tha_western,THA
+tha_phetchaburi,Phetchaburi,tha_western,THA
+tha_ratchaburi,Ratchaburi,tha_western,THA
+tha_chumphon,Chumphon,tha_southern,THA
+tha_ranong,Ranong,tha_southern,THA
+lao_bokeo,Bokeo,lao,LAO
+lao_xaignabouri,Xaignabouri,lao,LAO
+tha_phayao,Phayao,tha_northern,THA
+tha_nan,Nan,tha_northern,THA
+tha_uttaradit,Uttaradit,tha_northern,THA
+tha_phitsanulok,Phitsanulok,tha_central,THA
+tha_loei,Loei,tha_northeastern,THA
+tha_bueng_kan,Bueng Kan,tha_northeastern,THA
+lao_bolikhamxai,Bolikhamxai,lao,LAO
+tha_nong_khai,Nong Khai,tha_northeastern,THA
+tha_nakhon_phanom,Nakhon Phanom,tha_northeastern,THA
+lao_khammouan,Khammouan,lao_northeastern,LAO
+lao_savannakhet,Savannakhét,lao,LAO
+tha_mukdahan,Mukdahan,tha_northeastern,THA
+tha_amnat_charoen,Amnat Charoen,tha_northeastern,THA
+lao_saravan,Saravan,lao,LAO
+lao_vientiane_prefecture,Vientiane [prefecture],lao,LAO
+lao_vientiane,Vientiane,lao,LAO
+lao_champasak,Champasak,lao,LAO
+vnm_i_n_bien,Điện Biên,vnm_tay_b_c,VNM
+lao_louangphrabang,Louangphrabang,lao,LAO
+lao_houaphan,Houaphan,lao,LAO
+vnm_son_la,Son La,vnm_tay_b_c,VNM
+vnm_thanh_hoa,Thanh Hóa,vnm_b_c_trung_b,VNM
+vnm_ngh_an,Nghệ An,vnm_b_c_trung_b,VNM
+lao_xiangkhoang,Xiangkhoang,lao,LAO
+vnm_ha_tinh,Ha Tinh,vnm_b_c_trung_b,VNM
+vnm_qu_ng_binh,Quảng Bình,vnm_b_c_trung_b,VNM
+vnm_qu_ng_tr,Quảng Trị,vnm_b_c_trung_b,VNM
+vnm_th_a_thien_hu,Thừa Thiên - Huế,vnm_b_c_trung_b,VNM
+lao_xekong,Xékong,lao,LAO
+vnm_quang_nam,Quàng Nam,vnm,VNM
+lao_attapu,Attapu,lao,LAO
+zaf_kwazulu_natal,KwaZulu-Natal,zaf,ZAF
+lso_mokhotlong,Mokhotlong,lso,LSO
+zaf_free_state,Free State,zaf,ZAF
+lso_butha_buthe,Butha-Buthe,lso,LSO
+lso_leribe,Leribe,lso,LSO
+zaf_eastern_cape,Eastern Cape,zaf,ZAF
+lso_qacha_s_nek,Qacha's Nek,lso,LSO
+lso_thaba_tseka,Thaba-Tseka,lso,LSO
+lso_berea,Berea,lso,LSO
+lso_maseru,Maseru,lso,LSO
+lso_mafeteng,Mafeteng,lso,LSO
+lso_mohale_s_hoek,Mohale's Hoek,lso,LSO
+lso_quthing,Quthing,lso,LSO
+zaf_limpopo,Limpopo,zaf,ZAF
+bwa_kgatleng,Kgatleng,bwa,BWA
+zaf_north_west,North West,zaf,ZAF
+bwa_south_east,South-East,bwa,BWA
+bwa_southern,Southern,bwa,BWA
+bwa_kgalagadi,Kgalagadi,bwa,BWA
+zwe_masvingo,Masvingo,zwe,ZWE
+zmb_lusaka,Lusaka,zmb,ZMB
+zwe_mashonaland_west,Mashonaland West,zwe,ZWE
+zwe_mashonaland_central,Mashonaland Central,zwe,ZWE
+zmb_southern,Southern,zmb,ZMB
+caf_kemo,Kémo,caf,CAF
+caf_ouaka,Ouaka,caf,CAF
+caf_basse_kotto,Basse-Kotto,caf,CAF
+caf_mbomou,Mbomou,caf,CAF
+caf_ombella_m_poko,Ombella-M'Poko,caf,CAF
+caf_lobaye,Lobaye,caf,CAF
+tza_kagera,Kagera,tza,TZA
+bdi_cankuzo,Cankuzo,bdi,BDI
+bdi_ruyigi,Ruyigi,bdi,BDI
+bdi_rutana,Rutana,bdi,BDI
+bdi_makamba,Makamba,bdi,BDI
+bdi_bubanza,Bubanza,bdi,BDI
+bdi_bujumbura_rural,Bujumbura Rural,bdi,BDI
+bdi_bururi,Bururi,bdi,BDI
+cod_nord_kivu,Nord-Kivu,cod,COD
+eth_amhara,Amhara,eth,ETH
+sdn_gedarif,Gedarif,sdn_kassala,SDN
+eth_tigray,Tigray,eth,ETH
+eth_benshangul_gumaz,Benshangul-Gumaz,eth,ETH
+sdn_blue_nile,Blue Nile,sdn_blue_nile,SDN
+sdn_sennar,Sennar,sdn_blue_nile,SDN
+eth_gambela_peoples,Gambela Peoples,eth,ETH
+sds_upper_nile,Upper Nile,sds_upper_nile,SDS
+eth_oromiya,Oromiya,eth,ETH
+sds_jonglei,Jonglei,sds_upper_nile,SDS
+tcd_sila,Sila,tcd,TCD
+tcd_salamat,Salamat,tcd,TCD
+caf_bamingui_bangoran,Bamingui-Bangoran,caf,CAF
+tcd_moyen_chari,Moyen-Chari,tcd,TCD
+caf_ouham,Ouham,caf,CAF
+tcd_mandoul,Mandoul,tcd,TCD
+tcd_logone_oriental,Logone Oriental,tcd,TCD
+caf_ouham_pende,Ouham-Pendé,caf,CAF
+cmr_sud,Sud,cmr,CMR
+gab_wouleu_ntem,Wouleu-Ntem,gab,GAB
+cog_sangha,Sangha,cog,COG
+gab_ogooue_ivindo,Ogooué-Ivindo,gab,GAB
+cog_cuvette_ouest,Cuvette-Ouest,cog,COG
+gab_haut_ogooue,Haut-Ogooué,gab,GAB
+gab_ogooue_lolo,Ogooué-Lolo,gab,GAB
+gab_ngounie,Ngounié,gab,GAB
+cog_lekoumou,Lékoumou,cog,COG
+gab_nyanga,Nyanga,gab,GAB
+tcd_hadjer_lamis,Hadjer-Lamis,tcd,TCD
+cmr_extreme_nord,Extrême-Nord,cmr,CMR
+tcd_chari_baguirmi,Chari-Baguirmi,tcd,TCD
+tcd_mayo_kebbi_est,Mayo-Kebbi Est,tcd,TCD
+tcd_mayo_kebbi_ouest,Mayo-Kebbi Ouest,tcd,TCD
+cmr_nord,Nord,cmr,CMR
+nga_adamawa,Adamawa,nga,NGA
+cmr_adamaoua,Adamaoua,cmr,CMR
+nga_taraba,Taraba,nga,NGA
+cmr_nord_ouest,Nord-Ouest,cmr,CMR
+cmr_sud_ouest,Sud-Ouest,cmr,CMR
+nga_benue,Benue,nga,NGA
+nga_cross_river,Cross River,nga,NGA
+nga_sokoto,Sokoto,nga,NGA
+ner_tahoua,Tahoua,ner,NER
+ner_dosso,Dosso,ner,NER
+ner_diffa,Diffa,ner,NER
+ner_maradi,Maradi,ner,NER
+nga_zamfara,Zamfara,nga,NGA
+nga_yobe,Yobe,nga,NGA
+ner_zinder,Zinder,ner,NER
+nga_katsina,Katsina,nga,NGA
+nga_jigawa,Jigawa,nga,NGA
+ner_tillaberi,Tillabéri,ner,NER
+bfa_tapoa,Tapoa,bfa_est,BFA
+ben_atakora,Atakora,ben,BEN
+bfa_kompienga,Kompienga,bfa_est,BFA
+tgo_savanes,Savanes,tgo,TGO
+gha_upper_east,Upper East,gha,GHA
+gha_northern,Northern,gha,GHA
+tgo_kara,Kara,tgo,TGO
+tgo_centre,Centre,tgo,TGO
+tgo_plateaux,Plateaux,tgo,TGO
+gha_volta,Volta,gha,GHA
+tgo_maritime,Maritime,tgo,TGO
+civ_zanzan,Zanzan,civ,CIV
+gha_brong_ahafo,Brong Ahafo,gha,GHA
+civ_comoe,Comoe,civ,CIV
+gha_western,Western,gha,GHA
+civ_sud_comoe,Sud-Comoé,civ,CIV
+bfa_leraba,Léraba,bfa_cascades,BFA
+civ_savanes,Savanes,civ,CIV
+bfa_komoe,Komoé,bfa_cascades,BFA
+bfa_poni,Poni,bfa_sud_ouest,BFA
+bfa_noumbiel,Noumbiel,bfa_sud_ouest,BFA
+bfa_oudalan,Oudalan,bfa_sahel,BFA
+mli_gao,Gao,mli,MLI
+bfa_soum,Soum,bfa_sahel,BFA
+mli_mopti,Mopti,mli,MLI
+bfa_loroum,Loroum,bfa_nord,BFA
+bfa_yatenga,Yatenga,bfa_nord,BFA
+bfa_sourou,Sourou,bfa_boucle_du_mouhoun,BFA
+bfa_kossi,Kossi,bfa_boucle_du_mouhoun,BFA
+mli_segou,Ségou,mli,MLI
+bfa_banwa,Banwa,bfa_boucle_du_mouhoun,BFA
+mli_sikasso,Sikasso,mli,MLI
+bfa_houet,Houet,bfa_hauts_bassins,BFA
+bfa_kenedougou,Kénédougou,bfa_hauts_bassins,BFA
+lbr_nimba,Nimba,lbr,LBR
+civ_cavally,Cavally,civ,CIV
+lbr_grand_gedeh,Grand Gedeh,lbr,LBR
+civ_bas_sassandra,Bas-Sassandra,civ,CIV
+lbr_river_gee,River Gee,lbr,LBR
+lbr_maryland,Maryland,lbr,LBR
+gin_macenta,Macenta,gin_nzerekore,GIN
+gin_yomou,Yomou,gin_nzerekore,GIN
+lbr_bong,Bong,lbr,LBR
+gin_nzerekore,Nzérékoré,gin_nzerekore,GIN
+gin_gaoual,Gaoual,gin_boke,GIN
+gnb_gabu,Gabú,gnb_leste,GNB
+gin_boke,Boke,gin_boke,GIN
+gnb_tombali,Tombali,gnb_sul,GNB
+gin_siguiri,Siguiri,gin_kankan,GIN
+mli_koulikoro,Koulikoro,mli,MLI
+gin_koubia,Koubia,gin_labe,GIN
+gin_tougue,Tougué,gin_labe,GIN
+gin_dinguiraye,Dinguiraye,gin_faranah,GIN
+khm_st_ng_treng,Stœng Trêng,khm,KHM
+vnm_ha_giang,Hà Giang,vnm_ong_b_c,VNM
+chn_guangxi,Guangxi,chn_south_central_china,CHN
+vnm_cao_b_ng,Cao Bằng,vnm_ong_b_c,VNM
+vnm_lao_cai,Lào Cai,vnm_ong_b_c,VNM
+vnm_lai_chau,Lai Chau,vnm_ong_b_c,VNM
+vnm_l_ng_s_n,Lạng Sơn,vnm_ong_b_c,VNM
+vnm_qu_ng_ninh,Quảng Ninh,vnm_ong_b_c,VNM
+brn_tutong,Tutong,brn,BRN
+brn_belait,Belait,brn,BRN
+ind_tripura,Tripura,ind_northeast,IND
+bgd_sylhet,Sylhet,bgd,BGD
+ind_meghalaya,Meghalaya,ind_northeast,IND
+bgd_dhaka,Dhaka,bgd,BGD
+bgd_rangpur,Rangpur,bgd,BGD
+bgd_rajshahi,Rajshahi,bgd,BGD
+bgd_khulna,Khulna,bgd,BGD
+moz_cabo_delgado,Cabo Delgado,moz,MOZ
+tza_mtwara,Mtwara,tza,TZA
+moz_niassa,Niassa,moz,MOZ
+esp_cadiz,Cádiz,esp_andalucia,ESP
+usa_washington,Washington,usa_west,USA
+can_british_columbia,British Columbia,can_western_canada,CAN
+usa_idaho,Idaho,usa_west,USA
+usa_montana,Montana,usa_west,USA
+can_alberta,Alberta,can_western_canada,CAN
+can_saskatchewan,Saskatchewan,can_western_canada,CAN
+usa_north_dakota,North Dakota,usa_midwest,USA
+can_manitoba,Manitoba,can_western_canada,CAN
+usa_minnesota,Minnesota,usa_midwest,USA
+can_ontario,Ontario,can_eastern_canada,CAN
+usa_michigan,Michigan,usa_midwest,USA
+usa_ohio,Ohio,usa_midwest,USA
+usa_pennsylvania,Pennsylvania,usa_northeast,USA
+usa_new_york,New York,usa_northeast,USA
+can_quebec,Québec,can_eastern_canada,CAN
+usa_vermont,Vermont,usa_northeast,USA
+usa_new_hampshire,New Hampshire,usa_northeast,USA
+usa_maine,Maine,usa_northeast,USA
+can_new_brunswick,New Brunswick,can_eastern_canada,CAN
+usa_arizona,Arizona,usa_west,USA
+mex_sonora,Sonora,mex,MEX
+mex_baja_california,Baja California,mex,MEX
+usa_california,California,usa_west,USA
+usa_new_mexico,New Mexico,usa_west,USA
+mex_chihuahua,Chihuahua,mex,MEX
+usa_texas,Texas,usa_south,USA
+mex_coahuila,Coahuila,mex,MEX
+mex_tamaulipas,Tamaulipas,mex,MEX
+mex_nuevo_leon,Nuevo León,mex,MEX
+blz_cayo,Cayo,blz,BLZ
+gtm_peten,Petén,gtm,GTM
+blz_orange_walk,Orange Walk,blz,BLZ
+blz_corozal,Corozal,blz,BLZ
+mex_quintana_roo,Quintana Roo,mex,MEX
+mex_campeche,Campeche,mex,MEX
+mex_tabasco,Tabasco,mex,MEX
+mex_chiapas,Chiapas,mex,MEX
+gtm_san_marcos,San Marcos,gtm,GTM
+gtm_huehuetenango,Huehuetenango,gtm,GTM
+gtm_quiche,Quiché,gtm,GTM
+gtm_alta_verapaz,Alta Verapaz,gtm,GTM
+cri_guanacaste,Guanacaste,cri,CRI
+nic_rivas,Rivas,nic,NIC
+gtm_izabal,Izabal,gtm,GTM
+hnd_cortes,Cortés,hnd,HND
+hnd_santa_barbara,Santa Bárbara,hnd,HND
+hnd_copan,Copán,hnd,HND
+gtm_zacapa,Zacapa,gtm,GTM
+pan_bocas_del_toro,Bocas del Toro,pan,PAN
+cri_limon,Limón,cri,CRI
+cri_puntarenas,Puntarenas,cri,CRI
+pan_chiriqui,Chiriquí,pan,PAN
+pan_kuna_yala,Kuna Yala,pan,PAN
+col_choco,Chocó,col,COL
+pan_embera,Emberá,pan,PAN
+pan_darien,Darién,pan,PAN
+guy_barima_waini,Barima-Waini,guy,GUY
+ven_delta_amacuro,Delta Amacuro,ven,VEN
+ven_bolivar,Bolívar,ven,VEN
+bra_amazonas,Amazonas,bra,BRA
+col_guainia,Guainía,col,COL
+col_vaupes,Vaupés,col,COL
+col_amazonas,Amazonas,col,COL
+per_loreto,Loreto,per,PER
+ecu_orellana,Orellana,ecu,ECU
+ecu_pastaza,Pastaza,ecu,ECU
+ecu_morona_santiago,Morona Santiago,ecu,ECU
+per_amazonas,Amazonas,per,PER
+ecu_zamora_chinchipe,Zamora Chinchipe,ecu,ECU
+per_cajamarca,Cajamarca,per,PER
+ecu_loja,Loja,ecu,ECU
+per_tumbes,Tumbes,per,PER
+ecu_el_oro,El Oro,ecu,ECU
+per_piura,Piura,per,PER
+ven_amazonas,Amazonas,ven,VEN
+bol_chuquisaca,Chuquisaca,bol,BOL
+per_ucayali,Ucayali,per,PER
+bol_pando,Pando,bol,BOL
+bra_rondonia,Rondônia,bra,BRA
+bol_el_beni,El Beni,bol,BOL
+bra_mato_grosso,Mato Grosso,bra,BRA
+per_puno,Puno,per,PER
+arg_catamarca,Catamarca,arg,ARG
+chl_atacama,Atacama,chl,CHL
+arg_la_rioja,La Rioja,arg,ARG
+arg_san_juan,San Juan,arg,ARG
+chl_coquimbo,Coquimbo,chl,CHL
+arg_mendoza,Mendoza,arg,ARG
+chl_region_metropolitana_de_santiago,Región Metropolitana de Santiago,chl,CHL
+chl_valparaiso,Valparaíso,chl,CHL
+chl_maule,Maule,chl,CHL
+chl_libertador_general_bernardo_o_higgins,Libertador General Bernardo O'Higgins,chl,CHL
+arg_neuquen,Neuquén,arg,ARG
+chl_uble,Ñuble,chl,CHL
+chl_la_araucania,La Araucanía,chl,CHL
+chl_bio_bio,Bío-Bío,chl,CHL
+chl_los_rios,Los Ríos,chl,CHL
+arg_chubut,Chubut,arg,ARG
+chl_los_lagos,Los Lagos,chl,CHL
+arg_rio_negro,Río Negro,arg,ARG
+chl_aisen_del_general_carlos_ibanez_del_campo,Aisén del General Carlos Ibáñez del Campo,chl,CHL
+arg_santa_cruz,Santa Cruz,arg,ARG
+chl_magallanes_y_antartica_chilena,Magallanes y Antártica Chilena,chl,CHL
+arg_tierra_del_fuego,Tierra del Fuego,arg,ARG
+ven_zulia,Zulia,ven,VEN
+col_la_guajira,La Guajira,col,COL
+col_cesar,Cesar,col,COL
+col_norte_de_santander,Norte de Santander,col,COL
+ven_tachira,Táchira,ven,VEN
+ven_apure,Apure,ven,VEN
+col_arauca,Arauca,col,COL
+col_boyaca,Boyacá,col,COL
+col_vichada,Vichada,col,COL
+pol_pomeranian,Pomeranian,pol,POL
+idn_papua,Papua,idn,IDN
+png_sandaun,Sandaun,png,PNG
+png_western,Western,png,PNG
+tkm_balkan,Balkan,tkm,TKM
+kaz_mangghystau,Mangghystau,kaz,KAZ
+kaz_qyzylorda,Qyzylorda,kaz,KAZ
+uzb_karakalpakstan,Karakalpakstan,uzb,UZB
+kaz_aqtobe,Aqtöbe,kaz,KAZ
+uzb_navoi,Navoi,uzb,UZB
+tkm_tashauz,Tashauz,tkm,TKM
+uzb_khorezm,Khorezm,uzb,UZB
+uzb_bukhoro,Bukhoro,uzb,UZB
+irn_north_khorasan,North Khorasan,irn,IRN
+irn_golestan,Golestan,irn,IRN
+irn_razavi_khorasan,Razavi Khorasan,irn,IRN
+irn_south_khorasan,South Khorasan,irn,IRN
+afg_nimroz,Nimroz,afg,AFG
+irn_sistan_and_baluchestan,Sistan and Baluchestan,irn,IRN
+afg_farah,Farah,afg,AFG
+pak_k_p,K.P.,pak,PAK
+pak_f_a_t_a,F.A.T.A.,pak,PAK
+afg_kunar,Kunar,afg,AFG
+afg_nuristan,Nuristan,afg,AFG
+afg_nangarhar,Nangarhar,afg,AFG
+afg_khost,Khost,afg,AFG
+afg_paktya,Paktya,afg,AFG
+pak_baluchistan,Baluchistan,pak,PAK
+afg_paktika,Paktika,afg,AFG
+afg_zabul,Zabul,afg,AFG
+afg_kandahar,Kandahar,afg,AFG
+afg_hilmand,Hilmand,afg,AFG
+kaz_north_kazakhstan,North Kazakhstan,kaz,KAZ
+rus_tyumen,Tyumen',rus_urals,RUS
+rus_kurgan,Kurgan,rus_urals,RUS
+rus_omsk,Omsk,rus_siberian,RUS
+kaz_qostanay,Qostanay,kaz,KAZ
+kaz_pavlodar,Pavlodar,kaz,KAZ
+rus_novosibirsk,Novosibirsk,rus_siberian,RUS
+rus_chelyabinsk,Chelyabinsk,rus_urals,RUS
+rus_altay,Altay,rus_siberian,RUS
+rus_orenburg,Orenburg,rus_volga,RUS
+kaz_west_kazakhstan,West Kazakhstan,kaz,KAZ
+rus_saratov,Saratov,rus_volga,RUS
+rus_astrakhan,Astrakhan',rus_volga,RUS
+rus_volgograd,Volgograd,rus_volga,RUS
+kaz_atyrau,Atyrau,kaz,KAZ
+jor_mafraq,Mafraq,jor,JOR
+syr_as_suwayda,As Suwayda',syr,SYR
+syr_dar_a,Dar`a,syr,SYR
+egy_shamal_sina,Shamal Sina',egy,EGY
+sau_al_hudud_ash_shamaliyah,Al Hudud ash Shamaliyah,sau,SAU
+irq_al_anbar,Al-Anbar,irq_iraq,IRQ
+irq_an_najaf,An-Najaf,irq_iraq,IRQ
+sau_al_jawf,Al Jawf,sau,SAU
+jor_ma_an,Ma`an,jor,JOR
+jor_amman,Amman,jor,JOR
+jor_zarqa,Zarqa,jor,JOR
+kwt_al_ahmadi,Al Ahmadi,kwt,KWT
+irq_ninawa,Ninawa,irq_iraq,IRQ
+syr_dayr_az_zawr,Dayr Az Zawr,syr,SYR
+yem_hadramawt,Hadramawt,yem,YEM
+omn_dhofar,Dhofar,omn,OMN
+yem_al_mahrah,Al Mahrah,yem,YEM
+omn_al_wusta,Al Wusta,omn,OMN
+sau_najran,Najran,sau,SAU
+yem_sa_dah,Sa`dah,yem,YEM
+sau_asir,`Asir,sau,SAU
+yem_hajjah,Hajjah,yem,YEM
+sau_jizan,Jizan,sau,SAU
+yem_al_jawf,Al Jawf,yem,YEM
+lby_al_kufrah,Al Kufrah,lby,LBY
+tcd_ennedi,Ennedi,tcd,TCD
+tcd_borkou,Borkou,tcd,TCD
+lby_murzuq,Murzuq,lby,LBY
+tcd_tibesti,Tibesti,tcd,TCD
+ner_agadez,Agadez,ner,NER
+dza_tamanghasset,Tamanghasset,dza,DZA
+mrt_tiris_zemmour,Tiris Zemmour,mrt,MRT
+dza_tindouf,Tindouf,dza,DZA
+tcd_kanem,Kanem,tcd,TCD
+sdn_northern,Northern,sdn_northern,SDN
+egy_aswan,Aswan,egy,EGY
+egy_al_bahr_al_ahmar,Al Bahr al Ahmar,egy,EGY
+sdn_river_nile,River Nile,sdn_northern,SDN
+ken_eastern,Eastern,ken,KEN
+ken_north_eastern,North-Eastern,ken,KEN
+dza_bechar,Béchar,dza,DZA
+mar_meknes_tafilalet,Meknès - Tafilalet,mar,MAR
+mar_souss_massa_draa,Souss - Massa - Draâ,mar,MAR
+mrt_dakhlet_nouadhibou,Dakhlet Nouadhibou,mrt,MRT
+mrt_adrar,Adrar,mrt,MRT
+tun_jendouba,Jendouba,tun,TUN
+dza_el_tarf,El Tarf,dza,DZA
+tun_kebili,Kebili,tun,TUN
+dza_el_oued,El Oued,dza,DZA
+tun_tozeur,Tozeur,tun,TUN
+dza_tebessa,Tébessa,dza,DZA
+tun_gafsa,Gafsa,tun,TUN
+tun_kasserine,Kassérine,tun,TUN
+tun_le_kef,Le Kef,tun,TUN
+dza_souk_ahras,Souk Ahras,dza,DZA
+dza_ouargla,Ouargla,dza,DZA
+mli_kidal,Kidal,mli,MLI
+sdn_north_darfur,North Darfur,sdn_darfur,SDN
+sdn_western_darfur,Western Darfur,sdn_darfur,SDN
+tcd_ouaddai,Ouaddaï,tcd,TCD
+tcd_wadi_fira,Wadi Fira,tcd,TCD
+lby_al_butnan,Al Butnan,lby,LBY
+egy_matruh,Matruh,egy,EGY
+lby_ajdabiya,Ajdabiya,lby,LBY
+egy_al_wadi_at_jadid,Al Wadi at Jadid,egy,EGY
+gnb_bafata,Bafatá,gnb_leste,GNB
+gnb_oio,Oio,gnb_norte,GNB
+sen_sedhiou,Sédhiou,sen,SEN
+gnb_cacheu,Cacheu,gnb_norte,GNB
+sen_ziguinchor,Ziguinchor,sen,SEN
+som_jubbada_hoose,Jubbada Hoose,som,SOM
+ken_coast,Coast,ken,KEN
+tza_mara,Mara,tza,TZA
+ken_nyanza,Nyanza,ken,KEN
+tza_arusha,Arusha,tza,TZA
+tza_kilimanjaro,Kilimanjaro,tza,TZA
+tza_tanga,Tanga,tza,TZA
+uga_rakai,Rakai,uga_central,UGA
+uga_kalangala,Kalangala,uga_central,UGA
+uga_buvuma,Buvuma,uga_central,UGA
+uga_mayuge,Mayuge,uga_eastern,UGA
+uga_namayingo,Namayingo,uga_eastern,UGA
+gnq_litoral,Litoral,gnq,GNQ
+gnq_kie_ntem,Kié-Ntem,gnq,GNQ
+gnq_centro_sur,Centro Sur,gnq,GNQ
+gnq_wele_nzas,Wele-Nzás,gnq,GNQ
+gab_estuaire,Estuaire,gab,GAB
+mrt_brakna,Brakna,mrt,MRT
+sen_saint_louis,Saint-Louis,sen,SEN
+mrt_trarza,Trarza,mrt,MRT
+mrt_gorgol,Gorgol,mrt,MRT
+sen_matam,Matam,sen,SEN
+mrt_guidimaka,Guidimaka,mrt,MRT
+mrt_hodh_ech_chargui,Hodh ech Chargui,mrt,MRT
+mrt_hodh_el_gharbi,Hodh el Gharbi,mrt,MRT
+mrt_assaba,Assaba,mrt,MRT
+zmb_western,Western,zmb,ZMB
+ago_cuando_cubango,Cuando Cubango,ago,AGO
+ago_moxico,Moxico,ago,AGO
+zmb_north_western,North-Western,zmb,ZMB
+ago_namibe,Namibe,ago,AGO
+nam_kunene,Kunene,nam,NAM
+ago_cunene,Cunene,ago,AGO
+nam_omusati,Omusati,nam,NAM
+nam_ohangwena,Ohangwena,nam,NAM
+nam_kavango,Kavango,nam,NAM
+nam_caprivi,Caprivi,nam,NAM
+moz_tete,Tete,moz,MOZ
+zwe_mashonaland_east,Mashonaland East,zwe,ZWE
+moz_manica,Manica,moz,MOZ
+zwe_manicaland,Manicaland,zwe,ZWE
+moz_gaza,Gaza,moz,MOZ
+ago_zaire,Zaire,ago,AGO
+ago_uige,Uíge,ago,AGO
+cod_kasai_occidental,Kasaï-Occidental,cod,COD
+ago_lunda_norte,Lunda Norte,ago,AGO
+ago_malanje,Malanje,ago,AGO
+ago_lunda_sul,Lunda Sul,ago,AGO
+nam_hardap,Hardap,nam,NAM
+nam_otjozondjupa,Otjozondjupa,nam,NAM
+nam_omaheke,Omaheke,nam,NAM
+bwa_ghanzi,Ghanzi,bwa,BWA
+gmb_central_river,Central River,gmb,GMB
+sen_kaffrine,Kaffrine,sen,SEN
+gmb_north_bank,North Bank,gmb,GMB
+sen_kaolack,Kaolack,sen,SEN
+gmb_upper_river,Upper River,gmb,GMB
+gmb_lower_river,Lower River,gmb,GMB
+sen_fatick,Fatick,sen,SEN
+gmb_west_coast,West Coast,gmb,GMB
+dza_illizi,Illizi,dza,DZA
+lby_ash_shati,Ash Shati',lby,LBY
+lby_ghat,Ghat,lby,LBY
+bfa_seno,Séno,bfa_sahel,BFA
+bfa_yagha,Yagha,bfa_sahel,BFA
+bfa_komondjari,Komondjari,bfa_est,BFA
+caf_sangha_mbaere,Sangha-Mbaéré,caf,CAF
+cmr_est,Est,cmr,CMR
+caf_nana_mambere,Nana-Mambéré,caf,CAF
+caf_mambere_kadei,Mambéré-Kadéï,caf,CAF
+uga_kaabong,Kaabong,uga_northern,UGA
+uga_kitgum,Kitgum,uga_northern,UGA
+uga_lamwo,Lamwo,uga_northern,UGA
+uga_amuru,Amuru,uga_northern,UGA
+uga_adjumani,Adjumani,uga_northern,UGA
+uga_moyo,Moyo,uga_northern,UGA
+uga_yumbe,Yumbe,uga_northern,UGA
+zaf_mpumalanga,Mpumalanga,zaf,ZAF
+swz_hhohho,Hhohho,swz,SWZ
+swz_manzini,Manzini,swz,SWZ
+swz_shiselweni,Shiselweni,swz,SWZ
+zmb_luapula,Luapula,zmb,ZMB
+zmb_copperbelt,Copperbelt,zmb,ZMB
+zmb_central,Central,zmb,ZMB
+bfa_koulpelogo,Koulpélogo,bfa_centre_est,BFA
+bfa_boulgou,Boulgou,bfa_centre_est,BFA
+ben_donga,Donga,ben,BEN
+ben_zou,Zou,ben,BEN
+ben_kouffo,Kouffo,ben,BEN
+ben_mono,Mono,ben,BEN
+bfa_nahouri,Nahouri,bfa_centre_sud,BFA
+bfa_sissili,Sissili,bfa_centre_ouest,BFA
+gha_upper_west,Upper West,gha,GHA
+bfa_ioba,Ioba,bfa_sud_ouest,BFA
+mwi_nkhotakota,Nkhotakota,mwi_central,MWI
+mwi_salima,Salima,mwi_central,MWI
+mwi_mangochi,Mangochi,mwi_southern,MWI
+mwi_machinga,Machinga,mwi,MWI
+mwi_dedza,Dedza,mwi_central,MWI
+mwi_lilongwe,Lilongwe,mwi_central,MWI
+mwi_nsanje,Nsanje,mwi_southern,MWI
+mwi_chikwawa,Chikwawa,mwi_southern,MWI
+mwi_neno,Neno,mwi_southern,MWI
+mwi_ntcheu,Ntcheu,mwi_central,MWI
+mwi_zomba,Zomba,mwi_southern,MWI
+moz_zambezia,Zambezia,moz,MOZ
+mwi_phalombe,Phalombe,mwi_southern,MWI
+mwi_mulanje,Mulanje,mwi_southern,MWI
+mwi_thyolo,Thyolo,mwi_southern,MWI
+uga_moroto,Moroto,uga_northern,UGA
+ken_western,Western,ken,KEN
+uga_amudat,Amudat,uga_northern,UGA
+uga_tororo,Tororo,uga_eastern,UGA
+uga_arua,Arua,uga_northern,UGA
+uga_zombo,Zombo,uga_northern,UGA
+uga_nebbi,Nebbi,uga_northern,UGA
+uga_buliisa,Buliisa,uga_western,UGA
+uga_hoima,Hoima,uga_western,UGA
+uga_ntoroko,Ntoroko,uga_western,UGA
+uga_bundibugyo,Bundibugyo,uga_western,UGA
+uga_kabarole,Kabarole,uga_western,UGA
+uga_kasese,Kasese,uga_western,UGA
+uga_rubirizi,Rubirizi,uga_western,UGA
+uga_rukungiri,Rukungiri,uga_western,UGA
+uga_kanungu,Kanungu,uga_western,UGA
+eri_debub,Debub,eri,ERI
+sdn_red_sea,Red Sea,sdn_kassala,SDN
+eri_semenawi_keyih_bahri,Semenawi Keyih Bahri,eri,ERI
+eri_gash_barka,Gash Barka,eri,ERI
+sdn_kassala,Kassala,sdn_kassala,SDN
+eri_maekel,Maekel,eri,ERI
+est_ida_viru,Ida-Viru,est,EST
+est_polva,Põlva,est,EST
+est_tartu,Tartu,est,EST
+est_jogeva,Jõgeva,est,EST
+pak_punjab,Punjab,pak,PAK
+ind_punjab,Punjab,ind_north,IND
+ind_rajasthan,Rajasthan,ind_central,IND
+pak_sind,Sind,pak,PAK
+ind_gujarat,Gujarat,ind_west,IND
+usa_alaska,Alaska,usa_west,USA
+can_yukon,Yukon,can_northern_canada,CAN
+sdn_white_nile,White Nile,sdn_blue_nile,SDN
+sdn_south_kordufan,South Kordufan,sdn_kordofan,SDN
+sds_unity,Unity,sds_upper_nile,SDS
+chn_guangdong,Guangdong,chn_south_central_china,CHN
+sds_northern_bahr_el_ghazal,Northern Bahr el Ghazal,sds_bahr_al_ghazal,SDS
+sdn_eastern_darfur,Eastern Darfur,sdn_darfur,SDN
+dza_naama,Naâma,dza,DZA
+dza_tlemcen,Tlemcen,dza,DZA
+ind_himachal_pradesh,Himachal Pradesh,ind_north,IND
+cyn_northern_cyprus,Northern Cyprus,cyn,CYN
+cyp_nicosia,Nicosia,cyp,CYP
+kas_kashmir,Kashmir,kas,KAS
+kab_baykonur_lease_in_qyzylorda,Baykonur lease in Qyzylorda,kab,KAB
+cyp_limassol,Limassol,cyp,CYP
+blz_toledo,Toledo,blz,BLZ
+btn_thimphu,Thimphu,btn_western,BTN
+btn_paro,Paro,btn_western,BTN
+btn_gasa,Gasa,btn_central,BTN
+ind_jammu_and_kashmir,Jammu and Kashmir,ind_north,IND
+rus_crimea,Crimea,rus_volga,RUS
+ukr_kherson,Kherson,ukr,UKR
+ind_bihar,Bihar,ind_east,IND
+npl_narayani,Narayani,npl_central,NPL
+npl_lumbini,Lumbini,npl_west,NPL
+ind_uttar_pradesh,Uttar Pradesh,ind_central,IND
+npl_rapti,Rapti,npl_mid_western,NPL
+npl_bheri,Bheri,npl_mid_western,NPL
+ury_salto,Salto,ury,URY
+ury_rivera,Rivera,ury,URY
+ury_rocha,Rocha,ury,URY
+ury_treinta_y_tres,Treinta y Tres,ury,URY
+ury_cerro_largo,Cerro Largo,ury,URY
+cri_heredia,Heredia,cri,CRI
+hrv_varazdinska,Varaždinska,hrv,HRV
+hrv_krapinsko_zagorska,Krapinsko-Zagorska,hrv,HRV
+hrv_zagrebacka,Zagrebacka,hrv_jugovzhodna_slovenija,HRV
+hrv_primorsko_goranska,Primorsko-Goranska,hrv,HRV
+pak_azad_kashmir,Azad Kashmir,pak,PAK
+esp_orense,Orense,esp_galicia,ESP
+prt_viana_do_castelo,Viana do Castelo,prt_norte,PRT
+esp_caceres,Cáceres,esp_extremadura,ESP
+prt_castelo_branco,Castelo Branco,prt_centro,PRT
+prt_guarda,Guarda,prt_centro,PRT
+esp_salamanca,Salamanca,esp_castilla_y_leon,ESP
+prt_braganca,Bragança,prt_norte,PRT
+esp_zamora,Zamora,esp_castilla_y_leon,ESP
+prt_vila_real,Vila Real,prt_norte,PRT
+prt_braga,Braga,prt_norte,PRT
+esp_pontevedra,Pontevedra,esp_galicia,ESP
+esp_huelva,Huelva,esp_andalucia,ESP
+prt_faro,Faro,prt_algarve,PRT
+prt_beja,Beja,prt_alentejo,PRT
+gbr_cheshire_west_and_chester,Cheshire West and Chester,gbr_north_west,GBR
+gbr_wrexham,Wrexham,gbr_west_wales_and_the_valleys,GBR
+gbr_shropshire,Shropshire,gbr_west_midlands,GBR
+gbr_powys,Powys,gbr_west_wales_and_the_valleys,GBR
+gbr_herefordshire,Herefordshire,gbr_west_midlands,GBR
+gbr_monmouthshire,Monmouthshire,gbr_west_wales_and_the_valleys,GBR
+gbr_gloucestershire,Gloucestershire,gbr_south_west,GBR
+gbr_scottish_borders,Scottish Borders,gbr_eastern,GBR
+gbr_northumberland,Northumberland,gbr_north_east,GBR
+gbr_cumbria,Cumbria,gbr_north_west,GBR
+gbr_dumfries_and_galloway,Dumfries and Galloway,gbr_south_western,GBR
+bel_flemish_brabant,Flemish Brabant,bel_flemish,BEL
+bel_walloon_brabant,Walloon Brabant,bel_walloon,BEL
+bih_central_bosnia,Central Bosnia,bih_federacija_bosna_i_hercegovina,BIH
+bih_zenica_doboj,Zenica-Doboj,bih_federacija_bosna_i_hercegovina,BIH
+bih_tuzla,Tuzla,bih_federacija_bosna_i_hercegovina,BIH
+bih_sarajevo_romanija,Sarajevo-romanija,bih_repuplika_srpska,BIH
+bih_sarajevo,Sarajevo,bih_federacija_bosna_i_hercegovina,BIH
+srb_grad_beograd,Grad Beograd,srb,SRB
+srb_podunavski,Podunavski,srb,SRB
+geo_guria,Guria,geo,GEO
+irq_sala_ad_din,Sala ad-Din,irq_iraq,IRQ
+irq_at_ta_mim,At-Ta'mim,irq_iraq,IRQ
+ata_antarctica,Antarctica,ata,ATA
+nzl_auckland_islands,Auckland Islands,nzl_new_zealand_outlying_islands,NZL
+arg_buenos_aires,Buenos Aires,arg,ARG
+bra_maranhao,Maranhão,bra,BRA
+bra_piaui,Piauí,bra,BRA
+bra_ceara,Ceará,bra,BRA
+bra_rio_grande_do_norte,Rio Grande do Norte,bra,BRA
+bra_paraiba,Paraíba,bra,BRA
+bra_pernambuco,Pernambuco,bra,BRA
+bra_alagoas,Alagoas,bra,BRA
+bra_sergipe,Sergipe,bra,BRA
+bra_bahia,Bahia,bra,BRA
+bra_espirito_santo,Espírito Santo,bra,BRA
+bra_rio_de_janeiro,Rio de Janeiro,bra,BRA
+bra_sao_paulo,São Paulo,bra,BRA
+ury_maldonado,Maldonado,ury,URY
+ury_canelones,Canelones,ury,URY
+ury_san_jose,San José,ury,URY
+ury_colonia,Colonia,ury,URY
+ury_soriano,Soriano,ury,URY
+ury_rio_negro,Río Negro,ury,URY
+ncl_nord,Nord,ncl,NCL
+aus_western_australia,Western Australia,aus,AUS
+aus_northern_territory,Northern Territory,aus,AUS
+mdg_boeny,Boeny,mdg,MDG
+mdg_sofia,Sofia,mdg,MDG
+mdg_diana,Diana,mdg,MDG
+mdg_sava,Sava,mdg,MDG
+mdg_analanjirofo,Analanjirofo,mdg,MDG
+mdg_atsinanana,Atsinanana,mdg,MDG
+mdg_vatovavy_fitovinany,Vatovavy-Fitovinany,mdg,MDG
+mdg_atsimo_atsinanana,Atsimo-Atsinanana,mdg,MDG
+mdg_anosy,Anosy,mdg,MDG
+mdg_androy,Androy,mdg,MDG
+mdg_atsimo_andrefana,Atsimo-Andrefana,mdg,MDG
+mdg_menabe,Menabe,mdg,MDG
+mdg_melaky,Melaky,mdg,MDG
+aus_south_australia,South Australia,aus,AUS
+aus_queensland,Queensland,aus,AUS
+aus_new_south_wales,New South Wales,aus,AUS
+aus_victoria,Victoria,aus,AUS
+ago_cuanza_sul,Cuanza Sul,ago,AGO
+ago_benguela,Benguela,ago,AGO
+nam_erongo,Erongo,nam,NAM
+zaf_western_cape,Western Cape,zaf,ZAF
+moz_inhambane,Inhambane,moz,MOZ
+moz_sofala,Sofala,moz,MOZ
+moz_nampula,Nampula,moz,MOZ
+tza_lindi,Lindi,tza,TZA
+tza_pwani,Pwani,tza,TZA
+tza_dar_es_salaam,Dar-Es-Salaam,tza,TZA
+idn_jawa_timur,Jawa Timur,idn,IDN
+idn_maluku,Maluku,idn,IDN
+idn_nusa_tenggara_barat,Nusa Tenggara Barat,idn,IDN
+idn_sulawesi_selatan,Sulawesi Selatan,idn,IDN
+idn_jawa_tengah,Jawa Tengah,idn,IDN
+idn_jawa_barat,Jawa Barat,idn,IDN
+idn_banten,Banten,idn,IDN
+idn_yogyakarta,Yogyakarta,idn,IDN
+idn_sulawesi_tenggara,Sulawesi Tenggara,idn,IDN
+idn_papua_barat,Papua Barat,idn,IDN
+ecu_guayas,Guayas,ecu,ECU
+idn_sulawesi_tengah,Sulawesi Tengah,idn,IDN
+idn_maluku_utara,Maluku Utara,idn,IDN
+ecu_galapagos,Galápagos,ecu,ECU
+png_east_sepik,East Sepik,png,PNG
+png_madang,Madang,png,PNG
+png_morobe,Morobe,png,PNG
+png_northern,Northern,png,PNG
+png_milne_bay,Milne Bay,png,PNG
+png_central,Central,png,PNG
+png_gulf,Gulf,png,PNG
+idn_kepulauan_riau,Kepulauan Riau,idn,IDN
+idn_riau,Riau,idn,IDN
+idn_gorontalo,Gorontalo,idn,IDN
+idn_sulawesi_utara,Sulawesi Utara,idn,IDN
+idn_sulawesi_barat,Sulawesi Barat,idn,IDN
+col_cauca,Cauca,col,COL
+per_moquegua,Moquegua,per,PER
+per_arequipa,Arequipa,per,PER
+per_ica,Ica,per,PER
+per_lima,Lima,per,PER
+per_lima_province,Lima Province,per,PER
+per_ncash,Áncash,per,PER
+per_la_libertad,La Libertad,per,PER
+per_lambayeque,Lambayeque,per,PER
+ecu_santa_elena,Santa Elena,ecu,ECU
+ecu_manabi,Manabi,ecu,ECU
+col_valle_del_cauca,Valle del Cauca,col,COL
+pan_panama,Panama,pan,PAN
+pan_cocle,Coclé,pan,PAN
+phl_sulu,Sulu,phl_autonomous_region_in_muslim_mindanao_armm,PHL
+idn_jambi,Jambi,idn,IDN
+idn_sumatera_selatan,Sumatera Selatan,idn,IDN
+idn_lampung,Lampung,idn,IDN
+idn_bengkulu,Bengkulu,idn,IDN
+idn_sumatera_barat,Sumatera Barat,idn,IDN
+idn_sumatera_utara,Sumatera Utara,idn,IDN
+idn_aceh,Aceh,idn,IDN
+guy_demerara_mahaica,Demerara-Mahaica,guy,GUY
+idn_kalimantan_tengah,Kalimantan Tengah,idn,IDN
+idn_kalimantan_selatan,Kalimantan Selatan,idn,IDN
+phl_davao_del_norte,Davao del Norte,phl_davao_region_xi,PHL
+pan_veraguas,Veraguas,pan,PAN
+phl_zamboanga_sibugay,Zamboanga Sibugay,phl_zamboanga_peninsula_region_ix,PHL
+phl_palawan,Palawan,phl_mimaropa_region_iv_b,PHL
+vnm_soc_trang,Sóc Trăng,vnm_d_ng_b_ng_song_c_u_long,VNM
+phl_surigao_del_norte,Surigao del Norte,phl_dinagat_islands_region_xiii,PHL
+phl_surigao_del_sur,Surigao del Sur,phl_dinagat_islands_region_xiii,PHL
+phl_agusan_del_norte,Agusan del Norte,phl_dinagat_islands_region_xiii,PHL
+phl_misamis_oriental,Misamis Oriental,phl_northern_mindanao_region_x,PHL
+phl_lanao_del_norte,Lanao del Norte,phl_northern_mindanao_region_x,PHL
+phl_zamboanga_del_sur,Zamboanga del Sur,phl_zamboanga_peninsula_region_ix,PHL
+phl_misamis_occidental,Misamis Occidental,phl_northern_mindanao_region_x,PHL
+phl_zamboanga_del_norte,Zamboanga del Norte,phl_zamboanga_peninsula_region_ix,PHL
+phl_zamboanga,Zamboanga,phl_zamboanga_peninsula_region_ix,PHL
+phl_lanao_del_sur,Lanao del Sur,phl_autonomous_region_in_muslim_mindanao_armm,PHL
+phl_maguindanao,Maguindanao,phl_autonomous_region_in_muslim_mindanao_armm,PHL
+phl_sultan_kudarat,Sultan Kudarat,phl_soccsksargen_region_xii,PHL
+phl_sarangani,Sarangani,phl_soccsksargen_region_xii,PHL
+phl_davao_del_sur,Davao del Sur,phl_davao_region_xi,PHL
+phl_davao,Davao,phl_davao_region_xi,PHL
+phl_compostela_valley,Compostela Valley,phl_davao_region_xi,PHL
+phl_davao_oriental,Davao Oriental,phl_davao_region_xi,PHL
+lka_triku_amalaya,Trikuṇāmalaya,lka_n_genahira_pa_ata,LKA
+lka_mulativ,Mulativ,lka_uturu_pa_ata,LKA
+lka_kilin_chchi,Kilinŏchchi,lka_uturu_pa_ata,LKA
+lka_mannarama,Mannārama,lka_uturu_pa_ata,LKA
+lka_puttalama,Puttalama,lka_vayamba_pa_ata,LKA
+lka_gampaha,Gampaha,lka_basnahira_pa_ata,LKA
+lka_ka_utara,Kaḷutara,lka_basnahira_pa_ata,LKA
+lka_galla,Gālla,lka_daku_u_pa_ata,LKA
+lka_matara,Mātara,lka_daku_u_pa_ata,LKA
+lka_hambant_a,Hambantŏṭa,lka_daku_u_pa_ata,LKA
+lka_ampara,Ampāra,lka_n_genahira_pa_ata,LKA
+lka_ma_akalapuva,Maḍakalapuva,lka_n_genahira_pa_ata,LKA
+phl_southern_leyte,Southern Leyte,phl_eastern_visayas_region_viii,PHL
+vnm_ti_n_giang,Tiền Giang,vnm_d_ng_b_ng_song_c_u_long,VNM
+vnm_ba_r_a_v_ng_tau,Bà Rịa - Vũng Tàu,vnm_ong_nam_b,VNM
+khm_krong_preah_sihanouk,Krong Preah Sihanouk,khm,KHM
+vnm_h_chi_minh_city,Hồ Chí Minh city,vnm_ong_nam_b,VNM
+phl_leyte,Leyte,phl_eastern_visayas_region_viii,PHL
+phl_eastern_samar,Eastern Samar,phl_eastern_visayas_region_viii,PHL
+phl_biliran,Biliran,phl_eastern_visayas_region_viii,PHL
+phl_samar,Samar,phl_eastern_visayas_region_viii,PHL
+vnm_khanh_hoa,Khánh Hòa,vnm_nam_trung_b,VNM
+cuw_curacao,Curaçao,cuw,CUW
+pan_colon,Colón,pan,PAN
+col_antioquia,Antioquia,col,COL
+col_cordoba,Córdoba,col,COL
+col_sucre,Sucre,col,COL
+col_bolivar,Bolívar,col,COL
+col_atlantico,Atlántico,col,COL
+col_magdalena,Magdalena,col,COL
+ven_merida,Mérida,ven,VEN
+ven_trujillo,Trujillo,ven,VEN
+ven_falcon,Falcón,ven,VEN
+ven_yaracuy,Yaracuy,ven,VEN
+ven_carabobo,Carabobo,ven,VEN
+ven_aragua,Aragua,ven,VEN
+ven_vargas,Vargas,ven,VEN
+ven_miranda,Miranda,ven,VEN
+ven_anzoategui,Anzoátegui,ven,VEN
+ven_sucre,Sucre,ven,VEN
+ven_monagas,Monagas,ven,VEN
+guy_cuyuni_mazaruni,Cuyuni-Mazaruni,guy,GUY
+guy_upper_takutu_upper_essequibo,Upper Takutu-Upper Essequibo,guy,GUY
+guy_east_berbice_corentyne,East Berbice-Corentyne,guy,GUY
+guy_essequibo_islands_west_demerara,Essequibo Islands-West Demerara,guy,GUY
+sur_coronie,Coronie,sur,SUR
+sur_saramacca,Saramacca,sur,SUR
+sur_commewijne,Commewijne,sur,SUR
+abw_aruba,Aruba,abw,ABW
+ind_andhra_pradesh,Andhra Pradesh,ind_south,IND
+hti_sud,Sud,hti,HTI
+nga_ondo,Ondo,nga,NGA
+nga_delta,Delta,nga,NGA
+nga_bayelsa,Bayelsa,nga,NGA
+nga_rivers,Rivers,nga,NGA
+nga_akwa_ibom,Akwa Ibom,nga,NGA
+cmr_littoral,Littoral,cmr,CMR
+gab_ogooue_maritime,Ogooué-Maritime,gab,GAB
+ago_bengo,Bengo,ago,AGO
+ago_luanda,Luanda,ago,AGO
+lby_surt,Surt,lby,LBY
+lby_misratah,Misratah,lby,LBY
+lby_al_marqab,Al Marqab,lby,LBY
+lby_tajura_wa_an_nawahi_al_arba,Tajura' wa an Nawahi al Arba,lby,LBY
+lby_az_zawiyah,Az Zawiyah,lby,LBY
+tun_gabes,Gabès,tun,TUN
+tun_sfax,Sfax,tun,TUN
+tun_mahdia,Mahdia,tun,TUN
+tun_monastir,Monastir,tun,TUN
+tun_sousse,Sousse,tun,TUN
+tun_nabeul,Nabeul,tun,TUN
+tun_ben_arous_tunis_sud,Ben Arous (Tunis Sud),tun,TUN
+tun_manubah,Manubah,tun,TUN
+tun_bizerte,Bizerte,tun,TUN
+tun_beja,Béja,tun,TUN
+dza_annaba,Annaba,dza,DZA
+dza_skikda,Skikda,dza,DZA
+dza_jijel,Jijel,dza,DZA
+dza_bejaia,Béjaïa,dza,DZA
+dza_tizi_ouzou,Tizi Ouzou,dza,DZA
+dza_boumerdes,Boumerdès,dza,DZA
+dza_tipaza,Tipaza,dza,DZA
+dza_chlef,Chlef,dza,DZA
+dza_mostaganem,Mostaganem,dza,DZA
+dza_oran,Oran,dza,DZA
+dza_ain_temouchent,Aïn Témouchent,dza,DZA
+mar_taza_al_hoceima_taounate,Taza - Al Hoceima - Taounate,mar,MAR
+mar_gharb_chrarda_beni_hssen,Gharb - Chrarda - Béni Hssen,mar,MAR
+mar_rabat_sale_zemmour_zaer,Rabat - Salé - Zemmour - Zaer,mar,MAR
+mar_chaouia_ouardigha,Chaouia - Ouardigha,mar,MAR
+mar_grand_casablanca,Grand Casablanca,mar,MAR
+mar_doukkala_abda,Doukkala - Abda,mar,MAR
+mar_marrakech_tensift_al_haouz,Marrakech - Tensift - Al Haouz,mar,MAR
+mrt_inchiri,Inchiri,mrt,MRT
+mrt_nouakchott,Nouakchott,mrt,MRT
+sen_louga,Louga,sen,SEN
+sen_thies,Thiès,sen,SEN
+gnb_quinara,Quinara,gnb_sul,GNB
+gnb_bolama,Bolama,gnb_sul,GNB
+gin_boffa,Boffa,gin_boke,GIN
+gin_dubreka,Dubréka,gin_kindia,GIN
+gin_coyah,Coyah,gin_kindia,GIN
+lbr_bomi,Bomi,lbr,LBR
+lbr_montserrado,Montserrado,lbr,LBR
+lbr_margibi,Margibi,lbr,LBR
+lbr_grand_bassa,Grand Bassa,lbr,LBR
+lbr_river_cess,River Cess,lbr,LBR
+lbr_sinoe,Sinoe,lbr,LBR
+lbr_grand_kru,Grand Kru,lbr,LBR
+civ_sud_bandama,Sud-Bandama,civ,CIV
+civ_lagunes,Lagunes,civ,CIV
+gha_central,Central,gha,GHA
+gha_greater_accra,Greater Accra,gha,GHA
+ben_atlantique,Atlantique,ben,BEN
+mex_colima,Colima,mex,MEX
+hti_grand_anse,Grand'Anse,hti,HTI
+phl_aurora,Aurora,phl_central_luzon_region_iii,PHL
+phl_quezon,Quezon,phl_calabarzon_region_iv_a,PHL
+phl_camarines_norte,Camarines Norte,phl_bicol_region_v,PHL
+phl_camarines_sur,Camarines Sur,phl_bicol_region_v,PHL
+phl_albay,Albay,phl_bicol_region_v,PHL
+phl_sorsogon,Sorsogon,phl_bicol_region_v,PHL
+phl_batangas,Batangas,phl_calabarzon_region_iv_a,PHL
+phl_cavite,Cavite,phl_calabarzon_region_iv_a,PHL
+phl_manila,Manila,phl_national_capital_region,PHL
+phl_bulacan,Bulacan,phl_central_luzon_region_iii,PHL
+phl_pampanga,Pampanga,phl_central_luzon_region_iii,PHL
+phl_bataan,Bataan,phl_central_luzon_region_iii,PHL
+phl_zambales,Zambales,phl_central_luzon_region_iii,PHL
+phl_pangasinan,Pangasinan,phl_ilocos_region_i,PHL
+phl_la_union,La Union,phl_ilocos_region_i,PHL
+phl_ilocos_sur,Ilocos Sur,phl_ilocos_region_i,PHL
+phl_ilocos_norte,Ilocos Norte,phl_ilocos_region_i,PHL
+phl_cagayan,Cagayan,phl_cagayan_valley_region_ii,PHL
+phl_isabela,Isabela,phl_cagayan_valley_region_ii,PHL
+hti_nord_ouest,Nord-Ouest,hti,HTI
+chn_hainan,Hainan,chn_south_central_china,CHN
+mex_nayarit,Nayarit,mex,MEX
+bhs_inagua,Inagua,bhs,BHS
+tca_providenciales_and_west_caicos,Providenciales and West Caicos,tca,TCA
+tca_south_caicos_and_east_caicos,South Caicos and East Caicos,tca,TCA
+tca_middle_caicos,Middle Caicos,tca,TCA
+tca_north_caicos,North Caicos,tca,TCA
+bhs_mayaguana,Mayaguana,bhs,BHS
+bhs_acklins,Acklins,bhs,BHS
+chn_fujian,Fujian,chn,CHN
+mex_baja_california_sur,Baja California Sur,mex,MEX
+som_jubbada_dhexe,Jubbada Dhexe,som,SOM
+som_shabeellaha_hoose,Shabeellaha Hoose,som,SOM
+som_shabeellaha_dhexe,Shabeellaha Dhexe,som,SOM
+egy_as_suways,As Suways,egy,EGY
+egy_janub_sina,Janub Sina',egy,EGY
+sau_tabuk,Tabuk,sau,SAU
+sau_al_madinah,Al Madinah,sau,SAU
+sau_makkah,Makkah,sau,SAU
+yem_al_hudaydah,Al Hudaydah,yem,YEM
+yem_ta_izz,Ta`izz,yem,YEM
+yem_lahij,Lahij,yem,YEM
+yem_abyan,Abyan,yem,YEM
+yem_shabwah,Shabwah,yem,YEM
+omn_ash_sharqiyah_south,Ash Sharqiyah South,omn,OMN
+omn_ash_sharqiyah_north,Ash Sharqiyah North,omn,OMN
+omn_muscat,Muscat,omn,OMN
+omn_al_batnah_south,Al Batnah South,omn,OMN
+qat_al_wakrah,Al Wakrah,qat,QAT
+qat_al_khawr,Al Khawr,qat,QAT
+qat_madinat_ach_shamal,Madinat ach Shamal,qat,QAT
+kwt_hawalli,Hawalli,kwt,KWT
+kwt_al_asimah,Al Asimah,kwt,KWT
+twn_taoyuan,Taoyuan,twn_taiwan_province,TWN
+twn_hsinchu,Hsinchu,twn_taiwan_province,TWN
+twn_miaoli,Miaoli,twn_taiwan_province,TWN
+twn_taichung_city,Taichung City,twn_special_municipalities,TWN
+twn_changhua,Changhua,twn_taiwan_province,TWN
+twn_yunlin,Yunlin,twn_taiwan_province,TWN
+twn_chiayi,Chiayi,twn_taiwan_province,TWN
+twn_tainan_city,Tainan City,twn_special_municipalities,TWN
+twn_kaohsiung_city,Kaohsiung City,twn_special_municipalities,TWN
+twn_pingtung,Pingtung,twn_taiwan_province,TWN
+twn_taitung,Taitung,twn_taiwan_province,TWN
+twn_hualien,Hualien,twn_taiwan_province,TWN
+twn_yilan,Yilan,twn_taiwan_province,TWN
+twn_new_taipei_city,New Taipei City,twn_special_municipalities,TWN
+mex_sinaloa,Sinaloa,mex,MEX
+usa_louisiana,Louisiana,usa_south,USA
+usa_mississippi,Mississippi,usa_south,USA
+usa_alabama,Alabama,usa_south,USA
+usa_florida,Florida,usa_south,USA
+usa_georgia,Georgia,usa_south,USA
+usa_south_carolina,South Carolina,usa_south,USA
+usa_north_carolina,North Carolina,usa_south,USA
+usa_virginia,Virginia,usa_south,USA
+usa_maryland,Maryland,usa_south,USA
+usa_delaware,Delaware,usa_south,USA
+usa_new_jersey,New Jersey,usa_northeast,USA
+usa_connecticut,Connecticut,usa_northeast,USA
+usa_rhode_island,Rhode Island,usa_northeast,USA
+usa_massachusetts,Massachusetts,usa_northeast,USA
+pan_ngobe_bugle,Ngöbe Buglé,pan,PAN
+nic_atlantico_sur,Atlántico Sur,nic,NIC
+hnd_colon,Colón,hnd,HND
+hnd_atlantida,Atlántida,hnd,HND
+blz_stann_creek,Stann Creek,blz,BLZ
+blz_belize,Belize,blz,BLZ
+mex_yucatan,Yucatán,mex,MEX
+mex_veracruz,Veracruz,mex,MEX
+mex_jalisco,Jalisco,mex,MEX
+mex_michoacan,Michoacán,mex,MEX
+mex_guerrero,Guerrero,mex,MEX
+mex_oaxaca,Oaxaca,mex,MEX
+gtm_retalhuleu,Retalhuleu,gtm,GTM
+gtm_suchitepequez,Suchitepéquez,gtm,GTM
+gtm_escuintla,Escuintla,gtm,GTM
+gtm_santa_rosa,Santa Rosa,gtm,GTM
+slv_sonsonate,Sonsonate,slv,SLV
+slv_la_libertad,La Libertad,slv,SLV
+slv_la_paz,La Paz,slv,SLV
+slv_san_vicente,San Vicente,slv,SLV
+slv_usulutan,Usulután,slv,SLV
+nic_leon,León,nic,NIC
+nic_managua,Managua,nic,NIC
+nic_carazo,Carazo,nic,NIC
+pan_los_santos,Los Santos,pan,PAN
+pan_herrera,Herrera,pan,PAN
+chn_zhejiang,Zhejiang,chn_east_china,CHN
+chn_shanghai,Shanghai,chn_east_china,CHN
+jpn_kagoshima,Kagoshima,jpn_kyushu,JPN
+chn_jiangsu,Jiangsu,chn_east_china,CHN
+irn_bushehr,Bushehr,irn,IRN
+irn_hormozgan,Hormozgan,irn,IRN
+egy_ad_daqahliyah,Ad Daqahliyah,egy,EGY
+egy_ash_sharqiyah,Ash Sharqiyah,egy,EGY
+egy_al_isma_iliyah,Al Isma`iliyah,egy,EGY
+egy_kafr_ash_shaykh,Kafr ash Shaykh,egy,EGY
+egy_al_buhayrah,Al Buhayrah,egy,EGY
+egy_al_iskandariyah,Al Iskandariyah,egy,EGY
+lby_al_qubbah,Al Qubbah,lby,LBY
+lby_al_jabal_al_akhdar,Al Jabal al Akhdar,lby,LBY
+lby_al_marj,Al Marj,lby,LBY
+lby_benghazi,Benghazi,lby,LBY
+jpn_ita,Ōita,jpn_kyushu,JPN
+jpn_fukuoka,Fukuoka,jpn_kyushu,JPN
+jpn_saga,Saga,jpn,JPN
+jpn_nagasaki,Nagasaki,jpn,JPN
+jpn_kumamoto,Kumamoto,jpn_kyushu,JPN
+jpn_miyazaki,Miyazaki,jpn_kyushu,JPN
+jpn_tokushima,Tokushima,jpn_shikoku,JPN
+jpn_kagawa,Kagawa,jpn_shikoku,JPN
+jpn_ehime,Ehime,jpn_shikoku,JPN
+jpn_kochi,Kōchi,jpn_shikoku,JPN
+jpn_shimane,Shimane,jpn_chugoku,JPN
+kor_south_chungcheong,South Chungcheong,kor,KOR
+jpn_yamaguchi,Yamaguchi,jpn_chugoku,JPN
+jpn_tottori,Tottori,jpn_chugoku,JPN
+jpn_hyogo,Hyōgo,jpn_kinki,JPN
+jpn_kyoto,Kyōto,jpn_kinki,JPN
+jpn_fukui,Fukui,jpn_chubu,JPN
+jpn_ishikawa,Ishikawa,jpn_chubu,JPN
+jpn_toyama,Toyama,jpn_chubu,JPN
+jpn_niigata,Niigata,jpn_chubu,JPN
+jpn_yamagata,Yamagata,jpn_tohoku,JPN
+jpn_akita,Akita,jpn_tohoku,JPN
+jpn_aomori,Aomori,jpn_tohoku,JPN
+jpn_iwate,Iwate,jpn_tohoku,JPN
+jpn_miyagi,Miyagi,jpn_tohoku,JPN
+jpn_fukushima,Fukushima,jpn_tohoku,JPN
+jpn_ibaraki,Ibaraki,jpn_kanto,JPN
+jpn_chiba,Chiba,jpn_kanto,JPN
+jpn_tokyo,Tokyo,jpn_kanto,JPN
+jpn_kanagawa,Kanagawa,jpn_kanto,JPN
+jpn_shizuoka,Shizuoka,jpn_chubu,JPN
+jpn_aichi,Aichi,jpn_chubu,JPN
+jpn_mie,Mie,jpn_kinki,JPN
+jpn_wakayama,Wakayama,jpn_kinki,JPN
+jpn_saka,Ōsaka,jpn_kinki,JPN
+jpn_okayama,Okayama,jpn_chugoku,JPN
+jpn_hiroshima,Hiroshima,jpn_chugoku,JPN
+usa_oregon,Oregon,usa_west,USA
+can_nunavut,Nunavut,can_northern_canada,CAN
+can_newfoundland_and_labrador,Newfoundland and Labrador,can_eastern_canada,CAN
+can_nova_scotia,Nova Scotia,can_eastern_canada,CAN
+jpn_hokkaido,Hokkaidō,jpn_hokkaido,JPN
+spm_saint_pierre,Saint-Pierre,spm,SPM
+spm_miquelon_langlade,Miquelon-Langlade,spm,SPM
+ind_odisha,Odisha,ind_east,IND
+bgd_barisal,Barisal,bgd,BGD
+mmr_ayeyarwady,Ayeyarwady,mmr,MMR
+mmr_yangon,Yangon,mmr,MMR
+mmr_bago,Bago,mmr,MMR
+tha_phangnga,Phangnga,tha_southern,THA
+tha_krabi,Krabi,tha_southern,THA
+tha_trang,Trang,tha_southern,THA
+mys_pulau_pinang,Pulau Pinang,mys,MYS
+mys_selangor,Selangor,mys,MYS
+mys_negeri_sembilan,Negeri Sembilan,mys,MYS
+mys_melaka,Melaka,mys,MYS
+mys_johor,Johor,mys,MYS
+mys_pahang,Pahang,mys,MYS
+mys_terengganu,Terengganu,mys,MYS
+tha_pattani,Pattani,tha_southern,THA
+tha_phatthalung,Phatthalung,tha_southern,THA
+tha_nakhon_si_thammarat,Nakhon Si Thammarat,tha_southern,THA
+tha_surat_thani,Surat Thani,tha_southern,THA
+tha_bangkok_metropolis,Bangkok Metropolis,tha_central,THA
+tha_samut_prakan,Samut Prakan,tha_central,THA
+tha_chachoengsao,Chachoengsao,tha_eastern,THA
+tha_chon_buri,Chon Buri,tha_eastern,THA
+tha_rayong,Rayong,tha_eastern,THA
+vnm_ca_mau,Cà Mau,vnm_d_ng_b_ng_song_c_u_long,VNM
+vnm_b_c_lieu,Bạc Liêu,vnm_d_ng_b_ng_song_c_u_long,VNM
+vnm_hau_giang,Hau Giang,vnm,VNM
+vnm_v_nh_long,Vĩnh Long,vnm_d_ng_b_ng_song_c_u_long,VNM
+vnm_tra_vinh,Trà Vinh,vnm_d_ng_b_ng_song_c_u_long,VNM
+vnm_b_n_tre,Bến Tre,vnm_d_ng_b_ng_song_c_u_long,VNM
+vnm_ong_nam_b,Đông Nam Bộ,vnm,VNM
+vnm_binh_thu_n,Bình Thuận,vnm_ong_nam_b,VNM
+vnm_ninh_thu_n,Ninh Thuận,vnm_ong_nam_b,VNM
+vnm_phu_yen,Phú Yên,vnm_nam_trung_b,VNM
+vnm_binh_nh,Bình Định,vnm_nam_trung_b,VNM
+vnm_qu_ng_ngai,Quảng Ngãi,vnm_nam_trung_b,VNM
+vnm_ninh_binh,Ninh Bình,vnm_ng_b_ng_song_h_ng,VNM
+vnm_nam_nh,Nam Định,vnm_ng_b_ng_song_h_ng,VNM
+vnm_thai_binh,Thái Bình,vnm_ng_b_ng_song_h_ng,VNM
+vnm_h_i_phong,Hải Phòng,vnm_ng_b_ng_song_h_ng,VNM
+chn_shandong,Shandong,chn_east_china,CHN
+chn_hebei,Hebei,chn_north_china,CHN
+chn_tianjin,Tianjin,chn_north_china,CHN
+prk_p_y_ngan_namdo,P'yŏngan-namdo,prk,PRK
+prk_hwanghae_namdo,Hwanghae-namdo,prk,PRK
+kor_north_jeolla,North Jeolla,kor,KOR
+kor_south_jeolla,South Jeolla,kor,KOR
+kor_south_gyeongsang,South Gyeongsang,kor,KOR
+kor_ulsan,Ulsan,kor,KOR
+kor_north_gyeongsang,North Gyeongsang,kor,KOR
+prk_hamgy_ng_namdo,Hamgyŏng-namdo,prk,PRK
+rus_maga_buryatdan,Maga Buryatdan,rus_far_eastern,RUS
+ind_maharashtra,Maharashtra,ind_west,IND
+ind_goa,Goa,ind_west,IND
+ind_karnataka,Karnataka,ind_south,IND
+ind_kerala,Kerala,ind_south,IND
+ind_tamil_nadu,Tamil Nadu,ind_south,IND
+rus_sakhalin,Sakhalin,rus_far_eastern,RUS
+irl_dublin,Dublin,irl_dublin,IRL
+irl_wicklow,Wicklow,irl_mid_east,IRL
+irl_wexford,Wexford,irl_south_east,IRL
+irl_kilkenny,Kilkenny,irl_south_east,IRL
+irl_waterford,Waterford,irl_south_east,IRL
+irl_cork,Cork,irl_south_west,IRL
+irl_kerry,Kerry,irl_south_west,IRL
+irl_limerick,Limerick,irl_mid_west,IRL
+irl_clare,Clare,irl_mid_west,IRL
+irl_galway,Galway,irl_west,IRL
+irl_mayo,Mayo,irl_west,IRL
+irl_sligo,Sligo,irl_border,IRL
+gbr_limavady,Limavady,gbr_northern_ireland,GBR
+gbr_carrickfergus,Carrickfergus,gbr_northern_ireland,GBR
+gbr_north_down,North Down,gbr_northern_ireland,GBR
+gbr_down,Down,gbr_northern_ireland,GBR
+irl_meath,Meath,irl_mid_east,IRL
+ukr_zaporizhzhya,Zaporizhzhya,ukr,UKR
+rus_sevastopol,Sevastopol,rus_volga,RUS
+ukr_mykolayiv,Mykolayiv,ukr,UKR
+bgr_varna,Varna,bgr,BGR
+tur_istanbul,Istanbul,tur,TUR
+tur_tekirdag,Tekirdag,tur,TUR
+tur_anakkale,Çanakkale,tur,TUR
+gbr_stirling,Stirling,gbr_eastern,GBR
+gbr_east_lothian,East Lothian,gbr_eastern,GBR
+gbr_south_tyneside,South Tyneside,gbr_north_east,GBR
+gbr_durham,Durham,gbr_north_east,GBR
+gbr_north_yorkshire,North Yorkshire,gbr_yorkshire_and_the_humber,GBR
+gbr_east_riding_of_yorkshire,East Riding of Yorkshire,gbr_yorkshire_and_the_humber,GBR
+gbr_north_lincolnshire,North Lincolnshire,gbr_yorkshire_and_the_humber,GBR
+gbr_lincolnshire,Lincolnshire,gbr_east_midlands,GBR
+gbr_norfolk,Norfolk,gbr_east,GBR
+gbr_suffolk,Suffolk,gbr_east,GBR
+gbr_essex,Essex,gbr_east,GBR
+gbr_kent,Kent,gbr_south_east,GBR
+gbr_east_sussex,East Sussex,gbr_south_east,GBR
+gbr_west_sussex,West Sussex,gbr_south_east,GBR
+gbr_hampshire,Hampshire,gbr_south_east,GBR
+gbr_dorset,Dorset,gbr_south_west,GBR
+gbr_devon,Devon,gbr_south_west,GBR
+gbr_cornwall,Cornwall,gbr_south_west,GBR
+gbr_somerset,Somerset,gbr_south_west,GBR
+gbr_bristol,Bristol,gbr_south_west,GBR
+gbr_cardiff,Cardiff,gbr_west_wales_and_the_valleys,GBR
+gbr_vale_of_glamorgan,Vale of Glamorgan,gbr_west_wales_and_the_valleys,GBR
+gbr_bridgend,Bridgend,gbr_east_wales,GBR
+gbr_carmarthenshire,Carmarthenshire,gbr_east_wales,GBR
+gbr_pembrokeshire,Pembrokeshire,gbr_east_wales,GBR
+gbr_ceredigion,Ceredigion,gbr_east_wales,GBR
+gbr_gwynedd,Gwynedd,gbr_east_wales,GBR
+gbr_conwy,Conwy,gbr_east_wales,GBR
+gbr_denbighshire,Denbighshire,gbr_east_wales,GBR
+gbr_liverpool,Liverpool,gbr_north_west,GBR
+gbr_lancashire,Lancashire,gbr_north_west,GBR
+gbr_south_ayrshire,South Ayrshire,gbr_south_western,GBR
+gbr_argyll_and_bute,Argyll and Bute,gbr_highlands_and_islands,GBR
+gbr_highland,Highland,gbr_highlands_and_islands,GBR
+gbr_moray,Moray,gbr_highlands_and_islands,GBR
+gbr_aberdeenshire,Aberdeenshire,gbr_north_eastern,GBR
+gbr_angus,Angus,gbr_eastern,GBR
+gbr_perthshire_and_kinross,Perthshire and Kinross,gbr_eastern,GBR
+gbr_fife,Fife,gbr_eastern,GBR
+rus_chukchi_autonomous_okrug,Chukchi Autonomous Okrug,rus_far_eastern,RUS
+isl_austurland,Austurland,isl,ISL
+isl_su_urland,Suðurland,isl,ISL
+isl_su_urnes,Suðurnes,isl,ISL
+isl_hofu_borgarsv_i,Höfuðborgarsvæði,isl,ISL
+isl_vesturland,Vesturland,isl,ISL
+isl_vestfir_ir,Vestfirðir,isl,ISL
+isl_nor_urland_vestra,Norðurland vestra,isl,ISL
+isl_nor_urland_eystra,Norðurland eystra,isl,ISL
+rus_yamal_nenets,Yamal-Nenets,rus_urals,RUS
+rus_nenets,Nenets,rus_northwestern,RUS
+can_northwest_territories,Northwest Territories,can_northern_canada,CAN
+rus_sakha_yakutia,Sakha (Yakutia),rus_far_eastern,RUS
+lva_nicas,Nicas,lva_kurzeme,LVA
+lva_liepaja,Liepāja,lva_kurzeme,LVA
+lva_ventspils,Ventspils,lva_kurzeme,LVA
+lva_dundagas,Dundagas,lva_kurzeme,LVA
+lva_talsi,Talsi,lva_kurzeme,LVA
+lva_riga,Riga,lva_riga,LVA
+lva_carnikavas,Carnikavas,lva_riga,LVA
+lva_limbazi,Limbaži,lva_riga,LVA
+est_laane,Lääne,est,EST
+est_harju,Harju,est,EST
+est_laane_viru,Lääne-Viru,est,EST
+rus_city_of_st_petersburg,City of St. Petersburg,rus_northwestern,RUS
+fin_uusimaa,Uusimaa,fin,FIN
+fin_finland_proper,Finland Proper,fin,FIN
+fin_satakunta,Satakunta,fin,FIN
+fin_ostrobothnia,Ostrobothnia,fin,FIN
+fin_central_ostrobothnia,Central Ostrobothnia,fin,FIN
+swe_vasternorrland,Västernorrland,swe,SWE
+swe_gavleborg,Gävleborg,swe,SWE
+swe_uppsala,Uppsala,swe,SWE
+swe_stockholm,Stockholm,swe,SWE
+swe_sodermanland,Södermanland,swe,SWE
+swe_stergotland,Östergötland,swe,SWE
+swe_kalmar,Kalmar,swe,SWE
+swe_blekinge,Blekinge,swe,SWE
+swe_skane,Skåne,swe,SWE
+swe_halland,Halland,swe,SWE
+nor_oslo,Oslo,nor,NOR
+nor_buskerud,Buskerud,nor,NOR
+nor_vestfold,Vestfold,nor,NOR
+nor_telemark,Telemark,nor,NOR
+nor_aust_agder,Aust-Agder,nor,NOR
+nor_vest_agder,Vest-Agder,nor,NOR
+nor_rogaland,Rogaland,nor,NOR
+nor_hordaland,Hordaland,nor,NOR
+nor_sogn_og_fjordane,Sogn og Fjordane,nor,NOR
+nor_more_og_romsdal,Møre og Romsdal,nor,NOR
+tur_rize,Rize,tur,TUR
+tur_trabzon,Trabzon,tur,TUR
+tur_giresun,Giresun,tur,TUR
+tur_ordu,Ordu,tur,TUR
+tur_samsun,Samsun,tur,TUR
+tur_sinop,Sinop,tur,TUR
+tur_kastamonu,Kastamonu,tur,TUR
+tur_bart_n,Bartın,tur,TUR
+tur_zinguldak,Zinguldak,tur,TUR
+tur_duzce,Düzce,tur,TUR
+tur_sakarya,Sakarya,tur,TUR
+tur_kocaeli,Kocaeli,tur,TUR
+tur_bursa,Bursa,tur,TUR
+tur_balikesir,Balikesir,tur,TUR
+tur_izmir,Izmir,tur,TUR
+tur_aydin,Aydin,tur,TUR
+tur_mugla,Mugla,tur,TUR
+tur_antalya,Antalya,tur,TUR
+tur_mersin,Mersin,tur,TUR
+tur_adana,Adana,tur,TUR
+lbn_mount_lebanon,Mount Lebanon,lbn,LBN
+rus_arkhangel_sk,Arkhangel'sk,rus_northwestern,RUS
+rus_krasnoyarsk,Krasnoyarsk,rus_siberian,RUS
+grc_thessalia,Thessalia,grc,GRC
+grc_sterea_ellada,Stereá Elláda,grc,GRC
+grc_attiki,Attiki,grc_peloponnisos,GRC
+grc_peloponnisos,Peloponnisos,grc_peloponnisos,GRC
+grc_dytiki_ellada,Dytiki Ellada,grc_peloponnisos,GRC
+alb_fier,Fier,alb,ALB
+alb_tirane,Tiranë,alb,ALB
+alb_durres,Durrës,alb,ALB
+alb_lezhe,Lezhë,alb,ALB
+mne_tivat,Tivat,mne,MNE
+hrv_ibensko_kninska,Šibensko-Kninska,hrv,HRV
+hrv_licko_senjska,Licko-Senjska,hrv,HRV
+svn_izola,Izola,svn_obalno_kraska,SVN
+ita_venezia,Venezia,ita_veneto,ITA
+ita_padova,Padova,ita_veneto,ITA
+ita_rovigo,Rovigo,ita_veneto,ITA
+ita_ferrara,Ferrara,ita_emilia_romagna,ITA
+ita_ravenna,Ravenna,ita_emilia_romagna,ITA
+ita_forli_cesena,Forlì-Cesena,ita_emilia_romagna,ITA
+ita_ancona,Ancona,ita_marche,ITA
+ita_macerata,Macerata,ita_marche,ITA
+ita_fermo,Fermo,ita_marche,ITA
+ita_ascoli_piceno,Ascoli Piceno,ita_marche,ITA
+ita_teramo,Teramo,ita_abruzzo,ITA
+ita_pescara,Pescara,ita_abruzzo,ITA
+ita_chieti,Chieti,ita_abruzzo,ITA
+ita_campobasso,Campobasso,ita_molise,ITA
+ita_foggia,Foggia,ita_apulia,ITA
+ita_barletta_andria_trani,Barletta-Andria Trani,ita_apulia,ITA
+ita_bari,Bari,ita_apulia,ITA
+ita_brindisi,Brindisi,ita_apulia,ITA
+ita_lecce,Lecce,ita_apulia,ITA
+ita_taranto,Taranto,ita_apulia,ITA
+ita_matera,Matera,ita_basilicata,ITA
+ita_cosenza,Cosenza,ita_calabria,ITA
+ita_crotene,Crotene,ita_calabria,ITA
+ita_catanzaro,Catanzaro,ita_calabria,ITA
+ita_reggio_calabria,Reggio Calabria,ita_calabria,ITA
+ita_vibo_valentia,Vibo Valentia,ita_calabria,ITA
+ita_potenza,Potenza,ita_basilicata,ITA
+ita_salerno,Salerno,ita_campania,ITA
+ita_napoli,Napoli,ita_campania,ITA
+ita_caserta,Caserta,ita_campania,ITA
+ita_latina,Latina,ita_lazio,ITA
+ita_roma,Roma,ita_lazio,ITA
+ita_viterbo,Viterbo,ita_lazio,ITA
+ita_grosseto,Grosseto,ita_toscana,ITA
+ita_livorno,Livorno,ita_toscana,ITA
+ita_pisa,Pisa,ita_toscana,ITA
+ita_lucca,Lucca,ita_toscana,ITA
+ita_massa_carrara,Massa-Carrara,ita_toscana,ITA
+ita_la_spezia,La Spezia,ita_liguria,ITA
+ita_genova,Genova,ita_liguria,ITA
+ita_savona,Savona,ita_liguria,ITA
+fra_var,Var,fra_provence_alpes_cote_d_azur,FRA
+fra_bouches_du_rhone,Bouches-du-Rhône,fra_provence_alpes_cote_d_azur,FRA
+fra_gard,Gard,fra_occitanie,FRA
+fra_herault,Hérault,fra_occitanie,FRA
+fra_aude,Aude,fra_occitanie,FRA
+esp_barcelona,Barcelona,esp_cataluna,ESP
+esp_tarragona,Tarragona,esp_cataluna,ESP
+esp_castellon,Castellón,esp_valenciana,ESP
+esp_valencia,Valencia,esp_valenciana,ESP
+esp_alicante,Alicante,esp_valenciana,ESP
+esp_murcia,Murcia,esp_murcia,ESP
+esp_almeria,Almería,esp_andalucia,ESP
+esp_granada,Granada,esp_andalucia,ESP
+esp_malaga,Málaga,esp_andalucia,ESP
+esp_sevilla,Sevilla,esp_andalucia,ESP
+prt_setubal,Setúbal,prt_lisbon,PRT
+prt_lisboa,Lisboa,prt_lisbon,PRT
+prt_santarem,Santarém,prt_alentejo,PRT
+prt_leiria,Leiria,prt_centro,PRT
+prt_coimbra,Coimbra,prt_centro,PRT
+prt_aveiro,Aveiro,prt_norte_centro,PRT
+prt_porto,Porto,prt_norte,PRT
+esp_la_coruna,La Coruña,esp_galicia,ESP
+esp_lugo,Lugo,esp_galicia,ESP
+esp_asturias,Asturias,esp_asturias,ESP
+esp_cantabria,Cantabria,esp_cantabria,ESP
+esp_bizkaia,Bizkaia,esp_pais_vasco,ESP
+fra_landes,Landes,fra_nouvelle_aquitaine,FRA
+fra_gironde,Gironde,fra_nouvelle_aquitaine,FRA
+fra_charente_maritime,Charente-Maritime,fra_nouvelle_aquitaine,FRA
+fra_vendee,Vendée,fra_pays_de_la_loire,FRA
+fra_loire_atlantique,Loire-Atlantique,fra_pays_de_la_loire,FRA
+fra_morbihan,Morbihan,fra_bretagne,FRA
+fra_finistere,Finistère,fra_bretagne,FRA
+fra_cotes_d_armor,Côtes-d'Armor,fra_bretagne,FRA
+fra_ille_et_vilaine,Ille-et-Vilaine,fra_bretagne,FRA
+fra_manche,Manche,fra_normandie,FRA
+fra_calvados,Calvados,fra_normandie,FRA
+fra_eure,Eure,fra_normandie,FRA
+fra_seine_maritime,Seine-Maritime,fra_normandie,FRA
+fra_somme,Somme,fra_hauts_de_france,FRA
+fra_pas_de_calais,Pas-de-Calais,fra_hauts_de_france,FRA
+nld_zuid_holland,Zuid-Holland,nld,NLD
+nld_noord_holland,Noord-Holland,nld,NLD
+nld_friesland,Friesland,nld,NLD
+deu_hamburg,Hamburg,deu,DEU
+dnk_midtjylland,Midtjylland,dnk,DNK
+dnk_nordjylland,Nordjylland,dnk,DNK
+grl_kommuneqarfik_sermersooq,Kommuneqarfik Sermersooq,grl,GRL
+grl_nationalparken,Nationalparken,grl,GRL
+grl_qaasuitsup_kommunia,Qaasuitsup Kommunia,grl,GRL
+grl_pituffik,Pituffik,grl,GRL
+grl_qeqqata_kommunia,Qeqqata Kommunia,grl,GRL
+grl_kommune_kujalleq,Kommune Kujalleq,grl,GRL
+ata_unnamed,Unnamed,ata,ATA
+pcn_pitcairn_islands,Pitcairn Islands,pcn,PCN
+pyf_tuamotu_gambier,Tuamotu-Gambier,pyf,PYF
+pyf_windward_islands,Windward Islands,pyf,PYF
+pyf_leeward_islands,Leeward Islands,pyf,PYF
+syc_outer_islands,Outer Islands,syc,SYC
+syc_la_digue_and_inner_islands,La Digue and Inner Islands,syc,SYC
+kir_kiribati,Kiribati,kir,KIR
+mhl_railik_chain,Railik Chain,mhl,MHL
+mhl_ratak_chain,Ratak Chain,mhl,MHL
+ind_lakshadweep,Lakshadweep,ind_south,IND
+ven_nueva_esparta,Nueva Esparta,ven,VEN
+tto_tunapuna_piarco,Tunapuna/Piarco,tto,TTO
+tto_san_juan_laventille,San Juan-Laventille,tto,TTO
+tto_diego_martin,Diego Martin,tto,TTO
+tto_port_of_spain,Port of Spain,tto,TTO
+tto_chaguanas,Chaguanas,tto,TTO
+tto_couva_tabaquite_talparo,Couva-Tabaquite-Talparo,tto,TTO
+tto_san_fernando,San Fernando,tto,TTO
+tto_penal_debe,Penal-Debe,tto,TTO
+tto_siparia,Siparia,tto,TTO
+tto_point_fortin,Point Fortin,tto,TTO
+tto_princes_town,Princes Town,tto,TTO
+tto_rio_claro_mayaro,Rio Claro-Mayaro,tto,TTO
+tto_sangre_grande,Sangre Grande,tto,TTO
+ven_dependencias_federales,Dependencias Federales,ven,VEN
+tto_eastern_tobago,Eastern Tobago,tto,TTO
+tto_western_tobago,Western Tobago,tto,TTO
+grd_saint_george,Saint George,grd,GRD
+grd_saint_david,Saint David,grd,GRD
+grd_saint_andrew,Saint Andrew,grd,GRD
+grd_saint_patrick,Saint Patrick,grd,GRD
+grd_saint_mark,Saint Mark,grd,GRD
+grd_saint_john,Saint John,grd,GRD
+ind_andaman_and_nicobar,Andaman and Nicobar,ind,IND
+nld_bonaire,Bonaire,nld,NLD
+grd_carriacou_and_petite_martinique,Carriacou and Petite Martinique,grd,GRD
+col_san_andres_y_providencia,San Andrés y Providencia,col,COL
+vct_grenadines,Grenadines,vct,VCT
+brb_saint_joseph,Saint Joseph,brb,BRB
+brb_saint_andrew,Saint Andrew,brb,BRB
+brb_saint_peter,Saint Peter,brb,BRB
+brb_saint_lucy,Saint Lucy,brb,BRB
+brb_saint_michael,Saint Michael,brb,BRB
+brb_christ_church,Christ Church,brb,BRB
+brb_saint_philip,Saint Philip,brb,BRB
+brb_saint_john,Saint John,brb,BRB
+vct_saint_andrew,Saint Andrew,vct,VCT
+vct_saint_george,Saint George,vct,VCT
+vct_charlotte,Charlotte,vct,VCT
+vct_saint_david,Saint David,vct,VCT
+vct_saint_patrick,Saint Patrick,vct,VCT
+lca_gros_islet,Gros Islet,lca,LCA
+lca_castries,Castries,lca,LCA
+lca_anse_la_raye,Anse-la-Raye,lca,LCA
+lca_soufriere,Soufrière,lca,LCA
+lca_choiseul,Choiseul,lca,LCA
+lca_laborie,Laborie,lca,LCA
+lca_vieux_fort,Vieux Fort,lca,LCA
+lca_micoud,Micoud,lca,LCA
+lca_praslin,Praslin,lca,LCA
+lca_dennery,Dennery,lca,LCA
+lca_dauphin,Dauphin,lca,LCA
+fra_martinique,Martinique,fra_martinique,FRA
+dma_saint_patrick,Saint Patrick,dma,DMA
+dma_saint_david,Saint David,dma,DMA
+dma_saint_andrew,Saint Andrew,dma,DMA
+dma_saint_john,Saint John,dma,DMA
+dma_saint_peter,Saint Peter,dma,DMA
+dma_saint_joseph,Saint Joseph,dma,DMA
+dma_saint_paul,Saint Paul,dma,DMA
+dma_saint_george,Saint George,dma,DMA
+dma_saint_mark,Saint Mark,dma,DMA
+fra_guadeloupe,Guadeloupe,fra_guadeloupe,FRA
+hnd_islas_de_la_bahia,Islas de la Bahía,hnd,HND
+msr_saint_peter,Saint Peter,msr,MSR
+msr_saint_anthony,Saint Anthony,msr,MSR
+msr_saint_georges,Saint Georges,msr,MSR
+atg_saint_paul,Saint Paul,atg,ATG
+atg_saint_philip,Saint Philip,atg,ATG
+atg_saint_peter,Saint Peter,atg,ATG
+atg_saint_george,Saint George,atg,ATG
+atg_saint_john,Saint John,atg,ATG
+atg_saint_mary,Saint Mary,atg,ATG
+kna_saint_john_figtree,Saint John Figtree,kna_nevis,KNA
+kna_saint_george_gingerland,Saint George Gingerland,kna_nevis,KNA
+kna_saint_james_windward,Saint James Windward,kna_nevis,KNA
+kna_saint_thomas_lowland,Saint Thomas Lowland,kna_nevis,KNA
+kna_saint_paul_capesterre,Saint Paul Capesterre,kna_saint_kitts,KNA
+kna_saint_thomas_middle_island,Saint Thomas Middle Island,kna_saint_kitts,KNA
+kna_trinity_palmetto_point,Trinity Palmetto Point,kna_saint_kitts,KNA
+kna_saint_george_basseterre,Saint George Basseterre,kna_saint_kitts,KNA
+kna_saint_peter_basseterre,Saint Peter Basseterre,kna_saint_kitts,KNA
+kna_christ_church_nichola_town,Christ Church Nichola Town,kna_saint_kitts,KNA
+kna_saint_john_capesterre,Saint John Capesterre,kna_saint_kitts,KNA
+nld_st_eustatius,St. Eustatius,nld,NLD
+atg_barbuda,Barbuda,atg,ATG
+vir_saint_croix,Saint Croix,vir,VIR
+blm_saint_barthelemy,Saint Barthélemy,blm,BLM
+pri_puerto_rico,Puerto Rico,pri,PRI
+dom_la_altagracia,La Altagracia,dom,DOM
+aia_east_end,East End,aia,AIA
+aia_north_side,North Side,aia,AIA
+aia_sandy_ground,Sandy Ground,aia,AIA
+aia_the_farrington,The Farrington,aia,AIA
+vir_saint_john,Saint John,vir,VIR
+vir_saint_thomas,Saint Thomas,vir,VIR
+vgb_british_virgin_islands,British Virgin Islands,vgb,VGB
+jam_saint_ann,Saint Ann,jam,JAM
+jam_hanover,Hanover,jam,JAM
+jam_saint_elizabeth,Saint Elizabeth,jam,JAM
+jam_clarendon,Clarendon,jam,JAM
+jam_saint_catherine,Saint Catherine,jam,JAM
+jam_saint_thomas,Saint Thomas,jam,JAM
+jam_portland,Portland,jam,JAM
+cym_cayman_islands,Cayman Islands,cym,CYM
+dom_el_seybo,El Seybo,dom,DOM
+dom_hato_mayor,Hato Mayor,dom,DOM
+dom_samana,Samaná,dom,DOM
+dom_maria_trinidad_sanchez,María Trinidad Sánchez,dom,DOM
+dom_espaillat,Espaillat,dom,DOM
+dom_puerto_plata,Puerto Plata,dom,DOM
+hti_nord,Nord,hti,HTI
+hti_l_artibonite,L'Artibonite,hti,HTI
+hti_nippes,Nippes,hti,HTI
+dom_barahona,Barahona,dom,DOM
+dom_azua,Azua,dom,DOM
+dom_san_cristobal,San Cristóbal,dom,DOM
+dom_santo_domingo,Santo Domingo,dom,DOM
+dom_san_pedro_de_macoris,San Pedro de Macorís,dom,DOM
+cub_camaguey,Camagüey,cub,CUB
+cub_ciego_de_vila,Ciego de Ávila,cub,CUB
+cub_holguin,Holguín,cub,CUB
+cub_isla_de_la_juventud,Isla de la Juventud,cub,CUB
+bhs_crooked_island_and_long_cay,Crooked Island and Long Cay,bhs,BHS
+cub_sancti_spiritus,Sancti Spíritus,cub,CUB
+cub_villa_clara,Villa Clara,cub,CUB
+cub_matanzas,Matanzas,cub,CUB
+bhs_exuma,Exuma,bhs,BHS
+bhs_long_island,Long Island,bhs,BHS
+bhs_rum_cay,Rum Cay,bhs,BHS
+bhs_black_point,Black Point,bhs,BHS
+bhs_san_salvador,San Salvador,bhs,BHS
+bhs_central_andros,Central Andros,bhs,BHS
+bhs_south_andros,South Andros,bhs,BHS
+bhs_cat_island,Cat Island,bhs,BHS
+bhs_new_providence,New Providence,bhs,BHS
+bhs_north_andros,North Andros,bhs,BHS
+bhs_central_eleuthera,Central Eleuthera,bhs,BHS
+bhs_north_eleuthera,North Eleuthera,bhs,BHS
+bhs_south_eleuthera,South Eleuthera,bhs,BHS
+bhs_berry_islands,Berry Islands,bhs,BHS
+bhs_moore_s_island,Moore's Island,bhs,BHS
+bhs_city_of_freeport,City of Freeport,bhs,BHS
+bhs_west_grand_bahama,West Grand Bahama,bhs,BHS
+bhs_east_grand_bahama,East Grand Bahama,bhs,BHS
+bhs_central_abaco,Central Abaco,bhs,BHS
+bhs_south_abaco,South Abaco,bhs,BHS
+bhs_north_abaco,North Abaco,bhs,BHS
+bmu_smith_s,Smith's,bmu,BMU
+bmu_warwick,Warwick,bmu,BMU
+bmu_saint_george_s,Saint George's,bmu,BMU
+rus_kalmyk,Kalmyk,rus_volga,RUS
+aze_d_v_ci,Dəvəçi,aze_guba_khachmaz_economic_region,AZE
+aze_siy_z_n,Siyəzən,aze_guba_khachmaz_economic_region,AZE
+aze_xiz,Xizı,aze_absheron_economic_region,AZE
+aze_bak,Bakı,aze_absheron_economic_region,AZE
+aze_salyan,Salyan,aze_aran_economic_region,AZE
+aze_neftcala,Neftçala,aze_aran_economic_region,AZE
+aze_lankaran_2,Lankaran,aze_lankaran_economic_region,AZE
+aze_masall,Masallı,aze_lankaran_economic_region,AZE
+irn_mazandaran,Mazandaran,irn,IRN
+hmd_heard_island_and_mcdonald_islands,Heard Island and McDonald Islands,hmd,HMD
+atf_archipel_des_kerguelen,Archipel des Kerguelen,atf,ATF
+atf_archipel_des_crozet,Archipel des Crozet,atf,ATF
+shn_tristan_da_cunha,Tristan da Cunha,shn,SHN
+fra_la_reunion,La Réunion,fra_reunion,FRA
+mus_riviere_du_rempart,Rivière du Rempart,mus,MUS
+mus_pamplemousses,Pamplemousses,mus,MUS
+mus_port_louis_city,Port Louis city,mus,MUS
+mus_riviere_noire,Rivière Noire,mus,MUS
+mus_savanne,Savanne,mus,MUS
+mus_grand_port,Grand Port,mus,MUS
+mus_flacq,Flacq,mus,MUS
+shn_saint_helena,Saint Helena,shn,SHN
+fra_mayotte,Mayotte,fra_mayotte,FRA
+com_mouhili,Moûhîlî,com,COM
+com_andjouan,Andjouân,com,COM
+com_andjazidja,Andjazîdja,com,COM
+mus_agalega,Agaléga,mus,MUS
+shn_ascension,Ascension,shn,SHN
+tza_zanzibar_south_and_central,Zanzibar South and Central,tza,TZA
+tza_kaskazini_unguja,Kaskazini-Unguja,tza,TZA
+tza_zanzibar_west,Zanzibar West,tza,TZA
+tza_kusini_pemba,Kusini-Pemba,tza,TZA
+tza_kaskazini_pemba,Kaskazini-Pemba,tza,TZA
+syc_grand_anse,Grand'Anse,syc,SYC
+syc_au_cap,Au Cap,syc,SYC
+syc_anse_aux_pins,Anse aux Pins,syc,SYC
+syc_beau_vallon,Beau Vallon,syc,SYC
+syc_port_glaud,Port Glaud,syc,SYC
+syc_baie_sainte_anne,Baie Sainte Anne,syc,SYC
+stp_sao_tome,São Tomé,stp,STP
+stp_principe,Príncipe,stp,STP
+gnq_bioko_sur,Bioko Sur,gnq,GNQ
+cpv_brava,Brava,cpv_ilhas_de_sotavento,CPV
+cpv_santa_catarina_do_fogo,Santa Catarina do Fogo,cpv_ilhas_de_sotavento,CPV
+cpv_mosteiros,Mosteiros,cpv_ilhas_de_sotavento,CPV
+cpv_sao_filipe,São Filipe,cpv_ilhas_de_sotavento,CPV
+cpv_tarrafal,Tarrafal,cpv_ilhas_de_sotavento,CPV
+cpv_santa_catarina,Santa Catarina,cpv_ilhas_de_sotavento,CPV
+cpv_ribeira_grande_de_santiago,Ribeira Grande de Santiago,cpv_ilhas_de_sotavento,CPV
+cpv_praia,Praia,cpv_ilhas_de_sotavento,CPV
+cpv_sao_domingos,São Domingos,cpv_ilhas_de_sotavento,CPV
+cpv_santa_cruz,Santa Cruz,cpv_ilhas_de_sotavento,CPV
+cpv_sao_miguel,São Miguel,cpv_ilhas_de_sotavento,CPV
+cpv_maio,Maio,cpv_ilhas_de_sotavento,CPV
+cpv_boa_vista,Boa Vista,cpv_ilhas_de_barlavento,CPV
+cpv_ribeira_brava,Ribeira Brava,cpv_ilhas_de_barlavento,CPV
+cpv_tarrafal_de_sao_nicolau,Tarrafal de São Nicolau,cpv_ilhas_de_barlavento,CPV
+cpv_sal,Sal,cpv_ilhas_de_barlavento,CPV
+cpv_sao_vicente,São Vicente,cpv_ilhas_de_barlavento,CPV
+cpv_ribeira_grande,Ribeira Grande,cpv_ilhas_de_barlavento,CPV
+cpv_porto_novo,Porto Novo,cpv_ilhas_de_barlavento,CPV
+cpv_paul,Paul,cpv_ilhas_de_barlavento,CPV
+esp_santa_cruz_de_tenerife,Santa Cruz de Tenerife,esp_canary_is,ESP
+esp_las_palmas,Las Palmas,esp_canary_is,ESP
+prt_madeira,Madeira,prt,PRT
+grc_kriti,Kriti,grc,GRC
+grc_notio_aigaio,Notio Aigaio,grc,GRC
+cyp_paphos,Paphos,cyp,CYP
+mlt_pembroke,Pembroke,mlt_malta_majjistral,MLT
+mlt_naxxar,Naxxar,mlt_malta_majjistral,MLT
+mlt_san_pawl_il_bahar,San Pawl il-Bahar,mlt_malta_majjistral,MLT
+mlt_mellie_a,Mellieħa,mlt_malta_majjistral,MLT
+mlt_m_arr,Mġarr,mlt_malta_majjistral,MLT
+mlt_rabat,Rabat,mlt_malta_majjistral,MLT
+mlt_si_iewi,Siġġiewi,mlt_malta_majjistral,MLT
+mlt_xag_ra,Xagħra,mlt_gozo,MLT
+mlt_g_arb,Għarb,mlt_gozo,MLT
+ita_trapani,Trapani,ita_sicily,ITA
+prt_azores,Azores,prt,PRT
+grc_voreio_aigaio,Voreio Aigaio,grc,GRC
+grc_ionioi_nisoi,Ionioi Nisoi,grc,GRC
+ita_messina,Messina,ita_sicily,ITA
+ita_palermo,Palermo,ita_sicily,ITA
+ita_agrigento,Agrigento,ita_sicily,ITA
+ita_caltanissetta,Caltanissetta,ita_sicily,ITA
+ita_ragusa,Ragusa,ita_sicily,ITA
+ita_siracusa,Siracusa,ita_sicily,ITA
+ita_catania,Catania,ita_sicily,ITA
+esp_baleares,Baleares,esp_islas_baleares,ESP
+ita_carbonia_iglesias,Carbonia-Iglesias,ita_sardegna,ITA
+ita_sassari,Sassari,ita_sardegna,ITA
+ita_nuoro,Nuoro,ita_sardegna,ITA
+ita_olbia_tempio,Olbia-Tempio,ita_sardegna,ITA
+ita_oristrano,Oristrano,ita_sardegna,ITA
+ita_medio_campidano,Medio Campidano,ita_sardegna,ITA
+ita_cagliari,Cagliari,ita_sardegna,ITA
+ita_ogliastra,Ogliastra,ita_sardegna,ITA
+fra_haute_corse,Haute-Corse,fra_corse,FRA
+fra_corse_du_sud,Corse-du-Sud,fra_corse,FRA
+jey_jersey,Jersey,jey,JEY
+ggy_sark,Sark,ggy,GGY
+gbr_isle_of_wight,Isle of Wight,gbr_south_east,GBR
+gbr_anglesey,Anglesey,gbr_east_wales,GBR
+imn_isle_of_man,Isle of Man,imn,IMN
+dnk_sja_lland,Sjaælland,dnk,DNK
+dnk_hovedstaden,Hovedstaden,dnk,DNK
+gbr_eilean_siar,Eilean Siar,gbr_highlands_and_islands,GBR
+swe_gotland,Gotland,swe,SWE
+gbr_orkney,Orkney,gbr_highlands_and_islands,GBR
+gbr_shetland_islands,Shetland Islands,gbr_highlands_and_islands,GBR
+ald_lumparland,Lumparland,ald,ALD
+ald_eckero,Eckerö,ald,ALD
+ald_vardo,Vårdö,ald,ALD
+ald_kumlinge,Kumlinge,ald,ALD
+ald_jomala,Jomala,ald,ALD
+ald_mariehamn,Mariehamn,ald,ALD
+fro_eysturoyar,Eysturoyar,fro,FRO
+aus_tasmania,Tasmania,aus,AUS
+idn_bali,Bali,idn,IDN
+sgp_central_singapore,Central Singapore,sgp,SGP
+sgp_south_east,South East,sgp,SGP
+mys_labuan,Labuan,mys,MYS
+tha_phuket,Phuket,tha_southern,THA
+usa_hawaii,Hawaii,usa_west,USA
+jpn_okinawa,Okinawa,jpn_okinawa,JPN
+twn_kinmen,Kinmen,twn_fujian_province,TWN
+kor_jeju,Jeju,kor,KOR
+rus_kamchatka,Kamchatka,rus_far_eastern,RUS
+est_saare,Saare,est,EST
+est_hiiu,Hiiu,est,EST
+ald_kokar,Kökar,ald,ALD
+ald_foglo,Föglö,ald,ALD
+nor_svalbard,Svalbard,nor,NOR
+aus_macquarie_island,Macquarie Island,aus,AUS
+nzl_campbell_islands,Campbell Islands,nzl_new_zealand_outlying_islands,NZL
+nzl_antipodes_islands,Antipodes Islands,nzl_new_zealand_outlying_islands,NZL
+nzl_chatham_islands_territory,Chatham Islands Territory,nzl_chatham_islands,NZL
+nzl_kermadec_islands,Kermadec Islands,nzl_new_zealand_outlying_islands,NZL
+nfk_norfolk_island,Norfolk Island,nfk,NFK
+pyf_austral_islands,Austral Islands,pyf,PYF
+cok_mangaia,Mangaia,cok,COK
+fji_eastern,Eastern,fji,FJI
+ton_vava_u,Vava'u,ton,TON
+wlf_sigave,Sigave,wlf,WLF
+wlf_alo,Alo,wlf,WLF
+wsm_gaga_emauga,Gaga'emauga,wsm,WSM
+wsm_gaga_ifomauga,Gaga'ifomauga,wsm,WSM
+wsm_vaisigano,Vaisigano,wsm,WSM
+wsm_satupa_itea,Satupa'itea,wsm,WSM
+wsm_palauli,Palauli,wsm,WSM
+wsm_fa_asaleleaga,Fa'asaleleaga,wsm,WSM
+slb_rennell_and_bellona,Rennell and Bellona,slb,SLB
+pyf_marquesas_islands,Marquesas Islands,pyf,PYF
+slb_makira,Makira,slb,SLB
+slb_temotu,Temotu,slb,SLB
+slb_malaita,Malaita,slb,SLB
+slb_guadalcanal,Guadalcanal,slb,SLB
+slb_central,Central,slb,SLB
+slb_western,Western,slb,SLB
+slb_isabel,Isabel,slb,SLB
+tls_manufahi,Manufahi,tls,TLS
+tls_manatuto,Manatuto,tls,TLS
+tls_viqueque,Viqueque,tls,TLS
+tls_lautem,Lautém,tls,TLS
+tls_baucau,Baucau,tls,TLS
+kir_unnamed,Unnamed,kir,KIR
+png_north_solomons,North Solomons,png,PNG
+png_west_new_britain,West New Britain,png,PNG
+png_east_new_britain,East New Britain,png,PNG
+png_new_ireland,New Ireland,png,PNG
+idn_bangka_belitung,Bangka-Belitung,idn,IDN
+png_manus,Manus,png,PNG
+nru_baiti,Baiti,nru,NRU
+nru_yaren,Yaren,nru,NRU
+phl_tawi_tawi,Tawi-Tawi,phl_autonomous_region_in_muslim_mindanao_armm,PHL
+fsm_kosrae,Kosrae,fsm,FSM
+phl_basilan,Basilan,phl_autonomous_region_in_muslim_mindanao_armm,PHL
+fsm_pohnpei,Pohnpei,fsm,FSM
+fsm_chuuk,Chuuk,fsm,FSM
+phl_camiguin,Camiguin,phl_northern_mindanao_region_x,PHL
+phl_siquijor,Siquijor,phl_central_visayas_region_vii,PHL
+phl_bohol,Bohol,phl_central_visayas_region_vii,PHL
+phl_guimaras,Guimaras,phl_western_visayas_region_vi,PHL
+phl_negros_occidental,Negros Occidental,phl_western_visayas_region_vi,PHL
+phl_negros_oriental,Negros Oriental,phl_central_visayas_region_vii,PHL
+phl_cebu,Cebu,phl_central_visayas_region_vii,PHL
+phl_puerto_princesa,Puerto Princesa,phl_mimaropa_region_iv_b,PHL
+phl_aklan,Aklan,phl_western_visayas_region_vi,PHL
+phl_antique,Antique,phl_western_visayas_region_vi,PHL
+phl_iloilo,Iloilo,phl_western_visayas_region_vi,PHL
+phl_capiz,Capiz,phl_western_visayas_region_vi,PHL
+phl_romblon,Romblon,phl_mimaropa_region_iv_b,PHL
+phl_northern_samar,Northern Samar,phl_eastern_visayas_region_viii,PHL
+phl_masbate,Masbate,phl_bicol_region_v,PHL
+phl_mindoro_oriental,Mindoro Oriental,phl_mimaropa_region_iv_b,PHL
+phl_mindoro_occidental,Mindoro Occidental,phl_mimaropa_region_iv_b,PHL
+phl_marinduque,Marinduque,phl_mimaropa_region_iv_b,PHL
+phl_catanduanes,Catanduanes,phl_bicol_region_v,PHL
+phl_batanes,Batanes,phl_cagayan_valley_region_ii,PHL
+sgs_south_georgia_and_the_south_sandwich_islands,South Georgia and the South Sandwich Islands,sgs,SGS
+nor_bouvet_island,Bouvet Island,nor,NOR
+flk_falkland_islands,Falkland Islands,flk,FLK
+atf_iles_saint_paul_et_nouvelle_amsterdam,Iles Saint-Paul et Nouvelle-Amsterdam,atf,ATF
+ncl_sud,Sud,ncl,NCL
+ncl_les_loyaute,Îles Loyauté,ncl,NCL
+ton_eua,Eua,ton,TON
+cok_rarotonga,Rarotonga,cok,COK
+ton_tongatapu,Tongatapu,ton,TON
+vut_tafea,Tafea,vut,VUT
+ton_ha_apai,Ha'apai,ton,TON
+mus_rodrigues,Rodrigues,mus,MUS
+niu_niue,Niue,niu,NIU
+fji_western,Western,fji,FJI
+fji_central,Central,fji,FJI
+vut_shefa,Shefa,vut,VUT
+fji_northern,Northern,fji,FJI
+vut_malampa,Malampa,vut,VUT
+vut_sanma,Sanma,vut,VUT
+ton_niuas,Niuas,ton,TON
+vut_penama,Penama,vut,VUT
+asm_western,Western,asm,ASM
+asm_eastern,Eastern,asm,ASM
+asm_manu_s,Manu's,asm,ASM
+vut_torba,Torba,vut,VUT
+wsm_atua,Atua,wsm,WSM
+wsm_va_a_o_fonoti,Va'a-o-Fonoti,wsm,WSM
+wsm_tuamasaga,Tuamasaga,wsm,WSM
+wsm_a_ana,A'ana,wsm,WSM
+wsm_aiga_i_le_tai,Aiga-i-le-Tai,wsm,WSM
+wlf_uvea,`Uvea,wlf,WLF
+fji_rotuma,Rotuma,fji,FJI
+slb_choiseul,Choiseul,slb,SLB
+plw_peleliu,Peleliu,plw,PLW
+plw_koror,Koror,plw,PLW
+plw_ngeremlengui,Ngeremlengui,plw,PLW
+plw_ngatpang,Ngatpang,plw,PLW
+plw_aimeliik,Aimeliik,plw,PLW
+plw_airai,Airai,plw,PLW
+plw_ngchesar,Ngchesar,plw,PLW
+plw_melekeok,Melekeok,plw,PLW
+plw_ngiwal,Ngiwal,plw,PLW
+plw_ngaraard,Ngaraard,plw,PLW
+plw_ngarchelong,Ngarchelong,plw,PLW
+plw_ngardmau,Ngardmau,plw,PLW
+fsm_yap,Yap,fsm,FSM
+gum_guam,Guam,gum,GUM
+mnp_rota,Rota,mnp,MNP
+mnp_tinian,Tinian,mnp,MNP
+mnp_saipan,Saipan,mnp,MNP
+mnp_northern_islands,Northern Islands,mnp,MNP
+cub_las_tunas,Las Tunas,cub,CUB
+cub_mayabeque,Mayabeque,cub,CUB
+cub_artemisa,Artemisa,cub,CUB
+cub_pinar_del_rio,Pinar del Río,cub,CUB
+cub_cienfuegos,Cienfuegos,cub,CUB
+cub_granma,Granma,cub,CUB
+cub_santiago_de_cuba,Santiago de Cuba,cub,CUB
+twn_penghu,Penghu,twn_taiwan_province,TWN
+bhr_al_manamah,Al Manāmah,bhr,BHR
+bhr_ash_shamaliyah,Ash Shamālīyah,bhr,BHR
+bhr_al_janubiyah,Al Janūbīyah,bhr,BHR
+bhr_al_wusta,Al Wusţá,bhr,BHR
+can_prince_edward_island,Prince Edward Island,can_eastern_canada,CAN
+cok_mauke,Mauke,cok,COK
+cok_atiu,Atiu,cok,COK
+ioa_christmas_island,Christmas Island,ioa,IOA
+mdv_laamu,Laamu,mdv_upper_south,MDV
+plw_hatobohei,Hatobohei,plw,PLW
+col_unnamed,Unnamed,col,COL
+mdv_male,Malé,mdv_male,MDV
+mdv_haa_dhaalu,Haa Dhaalu,mdv_upper_north,MDV
+plw_angaur,Angaur,plw,PLW
+pga_spratly_islands,Spratly Islands,pga,PGA
+clp_clipperton_island,Clipperton Island,clp,CLP
+hkg_islands,Islands,hkg_the_new_territories,HKG
+hkg_southern,Southern,hkg_hong_kong_island,HKG
+hkg_eastern,Eastern,hkg_hong_kong_island,HKG
+hkg_tsuen_wan,Tsuen Wan,hkg_the_new_territories,HKG
+mex_unnamed,Unnamed,mex,MEX
+hkg_tai_po,Tai Po,hkg_the_new_territories,HKG
+hkg_sha_tin,Sha Tin,hkg_the_new_territories,HKG
+hkg_sai_kung,Sai Kung,hkg_the_new_territories,HKG
+hkg_kwun_tong,Kwun Tong,hkg_kowloon,HKG
+hkg_kwai_tsing,Kwai Tsing,hkg_the_new_territories,HKG
+hkg_tuen_mun,Tuen Mun,hkg_the_new_territories,HKG
+ald_lemland,Lemland,ald,ALD
+nzl_the_snares,The Snares,nzl_new_zealand_outlying_islands,NZL
+nzl_southland,Southland,nzl_south_island,NZL
+nzl_marlborough_district,Marlborough District,nzl_south_island,NZL
+nzl_tasman_district,Tasman District,nzl_south_island,NZL
+nzl_west_coast,West Coast,nzl_south_island,NZL
+nzl_otago,Otago,nzl_south_island,NZL
+nzl_canterbury,Canterbury,nzl_south_island,NZL
+nzl_auckland,Auckland,nzl_north_island,NZL
+nzl_waikato,Waikato,nzl_north_island,NZL
+nzl_wellington,Wellington,nzl_north_island,NZL
+nzl_manawatu_wanganui,Manawatu-Wanganui,nzl_north_island,NZL
+nzl_taranaki,Taranaki,nzl_north_island,NZL
+nzl_northland,Northland,nzl_north_island,NZL
+nzl_bay_of_plenty,Bay of Plenty,nzl_north_island,NZL
+nzl_gisborne_district,Gisborne District,nzl_north_island,NZL
+nzl_hawke_s_bay,Hawke's Bay,nzl_north_island,NZL
+plw_kayangel,Kayangel,plw,PLW
+phl_lapu_lapu,Lapu-Lapu,phl_central_visayas_region_vii,PHL
+bhr_al_mu_arraq,Al Muḩarraq,bhr,BHR
+zwe_midlands,Midlands,zwe,ZWE
+zwe_harare,Harare,zwe,ZWE
+yem_ma_rib,Ma'rib,yem,YEM
+yem_sana_a,Sana'a,yem,YEM
+yem_raymah,Raymah,yem,YEM
+yem_al_bayda,Al Bayda',yem,YEM
+yem_amran,Amran,yem,YEM
+yem_al_dali,Al Dali',yem,YEM
+yem_ibb,Ibb,yem,YEM
+yem_al_mahwit,Al Mahwit,yem,YEM
+yem_dhamar,Dhamar,yem,YEM
+vnm_hoa_binh,Hòa Bình,vnm_tay_b_c,VNM
+vnm_tuyen_quang,Tuyên Quang,vnm_ong_b_c,VNM
+vnm_yen_bai,Yên Bái,vnm_ong_b_c,VNM
+vnm_v_nh_phuc,Vĩnh Phúc,vnm_ng_b_ng_song_h_ng,VNM
+vnm_phu_th,Phú Thọ,vnm_ong_b_c,VNM
+vnm_ha_noi,Ha Noi,vnm_ong_b_c,VNM
+vnm_ong_b_c,Đông Bắc,vnm,VNM
+vnm_ng_b_ng_song_h_ng,Đồng Bằng Sông Hồng,vnm,VNM
+vnm_b_c_giang,Bắc Giang,vnm_ong_b_c,VNM
+vnm_thai_nguyen,Thái Nguyên,vnm_ong_b_c,VNM
+vnm_h_i_d_ng,Hải Dương,vnm_ng_b_ng_song_h_ng,VNM
+vnm_ha_nam,Hà Nam,vnm_ng_b_ng_song_h_ng,VNM
+vnm_binh_d_ng,Bình Dương,vnm_ong_nam_b,VNM
+vnm_lam_ng,Lâm Đồng,vnm_tay_nguyen,VNM
+vnm_can_tho,Can Tho,vnm,VNM
+ury_tacuarembo,Tacuarembó,ury,URY
+ury_durazno,Durazno,ury,URY
+ury_flores,Flores,ury,URY
+ury_florida,Florida,ury,URY
+ury_lavalleja,Lavalleja,ury,URY
+ven_guarico,Guárico,ven,VEN
+ven_cojedes,Cojedes,ven,VEN
+ven_barinas,Barinas,ven,VEN
+ven_lara,Lara,ven,VEN
+ven_portuguesa,Portuguesa,ven,VEN
+ukr_poltava,Poltava,ukr,UKR
+ukr_khmel_nyts_kyy,Khmel'nyts'kyy,ukr,UKR
+ukr_ternopil,Ternopil',ukr,UKR
+ukr_dnipropetrovs_k,Dnipropetrovs'k,ukr,UKR
+ukr_cherkasy,Cherkasy,ukr,UKR
+ukr_kirovohrad,Kirovohrad,ukr,UKR
+tun_siliana,Siliana,tun,TUN
+tun_sidi_bou_zid,Sidi Bou Zid,tun,TUN
+tun_kairouan,Kairouan,tun,TUN
+tun_zaghouan,Zaghouan,tun,TUN
+che_bern,Bern,che,CHE
+che_lucerne,Lucerne,che,CHE
+che_uri,Uri,che,CHE
+che_schwyz,Schwyz,che,CHE
+che_glarus,Glarus,che,CHE
+che_fribourg,Fribourg,che,CHE
+svn_pesnica,Pesnica,svn_podravska,SVN
+svn_duplek,Duplek,svn_podravska,SVN
+svn_miklavz_na_dravskem_polju,Miklavž na Dravskem polju,svn_podravska,SVN
+svn_hoce_slivnica,Hoce-Slivnica,svn_podravska,SVN
+svn_lenart,Lenart,svn_podravska,SVN
+svn_sveta_ana,Sveta Ana,svn_podravska,SVN
+svn_lovrenc_na_pohorju,Lovrenc na Pohorju,svn_podravska,SVN
+svn_ribnica_na_pohorju,Ribnica na Pohorju,svn_koroska,SVN
+svn_slovenj_gradec,Slovenj Gradec,svn_koroska,SVN
+png_chimbu,Chimbu,png,PNG
+png_enga,Enga,png,PNG
+png_western_highlands,Western Highlands,png,PNG
+png_southern_highlands,Southern Highlands,png,PNG
+png_eastern_highlands,Eastern Highlands,png,PNG
+mda_criuleni,Criuleni,mda,MDA
+mda_straseni,Străşeni,mda,MDA
+mda_anenii_noi,Anenii Noi,mda,MDA
+mda_orhei,Orhei,mda,MDA
+mda_telenesti,Teleneşti,mda,MDA
+mda_floresti,Floreşti,mda,MDA
+tur_bolu,Bolu,tur,TUR
+tur_ankara,Ankara,tur,TUR
+tur_bilecik,Bilecik,tur,TUR
+tur_eskisehir,Eskisehir,tur,TUR
+tur_ankiri,Çankiri,tur,TUR
+tur_karabuk,Karabük,tur,TUR
+ind_jharkhand,Jharkhand,ind_east,IND
+ind_delhi,Delhi,ind_central,IND
+ind_madhya_pradesh,Madhya Pradesh,ind_central,IND
+usa_utah,Utah,usa_west,USA
+usa_wyoming,Wyoming,usa_west,USA
+usa_nevada,Nevada,usa_west,USA
+usa_colorado,Colorado,usa_west,USA
+usa_south_dakota,South Dakota,usa_midwest,USA
+usa_nebraska,Nebraska,usa_midwest,USA
+usa_kansas,Kansas,usa_midwest,USA
+usa_oklahoma,Oklahoma,usa_south,USA
+usa_iowa,Iowa,usa_midwest,USA
+usa_missouri,Missouri,usa_midwest,USA
+tto_arima,Arima,tto,TTO
+tha_khon_kaen,Khon Kaen,tha_northeastern,THA
+tha_sakon_nakhon,Sakon Nakhon,tha_northeastern,THA
+tha_suphan_buri,Suphan Buri,tha_central,THA
+tha_chai_nat,Chai Nat,tha_central,THA
+tha_ang_thong,Ang Thong,tha_central,THA
+tha_saraburi,Saraburi,tha_central,THA
+tha_nakhon_ratchasima,Nakhon Ratchasima,tha_northeastern,THA
+tha_nakhon_nayok,Nakhon Nayok,tha_eastern,THA
+tha_pathum_thani,Pathum Thani,tha_central,THA
+tha_uthai_thani,Uthai Thani,tha_central,THA
+tha_kalasin,Kalasin,tha_northeastern,THA
+tha_roi_et,Roi Et,tha_northeastern,THA
+tha_maha_sarakham,Maha Sarakham,tha_northeastern,THA
+tha_nong_bua_lam_phu,Nong Bua Lam Phu,tha_northeastern,THA
+tha_lop_buri,Lop Buri,tha_central,THA
+tha_udon_thani,Udon Thani,tha_northeastern,THA
+tha_phra_nakhon_si_ayutthaya,Phra Nakhon Si Ayutthaya,tha_central,THA
+tha_nakhon_pathom,Nakhon Pathom,tha_central,THA
+tha_kamphaeng_phet,Kamphaeng Phet,tha_central,THA
+tha_lampang,Lampang,tha_northern,THA
+tha_sukhothai,Sukhothai,tha_central,THA
+tha_nakhon_sawan,Nakhon Sawan,tha_central,THA
+tha_phetchabun,Phetchabun,tha_central,THA
+tha_phichit,Phichit,tha_central,THA
+tha_chaiyaphum,Chaiyaphum,tha_northeastern,THA
+tha_phrae,Phrae,tha_northern,THA
+tha_lamphun,Lamphun,tha_northern,THA
+tha_prachin_buri,Prachin Buri,tha_eastern,THA
+tha_yasothon,Yasothon,tha_northeastern,THA
+twn_nantou,Nantou,twn_taiwan_province,TWN
+tur_tokat,Tokat,tur,TUR
+tur_sivas,Sivas,tur,TUR
+tur_orum,Çorum,tur,TUR
+tur_amasya,Amasya,tur,TUR
+tza_morogoro,Morogoro,tza,TZA
+tza_dodoma,Dodoma,tza,TZA
+tza_manyara,Manyara,tza,TZA
+irn_semnan,Semnan,irn,IRN
+irn_zanjan,Zanjan,irn,IRN
+irn_qazvin,Qazvin,irn,IRN
+syr_hamah,Hamah,syr,SYR
+svn_preddvor,Preddvor,svn_gorenjska,SVN
+svn_encur,Šenčur,svn_gorenjska,SVN
+svn_cerklje_na_gorenjskem,Cerklje na Gorenjskem,svn_gorenjska,SVN
+svn_kamnik,Kamnik,svn_osrednjeslovenska,SVN
+svn_medvode,Medvode,svn_osrednjeslovenska,SVN
+svn_kranj,Kranj,svn_gorenjska,SVN
+svn_kofja_loka,Škofja Loka,svn_gorenjska,SVN
+svn_elezniki,Železniki,svn_gorenjska,SVN
+svn_bohinj,Bohinj,svn_gorenjska,SVN
+svn_naklo,Naklo,svn_gorenjska,SVN
+svn_radovljica,Radovljica,svn_gorenjska,SVN
+svn_ostanj,Šoštanj,svn_savinjska,SVN
+svn_ljubno,Ljubno,svn_savinjska,SVN
+svn_luce,Luce,svn_savinjska,SVN
+svn_lukovica,Lukovica,svn_osrednjeslovenska,SVN
+svn_benedikt,Benedikt,svn_podravska,SVN
+svn_lasko,Laško,svn_savinjska,SVN
+svn_dobje,Dobje,svn_savinjska,SVN
+svn_ruse,Ruše,svn_podravska,SVN
+svn_vodice,Vodice,svn_osrednjeslovenska,SVN
+svn_komenda,Komenda,svn_osrednjeslovenska,SVN
+svn_menges,Mengeš,svn_osrednjeslovenska,SVN
+svn_vrhnika,Vrhnika,svn_osrednjeslovenska,SVN
+svn_horjul,Horjul,svn_osrednjeslovenska,SVN
+svn_cerkvenjak,Cerkvenjak,svn_podravska,SVN
+svn_trzin,Trzin,svn_osrednjeslovenska,SVN
+svn_murska_sobota,Murska Sobota,svn_pomurska,SVN
+svn_sveti_andraz_v_slovenskih_goricah,Sveti Andraž v Slovenskih Goricah,svn_podravska,SVN
+svn_brezovica,Brezovica,svn_osrednjeslovenska,SVN
+svn_dobrova_polhov_gradec,Dobrova-Polhov Gradec,svn_osrednjeslovenska,SVN
+svn_gorenja_vas_poljane,Gorenja vas-Poljane,svn_gorenjska,SVN
+svn_logatec,Logatec,svn_osrednjeslovenska,SVN
+svn_trnovska_vas,Trnovska vas,svn_podravska,SVN
+svn_destrnik,Destrnik,svn_podravska,SVN
+svn_race_fram,Race-Fram,svn_podravska,SVN
+svn_starse,Starše,svn_podravska,SVN
+svn_vransko,Vransko,svn_savinjska,SVN
+svn_velenje,Velenje,svn_savinjska,SVN
+svn_polzela,Polzela,svn_savinjska,SVN
+svn_martno_ob_paki,Šmartno ob Paki,svn_savinjska,SVN
+svn_mozirje,Mozirje,svn_savinjska,SVN
+svn_vitanje,Vitanje,svn_savinjska,SVN
+svn_vojnik,Vojnik,svn_savinjska,SVN
+svn_zrece,Zrece,svn_savinjska,SVN
+svn_mislinja,Mislinja,svn_koroska,SVN
+svn_zasavska,Zasavska,svn_zasavska,SVN
+svn_litija,Litija,svn_osrednjeslovenska,SVN
+svn_gornji_grad,Gornji Grad,svn_savinjska,SVN
+svn_cerknica,Cerknica,svn_notranjsko_kraska,SVN
+svn_velike_lasce,Velike Lašče,svn_osrednjeslovenska,SVN
+svn_borovnica,Borovnica,svn_osrednjeslovenska,SVN
+svn_postojna,Postojna,svn_notranjsko_kraska,SVN
+svn_pivka,Pivka,svn_notranjsko_kraska,SVN
+svn_dobrna,Dobrna,svn_savinjska,SVN
+svn_celje,Celje,svn_savinjska,SVN
+svn_nazarje,Nazarje,svn_savinjska,SVN
+svn_domzale,Domžale,svn_osrednjeslovenska,SVN
+svn_ivancna_gorica,Ivancna Gorica,svn_osrednjeslovenska,SVN
+svn_ljubljana,Ljubljana,svn_osrednjeslovenska,SVN
+svn_martno_in_litiji,Šmartno in Litiji,svn_osrednjeslovenska,SVN
+svn_ig,Ig,svn_osrednjeslovenska,SVN
+svn_prebold,Prebold,svn_savinjska,SVN
+svn_moravce,Moravce,svn_osrednjeslovenska,SVN
+swe_vastmanland,Västmanland,swe,SWE
+swe_jonkoping,Jönköping,swe,SWE
+swe_orebro,Orebro,swe,SWE
+swe_kronoberg,Kronoberg,swe,SWE
+sur_para,Para,sur,SUR
+sur_brokopondo,Brokopondo,sur,SUR
+sdn_gezira,Gezira,sdn_blue_nile,SDN
+sdn_khartoum,Khartoum,sdn_khartum,SDN
+sdn_north_kordufan,North Kordufan,sdn_kordofan,SDN
+sds_lakes,Lakes,sds_bahr_al_ghazal,SDS
+sds_warrap,Warrap,sds_bahr_al_ghazal,SDS
+esp_zaragoza,Zaragoza,esp_aragon,ESP
+esp_la_rioja,La Rioja,esp_la_rioja,ESP
+esp_lava,Álava,esp_pais_vasco,ESP
+esp_albacete,Albacete,esp_castilla_la_mancha,ESP
+esp_teruel,Teruel,esp_aragon,ESP
+esp_cuenca,Cuenca,esp_castilla_la_mancha,ESP
+esp_toledo,Toledo,esp_castilla_la_mancha,ESP
+esp_leon,León,esp_castilla_y_leon,ESP
+esp_soria,Soria,esp_castilla_y_leon,ESP
+esp_burgos,Burgos,esp_castilla_y_leon,ESP
+esp_vila,Ávila,esp_castilla_y_leon,ESP
+zaf_gauteng,Gauteng,zaf,ZAF
+svn_dobrepolje,Dobrepolje,svn_osrednjeslovenska,SVN
+svn_radece,Radece,svn_savinjska,SVN
+svn_tore,Štore,svn_savinjska,SVN
+svn_slovenske_konjice,Slovenske Konjice,svn_savinjska,SVN
+svn_iri,Žiri,svn_gorenjska,SVN
+svn_oplotnica,Oplotnica,svn_podravska,SVN
+svn_cerkno,Cerkno,svn_goriska,SVN
+svn_bled,Bled,svn_gorenjska,SVN
+svn_ajdovscina,Ajdovščina,svn_goriska,SVN
+svn_divaca,Divaca,svn_obalno_kraska,SVN
+svn_idrija,Idrija,svn_goriska,SVN
+svn_vipava,Vipava,svn_goriska,SVN
+svn_bloke,Bloke,svn_notranjsko_kraska,SVN
+svn_entjur_pri_celju,Šentjur pri Celju,svn_savinjska,SVN
+svn_kozje,Kozje,svn_savinjska,SVN
+svn_marje_pri_jelsah,Šmarje pri Jelšah,svn_savinjska,SVN
+svn_sevnica,Sevnica,svn_spodnjeposavska,SVN
+svn_mirna_pec,Mirna Pec,svn_jugovzhodna_slovenija,SVN
+svn_trebnje,Trebnje,svn_jugovzhodna_slovenija,SVN
+svn_uzemberk,Žužemberk,svn_jugovzhodna_slovenija,SVN
+svn_turnisce,Turnišče,svn_pomurska,SVN
+svn_radenci,Radenci,svn_pomurska,SVN
+svn_sveti_jurij,Sveti Jurij,svn_pomurska,SVN
+svn_beltinci,Beltinci,svn_pomurska,SVN
+sen_diourbel,Diourbel,sen,SEN
+sau_ar_riyad,Ar Riyad,sau,SAU
+sau_al_quassim,Al Quassim,sau,SAU
+sau_ha_il,Ha'il,sau,SAU
+sau_al_bahah,Al Bahah,sau,SAU
+rou_cluj,Cluj,rou,ROU
+rou_bistrita_nasaud,Bistrita-Nasaud,rou,ROU
+rou_salaj,Salaj,rou,ROU
+rou_dambovita,Dâmbovita,rou,ROU
+rou_ilfov,Ilfov,rou,ROU
+rou_arges,Arges,rou,ROU
+rou_gorj,Gorj,rou,ROU
+rou_hunedoara,Hunedoara,rou,ROU
+rou_valcea,Vâlcea,rou,ROU
+rou_prahova,Prahova,rou,ROU
+rou_covasna,Covasna,rou,ROU
+rou_vrancea,Vrancea,rou,ROU
+rou_buzau,Buzau,rou,ROU
+rou_brasov,Brasov,rou,ROU
+rou_sibiu,Sibiu,rou,ROU
+rou_mures,Mures,rou,ROU
+rou_harghita,Harghita,rou,ROU
+rou_neamt,Neamt,rou,ROU
+rou_bacau,Bacau,rou,ROU
+rou_alba,Alba,rou,ROU
+svn_grosuplje,Grosuplje,svn_osrednjeslovenska,SVN
+svn_kofljica,Škofljica,svn_osrednjeslovenska,SVN
+svn_hrastnik,Hrastnik,svn_zasavska,SVN
+svn_alec,Žalec,svn_savinjska,SVN
+svn_trbovlje,Trbovlje,svn_zasavska,SVN
+svn_braslovce,Braslovce,svn_savinjska,SVN
+svn_tabor,Tabor,svn_savinjska,SVN
+svn_hajdina,Hajdina,svn_podravska,SVN
+svn_ptuj,Ptuj,svn_podravska,SVN
+svn_majsperk,Majšperk,svn_podravska,SVN
+svn_slovenska_bistrica,Slovenska Bistrica,svn_podravska,SVN
+svn_markovci,Markovci,svn_podravska,SVN
+svn_kidricevo,Kidricevo,svn_podravska,SVN
+svn_dornava,Dornava,svn_podravska,SVN
+svn_krizevci,Križevci,svn_pomurska,SVN
+svn_jursinci,Juršinci,svn_podravska,SVN
+svn_semic,Semic,svn_jugovzhodna_slovenija,SVN
+svn_dolenjske_toplice,Dolenjske Toplice,svn_jugovzhodna_slovenija,SVN
+svn_sodrazica,Sodražica,svn_jugovzhodna_slovenija,SVN
+svn_ribnica,Ribnica,svn_jugovzhodna_slovenija,SVN
+svn_kocjan,Škocjan,svn_jugovzhodna_slovenija,SVN
+srb_nisavski,Nišavski,srb,SRB
+srb_pomoravski_2,Pomoravski,srb,SRB
+srb_umadijski,Šumadijski,srb,SRB
+srb_moravicki,Moravicki,srb_moravicki,SRB
+srb_kolubarski,Kolubarski,srb,SRB
+nor_oppland,Oppland,nor,NOR
+mwi_dowa,Dowa,mwi_central,MWI
+mwi_balaka,Balaka,mwi_southern,MWI
+mwi_blantyre,Blantyre,mwi_southern,MWI
+mwi_ntchisi,Ntchisi,mwi_central,MWI
+ltu_kauno,Kauno,ltu,LTU
+dom_santiago_rodriguez,Santiago Rodríguez,dom,DOM
+dom_la_vega,La Vega,dom,DOM
+dom_duarte,Duarte,dom,DOM
+dom_santiago,Santiago,dom,DOM
+dom_bahoruco,Bahoruco,dom,DOM
+dom_san_juan,San Juan,dom,DOM
+aze_xocal,Xocalı,aze_yukhari_garabakh_economic_region,AZE
+aze_agdam,Ağdam,aze_yukhari_garabakh_economic_region,AZE
+aze_t_rt_r,Tərtər,aze_yukhari_garabakh_economic_region,AZE
+aze_goranboy,Goranboy,aze_ganja_gazakh_economic_region,AZE
+aze_xocav_nd,Xocavənd,aze_yukhari_garabakh_economic_region,AZE
+aze_hajigabul,Hajigabul,aze_aran_economic_region,AZE
+aze_abseron,Abşeron,aze_absheron_economic_region,AZE
+aze_xanlar,Xanlar,aze_ganja_gazakh_economic_region,AZE
+aze_kurd_mir,Kürdəmir,aze_aran_economic_region,AZE
+aze_sabirabad,Sabirabad,aze_aran_economic_region,AZE
+uga_kamuli,Kamuli,uga_eastern,UGA
+uga_luuka,Luuka,uga_eastern,UGA
+uga_buyende,Buyende,uga_eastern,UGA
+uga_jinja,Jinja,uga_eastern,UGA
+uga_apac,Apac,uga_northern,UGA
+uga_nakasongola,Nakasongola,uga_central,UGA
+uga_masindi,Masindi,uga_western,UGA
+uga_kayunga,Kayunga,uga_central,UGA
+uga_luweero,Luweero,uga_central,UGA
+uga_amolatar,Amolatar,uga_northern,UGA
+uga_mityana,Mityana,uga_central,UGA
+uga_kiboga,Kiboga,uga_central,UGA
+uga_mpigi,Mpigi,uga_central,UGA
+uga_gomba,Gomba,uga_central,UGA
+uga_wakiso,Wakiso,uga_central,UGA
+uga_nakaseke,Nakaseke,uga_central,UGA
+uga_kyankwanzi,Kyankwanzi,uga_central,UGA
+uga_kaberamaido,Kaberamaido,uga_eastern,UGA
+uga_dokolo,Dokolo,uga_northern,UGA
+uga_kyenjojo,Kyenjojo,uga_western,UGA
+uga_kamwenge,Kamwenge,uga_western,UGA
+uga_kyegegwa,Kyegegwa,uga_western,UGA
+uga_sembabule,Sembabule,uga_central,UGA
+uga_kibale,Kibale,uga_western,UGA
+uga_mubende,Mubende,uga_central,UGA
+rou_braila,Braila,rou,ROU
+rou_ialomita,Ialomita,rou,ROU
+prt_viseu,Viseu,prt_centro,PRT
+phl_agusan_del_sur,Agusan del Sur,phl_dinagat_islands_region_xiii,PHL
+phl_bukidnon,Bukidnon,phl_northern_mindanao_region_x,PHL
+phl_cotabato,Cotabato,phl_soccsksargen_region_xii,PHL
+phl_south_cotabato,South Cotabato,phl_soccsksargen_region_xii,PHL
+per_cusco,Cusco,per,PER
+per_ayacucho,Ayacucho,per,PER
+per_apurimac,Apurímac,per,PER
+per_huancavelica,Huancavelica,per,PER
+per_san_martin,San Martín,per,PER
+per_huanuco,Huánuco,per,PER
+per_pasco,Pasco,per,PER
+per_junin,Junín,per,PER
+pry_san_pedro,San Pedro,pry,PRY
+pry_caaguazu,Caaguazú,pry,PRY
+pry_cordillera,Cordillera,pry,PRY
+pry_caazapa,Caazapá,pry,PRY
+pry_paraguari,Paraguarí,pry,PRY
+pry_guaira,Guairá,pry,PRY
+pak_f_c_t,F.C.T.,pak,PAK
+nic_matagalpa,Matagalpa,nic,NIC
+nic_boaco,Boaco,nic,NIC
+nic_chontales,Chontales,nic,NIC
+nic_esteli,Estelí,nic,NIC
+nic_granada,Granada,nic,NIC
+nld_flevoland,Flevoland,nld,NLD
+nld_utrecht,Utrecht,nld,NLD
+mar_fes_boulemane,Fès - Boulemane,mar,MAR
+mar_tadla_azilal,Tadla - Azilal,mar,MAR
+mne_cetinje,Cetinje,mne,MNE
+mne_kolasin,Kolašin,mne,MNE
+mda_calara_i,Călărași,mda,MDA
+mda_drochia,Drochia,mda,MDA
+mda_singerei,Sîngerei,mda,MDA
+mdg_analamanga,Analamanga,mdg,MDG
+mdg_betsiboka,Betsiboka,mdg,MDG
+mdg_bongolava,Bongolava,mdg,MDG
+mdg_vakinankaratra,Vakinankaratra,mdg,MDG
+mdg_amoron_i_mania,Amoron'i Mania,mdg,MDG
+mdg_alaotra_mangoro,Alaotra-Mangoro,mdg,MDG
+lva_smiltenes,Smiltenes,lva_vidzeme,LVA
+lva_balvu,Balvu,lva_latgale,LVA
+lva_burtnieku,Burtnieku,lva_vidzeme,LVA
+lva_rezeknes,Rezeknes,lva_latgale,LVA
+lva_gulbene,Gulbene,lva_vidzeme,LVA
+lva_rugaju,Rugaju,lva_latgale,LVA
+lva_riebinu,Riebinu,lva_latgale,LVA
+lva_garkalnes,Garkalnes,lva_riga,LVA
+lva_kekavas,Kekavas,lva_riga,LVA
+lva_marupes,Marupes,lva_riga,LVA
+lva_salaspils,Salaspils,lva_riga,LVA
+lva_stopinu,Stopinu,lva_riga,LVA
+lva_madona,Madona,lva_vidzeme,LVA
+lva_amatas,Amatas,lva_vidzeme,LVA
+lva_ogre,Ogre,lva_riga,LVA
+lva_jaunjelgavas,Jaunjelgavas,lva_zemgale,LVA
+lva_livanu,Livanu,lva_latgale,LVA
+lva_jekabpils,Jekabpils,lva_zemgale,LVA
+lva_krustpils,Krustpils,lva_zemgale,LVA
+lva_aizputes,Aizputes,lva_kurzeme,LVA
+lva_kuldigas,Kuldigas,lva_kurzeme,LVA
+lva_skrundas,Skrundas,lva_kurzeme,LVA
+lva_kandavas,Kandavas,lva_riga,LVA
+lva_tukums,Tukums,lva_riga,LVA
+lva_dobele,Dobele,lva_zemgale,LVA
+lva_brocenu,Brocenu,lva_kurzeme,LVA
+kos_orahovac,Orahovac,kos_akovica,KOS
+kos_srbica,Srbica,kos_kosovska_mitrovica,KOS
+kos_klina,Klina,kos_pec,KOS
+kos_kosovska_mitrovica,Kosovska Mitrovica,kos_kosovska_mitrovica,KOS
+kos_glogovac,Glogovac,kos_pristina,KOS
+kos_malisevo,Mališevo,kos_prizren,KOS
+ken_central,Central,ken,KEN
+jpn_gunma,Gunma,jpn_kanto,JPN
+jpn_nagano,Nagano,jpn_chubu,JPN
+jpn_tochigi,Tochigi,jpn_kanto,JPN
+jpn_gifu,Gifu,jpn_chubu,JPN
+jpn_shiga,Shiga,jpn_kinki,JPN
+jpn_saitama,Saitama,jpn_kanto,JPN
+jpn_yamanashi,Yamanashi,jpn_chubu,JPN
+jpn_nara,Nara,jpn_kinki,JPN
+civ_haut_sassandra,Haut-Sassandra,civ,CIV
+civ_agneby,Agnéby,civ,CIV
+civ_n_zi_comoe,N'zi-Comoé,civ,CIV
+civ_marahoue,Marahoué,civ,CIV
+civ_fromager,Fromager,civ,CIV
+civ_vallee_du_bandama,Vallée du Bandama,civ,CIV
+civ_lacs,Lacs,civ,CIV
+civ_worodougou,Worodougou,civ,CIV
+irl_kildare,Kildare,irl_mid_east,IRL
+irl_carlow,Carlow,irl_south_east,IRL
+irl_laoighis,Laoighis,irl_midlands,IRL
+irl_offaly,Offaly,irl_midlands,IRL
+irl_westmeath,Westmeath,irl_midlands,IRL
+irl_longford,Longford,irl_midlands,IRL
+irl_roscommon,Roscommon,irl_west,IRL
+irl_north_tipperary,North Tipperary,irl_mid_west,IRL
+irl_south_tipperary,South Tipperary,irl_south_east,IRL
+hnd_comayagua,Comayagua,hnd,HND
+hnd_yoro,Yoro,hnd,HND
+hnd_francisco_morazan,Francisco Morazán,hnd,HND
+gin_kissidougou,Kissidougou,gin_faranah,GIN
+gin_kerouane,Kérouané,gin_kankan,GIN
+gin_telimele,Télimélé,gin_kindia,GIN
+gin_lelouma,Lélouma,gin_labe,GIN
+gin_dalaba,Dalaba,gin_mamou,GIN
+gin_labe,Labé,gin_labe,GIN
+gin_pita,Pita,gin_mamou,GIN
+gin_kouroussa,Kouroussa,gin_kankan,GIN
+gin_fria,Fria,gin_boke,GIN
+gtm_chimaltenango,Chimaltenango,gtm,GTM
+gtm_guatemala,Guatemala,gtm,GTM
+gtm_jalapa,Jalapa,gtm,GTM
+gtm_el_progreso,El Progreso,gtm,GTM
+gtm_solola,Sololá,gtm,GTM
+gtm_quezaltenango,Quezaltenango,gtm,GTM
+gtm_baja_verapaz,Baja Verapaz,gtm,GTM
+gtm_totonicapan,Totonicapán,gtm,GTM
+gha_ashanti,Ashanti,gha,GHA
+gha_eastern,Eastern,gha,GHA
+deu_hessen,Hessen,deu,DEU
+deu_thuringen,Thüringen,deu,DEU
+deu_sachsen_anhalt,Sachsen-Anhalt,deu,DEU
+deu_berlin,Berlin,deu,DEU
+gab_moyen_ogooue,Moyen-Ogooué,gab,GAB
+est_rapla,Rapla,est,EST
+est_jarva,Järva,est,EST
+eri_anseba,Anseba,eri,ERI
+slv_san_salvador,San Salvador,slv,SLV
+egy_al_qahirah,Al Qahirah,egy,EGY
+egy_al_jizah,Al Jizah,egy,EGY
+egy_al_minya,Al Minya,egy,EGY
+egy_al_fayyum,Al Fayyum,egy,EGY
+egy_bani_suwayf,Bani Suwayf,egy,EGY
+egy_al_minufiyah,Al Minufiyah,egy,EGY
+egy_al_qalyubiyah,Al Qalyubiyah,egy,EGY
+egy_al_gharbiyah,Al Gharbiyah,egy,EGY
+egy_suhaj,Suhaj,egy,EGY
+egy_qina,Qina,egy,EGY
+egy_asyut,Asyut,egy,EGY
+ecu_azuay,Azuay,ecu,ECU
+ecu_canar,Cañar,ecu,ECU
+ecu_napo,Napo,ecu,ECU
+ecu_tungurahua,Tungurahua,ecu,ECU
+ecu_chimborazo,Chimborazo,ecu,ECU
+ecu_bolivar,Bolivar,ecu,ECU
+ecu_imbabura,Imbabura,ecu,ECU
+ecu_cotopaxi,Cotopaxi,ecu,ECU
+ecu_los_rios,Los Rios,ecu,ECU
+ecu_pichincha,Pichincha,ecu,ECU
+ecu_santo_domingo_de_los_tsachilas,Santo Domingo de los Tsáchilas,ecu,ECU
+dom_monsenor_nouel,Monseñor Nouel,dom,DOM
+dom_sanchez_ramirez,Sánchez Ramírez,dom,DOM
+dom_monte_plata,Monte Plata,dom,DOM
+hrv_bjelovarsko_bilogorska,Bjelovarsko-bilogorska,hrv,HRV
+hrv_grad_zagreb,Grad Zagreb,hrv,HRV
+hrv_brodsko_posavska_2,Brodsko-Posavska,hrv,HRV
+cri_san_jose,San José,cri,CRI
+cri_cartago,Cartago,cri,CRI
+col_caqueta,Caquetá,col,COL
+col_huila,Huila,col,COL
+col_guaviare,Guaviare,col,COL
+col_caldas,Caldas,col,COL
+col_casanare,Casanare,col,COL
+col_meta,Meta,col,COL
+col_bogota,Bogota,col,COL
+col_santander,Santander,col,COL
+col_tolima,Tolima,col,COL
+col_quindio,Quindío,col,COL
+col_cundinamarca,Cundinamarca,col,COL
+col_risaralda,Risaralda,col,COL
+chn_beijing,Beijing,chn_north_china,CHN
+cod_kasai_oriental,Kasaï-Oriental,cod,COD
+cod_maniema,Maniema,cod,COD
+chn_sichuan,Sichuan,chn_southwest_china,CHN
+chn_chongqing,Chongqing,chn_southwest_china,CHN
+chn_guizhou,Guizhou,chn_southwest_china,CHN
+chn_hunan,Hunan,chn_south_central_china,CHN
+chn_ningxia,Ningxia,chn_northwest_china,CHN
+chn_shaanxi,Shaanxi,chn_northwest_china,CHN
+chn_qinghai,Qinghai,chn_northwest_china,CHN
+chn_shanxi,Shanxi,chn_north_china,CHN
+chn_jiangxi,Jiangxi,chn_east_china,CHN
+chn_henan,Henan,chn_south_central_china,CHN
+chn_hubei,Hubei,chn_south_central_china,CHN
+chn_anhui,Anhui,chn_east_china,CHN
+tcd_barh_el_gazel,Barh El Gazel,tcd,TCD
+tcd_tandjile,Tandjilé,tcd,TCD
+tcd_logone_occidental,Logone Occidental,tcd,TCD
+tcd_guera,Guéra,tcd,TCD
+tcd_batha,Batha,tcd,TCD
+cmr_ouest,Ouest,cmr,CMR
+cmr_centre,Centre,cmr,CMR
+khm_kampong_chhnang,Kâmpóng Chhnang,khm,KHM
+khm_kampong_thum,Kâmpóng Thum,khm,KHM
+khm_kampong_sp,Kâmpóng Spœ,khm,KHM
+bra_goias,Goiás,bra,BRA
+bra_distrito_federal,Distrito Federal,bra,BRA
+bra_minas_gerais,Minas Gerais,bra,BRA
+bra_tocantins,Tocantins,bra,BRA
+bwa_kweneng,Kweneng,bwa,BWA
+bol_cochabamba,Cochabamba,bol,BOL
+btn_wangdi_phodrang,Wangdi Phodrang,btn_central,BTN
+btn_daga,Daga,btn_central,BTN
+btn_punakha,Punakha,btn_central,BTN
+btn_mongar,Mongar,btn_eastern,BTN
+btn_tongsa,Tongsa,btn_southern,BTN
+blr_minsk,Minsk,blr,BLR
+brb_saint_george,Saint George,brb,BRB
+brb_saint_thomas,Saint Thomas,brb,BRB
+aze_saatl,Saatlı,aze_aran_economic_region,AZE
+aze_b_rd,Bərdə,aze_aran_economic_region,AZE
+aze_mkir,Şəmkir,aze_ganja_gazakh_economic_region,AZE
+aze_agsu,Ağsu,aze_daghlig_shirvan_economic_region,AZE
+caf_nana_grebizi,Nana-Grébizi,caf,CAF
+aze_amax,Şamaxı,aze_daghlig_shirvan_economic_region,AZE
+aze_quba,Quba,aze_guba_khachmaz_economic_region,AZE
+aze_ucar,Ucar,aze_aran_economic_region,AZE
+aze_qobustan,Qobustan,aze_daghlig_shirvan_economic_region,AZE
+aze_ismay_ll,İsmayıllı,aze_daghlig_shirvan_economic_region,AZE
+aze_yevlakh_rayon,Yevlakh Rayon,aze_aran_economic_region,AZE
+aze_goycay,Göyçay,aze_aran_economic_region,AZE
+aze_agdas,Ağdaş,aze_aran_economic_region,AZE
+aze_agcab_di,Ağcabədi,aze_aran_economic_region,AZE
+aus_australian_capital_territory,Australian Capital Territory,aus,AUS
+arm_kotayk,Kotayk,arm,ARM
+arg_santa_fe,Santa Fe,arg,ARG
+arg_tucuman,Tucumán,arg,ARG
+arg_santiago_del_estero,Santiago del Estero,arg,ARG
+arg_san_luis,San Luis,arg,ARG
+arg_la_pampa,La Pampa,arg,ARG
+arg_cordoba,Córdoba,arg,ARG
+ago_bie,Bié,ago,AGO
+ago_cuanza_norte,Cuanza Norte,ago,AGO
+ago_huila,Huíla,ago,AGO
+ago_huambo,Huambo,ago,AGO
+dza_setif,Sétif,dza,DZA
+dza_bordj_bou_arreridj,Bordj Bou Arréridj,dza,DZA
+dza_bouira,Bouira,dza,DZA
+dza_blida,Blida,dza,DZA
+dza_tissemsilt,Tissemsilt,dza,DZA
+dza_ain_defla,Aïn Defla,dza,DZA
+dza_relizane,Relizane,dza,DZA
+dza_el_bayadh,El Bayadh,dza,DZA
+dza_saida,Saïda,dza,DZA
+dza_sidi_bel_abbes,Sidi Bel Abbès,dza,DZA
+dza_mascara,Mascara,dza,DZA
+dza_ghardaia,Ghardaïa,dza,DZA
+dza_laghouat,Laghouat,dza,DZA
+dza_medea,Médéa,dza,DZA
+dza_tiaret,Tiaret,dza,DZA
+dza_m_sila,M'Sila,dza,DZA
+dza_batna,Batna,dza,DZA
+dza_khenchela,Khenchela,dza,DZA
+dza_guelma,Guelma,dza,DZA
+dza_constantine,Constantine,dza,DZA
+dza_mila,Mila,dza,DZA
+dza_oum_el_bouaghi,Oum el Bouaghi,dza,DZA
+dza_biskra,Biskra,dza,DZA
+dza_djelfa,Djelfa,dza,DZA
+alb_berat,Berat,alb,ALB
+afg_uruzgan,Uruzgan,afg,AFG
+afg_ghazni,Ghazni,afg,AFG
+afg_parwan,Parwan,afg,AFG
+afg_kabul,Kabul,afg,AFG
+afg_laghman,Laghman,afg,AFG
+afg_logar,Logar,afg,AFG
+afg_kapisa,Kapisa,afg,AFG
+afg_wardak,Wardak,afg,AFG
+afg_bamyan,Bamyan,afg,AFG
+afg_parwan_2,Parwan,afg,AFG
+afg_sari_pul,Sari Pul,afg,AFG
+afg_ghor,Ghor,afg,AFG
+afg_baghlan,Baghlan,afg,AFG
+afg_samangan,Samangan,afg,AFG
+afg_uruzgan_2,Uruzgan,afg,AFG
+uga_oyam,Oyam,uga_northern,UGA
+uga_lira,Lira,uga_northern,UGA
+uga_pader,Pader,uga_northern,UGA
+uga_ibanda,Ibanda,uga_western,UGA
+uga_mbarara,Mbarara,uga_western,UGA
+uga_gulu,Gulu,uga_northern,UGA
+uga_kiryandongo,Kiryandongo,uga_western,UGA
+uga_lwengo,Lwengo,uga_central,UGA
+uga_agago,Agago,uga_northern,UGA
+uga_kotido,Kotido,uga_northern,UGA
+uga_abim,Abim,uga_northern,UGA
+uga_otuke,Otuke,uga_northern,UGA
+uga_alebtong,Alebtong,uga_northern,UGA
+uga_amuria,Amuria,uga_eastern,UGA
+uga_katakwi,Katakwi,uga_eastern,UGA
+uga_serere,Serere,uga_eastern,UGA
+uga_soroti,Soroti,uga_eastern,UGA
+uga_pallisa,Pallisa,uga_eastern,UGA
+uga_mbarara_2,Mbarara,uga_western,UGA
+uga_lyantonde,Lyantonde,uga_central,UGA
+uga_masaka,Masaka,uga_central,UGA
+gbr_east_ayrshire,East Ayrshire,gbr_south_western,GBR
+gbr_south_lanarkshire,South Lanarkshire,gbr_south_western,GBR
+gbr_magherafelt,Magherafelt,gbr_northern_ireland,GBR
+gbr_omagh,Omagh,gbr_northern_ireland,GBR
+gbr_mid_ulster,Mid Ulster,gbr_northern_ireland,GBR
+gbr_antrim,Antrim,gbr_northern_ireland,GBR
+gbr_ballymena,Ballymena,gbr_northern_ireland,GBR
+gbr_wandsworth,Wandsworth,gbr_greater_london,GBR
+gbr_merton,Merton,gbr_greater_london,GBR
+gbr_westminster,Westminster,gbr_greater_london,GBR
+gbr_kensington_and_chelsea,Kensington and Chelsea,gbr_greater_london,GBR
+gbr_ealing,Ealing,gbr_greater_london,GBR
+gbr_hammersmith_and_fulham,Hammersmith and Fulham,gbr_greater_london,GBR
+gbr_tower_hamlets,Tower Hamlets,gbr_greater_london,GBR
+gbr_hertfordshire,Hertfordshire,gbr_east,GBR
+gbr_cambridgeshire,Cambridgeshire,gbr_east,GBR
+gbr_buckinghamshire,Buckinghamshire,gbr_south_east,GBR
+gbr_brent,Brent,gbr_greater_london,GBR
+gbr_central_bedfordshire,Central Bedfordshire,gbr_east,GBR
+gbr_nottinghamshire,Nottinghamshire,gbr_east_midlands,GBR
+gbr_northamptonshire,Northamptonshire,gbr_east_midlands,GBR
+gbr_camden,Camden,gbr_greater_london,GBR
+gbr_islington,Islington,gbr_greater_london,GBR
+gbr_lambeth,Lambeth,gbr_greater_london,GBR
+gbr_southwark,Southwark,gbr_greater_london,GBR
+gbr_doncaster,Doncaster,gbr_yorkshire_and_the_humber,GBR
+gbr_lewisham,Lewisham,gbr_greater_london,GBR
+gbr_haringey,Haringey,gbr_greater_london,GBR
+gbr_newham,Newham,gbr_greater_london,GBR
+gbr_greenwich,Greenwich,gbr_greater_london,GBR
+gbr_hackney,Hackney,gbr_greater_london,GBR
+gbr_barking_and_dagenham,Barking and Dagenham,gbr_greater_london,GBR
+gbr_leicestershire,Leicestershire,gbr_east_midlands,GBR
+gbr_cheshire_east,Cheshire East,gbr_north_west,GBR
+gbr_derbyshire,Derbyshire,gbr_east_midlands,GBR
+gbr_staffordshire,Staffordshire,gbr_west_midlands,GBR
+gbr_worcestershire,Worcestershire,gbr_west_midlands,GBR
+gbr_warwickshire,Warwickshire,gbr_west_midlands,GBR
+gbr_oxfordshire,Oxfordshire,gbr_south_east,GBR
+gbr_west_berkshire,West Berkshire,gbr_south_east,GBR
+gbr_surrey,Surrey,gbr_south_east,GBR
+gbr_wiltshire,Wiltshire,gbr_south_west,GBR
+uga_mukono,Mukono,uga_central,UGA
+uga_buikwe,Buikwe,uga_central,UGA
+uga_nakapiripirit,Nakapiripirit,uga_northern,UGA
+uga_sironko,Sironko,uga_eastern,UGA
+uga_bugiri,Bugiri,uga_eastern,UGA
+uga_nwoya,Nwoya,uga_northern,UGA
+uga_napak,Napak,uga_northern,UGA
+uga_kumi,Kumi,uga_eastern,UGA
+tur_kutahya,Kütahya,tur,TUR
+tur_konya,Konya,tur,TUR
+tur_karaman,Karaman,tur,TUR
+tur_nigde,Nigde,tur,TUR
+tur_kayseri,Kayseri,tur,TUR
+tur_isparta,Isparta,tur,TUR
+tur_manisa,Manisa,tur,TUR
+tur_denizli,Denizli,tur,TUR
+tur_burdur,Burdur,tur,TUR
+tur_aksaray,Aksaray,tur,TUR
+tur_nevsehir,Nevsehir,tur,TUR
+tur_yozgat,Yozgat,tur,TUR
+tur_kirsehir,Kirsehir,tur,TUR
+tur_usak,Usak,tur,TUR
+tur_erzincan,Erzincan,tur,TUR
+tur_tunceli,Tunceli,tur,TUR
+tur_afyonkarahisar,Afyonkarahisar,tur,TUR
+tur_kinkkale,Kinkkale,tur,TUR
+tur_k_maras,K. Maras,tur,TUR
+tur_mus,Mus,tur,TUR
+tur_erzurum,Erzurum,tur,TUR
+tur_malatya,Malatya,tur,TUR
+tur_elazig,Elazig,tur,TUR
+tur_bitlis,Bitlis,tur,TUR
+tur_bingol,Bingöl,tur,TUR
+nga_abia,Abia,nga,NGA
+nga_ebonyi,Ebonyi,nga,NGA
+nga_anambra,Anambra,nga,NGA
+nga_edo,Edo,nga,NGA
+nga_bauchi,Bauchi,nga,NGA
+nga_plateau,Plateau,nga,NGA
+nga_nassarawa,Nassarawa,nga,NGA
+nga_gombe,Gombe,nga,NGA
+nga_enugu,Enugu,nga,NGA
+nga_kogi,Kogi,nga,NGA
+nga_osun,Osun,nga,NGA
+nga_imo,Imo,nga,NGA
+tur_osmaniye,Osmaniye,tur,TUR
+tur_adiyaman,Adiyaman,tur,TUR
+tur_diyarbakir,Diyarbakir,tur,TUR
+tur_batman,Batman,tur,TUR
+tur_siirt,Siirt,tur,TUR
+tur_bayburt,Bayburt,tur,TUR
+tur_gumushane,Gümüshane,tur,TUR
+tza_singida,Singida,tza,TZA
+tza_tabora,Tabora,tza,TZA
+tza_iringa,Iringa,tza,TZA
+tza_mwanza,Mwanza,tza,TZA
+tza_simiyu,Simiyu,tza,TZA
+tza_geita,Geita,tza,TZA
+tza_shinyanga,Shinyanga,tza,TZA
+lka_ratnapura,Ratnapura,lka_sabaragamuva_pa_ata,LKA
+lka_m_aragala,Mŏṇarāgala,lka_va_pa_ata,LKA
+lka_k_galla,Kægalla,lka_sabaragamuva_pa_ata,LKA
+lka_badulla,Badulla,lka_va_pa_ata,LKA
+lka_matale,Mātale,lka_madhyama_pa_ata,LKA
+lka_p_nnaruva,Pŏḷŏnnaruva,lka_uturum_da_pa_ata,LKA
+lka_kuru_gala,Kuruṇægala,lka_vayamba_pa_ata,LKA
+lka_anuradhapura,Anurādhapura,lka_uturum_da_pa_ata,LKA
+lka_nuvara_liya,Nuvara Ĕliya,lka_madhyama_pa_ata,LKA
+lka_vavuniyava,Vavuniyāva,lka_uturu_pa_ata,LKA
+lka_mahanuvara,Mahanuvara,lka_madhyama_pa_ata,LKA
+som_bay,Bay,som,SOM
+rus_bashkortostan,Bashkortostan,rus_volga,RUS
+rus_sverdlovsk,Sverdlovsk,rus_urals,RUS
+rus_khanty_mansiy,Khanty-Mansiy,rus_urals,RUS
+rus_lipetsk,Lipetsk,rus_central,RUS
+rus_tambov,Tambov,rus_central,RUS
+rus_tomsk,Tomsk,rus_siberian,RUS
+rus_tatarstan,Tatarstan,rus_volga,RUS
+rus_ul_yanovsk,Ul'yanovsk,rus_volga,RUS
+rus_penza,Penza,rus_volga,RUS
+rus_kemerovo,Kemerovo,rus_siberian,RUS
+rus_orel,Orel,rus_central,RUS
+rus_irkutsk,Irkutsk,rus_siberian,RUS
+rus_khakass,Khakass,rus_siberian,RUS
+rus_mordovia,Mordovia,rus_volga,RUS
+rus_kaluga,Kaluga,rus_central,RUS
+rus_kostroma,Kostroma,rus_central,RUS
+rus_yaroslavl,Yaroslavl',rus_central,RUS
+rus_vladimir,Vladimir,rus_central,RUS
+rus_ryazan,Ryazan',rus_central,RUS
+rus_ivanovo,Ivanovo,rus_central,RUS
+rus_nizhegorod,Nizhegorod,rus_volga,RUS
+rus_tula,Tula,rus_central,RUS
+kor_north_chungcheong,North Chungcheong,kor,KOR
+rus_chuvash,Chuvash,rus_volga,RUS
+rus_vologda,Vologda,rus_northwestern,RUS
+rus_novgorod,Novgorod,rus_northwestern,RUS
+rus_tver,Tver',rus_central,RUS
+rus_moskovskaya,Moskovskaya,rus_central,RUS
+rus_moskva,Moskva,rus_central,RUS
+rus_mariy_el,Mariy-El,rus_volga,RUS
+rus_kirov,Kirov,rus_volga,RUS
+rus_udmurt,Udmurt,rus_volga,RUS
+rus_komi,Komi,rus_northwestern,RUS
+rus_perm,Perm',rus_volga,RUS
+rus_samara,Samara,rus_volga,RUS
+rus_stavropol,Stavropol',rus_volga,RUS
+rus_adygey,Adygey,rus_volga,RUS
+pol_masovian,Masovian,pol,POL
+pol_odz,Łódź,pol,POL
+pol_kuyavian_pomeranian,Kuyavian-Pomeranian,pol,POL
+pol_greater_poland,Greater Poland,pol,POL
+pol_wietokrzyskie,Świętokrzyskie,pol,POL
+phl_malabon,Malabon,phl_national_capital_region,PHL
+phl_nueva_ecija,Nueva Ecija,phl_central_luzon_region_iii,PHL
+phl_laguna,Laguna,phl_calabarzon_region_iv_a,PHL
+phl_rizal,Rizal,phl_calabarzon_region_iv_a,PHL
+phl_quirino,Quirino,phl_cagayan_valley_region_ii,PHL
+phl_nueva_vizcaya,Nueva Vizcaya,phl_cagayan_valley_region_ii,PHL
+phl_benguet,Benguet,phl_cordillera_administrative_region_car,PHL
+phl_ifugao,Ifugao,phl_cordillera_administrative_region_car,PHL
+phl_mountain_province,Mountain Province,phl_cordillera_administrative_region_car,PHL
+phl_tarlac,Tarlac,phl_central_luzon_region_iii,PHL
+phl_apayao,Apayao,phl_cordillera_administrative_region_car,PHL
+phl_kalinga,Kalinga,phl_cordillera_administrative_region_car,PHL
+phl_abra,Abra,phl_cordillera_administrative_region_car,PHL
+omn_ad_dakhliyah,Ad Dakhliyah,omn,OMN
+nga_ekiti,Ekiti,nga,NGA
+nga_kaduna,Kaduna,nga,NGA
+nga_kano,Kano,nga,NGA
+nga_federal_capital_territory,Federal Capital Territory,nga,NGA
+prk_p_y_ngyang,P'yŏngyang,prk,PRK
+nam_khomas,Khomas,nam,NAM
+nam_oshana,Oshana,nam,NAM
+nam_oshikoto,Oshikoto,nam,NAM
+mng_darhan_uul,Darhan-Uul,mng,MNG
+mng_tov,Töv,mng,MNG
+mng_arhangay,Arhangay,mng,MNG
+mng_orhon,Orhon,mng,MNG
+mng_dundgovi,Dundgovi,mng,MNG
+mng_vorhangay,Övörhangay,mng,MNG
+mex_mexico,México,mex,MEX
+mex_puebla,Puebla,mex,MEX
+mex_morelos,Morelos,mex,MEX
+mex_queretaro,Querétaro,mex,MEX
+mex_hidalgo,Hidalgo,mex,MEX
+mex_guanajuato,Guanajuato,mex,MEX
+mex_san_luis_potosi,San Luis Potosí,mex,MEX
+mex_zacatecas,Zacatecas,mex,MEX
+mex_aguascalientes,Aguascalientes,mex,MEX
+mex_durango,Durango,mex,MEX
+mng_ulaanbaatar,Ulaanbaatar,mng,MNG
+mex_tlaxcala,Tlaxcala,mex,MEX
+mex_distrito_federal,Distrito Federal,mex,MEX
+mrt_tagant,Tagant,mrt,MRT
+mkd_brod,Brod,mkd_polog,MKD
+mkd_karpos,Karpoš,mkd_greater_skopje,MKD
+mkd_butel,Butel,mkd_greater_skopje,MKD
+mkd_aska,Čaška,mkd_vardar,MKD
+mkd_gazi_baba,Gazi Baba,mkd_greater_skopje,MKD
+mkd_aerodrom,Aerodrom,mkd_greater_skopje,MKD
+mkd_kisela_voda,Kisela Voda,mkd_greater_skopje,MKD
+mkd_probistip,Probištip,mkd_northeastern,MKD
+mkd_esinovo_oblesevo,Češinovo-Obleševo,mkd_eastern,MKD
+mkd_aracinovo,Aračinovo,mkd_skopje,MKD
+mkd_kicevo,Kičevo,mkd_southwestern,MKD
+mkd_skopje,Skopje,mkd,MKD
+mkd_lozovo,Lozovo,mkd_vardar,MKD
+mkd_sveti_nikole,Sveti Nikole,mkd_northeastern,MKD
+mkd_kratovo,Kratovo,mkd_northeastern,MKD
+mkd_ilinden,Ilinden,mkd_skopje,MKD
+mkd_karbinci,Karbinci,mkd_eastern,MKD
+mkd_tip,Štip,mkd_eastern,MKD
+mkd_kocani,Kočani,mkd_eastern,MKD
+mkd_zrnovci,Zrnovci,mkd,MKD
+mkd_vinica,Vinica,mkd_eastern,MKD
+mkd_bosilovo,Bosilovo,mkd,MKD
+mkd_radovis,Radoviš,mkd_eastern,MKD
+mkd_vasilevo,Vasilevo,mkd_southeastern,MKD
+mkd_konce,Konče,mkd_southeastern,MKD
+lby_al_jifarah,Al Jifarah,lby,LBY
+lby_mizdah,Mizdah,lby,LBY
+lby_al_jufrah,Al Jufrah,lby,LBY
+lby_sabha,Sabha,lby,LBY
+lby_wadi_al_hayaa,Wadi al Hayaa,lby,LBY
+kaz_aqmola,Aqmola,kaz,KAZ
+kaz_qaraghandy,Qaraghandy,kaz,KAZ
+irq_babil,Babil,irq_iraq,IRQ
+irq_al_qadisiyyah,Al-Qādisiyyah,irq_iraq,IRQ
+irq_dhi_qar,Dhi-Qar,irq_iraq,IRQ
+irq_karbala,Karbala',irq_iraq,IRQ
+irn_markazi,Markazi,irn,IRN
+irn_esfahan,Esfahan,irn,IRN
+irn_chahar_mahall_and_bakhtiari,Chahar Mahall and Bakhtiari,irn,IRN
+irn_kohgiluyeh_and_buyer_ahmad,Kohgiluyeh and Buyer Ahmad,irn,IRN
+irn_fars,Fars,irn,IRN
+irn_kerman,Kerman,irn,IRN
+irn_hamadan,Hamadan,irn,IRN
+irn_lorestan,Lorestan,irn,IRN
+irn_yazd,Yazd,irn,IRN
+irn_qom,Qom,irn,IRN
+irn_tehran,Tehran,irn,IRN
+irn_alborz,Alborz,irn,IRN
+ind_chhattisgarh,Chhattisgarh,ind_central,IND
+ind_haryana,Haryana,ind_central,IND
+ind_telangana,Telangana,ind_south,IND
+hun_jasz_nagykun_szolnok,Jász-Nagykun-Szolnok,hun_northern_great_plain,HUN
+hun_fejer,Fejér,hun_central_transdanubia,HUN
+hun_veszprem,Veszprém,hun_central_transdanubia,HUN
+hun_tolna,Tolna,hun_southern_transdanubia,HUN
+hun_heves,Heves,hun_northern_hungary,HUN
+hun_hodmezovasarhely,Hódmezôvásárhely,hun_great_southern_plain,HUN
+geo_imereti,Imereti,geo,GEO
+fin_northern_savonia,Northern Savonia,fin,FIN
+fin_southern_savonia,Southern Savonia,fin,FIN
+fin_central_finland,Central Finland,fin,FIN
+fin_southern_ostrobothnia,Southern Ostrobothnia,fin,FIN
+fin_pirkanmaa,Pirkanmaa,fin,FIN
+fin_tavastia_proper,Tavastia Proper,fin,FIN
+fin_paijat_hame,Päijät-Häme,fin,FIN
+eth_dire_dawa,Dire Dawa,eth,ETH
+bdi_gitega,Gitega,bdi,BDI
+bdi_karuzi,Karuzi,bdi,BDI
+bfa_bale,Balé,bfa_boucle_du_mouhoun,BFA
+bfa_sanguie,Sanguié,bfa_centre_ouest,BFA
+bfa_tuy,Tuy,bfa_hauts_bassins,BFA
+bfa_bougouriba,Bougouriba,bfa_sud_ouest,BFA
+bfa_mou_houn,Mou Houn,bfa_boucle_du_mouhoun,BFA
+bfa_kouritenga,Kouritenga,bfa_centre_est,BFA
+bfa_ganzourgou,Ganzourgou,bfa_plateau_central,BFA
+bfa_zoundweogo,Zoundwéogo,bfa_centre_sud,BFA
+bfa_ziro,Ziro,bfa_centre_ouest,BFA
+bfa_boulkiemde,Boulkiemdé,bfa_centre_ouest,BFA
+bfa_kadiogo,Kadiogo,bfa_centre,BFA
+bfa_oubritenga,Oubritenga,bfa_plateau_central,BFA
+bfa_gourma,Gourma,bfa_est,BFA
+bfa_gnagna,Gnagna,bfa_est,BFA
+bfa_bazega,Bazéga,bfa_centre_sud,BFA
+bfa_kourweogo,Kourwéogo,bfa_plateau_central,BFA
+bfa_nayala,Nayala,bfa_boucle_du_mouhoun,BFA
+bfa_passore,Passoré,bfa_nord,BFA
+bfa_zondoma,Zondoma,bfa_nord,BFA
+bfa_namentenga,Namentenga,bfa_centre_nord,BFA
+bfa_sanmatenga,Sanmatenga,bfa_centre_nord,BFA
+bfa_bam,Bam,bfa_centre_nord,BFA
+mmr_magway,Magway,mmr,MMR
+mmr_mandalay,Mandalay,mmr,MMR
+bgr_plovdiv,Plovdiv,bgr,BGR
+bgr_stara_zagora,Stara Zagora,bgr,BGR
+bgr_sliven,Sliven,bgr,BGR
+bgr_shumen,Shumen,bgr,BGR
+bgr_razgrad,Razgrad,bgr,BGR
+bgr_targovishte,Targovishte,bgr,BGR
+bgr_gabrovo,Gabrovo,bgr,BGR
+bgr_pazardzhik,Pazardzhik,bgr,BGR
+bgr_lovech,Lovech,bgr,BGR
+bgr_grad_sofiya,Grad Sofiya,bgr,BGR
+usa_wisconsin,Wisconsin,usa_midwest,USA
+usa_illinois,Illinois,usa_midwest,USA
+usa_kentucky,Kentucky,usa_south,USA
+usa_arkansas,Arkansas,usa_south,USA
+usa_tennessee,Tennessee,usa_south,USA
+usa_west_virginia,West Virginia,usa_south,USA
+usa_indiana,Indiana,usa_midwest,USA
+cze_vysocina,Vysočina,cze,CZE
+cze_stredocesky,Středočeský,cze,CZE
+blr_city_of_minsk,City of Minsk,blr,BLR
+ukr_kiev_city,Kiev City,ukr,UKR
+kaz_astana,Astana,kaz,KAZ
+and_andorra_la_vella,Andorra la Vella,and,AND
+hun_debrecen,Debrecen,hun_northern_great_plain,HUN
+cpv_sao_salvador_do_mundo,São Salvador do Mundo,cpv_ilhas_de_sotavento,CPV
+cpv_sao_lourenco_dos_rgaos,São Lourenço dos Órgãos,cpv_ilhas_de_sotavento,CPV
+hkg_wong_tai_sin,Wong Tai Sin,hkg_kowloon,HKG
+mus_moka,Moka,mus,MUS
+mus_plaines_wilhems,Plaines Wilhems,mus,MUS
+mus_beau_bassin_rose_hill,Beau Bassin-Rose Hill,mus,MUS
+mus_port_louis,Port Louis,mus,MUS
+mus_vacoas_phoenix,Vacoas-Phoenix,mus,MUS
+mus_curepipe,Curepipe,mus,MUS
+ita_enna,Enna,ita_sicily,ITA
+ita_benevento,Benevento,ita_campania,ITA
+ita_asti,Asti,ita_piemonte,ITA
+ita_bergamo,Bergamo,ita_lombardia,ITA
+ita_brescia,Brescia,ita_lombardia,ITA
+ita_cremona,Cremona,ita_lombardia,ITA
+ita_mantova,Mantova,ita_lombardia,ITA
+ita_milano,Milano,ita_lombardia,ITA
+ita_lecco,Lecco,ita_lombardia,ITA
+ita_lodi,Lodi,ita_lombardia,ITA
+ita_siena,Siena,ita_toscana,ITA
+ita_arezzo,Arezzo,ita_toscana,ITA
+ita_firenze,Firenze,ita_toscana,ITA
+ita_vercelli,Vercelli,ita_piemonte,ITA
+ita_pavia,Pavia,ita_lombardia,ITA
+ita_rieti,Rieti,ita_lazio,ITA
+ita_novara,Novara,ita_piemonte,ITA
+ita_alessandria,Alessandria,ita_piemonte,ITA
+ita_trento,Trento,ita_trentino_alto_adige,ITA
+ita_vicenza,Vicenza,ita_veneto,ITA
+ita_verona,Verona,ita_veneto,ITA
+ita_treviso,Treviso,ita_veneto,ITA
+ita_piacenza,Piacenza,ita_emilia_romagna,ITA
+ita_parma,Parma,ita_emilia_romagna,ITA
+ita_reggio_emilia,Reggio Emilia,ita_emilia_romagna,ITA
+ita_modena,Modena,ita_emilia_romagna,ITA
+ita_bologna,Bologna,ita_emilia_romagna,ITA
+ita_pistoia,Pistoia,ita_toscana,ITA
+ita_terni,Terni,ita_umbria,ITA
+ita_perugia,Perugia,ita_umbria,ITA
+ita_frosinone,Frosinone,ita_lazio,ITA
+ita_avellino,Avellino,ita_campania,ITA
+ita_l_aquila,L'Aquila,ita_abruzzo,ITA
+ita_pordenone,Pordenone,ita_friuli_venezia_giulia,ITA
+ita_isernia,Isernia,ita_molise,ITA
+ita_biella,Biella,ita_piemonte,ITA
+fra_gers,Gers,fra_occitanie,FRA
+fra_haute_vienne,Haute-Vienne,fra_nouvelle_aquitaine,FRA
+fra_correze,Corrèze,fra_nouvelle_aquitaine,FRA
+fra_tarn_et_garonne,Tarn-et-Garonne,fra_occitanie,FRA
+fra_tarn,Tarn,fra_occitanie,FRA
+fra_isere,Isère,fra_auvergne_rhone_alpes,FRA
+fra_drome,Drôme,fra_auvergne_rhone_alpes,FRA
+fra_aveyron,Aveyron,fra_occitanie,FRA
+fra_lot,Lot,fra_occitanie,FRA
+fra_indre_et_loire,Indre-et-Loire,fra_centre_val_de_loire,FRA
+fra_indre,Indre,fra_centre_val_de_loire,FRA
+fra_loir_et_cher,Loir-et-Cher,fra_centre_val_de_loire,FRA
+fra_creuse,Creuse,fra_nouvelle_aquitaine,FRA
+fra_mayenne,Mayenne,fra_pays_de_la_loire,FRA
+fra_sarthe,Sarthe,fra_pays_de_la_loire,FRA
+fra_vaucluse,Vaucluse,fra_provence_alpes_cote_d_azur,FRA
+fra_haute_marne,Haute-Marne,fra_grand_est,FRA
+fra_marne,Marne,fra_grand_est,FRA
+fra_dordogne,Dordogne,fra_nouvelle_aquitaine,FRA
+fra_rhone,Rhône,fra_auvergne_rhone_alpes,FRA
+fra_vosges,Vosges,fra_grand_est,FRA
+fra_ardeche,Ardèche,fra_auvergne_rhone_alpes,FRA
+fra_loire,Loire,fra_auvergne_rhone_alpes,FRA
+fra_puy_de_dome,Puy-de-Dôme,fra_auvergne_rhone_alpes,FRA
+fra_allier,Allier,fra_auvergne_rhone_alpes,FRA
+fra_loiret,Loiret,fra_centre_val_de_loire,FRA
+fra_maine_et_loire,Maine-et-Loire,fra_pays_de_la_loire,FRA
+fra_aube,Aube,fra_grand_est,FRA
+fra_paris,Paris,fra_le_de_france,FRA
+fra_val_d_oise,Val-d'Oise,fra_le_de_france,FRA
+fra_yvelines,Yvelines,fra_le_de_france,FRA
+fra_charente,Charente,fra_nouvelle_aquitaine,FRA
+fra_cher,Cher,fra_centre_val_de_loire,FRA
+fra_eure_et_loir,Eure-et-Loir,fra_centre_val_de_loire,FRA
+fra_haute_loire,Haute-Loire,fra_auvergne_rhone_alpes,FRA
+fra_cantal,Cantal,fra_auvergne_rhone_alpes,FRA
+fra_lot_et_garonne,Lot-et-Garonne,fra_nouvelle_aquitaine,FRA
+fra_lozere,Lozère,fra_occitanie,FRA
+fra_nievre,Nièvre,fra_bourgogne_franche_comte,FRA
+fra_cote_d_or,Côte-d'Or,fra_bourgogne_franche_comte,FRA
+fra_oise,Oise,fra_hauts_de_france,FRA
+fra_orne,Orne,fra_normandie,FRA
+fra_haute_saone,Haute-Saône,fra_bourgogne_franche_comte,FRA
+fra_saone_et_loire,Saône-et-Loire,fra_bourgogne_franche_comte,FRA
+fra_deux_sevres,Deux-Sèvres,fra_nouvelle_aquitaine,FRA
+fra_vienne,Vienne,fra_nouvelle_aquitaine,FRA
+fra_yonne,Yonne,fra_bourgogne_franche_comte,FRA
+fra_essonne,Essonne,fra_le_de_france,FRA
+fra_seien_et_marne,Seien-et-Marne,fra_le_de_france,FRA
+phl_mandaluyong_city,Mandaluyong City,phl_national_capital_region,PHL
+gbr_salford,Salford,gbr_north_west,GBR
+gbr_sandwell,Sandwell,gbr_west_midlands,GBR
+lva_incukalna,Incukalna,lva_riga,LVA
+lva_dazi,Ādaži,lva_riga,LVA
+esp_palencia,Palencia,esp_castilla_y_leon,ESP
+esp_ciudad_real,Ciudad Real,esp_castilla_la_mancha,ESP
+esp_cordoba,Córdoba,esp_andalucia,ESP
+esp_guadalajara,Guadalajara,esp_castilla_la_mancha,ESP
+esp_jaen,Jaén,esp_andalucia,ESP
+esp_madrid,Madrid,esp_madrid,ESP
+esp_segovia,Segovia,esp_castilla_y_leon,ESP
+esp_valladolid,Valladolid,esp_castilla_y_leon,ESP
+mdg_ihorombe,Ihorombe,mdg,MDG
+mdg_haute_matsiatra,Haute Matsiatra,mdg,MDG
+mdg_itasy,Itasy,mdg,MDG
+kos_suva_reka,Suva Reka,kos_prizren,KOS
+kos_urosevac,Uroševac,kos_urosevac,KOS
+kos_novo_brdo,Novo Brdo,kos_pristina,KOS
+kos_obilic,Obilić,kos_pristina,KOS
+kos_kosovo_polje,Kosovo Polje,kos_pristina,KOS
+kos_lipljan,Lipljan,kos_pristina,KOS
+kos_timlje,Štimlje,kos_urosevac,KOS
+kos_vucitrn,Vučitrn,kos_kosovska_mitrovica,KOS
+mlt_attard,Attard,mlt_malta_majjistral,MLT
+mlt_amrun,Ħamrun,mlt_malta_majjistral,MLT
+mlt_kirkop,Kirkop,mlt_malta_xlokk,MLT
+mlt_g_axaq,Għaxaq,mlt_malta_xlokk,MLT
+mlt_cospicua,Cospicua,mlt_malta_xlokk,MLT

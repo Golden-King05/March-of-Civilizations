@@ -7,6 +7,10 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[[bin]]
+name = "generate-map"
+path = "src/bin/generate-map.rs"
+
 [dependencies]
 moc-core = { workspace = true }
 moc-geo = { workspace = true }

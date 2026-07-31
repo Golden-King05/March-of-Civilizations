@@ -1,0 +1,504 @@
+key,name,continent
+arg,Argentina,south_america
+ury,Uruguay,south_america
+idn,Indonesia,asia
+mys,Malaysia,asia
+chl,Chile,south_america
+bol,Bolivia,south_america
+per,Peru,south_america
+cyp,Cyprus,middle_east
+ind,India,india
+chn_northwest_china,Northwest China,asia
+chn_southwest_china,Southwest China,asia
+isr,Israel,middle_east
+psx,West Bank,asia
+lbn,Lebanon,middle_east
+eth,Ethiopia,africa
+sds_equatoria,Equatoria,africa
+som,Somalia,africa
+ken,Kenya,africa
+mwi,Malawi,africa
+tza,United Republic of Tanzania,africa
+mwi_northern,Northern,africa
+ind_northeast,Northeast,india
+sol,Somaliland,africa
+fra_guyane_francaise,Guyane française,europe
+sur,Suriname,south_america
+guy,Guyana,south_america
+kor,South Korea,asia
+prk,North Korea,asia
+mar,Morocco,africa
+sah,Western Sahara,africa
+cri,Costa Rica,north_america
+nic,Nicaragua,north_america
+cog,Republic of the Congo,africa
+cod,Democratic Republic of the Congo,africa
+btn_eastern,Eastern,india
+btn_southern,Southern,india
+ukr,Ukraine,europe
+blr,Belarus,europe
+nam,Namibia,africa
+zaf,South Africa,africa
+syr,Syria,middle_east
+maf,Saint Martin,north_america
+sxm,Sint Maarten,north_america
+are,United Arab Emirates,middle_east
+omn,Oman,middle_east
+uzb,Uzbekistan,asia
+kaz,Kazakhstan,asia
+tjk_khudzhand,Khudzhand,asia
+ltu,Lithuania,europe
+bra,Brazil,south_america
+mng,Mongolia,asia
+chn_north_china,North China,asia
+rus_siberian,Siberian,europe
+cze,Czech Republic,europe
+deu,Germany,europe
+est,Estonia,europe
+lva_riga,Riga,europe
+lva_vidzeme,Vidzeme,europe
+rus_northwestern,Northwestern,europe
+lva_latgale,Latgale,europe
+lva_zemgale,Zemgale,europe
+lva_kurzeme,Kurzeme,europe
+nor,Norway,europe
+swe,Sweden,europe
+fin,Finland,europe
+vnm_nam_trung_b,Nam Trung Bộ,asia
+khm,Cambodia,asia
+vnm_tay_nguyen,Tây Nguyên,asia
+vnm_ong_nam_b,Đông Nam Bộ,asia
+vnm_d_ng_b_ng_song_c_u_long,đồng bằng sông Cửu Long,asia
+lux,Luxembourg,europe
+fra_hauts_de_france,Hauts-de-France,europe
+bel_flemish,Flemish,europe
+bel_walloon,Walloon,europe
+fra_grand_est,Grand Est,europe
+rus_volga,Volga,europe
+geo,Georgia,middle_east
+alb,Albania,europe
+mkd_polog,Polog,europe
+mkd_southwestern,Southwestern,europe
+aze_ganja_gazakh_economic_region,Ganja-Gazakh Economic Region,middle_east
+tur,Turkey,middle_east
+lao,Laos,asia
+kgz,Kyrgyzstan,asia
+arm,Armenia,middle_east
+dnk,Denmark,europe
+lby,Libya,africa
+tun,Tunisia,africa
+aze_kalbajar_lachin_economic_region,Kalbajar-Lachin Economic Region,middle_east
+aze_naxc_van_autonomous_republic,Naxçıvan Autonomous Republic,middle_east
+rou,Romania,europe
+hun_northern_great_plain,Northern Great Plain,europe
+hun_great_southern_plain,Great Southern Plain,europe
+svk,Slovakia,europe
+pol,Poland,europe
+irl_border,Border,europe
+gbr_northern_ireland,Northern Ireland,europe
+tjk_kurgan_tyube,Kurgan Tyube,asia
+tjk_dushanbe,Dushanbe,asia
+grc,Greece,europe
+zmb,Zambia,africa
+mwi_central,Central,africa
+sle,Sierra Leone,africa
+gin_faranah,Faranah,africa
+gin_kindia,Kindia,africa
+gin_mamou,Mamou,africa
+gin_nzerekore,Nzérékoré,africa
+lbr,Liberia,africa
+caf,Central African Republic,africa
+sdn_darfur,Darfur,africa
+sds_bahr_al_ghazal,Bahr al Ghazal,africa
+dji,Djibouti,africa
+eri,Eritrea,africa
+aut,Austria,europe
+irq_kurdistan,Kurdistan,middle_east
+hun_western_transdanubia,Western Transdanubia,europe
+ita_valle_d_aosta,Valle d'Aosta,europe
+che,Switzerland,europe
+ita_piemonte,Piemonte,europe
+ita_lombardia,Lombardia,europe
+ita_trentino_alto_adige,Trentino-Alto Adige,europe
+irn,Iran,middle_east
+nld,Netherlands,europe
+civ,Ivory Coast,africa
+gin_kankan,Kankan,africa
+ita_liguria,Liguria,europe
+fra_provence_alpes_cote_d_azur,Provence-Alpes-Côte-d'Azur,europe
+fra_auvergne_rhone_alpes,Auvergne-Rhône-Alpes,europe
+aze_shaki_zaqatala_economic_region,Shaki-Zaqatala Economic Region,middle_east
+aze_guba_khachmaz_economic_region,Guba-Khachmaz Economic Region,middle_east
+srb_severno_backi,Severno-Bački,europe
+srb_zapadno_backi,Zapadno-Bački,europe
+srb,Republic of Serbia,europe
+mli,Mali,africa
+sen,Senegal,africa
+gin_boke,Boke,africa
+gin_labe,Labé,africa
+nga,Nigeria,africa
+ben,Benin,africa
+ago,Angola,africa
+hrv,Croatia,europe
+hun_southern_transdanubia,Southern Transdanubia,europe
+qat,Qatar,middle_east
+sau,Saudi Arabia,middle_east
+bwa,Botswana,africa
+zwe,Zimbabwe,africa
+pak,Pakistan,india
+bgr,Bulgaria,europe
+tha_northeastern,Northeastern,asia
+tha_eastern,Eastern,asia
+ind_east,East,india
+btn_western,Western,india
+btn_central,Central,india
+tha_southern,Southern,asia
+ita_emilia_romagna,Emilia-Romagna,europe
+ita_marche,Marche,europe
+hti,Haiti,north_america
+dom,Dominican Republic,north_america
+tcd,Chad,africa
+kwt,Kuwait,middle_east
+irq_iraq,Iraq,middle_east
+slv,El Salvador,north_america
+gtm,Guatemala,north_america
+tls,East Timor,asia
+brn,Brunei,asia
+ita_veneto,Veneto,europe
+ita_friuli_venezia_giulia,Friuli-Venezia Giulia,europe
+dza,Algeria,africa
+svn_goriska,Goriška,europe
+svn_obalno_kraska,Obalno-kraška,europe
+moz,Mozambique,africa
+swz,Swaziland,africa
+bdi,Burundi,africa
+rwa,Rwanda,africa
+mmr,Myanmar,asia
+bgd,Bangladesh,india
+fra_nouvelle_aquitaine,Nouvelle-Aquitaine,europe
+esp_foral_de_navarra,Foral de Navarra,europe
+esp_pais_vasco,País Vasco,europe
+esp_aragon,Aragón,europe
+fra_occitanie,Occitanie,europe
+esp_cataluna,Cataluña,europe
+afg,Afghanistan,asia
+mkd_vardar,Vardar,europe
+mkd_pelagonia,Pelagonia,europe
+kos_gnjilane,Gnjilane,europe
+mkd_skopje,Skopje,europe
+kos_urosevac,Uroševac,europe
+mkd_greater_skopje,Greater Skopje,europe
+mkd,Macedonia,europe
+srb_pcinjski,Pčinjski,europe
+srb_zajecarski,Zaječarski,europe
+srb_jablanicki,Jablanički,europe
+bih_federacija_bosna_i_hercegovina,Federacija Bosna i Hercegovina,europe
+bih_repuplika_srpska,Repuplika Srpska,europe
+uga_western,Western,africa
+cub,Cuba,north_america
+ind_central,Central,india
+srb_rasinski,Rasinski,europe
+srb_toplicki,Toplički,europe
+mne,Montenegro,europe
+hnd,Honduras,north_america
+ecu,Ecuador,south_america
+col,Colombia,south_america
+pry,Paraguay,south_america
+fra_bourgogne_franche_comte,Bourgogne-Franche-Comté,europe
+esp_extremadura,Extremadura,europe
+prt_alentejo,Alentejo,europe
+svn_pomurska,Pomurska,europe
+svn_podravska,Podravska,europe
+srb_macvanski,Mačvanski,europe
+srb_juzno_backi,Južno-Bački,europe
+hun_northern_hungary,Northern Hungary,europe
+hun_central_transdanubia,Central Transdanubia,europe
+hun_central_hungary,Central Hungary,europe
+srb_branicevski,Braničevski,europe
+mda,Moldova,europe
+rus_central,Central,europe
+aze_aran_economic_region,Aran Economic Region,middle_east
+aze_lankaran_economic_region,Lankaran Economic Region,middle_east
+aze_yukhari_garabakh_economic_region,Yukhari Garabakh Economic Region,middle_east
+chn_northeast_china,Northeast China,asia
+rus_far_eastern,Far Eastern,europe
+tjk_kulyab,Kulyab,asia
+tkm,Turkmenistan,asia
+jor,Jordan,middle_east
+npl_mid_western,Mid-Western,india
+npl_far_western,Far-Western,india
+npl_west,West,india
+npl_central,Central,india
+npl_east,East,india
+tha_northern,Northern,asia
+tha_western,Western,asia
+tha_central,Central,asia
+lao_northeastern,Northeastern,asia
+vnm_tay_b_c,Tây Bắc,asia
+vnm_b_c_trung_b,Bắc Trung Bộ,asia
+vnm,Vietnam,asia
+lso,Lesotho,africa
+sdn_kassala,Kassala,africa
+sdn_blue_nile,Blue Nile,africa
+sds_upper_nile,Upper Nile,africa
+cmr,Cameroon,africa
+gab,Gabon,africa
+ner,Niger,africa
+bfa_est,Est,africa
+tgo,Togo,africa
+gha,Ghana,africa
+bfa_cascades,Cascades,africa
+bfa_sud_ouest,Sud-Ouest,africa
+bfa_sahel,Sahel,africa
+bfa_nord,Nord,africa
+bfa_boucle_du_mouhoun,Boucle du Mouhoun,africa
+bfa_hauts_bassins,Hauts-Bassins,africa
+gnb_leste,Leste,africa
+gnb_sul,Sul,africa
+vnm_ong_b_c,Đông Bắc,asia
+chn_south_central_china,South Central China,asia
+esp_andalucia,Andalucía,europe
+usa_west,West,north_america
+can_western_canada,Western Canada,north_america
+usa_midwest,Midwest,north_america
+can_eastern_canada,Eastern Canada,north_america
+usa_northeast,Northeast,north_america
+mex,Mexico,north_america
+usa_south,South,north_america
+blz,Belize,north_america
+pan,Panama,north_america
+ven,Venezuela,south_america
+png,Papua New Guinea,oceania
+rus_urals,Urals,europe
+egy,Egypt,africa
+yem,Yemen,middle_east
+mrt,Mauritania,africa
+sdn_northern,Northern,africa
+gnb_norte,Norte,africa
+uga_central,Central,africa
+uga_eastern,Eastern,africa
+gnq,Equatorial Guinea,africa
+gmb,Gambia,africa
+uga_northern,Northern,africa
+bfa_centre_est,Centre-Est,africa
+bfa_centre_sud,Centre-Sud,africa
+bfa_centre_ouest,Centre-Ouest,africa
+mwi_southern,Southern,africa
+ind_north,North,india
+ind_west,West,india
+can_northern_canada,Northern Canada,north_america
+sdn_kordofan,Kordofan,africa
+cyn,Northern Cyprus,middle_east
+kas,Siachen Glacier,asia
+kab,Baykonur Cosmodrome,asia
+hrv_jugovzhodna_slovenija,Jugovzhodna Slovenija,europe
+esp_galicia,Galicia,europe
+prt_norte,Norte,europe
+prt_centro,Centro,europe
+esp_castilla_y_leon,Castilla y León,europe
+prt_algarve,Algarve,europe
+gbr_north_west,North West,europe
+gbr_west_wales_and_the_valleys,West Wales and the Valleys,europe
+gbr_west_midlands,West Midlands,europe
+gbr_south_west,South West,europe
+gbr_eastern,Eastern,europe
+gbr_north_east,North East,europe
+gbr_south_western,South Western,europe
+ata,Antarctica,antarctica
+nzl_new_zealand_outlying_islands,New Zealand Outlying Islands,oceania
+ncl,New Caledonia,oceania
+aus,Australia,oceania
+mdg,Madagascar,africa
+phl_autonomous_region_in_muslim_mindanao_armm,Autonomous Region in Muslim Mindanao (ARMM),asia
+phl_davao_region_xi,Davao (Region XI),asia
+phl_zamboanga_peninsula_region_ix,Zamboanga Peninsula (Region IX),asia
+phl_mimaropa_region_iv_b,MIMAROPA (Region IV-B),asia
+phl_dinagat_islands_region_xiii,Dinagat Islands (Region XIII),asia
+phl_northern_mindanao_region_x,Northern Mindanao (Region X),asia
+phl_soccsksargen_region_xii,SOCCSKSARGEN (Region XII),asia
+lka_n_genahira_pa_ata,Næ̆gĕnahira paḷāta,india
+lka_uturu_pa_ata,Uturu paḷāta,india
+lka_vayamba_pa_ata,Vayamba paḷāta,india
+lka_basnahira_pa_ata,Basnāhira paḷāta,india
+lka_daku_u_pa_ata,Dakuṇu paḷāta,india
+phl_eastern_visayas_region_viii,Eastern Visayas (Region VIII),asia
+cuw,Curaçao,north_america
+abw,Aruba,north_america
+ind_south,South,india
+phl_central_luzon_region_iii,Central Luzon (Region III),asia
+phl_calabarzon_region_iv_a,CALABARZON (Region IV-A),asia
+phl_bicol_region_v,Bicol (Region V),asia
+phl_national_capital_region,National Capital Region,asia
+phl_ilocos_region_i,Ilocos (Region I),asia
+phl_cagayan_valley_region_ii,Cagayan Valley (Region II),asia
+bhs,The Bahamas,north_america
+tca,Turks and Caicos Islands,north_america
+chn,China,asia
+twn_taiwan_province,Taiwan Province,asia
+twn_special_municipalities,Special Municipalities,asia
+chn_east_china,East China,asia
+jpn_kyushu,Kyushu,asia
+jpn,Japan,asia
+jpn_shikoku,Shikoku,asia
+jpn_chugoku,Chugoku,asia
+jpn_kinki,Kinki,asia
+jpn_chubu,Chubu,asia
+jpn_tohoku,Tohoku,asia
+jpn_kanto,Kanto,asia
+jpn_hokkaido,Hokkaido,asia
+spm,Saint Pierre and Miquelon,north_america
+vnm_ng_b_ng_song_h_ng,Đồng Bằng Sông Hồng,asia
+irl_dublin,Dublin,europe
+irl_mid_east,Mid-East,europe
+irl_south_east,South-East,europe
+irl_south_west,South-West,europe
+irl_mid_west,Mid-West,europe
+irl_west,West,europe
+gbr_yorkshire_and_the_humber,Yorkshire and the Humber,europe
+gbr_east_midlands,East Midlands,europe
+gbr_east,East,europe
+gbr_south_east,South East,europe
+gbr_east_wales,East Wales,europe
+gbr_highlands_and_islands,Highlands and Islands,europe
+gbr_north_eastern,North Eastern,europe
+isl,Iceland,europe
+grc_peloponnisos,Peloponnisos,europe
+ita_abruzzo,Abruzzo,europe
+ita_molise,Molise,europe
+ita_apulia,Apulia,europe
+ita_basilicata,Basilicata,europe
+ita_calabria,Calabria,europe
+ita_campania,Campania,europe
+ita_lazio,Lazio,europe
+ita_toscana,Toscana,europe
+esp_valenciana,Valenciana,europe
+esp_murcia,Murcia,europe
+prt_lisbon,Lisbon,europe
+prt_norte_centro,"Norte, Centro",europe
+esp_asturias,Asturias,europe
+esp_cantabria,Cantabria,europe
+fra_pays_de_la_loire,Pays de la Loire,europe
+fra_bretagne,Bretagne,europe
+fra_normandie,Normandie,europe
+grl,Greenland,north_america
+pcn,Pitcairn Islands,oceania
+pyf,French Polynesia,oceania
+syc,Seychelles,oceania
+kir,Kiribati,oceania
+mhl,Marshall Islands,oceania
+tto,Trinidad and Tobago,north_america
+grd,Grenada,north_america
+vct,Saint Vincent and the Grenadines,north_america
+brb,Barbados,north_america
+lca,Saint Lucia,north_america
+fra_martinique,Martinique,europe
+dma,Dominica,north_america
+fra_guadeloupe,Guadeloupe,europe
+msr,Montserrat,north_america
+atg,Antigua and Barbuda,north_america
+kna_nevis,Nevis,north_america
+kna_saint_kitts,Saint Kitts,north_america
+vir,United States Virgin Islands,north_america
+blm,Saint Barthelemy,north_america
+pri,Puerto Rico,north_america
+aia,Anguilla,north_america
+vgb,British Virgin Islands,north_america
+jam,Jamaica,north_america
+cym,Cayman Islands,north_america
+bmu,Bermuda,north_america
+aze_absheron_economic_region,Absheron Economic Region,middle_east
+hmd,Heard Island and McDonald Islands,oceania
+atf,French Southern and Antarctic Lands,oceania
+shn,Saint Helena,oceania
+fra_reunion,Réunion,europe
+mus,Mauritius,oceania
+fra_mayotte,Mayotte,europe
+com,Comoros,africa
+stp,Sao Tome and Principe,africa
+cpv_ilhas_de_sotavento,Ilhas de Sotavento,africa
+cpv_ilhas_de_barlavento,Ilhas de Barlavento,africa
+esp_canary_is,Canary Is.,europe
+prt,Portugal,europe
+mlt_malta_majjistral,Malta Majjistral,europe
+mlt_gozo,Gozo,europe
+ita_sicily,Sicily,europe
+esp_islas_baleares,Islas Baleares,europe
+ita_sardegna,Sardegna,europe
+fra_corse,Corse,europe
+jey,Jersey,europe
+ggy,Guernsey,europe
+imn,Isle of Man,europe
+ald,Aland,europe
+fro,Faroe Islands,europe
+sgp,Singapore,asia
+jpn_okinawa,Okinawa,asia
+twn_fujian_province,Fujian Province,asia
+nzl_chatham_islands,Chatham Islands,oceania
+nfk,Norfolk Island,oceania
+cok,Cook Islands,oceania
+fji,Fiji,oceania
+ton,Tonga,oceania
+wlf,Wallis and Futuna,oceania
+wsm,Samoa,oceania
+slb,Solomon Islands,oceania
+nru,Nauru,oceania
+fsm,Federated States of Micronesia,oceania
+phl_central_visayas_region_vii,Central Visayas (Region VII),asia
+phl_western_visayas_region_vi,Western Visayas (Region VI),asia
+sgs,South Georgia and the Islands,oceania
+flk,Falkland Islands,south_america
+vut,Vanuatu,oceania
+niu,Niue,oceania
+asm,American Samoa,oceania
+plw,Palau,oceania
+gum,Guam,oceania
+mnp,Northern Mariana Islands,oceania
+bhr,Bahrain,middle_east
+ioa,Indian Ocean Territories,asia
+mdv_upper_south,Upper South,india
+mdv_male,Malé,india
+mdv_upper_north,Upper North,india
+pga,Spratly Is.,asia
+clp,Clipperton Island,oceania
+hkg_the_new_territories,The New Territories,asia
+hkg_hong_kong_island,Hong Kong Island,asia
+hkg_kowloon,Kowloon,asia
+nzl_south_island,South Island,oceania
+nzl_north_island,North Island,oceania
+svn_koroska,Koroška,europe
+svn_gorenjska,Gorenjska,europe
+svn_osrednjeslovenska,Osrednjeslovenska,europe
+svn_savinjska,Savinjska,europe
+svn_zasavska,Zasavska,europe
+svn_notranjsko_kraska,Notranjsko-kraška,europe
+sdn_khartum,Khartum,africa
+esp_la_rioja,La Rioja,europe
+esp_castilla_la_mancha,Castilla-La Mancha,europe
+svn_spodnjeposavska,Spodnjeposavska,europe
+svn_jugovzhodna_slovenija,Jugovzhodna Slovenija,europe
+srb_moravicki,Moravički,europe
+kos_akovica,Đakovica,europe
+kos_kosovska_mitrovica,Kosovska Mitrovica,europe
+kos_pec,Peć,europe
+kos_pristina,Pristina,europe
+kos_prizren,Prizren,europe
+irl_midlands,Midlands,europe
+aze_daghlig_shirvan_economic_region,Daghlig Shirvan Economic Region,middle_east
+gbr_greater_london,Greater London,europe
+lka_sabaragamuva_pa_ata,Sabaragamuva paḷāta,india
+lka_va_pa_ata,Ūva paḷāta,india
+lka_madhyama_pa_ata,Madhyama paḷāta,india
+lka_uturum_da_pa_ata,Uturumæ̆da paḷāta,india
+phl_cordillera_administrative_region_car,Cordillera Administrative Region (CAR),asia
+mkd_northeastern,Northeastern,europe
+mkd_eastern,Eastern,europe
+mkd_southeastern,Southeastern,europe
+bfa_plateau_central,Plateau-Central,africa
+bfa_centre,Centre,africa
+bfa_centre_nord,Centre-Nord,africa
+and,Andorra,europe
+ita_umbria,Umbria,europe
+fra_centre_val_de_loire,Centre-Val de Loire,europe
+fra_le_de_france,Île-de-France,europe
+esp_madrid,Madrid,europe
+mlt_malta_xlokk,Malta Xlokk,europe

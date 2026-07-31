@@ -1,0 +1,264 @@
+//! End-to-end checks against the province map the game actually ships.
+//!
+//! The unit tests work on hand-built rasters a few pixels across. These load
+//! the real 8192x4096 artwork and its definitions, which is the only way to
+//! catch the failures that only appear at scale: a colour painted but never
+//! defined, a state that lost all its provinces, a province index that
+//! overflows the raster.
+
+use std::path::PathBuf;
+
+use moc_map::{Continent, ProvinceRaster, definitions};
+
+fn map_directory() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join("assets")
+        .join("map")
+}
+
+fn hierarchy() -> moc_map::Hierarchy {
+    let directory = map_directory();
+    assert!(
+        directory.join(definitions::PROVINCES_FILE).exists(),
+        "the map definitions are missing from {}",
+        directory.display()
+    );
+    moc_map::load_hierarchy(&directory).expect("the shipped map must assemble")
+}
+
+fn raster(hierarchy: &moc_map::Hierarchy) -> ProvinceRaster {
+    let path = map_directory().join(definitions::PROVINCE_IMAGE);
+    assert!(
+        path.exists(),
+        "provinces.png is missing at {}",
+        path.display()
+    );
+    ProvinceRaster::load(&path, hierarchy).expect("the shipped province map must load")
+}
+
+#[test]
+fn the_shipped_hierarchy_assembles() {
+    let world = hierarchy();
+    let counts = world.counts();
+
+    // Assembly already rejects orphans, duplicate colours and empty groupings,
+    // so reaching this point proves the map is internally consistent. These
+    // bounds simply catch the map being replaced by something far smaller.
+    assert!(
+        counts.provinces > 10_000,
+        "only {} provinces, which is too coarse for city-sized units",
+        counts.provinces
+    );
+    assert!(counts.states > 2_000, "only {} states", counts.states);
+    assert!(counts.regions > 100, "only {} regions", counts.regions);
+    assert_eq!(counts.continents, 9, "every continent should be populated");
+}
+
+#[test]
+fn every_continent_has_provinces_and_asia_is_split() {
+    let world = hierarchy();
+    for continent in Continent::ALL {
+        let provinces = world.provinces_of_continent(continent);
+        assert!(
+            !provinces.is_empty(),
+            "{} has no provinces",
+            continent.name()
+        );
+    }
+
+    // The whole point of splitting Asia: none of the three should dominate the
+    // way a single Asia would.
+    let asia = world.provinces_of_continent(Continent::Asia).len();
+    let middle_east = world.provinces_of_continent(Continent::MiddleEast).len();
+    let india = world.provinces_of_continent(Continent::India).len();
+    assert!(middle_east > 100, "the Middle East is nearly empty");
+    assert!(india > 100, "India is nearly empty");
+    assert!(
+        asia > middle_east && asia > india,
+        "the remainder of Asia should still be the largest of the three"
+    );
+}
+
+#[test]
+fn the_tiers_partition_the_provinces() {
+    // Every province must be reachable from exactly one state, one region and
+    // one continent. A province counted twice would be double-counted by every
+    // figure the grouping tiers derive.
+    let world = hierarchy();
+    let total = world.provinces().len();
+
+    let from_states: usize = world
+        .states()
+        .iter()
+        .map(|state| state.provinces.len())
+        .sum();
+    assert_eq!(from_states, total, "states do not partition the provinces");
+
+    let from_continents: usize = Continent::ALL
+        .iter()
+        .map(|continent| world.provinces_of_continent(*continent).len())
+        .sum();
+    assert_eq!(
+        from_continents, total,
+        "continents do not partition the provinces"
+    );
+}
+
+#[test]
+fn the_artwork_matches_the_definitions() {
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    assert_eq!(raster.width(), 8192);
+    assert_eq!(raster.height(), 4096);
+
+    // A painted colour with no definition is the easiest mistake to make when
+    // editing the map by hand, and it silently turns land into ocean.
+    assert!(
+        raster.undefined_colors().is_empty(),
+        "the map paints {} colours that no province claims, starting with {}",
+        raster.undefined_colors().len(),
+        raster.undefined_colors()[0].0
+    );
+
+    // And every defined province must actually appear.
+    let unpainted: Vec<&str> = world
+        .provinces()
+        .iter()
+        .filter(|province| {
+            raster
+                .shape(province.id)
+                .map(|shape| shape.is_empty())
+                .unwrap_or(true)
+        })
+        .map(|province| province.name.as_str())
+        .collect();
+    assert!(
+        unpainted.is_empty(),
+        "{} provinces are defined but painted nowhere, e.g. {:?}",
+        unpainted.len(),
+        &unpainted[..unpainted.len().min(5)]
+    );
+}
+
+#[test]
+fn land_covers_a_believable_share_of_the_globe() {
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    let painted: u64 = raster.shapes().iter().map(|s| u64::from(s.pixels)).sum();
+    let share = painted as f64 / (f64::from(raster.width()) * f64::from(raster.height()));
+
+    // Land is about 29% of the Earth, and an equirectangular map stretches the
+    // poles, so a third is right. Far outside that means the rasteriser is
+    // leaking or dropping polygons.
+    assert!(
+        (0.25..0.40).contains(&share),
+        "land covers {:.1}% of the map",
+        share * 100.0
+    );
+}
+
+#[test]
+fn provinces_are_city_sized_rather_than_state_sized() {
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    let mut sizes: Vec<u32> = raster
+        .shapes()
+        .iter()
+        .filter(|shape| !shape.is_empty())
+        .map(|shape| shape.pixels)
+        .collect();
+    sizes.sort_unstable();
+
+    let median = sizes[sizes.len() / 2];
+    println!(
+        "province pixels: min {}, median {}, max {}, count {}",
+        sizes[0],
+        median,
+        sizes[sizes.len() - 1],
+        sizes.len()
+    );
+
+    // At 8192x4096 a pixel is roughly 2.4 km across at the equator, so a
+    // few hundred pixels is a city and its hinterland. If the median climbed
+    // into the tens of thousands the subdivision would have stopped working.
+    assert!(
+        median < 20_000,
+        "the median province is {median} pixels, which is a state not a city"
+    );
+}
+
+#[test]
+fn well_known_places_resolve_to_the_right_country() {
+    // Picking is a single array read through the raster, and it is what a click
+    // on the map resolves through. Checking real coordinates catches a flipped
+    // axis or an off-by-one in the projection immediately.
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    for (place, lon, lat, country) in [
+        ("Paris", 2.35, 48.85, "FRA"),
+        ("Tokyo", 139.69, 35.68, "JPN"),
+        ("Buenos Aires", -58.38, -34.60, "ARG"),
+        ("Cairo", 31.24, 30.04, "EGY"),
+        ("Denver", -104.99, 39.74, "USA"),
+        ("Perth", 115.86, -31.95, "AUS"),
+    ] {
+        let province = raster
+            .at_world(lon, lat)
+            .unwrap_or_else(|| panic!("{place} landed in the ocean"));
+        let state = world
+            .state(world.province(province).unwrap().state)
+            .expect("every province has a state");
+        assert_eq!(
+            state.country.as_deref(),
+            Some(country),
+            "{place} resolved to `{}` in {:?}, expected {country}",
+            state.name,
+            state.country
+        );
+    }
+}
+
+#[test]
+fn the_open_ocean_belongs_to_no_province() {
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    // Deep in the South Pacific and the mid-Atlantic, far from any island.
+    for (place, lon, lat) in [
+        ("South Pacific", -140.0, -40.0),
+        ("mid-Atlantic", -35.0, 10.0),
+        ("Indian Ocean", 80.0, -40.0),
+    ] {
+        assert_eq!(
+            raster.at_world(lon, lat),
+            None,
+            "{place} was claimed by a province"
+        );
+    }
+}
+
+#[test]
+fn adjacency_is_recorded_once_per_pair_and_never_self_referential() {
+    let world = hierarchy();
+    let raster = raster(&world);
+    let adjacency = raster.adjacency();
+
+    assert!(
+        adjacency.len() > 10_000,
+        "only {} adjacencies for {} provinces",
+        adjacency.len(),
+        world.provinces().len()
+    );
+
+    let mut seen = std::collections::HashSet::with_capacity(adjacency.len());
+    for &(a, b) in adjacency {
+        assert_ne!(a, b, "a province is recorded as its own neighbour");
+        assert!(a < b, "adjacency pairs should be ordered");
+        assert!(seen.insert((a, b)), "duplicate adjacency {a} - {b}");
+    }
+}
