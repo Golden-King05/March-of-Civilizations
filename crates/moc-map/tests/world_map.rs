@@ -135,6 +135,52 @@ fn continents_do_not_stop_at_country_borders() {
         Some(Continent::MiddleEast),
         "Ankara, in Anatolia, should be in the Middle East"
     );
+    // The Aegean coast lies west of the Bosphorus but is squarely Anatolian.
+    // A longitude-only test put all of this in Europe, which is why the rule
+    // needs the Sea of Marmara as well.
+    for (place, lon, lat) in [
+        ("Izmir", 27.14, 38.42),
+        ("Bodrum, in Mugla", 27.43, 37.03),
+        ("Balikesir", 27.89, 39.65),
+    ] {
+        assert_eq!(
+            continent_at(lon, lat),
+            Some(Continent::MiddleEast),
+            "{place} is in Anatolia and should not be in Europe"
+        );
+    }
+
+    // The Sinai is Asian; the rest of Egypt, including the Red Sea coast on
+    // the African side of the gulf, is not.
+    assert_eq!(
+        continent_at(33.80, 29.50),
+        Some(Continent::MiddleEast),
+        "the Sinai should be in the Middle East"
+    );
+    assert_eq!(
+        continent_at(33.80, 25.50),
+        Some(Continent::Africa),
+        "the Red Sea coast, west of the gulf, should stay in Africa"
+    );
+
+    // New Guinea is one island and belongs to Oceania whole, even though a
+    // border runs down the middle of it and the western half is Indonesian.
+    assert_eq!(
+        continent_at(140.70, -2.53),
+        Some(Continent::Oceania),
+        "Jayapura, in Indonesian Papua, should be in Oceania"
+    );
+    assert_eq!(
+        continent_at(147.15, -9.44),
+        Some(Continent::Oceania),
+        "Port Moresby should be in Oceania"
+    );
+    // And the rest of Indonesia is still Asian.
+    assert_eq!(
+        continent_at(106.85, -6.20),
+        Some(Continent::Asia),
+        "Jakarta should be in Asia"
+    );
 
     // Panama, either side of the canal. Most atlases put the Americas'
     // boundary at the Colombia border instead, which would leave all of

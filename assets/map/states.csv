@@ -1194,7 +1194,7 @@ col_arauca,Arauca,col,COL
 col_boyaca,Boyacá,col,COL
 col_vichada,Vichada,col,COL
 pol_pomeranian,Pomeranian,pol,POL
-idn_papua,Papua,idn,IDN
+idn_papua,Papua,idn_oceania,IDN
 png_sandaun,Sandaun,png,PNG
 png_western,Western,png,PNG
 tkm_balkan,Balkan,tkm,TKM
@@ -1587,7 +1587,7 @@ idn_jawa_barat,Jawa Barat,idn,IDN
 idn_banten,Banten,idn,IDN
 idn_yogyakarta,Yogyakarta,idn,IDN
 idn_sulawesi_tenggara,Sulawesi Tenggara,idn,IDN
-idn_papua_barat,Papua Barat,idn,IDN
+idn_papua_barat,Papua Barat,idn_oceania,IDN
 ecu_guayas,Guayas,ecu,ECU
 idn_sulawesi_tengah,Sulawesi Tengah,idn,IDN
 idn_maluku_utara,Maluku Utara,idn,IDN
@@ -2016,7 +2016,7 @@ ukr_mykolayiv,Mykolayiv,ukr,UKR
 bgr_varna,Varna,bgr,BGR
 tur_istanbul,Istanbul,tur_europe,TUR
 tur_tekirdag,Tekirdag,tur_europe,TUR
-tur_anakkale,Çanakkale,tur_europe,TUR
+tur_anakkale,Çanakkale,tur,TUR
 gbr_stirling,Stirling,gbr_eastern,GBR
 gbr_east_lothian,East Lothian,gbr_eastern,GBR
 gbr_south_tyneside,South Tyneside,gbr_north_east,GBR
@@ -2119,10 +2119,10 @@ tur_duzce,Düzce,tur,TUR
 tur_sakarya,Sakarya,tur,TUR
 tur_kocaeli,Kocaeli,tur,TUR
 tur_bursa,Bursa,tur,TUR
-tur_balikesir,Balikesir,tur_europe,TUR
-tur_izmir,Izmir,tur_europe,TUR
-tur_aydin,Aydin,tur_europe,TUR
-tur_mugla,Mugla,tur_europe,TUR
+tur_balikesir,Balikesir,tur,TUR
+tur_izmir,Izmir,tur,TUR
+tur_aydin,Aydin,tur,TUR
+tur_mugla,Mugla,tur,TUR
 tur_antalya,Antalya,tur,TUR
 tur_mersin,Mersin,tur,TUR
 tur_adana,Adana,tur,TUR
@@ -3401,7 +3401,7 @@ tur_karaman,Karaman,tur,TUR
 tur_nigde,Nigde,tur,TUR
 tur_kayseri,Kayseri,tur,TUR
 tur_isparta,Isparta,tur,TUR
-tur_manisa,Manisa,tur_europe,TUR
+tur_manisa,Manisa,tur,TUR
 tur_denizli,Denizli,tur,TUR
 tur_burdur,Burdur,tur,TUR
 tur_aksaray,Aksaray,tur,TUR

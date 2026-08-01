@@ -839,7 +839,7 @@ fn continent_for_state(
     centroid: [f64; 2],
     default: &'static str,
 ) -> &'static str {
-    let (lon, _lat) = (centroid[0], centroid[1]);
+    let (lon, lat) = (centroid[0], centroid[1]);
     match country {
         // Europe ends at the Urals. Everything east of them is Siberia, which
         // puts Yekaterinburg and Chelyabinsk in Asia and Perm and Komi in
@@ -851,12 +851,26 @@ fn continent_for_state(
                 "siberia"
             }
         }
-        // European Turkey is Thrace, west of the Bosphorus.
+        // European Turkey is Eastern Thrace: west of the Bosphorus *and* north
+        // of the Sea of Marmara. Longitude alone is not enough — it would hand
+        // over Izmir, Aydin and the rest of the Aegean coast, which is
+        // Anatolia and lies west of the Bosphorus only by accident of the
+        // coastline's shape.
         "TUR" => {
-            if lon < 29.0 {
+            if lon < 29.5 && lat > 40.5 {
                 "europe"
             } else {
                 "middle_east"
+            }
+        }
+        // New Guinea is one island and belongs to Oceania whole, but the
+        // border across it puts the western half inside Indonesia, whose
+        // continent is otherwise Asia.
+        "IDN" => {
+            if state_name.contains("Papua") || state_name.contains("Irian") {
+                "oceania"
+            } else {
+                "asia"
             }
         }
         // Kazakhstan west of the Ural River is conventionally Europe.

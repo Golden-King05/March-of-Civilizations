@@ -112,10 +112,11 @@ puts it rather than wherever the nearest national border happens to run:
 | Boundary | Effect |
 | --- | --- |
 | The Urals, at 60°E | Russia is 58 European states and 27 Siberian ones — exactly its Ural, Siberian and Far Eastern federal districts |
-| The Bosphorus, at 29°E | Turkey is 10 European states in Thrace and 70 in Anatolia |
+| The Bosphorus and the Sea of Marmara | Turkey is 4 European states in Eastern Thrace and 76 in Anatolia |
 | The Ural River, at 52°E | Western Kazakhstan is Europe |
 | The Gulf of Suez | The Sinai is Asian; the rest of Egypt is African |
 | The Panama Canal, at 79.6°W | Panama is 8 North American states and 4 South American ones, the Darién among them |
+| The island of New Guinea | Indonesian Papua joins Papua New Guinea in Oceania rather than following Indonesia into Asia |
 
 Each rule tests a state's centroid, so it resolves at state granularity rather
 than following a coastline exactly. Adding another straddling country is one
