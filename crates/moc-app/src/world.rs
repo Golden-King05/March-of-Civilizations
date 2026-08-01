@@ -11,7 +11,9 @@ use std::thread::JoinHandle;
 
 use moc_core::{Country, CountryTag, GameState};
 use moc_geo::{Equirectangular, MapGeometry};
-use moc_map::{Hierarchy, PopulationTable, ProvinceOverlay, ProvinceRaster, TraceOptions};
+use moc_map::{
+    Hierarchy, HistoricalNames, PopulationTable, ProvinceOverlay, ProvinceRaster, TraceOptions,
+};
 
 /// The administrative map: the hierarchy, the artwork it indexes and the
 /// overlay geometry drawn from it.
@@ -29,6 +31,10 @@ pub struct Provinces {
     /// exists, and re-summing 30,000 provinces for every row of a scrolling
     /// list would be visible. Summing once is not.
     pub country_population: BTreeMap<i32, HashMap<String, u64>>,
+    /// Scenario-specific name overrides — Istanbul was Constantinople in 1836.
+    /// Empty when the map ships none, which leaves every province with its
+    /// `provinces.csv` name in every scenario.
+    pub historical_names: HistoricalNames,
 }
 
 /// The world map, plus the mapping between map features and countries.
@@ -186,12 +192,23 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         })
         .collect();
 
+    // Missing or broken name overrides cost only the overrides: every province
+    // still has the name in `provinces.csv`, in every scenario.
+    let historical_names = match HistoricalNames::load(directory, &hierarchy) {
+        Ok(names) => names,
+        Err(error) => {
+            log::warn!("no historical province names: {error}");
+            HistoricalNames::default()
+        }
+    };
+
     Some(Provinces {
         hierarchy,
         raster,
         overlay,
         population,
         country_population,
+        historical_names,
     })
 }
 

@@ -167,28 +167,28 @@ impl GameSession {
         if let Some(renamed) = self.state.province_name(id.0) {
             return Some(renamed);
         }
-        Some(
-            self.world
-                .provinces
-                .as_ref()?
-                .hierarchy
-                .province(id)?
-                .name
-                .as_str(),
-        )
+        self.map_province_name(id)
     }
 
-    /// The name the map itself gives a province, ignoring any rename.
+    /// The name the map itself gives a province for this scenario, ignoring
+    /// any rename.
+    ///
+    /// Checks the scenario's own year against the map's historical overrides
+    /// before falling back to `provinces.csv`, so a player who renames
+    /// Constantinople sees "was Constantinople" — the name their campaign
+    /// actually started with — rather than the modern name of the same
+    /// province in a different scenario.
     pub fn original_province_name(&self, id: ProvinceId) -> Option<&str> {
-        Some(
-            self.world
-                .provinces
-                .as_ref()?
-                .hierarchy
-                .province(id)?
-                .name
-                .as_str(),
-        )
+        self.map_province_name(id)
+    }
+
+    fn map_province_name(&self, id: ProvinceId) -> Option<&str> {
+        let provinces = self.world.provinces.as_ref()?;
+        let year = self.state.scenario.start_date().year();
+        if let Some(historical) = provinces.historical_names.name_for(year, id) {
+            return Some(historical);
+        }
+        Some(provinces.hierarchy.province(id)?.name.as_str())
     }
 
     /// Renames a province for this campaign. An empty name restores the

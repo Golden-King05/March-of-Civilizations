@@ -7,6 +7,10 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[lib]
+name = "moc_tools"
+path = "src/lib.rs"
+
 [[bin]]
 name = "generate-map"
 path = "src/bin/generate-map.rs"
@@ -14,6 +18,10 @@ path = "src/bin/generate-map.rs"
 [[bin]]
 name = "generate-population"
 path = "src/bin/generate-population.rs"
+
+[[bin]]
+name = "generate-names"
+path = "src/bin/generate-names.rs"
 
 [dependencies]
 moc-core = { workspace = true }

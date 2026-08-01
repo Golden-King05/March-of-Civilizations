@@ -21,6 +21,9 @@ The simulation itself is not written yet.
   continent.
 - **Population, on provinces.** Every province carries a head-count for each
   scenario, and every total above it is summed from those.
+- **Provinces named after their largest city**, dynamically per scenario — the
+  province at the mouth of the Bosphorus is Constantinople in 1836 and Istanbul
+  in 2016.
 - **Save and load.** A versioned, compressed save format with a readable header.
 
 ## Building
@@ -73,7 +76,7 @@ can be recoloured by writing a single entry in a GPU buffer.
 | `moc-map` | The administrative hierarchy, province artwork indexing, boundary tracing and overlay geometry. |
 | `moc-render` | wgpu device and swapchain, 2D map camera, map render passes. |
 | `moc-app` | Window, event loop, screens, input. The executable. |
-| `moc-tools` | Offline tools: the province map generator and the population generator. |
+| `moc-tools` | Offline tools: the province map, population and naming generators. |
 
 The dependency graph runs strictly one way: `moc-app` → `moc-render` → `moc-map`
 → `moc-geo`, with `moc-core` underneath. The simulation never depends on the renderer, which
@@ -175,6 +178,45 @@ This rasterises Natural Earth's admin-1 layer into the state tier, folds
 microstates into the neighbour they share the most border with, and subdivides
 each state into provinces. **It overwrites the artwork**, so once you start
 editing the map by hand, edit the output rather than re-running the generator.
+
+### Province names
+
+A freshly generated province is named `Pennsylvania 5` — its state, and its
+number within it — because the generator has no idea what is actually there.
+`generate-names` does better without painting anything: it resolves the
+populated-places layer against the province raster the same way population is
+distributed, and renames each province after whichever city landed inside it
+with the largest population. A province with no listed city keeps its
+placeholder name.
+
+```sh
+./tools/fetch-map-data.sh --with-places
+cargo run --release --bin generate-names -- \
+    --places ne_10m_populated_places.geojson \
+    --map assets/map
+```
+
+Two corrections sit on top of the raw city name, both curated by hand inside
+the tool rather than drawn from any dataset:
+
+- **Common names.** A handful of settlements are catalogued under a name
+  nobody uses — Las Vegas's Strip is, technically, the unincorporated
+  community of Paradise, Nevada — so a short override table fixes the ones
+  that have been noticed.
+- **Historical names**, for the 1836 scenario. Istanbul was Constantinople,
+  Oslo was Christiania, Mumbai was Bombay: a curated list of well-documented
+  renamings is written to `assets/map/historical_names.csv`, keyed by
+  province and year, and read at scenario start instead of the modern name.
+  It is necessarily incomplete — nobody has published the 1836 name of every
+  settlement on Earth — and a province absent from it is not confirmed to
+  have kept its name; it simply has not been checked yet. Extending
+  `HISTORICAL_RENAMES` in `generate-names.rs` is how to check one.
+
+Two different cities can share a name — several dozen American towns are
+called Springfield — so any collision is disambiguated by appending the
+province's state, and failing that a number: `Las Vegas (Nevada)` against
+`Las Vegas (New Mexico)`, which is a real ambiguity in the source data rather
+than a bug in the disambiguation.
 
 ## Population
 
@@ -323,10 +365,14 @@ The framework is deliberately hollow. The obvious next pieces:
   similar are still filed under their parent country's continent.
 - **The simulation.** `GameState::tick_day` is the single seam every system will
   hang off — population, economy, politics, diplomacy.
-- **Historical setup data.** 1836 has population and nothing else. Which
-  countries even exist in 1836 is the next question the grand campaign has to
-  answer, and the map currently answers it with the countries of today.
+- **Historical setup data.** 1836 has population and names and nothing else.
+  Which countries even exist in 1836 is the next question the grand campaign
+  has to answer, and the map currently answers it with the countries of today.
 - **Better 1836 distributions.** Only the United States, Russia and Canada are
   authored below the national level. Everywhere else the 1836 spread inside a
   country is modelled from modern settlement, which is a reasonable guess in
   Europe and a poor one in Brazil, Australia and the Chinese west.
+- **More historical province names.** `historical_names.csv` covers a few
+  dozen well-documented renamings. Every province whose dominant city was
+  founded, or founded under a different name, after 1836 is still showing its
+  modern name in the grand campaign, because nobody has checked it yet.

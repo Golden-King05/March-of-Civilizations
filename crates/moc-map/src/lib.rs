@@ -13,6 +13,7 @@
 pub mod bitmap;
 pub mod definitions;
 pub mod hierarchy;
+pub mod names;
 pub mod overlay;
 pub mod population;
 pub mod trace;
@@ -23,6 +24,7 @@ pub use hierarchy::{
     Continent, Hierarchy, HierarchyError, Province, ProvinceId, ProvinceRow, Region, RegionId,
     RegionRow, Rgb, State, StateId, StateRow,
 };
+pub use names::{HistoricalNames, NamesError};
 pub use overlay::{OverlaySegment, OverlayVertex, ProvinceOverlay};
 pub use population::{PopulationError, PopulationTable, Totals};
 pub use trace::{ProvinceOutline, TraceOptions, trace};

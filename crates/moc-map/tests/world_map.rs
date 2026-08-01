@@ -590,3 +590,70 @@ fn populations_land_where_the_people_actually_are() {
         0,
     );
 }
+
+#[test]
+fn every_province_name_is_unique() {
+    let world = hierarchy();
+    let mut names: Vec<&str> = world.provinces().iter().map(|p| p.name.as_str()).collect();
+    names.sort_unstable();
+    let mut deduped = names.clone();
+    deduped.dedup();
+    assert_eq!(
+        names.len(),
+        deduped.len(),
+        "province names must be unique so the sidebar and search never show \
+         two provinces under the same label"
+    );
+}
+
+#[test]
+fn well_known_cities_name_their_province() {
+    // The point of naming provinces after their largest city: clicking on the
+    // province containing a well-known city should show that city's name, not
+    // a placeholder.
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    // Exact coordinates from Natural Earth's populated-places layer, the same
+    // dataset the generator resolves against — a city a fraction of a degree
+    // off can land in a neighbouring auto-generated province, since province
+    // boundaries are grown pixel by pixel rather than drawn around cities.
+    for (city, lon, lat) in [
+        ("Paris", 2.352992_f32, 48.858092_f32),
+        ("Tokyo", 139.749_47_f32, 35.686963_f32),
+        ("Moscow", 37.613_58_f32, 55.75411_f32),
+        ("London", -0.118668_f32, 51.501_94_f32),
+        ("New York", -73.995_72_f32, 40.721_56_f32),
+    ] {
+        let province = raster
+            .at_world(lon, lat)
+            .unwrap_or_else(|| panic!("{city} landed in the ocean"));
+        let name = &world.province(province).unwrap().name;
+        assert!(
+            name.contains(city),
+            "expected the province at {city} to be named after it, got `{name}`"
+        );
+    }
+}
+
+#[test]
+fn historical_names_only_apply_to_the_year_they_are_authored_for() {
+    let world = hierarchy();
+    let names = moc_map::HistoricalNames::load(&map_directory(), &world)
+        .expect("historical_names.csv must load");
+    assert!(
+        !names.is_empty(),
+        "the shipped map should carry at least the well-known 1836 renamings"
+    );
+
+    // Istanbul is the flagship case: renamed in 1930, so the grand campaign of
+    // 1836 must see Constantinople.
+    let raster = raster(&world);
+    let istanbul = raster
+        .at_world(28.98, 41.01)
+        .expect("Istanbul must land on a province");
+    assert_eq!(names.name_for(1836, istanbul), Some("Constantinople"));
+    // No override exists for 2016: the province keeps its `provinces.csv` name.
+    assert_eq!(names.name_for(2016, istanbul), None);
+    assert_eq!(world.province(istanbul).unwrap().name, "Istanbul");
+}
