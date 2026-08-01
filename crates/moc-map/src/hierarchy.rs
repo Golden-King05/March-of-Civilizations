@@ -57,26 +57,40 @@ impl fmt::Display for Rgb {
 
 /// The top tier.
 ///
-/// Asia is split as the game intends it rather than as geography defines it:
-/// the Middle East and India are large and distinct enough to stand on their
-/// own, which leaves "Asia" meaning the rest.
+/// Asia is split as the game intends it rather than as a geography textbook
+/// defines it. A single Asia would dwarf every other continent and lump the
+/// Arab world, the Indian subcontinent, the Turkic steppe, Siberia and the
+/// Sinosphere into one meaningless block, so it is broken into the five
+/// spheres that actually behave differently: the Middle East, India, Central
+/// Asia, Siberia, and the eastern remainder that keeps the name Asia.
+///
+/// Continents are geographic, not political: a country that straddles a
+/// continental boundary is split by it. Russia is Europe west of the Urals and
+/// Siberia east of them; Turkey is Europe west of the Bosphorus.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Continent {
     Europe,
     NorthAmerica,
     SouthAmerica,
     Africa,
-    /// Asia excluding the Middle East and India, which are their own continents.
+    /// East and Southeast Asia: the Sinosphere and the maritime south-east.
+    /// The rest of the landmass is split out into its own continents.
     Asia,
     MiddleEast,
     India,
+    /// The Turkic and Persianate steppe: the five 'stans, Afghanistan and
+    /// Mongolia. Belongs to none of its neighbours, which is precisely why it
+    /// stands on its own.
+    CentralAsia,
+    /// Asian Russia, east of the Urals.
+    Siberia,
     Oceania,
     /// Not playable, but it is on the map, so it needs somewhere to live.
     Antarctica,
 }
 
 impl Continent {
-    pub const ALL: [Continent; 9] = [
+    pub const ALL: [Continent; 11] = [
         Continent::Europe,
         Continent::NorthAmerica,
         Continent::SouthAmerica,
@@ -84,6 +98,8 @@ impl Continent {
         Continent::Asia,
         Continent::MiddleEast,
         Continent::India,
+        Continent::CentralAsia,
+        Continent::Siberia,
         Continent::Oceania,
         Continent::Antarctica,
     ];
@@ -98,6 +114,8 @@ impl Continent {
             Continent::Asia => "asia",
             Continent::MiddleEast => "middle_east",
             Continent::India => "india",
+            Continent::CentralAsia => "central_asia",
+            Continent::Siberia => "siberia",
             Continent::Oceania => "oceania",
             Continent::Antarctica => "antarctica",
         }
@@ -112,6 +130,8 @@ impl Continent {
             Continent::Asia => "Asia",
             Continent::MiddleEast => "Middle East",
             Continent::India => "India",
+            Continent::CentralAsia => "Central Asia",
+            Continent::Siberia => "Siberia",
             Continent::Oceania => "Oceania",
             Continent::Antarctica => "Antarctica",
         }
@@ -225,7 +245,7 @@ pub struct Hierarchy {
     /// Colour lookup for the bitmap, keyed by packed RGB.
     by_color: HashMap<u32, ProvinceId>,
     /// Regions belonging to each continent, in [`Continent::ALL`] order.
-    continent_regions: [Vec<RegionId>; 9],
+    continent_regions: [Vec<RegionId>; 11],
 }
 
 /// A province as it appears in a definition file, before ids are assigned.
@@ -360,7 +380,7 @@ impl Hierarchy {
             return Err(HierarchyError::EmptyRegion(region.key.clone()));
         }
 
-        let mut continent_regions: [Vec<RegionId>; 9] = Default::default();
+        let mut continent_regions: [Vec<RegionId>; 11] = Default::default();
         for region in &regions {
             let slot = Continent::ALL
                 .iter()
@@ -687,7 +707,17 @@ mod tests {
         // The split Asia asked for: three separate continents, not one.
         assert_ne!(Continent::Asia, Continent::MiddleEast);
         assert_ne!(Continent::Asia, Continent::India);
-        assert_eq!(Continent::ALL.len(), 9);
+        assert_eq!(Continent::ALL.len(), 11);
+        // The eastern landmass is five continents, not one.
+        for split in [
+            Continent::Asia,
+            Continent::MiddleEast,
+            Continent::India,
+            Continent::CentralAsia,
+            Continent::Siberia,
+        ] {
+            assert!(split.is_playable());
+        }
         assert!(!Continent::Antarctica.is_playable());
         assert!(Continent::Europe.is_playable());
     }

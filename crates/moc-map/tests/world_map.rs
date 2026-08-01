@@ -52,7 +52,7 @@ fn the_shipped_hierarchy_assembles() {
     );
     assert!(counts.states > 2_000, "only {} states", counts.states);
     assert!(counts.regions > 100, "only {} regions", counts.regions);
-    assert_eq!(counts.continents, 9, "every continent should be populated");
+    assert_eq!(counts.continents, 11, "every continent should be populated");
 }
 
 #[test]
@@ -72,12 +72,99 @@ fn every_continent_has_provinces_and_asia_is_split() {
     let asia = world.provinces_of_continent(Continent::Asia).len();
     let middle_east = world.provinces_of_continent(Continent::MiddleEast).len();
     let india = world.provinces_of_continent(Continent::India).len();
+    let central_asia = world.provinces_of_continent(Continent::CentralAsia).len();
+    let siberia = world.provinces_of_continent(Continent::Siberia).len();
     assert!(middle_east > 100, "the Middle East is nearly empty");
     assert!(india > 100, "India is nearly empty");
-    assert!(
-        asia > middle_east && asia > india,
-        "the remainder of Asia should still be the largest of the three"
+    assert!(central_asia > 100, "Central Asia is nearly empty");
+    assert!(siberia > 100, "Siberia is nearly empty");
+
+    // No single piece of the old Asia should dominate the way one Asia did.
+    let europe = world.provinces_of_continent(Continent::Europe).len();
+    for (name, count) in [
+        ("Asia", asia),
+        ("the Middle East", middle_east),
+        ("India", india),
+        ("Central Asia", central_asia),
+        ("Siberia", siberia),
+    ] {
+        assert!(
+            count < europe * 2,
+            "{name} has {count} provinces against Europe's {europe}, which is the \
+             imbalance splitting Asia was meant to remove"
+        );
+    }
+}
+
+#[test]
+fn continents_do_not_stop_at_country_borders() {
+    // Continents are geography. A country that straddles a continental
+    // boundary has to be split by it, or the Urals would not exist on the map.
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    let continent_at = |lon: f32, lat: f32| -> Option<Continent> {
+        world.continent_of_province(raster.at_world(lon, lat)?)
+    };
+
+    // Russia, either side of the Urals.
+    assert_eq!(
+        continent_at(37.6, 55.7),
+        Some(Continent::Europe),
+        "Moscow should be in Europe"
     );
+    assert_eq!(
+        continent_at(82.9, 55.0),
+        Some(Continent::Siberia),
+        "Novosibirsk should be in Siberia"
+    );
+    assert_eq!(
+        continent_at(131.9, 43.1),
+        Some(Continent::Siberia),
+        "Vladivostok should be in Siberia"
+    );
+
+    // Turkey, either side of the Bosphorus.
+    assert_eq!(
+        continent_at(26.6, 41.6),
+        Some(Continent::Europe),
+        "Edirne, in Thrace, should be in Europe"
+    );
+    assert_eq!(
+        continent_at(32.9, 39.9),
+        Some(Continent::MiddleEast),
+        "Ankara, in Anatolia, should be in the Middle East"
+    );
+}
+
+#[test]
+fn central_asia_stands_apart_from_its_neighbours() {
+    // The whole reason Central Asia is its own continent: it belongs to none
+    // of the spheres around it.
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    let continent_at = |lon: f32, lat: f32| -> Option<Continent> {
+        world.continent_of_province(raster.at_world(lon, lat)?)
+    };
+
+    for (place, lon, lat) in [
+        ("Tashkent", 69.24, 41.30),
+        ("Ashgabat", 58.38, 37.95),
+        ("Bishkek", 74.60, 42.87),
+        ("Ulaanbaatar", 106.92, 47.92),
+    ] {
+        assert_eq!(
+            continent_at(lon, lat),
+            Some(Continent::CentralAsia),
+            "{place} should be in Central Asia"
+        );
+    }
+
+    // And its neighbours are still their own continents.
+    assert_eq!(continent_at(77.2, 28.6), Some(Continent::India)); // Delhi
+    assert_eq!(continent_at(51.4, 35.7), Some(Continent::MiddleEast)); // Tehran
+    assert_eq!(continent_at(116.4, 39.9), Some(Continent::Asia)); // Beijing
 }
 
 #[test]

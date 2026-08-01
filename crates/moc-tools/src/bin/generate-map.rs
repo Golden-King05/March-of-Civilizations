@@ -36,8 +36,8 @@ const NO_PROVINCE: u32 = u32::MAX;
 /// Countries lifted out of Asia into their own continents.
 ///
 /// Geography would put all of these in Asia, but one Asia would dwarf every
-/// other continent on the map, so the game splits it where the split is most
-/// meaningful.
+/// other continent on the map, so it is split into the spheres that actually
+/// behave differently.
 const MIDDLE_EAST: &[&str] = &[
     "SAU", "YEM", "OMN", "ARE", "QAT", "BHR", "KWT", "IRQ", "IRN", "SYR", "LBN", "JOR", "ISR",
     "PSE", "TUR", "CYP", "CYN", "ARM", "AZE", "GEO",
@@ -45,6 +45,9 @@ const MIDDLE_EAST: &[&str] = &[
 
 /// The Indian subcontinent.
 const INDIA: &[&str] = &["IND", "PAK", "BGD", "NPL", "BTN", "LKA", "MDV"];
+
+/// The Turkic and Persianate steppe.
+const CENTRAL_ASIA: &[&str] = &["KAZ", "UZB", "TKM", "KGZ", "TJK", "AFG", "MNG"];
 
 struct Options {
     admin1: PathBuf,
@@ -94,7 +97,7 @@ fn main() -> Result<()> {
     );
 
     write_image(&options, &provinces)?;
-    write_definitions(&options, &units, &provinces, &continents)?;
+    write_definitions(&options, &units, &states, &provinces, &continents)?;
 
     log::info!("wrote the province map to {}", options.out.display());
     Ok(())
@@ -200,6 +203,8 @@ fn load_continents(path: &Path) -> Result<HashMap<String, &'static str>> {
             "middle_east"
         } else if INDIA.contains(&code.as_str()) {
             "india"
+        } else if CENTRAL_ASIA.contains(&code.as_str()) {
+            "central_asia"
         } else {
             match properties["CONTINENT"].as_str().unwrap_or("") {
                 "Europe" => "europe",
@@ -278,6 +283,9 @@ struct StateRaster {
     ids: Vec<u16>,
     /// Pixel count per state.
     pixels: Vec<u32>,
+    /// Centre of each state in world degrees, used to decide which side of a
+    /// continental boundary it falls on.
+    centroids: Vec<[f64; 2]>,
 }
 
 /// Paints every admin-1 unit into a state index per pixel.
@@ -296,12 +304,8 @@ fn rasterise_states(units: &[Unit], options: &Options) -> StateRaster {
         }
     }
 
-    let mut pixels = vec![0u32; units.len()];
-    for &id in &ids {
-        if id != NO_STATE {
-            pixels[id as usize] += 1;
-        }
-    }
+    let pixels = count_pixels(&ids, units.len());
+    let centroids = state_centroids(&ids, &pixels, width, height);
 
     let painted = pixels.iter().map(|p| *p as u64).sum::<u64>();
     log::info!(
@@ -316,7 +320,45 @@ fn rasterise_states(units: &[Unit], options: &Options) -> StateRaster {
         height,
         ids,
         pixels,
+        centroids,
     }
+}
+
+fn count_pixels(ids: &[u16], states: usize) -> Vec<u32> {
+    let mut pixels = vec![0u32; states];
+    for &id in ids {
+        if id != NO_STATE {
+            pixels[id as usize] += 1;
+        }
+    }
+    pixels
+}
+
+/// Mean position of each state's pixels, in world degrees.
+fn state_centroids(ids: &[u16], pixels: &[u32], width: u32, height: u32) -> Vec<[f64; 2]> {
+    let mut sum_x = vec![0u64; pixels.len()];
+    let mut sum_y = vec![0u64; pixels.len()];
+    for (index, &id) in ids.iter().enumerate() {
+        if id == NO_STATE {
+            continue;
+        }
+        let slot = id as usize;
+        sum_x[slot] += (index % width as usize) as u64;
+        sum_y[slot] += (index / width as usize) as u64;
+    }
+
+    (0..pixels.len())
+        .map(|slot| {
+            if pixels[slot] == 0 {
+                return [0.0, 0.0];
+            }
+            let count = f64::from(pixels[slot]);
+            [
+                (sum_x[slot] as f64 / count + 0.5) / f64::from(width) * 360.0 - 180.0,
+                90.0 - (sum_y[slot] as f64 / count + 0.5) / f64::from(height) * 180.0,
+            ]
+        })
+        .collect()
 }
 
 /// Scanline fill of a polygon and its holes, using the even-odd rule.
@@ -455,12 +497,8 @@ fn merge_tiny_states(raster: &mut StateRaster, units: &mut [Unit], minimum: u32)
             *id = into;
         }
     }
-    raster.pixels.fill(0);
-    for &id in &raster.ids {
-        if id != NO_STATE {
-            raster.pixels[id as usize] += 1;
-        }
-    }
+    raster.pixels = count_pixels(&raster.ids, raster.pixels.len());
+    raster.centroids = state_centroids(&raster.ids, &raster.pixels, raster.width, raster.height);
 
     target.len()
 }
@@ -677,6 +715,7 @@ fn write_image(options: &Options, provinces: &ProvinceRasterOut) -> Result<()> {
 fn write_definitions(
     options: &Options,
     units: &[Unit],
+    states: &StateRaster,
     provinces: &ProvinceRasterOut,
     continents: &HashMap<String, &'static str>,
 ) -> Result<()> {
@@ -700,7 +739,11 @@ fn write_definitions(
         if unit.merged_into.is_some() || !owns_provinces[index] {
             continue;
         }
-        let continent = continents.get(&unit.country).copied().unwrap_or("oceania");
+        // The country's continent is only a default; a state that falls on the
+        // far side of a continental boundary is assigned by geography instead.
+        let default = continents.get(&unit.country).copied().unwrap_or("oceania");
+        let continent =
+            continent_for_state(&unit.country, &unit.name, states.centroids[index], default);
 
         let (region_key, region_name) = match &unit.region {
             Some(region) => (
@@ -709,6 +752,17 @@ fn write_definitions(
             ),
             // No region in the source: the country stands as its own region.
             None => (slug(&unit.country), unit.country_name.clone()),
+        };
+        // A region belongs to exactly one continent, so a country split by a
+        // continental boundary needs one region per side rather than a single
+        // region that straddles it.
+        let (region_key, region_name) = if continent == default {
+            (region_key, region_name)
+        } else {
+            (
+                format!("{region_key}_{continent}"),
+                format!("{region_name} ({})", continent.replace('_', " ")),
+            )
         };
         if region_keys.insert(region_key.clone()) {
             region_rows.push(RegionRow {
@@ -765,6 +819,66 @@ fn write_definitions(
             .len()
     );
     Ok(())
+}
+
+/// The continent a single state belongs to.
+///
+/// Continents are geographic, so a country that straddles a continental
+/// boundary is split by it rather than being assigned wholesale to whichever
+/// side its capital happens to sit on. The country's own continent is only the
+/// default, used for the great majority of states that do not straddle
+/// anything.
+///
+/// The boundaries here are the conventional ones, tested against each state's
+/// centroid. That is an approximation — a state whose centroid falls on the
+/// wrong side of the line is misassigned — but at admin-1 granularity it lands
+/// every Russian and Turkish division on the correct side.
+fn continent_for_state(
+    country: &str,
+    state_name: &str,
+    centroid: [f64; 2],
+    default: &'static str,
+) -> &'static str {
+    let (lon, _lat) = (centroid[0], centroid[1]);
+    match country {
+        // Europe ends at the Urals. Everything east of them is Siberia, which
+        // puts Yekaterinburg and Chelyabinsk in Asia and Perm and Komi in
+        // Europe, as the conventional line does.
+        "RUS" => {
+            if lon < 60.0 {
+                "europe"
+            } else {
+                "siberia"
+            }
+        }
+        // European Turkey is Thrace, west of the Bosphorus.
+        "TUR" => {
+            if lon < 29.0 {
+                "europe"
+            } else {
+                "middle_east"
+            }
+        }
+        // Kazakhstan west of the Ural River is conventionally Europe.
+        "KAZ" => {
+            if lon < 52.0 {
+                "europe"
+            } else {
+                "central_asia"
+            }
+        }
+        // The Sinai is in Asia; the rest of Egypt is African. Matched by name
+        // because a longitude test cannot separate Sinai from the Red Sea
+        // governorate on the African side of the Gulf of Suez.
+        "EGY" => {
+            if state_name.contains("Sina") {
+                "middle_east"
+            } else {
+                "africa"
+            }
+        }
+        _ => default,
+    }
 }
 
 /// Turns a display name into a stable lowercase key.

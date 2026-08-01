@@ -13,8 +13,8 @@ The simulation itself is not written yet.
   save browser with per-save metadata and delete confirmation.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
-- **A four-tier administrative map.** 30,192 provinces in 3,782 states, 503
-  regions and 9 continents, with map modes for each tier and click-to-select
+- **A four-tier administrative map.** 30,191 provinces in 3,782 states, 506
+  regions and 11 continents, with map modes for each tier and click-to-select
   that reports a province all the way up its hierarchy.
 - **Save and load.** A versioned, compressed save format with a readable header.
 
@@ -80,18 +80,45 @@ The world is divided into four tiers:
 
 | Tier | What it is | Count |
 | --- | --- | --- |
-| Continent | Europe, North America, South America, Africa, Asia, Middle East, India, Oceania, Antarctica | 9 |
-| Region | A group of states, e.g. the Midwest, Occitanie | 503 |
+| Continent | See below | 11 |
+| Region | A group of states, e.g. the Midwest, Occitanie | 506 |
 | State | A group of provinces, usually a real administrative division | 3,782 |
-| Province | The smallest unit, roughly one city and its hinterland | 30,192 |
+| Province | The smallest unit, roughly one city and its hinterland | 30,191 |
 
 Only provinces own anything. Every tier above is literally a list of the tier
 below, so a figure for a state is summed from its provinces rather than stored
 separately and allowed to drift. Membership is recorded once, on the child,
 which makes a province belonging to two states unrepresentable.
 
-Asia is split into Asia, the Middle East and India, because one Asia would dwarf
-every other continent on the map.
+### Continents
+
+Europe, North America, South America, Africa, Oceania, Antarctica — and the old
+Asia broken into five, because one Asia would dwarf every other continent and
+lump the Arab world, the Indian subcontinent, the Turkic steppe, Siberia and the
+Sinosphere into a single meaningless block:
+
+| Continent | What it is |
+| --- | --- |
+| **Middle East** | Arabia, the Levant, Mesopotamia, Iran, Anatolia, the Caucasus |
+| **India** | The subcontinent: India, Pakistan, Bangladesh, Nepal, Bhutan, Sri Lanka, the Maldives |
+| **Central Asia** | The Turkic and Persianate steppe: the five 'stans, Afghanistan, Mongolia. It belongs to none of its neighbours — not East Asian, not Middle Eastern, not Indian — which is exactly why it stands alone. In 1836 it is the Khanates of Khiva, Bukhara and Kokand, and the Great Game. |
+| **Siberia** | Asian Russia, east of the Urals |
+| **Asia** | The eastern remainder: China, Korea, Japan, Southeast Asia |
+
+**Continents are geographic, not political.** A country that straddles a
+continental boundary is split by it, so the boundary is drawn where geography
+puts it rather than wherever the nearest national border happens to run:
+
+| Boundary | Effect |
+| --- | --- |
+| The Urals, at 60°E | Russia is 58 European states and 27 Siberian ones — exactly its Ural, Siberian and Far Eastern federal districts |
+| The Bosphorus, at 29°E | Turkey is 10 European states in Thrace and 70 in Anatolia |
+| The Ural River, at 52°E | Western Kazakhstan is Europe |
+| The Gulf of Suez | The Sinai is Asian; the rest of Egypt is African |
+
+Each rule tests a state's centroid, so it resolves at state granularity rather
+than following a coastline exactly. Adding another straddling country is one
+arm of a `match` in the generator.
 
 ### Province artwork
 
@@ -201,6 +228,9 @@ The framework is deliberately hollow. The obvious next pieces:
 - **Hand-authored geography.** The generated provinces are evenly sized rather
   than drawn around real cities, rivers and passes. Repainting `provinces.png`
   region by region is what turns this from a partition into a map.
+- **Overseas territories.** Continent splits currently cover the countries that
+  straddle a land boundary. France's overseas departments, the Canaries and
+  similar are still filed under their parent country's continent.
 - **The simulation.** `GameState::tick_day` is the single seam every system will
   hang off — population, economy, politics, diplomacy.
 - **Historical setup data.** Country populations for 1836 are deliberately left

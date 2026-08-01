@@ -44,14 +44,14 @@ maf,Saint Martin,north_america
 sxm,Sint Maarten,north_america
 are,United Arab Emirates,middle_east
 omn,Oman,middle_east
-uzb,Uzbekistan,asia
-kaz,Kazakhstan,asia
-tjk_khudzhand,Khudzhand,asia
+uzb,Uzbekistan,central_asia
+kaz,Kazakhstan,central_asia
+tjk_khudzhand,Khudzhand,central_asia
 ltu,Lithuania,europe
 bra,Brazil,south_america
-mng,Mongolia,asia
+mng,Mongolia,central_asia
 chn_north_china,North China,asia
-rus_siberian,Siberian,europe
+rus_siberian_siberia,Siberian (siberia),siberia
 cze,Czech Republic,europe
 deu,Germany,europe
 est,Estonia,europe
@@ -82,7 +82,7 @@ mkd_southwestern,Southwestern,europe
 aze_ganja_gazakh_economic_region,Ganja-Gazakh Economic Region,middle_east
 tur,Turkey,middle_east
 lao,Laos,asia
-kgz,Kyrgyzstan,asia
+kgz,Kyrgyzstan,central_asia
 arm,Armenia,middle_east
 dnk,Denmark,europe
 lby,Libya,africa
@@ -96,8 +96,8 @@ svk,Slovakia,europe
 pol,Poland,europe
 irl_border,Border,europe
 gbr_northern_ireland,Northern Ireland,europe
-tjk_kurgan_tyube,Kurgan Tyube,asia
-tjk_dushanbe,Dushanbe,asia
+tjk_kurgan_tyube,Kurgan Tyube,central_asia
+tjk_dushanbe,Dushanbe,central_asia
 grc,Greece,europe
 zmb,Zambia,africa
 mwi_central,Central,africa
@@ -147,6 +147,7 @@ bwa,Botswana,africa
 zwe,Zimbabwe,africa
 pak,Pakistan,india
 bgr,Bulgaria,europe
+tur_europe,Turkey (europe),europe
 tha_northeastern,Northeastern,asia
 tha_eastern,Eastern,asia
 ind_east,East,india
@@ -181,7 +182,7 @@ esp_pais_vasco,País Vasco,europe
 esp_aragon,Aragón,europe
 fra_occitanie,Occitanie,europe
 esp_cataluna,Cataluña,europe
-afg,Afghanistan,asia
+afg,Afghanistan,central_asia
 mkd_vardar,Vardar,europe
 mkd_pelagonia,Pelagonia,europe
 kos_gnjilane,Gnjilane,europe
@@ -221,9 +222,9 @@ aze_aran_economic_region,Aran Economic Region,middle_east
 aze_lankaran_economic_region,Lankaran Economic Region,middle_east
 aze_yukhari_garabakh_economic_region,Yukhari Garabakh Economic Region,middle_east
 chn_northeast_china,Northeast China,asia
-rus_far_eastern,Far Eastern,europe
-tjk_kulyab,Kulyab,asia
-tkm,Turkmenistan,asia
+rus_far_eastern_siberia,Far Eastern (siberia),siberia
+tjk_kulyab,Kulyab,central_asia
+tkm,Turkmenistan,central_asia
 jor,Jordan,middle_east
 npl_mid_western,Mid-Western,india
 npl_far_western,Far-Western,india
@@ -269,11 +270,13 @@ blz,Belize,north_america
 pan,Panama,north_america
 ven,Venezuela,south_america
 png,Papua New Guinea,oceania
-rus_urals,Urals,europe
-egy,Egypt,africa
+rus_urals_siberia,Urals (siberia),siberia
+kaz_europe,Kazakhstan (europe),europe
+egy_middle_east,Egypt (middle east),middle_east
 yem,Yemen,middle_east
 mrt,Mauritania,africa
 sdn_northern,Northern,africa
+egy,Egypt,africa
 gnb_norte,Norte,africa
 uga_central,Central,africa
 uga_eastern,Eastern,africa

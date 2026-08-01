@@ -110,7 +110,7 @@ mng_govi_altay,Govi-Altay,mng,MNG
 chn_gansu,Gansu,chn_northwest_china,CHN
 mng_bayanhongor,Bayanhongor,mng,MNG
 mng_mnogovi,Ömnögovi,mng,MNG
-rus_gorno_altay,Gorno-Altay,rus_siberian,RUS
+rus_gorno_altay,Gorno-Altay,rus_siberian_siberia,RUS
 cze_stecky,Ústecký,cze,CZE
 deu_sachsen,Sachsen,deu,DEU
 cze_liberecky,Liberecký,cze,CZE
@@ -457,9 +457,9 @@ zwe_matabeleland_south,Matabeleland South,zwe,ZWE
 bwa_north_east,North-East,bwa,BWA
 pak_northern_areas,Northern Areas,pak,PAK
 bgr_burgas,Burgas,bgr,BGR
-tur_kirklareli,Kirklareli,tur,TUR
+tur_kirklareli,Kirklareli,tur_europe,TUR
 bgr_yambol,Yambol,bgr,BGR
-tur_edirne,Edirne,tur,TUR
+tur_edirne,Edirne,tur_europe,TUR
 bgr_haskovo,Haskovo,bgr,BGR
 khm_otdar_mean_chey,Otdar Mean Chey,khm,KHM
 tha_surin,Surin,tha_northeastern,THA
@@ -791,20 +791,20 @@ aze_c_bray_l,Cəbrayıl,aze_yukhari_garabakh_economic_region,AZE
 aze_fuzuli,Füzuli,aze_yukhari_garabakh_economic_region,AZE
 aze_beyl_qan,Beyləqan,aze_aran_economic_region,AZE
 irn_gilan,Gilan,irn,IRN
-rus_buryat,Buryat,rus_siberian,RUS
+rus_buryat,Buryat,rus_siberian_siberia,RUS
 mng_hovsgol,Hövsgöl,mng,MNG
-rus_tuva,Tuva,rus_siberian,RUS
+rus_tuva,Tuva,rus_siberian_siberia,RUS
 mng_bulgan,Bulgan,mng,MNG
 mng_uvs,Uvs,mng,MNG
 mng_selenge,Selenge,mng,MNG
-rus_chita,Chita,rus_siberian,RUS
+rus_chita,Chita,rus_siberian_siberia,RUS
 mng_dzavhan,Dzavhan,mng,MNG
 mng_hentiy,Hentiy,mng,MNG
 chn_heilongjiang,Heilongjiang,chn_northeast_china,CHN
-rus_amur,Amur,rus_far_eastern,RUS
-rus_yevrey,Yevrey,rus_far_eastern,RUS
-rus_khabarovsk,Khabarovsk,rus_far_eastern,RUS
-rus_primor_ye,Primor'ye,rus_far_eastern,RUS
+rus_amur,Amur,rus_far_eastern_siberia,RUS
+rus_yevrey,Yevrey,rus_far_eastern_siberia,RUS
+rus_khabarovsk,Khabarovsk,rus_far_eastern_siberia,RUS
+rus_primor_ye,Primor'ye,rus_far_eastern_siberia,RUS
 chn_jilin,Jilin,chn_northeast_china,CHN
 prk_hamgy_ng_bukto,Hamgyŏng-bukto,prk,PRK
 prk_ras_n,Rasŏn,prk,PRK
@@ -1226,16 +1226,16 @@ afg_zabul,Zabul,afg,AFG
 afg_kandahar,Kandahar,afg,AFG
 afg_hilmand,Hilmand,afg,AFG
 kaz_north_kazakhstan,North Kazakhstan,kaz,KAZ
-rus_tyumen,Tyumen',rus_urals,RUS
-rus_kurgan,Kurgan,rus_urals,RUS
-rus_omsk,Omsk,rus_siberian,RUS
+rus_tyumen,Tyumen',rus_urals_siberia,RUS
+rus_kurgan,Kurgan,rus_urals_siberia,RUS
+rus_omsk,Omsk,rus_siberian_siberia,RUS
 kaz_qostanay,Qostanay,kaz,KAZ
 kaz_pavlodar,Pavlodar,kaz,KAZ
-rus_novosibirsk,Novosibirsk,rus_siberian,RUS
-rus_chelyabinsk,Chelyabinsk,rus_urals,RUS
-rus_altay,Altay,rus_siberian,RUS
+rus_novosibirsk,Novosibirsk,rus_siberian_siberia,RUS
+rus_chelyabinsk,Chelyabinsk,rus_urals_siberia,RUS
+rus_altay,Altay,rus_siberian_siberia,RUS
 rus_orenburg,Orenburg,rus_volga,RUS
-kaz_west_kazakhstan,West Kazakhstan,kaz,KAZ
+kaz_west_kazakhstan,West Kazakhstan,kaz_europe,KAZ
 rus_saratov,Saratov,rus_volga,RUS
 rus_astrakhan,Astrakhan',rus_volga,RUS
 rus_volgograd,Volgograd,rus_volga,RUS
@@ -1243,7 +1243,7 @@ kaz_atyrau,Atyrau,kaz,KAZ
 jor_mafraq,Mafraq,jor,JOR
 syr_as_suwayda,As Suwayda',syr,SYR
 syr_dar_a,Dar`a,syr,SYR
-egy_shamal_sina,Shamal Sina',egy,EGY
+egy_shamal_sina,Shamal Sina',egy_middle_east,EGY
 sau_al_hudud_ash_shamaliyah,Al Hudud ash Shamaliyah,sau,SAU
 irq_al_anbar,Al-Anbar,irq_iraq,IRQ
 irq_an_najaf,An-Najaf,irq_iraq,IRQ
@@ -1802,7 +1802,7 @@ som_jubbada_dhexe,Jubbada Dhexe,som,SOM
 som_shabeellaha_hoose,Shabeellaha Hoose,som,SOM
 som_shabeellaha_dhexe,Shabeellaha Dhexe,som,SOM
 egy_as_suways,As Suways,egy,EGY
-egy_janub_sina,Janub Sina',egy,EGY
+egy_janub_sina,Janub Sina',egy_middle_east,EGY
 sau_tabuk,Tabuk,sau,SAU
 sau_al_madinah,Al Madinah,sau,SAU
 sau_makkah,Makkah,sau,SAU
@@ -1986,13 +1986,13 @@ kor_south_gyeongsang,South Gyeongsang,kor,KOR
 kor_ulsan,Ulsan,kor,KOR
 kor_north_gyeongsang,North Gyeongsang,kor,KOR
 prk_hamgy_ng_namdo,Hamgyŏng-namdo,prk,PRK
-rus_maga_buryatdan,Maga Buryatdan,rus_far_eastern,RUS
+rus_maga_buryatdan,Maga Buryatdan,rus_far_eastern_siberia,RUS
 ind_maharashtra,Maharashtra,ind_west,IND
 ind_goa,Goa,ind_west,IND
 ind_karnataka,Karnataka,ind_south,IND
 ind_kerala,Kerala,ind_south,IND
 ind_tamil_nadu,Tamil Nadu,ind_south,IND
-rus_sakhalin,Sakhalin,rus_far_eastern,RUS
+rus_sakhalin,Sakhalin,rus_far_eastern_siberia,RUS
 irl_dublin,Dublin,irl_dublin,IRL
 irl_wicklow,Wicklow,irl_mid_east,IRL
 irl_wexford,Wexford,irl_south_east,IRL
@@ -2014,9 +2014,9 @@ ukr_zaporizhzhya,Zaporizhzhya,ukr,UKR
 rus_sevastopol,Sevastopol,rus_volga,RUS
 ukr_mykolayiv,Mykolayiv,ukr,UKR
 bgr_varna,Varna,bgr,BGR
-tur_istanbul,Istanbul,tur,TUR
-tur_tekirdag,Tekirdag,tur,TUR
-tur_anakkale,Çanakkale,tur,TUR
+tur_istanbul,Istanbul,tur_europe,TUR
+tur_tekirdag,Tekirdag,tur_europe,TUR
+tur_anakkale,Çanakkale,tur_europe,TUR
 gbr_stirling,Stirling,gbr_eastern,GBR
 gbr_east_lothian,East Lothian,gbr_eastern,GBR
 gbr_south_tyneside,South Tyneside,gbr_north_east,GBR
@@ -2056,7 +2056,7 @@ gbr_aberdeenshire,Aberdeenshire,gbr_north_eastern,GBR
 gbr_angus,Angus,gbr_eastern,GBR
 gbr_perthshire_and_kinross,Perthshire and Kinross,gbr_eastern,GBR
 gbr_fife,Fife,gbr_eastern,GBR
-rus_chukchi_autonomous_okrug,Chukchi Autonomous Okrug,rus_far_eastern,RUS
+rus_chukchi_autonomous_okrug,Chukchi Autonomous Okrug,rus_far_eastern_siberia,RUS
 isl_austurland,Austurland,isl,ISL
 isl_su_urland,Suðurland,isl,ISL
 isl_su_urnes,Suðurnes,isl,ISL
@@ -2065,10 +2065,10 @@ isl_vesturland,Vesturland,isl,ISL
 isl_vestfir_ir,Vestfirðir,isl,ISL
 isl_nor_urland_vestra,Norðurland vestra,isl,ISL
 isl_nor_urland_eystra,Norðurland eystra,isl,ISL
-rus_yamal_nenets,Yamal-Nenets,rus_urals,RUS
+rus_yamal_nenets,Yamal-Nenets,rus_urals_siberia,RUS
 rus_nenets,Nenets,rus_northwestern,RUS
 can_northwest_territories,Northwest Territories,can_northern_canada,CAN
-rus_sakha_yakutia,Sakha (Yakutia),rus_far_eastern,RUS
+rus_sakha_yakutia,Sakha (Yakutia),rus_far_eastern_siberia,RUS
 lva_nicas,Nicas,lva_kurzeme,LVA
 lva_liepaja,Liepāja,lva_kurzeme,LVA
 lva_ventspils,Ventspils,lva_kurzeme,LVA
@@ -2119,16 +2119,16 @@ tur_duzce,Düzce,tur,TUR
 tur_sakarya,Sakarya,tur,TUR
 tur_kocaeli,Kocaeli,tur,TUR
 tur_bursa,Bursa,tur,TUR
-tur_balikesir,Balikesir,tur,TUR
-tur_izmir,Izmir,tur,TUR
-tur_aydin,Aydin,tur,TUR
-tur_mugla,Mugla,tur,TUR
+tur_balikesir,Balikesir,tur_europe,TUR
+tur_izmir,Izmir,tur_europe,TUR
+tur_aydin,Aydin,tur_europe,TUR
+tur_mugla,Mugla,tur_europe,TUR
 tur_antalya,Antalya,tur,TUR
 tur_mersin,Mersin,tur,TUR
 tur_adana,Adana,tur,TUR
 lbn_mount_lebanon,Mount Lebanon,lbn,LBN
 rus_arkhangel_sk,Arkhangel'sk,rus_northwestern,RUS
-rus_krasnoyarsk,Krasnoyarsk,rus_siberian,RUS
+rus_krasnoyarsk,Krasnoyarsk,rus_siberian_siberia,RUS
 grc_thessalia,Thessalia,grc,GRC
 grc_sterea_ellada,Stereá Elláda,grc,GRC
 grc_attiki,Attiki,grc_peloponnisos,GRC
@@ -2527,7 +2527,7 @@ usa_hawaii,Hawaii,usa_west,USA
 jpn_okinawa,Okinawa,jpn_okinawa,JPN
 twn_kinmen,Kinmen,twn_fujian_province,TWN
 kor_jeju,Jeju,kor,KOR
-rus_kamchatka,Kamchatka,rus_far_eastern,RUS
+rus_kamchatka,Kamchatka,rus_far_eastern_siberia,RUS
 est_saare,Saare,est,EST
 est_hiiu,Hiiu,est,EST
 ald_kokar,Kökar,ald,ALD
@@ -3401,7 +3401,7 @@ tur_karaman,Karaman,tur,TUR
 tur_nigde,Nigde,tur,TUR
 tur_kayseri,Kayseri,tur,TUR
 tur_isparta,Isparta,tur,TUR
-tur_manisa,Manisa,tur,TUR
+tur_manisa,Manisa,tur_europe,TUR
 tur_denizli,Denizli,tur,TUR
 tur_burdur,Burdur,tur,TUR
 tur_aksaray,Aksaray,tur,TUR
@@ -3459,18 +3459,18 @@ lka_vavuniyava,Vavuniyāva,lka_uturu_pa_ata,LKA
 lka_mahanuvara,Mahanuvara,lka_madhyama_pa_ata,LKA
 som_bay,Bay,som,SOM
 rus_bashkortostan,Bashkortostan,rus_volga,RUS
-rus_sverdlovsk,Sverdlovsk,rus_urals,RUS
-rus_khanty_mansiy,Khanty-Mansiy,rus_urals,RUS
+rus_sverdlovsk,Sverdlovsk,rus_urals_siberia,RUS
+rus_khanty_mansiy,Khanty-Mansiy,rus_urals_siberia,RUS
 rus_lipetsk,Lipetsk,rus_central,RUS
 rus_tambov,Tambov,rus_central,RUS
-rus_tomsk,Tomsk,rus_siberian,RUS
+rus_tomsk,Tomsk,rus_siberian_siberia,RUS
 rus_tatarstan,Tatarstan,rus_volga,RUS
 rus_ul_yanovsk,Ul'yanovsk,rus_volga,RUS
 rus_penza,Penza,rus_volga,RUS
-rus_kemerovo,Kemerovo,rus_siberian,RUS
+rus_kemerovo,Kemerovo,rus_siberian_siberia,RUS
 rus_orel,Orel,rus_central,RUS
-rus_irkutsk,Irkutsk,rus_siberian,RUS
-rus_khakass,Khakass,rus_siberian,RUS
+rus_irkutsk,Irkutsk,rus_siberian_siberia,RUS
+rus_khakass,Khakass,rus_siberian_siberia,RUS
 rus_mordovia,Mordovia,rus_volga,RUS
 rus_kaluga,Kaluga,rus_central,RUS
 rus_kostroma,Kostroma,rus_central,RUS
