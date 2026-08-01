@@ -115,10 +115,17 @@ puts it rather than wherever the nearest national border happens to run:
 | The Bosphorus, at 29°E | Turkey is 10 European states in Thrace and 70 in Anatolia |
 | The Ural River, at 52°E | Western Kazakhstan is Europe |
 | The Gulf of Suez | The Sinai is Asian; the rest of Egypt is African |
+| The Panama Canal, at 79.6°W | Panama is 8 North American states and 4 South American ones, the Darién among them |
 
 Each rule tests a state's centroid, so it resolves at state granularity rather
 than following a coastline exactly. Adding another straddling country is one
 arm of a `match` in the generator.
+
+Panama is a deliberate choice rather than the default: most atlases put the
+boundary between the Americas at the Darién watershed on the Colombia border,
+which would leave all of Panama in North America. The canal is the other
+recognised line, and it is used here because a waterway is a divide a player
+can see.
 
 ### Province artwork
 

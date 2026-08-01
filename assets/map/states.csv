@@ -1132,10 +1132,10 @@ pan_bocas_del_toro,Bocas del Toro,pan,PAN
 cri_limon,Limón,cri,CRI
 cri_puntarenas,Puntarenas,cri,CRI
 pan_chiriqui,Chiriquí,pan,PAN
-pan_kuna_yala,Kuna Yala,pan,PAN
+pan_kuna_yala,Kuna Yala,pan_south_america,PAN
 col_choco,Chocó,col,COL
-pan_embera,Emberá,pan,PAN
-pan_darien,Darién,pan,PAN
+pan_embera,Emberá,pan_south_america,PAN
+pan_darien,Darién,pan_south_america,PAN
 guy_barima_waini,Barima-Waini,guy,GUY
 ven_delta_amacuro,Delta Amacuro,ven,VEN
 ven_bolivar,Bolívar,ven,VEN
@@ -1616,7 +1616,7 @@ per_lambayeque,Lambayeque,per,PER
 ecu_santa_elena,Santa Elena,ecu,ECU
 ecu_manabi,Manabi,ecu,ECU
 col_valle_del_cauca,Valle del Cauca,col,COL
-pan_panama,Panama,pan,PAN
+pan_panama,Panama,pan_south_america,PAN
 pan_cocle,Coclé,pan,PAN
 phl_sulu,Sulu,phl_autonomous_region_in_muslim_mindanao_armm,PHL
 idn_jambi,Jambi,idn,IDN

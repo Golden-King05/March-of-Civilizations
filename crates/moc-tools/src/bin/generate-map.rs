@@ -867,6 +867,19 @@ fn continent_for_state(
                 "central_asia"
             }
         }
+        // The Isthmus of Panama. Two conventions exist: most atlases put the
+        // divide at the Darién watershed on the Colombia border, leaving all
+        // of Panama in North America, while the Panama Canal is the other
+        // recognised line. The canal is used here because a waterway is a
+        // divide a player can see, and it puts the Darién on the southern side
+        // where its geography and its isolation both belong.
+        "PAN" => {
+            if lon < -79.6 {
+                "north_america"
+            } else {
+                "south_america"
+            }
+        }
         // The Sinai is in Asia; the rest of Egypt is African. Matched by name
         // because a longitude test cannot separate Sinai from the Red Sea
         // governorate on the African side of the Gulf of Suez.

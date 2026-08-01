@@ -135,6 +135,20 @@ fn continents_do_not_stop_at_country_borders() {
         Some(Continent::MiddleEast),
         "Ankara, in Anatolia, should be in the Middle East"
     );
+
+    // Panama, either side of the canal. Most atlases put the Americas'
+    // boundary at the Colombia border instead, which would leave all of
+    // Panama in North America; the canal is the deliberate choice here.
+    assert_eq!(
+        continent_at(-82.43, 8.43),
+        Some(Continent::NorthAmerica),
+        "David, west of the canal, should be in North America"
+    );
+    assert_eq!(
+        continent_at(-77.80, 8.20),
+        Some(Continent::SouthAmerica),
+        "the Darién, east of the canal, should be in South America"
+    );
 }
 
 #[test]
