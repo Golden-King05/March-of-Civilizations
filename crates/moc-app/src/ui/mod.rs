@@ -11,6 +11,7 @@ pub mod menus;
 use std::path::PathBuf;
 
 use moc_core::{CountryTag, ScenarioId, Speed};
+use moc_map::ProvinceId;
 
 use crate::session::MapMode;
 
@@ -34,6 +35,11 @@ pub enum Action {
     SetSpeed(Speed),
     TogglePause,
     SetMapMode(MapMode),
+    /// Give the selected province a name for this campaign. An empty name
+    /// restores the one the map gives it.
+    RenameProvince(ProvinceId, String),
+    /// Close the province sidebar.
+    ClearSelection,
     Quit,
 }
 

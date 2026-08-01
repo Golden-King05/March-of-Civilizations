@@ -172,21 +172,84 @@ impl GameSession {
         picked
     }
 
-    /// A description of the selected province and everything it belongs to.
-    pub fn selection_summary(&self) -> Option<String> {
+    /// A province's name, honouring any rename the player has made.
+    pub fn province_name(&self, id: ProvinceId) -> Option<&str> {
+        if let Some(renamed) = self.state.province_name(id.0) {
+            return Some(renamed);
+        }
+        Some(
+            self.world
+                .provinces
+                .as_ref()?
+                .hierarchy
+                .province(id)?
+                .name
+                .as_str(),
+        )
+    }
+
+    /// The name the map itself gives a province, ignoring any rename.
+    pub fn original_province_name(&self, id: ProvinceId) -> Option<&str> {
+        Some(
+            self.world
+                .provinces
+                .as_ref()?
+                .hierarchy
+                .province(id)?
+                .name
+                .as_str(),
+        )
+    }
+
+    /// Renames a province for this campaign. An empty name restores the
+    /// original.
+    pub fn rename_province(&mut self, id: ProvinceId, name: &str) {
+        self.state.rename_province(id.0, name);
+    }
+
+    /// Whether a province currently carries a player-given name.
+    pub fn is_renamed(&self, id: ProvinceId) -> bool {
+        self.state.province_name(id.0).is_some()
+    }
+
+    /// Everything the selected province belongs to, from its state upward.
+    pub fn selection_details(&self) -> Option<SelectionDetails<'_>> {
         let provinces = self.world.provinces.as_ref()?;
         let id = self.selected?;
         let hierarchy = &provinces.hierarchy;
         let province = hierarchy.province(id)?;
         let state = hierarchy.state(province.state)?;
         let region = hierarchy.region(state.region)?;
-        Some(format!(
-            "{} — {} — {} — {}",
-            province.name,
-            state.name,
-            region.name,
-            region.continent.name()
-        ))
+        Some(SelectionDetails {
+            province: id,
+            name: self.province_name(id)?,
+            original: self.original_province_name(id)?,
+            renamed: self.is_renamed(id),
+            state: &state.name,
+            country: state.country.as_deref(),
+            region: &region.name,
+            continent: region.continent.name(),
+            is_water: province.is_water,
+            center: provinces
+                .raster
+                .shape(id)
+                .map(|shape| shape.center)
+                .unwrap_or([0.0, 0.0]),
+            neighbours: provinces
+                .raster
+                .adjacency()
+                .iter()
+                .filter(|(a, b)| *a == id || *b == id)
+                .count(),
+        })
+    }
+
+    /// Clears the selection, closing the sidebar.
+    pub fn clear_selection(&mut self) {
+        if self.selected.is_some() {
+            self.selected = None;
+            self.province_colors_dirty = true;
+        }
     }
 
     /// Pushes the current colours to the province overlay if anything changed.
@@ -265,6 +328,28 @@ impl GameSession {
         }
         self.colors_dirty = false;
     }
+}
+
+/// What the province sidebar shows.
+///
+/// Gathered in one pass so the sidebar does not walk the hierarchy itself; as
+/// the simulation grows, this is where its per-province figures will surface.
+pub struct SelectionDetails<'a> {
+    pub province: ProvinceId,
+    pub name: &'a str,
+    /// The map's own name, shown alongside a rename so the original is never
+    /// lost from view.
+    pub original: &'a str,
+    /// True when the name is the player's rather than the map's.
+    pub renamed: bool,
+    pub state: &'a str,
+    pub country: Option<&'a str>,
+    pub region: &'a str,
+    pub continent: &'a str,
+    pub is_water: bool,
+    /// Centre in world degrees, shown as coordinates.
+    pub center: [f32; 2],
+    pub neighbours: usize,
 }
 
 /// Derives a distinct, stable colour from an arbitrary key.

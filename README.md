@@ -14,8 +14,10 @@ The simulation itself is not written yet.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,191 provinces in 3,782 states, 506
-  regions and 11 continents, with map modes for each tier and click-to-select
-  that reports a province all the way up its hierarchy.
+  regions and 11 continents, with map modes for each tier.
+- **Province sidebar.** Clicking a province opens a panel taking three eighths
+  of the window, showing its name — renameable for the campaign — and
+  everything it belongs to, from its state up to its continent.
 - **Save and load.** A versioned, compressed save format with a readable header.
 
 ## Building
@@ -41,7 +43,7 @@ tessellate at startup.
 | `1`–`5` | Set simulation speed |
 | `+` / `-` | Speed up / slow down |
 | `Home` | Zoom out to the whole world |
-| Left click | Select the province under the cursor |
+| Left click | Select the province under the cursor, opening its sidebar |
 | `Esc` | Menu |
 
 ## Technology
@@ -232,7 +234,8 @@ the shipped 13 MB map and check the result against real geography.
 The framework is deliberately hollow. The obvious next pieces:
 
 - **Province data.** Provinces exist and are selectable, but carry no simulation
-  data yet — population, industry and terrain all belong on them.
+  data yet — population, industry and terrain all belong on them, and the
+  sidebar has the room set aside for them.
 - **Hand-authored geography.** The generated provinces are evenly sized rather
   than drawn around real cities, rivers and passes. Repainting `provinces.png`
   region by region is what turns this from a partition into a map.

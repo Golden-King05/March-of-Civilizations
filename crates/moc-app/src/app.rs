@@ -15,7 +15,7 @@ use winit::window::{Window, WindowId};
 
 use crate::input::MapInput;
 use crate::session::GameSession;
-use crate::ui::hud::Dialog;
+use crate::ui::hud::{Dialog, Sidebar};
 use crate::ui::menus::{LoadGameScreen, NewGameScreen};
 use crate::ui::{self, Action};
 use crate::world::WorldLoader;
@@ -62,6 +62,7 @@ pub struct App {
     screen: Screen,
     session: Option<GameSession>,
     dialog: Dialog,
+    sidebar: Sidebar,
     /// Camera used by the menu screens, before a session exists.
     menu_camera: Camera2d,
     input: MapInput,
@@ -84,6 +85,7 @@ impl App {
             screen: Screen::MainMenu,
             session: None,
             dialog: Dialog::None,
+            sidebar: Sidebar::default(),
             menu_camera: Camera2d::new(moc_geo::Bounds::EMPTY, 1, 1),
             input: MapInput::default(),
             status: None,
@@ -227,6 +229,16 @@ impl App {
                     session.state.clock.toggle_pause();
                 }
             }
+            Action::RenameProvince(province, name) => {
+                if let Some(session) = &mut self.session {
+                    session.rename_province(province, &name);
+                }
+            }
+            Action::ClearSelection => {
+                if let Some(session) = &mut self.session {
+                    session.clear_selection();
+                }
+            }
             Action::SetMapMode(mode) => {
                 if let Some(session) = &mut self.session {
                     session.set_map_mode(mode);
@@ -276,6 +288,7 @@ impl App {
         let mut actions = Vec::new();
         let mut screen = std::mem::replace(&mut self.screen, Screen::MainMenu);
         let mut dialog = std::mem::take(&mut self.dialog);
+        let mut sidebar = std::mem::take(&mut self.sidebar);
         let status = active_status(&self.status).map(str::to_owned);
 
         let output = context.run_ui(raw_input, |root| match &mut screen {
@@ -286,13 +299,21 @@ impl App {
             Screen::LoadGame(state) => ui::menus::load_game(root, state, &mut actions),
             Screen::InGame => {
                 if let Some(session) = &self.session {
-                    ui::hud::draw(root, session, &mut dialog, status.as_deref(), &mut actions);
+                    ui::hud::draw(
+                        root,
+                        session,
+                        &mut dialog,
+                        &mut sidebar,
+                        status.as_deref(),
+                        &mut actions,
+                    );
                 }
             }
         });
 
         self.screen = screen;
         self.dialog = dialog;
+        self.sidebar = sidebar;
         ui.winit
             .handle_platform_output(window, output.platform_output);
 

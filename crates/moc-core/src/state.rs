@@ -32,6 +32,18 @@ pub struct GameState {
     /// stored so the save browser can show play length without doing calendar
     /// arithmetic against a scenario table that may have shifted.
     pub days_elapsed: u64,
+    /// Provinces the player has renamed, keyed by province index.
+    ///
+    /// Renaming is a campaign-level act, not an edit to the map: the artwork
+    /// and its definition files are untouched, and a different campaign on the
+    /// same map sees the original names. Keeping the overrides here rather than
+    /// in the view layer is what makes them survive a save.
+    ///
+    /// Keyed by a raw index rather than a province type because this crate
+    /// deliberately knows nothing about the map layer; the index is an opaque
+    /// handle it stores and hands back.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub province_names: BTreeMap<u32, String>,
 }
 
 impl GameState {
@@ -47,6 +59,7 @@ impl GameState {
             player: None,
             countries: BTreeMap::new(),
             days_elapsed: 0,
+            province_names: BTreeMap::new(),
         }
     }
 
@@ -71,6 +84,24 @@ impl GameState {
     /// Whether the campaign has run past its end date.
     pub fn is_finished(&self) -> bool {
         self.date >= self.end_date()
+    }
+
+    /// The player's name for a province, if they have renamed it.
+    pub fn province_name(&self, province: u32) -> Option<&str> {
+        self.province_names.get(&province).map(String::as_str)
+    }
+
+    /// Renames a province for this campaign.
+    ///
+    /// An empty or whitespace-only name clears the override, restoring the
+    /// map's own name rather than leaving the province nameless.
+    pub fn rename_province(&mut self, province: u32, name: &str) {
+        let trimmed = name.trim();
+        if trimmed.is_empty() {
+            self.province_names.remove(&province);
+        } else {
+            self.province_names.insert(province, trimmed.to_owned());
+        }
     }
 
     /// Advances real time and runs one simulation tick per elapsed day.
@@ -154,6 +185,50 @@ mod tests {
         }
         let order: Vec<_> = state.countries.keys().map(|t| t.to_string()).collect();
         assert_eq!(order, ["ENG", "FRA", "USA", "ZAF"]);
+    }
+
+    #[test]
+    fn renaming_a_province_survives_a_save() {
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state.rename_province(42, "Königsberg");
+        assert_eq!(state.province_name(42), Some("Königsberg"));
+
+        let bytes = crate::save::encode("Renamed", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert_eq!(restored.province_name(42), Some("Königsberg"));
+    }
+
+    #[test]
+    fn an_empty_rename_restores_the_map_name() {
+        // Clearing the field should give the province its original name back,
+        // not leave it blank.
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state.rename_province(7, "Somewhere");
+        state.rename_province(7, "   ");
+        assert_eq!(state.province_name(7), None);
+        assert!(state.province_names.is_empty());
+    }
+
+    #[test]
+    fn renames_are_trimmed_and_only_stored_when_set() {
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        assert_eq!(state.province_name(1), None);
+        state.rename_province(1, "  Vienna  ");
+        assert_eq!(state.province_name(1), Some("Vienna"));
+    }
+
+    #[test]
+    fn saves_written_before_renames_existed_still_load() {
+        // The field is skipped when empty, so an older save has no key for it
+        // at all; deserialising must not fail on that.
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        let json = serde_json::to_string(&state).unwrap();
+        assert!(
+            !json.contains("province_names"),
+            "an empty override map should not be written at all"
+        );
+        let restored: GameState = serde_json::from_str(&json).unwrap();
+        assert!(restored.province_names.is_empty());
     }
 
     #[test]

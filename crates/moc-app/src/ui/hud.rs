@@ -1,9 +1,42 @@
 //! The in-game overlay: the top bar, the pause menu and the save dialog.
 
 use moc_core::{Speed, save};
+use moc_map::ProvinceId;
 
 use super::{Action, format_population, theme};
-use crate::session::{GameSession, MapMode};
+use crate::session::{GameSession, MapMode, SelectionDetails};
+
+/// Share of the window width the province sidebar takes.
+const SIDEBAR_FRACTION: f32 = 3.0 / 8.0;
+
+/// Bounds on that width, so the sidebar stays usable on a small window and
+/// does not swallow an ultrawide one.
+const SIDEBAR_MIN: f32 = 320.0;
+const SIDEBAR_MAX: f32 = 900.0;
+
+/// Transient state of the province sidebar.
+///
+/// Only the in-progress rename lives here. Everything the sidebar displays is
+/// read from the session, so closing and reopening it shows current facts
+/// rather than a stale snapshot.
+#[derive(Debug, Default)]
+pub struct Sidebar {
+    /// The name being typed, and the province it belongs to. Holding the id
+    /// means selecting a different province while renaming abandons the edit
+    /// rather than silently applying it to the wrong province.
+    editing: Option<(ProvinceId, String)>,
+}
+
+impl Sidebar {
+    /// Abandons any in-progress rename.
+    pub fn cancel_edit(&mut self) {
+        self.editing = None;
+    }
+
+    fn is_editing(&self, province: ProvinceId) -> bool {
+        matches!(self.editing, Some((id, _)) if id == province)
+    }
+}
 
 /// Which modal dialog is open over the world view, if any.
 #[derive(Debug, Default, PartialEq)]
@@ -22,6 +55,7 @@ pub fn draw(
     ui: &mut egui::Ui,
     session: &GameSession,
     dialog: &mut Dialog,
+    sidebar: &mut Sidebar,
     status: Option<&str>,
     actions: &mut Vec<Action>,
 ) {
@@ -30,8 +64,12 @@ pub fn draw(
     let ctx = ui.ctx().clone();
 
     top_bar(ui, session, dialog, actions);
-    if let Some(summary) = session.selection_summary() {
-        selection_panel(&ctx, &summary);
+    if let Some(details) = session.selection_details() {
+        province_sidebar(ui, sidebar, &details, actions);
+    } else {
+        // Nothing selected: drop any half-finished rename rather than having it
+        // reappear against the next province clicked.
+        sidebar.cancel_edit();
     }
     if let Some(message) = status {
         status_toast(&ctx, message);
@@ -189,26 +227,200 @@ fn speed_controls(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Ac
     }
 }
 
-/// Shows what the player has selected, walked all the way up the hierarchy.
-fn selection_panel(ctx: &egui::Context, summary: &str) {
-    egui::Area::new(egui::Id::new("selection"))
-        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(16.0, -16.0))
-        .interactable(false)
-        .show(ctx, |ui| {
+/// The province sidebar: the name and everything known about the selection.
+///
+/// A panel rather than a floating window, so it claims its own space and the
+/// map is never hidden behind something the player has to move out of the way.
+fn province_sidebar(
+    ui: &mut egui::Ui,
+    sidebar: &mut Sidebar,
+    details: &SelectionDetails<'_>,
+    actions: &mut Vec<Action>,
+) {
+    // The root `Ui` still spans the full window width here — the top bar only
+    // claimed height from it — so this is the window's width, not what is left.
+    let width = sidebar_width(ui.max_rect().width());
+
+    egui::Panel::right("province sidebar")
+        .exact_size(width)
+        .frame(
             egui::Frame::new()
                 .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
-                .corner_radius(egui::CornerRadius::same(6))
-                .inner_margin(egui::Margin::symmetric(14, 10))
+                .inner_margin(egui::Margin::symmetric(18, 16))
+                .stroke(egui::Stroke::new(1.0, theme::BORDER)),
+        )
+        .show(ui, |ui| {
+            sidebar_header(ui, sidebar, details, actions);
+            ui.add_space(6.0);
+            ui.separator();
+            ui.add_space(8.0);
+
+            egui::ScrollArea::vertical()
+                .auto_shrink([false, false])
                 .show(ui, |ui| {
-                    ui.label(
-                        egui::RichText::new("Selected")
-                            .size(12.0)
-                            .color(theme::TEXT_DIM),
-                    );
-                    ui.label(egui::RichText::new(summary).size(15.0).color(theme::ACCENT));
+                    ui.set_width(ui.available_width());
+                    sidebar_body(ui, details);
                 });
         });
+}
+
+/// How wide the sidebar should be for a given window width.
+fn sidebar_width(window_width: f32) -> f32 {
+    (window_width * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX)
+}
+
+/// The name, the rename control, and the close button.
+fn sidebar_header(
+    ui: &mut egui::Ui,
+    sidebar: &mut Sidebar,
+    details: &SelectionDetails<'_>,
+    actions: &mut Vec<Action>,
+) {
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new("Province")
+                .size(12.0)
+                .color(theme::TEXT_DIM),
+        );
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            // Plain words rather than symbols: egui's bundled fonts do not
+            // cover most of the icon glyphs, and a missing one renders as an
+            // empty box.
+            if ui
+                .add_sized([64.0, 24.0], egui::Button::new("Close"))
+                .on_hover_text("Close the province panel")
+                .clicked()
+            {
+                actions.push(Action::ClearSelection);
+            }
+        });
+    });
+
+    if sidebar.is_editing(details.province) {
+        rename_editor(ui, sidebar, details, actions);
+        return;
+    }
+
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new(details.name)
+                .size(26.0)
+                .color(theme::TEXT)
+                .strong(),
+        );
+        if ui
+            .add_sized([80.0, 28.0], egui::Button::new("Rename"))
+            .on_hover_text("Give this province a name for this campaign")
+            .clicked()
+        {
+            sidebar.editing = Some((details.province, details.name.to_owned()));
+        }
+    });
+
+    if details.renamed {
+        ui.label(
+            egui::RichText::new(format!(
+                "Renamed this campaign — was “{}”",
+                details.original
+            ))
+            .size(12.0)
+            .color(theme::TEXT_DIM)
+            .italics(),
+        );
+    }
+}
+
+/// The name field shown while renaming.
+fn rename_editor(
+    ui: &mut egui::Ui,
+    sidebar: &mut Sidebar,
+    details: &SelectionDetails<'_>,
+    actions: &mut Vec<Action>,
+) {
+    let Some((province, text)) = sidebar.editing.as_mut() else {
+        return;
+    };
+    let province = *province;
+
+    let field = ui.add(
+        egui::TextEdit::singleline(text)
+            .desired_width(f32::INFINITY)
+            .font(egui::FontId::proportional(22.0))
+            .hint_text("Province name"),
+    );
+    // Focus the field the moment the editor opens, but only while nothing else
+    // holds focus, or it would fight the buttons below for it.
+    if ui.memory(|memory| memory.focused().is_none()) {
+        field.request_focus();
+    }
+
+    let submitted = ui.input(|input| input.key_pressed(egui::Key::Enter));
+    let cancelled = ui.input(|input| input.key_pressed(egui::Key::Escape));
+
+    let mut finish = None;
+    ui.horizontal(|ui| {
+        if ui.button("Save").clicked() || submitted {
+            finish = Some(Some(text.clone()));
+        }
+        if ui.button("Cancel").clicked() || cancelled {
+            finish = Some(None);
+        }
+        // Only offered once a rename exists, so it is never a no-op button.
+        if details.renamed
+            && ui
+                .button("Reset")
+                .on_hover_text("Restore the map's own name")
+                .clicked()
+        {
+            finish = Some(Some(String::new()));
+        }
+    });
+
+    if let Some(outcome) = finish {
+        if let Some(name) = outcome {
+            actions.push(Action::RenameProvince(province, name));
+        }
+        sidebar.editing = None;
+    }
+}
+
+/// Everything below the name. The place per-province simulation data will go.
+fn sidebar_body(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    fact(ui, "State", details.state);
+    fact(ui, "Region", details.region);
+    fact(ui, "Continent", details.continent);
+    if let Some(country) = details.country {
+        fact(ui, "Country", country);
+    }
+    fact(
+        ui,
+        "Terrain",
+        if details.is_water { "Water" } else { "Land" },
+    );
+    fact(
+        ui,
+        "Position",
+        &format!("{:.2}°, {:.2}°", details.center[1], details.center[0]),
+    );
+    fact(ui, "Borders", &details.neighbours.to_string());
+
+    ui.add_space(16.0);
+    ui.label(
+        egui::RichText::new("Population, industry and politics will appear here.")
+            .size(13.0)
+            .color(theme::TEXT_DIM)
+            .italics(),
+    );
+}
+
+/// One labelled row of the sidebar.
+fn fact(ui: &mut egui::Ui, label: &str, value: &str) {
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new(label).size(13.0).color(theme::TEXT_DIM));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.label(egui::RichText::new(value).size(15.0).color(theme::TEXT));
+        });
+    });
 }
 
 fn status_toast(ctx: &egui::Context, message: &str) {
@@ -358,5 +570,46 @@ fn save_dialog(
     }
     if cancel || submit {
         *dialog = Dialog::None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_sidebar_takes_three_eighths_of_a_normal_window() {
+        assert_eq!(sidebar_width(1600.0), 600.0);
+        assert_eq!(sidebar_width(1920.0), 720.0);
+    }
+
+    #[test]
+    fn the_sidebar_stays_usable_at_the_extremes() {
+        // On a small window three eighths would be too narrow to read, and on
+        // an ultrawide it would swallow the map.
+        assert_eq!(sidebar_width(640.0), SIDEBAR_MIN);
+        assert_eq!(sidebar_width(3440.0), SIDEBAR_MAX);
+        // And it never exceeds the window it sits in.
+        for width in [400.0, 800.0, 1280.0, 2560.0, 5120.0] {
+            assert!(
+                sidebar_width(width) <= width,
+                "the sidebar is wider than a {width}px window"
+            );
+        }
+    }
+
+    #[test]
+    fn renaming_is_tied_to_the_province_it_started_on() {
+        // Selecting a different province mid-rename must not apply the typed
+        // name to the new one.
+        let mut sidebar = Sidebar {
+            editing: Some((ProvinceId(7), "Königsberg".to_owned())),
+        };
+
+        assert!(sidebar.is_editing(ProvinceId(7)));
+        assert!(!sidebar.is_editing(ProvinceId(8)));
+
+        sidebar.cancel_edit();
+        assert!(!sidebar.is_editing(ProvinceId(7)));
     }
 }
