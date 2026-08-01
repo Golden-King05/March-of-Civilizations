@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use moc_core::{SaveManager, Speed};
-use moc_render::{Camera2d, GpuContext, MapStyle, Renderer};
+use moc_render::{Camera2d, GpuContext, MapStyle, OverlayStyle, Renderer};
 use winit::application::ApplicationHandler;
 use winit::event::WindowEvent;
 use winit::event_loop::ActiveEventLoop;
@@ -111,6 +111,9 @@ impl App {
     fn start_session(&mut self, session: GameSession) {
         if let Some(renderer) = &mut self.renderer {
             renderer.set_map(&session.world.geometry, MapStyle::default());
+            if let Some(provinces) = &session.world.provinces {
+                renderer.set_provinces(&provinces.overlay, OverlayStyle::default());
+            }
         }
         self.session = Some(session);
         self.dialog = Dialog::None;
@@ -255,6 +258,14 @@ impl App {
         {
             session.update(delta);
             self.input.update(&mut session.camera, delta as f32);
+
+            // A click on the map selects the province under it. Resolved here
+            // rather than in the event handler because it needs the camera as
+            // it stands this frame, after any panning has been applied.
+            if let Some(cursor) = self.input.take_click() {
+                let world = session.camera.screen_to_world(cursor);
+                session.select_at(world);
+            }
         }
 
         // --- Build the UI ---------------------------------------------------
@@ -294,10 +305,13 @@ impl App {
             pixels_per_point,
         };
 
-        if let Some(session) = &mut self.session
-            && let Some(map) = renderer.map_mut()
-        {
-            session.sync_map_colors(map);
+        if let Some(session) = &mut self.session {
+            if let Some(map) = renderer.map_mut() {
+                session.sync_map_colors(map);
+            }
+            if let Some(provinces) = renderer.provinces_mut() {
+                session.sync_province_colors(provinces);
+            }
         }
 
         let camera = match &self.session {

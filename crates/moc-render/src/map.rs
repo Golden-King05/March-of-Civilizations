@@ -6,7 +6,7 @@ use moc_geo::{MapGeometry, MapVertex};
 use wgpu::util::DeviceExt;
 
 use crate::camera::Camera2d;
-use crate::gpu::GpuContext;
+use crate::gpu::{GpuContext, LAND_STENCIL, STENCIL_FORMAT};
 
 /// Camera data shared by both map pipelines.
 ///
@@ -14,11 +14,69 @@ use crate::gpu::GpuContext;
 /// the two pipelines can share one bind group and one buffer write per frame.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Pod, Zeroable)]
-struct CameraUniform {
+pub(crate) struct CameraUniform {
     view_projection: [[f32; 4]; 4],
     viewport: [f32; 2],
     border_width: f32,
     _padding: f32,
+}
+
+impl CameraUniform {
+    pub(crate) fn new(camera: &Camera2d, border_width: f32) -> Self {
+        Self {
+            view_projection: camera.view_projection().to_cols_array_2d(),
+            viewport: camera.viewport().into(),
+            border_width,
+            _padding: 0.0,
+        }
+    }
+}
+
+/// Stencil state for the land fill: marks every pixel it covers.
+///
+/// The province overlay tests this mask, which is what stops provinces from
+/// bleeding into the sea without clipping any geometry on the CPU.
+fn writes_land_stencil() -> wgpu::DepthStencilState {
+    let face = wgpu::StencilFaceState {
+        compare: wgpu::CompareFunction::Always,
+        fail_op: wgpu::StencilOperation::Keep,
+        depth_fail_op: wgpu::StencilOperation::Keep,
+        pass_op: wgpu::StencilOperation::Replace,
+    };
+    wgpu::DepthStencilState {
+        format: STENCIL_FORMAT,
+        depth_write_enabled: Some(false),
+        depth_compare: Some(wgpu::CompareFunction::Always),
+        stencil: wgpu::StencilState {
+            front: face,
+            back: face,
+            read_mask: 0xff,
+            write_mask: 0xff,
+        },
+        bias: wgpu::DepthBiasState::default(),
+    }
+}
+
+/// Stencil state for passes that draw everywhere and change nothing.
+fn ignores_stencil() -> wgpu::DepthStencilState {
+    let face = wgpu::StencilFaceState {
+        compare: wgpu::CompareFunction::Always,
+        fail_op: wgpu::StencilOperation::Keep,
+        depth_fail_op: wgpu::StencilOperation::Keep,
+        pass_op: wgpu::StencilOperation::Keep,
+    };
+    wgpu::DepthStencilState {
+        format: STENCIL_FORMAT,
+        depth_write_enabled: Some(false),
+        depth_compare: Some(wgpu::CompareFunction::Always),
+        stencil: wgpu::StencilState {
+            front: face,
+            back: face,
+            read_mask: 0xff,
+            write_mask: 0,
+        },
+        bias: wgpu::DepthBiasState::default(),
+    }
 }
 
 /// Colours and weights for the map. Authored in sRGB, uploaded linear.
@@ -219,7 +277,7 @@ impl MapRenderer {
                 cull_mode: None,
                 ..Default::default()
             },
-            depth_stencil: None,
+            depth_stencil: Some(writes_land_stencil()),
             multisample: wgpu::MultisampleState {
                 count: gpu.sample_count(),
                 ..Default::default()
@@ -264,7 +322,7 @@ impl MapRenderer {
                 cull_mode: None,
                 ..Default::default()
             },
-            depth_stencil: None,
+            depth_stencil: Some(ignores_stencil()),
             multisample: wgpu::MultisampleState {
                 count: gpu.sample_count(),
                 ..Default::default()
@@ -381,16 +439,10 @@ impl MapRenderer {
 
     /// Uploads per-frame data. Must run before [`MapRenderer::draw`].
     pub fn prepare(&mut self, queue: &wgpu::Queue, camera: &Camera2d) {
-        let viewport = camera.viewport();
         queue.write_buffer(
             &self.camera_buffer,
             0,
-            bytemuck::bytes_of(&CameraUniform {
-                view_projection: camera.view_projection().to_cols_array_2d(),
-                viewport: viewport.into(),
-                border_width: self.style.border_width,
-                _padding: 0.0,
-            }),
+            bytemuck::bytes_of(&CameraUniform::new(camera, self.style.border_width)),
         );
 
         // Colours are re-uploaded only when something actually changed, so a
@@ -405,27 +457,35 @@ impl MapRenderer {
         }
     }
 
-    /// Records the land and border draws into an already-begun render pass.
-    pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) {
+    /// Records the land fill, which also writes the stencil mask the province
+    /// overlay is clipped to.
+    pub fn draw_land(&self, pass: &mut wgpu::RenderPass<'_>) {
         if self.index_count == 0 {
             return;
         }
-
+        pass.set_stencil_reference(LAND_STENCIL);
         pass.set_bind_group(0, &self.camera_bind_group, &[]);
-
         pass.set_pipeline(&self.land_pipeline);
         pass.set_bind_group(1, &self.feature_color_bind_group, &[]);
         pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
         pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint32);
         pass.draw_indexed(0..self.index_count, 0, 0..1);
+    }
 
-        if self.border_count > 0 && self.style.border_width > 0.0 {
-            pass.set_pipeline(&self.border_pipeline);
-            pass.set_bind_group(1, &self.border_color_bind_group, &[]);
-            pass.set_vertex_buffer(0, self.border_buffer.slice(..));
-            // Six vertices per instance: two triangles forming the segment quad.
-            pass.draw(0..6, 0..self.border_count);
+    /// Records the country borders.
+    ///
+    /// Drawn after the province overlay so national borders stay the heaviest
+    /// line on the map rather than being washed out by it.
+    pub fn draw_borders(&self, pass: &mut wgpu::RenderPass<'_>) {
+        if self.border_count == 0 || self.style.border_width <= 0.0 {
+            return;
         }
+        pass.set_bind_group(0, &self.camera_bind_group, &[]);
+        pass.set_pipeline(&self.border_pipeline);
+        pass.set_bind_group(1, &self.border_color_bind_group, &[]);
+        pass.set_vertex_buffer(0, self.border_buffer.slice(..));
+        // Six vertices per instance: two triangles forming the segment quad.
+        pass.draw(0..6, 0..self.border_count);
     }
 }
 

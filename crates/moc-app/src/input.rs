@@ -16,12 +16,20 @@ const KEY_PAN_SPEED: f32 = 1.1;
 /// Trackpads and high-resolution wheels report pixel deltas.
 const PIXELS_PER_NOTCH: f32 = 50.0;
 
+/// How far the pointer may move between press and release and still count as a
+/// click rather than a drag. A few pixels of slip is normal on a real mouse.
+const CLICK_SLOP_PIXELS: f32 = 4.0;
+
 /// Tracks pointer and key state between events.
 #[derive(Debug, Default)]
 pub struct MapInput {
     cursor: Vec2,
     /// Set while a drag is in progress, holding the last cursor position.
     dragging_from: Option<Vec2>,
+    /// Where the current press began, used to tell a click from a drag.
+    pressed_at: Option<Vec2>,
+    /// A completed click waiting to be consumed.
+    click: Option<Vec2>,
     pan_left: bool,
     pan_right: bool,
     pan_up: bool,
@@ -34,8 +42,15 @@ impl MapInput {
     /// Called when the window loses focus or the UI takes over: without it, a
     /// key held while the window loses focus would pan forever, since its
     /// release event is delivered to whoever has focus instead.
+    /// Takes the pending click, if the player finished one.
+    pub fn take_click(&mut self) -> Option<Vec2> {
+        self.click.take()
+    }
+
     pub fn release_all(&mut self) {
         self.dragging_from = None;
+        self.pressed_at = None;
+        self.click = None;
         self.pan_left = false;
         self.pan_right = false;
         self.pan_up = false;
@@ -71,8 +86,24 @@ impl MapInput {
                     match state {
                         ElementState::Pressed if !ui_has_pointer => {
                             self.dragging_from = Some(self.cursor);
+                            self.pressed_at = Some(self.cursor);
                         }
-                        _ => self.dragging_from = None,
+                        ElementState::Released => {
+                            // A press and release in nearly the same place is a
+                            // click on the map; anything further was a drag, and
+                            // must not also select whatever it ended over.
+                            if *button == MouseButton::Left
+                                && let Some(origin) = self.pressed_at.take()
+                                && (self.cursor - origin).length() <= CLICK_SLOP_PIXELS
+                            {
+                                self.click = Some(self.cursor);
+                            }
+                            self.dragging_from = None;
+                        }
+                        _ => {
+                            self.dragging_from = None;
+                            self.pressed_at = None;
+                        }
                     }
                 }
             }
@@ -97,7 +128,10 @@ impl MapInput {
 
             // A drag that continues outside the window would otherwise keep
             // panning from a stale position when the cursor returns.
-            WindowEvent::CursorLeft { .. } => self.dragging_from = None,
+            WindowEvent::CursorLeft { .. } => {
+                self.dragging_from = None;
+                self.pressed_at = None;
+            }
 
             _ => {}
         }
@@ -265,6 +299,68 @@ mod tests {
         );
         assert_eq!(camera.half_height(), before_zoom);
         assert_eq!(camera.center(), start);
+    }
+
+    #[test]
+    fn a_press_and_release_in_place_is_a_click() {
+        let mut camera = camera();
+        let mut input = MapInput::default();
+
+        let press = WindowEvent::MouseInput {
+            device_id: DeviceId::dummy(),
+            state: ElementState::Pressed,
+            button: MouseButton::Left,
+        };
+        let release = WindowEvent::MouseInput {
+            device_id: DeviceId::dummy(),
+            state: ElementState::Released,
+            button: MouseButton::Left,
+        };
+        input.handle_event(&press, &mut camera, false, false);
+        input.handle_event(&release, &mut camera, false, false);
+        assert!(input.take_click().is_some());
+        // And it is consumed, so one press does not select twice.
+        assert!(input.take_click().is_none());
+    }
+
+    #[test]
+    fn a_drag_does_not_also_count_as_a_click() {
+        // Panning the map must not select whatever the cursor happens to land
+        // on when the button comes back up.
+        let mut camera = camera();
+        camera.zoom(5.0);
+        let mut input = MapInput::default();
+
+        input.handle_event(
+            &WindowEvent::MouseInput {
+                device_id: DeviceId::dummy(),
+                state: ElementState::Pressed,
+                button: MouseButton::Left,
+            },
+            &mut camera,
+            false,
+            false,
+        );
+        input.handle_event(
+            &WindowEvent::CursorMoved {
+                device_id: DeviceId::dummy(),
+                position: PhysicalPosition::new(200.0, 200.0),
+            },
+            &mut camera,
+            false,
+            false,
+        );
+        input.handle_event(
+            &WindowEvent::MouseInput {
+                device_id: DeviceId::dummy(),
+                state: ElementState::Released,
+                button: MouseButton::Left,
+            },
+            &mut camera,
+            false,
+            false,
+        );
+        assert!(input.take_click().is_none(), "a drag registered as a click");
     }
 
     #[test]

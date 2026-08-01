@@ -9,6 +9,7 @@ license.workspace = true
 [dependencies]
 moc-core = { workspace = true }
 moc-geo = { workspace = true }
+moc-map = { workspace = true }
 
 wgpu = { workspace = true }
 winit = { workspace = true }

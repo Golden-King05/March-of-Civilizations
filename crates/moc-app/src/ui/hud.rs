@@ -30,6 +30,9 @@ pub fn draw(
     let ctx = ui.ctx().clone();
 
     top_bar(ui, session, dialog, actions);
+    if let Some(summary) = session.selection_summary() {
+        selection_panel(&ctx, &summary);
+    }
     if let Some(message) = status {
         status_toast(&ctx, message);
     }
@@ -111,12 +114,20 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
 }
 
 fn map_mode_switch(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Action>) {
-    for mode in [MapMode::Blank, MapMode::Political] {
-        if ui
-            .selectable_label(session.map_mode == mode, mode.label())
-            .clicked()
-        {
+    // The hierarchy modes need the province layer; without it they would show
+    // an empty overlay, so they are disabled rather than silently doing nothing.
+    let has_provinces = session.world.provinces.is_some();
+    for mode in MapMode::ALL {
+        let available = has_provinces || !mode.uses_overlay();
+        let response = ui.add_enabled(
+            available,
+            egui::Button::selectable(session.map_mode == mode, mode.label()),
+        );
+        if response.clicked() {
             actions.push(Action::SetMapMode(mode));
+        }
+        if !available {
+            response.on_hover_text("No province map is loaded");
         }
     }
 }
@@ -176,6 +187,28 @@ fn speed_controls(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Ac
     {
         actions.push(Action::TogglePause);
     }
+}
+
+/// Shows what the player has selected, walked all the way up the hierarchy.
+fn selection_panel(ctx: &egui::Context, summary: &str) {
+    egui::Area::new(egui::Id::new("selection"))
+        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(16.0, -16.0))
+        .interactable(false)
+        .show(ctx, |ui| {
+            egui::Frame::new()
+                .fill(theme::PANEL)
+                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .corner_radius(egui::CornerRadius::same(6))
+                .inner_margin(egui::Margin::symmetric(14, 10))
+                .show(ui, |ui| {
+                    ui.label(
+                        egui::RichText::new("Selected")
+                            .size(12.0)
+                            .color(theme::TEXT_DIM),
+                    );
+                    ui.label(egui::RichText::new(summary).size(15.0).color(theme::ACCENT));
+                });
+        });
 }
 
 fn status_toast(ctx: &egui::Context, message: &str) {

@@ -11,6 +11,16 @@ use std::thread::JoinHandle;
 
 use moc_core::{Country, CountryTag, GameState};
 use moc_geo::{Equirectangular, MapGeometry};
+use moc_map::{Hierarchy, ProvinceOverlay, ProvinceRaster, TraceOptions};
+
+/// The administrative map: the hierarchy, the artwork it indexes and the
+/// overlay geometry drawn from it.
+pub struct Provinces {
+    pub hierarchy: Hierarchy,
+    /// Province index per pixel; what a click resolves through.
+    pub raster: ProvinceRaster,
+    pub overlay: ProvinceOverlay,
+}
 
 /// The world map, plus the mapping between map features and countries.
 pub struct WorldMap {
@@ -19,6 +29,9 @@ pub struct WorldMap {
     pub feature_tags: Vec<CountryTag>,
     /// Starting country data derived from the map, keyed by tag.
     pub countries: BTreeMap<CountryTag, Country>,
+    /// The province layer. `None` when the map directory has no province
+    /// artwork, in which case the game still runs on the base map alone.
+    pub provinces: Option<Provinces>,
 }
 
 impl WorldMap {
@@ -30,6 +43,7 @@ impl WorldMap {
             geometry,
             feature_tags,
             countries,
+            provinces: load_provinces(&assets.join(moc_map::MAP_DIRECTORY)),
         })
     }
 
@@ -49,6 +63,51 @@ impl WorldMap {
     pub fn feature_of(&self, tag: CountryTag) -> Option<usize> {
         self.feature_tags.iter().position(|&t| t == tag)
     }
+}
+
+/// Loads the province layer, or reports why it could not be loaded.
+///
+/// A missing or broken province map is not fatal: the base map is a complete
+/// world on its own, and refusing to start because artwork is being edited
+/// would make the map painful to work on.
+fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
+    let hierarchy = match moc_map::load_hierarchy(directory) {
+        Ok(hierarchy) => hierarchy,
+        Err(error) => {
+            log::warn!("no province layer: {error}");
+            return None;
+        }
+    };
+
+    let image = directory.join(moc_map::definitions::PROVINCE_IMAGE);
+    let raster = match ProvinceRaster::load(&image, &hierarchy) {
+        Ok(raster) => raster,
+        Err(error) => {
+            log::warn!("no province layer: {error}");
+            return None;
+        }
+    };
+
+    let outlines = moc_map::trace(
+        &raster,
+        hierarchy.provinces().len(),
+        &TraceOptions::default(),
+    );
+    let overlay = moc_map::overlay::build(&outlines);
+
+    let counts = hierarchy.counts();
+    log::info!(
+        "province layer ready: {} provinces, {} states, {} regions, {} continents",
+        counts.provinces,
+        counts.states,
+        counts.regions,
+        counts.continents,
+    );
+    Some(Provinces {
+        hierarchy,
+        raster,
+        overlay,
+    })
 }
 
 /// Assigns a unique country tag to every map feature and builds the countries.
@@ -268,6 +327,7 @@ mod tests {
                 CountryTag::new("FRA").unwrap(),
             ],
             countries: BTreeMap::new(),
+            provinces: None,
         };
         assert_eq!(map.feature_of(CountryTag::new("FRA").unwrap()), Some(1));
         assert_eq!(map.feature_of(CountryTag::new("ZZZ").unwrap()), None);
@@ -284,6 +344,7 @@ mod tests {
             geometry: map_geometry,
             feature_tags,
             countries,
+            provinces: None,
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);

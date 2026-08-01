@@ -8,13 +8,16 @@
 pub mod camera;
 pub mod gpu;
 pub mod map;
+pub mod province;
 
 pub use camera::Camera2d;
 pub use gpu::{FrameSkipped, GpuContext, GpuError};
 pub use map::{MapRenderer, MapStyle};
+pub use province::{OverlayStyle, ProvinceLayer};
 
 use moc_core::Color;
 use moc_geo::MapGeometry;
+use moc_map::ProvinceOverlay;
 
 /// A frame in progress: the acquired swapchain image and its command encoder.
 ///
@@ -31,11 +34,16 @@ pub struct Frame {
 pub struct Renderer {
     pub gpu: GpuContext,
     map: Option<MapRenderer>,
+    provinces: Option<ProvinceLayer>,
 }
 
 impl Renderer {
     pub fn new(gpu: GpuContext) -> Self {
-        Self { gpu, map: None }
+        Self {
+            gpu,
+            map: None,
+            provinces: None,
+        }
     }
 
     /// Uploads a tessellated world, replacing any previously loaded one.
@@ -43,9 +51,23 @@ impl Renderer {
         self.map = Some(MapRenderer::new(&self.gpu, geometry, style));
     }
 
+    /// Uploads the province overlay drawn on top of the base map.
+    pub fn set_provinces(&mut self, overlay: &ProvinceOverlay, style: OverlayStyle) {
+        self.provinces = Some(ProvinceLayer::new(&self.gpu, overlay, style));
+    }
+
+    pub fn provinces_mut(&mut self) -> Option<&mut ProvinceLayer> {
+        self.provinces.as_mut()
+    }
+
+    pub fn has_provinces(&self) -> bool {
+        self.provinces.is_some()
+    }
+
     /// Drops the world map, freeing its GPU buffers when returning to the menu.
     pub fn clear_map(&mut self) {
         self.map = None;
+        self.provinces = None;
     }
 
     pub fn has_map(&self) -> bool {
@@ -101,6 +123,10 @@ impl Renderer {
             }
         };
 
+        if let Some(provinces) = &mut self.provinces {
+            provinces.prepare(&self.gpu.queue, camera);
+        }
+
         let mut pass = frame
             .encoder
             .begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -109,15 +135,26 @@ impl Renderer {
                     self.gpu
                         .color_attachment(&frame.view, wgpu::LoadOp::Clear(clear)),
                 )],
-                depth_stencil_attachment: None,
+                // The land pass marks this mask and the province overlay tests
+                // it, which is what clips provinces to the coastline.
+                depth_stencil_attachment: Some(self.gpu.stencil_attachment()),
                 timestamp_writes: None,
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
 
-        if let Some(map) = &self.map {
-            map.draw(&mut pass);
+        let Some(map) = &self.map else {
+            return;
+        };
+
+        // Land first, so it writes the mask. Then provinces over it. Country
+        // borders last, so they stay the heaviest line rather than being
+        // washed out by the overlay.
+        map.draw_land(&mut pass);
+        if let Some(provinces) = &self.provinces {
+            provinces.draw(&mut pass);
         }
+        map.draw_borders(&mut pass);
     }
 
     /// Submits the frame's commands and presents it.

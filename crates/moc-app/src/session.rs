@@ -3,26 +3,62 @@
 use std::sync::Arc;
 
 use moc_core::{Color, CountryTag, GameState, ScenarioId};
-use moc_render::{Camera2d, MapRenderer};
+use moc_map::ProvinceId;
+use moc_render::{Camera2d, MapRenderer, ProvinceLayer};
 
 use crate::world::WorldMap;
 
 /// How the map colours its land.
+///
+/// The first two colour the base map itself. The rest turn on the province
+/// overlay and colour it by one tier of the administrative hierarchy, so the
+/// same geometry shows provinces, states, regions or continents depending only
+/// on which grouping each province is coloured by.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MapMode {
-    /// Uniform land colour — the plain world map, with no gameplay overlay.
+    /// Uniform land colour — the plain world map, with no overlay at all.
     #[default]
     Blank,
-    /// One colour per country.
+    /// One colour per country, on the base map.
     Political,
+    /// One colour per province.
+    Province,
+    /// Provinces coloured by the state they belong to.
+    State,
+    /// Provinces coloured by their region.
+    Region,
+    /// Provinces coloured by their continent.
+    Continent,
 }
 
 impl MapMode {
+    /// The modes shown in the map mode switcher, in order.
+    pub const ALL: [MapMode; 6] = [
+        MapMode::Blank,
+        MapMode::Political,
+        MapMode::Province,
+        MapMode::State,
+        MapMode::Region,
+        MapMode::Continent,
+    ];
+
     pub fn label(self) -> &'static str {
         match self {
             MapMode::Blank => "Terrain",
             MapMode::Political => "Political",
+            MapMode::Province => "Provinces",
+            MapMode::State => "States",
+            MapMode::Region => "Regions",
+            MapMode::Continent => "Continents",
         }
+    }
+
+    /// Whether this mode draws the province overlay.
+    pub fn uses_overlay(self) -> bool {
+        matches!(
+            self,
+            MapMode::Province | MapMode::State | MapMode::Region | MapMode::Continent
+        )
     }
 }
 
@@ -34,8 +70,14 @@ pub struct GameSession {
     pub map_mode: MapMode,
     /// Name the campaign was last saved under, used to prefill the save dialog.
     pub save_name: String,
-    /// Set when the map's colours no longer match the state.
+    /// Province the player last clicked, if any.
+    pub selected: Option<ProvinceId>,
+    /// Set when the base map's colours no longer match the state.
     colors_dirty: bool,
+    /// The same, for the province overlay. Kept separate because the two are
+    /// synced by different calls, and one flag would let whichever ran first
+    /// clear it before the other had looked.
+    province_colors_dirty: bool,
 }
 
 impl GameSession {
@@ -82,7 +124,9 @@ impl GameSession {
             camera,
             map_mode: MapMode::default(),
             save_name,
+            selected: None,
             colors_dirty: true,
+            province_colors_dirty: true,
         }
     }
 
@@ -90,6 +134,7 @@ impl GameSession {
     pub fn update(&mut self, delta_seconds: f64) {
         let days = self.state.update(delta_seconds);
         if days > 0 && self.map_mode == MapMode::Political {
+            self.province_colors_dirty = true;
             // Political colours will follow border changes once the simulation
             // can change them; re-applying on a day boundary is cheap because
             // the renderer only uploads what actually differs.
@@ -101,6 +146,7 @@ impl GameSession {
         if self.map_mode != mode {
             self.map_mode = mode;
             self.colors_dirty = true;
+            self.province_colors_dirty = true;
         }
     }
 
@@ -112,6 +158,78 @@ impl GameSession {
         }
     }
 
+    /// Resolves a click on the map to a province.
+    ///
+    /// The lookup goes through the province raster, which makes it a single
+    /// array read rather than a search through geometry.
+    pub fn select_at(&mut self, world: glam::Vec2) -> Option<ProvinceId> {
+        let provinces = self.world.provinces.as_ref()?;
+        let picked = provinces.raster.at_world(world.x, world.y);
+        if picked != self.selected {
+            self.selected = picked;
+            self.province_colors_dirty = true;
+        }
+        picked
+    }
+
+    /// A description of the selected province and everything it belongs to.
+    pub fn selection_summary(&self) -> Option<String> {
+        let provinces = self.world.provinces.as_ref()?;
+        let id = self.selected?;
+        let hierarchy = &provinces.hierarchy;
+        let province = hierarchy.province(id)?;
+        let state = hierarchy.state(province.state)?;
+        let region = hierarchy.region(state.region)?;
+        Some(format!(
+            "{} — {} — {} — {}",
+            province.name,
+            state.name,
+            region.name,
+            region.continent.name()
+        ))
+    }
+
+    /// Pushes the current colours to the province overlay if anything changed.
+    pub fn sync_province_colors(&mut self, layer: &mut ProvinceLayer) {
+        layer.set_visible(self.map_mode.uses_overlay());
+        if !self.province_colors_dirty || !self.map_mode.uses_overlay() {
+            return;
+        }
+        self.province_colors_dirty = false;
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return;
+        };
+        let hierarchy = &provinces.hierarchy;
+
+        for province in hierarchy.provinces() {
+            // Every tier is a grouping of provinces, so a map mode is just a
+            // choice of which grouping supplies the colour.
+            let key = match self.map_mode {
+                MapMode::Province => province.id.0,
+                MapMode::State => u32::from(province.state.0) ^ 0x5bf0_3635,
+                MapMode::Region => {
+                    hierarchy
+                        .region_of_province(province.id)
+                        .map_or(0, |region| u32::from(region.0))
+                        ^ 0x1b87_3593
+                }
+                MapMode::Continent => {
+                    hierarchy
+                        .continent_of_province(province.id)
+                        .map_or(0, |continent| continent as u32)
+                        ^ 0x27d4_eb2f
+                }
+                _ => 0,
+            };
+            let color = if Some(province.id) == self.selected {
+                Color([255, 244, 214])
+            } else {
+                color_from_key(key)
+            };
+            layer.set_province_color(province.id.index(), color);
+        }
+    }
+
     /// Pushes the current map colours to the renderer if anything changed.
     pub fn sync_map_colors(&mut self, map: &mut MapRenderer) {
         if !self.colors_dirty {
@@ -119,7 +237,13 @@ impl GameSession {
         }
 
         match self.map_mode {
-            MapMode::Blank => map.reset_feature_colors(),
+            // The overlay modes leave the base map neutral so the provinces on
+            // top are what carries the colour.
+            MapMode::Blank
+            | MapMode::Province
+            | MapMode::State
+            | MapMode::Region
+            | MapMode::Continent => map.reset_feature_colors(),
             MapMode::Political => {
                 let land = map.style().land;
                 for (index, tag) in self.world.feature_tags.iter().enumerate() {
@@ -141,6 +265,46 @@ impl GameSession {
         }
         self.colors_dirty = false;
     }
+}
+
+/// Derives a distinct, stable colour from an arbitrary key.
+///
+/// Map modes need a colour per province, per state, per region and per
+/// continent, none of which have authored colours yet. Hashing the key spreads
+/// neighbouring groupings far apart in hue so adjacent areas stay
+/// distinguishable.
+fn color_from_key(key: u32) -> Color {
+    let mut hash = key.wrapping_add(0x9e37_79b9);
+    hash = (hash ^ (hash >> 16)).wrapping_mul(0x21f0_aaad);
+    hash = (hash ^ (hash >> 15)).wrapping_mul(0x735a_2d97);
+    hash ^= hash >> 15;
+
+    let hue = f32::from((hash & 0xffff) as u16) / 65535.0 * 360.0;
+    // Vary saturation and lightness a little as well, so two groupings that
+    // land on a similar hue still read as different.
+    let saturation = 0.38 + f32::from(((hash >> 16) & 0xff) as u8) / 255.0 * 0.24;
+    let lightness = 0.52 + f32::from(((hash >> 24) & 0xff) as u8) / 255.0 * 0.18;
+    hsl(hue, saturation, lightness)
+}
+
+fn hsl(hue_degrees: f32, saturation: f32, lightness: f32) -> Color {
+    let chroma = (1.0 - (2.0 * lightness - 1.0).abs()) * saturation;
+    let sector = (hue_degrees / 60.0).rem_euclid(6.0);
+    let secondary = chroma * (1.0 - (sector % 2.0 - 1.0).abs());
+    let (r, g, b) = match sector as u32 {
+        0 => (chroma, secondary, 0.0),
+        1 => (secondary, chroma, 0.0),
+        2 => (0.0, chroma, secondary),
+        3 => (0.0, secondary, chroma),
+        4 => (secondary, 0.0, chroma),
+        _ => (chroma, 0.0, secondary),
+    };
+    let offset = lightness - chroma / 2.0;
+    Color([
+        (((r + offset) * 255.0).round()).clamp(0.0, 255.0) as u8,
+        (((g + offset) * 255.0).round()).clamp(0.0, 255.0) as u8,
+        (((b + offset) * 255.0).round()).clamp(0.0, 255.0) as u8,
+    ])
 }
 
 /// Blends a colour toward white by `amount`.
@@ -218,5 +382,60 @@ mod tests {
         assert_eq!(MapMode::default(), MapMode::Blank);
         assert_eq!(MapMode::Blank.label(), "Terrain");
         assert_eq!(MapMode::Political.label(), "Political");
+        assert_eq!(MapMode::ALL.len(), 6);
+        for mode in MapMode::ALL {
+            assert!(!mode.label().is_empty());
+        }
+    }
+
+    #[test]
+    fn only_the_hierarchy_modes_draw_the_overlay() {
+        assert!(!MapMode::Blank.uses_overlay());
+        assert!(!MapMode::Political.uses_overlay());
+        for mode in [
+            MapMode::Province,
+            MapMode::State,
+            MapMode::Region,
+            MapMode::Continent,
+        ] {
+            assert!(
+                mode.uses_overlay(),
+                "{} should use the overlay",
+                mode.label()
+            );
+        }
+    }
+
+    #[test]
+    fn derived_colours_are_stable_and_spread_out() {
+        // The same key must always give the same colour, or the map would
+        // flicker between frames.
+        assert_eq!(color_from_key(42), color_from_key(42));
+
+        // Consecutive keys are what adjacent provinces get, so they must not
+        // come out nearly identical.
+        let mut distinct = std::collections::HashSet::new();
+        for key in 0..500u32 {
+            distinct.insert(color_from_key(key).0);
+        }
+        assert!(
+            distinct.len() > 450,
+            "only {} distinct colours from 500 keys",
+            distinct.len()
+        );
+    }
+
+    #[test]
+    fn derived_colours_stay_readable() {
+        // Nothing should come out near-black or near-white, where province
+        // borders and labels would stop being legible against the fill.
+        for key in 0..2000u32 {
+            let [r, g, b] = color_from_key(key).0;
+            let luma = 0.2126 * f32::from(r) + 0.7152 * f32::from(g) + 0.0722 * f32::from(b);
+            assert!(
+                (40.0..235.0).contains(&luma),
+                "key {key} produced {r},{g},{b} with luma {luma}"
+            );
+        }
     }
 }

@@ -13,6 +13,7 @@
 pub mod bitmap;
 pub mod definitions;
 pub mod hierarchy;
+pub mod overlay;
 pub mod trace;
 
 pub use bitmap::{BitmapError, NO_PROVINCE, ProvinceRaster, ProvinceShape};
@@ -21,6 +22,7 @@ pub use hierarchy::{
     Continent, Hierarchy, HierarchyError, Province, ProvinceId, ProvinceRow, Region, RegionId,
     RegionRow, Rgb, State, StateId, StateRow,
 };
+pub use overlay::{OverlaySegment, OverlayVertex, ProvinceOverlay};
 pub use trace::{ProvinceOutline, TraceOptions, trace};
 
 /// Where the map lives inside the assets directory.

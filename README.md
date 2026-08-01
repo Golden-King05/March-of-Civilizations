@@ -13,6 +13,9 @@ The simulation itself is not written yet.
   save browser with per-save metadata and delete confirmation.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
+- **A four-tier administrative map.** 30,192 provinces in 3,782 states, 503
+  regions and 9 continents, with map modes for each tier and click-to-select
+  that reports a province all the way up its hierarchy.
 - **Save and load.** A versioned, compressed save format with a readable header.
 
 ## Building
@@ -38,6 +41,7 @@ tessellate at startup.
 | `1`–`5` | Set simulation speed |
 | `+` / `-` | Speed up / slow down |
 | `Home` | Zoom out to the whole world |
+| Left click | Select the province under the cursor |
 | `Esc` | Menu |
 
 ## Technology
@@ -61,12 +65,75 @@ can be recoloured by writing a single entry in a GPU buffer.
 | --- | --- |
 | `moc-core` | Calendar, game state, clock, save format. Knows nothing about graphics — it runs headless. |
 | `moc-geo` | Geometry sources, projections, tessellation. Three independent stages. |
+| `moc-map` | The administrative hierarchy, province artwork indexing, boundary tracing and overlay geometry. |
 | `moc-render` | wgpu device and swapchain, 2D map camera, map render passes. |
 | `moc-app` | Window, event loop, screens, input. The executable. |
+| `moc-tools` | Offline tools, currently the province map generator. |
 
-The dependency graph runs strictly one way: `moc-app` → `moc-render` → `moc-geo`,
-with `moc-core` underneath. The simulation never depends on the renderer, which
+The dependency graph runs strictly one way: `moc-app` → `moc-render` → `moc-map`
+→ `moc-geo`, with `moc-core` underneath. The simulation never depends on the renderer, which
 is what lets it be tested without a display and driven headlessly later.
+
+## The administrative map
+
+The world is divided into four tiers:
+
+| Tier | What it is | Count |
+| --- | --- | --- |
+| Continent | Europe, North America, South America, Africa, Asia, Middle East, India, Oceania, Antarctica | 9 |
+| Region | A group of states, e.g. the Midwest, Occitanie | 503 |
+| State | A group of provinces, usually a real administrative division | 3,782 |
+| Province | The smallest unit, roughly one city and its hinterland | 30,192 |
+
+Only provinces own anything. Every tier above is literally a list of the tier
+below, so a figure for a state is summed from its provinces rather than stored
+separately and allowed to drift. Membership is recorded once, on the child,
+which makes a province belonging to two states unrepresentable.
+
+Asia is split into Asia, the Middle East and India, because one Asia would dwarf
+every other continent on the map.
+
+### Province artwork
+
+Province shapes are authored the way Victoria 3 authors them: `assets/map/provinces.png`
+paints each province a unique RGB, and **that colour is the province's identity**.
+Reshape a province in an image editor and it keeps everything attached to it;
+nothing needs to be kept in sync by hand. Three CSVs alongside it say which
+province belongs to which state, region and continent.
+
+The province layer is an **overlay**, not the base map. The base map keeps its
+crisp vector coastline and country borders; provinces are drawn on top and
+clipped to land by a stencil mask the land pass writes, so a province whose
+artwork spills into the sea is trimmed by the GPU rather than showing up as
+land in the water.
+
+Painted pixels would give stair-stepped borders, so the raster is traced back
+into vector outlines and smoothed. That is done with some care: simplification
+is not a local operation, so two provinces simplifying the border they share
+would arrive at slightly different lines and the map would be webbed with
+hairline cracks. Instead the boundary is decomposed once into *arcs* — chains of
+pixel edges separating a fixed pair of provinces — and each arc is simplified
+and smoothed exactly once. Both provinces then use the identical line, one
+forwards and one backwards, so shared borders match by construction. This is
+TopoJSON's shared-arc idea applied to a raster.
+
+### Regenerating the province map
+
+`provinces.png` is artwork meant to be repainted by hand; the generator exists
+to give that painting somewhere to start. To rebuild it from scratch:
+
+```sh
+./tools/fetch-map-data.sh --with-admin1
+cargo run --release --bin generate-map -- \
+    --admin1 ne_10m_admin_1_states_provinces.geojson \
+    --admin0 assets/map/ne_10m_admin_0_countries.geojson \
+    --out assets/map
+```
+
+This rasterises Natural Earth's admin-1 layer into the state tier, folds
+microstates into the neighbour they share the most border with, and subdivides
+each state into provinces. **It overwrites the artwork**, so once you start
+editing the map by hand, edit the output rather than re-running the generator.
 
 ## Map data
 
@@ -129,9 +196,11 @@ the shipped 13 MB map and check the result against real geography.
 
 The framework is deliberately hollow. The obvious next pieces:
 
-- **Provinces.** Countries are currently the smallest map unit. Sub-national
-  geometry is the foundation everything else needs.
-- **Selection and hit-testing.** Clicking a country, and a panel describing it.
+- **Province data.** Provinces exist and are selectable, but carry no simulation
+  data yet — population, industry and terrain all belong on them.
+- **Hand-authored geography.** The generated provinces are evenly sized rather
+  than drawn around real cities, rivers and passes. Repainting `provinces.png`
+  region by region is what turns this from a partition into a map.
 - **The simulation.** `GameState::tick_day` is the single seam every system will
   hang off — population, economy, politics, diplomacy.
 - **Historical setup data.** Country populations for 1836 are deliberately left

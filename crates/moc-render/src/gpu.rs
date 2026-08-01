@@ -8,6 +8,16 @@ use std::sync::Arc;
 
 use winit::window::Window;
 
+/// Format of the stencil buffer that masks the province overlay to land.
+///
+/// A combined depth/stencil format rather than `Stencil8`, which is optional in
+/// the WebGPU specification and not guaranteed on every desktop driver. The
+/// depth half is never used.
+pub const STENCIL_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth24PlusStencil8;
+
+/// Stencil value written by the land pass and tested by the overlay.
+pub const LAND_STENCIL: u32 = 1;
+
 /// Multisample level requested for the map.
 ///
 /// Country borders are long, near-horizontal edges — exactly the case where
@@ -50,6 +60,8 @@ pub struct GpuContext {
     /// Multisampled colour target, resolved into the surface each frame.
     /// `None` when the adapter cannot multisample the surface format.
     msaa_view: Option<wgpu::TextureView>,
+    /// Stencil target marking which pixels the land pass covered.
+    stencil_view: wgpu::TextureView,
 }
 
 impl GpuContext {
@@ -137,6 +149,7 @@ impl GpuContext {
         surface.configure(&device, &config);
 
         let msaa_view = create_msaa_view(&device, &config, sample_count);
+        let stencil_view = create_stencil_view(&device, &config, sample_count);
 
         Ok(Self {
             device,
@@ -146,6 +159,7 @@ impl GpuContext {
             adapter_info,
             sample_count,
             msaa_view,
+            stencil_view,
         })
     }
 
@@ -178,6 +192,7 @@ impl GpuContext {
         self.config.height = height;
         self.surface.configure(&self.device, &self.config);
         self.msaa_view = create_msaa_view(&self.device, &self.config, self.sample_count);
+        self.stencil_view = create_stencil_view(&self.device, &self.config, self.sample_count);
     }
 
     /// Re-applies the current configuration, used to recover from a lost
@@ -208,6 +223,28 @@ impl GpuContext {
             wgpu::CurrentSurfaceTexture::Timeout => Err(FrameSkipped::Timeout),
             wgpu::CurrentSurfaceTexture::Occluded => Err(FrameSkipped::Occluded),
             wgpu::CurrentSurfaceTexture::Validation => Err(FrameSkipped::Validation),
+        }
+    }
+
+    /// Attachment for the stencil mask, cleared at the start of every frame.
+    ///
+    /// The land pass writes into it and the province overlay tests against it, so
+    /// provinces are clipped to the coastline by the GPU rather than by clipping
+    /// polygons on the CPU — which would mean giving up the crisp vector coastline
+    /// the base map already draws.
+    pub fn stencil_attachment(&self) -> wgpu::RenderPassDepthStencilAttachment<'_> {
+        wgpu::RenderPassDepthStencilAttachment {
+            view: &self.stencil_view,
+            // The depth half of the format is unused, but a combined format still
+            // requires operations for it.
+            depth_ops: Some(wgpu::Operations {
+                load: wgpu::LoadOp::Clear(1.0),
+                store: wgpu::StoreOp::Discard,
+            }),
+            stencil_ops: Some(wgpu::Operations {
+                load: wgpu::LoadOp::Clear(0),
+                store: wgpu::StoreOp::Store,
+            }),
         }
     }
 
@@ -269,4 +306,26 @@ fn create_msaa_view(
         view_formats: &[],
     });
     Some(texture.create_view(&wgpu::TextureViewDescriptor::default()))
+}
+
+fn create_stencil_view(
+    device: &wgpu::Device,
+    config: &wgpu::SurfaceConfiguration,
+    sample_count: u32,
+) -> wgpu::TextureView {
+    let texture = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("land stencil mask"),
+        size: wgpu::Extent3d {
+            width: config.width,
+            height: config.height,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count,
+        dimension: wgpu::TextureDimension::D2,
+        format: STENCIL_FORMAT,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+    });
+    texture.create_view(&wgpu::TextureViewDescriptor::default())
 }

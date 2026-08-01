@@ -262,3 +262,37 @@ fn adjacency_is_recorded_once_per_pair_and_never_self_referential() {
         assert!(seen.insert((a, b)), "duplicate adjacency {a} - {b}");
     }
 }
+
+#[test]
+#[ignore = "traces the full 8192x4096 map; run explicitly with --ignored"]
+fn tracing_the_whole_world_is_feasible() {
+    let world = hierarchy();
+    let raster = raster(&world);
+
+    let started = std::time::Instant::now();
+    let outlines = moc_map::trace(
+        &raster,
+        world.provinces().len(),
+        &moc_map::TraceOptions::default(),
+    );
+    let elapsed = started.elapsed();
+
+    let traced = outlines.iter().filter(|o| !o.is_empty()).count();
+    let points: usize = outlines
+        .iter()
+        .map(moc_map::ProvinceOutline::point_count)
+        .sum();
+    println!(
+        "traced {traced}/{} provinces into {points} points in {:.1} s",
+        world.provinces().len(),
+        elapsed.as_secs_f64()
+    );
+
+    // Every painted province must come out with an outline; a province that
+    // traces to nothing would simply vanish from the overlay.
+    assert!(
+        traced as f64 > world.provinces().len() as f64 * 0.99,
+        "only {traced} of {} provinces produced an outline",
+        world.provinces().len()
+    );
+}
