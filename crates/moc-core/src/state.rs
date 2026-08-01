@@ -44,6 +44,20 @@ pub struct GameState {
     /// handle it stores and hands back.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub province_names: BTreeMap<u32, String>,
+    /// Population of every province, indexed by province.
+    ///
+    /// A dense vector rather than a map because every province has a figure and
+    /// every figure will change once population is simulated — this is the
+    /// array the demographic tick will walk each month.
+    ///
+    /// It lives in the state rather than beside the map because it is the one
+    /// thing here that a campaign changes: the map's `population.csv` says what
+    /// the world looked like on the scenario's opening day, and from the first
+    /// tick onwards this is the truth. Every total above a province — state,
+    /// region, continent, country — is summed from it rather than stored, so
+    /// none of them can drift out of agreement with it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub province_population: Vec<u32>,
 }
 
 impl GameState {
@@ -60,6 +74,7 @@ impl GameState {
             countries: BTreeMap::new(),
             days_elapsed: 0,
             province_names: BTreeMap::new(),
+            province_population: Vec::new(),
         }
     }
 
@@ -102,6 +117,40 @@ impl GameState {
         } else {
             self.province_names.insert(province, trimmed.to_owned());
         }
+    }
+
+    /// Seeds every province's population at the start of a campaign.
+    pub fn set_province_populations(&mut self, populations: Vec<u32>) {
+        self.province_population = populations;
+    }
+
+    /// A province's population, or zero for one the map has no figure for.
+    pub fn province_population(&self, province: u32) -> u32 {
+        self.province_population
+            .get(province as usize)
+            .copied()
+            .unwrap_or(0)
+    }
+
+    /// Sets a province's population, growing the table if it has to.
+    pub fn set_province_population(&mut self, province: u32, people: u32) {
+        let index = province as usize;
+        if index >= self.province_population.len() {
+            self.province_population.resize(index + 1, 0);
+        }
+        self.province_population[index] = people;
+    }
+
+    /// Everyone alive in the world.
+    ///
+    /// Summed rather than tracked, for the same reason a state's population is:
+    /// a running total maintained alongside the provinces is a total that can
+    /// come to disagree with them.
+    pub fn world_population(&self) -> u64 {
+        self.province_population
+            .iter()
+            .map(|&count| u64::from(count))
+            .sum()
     }
 
     /// Advances real time and runs one simulation tick per elapsed day.
@@ -229,6 +278,44 @@ mod tests {
         );
         let restored: GameState = serde_json::from_str(&json).unwrap();
         assert!(restored.province_names.is_empty());
+    }
+
+    #[test]
+    fn province_populations_survive_a_save() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.set_province_populations(vec![1200, 0, 43_000]);
+        assert_eq!(state.province_population(2), 43_000);
+        assert_eq!(state.world_population(), 44_200);
+
+        let bytes = crate::save::encode("Peopled", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert_eq!(restored.province_population, state.province_population);
+    }
+
+    #[test]
+    fn a_province_beyond_the_table_reads_as_zero_and_writes_by_growing() {
+        // The table is sized by the map, so a province the map added after a
+        // save was written must not panic on read.
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state.set_province_populations(vec![10, 20]);
+        assert_eq!(state.province_population(99), 0);
+
+        state.set_province_population(4, 500);
+        assert_eq!(state.province_population(4), 500);
+        assert_eq!(state.province_population(3), 0);
+        assert_eq!(state.world_population(), 530);
+    }
+
+    #[test]
+    fn saves_written_before_population_existed_still_load() {
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        let json = serde_json::to_string(&state).unwrap();
+        assert!(
+            !json.contains("province_population"),
+            "an empty population table should not be written at all"
+        );
+        let restored: GameState = serde_json::from_str(&json).unwrap();
+        assert!(restored.province_population.is_empty());
     }
 
     #[test]

@@ -18,6 +18,11 @@ SOURCE_URL="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/maste
 ADMIN1_DESTINATION="$REPO_ROOT/ne_10m_admin_1_states_provinces.geojson"
 ADMIN1_URL="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson"
 
+# The populated-places layer is only needed to regenerate the population table,
+# and is fetched beside the repository for the same reason.
+PLACES_DESTINATION="$REPO_ROOT/ne_10m_populated_places.geojson"
+PLACES_URL="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places.geojson"
+
 # Anything much smaller than this is a truncated download or an error page.
 MINIMUM_BYTES=$((5 * 1024 * 1024))
 
@@ -61,17 +66,35 @@ trap - EXIT
 
 echo "Wrote $DESTINATION ($size bytes)."
 
-if [ "${1:-}" = "--with-admin1" ]; then
-    echo "Downloading Natural Earth 1:10m admin-1 states and provinces..."
-    curl --fail --location --silent --show-error --output "$ADMIN1_DESTINATION" "$ADMIN1_URL"
-    echo "Wrote $ADMIN1_DESTINATION."
-    echo
-    echo "Regenerate the province map with:"
-    echo "  cargo run --release --bin generate-map -- \\"
-    echo "      --admin1 $ADMIN1_DESTINATION \\"
-    echo "      --admin0 $DESTINATION --out $REPO_ROOT/assets/map"
-else
-    echo "Pass --with-admin1 to also fetch the data the province generator needs."
-fi
+case "${1:-}" in
+    --with-admin1)
+        echo "Downloading Natural Earth 1:10m admin-1 states and provinces..."
+        curl --fail --location --silent --show-error --output "$ADMIN1_DESTINATION" "$ADMIN1_URL"
+        echo "Wrote $ADMIN1_DESTINATION."
+        echo
+        echo "Regenerate the province map with:"
+        echo "  cargo run --release --bin generate-map -- \\"
+        echo "      --admin1 $ADMIN1_DESTINATION \\"
+        echo "      --admin0 $DESTINATION --out $REPO_ROOT/assets/map"
+        ;;
+    --with-places)
+        echo "Downloading Natural Earth 1:10m populated places..."
+        curl --fail --location --silent --show-error --output "$PLACES_DESTINATION" "$PLACES_URL"
+        echo "Wrote $PLACES_DESTINATION."
+        echo
+        echo "Regenerate the population table with:"
+        echo "  cargo run --release --bin generate-population -- \\"
+        echo "      --places $PLACES_DESTINATION \\"
+        echo "      --admin0 $DESTINATION --map $REPO_ROOT/assets/map"
+        ;;
+    "")
+        echo "Pass --with-admin1 for the data the province generator needs,"
+        echo "or --with-places for the data the population generator needs."
+        ;;
+    *)
+        echo "Unrecognised option ${1}." >&2
+        exit 1
+        ;;
+esac
 
 echo "Natural Earth data is public domain: https://www.naturalearthdata.com/"

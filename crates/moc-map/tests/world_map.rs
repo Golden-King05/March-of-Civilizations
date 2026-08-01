@@ -443,3 +443,150 @@ fn tracing_the_whole_world_is_feasible() {
         world.provinces().len()
     );
 }
+
+#[test]
+fn the_shipped_population_covers_both_start_dates() {
+    let world = hierarchy();
+    let table =
+        moc_map::PopulationTable::load(&map_directory(), &world).expect("population.csv must load");
+
+    assert_eq!(
+        table.years(),
+        [1836, 2016],
+        "the map must carry a figure for every scenario's opening year"
+    );
+
+    for &year in table.years() {
+        let column = table.column(year).unwrap();
+        assert_eq!(
+            column.len(),
+            world.provinces().len(),
+            "{year} must have a figure for every province"
+        );
+    }
+}
+
+#[test]
+fn world_population_is_right_for_both_eras() {
+    // The point of these bounds is to catch a distribution that has silently
+    // lost or duplicated people, which is exactly what an apportionment bug
+    // looks like. They are wide enough that refining an individual country's
+    // figure will not trip them.
+    let world = hierarchy();
+    let table = moc_map::PopulationTable::load(&map_directory(), &world).unwrap();
+
+    let total =
+        |year: i32| -> u64 { moc_map::Totals::new(&world, table.column(year).unwrap()).world() };
+
+    let historic = total(1836);
+    assert!(
+        (900_000_000..=1_300_000_000).contains(&historic),
+        "the world of 1836 held about 1.1 billion people, not {historic}"
+    );
+    let modern = total(2016);
+    assert!(
+        (7_000_000_000..=8_000_000_000).contains(&modern),
+        "the world of 2016 held about 7.4 billion people, not {modern}"
+    );
+    assert!(
+        modern > historic * 5,
+        "population grew about sevenfold between the two scenarios"
+    );
+}
+
+#[test]
+fn every_tier_sums_to_the_same_world() {
+    // The hierarchy's promise is that a grouping is nothing but its members.
+    // Totalling the world four different ways must therefore give one answer.
+    let world = hierarchy();
+    let table = moc_map::PopulationTable::load(&map_directory(), &world).unwrap();
+    let column = table.column(2016).unwrap();
+    let totals = moc_map::Totals::new(&world, column);
+
+    let by_province = totals.world();
+    let by_state: u64 = world.states().iter().map(|s| totals.state(s.id)).sum();
+    let by_region: u64 = world.regions().iter().map(|r| totals.region(r.id)).sum();
+    let by_continent: u64 = Continent::ALL
+        .iter()
+        .map(|&continent| totals.continent(continent))
+        .sum();
+
+    assert_eq!(by_state, by_province, "states must sum to the world");
+    assert_eq!(by_region, by_province, "regions must sum to the world");
+    assert_eq!(
+        by_continent, by_province,
+        "continents must sum to the world"
+    );
+}
+
+#[test]
+fn populations_land_where_the_people_actually_are() {
+    // Spot checks against figures anyone can verify. Each is a place where a
+    // plausible modelling mistake would show up plainly: Siberia is where an
+    // area-weighted distribution goes wrong, Bangladesh is where a purely
+    // city-weighted one does, and the American West is the case that no
+    // transform of modern data gets right without being told.
+    let world = hierarchy();
+    let table = moc_map::PopulationTable::load(&map_directory(), &world).unwrap();
+    let now = moc_map::Totals::new(&world, table.column(2016).unwrap());
+    let then = moc_map::Totals::new(&world, table.column(1836).unwrap());
+
+    let check = |label: &str, value: u64, low: u64, high: u64| {
+        assert!(
+            (low..=high).contains(&value),
+            "{label}: expected between {low} and {high}, got {value}"
+        );
+    };
+
+    check(
+        "China in 2016",
+        now.country("CHN"),
+        1_300_000_000,
+        1_450_000_000,
+    );
+    check(
+        "Bangladesh in 2016",
+        now.country("BGD"),
+        140_000_000,
+        180_000_000,
+    );
+    check(
+        "Australia in 2016",
+        now.country("AUS"),
+        20_000_000,
+        30_000_000,
+    );
+    check(
+        "Siberia in 2016",
+        now.continent(Continent::Siberia),
+        25_000_000,
+        55_000_000,
+    );
+
+    check(
+        "China in 1836",
+        then.country("CHN"),
+        350_000_000,
+        450_000_000,
+    );
+    check(
+        "the United States in 1836",
+        then.country("USA"),
+        14_000_000,
+        18_000_000,
+    );
+    // The one the model cannot derive and has to be told: in 1836 Siberia is a
+    // fur trade and a penal colony, not the fifth of Russia it is now.
+    check(
+        "Siberia in 1836",
+        then.continent(Continent::Siberia),
+        3_000_000,
+        9_000_000,
+    );
+    check(
+        "Antarctica in 1836",
+        then.continent(Continent::Antarctica),
+        0,
+        0,
+    );
+}

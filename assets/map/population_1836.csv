@@ -1,0 +1,354 @@
+# Population c. 1836, by country, within present-day borders.
+#
+# There is no downloadable dataset for this. The historical series in Natural
+# Earth's populated-places layer only reaches back to 1950, so the 1836 scenario
+# would otherwise have no figures at all — which is what it had before this file
+# existed. These are round estimates read off the standard historical
+# demography: McEvedy & Jones, *Atlas of World Population History* (1978), the
+# Maddison Project database, and national censuses where one was taken near the
+# date (France 1836, the United States 1840, the Qing returns of 1834, the
+# Irish census of 1841).
+#
+# "Within present-day borders" is the only definition that can be applied
+# consistently here, because the map is drawn with modern countries: the figure
+# for Poland is the number of people living in 1836 inside the borders Poland
+# has now, not inside the Poland of 1836, which did not exist. The same applies
+# to Germany, Italy, and every country carved out of the Ottoman, Habsburg,
+# Russian and colonial empires.
+#
+# They are estimates, and the further from Europe the looser they get: sub-
+# Saharan Africa and interior Asia carry real uncertainty, sometimes a factor of
+# two. Treat them as a starting point to be argued with. Editing a number here
+# and re-running `generate-population` is the way to argue.
+#
+# Countries absent from this list are estimated by the generator, which scales
+# their modern population down by the median 1836-to-modern ratio of the listed
+# countries on the same continent. That is a poor estimate for any one country
+# and a reasonable one for the rounding error of a world map.
+#
+# Codes are Natural Earth ADM0_A3, which is why Palestine is PSX, South Sudan
+# is SDS, Kosovo is KOS and Somaliland is SOL.
+#
+# The world total here is about 1.04 billion, against the usual estimate of
+# 1.0-1.1 billion for the late 1830s.
+
+# A row may name a country, a region or a state. Country rows set the total.
+# Region and state rows carve a figure out of that total, and whatever is left
+# over is spread across the rest of the country. That exists because for a
+# handful of countries the modern distribution of people is not a flattering
+# guide to the old one but an actively misleading one: Siberia holds a fifth of
+# Russia now and held a twentieth then, and in 1836 the American West was
+# essentially unsettled by the standards of a census. Those corrections are at
+# the bottom of this file.
+
+country,population,note
+
+# --- East and Southeast Asia -------------------------------------------------
+CHN,405000000,Qing returns of 1834 give ~401M within roughly modern borders
+JPN,27000000,Late Tokugawa; the population had been near-flat for a century
+KOR,8000000,Southern half of a Korea of ~13M under the Joseon
+PRK,5000000,Northern half of the same
+VNM,8000000,Nguyen dynasty
+IDN,14000000,Java alone about 8M; the outer islands thinly settled
+THA,4000000,Siam under Rama III
+MMR,4000000,Konbaung Burma after the First Anglo-Burmese War
+PHL,3200000,Spanish colonial censuses
+TWN,2500000,Qing Taiwan
+KHM,1000000,A Cambodia squeezed between Siam and Vietnam
+LAO,500000,
+MYS,600000,The peninsula before the rubber and tin booms
+MNG,600000,Under Qing overlordship
+BRN,20000,
+SGP,30000,Seventeen years after Raffles landed
+TLS,150000,
+
+# --- The Indian subcontinent -------------------------------------------------
+IND,150000000,Company India plus the princely states, in today's borders
+BGD,27000000,Bengal east of the modern line
+PAK,16000000,Sindh, Punjab and the frontier
+NPL,3500000,
+LKA,1500000,Ceylon
+BTN,250000,
+MDV,30000,
+KAS,1000,Siachen; uninhabited then and effectively uninhabited now
+
+# --- Europe ------------------------------------------------------------------
+RUS,42000000,Within modern Russia; the whole empire was about 60M
+DEU,31000000,The German Confederation, in today's borders
+FRA,33500000,The census of 1836
+ITA,22000000,Before unification
+GBR,20000000,Great Britain about 18.4M, Northern Ireland about 1.6M
+ESP,12300000,
+POL,8000000,Congress Poland plus the Prussian and Austrian partitions
+UKR,9000000,
+IRL,6500000,The 1841 census counted 8.2M on the whole island
+CZE,5500000,Bohemia and Moravia
+HUN,5000000,Modern Hungary, not the Kingdom of Hungary
+BEL,4200000,Six years independent
+ROU,4000000,Wallachia and Moldavia
+PRT,3500000,
+AUT,3500000,Modern Austria, not the empire
+SWE,3000000,
+NLD,2800000,
+BLR,2500000,
+CHE,2200000,
+BGR,2200000,Still Ottoman
+SVK,2000000,Upper Hungary
+LTU,1500000,
+FIN,1400000,The Grand Duchy
+DNK,1300000,
+HRV,1300000,
+NOR,1200000,
+BIH,1000000,
+LVA,1000000,
+SRB,1000000,The Principality, newly autonomous
+MDA,1000000,Bessarabia
+GRC,900000,The new kingdom, a fraction of today's territory
+SVN,900000,Carniola and Styria
+EST,500000,
+ALB,500000,
+MKD,500000,
+KOS,350000,
+LUX,160000,
+MNE,120000,
+MLT,120000,
+ISL,60000,
+AND,6000,
+LIE,6000,Liechtenstein
+MCO,6000,
+SMR,7000,
+VAT,3000,
+ALD,15000,Aland
+
+# --- The Middle East ---------------------------------------------------------
+TUR,10000000,Ottoman Anatolia and Thrace
+IRN,6000000,Qajar Persia
+SAU,2500000,Nejd and the Hejaz
+YEM,2500000,
+IRQ,1300000,Ottoman Mesopotamia
+SYR,1300000,
+AZE,700000,
+GEO,700000,
+LBN,500000,Mount Lebanon
+OMN,500000,The Omani empire at its height, Zanzibar and all
+ARM,350000,
+ISR,250000,Ottoman Palestine, western half
+PSX,250000,Ottoman Palestine, eastern half
+JOR,150000,Transjordan, almost entirely bedouin
+CYP,120000,
+CYN,60000,Northern Cyprus, a modern line drawn across the same island
+ARE,60000,The Trucial States
+BHR,50000,
+KWT,20000,
+QAT,15000,
+
+# --- Central Asia ------------------------------------------------------------
+AFG,4000000,The Durrani lands, on the eve of the First Anglo-Afghan War
+UZB,2500000,The khanates of Bukhara, Khiva and Kokand
+KAZ,1600000,The Kazakh hordes
+TJK,700000,
+KGZ,500000,
+TKM,400000,
+KAB,1000,Baykonur; steppe, with no cosmodrome on it for another 120 years
+
+# --- Africa ------------------------------------------------------------------
+NGA,11000000,Sokoto, Borno and the Yoruba states
+COD,8000000,
+ETH,6000000,The Zemene Mesafint
+EGY,4500000,Muhammad Ali's Egypt; the 1846 census counted 4.5M
+TZA,3500000,
+DZA,3000000,Six years into the French conquest
+MAR,3000000,
+SDN,3000000,Turco-Egyptian Sudan
+MOZ,2500000,
+AGO,2000000,
+KEN,2000000,
+MDG,2000000,Merina Madagascar
+UGA,2000000,Buganda and its neighbours
+ZAF,2000000,Xhosa, Zulu, Sotho and Tswana polities, the Cape Colony and the Boers
+CMR,1800000,
+BFA,1500000,The Mossi states
+GHA,1500000,Asante
+MLI,1500000,The Massina Empire and the Tuareg north
+TCD,1200000,Bornu and Wadai
+CIV,1000000,
+GIN,1000000,The Fouta Djallon
+NER,1000000,
+SOM,1000000,
+TUN,1000000,The Beylik
+SEN,800000,
+RWA,800000,
+BDI,700000,
+BEN,700000,Dahomey
+MWI,700000,
+ZMB,700000,
+ZWE,700000,
+CAF,600000,
+LBY,500000,Tripolitania and Cyrenaica
+ERI,400000,
+SLE,400000,
+TGO,400000,
+GAB,300000,
+GNB,300000,
+LBR,300000,Fourteen years after the first settlers landed at Monrovia
+MRT,300000,
+LSO,200000,Moshoeshoe's Basotho
+NAM,150000,
+GMB,150000,
+BWA,100000,
+GNQ,100000,
+MUS,100000,
+SWZ,80000,
+CPV,60000,
+DJI,50000,
+COM,50000,
+SAH,30000,Western Sahara
+STP,10000,
+SYC,6000,
+SOL,400000,Somaliland; the northern clans
+SDS,1000000,South Sudan; the Nilotic south
+
+# --- The Americas ------------------------------------------------------------
+USA,16094000,The sum of the state figures below; the census of 1840 back-interpolated
+MEX,7500000,A decade after independence, before the loss of the north
+BRA,5500000,Nearly half of them enslaved
+COL,1700000,New Granada
+PER,1500000,
+CAN,1400000,Upper and Lower Canada, the Maritimes, and the fur-trade west
+CHL,1200000,
+BOL,1200000,
+CUB,1000000,
+HTI,900000,The only state in the hemisphere founded by former slaves
+VEN,900000,
+GTM,800000,
+ARG,700000,Under Rosas
+ECU,700000,
+JAM,370000,Two years after emancipation
+PRI,360000,
+PRY,300000,Under Dr Francia
+HND,300000,
+SLV,300000,
+NIC,250000,
+DOM,200000,Then under Haitian rule
+URY,140000,
+PAN,130000,A province of New Granada; the canal is seventy-eight years away
+GUY,100000,
+BRB,100000,
+CRI,90000,
+SUR,60000,
+TTO,40000,
+BHS,20000,
+BLZ,20000,British Honduras
+GRL,7000,Greenland
+FLK,300,Falkland Islands, three years into the British claim
+
+# --- Oceania -----------------------------------------------------------------
+PNG,600000,Highland New Guinea, unknown to Europeans and densely farmed
+AUS,500000,Aboriginal Australians, plus about 130,000 settlers and convicts
+FJI,150000,
+NZL,120000,Māori, plus a few thousand sealers, whalers and missionaries
+SLB,100000,
+VUT,80000,The New Hebrides, before the blackbirders
+NCL,50000,
+WSM,40000,
+PYF,30000,
+TON,20000,
+KIR,20000,
+FSM,20000,
+MHL,10000,
+PLW,10000,
+NRU,1000,
+COK,8000,
+NIU,4000,
+ASM,5000,
+GUM,15000,
+
+# --- Uninhabited -------------------------------------------------------------
+ATA,0,Antarctica
+ATF,0,French Southern and Antarctic Lands
+HMD,0,Heard and McDonald
+SGS,0,South Georgia
+CLP,0,Clipperton
+PGA,0,Spratly Islands
+BVT,0,Bouvet
+
+# --- Sub-national corrections ------------------------------------------------
+#
+# These name a region rather than a country, and are subtracted from their
+# country's total before the rest is distributed. Only the cases where the
+# modern distribution is badly wrong are worth authoring; everywhere else the
+# generator's model is left to do its job.
+
+# The United States is authored state by state, because it is the scenario's
+# headline nation and because for once the data exists: these are the census of
+# 1840 interpolated back to 1836, which is the last moment the country is
+# entirely an Atlantic one. California is Mexico, Oregon is jointly occupied
+# with Britain, Texas declared independence four months ago, and fewer than one
+# American in fifty lives west of the Missouri.
+#
+# The western territories carry estimates of the indigenous nations living
+# there, who the census did not count — "Indians not taxed" were excluded until
+# 1900. Leaving them out would put the Plains and the Southwest at zero, which
+# is both wrong and a poor way to start a game set during the removals.
+usa_new_york,2205000,
+usa_pennsylvania,1565000,
+usa_ohio,1379000,
+usa_virginia,931000,Including what is now West Virginia
+usa_tennessee,753000,
+usa_north_carolina,684000,
+usa_kentucky,708000,
+usa_massachusetts,670000,
+usa_indiana,623000,
+usa_georgia,627000,
+usa_south_carolina,539000,
+usa_alabama,537000,
+usa_maine,456000,
+usa_maryland,427000,Including the District of Columbia
+usa_illinois,432000,
+usa_new_jersey,339000,
+usa_missouri,349000,
+usa_mississippi,341000,
+usa_louisiana,320000,
+usa_connecticut,281000,
+usa_vermont,265000,
+usa_new_hampshire,259000,
+usa_michigan,192000,
+usa_west_virginia,94000,Then the western counties of Virginia
+usa_rhode_island,99000,
+usa_arkansas,89000,
+usa_delaware,71000,
+usa_florida,49000,A territory, and at war with the Seminole
+usa_wisconsin,28000,
+usa_iowa,39000,
+usa_oklahoma,60000,Indian Territory, filling with the removed nations of the south-east
+usa_minnesota,25000,
+usa_kansas,30000,
+usa_nebraska,20000,
+usa_south_dakota,20000,Lakota
+usa_north_dakota,15000,Mandan, Hidatsa and Arikara, devastated by smallpox in 1837
+usa_texas,45000,The Republic of Texas, four months old
+usa_california,175000,Mexican Alta California; overwhelmingly its native nations
+usa_new_mexico,90000,Mexican, and Navajo and Pueblo
+usa_arizona,30000,
+usa_washington,30000,Jointly occupied with Britain
+usa_oregon,25000,
+usa_utah,20000,Eleven years before the Mormons arrive
+usa_colorado,15000,
+usa_montana,15000,
+usa_nevada,10000,
+usa_idaho,10000,
+usa_wyoming,8000,
+usa_alaska,10000,Russian America, and not American for another thirty-one years
+usa_hawaii,90000,The Kingdom of Hawaii, independent and recognised as such
+
+# Russia east of the Urals in 1836 is a penal colony and a fur trade. The
+# Trans-Siberian railway, and everything that followed it, is sixty years off.
+rus_urals_siberia,3000000,Perm and Orenburg, the industrial Urals
+rus_siberian_siberia,2200000,Tobolsk and Tomsk
+rus_far_eastern_siberia,200000,Yakutsk, Kamchatka and Russian America
+
+# Canada in 1836 is the St Lawrence and the Maritimes. The prairies are Rupert's
+# Land, run by the Hudson's Bay Company and counted in trading posts.
+can_eastern_canada,1250000,Upper and Lower Canada and the Maritimes
+can_western_canada,140000,The Red River colony and the Pacific fur trade
+can_northern_canada,10000,

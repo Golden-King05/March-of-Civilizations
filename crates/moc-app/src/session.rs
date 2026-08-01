@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use moc_core::{Color, CountryTag, GameState, ScenarioId};
-use moc_map::ProvinceId;
+use moc_map::{ProvinceId, Totals};
 use moc_render::{Camera2d, MapRenderer, ProvinceLayer};
 
 use crate::world::WorldMap;
@@ -90,16 +90,6 @@ impl GameSession {
     ) -> Self {
         let mut state = GameState::new(scenario);
         world.seed(&mut state);
-
-        if scenario == ScenarioId::GrandCampaign1836 {
-            // The map's population figures are present-day estimates. Carrying
-            // them into 1836 would be worse than having no figure at all, so
-            // they are cleared until historical data exists.
-            for country in state.countries.values_mut() {
-                country.population = 0;
-            }
-        }
-
         state.player = player;
 
         let mut session = Self::new(state, world, viewport);
@@ -241,7 +231,39 @@ impl GameSession {
                 .iter()
                 .filter(|(a, b)| *a == id || *b == id)
                 .count(),
+            population: self.population_of(id),
         })
+    }
+
+    /// The population of a province and of every grouping it belongs to.
+    ///
+    /// Derived on demand rather than cached: walking the hierarchy costs a few
+    /// tens of thousands of additions, which is nothing beside a frame, and it
+    /// means a figure can never be shown after the province it was summed from
+    /// has changed.
+    fn population_of(&self, id: ProvinceId) -> Population {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return Population::default();
+        };
+        let hierarchy = &provinces.hierarchy;
+        let totals = Totals::new(hierarchy, &self.state.province_population);
+
+        let Some(province) = hierarchy.province(id) else {
+            return Population::default();
+        };
+        let state = hierarchy.state(province.state);
+        Population {
+            province: totals.province(id),
+            state: state.map_or(0, |state| totals.state(state.id)),
+            region: state.map_or(0, |state| totals.region(state.region)),
+            continent: hierarchy
+                .continent_of_province(id)
+                .map_or(0, |continent| totals.continent(continent)),
+            country: state
+                .and_then(|state| state.country.as_deref())
+                .map(|country| totals.country(country)),
+            world: self.state.world_population(),
+        }
     }
 
     /// Clears the selection, closing the sidebar.
@@ -350,6 +372,24 @@ pub struct SelectionDetails<'a> {
     /// Centre in world degrees, shown as coordinates.
     pub center: [f32; 2],
     pub neighbours: usize,
+    /// Population of the province, and of everything it is part of.
+    ///
+    /// Every one of these but the first is summed from provinces when the
+    /// sidebar asks for it. Nothing above a province stores a head-count, so
+    /// none of these can be stale.
+    pub population: Population,
+}
+
+/// A province's population and the totals it contributes to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Population {
+    pub province: u64,
+    pub state: u64,
+    pub region: u64,
+    pub continent: u64,
+    /// `None` when the province's state belongs to no country.
+    pub country: Option<u64>,
+    pub world: u64,
 }
 
 /// Derives a distinct, stable colour from an arbitrary key.

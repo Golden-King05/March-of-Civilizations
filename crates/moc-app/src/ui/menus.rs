@@ -235,6 +235,7 @@ fn country_column(ui: &mut egui::Ui, screen: &mut NewGameScreen, loader: &WorldL
 
 fn country_list(ui: &mut egui::Ui, screen: &mut NewGameScreen, world: &Arc<WorldMap>) {
     let needle = screen.search.trim().to_lowercase();
+    let year = screen.scenario.start_date().year();
 
     egui::ScrollArea::vertical()
         .auto_shrink([false, false])
@@ -259,10 +260,14 @@ fn country_list(ui: &mut egui::Ui, screen: &mut NewGameScreen, world: &Arc<World
                 if response.clicked() {
                     screen.player = Some(country.tag);
                 }
-                if country.population > 0 {
+                // The scenario's own year, not the present day: picking Prussia
+                // in 1836 should not be annotated with Germany's population in
+                // 2016.
+                let people = world.country_population(year, country.tag);
+                if people > 0 {
                     response.on_hover_text(format!(
-                        "Population {}",
-                        format_population(country.population)
+                        "Population in {year}: {}",
+                        format_population(people)
                     ));
                 }
             }

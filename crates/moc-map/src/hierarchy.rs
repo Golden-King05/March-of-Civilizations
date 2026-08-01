@@ -246,6 +246,9 @@ pub struct Hierarchy {
     by_color: HashMap<u32, ProvinceId>,
     /// Regions belonging to each continent, in [`Continent::ALL`] order.
     continent_regions: [Vec<RegionId>; 11],
+    /// States belonging to each country. Countries cut across the tiers, so
+    /// this is the one grouping that cannot be walked down from a continent.
+    country_states: HashMap<String, Vec<StateId>>,
 }
 
 /// A province as it appears in a definition file, before ids are assigned.
@@ -380,6 +383,16 @@ impl Hierarchy {
             return Err(HierarchyError::EmptyRegion(region.key.clone()));
         }
 
+        let mut country_states: HashMap<String, Vec<StateId>> = HashMap::new();
+        for state in &states {
+            if let Some(country) = &state.country {
+                country_states
+                    .entry(country.clone())
+                    .or_default()
+                    .push(state.id);
+            }
+        }
+
         let mut continent_regions: [Vec<RegionId>; 11] = Default::default();
         for region in &regions {
             let slot = Continent::ALL
@@ -395,6 +408,7 @@ impl Hierarchy {
             regions,
             by_color,
             continent_regions,
+            country_states,
         })
     }
 
@@ -466,6 +480,34 @@ impl Hierarchy {
             .iter()
             .flat_map(|state| self.provinces_of_state(*state).iter().copied())
             .collect()
+    }
+
+    /// Every state a country owns.
+    ///
+    /// Countries are the one grouping that cuts across the four tiers: a state
+    /// names its country directly, and a country's states can sit in different
+    /// regions and even on different continents — Russia's do. So this is
+    /// indexed at assembly rather than walked, which is what keeps a country
+    /// total from costing a scan of all 3,782 states.
+    pub fn states_of_country(&self, country: &str) -> &[StateId] {
+        self.country_states
+            .get(country)
+            .map_or(&[], |states| states.as_slice())
+    }
+
+    /// Every province a country owns, walked through its states.
+    pub fn provinces_of_country(&self, country: &str) -> Vec<ProvinceId> {
+        self.states_of_country(country)
+            .iter()
+            .flat_map(|state| self.provinces_of_state(*state).iter().copied())
+            .collect()
+    }
+
+    /// Every country code the map uses, sorted.
+    pub fn countries(&self) -> Vec<&str> {
+        let mut codes: Vec<&str> = self.country_states.keys().map(String::as_str).collect();
+        codes.sort_unstable();
+        codes
     }
 
     /// Every province on a continent, walked through its regions and states.

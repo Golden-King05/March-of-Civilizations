@@ -11,12 +11,17 @@ publish = false
 name = "generate-map"
 path = "src/bin/generate-map.rs"
 
+[[bin]]
+name = "generate-population"
+path = "src/bin/generate-population.rs"
+
 [dependencies]
 moc-core = { workspace = true }
 moc-geo = { workspace = true }
 moc-map = { workspace = true }
 
 anyhow = { workspace = true }
+csv = { workspace = true }
 log = { workspace = true }
 env_logger = { workspace = true }
 serde_json = { workspace = true }

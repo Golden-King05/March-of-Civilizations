@@ -40,14 +40,17 @@ const NO_PROVINCE: u32 = u32::MAX;
 /// behave differently.
 const MIDDLE_EAST: &[&str] = &[
     "SAU", "YEM", "OMN", "ARE", "QAT", "BHR", "KWT", "IRQ", "IRN", "SYR", "LBN", "JOR", "ISR",
-    "PSE", "TUR", "CYP", "CYN", "ARM", "AZE", "GEO",
+    "PSX", "TUR", "CYP", "CYN", "ARM", "AZE", "GEO",
 ];
 
 /// The Indian subcontinent.
-const INDIA: &[&str] = &["IND", "PAK", "BGD", "NPL", "BTN", "LKA", "MDV"];
+/// `KAS` is Natural Earth's Siachen Glacier, disputed between India, Pakistan
+/// and China; geography puts it on the subcontinent's side of the Karakoram.
+const INDIA: &[&str] = &["IND", "PAK", "BGD", "NPL", "BTN", "LKA", "MDV", "KAS"];
 
-/// The Turkic and Persianate steppe.
-const CENTRAL_ASIA: &[&str] = &["KAZ", "UZB", "TKM", "KGZ", "TJK", "AFG", "MNG"];
+/// The Turkic and Persianate steppe. `KAB` is the Baykonur lease, which sits
+/// inside Kazakhstan whoever is renting it.
+const CENTRAL_ASIA: &[&str] = &["KAZ", "UZB", "TKM", "KGZ", "TJK", "AFG", "MNG", "KAB"];
 
 struct Options {
     admin1: PathBuf,

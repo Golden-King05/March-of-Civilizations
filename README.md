@@ -13,11 +13,14 @@ The simulation itself is not written yet.
   save browser with per-save metadata and delete confirmation.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
-- **A four-tier administrative map.** 30,191 provinces in 3,782 states, 506
+- **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508
   regions and 11 continents, with map modes for each tier.
-- **Province sidebar.** Clicking a province opens a panel taking three eighths
-  of the window, showing its name — renameable for the campaign — and
-  everything it belongs to, from its state up to its continent.
+- **Province sidebar.** Clicking a province opens a panel on the left taking
+  three eighths of the window, showing its name — renameable for the campaign —
+  its population, and everything it belongs to, from its state up to its
+  continent.
+- **Population, on provinces.** Every province carries a head-count for each
+  scenario, and every total above it is summed from those.
 - **Save and load.** A versioned, compressed save format with a readable header.
 
 ## Building
@@ -70,7 +73,7 @@ can be recoloured by writing a single entry in a GPU buffer.
 | `moc-map` | The administrative hierarchy, province artwork indexing, boundary tracing and overlay geometry. |
 | `moc-render` | wgpu device and swapchain, 2D map camera, map render passes. |
 | `moc-app` | Window, event loop, screens, input. The executable. |
-| `moc-tools` | Offline tools, currently the province map generator. |
+| `moc-tools` | Offline tools: the province map generator and the population generator. |
 
 The dependency graph runs strictly one way: `moc-app` → `moc-render` → `moc-map`
 → `moc-geo`, with `moc-core` underneath. The simulation never depends on the renderer, which
@@ -83,9 +86,9 @@ The world is divided into four tiers:
 | Tier | What it is | Count |
 | --- | --- | --- |
 | Continent | See below | 11 |
-| Region | A group of states, e.g. the Midwest, Occitanie | 506 |
+| Region | A group of states, e.g. the Midwest, Occitanie | 508 |
 | State | A group of provinces, usually a real administrative division | 3,782 |
-| Province | The smallest unit, roughly one city and its hinterland | 30,191 |
+| Province | The smallest unit, roughly one city and its hinterland | 30,192 |
 
 Only provinces own anything. Every tier above is literally a list of the tier
 below, so a figure for a state is summed from its provinces rather than stored
@@ -119,6 +122,7 @@ puts it rather than wherever the nearest national border happens to run:
 | The Gulf of Suez | The Sinai is Asian; the rest of Egypt is African |
 | The Panama Canal, at 79.6°W | Panama is 8 North American states and 4 South American ones, the Darién among them |
 | The island of New Guinea | Indonesian Papua joins Papua New Guinea in Oceania rather than following Indonesia into Asia |
+| The Jordan and the Karakoram | The West Bank is in the Middle East and the Siachen Glacier on the subcontinent, rather than both being filed under Asia by default |
 
 Each rule tests a state's centroid, so it resolves at state granularity rather
 than following a coastline exactly. Adding another straddling country is one
@@ -171,6 +175,82 @@ This rasterises Natural Earth's admin-1 layer into the state tier, folds
 microstates into the neighbour they share the most border with, and subdivides
 each state into provinces. **It overwrites the artwork**, so once you start
 editing the map by hand, edit the output rather than re-running the generator.
+
+## Population
+
+Provinces are the only tier that owns anything, so population sits on them.
+`assets/map/population.csv` gives every province a head-count for every scenario
+start year:
+
+```text
+hex,pop_1836,pop_2016
+```
+
+Keyed by the province's colour, like every other definition file, so the figures
+stay attached to the artwork when it is repainted. Adding a scenario means adding
+a `pop_<year>` column — the game asks for the year its scenario opens in and
+takes whichever column answers. A state's, region's, continent's or country's
+population is summed from its provinces on demand and stored nowhere, so none of
+them can drift out of agreement.
+
+Once a campaign starts, the figures move into the save and belong to that
+campaign; the file describes the opening day only.
+
+### Where the numbers come from
+
+Nobody publishes population for 30,000 provinces we invented, so it is derived
+from three things that are published, by `generate-population`:
+
+| Input | Gives |
+| --- | --- |
+| Natural Earth `POP_EST` | The 2016 national totals |
+| `assets/map/population_1836.csv` | The 1836 national totals, hand-authored |
+| Natural Earth populated places | Where inside a country the people are |
+| The province raster | How much land each province has, and how settled it is |
+
+Each country's total is spread over its states and then over their provinces, by
+a blend of habitable land and the settlements the places layer records. Both
+halves are needed: weighting purely by land puts a third of Russia's people in
+Siberia, and weighting purely by cities puts a country's entire rural majority
+in whichever province holds the capital — a first attempt put a hundred million
+people in Delhi.
+
+Land is therefore weighted by *how settled its surroundings are*, measured as
+the settlements near it faded out by the fourth power of distance. Somebody built
+a town there, so people can live there; nobody built one for six hundred
+kilometres, so — desert, ice, rainforest or steppe — few people do. And the city
+term is weighted by the share of the country's population the listed cities
+genuinely account for, rather than by a number picked to look right.
+
+### The 1836 figures
+
+`population_1836.csv` is the one file here with no dataset behind it. Natural
+Earth's historical series only reaches back to 1950, so the alternative was for
+the grand campaign to have no population at all. The figures are round estimates
+read off the standard historical demography — McEvedy & Jones, the Maddison
+Project, and national censuses taken near the date — for the people living in
+1836 *inside present-day borders*, which is the only definition that can be
+applied consistently to a map drawn with modern countries. They are estimates,
+they get looser the further from Europe they go, and they are meant to be argued
+with. Editing a number and re-running the generator is how to argue.
+
+A row may also name a region or a state rather than a country, carving a figure
+out of the national total. That exists for the handful of places where the modern
+distribution of people is not merely a rough guide to the old one but an actively
+misleading one — Siberia holds a fifth of Russia now and held a twentieth then —
+and no transform of modern data will discover that on its own. The United States
+is authored state by state from the census of 1840, because it is the scenario's
+headline nation and because for once the data exists.
+
+To regenerate:
+
+```sh
+./tools/fetch-map-data.sh --with-places
+cargo run --release --bin generate-population -- \
+    --places ne_10m_populated_places.geojson \
+    --admin0 assets/map/ne_10m_admin_0_countries.geojson \
+    --map assets/map
+```
 
 ## Map data
 
@@ -233,9 +313,8 @@ the shipped 13 MB map and check the result against real geography.
 
 The framework is deliberately hollow. The obvious next pieces:
 
-- **Province data.** Provinces exist and are selectable, but carry no simulation
-  data yet — population, industry and terrain all belong on them, and the
-  sidebar has the room set aside for them.
+- **Province data.** Provinces carry population; industry, terrain and culture
+  all belong on them too, and the sidebar has the room set aside for them.
 - **Hand-authored geography.** The generated provinces are evenly sized rather
   than drawn around real cities, rivers and passes. Repainting `provinces.png`
   region by region is what turns this from a partition into a map.
@@ -244,6 +323,10 @@ The framework is deliberately hollow. The obvious next pieces:
   similar are still filed under their parent country's continent.
 - **The simulation.** `GameState::tick_day` is the single seam every system will
   hang off — population, economy, politics, diplomacy.
-- **Historical setup data.** Country populations for 1836 are deliberately left
-  empty rather than filled with present-day estimates that would be wrong by two
-  orders of magnitude.
+- **Historical setup data.** 1836 has population and nothing else. Which
+  countries even exist in 1836 is the next question the grand campaign has to
+  answer, and the map currently answers it with the countries of today.
+- **Better 1836 distributions.** Only the United States, Russia and Canada are
+  authored below the national level. Everywhere else the 1836 spread inside a
+  country is modelled from modern settlement, which is a reasonable guess in
+  Europe and a poor one in Brazil, Australia and the Chinese west.

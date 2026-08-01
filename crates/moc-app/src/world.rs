@@ -4,14 +4,14 @@
 //! runs on a worker thread while the main menu stays responsive. Nothing in the
 //! menu needs the map until a game actually starts.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 
 use moc_core::{Country, CountryTag, GameState};
 use moc_geo::{Equirectangular, MapGeometry};
-use moc_map::{Hierarchy, ProvinceOverlay, ProvinceRaster, TraceOptions};
+use moc_map::{Hierarchy, PopulationTable, ProvinceOverlay, ProvinceRaster, TraceOptions};
 
 /// The administrative map: the hierarchy, the artwork it indexes and the
 /// overlay geometry drawn from it.
@@ -20,6 +20,15 @@ pub struct Provinces {
     /// Province index per pixel; what a click resolves through.
     pub raster: ProvinceRaster,
     pub overlay: ProvinceOverlay,
+    /// Opening-day population, one column per scenario year. Empty when the
+    /// map ships no figures, which leaves a campaign playable with none.
+    pub population: PopulationTable,
+    /// National totals per year, summed from the table once at load.
+    ///
+    /// The new game screen shows a nation's population before any campaign
+    /// exists, and re-summing 30,000 provinces for every row of a scrolling
+    /// list would be visible. Summing once is not.
+    pub country_population: BTreeMap<i32, HashMap<String, u64>>,
 }
 
 /// The world map, plus the mapping between map features and countries.
@@ -47,16 +56,65 @@ impl WorldMap {
         })
     }
 
-    /// Populates a fresh game state with this map's countries.
+    /// Populates a fresh game state with this map's countries and population.
+    ///
+    /// Which population depends on the scenario: the map carries a column per
+    /// start year, and the campaign takes the one matching its own. A scenario
+    /// set in a year the map says nothing about starts with an empty world
+    /// rather than with the wrong century's figures.
+    ///
+    /// Country populations are *summed from the provinces seeded here*, not
+    /// copied from the country data, so the figure on a country and the figures
+    /// on its provinces agree from the first frame — and keep agreeing, because
+    /// the country's is derived again whenever it is asked for.
     pub fn seed(&self, state: &mut GameState) {
+        let year = state.scenario.start_date().year();
+        let column = self
+            .provinces
+            .as_ref()
+            .and_then(|provinces| provinces.population.column(year));
+
+        if let (Some(column), Some(provinces)) = (column, self.provinces.as_ref()) {
+            state.set_province_populations(column.to_vec());
+            let totals = moc_map::population::country_totals(&provinces.hierarchy, column);
+            for country in self.countries.values() {
+                let mut country = country.clone();
+                country.population = totals.get(country.tag.as_str()).copied().unwrap_or(0);
+                state.insert_country(country);
+            }
+            log::info!(
+                "seeded {} with a world population of {}",
+                year,
+                state.world_population()
+            );
+            return;
+        }
+
+        log::warn!("no population figures for {year}; countries start empty");
         for country in self.countries.values() {
-            state.insert_country(country.clone());
+            let mut country = country.clone();
+            country.population = 0;
+            state.insert_country(country);
         }
     }
 
     /// Every country tag, in the order the new game screen should list them.
     pub fn playable_countries(&self) -> impl Iterator<Item = &Country> {
         self.countries.values()
+    }
+
+    /// A country's population in a given year, before any campaign exists.
+    ///
+    /// Zero for a year the map has no figures for, which is what lets the new
+    /// game screen show 1836 populations on the grand campaign and present-day
+    /// ones on the modern scenario without either knowing about the other.
+    pub fn country_population(&self, year: i32, tag: CountryTag) -> u64 {
+        self.provinces
+            .as_ref()
+            .and_then(|provinces| provinces.country_population.get(&year))
+            .and_then(|totals| totals.get(tag.as_str()))
+            .copied()
+            .unwrap_or(0)
     }
 
     /// The feature index for a country, for focusing the camera on it.
@@ -95,6 +153,19 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
     );
     let overlay = moc_map::overlay::build(&outlines);
 
+    // Population is content the map may simply not have yet, so a missing or
+    // broken table costs the figures rather than the province layer.
+    let population = match PopulationTable::load(directory, &hierarchy) {
+        Ok(table) => {
+            log::info!("population figures for {:?}", table.years());
+            table
+        }
+        Err(error) => {
+            log::warn!("no population figures: {error}");
+            PopulationTable::default()
+        }
+    };
+
     let counts = hierarchy.counts();
     log::info!(
         "province layer ready: {} provinces, {} states, {} regions, {} continents",
@@ -103,10 +174,24 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         counts.regions,
         counts.continents,
     );
+    let country_population = population
+        .years()
+        .iter()
+        .map(|&year| {
+            let column = population.column(year).unwrap_or(&[]);
+            (
+                year,
+                moc_map::population::country_totals(&hierarchy, column),
+            )
+        })
+        .collect();
+
     Some(Provinces {
         hierarchy,
         raster,
         overlay,
+        population,
+        country_population,
     })
 }
 
@@ -334,7 +419,7 @@ mod tests {
     }
 
     #[test]
-    fn seeding_copies_every_country_into_the_state() {
+    fn seeding_without_a_province_layer_leaves_countries_empty() {
         let map_geometry = geometry(vec![
             feature(Some("USA"), "United States of America"),
             feature(Some("FRA"), "France"),
@@ -350,12 +435,18 @@ mod tests {
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
         map.seed(&mut state);
         assert_eq!(state.countries.len(), 2);
+
+        // A country's population is summed from its provinces, so with no
+        // province layer there is nothing to sum and the figure is zero. The
+        // map feature's own estimate is deliberately not used as a stand-in:
+        // one that disagreed with the provinces would be worse than none.
         assert_eq!(
             state
                 .country(CountryTag::new("FRA").unwrap())
                 .unwrap()
                 .population,
-            1000
+            0
         );
+        assert_eq!(state.world_population(), 0);
     }
 }

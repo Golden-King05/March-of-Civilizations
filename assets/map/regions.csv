@@ -11,7 +11,7 @@ ind,India,india
 chn_northwest_china,Northwest China,asia
 chn_southwest_china,Southwest China,asia
 isr,Israel,middle_east
-psx,West Bank,asia
+psx,West Bank,middle_east
 lbn,Lebanon,middle_east
 eth,Ethiopia,africa
 sds_equatoria,Equatoria,africa
@@ -294,8 +294,8 @@ ind_west,West,india
 can_northern_canada,Northern Canada,north_america
 sdn_kordofan,Kordofan,africa
 cyn,Northern Cyprus,middle_east
-kas,Siachen Glacier,asia
-kab,Baykonur Cosmodrome,asia
+kas,Siachen Glacier,india
+kab,Baykonur Cosmodrome,central_asia
 hrv_jugovzhodna_slovenija,Jugovzhodna Slovenija,europe
 esp_galicia,Galicia,europe
 prt_norte,Norte,europe

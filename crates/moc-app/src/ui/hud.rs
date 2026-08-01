@@ -241,7 +241,7 @@ fn province_sidebar(
     // claimed height from it — so this is the window's width, not what is left.
     let width = sidebar_width(ui.max_rect().width());
 
-    egui::Panel::right("province sidebar")
+    egui::Panel::left("province sidebar")
         .exact_size(width)
         .frame(
             egui::Frame::new()
@@ -386,6 +386,9 @@ fn rename_editor(
 
 /// Everything below the name. The place per-province simulation data will go.
 fn sidebar_body(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    population(ui, details);
+    ui.add_space(14.0);
+
     fact(ui, "State", details.state);
     fact(ui, "Region", details.region);
     fact(ui, "Continent", details.continent);
@@ -406,11 +409,99 @@ fn sidebar_body(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
 
     ui.add_space(16.0);
     ui.label(
-        egui::RichText::new("Population, industry and politics will appear here.")
+        egui::RichText::new("Industry, terrain and politics will appear here.")
             .size(13.0)
             .color(theme::TEXT_DIM)
             .italics(),
     );
+}
+
+/// The province's population, and its share of everything it belongs to.
+///
+/// The shares are the point. A bare head-count says little; the same number
+/// shown as a fraction of its state, its country and its continent is what
+/// tells a player whether they have just clicked on a backwater or on the
+/// province the whole country hangs off.
+fn population(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    let people = details.population;
+
+    ui.label(
+        egui::RichText::new("Population")
+            .size(13.0)
+            .color(theme::TEXT_DIM),
+    );
+    ui.label(
+        egui::RichText::new(format_population(people.province))
+            .size(30.0)
+            .color(theme::TEXT)
+            .strong(),
+    );
+
+    if people.province == 0 {
+        ui.label(
+            egui::RichText::new(if details.is_water {
+                "Nobody lives at sea."
+            } else {
+                "Uninhabited on this map."
+            })
+            .size(12.0)
+            .color(theme::TEXT_DIM)
+            .italics(),
+        );
+        return;
+    }
+
+    ui.add_space(6.0);
+    share(ui, "of", details.state, people.province, people.state);
+    if let Some(total) = people.country {
+        let name = details.country.unwrap_or("its country");
+        share(ui, "of", name, people.province, total);
+    }
+    share(ui, "of", details.region, people.province, people.region);
+    share(
+        ui,
+        "of",
+        details.continent,
+        people.province,
+        people.continent,
+    );
+    share(ui, "of", "the world", people.province, people.world);
+}
+
+/// One `1.4% of Illinois — 12,700,000` row.
+fn share(ui: &mut egui::Ui, joiner: &str, name: &str, part: u64, whole: u64) {
+    if whole == 0 {
+        return;
+    }
+    let percent = part as f64 / whole as f64 * 100.0;
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new(format!("{} {joiner} {name}", percentage(percent)))
+                .size(13.0)
+                .color(theme::TEXT_DIM),
+        );
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.label(
+                egui::RichText::new(format_population(whole))
+                    .size(13.0)
+                    .color(theme::TEXT_DIM),
+            );
+        });
+    });
+}
+
+/// Formats a percentage with enough digits to stay meaningful.
+///
+/// A province is often a thousandth of its continent, so a fixed one decimal
+/// place would render most of this panel as `0.0%`.
+fn percentage(value: f64) -> String {
+    match value {
+        value if value >= 10.0 => format!("{value:.0}%"),
+        value if value >= 1.0 => format!("{value:.1}%"),
+        value if value >= 0.01 => format!("{value:.2}%"),
+        value if value > 0.0 => "<0.01%".to_owned(),
+        _ => "0%".to_owned(),
+    }
 }
 
 /// One labelled row of the sidebar.
