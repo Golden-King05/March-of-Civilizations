@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use moc_core::{SaveManager, Speed};
+use moc_core::{SaveManager, Speed, StartingLevels, TechTree};
 use moc_render::{Camera2d, GpuContext, MapStyle, OverlayStyle, Renderer};
 use winit::application::ApplicationHandler;
 use winit::event::WindowEvent;
@@ -54,6 +54,12 @@ pub struct App {
     assets: PathBuf,
     saves: SaveManager,
     loader: WorldLoader,
+    /// The technology tree and where each nation starts on it.
+    ///
+    /// Loaded up front rather than on the world thread: it is two small text
+    /// files, and the new game screen wants it before a campaign exists.
+    tech: Arc<TechTree>,
+    tech_levels: StartingLevels,
 
     window: Option<Arc<Window>>,
     renderer: Option<Renderer>,
@@ -63,6 +69,7 @@ pub struct App {
     session: Option<GameSession>,
     dialog: Dialog,
     sidebar: Sidebar,
+    tech_screen: ui::tech::TechScreen,
     /// Camera used by the menu screens, before a session exists.
     menu_camera: Camera2d,
     input: MapInput,
@@ -75,8 +82,11 @@ pub struct App {
 impl App {
     pub fn new(assets: PathBuf, saves: SaveManager) -> Self {
         let has_saves = !saves.list().is_empty();
+        let (tech, tech_levels) = load_technology(&assets);
         Self {
             loader: WorldLoader::spawn(assets.clone()),
+            tech: Arc::new(tech),
+            tech_levels,
             assets,
             saves,
             window: None,
@@ -86,11 +96,24 @@ impl App {
             session: None,
             dialog: Dialog::None,
             sidebar: Sidebar::default(),
+            tech_screen: ui::tech::TechScreen::default(),
             menu_camera: Camera2d::new(moc_geo::Bounds::EMPTY, 1, 1),
             input: MapInput::default(),
             status: None,
             has_saves,
             last_frame: Instant::now(),
+        }
+    }
+
+    /// Opens the technology screen, or closes it if it is already open.
+    ///
+    /// Opening jumps to the era the campaign is actually in, which is where a
+    /// player almost always wants to start looking.
+    fn toggle_tech_screen(&mut self) {
+        if self.tech_screen.open {
+            self.tech_screen.open = false;
+        } else if let Some(session) = &self.session {
+            self.tech_screen.open_for(&session.state);
         }
     }
 
@@ -138,7 +161,8 @@ impl App {
         };
         match self.saves.load(path) {
             Ok((metadata, state)) => {
-                let session = GameSession::resume(state, world, self.viewport());
+                let session =
+                    GameSession::resume(state, world, Arc::clone(&self.tech), self.viewport());
                 let name = metadata.name.clone();
                 self.start_session(session);
                 if let Some(session) = &mut self.session {
@@ -204,7 +228,14 @@ impl App {
                     self.set_status("The world map is still loading.");
                     return;
                 };
-                let session = GameSession::start(scenario, player, world, self.viewport());
+                let session = GameSession::start(
+                    scenario,
+                    player,
+                    world,
+                    Arc::clone(&self.tech),
+                    &self.tech_levels,
+                    self.viewport(),
+                );
                 self.start_session(session);
             }
             Action::LoadSave(path) => self.load_save(&path),
@@ -234,6 +265,7 @@ impl App {
                     session.rename_province(province, &name);
                 }
             }
+            Action::ToggleTechScreen => self.toggle_tech_screen(),
             Action::ClearSelection => {
                 if let Some(session) = &mut self.session {
                     session.clear_selection();
@@ -289,6 +321,7 @@ impl App {
         let mut screen = std::mem::replace(&mut self.screen, Screen::MainMenu);
         let mut dialog = std::mem::take(&mut self.dialog);
         let mut sidebar = std::mem::take(&mut self.sidebar);
+        let mut tech_screen = std::mem::take(&mut self.tech_screen);
         let status = active_status(&self.status).map(str::to_owned);
 
         let output = context.run_ui(raw_input, |root| match &mut screen {
@@ -304,6 +337,7 @@ impl App {
                         session,
                         &mut dialog,
                         &mut sidebar,
+                        &mut tech_screen,
                         status.as_deref(),
                         &mut actions,
                     );
@@ -314,6 +348,7 @@ impl App {
         self.screen = screen;
         self.dialog = dialog;
         self.sidebar = sidebar;
+        self.tech_screen = tech_screen;
         ui.winit
             .handle_platform_output(window, output.platform_output);
 
@@ -413,6 +448,11 @@ impl App {
     /// widget.
     fn handle_shortcut(&mut self, code: KeyCode) {
         if !matches!(self.screen, Screen::InGame) {
+            return;
+        }
+        // Handled before the session is borrowed, because it touches `self`.
+        if code == KeyCode::KeyT {
+            self.toggle_tech_screen();
             return;
         }
         let Some(session) = &mut self.session else {
@@ -567,4 +607,34 @@ impl ApplicationHandler for App {
             window.request_redraw();
         }
     }
+}
+
+/// Loads the technology tree and the per-nation starting levels.
+///
+/// Neither is fatal to miss. The tree is content, and a build with the files
+/// absent or mid-edit should still start a campaign — it simply has no
+/// technology in it, which the tech screen says plainly rather than showing an
+/// empty grid and leaving the player to guess.
+fn load_technology(assets: &std::path::Path) -> (TechTree, StartingLevels) {
+    let tree = match TechTree::load(assets) {
+        Ok(tree) => {
+            log::info!("technology tree: {} technologies", tree.len());
+            tree
+        }
+        Err(error) => {
+            log::warn!("no technology tree: {error}");
+            TechTree::default()
+        }
+    };
+    let levels = match StartingLevels::load(assets) {
+        Ok(levels) => {
+            log::info!("starting technology levels for {:?}", levels.years());
+            levels
+        }
+        Err(error) => {
+            log::warn!("no starting technology levels: {error}");
+            StartingLevels::default()
+        }
+    };
+    (tree, levels)
 }

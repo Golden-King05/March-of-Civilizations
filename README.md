@@ -21,6 +21,9 @@ The simulation itself is not written yet.
   continent.
 - **Population, on provinces.** Every province carries a head-count for each
   scenario, and every total above it is summed from those.
+- **A technology tree of 328 technologies**, one tree spanning 1836 to 2040,
+  with every nation starting at a different point on it and research that
+  actually ticks.
 - **Provinces named after their largest city**, dynamically per scenario — the
   province at the mouth of the Bosphorus is Constantinople in 1836 and Istanbul
   in 2016.
@@ -50,6 +53,7 @@ tessellate at startup.
 | `+` / `-` | Speed up / slow down |
 | `Home` | Zoom out to the whole world |
 | Left click | Select the province under the cursor, opening its sidebar |
+| `T` | Technology screen |
 | `Esc` | Menu |
 
 ## Technology
@@ -71,7 +75,7 @@ can be recoloured by writing a single entry in a GPU buffer.
 
 | Crate | Responsibility |
 | --- | --- |
-| `moc-core` | Calendar, game state, clock, save format. Knows nothing about graphics — it runs headless. |
+| `moc-core` | Calendar, game state, clock, technology tree, save format. Knows nothing about graphics — it runs headless. |
 | `moc-geo` | Geometry sources, projections, tessellation. Three independent stages. |
 | `moc-map` | The administrative hierarchy, province artwork indexing, boundary tracing and overlay geometry. |
 | `moc-render` | wgpu device and swapchain, 2D map camera, map render passes. |
@@ -294,6 +298,80 @@ cargo run --release --bin generate-population -- \
     --map assets/map
 ```
 
+## The technology tree
+
+One tree, 328 technologies, from the eve of the industrial revolution to a
+plausible 2040. A campaign starting in 2016 does not get a different tree from
+one starting in 1836 — it starts much further along the same one, which is what
+makes "the Victorian technology is already researched in the modern start" fall
+out of the design rather than needing a special case.
+
+```text
+assets/tech/technologies.csv   key,name,category,year,months,requires,description
+assets/tech/tech_levels.csv    country,tech_1836,tech_2016
+```
+
+| Era | Years | Technologies |
+| --- | --- | --- |
+| Foundations | 1700–1835 | 18 |
+| The Industrial Dawn | 1836–1869 | 48 |
+| The Age of Steel | 1870–1899 | 45 |
+| The Machine Age | 1900–1929 | 48 |
+| The Atomic Age | 1930–1959 | 45 |
+| The Information Age | 1960–1989 | 49 |
+| The Digital Age | 1990–2015 | 46 |
+| The Near Future | 2016–2040 | 29 |
+
+Split four ways between industry, military, society and science, at roughly
+eighty each. Two thirds take **six months**; the rest are deliberate exceptions,
+scaling up to three years for fusion power, a crewed Mars mission and general
+artificial intelligence — a tree that hands those over in half a year is not
+describing them honestly.
+
+### What a year means
+
+A technology's `year` is when it arrived in our history, and it does exactly two
+things: it decides what a nation has already researched when a scenario opens,
+and it groups the tree into eras. **It is not a gate on research.** Prerequisites
+are the only gate, so a nation that pours everything into one branch reaches it
+early, which is the entire point of playing.
+
+That freedom makes one invariant load-bearing: a prerequisite may never be dated
+later than the technology needing it. Otherwise a start date could grant a
+nation something while withholding its foundation. The loader rejects any file
+that breaks it, along with duplicate keys, dangling prerequisites and cycles.
+
+### Where each nation starts
+
+`tech_levels.csv` gives each nation the year of technology it commands at each
+scenario's start; it begins holding everything dated at or before that year.
+Britain is the frontier in 1836 with 22 technologies; China has 9 and Somalia 7.
+In 2016 the United States, Japan and Germany hold 299 of 328, Russia 287,
+Nigeria 250 and Somalia 199.
+
+One number per nation is a crude instrument, and the file says so at the top: it
+cannot express a country advanced in one field and backward in another, which is
+a real and common shape. Per-category columns are the obvious next refinement.
+Nations the file does not name fall back to its `*` row.
+
+The tree traces the industrial revolution and what followed, so it takes a
+European starting point as its origin. That is an editorial stance rather than a
+claim about who was advanced — a tree tracing agronomy or navigation would rank
+the world of 1700 very differently.
+
+### Research
+
+Every nation researches continuously. With nothing chosen it takes the earliest
+available technology, deterministically, so a campaign left running visibly
+progresses and two runs of one save never diverge. Six months per technology
+over 180 years is roughly the length of the whole tree, so a nation that never
+idles can just about finish it — which is the pacing the tree was built around
+and which a test pins.
+
+Nothing has an **effect** yet. A researched technology changes no number
+anywhere; the system exists, runs, saves and displays, and the effects hang off
+it later.
+
 ## Map data
 
 `assets/map/ne_10m_admin_0_countries.geojson` is
@@ -365,9 +443,16 @@ The framework is deliberately hollow. The obvious next pieces:
   similar are still filed under their parent country's continent.
 - **The simulation.** `GameState::tick_day` is the single seam every system will
   hang off — population, economy, politics, diplomacy.
-- **Historical setup data.** 1836 has population and names and nothing else.
-  Which countries even exist in 1836 is the next question the grand campaign
-  has to answer, and the map currently answers it with the countries of today.
+- **Technology effects.** The tree runs, seeds, saves and displays, but a
+  researched technology changes no number anywhere yet. Effects, research
+  speed and letting the player choose a target are the next three pieces.
+- **The grand campaign's length.** It ends in 1936, so a little over half the
+  tree is out of reach in the scenario the tree was built around. Extending the
+  end date is a one-line change but a real design decision, so it is left
+  alone here.
+- **Historical setup data.** 1836 has population, names and technology. Which
+  countries even exist in 1836 is the next question the grand campaign has to
+  answer, and the map currently answers it with the countries of today.
 - **Better 1836 distributions.** Only the United States, Russia and Canada are
   authored below the national level. Everywhere else the 1836 spread inside a
   country is modelled from modern settlement, which is a reasonable guess in

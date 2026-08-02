@@ -8,6 +8,7 @@ use crate::clock::{Clock, Speed};
 use crate::country::{Country, CountryTag};
 use crate::date::Date;
 use crate::scenario::ScenarioId;
+use crate::tech::{Research, StartingLevels, TechTree};
 
 /// Upper bound on days simulated in a single frame, so a stall cannot turn
 /// into a burst of ticks that stalls the game further.
@@ -157,7 +158,7 @@ impl GameState {
     ///
     /// Returns the number of days simulated. The clock is paused automatically
     /// when the campaign reaches its end date so it cannot run past it.
-    pub fn update(&mut self, delta_seconds: f64) -> u32 {
+    pub fn update(&mut self, delta_seconds: f64, tech: &TechTree) -> u32 {
         if self.is_finished() {
             self.clock.set_speed(Speed::Paused);
             return 0;
@@ -165,7 +166,7 @@ impl GameState {
 
         let days = self.clock.advance(delta_seconds, MAX_DAYS_PER_FRAME);
         for _ in 0..days {
-            self.tick_day();
+            self.tick_day(tech);
             if self.is_finished() {
                 self.clock.set_speed(Speed::Paused);
                 break;
@@ -176,9 +177,64 @@ impl GameState {
 
     /// Advances exactly one day. This is the seam every future simulation
     /// system hangs off — economy, population, diplomacy, war.
-    fn tick_day(&mut self) {
+    ///
+    /// The technology tree is passed in rather than stored because it is
+    /// rules, not state: it is identical for every campaign, it is loaded from
+    /// the assets directory, and putting it in the save would mean a save could
+    /// disagree with the game it is loaded into.
+    fn tick_day(&mut self, tech: &TechTree) {
         self.date = self.date.add_days(1);
         self.days_elapsed += 1;
+        self.tick_research(tech);
+    }
+
+    /// Advances every nation's research by one day.
+    ///
+    /// A nation with nothing selected picks the next thing up the tree, so a
+    /// campaign left to run does visibly progress rather than sitting still.
+    /// That is a placeholder for research priorities the player and the AI will
+    /// set later, and it is deliberately the same deterministic choice for
+    /// everyone: two runs of one save must not diverge.
+    fn tick_research(&mut self, tech: &TechTree) {
+        if tech.is_empty() {
+            return;
+        }
+        for country in self.countries.values_mut() {
+            if let Some(research) = &mut country.research {
+                research.days_done += 1;
+                if research.is_complete() {
+                    country.technologies.insert(research.tech);
+                    country.research = None;
+                }
+            }
+            if country.research.is_none()
+                && let Some(next) = tech.next_for(&country.technologies)
+                && let Some(technology) = tech.get(next)
+            {
+                country.research = Some(Research::new(technology));
+            }
+        }
+    }
+
+    /// Seeds every nation's technology from how far along the tree it starts.
+    ///
+    /// Called once when a campaign begins. A nation with no entry in the levels
+    /// file falls back to that file's default row.
+    pub fn seed_technology(&mut self, tech: &TechTree, levels: &StartingLevels) {
+        let scenario_year = self.scenario.start_date().year();
+        for country in self.countries.values_mut() {
+            let frontier = levels.frontier(scenario_year, country.tag.as_str());
+            country.technologies = tech.researched_by(frontier);
+            country.research = tech
+                .next_for(&country.technologies)
+                .and_then(|id| tech.get(id))
+                .map(Research::new);
+        }
+    }
+
+    /// How many technologies a nation holds.
+    pub fn technology_count(&self, tag: CountryTag) -> usize {
+        self.country(tag).map_or(0, |c| c.technologies.len())
     }
 }
 
@@ -203,7 +259,7 @@ mod tests {
     fn ticking_advances_the_calendar_by_the_days_elapsed() {
         let mut state = GameState::new(ScenarioId::GrandCampaign1836);
         state.clock.set_speed(Speed::Speed1); // one day per real second
-        let days = state.update(5.0);
+        let days = state.update(5.0, &TechTree::default());
         assert_eq!(days, 5);
         assert_eq!(state.date, Date::ymd(1836, 1, 6));
         assert_eq!(state.days_elapsed, 5);
@@ -215,14 +271,14 @@ mod tests {
         // Jump to the day before the end so the boundary is reached in one tick.
         state.date = state.end_date().add_days(-1);
         state.clock.set_speed(Speed::Speed5);
-        state.update(10.0);
+        state.update(10.0, &TechTree::default());
         assert_eq!(state.date, state.end_date());
         assert!(state.is_finished());
         assert!(state.clock.is_paused(), "clock must stop at the end date");
 
         // A finished campaign must not advance further even if resumed.
         state.clock.set_speed(Speed::Speed5);
-        assert_eq!(state.update(10.0), 0);
+        assert_eq!(state.update(10.0, &TechTree::default()), 0);
         assert_eq!(state.date, state.end_date());
     }
 
@@ -316,6 +372,190 @@ mod tests {
         );
         let restored: GameState = serde_json::from_str(&json).unwrap();
         assert!(restored.province_population.is_empty());
+    }
+
+    /// A three-technology tree: one root, then two that need it.
+    fn sample_tree() -> TechTree {
+        let path = std::env::temp_dir().join(format!(
+            "moc-state-tech-{}-{:?}.csv",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        std::fs::write(
+            &path,
+            "key,name,category,year,months,requires,description\n\
+             steam,Steam,industry,1800,6,,A root.\n\
+             rail,Rail,industry,1836,6,steam,Needs steam.\n\
+             rifle,Rifling,military,1840,6,steam,Also needs steam.\n",
+        )
+        .unwrap();
+        let tree = TechTree::read(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        tree
+    }
+
+    /// Runs the clock for a number of days.
+    ///
+    /// A single `update` is capped at [`MAX_DAYS_PER_FRAME`], so anything
+    /// longer has to be driven a frame at a time — which is what the app does
+    /// too.
+    fn run_days(state: &mut GameState, tree: &TechTree, days: u32) {
+        state.clock.set_speed(Speed::Speed1); // one day per second
+        let mut remaining = days;
+        while remaining > 0 {
+            let chunk = remaining.min(MAX_DAYS_PER_FRAME);
+            let advanced = state.update(f64::from(chunk), tree);
+            assert_eq!(advanced, chunk, "the clock did not advance as asked");
+            remaining -= chunk;
+        }
+    }
+
+    fn sample_levels(rows: &str) -> StartingLevels {
+        let path = std::env::temp_dir().join(format!(
+            "moc-state-levels-{}-{:?}.csv",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        std::fs::write(&path, rows).unwrap();
+        let levels = StartingLevels::read(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        levels
+    }
+
+    #[test]
+    fn nations_are_seeded_at_different_points_on_the_same_tree() {
+        // The whole point of the levels file: one tree, and nations that are
+        // not equally far along it.
+        let tree = sample_tree();
+        let levels = sample_levels(
+            "country,tech_1836\n\
+             USA,1836\n\
+             SOM,1700\n\
+             *,1800\n",
+        );
+
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        for name in ["USA", "SOM", "FRA"] {
+            state.insert_country(Country::new(tag(name), name));
+        }
+        state.seed_technology(&tree, &levels);
+
+        // The frontier has everything dated 1836 or earlier.
+        assert_eq!(state.technology_count(tag("USA")), 2);
+        // Somalia predates the whole tree.
+        assert_eq!(state.technology_count(tag("SOM")), 0);
+        // France is unlisted and takes the default row.
+        assert_eq!(state.technology_count(tag("FRA")), 1);
+
+        let steam = tree.by_key("steam").unwrap();
+        assert!(state.country(tag("USA")).unwrap().has(steam));
+        assert!(!state.country(tag("SOM")).unwrap().has(steam));
+    }
+
+    #[test]
+    fn a_seeded_nation_starts_researching_and_finishes_on_schedule() {
+        let tree = sample_tree();
+        let levels = sample_levels("country,tech_1836\n*,1800\n");
+
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.insert_country(Country::new(tag("USA"), "USA"));
+        state.seed_technology(&tree, &levels);
+
+        // Holding only the root, the earliest thing above it is next.
+        let rail = tree.by_key("rail").unwrap();
+        let research = state.country(tag("USA")).unwrap().research.clone().unwrap();
+        assert_eq!(research.tech, rail);
+        assert_eq!(research.days_required, 180);
+        assert_eq!(state.technology_count(tag("USA")), 1);
+
+        // A day short of six months it is still not done.
+        run_days(&mut state, &tree, 179);
+        assert!(!state.country(tag("USA")).unwrap().has(rail));
+
+        // The next day it completes and the nation moves on to the other branch.
+        run_days(&mut state, &tree, 1);
+        assert!(state.country(tag("USA")).unwrap().has(rail));
+        assert_eq!(state.technology_count(tag("USA")), 2);
+        assert_eq!(
+            state
+                .country(tag("USA"))
+                .unwrap()
+                .research
+                .as_ref()
+                .unwrap()
+                .tech,
+            tree.by_key("rifle").unwrap()
+        );
+    }
+
+    #[test]
+    fn research_stops_when_the_tree_is_exhausted() {
+        let tree = sample_tree();
+        let levels = sample_levels("country,tech_1836\n*,1900\n");
+
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.insert_country(Country::new(tag("USA"), "USA"));
+        state.seed_technology(&tree, &levels);
+
+        assert_eq!(state.technology_count(tag("USA")), 3);
+        assert!(state.country(tag("USA")).unwrap().research.is_none());
+
+        // Running the clock must not panic or invent anything to research.
+        run_days(&mut state, &tree, 400);
+        assert_eq!(state.technology_count(tag("USA")), 3);
+        assert!(state.country(tag("USA")).unwrap().research.is_none());
+    }
+
+    #[test]
+    fn ticking_with_an_empty_tree_is_harmless() {
+        // The tech files are content and can be missing; a campaign must still
+        // run rather than refusing to start or panicking each day.
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state.insert_country(Country::new(tag("USA"), "USA"));
+        run_days(&mut state, &TechTree::default(), 10);
+        assert_eq!(state.days_elapsed, 10);
+        assert_eq!(state.technology_count(tag("USA")), 0);
+    }
+
+    #[test]
+    fn technology_survives_a_save() {
+        let tree = sample_tree();
+        let levels = sample_levels("country,tech_1836\n*,1836\n");
+
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.insert_country(Country::new(tag("USA"), "USA"));
+        state.seed_technology(&tree, &levels);
+        run_days(&mut state, &tree, 30);
+
+        let bytes = crate::save::encode("Researching", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert_eq!(restored, state);
+
+        let before = state.country(tag("USA")).unwrap();
+        let after = restored.country(tag("USA")).unwrap();
+        assert_eq!(after.technologies, before.technologies);
+        assert_eq!(after.research, before.research);
+        assert_eq!(after.research.as_ref().unwrap().days_done, 30);
+    }
+
+    #[test]
+    fn saves_written_before_technology_existed_still_load() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.insert_country(Country::new(tag("USA"), "USA"));
+        let json = serde_json::to_string(&state).unwrap();
+        assert!(
+            !json.contains("technologies"),
+            "an empty technology set should not be written at all"
+        );
+        let restored: GameState = serde_json::from_str(&json).unwrap();
+        assert!(
+            restored
+                .country(tag("USA"))
+                .unwrap()
+                .technologies
+                .is_empty()
+        );
+        assert!(restored.country(tag("USA")).unwrap().research.is_none());
     }
 
     #[test]

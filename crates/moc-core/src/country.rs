@@ -5,6 +5,8 @@ use std::str::FromStr;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
+use crate::tech::{Research, TechId, TechSet};
+
 /// A three-character country identifier, in the spirit of `ENG` or `USA`.
 ///
 /// Stored inline as three bytes so it is `Copy`, allocation-free and cheap to
@@ -143,6 +145,15 @@ pub struct Country {
     /// Head-count at the scenario start, seeded from the map data.
     pub population: u64,
     pub treasury: f64,
+    /// Everything this nation has researched.
+    ///
+    /// Seeded at the scenario's start from how far along the tree the nation
+    /// begins — see [`crate::tech::StartingLevels`] — and grown from there.
+    #[serde(default, skip_serializing_if = "TechSet::is_empty")]
+    pub technologies: TechSet,
+    /// What it is working on, if anything.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub research: Option<Research>,
 }
 
 impl Country {
@@ -153,7 +164,14 @@ impl Country {
             color: Color::from_tag(tag),
             population: 0,
             treasury: 0.0,
+            technologies: TechSet::new(),
+            research: None,
         }
+    }
+
+    /// Whether this nation holds a technology.
+    pub fn has(&self, tech: TechId) -> bool {
+        self.technologies.contains(tech)
     }
 }
 

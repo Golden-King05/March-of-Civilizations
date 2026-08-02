@@ -7,6 +7,7 @@
 
 pub mod hud;
 pub mod menus;
+pub mod tech;
 
 use std::path::PathBuf;
 
@@ -40,6 +41,8 @@ pub enum Action {
     RenameProvince(ProvinceId, String),
     /// Close the province sidebar.
     ClearSelection,
+    /// Show or hide the technology screen.
+    ToggleTechScreen,
     Quit,
 }
 

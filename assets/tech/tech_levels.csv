@@ -1,0 +1,262 @@
+# How far along the tree each nation begins, per scenario.
+#
+# A value is the year of technology that nation commands at the scenario's
+# start: it begins having researched every technology in `technologies.csv`
+# dated at or before that year, and nothing after it. Britain at 1836 is the
+# frontier of the grand campaign; the United States at 2016 is the frontier of
+# the modern one. Everyone else is behind by some number of years.
+#
+# Columns are named for the scenario's start year, like `population.csv`, so a
+# third scenario means a third column and no code change.
+#
+#   country      Natural Earth ADM0_A3, matching `states.csv`.
+#   tech_1836    frontier year commanded on 1 January 1836.
+#   tech_2016    frontier year commanded on 1 January 2016.
+#
+# One number per nation is a crude instrument and it is worth being plain about
+# why. It cannot express a country that is advanced in one field and backward
+# in another, which is a real and common shape: the Soviet Union put a man in
+# orbit while queueing for shoes, and Somalia today has mobile payments and no
+# grid. Per-category columns would capture that and are the obvious next
+# refinement; this file is deliberately the simplest thing that produces
+# defensible starting positions for two hundred states.
+#
+# The figures are judgements, not measurements. For 1836 they lean on where
+# industrialisation had actually reached — steam, coke iron, mechanised
+# textiles, a telegraph — rather than on wealth or on empire. For 2016 they
+# lean on industrial and research capacity a state commands domestically, which
+# is why an oil exporter that buys its technology sits below a manufacturer of
+# the same income.
+#
+# Nations absent from this file fall back to the `*` row. Most of the absent
+# are small dependencies, which is why the modern default is not low.
+
+country,tech_1836,tech_2016
+
+# The frontier, and those close behind it
+GBR,1836,2015
+BEL,1832,2014
+FRA,1830,2015
+USA,1830,2016
+CHE,1828,2016
+NLD,1826,2016
+DEU,1826,2016
+CZE,1824,2014
+AUT,1820,2015
+LUX,1820,2012
+DNK,1818,2016
+IRL,1818,2014
+SWE,1816,2016
+CAN,1812,2015
+AUS,1812,2015
+ITA,1812,2014
+NOR,1810,2015
+MLT,1810,2012
+
+# Europe's slower industrialisers
+ESP,1806,2014
+SVN,1806,2014
+FIN,1802,2016
+HUN,1802,2012
+SVK,1802,2012
+POL,1808,2010
+LVA,1800,2010
+EST,1800,2014
+HRV,1800,2010
+RUS,1800,2006
+LTU,1798,2012
+UKR,1798,1998
+PRT,1798,2012
+BLR,1795,2000
+GRC,1790,2006
+ROU,1785,2004
+BGR,1780,2002
+ISL,1780,2015
+SRB,1778,2000
+BIH,1775,1996
+MKD,1775,1996
+ALB,1770,1996
+MNE,1770,1998
+KOS,1770,1992
+MDA,1780,1994
+AND,1800,2005
+LIE,1810,2010
+MCO,1810,2010
+SMR,1800,2005
+ALD,1810,2012
+
+# The Ottoman world and the Middle East
+TUR,1786,2004
+EGY,1798,1988
+LBN,1770,1996
+ISR,1760,2016
+PSX,1760,1980
+SYR,1765,1985
+IRQ,1760,1985
+IRN,1758,2000
+CYP,1770,2010
+CYN,1770,1998
+JOR,1740,1996
+SAU,1720,2004
+YEM,1730,1968
+OMN,1740,2000
+ARE,1720,2010
+KWT,1725,2004
+QAT,1715,2008
+BHR,1725,2004
+ARM,1760,1998
+AZE,1755,2000
+GEO,1760,1998
+
+# Asia
+JPN,1768,2016
+KOR,1755,2016
+PRK,1755,1978
+CHN,1758,2010
+TWN,1750,2015
+HKG,1800,2014
+IND,1772,2002
+PAK,1765,1988
+BGD,1770,1988
+LKA,1780,1994
+NPL,1740,1978
+BTN,1720,1980
+MMR,1750,1980
+THA,1755,2000
+VNM,1750,1998
+KHM,1730,1982
+LAO,1720,1980
+MYS,1745,2006
+SGP,1800,2015
+IDN,1760,1996
+PHL,1770,1994
+BRN,1740,2000
+TLS,1730,1975
+MNG,1720,1990
+
+# Central Asia
+KAZ,1720,1996
+UZB,1730,1988
+TKM,1715,1985
+KGZ,1710,1985
+TJK,1715,1978
+AFG,1730,1962
+
+# Africa
+ZAF,1800,1998
+MAR,1750,1990
+TUN,1755,1992
+DZA,1745,1988
+LBY,1735,1985
+SDN,1730,1972
+SSD,1700,1952
+ETH,1725,1978
+ERI,1715,1968
+DJI,1710,1980
+SOM,1710,1955
+SOL,1710,1958
+KEN,1705,1988
+TZA,1705,1982
+UGA,1700,1980
+RWA,1700,1988
+BDI,1700,1965
+COD,1700,1962
+COG,1700,1975
+AGO,1725,1982
+ZMB,1700,1978
+ZWE,1705,1980
+MOZ,1720,1975
+MWI,1700,1972
+MDG,1730,1972
+NAM,1700,1988
+BWA,1700,1992
+LSO,1705,1975
+SWZ,1700,1978
+NGA,1725,1982
+GHA,1725,1988
+CIV,1710,1980
+SEN,1725,1982
+MLI,1720,1962
+BFA,1705,1965
+NER,1705,1958
+TCD,1700,1958
+CMR,1705,1975
+CAF,1700,1955
+GAB,1705,1985
+GNQ,1705,1975
+STP,1740,1975
+CPV,1740,1988
+GMB,1720,1972
+GNB,1710,1962
+GIN,1710,1965
+SLE,1740,1968
+LBR,1760,1965
+TGO,1705,1972
+BEN,1720,1972
+MRT,1710,1968
+SAH,1710,1965
+MUS,1760,1998
+SYC,1750,1998
+COM,1720,1968
+
+# The Americas
+MEX,1788,2002
+BRA,1790,2002
+ARG,1788,2000
+CHL,1790,2006
+URY,1785,2000
+PER,1780,1996
+COL,1782,1998
+VEN,1782,1988
+ECU,1772,1992
+BOL,1770,1985
+PRY,1770,1990
+GUY,1780,1980
+SUR,1780,1988
+CUB,1800,1985
+HTI,1780,1962
+DOM,1770,1990
+JAM,1800,1988
+PRI,1785,2005
+TTO,1790,1996
+BRB,1790,1996
+BHS,1790,2000
+BLZ,1770,1985
+GTM,1770,1985
+HND,1770,1978
+SLV,1770,1988
+NIC,1770,1975
+CRI,1770,2000
+PAN,1780,1998
+GRL,1750,2005
+
+# Oceania
+NZL,1770,2014
+PNG,1700,1975
+FJI,1700,1985
+SLB,1700,1968
+VUT,1700,1975
+NCL,1700,2000
+WSM,1700,1980
+TON,1710,1985
+PYF,1700,2000
+KIR,1700,1972
+FSM,1700,1980
+MHL,1700,1980
+PLW,1700,1990
+NRU,1700,1985
+
+# Uninhabited or effectively so; a value is still needed for the seeding pass.
+ATA,1700,2016
+ATF,1700,2016
+HMD,1700,1700
+SGS,1700,1700
+CLP,1700,1700
+PGA,1700,1700
+KAS,1700,1970
+KAB,1700,1995
+IOA,1700,2000
+
+# Fallback for any nation not listed above. Most of those are small
+# dependencies of wealthy states, which is why the modern default is high.
+*,1760,1995

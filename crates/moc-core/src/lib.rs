@@ -12,6 +12,7 @@ pub mod date;
 pub mod save;
 pub mod scenario;
 pub mod state;
+pub mod tech;
 
 pub use clock::{Clock, Speed};
 pub use country::{Color, Country, CountryTag, TagError};
@@ -19,6 +20,9 @@ pub use date::Date;
 pub use save::{SaveError, SaveManager, SaveMetadata, SaveSlot};
 pub use scenario::{ScenarioDef, ScenarioId};
 pub use state::GameState;
+pub use tech::{
+    Era, Research, StartingLevels, TechCategory, TechError, TechId, TechSet, TechTree, Technology,
+};
 
 /// Version of the game, taken from the crate manifest.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

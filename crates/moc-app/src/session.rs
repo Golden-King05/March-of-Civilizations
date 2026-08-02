@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use moc_core::{Color, CountryTag, GameState, ScenarioId};
+use moc_core::{Color, CountryTag, GameState, ScenarioId, StartingLevels, TechTree};
 use moc_map::{ProvinceId, Totals};
 use moc_render::{Camera2d, MapRenderer, ProvinceLayer};
 
@@ -66,6 +66,12 @@ impl MapMode {
 pub struct GameSession {
     pub state: GameState,
     pub world: Arc<WorldMap>,
+    /// The technology tree this campaign runs against.
+    ///
+    /// Shared rather than owned because it is rules and not state: every
+    /// campaign in a session reads the same tree, and none of them may change
+    /// it.
+    pub tech: Arc<TechTree>,
     pub camera: Camera2d,
     pub map_mode: MapMode,
     /// Name the campaign was last saved under, used to prefill the save dialog.
@@ -86,13 +92,16 @@ impl GameSession {
         scenario: ScenarioId,
         player: Option<CountryTag>,
         world: Arc<WorldMap>,
+        tech: Arc<TechTree>,
+        levels: &StartingLevels,
         viewport: (u32, u32),
     ) -> Self {
         let mut state = GameState::new(scenario);
         world.seed(&mut state);
+        state.seed_technology(&tech, levels);
         state.player = player;
 
-        let mut session = Self::new(state, world, viewport);
+        let mut session = Self::new(state, world, tech, viewport);
         // Open on the player's country when there is one, otherwise the world.
         if let Some(tag) = player {
             session.focus_on_country(tag);
@@ -101,16 +110,31 @@ impl GameSession {
     }
 
     /// Resumes a campaign from a loaded save.
-    pub fn resume(state: GameState, world: Arc<WorldMap>, viewport: (u32, u32)) -> Self {
-        Self::new(state, world, viewport)
+    ///
+    /// Technology is not re-seeded: the save already records what every nation
+    /// had researched, and re-seeding would throw away everything the campaign
+    /// had discovered.
+    pub fn resume(
+        state: GameState,
+        world: Arc<WorldMap>,
+        tech: Arc<TechTree>,
+        viewport: (u32, u32),
+    ) -> Self {
+        Self::new(state, world, tech, viewport)
     }
 
-    fn new(state: GameState, world: Arc<WorldMap>, viewport: (u32, u32)) -> Self {
+    fn new(
+        state: GameState,
+        world: Arc<WorldMap>,
+        tech: Arc<TechTree>,
+        viewport: (u32, u32),
+    ) -> Self {
         let camera = Camera2d::new(world.geometry.bounds, viewport.0, viewport.1);
         let save_name = default_save_name(&state_summary(&state));
         Self {
             state,
             world,
+            tech,
             camera,
             map_mode: MapMode::default(),
             save_name,
@@ -122,7 +146,7 @@ impl GameSession {
 
     /// Advances the simulation by the elapsed real time.
     pub fn update(&mut self, delta_seconds: f64) {
-        let days = self.state.update(delta_seconds);
+        let days = self.state.update(delta_seconds, &self.tech);
         if days > 0 && self.map_mode == MapMode::Political {
             self.province_colors_dirty = true;
             // Political colours will follow border changes once the simulation

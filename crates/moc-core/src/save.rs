@@ -378,6 +378,7 @@ mod tests {
     use super::*;
     use crate::clock::Speed;
     use crate::country::Country;
+    use crate::tech::TechTree;
 
     fn sample_state() -> GameState {
         let mut state = GameState::new(ScenarioId::ModernDay2016);
@@ -389,7 +390,7 @@ mod tests {
         state.insert_country(Country::new(CountryTag::new("FRA").unwrap(), "France"));
         state.player = Some(tag);
         state.clock.set_speed(Speed::Speed3);
-        state.update(1.0);
+        state.update(1.0, &TechTree::default());
         state
     }
 
@@ -530,7 +531,7 @@ mod tests {
         manager.save("Older", &state).unwrap();
         // Force a later timestamp so ordering is unambiguous.
         std::thread::sleep(std::time::Duration::from_millis(1100));
-        state.update(5.0);
+        state.update(5.0, &TechTree::default());
         manager.save("Newer", &state).unwrap();
 
         // A file with the right extension but garbage contents must not break
@@ -557,7 +558,7 @@ mod tests {
         let mut state = sample_state();
 
         manager.save("Slot", &state).unwrap();
-        state.update(30.0);
+        state.update(30.0, &TechTree::default());
         let path = manager.save("Slot", &state).unwrap();
 
         assert_eq!(manager.list().len(), 1);

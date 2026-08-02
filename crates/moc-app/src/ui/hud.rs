@@ -56,6 +56,7 @@ pub fn draw(
     session: &GameSession,
     dialog: &mut Dialog,
     sidebar: &mut Sidebar,
+    tech_screen: &mut super::tech::TechScreen,
     status: Option<&str>,
     actions: &mut Vec<Action>,
 ) {
@@ -71,6 +72,7 @@ pub fn draw(
         // reappear against the next province clicked.
         sidebar.cancel_edit();
     }
+    super::tech::draw(ui, session, tech_screen, actions);
     if let Some(message) = status {
         status_toast(&ctx, message);
     }
@@ -111,6 +113,14 @@ fn top_bar(
                 nation_readout(ui, session);
                 ui.separator();
                 map_mode_switch(ui, session, actions);
+                ui.separator();
+                if ui
+                    .add_sized([44.0, 30.0], egui::Button::new("Tech"))
+                    .on_hover_text("Technology (T)")
+                    .clicked()
+                {
+                    actions.push(Action::ToggleTechScreen);
+                }
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     speed_controls(ui, session, actions);

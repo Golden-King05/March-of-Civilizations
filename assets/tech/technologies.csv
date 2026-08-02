@@ -1,0 +1,416 @@
+# The technology tree, 1700 to 2040.
+#
+# One tree spans both scenarios. A campaign starting in 2016 does not get a
+# different tree from one starting in 1836; it starts further along the same
+# one, which is why Victorian technology is already researched in the modern
+# start. See `tech_levels.csv` for how far along each nation begins.
+#
+# Columns
+#   key          stable identifier. Referenced by `requires` and by save files.
+#   name         display name.
+#   category     industry | military | society | science.
+#   year         the year this became available in our history. Used for two
+#                things only: deciding what a nation has already researched at
+#                a scenario's start, and grouping the tree into eras for
+#                display. It is NOT a gate on research — prerequisites are the
+#                only gate, so a nation that rushes a branch can reach it early,
+#                which is the point of a strategy game.
+#   months       research time. Six months is the standard; anything longer is
+#                a deliberate exception for a genuine leap rather than an
+#                increment, and every one of them is called out in the comment
+#                above its block.
+#   requires     space-separated `key`s, all of which must be researched first.
+#                Empty for the roots of the tree. A prerequisite must never be
+#                dated later than the technology needing it — otherwise a start
+#                date could hand a nation a technology without its foundation.
+#                The loader rejects the file if that is violated.
+#   description  one line of flavour and context.
+#
+# The tree traces the industrial revolution and what followed from it, so it
+# takes a European starting point as its origin. That is a real editorial
+# stance rather than a claim about who was advanced: a tree tracing, say,
+# agronomy or navigation would rank the world of 1700 very differently.
+
+key,name,category,year,months,requires,description
+
+# --- Foundations (before 1836) -----------------------------------------------
+# What the industrialising world already had in hand on the eve of the grand
+# campaign. Nations do not research these in 1836; they either start with them
+# or they do not.
+
+flintlock_musket,Flintlock Musket,military,1700,6,,The firearm that made drilled infantry the centre of every European army.
+ships_of_the_line,Ships of the Line,military,1700,6,,Purpose-built gun platforms fighting in line ahead.
+scientific_method,The Scientific Method,science,1700,6,,Hypothesis and experiment displace authority as the test of a claim.
+double_entry_bookkeeping,Double-Entry Bookkeeping,society,1700,6,,Every transaction recorded twice; the ledger that makes a large firm auditable.
+classical_mechanics,Classical Mechanics,science,1700,6,scientific_method,Newton's laws — the same mathematics for a falling apple and an orbiting moon.
+joint_stock_company,Joint-Stock Company,society,1700,6,double_entry_bookkeeping,Pooled capital and divided risk; ventures larger than any one merchant.
+coke_smelting,Coke Smelting,industry,1709,6,,Iron smelted with coal rather than charcoal; the forest stops limiting the furnace.
+field_artillery,Field Artillery,military,1740,6,flintlock_musket,Guns light enough to move with an army rather than besiege from a fixed battery.
+the_enlightenment,The Enlightenment,society,1750,6,scientific_method,Reason applied to government — and the argument that legitimacy is earned.
+canal_networks,Canal Networks,industry,1761,6,,Inland waterways that move coal and grain at a fraction of the cost of roads.
+water_frame,Water Frame,industry,1769,6,,Spinning driven by falling water; the first factories are built beside rivers.
+watt_engine,Watt Steam Engine,industry,1776,6,coke_smelting,A separate condenser turns the steam engine from a pump into a prime mover.
+puddling_furnace,Puddling Furnace,industry,1784,6,coke_smelting,Wrought iron in quantity — rails and beams instead of nails and horseshoes.
+chemical_elements,Chemical Elements,science,1789,6,scientific_method,Lavoisier's elements and conservation of mass put chemistry on a footing.
+mass_conscription,Mass Conscription,military,1793,6,field_artillery,The nation in arms; armies of a size no professional force can match.
+vaccination,Vaccination,science,1796,6,scientific_method,Deliberate immunity — the first disease humanity can decide to stop.
+interchangeable_parts,Interchangeable Parts,industry,1801,6,puddling_furnace,Components made to tolerance rather than fitted by hand; repair without a craftsman.
+codified_law,Codified Law,society,1804,6,the_enlightenment,One written code applied uniformly; privilege stops being a legal category.
+
+# --- The Industrial Dawn (1836-1869) -----------------------------------------
+# Extensions: the Bessemer process and germ theory each take a year. Both are
+# the kind of change that invalidates an entire existing practice rather than
+# improving it.
+
+steam_locomotive,Steam Locomotive,industry,1836,6,watt_engine puddling_furnace,Mechanical power that carries its own fuel and moves itself.
+mechanised_textiles,Mechanised Textiles,industry,1836,6,water_frame,Power looms at scale; cloth becomes the first mass-manufactured good.
+percussion_cap,Percussion Cap,military,1836,6,flintlock_musket,A firearm that works in the rain; the flint and its misfires are retired.
+police_forces,Professional Police,society,1836,6,codified_law,A uniformed civil force in place of the militia and the magistrate's posse.
+electric_telegraph,Electric Telegraph,science,1837,6,classical_mechanics,For the first time a message outruns the messenger.
+shell_guns,Shell Guns,military,1837,6,field_artillery,Explosive shells against wooden hulls; the age of sail is put on notice.
+mechanical_reaper,Mechanical Reaper,industry,1837,6,interchangeable_parts,One machine does the work of a dozen harvesters; the farm begins shedding labour.
+abolitionism,Abolitionism,society,1838,6,the_enlightenment,A mass moral movement against slavery — and the first modern political campaign.
+steam_hammer,Steam Hammer,industry,1839,6,watt_engine,Forgings far beyond what a water-driven trip hammer can strike.
+screw_propeller,Screw Propeller,industry,1839,6,watt_engine,Propulsion that stays underwater in a swell and out of the line of fire.
+photography,Photography,science,1839,6,chemical_elements,A record that no one drew — evidence that does not depend on a witness.
+gas_lighting,Gas Lighting,industry,1840,6,coke_smelting,The working day stops ending at dusk.
+public_schooling,Public Schooling,society,1840,6,the_enlightenment,Literacy as a state undertaking rather than a private or clerical one.
+penny_post,Uniform Postage,society,1840,6,public_schooling,Prepaid flat-rate letters; correspondence stops being a luxury.
+geology,Geology,science,1840,6,scientific_method,The earth is read as a record — and turns out to be immensely old.
+census_and_statistics,Census and Statistics,society,1841,6,public_schooling,The state learns to count its people and then to reason about them.
+superphosphates,Superphosphate Fertiliser,industry,1842,6,chemical_elements,Soil chemistry treated as an input to be bought rather than a fact to be endured.
+gold_standard,The Gold Standard,society,1844,6,double_entry_bookkeeping,Currency pinned to metal; predictable exchange at the cost of monetary freedom.
+factory_acts,Factory Acts,society,1844,6,joint_stock_company,Hours and child labour regulated; the first admission that the market needs a referee.
+vulcanised_rubber,Vulcanised Rubber,industry,1844,6,chemical_elements,A material that stays elastic in heat and cold — seals belts and tyres.
+portland_cement,Portland Cement,industry,1845,6,canal_networks,Concrete that sets underwater; harbours docks and foundations at scale.
+steam_shipping_lines,Steam Shipping Lines,industry,1845,6,screw_propeller,Scheduled ocean crossings that do not wait on the wind.
+free_trade,Free Trade,society,1846,6,joint_stock_company,Tariffs repealed on principle; cheap food against protected landowners.
+anaesthesia,Anaesthesia,science,1846,6,chemical_elements,Surgery without agony — and therefore surgery that can take its time.
+constitutional_government,Constitutional Government,society,1848,6,codified_law,Written limits on the executive; the revolutions of 1848 make the demand general.
+railway_networks,Railway Networks,industry,1848,6,steam_locomotive,Not a line but a system — timetables gauges and a national market.
+rifled_musket,Rifled Musket,military,1849,6,percussion_cap,Accurate infantry fire at four hundred yards; the massed charge becomes suicidal.
+thermodynamics,Thermodynamics,science,1850,6,classical_mechanics,Heat work and the limits on converting one into the other.
+investment_banking,Investment Banking,society,1852,6,joint_stock_company,Finance that underwrites industry rather than merely lending against it.
+compound_steam_engine,Compound Steam Engine,industry,1854,6,watt_engine,Steam expanded twice; the coal bill for an ocean crossing halves.
+military_telegraph,Military Telegraph,military,1854,6,electric_telegraph,A capital that can command its armies in the field — and second-guess them.
+limited_liability,Limited Liability,society,1855,6,investment_banking,An investor risks the stake and not the shirt; capital becomes willing to be a stranger.
+electromagnetism,Electromagnetism,science,1855,6,electric_telegraph,Electricity and magnetism shown to be one phenomenon.
+bessemer_process,Bessemer Process,industry,1856,12,puddling_furnace,Air blown through molten iron makes cheap steel; the defining material changes.
+breechloading_rifle,Breechloading Rifle,military,1856,6,rifled_musket,Loading from cover and lying down; the firing line stops having to stand up.
+organic_chemistry,Organic Chemistry,science,1856,6,chemical_elements,Carbon compounds synthesised rather than extracted.
+general_staff,The General Staff,military,1857,6,codified_law,War planned as an institution and not improvised by a commander's household.
+ironclad_warships,Ironclad Warships,military,1859,9,screw_propeller bessemer_process,Armour plate over a wooden hull; every fleet in the world is obsolete at once.
+rifled_artillery,Rifled Artillery,military,1859,6,shell_guns,Spun shells that fly true — range and accuracy transformed together.
+petroleum_drilling,Petroleum Drilling,industry,1859,6,chemical_elements,Oil pumped from the ground rather than rendered from whales.
+railway_logistics,Railway Logistics,military,1859,6,railway_networks,Armies concentrated in days; distance stops protecting the defender.
+evolution,Evolution by Natural Selection,science,1859,6,geology,A mechanism for life's variety that needs no designer.
+spectroscopy,Spectroscopy,science,1859,6,chemical_elements,Light read as composition; the elements in a star identified from Earth.
+naval_gunnery,Naval Gunnery,military,1860,6,rifled_artillery,Turrets rangefinding and the mathematics of hitting a moving ship.
+germ_theory,Germ Theory,science,1861,12,vaccination,Disease as living organisms — the single most consequential idea in medicine.
+trade_unions,Trade Unions,society,1866,6,factory_acts,Labour organised and finally legal; wages become a negotiation.
+antiseptic_surgery,Antiseptic Surgery,science,1867,6,germ_theory anaesthesia,Carbolic acid in the operating theatre; surviving the operation becomes normal.
+periodic_table,The Periodic Table,science,1869,6,organic_chemistry,The elements arranged so that the gaps predict what has not been found.
+
+# --- The Age of Steel (1870-1899) --------------------------------------------
+# Extensions: internal combustion and the electric power grid each take a year.
+# Both are the start of an entire infrastructure rather than a single device.
+
+open_hearth_steel,Open-Hearth Steel,industry,1870,6,bessemer_process,Steel in bulk with the composition actually controlled.
+synthetic_dyes,Synthetic Dyes,industry,1870,6,organic_chemistry,The first industry founded on laboratory chemistry rather than on a craft.
+naval_torpedo,Naval Torpedo,military,1870,6,steam_shipping_lines,A weapon that lets a small boat threaten a battleship.
+compulsory_education,Compulsory Education,society,1870,6,public_schooling,School made a duty; mass literacy within a generation.
+civil_service_reform,Civil Service Reform,society,1870,6,census_and_statistics,Appointment by examination; the state stops being a set of private favours.
+mass_press,The Mass Press,society,1870,6,penny_post,Cheap newspapers at national scale and a public opinion to address.
+dynamo,The Dynamo,industry,1871,6,electromagnetism,Mechanical power converted to electrical power at industrial scale.
+secret_ballot,The Secret Ballot,society,1872,6,constitutional_government,A vote that cannot be bought because it cannot be verified.
+maxwells_equations,Maxwell's Equations,science,1873,6,electromagnetism,Four equations that contain light itself.
+barbed_wire_entrenchment,Barbed Wire and Entrenchment,military,1874,6,open_hearth_steel,Cheap wire and a spade make ground far harder to take than to hold.
+central_banking,Central Banking,society,1875,6,investment_banking,A lender of last resort; panics become manageable rather than merely survivable.
+imperial_administration,Imperial Administration,society,1875,6,civil_service_reform,Governing distant territory as routine rather than as conquest.
+public_sanitation,Public Sanitation,society,1875,6,germ_theory,Sewers and clean water — the intervention that saved more lives than any drug.
+socialist_parties,Socialist Parties,society,1875,6,trade_unions,Labour as an electoral force and not only an industrial one.
+telephone,The Telephone,industry,1876,6,electric_telegraph,Speech at a distance; no operator and no code between the two ends.
+internal_combustion,Internal Combustion,industry,1876,12,petroleum_drilling,The engine small and light enough to put under anything.
+refrigerated_shipping,Refrigerated Shipping,industry,1876,6,steam_shipping_lines,Meat from the far side of the world; distance stops determining diet.
+bacteriology,Bacteriology,science,1876,6,germ_theory,Organisms cultured and identified; a named cause for a named disease.
+naval_mines,Naval Mines,military,1877,6,naval_torpedo,Sea denied to a stronger fleet at a fraction of its cost.
+statistical_mechanics,Statistical Mechanics,science,1877,6,thermodynamics,Heat explained as the motion of particles too numerous to track individually.
+industrial_canning,Industrial Canning,industry,1878,6,refrigerated_shipping,Preserved food in quantity; armies and cities eat out of season.
+incandescent_lighting,Incandescent Lighting,industry,1879,6,dynamo,Clean bright light indoors and a reason to build a grid to supply it.
+experimental_psychology,Experimental Psychology,science,1879,6,evolution,The mind investigated by measurement rather than by introspection alone.
+field_telephone,Field Telephone,military,1880,6,telephone,Orders and reports along the line in speech; the front and the rear stay in touch.
+steel_warships,Steel Warships,military,1880,6,open_hearth_steel ironclad_warships,Hulls of steel throughout — lighter stronger and far larger.
+electric_power_grid,Electric Power Grid,industry,1882,12,incandescent_lighting,Generation transmission and distribution as a single public system.
+corporations_and_trusts,Corporations and Trusts,society,1882,6,limited_liability,Firms large enough to organise a whole industry — and to dominate it.
+social_insurance,Social Insurance,society,1883,6,trade_unions,The state insures against sickness and old age; Bismarck outflanks the socialists.
+steam_turbine,Steam Turbine,industry,1884,6,compound_steam_engine,Rotary steam power — the engine that will drive both ships and generators.
+smokeless_powder,Smokeless Powder,military,1884,6,organic_chemistry,More power less fouling and no cloud to give the firer's position away.
+machine_gun,The Machine Gun,military,1884,6,interchangeable_parts smokeless_powder,Sustained automatic fire from a single crew.
+steel_frame_construction,Steel-Frame Construction,industry,1885,6,open_hearth_steel portland_cement,The wall stops holding the building up; cities begin to grow upward.
+automobile,The Automobile,industry,1886,6,internal_combustion,Personal mechanical transport; the road network's purpose changes.
+magazine_rifle,Magazine Rifle,military,1886,6,breechloading_rifle smokeless_powder,Repeating fire in every infantryman's hands.
+radio_waves,Radio Waves,science,1887,6,maxwells_equations,Maxwell's prediction confirmed — and a way to signal without a wire.
+alternating_current,Alternating Current,industry,1888,6,electric_power_grid,Power transmitted over distance; the generator need not sit beside the factory.
+submarines,Submarines,military,1888,9,naval_torpedo,A warship that cannot be seen and need not be fought.
+antitrust_law,Antitrust Law,society,1890,6,corporations_and_trusts,The state asserts that a market can be too concentrated to be a market.
+womens_suffrage_movement,Women's Suffrage Movement,society,1893,6,secret_ballot,An organised demand that half the population be enfranchised.
+x_rays,X-Rays,science,1895,6,spectroscopy,Seeing inside a body without opening it.
+radioactivity,Radioactivity,science,1896,6,x_rays,Matter that emits energy of its own; the atom is not inert.
+diesel_engine,Diesel Engine,industry,1897,6,internal_combustion,Compression ignition — heavier fuel far better efficiency and a ship's engine.
+quick_firing_artillery,Quick-Firing Artillery,military,1897,6,rifled_artillery smokeless_powder,Recoil absorbed by the carriage; a gun that need not be re-aimed each round.
+the_electron,The Electron,science,1897,6,x_rays,A particle smaller than an atom — so the atom has parts.
+nutrition_science,Nutrition Science,science,1897,6,bacteriology,Deficiency recognised as a cause of disease alongside infection.
+
+# --- The Machine Age (1900-1929) ---------------------------------------------
+# Extensions: the Haber process the assembly line quantum theory relativity and
+# quantum mechanics each take a year. Central planning likewise. Each replaces
+# a way of doing things rather than refining one.
+
+oil_refining,Oil Refining,industry,1900,6,petroleum_drilling,Crude separated into fuels and feedstocks; one well supplies many industries.
+reinforced_concrete,Reinforced Concrete,industry,1900,6,portland_cement steel_frame_construction,Steel in tension and concrete in compression; almost any shape becomes buildable.
+hydroelectric_power,Hydroelectric Power,industry,1900,6,electric_power_grid,Rivers turned into generating capacity that costs nothing to fuel.
+electric_motors,Electric Motors,industry,1900,6,alternating_current,Every machine gets its own motor; the overhead lineshaft disappears.
+income_tax,Income Tax,society,1900,6,census_and_statistics,The state taxes what people earn — and must therefore know what they earn.
+genetics,Genetics,science,1900,6,evolution,Mendel rediscovered; inheritance turns out to be particulate.
+quantum_theory,Quantum Theory,science,1900,12,the_electron,Energy comes in packets; classical physics breaks at small scales.
+blood_transfusion,Blood Typing and Transfusion,science,1901,6,bacteriology,Blood groups identified; transfusion stops being a gamble.
+air_conditioning,Air Conditioning,industry,1902,6,electric_motors,Climate controlled indoors; where industry and people can settle changes.
+powered_flight,Powered Flight,industry,1903,6,internal_combustion,Heavier-than-air flight under control.
+special_relativity,Special Relativity,science,1905,6,classical_mechanics maxwells_equations,Space and time are relative and the speed of light is not.
+dreadnought,The Dreadnought,military,1906,9,steel_warships steam_turbine,All big guns and turbine speed; every other battleship is obsolete overnight.
+radio_broadcasting,Radio Broadcasting,industry,1906,6,radio_waves,One transmitter to a whole population at once.
+progressive_reform,Progressive Reform,society,1906,6,antitrust_law,Regulation of food drugs and monopoly as a permanent function of government.
+vacuum_tube_electronics,Vacuum Tube Electronics,science,1906,6,the_electron,Amplification and switching — the first active electronic component.
+bakelite_plastics,Bakelite and Plastics,industry,1907,6,organic_chemistry,A material with no natural precursor at all.
+haber_process,The Haber Process,industry,1909,12,chemical_elements electric_power_grid,Nitrogen fixed from the air; fertiliser and explosives both become unlimited.
+synthetic_rubber,Synthetic Rubber,industry,1909,6,vulcanised_rubber organic_chemistry,Rubber without a plantation — and without a colony to hold it.
+atomic_nucleus,The Atomic Nucleus,science,1911,6,radioactivity,Almost all the mass in almost none of the volume.
+military_aviation,Military Aviation,military,1911,6,powered_flight,Reconnaissance first and then everything else.
+welfare_state,The Welfare State,society,1911,6,social_insurance,Pensions and unemployment insurance as a right of citizenship.
+assembly_line,The Assembly Line,industry,1913,12,automobile interchangeable_parts,The work moves to the worker; cost per unit collapses.
+catalytic_cracking,Catalytic Cracking,industry,1913,6,oil_refining,More petrol from the same barrel; the motor age gets its fuel supply.
+submarine_warfare,Submarine Warfare,military,1914,6,submarines diesel_engine,Commerce raiding that a blockading fleet cannot answer.
+signals_intelligence,Signals Intelligence,military,1914,6,radio_broadcasting,Listening to an enemy who believes he is speaking privately.
+total_mobilisation,Total Mobilisation,society,1914,6,imperial_administration,The whole economy directed to war; the distinction between front and home dissolves.
+chemical_weapons,Chemical Weapons,military,1915,6,haber_process,Industrial chemistry turned directly against troops.
+general_relativity,General Relativity,science,1915,12,special_relativity,Gravity as the shape of spacetime.
+chromosome_theory,Chromosome Theory,science,1915,6,genetics,Genes located on physical structures that can be seen.
+tanks,Tanks,military,1916,9,internal_combustion barbed_wire_entrenchment,Armour and firepower that crosses a trench; the deadlock has an answer.
+tractor_mechanisation,Tractor Mechanisation,industry,1917,6,internal_combustion mechanical_reaper,The draught animal leaves the farm and its fodder acreage is freed.
+war_propaganda,State Propaganda,society,1917,6,mass_press,Opinion managed deliberately as an instrument of policy.
+strategic_bombing,Strategic Bombing,military,1917,6,military_aviation,War carried past the army to the industry behind it.
+combined_arms,Combined Arms,military,1918,6,tanks quick_firing_artillery,Infantry armour artillery and aircraft fought as one instrument.
+naval_aviation,Naval Aviation,military,1918,6,military_aviation dreadnought,Aircraft flown from ships; a fleet's reach stops being its gun range.
+universal_suffrage,Universal Suffrage,society,1918,6,womens_suffrage_movement secret_ballot,The vote detached from property and from sex.
+epidemiology,Epidemiology,science,1918,6,bacteriology,Disease studied in populations; the influenza pandemic makes the case.
+eight_hour_day,The Eight-Hour Day,society,1919,6,trade_unions,A working day fixed by law; leisure becomes a category of life.
+consumer_credit,Consumer Credit,society,1919,6,central_banking,Households borrow to buy; demand stops waiting on savings.
+league_of_nations,Collective Security,society,1920,6,constitutional_government,An organisation of states meant to make war a common concern.
+mass_advertising,Mass Advertising,society,1920,6,mass_press,Demand manufactured as deliberately as supply.
+aircraft_carrier,Aircraft Carrier,military,1922,9,naval_aviation,The capital ship becomes a floating airfield.
+insulin,Insulin,science,1922,6,nutrition_science,A fatal disease turned into a managed one.
+quantum_mechanics,Quantum Mechanics,science,1926,12,quantum_theory,A complete and deeply strange theory of matter at small scales.
+collective_bargaining,Collective Bargaining,society,1926,6,eight_hour_day,Wages and conditions settled industry-wide rather than firm by firm.
+antibiotics,Antibiotics,science,1928,6,bacteriology,A mould that kills bacteria; infection stops being a death sentence.
+central_planning,Central Planning,society,1928,12,central_banking census_and_statistics,An entire economy directed from a plan rather than by prices.
+expanding_universe,The Expanding Universe,science,1929,6,general_relativity,The universe has a history and therefore a beginning.
+
+# --- The Atomic Age (1930-1959) ----------------------------------------------
+# Extensions: rocketry nuclear fission the jet engine the transistor the green
+# revolution container shipping the stored-program computer and DNA each take a
+# year; nuclear power eighteen months; the nuclear weapon two years. The bomb
+# is the longest single entry in the tree and it should be.
+
+particle_accelerators,Particle Accelerators,science,1932,6,atomic_nucleus,Matter broken apart deliberately to see what is inside it.
+radar,Radar,military,1935,9,radio_waves,Seeing aircraft and ships through night cloud and distance.
+anti_submarine_sonar,Anti-Submarine Sonar,military,1935,6,submarine_warfare,Sound used to find what cannot be seen; the submarine loses its immunity.
+synthetic_polymers,Synthetic Polymers,industry,1935,6,bakelite_plastics,Nylon and its successors — fibres and solids designed to order.
+social_security,Social Security,society,1935,6,welfare_state,Old age insured universally and funded from payroll.
+television,Television,industry,1936,6,radio_broadcasting vacuum_tube_electronics,Moving pictures broadcast into the home.
+keynesian_economics,Keynesian Economics,society,1936,6,central_banking,Demand managed by the state; depression treated as a policy failure.
+rocketry,Rocketry,science,1936,12,thermodynamics classical_mechanics,Controlled reaction propulsion — thrust that needs no air.
+jet_engine,Jet Engine,industry,1937,12,steam_turbine powered_flight,Continuous combustion thrust; propellers stop setting the speed limit.
+nuclear_fission,Nuclear Fission,science,1938,12,atomic_nucleus quantum_mechanics,The nucleus split — and the energy released is not of a chemical order.
+helicopters,Helicopters,military,1939,6,powered_flight,Flight without a runway; the vertical dimension opens everywhere.
+petrochemicals,Petrochemicals,industry,1940,6,catalytic_cracking synthetic_polymers,Oil as feedstock rather than fuel; plastics solvents and fertilisers from one barrel.
+airborne_forces,Airborne Forces,military,1940,6,military_aviation,Troops delivered behind a line instead of through it.
+operations_research,Operations Research,society,1940,6,census_and_statistics,Mathematics applied to logistics and search; management becomes quantitative.
+amphibious_warfare,Amphibious Warfare,military,1942,6,aircraft_carrier,Landing an army on a defended shore as a planned operation.
+guided_munitions,Guided Munitions,military,1943,6,radar,A weapon that corrects its own course after release.
+mass_antibiotics,Mass-Produced Antibiotics,science,1943,9,antibiotics,Penicillin at industrial scale; wounds stop killing after the battle.
+ballistic_missiles,Ballistic Missiles,military,1944,12,rocketry,A weapon that leaves the atmosphere and cannot be intercepted.
+jet_fighters,Jet Fighters,military,1944,9,jet_engine military_aviation,Combat aircraft beyond propeller speeds.
+nuclear_weapons,Nuclear Weapons,military,1945,24,nuclear_fission,One aircraft one bomb one city. War's arithmetic changes permanently.
+united_nations,The United Nations,society,1945,6,league_of_nations,A permanent forum with a security council and real if limited teeth.
+offshore_drilling,Offshore Drilling,industry,1947,6,petroleum_drilling,Oil taken from under the sea floor.
+transistor,The Transistor,industry,1947,12,quantum_mechanics vacuum_tube_electronics,Amplification in a solid; electronics can now be made small cheap and reliable.
+decolonisation,Decolonisation,society,1947,6,universal_suffrage,Empire wound up; the number of sovereign states multiplies.
+information_theory,Information Theory,science,1948,6,vacuum_tube_electronics,Information given a unit and a limit; communication becomes an engineering discipline.
+cybernetics,Cybernetics,science,1948,6,information_theory,Feedback and control studied as one subject across machines and organisms.
+stored_program_computer,The Stored-Program Computer,science,1948,12,information_theory vacuum_tube_electronics,A machine whose instructions are data; one device for every calculation.
+big_bang_cosmology,Big Bang Cosmology,science,1948,6,expanding_universe,A universe with an origin and a testable early history.
+national_health_service,National Health Service,society,1948,6,welfare_state public_sanitation,Medicine free at the point of use and paid for from taxation.
+radiocarbon_dating,Radiocarbon Dating,science,1949,6,radioactivity,An absolute clock for the human past.
+green_revolution,The Green Revolution,industry,1950,12,haber_process genetics,Bred varieties and heavy inputs; famine becomes a political failure not a natural one.
+consumer_society,The Consumer Society,society,1950,6,mass_advertising consumer_credit,Mass affluence and the goods to spend it on.
+automated_machine_tools,Automated Machine Tools,industry,1952,6,assembly_line electric_motors,Machines that follow a program rather than an operator.
+thermonuclear_weapons,Thermonuclear Weapons,military,1952,18,nuclear_weapons,Fusion boosted yields; a thousandfold step beyond the fission bomb.
+dna_structure,The Structure of DNA,science,1953,12,chromosome_theory x_rays,The double helix — and immediately an obvious copying mechanism.
+nuclear_power,Nuclear Power,industry,1954,18,nuclear_fission,Fission harnessed for electricity rather than for a weapon.
+nuclear_submarine,Nuclear Submarine,military,1954,12,nuclear_power submarines,A submarine that need never surface; deterrence goes to sea.
+polio_vaccine,Polio Vaccine,science,1955,6,epidemiology bacteriology,A disease that crippled children eliminated by campaign.
+civil_rights_movement,Civil Rights Movement,society,1955,6,decolonisation,Organised non-violent challenge to legal racial hierarchy.
+container_shipping,Container Shipping,industry,1956,12,refrigerated_shipping,The box that made distance nearly free.
+motorway_networks,Motorway Networks,industry,1956,6,automobile reinforced_concrete,Limited-access roads at national scale.
+suburbanisation,Suburbanisation,society,1956,6,motorway_networks,The car-served suburb becomes where most of the rich world lives.
+european_integration,European Integration,society,1957,6,bretton_woods,Sovereignty pooled by treaty between states that had just been at war.
+intercontinental_missiles,Intercontinental Missiles,military,1957,18,ballistic_missiles thermonuclear_weapons,Thirty minutes from launch to any point on earth.
+bretton_woods,Bretton Woods,society,1944,6,keynesian_economics central_banking,Fixed exchange rates and institutions to police them.
+
+# --- The Information Age (1960-1989) -----------------------------------------
+# Extensions: space flight the integrated circuit industrial robotics the
+# microprocessor the personal computer MIRV genetic engineering the standard
+# model climate modelling high-temperature superconductors and civil nuclear
+# scaling each take a year; stealth eighteen months; the moon landing two
+# years.
+
+plate_tectonics,Plate Tectonics,science,1960,6,geology,The continents move — and geology finally has a unifying mechanism.
+lasers,Lasers,science,1960,9,quantum_mechanics,Coherent light; a tool nobody had a use for until they had all of them.
+surface_to_air_missiles,Surface-to-Air Missiles,military,1960,6,guided_munitions,The bomber loses its assurance of getting through.
+assault_rifles,Assault Rifles,military,1960,6,magazine_rifle,Automatic fire and an intermediate cartridge as standard infantry issue.
+decolonisation_wave,The Year of Africa,society,1960,6,decolonisation,Seventeen states independent in a single year.
+television_politics,Television Politics,society,1960,6,television,Politics conducted through a medium that rewards appearance.
+integrated_circuit,The Integrated Circuit,industry,1961,12,transistor,A whole circuit on one piece of silicon; the count of components stops mattering.
+space_flight,Space Flight,science,1961,18,rocketry,Orbit achieved and then survived by a human being.
+satellite_communications,Satellite Communications,industry,1962,9,space_flight,A relay above the horizon; intercontinental television and telephony.
+military_satellites,Military Satellites,military,1962,6,satellite_communications,Reconnaissance nobody can deny and nobody can stop.
+nuclear_triad,The Nuclear Triad,military,1962,6,intercontinental_missiles nuclear_submarine,Bombers missiles and submarines; no first strike can disarm all three.
+special_forces_doctrine,Special Forces Doctrine,military,1962,6,airborne_forces,Small units for tasks armies are too blunt to perform.
+second_wave_feminism,Second-Wave Feminism,society,1963,6,universal_suffrage,Equality pursued past the vote into work law and the household.
+civil_rights_legislation,Civil Rights Legislation,society,1964,6,civil_rights_movement,Discrimination made unlawful rather than merely disreputable.
+electronic_warfare,Electronic Warfare,military,1965,6,radar,The spectrum itself contested — jamming deception and detection.
+mass_higher_education,Mass Higher Education,society,1965,6,compulsory_education,University for a large minority instead of a small elite.
+supranational_law,Supranational Law,society,1965,6,european_integration united_nations,Courts whose rulings bind member states.
+cosmic_microwave_background,Cosmic Microwave Background,science,1965,6,big_bang_cosmology,The afterglow of the beginning found by accident.
+containerised_logistics,Containerised Logistics,industry,1966,6,container_shipping,Ports railways and lorries redesigned around one standard box.
+human_rights_regime,The Human Rights Regime,society,1966,6,united_nations,Covenants that make how a state treats its own people a matter for others.
+attack_helicopters,Attack Helicopters,military,1967,6,helicopters guided_munitions,Airborne firepower that can hover and hide behind terrain.
+climate_modelling,Climate Modelling,science,1967,12,stored_program_computer,The atmosphere simulated; a warming signal identified decades before it is felt.
+industrial_robotics,Industrial Robotics,industry,1969,12,automated_machine_tools integrated_circuit,Machines that do the assembly rather than assist it.
+moon_landing,The Moon Landing,science,1969,24,space_flight,Human beings on another world and returned alive.
+packet_switching,Packet Switching,science,1969,9,stored_program_computer information_theory,Messages broken into packets that find their own way; a network with no centre.
+fibre_optics,Fibre Optics,industry,1970,9,lasers,Light down glass; bandwidth ceases to be the constraint.
+composite_materials,Composite Materials,industry,1970,6,synthetic_polymers,Stronger than steel and a fraction of the weight.
+computer_aided_design,Computer-Aided Design,industry,1970,6,stored_program_computer,Designs that exist as data and can be simulated before they are built.
+lean_manufacturing,Lean Manufacturing,industry,1970,6,assembly_line,Inventory treated as waste; quality built in rather than inspected in.
+civil_nuclear_scaling,Civil Nuclear Programmes,industry,1970,12,nuclear_power,Reactors built as a national programme rather than as demonstrations.
+main_battle_tank,Main Battle Tank,military,1970,6,tanks composite_materials,One tank for every role; composite armour and a stabilised gun.
+mirv,Multiple Warheads,military,1970,12,intercontinental_missiles,One missile many targets; arms control gets much harder.
+environmental_regulation,Environmental Regulation,society,1970,6,public_sanitation,Air and water protected by statute and by agency.
+microprocessor,The Microprocessor,industry,1971,12,integrated_circuit,A computer on a chip; computing becomes something you put inside other things.
+floating_exchange_rates,Floating Exchange Rates,society,1971,6,bretton_woods,Currencies set by markets; the gold link is finally cut.
+medical_imaging,Medical Imaging,science,1971,9,x_rays integrated_circuit,Computed tomography — the interior of a living body in cross-section.
+precision_guided_munitions,Precision-Guided Munitions,military,1972,9,guided_munitions integrated_circuit,One weapon one target; the tonnage needed for a job falls by orders of magnitude.
+genetic_engineering,Genetic Engineering,science,1973,12,dna_structure,Genes cut and moved between organisms deliberately.
+standard_model,The Standard Model,science,1974,12,particle_accelerators quantum_mechanics,Almost all of known matter and force in one framework.
+monoclonal_antibodies,Monoclonal Antibodies,science,1975,6,genetic_engineering,Antibodies made to order; diagnosis and therapy both transformed.
+deepwater_drilling,Deepwater Drilling,industry,1975,6,offshore_drilling,Oil from beneath water far too deep to stand a platform in.
+personal_computer,The Personal Computer,industry,1977,12,microprocessor,A computer owned by a person rather than by an institution.
+deregulation,Deregulation,society,1978,6,keynesian_economics,Airlines finance and utilities opened to competition on principle.
+globalised_finance,Globalised Finance,society,1980,12,floating_exchange_rates,Capital that moves across borders faster than governments can respond.
+welfare_retrenchment,Welfare Retrenchment,society,1980,6,welfare_state deregulation,The post-war settlement contested and in places rolled back.
+stealth_aircraft,Stealth Aircraft,military,1981,18,radar composite_materials,Shaping and materials that return almost nothing to a radar.
+pcr_amplification,Polymerase Chain Reaction,science,1983,9,genetic_engineering,Any fragment of DNA copied without limit; forensics and diagnostics follow.
+aegis_air_defence,Integrated Air Defence,military,1983,12,surface_to_air_missiles integrated_circuit,Detection tracking and engagement of many targets as one system.
+high_temperature_superconductors,High-Temperature Superconductors,science,1986,12,quantum_mechanics,Zero resistance far above absolute zero — unexplained and enormously useful.
+
+# --- The Digital Age (1990-2015) ---------------------------------------------
+# Extensions: the web mobile telephony batteries supply chains additive
+# manufacturing renewables shale cloud smartphones electric vehicles network
+# warfare drones cyber warfare and most of the science each take a year;
+# missile defence fifth-generation aircraft quantum computing the human genome
+# and the Higgs eighteen months; gravitational waves two years.
+
+microfinance,Microfinance,society,1990,6,central_banking,Credit extended to borrowers with no collateral and no credit history.
+lithium_ion_batteries,Lithium-Ion Batteries,industry,1991,12,petrochemicals,Energy density that finally makes portable electronics and electric cars practical.
+mobile_telephony,Mobile Telephony,industry,1991,9,integrated_circuit telephone,A telephone with no wire and eventually no fixed location at all.
+world_wide_web,The World Wide Web,industry,1991,12,packet_switching personal_computer,Documents linked across the network; the internet acquires a public.
+cruise_missiles,Cruise Missiles,military,1991,6,precision_guided_munitions,Strike at a thousand miles with no pilot at risk.
+network_centric_warfare,Network-Centric Warfare,military,1991,12,precision_guided_munitions satellite_communications,Sensors shooters and command joined into one picture.
+post_cold_war_order,The Post-Cold War Order,society,1991,6,human_rights_regime,One superpower and a widespread belief that the argument is settled.
+quantum_computing,Quantum Computing,science,1994,18,quantum_mechanics stored_program_computer,Computation using superposition; some problems collapse and most do not.
+gps_navigation,Satellite Navigation,industry,1995,6,military_satellites,Position anywhere on earth to a few metres — and free to use.
+global_supply_chains,Global Supply Chains,industry,1995,12,containerised_logistics globalised_finance,Production distributed across continents and timed to the day.
+electronic_commerce,Electronic Commerce,industry,1995,6,world_wide_web,Buying and selling without a shop.
+world_trade_organisation,The World Trade Organisation,society,1995,6,globalised_finance,Trade rules with binding arbitration between states.
+exoplanets,Exoplanets,science,1995,6,space_flight spectroscopy,Planets around other stars; the question of company becomes empirical.
+climate_treaties,Climate Treaties,society,1997,6,climate_modelling environmental_regulation,Emissions negotiated between states as a shared budget.
+dark_energy,Dark Energy,science,1998,12,cosmic_microwave_background,The expansion is accelerating and nobody knows what is doing it.
+stem_cells,Stem Cells,science,1998,12,genetic_engineering,Cells that can become any tissue — and the ethics that come with them.
+open_source_movement,Open Source,society,1998,6,world_wide_web,Software as a commons; a production model with no firm behind it.
+additive_manufacturing,Additive Manufacturing,industry,2000,12,computer_aided_design,Objects printed rather than cut; complexity stops costing more.
+renewable_power,Renewable Power,industry,2000,12,integrated_circuit electric_power_grid,Wind and solar at prices that undercut fuel.
+space_surveillance,Space Surveillance,military,2000,6,military_satellites,Orbit tracked and catalogued; nothing goes up unobserved.
+combat_drones,Combat Drones,military,2001,12,military_satellites precision_guided_munitions,Armed aircraft flown from another continent.
+same_sex_marriage,Marriage Equality,society,2001,6,human_rights_regime,A legal category extended after a century of argument.
+human_genome,The Human Genome,science,2003,18,pcr_amplification,Three billion bases read; biology acquires a reference text.
+private_military_contracting,Private Military Contracting,military,2003,6,special_forces_doctrine,Force outsourced to firms; the state's monopoly on violence gets blurry.
+ied_protection,Blast Protection,military,2004,6,composite_materials,Vehicles and armour designed around the roadside bomb.
+ballistic_missile_defence,Ballistic Missile Defence,military,2004,18,aegis_air_defence,Hitting a warhead with a warhead; deterrence itself is destabilised.
+social_media,Social Media,society,2004,6,world_wide_web,Everyone a publisher and the audience sorted by algorithm.
+graphene,Graphene,science,2004,12,nanotechnology,A sheet one atom thick with absurd properties.
+shale_extraction,Shale Extraction,industry,2005,12,deepwater_drilling,Hydraulic fracturing; oil geopolitics is rewritten in a decade.
+fifth_generation_fighter,Fifth-Generation Fighter,military,2005,18,stealth_aircraft network_centric_warfare,Stealth sensor fusion and supercruise in one airframe.
+cloud_computing,Cloud Computing,industry,2006,12,world_wide_web,Computing rented by the hour; capital cost stops gating software.
+mass_surveillance,Mass Surveillance,society,2006,12,cloud_computing,Collection by default and sorting afterwards.
+counterinsurgency_doctrine,Counterinsurgency Doctrine,military,2006,6,special_forces_doctrine,War among a population where the population is the objective.
+smartphones,Smartphones,industry,2007,12,mobile_telephony personal_computer,A networked computer in every pocket.
+cyber_warfare,Cyber Warfare,military,2007,12,world_wide_web,Attacks that cross borders instantly and are deniable afterwards.
+electric_vehicles,Electric Vehicles,industry,2008,12,lithium_ion_batteries industrial_robotics,Cars without an engine; a century of automotive industry is put in question.
+financial_crisis_regulation,Macroprudential Regulation,society,2010,6,globalised_finance,Banks regulated for the system's risk and not only their own.
+gig_economy,The Gig Economy,society,2010,6,smartphones,Work matched by platform and classified out of employment.
+universal_broadband,Universal Broadband,industry,2010,6,fibre_optics mobile_telephony,Always-on connection treated as infrastructure.
+populist_politics,Populist Politics,society,2010,6,social_media,Mass politics conducted outside party structures and against expertise.
+immunotherapy,Immunotherapy,science,2011,12,monoclonal_antibodies,The immune system directed against cancer.
+crispr,CRISPR,science,2012,12,human_genome,Gene editing that is cheap precise and available to any laboratory.
+machine_learning,Machine Learning,science,2012,12,cloud_computing,Systems that learn from data rather than being programmed with rules.
+higgs_boson,The Higgs Boson,science,2012,18,standard_model particle_accelerators,The last missing piece of the standard model found where it was predicted.
+nanotechnology,Nanotechnology,science,2000,12,standard_model,Matter engineered at the scale of individual molecules.
+gravitational_waves,Gravitational Waves,science,2015,24,general_relativity lasers,Spacetime itself measured ringing; a century-old prediction confirmed.
+
+# --- The Near Future (2016 onward) -------------------------------------------
+# Everything past the modern start date. Dates here are projections and should
+# be read as a plausible ordering rather than as forecasts. Extensions are
+# heavy on purpose: fusion power a crewed Mars mission and general artificial
+# intelligence take three years each, because a tech tree that lets you have
+# them in eighteen months is not describing them honestly.
+
+reusable_launch,Reusable Launch,industry,2018,12,space_flight,Boosters flown recovered and flown again; the cost of orbit collapses.
+quantum_supremacy,Quantum Supremacy,science,2019,18,quantum_computing,A quantum machine outruns every classical one on some problem.
+grid_scale_storage,Grid-Scale Storage,industry,2020,12,lithium_ion_batteries renewable_power,Renewables freed from the weather.
+advanced_robotics,Advanced Robotics,industry,2020,12,industrial_robotics machine_learning,Machines that handle the unstructured world rather than a fixed jig.
+hypersonic_missiles,Hypersonic Missiles,military,2020,18,cruise_missiles ballistic_missile_defence,Manoeuvring weapons too fast for current defences.
+space_force_doctrine,Space as a Domain,military,2020,12,space_surveillance reusable_launch,Orbit treated as terrain to be contested.
+carbon_pricing,Carbon Pricing,society,2020,6,climate_treaties,Emissions given a price and therefore a market.
+data_sovereignty,Data Sovereignty,society,2020,6,mass_surveillance,States asserting jurisdiction over data about their citizens.
+remote_work_economy,The Remote Work Economy,society,2020,6,universal_broadband,Where work happens comes unstuck from where the employer is.
+gene_therapy,Gene Therapy,science,2020,12,crispr,Inherited disease corrected in the patient rather than managed.
+autonomous_vehicles,Autonomous Vehicles,industry,2022,18,machine_learning electric_vehicles,Driving as a solved problem; a large fraction of employment is not.
+vertical_farming,Vertical Farming,industry,2025,12,green_revolution,Food grown in stacked and controlled environments near the people eating it.
+carbon_capture,Carbon Capture,industry,2025,18,climate_treaties petrochemicals,Emissions removed after the fact at industrial scale.
+desalination_at_scale,Desalination at Scale,industry,2025,12,renewable_power,Fresh water manufactured; rainfall stops setting the limit on settlement.
+autonomous_weapons,Autonomous Weapons,military,2025,18,combat_drones machine_learning,Machines that select their own targets.
+directed_energy_weapons,Directed-Energy Weapons,military,2025,18,lasers grid_scale_storage,Defence at the speed of light and at the cost of electricity.
+synthetic_biology,Synthetic Biology,science,2025,12,crispr human_genome,Organisms designed from parts rather than modified from existing ones.
+swarm_warfare,Swarm Warfare,military,2028,12,autonomous_weapons,Numbers as a weapon; cheap units that coordinate without a commander.
+ai_governance,AI Governance,society,2028,12,machine_learning,Rules for systems whose behaviour their own builders cannot fully predict.
+hydrogen_economy,The Hydrogen Economy,industry,2030,18,grid_scale_storage,A storable fuel for the industries electricity cannot reach.
+ai_command_and_control,AI Command and Control,military,2030,18,machine_learning network_centric_warfare,Decision cycles faster than a human staff can follow.
+universal_basic_income,Universal Basic Income,society,2030,12,welfare_state advanced_robotics,Income detached from employment because employment has detached from output.
+brain_computer_interface,Brain-Computer Interface,science,2030,18,machine_learning medical_imaging,A direct channel between nervous system and machine.
+orbital_manufacturing,Orbital Manufacturing,industry,2035,24,reusable_launch,Production in vacuum and microgravity; things that cannot be made on Earth.
+fusion_power,Fusion Power,industry,2035,36,civil_nuclear_scaling high_temperature_superconductors,Net energy from fusion — the problem that was always thirty years away.
+longevity_policy,Longevity Policy,society,2035,12,gene_therapy,Societies arranging themselves around lifespans nobody planned for.
+room_temperature_superconductors,Room-Temperature Superconductors,science,2035,24,high_temperature_superconductors nanotechnology,Zero resistance without cooling; the grid the motor and the magnet all change.
+crewed_mars_mission,Crewed Mars Mission,science,2035,36,reusable_launch orbital_manufacturing,People on another planet with no prospect of quick return.
+artificial_general_intelligence,Artificial General Intelligence,science,2040,36,machine_learning quantum_computing,A system that is competent at whatever it is pointed at.
