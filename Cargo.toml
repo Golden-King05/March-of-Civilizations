@@ -42,7 +42,7 @@ wgpu = "29"
 winit = "0.30"
 egui = "0.35"
 egui-wgpu = "0.35"
-egui-winit = { version = "0.35", default-features = false }
+egui-winit = { version = "0.35", default-features = false, features = ["clipboard"] }
 
 # Release profile tuned for a simulation-heavy PC game: one codegen unit and
 # fat LTO buy a large win in the tight per-tick loops, at the cost of build time.

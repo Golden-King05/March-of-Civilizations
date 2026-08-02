@@ -70,6 +70,7 @@ pub struct App {
     dialog: Dialog,
     sidebar: Sidebar,
     tech_screen: ui::tech::TechScreen,
+    console: ui::console::Console,
     /// Camera used by the menu screens, before a session exists.
     menu_camera: Camera2d,
     input: MapInput,
@@ -97,6 +98,7 @@ impl App {
             dialog: Dialog::None,
             sidebar: Sidebar::default(),
             tech_screen: ui::tech::TechScreen::default(),
+            console: ui::console::Console::default(),
             menu_camera: Camera2d::new(moc_geo::Bounds::EMPTY, 1, 1),
             input: MapInput::default(),
             status: None,
@@ -114,6 +116,18 @@ impl App {
             self.tech_screen.open = false;
         } else if let Some(session) = &self.session {
             self.tech_screen.open_for(&session.state);
+        }
+    }
+
+    /// Opens or closes the debug console.
+    ///
+    /// Called directly from the raw keyboard event rather than through
+    /// [`App::handle_shortcut`], so the toggle key still closes the console
+    /// even while its own input field holds keyboard focus — the alternative
+    /// is a console a player can open but not close with the same key.
+    fn toggle_console(&mut self) {
+        if matches!(self.screen, Screen::InGame) {
+            self.console.toggle();
         }
     }
 
@@ -271,6 +285,16 @@ impl App {
                 }
             }
             Action::ToggleTechScreen => self.toggle_tech_screen(),
+            Action::RunConsoleCommand(line) => {
+                if let Some(session) = &mut self.session {
+                    ui::console::run(&mut self.console, session, &line);
+                    // A command can change what the province selector wants
+                    // highlighted or what map mode was showing; simplest to
+                    // always ask for a recolour rather than track which
+                    // commands need one.
+                    session.mark_province_colors_dirty();
+                }
+            }
             Action::ClearSelection => {
                 if let Some(session) = &mut self.session {
                     session.clear_selection();
@@ -313,7 +337,16 @@ impl App {
             // it stands this frame, after any panning has been applied.
             if let Some(cursor) = self.input.take_click() {
                 let world = session.camera.screen_to_world(cursor);
-                session.select_at(world);
+                if self.console.province_selector {
+                    // The debug console's province selector wants a click to
+                    // toggle membership in its own set, not open the sidebar.
+                    if let Some(id) = session.province_at(world) {
+                        self.console.toggle_province(id);
+                        session.mark_province_colors_dirty();
+                    }
+                } else {
+                    session.select_at(world);
+                }
             }
         }
 
@@ -327,6 +360,7 @@ impl App {
         let mut dialog = std::mem::take(&mut self.dialog);
         let mut sidebar = std::mem::take(&mut self.sidebar);
         let mut tech_screen = std::mem::take(&mut self.tech_screen);
+        let mut console = std::mem::take(&mut self.console);
         let status = active_status(&self.status).map(str::to_owned);
 
         let output = context.run_ui(raw_input, |root| match &mut screen {
@@ -343,6 +377,7 @@ impl App {
                         &mut dialog,
                         &mut sidebar,
                         &mut tech_screen,
+                        &mut console,
                         status.as_deref(),
                         &mut actions,
                     );
@@ -354,6 +389,7 @@ impl App {
         self.dialog = dialog;
         self.sidebar = sidebar;
         self.tech_screen = tech_screen;
+        self.console = console;
         ui.winit
             .handle_platform_output(window, output.platform_output);
 
@@ -371,7 +407,11 @@ impl App {
                 session.sync_map_colors(map);
             }
             if let Some(provinces) = renderer.provinces_mut() {
-                session.sync_province_colors(provinces);
+                let highlight = self
+                    .console
+                    .province_selector
+                    .then_some(self.console.selected_set());
+                session.sync_province_colors(provinces, highlight);
             }
         }
 
@@ -581,11 +621,17 @@ impl ApplicationHandler for App {
             }
             WindowEvent::Focused(false) => self.input.release_all(),
             WindowEvent::KeyboardInput { event, .. } => {
-                if !ui_has_keyboard
-                    && event.state.is_pressed()
+                if event.state.is_pressed()
                     && let PhysicalKey::Code(code) = event.physical_key
                 {
-                    self.handle_shortcut(code);
+                    if code == KeyCode::Backquote {
+                        // Bypasses the `ui_has_keyboard` gate below on
+                        // purpose: this is what closes the console again
+                        // while its own input field holds focus.
+                        self.toggle_console();
+                    } else if !ui_has_keyboard {
+                        self.handle_shortcut(code);
+                    }
                 }
             }
             WindowEvent::RedrawRequested => {

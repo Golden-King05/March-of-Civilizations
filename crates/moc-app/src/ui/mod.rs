@@ -5,6 +5,7 @@
 //! carries out. That keeps state transitions in one place instead of scattered
 //! through button handlers, and lets the screens be reasoned about on their own.
 
+pub mod console;
 pub mod hud;
 pub mod menus;
 pub mod tech;
@@ -46,6 +47,8 @@ pub enum Action {
     ClearSelection,
     /// Show or hide the technology screen.
     ToggleTechScreen,
+    /// Run one line of debug console input.
+    RunConsoleCommand(String),
     Quit,
 }
 

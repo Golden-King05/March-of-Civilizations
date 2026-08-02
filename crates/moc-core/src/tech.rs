@@ -436,6 +436,15 @@ impl TechTree {
         set
     }
 
+    /// Every technology in the tree, regardless of year.
+    ///
+    /// What a debug "give this nation everything" command wants — no scenario
+    /// grants this by the normal path, since [`TechTree::researched_by`] is
+    /// always bounded by a real year.
+    pub fn all(&self) -> TechSet {
+        self.technologies.iter().map(|t| t.id).collect()
+    }
+
     /// Whether every prerequisite of a technology is in a set.
     pub fn prerequisites_met(&self, id: TechId, researched: &TechSet) -> bool {
         self.get(id).is_some_and(|technology| {
@@ -1019,6 +1028,24 @@ rifle,Rifling,military,1840,12,steam,A spun bullet flies true.
         );
         let message = TechTree::read(&path).unwrap_err().to_string();
         assert!(message.contains("line 2"), "got `{message}`");
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn all_holds_the_entire_tree_regardless_of_year() {
+        let directory = temp_dir("all");
+        let path = write(&directory, "technologies.csv", SAMPLE);
+        let tree = TechTree::read(&path).unwrap();
+
+        let everything = tree.all();
+        assert_eq!(everything.len(), tree.len());
+        for technology in tree.technologies() {
+            assert!(everything.contains(technology.id));
+        }
+        // Unlike `researched_by`, nothing about the year matters — even a
+        // technology dated after every scenario's start is included.
+        assert_eq!(everything, tree.researched_by(i32::MAX));
+
         std::fs::remove_dir_all(&directory).unwrap();
     }
 

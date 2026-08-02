@@ -55,6 +55,7 @@ tessellate at startup.
 | `Home` | Zoom out to the whole world |
 | Left click | Select the province under the cursor, opening its sidebar |
 | `T` | Technology screen |
+| `` ` `` | Debug console |
 | `Esc` | Menu |
 
 ## Technology
@@ -372,6 +373,28 @@ and which a test pins.
 Nothing has an **effect** yet. A researched technology changes no number
 anywhere; the system exists, runs, saves and displays, and the effects hang off
 it later.
+
+## The debug console
+
+The `` ` `` key opens a command line over the world view, for testing and
+content work rather than for a player. It answers to the toggle key even while
+its own input field has focus, so it can always be closed the same way it was
+opened.
+
+| Command | Effect |
+| --- | --- |
+| `alltech` | Completes the player's own nation's technology tree instantly |
+| `alltech <tag>` | The same, for a named nation — `alltech USA` |
+| `provinceselector` | Toggles a tool for picking provinces off the map |
+| `help` | Lists the commands |
+
+The province selector is independent of the console panel itself: closing the
+console with another press of `` ` `` leaves the tool running, so the map is
+unobstructed while picking. Clicking a province adds it to the selection,
+shown in blue over a dimmed map regardless of the current map mode; clicking
+it again removes it. A bar at the bottom of the screen tracks how many are
+selected and copies them — as a comma-separated list of province ids, in the
+order they were clicked — to the system clipboard.
 
 ## Map data
 

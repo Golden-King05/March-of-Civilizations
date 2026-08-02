@@ -51,12 +51,19 @@ pub enum Dialog {
 }
 
 /// Draws the whole in-game overlay.
+///
+/// A thin dispatcher over each panel's own state, one parameter apiece rather
+/// than a bundling struct — there is no shared behaviour between them for a
+/// struct to earn its keep, so `too_many_arguments` is allowed rather than
+/// worked around.
+#[allow(clippy::too_many_arguments)]
 pub fn draw(
     ui: &mut egui::Ui,
     session: &GameSession,
     dialog: &mut Dialog,
     sidebar: &mut Sidebar,
     tech_screen: &mut super::tech::TechScreen,
+    console: &mut super::console::Console,
     status: Option<&str>,
     actions: &mut Vec<Action>,
 ) {
@@ -65,6 +72,10 @@ pub fn draw(
     let ctx = ui.ctx().clone();
 
     top_bar(ui, session, dialog, actions);
+    // Before the sidebar and the tech screen: both of those are side panels
+    // or a central panel too, and a `CentralPanel` — which the tech screen
+    // is — must always be the last one added.
+    super::console::draw(ui, console, actions);
     if let Some(details) = session.selection_details() {
         province_sidebar(ui, sidebar, &details, actions);
     } else {

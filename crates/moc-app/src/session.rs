@@ -1,5 +1,6 @@
 //! A game in progress: simulation state, the loaded world and the view onto it.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use moc_core::{Color, CountryTag, GameState, ScenarioId, StartingLevels, TechTree};
@@ -7,6 +8,14 @@ use moc_map::{ProvinceId, Totals};
 use moc_render::{Camera2d, MapRenderer, ProvinceLayer};
 
 use crate::world::WorldMap;
+
+/// Fill for a province the debug console's province selector has picked.
+const TOOL_SELECTED: Color = Color([70, 140, 235]);
+
+/// Fill for everything else while that tool is active. Dim enough that the
+/// picked provinces still stand out, present enough to read as "a tool is
+/// active" rather than a rendering bug.
+const TOOL_NEUTRAL: Color = Color([54, 60, 70]);
 
 /// How the map colours its land.
 ///
@@ -174,18 +183,37 @@ impl GameSession {
         }
     }
 
-    /// Resolves a click on the map to a province.
+    /// The province at a world position, if any, without changing the current
+    /// selection.
     ///
     /// The lookup goes through the province raster, which makes it a single
-    /// array read rather than a search through geometry.
-    pub fn select_at(&mut self, world: glam::Vec2) -> Option<ProvinceId> {
+    /// array read rather than a search through geometry. What [`Self::select_at`]
+    /// resolves through, and what a tool wanting a click to mean something
+    /// other than "open the sidebar" — the debug console's province
+    /// selector, so far — uses directly.
+    pub fn province_at(&self, world: glam::Vec2) -> Option<ProvinceId> {
         let provinces = self.world.provinces.as_ref()?;
-        let picked = provinces.raster.at_world(world.x, world.y);
+        provinces.raster.at_world(world.x, world.y)
+    }
+
+    /// Resolves a click on the map to a province and makes it the selection.
+    pub fn select_at(&mut self, world: glam::Vec2) -> Option<ProvinceId> {
+        let picked = self.province_at(world);
         if picked != self.selected {
             self.selected = picked;
             self.province_colors_dirty = true;
         }
         picked
+    }
+
+    /// Marks the province overlay for recolouring on the next frame.
+    ///
+    /// For a caller that changes what should be highlighted without going
+    /// through this session's own state, the same way selecting a province or
+    /// switching map mode already does internally. The debug console's
+    /// province selector is the one example today.
+    pub fn mark_province_colors_dirty(&mut self) {
+        self.province_colors_dirty = true;
     }
 
     /// A province's name, honouring any rename the player has made.
@@ -301,9 +329,20 @@ impl GameSession {
     }
 
     /// Pushes the current colours to the province overlay if anything changed.
-    pub fn sync_province_colors(&mut self, layer: &mut ProvinceLayer) {
-        layer.set_visible(self.map_mode.uses_overlay());
-        if !self.province_colors_dirty || !self.map_mode.uses_overlay() {
+    ///
+    /// `highlight`, when set, completely overrides the map mode's colouring:
+    /// every province in the set is drawn in the tool's highlight colour and
+    /// everything else is dimmed, which is what the debug console's province
+    /// selector uses to show its picks regardless of which map mode happens
+    /// to be active underneath it.
+    pub fn sync_province_colors(
+        &mut self,
+        layer: &mut ProvinceLayer,
+        highlight: Option<&BTreeSet<ProvinceId>>,
+    ) {
+        let visible = self.map_mode.uses_overlay() || highlight.is_some();
+        layer.set_visible(visible);
+        if !self.province_colors_dirty || !visible {
             return;
         }
         self.province_colors_dirty = false;
@@ -313,28 +352,34 @@ impl GameSession {
         let hierarchy = &provinces.hierarchy;
 
         for province in hierarchy.provinces() {
-            // Every tier is a grouping of provinces, so a map mode is just a
-            // choice of which grouping supplies the colour.
-            let key = match self.map_mode {
-                MapMode::Province => province.id.0,
-                MapMode::State => u32::from(province.state.0) ^ 0x5bf0_3635,
-                MapMode::Region => {
-                    hierarchy
-                        .region_of_province(province.id)
-                        .map_or(0, |region| u32::from(region.0))
-                        ^ 0x1b87_3593
+            let color = if let Some(picked) = highlight {
+                if picked.contains(&province.id) {
+                    TOOL_SELECTED
+                } else {
+                    TOOL_NEUTRAL
                 }
-                MapMode::Continent => {
-                    hierarchy
-                        .continent_of_province(province.id)
-                        .map_or(0, |continent| continent as u32)
-                        ^ 0x27d4_eb2f
-                }
-                _ => 0,
-            };
-            let color = if Some(province.id) == self.selected {
+            } else if Some(province.id) == self.selected {
                 Color([255, 244, 214])
             } else {
+                // Every tier is a grouping of provinces, so a map mode is
+                // just a choice of which grouping supplies the colour.
+                let key = match self.map_mode {
+                    MapMode::Province => province.id.0,
+                    MapMode::State => u32::from(province.state.0) ^ 0x5bf0_3635,
+                    MapMode::Region => {
+                        hierarchy
+                            .region_of_province(province.id)
+                            .map_or(0, |region| u32::from(region.0))
+                            ^ 0x1b87_3593
+                    }
+                    MapMode::Continent => {
+                        hierarchy
+                            .continent_of_province(province.id)
+                            .map_or(0, |continent| continent as u32)
+                            ^ 0x27d4_eb2f
+                    }
+                    _ => 0,
+                };
                 color_from_key(key)
             };
             layer.set_province_color(province.id.index(), color);
