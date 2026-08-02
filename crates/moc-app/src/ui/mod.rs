@@ -27,6 +27,9 @@ pub enum Action {
     StartGame {
         scenario: ScenarioId,
         player: Option<CountryTag>,
+        /// Set from the new game screen's options. `true` means the campaign
+        /// runs past the scenario's own end date instead of stopping there.
+        disable_end_date: bool,
     },
     LoadSave(PathBuf),
     DeleteSave(PathBuf),

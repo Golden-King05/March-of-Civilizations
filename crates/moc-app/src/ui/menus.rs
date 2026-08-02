@@ -67,6 +67,10 @@ pub struct NewGameScreen {
     pub player: Option<CountryTag>,
     /// Filter text for the country list.
     pub search: String,
+    /// Whether the options popup is open.
+    pub options_open: bool,
+    /// Let the campaign run past the scenario's own end date.
+    pub disable_end_date: bool,
 }
 
 /// Draws the new game screen.
@@ -93,6 +97,12 @@ pub fn new_game(
                 {
                     actions.push(Action::ShowMainMenu);
                 }
+                if ui
+                    .add_sized([140.0, 40.0], egui::Button::new("Options"))
+                    .clicked()
+                {
+                    screen.options_open = !screen.options_open;
+                }
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     // The world must be tessellated before a campaign can
@@ -108,6 +118,7 @@ pub fn new_game(
                         actions.push(Action::StartGame {
                             scenario: screen.scenario,
                             player: screen.player,
+                            disable_end_date: screen.disable_end_date,
                         });
                     }
                     if !ready {
@@ -116,6 +127,8 @@ pub fn new_game(
                 });
             });
         });
+
+    options_popup(ui.ctx(), screen);
 
     egui::CentralPanel::default()
         .frame(
@@ -132,6 +145,40 @@ pub fn new_game(
                 country_column(&mut columns[1], screen, loader);
             });
         });
+}
+
+/// The new game screen's options popup, opened from the footer's "Options"
+/// button.
+///
+/// A floating window rather than a third column: everything in it applies
+/// equally regardless of which scenario or nation is picked, so it does not
+/// belong to either of the two columns those choices already live in.
+fn options_popup(ctx: &egui::Context, screen: &mut NewGameScreen) {
+    if !screen.options_open {
+        return;
+    }
+
+    let mut open = true;
+    egui::Window::new("Options")
+        .open(&mut open)
+        .collapsible(false)
+        .resizable(false)
+        .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+        .show(ctx, |ui| {
+            ui.set_min_width(340.0);
+            ui.checkbox(&mut screen.disable_end_date, "Disable end date");
+            ui.label(
+                egui::RichText::new(
+                    "The campaign keeps running past the scenario's own end date instead \
+                     of stopping there.",
+                )
+                .size(13.0)
+                .color(theme::TEXT_DIM),
+            );
+        });
+    if !open {
+        screen.options_open = false;
+    }
 }
 
 fn scenario_column(ui: &mut egui::Ui, screen: &mut NewGameScreen) {

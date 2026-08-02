@@ -223,7 +223,11 @@ impl App {
                 self.show_load_game(from_game);
             }
 
-            Action::StartGame { scenario, player } => {
+            Action::StartGame {
+                scenario,
+                player,
+                disable_end_date,
+            } => {
                 let Some(world) = self.loader.ready().cloned() else {
                     self.set_status("The world map is still loading.");
                     return;
@@ -231,6 +235,7 @@ impl App {
                 let session = GameSession::start(
                     scenario,
                     player,
+                    disable_end_date,
                     world,
                     Arc::clone(&self.tech),
                     &self.tech_levels,

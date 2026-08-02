@@ -8,9 +8,10 @@ The simulation itself is not written yet.
 ## Current state
 
 - **Two start scenarios.** *The Grand Campaign* opens on 1 January 1836; *Modern
-  Day* opens on 1 January 2016.
-- **Menu screens.** Main menu, new game (scenario and nation selection), and a
-  save browser with per-save metadata and delete confirmation.
+  Day* opens on 1 January 2016. Each has an end date that stops the clock, and
+  an option on the new game screen to switch that off and keep playing.
+- **Menu screens.** Main menu, new game (scenario, nation and an options
+  popup), and a save browser with per-save metadata and delete confirmation.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508
@@ -446,10 +447,11 @@ The framework is deliberately hollow. The obvious next pieces:
 - **Technology effects.** The tree runs, seeds, saves and displays, but a
   researched technology changes no number anywhere yet. Effects, research
   speed and letting the player choose a target are the next three pieces.
-- **The grand campaign's length.** It ends in 1936, so a little over half the
-  tree is out of reach in the scenario the tree was built around. Extending the
-  end date is a one-line change but a real design decision, so it is left
-  alone here.
+- **The grand campaign's length.** It still ends in 1936 by default, so a
+  little over half the tree is out of reach unless the player switches off the
+  end date at the new game screen. Whether 1936 is the right default is a real
+  design decision and is left alone here; the toggle just means it no longer
+  has to be the final word.
 - **Historical setup data.** 1836 has population, names and technology. Which
   countries even exist in 1836 is the next question the grand campaign has to
   answer, and the map currently answers it with the countries of today.

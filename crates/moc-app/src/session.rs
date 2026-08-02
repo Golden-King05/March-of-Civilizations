@@ -91,6 +91,7 @@ impl GameSession {
     pub fn start(
         scenario: ScenarioId,
         player: Option<CountryTag>,
+        disable_end_date: bool,
         world: Arc<WorldMap>,
         tech: Arc<TechTree>,
         levels: &StartingLevels,
@@ -100,6 +101,7 @@ impl GameSession {
         world.seed(&mut state);
         state.seed_technology(&tech, levels);
         state.player = player;
+        state.end_date_disabled = disable_end_date;
 
         let mut session = Self::new(state, world, tech, viewport);
         // Open on the player's country when there is one, otherwise the world.

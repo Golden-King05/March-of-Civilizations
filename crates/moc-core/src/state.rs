@@ -28,6 +28,11 @@ pub struct GameState {
     pub clock: Clock,
     /// The country the player controls. `None` is an observer game.
     pub player: Option<CountryTag>,
+    /// Set at the new game screen. `false` — the default, and what every
+    /// existing save has — means the scenario's own end date applies as
+    /// normal; `true` means the campaign runs indefinitely.
+    #[serde(default)]
+    pub end_date_disabled: bool,
     pub countries: BTreeMap<CountryTag, Country>,
     /// Days simulated since the scenario start. Redundant with `date`, but
     /// stored so the save browser can show play length without doing calendar
@@ -72,6 +77,7 @@ impl GameState {
             date: scenario.start_date(),
             clock: Clock::new(),
             player: None,
+            end_date_disabled: false,
             countries: BTreeMap::new(),
             days_elapsed: 0,
             province_names: BTreeMap::new(),
@@ -93,13 +99,23 @@ impl GameState {
     }
 
     /// The last day this scenario runs to.
+    ///
+    /// Returned regardless of [`GameState::end_date_disabled`] — it is still
+    /// the scenario's own definition of where the story ends, and the save
+    /// browser and campaign summary want that even for a campaign playing past
+    /// it. [`GameState::is_finished`] is what actually enforces it.
     pub fn end_date(&self) -> Date {
         self.scenario.definition().end_date()
     }
 
     /// Whether the campaign has run past its end date.
+    ///
+    /// Always `false` when [`GameState::end_date_disabled`] is set, which is
+    /// the entire effect of that flag: nothing else in this file treats the
+    /// end date as special, so leaving it unenforced here is enough to let a
+    /// campaign run forever.
     pub fn is_finished(&self) -> bool {
-        self.date >= self.end_date()
+        !self.end_date_disabled && self.date >= self.end_date()
     }
 
     /// The player's name for a province, if they have renamed it.
@@ -280,6 +296,66 @@ mod tests {
         state.clock.set_speed(Speed::Speed5);
         assert_eq!(state.update(10.0, &TechTree::default()), 0);
         assert_eq!(state.date, state.end_date());
+    }
+
+    #[test]
+    fn disabling_the_end_date_lets_the_campaign_run_past_it() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.end_date_disabled = true;
+        state.date = state.end_date().add_days(-1);
+        state.clock.set_speed(Speed::Speed5);
+
+        state.update(10.0, &TechTree::default());
+        assert!(
+            state.date > state.end_date(),
+            "the campaign should have run straight past its end date"
+        );
+        assert!(!state.is_finished());
+        assert!(
+            !state.clock.is_paused(),
+            "nothing should auto-pause a campaign with no enforced end"
+        );
+
+        // And it keeps going indefinitely, not just one tick past the line.
+        // Driven a frame at a time because a single `update` call is itself
+        // capped at `MAX_DAYS_PER_FRAME`; the point being tested is that
+        // nothing about the end date stops repeated frames from accumulating.
+        run_days(&mut state, &TechTree::default(), 3000);
+        assert!(state.date > state.end_date().add_days(3000));
+        assert!(!state.is_finished());
+    }
+
+    #[test]
+    fn end_date_still_reports_the_scenarios_own_date_when_disabled() {
+        // The flag turns off enforcement, not the underlying fact. The save
+        // browser and campaign summary still want to know where the story was
+        // originally meant to end.
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        let original_end = state.end_date();
+        state.end_date_disabled = true;
+        assert_eq!(state.end_date(), original_end);
+    }
+
+    #[test]
+    fn the_end_date_toggle_survives_a_save() {
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state.end_date_disabled = true;
+        let bytes = crate::save::encode("No End", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert!(restored.end_date_disabled);
+    }
+
+    #[test]
+    fn saves_written_before_the_toggle_existed_default_to_enforced() {
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        let mut json: serde_json::Value =
+            serde_json::from_str(&serde_json::to_string(&state).unwrap()).unwrap();
+        json.as_object_mut().unwrap().remove("end_date_disabled");
+        let restored: GameState = serde_json::from_value(json).unwrap();
+        assert!(
+            !restored.end_date_disabled,
+            "an old save with no opinion on the toggle must keep the end date enforced"
+        );
     }
 
     #[test]
