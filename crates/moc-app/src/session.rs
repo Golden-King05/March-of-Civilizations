@@ -97,16 +97,27 @@ pub struct GameSession {
 
 impl GameSession {
     /// Starts a new campaign from a scenario.
+    ///
+    /// Eight arguments rather than a config struct: every one of them comes
+    /// from a different, unrelated place (the new game screen's choices, the
+    /// background map loader, the loaded tech tree), so bundling them would
+    /// just be a struct built once at the call site for no reader's benefit.
+    #[allow(clippy::too_many_arguments)]
     pub fn start(
         scenario: ScenarioId,
         player: Option<CountryTag>,
         disable_end_date: bool,
+        enable_disputed_countries: bool,
         world: Arc<WorldMap>,
         tech: Arc<TechTree>,
         levels: &StartingLevels,
         viewport: (u32, u32),
     ) -> Self {
         let mut state = GameState::new(scenario);
+        // Set before seeding: the map folds disputed countries into their
+        // claimants while seeding, so it must already know which way this
+        // campaign wants them.
+        state.disputed_countries_enabled = enable_disputed_countries;
         world.seed(&mut state);
         state.seed_technology(&tech, levels);
         state.player = player;
@@ -402,20 +413,28 @@ impl GameSession {
             | MapMode::Continent => map.reset_feature_colors(),
             MapMode::Political => {
                 let land = map.style().land;
+                let player_country = self.state.player_country();
                 for (index, tag) in self.world.feature_tags.iter().enumerate() {
-                    let color = self
-                        .state
-                        .country(*tag)
-                        .map_or(land, |country| country.color);
+                    // A disputed country not present in `state.countries` was
+                    // folded into its claimant at seeding; its territory reads
+                    // as the claimant's colour rather than empty land.
+                    let country = self.state.country(*tag).or_else(|| {
+                        crate::world::claimant_of(*tag)
+                            .and_then(|claimant| self.state.country(claimant))
+                    });
+                    // Every feature resolving to the player's country is
+                    // lightened, not just the one matching their tag exactly
+                    // — otherwise a disputed territory folded into the
+                    // player's own country would read as a foreign neighbour
+                    // rather than part of the same nation.
+                    let color = match country {
+                        Some(country) if player_country.is_some_and(|p| p.tag == country.tag) => {
+                            lighten(country.color, 0.45)
+                        }
+                        Some(country) => country.color,
+                        None => land,
+                    };
                     map.set_feature_color(index, color);
-                }
-                // The player's own country is lightened so it stands out from
-                // its neighbours without needing a separate highlight pass.
-                if let Some(tag) = self.state.player
-                    && let Some(index) = self.world.feature_of(tag)
-                    && let Some(country) = self.state.country(tag)
-                {
-                    map.set_feature_color(index, lighten(country.color, 0.45));
                 }
             }
         }

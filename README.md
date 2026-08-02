@@ -10,6 +10,9 @@ The simulation itself is not written yet.
 - **Two start scenarios.** *The Grand Campaign* opens on 1 January 1836; *Modern
   Day* opens on 1 January 2016. Each has an end date that stops the clock, and
   an option on the new game screen to switch that off and keep playing.
+  Another option folds Somaliland, Kosovo and Palestine into the country each
+  is claimed by, for players who would rather not deal with them as separate
+  nations.
 - **Menu screens.** Main menu, new game (scenario, nation and an options
   popup), and a save browser with per-save metadata and delete confirmation.
 - **World view.** The whole world as triangulated vector geometry, with
@@ -373,6 +376,24 @@ and which a test pins.
 Nothing has an **effect** yet. A researched technology changes no number
 anywhere; the system exists, runs, saves and displays, and the effects hang off
 it later.
+
+## Disputed countries
+
+The base map carries Somaliland, Kosovo and Palestine as their own countries,
+separate from Somalia, Serbia and Israel — the countries that claim them.
+Whether they start that way is a new game option, on by default.
+
+Turning it off does not touch the map's geometry; the same borders are drawn
+either way. What changes is seeding: the disputed country is skipped entirely,
+its population is folded into its claimant's, and the political map mode
+paints its territory the claimant's colour, lightened along with the rest of
+the player's own country if the claimant is who the player is. A nation the
+option removes cannot be picked at the new game screen either, and choosing
+one before switching the option off returns the screen to observing rather
+than starting a campaign as a country that will not exist.
+
+Nothing about the scenario's own start date changes: 1836 and 2016 both carry
+population and technology figures for all six countries, merged or not.
 
 ## The debug console
 

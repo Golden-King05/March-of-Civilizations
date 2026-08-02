@@ -61,7 +61,7 @@ pub fn main_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>, has_saves: bool) 
 }
 
 /// Transient state of the new game screen.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct NewGameScreen {
     pub scenario: ScenarioId,
     pub player: Option<CountryTag>,
@@ -71,6 +71,24 @@ pub struct NewGameScreen {
     pub options_open: bool,
     /// Let the campaign run past the scenario's own end date.
     pub disable_end_date: bool,
+    /// Start Somaliland, Kosovo and Palestine as their own countries rather
+    /// than folded into Somalia, Serbia and Israel.
+    pub enable_disputed_countries: bool,
+}
+
+impl Default for NewGameScreen {
+    fn default() -> Self {
+        Self {
+            scenario: ScenarioId::default(),
+            player: None,
+            search: String::new(),
+            options_open: false,
+            disable_end_date: false,
+            // On by default: an old feature that already existed on the map
+            // and only this new toggle turns off.
+            enable_disputed_countries: true,
+        }
+    }
 }
 
 /// Draws the new game screen.
@@ -119,6 +137,7 @@ pub fn new_game(
                             scenario: screen.scenario,
                             player: screen.player,
                             disable_end_date: screen.disable_end_date,
+                            enable_disputed_countries: screen.enable_disputed_countries,
                         });
                     }
                     if !ready {
@@ -175,6 +194,27 @@ fn options_popup(ctx: &egui::Context, screen: &mut NewGameScreen) {
                 .size(13.0)
                 .color(theme::TEXT_DIM),
             );
+            ui.add_space(10.0);
+            ui.checkbox(
+                &mut screen.enable_disputed_countries,
+                "Enable disputed countries",
+            );
+            ui.label(
+                egui::RichText::new(
+                    "Somaliland, Kosovo and Palestine start as their own countries. Turning \
+                     this off folds each into the country that claims it — Somalia, Serbia \
+                     and Israel — instead.",
+                )
+                .size(13.0)
+                .color(theme::TEXT_DIM),
+            );
+            // A player already set to one of the three would otherwise start
+            // a campaign as a country that no longer exists.
+            if !screen.enable_disputed_countries
+                && screen.player.is_some_and(crate::world::is_disputed)
+            {
+                screen.player = None;
+            }
         });
     if !open {
         screen.options_open = false;
@@ -291,6 +331,9 @@ fn country_list(ui: &mut egui::Ui, screen: &mut NewGameScreen, world: &Arc<World
             let mut shown = 0usize;
 
             for country in world.playable_countries() {
+                if !screen.enable_disputed_countries && crate::world::is_disputed(country.tag) {
+                    continue;
+                }
                 if !needle.is_empty()
                     && !country.name.to_lowercase().contains(&needle)
                     && !country.tag.as_str().to_lowercase().contains(&needle)
@@ -310,7 +353,8 @@ fn country_list(ui: &mut egui::Ui, screen: &mut NewGameScreen, world: &Arc<World
                 // The scenario's own year, not the present day: picking Prussia
                 // in 1836 should not be annotated with Germany's population in
                 // 2016.
-                let people = world.country_population(year, country.tag);
+                let people =
+                    world.country_population(year, country.tag, screen.enable_disputed_countries);
                 if people > 0 {
                     response.on_hover_text(format!(
                         "Population in {year}: {}",

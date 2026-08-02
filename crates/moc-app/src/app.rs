@@ -241,6 +241,7 @@ impl App {
                 scenario,
                 player,
                 disable_end_date,
+                enable_disputed_countries,
             } => {
                 let Some(world) = self.loader.ready().cloned() else {
                     self.set_status("The world map is still loading.");
@@ -250,6 +251,7 @@ impl App {
                     scenario,
                     player,
                     disable_end_date,
+                    enable_disputed_countries,
                     world,
                     Arc::clone(&self.tech),
                     &self.tech_levels,

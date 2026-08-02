@@ -33,6 +33,17 @@ pub struct GameState {
     /// normal; `true` means the campaign runs indefinitely.
     #[serde(default)]
     pub end_date_disabled: bool,
+    /// Set at the new game screen. `true` — the default, and what every
+    /// existing save has — means Somaliland, Kosovo and Palestine start as
+    /// their own countries; `false` folds each into the country that claims
+    /// it (Somalia, Serbia and Israel respectively) instead.
+    ///
+    /// This only decides how the map is seeded, so it lives here rather than
+    /// only in the map loader: a save must remember which way its own
+    /// campaign started, independent of whatever the new game screen is set
+    /// to when the save is later loaded.
+    #[serde(default = "default_disputed_countries_enabled")]
+    pub disputed_countries_enabled: bool,
     pub countries: BTreeMap<CountryTag, Country>,
     /// Days simulated since the scenario start. Redundant with `date`, but
     /// stored so the save browser can show play length without doing calendar
@@ -78,6 +89,7 @@ impl GameState {
             clock: Clock::new(),
             player: None,
             end_date_disabled: false,
+            disputed_countries_enabled: true,
             countries: BTreeMap::new(),
             days_elapsed: 0,
             province_names: BTreeMap::new(),
@@ -254,6 +266,14 @@ impl GameState {
     }
 }
 
+/// Serde default for [`GameState::disputed_countries_enabled`] — `bool`'s own
+/// default is `false`, but a save written before this field existed started
+/// with disputed countries present, so a missing field must deserialize to
+/// `true` rather than silently merging countries that save never had merged.
+fn default_disputed_countries_enabled() -> bool {
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -355,6 +375,36 @@ mod tests {
         assert!(
             !restored.end_date_disabled,
             "an old save with no opinion on the toggle must keep the end date enforced"
+        );
+    }
+
+    #[test]
+    fn disputed_countries_are_enabled_by_default() {
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        assert!(state.disputed_countries_enabled);
+    }
+
+    #[test]
+    fn the_disputed_countries_toggle_survives_a_save() {
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state.disputed_countries_enabled = false;
+        let bytes = crate::save::encode("Merged", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert!(!restored.disputed_countries_enabled);
+    }
+
+    #[test]
+    fn saves_written_before_the_disputed_toggle_existed_default_to_enabled() {
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        let mut json: serde_json::Value =
+            serde_json::from_str(&serde_json::to_string(&state).unwrap()).unwrap();
+        json.as_object_mut()
+            .unwrap()
+            .remove("disputed_countries_enabled");
+        let restored: GameState = serde_json::from_value(json).unwrap();
+        assert!(
+            restored.disputed_countries_enabled,
+            "an old save with no opinion on the toggle must keep disputed countries as they were"
         );
     }
 

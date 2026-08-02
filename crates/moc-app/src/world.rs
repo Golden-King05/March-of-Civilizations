@@ -37,6 +37,31 @@ pub struct Provinces {
     pub historical_names: HistoricalNames,
 }
 
+/// Countries the base map carries as their own separate features, but which
+/// are also claimed in full by another country, paired with that claimant.
+///
+/// The map geometry itself never changes: Somaliland, Kosovo and Palestine
+/// are always distinct polygons, in every scenario. What changes is whether
+/// [`GameState::disputed_countries_enabled`] is off, in which case each one
+/// is folded into its claimant instead of starting as its own nation.
+const DISPUTED_CLAIMANTS: &[(&str, &str)] = &[("SOL", "SOM"), ("KOS", "SRB"), ("PSX", "ISR")];
+
+/// The claimant a disputed country joins when disputed countries are
+/// disabled, or `None` if the tag is not one of the disputed ones.
+pub fn claimant_of(tag: CountryTag) -> Option<CountryTag> {
+    DISPUTED_CLAIMANTS
+        .iter()
+        .find(|(disputed, _)| *disputed == tag.as_str())
+        .map(|(_, claimant)| CountryTag::new(claimant).expect("claimant tags are valid"))
+}
+
+/// Whether a tag is one the base map carries as a disputed country.
+pub fn is_disputed(tag: CountryTag) -> bool {
+    DISPUTED_CLAIMANTS
+        .iter()
+        .any(|(disputed, _)| *disputed == tag.as_str())
+}
+
 /// The world map, plus the mapping between map features and countries.
 pub struct WorldMap {
     pub geometry: MapGeometry,
@@ -82,8 +107,14 @@ impl WorldMap {
 
         if let (Some(column), Some(provinces)) = (column, self.provinces.as_ref()) {
             state.set_province_populations(column.to_vec());
-            let totals = moc_map::population::country_totals(&provinces.hierarchy, column);
+            let mut totals = moc_map::population::country_totals(&provinces.hierarchy, column);
+            if !state.disputed_countries_enabled {
+                fold_disputed_totals(&mut totals);
+            }
             for country in self.countries.values() {
+                if !state.disputed_countries_enabled && is_disputed(country.tag) {
+                    continue;
+                }
                 let mut country = country.clone();
                 country.population = totals.get(country.tag.as_str()).copied().unwrap_or(0);
                 state.insert_country(country);
@@ -98,6 +129,9 @@ impl WorldMap {
 
         log::warn!("no population figures for {year}; countries start empty");
         for country in self.countries.values() {
+            if !state.disputed_countries_enabled && is_disputed(country.tag) {
+                continue;
+            }
             let mut country = country.clone();
             country.population = 0;
             state.insert_country(country);
@@ -114,13 +148,35 @@ impl WorldMap {
     /// Zero for a year the map has no figures for, which is what lets the new
     /// game screen show 1836 populations on the grand campaign and present-day
     /// ones on the modern scenario without either knowing about the other.
-    pub fn country_population(&self, year: i32, tag: CountryTag) -> u64 {
-        self.provinces
+    ///
+    /// When `disputed_countries_enabled` is false this already folds a
+    /// claimant's disputed territory into its own figure, so the new game
+    /// screen shows the same number the campaign will actually start with.
+    pub fn country_population(
+        &self,
+        year: i32,
+        tag: CountryTag,
+        disputed_countries_enabled: bool,
+    ) -> u64 {
+        let Some(totals) = self
+            .provinces
             .as_ref()
             .and_then(|provinces| provinces.country_population.get(&year))
-            .and_then(|totals| totals.get(tag.as_str()))
-            .copied()
-            .unwrap_or(0)
+        else {
+            return 0;
+        };
+        let own = totals.get(tag.as_str()).copied().unwrap_or(0);
+        if disputed_countries_enabled {
+            return own;
+        }
+        if is_disputed(tag) {
+            return 0;
+        }
+        own + DISPUTED_CLAIMANTS
+            .iter()
+            .filter(|(_, claimant)| *claimant == tag.as_str())
+            .filter_map(|(disputed, _)| totals.get(*disputed))
+            .sum::<u64>()
     }
 
     /// The feature index for a country, for focusing the camera on it.
@@ -210,6 +266,17 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         country_population,
         historical_names,
     })
+}
+
+/// Folds each disputed country's population total into its claimant's, so a
+/// claimant's figure is correct even though its own province hierarchy never
+/// included the disputed country's provinces.
+fn fold_disputed_totals(totals: &mut HashMap<String, u64>) {
+    for (disputed, claimant) in DISPUTED_CLAIMANTS {
+        if let Some(total) = totals.remove(*disputed) {
+            *totals.entry((*claimant).to_owned()).or_insert(0) += total;
+        }
+    }
 }
 
 /// Assigns a unique country tag to every map feature and builds the countries.
@@ -401,6 +468,59 @@ mod tests {
     }
 
     #[test]
+    fn claimant_of_resolves_every_disputed_country() {
+        assert_eq!(
+            claimant_of(CountryTag::new("SOL").unwrap()).map(|t| t.as_str().to_owned()),
+            Some("SOM".to_owned())
+        );
+        assert_eq!(
+            claimant_of(CountryTag::new("KOS").unwrap()).map(|t| t.as_str().to_owned()),
+            Some("SRB".to_owned())
+        );
+        assert_eq!(
+            claimant_of(CountryTag::new("PSX").unwrap()).map(|t| t.as_str().to_owned()),
+            Some("ISR".to_owned())
+        );
+        assert_eq!(claimant_of(CountryTag::new("USA").unwrap()), None);
+    }
+
+    #[test]
+    fn is_disputed_only_flags_the_three_disputed_tags() {
+        assert!(is_disputed(CountryTag::new("SOL").unwrap()));
+        assert!(is_disputed(CountryTag::new("KOS").unwrap()));
+        assert!(is_disputed(CountryTag::new("PSX").unwrap()));
+        assert!(!is_disputed(CountryTag::new("SOM").unwrap()));
+        assert!(!is_disputed(CountryTag::new("USA").unwrap()));
+    }
+
+    #[test]
+    fn folding_totals_adds_each_disputed_figure_onto_its_claimant() {
+        let mut totals: HashMap<String, u64> = HashMap::new();
+        totals.insert("SOM".to_owned(), 15_000_000);
+        totals.insert("SOL".to_owned(), 5_600_000);
+        totals.insert("USA".to_owned(), 321_000_000);
+
+        fold_disputed_totals(&mut totals);
+
+        assert_eq!(totals.get("SOM"), Some(&20_600_000));
+        assert_eq!(totals.get("SOL"), None, "the disputed entry is folded away");
+        assert_eq!(totals.get("USA"), Some(&321_000_000));
+    }
+
+    #[test]
+    fn folding_totals_still_creates_the_claimant_if_it_had_no_figure_of_its_own() {
+        // A claimant with no provinces of its own on this map would otherwise
+        // vanish from the totals entirely instead of inheriting the figure.
+        let mut totals: HashMap<String, u64> = HashMap::new();
+        totals.insert("KOS".to_owned(), 1_800_000);
+
+        fold_disputed_totals(&mut totals);
+
+        assert_eq!(totals.get("SRB"), Some(&1_800_000));
+        assert_eq!(totals.get("KOS"), None);
+    }
+
+    #[test]
     fn falls_back_to_the_name_before_generating_a_code() {
         let (tags, _) = derive_countries(&geometry(vec![feature(None, "Belgium")]));
         assert_eq!(tags[0].as_str(), "BEL");
@@ -465,5 +585,51 @@ mod tests {
             0
         );
         assert_eq!(state.world_population(), 0);
+    }
+
+    #[test]
+    fn disabling_disputed_countries_leaves_them_out_of_the_seeded_state() {
+        let map_geometry = geometry(vec![
+            feature(Some("SOM"), "Somalia"),
+            feature(Some("SOL"), "Somaliland"),
+            feature(Some("USA"), "United States of America"),
+        ]);
+        let (feature_tags, countries) = derive_countries(&map_geometry);
+        let map = WorldMap {
+            geometry: map_geometry,
+            feature_tags,
+            countries,
+            provinces: None,
+        };
+
+        let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
+        state.disputed_countries_enabled = false;
+        map.seed(&mut state);
+
+        assert_eq!(state.countries.len(), 2, "Somaliland should not be seeded");
+        assert!(state.country(CountryTag::new("SOL").unwrap()).is_none());
+        assert!(state.country(CountryTag::new("SOM").unwrap()).is_some());
+    }
+
+    #[test]
+    fn enabling_disputed_countries_seeds_them_as_their_own_nation() {
+        let map_geometry = geometry(vec![
+            feature(Some("SOM"), "Somalia"),
+            feature(Some("SOL"), "Somaliland"),
+        ]);
+        let (feature_tags, countries) = derive_countries(&map_geometry);
+        let map = WorldMap {
+            geometry: map_geometry,
+            feature_tags,
+            countries,
+            provinces: None,
+        };
+
+        let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
+        assert!(state.disputed_countries_enabled, "on by default");
+        map.seed(&mut state);
+
+        assert_eq!(state.countries.len(), 2);
+        assert!(state.country(CountryTag::new("SOL").unwrap()).is_some());
     }
 }

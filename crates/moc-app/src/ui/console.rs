@@ -332,6 +332,7 @@ mod tests {
             ScenarioId::GrandCampaign1836,
             None,
             false,
+            true,
             world,
             Arc::new(tiny_tree()),
             &StartingLevels::default(),
