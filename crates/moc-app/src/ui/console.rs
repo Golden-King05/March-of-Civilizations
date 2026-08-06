@@ -327,7 +327,8 @@ mod tests {
             feature_tags: Vec::new(),
             countries: BTreeMap::new(),
             provinces: None,
-            disputed_internal_borders: std::collections::HashSet::new(),
+            border_twins: std::collections::HashMap::new(),
+            border_owner: Vec::new(),
         });
         GameSession::start(
             ScenarioId::GrandCampaign1836,

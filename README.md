@@ -383,14 +383,28 @@ The base map carries Somaliland, Kosovo and Palestine as their own countries,
 separate from Somalia, Serbia and Israel — the countries that claim them.
 Whether they start that way is a new game option, on by default.
 
-Turning it off does not touch the map's geometry; the same borders are drawn
-either way. What changes is seeding: the disputed country is skipped entirely,
-its population is folded into its claimant's, and the political map mode
-paints its territory the claimant's colour, lightened along with the rest of
-the player's own country if the claimant is who the player is. A nation the
-option removes cannot be picked at the new game screen either, and choosing
-one before switching the option off returns the screen to observing rather
-than starting a campaign as a country that will not exist.
+Turning it off does not touch the map's geometry — the underlying polygons
+are exactly the same either way — but three things about how they are drawn
+change. Seeding skips the disputed country entirely and folds its population
+into its claimant's. The political map mode paints its territory the
+claimant's colour, lightened along with the rest of the player's own country
+if the claimant is who the player is. And the border line between the two is
+no longer drawn, so the merged territory reads as one country rather than two
+identically-coloured ones glued together. A nation the option removes cannot
+be picked at the new game screen either, and choosing one before switching
+the option off returns the screen to observing rather than starting a
+campaign as a country that will not exist.
+
+The border-hiding is not special-cased to these three countries by name. At
+load, every pair of adjacent map features has its shared edge — if it has one
+— found from the geometry alone, independent of who owns anything. Whether a
+found edge is actually hidden is decided separately, from which country each
+side currently belongs to: today that is only ever true for a disputed
+country and its claimant, because merging is the only thing in the game that
+lets two map features end up under one owner. If a future mechanic — conquest,
+a unification event — lets any other pair of countries merge, the same border
+logic already knows what to do with it; it only needs to learn who now owns
+what, not to be taught how to draw the seam.
 
 Nothing about the scenario's own start date changes: 1836 and 2016 both carry
 population and technology figures for all six countries, merged or not.

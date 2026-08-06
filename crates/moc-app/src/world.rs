@@ -62,48 +62,67 @@ pub fn is_disputed(tag: CountryTag) -> bool {
         .any(|(disputed, _)| *disputed == tag.as_str())
 }
 
-/// Finds, for each disputed country, the border segments it shares with its
-/// claimant — the internal seam that should stop reading as a border once
-/// the two are merged into one country.
+/// The country a tag's territory is attributed to right now: itself, unless
+/// it is a disputed country folded into a claimant.
+///
+/// This is the one place that decides what "the same country" means for
+/// border-hiding, so anything that later becomes able to change who owns
+/// what — conquest, a unification event — only has to teach it a new case
+/// rather than touch the border logic itself.
+fn effective_owner(tag: CountryTag, disputed_countries_enabled: bool) -> CountryTag {
+    if disputed_countries_enabled {
+        tag
+    } else {
+        claimant_of(tag).unwrap_or(tag)
+    }
+}
+
+/// For every border segment, the segment on a *different* feature that
+/// traces the exact same edge, plus which feature each segment belongs to.
+///
+/// This is not specific to disputed countries: it is the shared boundary
+/// between every pair of adjacent features on the whole map, found once from
+/// the geometry alone. Two adjacent features sharing an edge with no twin —
+/// a coastline, or a border facing a feature dropped during tessellation —
+/// simply have no entry, so nothing about them is ever touched. Whether a
+/// found twin is actually hidden is a separate, later decision based on who
+/// currently owns each side (see [`effective_owner`]), so this general
+/// geometric match works for any pair of countries that end up under one
+/// owner, not only the three the game merges today.
 ///
 /// Matched by exact endpoint equality rather than a distance threshold: the
-/// source data gives adjacent countries the same literal boundary
+/// source data gives adjacent features the same literal boundary
 /// coordinates, so the same projection applied to the same input produces
-/// bit-identical floats on both sides of a shared edge. A coastline has no
-/// such twin and is correctly left alone — only an edge actually shared with
-/// the claimant is hidden, not the disputed country's whole outline.
-fn disputed_internal_borders(geometry: &MapGeometry, feature_tags: &[CountryTag]) -> HashSet<u32> {
-    let mut hidden = HashSet::new();
-
-    for (disputed, claimant) in DISPUTED_CLAIMANTS {
-        let disputed_tag = CountryTag::new(disputed).expect("disputed tags are valid");
-        let claimant_tag = CountryTag::new(claimant).expect("claimant tags are valid");
-        let Some(disputed_index) = feature_tags.iter().position(|&t| t == disputed_tag) else {
-            continue;
-        };
-        let Some(claimant_index) = feature_tags.iter().position(|&t| t == claimant_tag) else {
-            continue;
-        };
-
-        let claimant_range = geometry.features[claimant_index].border_range.clone();
-        let mut claimant_edges: HashMap<[u32; 4], u32> = HashMap::new();
-        for i in claimant_range {
-            let segment = geometry.borders[i as usize];
-            claimant_edges.insert(edge_key(segment.start, segment.end), i);
+/// bit-identical floats on both sides of a shared edge.
+fn border_twins(geometry: &MapGeometry) -> (HashMap<u32, u32>, Vec<u32>) {
+    let mut owner = vec![0u32; geometry.borders.len()];
+    for (feature_index, feature) in geometry.features.iter().enumerate() {
+        for i in feature.border_range.clone() {
+            owner[i as usize] = feature_index as u32;
         }
+    }
 
-        let disputed_range = geometry.features[disputed_index].border_range.clone();
-        for i in disputed_range {
-            let segment = geometry.borders[i as usize];
-            if let Some(&claimant_edge) = claimant_edges.get(&edge_key(segment.start, segment.end))
-            {
-                hidden.insert(i);
-                hidden.insert(claimant_edge);
+    let mut first_seen: HashMap<[u32; 4], u32> = HashMap::with_capacity(geometry.borders.len());
+    let mut twins = HashMap::new();
+    for (index, segment) in geometry.borders.iter().enumerate() {
+        let index = index as u32;
+        let key = edge_key(segment.start, segment.end);
+        match first_seen.get(&key) {
+            Some(&other) if owner[other as usize] != owner[index as usize] => {
+                twins.insert(index, other);
+                twins.insert(other, index);
+            }
+            // Either the first segment on this edge, or a second one from
+            // the *same* feature — a ring should never revisit its own edge,
+            // but if source data ever did, treating it as a shared border
+            // would be wrong, so it is simply left alone.
+            _ => {
+                first_seen.insert(key, index);
             }
         }
     }
 
-    hidden
+    (twins, owner)
 }
 
 /// A hashable key for a segment's endpoints, order-independent so a shared
@@ -128,11 +147,15 @@ pub struct WorldMap {
     /// The province layer. `None` when the map directory has no province
     /// artwork, in which case the game still runs on the base map alone.
     pub provinces: Option<Provinces>,
-    /// Border segments lying exactly on the seam between a disputed country
-    /// and its claimant — indices into `geometry.borders`. Drawn as normal
-    /// while disputed countries are enabled; skipped when they are not, so a
-    /// merged claimant reads as one country rather than two glued together.
-    pub disputed_internal_borders: HashSet<u32>,
+    /// For a border segment, the segment on the neighbouring feature that
+    /// traces the same edge — the shared boundary a merge could hide.
+    /// Geometric fact about the map, computed once at load; it says nothing
+    /// about which of these are actually hidden today, since that depends on
+    /// who currently owns each side (see [`effective_owner`]).
+    pub border_twins: HashMap<u32, u32>,
+    /// The feature each border segment belongs to, parallel to
+    /// `geometry.borders`.
+    pub border_owner: Vec<u32>,
 }
 
 impl WorldMap {
@@ -140,14 +163,33 @@ impl WorldMap {
     pub fn load(assets: &std::path::Path) -> Result<Self, moc_geo::SourceError> {
         let geometry = moc_geo::load_world_map(assets, &Equirectangular)?;
         let (feature_tags, countries) = derive_countries(&geometry);
-        let disputed_internal_borders = disputed_internal_borders(&geometry, &feature_tags);
+        let (border_twins, border_owner) = border_twins(&geometry);
         Ok(Self {
             geometry,
             feature_tags,
             countries,
             provinces: load_provinces(&assets.join(moc_map::MAP_DIRECTORY)),
-            disputed_internal_borders,
+            border_twins,
+            border_owner,
         })
+    }
+
+    /// The border segments that should not be drawn because both sides of
+    /// them currently belong to the same country — the seam a merged
+    /// disputed country leaves behind, found generally rather than by
+    /// checking a fixed list of country pairs.
+    pub fn hidden_borders(&self, disputed_countries_enabled: bool) -> HashSet<u32> {
+        let mut hidden = HashSet::new();
+        for (&segment, &twin) in &self.border_twins {
+            let owner = self.feature_tags[self.border_owner[segment as usize] as usize];
+            let twin_owner = self.feature_tags[self.border_owner[twin as usize] as usize];
+            if effective_owner(owner, disputed_countries_enabled)
+                == effective_owner(twin_owner, disputed_countries_enabled)
+            {
+                hidden.insert(segment);
+            }
+        }
+        hidden
     }
 
     /// Populates a fresh game state with this map's countries and population.
@@ -630,7 +672,8 @@ mod tests {
             ],
             countries: BTreeMap::new(),
             provinces: None,
-            disputed_internal_borders: HashSet::new(),
+            border_twins: HashMap::new(),
+            border_owner: Vec::new(),
         };
         assert_eq!(map.feature_of(CountryTag::new("FRA").unwrap()), Some(1));
         assert_eq!(map.feature_of(CountryTag::new("ZZZ").unwrap()), None);
@@ -648,7 +691,8 @@ mod tests {
             feature_tags,
             countries,
             provinces: None,
-            disputed_internal_borders: HashSet::new(),
+            border_twins: HashMap::new(),
+            border_owner: Vec::new(),
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -682,7 +726,8 @@ mod tests {
             feature_tags,
             countries,
             provinces: None,
-            disputed_internal_borders: HashSet::new(),
+            border_twins: HashMap::new(),
+            border_owner: Vec::new(),
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -706,7 +751,8 @@ mod tests {
             feature_tags,
             countries,
             provinces: None,
-            disputed_internal_borders: HashSet::new(),
+            border_twins: HashMap::new(),
+            border_owner: Vec::new(),
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -742,17 +788,29 @@ mod tests {
         ]
     }
 
+    /// Builds a `WorldMap` around the given features, wired up the same way
+    /// `WorldMap::load` would — geometry, tags and the border-twin tables all
+    /// derived from it — but with no province layer, matching the other
+    /// tests in this module.
+    fn world_map(features: &[moc_geo::Feature]) -> WorldMap {
+        let geometry = moc_geo::tessellate::build(features, &Equirectangular);
+        let (feature_tags, countries) = derive_countries(&geometry);
+        let (border_twins, border_owner) = border_twins(&geometry);
+        WorldMap {
+            geometry,
+            feature_tags,
+            countries,
+            provinces: None,
+            border_twins,
+            border_owner,
+        }
+    }
+
     #[test]
     fn finds_exactly_the_shared_edge_between_a_disputed_country_and_its_claimant() {
-        let features = som_and_sol_features();
-        let geometry = moc_geo::tessellate::build(&features, &Equirectangular);
-        let tags = [
-            CountryTag::new("SOM").unwrap(),
-            CountryTag::new("SOL").unwrap(),
-            CountryTag::new("USA").unwrap(),
-        ];
+        let map = world_map(&som_and_sol_features());
 
-        let hidden = disputed_internal_borders(&geometry, &tags);
+        let hidden = map.hidden_borders(false);
 
         // One copy of the shared edge from each feature's own ring.
         assert_eq!(
@@ -761,7 +819,7 @@ mod tests {
             "expected one segment from each side: {hidden:?}"
         );
         for &index in &hidden {
-            let segment = geometry.borders[index as usize];
+            let segment = map.geometry.borders[index as usize];
             let is_shared_edge = (segment.start == [1.0, 1.0] && segment.end == [0.0, 1.0])
                 || (segment.start == [0.0, 1.0] && segment.end == [1.0, 1.0]);
             assert!(is_shared_edge, "hid the wrong segment: {segment:?}");
@@ -770,34 +828,61 @@ mod tests {
 
     #[test]
     fn leaves_every_coastline_and_unrelated_border_alone() {
-        let features = som_and_sol_features();
-        let geometry = moc_geo::tessellate::build(&features, &Equirectangular);
-        let tags = [
-            CountryTag::new("SOM").unwrap(),
-            CountryTag::new("SOL").unwrap(),
-            CountryTag::new("USA").unwrap(),
-        ];
+        let map = world_map(&som_and_sol_features());
 
-        let hidden = disputed_internal_borders(&geometry, &tags);
+        let hidden = map.hidden_borders(false);
 
         // Somalia has 5 edges, Somaliland 4, the USA square 4: 13 in total,
         // and only the two making up the shared edge should ever be hidden.
-        assert_eq!(geometry.borders.len(), 13);
+        assert_eq!(map.geometry.borders.len(), 13);
         assert_eq!(hidden.len(), 2);
+    }
+
+    #[test]
+    fn nothing_is_hidden_while_disputed_countries_are_enabled() {
+        let map = world_map(&som_and_sol_features());
+        assert!(map.hidden_borders(true).is_empty());
     }
 
     #[test]
     fn does_nothing_when_a_disputed_pair_is_not_on_the_map() {
         // A map with Somaliland but not Somalia — nothing to fold it into, so
         // nothing should be flagged, and this must not panic.
-        let features = vec![square(
+        let map = world_map(&[square(
             "SOL",
             "Somaliland",
             &[[0.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]],
-        )];
-        let geometry = moc_geo::tessellate::build(&features, &Equirectangular);
-        let tags = [CountryTag::new("SOL").unwrap()];
+        )]);
 
-        assert!(disputed_internal_borders(&geometry, &tags).is_empty());
+        assert!(map.hidden_borders(false).is_empty());
+    }
+
+    #[test]
+    fn adjacent_countries_sharing_no_merge_keep_their_border() {
+        // The twin-finding itself is general — it would find this shared edge
+        // between two ordinary countries just as readily as it finds
+        // Somaliland's. What must NOT be general yet is which pairs actually
+        // get merged: there is no mechanic today that lets two arbitrary
+        // countries end up under one owner, so an edge between two countries
+        // neither of which is a recognised disputed territory stays drawn
+        // even with the option off.
+        let features = vec![
+            square(
+                "RUS",
+                "Russia",
+                &[[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [0.0, 1.0]],
+            ),
+            square(
+                "CHN",
+                "China",
+                &[[0.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]],
+            ),
+        ];
+        let map = world_map(&features);
+
+        // The geometry does share an edge, same as Somalia/Somaliland...
+        assert_eq!(map.border_twins.len(), 2);
+        // ...but neither tag is one the game ever merges, so nothing hides.
+        assert!(map.hidden_borders(false).is_empty());
     }
 }

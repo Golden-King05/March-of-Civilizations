@@ -402,7 +402,8 @@ impl GameSession {
         }
     }
 
-    /// Hides the border between a merged disputed country and its claimant,
+    /// Hides the border between any two features that currently belong to
+    /// the same country — the seam a merged disputed country leaves behind —
     /// the one time this campaign needs it.
     ///
     /// The renderer already has the map's full, unfiltered border set from
@@ -414,12 +415,16 @@ impl GameSession {
         }
         self.borders_dirty = false;
 
-        if self.state.disputed_countries_enabled || self.world.disputed_internal_borders.is_empty()
-        {
+        if self.state.disputed_countries_enabled {
             return;
         }
 
-        let hidden = &self.world.disputed_internal_borders;
+        let hidden = self
+            .world
+            .hidden_borders(self.state.disputed_countries_enabled);
+        if hidden.is_empty() {
+            return;
+        }
         let filtered: Vec<_> = self
             .world
             .geometry
