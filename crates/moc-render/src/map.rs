@@ -413,6 +413,32 @@ impl MapRenderer {
         self.style = style;
     }
 
+    /// Replaces the uploaded border segments outright, e.g. to hide the seam
+    /// between a merged disputed country and its claimant.
+    ///
+    /// Border segments are static for the life of a campaign — the merge
+    /// decision is made once at seeding — so this recreates the buffer
+    /// directly rather than carrying a dirty flag and a per-frame write the
+    /// way feature colours do; it only ever runs once per session.
+    pub fn set_borders(&mut self, gpu: &GpuContext, borders: &[moc_geo::BorderSegment]) {
+        let borders: &[moc_geo::BorderSegment] = if borders.is_empty() {
+            &[moc_geo::BorderSegment {
+                start: [0.0, 0.0],
+                end: [0.0, 0.0],
+            }]
+        } else {
+            borders
+        };
+        self.border_buffer = gpu
+            .device
+            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("map borders"),
+                contents: bytemuck::cast_slice(borders),
+                usage: wgpu::BufferUsages::VERTEX,
+            });
+        self.border_count = borders.len() as u32;
+    }
+
     /// The colour used to clear the frame, i.e. the ocean.
     pub fn clear_color(&self) -> wgpu::Color {
         let [r, g, b, a] = to_linear_rgba(self.style.ocean).map(f64::from);

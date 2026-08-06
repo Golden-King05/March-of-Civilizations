@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use moc_core::{Color, CountryTag, GameState, ScenarioId, StartingLevels, TechTree};
 use moc_map::{ProvinceId, Totals};
-use moc_render::{Camera2d, MapRenderer, ProvinceLayer};
+use moc_render::{Camera2d, GpuContext, MapRenderer, ProvinceLayer};
 
 use crate::world::WorldMap;
 
@@ -93,6 +93,10 @@ pub struct GameSession {
     /// synced by different calls, and one flag would let whichever ran first
     /// clear it before the other had looked.
     province_colors_dirty: bool,
+    /// Set once at session creation, then never again: whether disputed
+    /// countries are merged does not change mid-campaign, so the border
+    /// geometry only ever needs pushing to the renderer the first frame.
+    borders_dirty: bool,
 }
 
 impl GameSession {
@@ -163,6 +167,7 @@ impl GameSession {
             selected: None,
             colors_dirty: true,
             province_colors_dirty: true,
+            borders_dirty: true,
         }
     }
 
@@ -395,6 +400,36 @@ impl GameSession {
             };
             layer.set_province_color(province.id.index(), color);
         }
+    }
+
+    /// Hides the border between a merged disputed country and its claimant,
+    /// the one time this campaign needs it.
+    ///
+    /// The renderer already has the map's full, unfiltered border set from
+    /// when the world was loaded, which is exactly right when disputed
+    /// countries are enabled — so there is nothing to push in that case.
+    pub fn sync_borders(&mut self, map: &mut MapRenderer, gpu: &GpuContext) {
+        if !self.borders_dirty {
+            return;
+        }
+        self.borders_dirty = false;
+
+        if self.state.disputed_countries_enabled || self.world.disputed_internal_borders.is_empty()
+        {
+            return;
+        }
+
+        let hidden = &self.world.disputed_internal_borders;
+        let filtered: Vec<_> = self
+            .world
+            .geometry
+            .borders
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| !hidden.contains(&(*index as u32)))
+            .map(|(_, segment)| *segment)
+            .collect();
+        map.set_borders(gpu, &filtered);
     }
 
     /// Pushes the current map colours to the renderer if anything changed.

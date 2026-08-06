@@ -78,6 +78,13 @@ impl Renderer {
         self.map.as_mut()
     }
 
+    /// The map and the GPU context together, for a caller that needs to push
+    /// geometry rather than just per-frame colours — [`MapRenderer::set_borders`]
+    /// takes a device handle that `map_mut` alone cannot provide.
+    pub fn map_mut_and_gpu(&mut self) -> (Option<&mut MapRenderer>, &GpuContext) {
+        (self.map.as_mut(), &self.gpu)
+    }
+
     pub fn resize(&mut self, width: u32, height: u32) {
         self.gpu.resize(width, height);
     }

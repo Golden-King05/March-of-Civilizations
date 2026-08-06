@@ -62,6 +62,62 @@ pub fn is_disputed(tag: CountryTag) -> bool {
         .any(|(disputed, _)| *disputed == tag.as_str())
 }
 
+/// Finds, for each disputed country, the border segments it shares with its
+/// claimant — the internal seam that should stop reading as a border once
+/// the two are merged into one country.
+///
+/// Matched by exact endpoint equality rather than a distance threshold: the
+/// source data gives adjacent countries the same literal boundary
+/// coordinates, so the same projection applied to the same input produces
+/// bit-identical floats on both sides of a shared edge. A coastline has no
+/// such twin and is correctly left alone — only an edge actually shared with
+/// the claimant is hidden, not the disputed country's whole outline.
+fn disputed_internal_borders(geometry: &MapGeometry, feature_tags: &[CountryTag]) -> HashSet<u32> {
+    let mut hidden = HashSet::new();
+
+    for (disputed, claimant) in DISPUTED_CLAIMANTS {
+        let disputed_tag = CountryTag::new(disputed).expect("disputed tags are valid");
+        let claimant_tag = CountryTag::new(claimant).expect("claimant tags are valid");
+        let Some(disputed_index) = feature_tags.iter().position(|&t| t == disputed_tag) else {
+            continue;
+        };
+        let Some(claimant_index) = feature_tags.iter().position(|&t| t == claimant_tag) else {
+            continue;
+        };
+
+        let claimant_range = geometry.features[claimant_index].border_range.clone();
+        let mut claimant_edges: HashMap<[u32; 4], u32> = HashMap::new();
+        for i in claimant_range {
+            let segment = geometry.borders[i as usize];
+            claimant_edges.insert(edge_key(segment.start, segment.end), i);
+        }
+
+        let disputed_range = geometry.features[disputed_index].border_range.clone();
+        for i in disputed_range {
+            let segment = geometry.borders[i as usize];
+            if let Some(&claimant_edge) = claimant_edges.get(&edge_key(segment.start, segment.end))
+            {
+                hidden.insert(i);
+                hidden.insert(claimant_edge);
+            }
+        }
+    }
+
+    hidden
+}
+
+/// A hashable key for a segment's endpoints, order-independent so a shared
+/// edge matches regardless of which direction each polygon's ring winds it.
+fn edge_key(a: [f32; 2], b: [f32; 2]) -> [u32; 4] {
+    let a = [a[0].to_bits(), a[1].to_bits()];
+    let b = [b[0].to_bits(), b[1].to_bits()];
+    if a <= b {
+        [a[0], a[1], b[0], b[1]]
+    } else {
+        [b[0], b[1], a[0], a[1]]
+    }
+}
+
 /// The world map, plus the mapping between map features and countries.
 pub struct WorldMap {
     pub geometry: MapGeometry,
@@ -72,6 +128,11 @@ pub struct WorldMap {
     /// The province layer. `None` when the map directory has no province
     /// artwork, in which case the game still runs on the base map alone.
     pub provinces: Option<Provinces>,
+    /// Border segments lying exactly on the seam between a disputed country
+    /// and its claimant — indices into `geometry.borders`. Drawn as normal
+    /// while disputed countries are enabled; skipped when they are not, so a
+    /// merged claimant reads as one country rather than two glued together.
+    pub disputed_internal_borders: HashSet<u32>,
 }
 
 impl WorldMap {
@@ -79,11 +140,13 @@ impl WorldMap {
     pub fn load(assets: &std::path::Path) -> Result<Self, moc_geo::SourceError> {
         let geometry = moc_geo::load_world_map(assets, &Equirectangular)?;
         let (feature_tags, countries) = derive_countries(&geometry);
+        let disputed_internal_borders = disputed_internal_borders(&geometry, &feature_tags);
         Ok(Self {
             geometry,
             feature_tags,
             countries,
             provinces: load_provinces(&assets.join(moc_map::MAP_DIRECTORY)),
+            disputed_internal_borders,
         })
     }
 
@@ -409,7 +472,23 @@ impl WorldLoader {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use moc_geo::{Bounds, FeatureAttributes, MapFeature};
+    use moc_geo::{Bounds, Equirectangular, FeatureAttributes, MapFeature};
+
+    /// A square feature, ring given as a list of `[lon, lat]` corners.
+    fn square(id: &str, name: &str, corners: &[[f64; 2]]) -> moc_geo::Feature {
+        moc_geo::Feature {
+            attributes: FeatureAttributes {
+                id: Some(id.to_owned()),
+                name: name.to_owned(),
+                population: Some(1000),
+                continent: None,
+            },
+            polygons: vec![moc_geo::Polygon {
+                exterior: corners.to_vec(),
+                holes: Vec::new(),
+            }],
+        }
+    }
 
     fn feature(id: Option<&str>, name: &str) -> MapFeature {
         MapFeature {
@@ -420,6 +499,7 @@ mod tests {
                 continent: None,
             },
             index_range: 0..3,
+            border_range: 0..0,
             bounds: Bounds {
                 min: [0.0, 0.0],
                 max: [1.0, 1.0],
@@ -550,6 +630,7 @@ mod tests {
             ],
             countries: BTreeMap::new(),
             provinces: None,
+            disputed_internal_borders: HashSet::new(),
         };
         assert_eq!(map.feature_of(CountryTag::new("FRA").unwrap()), Some(1));
         assert_eq!(map.feature_of(CountryTag::new("ZZZ").unwrap()), None);
@@ -567,6 +648,7 @@ mod tests {
             feature_tags,
             countries,
             provinces: None,
+            disputed_internal_borders: HashSet::new(),
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -600,6 +682,7 @@ mod tests {
             feature_tags,
             countries,
             provinces: None,
+            disputed_internal_borders: HashSet::new(),
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -623,6 +706,7 @@ mod tests {
             feature_tags,
             countries,
             provinces: None,
+            disputed_internal_borders: HashSet::new(),
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -631,5 +715,89 @@ mod tests {
 
         assert_eq!(state.countries.len(), 2);
         assert!(state.country(CountryTag::new("SOL").unwrap()).is_some());
+    }
+
+    /// Somalia's northern edge has a vertex at the point where Somaliland
+    /// meets it, splitting that edge exactly where Somaliland's own southern
+    /// edge starts — the way two adjacent countries actually share a border
+    /// vertex-for-vertex in the source data. The rest of each shape is a
+    /// plain coastline, matching nothing on the other feature.
+    fn som_and_sol_features() -> Vec<moc_geo::Feature> {
+        vec![
+            square(
+                "SOM",
+                "Somalia",
+                &[[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [0.0, 1.0]],
+            ),
+            square(
+                "SOL",
+                "Somaliland",
+                &[[0.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]],
+            ),
+            square(
+                "USA",
+                "United States of America",
+                &[[10.0, 10.0], [11.0, 10.0], [11.0, 11.0], [10.0, 11.0]],
+            ),
+        ]
+    }
+
+    #[test]
+    fn finds_exactly_the_shared_edge_between_a_disputed_country_and_its_claimant() {
+        let features = som_and_sol_features();
+        let geometry = moc_geo::tessellate::build(&features, &Equirectangular);
+        let tags = [
+            CountryTag::new("SOM").unwrap(),
+            CountryTag::new("SOL").unwrap(),
+            CountryTag::new("USA").unwrap(),
+        ];
+
+        let hidden = disputed_internal_borders(&geometry, &tags);
+
+        // One copy of the shared edge from each feature's own ring.
+        assert_eq!(
+            hidden.len(),
+            2,
+            "expected one segment from each side: {hidden:?}"
+        );
+        for &index in &hidden {
+            let segment = geometry.borders[index as usize];
+            let is_shared_edge = (segment.start == [1.0, 1.0] && segment.end == [0.0, 1.0])
+                || (segment.start == [0.0, 1.0] && segment.end == [1.0, 1.0]);
+            assert!(is_shared_edge, "hid the wrong segment: {segment:?}");
+        }
+    }
+
+    #[test]
+    fn leaves_every_coastline_and_unrelated_border_alone() {
+        let features = som_and_sol_features();
+        let geometry = moc_geo::tessellate::build(&features, &Equirectangular);
+        let tags = [
+            CountryTag::new("SOM").unwrap(),
+            CountryTag::new("SOL").unwrap(),
+            CountryTag::new("USA").unwrap(),
+        ];
+
+        let hidden = disputed_internal_borders(&geometry, &tags);
+
+        // Somalia has 5 edges, Somaliland 4, the USA square 4: 13 in total,
+        // and only the two making up the shared edge should ever be hidden.
+        assert_eq!(geometry.borders.len(), 13);
+        assert_eq!(hidden.len(), 2);
+    }
+
+    #[test]
+    fn does_nothing_when_a_disputed_pair_is_not_on_the_map() {
+        // A map with Somaliland but not Somalia — nothing to fold it into, so
+        // nothing should be flagged, and this must not panic.
+        let features = vec![square(
+            "SOL",
+            "Somaliland",
+            &[[0.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]],
+        )];
+        let geometry = moc_geo::tessellate::build(&features, &Equirectangular);
+        let tags = [CountryTag::new("SOL").unwrap()];
+
+        assert!(disputed_internal_borders(&geometry, &tags).is_empty());
     }
 }

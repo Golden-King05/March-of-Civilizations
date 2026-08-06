@@ -39,6 +39,12 @@ pub struct MapFeature {
     pub attributes: FeatureAttributes,
     /// Range into [`MapGeometry::indices`] covering this feature's triangles.
     pub index_range: std::ops::Range<u32>,
+    /// Range into [`MapGeometry::borders`] covering this feature's own ring
+    /// segments — its coastline and every border it shares with a neighbour.
+    /// A caller matching up the shared edge between two adjacent features (to
+    /// hide it, say) can scope the search to these two ranges rather than the
+    /// whole world's segments.
+    pub border_range: std::ops::Range<u32>,
     pub bounds: Bounds,
     /// Where a label for this feature should sit: the area-weighted centroid of
     /// its largest polygon, so a country is labelled on its mainland rather
@@ -90,6 +96,7 @@ pub fn build(features: &[Feature], projection: &dyn Projection) -> MapGeometry {
     for (index, feature) in features.iter().enumerate() {
         let feature_index = index as u32;
         let index_start = geometry.indices.len() as u32;
+        let border_start = geometry.borders.len() as u32;
         let mut bounds = Bounds::EMPTY;
         let mut best_polygon: Option<(f64, [f32; 2])> = None;
 
@@ -125,10 +132,12 @@ pub fn build(features: &[Feature], projection: &dyn Projection) -> MapGeometry {
             continue;
         }
 
+        let border_end = geometry.borders.len() as u32;
         geometry.bounds.union(bounds);
         geometry.features.push(MapFeature {
             attributes: feature.attributes.clone(),
             index_range: index_start..index_end,
+            border_range: border_start..border_end,
             bounds,
             label_anchor: best_polygon.map_or(bounds.center(), |(_, anchor)| anchor),
         });

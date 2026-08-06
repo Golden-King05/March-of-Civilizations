@@ -405,8 +405,12 @@ impl App {
         };
 
         if let Some(session) = &mut self.session {
-            if let Some(map) = renderer.map_mut() {
-                session.sync_map_colors(map);
+            {
+                let (map, gpu) = renderer.map_mut_and_gpu();
+                if let Some(map) = map {
+                    session.sync_map_colors(map);
+                    session.sync_borders(map, gpu);
+                }
             }
             if let Some(provinces) = renderer.provinces_mut() {
                 let highlight = self
