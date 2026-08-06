@@ -11,6 +11,7 @@
 
 mod app;
 mod assets;
+mod errorlog;
 mod input;
 mod session;
 mod ui;
@@ -23,11 +24,20 @@ use winit::event_loop::{ControlFlow, EventLoop};
 fn main() -> Result<()> {
     // Info by default; `RUST_LOG=debug` for more. wgpu and naga are noisy below
     // warn and would drown out the game's own messages.
-    env_logger::Builder::from_env(
+    let logger = env_logger::Builder::from_env(
         env_logger::Env::default().default_filter_or("info,wgpu_core=warn,wgpu_hal=warn,naga=warn"),
     )
     .format_timestamp_millis()
-    .init();
+    .build();
+    // Wrapped rather than installed directly: every record still reaches the
+    // terminal exactly as it did before, and errors are additionally kept
+    // for the debug console's `error` and `copyerrorlog` commands — the only
+    // way to see what went wrong in a release build with no visible
+    // terminal.
+    let max_level = logger.filter();
+    log::set_boxed_logger(Box::new(errorlog::CapturingLogger::new(logger)))
+        .expect("the logger is installed exactly once, here, before anything else can log");
+    log::set_max_level(max_level);
 
     log::info!("March of Civilizations {}", moc_core::VERSION);
 

@@ -641,6 +641,11 @@ impl ApplicationHandler for App {
                         // purpose: this is what closes the console again
                         // while its own input field holds focus.
                         self.toggle_console();
+                    } else if code == KeyCode::KeyR && self.console.open && self.input.ctrl_held() {
+                        // Also bypasses the gate: the console's input field
+                        // holds focus whenever it is open, so waiting for
+                        // `!ui_has_keyboard` would mean this could never fire.
+                        self.console.clear_log();
                     } else if !ui_has_keyboard {
                         self.handle_shortcut(code);
                     }

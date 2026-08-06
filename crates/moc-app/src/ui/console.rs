@@ -17,6 +17,12 @@
 //!   it alone.
 //! - `tag <tag>` switches control to a different country mid-campaign.
 //! - `observer` gives up control of any country.
+//! - `error` lists every error the game has logged this session.
+//! - `copyerrorlog` copies that same list to the clipboard, for pasting into
+//!   a bug report.
+//!
+//! Ctrl+R while the console is open clears its history, independent of any
+//! command.
 
 use std::collections::BTreeSet;
 
@@ -58,6 +64,12 @@ pub struct Console {
     /// The same provinces, for an O(log n) membership test on every click and
     /// to hand the renderer something it can query directly.
     selected: BTreeSet<ProvinceId>,
+    /// Text `copyerrorlog` has asked to be copied to the clipboard, applied
+    /// the next time the console is drawn. Commands run without a UI
+    /// context, so they cannot call `copy_text` themselves — the same reason
+    /// the province selector's own copy button lives in `draw` rather than
+    /// in a command.
+    pending_clipboard: Option<String>,
 }
 
 impl Console {
@@ -111,6 +123,13 @@ impl Console {
             Err(message) => self.push(LineKind::Error, message),
         }
     }
+
+    /// Clears the console's command history — the Ctrl+R shortcut, for
+    /// starting a session's log fresh without closing and reopening the
+    /// panel.
+    pub fn clear_log(&mut self) {
+        self.log.clear();
+    }
 }
 
 /// Parses and runs one command line against a session, logging what happened.
@@ -136,13 +155,18 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "annex" => run_annex(&args, session),
         "tag" => run_tag(&args, session),
         "observer" => run_observer(&args, session),
+        "error" => run_error(&args),
+        "copyerrorlog" => run_copyerrorlog(console, &args),
         "help" => Ok(
             "alltech [tag] — complete a nation's technology tree (the player's own with no tag)\n\
              provinceselector — toggle picking provinces off the map by clicking them\n\
              annex <tag> — remove a country and hand everything it holds to the player\n\
              annex continent|region|state|province <id> — annex just that one unit\n\
              tag <tag> — switch control to a different country\n\
-             observer — give up control of any country"
+             observer — give up control of any country\n\
+             error — list every error the game has logged this session\n\
+             copyerrorlog — copy that list to the clipboard\n\
+             Ctrl+R while the console is open clears its history"
                 .to_owned(),
         ),
         _ => Err(format!("Unknown command `{name}`. Type `help` for a list.")),
@@ -315,10 +339,42 @@ fn run_observer(args: &[&str], session: &mut GameSession) -> Result<String, Stri
     Ok(session.set_observer())
 }
 
+fn run_error(args: &[&str]) -> Result<String, String> {
+    if !args.is_empty() {
+        return Err("`error` takes no arguments.".to_owned());
+    }
+    let errors = crate::errorlog::snapshot();
+    if errors.is_empty() {
+        return Ok("No errors logged this session.".to_owned());
+    }
+    Ok(errors.join("\n"))
+}
+
+fn run_copyerrorlog(console: &mut Console, args: &[&str]) -> Result<String, String> {
+    if !args.is_empty() {
+        return Err("`copyerrorlog` takes no arguments.".to_owned());
+    }
+    let errors = crate::errorlog::snapshot();
+    if errors.is_empty() {
+        return Err("No errors logged this session — nothing to copy.".to_owned());
+    }
+    let count = errors.len();
+    console.pending_clipboard = Some(errors.join("\n"));
+    Ok(format!(
+        "Copied {count} error{} to the clipboard.",
+        if count == 1 { "" } else { "s" }
+    ))
+}
+
 /// Draws the console panel, if open, and the province selector's bottom bar,
 /// if that tool is active — independently, since either can be visible
 /// without the other.
 pub fn draw(ui: &mut egui::Ui, console: &mut Console, actions: &mut Vec<Action>) {
+    // `copyerrorlog` runs without a UI context to call `copy_text` from, so
+    // it leaves the text here for the next draw to actually copy.
+    if let Some(text) = console.pending_clipboard.take() {
+        ui.ctx().copy_text(text);
+    }
     if console.province_selector {
         selector_bar(ui, console);
     }
@@ -1060,5 +1116,82 @@ mod tests {
         assert_eq!(last_kind(&console), LineKind::Error);
         // Nothing should have changed.
         assert_eq!(session.state.player, Some(tag("USA")));
+    }
+
+    // --- error / copyerrorlog ------------------------------------------------
+    //
+    // The error log these read from is one process-wide buffer (see
+    // `errorlog`), shared with every other test in this binary. None of these
+    // may assume it starts empty or ends up holding only what they put in
+    // it — each seeds a uniquely marked line and asserts only that its own
+    // marker shows up with the right text, which holds regardless of what
+    // else is being recorded concurrently.
+
+    #[test]
+    fn error_rejects_arguments() {
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "error USA");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+    }
+
+    #[test]
+    fn copyerrorlog_rejects_arguments() {
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "copyerrorlog USA");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert!(console.pending_clipboard.is_none());
+    }
+
+    #[test]
+    fn error_lists_a_recorded_error() {
+        crate::errorlog::record_error(
+            "[test::error_lists_a_recorded_error] a specific problem".to_owned(),
+        );
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "error");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert!(last_line(&console).contains("error_lists_a_recorded_error"));
+        assert!(last_line(&console).contains("a specific problem"));
+    }
+
+    #[test]
+    fn copyerrorlog_copies_a_recorded_error_to_the_clipboard() {
+        crate::errorlog::record_error(
+            "[test::copyerrorlog_copies_a_recorded_error_to_the_clipboard] copy me".to_owned(),
+        );
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "copyerrorlog");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert!(last_line(&console).contains("Copied"));
+        let clipboard = console
+            .pending_clipboard
+            .as_deref()
+            .expect("copyerrorlog should have queued something to copy");
+        assert!(clipboard.contains("copyerrorlog_copies_a_recorded_error_to_the_clipboard"));
+        assert!(clipboard.contains("copy me"));
+    }
+
+    #[test]
+    fn clear_log_empties_the_history() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        run(&mut console, &mut session, "help");
+        assert!(!console.log.is_empty());
+
+        console.clear_log();
+
+        assert!(console.log.is_empty());
     }
 }

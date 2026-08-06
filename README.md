@@ -425,6 +425,8 @@ opened.
 | `annex continent\|region\|state\|province <id>` | Annexes just that one unit |
 | `tag <tag>` | Switches control to a different country mid-campaign |
 | `observer` | Gives up control of any country |
+| `error` | Lists every error the game has logged this session |
+| `copyerrorlog` | Copies that same list to the clipboard |
 | `help` | Lists the commands |
 
 The province selector is independent of the console panel itself: closing the
@@ -434,6 +436,24 @@ shown in blue over a dimmed map regardless of the current map mode; clicking
 it again removes it. A bar at the bottom of the screen tracks how many are
 selected and copies them — as a comma-separated list of province ids, in the
 order they were clicked — to the system clipboard.
+
+**Ctrl+R**, while the console is open, clears its history — a fresh log
+without closing and reopening the panel.
+
+### The error log
+
+`log::error!` calls throughout the game — a save that failed to write, a
+window that failed to open — normally only reach the terminal, which a
+release build launched from a shortcut does not have. A small wrapper around
+the logger installed at startup keeps every error-level record it sees in a
+capped, in-memory buffer alongside sending it to the terminal exactly as
+before; nothing about existing logging changes.
+
+`error` lists everything currently in that buffer, oldest first — empty at
+the start of a clean session, and growing as things actually go wrong.
+`copyerrorlog` copies the same list to the clipboard as plain text, ready to
+paste into a bug report, without needing a terminal to have been open to
+capture it from in the first place.
 
 ### Annexation
 
