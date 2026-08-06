@@ -2,8 +2,8 @@
 //! simulation directly.
 //!
 //! Not part of the game as a player sees it — it exists for testing and
-//! content work, the same job a console serves in most engines. Two commands
-//! exist so far:
+//! content work, the same job a console serves in most engines. Commands so
+//! far:
 //!
 //! - `alltech [tag]` completes a nation's whole technology tree instantly.
 //!   With no tag it targets the player's own country.
@@ -11,11 +11,17 @@
 //!   clicking them — highlighted in blue — and copying their ids as a
 //!   comma-separated list, for filing a bug against a specific province or
 //!   authoring map content that needs one.
+//! - `annex <tag>` removes a country and hands everything it holds to the
+//!   player. `annex continent|region|state|province <id>` does the same for
+//!   just the one administrative unit named, leaving the rest of whoever held
+//!   it alone.
+//! - `tag <tag>` switches control to a different country mid-campaign.
+//! - `observer` gives up control of any country.
 
 use std::collections::BTreeSet;
 
 use moc_core::CountryTag;
-use moc_map::ProvinceId;
+use moc_map::{Continent, ProvinceId, RegionId, StateId};
 
 use super::{Action, theme};
 use crate::session::GameSession;
@@ -95,6 +101,16 @@ impl Console {
             kind,
         });
     }
+
+    /// Logs the result of something that changed the game outside the
+    /// command line — the ctrl-click country switch, so far — the same way a
+    /// typed command reports its own result.
+    pub fn log_result(&mut self, result: Result<String, String>) {
+        match result {
+            Ok(message) => self.push(LineKind::Info, message),
+            Err(message) => self.push(LineKind::Error, message),
+        }
+    }
 }
 
 /// Parses and runs one command line against a session, logging what happened.
@@ -117,18 +133,22 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
     let result = match name.to_ascii_lowercase().as_str() {
         "alltech" => run_alltech(&args, session),
         "provinceselector" | "provinceselect" => run_province_selector(console, session, &args),
+        "annex" => run_annex(&args, session),
+        "tag" => run_tag(&args, session),
+        "observer" => run_observer(&args, session),
         "help" => Ok(
             "alltech [tag] — complete a nation's technology tree (the player's own with no tag)\n\
-             provinceselector — toggle picking provinces off the map by clicking them"
+             provinceselector — toggle picking provinces off the map by clicking them\n\
+             annex <tag> — remove a country and hand everything it holds to the player\n\
+             annex continent|region|state|province <id> — annex just that one unit\n\
+             tag <tag> — switch control to a different country\n\
+             observer — give up control of any country"
                 .to_owned(),
         ),
         _ => Err(format!("Unknown command `{name}`. Type `help` for a list.")),
     };
 
-    match result {
-        Ok(message) => console.push(LineKind::Info, message),
-        Err(message) => console.push(LineKind::Error, message),
-    }
+    console.log_result(result);
 }
 
 fn run_alltech(args: &[&str], session: &mut GameSession) -> Result<String, String> {
@@ -178,6 +198,121 @@ fn run_province_selector(
     } else {
         "Province selector off.".to_owned()
     })
+}
+
+/// The tier keywords `annex` accepts before an id, lowercase.
+const ANNEX_TIERS: [&str; 4] = ["continent", "region", "state", "province"];
+
+fn run_annex(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    let player = session.state.player.ok_or_else(|| {
+        "No player country to annex into — observing, so there is nothing to annex for.".to_owned()
+    })?;
+
+    let Some(&first) = args.first() else {
+        return Err(
+            "`annex` needs a target: a country tag (`annex USA`) or a tier and id \
+             (`annex state 12`)."
+                .to_owned(),
+        );
+    };
+    let tier = first.to_ascii_lowercase();
+
+    if ANNEX_TIERS.contains(&tier.as_str()) {
+        let Some(&id) = args.get(1) else {
+            return Err(format!("`annex {tier}` needs an id: `annex {tier} <id>`."));
+        };
+        if args.len() > 2 {
+            return Err(format!("`annex {tier} {id}` takes no further arguments."));
+        }
+        let provinces = resolve_tier(session, &tier, id)?;
+        session.annex_provinces(&provinces, player)
+    } else {
+        if args.len() > 1 {
+            return Err(format!(
+                "`annex {first}` looks like a country tag, which takes no further arguments."
+            ));
+        }
+        let target = CountryTag::new(first)
+            .map_err(|_| format!("`{first}` is not a valid three-letter country tag."))?;
+        session.annex_country(target, player)
+    }
+}
+
+/// Resolves a tier keyword and id into the provinces it names.
+fn resolve_tier(session: &GameSession, tier: &str, id: &str) -> Result<Vec<ProvinceId>, String> {
+    let Some(provinces) = session.world.provinces.as_ref() else {
+        return Err("This map has no province layer to annex from.".to_owned());
+    };
+    let hierarchy = &provinces.hierarchy;
+
+    match tier {
+        "province" => {
+            let raw: u32 = id
+                .parse()
+                .map_err(|_| format!("`{id}` is not a valid province id."))?;
+            let province = ProvinceId(raw);
+            if hierarchy.province(province).is_none() {
+                return Err(format!("No province with id {raw}."));
+            }
+            Ok(vec![province])
+        }
+        "state" => {
+            let raw: u16 = id
+                .parse()
+                .map_err(|_| format!("`{id}` is not a valid state id."))?;
+            let state = StateId(raw);
+            if hierarchy.state(state).is_none() {
+                return Err(format!("No state with id {raw}."));
+            }
+            Ok(hierarchy.provinces_of_state(state).to_vec())
+        }
+        "region" => {
+            let raw: u16 = id
+                .parse()
+                .map_err(|_| format!("`{id}` is not a valid region id."))?;
+            let region = RegionId(raw);
+            if hierarchy.region(region).is_none() {
+                return Err(format!("No region with id {raw}."));
+            }
+            Ok(hierarchy.provinces_of_region(region))
+        }
+        "continent" => {
+            let continent = parse_continent(id).ok_or_else(|| {
+                format!("`{id}` is not a continent. Try a name like `africa` or `north_america`.")
+            })?;
+            Ok(hierarchy.provinces_of_continent(continent))
+        }
+        _ => unreachable!("checked by the caller against `ANNEX_TIERS`"),
+    }
+}
+
+/// Matches a continent by its stable key (`north_america`) or its display
+/// name (`North America`), case-insensitively either way, so both what a
+/// player would guess and what the game itself shows work.
+fn parse_continent(text: &str) -> Option<Continent> {
+    let key = text.trim().to_ascii_lowercase().replace(' ', "_");
+    Continent::ALL.into_iter().find(|continent| {
+        continent.key() == key || continent.name().eq_ignore_ascii_case(text.trim())
+    })
+}
+
+fn run_tag(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    let Some(&raw) = args.first() else {
+        return Err("`tag` needs a country: `tag USA`.".to_owned());
+    };
+    if args.len() > 1 {
+        return Err(format!("`tag {raw}` takes no further arguments."));
+    }
+    let target = CountryTag::new(raw)
+        .map_err(|_| format!("`{raw}` is not a valid three-letter country tag."))?;
+    session.set_player(target)
+}
+
+fn run_observer(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    if !args.is_empty() {
+        return Err("`observer` takes no arguments.".to_owned());
+    }
+    Ok(session.set_observer())
 }
 
 /// Draws the console panel, if open, and the province selector's bottom bar,
@@ -562,5 +697,368 @@ mod tests {
         console.toggle_province(moc_map::ProvinceId(1));
 
         assert_eq!(console.copy_text(), "2,1");
+    }
+
+    // --- annex -----------------------------------------------------------
+
+    #[test]
+    fn annex_removes_the_named_country_and_reports_it() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("SOM"), "Somalia"));
+        session
+            .state
+            .insert_country(Country::new(tag("ENG"), "England"));
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex SOM");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert!(last_line(&console).contains("Somalia"));
+        assert!(session.state.country(tag("SOM")).is_none());
+        assert_eq!(session.state.annexed_into(tag("SOM")), Some(tag("ENG")));
+    }
+
+    #[test]
+    fn annex_lowercases_and_uppercases_the_tag_the_same_way_country_tags_do() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("SOM"), "Somalia"));
+        session
+            .state
+            .insert_country(Country::new(tag("ENG"), "England"));
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex som");
+
+        assert!(session.state.country(tag("SOM")).is_none());
+    }
+
+    #[test]
+    fn annex_with_no_player_is_reported_rather_than_silently_ignored() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("SOM"), "Somalia"));
+
+        run(&mut console, &mut session, "annex SOM");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert!(session.state.country(tag("SOM")).is_some());
+    }
+
+    #[test]
+    fn annex_rejects_a_country_annexing_itself() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("ENG"), "England"));
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex ENG");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert!(session.state.country(tag("ENG")).is_some());
+    }
+
+    #[test]
+    fn annex_for_a_country_the_map_does_not_have_is_an_error() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("ENG"), "England"));
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex ZZZ");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert!(last_line(&console).contains("ZZZ"));
+    }
+
+    #[test]
+    fn annex_rejects_extra_arguments_after_a_country_tag() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("SOM"), "Somalia"));
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex SOM extra");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert!(session.state.country(tag("SOM")).is_some());
+    }
+
+    #[test]
+    fn annex_with_no_arguments_is_reported() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+    }
+
+    #[test]
+    fn annex_tier_without_an_id_is_reported() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex state");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+    }
+
+    #[test]
+    fn annex_tier_rejects_extra_arguments_after_the_id() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex state 1 extra");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+    }
+
+    #[test]
+    fn annex_tier_with_no_province_layer_is_reported() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "annex state 1");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert!(last_line(&console).contains("province layer"));
+    }
+
+    #[test]
+    fn parse_continent_matches_the_key_and_the_display_name_case_insensitively() {
+        assert_eq!(parse_continent("africa"), Some(Continent::Africa));
+        assert_eq!(parse_continent("Africa"), Some(Continent::Africa));
+        assert_eq!(
+            parse_continent("north_america"),
+            Some(Continent::NorthAmerica)
+        );
+        assert_eq!(
+            parse_continent("North America"),
+            Some(Continent::NorthAmerica)
+        );
+        assert_eq!(
+            parse_continent("NORTH AMERICA"),
+            Some(Continent::NorthAmerica)
+        );
+        assert_eq!(parse_continent("atlantis"), None);
+    }
+
+    /// A session with a real, tiny hierarchy — one province each in two
+    /// states, on one continent — for exercising `annex`'s tier resolution,
+    /// which `test_session`'s map-less fixture cannot reach.
+    fn session_with_hierarchy() -> GameSession {
+        let hierarchy = moc_map::Hierarchy::assemble(
+            vec![
+                moc_map::ProvinceRow {
+                    color: moc_map::Rgb([1, 0, 0]),
+                    name: "Alpha".to_owned(),
+                    state: "west".to_owned(),
+                    is_water: false,
+                },
+                moc_map::ProvinceRow {
+                    color: moc_map::Rgb([2, 0, 0]),
+                    name: "Beta".to_owned(),
+                    state: "east".to_owned(),
+                    is_water: false,
+                },
+            ],
+            vec![
+                moc_map::StateRow {
+                    key: "west".to_owned(),
+                    name: "West".to_owned(),
+                    region: "reg".to_owned(),
+                    country: Some("USA".to_owned()),
+                },
+                moc_map::StateRow {
+                    key: "east".to_owned(),
+                    name: "East".to_owned(),
+                    region: "reg".to_owned(),
+                    country: Some("FRA".to_owned()),
+                },
+            ],
+            vec![moc_map::RegionRow {
+                key: "reg".to_owned(),
+                name: "Region".to_owned(),
+                continent: "europe".to_owned(),
+            }],
+        )
+        .expect("fixture hierarchy is valid");
+        let raster =
+            moc_map::ProvinceRaster::from_pixels(1, 1, &[moc_map::Rgb([0, 0, 0])], &hierarchy)
+                .expect("a single dummy pixel is enough: annexing never reads the raster");
+
+        let world = Arc::new(WorldMap {
+            geometry: moc_geo::MapGeometry::default(),
+            feature_tags: Vec::new(),
+            countries: BTreeMap::new(),
+            provinces: Some(crate::world::Provinces {
+                hierarchy,
+                raster,
+                overlay: moc_map::ProvinceOverlay::default(),
+                population: moc_map::PopulationTable::default(),
+                country_population: BTreeMap::new(),
+                historical_names: moc_map::HistoricalNames::default(),
+            }),
+            border_twins: std::collections::HashMap::new(),
+            border_owner: Vec::new(),
+        });
+
+        let mut state = moc_core::GameState::new(ScenarioId::GrandCampaign1836);
+        state.insert_country(Country::new(tag("USA"), "United States"));
+        state.insert_country(Country::new(tag("FRA"), "France"));
+        state.insert_country(Country::new(tag("ENG"), "England"));
+        state.player = Some(tag("ENG"));
+
+        GameSession::resume(state, world, Arc::new(tiny_tree()), (100, 100))
+    }
+
+    #[test]
+    fn annex_state_moves_its_provinces() {
+        let mut console = Console::default();
+        let mut session = session_with_hierarchy();
+
+        run(&mut console, &mut session, "annex state 0");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert_eq!(session.state.province_owner(0), Some(tag("ENG")));
+    }
+
+    #[test]
+    fn annex_province_rejects_an_unknown_id() {
+        let mut console = Console::default();
+        let mut session = session_with_hierarchy();
+
+        run(&mut console, &mut session, "annex province 99");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert_eq!(session.state.province_owner(99), None);
+    }
+
+    #[test]
+    fn annex_continent_accepts_the_display_name_case_insensitively() {
+        let mut console = Console::default();
+        let mut session = session_with_hierarchy();
+
+        run(&mut console, &mut session, "annex continent Europe");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert_eq!(session.state.province_owner(0), Some(tag("ENG")));
+        assert_eq!(session.state.province_owner(1), Some(tag("ENG")));
+    }
+
+    // --- tag / observer ----------------------------------------------------
+
+    #[test]
+    fn tag_switches_to_the_named_country() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("USA"), "United States"));
+        session.state.player = Some(tag("ENG"));
+
+        run(&mut console, &mut session, "tag USA");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert!(last_line(&console).contains("United States"));
+        assert_eq!(session.state.player, Some(tag("USA")));
+    }
+
+    #[test]
+    fn tag_lowercases_and_uppercases_the_tag_the_same_way_country_tags_do() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("USA"), "United States"));
+
+        run(&mut console, &mut session, "tag usa");
+
+        assert_eq!(session.state.player, Some(tag("USA")));
+    }
+
+    #[test]
+    fn tag_for_a_country_the_map_does_not_have_is_an_error() {
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "tag ZZZ");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert!(last_line(&console).contains("ZZZ"));
+        assert_eq!(session.state.player, None);
+    }
+
+    #[test]
+    fn tag_with_no_arguments_is_reported() {
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "tag");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+    }
+
+    #[test]
+    fn tag_rejects_extra_arguments() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("USA"), "United States"));
+
+        run(&mut console, &mut session, "tag USA extra");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        assert_eq!(session.state.player, None);
+    }
+
+    #[test]
+    fn observer_clears_the_player() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("USA"), "United States"));
+        session.state.player = Some(tag("USA"));
+
+        run(&mut console, &mut session, "observer");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert_eq!(session.state.player, None);
+    }
+
+    #[test]
+    fn observer_rejects_arguments() {
+        let mut console = Console::default();
+        let mut session = test_session();
+        session
+            .state
+            .insert_country(Country::new(tag("USA"), "United States"));
+        session.state.player = Some(tag("USA"));
+
+        run(&mut console, &mut session, "observer USA");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+        // Nothing should have changed.
+        assert_eq!(session.state.player, Some(tag("USA")));
     }
 }

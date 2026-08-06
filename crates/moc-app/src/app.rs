@@ -339,7 +339,13 @@ impl App {
             // it stands this frame, after any panning has been applied.
             if let Some(cursor) = self.input.take_click() {
                 let world = session.camera.screen_to_world(cursor);
-                if self.console.province_selector {
+                if self.console.open && self.input.ctrl_held() {
+                    // Ctrl-click while the console is open is a shortcut for
+                    // `tag`: aiming at a country switches to playing as it
+                    // without typing its code out.
+                    let result = session.set_player_at(world);
+                    self.console.log_result(result);
+                } else if self.console.province_selector {
                     // The debug console's province selector wants a click to
                     // toggle membership in its own set, not open the sidebar.
                     if let Some(id) = session.province_at(world) {

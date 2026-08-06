@@ -421,6 +421,10 @@ opened.
 | `alltech` | Completes the player's own nation's technology tree instantly |
 | `alltech <tag>` | The same, for a named nation — `alltech USA` |
 | `provinceselector` | Toggles a tool for picking provinces off the map |
+| `annex <tag>` | Removes a country and hands everything it holds to the player |
+| `annex continent\|region\|state\|province <id>` | Annexes just that one unit |
+| `tag <tag>` | Switches control to a different country mid-campaign |
+| `observer` | Gives up control of any country |
 | `help` | Lists the commands |
 
 The province selector is independent of the console panel itself: closing the
@@ -430,6 +434,31 @@ shown in blue over a dimmed map regardless of the current map mode; clicking
 it again removes it. A bar at the bottom of the screen tracks how many are
 selected and copies them — as a comma-separated list of province ids, in the
 order they were clicked — to the system clipboard.
+
+### Annexation
+
+`annex` is the one command here that actually moves territory rather than
+just revealing it. `annex USA` removes the United States outright and hands
+every province it held to the player; `annex state 12` (or `region`,
+`continent`, `province`) moves only that one administrative unit, leaving
+whoever held it otherwise untouched. A continent or region can span more than
+one country, and every province on it changes hands the same way.
+
+Ownership is tracked per province as a campaign-level override — the same
+pattern renaming a province already uses — layered over the map's own static
+data rather than editing it, so a different campaign on the same map still
+starts from the map's own borders. A country annexed down to nothing is
+removed from the campaign outright; anything that still asks about its tag
+(the political map, chiefly) is redirected to whoever annexed it, the same
+way a merged disputed country already redirects to its claimant. Every
+country's population figure is recomputed from its current territory after
+an annex, so it never goes stale.
+
+Two shortcuts avoid typing tags out by hand. `tag <tag>` switches control to
+a different country mid-campaign; `observer` gives up control of any country.
+And while the console is open, **Ctrl-click** a country on the map to switch
+to playing as it directly — a shortcut for `tag` that reads the province
+under the cursor rather than asking for a code.
 
 ## Map data
 

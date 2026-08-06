@@ -34,6 +34,10 @@ pub struct MapInput {
     pan_right: bool,
     pan_up: bool,
     pan_down: bool,
+    /// Whether Ctrl is currently held. The debug console's ctrl-click
+    /// shortcut for switching country is the only thing that reads this; map
+    /// navigation itself has no use for modifier keys.
+    ctrl_held: bool,
 }
 
 impl MapInput {
@@ -47,6 +51,11 @@ impl MapInput {
         self.click.take()
     }
 
+    /// Whether Ctrl was held down at the most recent modifiers update.
+    pub fn ctrl_held(&self) -> bool {
+        self.ctrl_held
+    }
+
     pub fn release_all(&mut self) {
         self.dragging_from = None;
         self.pressed_at = None;
@@ -55,6 +64,10 @@ impl MapInput {
         self.pan_right = false;
         self.pan_up = false;
         self.pan_down = false;
+        // A held Ctrl would otherwise survive a focus loss the way a held pan
+        // key would, and silently arm the ctrl-click shortcut on the very
+        // next ordinary click after the window regains focus.
+        self.ctrl_held = false;
     }
 
     /// Applies a window event to the camera.
@@ -110,6 +123,15 @@ impl MapInput {
 
             WindowEvent::MouseWheel { delta, .. } if !ui_has_pointer => {
                 camera.zoom_at(notches_from_scroll(*delta), self.cursor);
+            }
+
+            // Tracked unconditionally, ignoring `ui_has_keyboard`: a menu or
+            // text field consuming ordinary key presses is not a reason to
+            // lose track of which modifier keys are down, and this event
+            // does not itself act on anything, only sets a flag other code
+            // reads later.
+            WindowEvent::ModifiersChanged(modifiers) => {
+                self.ctrl_held = modifiers.state().control_key();
             }
 
             WindowEvent::KeyboardInput { event, .. } if !ui_has_keyboard => {
@@ -381,5 +403,67 @@ mod tests {
             input.dragging_from.is_some(),
             "drag did not begin on the map"
         );
+    }
+
+    #[test]
+    fn ctrl_is_tracked_as_it_is_pressed_and_released() {
+        let mut camera = camera();
+        let mut input = MapInput::default();
+        assert!(!input.ctrl_held());
+
+        let mut state = winit::keyboard::ModifiersState::empty();
+        state.insert(winit::keyboard::ModifiersState::CONTROL);
+        input.handle_event(
+            &WindowEvent::ModifiersChanged(state.into()),
+            &mut camera,
+            false,
+            false,
+        );
+        assert!(input.ctrl_held());
+
+        input.handle_event(
+            &WindowEvent::ModifiersChanged(winit::keyboard::ModifiersState::empty().into()),
+            &mut camera,
+            false,
+            false,
+        );
+        assert!(!input.ctrl_held());
+    }
+
+    #[test]
+    fn ctrl_is_tracked_even_while_the_ui_holds_the_keyboard() {
+        // A menu consuming ordinary key presses must not blind the shortcut
+        // to whether Ctrl is down — it reads the flag, it does not act on
+        // this event itself.
+        let mut camera = camera();
+        let mut input = MapInput::default();
+
+        let mut state = winit::keyboard::ModifiersState::empty();
+        state.insert(winit::keyboard::ModifiersState::CONTROL);
+        input.handle_event(
+            &WindowEvent::ModifiersChanged(state.into()),
+            &mut camera,
+            false,
+            true,
+        );
+        assert!(input.ctrl_held());
+    }
+
+    #[test]
+    fn releasing_everything_also_forgets_a_held_ctrl() {
+        let mut camera = camera();
+        let mut input = MapInput::default();
+        let mut state = winit::keyboard::ModifiersState::empty();
+        state.insert(winit::keyboard::ModifiersState::CONTROL);
+        input.handle_event(
+            &WindowEvent::ModifiersChanged(state.into()),
+            &mut camera,
+            false,
+            false,
+        );
+        assert!(input.ctrl_held());
+
+        input.release_all();
+        assert!(!input.ctrl_held());
     }
 }

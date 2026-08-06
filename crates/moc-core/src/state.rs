@@ -61,6 +61,31 @@ pub struct GameState {
     /// handle it stores and hands back.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub province_names: BTreeMap<u32, String>,
+    /// Provinces this campaign has moved to a different owner than the map's
+    /// own data gives them, keyed by province index.
+    ///
+    /// Same shape as `province_names`: a sparse override that layers a
+    /// campaign-level fact over map data without touching the map itself, so
+    /// a different campaign on the same map still starts from the map's own
+    /// borders. There is no separate "state owner" or "region owner" table —
+    /// annexing a whole state or region is expressed as overriding every
+    /// province it contains, which keeps "who owns this province" a single
+    /// lookup regardless of which tier an annex happened at.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub province_owners: BTreeMap<u32, CountryTag>,
+    /// Countries a whole-country annex has removed from `countries`, mapped
+    /// to whoever annexed them.
+    ///
+    /// An annexed-down-to-nothing country is deleted from `countries`
+    /// outright rather than kept as an empty shell, but its tag can still
+    /// turn up — on the base map, which draws every country's shape
+    /// regardless of who currently holds it, and on a province whose only
+    /// recorded owner is still the map's own static one. This is what lets
+    /// anything resolving ownership follow an eliminated tag to whoever
+    /// holds its territory now, without recording that fact on every one of
+    /// its former provinces individually.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub country_owner: BTreeMap<CountryTag, CountryTag>,
     /// Population of every province, indexed by province.
     ///
     /// A dense vector rather than a map because every province has a figure and
@@ -93,6 +118,8 @@ impl GameState {
             countries: BTreeMap::new(),
             days_elapsed: 0,
             province_names: BTreeMap::new(),
+            province_owners: BTreeMap::new(),
+            country_owner: BTreeMap::new(),
             province_population: Vec::new(),
         }
     }
@@ -146,6 +173,25 @@ impl GameState {
         } else {
             self.province_names.insert(province, trimmed.to_owned());
         }
+    }
+
+    /// A province's owner, if this campaign has moved it away from the map's
+    /// own data.
+    pub fn province_owner(&self, province: u32) -> Option<CountryTag> {
+        self.province_owners.get(&province).copied()
+    }
+
+    /// Records that a province now belongs to a different country than the
+    /// map says, for this campaign only.
+    pub fn set_province_owner(&mut self, province: u32, tag: CountryTag) {
+        self.province_owners.insert(province, tag);
+    }
+
+    /// Where an eliminated country's territory ended up, if a whole-country
+    /// annex removed it from `countries`. `None` for a country that either
+    /// still exists or was never eliminated.
+    pub fn annexed_into(&self, tag: CountryTag) -> Option<CountryTag> {
+        self.country_owner.get(&tag).copied()
     }
 
     /// Seeds every province's population at the start of a campaign.
@@ -460,6 +506,84 @@ mod tests {
         );
         let restored: GameState = serde_json::from_str(&json).unwrap();
         assert!(restored.province_names.is_empty());
+    }
+
+    #[test]
+    fn a_province_with_no_annex_reports_no_owner() {
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        assert_eq!(state.province_owner(7), None);
+    }
+
+    #[test]
+    fn an_annexed_province_reports_its_new_owner() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.set_province_owner(7, tag("USA"));
+        assert_eq!(state.province_owner(7), Some(tag("USA")));
+    }
+
+    #[test]
+    fn a_second_annex_of_the_same_province_replaces_the_first() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.set_province_owner(7, tag("USA"));
+        state.set_province_owner(7, tag("FRA"));
+        assert_eq!(state.province_owner(7), Some(tag("FRA")));
+    }
+
+    #[test]
+    fn province_ownership_survives_a_save() {
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state.set_province_owner(42, tag("USA"));
+
+        let bytes = crate::save::encode("Annexed", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert_eq!(restored.province_owner(42), Some(tag("USA")));
+    }
+
+    #[test]
+    fn saves_written_before_province_ownership_existed_still_load() {
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        let json = serde_json::to_string(&state).unwrap();
+        assert!(
+            !json.contains("province_owners"),
+            "an empty override map should not be written at all"
+        );
+        let restored: GameState = serde_json::from_str(&json).unwrap();
+        assert!(restored.province_owners.is_empty());
+    }
+
+    #[test]
+    fn a_country_that_was_never_annexed_reports_no_redirect() {
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        assert_eq!(state.annexed_into(tag("SOM")), None);
+    }
+
+    #[test]
+    fn an_eliminated_country_reports_who_holds_its_territory_now() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.country_owner.insert(tag("SOM"), tag("USA"));
+        assert_eq!(state.annexed_into(tag("SOM")), Some(tag("USA")));
+    }
+
+    #[test]
+    fn country_ownership_survives_a_save() {
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state.country_owner.insert(tag("SOM"), tag("USA"));
+
+        let bytes = crate::save::encode("Eliminated", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert_eq!(restored.annexed_into(tag("SOM")), Some(tag("USA")));
+    }
+
+    #[test]
+    fn saves_written_before_country_ownership_existed_still_load() {
+        let state = GameState::new(ScenarioId::GrandCampaign1836);
+        let json = serde_json::to_string(&state).unwrap();
+        assert!(
+            !json.contains("country_owner"),
+            "an empty override map should not be written at all"
+        );
+        let restored: GameState = serde_json::from_str(&json).unwrap();
+        assert!(restored.country_owner.is_empty());
     }
 
     #[test]

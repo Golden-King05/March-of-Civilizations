@@ -199,6 +199,48 @@ impl GameSession {
         }
     }
 
+    /// Switches control to a different country mid-campaign.
+    ///
+    /// Everything about the campaign otherwise carries on exactly as it was —
+    /// this only changes whose sidebar highlight, tech screen and future
+    /// orders `player` resolves to.
+    pub fn set_player(&mut self, tag: CountryTag) -> Result<String, String> {
+        let Some(country) = self.state.countries.get(&tag) else {
+            return Err(format!("`{tag}` is not a country on this map."));
+        };
+        let name = country.name.clone();
+        self.state.player = Some(tag);
+        // The political map lightens whichever feature is the player's own.
+        self.colors_dirty = true;
+        self.focus_on_country(tag);
+        Ok(format!("Now playing as {name} ({tag})."))
+    }
+
+    /// Gives up control of any country, watching the campaign run instead.
+    pub fn set_observer(&mut self) -> String {
+        self.state.player = None;
+        self.colors_dirty = true;
+        "Now observing — no nation under your control.".to_owned()
+    }
+
+    /// Resolves a world position to the province there, then switches
+    /// control to whoever currently holds it.
+    ///
+    /// The debug console's ctrl-click shortcut for [`Self::set_player`]:
+    /// aiming at a country on the map is faster than typing its tag. Going
+    /// through [`Self::effective_owner`] rather than the map's static owner
+    /// is what makes clicking annexed territory hand control to whoever
+    /// holds it now rather than its original owner.
+    pub fn set_player_at(&mut self, world: glam::Vec2) -> Result<String, String> {
+        let Some(id) = self.province_at(world) else {
+            return Err("No province there.".to_owned());
+        };
+        let Some(owner) = self.effective_owner(id) else {
+            return Err("That province belongs to no country.".to_owned());
+        };
+        self.set_player(owner)
+    }
+
     /// The province at a world position, if any, without changing the current
     /// selection.
     ///
@@ -280,13 +322,21 @@ impl GameSession {
         let province = hierarchy.province(id)?;
         let state = hierarchy.state(province.state)?;
         let region = hierarchy.region(state.region)?;
+        // The country actually holding this province today, not just the
+        // map's own static owner: an annex moves the former without touching
+        // the latter, so the sidebar would keep naming the old owner forever
+        // if it read `state.country` directly.
+        let country = self
+            .effective_owner(id)
+            .and_then(|tag| self.state.country(tag))
+            .map(|country| country.tag.as_str());
         Some(SelectionDetails {
             province: id,
             name: self.province_name(id)?,
             original: self.original_province_name(id)?,
             renamed: self.is_renamed(id),
             state: &state.name,
-            country: state.country.as_deref(),
+            country,
             region: &region.name,
             continent: region.continent.name(),
             is_water: province.is_water,
@@ -329,10 +379,122 @@ impl GameSession {
             continent: hierarchy
                 .continent_of_province(id)
                 .map_or(0, |continent| totals.continent(continent)),
-            country: state
-                .and_then(|state| state.country.as_deref())
-                .map(|country| totals.country(country)),
+            // The country's own stored figure rather than a fresh sum over
+            // its map-default provinces: an annex keeps that figure correct
+            // (see `recompute_populations`), and reading it here is what
+            // lets this share reflect territory the country picked up or
+            // lost, not just what the map originally gave it.
+            country: self
+                .effective_owner(id)
+                .and_then(|tag| self.state.country(tag))
+                .map(|country| country.population),
             world: self.state.world_population(),
+        }
+    }
+
+    /// The country that currently holds a province: an explicit annex
+    /// override if this campaign set one, or otherwise the map's own
+    /// owner — redirected through [`GameState::annexed_into`] if that owner
+    /// has since been annexed away wholesale.
+    fn effective_owner(&self, id: ProvinceId) -> Option<CountryTag> {
+        let provinces = self.world.provinces.as_ref()?;
+        let base = match self.state.province_owner(id.0) {
+            Some(tag) => tag,
+            None => {
+                let state = provinces
+                    .hierarchy
+                    .state(provinces.hierarchy.province(id)?.state)?;
+                CountryTag::new(state.country.as_deref()?).ok()?
+            }
+        };
+        Some(self.state.annexed_into(base).unwrap_or(base))
+    }
+
+    /// Removes a country entirely, handing every province it currently holds
+    /// to another.
+    ///
+    /// Recorded as a single entry in [`GameState::country_owner`] rather than
+    /// an override on every one of its provinces — a country can hold
+    /// thousands of them, and [`Self::effective_owner`] already follows this
+    /// redirect for any province whose base owner resolves to `target`,
+    /// whether that base came from the map itself or from an earlier partial
+    /// annex.
+    pub fn annex_country(&mut self, target: CountryTag, to: CountryTag) -> Result<String, String> {
+        if target == to {
+            return Err(format!("{to} cannot annex itself."));
+        }
+        let Some(country) = self.state.countries.get(&target) else {
+            return Err(format!("`{target}` is not a country on this map."));
+        };
+        let name = country.name.clone();
+        self.state.countries.remove(&target);
+        self.state.country_owner.insert(target, to);
+        self.recompute_populations();
+        self.colors_dirty = true;
+
+        let to_name = self
+            .state
+            .country(to)
+            .map_or_else(|| to.to_string(), |country| country.name.clone());
+        Ok(format!("{name} ({target}) annexed into {to_name}."))
+    }
+
+    /// Moves a specific set of provinces to another country, leaving
+    /// whichever countries held them otherwise untouched.
+    ///
+    /// This is what a continent, region, state or single-province annex
+    /// reduces to — each just resolves to a different list of provinces
+    /// before calling this.
+    pub fn annex_provinces(
+        &mut self,
+        provinces: &[ProvinceId],
+        to: CountryTag,
+    ) -> Result<String, String> {
+        if provinces.is_empty() {
+            return Err("Nothing there to annex.".to_owned());
+        }
+        if self.state.country(to).is_none() {
+            return Err(format!("`{to}` is not a country on this map."));
+        }
+        for province in provinces {
+            self.state.set_province_owner(province.0, to);
+        }
+        self.recompute_populations();
+        self.colors_dirty = true;
+        self.province_colors_dirty = true;
+
+        let to_name = self.state.country(to).expect("checked above").name.clone();
+        let count = provinces.len();
+        let plural = if count == 1 { "" } else { "s" };
+        Ok(format!("Annexed {count} province{plural} into {to_name}."))
+    }
+
+    /// Recomputes every country's stored population from scratch, honouring
+    /// annex overrides.
+    ///
+    /// `Country.population` is a snapshot seeded once at the start of a
+    /// campaign, not something re-derived every tick, so moving territory
+    /// between countries leaves it stale unless something refreshes it
+    /// explicitly. Walking every province is something a rare, deliberate
+    /// console command can afford in a way a per-frame system could not.
+    fn recompute_populations(&mut self) {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return;
+        };
+        let hierarchy = &provinces.hierarchy;
+
+        let mut totals: std::collections::HashMap<CountryTag, u64> =
+            std::collections::HashMap::new();
+        for province in hierarchy.provinces() {
+            let Some(owner) = self.effective_owner(province.id) else {
+                continue;
+            };
+            let population = u64::from(self.state.province_population(province.id.0));
+            *totals.entry(owner).or_insert(0) += population;
+        }
+
+        for (tag, country) in self.state.countries.iter_mut() {
+            country.population = totals.get(tag).copied().unwrap_or(0);
         }
     }
 
@@ -457,11 +619,21 @@ impl GameSession {
                 for (index, tag) in self.world.feature_tags.iter().enumerate() {
                     // A disputed country not present in `state.countries` was
                     // folded into its claimant at seeding; its territory reads
-                    // as the claimant's colour rather than empty land.
-                    let country = self.state.country(*tag).or_else(|| {
-                        crate::world::claimant_of(*tag)
-                            .and_then(|claimant| self.state.country(claimant))
-                    });
+                    // as the claimant's colour rather than empty land. A
+                    // country a whole-country annex has since eliminated
+                    // resolves the same way, through `annexed_into` instead.
+                    let country = self
+                        .state
+                        .country(*tag)
+                        .or_else(|| {
+                            crate::world::claimant_of(*tag)
+                                .and_then(|claimant| self.state.country(claimant))
+                        })
+                        .or_else(|| {
+                            self.state
+                                .annexed_into(*tag)
+                                .and_then(|owner| self.state.country(owner))
+                        });
                     // Every feature resolving to the player's country is
                     // lightened, not just the one matching their tag exactly
                     // — otherwise a disputed territory folded into the
@@ -692,5 +864,280 @@ mod tests {
                 "key {key} produced {r},{g},{b} with luma {luma}"
             );
         }
+    }
+
+    // --- Annexation and switching country -------------------------------------
+    //
+    // These need a real `Hierarchy`, unlike the rest of this module's tests,
+    // since annexing has to walk province → state → country. Built directly
+    // with `Hierarchy::assemble` and `ProvinceRaster::from_pixels` rather than
+    // loaded from files — the same thing moc-map's own tests do.
+
+    use moc_core::Country;
+
+    fn tag(text: &str) -> CountryTag {
+        CountryTag::new(text).unwrap()
+    }
+
+    /// USA holds two provinces (0, 1) in one state; FRA holds one (2) in
+    /// another. Population is seeded 100 / 200 / 300 so a moved total is easy
+    /// to tell apart from a stale one.
+    fn annex_fixture() -> GameSession {
+        let hierarchy = moc_map::Hierarchy::assemble(
+            vec![
+                moc_map::ProvinceRow {
+                    color: moc_map::Rgb([1, 0, 0]),
+                    name: "Alpha".to_owned(),
+                    state: "west".to_owned(),
+                    is_water: false,
+                },
+                moc_map::ProvinceRow {
+                    color: moc_map::Rgb([2, 0, 0]),
+                    name: "Beta".to_owned(),
+                    state: "west".to_owned(),
+                    is_water: false,
+                },
+                moc_map::ProvinceRow {
+                    color: moc_map::Rgb([3, 0, 0]),
+                    name: "Gamma".to_owned(),
+                    state: "east".to_owned(),
+                    is_water: false,
+                },
+            ],
+            vec![
+                moc_map::StateRow {
+                    key: "west".to_owned(),
+                    name: "West".to_owned(),
+                    region: "reg".to_owned(),
+                    country: Some("USA".to_owned()),
+                },
+                moc_map::StateRow {
+                    key: "east".to_owned(),
+                    name: "East".to_owned(),
+                    region: "reg".to_owned(),
+                    country: Some("FRA".to_owned()),
+                },
+            ],
+            vec![moc_map::RegionRow {
+                key: "reg".to_owned(),
+                name: "Region".to_owned(),
+                continent: "europe".to_owned(),
+            }],
+        )
+        .expect("fixture hierarchy is valid");
+
+        // Three pixels wide, one tall: a one-pixel-per-province equirectangular
+        // strip along the equator, in the same order as the provinces above,
+        // so a world longitude of -90/0/90 resolves to Alpha/Beta/Gamma.
+        let raster = moc_map::ProvinceRaster::from_pixels(
+            3,
+            1,
+            &[
+                moc_map::Rgb([1, 0, 0]),
+                moc_map::Rgb([2, 0, 0]),
+                moc_map::Rgb([3, 0, 0]),
+            ],
+            &hierarchy,
+        )
+        .expect("fixture raster matches the fixture hierarchy's colours");
+
+        let world = Arc::new(WorldMap {
+            geometry: moc_geo::MapGeometry::default(),
+            feature_tags: Vec::new(),
+            countries: std::collections::BTreeMap::new(),
+            provinces: Some(crate::world::Provinces {
+                hierarchy,
+                raster,
+                overlay: moc_map::ProvinceOverlay::default(),
+                population: moc_map::PopulationTable::default(),
+                country_population: std::collections::BTreeMap::new(),
+                historical_names: moc_map::HistoricalNames::default(),
+            }),
+            border_twins: std::collections::HashMap::new(),
+            border_owner: Vec::new(),
+        });
+
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.insert_country(Country::new(tag("USA"), "United States"));
+        state.insert_country(Country::new(tag("FRA"), "France"));
+        state.insert_country(Country::new(tag("ENG"), "England"));
+        state.player = Some(tag("ENG"));
+        state.set_province_populations(vec![100, 200, 300]);
+
+        GameSession::resume(state, world, Arc::new(TechTree::default()), (100, 100))
+    }
+
+    #[test]
+    fn annexing_a_country_removes_it_and_redirects_its_territory() {
+        let mut session = annex_fixture();
+
+        let message = session.annex_country(tag("FRA"), tag("ENG")).unwrap();
+        assert!(message.contains("France"));
+        assert!(message.contains("England"));
+
+        assert!(session.state.country(tag("FRA")).is_none());
+        assert_eq!(session.state.annexed_into(tag("FRA")), Some(tag("ENG")));
+        // FRA's only province (Gamma, 300 people) is now England's.
+        assert_eq!(session.state.country(tag("ENG")).unwrap().population, 300);
+        assert_eq!(session.state.country(tag("USA")).unwrap().population, 300);
+    }
+
+    #[test]
+    fn annexing_a_country_into_itself_is_rejected() {
+        let mut session = annex_fixture();
+        let error = session.annex_country(tag("ENG"), tag("ENG")).unwrap_err();
+        assert!(error.contains("ENG"));
+        assert!(session.state.country(tag("ENG")).is_some());
+    }
+
+    #[test]
+    fn annexing_an_unknown_country_is_rejected() {
+        let mut session = annex_fixture();
+        let error = session.annex_country(tag("ZZZ"), tag("ENG")).unwrap_err();
+        assert!(error.contains("ZZZ"));
+    }
+
+    #[test]
+    fn annexing_provinces_moves_only_those_provinces() {
+        let mut session = annex_fixture();
+
+        let message = session
+            .annex_provinces(&[ProvinceId(0)], tag("ENG"))
+            .unwrap();
+        assert!(message.contains('1'), "should report one province moved");
+
+        assert_eq!(session.state.province_owner(0), Some(tag("ENG")));
+        // Alpha's 100 people moved; Beta's 200 stayed with the USA.
+        assert_eq!(session.state.country(tag("ENG")).unwrap().population, 100);
+        assert_eq!(session.state.country(tag("USA")).unwrap().population, 200);
+        // FRA was never touched.
+        assert_eq!(session.state.country(tag("FRA")).unwrap().population, 300);
+    }
+
+    #[test]
+    fn annexing_an_empty_list_of_provinces_is_rejected() {
+        let mut session = annex_fixture();
+        assert!(session.annex_provinces(&[], tag("ENG")).is_err());
+    }
+
+    #[test]
+    fn annexing_provinces_into_an_unknown_country_is_rejected() {
+        let mut session = annex_fixture();
+        let error = session
+            .annex_provinces(&[ProvinceId(0)], tag("ZZZ"))
+            .unwrap_err();
+        assert!(error.contains("ZZZ"));
+        // Nothing should have moved.
+        assert_eq!(session.state.province_owner(0), None);
+    }
+
+    #[test]
+    fn annexing_a_country_extends_to_territory_it_had_previously_annexed() {
+        let mut session = annex_fixture();
+
+        // Alpha starts as the USA's; give it to France first.
+        session
+            .annex_provinces(&[ProvinceId(0)], tag("FRA"))
+            .unwrap();
+        assert_eq!(session.state.country(tag("FRA")).unwrap().population, 400); // 100 + 300
+
+        // Now France itself is annexed wholesale. Alpha should follow it all
+        // the way to England, not stop at the now-eliminated France.
+        session.annex_country(tag("FRA"), tag("ENG")).unwrap();
+        assert_eq!(session.state.country(tag("ENG")).unwrap().population, 400);
+        assert_eq!(session.state.country(tag("USA")).unwrap().population, 200);
+    }
+
+    #[test]
+    fn the_sidebar_reflects_the_new_owner_after_an_annex() {
+        let mut session = annex_fixture();
+        session.selected = Some(ProvinceId(0));
+        // The fixture builds `Country`s by hand rather than through
+        // `WorldMap::seed`, so nothing has populated their stored figures
+        // yet; a real campaign's first annex would not be its first
+        // recompute, but this test wants a real "before" total to compare
+        // against too.
+        session.recompute_populations();
+
+        let before = session.selection_details().unwrap();
+        assert_eq!(before.country, Some("USA"));
+        assert_eq!(before.population.country, Some(300));
+
+        session
+            .annex_provinces(&[ProvinceId(0)], tag("ENG"))
+            .unwrap();
+
+        let after = session.selection_details().unwrap();
+        assert_eq!(after.country, Some("ENG"));
+        assert_eq!(after.population.country, Some(100));
+    }
+
+    #[test]
+    fn set_player_switches_country_and_reports_it() {
+        let mut session = annex_fixture();
+        session.state.player = Some(tag("ENG"));
+
+        let message = session.set_player(tag("USA")).unwrap();
+        assert!(message.contains("United States"));
+        assert_eq!(session.state.player, Some(tag("USA")));
+    }
+
+    #[test]
+    fn set_player_rejects_a_country_the_map_does_not_have() {
+        let mut session = annex_fixture();
+        session.state.player = Some(tag("ENG"));
+
+        let error = session.set_player(tag("ZZZ")).unwrap_err();
+        assert!(error.contains("ZZZ"));
+        // The old player must still be in control.
+        assert_eq!(session.state.player, Some(tag("ENG")));
+    }
+
+    #[test]
+    fn set_observer_clears_the_player() {
+        let mut session = annex_fixture();
+        session.state.player = Some(tag("ENG"));
+
+        let message = session.set_observer();
+        assert!(message.to_lowercase().contains("observ"));
+        assert_eq!(session.state.player, None);
+    }
+
+    #[test]
+    fn set_player_at_switches_to_whoever_holds_the_clicked_province() {
+        let mut session = annex_fixture();
+        session.state.player = Some(tag("ENG"));
+
+        // Gamma, at lon 90, is France's.
+        let message = session.set_player_at(glam::Vec2::new(90.0, 0.0)).unwrap();
+        assert!(message.contains("France"));
+        assert_eq!(session.state.player, Some(tag("FRA")));
+    }
+
+    #[test]
+    fn set_player_at_follows_an_annex_to_the_current_owner() {
+        let mut session = annex_fixture();
+        session.state.player = Some(tag("ENG"));
+        // Alpha, at lon -90, starts as the USA's; annex it to France.
+        session
+            .annex_provinces(&[ProvinceId(0)], tag("FRA"))
+            .unwrap();
+
+        session.set_player_at(glam::Vec2::new(-90.0, 0.0)).unwrap();
+        assert_eq!(session.state.player, Some(tag("FRA")));
+    }
+
+    #[test]
+    fn set_player_at_reports_nothing_off_the_edge_of_the_map() {
+        let mut session = annex_fixture();
+        session.state.player = Some(tag("ENG"));
+
+        // A latitude past 90 degrees has no pixel at all — `world_to_pixel`
+        // returns `None` for it — so this can never resolve to a province.
+        let error = session
+            .set_player_at(glam::Vec2::new(-90.0, 95.0))
+            .unwrap_err();
+        assert!(!error.is_empty());
+        assert_eq!(session.state.player, Some(tag("ENG")));
     }
 }
