@@ -20,6 +20,9 @@
 //! - `error` lists every error the game has logged this session.
 //! - `copyerrorlog` copies that same list to the clipboard, for pasting into
 //!   a bug report.
+//! - `clearerrorlog` empties the error log itself — distinct from Ctrl+R,
+//!   which only clears what the console panel is showing. Useful before
+//!   reproducing one specific bug, so `error` afterwards shows just that.
 //!
 //! Ctrl+R while the console is open clears its history, independent of any
 //! command.
@@ -157,6 +160,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "observer" => run_observer(&args, session),
         "error" => run_error(&args),
         "copyerrorlog" => run_copyerrorlog(console, &args),
+        "clearerrorlog" => run_clearerrorlog(&args),
         "help" => Ok(
             "alltech [tag] — complete a nation's technology tree (the player's own with no tag)\n\
              provinceselector — toggle picking provinces off the map by clicking them\n\
@@ -166,6 +170,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              observer — give up control of any country\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
+             clearerrorlog — empty the error log itself\n\
              Ctrl+R while the console is open clears its history"
                 .to_owned(),
         ),
@@ -364,6 +369,21 @@ fn run_copyerrorlog(console: &mut Console, args: &[&str]) -> Result<String, Stri
         "Copied {count} error{} to the clipboard.",
         if count == 1 { "" } else { "s" }
     ))
+}
+
+fn run_clearerrorlog(args: &[&str]) -> Result<String, String> {
+    if !args.is_empty() {
+        return Err("`clearerrorlog` takes no arguments.".to_owned());
+    }
+    let count = crate::errorlog::clear();
+    Ok(if count == 0 {
+        "Error log was already empty.".to_owned()
+    } else {
+        format!(
+            "Cleared {count} error{} from the log.",
+            if count == 1 { "" } else { "s" }
+        )
+    })
 }
 
 /// Draws the console panel, if open, and the province selector's bottom bar,
@@ -1150,6 +1170,9 @@ mod tests {
 
     #[test]
     fn error_lists_a_recorded_error() {
+        let _guard = crate::errorlog::TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
         crate::errorlog::record_error(
             "[test::error_lists_a_recorded_error] a specific problem".to_owned(),
         );
@@ -1165,6 +1188,9 @@ mod tests {
 
     #[test]
     fn copyerrorlog_copies_a_recorded_error_to_the_clipboard() {
+        let _guard = crate::errorlog::TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
         crate::errorlog::record_error(
             "[test::copyerrorlog_copies_a_recorded_error_to_the_clipboard] copy me".to_owned(),
         );
@@ -1181,6 +1207,70 @@ mod tests {
             .expect("copyerrorlog should have queued something to copy");
         assert!(clipboard.contains("copyerrorlog_copies_a_recorded_error_to_the_clipboard"));
         assert!(clipboard.contains("copy me"));
+    }
+
+    #[test]
+    fn clearerrorlog_rejects_arguments() {
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "clearerrorlog USA");
+
+        assert_eq!(last_kind(&console), LineKind::Error);
+    }
+
+    #[test]
+    fn clearerrorlog_empties_the_error_log() {
+        let _guard = crate::errorlog::TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        crate::errorlog::record_error(
+            "[test::clearerrorlog_empties_the_error_log] gone".to_owned(),
+        );
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "clearerrorlog");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert!(last_line(&console).contains("Cleared"));
+        assert!(crate::errorlog::snapshot().is_empty());
+    }
+
+    #[test]
+    fn clearerrorlog_reports_when_already_empty() {
+        let _guard = crate::errorlog::TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        crate::errorlog::clear();
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "clearerrorlog");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert!(last_line(&console).contains("already empty"));
+    }
+
+    #[test]
+    fn error_reports_none_left_after_clearerrorlog() {
+        // Exercises the two commands together, the way a player actually
+        // would: clear the log, then confirm `error` agrees there is
+        // nothing left to show.
+        let _guard = crate::errorlog::TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        crate::errorlog::record_error(
+            "[test::error_reports_none_left_after_clearerrorlog] stale".to_owned(),
+        );
+        let mut console = Console::default();
+        let mut session = test_session();
+
+        run(&mut console, &mut session, "clearerrorlog");
+        run(&mut console, &mut session, "error");
+
+        assert_eq!(last_kind(&console), LineKind::Info);
+        assert!(last_line(&console).contains("No errors logged"));
     }
 
     #[test]

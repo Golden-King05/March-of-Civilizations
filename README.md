@@ -427,6 +427,7 @@ opened.
 | `observer` | Gives up control of any country |
 | `error` | Lists every error the game has logged this session |
 | `copyerrorlog` | Copies that same list to the clipboard |
+| `clearerrorlog` | Empties the error log itself |
 | `help` | Lists the commands |
 
 The province selector is independent of the console panel itself: closing the
@@ -454,6 +455,10 @@ the start of a clean session, and growing as things actually go wrong.
 `copyerrorlog` copies the same list to the clipboard as plain text, ready to
 paste into a bug report, without needing a terminal to have been open to
 capture it from in the first place.
+
+`clearerrorlog` empties the buffer itself, distinct from Ctrl+R above which
+only clears what the console panel is showing on screen. Useful before
+reproducing one specific bug, so a subsequent `error` shows just that.
 
 ### Annexation
 

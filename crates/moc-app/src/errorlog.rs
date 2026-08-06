@@ -72,6 +72,28 @@ pub fn snapshot() -> Vec<String> {
         .clone()
 }
 
+/// Empties the captured error log. Returns how many lines were discarded, so
+/// a caller can report whether it actually did anything.
+pub fn clear() -> usize {
+    let mut errors = ERRORS.lock().unwrap_or_else(|poison| poison.into_inner());
+    let count = errors.len();
+    errors.clear();
+    count
+}
+
+/// Serialises tests that touch the shared `ERRORS` buffer.
+///
+/// Reading and writing it is already thread-safe — the `Mutex` guarantees
+/// that — but `cargo test` runs different `#[test]` functions concurrently
+/// in the same process, and `clear` is destructive across that boundary in a
+/// way plain recording never was: it can empty out a marker another test
+/// wrote a moment ago but has not yet asserted on. Every test in this module
+/// and in `ui::console`'s that reads or clears this buffer holds this lock
+/// for its duration, which turns "shared mutable global" back into "runs one
+/// at a time" for exactly the tests that need it.
+#[cfg(test)]
+pub(crate) static TEST_LOCK: Mutex<()> = Mutex::new(());
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,10 +102,15 @@ mod tests {
     // by recording a line with a unique marker and only ever asserts on
     // lines carrying that marker — asserting on the buffer's exact contents
     // would make the tests order-dependent and flaky under parallel `cargo
-    // test`.
+    // test`. `clear`-related tests additionally hold `TEST_LOCK`, since
+    // nothing about a unique marker protects another test from having its
+    // own markers wiped out from under it.
 
     #[test]
     fn a_logged_error_is_captured_with_its_target_and_message() {
+        let _guard = TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
         record_error("[a::unique::target::one] something specific broke".to_owned());
         let found = snapshot()
             .into_iter()
@@ -94,6 +121,9 @@ mod tests {
 
     #[test]
     fn the_buffer_drops_the_oldest_line_once_full() {
+        let _guard = TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
         // Fill it with enough of this test's own marker to guarantee a
         // wraparound regardless of what other tests have already recorded.
         for i in 0..CAPACITY + 5 {
@@ -111,5 +141,28 @@ mod tests {
                 .iter()
                 .any(|line| line.contains(&format!("line {}", CAPACITY + 4)))
         );
+    }
+
+    #[test]
+    fn clear_empties_the_buffer_and_reports_how_much_it_removed() {
+        let _guard = TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        record_error("[clear::test] one".to_owned());
+        record_error("[clear::test] two".to_owned());
+
+        let removed = clear();
+
+        assert!(removed >= 2, "expected at least the two lines just added");
+        assert!(snapshot().is_empty());
+    }
+
+    #[test]
+    fn clearing_an_already_empty_buffer_reports_zero() {
+        let _guard = TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        clear();
+        assert_eq!(clear(), 0);
     }
 }
