@@ -62,21 +62,6 @@ pub fn is_disputed(tag: CountryTag) -> bool {
         .any(|(disputed, _)| *disputed == tag.as_str())
 }
 
-/// The country a tag's territory is attributed to right now: itself, unless
-/// it is a disputed country folded into a claimant.
-///
-/// This is the one place that decides what "the same country" means for
-/// border-hiding, so anything that later becomes able to change who owns
-/// what — conquest, a unification event — only has to teach it a new case
-/// rather than touch the border logic itself.
-fn effective_owner(tag: CountryTag, disputed_countries_enabled: bool) -> CountryTag {
-    if disputed_countries_enabled {
-        tag
-    } else {
-        claimant_of(tag).unwrap_or(tag)
-    }
-}
-
 /// For every border segment, the segment on a *different* feature that
 /// traces the exact same edge, plus which feature each segment belongs to.
 ///
@@ -86,9 +71,10 @@ fn effective_owner(tag: CountryTag, disputed_countries_enabled: bool) -> Country
 /// a coastline, or a border facing a feature dropped during tessellation —
 /// simply have no entry, so nothing about them is ever touched. Whether a
 /// found twin is actually hidden is a separate, later decision based on who
-/// currently owns each side (see [`effective_owner`]), so this general
-/// geometric match works for any pair of countries that end up under one
-/// owner, not only the three the game merges today.
+/// currently owns each side (see [`WorldMap::hidden_borders`]), so this
+/// general geometric match works for any pair of countries that end up under
+/// one owner — not just disputed countries, and not only a fixed pair at
+/// that, since a whole-country annex can eliminate any country on the map.
 ///
 /// Matched by exact endpoint equality rather than a distance threshold: the
 /// source data gives adjacent features the same literal boundary
@@ -151,7 +137,7 @@ pub struct WorldMap {
     /// traces the same edge — the shared boundary a merge could hide.
     /// Geometric fact about the map, computed once at load; it says nothing
     /// about which of these are actually hidden today, since that depends on
-    /// who currently owns each side (see [`effective_owner`]).
+    /// who currently owns each side (see [`WorldMap::hidden_borders`]).
     pub border_twins: HashMap<u32, u32>,
     /// The feature each border segment belongs to, parallel to
     /// `geometry.borders`.
@@ -176,16 +162,22 @@ impl WorldMap {
 
     /// The border segments that should not be drawn because both sides of
     /// them currently belong to the same country — the seam a merged
-    /// disputed country leaves behind, found generally rather than by
-    /// checking a fixed list of country pairs.
-    pub fn hidden_borders(&self, disputed_countries_enabled: bool) -> HashSet<u32> {
+    /// disputed country or an annexed one leaves behind, found generally
+    /// rather than by checking a fixed list of country pairs.
+    ///
+    /// `owner` resolves a feature's tag to whoever currently holds it — the
+    /// caller's job, not this one's, since that can mean "itself" (nothing
+    /// merged), a disputed country's claimant, or an eliminated country's
+    /// annexer, and only [`GameState`] knows which. This method only ever
+    /// asks "do the two sides of this edge currently resolve to the same
+    /// country," so any new way for two features to end up under one owner
+    /// works here without changing anything in this function.
+    pub fn hidden_borders(&self, owner: impl Fn(CountryTag) -> CountryTag) -> HashSet<u32> {
         let mut hidden = HashSet::new();
         for (&segment, &twin) in &self.border_twins {
-            let owner = self.feature_tags[self.border_owner[segment as usize] as usize];
-            let twin_owner = self.feature_tags[self.border_owner[twin as usize] as usize];
-            if effective_owner(owner, disputed_countries_enabled)
-                == effective_owner(twin_owner, disputed_countries_enabled)
-            {
+            let a = self.feature_tags[self.border_owner[segment as usize] as usize];
+            let b = self.feature_tags[self.border_owner[twin as usize] as usize];
+            if owner(a) == owner(b) {
                 hidden.insert(segment);
             }
         }
@@ -806,11 +798,19 @@ mod tests {
         }
     }
 
+    /// The resolver `hidden_borders` would be given for a campaign with
+    /// disputed countries merged into their claimants and nothing else
+    /// touched — the shape every test below needs, without pulling in a real
+    /// `GameState`.
+    fn merge_disputed(tag: CountryTag) -> CountryTag {
+        claimant_of(tag).unwrap_or(tag)
+    }
+
     #[test]
     fn finds_exactly_the_shared_edge_between_a_disputed_country_and_its_claimant() {
         let map = world_map(&som_and_sol_features());
 
-        let hidden = map.hidden_borders(false);
+        let hidden = map.hidden_borders(merge_disputed);
 
         // One copy of the shared edge from each feature's own ring.
         assert_eq!(
@@ -830,7 +830,7 @@ mod tests {
     fn leaves_every_coastline_and_unrelated_border_alone() {
         let map = world_map(&som_and_sol_features());
 
-        let hidden = map.hidden_borders(false);
+        let hidden = map.hidden_borders(merge_disputed);
 
         // Somalia has 5 edges, Somaliland 4, the USA square 4: 13 in total,
         // and only the two making up the shared edge should ever be hidden.
@@ -839,9 +839,9 @@ mod tests {
     }
 
     #[test]
-    fn nothing_is_hidden_while_disputed_countries_are_enabled() {
+    fn nothing_is_hidden_when_the_resolver_never_merges_anything() {
         let map = world_map(&som_and_sol_features());
-        assert!(map.hidden_borders(true).is_empty());
+        assert!(map.hidden_borders(|tag| tag).is_empty());
     }
 
     #[test]
@@ -854,18 +854,17 @@ mod tests {
             &[[0.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]],
         )]);
 
-        assert!(map.hidden_borders(false).is_empty());
+        assert!(map.hidden_borders(merge_disputed).is_empty());
     }
 
     #[test]
-    fn adjacent_countries_sharing_no_merge_keep_their_border() {
+    fn a_resolver_that_does_not_merge_a_pair_leaves_their_border_alone() {
         // The twin-finding itself is general — it would find this shared edge
         // between two ordinary countries just as readily as it finds
-        // Somaliland's. What must NOT be general yet is which pairs actually
-        // get merged: there is no mechanic today that lets two arbitrary
-        // countries end up under one owner, so an edge between two countries
-        // neither of which is a recognised disputed territory stays drawn
-        // even with the option off.
+        // Somaliland's. What decides whether it is actually hidden is
+        // entirely the resolver passed in: with one that never merges
+        // anything (the shape a campaign with no annex and disputed
+        // countries enabled would pass), the border stays.
         let features = vec![
             square(
                 "RUS",
@@ -882,7 +881,36 @@ mod tests {
 
         // The geometry does share an edge, same as Somalia/Somaliland...
         assert_eq!(map.border_twins.len(), 2);
-        // ...but neither tag is one the game ever merges, so nothing hides.
-        assert!(map.hidden_borders(false).is_empty());
+        // ...but nothing merges them, so nothing hides.
+        assert!(map.hidden_borders(|tag| tag).is_empty());
+    }
+
+    #[test]
+    fn a_resolver_that_merges_an_otherwise_unrelated_pair_hides_their_border() {
+        // The flip side of the test above: `hidden_borders` itself has no
+        // opinion on which countries can merge — that is entirely up to
+        // whatever the caller's resolver decides, so a resolver that merges
+        // Russia and China hides the border between them just as readily as
+        // one that merges Somaliland into Somalia. This is what makes an
+        // annex able to reuse this same function unmodified.
+        let features = vec![
+            square(
+                "RUS",
+                "Russia",
+                &[[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [0.0, 1.0]],
+            ),
+            square(
+                "CHN",
+                "China",
+                &[[0.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]],
+            ),
+        ];
+        let map = world_map(&features);
+        let rus = CountryTag::new("RUS").unwrap();
+        let chn = CountryTag::new("CHN").unwrap();
+
+        let hidden = map.hidden_borders(|tag| if tag == chn { rus } else { tag });
+
+        assert_eq!(hidden.len(), 2);
     }
 }

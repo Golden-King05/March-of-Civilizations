@@ -93,9 +93,10 @@ pub struct GameSession {
     /// synced by different calls, and one flag would let whichever ran first
     /// clear it before the other had looked.
     province_colors_dirty: bool,
-    /// Set once at session creation, then never again: whether disputed
-    /// countries are merged does not change mid-campaign, so the border
-    /// geometry only ever needs pushing to the renderer the first frame.
+    /// Set at session creation, and again whenever a whole-country annex
+    /// eliminates a country — the two ways two map features can end up
+    /// under one owner mid-campaign, which is the only thing that changes
+    /// which border segments should be hidden.
     borders_dirty: bool,
 }
 
@@ -431,6 +432,9 @@ impl GameSession {
         self.state.country_owner.insert(target, to);
         self.recompute_populations();
         self.colors_dirty = true;
+        // The annexed country's own feature may now share an owner with a
+        // neighbour it never shared a border-hiding decision with before.
+        self.borders_dirty = true;
 
         let to_name = self
             .state
@@ -565,25 +569,19 @@ impl GameSession {
     }
 
     /// Hides the border between any two features that currently belong to
-    /// the same country — the seam a merged disputed country leaves behind —
-    /// the one time this campaign needs it.
+    /// the same country — the seam a merged disputed country or a
+    /// whole-country annex leaves behind.
     ///
     /// The renderer already has the map's full, unfiltered border set from
-    /// when the world was loaded, which is exactly right when disputed
-    /// countries are enabled — so there is nothing to push in that case.
+    /// when the world was loaded, which is exactly right when nothing has
+    /// merged anything — so there is nothing to push in that case.
     pub fn sync_borders(&mut self, map: &mut MapRenderer, gpu: &GpuContext) {
         if !self.borders_dirty {
             return;
         }
         self.borders_dirty = false;
 
-        if self.state.disputed_countries_enabled {
-            return;
-        }
-
-        let hidden = self
-            .world
-            .hidden_borders(self.state.disputed_countries_enabled);
+        let hidden = self.world.hidden_borders(|tag| self.feature_owner(tag));
         if hidden.is_empty() {
             return;
         }
@@ -597,6 +595,25 @@ impl GameSession {
             .map(|(_, segment)| *segment)
             .collect();
         map.set_borders(gpu, &filtered);
+    }
+
+    /// The country a base-map feature's tag currently resolves to: itself,
+    /// unless disputed-country merging or a whole-country annex has
+    /// redirected it to someone else.
+    ///
+    /// This is the feature-level counterpart to [`Self::effective_owner`],
+    /// which does the same job per province; kept separate because a
+    /// feature's tag and a province's owner are resolved from different
+    /// data (`world.feature_tags` against the base map, a province against
+    /// the hierarchy) even though the redirect chain applied afterwards —
+    /// claimant, then annexer — is identical.
+    fn feature_owner(&self, tag: CountryTag) -> CountryTag {
+        let base = if self.state.disputed_countries_enabled {
+            tag
+        } else {
+            crate::world::claimant_of(tag).unwrap_or(tag)
+        };
+        self.state.annexed_into(base).unwrap_or(base)
     }
 
     /// Pushes the current map colours to the renderer if anything changed.
@@ -617,23 +634,12 @@ impl GameSession {
                 let land = map.style().land;
                 let player_country = self.state.player_country();
                 for (index, tag) in self.world.feature_tags.iter().enumerate() {
-                    // A disputed country not present in `state.countries` was
-                    // folded into its claimant at seeding; its territory reads
-                    // as the claimant's colour rather than empty land. A
-                    // country a whole-country annex has since eliminated
-                    // resolves the same way, through `annexed_into` instead.
-                    let country = self
-                        .state
-                        .country(*tag)
-                        .or_else(|| {
-                            crate::world::claimant_of(*tag)
-                                .and_then(|claimant| self.state.country(claimant))
-                        })
-                        .or_else(|| {
-                            self.state
-                                .annexed_into(*tag)
-                                .and_then(|owner| self.state.country(owner))
-                        });
+                    // A disputed country folded into its claimant at seeding,
+                    // or a country a whole-country annex has since
+                    // eliminated, is not present in `state.countries` under
+                    // its own tag any more; `feature_owner` is what follows
+                    // either redirect to whoever actually holds it now.
+                    let country = self.state.country(self.feature_owner(*tag));
                     // Every feature resolving to the player's country is
                     // lightened, not just the one matching their tag exactly
                     // — otherwise a disputed territory folded into the
@@ -983,6 +989,20 @@ mod tests {
     }
 
     #[test]
+    fn annexing_a_country_marks_borders_dirty_so_the_map_seam_updates() {
+        // Eliminating a country can put its feature under the same owner as
+        // a neighbour's for the first time; without this, the renderer would
+        // keep drawing a border between them until the next map-mode switch
+        // happened to mark it dirty for an unrelated reason.
+        let mut session = annex_fixture();
+        session.borders_dirty = false;
+
+        session.annex_country(tag("FRA"), tag("ENG")).unwrap();
+
+        assert!(session.borders_dirty);
+    }
+
+    #[test]
     fn annexing_a_country_into_itself_is_rejected() {
         let mut session = annex_fixture();
         let error = session.annex_country(tag("ENG"), tag("ENG")).unwrap_err();
@@ -1139,5 +1159,21 @@ mod tests {
             .unwrap_err();
         assert!(!error.is_empty());
         assert_eq!(session.state.player, Some(tag("ENG")));
+    }
+
+    #[test]
+    fn feature_owner_follows_a_whole_country_annex() {
+        let mut session = annex_fixture();
+        let usa = tag("USA");
+        let fra = tag("FRA");
+        let eng = tag("ENG");
+
+        // Untouched, a tag resolves to itself.
+        assert_eq!(session.feature_owner(usa), usa);
+
+        session.annex_country(fra, eng).unwrap();
+        assert_eq!(session.feature_owner(fra), eng);
+        // A country nobody annexed is unaffected by another's elimination.
+        assert_eq!(session.feature_owner(usa), usa);
     }
 }
