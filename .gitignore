@@ -8,3 +8,17 @@
 .DS_Store
 .idea/
 .vscode/
+
+# Natural Earth layers that `tools/fetch-map-data.sh` drops beside the
+# repository rather than in it. Only the generators read these, and only when
+# regenerating a committed asset, so the repository carries the generated
+# output instead of the tens of megabytes of source it came from.
+#
+# The admin-0 countries layer is deliberately absent from this list: it is
+# read by the game itself at run time, so it *is* committed, under assets/map.
+/ne_10m_admin_1_states_provinces.geojson
+/ne_10m_populated_places.geojson
+/ne_10m_lakes.geojson
+/ne_10m_rivers_lake_centerlines.geojson
+/ne_10m_rivers_north_america.geojson
+/ne_10m_geography_marine_polys.geojson

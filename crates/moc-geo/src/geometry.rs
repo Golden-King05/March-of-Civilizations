@@ -12,6 +12,11 @@ pub type LonLat = [f64; 2];
 /// repeated depending on the source; consumers must not rely on either.
 pub type Ring = Vec<LonLat>;
 
+/// An open path of points, which unlike a [`Ring`] does not close back on
+/// itself. A river centreline is the motivating case: it has a source and a
+/// mouth, and joining the two would be nonsense.
+pub type Polyline = Vec<LonLat>;
+
 /// A polygon with one outer ring and any number of holes.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Polygon {
@@ -43,16 +48,34 @@ pub struct FeatureAttributes {
 }
 
 /// One map feature — for the base map, one country — and its geometry.
+///
+/// The two geometry fields are alternatives rather than a pair: an area feature
+/// carries polygons and no polylines, a line feature the reverse. Both live on
+/// one type so that a single source file may hold a mixture, which the water
+/// layer does — lakes are areas and rivers are lines, but they are one layer.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Feature {
     pub attributes: FeatureAttributes,
     /// A feature may be many disjoint polygons: islands, exclaves, archipelagos.
     pub polygons: Vec<Polygon>,
+    /// A feature may be many disjoint paths: a river and its named branches, or
+    /// one river broken into pieces where it crosses a lake.
+    pub polylines: Vec<Polyline>,
 }
 
 impl Feature {
+    /// Total point count across every polygon and polyline.
     pub fn point_count(&self) -> usize {
-        self.polygons.iter().map(Polygon::point_count).sum()
+        self.polygons
+            .iter()
+            .map(Polygon::point_count)
+            .sum::<usize>()
+            + self.polylines.iter().map(Vec::len).sum::<usize>()
+    }
+
+    /// True when this feature has no geometry of either kind.
+    pub fn is_empty(&self) -> bool {
+        self.polygons.is_empty() && self.polylines.is_empty()
     }
 }
 

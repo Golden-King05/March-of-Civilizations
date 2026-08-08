@@ -19,7 +19,7 @@ pub mod tessellate;
 
 use std::path::Path;
 
-pub use geometry::{Bounds, Feature, FeatureAttributes, Polygon};
+pub use geometry::{Bounds, Feature, FeatureAttributes, Polygon, Polyline};
 pub use projection::{Equirectangular, Projection, WebMercator};
 pub use source::{FeatureSource, GeoJsonSource, SourceError};
 pub use tessellate::{BorderSegment, MapFeature, MapGeometry, MapVertex};

@@ -521,6 +521,7 @@ mod tests {
                 exterior: corners.to_vec(),
                 holes: Vec::new(),
             }],
+            polylines: Vec::new(),
         }
     }
 

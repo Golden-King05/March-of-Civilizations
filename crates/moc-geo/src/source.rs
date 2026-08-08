@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-use crate::geometry::{Feature, FeatureAttributes, LonLat, Polygon, Ring};
+use crate::geometry::{Feature, FeatureAttributes, LonLat, Polygon, Polyline, Ring};
 
 #[derive(Debug, thiserror::Error)]
 pub enum SourceError {
@@ -94,13 +94,14 @@ impl FeatureSource for GeoJsonSource {
             let Some(geometry) = raw.geometry else {
                 continue;
             };
-            let polygons = geometry.into_polygons(index);
-            if polygons.is_empty() {
+            let (polygons, polylines) = geometry.read(index);
+            if polygons.is_empty() && polylines.is_empty() {
                 continue;
             }
             features.push(Feature {
                 attributes: self.read_attributes(&raw.properties, index),
                 polygons,
+                polylines,
             });
         }
 
@@ -198,20 +199,47 @@ struct GeoJsonGeometry {
 }
 
 impl GeoJsonGeometry {
-    fn into_polygons(self, index: usize) -> Vec<Polygon> {
+    /// Splits the geometry into areas and lines, returning whichever the
+    /// geometry type actually carries and an empty vector for the other.
+    fn read(self, index: usize) -> (Vec<Polygon>, Vec<Polyline>) {
         match self.kind.as_str() {
-            "Polygon" => read_polygon(&self.coordinates).into_iter().collect(),
-            "MultiPolygon" => self
-                .coordinates
-                .as_array()
-                .map(|polygons| polygons.iter().filter_map(read_polygon).collect())
-                .unwrap_or_default(),
+            "Polygon" => (
+                read_polygon(&self.coordinates).into_iter().collect(),
+                Vec::new(),
+            ),
+            "MultiPolygon" => (
+                self.coordinates
+                    .as_array()
+                    .map(|polygons| polygons.iter().filter_map(read_polygon).collect())
+                    .unwrap_or_default(),
+                Vec::new(),
+            ),
+            "LineString" => (
+                Vec::new(),
+                read_polyline(&self.coordinates).into_iter().collect(),
+            ),
+            "MultiLineString" => (
+                Vec::new(),
+                self.coordinates
+                    .as_array()
+                    .map(|lines| lines.iter().filter_map(read_polyline).collect())
+                    .unwrap_or_default(),
+            ),
             other => {
                 log::debug!("feature {index}: skipping unsupported geometry type `{other}`");
-                Vec::new()
+                (Vec::new(), Vec::new())
             }
         }
     }
+}
+
+/// Reads a GeoJSON line: a flat array of positions.
+///
+/// Two points is the minimum that draws anything, so a one-point line is
+/// dropped the same way a polygon with too few points to have area is.
+fn read_polyline(value: &serde_json::Value) -> Option<Polyline> {
+    let points: Polyline = value.as_array()?.iter().filter_map(read_position).collect();
+    (points.len() >= 2).then_some(points)
 }
 
 /// Reads a GeoJSON polygon: an array of rings, the first being the exterior.
@@ -363,6 +391,92 @@ mod tests {
             .unwrap();
         assert_eq!(features[0].polygons[0].exterior[0], [0.0, 0.0]);
         assert_eq!(features[0].polygons[0].exterior[1], [1.0, 0.0]);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn a_line_string_is_read_as_a_polyline() {
+        let path = write_temp(
+            "river",
+            r#"{"type":"FeatureCollection","features":[{"type":"Feature",
+               "properties":{"NAME":"Wabash"},
+               "geometry":{"type":"LineString","coordinates":[[0,0],[1,1],[2,3]]}}]}"#,
+        );
+        let features = GeoJsonSource::natural_earth_countries(&path)
+            .load()
+            .unwrap();
+        assert_eq!(features[0].attributes.name, "Wabash");
+        assert!(
+            features[0].polygons.is_empty(),
+            "a line is not an area and must not become one"
+        );
+        assert_eq!(
+            features[0].polylines,
+            vec![vec![[0.0, 0.0], [1.0, 1.0], [2.0, 3.0]]]
+        );
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn a_multi_line_string_becomes_one_polyline_per_branch() {
+        // A river broken into pieces where it crosses a lake is one feature
+        // with several paths, and all of them have to survive.
+        let path = write_temp(
+            "branches",
+            r#"{"type":"FeatureCollection","features":[{"type":"Feature",
+               "properties":{"NAME":"Nile"},
+               "geometry":{"type":"MultiLineString","coordinates":[
+                   [[0,0],[1,1]],
+                   [[5,5],[6,6],[7,7]]]}}]}"#,
+        );
+        let features = GeoJsonSource::natural_earth_countries(&path)
+            .load()
+            .unwrap();
+        assert_eq!(features[0].polylines.len(), 2);
+        assert_eq!(features[0].polylines[1].len(), 3);
+        assert_eq!(features[0].point_count(), 5);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn a_single_point_line_is_dropped() {
+        // Two points is the least that draws anything; one point is a stray
+        // vertex, and letting it through would put a zero-length segment in
+        // the render buffer.
+        let path = write_temp(
+            "stub",
+            r#"{"type":"FeatureCollection","features":[
+               {"type":"Feature","properties":{"NAME":"Stub"},
+                "geometry":{"type":"LineString","coordinates":[[0,0]]}},
+               {"type":"Feature","properties":{"NAME":"Real"},
+                "geometry":{"type":"LineString","coordinates":[[0,0],[1,1]]}}]}"#,
+        );
+        let features = GeoJsonSource::natural_earth_countries(&path)
+            .load()
+            .unwrap();
+        assert_eq!(features.len(), 1);
+        assert_eq!(features[0].attributes.name, "Real");
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn areas_and_lines_load_from_one_mixed_collection() {
+        // The water layer is exactly this: lakes are areas, rivers are lines,
+        // and they arrive together in one file.
+        let path = write_temp(
+            "mixed",
+            r#"{"type":"FeatureCollection","features":[
+               {"type":"Feature","properties":{"NAME":"Lake Erie"},
+                "geometry":{"type":"Polygon","coordinates":[[[0,0],[1,0],[1,1],[0,0]]]}},
+               {"type":"Feature","properties":{"NAME":"Maumee"},
+                "geometry":{"type":"LineString","coordinates":[[0,0],[1,1]]}}]}"#,
+        );
+        let features = GeoJsonSource::natural_earth_countries(&path)
+            .load()
+            .unwrap();
+        assert_eq!(features.len(), 2);
+        assert!(!features[0].polygons.is_empty() && features[0].polylines.is_empty());
+        assert!(features[1].polygons.is_empty() && !features[1].polylines.is_empty());
         std::fs::remove_file(path).unwrap();
     }
 

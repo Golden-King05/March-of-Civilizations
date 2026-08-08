@@ -23,6 +23,27 @@ ADMIN1_URL="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/maste
 PLACES_DESTINATION="$REPO_ROOT/ne_10m_populated_places.geojson"
 PLACES_URL="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places.geojson"
 
+# The four water layers the water generator reads, fetched beside the repository
+# for the same reason again. Four rather than one because Natural Earth files
+# water by kind, and this game needs all four kinds:
+#
+#   lakes            the lake polygons — Superior through the Sea of Galilee.
+#   rivers           river centrelines worldwide, 1,083 of them named.
+#   rivers_na        a denser North America supplement. The global layer stops
+#                    well short of rivers like the Maumee, which are far too
+#                    small for a world map but matter a great deal to whoever
+#                    is playing the Great Lakes.
+#   marine           named seas and gulfs. This is also the only layer with the
+#                    Caspian in it: Natural Earth classes the Caspian as a sea
+#                    rather than a lake, so it is absent from the lakes layer
+#                    that every other large lake lives in.
+WATER_URLS=(
+    "$REPO_ROOT/ne_10m_lakes.geojson|https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson"
+    "$REPO_ROOT/ne_10m_rivers_lake_centerlines.geojson|https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson"
+    "$REPO_ROOT/ne_10m_rivers_north_america.geojson|https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_north_america.geojson"
+    "$REPO_ROOT/ne_10m_geography_marine_polys.geojson|https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+)
+
 # Anything much smaller than this is a truncated download or an error page.
 MINIMUM_BYTES=$((5 * 1024 * 1024))
 
@@ -87,9 +108,27 @@ case "${1:-}" in
         echo "      --places $PLACES_DESTINATION \\"
         echo "      --admin0 $DESTINATION --map $REPO_ROOT/assets/map"
         ;;
+    --with-water)
+        for entry in "${WATER_URLS[@]}"; do
+            destination="${entry%%|*}"
+            url="${entry#*|}"
+            echo "Downloading $(basename "$destination")..."
+            curl --fail --location --silent --show-error --output "$destination" "$url"
+            echo "Wrote $destination ($(wc -c < "$destination") bytes)."
+        done
+        echo
+        echo "Regenerate the water layer with:"
+        echo "  cargo run --release --bin generate-water -- \\"
+        echo "      --lakes $REPO_ROOT/ne_10m_lakes.geojson \\"
+        echo "      --rivers $REPO_ROOT/ne_10m_rivers_lake_centerlines.geojson \\"
+        echo "      --rivers-na $REPO_ROOT/ne_10m_rivers_north_america.geojson \\"
+        echo "      --marine $REPO_ROOT/ne_10m_geography_marine_polys.geojson \\"
+        echo "      --map $REPO_ROOT/assets/map"
+        ;;
     "")
         echo "Pass --with-admin1 for the data the province generator needs,"
-        echo "or --with-places for the data the population generator needs."
+        echo "--with-places for the data the population generator needs,"
+        echo "or --with-water for the data the water generator needs."
         ;;
     *)
         echo "Unrecognised option ${1}." >&2
