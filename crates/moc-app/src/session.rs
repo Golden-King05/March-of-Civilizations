@@ -961,6 +961,7 @@ mod tests {
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),
+            water: None,
         });
 
         let mut state = GameState::new(ScenarioId::GrandCampaign1836);

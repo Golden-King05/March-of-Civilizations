@@ -153,6 +153,15 @@ impl App {
             if let Some(provinces) = &session.world.provinces {
                 renderer.set_provinces(&provinces.overlay, OverlayStyle::default());
             }
+            // Built here rather than with the map, because which lakes and
+            // canals exist depends on the year, and the world map is loaded
+            // before a scenario has been picked.
+            if let Some(water) = &session.world.water {
+                let style = moc_render::WaterStyle::default();
+                let year = session.state.scenario.start_date().year();
+                let geometry = water.geometry(&moc_geo::Equirectangular, &style, year);
+                renderer.set_water(&geometry, style);
+            }
         }
         self.session = Some(session);
         self.dialog = Dialog::None;

@@ -15,6 +15,7 @@ mod errorlog;
 mod input;
 mod session;
 mod ui;
+mod water;
 mod world;
 
 use anyhow::{Context, Result};

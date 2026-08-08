@@ -9,11 +9,13 @@ pub mod camera;
 pub mod gpu;
 pub mod map;
 pub mod province;
+pub mod water;
 
 pub use camera::Camera2d;
 pub use gpu::{FrameSkipped, GpuContext, GpuError};
 pub use map::{MapRenderer, MapStyle};
 pub use province::{OverlayStyle, ProvinceLayer};
+pub use water::{WaterGeometry, WaterLayer, WaterStyle};
 
 use moc_core::Color;
 use moc_geo::MapGeometry;
@@ -35,6 +37,7 @@ pub struct Renderer {
     pub gpu: GpuContext,
     map: Option<MapRenderer>,
     provinces: Option<ProvinceLayer>,
+    water: Option<WaterLayer>,
 }
 
 impl Renderer {
@@ -43,6 +46,7 @@ impl Renderer {
             gpu,
             map: None,
             provinces: None,
+            water: None,
         }
     }
 
@@ -54,6 +58,19 @@ impl Renderer {
     /// Uploads the province overlay drawn on top of the base map.
     pub fn set_provinces(&mut self, overlay: &ProvinceOverlay, style: OverlayStyle) {
         self.provinces = Some(ProvinceLayer::new(&self.gpu, overlay, style));
+    }
+
+    /// Uploads the lakes and rivers drawn over the land.
+    pub fn set_water(&mut self, geometry: &WaterGeometry, style: WaterStyle) {
+        self.water = Some(WaterLayer::new(&self.gpu, geometry, style));
+    }
+
+    pub fn water_mut(&mut self) -> Option<&mut WaterLayer> {
+        self.water.as_mut()
+    }
+
+    pub fn has_water(&self) -> bool {
+        self.water.is_some()
     }
 
     pub fn provinces_mut(&mut self) -> Option<&mut ProvinceLayer> {
@@ -68,6 +85,7 @@ impl Renderer {
     pub fn clear_map(&mut self) {
         self.map = None;
         self.provinces = None;
+        self.water = None;
     }
 
     pub fn has_map(&self) -> bool {
@@ -133,6 +151,9 @@ impl Renderer {
         if let Some(provinces) = &mut self.provinces {
             provinces.prepare(&self.gpu.queue, camera);
         }
+        if let Some(water) = &mut self.water {
+            water.prepare(&self.gpu.queue, camera);
+        }
 
         let mut pass = frame
             .encoder
@@ -160,6 +181,12 @@ impl Renderer {
         map.draw_land(&mut pass);
         if let Some(provinces) = &self.provinces {
             provinces.draw(&mut pass);
+        }
+        // Water over the province overlay, because a lake is not a province and
+        // should not be tinted like one, but under the country borders, so a
+        // border still reads across a lake it divides.
+        if let Some(water) = &self.water {
+            water.draw(&mut pass);
         }
         map.draw_borders(&mut pass);
     }

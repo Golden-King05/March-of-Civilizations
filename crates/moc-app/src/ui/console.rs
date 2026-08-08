@@ -540,6 +540,7 @@ mod tests {
             provinces: None,
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),
+            water: None,
         });
         GameSession::start(
             ScenarioId::GrandCampaign1836,
@@ -995,6 +996,7 @@ mod tests {
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),
+            water: None,
         });
 
         let mut state = moc_core::GameState::new(ScenarioId::GrandCampaign1836);

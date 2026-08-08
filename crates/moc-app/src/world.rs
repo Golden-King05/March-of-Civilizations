@@ -142,6 +142,14 @@ pub struct WorldMap {
     /// The feature each border segment belongs to, parallel to
     /// `geometry.borders`.
     pub border_owner: Vec<u32>,
+    /// Lake and river geometry as read from disk. `None` when the map
+    /// directory has no water assets, in which case the game runs without them
+    /// exactly as it did before they existed.
+    ///
+    /// Kept unprojected and unfiltered because which bodies exist depends on
+    /// the year being played — reservoirs and canals have opening dates — and
+    /// the world map is loaded once, before any scenario has been chosen.
+    pub water: Option<crate::water::Source>,
 }
 
 impl WorldMap {
@@ -150,13 +158,15 @@ impl WorldMap {
         let geometry = moc_geo::load_world_map(assets, &Equirectangular)?;
         let (feature_tags, countries) = derive_countries(&geometry);
         let (border_twins, border_owner) = border_twins(&geometry);
+        let map_directory = assets.join(moc_map::MAP_DIRECTORY);
         Ok(Self {
             geometry,
             feature_tags,
             countries,
-            provinces: load_provinces(&assets.join(moc_map::MAP_DIRECTORY)),
+            provinces: load_provinces(&map_directory),
             border_twins,
             border_owner,
+            water: crate::water::load(&map_directory),
         })
     }
 
@@ -667,6 +677,7 @@ mod tests {
             provinces: None,
             border_twins: HashMap::new(),
             border_owner: Vec::new(),
+            water: None,
         };
         assert_eq!(map.feature_of(CountryTag::new("FRA").unwrap()), Some(1));
         assert_eq!(map.feature_of(CountryTag::new("ZZZ").unwrap()), None);
@@ -686,6 +697,7 @@ mod tests {
             provinces: None,
             border_twins: HashMap::new(),
             border_owner: Vec::new(),
+            water: None,
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -721,6 +733,7 @@ mod tests {
             provinces: None,
             border_twins: HashMap::new(),
             border_owner: Vec::new(),
+            water: None,
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -746,6 +759,7 @@ mod tests {
             provinces: None,
             border_twins: HashMap::new(),
             border_owner: Vec::new(),
+            water: None,
         };
 
         let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
@@ -796,6 +810,7 @@ mod tests {
             provinces: None,
             border_twins,
             border_owner,
+            water: None,
         }
     }
 
