@@ -23,6 +23,10 @@ path = "src/bin/generate-population.rs"
 name = "generate-names"
 path = "src/bin/generate-names.rs"
 
+[[bin]]
+name = "generate-water"
+path = "src/bin/generate-water.rs"
+
 [dependencies]
 moc-core = { workspace = true }
 moc-geo = { workspace = true }

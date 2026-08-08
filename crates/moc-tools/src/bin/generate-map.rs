@@ -303,7 +303,7 @@ fn rasterise_states(units: &[Unit], options: &Options) -> StateRaster {
     for (index, unit) in units.iter().enumerate() {
         let id = index as u16;
         for polygon in &unit.polygons {
-            fill_polygon(polygon, width, height, &mut ids, id);
+            moc_tools::fill_polygon(polygon, width, height, &mut ids, id);
         }
     }
 
@@ -362,67 +362,6 @@ fn state_centroids(ids: &[u16], pixels: &[u32], width: u32, height: u32) -> Vec<
             ]
         })
         .collect()
-}
-
-/// Scanline fill of a polygon and its holes, using the even-odd rule.
-///
-/// Sampling at pixel centres is what keeps adjacent polygons from both claiming
-/// a shared edge, so borders come out one pixel wide rather than two.
-fn fill_polygon(rings: &[Vec<[f64; 2]>], width: u32, height: u32, ids: &mut [u16], id: u16) {
-    let (mut min_y, mut max_y) = (f64::INFINITY, f64::NEG_INFINITY);
-    for ring in rings {
-        for point in ring {
-            min_y = min_y.min(point[1]);
-            max_y = max_y.max(point[1]);
-        }
-    }
-    if !min_y.is_finite() || !max_y.is_finite() {
-        return;
-    }
-
-    // Latitude runs north to south down the image.
-    let to_row = |lat: f64| (90.0 - lat) / 180.0 * f64::from(height);
-    let first_row = to_row(max_y).floor().max(0.0) as u32;
-    let last_row = to_row(min_y).ceil().min(f64::from(height)) as u32;
-
-    let mut crossings: Vec<f64> = Vec::new();
-    for row in first_row..last_row.min(height) {
-        // Latitude at the centre of this row of pixels.
-        let lat = 90.0 - (f64::from(row) + 0.5) / f64::from(height) * 180.0;
-        crossings.clear();
-
-        for ring in rings {
-            for index in 0..ring.len() {
-                let a = ring[index];
-                let b = ring[(index + 1) % ring.len()];
-                // Half-open test: a vertex counts for the edge below it only,
-                // so a scanline through a vertex is not counted twice.
-                if (a[1] > lat) == (b[1] > lat) {
-                    continue;
-                }
-                let t = (lat - a[1]) / (b[1] - a[1]);
-                crossings.push(a[0] + t * (b[0] - a[0]));
-            }
-        }
-        if crossings.len() < 2 {
-            continue;
-        }
-        crossings.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-
-        let row_start = (row as usize) * (width as usize);
-        for span in crossings.chunks_exact(2) {
-            let from = ((span[0] + 180.0) / 360.0 * f64::from(width) - 0.5).ceil();
-            let to = ((span[1] + 180.0) / 360.0 * f64::from(width) - 0.5).floor();
-            if !from.is_finite() || !to.is_finite() || to < from {
-                continue;
-            }
-            let from = from.max(0.0) as u32;
-            let to = (to as i64).min(i64::from(width) - 1);
-            for x in from..=(to.max(0) as u32) {
-                ids[row_start + x as usize] = id;
-            }
-        }
-    }
 }
 
 /// Folds states too small to resolve into the neighbour they border most.
