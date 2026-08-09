@@ -1,0 +1,76 @@
+# How common each mineral is where nobody has placed it by hand.
+#
+# `named_deposits.csv` covers the orefields that history actually cared about.
+# This file fills in everywhere else, so that an ordinary province is not
+# simply empty and a mine is a decision rather than a lookup.
+#
+# One honest admission up front: this is plausibility, not geology. Ore is laid
+# down by tectonics and ancient chemistry, and none of that is in this game's
+# data — climate says nothing about where copper is, and pretending otherwise
+# would produce confident nonsense. So placement here is a fair roll at the
+# stated frequency, seeded from the province's own identity so it is the same
+# every time the generator runs. Everything that ought to be somewhere
+# specific belongs in `named_deposits.csv` instead, and that file wins wherever
+# the two disagree.
+#
+# Columns
+#   good       key from `goods.csv`; must be a mined or quarried good.
+#   frequency  chance an ordinary province holds any of it, 0.0 to 1.0.
+#   size       typical deposit size, 1 to 10, before a small random spread.
+#
+# The frequencies are set so that the common building materials are nearly
+# everywhere — a province with no stone or clay could not build anything —
+# while the metals are scarce enough that finding one matters, and gemstones
+# scarce enough to be worth a war.
+
+good,frequency,size
+
+# --- Building materials ------------------------------------------------------
+# Bulk stone is ordinary. Somewhere to dig gravel and clay is the least a
+# province can offer, and a world where those were rare would be one where no
+# city could be built.
+stone,0.55,3
+clay,0.50,3
+gravel,0.55,3
+limestone,0.22,4
+granite,0.12,3
+slate,0.07,3
+marble,0.03,2
+salt,0.06,4
+
+# --- Common metals -----------------------------------------------------------
+iron,0.14,4
+copper,0.08,3
+lead,0.06,3
+zinc,0.05,3
+tin,0.03,3
+manganese,0.04,3
+
+# --- Fuels -------------------------------------------------------------------
+coal,0.11,5
+peat,0.09,2
+oil,0.04,5
+natural_gas,0.04,4
+
+# --- Precious and strategic metals -------------------------------------------
+gold,0.030,2
+silver,0.030,2
+nickel,0.020,3
+chromium,0.018,3
+tungsten,0.012,2
+mercury,0.008,2
+bauxite,0.030,4
+uranium,0.010,2
+
+# --- Industrial minerals -----------------------------------------------------
+sulphur,0.030,3
+phosphates,0.030,3
+potash,0.025,3
+saltpetre,0.020,3
+graphite,0.015,2
+asbestos,0.012,2
+
+# --- Gemstones ---------------------------------------------------------------
+# Rare enough that a province holding them is genuinely unusual.
+diamonds,0.004,2
+gemstones,0.006,2

@@ -114,6 +114,285 @@ fn main() -> Result<()> {
         &rules,
         &ranges,
     )?;
+
+    let named = read_named_deposits(&economy.join("named_deposits.csv"), &hierarchy, &catalogue)?;
+    let rates = read_deposit_rates(&economy.join("deposit_rates.csv"), &catalogue)?;
+    write_province_deposits(
+        &map.join("province_deposits.csv"),
+        &hierarchy,
+        &named,
+        &rates,
+    )?;
+
+    write_province_marine(&map.join("province_marine.csv"), &hierarchy, &raster)?;
+    Ok(())
+}
+
+/// A deposit placed by hand, resolved to a state.
+struct NamedDeposit {
+    state: moc_map::StateId,
+    good: String,
+    size: u8,
+}
+
+fn read_named_deposits(
+    path: &Path,
+    hierarchy: &Hierarchy,
+    catalogue: &moc_core::Catalogue,
+) -> Result<Vec<NamedDeposit>> {
+    let by_key: HashMap<&str, moc_map::StateId> = hierarchy
+        .states()
+        .iter()
+        .map(|state| (state.key.as_str(), state.id))
+        .collect();
+
+    let mut reader = csv_reader(path)?;
+    let mut deposits = Vec::new();
+    let mut unknown_states: BTreeSet<String> = BTreeSet::new();
+
+    for (index, record) in reader.records().enumerate() {
+        let line = index + 2;
+        let record = record?;
+        let state_key = field(&record, 0);
+        if state_key.is_empty() {
+            continue;
+        }
+        let good = field(&record, 1);
+        if catalogue.by_key(good).is_none() {
+            bail!("{} line {line}: `{good}` is not a good", path.display());
+        }
+        let size: u8 = field(&record, 2)
+            .parse()
+            .with_context(|| format!("{} line {line}: size is not a number", path.display()))?;
+        if !(1..=10).contains(&size) {
+            bail!(
+                "{} line {line}: size {size} is outside 1 to 10",
+                path.display()
+            );
+        }
+        let Some(&state) = by_key.get(state_key) else {
+            // A state key that no longer exists is a broken line rather than a
+            // fatal one: the map is regenerated from time to time and names
+            // drift, and losing one orefield should not stop the build.
+            unknown_states.insert(format!("{state_key} ({good})"));
+            continue;
+        };
+        deposits.push(NamedDeposit {
+            state,
+            good: good.to_owned(),
+            size,
+        });
+    }
+
+    if !unknown_states.is_empty() {
+        log::warn!(
+            "{} names {} state(s) the map does not have, so those deposits are lost: {}",
+            path.display(),
+            unknown_states.len(),
+            unknown_states.into_iter().collect::<Vec<_>>().join(", ")
+        );
+    }
+    log::info!("placed {} deposits by hand", deposits.len());
+    Ok(deposits)
+}
+
+fn read_deposit_rates(
+    path: &Path,
+    catalogue: &moc_core::Catalogue,
+) -> Result<Vec<(String, f64, u8)>> {
+    let mut reader = csv_reader(path)?;
+    let mut rates = Vec::new();
+
+    for (index, record) in reader.records().enumerate() {
+        let line = index + 2;
+        let record = record?;
+        let good = field(&record, 0);
+        if good.is_empty() {
+            continue;
+        }
+        let Some(entry) = catalogue.by_key(good) else {
+            bail!("{} line {line}: `{good}` is not a good", path.display());
+        };
+        // A crop here would be placed as though it were an orefield, and then
+        // silently never be extractable, because no mine can dig up wheat.
+        if !entry.is_deposit() {
+            bail!(
+                "{} line {line}: `{good}` is not mined or quarried",
+                path.display()
+            );
+        }
+        let frequency: f64 = field(&record, 1).parse().with_context(|| {
+            format!("{} line {line}: frequency is not a number", path.display())
+        })?;
+        if !(0.0..=1.0).contains(&frequency) {
+            bail!(
+                "{} line {line}: frequency {frequency} is outside 0.0 to 1.0",
+                path.display()
+            );
+        }
+        let size: u8 = field(&record, 2)
+            .parse()
+            .with_context(|| format!("{} line {line}: size is not a number", path.display()))?;
+        rates.push((good.to_owned(), frequency, size));
+    }
+    log::info!("read {} procedural deposit rates", rates.len());
+    Ok(rates)
+}
+
+/// A small deterministic hash, so a province rolls the same deposits on every
+/// run and on every machine.
+///
+/// Seeded from the province's own colour, which is its stable identity, rather
+/// than from its index — so inserting a province into the middle of the map
+/// does not reshuffle the minerals of every province after it.
+fn roll(seed: u32, salt: u32) -> f64 {
+    let mut x = seed
+        .wrapping_mul(0x9E37_79B9)
+        .wrapping_add(salt.wrapping_mul(0x85EB_CA6B));
+    x ^= x >> 15;
+    x = x.wrapping_mul(0x2545_F491);
+    x ^= x >> 13;
+    f64::from(x % 1_000_000) / 1_000_000.0
+}
+
+fn write_province_deposits(
+    path: &Path,
+    hierarchy: &Hierarchy,
+    named: &[NamedDeposit],
+    rates: &[(String, f64, u8)],
+) -> Result<()> {
+    // Hand-placed deposits spread across every province of their state: a real
+    // orefield is a district, not a point, and putting the Ruhr in one province
+    // would make it a lottery which one a player happened to own.
+    let mut by_province: HashMap<u32, Vec<(String, u8)>> = HashMap::new();
+    let mut hand_placed = 0usize;
+    for deposit in named {
+        for &province in hierarchy.provinces_of_state(deposit.state) {
+            by_province
+                .entry(province.0)
+                .or_default()
+                .push((deposit.good.clone(), deposit.size));
+            hand_placed += 1;
+        }
+    }
+
+    let mut writer = csv::Writer::from_path(path)?;
+    writer.write_record(["hex", "good", "size"])?;
+    let (mut rolled, mut rows, mut empty) = (0usize, 0usize, 0usize);
+
+    for province in hierarchy.provinces() {
+        if province.is_water {
+            continue;
+        }
+        let mut here: Vec<(String, u8)> = by_province.remove(&province.id.0).unwrap_or_default();
+
+        for (salt, (good, frequency, size)) in rates.iter().enumerate() {
+            // Hand placement wins: never roll something the state already has.
+            if here.iter().any(|(present, _)| present == good) {
+                continue;
+            }
+            if roll(province.color.key(), salt as u32) >= *frequency {
+                continue;
+            }
+            // A little spread either side of the typical size, so a field is
+            // not uniformly average everywhere it appears.
+            let spread = roll(province.color.key(), 1000 + salt as u32);
+            let size = (f64::from(*size) * (0.6 + 0.8 * spread))
+                .round()
+                .clamp(1.0, 10.0) as u8;
+            here.push((good.clone(), size));
+            rolled += 1;
+        }
+
+        if here.is_empty() {
+            empty += 1;
+        }
+        here.sort();
+        for (good, size) in here {
+            writer.write_record([province.color.to_hex(), good, size.to_string()])?;
+            rows += 1;
+        }
+    }
+    writer.flush()?;
+    log::info!(
+        "wrote {}: {rows} deposits ({hand_placed} hand placed, {rolled} rolled), \
+         {empty} provinces with nothing",
+        path.display()
+    );
+    Ok(())
+}
+
+/// Marine space per province, from how much coast it has.
+///
+/// Counted in coastal pixels rather than given as a flat figure per province,
+/// because a province facing the sea along its whole length can support far
+/// more fishing than one touching it at a corner. Latitude-corrected for the
+/// same reason province area is.
+fn write_province_marine(
+    path: &Path,
+    hierarchy: &Hierarchy,
+    raster: &ProvinceRaster,
+) -> Result<()> {
+    const EQUATORIAL_KM_PER_DEGREE: f64 = 111.32;
+    let width = raster.width() as usize;
+    let height = raster.height() as usize;
+    let ids = raster.ids();
+    let mut coast = vec![0u32; hierarchy.provinces().len()];
+
+    for y in 0..height {
+        for x in 0..width {
+            let id = ids[y * width + x];
+            if id == moc_map::NO_PROVINCE {
+                continue;
+            }
+            let touches_water = [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)]
+                .iter()
+                .any(|(dx, dy)| {
+                    let (nx, ny) = (x as i32 + dx, y as i32 + dy);
+                    if nx < 0 || ny < 0 || nx as usize >= width || ny as usize >= height {
+                        return false;
+                    }
+                    ids[ny as usize * width + nx as usize] == moc_map::NO_PROVINCE
+                });
+            if touches_water && (id as usize) < coast.len() {
+                coast[id as usize] += 1;
+            }
+        }
+    }
+
+    let degrees_per_pixel = 360.0 / f64::from(raster.width());
+    let mut writer = csv::Writer::from_path(path)?;
+    writer.write_record(["hex", "coast_km", "marine_space"])?;
+    let (mut coastal, mut total_km) = (0usize, 0.0f64);
+
+    for province in hierarchy.provinces() {
+        let pixels = coast[province.id.index()];
+        let latitude = raster
+            .shape(province.id)
+            .map(|shape| f64::from(shape.center[1]).to_radians())
+            .unwrap_or(0.0);
+        let km_per_pixel = degrees_per_pixel * EQUATORIAL_KM_PER_DEGREE * latitude.cos().max(0.01);
+        let coast_km = f64::from(pixels) * km_per_pixel;
+        if pixels > 0 {
+            coastal += 1;
+            total_km += coast_km;
+        }
+        // One unit of marine space per hundred kilometres of coast, which puts
+        // an ordinary coastal province in low single figures and a long
+        // archipelagic one well ahead of it.
+        let space = (coast_km / 100.0).round() as u32;
+        writer.write_record([
+            province.color.to_hex(),
+            format!("{coast_km:.0}"),
+            space.to_string(),
+        ])?;
+    }
+    writer.flush()?;
+    log::info!(
+        "wrote {}: {coastal} coastal provinces, {:.0} km of coastline",
+        path.display(),
+        total_km
+    );
     Ok(())
 }
 

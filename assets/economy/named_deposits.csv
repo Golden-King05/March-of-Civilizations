@@ -1,0 +1,124 @@
+# Deposits placed by hand, because history put them somewhere specific.
+#
+# A player who knows anything about the nineteenth century expects coal in the
+# Ruhr, iron on the Mesabi range, gold on the Witwatersrand and tin in
+# Cornwall. Procedural placement will never produce that, and a world where it
+# is absent reads as wrong however plausible the rest of it looks. So the
+# deposits that mattered are written down, and everything else is filled in
+# around them.
+#
+# This file is the accurate half of the mining map. It is also the half meant
+# to grow: anything added here overrides whatever the generator would have
+# rolled, so correcting the world means adding a line rather than tuning a
+# distribution.
+#
+# Columns
+#   state   key from `states.csv`. Deposits are placed on a state and spread
+#           across its provinces by the generator, because a real orefield is
+#           a district rather than a point.
+#   good    key from `goods.csv`.
+#   size    1 to 10. Roughly: 1 is worth working, 5 is regionally important,
+#           8 or more is world-famous and shaped the place's history.
+#   note    what it is. Not read by anything — this is a record of why the
+#           line is here, so a later editor knows what they would be deleting.
+
+state,good,size,note
+
+# --- Coal -------------------------------------------------------------------
+deu_nordrhein_westfalen,coal,9,The Ruhr. The coalfield that made Germany an industrial power.
+gbr_northumberland,coal,8,The Great Northern Coalfield; "carrying coals to Newcastle" is about this.
+gbr_durham,coal,8,The other half of the Durham coalfield.
+gbr_carmarthenshire,coal,8,South Wales steam coal — the Royal Navy's fuel of choice.
+usa_pennsylvania,coal,9,Anthracite in the east and bituminous in the west; the American coalfield.
+usa_west_virginia,coal,8,Appalachian bituminous coal.
+pol_silesian,coal,8,Upper Silesia, the coalfield that Prussia, Austria and Poland all wanted.
+ukr_donets_k,coal,8,The Donbas — the industrial heart of the Russian Empire and then the USSR.
+fra_nord,coal,6,The Nord-Pas-de-Calais field, and the reason the Western Front sat where it did.
+ind_jharkhand,coal,7,The Damodar valley fields; India's coal, then and now.
+chn_shanxi,coal,8,Shanxi. China has mined coal here for a thousand years.
+aus_new_south_wales,coal,7,The Hunter valley.
+jpn_fukuoka,coal,5,The Chikuho field that fuelled Japanese industrialisation.
+
+# --- Iron -------------------------------------------------------------------
+usa_minnesota,iron,9,The Mesabi Range — the ore that built American steel.
+usa_michigan,iron,6,The Marquette and Menominee ranges.
+swe_norrbotten,iron,8,Kiruna and Malmberget; the richest iron in Europe.
+fra_meurthe_et_moselle,iron,7,The minette ore of Lorraine, fought over in three wars.
+gbr_north_yorkshire,iron,5,Cleveland ironstone, which made Middlesbrough.
+esp_bizkaia,iron,6,Biscay ore, shipped to South Wales for a century.
+rus_kursk,iron,7,The Kursk Magnetic Anomaly — a compass needle points at it.
+bra_minas_gerais,iron,8,The Iron Quadrangle. The state is named "General Mines".
+ukr_dnipropetrovs_k,iron,7,Kryvyi Rih, the ore that fed the Donbas coal.
+
+# --- Precious metals ---------------------------------------------------------
+zaf_gauteng,gold,10,The Witwatersrand. Around forty per cent of all gold ever mined.
+zaf_north_west,gold,6,The western arm of the same reef.
+aus_western_australia,gold,8,Kalgoorlie and the Golden Mile.
+aus_victoria,gold,7,Ballarat and Bendigo; the rush of 1851.
+usa_california,gold,8,The Mother Lode, and 1849.
+usa_nevada,silver,8,The Comstock Lode, which paid for a good deal of the Union war effort.
+usa_alaska,gold,5,The Klondike rushes spilled over the border into the Yukon and Alaska both.
+bol_potosi,silver,9,Cerro Rico. Three centuries of Spanish silver came out of one mountain.
+mex_zacatecas,silver,8,Zacatecas and Guanajuato; Mexico is still the world's largest silver producer.
+mex_guanajuato,silver,7,The Veta Madre.
+per_pasco,silver,6,Cerro de Pasco, silver first and copper later.
+rus_sakha_yakutia,gold,5,The Lena goldfields.
+
+# --- Copper, tin, lead and zinc ---------------------------------------------
+gbr_cornwall,tin,8,Cornish tin, mined since the Bronze Age and exhausted by the twentieth century.
+gbr_devon,tin,4,The Dartmoor stannaries.
+mys_perak,tin,8,The Kinta valley; Malaya supplied most of the world's tin.
+bol_oruro,tin,7,Bolivian tin, which replaced its silver.
+idn_bangka_belitung,tin,7,Bangka and Belitung, the other great tin islands.
+cod_katanga,copper,9,The Katanga copperbelt — the richest in the world.
+zmb_copperbelt,copper,8,The Zambian half of the same belt.
+chl_antofagasta,copper,9,Chuquicamata. Chile has led the world in copper for a century.
+usa_michigan,copper,6,Keweenaw native copper, mined by hand for five thousand years.
+usa_arizona,copper,7,The porphyry deposits that still supply most American copper.
+esp_huelva,copper,6,Rio Tinto — the mine so old the Romans worked it, and the company named for it.
+deu_sachsen,silver,5,The Erzgebirge, the Ore Mountains, mined since the twelfth century.
+aus_new_south_wales,lead,7,Broken Hill; lead, zinc and silver together, and the birth of BHP.
+
+# --- Oil and gas -------------------------------------------------------------
+usa_pennsylvania,oil,7,Titusville 1859 — the first oil well, and the start of the industry.
+usa_texas,oil,9,Spindletop and the East Texas field.
+usa_california,oil,7,The Los Angeles and San Joaquin basins.
+rou_prahova,oil,6,Ploiesti. Europe's first oilfield, and a bombing target in both wars.
+rus_tatarstan,oil,6,The Volga-Urals, the "Second Baku".
+irn_khuzestan,oil,9,Masjed Soleyman 1908; the field that created Anglo-Persian and modern geopolitics.
+irq_al_basrah,oil,9,The southern Iraqi fields.
+sau_ash_sharqiyah,oil,10,Ghawar, the largest conventional oilfield ever found.
+ven_zulia,oil,8,Lake Maracaibo.
+mex_veracruz,oil,7,The Golden Lane.
+aze_bak,oil,8,Baku. Half the world's oil in 1900 came from here.
+
+# --- Stone -------------------------------------------------------------------
+usa_indiana,limestone,9,Salem limestone. The Empire State Building and the Pentagon are made of it.
+ita_massa_carrara,marble,10,Carrara. Michelangelo's marble, quarried continuously since Rome.
+grc_attiki,marble,8,Pentelic marble — the Parthenon.
+gbr_gwynedd,slate,9,The Welsh slate quarries roofed the nineteenth century.
+usa_vermont,marble,6,Vermont marble and granite.
+gbr_aberdeenshire,granite,7,Aberdeen, the Granite City.
+egy_aswan,granite,6,Aswan granite, quarried for the obelisks.
+
+# --- Salt and industrial minerals -------------------------------------------
+pol_lesser_poland,salt,8,Wieliczka. Nine hundred years of rock salt and the wealth of Kraków.
+gbr_cheshire_east,salt,7,Cheshire brine; the foundation of the British chemical industry.
+aut_salzburg,salt,6,Salzburg — the name means salt fortress, and the trade made the archbishops rich.
+usa_kansas,salt,5,The Hutchinson salt beds.
+chl_tarapaca,saltpetre,9,Atacama nitrate. Fertiliser and gunpowder, and the cause of a war.
+chl_antofagasta,saltpetre,8,The rest of the nitrate fields, taken from Bolivia in that war.
+per_lima,phosphates,7,The guano islands — an entire economy built on seabird droppings.
+mar_laayoune_boujdour_sakia_el_hamra,phosphates,8,Bou Craa; Morocco holds most of the world's phosphate.
+ita_caltanissetta,sulphur,8,Sicilian sulphur supplied almost all of Europe's before the Frasch process.
+usa_louisiana,sulphur,7,The salt domes the Frasch process was invented for.
+deu_niedersachsen,potash,7,The Stassfurt deposits; Germany had a world monopoly until 1914.
+
+# --- Gemstones ---------------------------------------------------------------
+zaf_northern_cape,diamonds,10,Kimberley. The hole, De Beers, and the modern diamond trade.
+zaf_free_state,diamonds,6,The Jagersfontein and Koffiefontein pipes.
+bra_minas_gerais,diamonds,6,Brazilian diamonds, which supplied the world before Kimberley.
+ind_andhra_pradesh,diamonds,5,Golconda. The Koh-i-Noor came from here.
+mmr_kachin,gemstones,8,Mogok rubies and Kachin jade.
+lka_ratnapura,gemstones,7,Ratnapura — the name means city of gems.
+col_boyaca,gemstones,8,Muzo emeralds, the finest in the world.
