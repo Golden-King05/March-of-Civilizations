@@ -1,7 +1,7 @@
 //! The command bar along the bottom of the screen.
 //!
-//! Five controls: four square panels and a round one in the middle, which sits
-//! proud of the bar and is deliberately the largest thing on it because map
+//! Five controls: four square panels and a round one in the middle, which
+//! stands proud of the row and is deliberately the largest of them, because map
 //! modes are what a player reaches for most.
 //!
 //! ```text
@@ -9,24 +9,40 @@
 //!                              map modes
 //! ```
 //!
-//! Panels open upward out of the bar rather than covering the screen. Map modes
-//! open a short list directly above the circle, since the choice is a single
-//! click and wants to be near the control that opened it. Building opens the
-//! full width of the screen, because it is a working panel rather than a menu:
-//! it has to show every kind of building, what room is left for it, and — once
-//! there is an economy to pay for them — what each one costs.
+//! The row itself floats over the map rather than sitting in a bar of its own,
+//! so there is no permanent strip across the bottom and the map runs to the
+//! edge of the window behind it.
+//!
+//! What opens *is* a real panel, though, and deliberately so. A floating area
+//! is laid out unbounded in egui, which makes it claim a rectangle far larger
+//! than it draws — large enough to swallow clicks meant for the map on the
+//! other side of the screen. A panel reports an honest rect, so the map stays
+//! clickable everywhere the panel is not. The floating row is simply lifted
+//! clear of whichever panel is showing.
+//!
+//! Map modes are the exception: a short column above the circle, since the
+//! choice is one click and belongs next to the control that opened it. Building
+//! takes the full width, because it is a working panel rather than a menu — it
+//! has to show every kind of building, what room is left, and eventually what
+//! each one costs.
 
 use moc_core::Building;
 
 use super::{Action, theme};
 use crate::session::{GameSession, MapMode};
 
-/// Height of the bar itself, not counting anything opened above it.
-const BAR_HEIGHT: f32 = 56.0;
+/// How far the row of controls floats above the bottom of the screen.
+const BAR_MARGIN: f32 = 10.0;
+/// Height of the row of controls, for placing anything above it.
+const BAR_HEIGHT: f32 = 46.0;
 /// Diameter of the map-mode button. Larger than the bar is tall, which is what
 /// makes it sit proud of it.
 const CIRCLE_DIAMETER: f32 = 76.0;
 const BUTTON_WIDTH: f32 = 132.0;
+/// Heights of the panels that open along the bottom. The floating row is
+/// lifted clear of whichever is showing.
+const BUILDING_PANEL_HEIGHT: f32 = 210.0;
+const PLACEHOLDER_PANEL_HEIGHT: f32 = 120.0;
 const BUTTON_HEIGHT: f32 = 38.0;
 
 /// Which panel the bar currently has open.
@@ -48,6 +64,18 @@ pub struct CommandBar {
 }
 
 impl CommandBar {
+    /// How far the floating controls must sit above the bottom of the screen to
+    /// clear whatever panel is open. Nothing open means the row floats over the
+    /// map with only its own margin beneath it.
+    fn lift(&self) -> f32 {
+        BAR_MARGIN
+            + match self.open {
+                Panel::Building => BUILDING_PANEL_HEIGHT,
+                Panel::Population | Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
+                Panel::MapModes | Panel::None => 0.0,
+            }
+    }
+
     /// Opens a panel, or closes it if it was already open.
     fn toggle(&mut self, panel: Panel) {
         self.open = if self.open == panel {
@@ -69,36 +97,6 @@ pub fn draw(
     bar: &mut CommandBar,
     actions: &mut Vec<Action>,
 ) {
-    egui::Panel::bottom("command bar")
-        .exact_size(BAR_HEIGHT)
-        .frame(
-            egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER)),
-        )
-        .show(ui, |ui| {
-            ui.horizontal_centered(|ui| {
-                // Centring by hand rather than with a layout: the circle has to
-                // land on the middle of the screen exactly, and everything else
-                // is placed relative to it.
-                let full = ui.available_width();
-                let sides = BUTTON_WIDTH * 2.0 + ui.spacing().item_spacing.x * 2.0;
-                let margin = ((full - sides * 2.0 - CIRCLE_DIAMETER) * 0.5).max(0.0);
-
-                ui.add_space(margin);
-                slot(ui, bar, Panel::Population, "Population");
-                slot(ui, bar, Panel::Budget, "Budget");
-                // A gap rather than the control itself: the circle is drawn as
-                // a floating area so it can overflow the bar upward, which a
-                // widget inside the panel would simply be clipped to.
-                ui.add_space(CIRCLE_DIAMETER);
-                slot(ui, bar, Panel::Production, "Production");
-                slot(ui, bar, Panel::Building, "Building");
-            });
-        });
-
-    // The bar is added first, so it takes the very bottom of the screen and
-    // anything opened afterwards stacks above it rather than under it.
     match bar.open {
         Panel::Building => building_panel(ui, session, bar),
         // Map modes float above the circle rather than stacking, so they are
@@ -107,11 +105,33 @@ pub fn draw(
         other => placeholder_panel(ui, bar, other),
     }
 
-    // Last, so both paint over the bar.
+    // After the panel, so the row can be lifted clear of it, and so both paint
+    // over anything below.
+    bar_row(ui, bar);
     map_mode_button(ui, session, bar);
     if bar.open == Panel::MapModes {
         map_mode_panel(ui, session, bar, actions);
     }
+}
+
+/// The four square controls, floating along the bottom of the screen.
+fn bar_row(ui: &mut egui::Ui, bar: &mut CommandBar) {
+    // Floating, so there is no permanent strip across the bottom of the map.
+    egui::Area::new(egui::Id::new("command bar"))
+        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -bar.lift()))
+        .movable(false)
+        .order(egui::Order::Foreground)
+        .show(ui.ctx(), |ui| {
+            ui.horizontal(|ui| {
+                slot(ui, bar, Panel::Population, "Population");
+                slot(ui, bar, Panel::Budget, "Budget");
+                // A gap where the circle lands. It is drawn separately so it
+                // can stand taller than the row without stretching it.
+                ui.add_space(CIRCLE_DIAMETER);
+                slot(ui, bar, Panel::Production, "Production");
+                slot(ui, bar, Panel::Building, "Building");
+            });
+        });
 }
 
 /// One of the four square controls.
@@ -142,11 +162,13 @@ fn slot(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel, label: &str) {
 /// silhouette. Anchored to the bottom centre of the screen so it lands on the
 /// gap the bar leaves for it however wide the window gets.
 fn map_mode_button(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
-    /// How far the circle's bottom sits above the bottom of the screen.
-    const SEAT: f32 = 6.0;
+    // Four pixels lower than the row, so the circle reads as seated on it
+    // rather than beside it.
+    let seat = bar.lift() - 4.0;
 
     let response = egui::Area::new(egui::Id::new("map mode button"))
-        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -SEAT))
+        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -seat))
+        .movable(false)
         .order(egui::Order::Foreground)
         .show(ui.ctx(), |ui| {
             let (rect, response) = ui.allocate_exact_size(
@@ -198,11 +220,12 @@ fn map_mode_panel(
     // an empty overlay, so they are disabled rather than silently doing
     // nothing.
     let has_provinces = session.world.provinces.is_some();
-    /// Clear of the circle, which itself stands clear of the bar.
-    const LIFT: f32 = BAR_HEIGHT + 34.0;
+    // Clear of the circle, which itself stands clear of the row.
+    let lift = bar.lift() + BAR_HEIGHT + 34.0;
 
     egui::Area::new(egui::Id::new("map mode list"))
-        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -LIFT))
+        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -lift))
+        .movable(false)
         .order(egui::Order::Foreground)
         .show(ui.ctx(), |ui| {
             egui::Frame::new()
@@ -249,7 +272,7 @@ fn map_mode_panel(
 /// The building panel, opened across the full width of the screen.
 fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
     egui::Panel::bottom("building panel")
-        .exact_size(210.0)
+        .exact_size(BUILDING_PANEL_HEIGHT)
         .frame(
             egui::Frame::new()
                 .fill(theme::PANEL)
@@ -284,7 +307,7 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
                 ui.label(
                     egui::RichText::new(
                         "Select a province. Buildings are built against the pool its \
-                         state's owner has there.",
+                             state's owner has there.",
                     )
                     .size(14.0)
                     .color(theme::TEXT_DIM)
@@ -421,7 +444,7 @@ fn placeholder_panel(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel) {
     };
 
     egui::Panel::bottom("placeholder panel")
-        .exact_size(120.0)
+        .exact_size(PLACEHOLDER_PANEL_HEIGHT)
         .frame(
             egui::Frame::new()
                 .fill(theme::PANEL)
