@@ -1,0 +1,180 @@
+# Which building extracts which good, and how well.
+#
+# A building here is the generic one the player actually builds — a Field, a
+# Mine, a Quarry. Once built it is specialised to one good from this table, and
+# that specialisation is what turns it into a Wheat Field or an Iron Mine.
+#
+# The two halves of the economy work differently, and this file is where the
+# difference is written down.
+#
+#   Agriculture and fishing draw on *space*. A state has so much productive
+#   land and a province so much marine space, and every field, pasture and
+#   fishery competes for the same pool. Fifty wheat fields and ten of corn is
+#   not a rule anywhere — it is sixty allocations of one pool, split however
+#   the player likes.
+#
+#   Mines and quarries draw on *deposits*. There is no generic mining pool: a
+#   province either has iron in it or it does not, and a mine can only ever be
+#   specialised to something the ground actually holds. That is why the same
+#   good appears on several rows here — one per method that can reach it.
+#
+# Columns
+#   good      key from `goods.csv`.
+#   building  field | pasture | fishery | surface_mine | mineshaft | drill |
+#             quarry
+#   yield     output relative to the same good's best method, 0.0 to 1.0. A
+#             good's best method is 1.0 by definition; anything lower says this
+#             way of reaching it is real but worse. Coal is the clearest case:
+#             abundant underground, genuinely present at the surface, and much
+#             thinner there.
+#
+# A good with no row for a building cannot be extracted by it at all, which is
+# the difference between "worse" and "impossible": iron is worth mining at the
+# surface and worth mining underground, but no amount of drilling will bring it
+# up, so iron simply has no drill row.
+
+good,building,yield
+
+# --- Fields -----------------------------------------------------------------
+# Every crop is grown one way, so these are all 1.0. Climate decides what will
+# grow where; this file only says a field is the building that grows it.
+wheat,field,1.0
+rice,field,1.0
+rye,field,1.0
+barley,field,1.0
+millet,field,1.0
+corn,field,1.0
+oats,field,1.0
+potatoes,field,1.0
+beans,field,1.0
+lentils,field,1.0
+soybeans,field,1.0
+sugar_beets,field,1.0
+beets,field,1.0
+sugarcane,field,1.0
+cotton,field,1.0
+hemp,field,1.0
+flax,field,1.0
+indigo,field,1.0
+tobacco,field,1.0
+tea,field,1.0
+coffee,field,1.0
+cacao,field,1.0
+poppies,field,1.0
+grapes,field,1.0
+olives,field,1.0
+sunflowers,field,1.0
+tulips,field,1.0
+
+# --- Pastures ---------------------------------------------------------------
+cattle,pasture,1.0
+sheep,pasture,1.0
+goats,pasture,1.0
+pigs,pasture,1.0
+horses,pasture,1.0
+camels,pasture,1.0
+water_buffalo,pasture,1.0
+yaks,pasture,1.0
+reindeer,pasture,1.0
+llamas,pasture,1.0
+alpacas,pasture,1.0
+bison,pasture,1.0
+chickens,pasture,1.0
+turkeys,pasture,1.0
+silkworms,pasture,1.0
+bees,pasture,1.0
+
+# --- Fishery ----------------------------------------------------------------
+# What a fishery may actually be set to is decided by the water it reaches:
+# salinity gives a default species set, and a water body may override it. A
+# fishery on the Dead Sea can be built and can be set to nothing.
+fish,fishery,1.0
+crawfish,fishery,1.0
+lobster,fishery,1.0
+shrimp,fishery,1.0
+crabs,fishery,1.0
+shellfish,fishery,1.0
+whales,fishery,1.0
+
+# --- Quarries ---------------------------------------------------------------
+# Stone is worked from the surface by definition; a quarry that goes underground
+# is a mine. One method, so all 1.0.
+limestone,quarry,1.0
+stone,quarry,1.0
+marble,quarry,1.0
+slate,quarry,1.0
+granite,quarry,1.0
+gravel,quarry,1.0
+clay,quarry,1.0
+# Rock salt is quarried where it outcrops and mined where it does not, and
+# brine is pumped from a well — all three are real, and the shaft is the best
+# of them.
+salt,quarry,0.6
+salt,mineshaft,1.0
+salt,drill,0.5
+
+# --- Mines ------------------------------------------------------------------
+# Metals. Most ores were first worked at whatever outcrop gave them away and
+# followed downward, so surface and shaft both appear, with the shaft better
+# once the easy ore is gone.
+iron,surface_mine,0.7
+iron,mineshaft,1.0
+copper,surface_mine,0.6
+copper,mineshaft,1.0
+tin,surface_mine,0.5
+tin,mineshaft,1.0
+lead,surface_mine,0.3
+lead,mineshaft,1.0
+zinc,mineshaft,1.0
+nickel,surface_mine,0.4
+nickel,mineshaft,1.0
+manganese,surface_mine,0.8
+manganese,mineshaft,1.0
+chromium,surface_mine,0.7
+chromium,mineshaft,1.0
+tungsten,mineshaft,1.0
+mercury,mineshaft,1.0
+# Placer gold is panned from riverbed gravel, which is why every gold rush in
+# history starts at the surface and ends underground.
+gold,surface_mine,0.8
+gold,mineshaft,1.0
+silver,surface_mine,0.3
+silver,mineshaft,1.0
+# Bauxite is a surface laterite. There is no bauxite shaft anywhere.
+bauxite,surface_mine,1.0
+uranium,surface_mine,0.6
+uranium,mineshaft,1.0
+
+# Fuels.
+# The user's own example, and it holds: coal is a shaft resource that is
+# genuinely present at the surface in thin, real quantities.
+coal,surface_mine,0.35
+coal,mineshaft,1.0
+# Oil and gas can only be drilled. Seeps were skimmed by hand for centuries,
+# but that is not an industry.
+oil,drill,1.0
+natural_gas,drill,1.0
+# Peat is cut from the top of a bog and nothing else.
+peat,surface_mine,1.0
+
+# Industrial minerals.
+# Sulphur is dug from volcanic deposits and melted out of buried domes with
+# superheated water, which is a well rather than a mine.
+sulphur,surface_mine,0.7
+sulphur,drill,1.0
+# Nitrate beds and guano are surface deposits, scraped rather than dug.
+saltpetre,surface_mine,1.0
+phosphates,surface_mine,1.0
+phosphates,mineshaft,0.7
+potash,mineshaft,1.0
+potash,drill,0.6
+graphite,surface_mine,0.5
+graphite,mineshaft,1.0
+asbestos,surface_mine,1.0
+asbestos,mineshaft,0.8
+# Kimberlite pipes are worked open-cast down to the point where it stops paying,
+# then followed underground.
+diamonds,surface_mine,0.8
+diamonds,mineshaft,1.0
+gemstones,surface_mine,0.9
+gemstones,mineshaft,1.0

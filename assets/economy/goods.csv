@@ -1,0 +1,132 @@
+# Everything that can be pulled out of the ground, grown, herded or fished.
+#
+# This is the catalogue only: what a good *is*, not where it is found or how
+# much of it a province has. Which buildings can extract each one, and how well,
+# lives in `extraction.csv` beside this. Deposits live on the map.
+#
+# Columns
+#   key         stable identifier. Referenced by `extraction.csv`, by save
+#               files, and eventually by production recipes, so renaming one is
+#               a breaking change while renaming its `name` is not.
+#   name        display name.
+#   category    grouping for the UI, and the first cut at what a good is for:
+#               grain | produce | fibre | stimulant | oil_crop | flower |
+#               livestock | marine | metal | fuel | mineral | stone
+#   description one line on why it is in the game. Where a good exists for a
+#               specific historical reason, that reason is the description.
+
+key,name,category,description
+
+# --- Fields -----------------------------------------------------------------
+# Staple grains first. These feed the world and are the crops most of the map
+# will actually be growing, whatever else it has room for.
+wheat,Wheat,grain,The temperate staple and the backbone of the grain trade.
+rice,Rice,grain,Feeds more people than any other crop; needs water and warmth.
+rye,Rye,grain,Grows where wheat will not — poor soils and hard northern winters.
+barley,Barley,grain,Fodder and malt. Beer and whisky both start here.
+millet,Millet,grain,Drought-tolerant staple across the Sahel and the Deccan.
+corn,Maize,grain,The Americas' staple; also the fodder that fattens livestock.
+oats,Oats,grain,Horse fodder above all, which in this era is fuel.
+
+# Roots, pulses and vegetables.
+potatoes,Potatoes,produce,More calories per acre than grain — and the crop whose failure emptied Ireland.
+beans,Beans,produce,The protein that makes a grain diet survivable.
+lentils,Lentils,produce,Keeps for years; feeds armies and monasteries alike.
+soybeans,Soybeans,produce,Oil and protein at once; an East Asian staple long before a Western one.
+sugar_beets,Sugar Beets,produce,Temperate sugar. Napoleon's answer to a blockaded cane supply.
+beets,Beets,produce,The table root, grown for food rather than for refining.
+sugarcane,Sugarcane,produce,Tropical sugar — and the crop that drove the Atlantic slave trade.
+
+# Fibres and industrial crops.
+cotton,Cotton,fibre,The raw material of the Industrial Revolution.
+hemp,Hemp,fibre,Rope and canvas. No sailing navy floats without it.
+flax,Flax,fibre,Linen, and linseed oil from the same plant.
+indigo,Indigo,fibre,The dye that coloured an empire's uniforms before synthetics.
+tobacco,Tobacco,stimulant,A cash crop from the first, and taxed accordingly.
+
+# Stimulants and luxuries — low bulk, high value, and the reason for a great
+# deal of nineteenth-century diplomacy.
+tea,Tea,stimulant,Worth a war to Britain, twice.
+coffee,Coffee,stimulant,Tropical highlands only; the drink that built Brazil.
+cacao,Cacao,stimulant,Chocolate, and before that a currency.
+poppies,Opium Poppies,stimulant,Medicine and addiction, and the cargo Britain forced on China.
+grapes,Grapes,produce,Wine, which is how a great deal of agricultural value is exported.
+olives,Olives,oil_crop,Oil, and the defining crop of the Mediterranean.
+sunflowers,Sunflowers,oil_crop,Cooking oil where the olive will not grow.
+tulips,Tulips,flower,A luxury crop, and the subject of the first speculative bubble.
+
+# --- Pastures ---------------------------------------------------------------
+cattle,Cattle,livestock,Meat, milk, leather and draught power in one animal.
+sheep,Sheep,livestock,Wool first, mutton second — and the enclosure of half of England.
+goats,Goats,livestock,Thrives on ground that would starve a cow.
+pigs,Pigs,livestock,Converts waste into meat faster than anything else on the farm.
+horses,Horses,livestock,Transport, ploughing and cavalry. The era's engine.
+camels,Camels,livestock,The only practical freight across desert.
+water_buffalo,Water Buffalo,livestock,The tractor of the rice paddy.
+yaks,Yaks,livestock,High-altitude survival: milk and wool above the tree line.
+reindeer,Reindeer,livestock,Herded across the Arctic where no crop grows.
+llamas,Llamas,livestock,Andean pack animal, at altitudes that kill horses.
+alpacas,Alpacas,livestock,Fleece finer than sheep's wool.
+bison,Bison,livestock,The North American plains herd, hunted to near-extinction in this era.
+chickens,Chickens,livestock,Eggs and meat, on almost no land at all.
+turkeys,Turkeys,livestock,A New World bird that became a European farm animal.
+silkworms,Silkworms,livestock,China's monopoly for two thousand years; the whole point of the Silk Road.
+bees,Bees,livestock,Honey and wax — and the pollination everything else quietly depends on.
+
+# --- Fishery ----------------------------------------------------------------
+# `fish` is deliberately generic for now, and will be split into real species
+# once water bodies carry their own species lists. The rest are distinct enough
+# in value and method to be worth naming from the start.
+fish,Fish,marine,The generic catch. To be split into species per water body.
+crawfish,Crawfish,marine,Freshwater only; rivers and bayous rather than open sea.
+lobster,Lobster,marine,A luxury catch, and a cold-water one.
+shrimp,Shrimp,marine,Shallow warm water and estuaries.
+crabs,Crabs,marine,Coastal and estuarine; taken in pots rather than nets.
+shellfish,Shellfish,marine,Oysters, mussels and clams — farmed as much as caught.
+whales,Whales,marine,Oil for lamps and machines, before petroleum took the trade.
+
+# --- Quarries ---------------------------------------------------------------
+# Bulk stone, worked from the surface. Quarry goods are heavy and cheap by
+# weight, which makes where they sit relative to a river or a railway matter
+# more than for anything else on this list.
+limestone,Limestone,stone,Building stone and the raw material of cement. Indiana's bedrock export.
+stone,Building Stone,stone,Ordinary dressed stone: walls, roads, foundations.
+marble,Marble,stone,The prestige stone, for monuments and public buildings.
+slate,Slate,stone,Roofing, and the writing surface of every schoolroom.
+granite,Granite,stone,Hard stone for docks, bridges and anything meant to outlast the century.
+gravel,Gravel,stone,Roadbed and concrete aggregate; wanted everywhere, prized nowhere.
+clay,Clay,stone,Brick, tile and pottery — the cheapest way to build a city.
+salt,Salt,mineral,Food preservation before refrigeration; taxed by every state that could.
+
+# --- Mines ------------------------------------------------------------------
+# Metals.
+iron,Iron Ore,metal,The metal the industrial age is built out of.
+copper,Copper,metal,Wire and sheathing; demand explodes with electrification.
+tin,Tin,metal,Bronze, solder and the tin can.
+lead,Lead,metal,Pipes, paint, shot and type.
+zinc,Zinc,metal,Galvanising and brass.
+nickel,Nickel,metal,Alloy steels and armour plate.
+gold,Gold,metal,Coinage and reserves — and the rushes that settle continents.
+silver,Silver,metal,Coinage and, later, photography.
+mercury,Mercury,metal,Refines gold and silver; also poisons whoever handles it.
+tungsten,Tungsten,metal,Filaments and armour-piercing cores; a strategic metal by 1914.
+chromium,Chromium,metal,Stainless steel and plating.
+manganese,Manganese,metal,Almost no steel is made without it.
+bauxite,Bauxite,metal,Aluminium ore — worthless until electricity makes smelting possible.
+uranium,Uranium,metal,A curiosity for a century, then the most strategic mineral on Earth.
+
+# Fuels.
+coal,Coal,fuel,Steam, coke and the whole first century of industry.
+oil,Crude Oil,fuel,Lamp oil first, then the fuel that replaces coal entirely.
+natural_gas,Natural Gas,fuel,Lighting and heat; needs pipelines to be worth anything.
+peat,Peat,fuel,The poor country's fuel, cut by hand from bog.
+
+# Industrial minerals.
+sulphur,Sulphur,mineral,Sulphuric acid, which industry consumes more of than any other chemical.
+saltpetre,Saltpetre,mineral,Gunpowder, and fertiliser before the Haber process.
+phosphates,Phosphates,mineral,Fertiliser; the reason crop yields stop being fixed by manure.
+potash,Potash,mineral,The third fertiliser element, and a glass and soap feedstock.
+graphite,Graphite,mineral,Crucibles and pencils; later, moderators.
+asbestos,Asbestos,mineral,Fireproofing, used enthusiastically and for far too long.
+diamonds,Diamonds,mineral,Gemstones, and the industrial abrasive that cuts everything else.
+gemstones,Gemstones,mineral,Ruby, sapphire and emerald — high value, tiny volume.

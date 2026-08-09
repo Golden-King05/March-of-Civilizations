@@ -1,0 +1,603 @@
+//! The catalogue of goods, and which buildings extract them.
+//!
+//! Two files, both in `assets/economy`:
+//!
+//! ```text
+//! goods.csv       key,name,category,description
+//! extraction.csv  good,building,yield
+//! ```
+//!
+//! Extraction is the bottom of the economy: everything here comes out of the
+//! ground, the water or a herd, and nothing here is made from anything else.
+//! Production recipes turning these into finished goods are a separate concern
+//! and a later file.
+//!
+//! The two halves work differently, and that difference is the whole shape of
+//! this module. Fields, pastures and fisheries compete for a **pool of space** —
+//! a state's productive land, a province's marine space — so what limits them
+//! is how much room there is, not what is present. Mines and quarries draw on
+//! **deposits**, so what limits them is whether the ground holds the thing at
+//! all. [`Building::draws_on`] is where that split is written down, and it is
+//! what decides whether a building can be specialised to a good freely or only
+//! where the map says so.
+
+use std::collections::HashMap;
+use std::fmt;
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+/// Where the economy files live inside the assets directory.
+pub const ECONOMY_DIRECTORY: &str = "economy";
+pub const GOODS_FILE: &str = "goods.csv";
+pub const EXTRACTION_FILE: &str = "extraction.csv";
+
+/// A dense index into the catalogue's goods table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct GoodId(pub u16);
+
+impl GoodId {
+    pub fn index(self) -> usize {
+        self.0 as usize
+    }
+}
+
+impl fmt::Display for GoodId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "good #{}", self.0)
+    }
+}
+
+/// What a building draws on to operate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Resource {
+    /// A shared pool of productive land, held per state. Every field and
+    /// pasture in the state competes for the same acreage.
+    ProductiveLand,
+    /// A shared pool of fishable water, held per province because coastal
+    /// access is a property of the individual province rather than the state —
+    /// which is what makes a state split between two countries divide sensibly.
+    MarineSpace,
+    /// A deposit of one specific good. There is no shared mining pool: a
+    /// province either holds iron or it does not.
+    Deposit,
+}
+
+/// A generic extraction building, before it is specialised to a good.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Building {
+    Field,
+    Pasture,
+    Fishery,
+    /// Worked from the surface: an outcrop, an open cast, a placer.
+    SurfaceMine,
+    /// Sunk underground, following the ore down.
+    Mineshaft,
+    /// A well rather than a dig, for anything that can be pumped.
+    Drill,
+    /// Bulk stone, worked from the surface. A quarry that follows stone
+    /// underground has become a mine.
+    Quarry,
+}
+
+impl Building {
+    pub fn key(self) -> &'static str {
+        match self {
+            Building::Field => "field",
+            Building::Pasture => "pasture",
+            Building::Fishery => "fishery",
+            Building::SurfaceMine => "surface_mine",
+            Building::Mineshaft => "mineshaft",
+            Building::Drill => "drill",
+            Building::Quarry => "quarry",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Building::Field => "Field",
+            Building::Pasture => "Pasture",
+            Building::Fishery => "Fishery",
+            Building::SurfaceMine => "Surface Mine",
+            Building::Mineshaft => "Mineshaft",
+            Building::Drill => "Drill",
+            Building::Quarry => "Quarry",
+        }
+    }
+
+    fn parse(text: &str) -> Option<Self> {
+        Some(match text.trim() {
+            "field" => Building::Field,
+            "pasture" => Building::Pasture,
+            "fishery" => Building::Fishery,
+            "surface_mine" => Building::SurfaceMine,
+            "mineshaft" => Building::Mineshaft,
+            "drill" => Building::Drill,
+            "quarry" => Building::Quarry,
+            _ => return None,
+        })
+    }
+
+    /// What this building competes for.
+    ///
+    /// The whole difference between the two halves of the economy: a field is
+    /// limited by how much land the state has, a mine by whether the ground
+    /// holds anything worth digging.
+    pub fn draws_on(self) -> Resource {
+        match self {
+            Building::Field | Building::Pasture => Resource::ProductiveLand,
+            Building::Fishery => Resource::MarineSpace,
+            Building::SurfaceMine | Building::Mineshaft | Building::Drill | Building::Quarry => {
+                Resource::Deposit
+            }
+        }
+    }
+
+    /// Every building, for iteration and for validating a file.
+    pub const ALL: [Building; 7] = [
+        Building::Field,
+        Building::Pasture,
+        Building::Fishery,
+        Building::SurfaceMine,
+        Building::Mineshaft,
+        Building::Drill,
+        Building::Quarry,
+    ];
+}
+
+/// One extractable good.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Good {
+    pub id: GoodId,
+    pub key: String,
+    pub name: String,
+    pub category: String,
+    pub description: String,
+    /// Every way this good can be extracted, and how well each one does.
+    pub methods: Vec<Method>,
+}
+
+impl Good {
+    /// The yield this building gets, or `None` if it cannot extract this good.
+    pub fn yield_from(&self, building: Building) -> Option<f32> {
+        self.methods
+            .iter()
+            .find(|method| method.building == building)
+            .map(|method| method.yield_fraction)
+    }
+
+    /// Whether this good comes from a deposit rather than from open space.
+    pub fn is_deposit(&self) -> bool {
+        self.methods
+            .iter()
+            .any(|method| method.building.draws_on() == Resource::Deposit)
+    }
+}
+
+/// One way of extracting one good.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Method {
+    pub building: Building,
+    /// Output relative to this good's best method, which is 1.0 by definition.
+    pub yield_fraction: f32,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum EconomyError {
+    #[error("could not read `{path}`: {source}")]
+    Io {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error("could not parse `{path}`: {source}")]
+    Csv {
+        path: PathBuf,
+        #[source]
+        source: csv::Error,
+    },
+    #[error("`{path}` line {line}: {problem}")]
+    Malformed {
+        path: PathBuf,
+        line: u64,
+        problem: String,
+    },
+}
+
+type Result<T> = std::result::Result<T, EconomyError>;
+
+/// Every good, and how each is extracted.
+#[derive(Debug, Clone, Default)]
+pub struct Catalogue {
+    goods: Vec<Good>,
+    by_key: HashMap<String, GoodId>,
+}
+
+impl Catalogue {
+    pub fn goods(&self) -> &[Good] {
+        &self.goods
+    }
+
+    pub fn len(&self) -> usize {
+        self.goods.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.goods.is_empty()
+    }
+
+    pub fn get(&self, id: GoodId) -> Option<&Good> {
+        self.goods.get(id.index())
+    }
+
+    pub fn by_key(&self, key: &str) -> Option<&Good> {
+        self.by_key.get(key).and_then(|&id| self.get(id))
+    }
+
+    pub fn id_of(&self, key: &str) -> Option<GoodId> {
+        self.by_key.get(key).copied()
+    }
+
+    /// Every good a building can be specialised to, in catalogue order.
+    pub fn extractable_by(&self, building: Building) -> impl Iterator<Item = &Good> {
+        self.goods
+            .iter()
+            .filter(move |good| good.yield_from(building).is_some())
+    }
+
+    /// Loads the catalogue from an assets directory.
+    pub fn load(assets: &Path) -> Result<Self> {
+        let directory = assets.join(ECONOMY_DIRECTORY);
+        Self::read(
+            &directory.join(GOODS_FILE),
+            &directory.join(EXTRACTION_FILE),
+        )
+    }
+
+    /// Reads and validates both files.
+    pub fn read(goods_path: &Path, extraction_path: &Path) -> Result<Self> {
+        let mut goods = read_goods(goods_path)?;
+        let mut by_key = HashMap::with_capacity(goods.len());
+        for good in &goods {
+            by_key.insert(good.key.clone(), good.id);
+        }
+
+        for (line, good_key, building, yield_fraction) in read_extraction(extraction_path)? {
+            let Some(&id) = by_key.get(&good_key) else {
+                return Err(EconomyError::Malformed {
+                    path: extraction_path.to_owned(),
+                    line,
+                    problem: format!("`{good_key}` is not a good in {}", goods_path.display()),
+                });
+            };
+            let methods = &mut goods[id.index()].methods;
+            if methods.iter().any(|method| method.building == building) {
+                return Err(EconomyError::Malformed {
+                    path: extraction_path.to_owned(),
+                    line,
+                    problem: format!(
+                        "`{good_key}` already has a {} row; one yield per method",
+                        building.key()
+                    ),
+                });
+            }
+            methods.push(Method {
+                building,
+                yield_fraction,
+            });
+        }
+
+        validate(&goods, extraction_path)?;
+        Ok(Self { goods, by_key })
+    }
+}
+
+/// Checks the invariants that make the table mean what it says.
+fn validate(goods: &[Good], path: &Path) -> Result<()> {
+    for good in goods {
+        // A good nothing can extract is unreachable content: it would appear in
+        // the catalogue and never be buildable anywhere.
+        if good.methods.is_empty() {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line: 0,
+                problem: format!("`{}` has no extraction method", good.key),
+            });
+        }
+
+        // Yields are relative to the good's own best method, so exactly one of
+        // them has to *be* the best. Without this a good could quietly be
+        // scaled to a fraction of itself everywhere.
+        let best = good
+            .methods
+            .iter()
+            .map(|method| method.yield_fraction)
+            .fold(f32::MIN, f32::max);
+        if (best - 1.0).abs() > f32::EPSILON {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line: 0,
+                problem: format!(
+                    "`{}` has no method at yield 1.0; its best is {best}",
+                    good.key
+                ),
+            });
+        }
+
+        // Space and deposits are accounted differently, so a good drawn from
+        // both would have to belong to two pools at once.
+        let space = good
+            .methods
+            .iter()
+            .any(|method| method.building.draws_on() != Resource::Deposit);
+        let deposit = good.is_deposit();
+        if space && deposit {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line: 0,
+                problem: format!(
+                    "`{}` is extracted both from open space and from a deposit",
+                    good.key
+                ),
+            });
+        }
+    }
+    Ok(())
+}
+
+fn read_goods(path: &Path) -> Result<Vec<Good>> {
+    let mut reader = csv_reader(path)?;
+    let mut goods = Vec::new();
+    let mut seen: HashMap<String, u64> = HashMap::new();
+
+    for (index, record) in reader.records().enumerate() {
+        let line = index as u64 + 2;
+        let record = record.map_err(|source| EconomyError::Csv {
+            path: path.to_owned(),
+            source,
+        })?;
+        let key = field(&record, 0).to_owned();
+        if key.is_empty() {
+            continue;
+        }
+        if let Some(first) = seen.insert(key.clone(), line) {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{key}` is already defined on line {first}"),
+            });
+        }
+        goods.push(Good {
+            id: GoodId(goods.len() as u16),
+            key,
+            name: field(&record, 1).to_owned(),
+            category: field(&record, 2).to_owned(),
+            description: field(&record, 3).to_owned(),
+            methods: Vec::new(),
+        });
+    }
+    Ok(goods)
+}
+
+/// Reads the extraction rows as `(line, good, building, yield)`.
+fn read_extraction(path: &Path) -> Result<Vec<(u64, String, Building, f32)>> {
+    let mut reader = csv_reader(path)?;
+    let mut rows = Vec::new();
+
+    for (index, record) in reader.records().enumerate() {
+        let line = index as u64 + 2;
+        let record = record.map_err(|source| EconomyError::Csv {
+            path: path.to_owned(),
+            source,
+        })?;
+        let good = field(&record, 0).to_owned();
+        if good.is_empty() {
+            continue;
+        }
+        let building_key = field(&record, 1);
+        let building = Building::parse(building_key).ok_or_else(|| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem: format!("`{building_key}` is not a building"),
+        })?;
+        let raw = field(&record, 2);
+        let yield_fraction: f32 = raw.parse().map_err(|_| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem: format!("`{raw}` is not a number"),
+        })?;
+        if !(0.0..=1.0).contains(&yield_fraction) || yield_fraction == 0.0 {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!(
+                    "yield {yield_fraction} is outside (0.0, 1.0]; \
+                     a method that produces nothing should be left out instead"
+                ),
+            });
+        }
+        rows.push((line, good, building, yield_fraction));
+    }
+    Ok(rows)
+}
+
+fn csv_reader(path: &Path) -> Result<csv::Reader<std::fs::File>> {
+    csv::ReaderBuilder::new()
+        .trim(csv::Trim::All)
+        .comment(Some(b'#'))
+        .flexible(true)
+        .from_path(path)
+        .map_err(|source| EconomyError::Csv {
+            path: path.to_owned(),
+            source,
+        })
+}
+
+fn field(record: &csv::StringRecord, index: usize) -> &str {
+    record.get(index).unwrap_or_default().trim()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_dir(label: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "moc-economy-{label}-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(&path).unwrap();
+        path
+    }
+
+    fn write(directory: &Path, goods: &str, extraction: &str) -> (PathBuf, PathBuf) {
+        let goods_path = directory.join(GOODS_FILE);
+        let extraction_path = directory.join(EXTRACTION_FILE);
+        std::fs::write(&goods_path, goods).unwrap();
+        std::fs::write(&extraction_path, extraction).unwrap();
+        (goods_path, extraction_path)
+    }
+
+    const HEADER: &str = "key,name,category,description\n";
+
+    #[test]
+    fn a_good_carries_every_method_that_can_reach_it() {
+        let directory = temp_dir("methods");
+        let (goods, extraction) = write(
+            &directory,
+            &format!("{HEADER}coal,Coal,fuel,Steam\n"),
+            "good,building,yield\ncoal,surface_mine,0.35\ncoal,mineshaft,1.0\n",
+        );
+        let catalogue = Catalogue::read(&goods, &extraction).unwrap();
+        let coal = catalogue.by_key("coal").unwrap();
+        assert_eq!(coal.yield_from(Building::Mineshaft), Some(1.0));
+        assert_eq!(coal.yield_from(Building::SurfaceMine), Some(0.35));
+        // Nothing brings coal up a well, and that must read as impossible
+        // rather than as a poor yield.
+        assert_eq!(coal.yield_from(Building::Drill), None);
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_good_with_no_method_is_rejected() {
+        // Unreachable content: it would list in the catalogue and never be
+        // buildable anywhere.
+        let directory = temp_dir("orphan");
+        let (goods, extraction) = write(
+            &directory,
+            &format!("{HEADER}unobtainium,Unobtainium,metal,Nowhere\n"),
+            "good,building,yield\n",
+        );
+        let error = Catalogue::read(&goods, &extraction).unwrap_err();
+        assert!(error.to_string().contains("no extraction method"));
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_good_whose_best_method_is_not_one_is_rejected() {
+        let directory = temp_dir("scaled");
+        let (goods, extraction) = write(
+            &directory,
+            &format!("{HEADER}iron,Iron,metal,Ore\n"),
+            "good,building,yield\niron,surface_mine,0.7\niron,mineshaft,0.9\n",
+        );
+        let error = Catalogue::read(&goods, &extraction).unwrap_err();
+        assert!(error.to_string().contains("no method at yield 1.0"));
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_good_drawn_from_both_space_and_deposits_is_rejected() {
+        // The two are accounted against different pools, so a good belonging to
+        // both would have to be counted twice.
+        let directory = temp_dir("mixed");
+        let (goods, extraction) = write(
+            &directory,
+            &format!("{HEADER}peat,Peat,fuel,Bog\n"),
+            "good,building,yield\npeat,surface_mine,1.0\npeat,field,1.0\n",
+        );
+        let error = Catalogue::read(&goods, &extraction).unwrap_err();
+        assert!(error.to_string().contains("both from open space"));
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn an_unknown_good_names_its_line() {
+        let directory = temp_dir("unknown");
+        let (goods, extraction) = write(
+            &directory,
+            &format!("{HEADER}iron,Iron,metal,Ore\n"),
+            "good,building,yield\niron,mineshaft,1.0\nmithril,mineshaft,1.0\n",
+        );
+        let error = Catalogue::read(&goods, &extraction).unwrap_err();
+        let message = error.to_string();
+        assert!(message.contains("mithril"), "got `{message}`");
+        assert!(message.contains("line 3"), "got `{message}`");
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn the_same_method_twice_is_rejected() {
+        // Two yields for one method is ambiguous, and silently keeping either
+        // one would hide a content mistake.
+        let directory = temp_dir("dupe");
+        let (goods, extraction) = write(
+            &directory,
+            &format!("{HEADER}iron,Iron,metal,Ore\n"),
+            "good,building,yield\niron,mineshaft,1.0\niron,mineshaft,0.5\n",
+        );
+        let error = Catalogue::read(&goods, &extraction).unwrap_err();
+        assert!(error.to_string().contains("one yield per method"));
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_zero_yield_is_rejected() {
+        let directory = temp_dir("zero");
+        let (goods, extraction) = write(
+            &directory,
+            &format!("{HEADER}iron,Iron,metal,Ore\n"),
+            "good,building,yield\niron,mineshaft,1.0\niron,drill,0.0\n",
+        );
+        let error = Catalogue::read(&goods, &extraction).unwrap_err();
+        assert!(error.to_string().contains("should be left out instead"));
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_duplicate_good_names_both_lines() {
+        let directory = temp_dir("twice");
+        let (goods, extraction) = write(
+            &directory,
+            &format!("{HEADER}iron,Iron,metal,Ore\niron,Iron Again,metal,Ore\n"),
+            "good,building,yield\niron,mineshaft,1.0\n",
+        );
+        let error = Catalogue::read(&goods, &extraction).unwrap_err();
+        let message = error.to_string();
+        assert!(
+            message.contains("already defined on line 2"),
+            "got `{message}`"
+        );
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn buildings_draw_on_the_right_pools() {
+        assert_eq!(Building::Field.draws_on(), Resource::ProductiveLand);
+        assert_eq!(Building::Pasture.draws_on(), Resource::ProductiveLand);
+        assert_eq!(Building::Fishery.draws_on(), Resource::MarineSpace);
+        for mine in [Building::SurfaceMine, Building::Mineshaft, Building::Drill] {
+            assert_eq!(mine.draws_on(), Resource::Deposit);
+        }
+        assert_eq!(Building::Quarry.draws_on(), Resource::Deposit);
+    }
+
+    #[test]
+    fn every_building_key_round_trips() {
+        for building in Building::ALL {
+            assert_eq!(Building::parse(building.key()), Some(building));
+        }
+    }
+}
