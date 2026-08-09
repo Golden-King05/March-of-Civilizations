@@ -44,6 +44,13 @@ WATER_URLS=(
     "$REPO_ROOT/ne_10m_geography_marine_polys.geojson|https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
 )
 
+# The Köppen-Geiger climate classification, used by the resource generator to
+# decide what will grow where and how much of a province is worth farming.
+# 92,416 points on a half-degree grid, which is coarse for a coastline and
+# ample for a question as blunt as "is this desert".
+CLIMATE_DESTINATION="$REPO_ROOT/Koeppen-Geiger-ASCII.txt"
+CLIMATE_URL="http://koeppen-geiger.vu-wien.ac.at/data/Koeppen-Geiger-ASCII.zip"
+
 # Anything much smaller than this is a truncated download or an error page.
 MINIMUM_BYTES=$((5 * 1024 * 1024))
 
@@ -125,10 +132,20 @@ case "${1:-}" in
         echo "      --marine $REPO_ROOT/ne_10m_geography_marine_polys.geojson \\"
         echo "      --map $REPO_ROOT/assets/map"
         ;;
+    --with-climate)
+        echo "Downloading the Köppen-Geiger climate classification..."
+        temporary_zip="$(mktemp)"
+        curl --fail --location --silent --show-error --output "$temporary_zip" "$CLIMATE_URL"
+        # The archive holds one ASCII table; unzip it beside the repository.
+        unzip -o -q -j "$temporary_zip" "*.txt" -d "$REPO_ROOT"
+        rm -f "$temporary_zip"
+        echo "Wrote $CLIMATE_DESTINATION."
+        ;;
     "")
         echo "Pass --with-admin1 for the data the province generator needs,"
         echo "--with-places for the data the population generator needs,"
-        echo "or --with-water for the data the water generator needs."
+        echo "--with-water for the data the water generator needs,"
+        echo "or --with-climate for the data the resource generator needs."
         ;;
     *)
         echo "Unrecognised option ${1}." >&2
