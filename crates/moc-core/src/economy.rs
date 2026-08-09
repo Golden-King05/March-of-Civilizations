@@ -64,7 +64,7 @@ pub enum Resource {
 }
 
 /// A generic extraction building, before it is specialised to a good.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Building {
     Field,
     Pasture,

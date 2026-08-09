@@ -35,6 +35,9 @@ pub struct Provinces {
     /// Empty when the map ships none, which leaves every province with its
     /// `provinces.csv` name in every scenario.
     pub historical_names: HistoricalNames,
+    /// What each place can farm, fish and dig. Empty when the map ships no
+    /// resource tables, which leaves a campaign playable with nothing to build.
+    pub resources: moc_map::ResourceTable,
 }
 
 /// Countries the base map carries as their own separate features, but which
@@ -365,6 +368,8 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         }
     };
 
+    let resources = moc_map::ResourceTable::load(directory, &hierarchy);
+
     Some(Provinces {
         hierarchy,
         raster,
@@ -372,6 +377,7 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         population,
         country_population,
         historical_names,
+        resources,
     })
 }
 

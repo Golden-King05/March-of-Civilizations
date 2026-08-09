@@ -428,13 +428,82 @@ fn sidebar_body(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     );
     fact(ui, "Borders", &details.neighbours.to_string());
 
+    industry(ui, details);
+}
+
+/// What can be built here, and how much of it already is.
+///
+/// The pools shown are the *holding's* — this province's state as held by
+/// whoever holds this province — rather than the state's whole endowment. In
+/// an undivided state the two are the same; in a divided one, showing the
+/// state's total would be showing a player capacity that belongs to somebody
+/// else.
+fn industry(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    let industry = &details.industry;
     ui.add_space(16.0);
     ui.label(
-        egui::RichText::new("Industry, terrain and politics will appear here.")
+        egui::RichText::new("Industry")
             .size(13.0)
-            .color(theme::TEXT_DIM)
-            .italics(),
+            .color(theme::TEXT_DIM),
     );
+    ui.add_space(4.0);
+
+    if !industry.climate.is_empty() {
+        fact(ui, "Climate", &industry.climate);
+    }
+    fact(
+        ui,
+        "Productive land",
+        &format!(
+            "{} / {}",
+            industry.land_used, industry.pools.productive_land
+        ),
+    );
+    fact(
+        ui,
+        "Marine space",
+        &if industry.pools.marine_space == 0 {
+            "landlocked".to_owned()
+        } else {
+            format!("{} / {}", industry.marine_used, industry.pools.marine_space)
+        },
+    );
+    fact(
+        ui,
+        "Can farm",
+        &format!("{} crops, {} herds", industry.crops, industry.pastures),
+    );
+
+    ui.add_space(8.0);
+    if industry.deposits.is_empty() {
+        ui.label(
+            egui::RichText::new("Nothing under this province.")
+                .size(13.0)
+                .color(theme::TEXT_DIM)
+                .italics(),
+        );
+    } else {
+        for (good, size) in &industry.deposits {
+            fact(ui, &pretty(good), &format!("size {size}"));
+        }
+    }
+}
+
+/// Turns a good's key into something readable, for a panel that has no
+/// catalogue to look the display name up in.
+fn pretty(key: &str) -> String {
+    let mut out = String::with_capacity(key.len());
+    for (index, word) in key.split('_').enumerate() {
+        if index > 0 {
+            out.push(' ');
+        }
+        let mut characters = word.chars();
+        if let Some(first) = characters.next() {
+            out.extend(first.to_uppercase());
+            out.push_str(characters.as_str());
+        }
+    }
+    out
 }
 
 /// The province's population, and its share of everything it belongs to.

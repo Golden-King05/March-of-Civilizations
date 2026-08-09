@@ -45,6 +45,12 @@ pub struct GameState {
     #[serde(default = "default_disputed_countries_enabled")]
     pub disputed_countries_enabled: bool,
     pub countries: BTreeMap<CountryTag, Country>,
+    /// Every country's extraction buildings.
+    ///
+    /// `#[serde(default)]` so that saves written before the economy existed
+    /// load with an empty ledger rather than refusing to open.
+    #[serde(default)]
+    pub industry: crate::industry::IndustryLedger,
     /// Days simulated since the scenario start. Redundant with `date`, but
     /// stored so the save browser can show play length without doing calendar
     /// arithmetic against a scenario table that may have shifted.
@@ -116,6 +122,7 @@ impl GameState {
             end_date_disabled: false,
             disputed_countries_enabled: true,
             countries: BTreeMap::new(),
+            industry: crate::industry::IndustryLedger::default(),
             days_elapsed: 0,
             province_names: BTreeMap::new(),
             province_owners: BTreeMap::new(),

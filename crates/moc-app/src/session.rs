@@ -353,7 +353,58 @@ impl GameSession {
                 .filter(|(a, b)| *a == id || *b == id)
                 .count(),
             population: self.population_of(id),
+            industry: self.industry_of(id),
         })
+    }
+
+    /// The pools and endowment behind one province, for the sidebar.
+    ///
+    /// Reported for the *holding* — this province's state as held by whoever
+    /// holds this province — rather than for the state as a whole, so a
+    /// divided state shows a player their own share rather than a figure they
+    /// cannot build against.
+    fn industry_of(&self, id: ProvinceId) -> IndustrySummary {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return IndustrySummary::default();
+        };
+        let Some(province) = provinces.hierarchy.province(id) else {
+            return IndustrySummary::default();
+        };
+
+        let farming = provinces.resources.farming(province.state);
+        let mut deposits: Vec<(String, u8)> = provinces
+            .resources
+            .deposits(id)
+            .iter()
+            .map(|deposit| (deposit.good.clone(), deposit.size))
+            .collect();
+        // Largest first: what a province is worth digging is the headline, and
+        // the long tail of gravel is not.
+        deposits.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+
+        let (pools, land_used, marine_used) = match self.holding_at(id) {
+            Some((state, holding)) => {
+                let pools = self.pools(state, holding.owner);
+                (
+                    pools,
+                    self.state.industry.used(holding, moc_core::Building::Field),
+                    self.state
+                        .industry
+                        .used(holding, moc_core::Building::Fishery),
+                )
+            }
+            None => (moc_core::Pools::default(), 0, 0),
+        };
+
+        IndustrySummary {
+            pools,
+            land_used,
+            marine_used,
+            deposits,
+            crops: farming.map_or(0, |f| f.crops.len()),
+            pastures: farming.map_or(0, |f| f.pastures.len()),
+            climate: farming.map(|f| f.climate.clone()).unwrap_or_default(),
+        }
     }
 
     /// The population of a province and of every grouping it belongs to.
@@ -411,6 +462,48 @@ impl GameSession {
         Some(self.state.annexed_into(base).unwrap_or(base))
     }
 
+    /// What one country's provinces in one state add up to.
+    ///
+    /// This is the whole split-state design in one function. The endowment
+    /// sits on provinces, so a country's pool is simply the sum over the
+    /// provinces of that state which it actually owns — and a state held
+    /// whole is the ordinary case of the same sum. A country holding only the
+    /// interior gets farmland and no marine space at all; take one coastal
+    /// province and the fishing starts, in proportion to the coast that came
+    /// with it.
+    pub fn pools(&self, state: moc_map::StateId, owner: CountryTag) -> moc_core::Pools {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return moc_core::Pools::default();
+        };
+        let mut pools = moc_core::Pools::default();
+        for &province in provinces.hierarchy.provinces_of_state(state) {
+            if self.effective_owner(province) != Some(owner) {
+                continue;
+            }
+            pools.productive_land += provinces.resources.land(province);
+            pools.marine_space += provinces.resources.marine_space(province);
+        }
+        pools
+    }
+
+    /// The state a province belongs to, and who effectively holds that
+    /// province — the pair a [`moc_core::Holding`] is keyed on.
+    pub fn holding_at(
+        &self,
+        province: ProvinceId,
+    ) -> Option<(moc_map::StateId, moc_core::Holding)> {
+        let provinces = self.world.provinces.as_ref()?;
+        let state = provinces.hierarchy.province(province)?.state;
+        let owner = self.effective_owner(province)?;
+        Some((
+            state,
+            moc_core::Holding {
+                state: state.0,
+                owner,
+            },
+        ))
+    }
+
     /// Removes a country entirely, handing every province it currently holds
     /// to another.
     ///
@@ -430,6 +523,9 @@ impl GameSession {
         let name = country.name.clone();
         self.state.countries.remove(&target);
         self.state.country_owner.insert(target, to);
+        // Industry changes hands rather than being destroyed: annexing a
+        // country takes its mines and fields along with its provinces.
+        self.state.industry.transfer(target, to);
         self.recompute_populations();
         self.colors_dirty = true;
         // The annexed country's own feature may now share an owner with a
@@ -686,6 +782,29 @@ pub struct SelectionDetails<'a> {
     /// sidebar asks for it. Nothing above a province stores a head-count, so
     /// none of these can be stale.
     pub population: Population,
+    /// What this province's state can support for whoever holds this province,
+    /// and how much of it is already taken.
+    pub industry: IndustrySummary,
+}
+
+/// The pools of the holding a province belongs to, and their use.
+///
+/// Reported for the holding rather than the state, so a divided state shows
+/// the player what *they* have there rather than the state's whole endowment.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct IndustrySummary {
+    pub pools: moc_core::Pools,
+    /// Fields and pastures standing, of the land pool.
+    pub land_used: u32,
+    /// Fisheries standing, of the marine pool.
+    pub marine_used: u32,
+    /// What the province has under it, largest first.
+    pub deposits: Vec<(String, u8)>,
+    /// How many distinct crops and herds the state permits.
+    pub crops: usize,
+    pub pastures: usize,
+    /// Köppen classes covering the state.
+    pub climate: String,
 }
 
 /// A province's population and the totals it contributes to.
@@ -958,6 +1077,7 @@ mod tests {
                 population: moc_map::PopulationTable::default(),
                 country_population: std::collections::BTreeMap::new(),
                 historical_names: moc_map::HistoricalNames::default(),
+                resources: Default::default(),
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),

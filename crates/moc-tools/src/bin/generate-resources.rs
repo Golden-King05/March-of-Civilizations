@@ -124,7 +124,13 @@ fn main() -> Result<()> {
         &rates,
     )?;
 
-    write_province_marine(&map.join("province_marine.csv"), &hierarchy, &raster)?;
+    write_province_resources(
+        &map.join("province_resources.csv"),
+        &hierarchy,
+        &raster,
+        &province_climate,
+        &rules,
+    )?;
     Ok(())
 }
 
@@ -322,18 +328,32 @@ fn write_province_deposits(
     Ok(())
 }
 
-/// Marine space per province, from how much coast it has.
+/// Per-province endowment: how much land is worth farming, and how much sea.
 ///
-/// Counted in coastal pixels rather than given as a flat figure per province,
+/// Both are per *province* even though farming is pooled per state, and that
+/// is deliberate. A state divided between two countries has to divide its land
+/// too, and it can only do that if each province carries its own share. The
+/// state pool is then the sum of whichever provinces a country actually holds
+/// — the same sum whether the state is whole or split.
+///
+/// Marine space is counted from coastal pixels rather than handed out flat,
 /// because a province facing the sea along its whole length can support far
-/// more fishing than one touching it at a corner. Latitude-corrected for the
-/// same reason province area is.
-fn write_province_marine(
+/// more fishing than one touching it at a corner.
+fn write_province_resources(
     path: &Path,
     hierarchy: &Hierarchy,
     raster: &ProvinceRaster,
+    province_climate: &[Option<String>],
+    rules: &HashMap<String, ClimateRule>,
 ) -> Result<()> {
     const EQUATORIAL_KM_PER_DEGREE: f64 = 111.32;
+    /// Square kilometres of arable land per unit of pool. A thousand puts an
+    /// ordinary European state in the tens of slots and keeps a Siberian one
+    /// modest despite its size, because almost none of it is arable.
+    const KM2_PER_LAND_UNIT: f64 = 1_000.0;
+    /// Kilometres of coast per unit of marine space.
+    const KM_PER_MARINE_UNIT: f64 = 100.0;
+
     let width = raster.width() as usize;
     let height = raster.height() as usize;
     let ids = raster.ids();
@@ -362,34 +382,51 @@ fn write_province_marine(
 
     let degrees_per_pixel = 360.0 / f64::from(raster.width());
     let mut writer = csv::Writer::from_path(path)?;
-    writer.write_record(["hex", "coast_km", "marine_space"])?;
-    let (mut coastal, mut total_km) = (0usize, 0.0f64);
+    writer.write_record(["hex", "land", "coast_km", "marine"])?;
+    let (mut coastal, mut total_km, mut total_land) = (0usize, 0.0f64, 0u64);
 
     for province in hierarchy.provinces() {
-        let pixels = coast[province.id.index()];
         let latitude = raster
             .shape(province.id)
             .map(|shape| f64::from(shape.center[1]).to_radians())
             .unwrap_or(0.0);
         let km_per_pixel = degrees_per_pixel * EQUATORIAL_KM_PER_DEGREE * latitude.cos().max(0.01);
-        let coast_km = f64::from(pixels) * km_per_pixel;
-        if pixels > 0 {
+
+        // Arable share comes from the province's own climate, so a desert
+        // province of an otherwise green state contributes almost nothing.
+        let arable = province_climate[province.id.index()]
+            .as_deref()
+            .and_then(|class| rules.get(class))
+            .map(|rule| rule.arable)
+            .unwrap_or(0.0);
+        let land = (province_area(raster, province.id) * arable / KM2_PER_LAND_UNIT).round() as u32;
+
+        let coast_km = f64::from(coast[province.id.index()]) * km_per_pixel;
+        // Any coast at all supports a fishery. Rounding alone would give a
+        // small island none, which is exactly backwards: being an island is
+        // the most maritime thing a province can be, and Aruba reading as
+        // landlocked is a plainer error than a small island being generous.
+        let marine = if coast[province.id.index()] > 0 {
+            ((coast_km / KM_PER_MARINE_UNIT).round() as u32).max(1)
+        } else {
+            0
+        };
+        if coast[province.id.index()] > 0 {
             coastal += 1;
             total_km += coast_km;
         }
-        // One unit of marine space per hundred kilometres of coast, which puts
-        // an ordinary coastal province in low single figures and a long
-        // archipelagic one well ahead of it.
-        let space = (coast_km / 100.0).round() as u32;
+        total_land += u64::from(land);
+
         writer.write_record([
             province.color.to_hex(),
+            land.to_string(),
             format!("{coast_km:.0}"),
-            space.to_string(),
+            marine.to_string(),
         ])?;
     }
     writer.flush()?;
     log::info!(
-        "wrote {}: {coastal} coastal provinces, {:.0} km of coastline",
+        "wrote {}: {total_land} land units, {coastal} coastal provinces, {:.0} km of coastline",
         path.display(),
         total_km
     );
