@@ -5,6 +5,7 @@
 //! carries out. That keeps state transitions in one place instead of scattered
 //! through button handlers, and lets the screens be reasoned about on their own.
 
+pub mod commandbar;
 pub mod console;
 pub mod hud;
 pub mod menus;

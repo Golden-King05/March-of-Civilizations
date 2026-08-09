@@ -382,18 +382,30 @@ impl GameSession {
         // the long tail of gravel is not.
         deposits.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
 
-        let (pools, land_used, marine_used) = match self.holding_at(id) {
+        let (pools, land_used, marine_used, standing) = match self.holding_at(id) {
             Some((state, holding)) => {
                 let pools = self.pools(state, holding.owner);
+                let standing = moc_core::Building::ALL
+                    .into_iter()
+                    .map(|building| {
+                        let count = self
+                            .state
+                            .industry
+                            .get(holding, building)
+                            .map_or(0, moc_core::Industry::total);
+                        (building, count)
+                    })
+                    .collect();
                 (
                     pools,
                     self.state.industry.used(holding, moc_core::Building::Field),
                     self.state
                         .industry
                         .used(holding, moc_core::Building::Fishery),
+                    standing,
                 )
             }
-            None => (moc_core::Pools::default(), 0, 0),
+            None => (moc_core::Pools::default(), 0, 0, Vec::new()),
         };
 
         IndustrySummary {
@@ -401,6 +413,7 @@ impl GameSession {
             land_used,
             marine_used,
             deposits,
+            standing,
             crops: farming.map_or(0, |f| f.crops.len()),
             pastures: farming.map_or(0, |f| f.pastures.len()),
             climate: farming.map(|f| f.climate.clone()).unwrap_or_default(),
@@ -800,6 +813,8 @@ pub struct IndustrySummary {
     pub marine_used: u32,
     /// What the province has under it, largest first.
     pub deposits: Vec<(String, u8)>,
+    /// How many of each kind are standing in this holding.
+    pub standing: Vec<(moc_core::Building, u32)>,
     /// How many distinct crops and herds the state permits.
     pub crops: usize,
     pub pastures: usize,

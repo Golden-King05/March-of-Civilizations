@@ -71,6 +71,7 @@ pub struct App {
     sidebar: Sidebar,
     tech_screen: ui::tech::TechScreen,
     console: ui::console::Console,
+    command_bar: ui::commandbar::CommandBar,
     /// Camera used by the menu screens, before a session exists.
     menu_camera: Camera2d,
     input: MapInput,
@@ -99,6 +100,7 @@ impl App {
             sidebar: Sidebar::default(),
             tech_screen: ui::tech::TechScreen::default(),
             console: ui::console::Console::default(),
+            command_bar: ui::commandbar::CommandBar::default(),
             menu_camera: Camera2d::new(moc_geo::Bounds::EMPTY, 1, 1),
             input: MapInput::default(),
             status: None,
@@ -378,6 +380,7 @@ impl App {
         let mut sidebar = std::mem::take(&mut self.sidebar);
         let mut tech_screen = std::mem::take(&mut self.tech_screen);
         let mut console = std::mem::take(&mut self.console);
+        let mut command_bar = std::mem::take(&mut self.command_bar);
         let status = active_status(&self.status).map(str::to_owned);
 
         let output = context.run_ui(raw_input, |root| match &mut screen {
@@ -395,6 +398,7 @@ impl App {
                         &mut sidebar,
                         &mut tech_screen,
                         &mut console,
+                        &mut command_bar,
                         status.as_deref(),
                         &mut actions,
                     );
@@ -407,6 +411,7 @@ impl App {
         self.sidebar = sidebar;
         self.tech_screen = tech_screen;
         self.console = console;
+        self.command_bar = command_bar;
         ui.winit
             .handle_platform_output(window, output.platform_output);
 

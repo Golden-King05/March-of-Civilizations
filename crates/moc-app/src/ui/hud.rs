@@ -4,7 +4,7 @@ use moc_core::{Speed, save};
 use moc_map::ProvinceId;
 
 use super::{Action, format_population, theme};
-use crate::session::{GameSession, MapMode, SelectionDetails};
+use crate::session::{GameSession, SelectionDetails};
 
 /// Share of the window width the province sidebar takes.
 const SIDEBAR_FRACTION: f32 = 3.0 / 8.0;
@@ -64,6 +64,7 @@ pub fn draw(
     sidebar: &mut Sidebar,
     tech_screen: &mut super::tech::TechScreen,
     console: &mut super::console::Console,
+    bar: &mut super::commandbar::CommandBar,
     status: Option<&str>,
     actions: &mut Vec<Action>,
 ) {
@@ -72,6 +73,10 @@ pub fn draw(
     let ctx = ui.ctx().clone();
 
     top_bar(ui, session, dialog, actions);
+    // Before the sidebar: the bar and anything it has open are bottom panels,
+    // and a side panel added first would run the full height of the window and
+    // sit over them.
+    super::commandbar::draw(ui, session, bar, actions);
     // Before the sidebar and the tech screen: both of those are side panels
     // or a central panel too, and a `CentralPanel` — which the tech screen
     // is — must always be the last one added.
@@ -123,8 +128,6 @@ fn top_bar(
                 ui.separator();
                 nation_readout(ui, session);
                 ui.separator();
-                map_mode_switch(ui, session, actions);
-                ui.separator();
                 if ui
                     .add_sized([44.0, 30.0], egui::Button::new("Tech"))
                     .on_hover_text("Technology (T)")
@@ -168,25 +171,6 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
                     .color(theme::TEXT_DIM)
                     .italics(),
             );
-        }
-    }
-}
-
-fn map_mode_switch(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Action>) {
-    // The hierarchy modes need the province layer; without it they would show
-    // an empty overlay, so they are disabled rather than silently doing nothing.
-    let has_provinces = session.world.provinces.is_some();
-    for mode in MapMode::ALL {
-        let available = has_provinces || !mode.uses_overlay();
-        let response = ui.add_enabled(
-            available,
-            egui::Button::selectable(session.map_mode == mode, mode.label()),
-        );
-        if response.clicked() {
-            actions.push(Action::SetMapMode(mode));
-        }
-        if !available {
-            response.on_hover_text("No province map is loaded");
         }
     }
 }
