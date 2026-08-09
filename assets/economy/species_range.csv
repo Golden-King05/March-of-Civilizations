@@ -1,0 +1,59 @@
+# Species that belong to a part of the world rather than to a kind of weather.
+#
+# Climate decides most of agriculture well, but it cannot tell the Andes from
+# the Tibetan plateau. They are the same Köppen class and have never shared an
+# animal: llamas are American and yaks are Asian, and neither has any business
+# on the other's mountains. Climate alone would put both on both.
+#
+# So a species listed here is additionally restricted to the continents named.
+# A species absent from this file is unrestricted and grows or grazes wherever
+# its climate allows — which is most of them, because most of the list spread
+# across the world long before 1836.
+#
+# This is a *starting* distribution rather than a permanent law. Cattle reached
+# the Americas on ships and camels reached Australia by 1840; a later
+# introduction mechanic belongs on top of this, not instead of it.
+#
+# Columns
+#   good         key from `goods.csv`.
+#   continents   space separated, from the continent keys the map uses:
+#                africa, asia, central_asia, europe, india, middle_east,
+#                north_america, oceania, siberia, south_america, antarctica.
+
+good,continents
+
+# --- Animals of the New World ------------------------------------------------
+# The Andean camelids. Domesticated in Peru and nowhere else, and still
+# essentially confined to South America in this era.
+llamas,south_america
+alpacas,south_america
+# Turkeys were domesticated in Mesoamerica and taken to Europe in the sixteenth
+# century, so by 1836 they are on both sides of the Atlantic.
+turkeys,north_america south_america europe
+# The plains herd. Tens of millions of animals in 1836 and very nearly none by
+# 1890, which is a story the game should be able to tell.
+bison,north_america
+
+# --- Animals of the Old World ------------------------------------------------
+# The Tibetan plateau and the ranges around it. Yaks do not live below about
+# three thousand metres and have never left Asia.
+yaks,asia central_asia india
+# Domesticated in China, and a state secret for two thousand years. Sericulture
+# had reached Persia, Byzantium and Italy long before 1836, so Europe and the
+# Middle East are in — but the Americas are not.
+silkworms,asia india europe middle_east africa
+# The Asian buffalo of the rice paddy. Present across South and East Asia and
+# into Egypt and Italy, but not the Americas.
+water_buffalo,asia india middle_east africa europe
+# Dromedary and Bactrian between them cover the deserts of the Old World. The
+# Australian herds are a deliberate introduction of the 1840s, so Oceania is
+# left out of the starting distribution on purpose.
+camels,africa middle_east central_asia asia india
+# Circumpolar, and herded by the peoples of the northern tree line.
+reindeer,europe siberia asia north_america
+
+# --- Crops of the New World --------------------------------------------------
+# Every one of these crossed the Atlantic within a century of 1492 and was
+# thoroughly naturalised by 1836, so they are unrestricted — maize in Italy,
+# potatoes in Ireland, tobacco in Turkey. Only agave is still where it started.
+agave,north_america south_america
