@@ -227,6 +227,7 @@ impl WorldMap {
                 }
                 let mut country = country.clone();
                 country.population = totals.get(country.tag.as_str()).copied().unwrap_or(0);
+                country.treasury = starting_treasury(country.population);
                 state.insert_country(country);
             }
             log::info!(
@@ -379,6 +380,27 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         historical_names,
         resources,
     })
+}
+
+/// What a nation starts with in its treasury.
+///
+/// Derived from population rather than authored, because a per-country table
+/// of opening balances is a great deal of guesswork for a figure that only has
+/// to be *plausible* until taxation exists to replace it. A nation's people are
+/// the closest thing the map has to a measure of what it can raise.
+///
+/// The rate is set so an opening treasury buys a meaningful start rather than a
+/// finished country: the United States begins able to put up a couple of
+/// hundred fields, not the several thousand its land could hold. The floor
+/// exists so that the smallest nations can still do something at all — Aruba
+/// has five thousand people, and at the bare rate could not afford one field.
+fn starting_treasury(population: u64) -> moc_core::Money {
+    /// People per unit of opening treasury.
+    const PEOPLE_PER_UNIT: u64 = 800;
+    /// Nobody starts with less than this, however small.
+    const FLOOR: i64 = 250;
+
+    moc_core::Money((population / PEOPLE_PER_UNIT) as i64).max(moc_core::Money(FLOOR))
 }
 
 /// Folds each disputed country's population total into its claimant's, so a

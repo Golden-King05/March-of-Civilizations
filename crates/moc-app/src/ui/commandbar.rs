@@ -33,8 +33,6 @@ use crate::session::{GameSession, MapMode};
 
 /// How far the row of controls floats above the bottom of the screen.
 const BAR_MARGIN: f32 = 10.0;
-/// Height of the row of controls, for placing anything above it.
-const BAR_HEIGHT: f32 = 46.0;
 /// Diameter of the map-mode button. Larger than the bar is tall, which is what
 /// makes it sit proud of it.
 const CIRCLE_DIAMETER: f32 = 76.0;
@@ -64,11 +62,11 @@ pub struct CommandBar {
 }
 
 impl CommandBar {
-    /// How far the floating controls must sit above the bottom of the screen to
-    /// clear whatever panel is open. Nothing open means the row floats over the
-    /// map with only its own margin beneath it.
+    /// How far above the bottom of the screen the row of controls sits, which
+    /// is what anything opening out of it has to clear.
     fn lift(&self) -> f32 {
-        BAR_MARGIN
+        CIRCLE_DIAMETER
+            + BAR_MARGIN * 2.0
             + match self.open {
                 Panel::Building => BUILDING_PANEL_HEIGHT,
                 Panel::Population | Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
@@ -97,37 +95,46 @@ pub fn draw(
     bar: &mut CommandBar,
     actions: &mut Vec<Action>,
 ) {
+    // The opened panel is added first so it takes the very bottom of the
+    // screen; the row is added after and so sits above it.
     match bar.open {
         Panel::Building => building_panel(ui, session, bar),
-        // Map modes float above the circle rather than stacking, so they are
-        // drawn with the circle itself.
+        // Map modes open above the circle rather than stacking below.
         Panel::MapModes | Panel::None => {}
         other => placeholder_panel(ui, bar, other),
     }
 
-    // After the panel, so the row can be lifted clear of it, and so both paint
-    // over anything below.
-    bar_row(ui, bar);
-    map_mode_button(ui, session, bar);
+    bar_row(ui, session, bar);
     if bar.open == Panel::MapModes {
         map_mode_panel(ui, session, bar, actions);
     }
 }
 
-/// The four square controls, floating along the bottom of the screen.
-fn bar_row(ui: &mut egui::Ui, bar: &mut CommandBar) {
-    // Floating, so there is no permanent strip across the bottom of the map.
-    egui::Area::new(egui::Id::new("command bar"))
-        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -bar.lift()))
-        .movable(false)
-        .order(egui::Order::Foreground)
-        .show(ui.ctx(), |ui| {
-            ui.horizontal(|ui| {
+/// The row of controls, and the circle seated in the middle of it.
+///
+/// A panel with a transparent frame rather than a floating area. There is no
+/// bar drawn — the map runs to the bottom edge behind it — but a panel is what
+/// makes the controls actually take their own clicks. A floating area does not
+/// register for egui's hit test here, so every press on a button went through
+/// to the map underneath as well: opening Building would deselect whatever
+/// province had just been clicked, because the same press landed on the sea.
+///
+/// The panel is tall enough to hold the circle whole, which is what lets the
+/// circle stand proud of the row without being clipped.
+fn bar_row(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
+    egui::Panel::bottom("command bar")
+        .exact_size(CIRCLE_DIAMETER + BAR_MARGIN * 2.0)
+        .frame(egui::Frame::NONE)
+        .show(ui, |ui| {
+            ui.horizontal_centered(|ui| {
+                let full = ui.available_width();
+                let sides = BUTTON_WIDTH * 2.0 + ui.spacing().item_spacing.x * 2.0;
+                let margin = ((full - sides * 2.0 - CIRCLE_DIAMETER) * 0.5).max(0.0);
+                ui.add_space(margin);
+
                 slot(ui, bar, Panel::Population, "Population");
                 slot(ui, bar, Panel::Budget, "Budget");
-                // A gap where the circle lands. It is drawn separately so it
-                // can stand taller than the row without stretching it.
-                ui.add_space(CIRCLE_DIAMETER);
+                map_mode_button(ui, session, bar);
                 slot(ui, bar, Panel::Production, "Production");
                 slot(ui, bar, Panel::Building, "Building");
             });
@@ -155,50 +162,33 @@ fn slot(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel, label: &str) {
     }
 }
 
-/// The round map-mode control in the middle.
-///
-/// A floating area rather than a widget in the bar, because it is taller than
-/// the bar is and has to overflow it upward — that overhang is the whole
-/// silhouette. Anchored to the bottom centre of the screen so it lands on the
-/// gap the bar leaves for it however wide the window gets.
+/// The round map-mode control in the middle of the row.
 fn map_mode_button(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
-    // Four pixels lower than the row, so the circle reads as seated on it
-    // rather than beside it.
-    let seat = bar.lift() - 4.0;
+    let (rect, response) = ui.allocate_exact_size(
+        egui::vec2(CIRCLE_DIAMETER, CIRCLE_DIAMETER),
+        egui::Sense::click(),
+    );
+    let centre = rect.center();
+    let radius = CIRCLE_DIAMETER * 0.5;
 
-    let response = egui::Area::new(egui::Id::new("map mode button"))
-        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -seat))
-        .movable(false)
-        .order(egui::Order::Foreground)
-        .show(ui.ctx(), |ui| {
-            let (rect, response) = ui.allocate_exact_size(
-                egui::vec2(CIRCLE_DIAMETER, CIRCLE_DIAMETER),
-                egui::Sense::click(),
-            );
-            let centre = rect.center();
-            let radius = CIRCLE_DIAMETER * 0.5;
-
-            let open = bar.open == Panel::MapModes;
-            let fill = if open {
-                theme::ACCENT
-            } else if response.hovered() {
-                theme::BORDER
-            } else {
-                theme::PANEL_RAISED
-            };
-            let painter = ui.painter();
-            painter.circle_filled(centre, radius, fill);
-            painter.circle_stroke(centre, radius, egui::Stroke::new(1.5, theme::BORDER));
-            painter.text(
-                centre,
-                egui::Align2::CENTER_CENTER,
-                session.map_mode.label(),
-                egui::FontId::proportional(13.0),
-                if open { theme::BACKGROUND } else { theme::TEXT },
-            );
-            response
-        })
-        .inner;
+    let open = bar.open == Panel::MapModes;
+    let fill = if open {
+        theme::ACCENT
+    } else if response.hovered() {
+        theme::BORDER
+    } else {
+        theme::PANEL_RAISED
+    };
+    let painter = ui.painter();
+    painter.circle_filled(centre, radius, fill);
+    painter.circle_stroke(centre, radius, egui::Stroke::new(1.5, theme::BORDER));
+    painter.text(
+        centre,
+        egui::Align2::CENTER_CENTER,
+        session.map_mode.label(),
+        egui::FontId::proportional(13.0),
+        if open { theme::BACKGROUND } else { theme::TEXT },
+    );
 
     if response.clicked() {
         bar.toggle(Panel::MapModes);
@@ -220,8 +210,7 @@ fn map_mode_panel(
     // an empty overlay, so they are disabled rather than silently doing
     // nothing.
     let has_provinces = session.world.provinces.is_some();
-    // Clear of the circle, which itself stands clear of the row.
-    let lift = bar.lift() + BAR_HEIGHT + 34.0;
+    let lift = bar.lift() + 6.0;
 
     egui::Area::new(egui::Id::new("map mode list"))
         .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -lift))
@@ -299,6 +288,23 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
                     if ui.button("Close").clicked() {
                         bar.close();
                     }
+                    if let Some(details) = &details {
+                        ui.label(
+                            egui::RichText::new(details.industry.treasury.to_string())
+                                .size(15.0)
+                                .color(if details.industry.treasury.is_negative() {
+                                    theme::DANGER
+                                } else {
+                                    theme::ACCENT
+                                })
+                                .strong(),
+                        );
+                        ui.label(
+                            egui::RichText::new("Treasury")
+                                .size(13.0)
+                                .color(theme::TEXT_DIM),
+                        );
+                    }
                 });
             });
             ui.add_space(10.0);
@@ -366,7 +372,21 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
                                 )
                             }
                         };
-                        building_card(ui, building, standing, room, &note);
+                        let price = industry
+                            .prices
+                            .iter()
+                            .find(|(kind, _)| *kind == building)
+                            .map(|(_, price)| *price)
+                            .unwrap_or(moc_core::Money::ZERO);
+                        building_card(
+                            ui,
+                            building,
+                            standing,
+                            room,
+                            &note,
+                            price,
+                            industry.treasury,
+                        );
                     }
                 });
             });
@@ -374,7 +394,16 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
 }
 
 /// One building's card in the panel.
-fn building_card(ui: &mut egui::Ui, building: Building, standing: u32, room: u32, note: &str) {
+#[allow(clippy::too_many_arguments)]
+fn building_card(
+    ui: &mut egui::Ui,
+    building: Building,
+    standing: u32,
+    room: u32,
+    note: &str,
+    price: moc_core::Money,
+    treasury: moc_core::Money,
+) {
     egui::Frame::new()
         .fill(theme::PANEL_RAISED)
         .stroke(egui::Stroke::new(1.0, theme::BORDER))
@@ -409,6 +438,18 @@ fn building_card(ui: &mut egui::Ui, building: Building, standing: u32, room: u32
                     }),
                 );
                 ui.add_space(4.0);
+                // Priced in red when the treasury will not cover one, so the
+                // reason a building cannot go up is visible without trying.
+                let affordable = treasury.covers(price);
+                ui.label(
+                    egui::RichText::new(format!("{price} each"))
+                        .size(13.0)
+                        .color(if affordable {
+                            theme::TEXT_DIM
+                        } else {
+                            theme::DANGER
+                        }),
+                );
                 ui.label(
                     egui::RichText::new(note)
                         .size(12.0)

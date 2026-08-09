@@ -55,6 +55,7 @@ sugarcane,field,1.0
 pumpkin,field,1.0
 watermelon,field,1.0
 bitter_melon,field,1.0
+cassava,field,1.0
 coconuts,field,1.0
 agave,field,1.0
 cotton,field,1.0
@@ -100,6 +101,8 @@ shrimp,fishery,1.0
 crabs,fishery,1.0
 shellfish,fishery,1.0
 whales,fishery,1.0
+walruses,fishery,1.0
+stellers_sea_cow,fishery,1.0
 
 # --- Quarries ---------------------------------------------------------------
 # Stone is worked from the surface by definition; a quarry that goes underground

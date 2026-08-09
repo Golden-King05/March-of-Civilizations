@@ -144,7 +144,12 @@ pub struct Country {
     pub color: Color,
     /// Head-count at the scenario start, seeded from the map data.
     pub population: u64,
-    pub treasury: f64,
+    /// What the nation has to spend, in Global Standard Currency.
+    ///
+    /// `#[serde(default)]` so a save written before money existed loads with an
+    /// empty treasury rather than refusing to open.
+    #[serde(default)]
+    pub treasury: crate::money::Money,
     /// Everything this nation has researched.
     ///
     /// Seeded at the scenario's start from how far along the tree the nation
@@ -163,7 +168,7 @@ impl Country {
             name: name.into(),
             color: Color::from_tag(tag),
             population: 0,
-            treasury: 0.0,
+            treasury: crate::money::Money::ZERO,
             technologies: TechSet::new(),
             research: None,
         }

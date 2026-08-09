@@ -39,6 +39,7 @@ sugarcane,Sugarcane,produce,Tropical sugar — and the crop that drove the Atlan
 pumpkin,Pumpkin,produce,Field squash: food for people and winter fodder for livestock alike.
 watermelon,Watermelon,produce,Water as much as food, which is how it spread along every desert route.
 bitter_melon,Bitter Melon,produce,Vegetable and medicine at once across South and East Asia.
+cassava,Cassava,produce,Grows in soil too poor for anything else; the tropical famine crop.
 
 # Fibres and industrial crops.
 cotton,Cotton,fibre,The raw material of the Industrial Revolution.
@@ -89,6 +90,8 @@ shrimp,Shrimp,marine,Shallow warm water and estuaries.
 crabs,Crabs,marine,Coastal and estuarine; taken in pots rather than nets.
 shellfish,Shellfish,marine,Oysters, mussels and clams — farmed as much as caught.
 whales,Whales,marine,Oil for lamps and machines, before petroleum took the trade.
+walruses,Walruses,marine,Arctic oil and ivory, taken alongside the whale fishery.
+stellers_sea_cow,Steller's Sea Cow,marine,"Hunted out of existence by 1768, thirty years before this game begins."
 
 # --- Quarries ---------------------------------------------------------------
 # Bulk stone, worked from the surface. Quarry goods are heavy and cheap by

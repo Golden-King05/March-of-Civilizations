@@ -1,0 +1,45 @@
+# What each building costs to put up, in Global Standard Currency.
+#
+# The GSC is the game's base money: one unit of account that every country and
+# every building is priced in. National currencies come later, and when they do
+# this is what they will be quoted against — a country's money will have a rate
+# to the GSC rather than a price list of its own. Pricing everything here first
+# means that change is a conversion layer on top rather than a rewrite of every
+# cost in the game.
+#
+# The ordering is the point rather than the absolute figures, which will want
+# balancing against income once there is any. A field is the cheapest thing a
+# country can do with its land; sinking a shaft is a serious undertaking; and
+# drilling a well is the most capital anything here demands, which is exactly
+# why oil arrives late and belongs to whoever can afford it.
+#
+# Columns
+#   building  field | pasture | fishery | surface_mine | mineshaft | drill |
+#             quarry
+#   cost      GSC to build one.
+#   upkeep    GSC per year to keep one running. Not yet charged — the column is
+#             here so the file does not have to change shape when it is.
+
+building,cost,upkeep
+
+# Agriculture. Cheap: it is mostly labour and land, and the land is already
+# accounted for by the pool.
+field,100,4
+pasture,80,3
+
+# Boats and harbour works cost more than a ploughed field.
+fishery,180,8
+
+# Stone is dug from the surface with hand tools and carts. Cheap to open,
+# expensive to move, and the moving is a later problem.
+quarry,220,10
+
+# Mines. The step from surface working to a sunk shaft is the largest jump in
+# this table, and it is the real one: an open cast is men with picks, and a
+# shaft is winding gear, pumps, ventilation and timber.
+surface_mine,280,14
+mineshaft,750,35
+
+# A drilled well is the most capital-intensive thing a country can build here,
+# which is why oil belongs to whoever can afford to look for it.
+drill,1100,50

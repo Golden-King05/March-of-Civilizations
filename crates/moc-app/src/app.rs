@@ -60,6 +60,8 @@ pub struct App {
     /// files, and the new game screen wants it before a campaign exists.
     tech: Arc<TechTree>,
     tech_levels: StartingLevels,
+    /// Goods, extraction methods and building prices, loaded once at startup.
+    catalogue: Arc<moc_core::Catalogue>,
 
     window: Option<Arc<Window>>,
     renderer: Option<Renderer>,
@@ -85,10 +87,12 @@ impl App {
     pub fn new(assets: PathBuf, saves: SaveManager) -> Self {
         let has_saves = !saves.list().is_empty();
         let (tech, tech_levels) = load_technology(&assets);
+        let catalogue = Arc::new(load_catalogue(&assets));
         Self {
             loader: WorldLoader::spawn(assets.clone()),
             tech: Arc::new(tech),
             tech_levels,
+            catalogue,
             assets,
             saves,
             window: None,
@@ -186,8 +190,13 @@ impl App {
         };
         match self.saves.load(path) {
             Ok((metadata, state)) => {
-                let session =
-                    GameSession::resume(state, world, Arc::clone(&self.tech), self.viewport());
+                let session = GameSession::resume(
+                    state,
+                    world,
+                    Arc::clone(&self.tech),
+                    Arc::clone(&self.catalogue),
+                    self.viewport(),
+                );
                 let name = metadata.name.clone();
                 self.start_session(session);
                 if let Some(session) = &mut self.session {
@@ -265,6 +274,7 @@ impl App {
                     enable_disputed_countries,
                     world,
                     Arc::clone(&self.tech),
+                    Arc::clone(&self.catalogue),
                     &self.tech_levels,
                     self.viewport(),
                 );
@@ -697,6 +707,24 @@ impl ApplicationHandler for App {
 /// absent or mid-edit should still start a campaign — it simply has no
 /// technology in it, which the tech screen says plainly rather than showing an
 /// empty grid and leaving the player to guess.
+/// Reads the goods catalogue and price list.
+///
+/// A failure here leaves an empty catalogue rather than stopping the game: no
+/// goods means nothing can be specialised and nothing has a price, which is a
+/// poorer game but still a running one.
+fn load_catalogue(assets: &std::path::Path) -> moc_core::Catalogue {
+    match moc_core::Catalogue::load(assets) {
+        Ok(catalogue) => {
+            log::info!("loaded {} goods", catalogue.len());
+            catalogue
+        }
+        Err(error) => {
+            log::error!("could not load the goods catalogue: {error}");
+            moc_core::Catalogue::default()
+        }
+    }
+}
+
 fn load_technology(assets: &std::path::Path) -> (TechTree, StartingLevels) {
     let tree = match TechTree::load(assets) {
         Ok(tree) => {

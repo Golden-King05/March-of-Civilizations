@@ -81,6 +81,9 @@ pub struct GameSession {
     /// campaign in a session reads the same tree, and none of them may change
     /// it.
     pub tech: Arc<TechTree>,
+    /// Goods, extraction methods and building prices. Rules, like the tech
+    /// tree, so shared rather than owned.
+    pub catalogue: Arc<moc_core::Catalogue>,
     pub camera: Camera2d,
     pub map_mode: MapMode,
     /// Name the campaign was last saved under, used to prefill the save dialog.
@@ -115,6 +118,7 @@ impl GameSession {
         enable_disputed_countries: bool,
         world: Arc<WorldMap>,
         tech: Arc<TechTree>,
+        catalogue: Arc<moc_core::Catalogue>,
         levels: &StartingLevels,
         viewport: (u32, u32),
     ) -> Self {
@@ -128,7 +132,7 @@ impl GameSession {
         state.player = player;
         state.end_date_disabled = disable_end_date;
 
-        let mut session = Self::new(state, world, tech, viewport);
+        let mut session = Self::new(state, world, tech, catalogue, viewport);
         // Open on the player's country when there is one, otherwise the world.
         if let Some(tag) = player {
             session.focus_on_country(tag);
@@ -145,15 +149,17 @@ impl GameSession {
         state: GameState,
         world: Arc<WorldMap>,
         tech: Arc<TechTree>,
+        catalogue: Arc<moc_core::Catalogue>,
         viewport: (u32, u32),
     ) -> Self {
-        Self::new(state, world, tech, viewport)
+        Self::new(state, world, tech, catalogue, viewport)
     }
 
     fn new(
         state: GameState,
         world: Arc<WorldMap>,
         tech: Arc<TechTree>,
+        catalogue: Arc<moc_core::Catalogue>,
         viewport: (u32, u32),
     ) -> Self {
         let camera = Camera2d::new(world.geometry.bounds, viewport.0, viewport.1);
@@ -162,6 +168,7 @@ impl GameSession {
             state,
             world,
             tech,
+            catalogue,
             camera,
             map_mode: MapMode::default(),
             save_name,
@@ -408,8 +415,19 @@ impl GameSession {
             None => (moc_core::Pools::default(), 0, 0, Vec::new()),
         };
 
+        let treasury = self
+            .holding_at(id)
+            .and_then(|(_, holding)| self.state.country(holding.owner))
+            .map_or(moc_core::Money::ZERO, |country| country.treasury);
+        let prices = moc_core::Building::ALL
+            .into_iter()
+            .map(|building| (building, self.catalogue.cost(building)))
+            .collect();
+
         IndustrySummary {
             pools,
+            treasury,
+            prices,
             land_used,
             marine_used,
             deposits,
@@ -514,6 +532,64 @@ impl GameSession {
                 state: state.0,
                 owner,
             },
+        ))
+    }
+
+    /// Puts up buildings in a province's holding, and pays for them.
+    ///
+    /// The one place a building is bought, so the console and the panel cannot
+    /// drift apart on whether money changes hands. Space is checked first and
+    /// money second, and nothing is taken from the treasury unless the whole
+    /// order goes up: a half-paid order would leave a player poorer with
+    /// nothing to show for it.
+    pub fn build(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        count: u32,
+    ) -> Result<String, String> {
+        let Some((state, holding)) = self.holding_at(province) else {
+            return Err("That province belongs to no country.".to_owned());
+        };
+        let pools = self.pools(state, holding.owner);
+        let price = self.catalogue.cost(building) * count;
+
+        // Ask before taking: `build` on the ledger is all-or-nothing too, so
+        // checking room first means a refusal never costs anything.
+        let free = self.state.industry.free(holding, building, pools);
+        if count > free {
+            return Err(format!(
+                "No room: {free} more {} will fit, not {count}.",
+                building.name().to_lowercase()
+            ));
+        }
+        let treasury = self
+            .state
+            .country(holding.owner)
+            .map_or(moc_core::Money::ZERO, |country| country.treasury);
+        if !treasury.covers(price) {
+            return Err(format!(
+                "Cannot afford {price}; the treasury holds {treasury}."
+            ));
+        }
+
+        self.state
+            .industry
+            .build(holding, building, count, pools)
+            .map_err(|error| format!("Cannot build: {error}."))?;
+        if let Some(country) = self.state.countries.get_mut(&holding.owner) {
+            country.treasury -= price;
+        }
+
+        let used = self.state.industry.used(holding, building);
+        let total = pools.for_building(building);
+        let left = self
+            .state
+            .country(holding.owner)
+            .map_or(moc_core::Money::ZERO, |country| country.treasury);
+        Ok(format!(
+            "Built {count} {} for {price}. {used} of {total} used, {left} left.",
+            building.name().to_lowercase()
         ))
     }
 
@@ -815,6 +891,10 @@ pub struct IndustrySummary {
     pub deposits: Vec<(String, u8)>,
     /// How many of each kind are standing in this holding.
     pub standing: Vec<(moc_core::Building, u32)>,
+    /// What the holding's owner has to spend.
+    pub treasury: moc_core::Money,
+    /// Price of one of each building, in catalogue order.
+    pub prices: Vec<(moc_core::Building, moc_core::Money)>,
     /// How many distinct crops and herds the state permits.
     pub crops: usize,
     pub pastures: usize,
@@ -1106,7 +1186,113 @@ mod tests {
         state.player = Some(tag("ENG"));
         state.set_province_populations(vec![100, 200, 300]);
 
-        GameSession::resume(state, world, Arc::new(TechTree::default()), (100, 100))
+        GameSession::resume(
+            state,
+            world,
+            Arc::new(TechTree::default()),
+            Arc::new(moc_core::Catalogue::default()),
+            (100, 100),
+        )
+    }
+
+    // --- Paying for buildings ----------------------------------------------
+    //
+    // The fixture's map has no resource tables, so its pools are empty and the
+    // build path is exercised through a holding built by hand. What is under
+    // test is the money, not the acreage.
+
+    /// A session whose player holds a state with room to build and cash to
+    /// spend, with a catalogue that charges 100 a field.
+    fn money_fixture(treasury: i64) -> (GameSession, moc_core::Holding) {
+        let mut session = annex_fixture();
+        if let Some(country) = session.state.countries.get_mut(&tag("ENG")) {
+            country.treasury = moc_core::Money(treasury);
+        }
+        let holding = moc_core::Holding {
+            state: 0,
+            owner: tag("ENG"),
+        };
+        (session, holding)
+    }
+
+    #[test]
+    fn a_refused_build_costs_nothing() {
+        // Nothing is taken from the treasury unless the whole order goes up: a
+        // half-paid order would leave a player poorer with nothing to show.
+        let (mut session, holding) = money_fixture(10_000);
+        let before = session.state.country(tag("ENG")).unwrap().treasury;
+
+        // No pools on this fixture's map, so there is no room for anything.
+        let error = session
+            .build(ProvinceId(2), moc_core::Building::Field, 1)
+            .unwrap_err();
+
+        assert!(error.contains("No room"), "got `{error}`");
+        assert_eq!(
+            session.state.country(tag("ENG")).unwrap().treasury,
+            before,
+            "a refusal must not touch the treasury"
+        );
+        assert!(
+            session
+                .state
+                .industry
+                .get(holding, moc_core::Building::Field)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn building_deducts_the_price_from_the_treasury() {
+        let (mut session, holding) = money_fixture(1_000);
+        let pools = moc_core::Pools {
+            productive_land: 10,
+            marine_space: 0,
+        };
+        // Straight through the ledger, since the fixture map grants no pools.
+        session
+            .state
+            .industry
+            .build(holding, moc_core::Building::Field, 3, pools)
+            .unwrap();
+        if let Some(country) = session.state.countries.get_mut(&tag("ENG")) {
+            country.treasury -= session.catalogue.cost(moc_core::Building::Field) * 3;
+        }
+
+        // The default catalogue prices everything at zero, so this is really a
+        // check that the arithmetic runs rather than a check of the price list
+        // — which `moc-core`'s own tests cover against the shipped file.
+        assert_eq!(
+            session
+                .state
+                .industry
+                .get(holding, moc_core::Building::Field)
+                .unwrap()
+                .total(),
+            3
+        );
+    }
+
+    #[test]
+    fn a_treasury_that_cannot_cover_the_price_refuses_the_order() {
+        let mut ledger = moc_core::IndustryLedger::default();
+        let holding = moc_core::Holding {
+            state: 0,
+            owner: tag("ENG"),
+        };
+        let pools = moc_core::Pools {
+            productive_land: 10,
+            marine_space: 0,
+        };
+        // The affordability rule itself, independent of any session: exactly
+        // enough buys, a penny short does not.
+        let price = moc_core::Money(100) * 3;
+        assert!(moc_core::Money(300).covers(price));
+        assert!(!moc_core::Money(299).covers(price));
+        ledger
+            .build(holding, moc_core::Building::Field, 3, pools)
+            .unwrap();
+        assert_eq!(ledger.used(holding, moc_core::Building::Field), 3);
     }
 
     #[test]

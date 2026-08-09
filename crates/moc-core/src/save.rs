@@ -385,7 +385,7 @@ mod tests {
         let tag = CountryTag::new("USA").unwrap();
         let mut country = Country::new(tag, "United States of America");
         country.population = 321_000_000;
-        country.treasury = 1_234.5;
+        country.treasury = crate::money::Money(1_234);
         state.insert_country(country);
         state.insert_country(Country::new(CountryTag::new("FRA").unwrap(), "France"));
         state.player = Some(tag);

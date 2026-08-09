@@ -376,23 +376,7 @@ fn run_build(args: &[&str], session: &mut GameSession) -> Result<String, String>
     let Some(province) = session.selected else {
         return Err("Select a province first — the pool belongs to its state.".to_owned());
     };
-    let Some((state, holding)) = session.holding_at(province) else {
-        return Err("That province belongs to no country.".to_owned());
-    };
-    let pools = session.pools(state, holding.owner);
-
-    session
-        .state
-        .industry
-        .build(holding, building, count, pools)
-        .map_err(|error| format!("Cannot build: {error}."))?;
-
-    let used = session.state.industry.used(holding, building);
-    let total = pools.for_building(building);
-    Ok(format!(
-        "Built {count} {}. {used} of {total} used.",
-        building.name().to_lowercase()
-    ))
+    session.build(province, building, count)
 }
 
 fn run_error(args: &[&str]) -> Result<String, String> {
@@ -600,6 +584,7 @@ mod tests {
             true,
             world,
             Arc::new(tiny_tree()),
+            Arc::new(moc_core::Catalogue::default()),
             &StartingLevels::default(),
             (100, 100),
         )
@@ -1057,7 +1042,13 @@ mod tests {
         state.insert_country(Country::new(tag("ENG"), "England"));
         state.player = Some(tag("ENG"));
 
-        GameSession::resume(state, world, Arc::new(tiny_tree()), (100, 100))
+        GameSession::resume(
+            state,
+            world,
+            Arc::new(tiny_tree()),
+            Arc::new(moc_core::Catalogue::default()),
+            (100, 100),
+        )
     }
 
     #[test]

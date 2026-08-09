@@ -41,10 +41,10 @@ climate,name,arable,crops,pastures
 # --- A: tropical ------------------------------------------------------------
 # Hot and wet. The plantation crops live here and almost nothing temperate
 # does: wheat, rye and barley all want a cold season these climates never get.
-Af,Tropical rainforest,0.35,rice sugarcane cacao coconuts coffee soybeans beans poppies bitter_melon pumpkin,cattle water_buffalo goats pigs chickens bees silkworms
-Am,Tropical monsoon,0.55,rice sugarcane cacao coconuts coffee tea soybeans beans indigo cotton bitter_melon pumpkin agave,cattle water_buffalo goats pigs chickens bees silkworms
-As,Tropical savanna (dry summer),0.45,millet sugarcane cotton coconuts indigo beans agave watermelon pumpkin bitter_melon,cattle goats sheep camels chickens bees
-Aw,Tropical savanna (dry winter),0.50,rice millet sugarcane cotton coffee cacao coconuts indigo beans soybeans agave watermelon pumpkin bitter_melon,cattle water_buffalo goats sheep chickens bees silkworms
+Af,Tropical rainforest,0.35,rice sugarcane cacao coconuts coffee soybeans beans poppies bitter_melon pumpkin cassava,cattle water_buffalo goats pigs chickens bees silkworms
+Am,Tropical monsoon,0.55,rice sugarcane cacao coconuts coffee tea soybeans beans indigo cotton bitter_melon pumpkin agave cassava,cattle water_buffalo goats pigs chickens bees silkworms
+As,Tropical savanna (dry summer),0.45,millet sugarcane cotton coconuts indigo beans agave watermelon pumpkin bitter_melon cassava,cattle goats sheep camels chickens bees
+Aw,Tropical savanna (dry winter),0.50,rice millet sugarcane cotton coffee cacao coconuts indigo beans soybeans agave watermelon pumpkin bitter_melon cassava,cattle water_buffalo goats sheep chickens bees silkworms
 
 # --- B: arid ----------------------------------------------------------------
 # Desert grows nothing without irrigation, which is why the arable fraction is

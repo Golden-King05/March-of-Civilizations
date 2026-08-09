@@ -31,6 +31,7 @@ use serde::{Deserialize, Serialize};
 pub const ECONOMY_DIRECTORY: &str = "economy";
 pub const GOODS_FILE: &str = "goods.csv";
 pub const EXTRACTION_FILE: &str = "extraction.csv";
+pub const BUILDINGS_FILE: &str = "buildings.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -211,6 +212,8 @@ type Result<T> = std::result::Result<T, EconomyError>;
 pub struct Catalogue {
     goods: Vec<Good>,
     by_key: HashMap<String, GoodId>,
+    /// What each building costs to put up, and to keep running for a year.
+    costs: HashMap<Building, (crate::money::Money, crate::money::Money)>,
 }
 
 impl Catalogue {
@@ -245,13 +248,83 @@ impl Catalogue {
             .filter(move |good| good.yield_from(building).is_some())
     }
 
+    /// What one of this building costs to put up.
+    ///
+    /// Zero for a building the price list omits, which lets a map with no
+    /// costs file still be played rather than making every building
+    /// unbuildable.
+    pub fn cost(&self, building: Building) -> crate::money::Money {
+        self.costs
+            .get(&building)
+            .map_or(crate::money::Money::ZERO, |(cost, _)| *cost)
+    }
+
+    /// What one of this building costs to run for a year. Not charged yet.
+    pub fn upkeep(&self, building: Building) -> crate::money::Money {
+        self.costs
+            .get(&building)
+            .map_or(crate::money::Money::ZERO, |(_, upkeep)| *upkeep)
+    }
+
     /// Loads the catalogue from an assets directory.
     pub fn load(assets: &Path) -> Result<Self> {
         let directory = assets.join(ECONOMY_DIRECTORY);
-        Self::read(
+        let mut catalogue = Self::read(
             &directory.join(GOODS_FILE),
             &directory.join(EXTRACTION_FILE),
-        )
+        )?;
+        catalogue.read_costs(&directory.join(BUILDINGS_FILE))?;
+        Ok(catalogue)
+    }
+
+    /// Reads the price list.
+    fn read_costs(&mut self, path: &Path) -> Result<()> {
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let building = Building::parse(key).ok_or_else(|| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{key}` is not a building"),
+            })?;
+            let money = |column: usize, what: &str| -> Result<crate::money::Money> {
+                field(&record, column)
+                    .parse()
+                    .map(crate::money::Money)
+                    .map_err(|_| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!(
+                            "{what} is not a whole number of {}",
+                            crate::money::Money::CODE
+                        ),
+                    })
+            };
+            self.costs
+                .insert(building, (money(1, "cost")?, money(2, "upkeep")?));
+        }
+
+        // A building with no price would be free, which is worse than an error:
+        // it is the sort of thing that is only noticed once someone has built a
+        // thousand of them.
+        for building in Building::ALL {
+            if !self.costs.contains_key(&building) {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line: 0,
+                    problem: format!("`{}` has no price", building.key()),
+                });
+            }
+        }
+        Ok(())
     }
 
     /// Reads and validates both files.
@@ -288,7 +361,11 @@ impl Catalogue {
         }
 
         validate(&goods, extraction_path)?;
-        Ok(Self { goods, by_key })
+        Ok(Self {
+            goods,
+            by_key,
+            costs: HashMap::new(),
+        })
     }
 }
 
