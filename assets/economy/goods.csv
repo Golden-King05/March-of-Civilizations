@@ -36,12 +36,16 @@ soybeans,Soybeans,produce,Oil and protein at once; an East Asian staple long bef
 sugar_beets,Sugar Beets,produce,Temperate sugar. Napoleon's answer to a blockaded cane supply.
 beets,Beets,produce,The table root, grown for food rather than for refining.
 sugarcane,Sugarcane,produce,Tropical sugar — and the crop that drove the Atlantic slave trade.
+pumpkin,Pumpkin,produce,Field squash: food for people and winter fodder for livestock alike.
+watermelon,Watermelon,produce,Water as much as food, which is how it spread along every desert route.
+bitter_melon,Bitter Melon,produce,Vegetable and medicine at once across South and East Asia.
 
 # Fibres and industrial crops.
 cotton,Cotton,fibre,The raw material of the Industrial Revolution.
 hemp,Hemp,fibre,Rope and canvas. No sailing navy floats without it.
 flax,Flax,fibre,Linen, and linseed oil from the same plant.
 indigo,Indigo,fibre,The dye that coloured an empire's uniforms before synthetics.
+agave,Agave,fibre,Sisal for rope and binder twine — Yucatán's green gold — and mezcal from the same plant.
 tobacco,Tobacco,stimulant,A cash crop from the first, and taxed accordingly.
 
 # Stimulants and luxuries — low bulk, high value, and the reason for a great
@@ -53,6 +57,7 @@ poppies,Opium Poppies,stimulant,Medicine and addiction, and the cargo Britain fo
 grapes,Grapes,produce,Wine, which is how a great deal of agricultural value is exported.
 olives,Olives,oil_crop,Oil, and the defining crop of the Mediterranean.
 sunflowers,Sunflowers,oil_crop,Cooking oil where the olive will not grow.
+coconuts,Coconuts,oil_crop,Copra — the oil that soaps and lubricates an empire, and the tropics' most traded crop.
 tulips,Tulips,flower,A luxury crop, and the subject of the first speculative bubble.
 
 # --- Pastures ---------------------------------------------------------------

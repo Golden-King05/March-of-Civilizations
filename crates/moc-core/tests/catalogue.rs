@@ -68,6 +68,13 @@ fn the_goods_the_design_calls_for_are_present() {
         "sunflowers",
         "cotton",
         "soybeans",
+        "oats",
+        "agave",
+        "coconuts",
+        "bitter_melon",
+        "pumpkin",
+        "watermelon",
+        "granite",
         // Pasture animals.
         "pigs",
         "silkworms",
