@@ -181,7 +181,9 @@ impl GameSession {
 
     /// Advances the simulation by the elapsed real time.
     pub fn update(&mut self, delta_seconds: f64) {
-        let days = self.state.update(delta_seconds, &self.tech);
+        let days = self
+            .state
+            .update(delta_seconds, &self.tech, &self.catalogue);
         if days > 0 && self.map_mode == MapMode::Political {
             self.province_colors_dirty = true;
             // Political colours will follow border changes once the simulation
@@ -522,6 +524,33 @@ impl GameSession {
         Some(self.state.annexed_into(base).unwrap_or(base))
     }
 
+    /// The player's own market, or the market of whoever holds the selected
+    /// province in an observer game.
+    pub fn market(&self) -> Option<&moc_core::Market> {
+        let tag = self
+            .state
+            .player
+            .or_else(|| self.selected.and_then(|id| self.effective_owner(id)))?;
+        self.state.country(tag).map(|country| &country.market)
+    }
+
+    /// The province the player has selected, if any.
+    pub fn selected_province(&self) -> Option<ProvinceId> {
+        self.selected
+    }
+
+    /// How many buildings of this kind stand in the province's holding without
+    /// being set to anything.
+    ///
+    /// The number the Set button acts on. A building with no product is a shed:
+    /// it occupies its pool, it cost money, and the weekly market pulse walks
+    /// straight past it.
+    pub fn idle_count(&self, province: ProvinceId, building: moc_core::Building) -> u32 {
+        self.holding_at(province)
+            .and_then(|(_, holding)| self.state.industry.get(holding, building))
+            .map_or(0, |industry| industry.unassigned)
+    }
+
     /// The goods catalogue this campaign runs against.
     pub fn catalogue(&self) -> &moc_core::Catalogue {
         &self.catalogue
@@ -626,6 +655,113 @@ impl GameSession {
             "Built {count} {} for {price}. {used} of {total} used, {left} left.",
             building.name().to_lowercase()
         ))
+    }
+
+    /// Points idle buildings of one kind at a product.
+    ///
+    /// A building goes up generic and does nothing at all until this is called:
+    /// an unspecialised field is a ploughed acre with no crop in it, and the
+    /// weekly market pulse skips it entirely. Specialising is free and
+    /// instant — what it costs is the building, which was already paid for.
+    pub fn specialise(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: &str,
+        count: u32,
+    ) -> Result<String, String> {
+        let Some(product) = self.catalogue.id_of(good) else {
+            return Err(format!("There is no good called `{good}`."));
+        };
+        let Some(entry) = self.catalogue.get(product) else {
+            return Err(format!("There is no good called `{good}`."));
+        };
+        if entry.yield_from(building).is_none() {
+            return Err(format!(
+                "A {} cannot produce {}.",
+                building.name().to_lowercase(),
+                entry.name
+            ));
+        }
+        if !entry.exists_in(self.state.date.year()) {
+            return Err(format!("{} is not in the world any more.", entry.name));
+        }
+        let Some((state, holding)) = self.holding_at(province) else {
+            return Err("That province belongs to nobody.".to_owned());
+        };
+        // What the ground allows. A field can only grow what the state's
+        // climate permits, and a mine only what is actually buried there.
+        if let Some(provinces) = self.world.provinces.as_ref() {
+            let allowed = match building.draws_on() {
+                moc_core::Resource::Deposit => provinces
+                    .resources
+                    .deposits(province)
+                    .iter()
+                    .any(|deposit| deposit.good == good),
+                moc_core::Resource::Inputs => true,
+                _ => provinces
+                    .resources
+                    .farming(state)
+                    .is_some_and(|farming| farming.allows(good)),
+            };
+            if !allowed {
+                return Err(format!("{} cannot be had here.", entry.name));
+            }
+        }
+
+        let moved = self
+            .state
+            .industry
+            .assign(holding, building, product, count);
+        if moved == 0 {
+            return Err(format!(
+                "No idle {} to set to {}.",
+                building.name().to_lowercase(),
+                entry.name
+            ));
+        }
+        Ok(format!(
+            "Set {moved} {} to {}.",
+            building.name().to_lowercase(),
+            entry.name
+        ))
+    }
+
+    /// Everything a building in this province could be set to produce.
+    ///
+    /// The same three questions the specialise path asks, in the same order:
+    /// does the building do this at all, is the thing still in the world, and
+    /// will this ground give it up.
+    pub fn options_for(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+    ) -> Vec<(String, String)> {
+        let year = self.state.date.year();
+        let Some((state, _)) = self.holding_at(province) else {
+            return Vec::new();
+        };
+        let provinces = self.world.provinces.as_ref();
+        self.catalogue
+            .extractable_by(building)
+            .filter(|good| good.exists_in(year))
+            .filter(|good| match provinces {
+                None => true,
+                Some(provinces) => match building.draws_on() {
+                    moc_core::Resource::Deposit => provinces
+                        .resources
+                        .deposits(province)
+                        .iter()
+                        .any(|deposit| deposit.good == good.key),
+                    moc_core::Resource::Inputs => true,
+                    _ => provinces
+                        .resources
+                        .farming(state)
+                        .is_some_and(|farming| farming.allows(&good.key)),
+                },
+            })
+            .map(|good| (good.key.clone(), good.name.clone()))
+            .collect()
     }
 
     /// Removes a country entirely, handing every province it currently holds

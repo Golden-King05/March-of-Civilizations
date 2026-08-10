@@ -239,7 +239,12 @@ impl GameState {
     ///
     /// Returns the number of days simulated. The clock is paused automatically
     /// when the campaign reaches its end date so it cannot run past it.
-    pub fn update(&mut self, delta_seconds: f64, tech: &TechTree) -> u32 {
+    pub fn update(
+        &mut self,
+        delta_seconds: f64,
+        tech: &TechTree,
+        catalogue: &crate::economy::Catalogue,
+    ) -> u32 {
         if self.is_finished() {
             self.clock.set_speed(Speed::Paused);
             return 0;
@@ -247,7 +252,7 @@ impl GameState {
 
         let days = self.clock.advance(delta_seconds, MAX_DAYS_PER_FRAME);
         for _ in 0..days {
-            self.tick_day(tech);
+            self.tick_day(tech, catalogue);
             if self.is_finished() {
                 self.clock.set_speed(Speed::Paused);
                 break;
@@ -263,10 +268,41 @@ impl GameState {
     /// rules, not state: it is identical for every campaign, it is loaded from
     /// the assets directory, and putting it in the save would mean a save could
     /// disagree with the game it is loaded into.
-    fn tick_day(&mut self, tech: &TechTree) {
+    fn tick_day(&mut self, tech: &TechTree, catalogue: &crate::economy::Catalogue) {
         self.date = self.date.add_days(1);
         self.days_elapsed += 1;
         self.tick_research(tech);
+        // The economy runs on a slower clock than everything else. A day is too
+        // fine to be worth simulating and far too expensive to run over two
+        // hundred countries for a century; a week is cheap and still fast
+        // enough that a player watching a price sees it move.
+        if self.days_elapsed.is_multiple_of(crate::market::PULSE_DAYS) {
+            self.tick_market(catalogue);
+        }
+    }
+
+    /// Resolves one week of production and prices, for every country.
+    ///
+    /// Each country's market is its own: what its buildings make goes in, what
+    /// its buildings and its people want comes out, and the price is whatever
+    /// settles the difference. Nothing crosses a border yet, so a country that
+    /// grows no food starves next to one throwing grain away — which is wrong,
+    /// and is what trade is for.
+    fn tick_market(&mut self, catalogue: &crate::economy::Catalogue) {
+        if catalogue.is_empty() {
+            return;
+        }
+        let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
+        for tag in tags {
+            let operations = crate::market::operations(&self.industry, tag, catalogue);
+            let population = self
+                .countries
+                .get(&tag)
+                .map_or(0, |country| country.population);
+            if let Some(country) = self.countries.get_mut(&tag) {
+                country.market.resolve(&operations, population, catalogue);
+            }
+        }
     }
 
     /// Advances every nation's research by one day.
@@ -331,6 +367,7 @@ fn default_disputed_countries_enabled() -> bool {
 mod tests {
     use super::*;
     use crate::country::Country;
+    use crate::economy::Catalogue;
 
     fn tag(text: &str) -> CountryTag {
         CountryTag::new(text).unwrap()
@@ -348,7 +385,7 @@ mod tests {
     fn ticking_advances_the_calendar_by_the_days_elapsed() {
         let mut state = GameState::new(ScenarioId::GrandCampaign1836);
         state.clock.set_speed(Speed::Speed1); // one day per real second
-        let days = state.update(5.0, &TechTree::default());
+        let days = state.update(5.0, &TechTree::default(), &Catalogue::default());
         assert_eq!(days, 5);
         assert_eq!(state.date, Date::ymd(1836, 1, 6));
         assert_eq!(state.days_elapsed, 5);
@@ -360,14 +397,17 @@ mod tests {
         // Jump to the day before the end so the boundary is reached in one tick.
         state.date = state.end_date().add_days(-1);
         state.clock.set_speed(Speed::Speed5);
-        state.update(10.0, &TechTree::default());
+        state.update(10.0, &TechTree::default(), &Catalogue::default());
         assert_eq!(state.date, state.end_date());
         assert!(state.is_finished());
         assert!(state.clock.is_paused(), "clock must stop at the end date");
 
         // A finished campaign must not advance further even if resumed.
         state.clock.set_speed(Speed::Speed5);
-        assert_eq!(state.update(10.0, &TechTree::default()), 0);
+        assert_eq!(
+            state.update(10.0, &TechTree::default(), &Catalogue::default()),
+            0
+        );
         assert_eq!(state.date, state.end_date());
     }
 
@@ -378,7 +418,7 @@ mod tests {
         state.date = state.end_date().add_days(-1);
         state.clock.set_speed(Speed::Speed5);
 
-        state.update(10.0, &TechTree::default());
+        state.update(10.0, &TechTree::default(), &Catalogue::default());
         assert!(
             state.date > state.end_date(),
             "the campaign should have run straight past its end date"
@@ -661,7 +701,7 @@ mod tests {
         let mut remaining = days;
         while remaining > 0 {
             let chunk = remaining.min(MAX_DAYS_PER_FRAME);
-            let advanced = state.update(f64::from(chunk), tree);
+            let advanced = state.update(f64::from(chunk), tree, &Catalogue::default());
             assert_eq!(advanced, chunk, "the clock did not advance as asked");
             remaining -= chunk;
         }

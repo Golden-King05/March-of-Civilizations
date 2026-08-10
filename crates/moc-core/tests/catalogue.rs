@@ -526,6 +526,69 @@ fn a_press_is_limited_by_supply_rather_than_by_the_map() {
 }
 
 #[test]
+fn every_recipe_is_worth_running_at_base_prices() {
+    // The invariant that catches dead content. A press turns five olives into
+    // one oil, so if the oil is priced below five olives the recipe can never
+    // run at any point in any campaign — the building would be built, set, and
+    // then sit idle for a century. Olive oil shipped in exactly that state.
+    let catalogue = catalogue();
+    for recipe in catalogue.recipes() {
+        let output = catalogue.get(recipe.output).unwrap();
+        let input = catalogue.get(recipe.input).unwrap();
+        // How much input one unit of output takes.
+        let per_output = 1.0 / recipe.per_unit;
+        let cost = per_output * input.base_price;
+        assert!(
+            output.base_price > cost,
+            "`{}` is worth {} but takes {per_output:.2} of `{}` at {} — {cost:.2} in, \
+             {} out, so it would never be worth pressing",
+            output.key,
+            output.base_price,
+            input.key,
+            input.base_price,
+            output.base_price
+        );
+    }
+}
+
+#[test]
+fn every_good_is_priced_and_every_need_can_be_met() {
+    let catalogue = catalogue();
+    for good in catalogue.goods() {
+        assert!(
+            good.base_price > 0.0,
+            "`{}` is free, which breaks every ratio the market works in",
+            good.key
+        );
+    }
+    assert!(!catalogue.needs().is_empty(), "people must want something");
+    for need in catalogue.needs() {
+        assert!(
+            need.per_capita > 0.0,
+            "`{}` is wanted in no quantity at all",
+            need.key
+        );
+        assert!(
+            need.goods.len() > 1,
+            "`{}` has one good and so no substitute; a shortage in it would have \
+             nowhere to go",
+            need.key
+        );
+    }
+    // Food is the one that has to be answerable by things a Victorian country
+    // can actually produce, or every campaign starts starving.
+    let food = catalogue
+        .needs()
+        .iter()
+        .find(|need| need.key == "food")
+        .expect("people eat");
+    for key in ["wheat", "rice", "potatoes", "meat", "fish"] {
+        let id = catalogue.id_of(key).unwrap();
+        assert!(food.goods.contains(&id), "`{key}` should be food");
+    }
+}
+
+#[test]
 fn the_products_the_design_calls_for_are_present() {
     let catalogue = catalogue();
     for key in [

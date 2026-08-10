@@ -53,6 +53,10 @@ pub enum Action {
     ToggleTechScreen,
     /// Run one line of debug console input.
     RunConsoleCommand(String),
+    /// Put up buildings of one kind in the selected province's holding.
+    Build(ProvinceId, moc_core::Building, u32),
+    /// Point idle buildings of one kind at a product. The string is a good key.
+    Specialise(ProvinceId, moc_core::Building, String, u32),
     Quit,
 }
 

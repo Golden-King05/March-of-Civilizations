@@ -1,0 +1,182 @@
+//! The weekly pulse, driven through the real game clock.
+//!
+//! The unit tests in `market` prove the arithmetic against a hand-written
+//! catalogue. This proves the wiring: that time passing in an actual campaign
+//! resolves markets, that it happens weekly rather than daily, and that a
+//! country's buildings show up in its own market and nobody else's.
+
+use moc_core::{Building, Catalogue, CountryTag, GameState, Holding, Pools, ScenarioId, TechTree};
+
+fn catalogue() -> Catalogue {
+    Catalogue::load(std::path::Path::new("../../assets")).expect("the shipped catalogue must load")
+}
+
+fn tag(text: &str) -> CountryTag {
+    CountryTag::new(text).unwrap()
+}
+
+/// A campaign with one country holding one state, and nothing else going on.
+fn campaign(catalogue: &Catalogue, population: u64) -> (GameState, Holding) {
+    let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+    let owner = tag("USA");
+    let country = state.countries.entry(owner).or_insert_with(|| {
+        let mut country = moc_core::Country::new(owner, "United States".to_owned());
+        country.treasury = moc_core::Money(1_000_000);
+        country
+    });
+    country.population = population;
+    let _ = catalogue;
+    (state, Holding { state: 1, owner })
+}
+
+/// One in-game day, at the slowest running speed: one real second per day.
+const ONE_DAY: f64 = 1.0;
+
+/// Runs the clock forward `weeks` weeks, a day at a time.
+fn run_weeks(state: &mut GameState, weeks: u32, catalogue: &Catalogue) {
+    let tree = TechTree::default();
+    state.clock.set_speed(moc_core::Speed::Speed1);
+    for _ in 0..weeks * 7 {
+        state.update(ONE_DAY, &tree, catalogue);
+    }
+}
+
+#[test]
+fn a_specialised_building_puts_its_product_into_its_country_market() {
+    let catalogue = catalogue();
+    let (mut state, holding) = campaign(&catalogue, 0);
+    let pools = Pools {
+        productive_land: 50,
+        marine_space: 0,
+        wilderness: 20,
+    };
+    let wheat = catalogue.id_of("wheat").unwrap();
+    state
+        .industry
+        .build(holding, Building::Field, 10, pools)
+        .unwrap();
+    assert_eq!(
+        state.industry.assign(holding, Building::Field, wheat, 10),
+        10
+    );
+
+    run_weeks(&mut state, 3, &catalogue);
+
+    let market = &state.country(holding.owner).unwrap().market;
+    assert!(market.has_run(), "three weeks should have closed a week");
+    let quote = market.quote(wheat, &catalogue);
+    assert!(
+        quote.supply > 0.0,
+        "ten wheat fields should have made some wheat, got {quote:?}"
+    );
+}
+
+#[test]
+fn a_building_that_was_never_set_to_anything_produces_nothing() {
+    // A field with no crop in it is a ploughed acre. It cost money, it holds
+    // its share of the pool, and the pulse walks straight past it.
+    let catalogue = catalogue();
+    let (mut state, holding) = campaign(&catalogue, 0);
+    let pools = Pools {
+        productive_land: 50,
+        marine_space: 0,
+        wilderness: 0,
+    };
+    state
+        .industry
+        .build(holding, Building::Field, 10, pools)
+        .unwrap();
+
+    run_weeks(&mut state, 3, &catalogue);
+
+    let market = &state.country(holding.owner).unwrap().market;
+    let wheat = catalogue.id_of("wheat").unwrap();
+    assert_eq!(market.quote(wheat, &catalogue).supply, 0.0);
+}
+
+#[test]
+fn the_pulse_is_weekly_rather_than_daily() {
+    // The whole reason the economy has its own clock. Six days must not resolve
+    // anything and eight must resolve exactly once.
+    let catalogue = catalogue();
+    let (mut state, _) = campaign(&catalogue, 1_000);
+    let tree = TechTree::default();
+    state.clock.set_speed(moc_core::Speed::Speed1);
+    for _ in 0..6 {
+        state.update(ONE_DAY, &tree, &catalogue);
+    }
+    assert_eq!(
+        state.country(tag("USA")).unwrap().market.pulses(),
+        0,
+        "six days is not a week"
+    );
+    for _ in 0..2 {
+        state.update(ONE_DAY, &tree, &catalogue);
+    }
+    assert_eq!(
+        state.country(tag("USA")).unwrap().market.pulses(),
+        1,
+        "the seventh day closes the week, and the eighth does not close another"
+    );
+}
+
+#[test]
+fn a_population_with_nothing_to_eat_drives_the_price_of_food_up() {
+    // The user's own case, from the other side: demand with no supply behind it
+    // is what a price is *for*.
+    let catalogue = catalogue();
+    let (mut state, _) = campaign(&catalogue, 16_000_000);
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let base = catalogue.get(wheat).unwrap().base_price;
+
+    run_weeks(&mut state, 20, &catalogue);
+
+    let market = &state.country(tag("USA")).unwrap().market;
+    let quote = market.quote(wheat, &catalogue);
+    assert!(quote.demand > 0.0, "sixteen million people have to eat");
+    assert!(
+        quote.price > base,
+        "and with nothing feeding them, food should be dear: {} against {base}",
+        quote.price
+    );
+    assert!(
+        quote.shortfall() > 0.5,
+        "this is a famine and should read as one"
+    );
+}
+
+#[test]
+fn one_country_s_harvest_does_not_feed_another() {
+    // Markets are national and nothing crosses a border yet. A country next to
+    // a grain surplus starves anyway, which is wrong, and is exactly what trade
+    // is for — but it must be *visibly* wrong rather than quietly averaged.
+    let catalogue = catalogue();
+    let (mut state, holding) = campaign(&catalogue, 0);
+    let neighbour = tag("MEX");
+    state.countries.insert(
+        neighbour,
+        moc_core::Country::new(neighbour, "Mexico".to_owned()),
+    );
+    let pools = Pools {
+        productive_land: 40,
+        marine_space: 0,
+        wilderness: 0,
+    };
+    let wheat = catalogue.id_of("wheat").unwrap();
+    state
+        .industry
+        .build(holding, Building::Field, 20, pools)
+        .unwrap();
+    state.industry.assign(holding, Building::Field, wheat, 20);
+
+    run_weeks(&mut state, 4, &catalogue);
+
+    let theirs = &state.country(neighbour).unwrap().market;
+    assert_eq!(
+        theirs.quote(wheat, &catalogue).supply,
+        0.0,
+        "the harvest belongs to whoever grew it"
+    );
+    let ours = &state.country(holding.owner).unwrap().market;
+    assert!(ours.quote(wheat, &catalogue).supply > 0.0);
+}

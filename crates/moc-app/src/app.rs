@@ -318,6 +318,22 @@ impl App {
                     session.mark_province_colors_dirty();
                 }
             }
+            Action::Build(province, building, count) => {
+                if let Some(session) = &mut self.session {
+                    // Reported through the console log, which is where every
+                    // other outcome with a reason already goes: "cannot afford"
+                    // and "no room" are worth reading, and a silently ignored
+                    // click is not.
+                    let result = session.build(province, building, count);
+                    self.console.log_result(result);
+                }
+            }
+            Action::Specialise(province, building, good, count) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.specialise(province, building, &good, count);
+                    self.console.log_result(result);
+                }
+            }
             Action::ClearSelection => {
                 if let Some(session) = &mut self.session {
                     session.clear_selection();

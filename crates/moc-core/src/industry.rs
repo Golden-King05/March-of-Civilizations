@@ -154,6 +154,23 @@ impl IndustryLedger {
         self.built.is_empty()
     }
 
+    /// Every specialised group of buildings, anywhere, as
+    /// `(holding, kind, product, count)`.
+    ///
+    /// Idle buildings are skipped: one that has not been set to anything is a
+    /// shed, and a shed produces nothing. This is what the weekly market pulse
+    /// walks.
+    pub fn specialised(&self) -> impl Iterator<Item = (Holding, Building, GoodId, u32)> + '_ {
+        self.built
+            .iter()
+            .flat_map(|((holding, building), industry)| {
+                industry
+                    .assigned
+                    .iter()
+                    .map(move |(good, count)| (*holding, *building, *good, *count))
+            })
+    }
+
     /// What one country has built of one kind in one state.
     pub fn get(&self, holding: Holding, building: Building) -> Option<&Industry> {
         self.built.get(&(holding, building))

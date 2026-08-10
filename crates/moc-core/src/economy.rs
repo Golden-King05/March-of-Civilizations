@@ -45,6 +45,7 @@ pub const EXTRACTION_FILE: &str = "extraction.csv";
 pub const BUILDINGS_FILE: &str = "buildings.csv";
 pub const OUTPUTS_FILE: &str = "outputs.csv";
 pub const RECIPES_FILE: &str = "recipes.csv";
+pub const NEEDS_FILE: &str = "needs.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -222,6 +223,10 @@ pub struct Good {
     /// because those are exactly the ones the hunting post is meant to be able
     /// to cause, or to prevent.
     pub until_year: Option<i32>,
+    /// GSC per unit where supply exactly meets demand. The market moves the
+    /// real price above and below this; what matters is the ratio between
+    /// goods rather than the absolute figure.
+    pub base_price: f32,
     /// Every way this good can be extracted, and how well each one does.
     pub methods: Vec<Method>,
 }
@@ -247,6 +252,18 @@ impl Good {
             .iter()
             .any(|method| method.building.draws_on() == Resource::Deposit)
     }
+}
+
+/// One thing a population wants, and everything that will satisfy it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Need {
+    pub key: String,
+    /// Units consumed per person per week.
+    pub per_capita: f32,
+    /// Everything that answers this need. Demand splits across them in inverse
+    /// proportion to price, which is the whole substitution mechanic: when
+    /// venison doubles, the demand moves rather than paying double.
+    pub goods: Vec<GoodId>,
 }
 
 /// One thing a specialised building produces.
@@ -321,6 +338,8 @@ pub struct Catalogue {
     outputs: HashMap<(GoodId, Option<Building>), Vec<Output>>,
     /// Everything made from something else, in file order.
     recipes: Vec<Recipe>,
+    /// What people consume, in file order.
+    needs: Vec<Need>,
 }
 
 impl Catalogue {
@@ -375,6 +394,11 @@ impl Catalogue {
         }]
     }
 
+    /// What a population consumes each week.
+    pub fn needs(&self) -> &[Need] {
+        &self.needs
+    }
+
     /// Everything made from something else.
     pub fn recipes(&self) -> &[Recipe] {
         &self.recipes
@@ -421,6 +445,7 @@ impl Catalogue {
         catalogue.read_costs(&directory.join(BUILDINGS_FILE))?;
         catalogue.read_recipes(&directory.join(RECIPES_FILE))?;
         catalogue.read_outputs(&directory.join(OUTPUTS_FILE))?;
+        catalogue.read_needs(&directory.join(NEEDS_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
     }
@@ -624,6 +649,56 @@ impl Catalogue {
         Ok(())
     }
 
+    /// Reads what a population consumes.
+    fn read_needs(&mut self, path: &Path) -> Result<()> {
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0).to_owned();
+            if key.is_empty() {
+                continue;
+            }
+            let raw = field(&record, 1);
+            let per_capita: f32 = raw.parse().map_err(|_| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{raw}` is not a number"),
+            })?;
+            let mut goods = Vec::new();
+            for name in field(&record, 2).split_whitespace() {
+                let id = self
+                    .by_key
+                    .get(name)
+                    .copied()
+                    .ok_or_else(|| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{name}` is not a good"),
+                    })?;
+                goods.push(id);
+            }
+            if goods.is_empty() {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!(
+                        "`{key}` lists nothing that satisfies it, so it could never be met"
+                    ),
+                });
+            }
+            self.needs.push(Need {
+                key,
+                per_capita,
+                goods,
+            });
+        }
+        Ok(())
+    }
+
     /// Nothing in the catalogue may be unreachable.
     ///
     /// Before products existed, a good was reachable only by being extracted and
@@ -714,6 +789,7 @@ impl Catalogue {
             requires: HashMap::new(),
             outputs: HashMap::new(),
             recipes: Vec::new(),
+            needs: Vec::new(),
         })
     }
 }
@@ -814,6 +890,25 @@ fn read_goods(path: &Path) -> Result<Vec<Good>> {
                 problem: format!("`{key}` ends in {last}, before it starts in {first}"),
             });
         }
+        let raw = field(&record, 6);
+        let base_price: f32 = if raw.is_empty() {
+            1.0
+        } else {
+            raw.parse().map_err(|_| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{raw}` is not a price"),
+            })?
+        };
+        if base_price <= 0.0 {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!(
+                    "`{key}` is priced at {base_price}; a free good breaks every ratio the market works in"
+                ),
+            });
+        }
         goods.push(Good {
             id: GoodId(goods.len() as u16),
             key,
@@ -822,6 +917,7 @@ fn read_goods(path: &Path) -> Result<Vec<Good>> {
             description: field(&record, 3).to_owned(),
             from_year,
             until_year,
+            base_price,
             methods: Vec::new(),
         });
     }
@@ -957,6 +1053,7 @@ mod tests {
         )
         .unwrap();
         std::fs::write(economy.join(OUTPUTS_FILE), "source,building,good,amount\n").unwrap();
+        std::fs::write(economy.join(NEEDS_FILE), "need,per_capita,goods\n").unwrap();
 
         let error = Catalogue::load(&directory).unwrap_err();
         assert!(
@@ -993,6 +1090,7 @@ mod tests {
             "source,building,good,amount\nsheep,,wool,1.0\n",
         )
         .unwrap();
+        std::fs::write(economy.join(NEEDS_FILE), "need,per_capita,goods\n").unwrap();
 
         let catalogue = Catalogue::load(&directory).expect("a product is reachable");
         let sheep = catalogue.id_of("sheep").unwrap();

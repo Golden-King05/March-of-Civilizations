@@ -448,6 +448,72 @@ the climate table and nothing else. That failure is invisible — the good simpl
 never appears anywhere. Rubber, oil palm, ducks and geese were all in exactly
 that state and nobody would have noticed for months.
 
+### The weekly pulse
+
+Every seventh day each country resolves one week of its economy, in
+`moc-core::market`. Three steps, in this order:
+
+1. **Decide what runs**, at *last* week's prices. A building covers its input
+   bill and its upkeep or it does not run at all.
+2. **Sum supply and demand.** Running buildings add their outputs to supply and
+   their inputs to demand; the population adds its needs to demand.
+3. **Move prices** toward whatever would have balanced the week.
+
+Using last week's prices in step 1 is what stops the whole thing chasing its own
+tail — profitability depends on prices, prices depend on what ran, and what ran
+depends on profitability, so the loop has to be cut somewhere. Cutting it at
+"the prices everyone could see on Monday" is stable, and it means a shortage
+takes a week to bite, which is right for a world of carts and ledgers.
+
+A day would be too fine to be worth simulating and far too expensive across two
+hundred countries for a century. Prices are also *eased* toward their target
+rather than snapped to it — a quarter of the gap each week — so what a player
+watches between pulses is a trend rather than a staircase.
+
+Nothing is stockpiled. A week's production meets a week's demand and the
+difference shows up as a price, not a warehouse.
+
+### Prices, and what makes them move
+
+Every good has a `base_price`: what it is worth when supply exactly meets
+demand. The real price moves within a quarter and four times that, driven by how
+far the week missed:
+
+```text
+pressure = (demand − supply) / max(demand, supply)
+target   = base × (1 + 1.6 × pressure)
+price    += (target − price) × 0.25
+```
+
+**A building that cannot pay stops.** An oil press turns five olives into one
+oil; if olives get dear enough that five of them are worth more than the oil,
+the press does not run at a loss — it stands idle, and stops bidding for olives,
+which is what lets the olive price come back down. The Market panel names
+whatever idled and why, because otherwise the only symptom is that nothing came
+out.
+
+That rule is also an invariant on the content: a test rejects any recipe whose
+output is priced below its input at base, because such a recipe could never run
+in any campaign. Olive oil shipped in exactly that state and the test caught it.
+
+### What people want, and what they will take instead
+
+`needs.csv` gives each need a per-capita weekly rate and the list of goods that
+satisfy it. Within a need, demand splits **in inverse proportion to price**, so
+the cheapest acceptable good takes the largest share.
+
+That one rule is the substitution behaviour. If the deer are hunted out and meat
+doubles, demand does not sit there paying double — it moves to grain and fish.
+A famine in one staple lifts every staple. And a need with only one good in it
+has nowhere to go, which is exactly the position a monoculture should be in.
+
+### Markets are national, and nothing crosses a border
+
+Each country has its own market and there is no trade at all yet, so a country
+that grows no food starves next to one throwing grain away. That is wrong, it is
+what trade is for, and a test pins it so the wrongness stays visible rather than
+being quietly averaged away.
+
 ### Pools belong to a state *and an owner*
 
 Never to a state alone. The map's endowment sits on provinces, and a country's

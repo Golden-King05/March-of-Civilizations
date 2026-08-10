@@ -156,6 +156,11 @@ pub struct Country {
     /// begins — see [`crate::tech::StartingLevels`] — and grown from there.
     #[serde(default, skip_serializing_if = "TechSet::is_empty")]
     pub technologies: TechSet,
+    /// This country's own market. Every country has one; nothing is traded
+    /// between them yet, so for now a country's market is exactly what its own
+    /// buildings make and its own people want.
+    #[serde(default)]
+    pub market: crate::market::Market,
     /// What it is working on, if anything.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub research: Option<Research>,
@@ -170,6 +175,7 @@ impl Country {
             population: 0,
             treasury: crate::money::Money::ZERO,
             technologies: TechSet::new(),
+            market: crate::market::Market::default(),
             research: None,
         }
     }

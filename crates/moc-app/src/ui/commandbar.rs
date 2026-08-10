@@ -46,7 +46,7 @@ const CIRCLE_DIAMETER: f32 = 76.0;
 const BUTTON_WIDTH: f32 = 132.0;
 /// Heights of the panels that open along the bottom. The floating row is
 /// lifted clear of whichever is showing.
-const BUILDING_PANEL_HEIGHT: f32 = 250.0;
+const BUILDING_PANEL_HEIGHT: f32 = 330.0;
 const PLACEHOLDER_PANEL_HEIGHT: f32 = 120.0;
 const MARKET_PANEL_WIDTH: f32 = 460.0;
 const BUTTON_HEIGHT: f32 = 38.0;
@@ -73,6 +73,9 @@ pub enum Panel {
 #[derive(Debug, Clone, Default)]
 pub struct CommandBar {
     pub open: Panel,
+    /// Which building card has its specialisation list open, if any. One at a
+    /// time: the panel is a row of cards and two open lists would not fit.
+    expanded: Option<Building>,
 }
 
 impl CommandBar {
@@ -118,7 +121,7 @@ pub fn draw(
         market_panel(ui, session, bar);
     }
     match bar.open {
-        Panel::Building => building_panel(ui, session, bar),
+        Panel::Building => building_panel(ui, session, bar, actions),
         // Map modes open above the circle rather than stacking below.
         Panel::MapModes | Panel::None | Panel::Market => {}
         other => placeholder_panel(ui, bar, other),
@@ -321,7 +324,12 @@ fn map_mode_panel(
 }
 
 /// The building panel, opened across the full width of the screen.
-fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
+fn building_panel(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    bar: &mut CommandBar,
+    actions: &mut Vec<Action>,
+) {
     egui::Panel::bottom("building panel")
         .exact_size(BUILDING_PANEL_HEIGHT)
         .frame(
@@ -498,6 +506,9 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
                             &note,
                             price,
                             industry.treasury,
+                            session,
+                            bar,
+                            actions,
                         );
                     }
                 });
@@ -535,15 +546,42 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                     }
                 });
             });
+            let market = session.market();
+            let running = market.is_some_and(moc_core::Market::has_run);
             ui.label(
-                egui::RichText::new(
-                    "Nothing is produced yet — buildings stand but do not run. \
-                     This is what each good will come from.",
-                )
+                egui::RichText::new(if running {
+                    "Supply and demand for the week just closed, and what the price did \
+                     about it."
+                } else {
+                    "No week has closed yet. Every price here is a starting price and \
+                     nothing has been made or wanted."
+                })
                 .size(12.0)
                 .color(theme::TEXT_DIM)
                 .italics(),
             );
+
+            // Anything that could not pay for its inputs is the first thing a
+            // player needs told, because the symptom is simply nothing coming
+            // out and the cause is invisible otherwise.
+            if let Some(market) = market {
+                let catalogue = session.catalogue();
+                for idled in market.idle() {
+                    let product = catalogue
+                        .get(idled.product)
+                        .map(|good| good.name.as_str())
+                        .unwrap_or("something");
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "{} × {} idle — {product} does not cover its inputs",
+                            idled.count,
+                            idled.building.name()
+                        ))
+                        .size(11.0)
+                        .color(theme::DANGER),
+                    );
+                }
+            }
             ui.add_space(10.0);
 
             let catalogue = session.catalogue();
@@ -565,35 +603,25 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                         );
                         ui.add_space(2.0);
                     }
-                    market_row(ui, session, good);
+                    market_row(ui, session, good, market);
                 }
             });
         });
 }
 
-/// One good, and the shortest true statement about where it comes from.
-fn market_row(ui: &mut egui::Ui, session: &GameSession, good: &moc_core::Good) {
+/// One good: what the week did to it, or where it would come from.
+///
+/// Before the first pulse there are no figures worth showing, so the row falls
+/// back to naming what produces the good — which is the useful thing to know
+/// when deciding what to build, and is what the panel showed before the market
+/// existed at all.
+fn market_row(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    good: &moc_core::Good,
+    market: Option<&moc_core::Market>,
+) {
     let catalogue = session.catalogue();
-    // A good is either built directly — a wheat field is specialised to wheat —
-    // or it falls out of something else, and saying which is the whole point of
-    // the row. Sources are listed rather than buildings, because "wool" answers
-    // "a pasture" far less usefully than it answers "sheep, alpacas, yaks".
-    let mut sources: Vec<&str> = Vec::new();
-    for source in catalogue.goods() {
-        for method in &source.methods {
-            if catalogue
-                .outputs_of(source.id, method.building)
-                .iter()
-                .any(|output| output.good == good.id)
-                && source.id != good.id
-                && !sources.contains(&source.name.as_str())
-            {
-                sources.push(&source.name);
-            }
-        }
-    }
-    let direct = !good.methods.is_empty();
-
     ui.horizontal(|ui| {
         ui.label(
             egui::RichText::new(&good.name)
@@ -601,27 +629,85 @@ fn market_row(ui: &mut egui::Ui, session: &GameSession, good: &moc_core::Good) {
                 .color(theme::TEXT),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let note = if !sources.is_empty() {
-                let mut listed = sources.clone();
-                listed.truncate(4);
-                let more = sources.len().saturating_sub(listed.len());
-                let mut text = listed.join(", ");
-                if more > 0 {
-                    text.push_str(&format!(" +{more}"));
+            match market.filter(|market| market.has_run()) {
+                Some(market) => {
+                    let quote = market.quote(good.id, catalogue);
+                    // Priced against its own base, because the absolute figure
+                    // means nothing without it: 12 GSC is dear for grain and
+                    // cheap for silk.
+                    let ratio = quote.price / good.base_price.max(0.01);
+                    let colour = if ratio > 1.25 {
+                        theme::DANGER
+                    } else if ratio < 0.8 {
+                        theme::ACCENT
+                    } else {
+                        theme::TEXT
+                    };
+                    ui.label(
+                        egui::RichText::new(format!("{:.2}", quote.price))
+                            .size(12.0)
+                            .color(colour),
+                    );
+                    ui.add_space(8.0);
+                    // Nothing made and nothing wanted is the ordinary case for
+                    // most of a catalogue this size; saying "0 / 0" for two
+                    // hundred rows buries the handful that matter.
+                    let flow = if quote.supply == 0.0 && quote.demand == 0.0 {
+                        "—".to_owned()
+                    } else {
+                        format!("{:.1} / {:.1}", quote.supply, quote.demand)
+                    };
+                    ui.label(egui::RichText::new(flow).size(11.0).color(theme::TEXT_DIM));
                 }
-                text
-            } else if direct {
-                good.methods
-                    .iter()
-                    .map(|method| method.building.name())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            } else {
-                "nothing yet".to_owned()
-            };
-            ui.label(egui::RichText::new(note).size(11.0).color(theme::TEXT_DIM));
+                None => {
+                    let sources = sources_of(catalogue, good);
+                    let note = if !sources.is_empty() {
+                        let mut listed = sources.clone();
+                        listed.truncate(3);
+                        let more = sources.len() - listed.len();
+                        let mut text = listed.join(", ");
+                        if more > 0 {
+                            text.push_str(&format!(" +{more}"));
+                        }
+                        text
+                    } else if !good.methods.is_empty() {
+                        good.methods
+                            .iter()
+                            .map(|method| method.building.name())
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    } else {
+                        "nothing yet".to_owned()
+                    };
+                    ui.label(egui::RichText::new(note).size(11.0).color(theme::TEXT_DIM));
+                }
+            }
         });
     });
+}
+
+/// Everything whose production yields this good, by name.
+///
+/// Sources rather than buildings, because "wool" is answered far better by
+/// "sheep, alpacas, yaks" than by "a pasture".
+fn sources_of<'a>(catalogue: &'a moc_core::Catalogue, good: &moc_core::Good) -> Vec<&'a str> {
+    let mut sources: Vec<&str> = Vec::new();
+    for source in catalogue.goods() {
+        if source.id == good.id {
+            continue;
+        }
+        for method in &source.methods {
+            if catalogue
+                .outputs_of(source.id, method.building)
+                .iter()
+                .any(|output| output.good == good.id)
+                && !sources.contains(&source.name.as_str())
+            {
+                sources.push(&source.name);
+            }
+        }
+    }
+    sources
 }
 
 /// One building's card in the panel.
@@ -638,6 +724,9 @@ fn building_card(
     note: &str,
     price: moc_core::Money,
     treasury: moc_core::Money,
+    session: &GameSession,
+    bar: &mut CommandBar,
+    actions: &mut Vec<Action>,
 ) {
     egui::Frame::new()
         .fill(theme::PANEL_RAISED)
@@ -707,6 +796,63 @@ fn building_card(
                         .color(theme::TEXT_DIM)
                         .italics(),
                 );
+
+                // --- The two things a player can actually do here -----------
+                let Some(province) = session.selected_province() else {
+                    return;
+                };
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    // Room is the sustainable figure; `beyond` is what a
+                    // hunting post can take past it. Either one means the
+                    // button does something.
+                    let buildable = (room > 0 || beyond > 0) && affordable;
+                    if ui
+                        .add_enabled(buildable, egui::Button::new("Build"))
+                        .clicked()
+                    {
+                        actions.push(Action::Build(province, building, 1));
+                    }
+                    // A building that has gone up and been set to nothing is a
+                    // shed: the market skips it entirely. This is the control
+                    // that makes it a wheat field.
+                    let idle = session.idle_count(province, building);
+                    let label = if idle > 0 {
+                        format!("Set {idle}")
+                    } else {
+                        "Set".to_owned()
+                    };
+                    if ui.add_enabled(idle > 0, egui::Button::new(label)).clicked() {
+                        bar.expanded = if bar.expanded == Some(building) {
+                            None
+                        } else {
+                            Some(building)
+                        };
+                    }
+                });
+
+                if bar.expanded == Some(building) {
+                    ui.add_space(4.0);
+                    egui::ScrollArea::vertical()
+                        .max_height(60.0)
+                        .id_salt(building.key())
+                        .show(ui, |ui| {
+                            let options = session.options_for(province, building);
+                            if options.is_empty() {
+                                ui.label(
+                                    egui::RichText::new("nothing this ground will give")
+                                        .size(11.0)
+                                        .color(theme::TEXT_DIM)
+                                        .italics(),
+                                );
+                            }
+                            for (key, name) in options {
+                                if ui.small_button(&name).clicked() {
+                                    actions.push(Action::Specialise(province, building, key, 1));
+                                }
+                            }
+                        });
+                }
             });
         });
 }

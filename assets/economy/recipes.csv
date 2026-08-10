@@ -38,6 +38,7 @@ oil_press,coconut_oil,coconuts,0.6,
 oil_press,palm_oil,oil_palm,0.2,
 oil_press,sunflower_oil,sunflowers,0.4,
 oil_press,linseed_oil,flax,0.3,
-# Soy is a poor oilseed and a superb protein cake, which is why nobody in the
-# West pressed it until there was a use for what was left over.
-oil_press,soybean_oil,soybeans,0.18,
+# Soy is a poor oilseed — under a fifth oil by weight — and a superb protein
+# cake, which is why nobody in the West pressed it for oil until the chemistry
+# arrived to get the oil out properly. Gated accordingly, and dear even then.
+oil_press,soybean_oil,soybeans,0.18,organic_chemistry

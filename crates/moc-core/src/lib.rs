@@ -11,6 +11,7 @@ pub mod country;
 pub mod date;
 pub mod economy;
 pub mod industry;
+pub mod market;
 pub mod money;
 pub mod save;
 pub mod scenario;
@@ -24,6 +25,7 @@ pub use economy::{
     Building, Catalogue, EconomyError, Good, GoodId, Method, Output, Recipe, Resource,
 };
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Pools};
+pub use market::{Idled, Market, Operation, Quote};
 pub use money::Money;
 pub use save::{SaveError, SaveManager, SaveMetadata, SaveSlot};
 pub use scenario::{ScenarioDef, ScenarioId};
