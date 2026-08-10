@@ -221,7 +221,7 @@ impl WorldMap {
 
         if let (Some(column), Some(provinces)) = (column, self.provinces.as_ref()) {
             state.set_province_populations(column.to_vec());
-            seed_capitals(state, provinces, column);
+            seed_capitals(state, provinces, column, year);
             let mut totals = moc_map::population::country_totals(&provinces.hierarchy, column);
             if !state.disputed_countries_enabled {
                 fold_disputed_totals(&mut totals);
@@ -396,10 +396,17 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
 /// So this has to run for *everybody*, including the countries the player will
 /// never look at, or half the world would be unable to build anything at all.
 ///
-/// The authored table wins where it has an opinion, and the largest named place
-/// answers everywhere else — which is right far more often than not, because
-/// most capitals in the world are also their country's largest city.
-fn seed_capitals(state: &mut GameState, provinces: &Provinces, population: &[u32]) {
+/// The authored table wins where it has an opinion *for this scenario's year*,
+/// because capitals move: a campaign opening in 1836 is run from Rio de Janeiro
+/// and Saint Petersburg and Constantinople, and one opening in 2016 from
+/// Brasília and Moscow and Ankara.
+///
+/// The largest named place answers everywhere the table is silent, which is
+/// right far more often than not — most capitals in the world are also their
+/// country's largest city. It is emphatically not a substitute for the table:
+/// it is what answers when a war splits a state and the real seat is on the
+/// other side of the line.
+fn seed_capitals(state: &mut GameState, provinces: &Provinces, population: &[u32], year: i32) {
     use std::collections::BTreeMap;
 
     let hierarchy = &provinces.hierarchy;
@@ -427,7 +434,7 @@ fn seed_capitals(state: &mut GameState, provinces: &Provinces, population: &[u32
         let state_key = moc_map::StateId(state_id);
         let capital = provinces
             .capitals
-            .state(state_key)
+            .state(state_key, year)
             .or_else(|| moc_map::capitals::largest(members, hierarchy, population));
         let Some(capital) = capital else { continue };
         let holding = moc_core::Holding {
@@ -459,7 +466,7 @@ fn seed_capitals(state: &mut GameState, provinces: &Provinces, population: &[u32
         };
         let capital = provinces
             .capitals
-            .country(&owner)
+            .country(&owner, year)
             .or_else(|| moc_map::capitals::largest(members, hierarchy, population));
         if let (Some(capital), Some(country)) = (capital, state.countries.get_mut(&tag)) {
             country.capital = Some(capital.0);

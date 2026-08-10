@@ -8,9 +8,19 @@
 //! York, Sacramento over Los Angeles — and for country capitals, which cannot
 //! be derived from anything at all.
 //!
+//! Capitals move. Brazil was run from Rio de Janeiro in 1836 and from Brasília
+//! in 2016; Russia from Saint Petersburg and then Moscow; Turkey from Istanbul
+//! and then Ankara. So a row carries the year it takes effect from, and a
+//! scenario takes the latest row at or before its own start date. That is the
+//! only reason this file is not a plain map from place to place.
+//!
 //! Nothing here is a *decision*, only a starting position. A player may move
 //! either capital at any time and at no cost, and where they have, the campaign
 //! remembers rather than this file.
+//!
+//! The largest-place rule underneath is not a substitute for any of this. It is
+//! what answers when a war splits a state and the real seat is on the other
+//! side of the line — a question no authored table can be asked.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -19,24 +29,38 @@ use crate::hierarchy::{Hierarchy, ProvinceId, StateId};
 
 pub const CAPITALS_FILE: &str = "capitals.csv";
 
-/// The authored starting capitals.
+/// The authored starting capitals, each with the year it takes effect from.
 #[derive(Debug, Clone, Default)]
 pub struct Capitals {
     /// By three-letter country tag, uppercased.
-    countries: HashMap<String, ProvinceId>,
+    countries: HashMap<String, Vec<(i32, ProvinceId)>>,
     /// By state, for the states where size is the wrong answer.
-    states: HashMap<StateId, ProvinceId>,
+    states: HashMap<StateId, Vec<(i32, ProvinceId)>>,
+}
+
+/// The latest entry at or before `year`.
+fn as_of(entries: &[(i32, ProvinceId)], year: i32) -> Option<ProvinceId> {
+    entries
+        .iter()
+        .filter(|(from, _)| *from <= year)
+        .max_by_key(|(from, _)| *from)
+        .map(|(_, province)| *province)
 }
 
 impl Capitals {
-    /// The authored capital of a country, if this file names one.
-    pub fn country(&self, tag: &str) -> Option<ProvinceId> {
-        self.countries.get(&tag.to_uppercase()).copied()
+    /// The authored capital of a country in a given year, if this file names
+    /// one that early.
+    pub fn country(&self, tag: &str, year: i32) -> Option<ProvinceId> {
+        self.countries
+            .get(&tag.to_uppercase())
+            .and_then(|entries| as_of(entries, year))
     }
 
-    /// The authored capital of a state, if this file names one.
-    pub fn state(&self, state: StateId) -> Option<ProvinceId> {
-        self.states.get(&state).copied()
+    /// The authored capital of a state in a given year.
+    pub fn state(&self, state: StateId, year: i32) -> Option<ProvinceId> {
+        self.states
+            .get(&state)
+            .and_then(|entries| as_of(entries, year))
     }
 
     pub fn is_empty(&self) -> bool {
@@ -96,6 +120,14 @@ impl Capitals {
             if scope.is_empty() || key.is_empty() || name.is_empty() {
                 continue;
             }
+            // Blank means "as far back as this game goes", so a row with no
+            // year applies to every scenario until a later row supersedes it.
+            let from = record
+                .get(3)
+                .map(str::trim)
+                .filter(|text| !text.is_empty())
+                .and_then(|text| text.parse::<i32>().ok())
+                .unwrap_or(i32::MIN);
             match scope {
                 "country" => {
                     let tag = key.to_uppercase();
@@ -109,7 +141,11 @@ impl Capitals {
                     });
                     match found {
                         Some(province) => {
-                            capitals.countries.insert(tag, province);
+                            capitals
+                                .countries
+                                .entry(tag)
+                                .or_default()
+                                .push((from, province));
                         }
                         None => {
                             log::warn!("no province `{name}` in {key}; falling back");
@@ -133,7 +169,11 @@ impl Capitals {
                     });
                     match found {
                         Some(province) => {
-                            capitals.states.insert(state, province);
+                            capitals
+                                .states
+                                .entry(state)
+                                .or_default()
+                                .push((from, province));
                         }
                         None => {
                             log::warn!("no province `{name}` in {key}; falling back");

@@ -20,13 +20,24 @@
 #   scope     country | state
 #   key       a three-letter country tag, or a state key from `states.csv`.
 #   province  the province's name, as it appears in `provinces.csv`, within
-#             that country or state. A name this file cannot resolve is warned
-#             about and skipped rather than rejected: the map is regenerated
-#             from time to time and names drift, and a campaign that will not
-#             start because a city was renamed is worse than one that falls
-#             back to the largest town.
+#             that country or state. Where the map disambiguates a repeated
+#             name in brackets — "Albany (New York)" — write the plain name and
+#             the loader will find it. A name this file cannot resolve is
+#             warned about and skipped rather than rejected: the map is
+#             regenerated from time to time and names drift, and a campaign
+#             that will not start because a city was renamed is worse than one
+#             that falls back to the largest town.
+#   from      the year this becomes the capital, blank for "always". A
+#             scenario takes the latest row at or before its own start date.
+#
+# Capitals move, and the interesting ones moved inside this game's own span.
+# Brazil was run from Rio de Janeiro until 1960 and from Brasília after it;
+# Russia from Saint Petersburg until 1918 and Moscow since; Turkey from
+# Constantinople until 1923 and Ankara since. A campaign starting in 1836 that
+# opened in Brasília — a city built in a decade in the middle of the twentieth
+# century — would be a plain anachronism, and this column is what prevents it.
 
-scope,key,province
+scope,key,province,from
 
 # --- Countries ---------------------------------------------------------------
 # The United States is missing on purpose and it is a real gap rather than an
@@ -181,3 +192,51 @@ state,usa_texas,Austin
 state,usa_vermont,Montpelier
 state,usa_virginia,Richmond
 state,usa_wisconsin,Madison
+
+# --- Where these countries were run from in 1836 ------------------------------
+# Every one of these is superseded by an undated row above, which the loader
+# reads as the modern answer; a row dated here wins for any scenario starting at
+# or after its year, so 1836 gets this list and 2016 gets the one above.
+#
+# The dates are when the seat moved, not when the country did something else
+# interesting, and several of them are the whole story of a nation in one line:
+# Brasília was built from nothing in the middle of a continent to drag a country
+# off its own coastline, and Ankara replaced Constantinople because a republic
+# did not want to govern from an empire's capital.
+country,RUS,City of St. Petersburg 2,
+country,RUS,Moscow,1918
+country,BRA,Rio de Janeiro,
+country,BRA,Brasília,1960
+country,TUR,Istanbul,
+country,TUR,Ankara,1923
+country,IND,Kolkata,
+country,IND,Delhi,1911
+country,KAZ,Almaty,
+country,KAZ,Nur-Sultan,1997
+country,MMR,Mandalay,
+country,MMR,Naypyidaw,2005
+country,NGA,Lagos,
+country,NGA,Abuja,1991
+country,CIV,Abidjan,
+country,CIV,Yamoussoukro,1983
+country,TZA,Dar es Salaam,
+country,TZA,Dodoma,1996
+country,PAK,Karachi,
+country,PAK,Islamabad,1960
+country,ZAF,Cape Town,
+country,ZAF,Johannesburg,1910
+country,NZL,Auckland,
+country,NZL,Wellington,1865
+country,VNM,Hue,
+country,VNM,Hanoi,1945
+country,AUS,Melbourne,
+country,AUS,Canberra,1927
+country,CAN,Kingston,
+country,CAN,Ottawa,1857
+country,ITA,Turin,
+country,ITA,Rome,1871
+# The shogun ruled from Edo and the emperor sat in Kyoto, and in 1836 the
+# government that mattered was in Edo — which became Tokyo in 1868 and is the
+# same province either way.
+country,JPN,Kyoto,
+country,JPN,Tokyo,1868

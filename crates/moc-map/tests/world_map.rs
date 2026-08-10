@@ -681,7 +681,7 @@ fn the_shipped_capitals_all_resolve() {
         ("MUS", "Port Louis"),
     ] {
         let province = capitals
-            .country(tag)
+            .country(tag, 2016)
             .unwrap_or_else(|| panic!("{tag} has no capital"));
         // The map disambiguates repeated names in brackets, so London is
         // painted "London (Lambeth)" and the file quite reasonably says
@@ -715,7 +715,7 @@ fn a_state_capital_is_the_seat_rather_than_the_biggest_town() {
         ("usa_california", "Sacramento"),
     ] {
         let province = capitals
-            .state(state_of(key))
+            .state(state_of(key), 2016)
             .unwrap_or_else(|| panic!("{key} has no capital"));
         let painted = &hierarchy.province(province).unwrap().name;
         assert!(
@@ -772,4 +772,50 @@ fn every_state_can_be_seated_somewhere() {
         unseated.is_empty(),
         "these states cannot be seated: {unseated:?}"
     );
+}
+
+#[test]
+fn a_capital_is_the_one_the_scenario_s_own_century_had() {
+    // The whole reason the table carries a year. A campaign opening in 1836
+    // that ran Brazil from Brasília — a city built from nothing in the middle
+    // of a continent in the 1950s — would be a plain anachronism.
+    let hierarchy = hierarchy();
+    let capitals = moc_map::Capitals::load(&map_directory(), &hierarchy);
+    let name = |province: moc_map::ProvinceId| hierarchy.province(province).unwrap().name.clone();
+
+    for (tag, victorian, modern) in [
+        ("BRA", "Rio de Janeiro", "Brasília"),
+        ("TUR", "Istanbul", "Ankara"),
+        ("IND", "Kolkata", "Delhi"),
+        ("AUS", "Melbourne", "Canberra"),
+        ("JPN", "Kyoto", "Tokyo"),
+        ("NGA", "Lagos", "Abuja"),
+        ("PAK", "Karachi", "Islamabad"),
+    ] {
+        let then = capitals
+            .country(tag, 1836)
+            .unwrap_or_else(|| panic!("{tag} has no 1836 capital"));
+        let now = capitals
+            .country(tag, 2016)
+            .unwrap_or_else(|| panic!("{tag} has no modern capital"));
+        assert!(
+            name(then).starts_with(victorian),
+            "{tag} in 1836 should be {victorian}, got {}",
+            name(then)
+        );
+        assert!(
+            name(now).starts_with(modern),
+            "{tag} in 2016 should be {modern}, got {}",
+            name(now)
+        );
+    }
+
+    // And a seat that never moved reads the same in both centuries.
+    for tag in ["GBR", "FRA", "CHN"] {
+        assert_eq!(
+            capitals.country(tag, 1836),
+            capitals.country(tag, 2016),
+            "{tag} did not move its capital"
+        );
+    }
 }

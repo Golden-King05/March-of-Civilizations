@@ -464,6 +464,27 @@ world are also their country's largest city. Indianapolis needs no override.
 Albany and Sacramento do, and so does every country capital: no amount of
 counting heads produces Canberra.
 
+**Capitals move, and the interesting ones moved inside this game's own span.**
+Each authored row carries the year it takes effect from, and a scenario takes
+the latest row at or before its own start date:
+
+| | 1836 | 2016 |
+| --- | --- | --- |
+| Brazil | Rio de Janeiro | Brasília |
+| Russia | Saint Petersburg | Moscow |
+| Turkey | Constantinople | Ankara |
+| India | Calcutta | Delhi |
+| Australia | Melbourne | Canberra |
+| Japan | Kyoto | Tokyo |
+
+A campaign opening in 1836 that ran Brazil from Brasília — a city built from
+nothing in the middle of a continent in the 1950s — would be a plain
+anachronism, and the year column is what prevents it.
+
+The largest-place rule is emphatically **not** a substitute for the table. It is
+what answers when a war splits a state and the real seat is on the other side of
+the line, which is a question no authored table can be asked.
+
 A player may move either seat at any time, free. Where a country sits is a
 decision, not an expense.
 
