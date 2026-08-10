@@ -59,6 +59,10 @@ impl Pools {
             Building::Field | Building::Pasture => self.productive_land,
             Building::Fishery => self.marine_space,
             Building::HuntingPost => self.wilderness,
+            // A press is limited by what arrives at its door, and the map has
+            // no way to say how much that is. Nothing here constrains it; the
+            // ceiling comes from `IndustryLedger::capacity`.
+            Building::OilPress => 0,
             // Mines and quarries are limited by the deposit they work, not by
             // a shared pool, so they have no capacity here.
             _ => 0,
@@ -194,6 +198,11 @@ impl IndustryLedger {
         let pool = pools.for_building(building);
         match building {
             Building::HuntingPost => pool.saturating_mul(OVERHUNT_CEILING),
+            // A processing building has no geographic limit at all. What stops
+            // a country building a thousand oil presses is that it has no
+            // olives for them and no money for the thousandth — both real
+            // limits, and neither one the map's to enforce.
+            _ if building.draws_on() == crate::economy::Resource::Inputs => u32::MAX,
             _ => pool,
         }
     }

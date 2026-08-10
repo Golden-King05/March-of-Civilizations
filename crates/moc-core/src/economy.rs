@@ -43,6 +43,8 @@ pub const ECONOMY_DIRECTORY: &str = "economy";
 pub const GOODS_FILE: &str = "goods.csv";
 pub const EXTRACTION_FILE: &str = "extraction.csv";
 pub const BUILDINGS_FILE: &str = "buildings.csv";
+pub const OUTPUTS_FILE: &str = "outputs.csv";
+pub const RECIPES_FILE: &str = "recipes.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -73,6 +75,11 @@ pub enum Resource {
     /// A deposit of one specific good. There is no shared mining pool: a
     /// province either holds iron or it does not.
     Deposit,
+    /// Nothing on the map at all. A processing building is limited by what
+    /// arrives at its door and by the money to build it, which is a supply
+    /// problem rather than a geographic one: an oil press cares that olives
+    /// exist somewhere, not that this province has room for them.
+    Inputs,
     /// Wild country, held per state like farmland. Hunting takes far less
     /// ground than farming for the same output, but it takes *wilderness* —
     /// and clearing land for fields is what takes it away, which is why it is
@@ -106,6 +113,10 @@ pub enum Building {
     /// improved land, and — unlike every other building here — can exhaust
     /// what it lives on.
     HuntingPost,
+    /// Crushes a crop and runs the oil off. The first building in the game that
+    /// makes something rather than gathering it, and so the first limited by
+    /// its supply rather than by the ground it stands on.
+    OilPress,
 }
 
 impl Building {
@@ -120,6 +131,7 @@ impl Building {
             Building::OilWell => "oil_well",
             Building::Quarry => "quarry",
             Building::HuntingPost => "hunting_post",
+            Building::OilPress => "oil_press",
         }
     }
 
@@ -134,6 +146,7 @@ impl Building {
             Building::OilWell => "Oil Well",
             Building::Quarry => "Quarry",
             Building::HuntingPost => "Hunting Post",
+            Building::OilPress => "Oil Press",
         }
     }
 
@@ -148,6 +161,7 @@ impl Building {
             "oil_well" => Building::OilWell,
             "quarry" => Building::Quarry,
             "hunting_post" => Building::HuntingPost,
+            "oil_press" => Building::OilPress,
             _ => return None,
         })
     }
@@ -162,6 +176,7 @@ impl Building {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
             Building::HuntingPost => Resource::Wilderness,
+            Building::OilPress => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
             | Building::BoreWell
@@ -171,7 +186,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 9] = [
+    pub const ALL: [Building; 10] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -181,6 +196,7 @@ impl Building {
         Building::OilWell,
         Building::Quarry,
         Building::HuntingPost,
+        Building::OilPress,
     ];
 }
 
@@ -233,6 +249,25 @@ impl Good {
     }
 }
 
+/// One thing a specialised building produces.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Output {
+    pub good: GoodId,
+    /// Per unit of the building's own yield.
+    pub amount: f32,
+}
+
+/// One good made from another.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Recipe {
+    pub building: Building,
+    pub output: GoodId,
+    pub input: GoodId,
+    /// Output per unit of input.
+    pub per_unit: f32,
+    pub requires: Option<String>,
+}
+
 /// One way of extracting one good.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Method {
@@ -280,6 +315,12 @@ pub struct Catalogue {
     costs: HashMap<Building, (crate::money::Money, crate::money::Money)>,
     /// Technology each building waits on, for those that wait on one.
     requires: HashMap<Building, String>,
+    /// What each specialisation yields. Keyed on the source and, where a source
+    /// yields different things from different buildings, on the building too.
+    /// A source absent from this map yields itself.
+    outputs: HashMap<(GoodId, Option<Building>), Vec<Output>>,
+    /// Everything made from something else, in file order.
+    recipes: Vec<Recipe>,
 }
 
 impl Catalogue {
@@ -314,6 +355,38 @@ impl Catalogue {
             .filter(move |good| good.yield_from(building).is_some())
     }
 
+    /// What a building specialised to this source actually produces.
+    ///
+    /// Falls back to the source itself, which is the common case and the reason
+    /// `outputs.csv` is short: a wheat field produces wheat, and writing four
+    /// hundred identity rows would say nothing. Rows naming a building win over
+    /// rows that name none, so a hunted elephant yields the ivory trade where a
+    /// kept one yields almost none.
+    pub fn outputs_of(&self, source: GoodId, building: Building) -> Vec<Output> {
+        if let Some(specific) = self.outputs.get(&(source, Some(building))) {
+            return specific.clone();
+        }
+        if let Some(general) = self.outputs.get(&(source, None)) {
+            return general.clone();
+        }
+        vec![Output {
+            good: source,
+            amount: 1.0,
+        }]
+    }
+
+    /// Everything made from something else.
+    pub fn recipes(&self) -> &[Recipe] {
+        &self.recipes
+    }
+
+    /// What a building specialised to this output consumes, if anything.
+    pub fn recipe_for(&self, building: Building, output: GoodId) -> Option<&Recipe> {
+        self.recipes
+            .iter()
+            .find(|recipe| recipe.building == building && recipe.output == output)
+    }
+
     /// The technology a building waits on, if any. A country without it cannot
     /// build one and is not shown one.
     pub fn requires(&self, building: Building) -> Option<&str> {
@@ -346,6 +419,9 @@ impl Catalogue {
             &directory.join(EXTRACTION_FILE),
         )?;
         catalogue.read_costs(&directory.join(BUILDINGS_FILE))?;
+        catalogue.read_recipes(&directory.join(RECIPES_FILE))?;
+        catalogue.read_outputs(&directory.join(OUTPUTS_FILE))?;
+        catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
     }
 
@@ -403,6 +479,197 @@ impl Catalogue {
         Ok(())
     }
 
+    /// Reads the recipes, and gives each output building a method for it.
+    ///
+    /// A recipe is a specialisation as much as a conversion: an Oil Press set to
+    /// olive oil *is* an olive press. Registering the method here is what makes
+    /// the press appear in the Building panel alongside everything else, rather
+    /// than needing a second parallel path through the whole interface.
+    fn read_recipes(&mut self, path: &Path) -> Result<()> {
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let building_key = field(&record, 0);
+            if building_key.is_empty() {
+                continue;
+            }
+            let building =
+                Building::parse(building_key).ok_or_else(|| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{building_key}` is not a building"),
+                })?;
+            let good = |column: usize| -> Result<GoodId> {
+                let key = field(&record, column);
+                self.by_key
+                    .get(key)
+                    .copied()
+                    .ok_or_else(|| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{key}` is not a good"),
+                    })
+            };
+            let output = good(1)?;
+            let input = good(2)?;
+            if output == input {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: "a recipe that makes its own input is a perpetual motion machine"
+                        .to_owned(),
+                });
+            }
+            let raw = field(&record, 3);
+            let per_unit: f32 = raw.parse().map_err(|_| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{raw}` is not a number"),
+            })?;
+            if per_unit <= 0.0 {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!(
+                        "{per_unit} out per unit in; a recipe that makes nothing should be \
+                         left out instead"
+                    ),
+                });
+            }
+            let requires = field(&record, 4);
+            let requires = (!requires.is_empty()).then(|| requires.to_owned());
+
+            // The specialisation, so a press lists like any other building.
+            let methods = &mut self.goods[output.index()].methods;
+            if !methods.iter().any(|method| method.building == building) {
+                methods.push(Method {
+                    building,
+                    yield_fraction: 1.0,
+                    requires: requires.clone(),
+                });
+            }
+            self.recipes.push(Recipe {
+                building,
+                output,
+                input,
+                per_unit,
+                requires,
+            });
+        }
+        Ok(())
+    }
+
+    /// Reads what each specialisation yields.
+    fn read_outputs(&mut self, path: &Path) -> Result<()> {
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let source_key = field(&record, 0).to_owned();
+            if source_key.is_empty() {
+                continue;
+            }
+            let lookup = |key: &str| -> Result<GoodId> {
+                self.by_key
+                    .get(key)
+                    .copied()
+                    .ok_or_else(|| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{key}` is not a good"),
+                    })
+            };
+            let source = lookup(&source_key)?;
+            let building_key = field(&record, 1);
+            let building = if building_key.is_empty() {
+                None
+            } else {
+                Some(
+                    Building::parse(building_key).ok_or_else(|| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{building_key}` is not a building"),
+                    })?,
+                )
+            };
+            let good = lookup(field(&record, 2))?;
+            let raw = field(&record, 3);
+            let amount: f32 = raw.parse().map_err(|_| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{raw}` is not a number"),
+            })?;
+            if amount <= 0.0 {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!(
+                        "`{source_key}` yields {amount}; an output of nothing should be \
+                         left out instead"
+                    ),
+                });
+            }
+            self.outputs
+                .entry((source, building))
+                .or_default()
+                .push(Output { good, amount });
+        }
+        Ok(())
+    }
+
+    /// Nothing in the catalogue may be unreachable.
+    ///
+    /// Before products existed, a good was reachable only by being extracted and
+    /// the loader could simply demand a method. Now a good can also arrive as
+    /// the output of something else — wool is never dug up — so the question is
+    /// whether *any* path leads to it. A good with no path at all is content
+    /// that can be read in the files and never seen in the game.
+    fn check_everything_is_reachable(&self, path: &Path) -> Result<()> {
+        let mut reachable: std::collections::HashSet<GoodId> = std::collections::HashSet::new();
+        for good in &self.goods {
+            if good.methods.is_empty() {
+                continue;
+            }
+            // A good a building can be specialised to is reachable by that
+            // alone, whatever it yields. Sheep are real even though a pasture
+            // set to sheep hands you wool rather than sheep.
+            reachable.insert(good.id);
+            for building in good.methods.iter().map(|method| method.building) {
+                for output in self.outputs_of(good.id, building) {
+                    reachable.insert(output.good);
+                }
+            }
+        }
+        for recipe in &self.recipes {
+            reachable.insert(recipe.output);
+        }
+
+        let orphans: Vec<&str> = self
+            .goods
+            .iter()
+            .filter(|good| !reachable.contains(&good.id))
+            .map(|good| good.key.as_str())
+            .collect();
+        if !orphans.is_empty() {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line: 0,
+                problem: format!(
+                    "nothing produces these, so they could never appear in a game: {}",
+                    orphans.join(", ")
+                ),
+            });
+        }
+        Ok(())
+    }
+
     /// Reads and validates both files.
     pub fn read(goods_path: &Path, extraction_path: &Path) -> Result<Self> {
         let mut goods = read_goods(goods_path)?;
@@ -445,6 +712,8 @@ impl Catalogue {
             by_key,
             costs: HashMap::new(),
             requires: HashMap::new(),
+            outputs: HashMap::new(),
+            recipes: Vec::new(),
         })
     }
 }
@@ -452,14 +721,14 @@ impl Catalogue {
 /// Checks the invariants that make the table mean what it says.
 fn validate(goods: &[Good], path: &Path) -> Result<()> {
     for good in goods {
-        // A good nothing can extract is unreachable content: it would appear in
-        // the catalogue and never be buildable anywhere.
+        // A good with no method used to be an error here, because being
+        // extracted was the only way anything could exist. Products broke that:
+        // wool is never dug up, and demanding a method for it would be
+        // demanding a wool mine. The question — is this good reachable at all?
+        // — is now asked once, after outputs and recipes are loaded too, by
+        // `Catalogue::check_everything_is_reachable`.
         if good.methods.is_empty() {
-            return Err(EconomyError::Malformed {
-                path: path.to_owned(),
-                line: 0,
-                problem: format!("`{}` has no extraction method", good.key),
-            });
+            continue;
         }
 
         // Yields are relative to the good's own best method, so exactly one of
@@ -664,18 +933,82 @@ mod tests {
     }
 
     #[test]
-    fn a_good_with_no_method_is_rejected() {
-        // Unreachable content: it would list in the catalogue and never be
-        // buildable anywhere.
+    fn a_good_nothing_produces_is_rejected() {
+        // Unreachable content: it would list in the catalogue and never appear
+        // in a game. Having a method is no longer the test — wool has none and
+        // is perfectly real — so the question is whether any path reaches it.
         let directory = temp_dir("orphan");
-        let (goods, extraction) = write(
-            &directory,
-            &format!("{HEADER}unobtainium,Unobtainium,metal,Nowhere\n"),
-            "good,building,yield\n",
+        let economy = directory.join(ECONOMY_DIRECTORY);
+        std::fs::create_dir_all(&economy).unwrap();
+        std::fs::write(
+            economy.join(GOODS_FILE),
+            format!("{HEADER}iron,Iron,metal,Ore\nunobtainium,Unobtainium,metal,Nowhere\n"),
+        )
+        .unwrap();
+        std::fs::write(
+            economy.join(EXTRACTION_FILE),
+            "good,building,yield\niron,mineshaft,1.0\n",
+        )
+        .unwrap();
+        std::fs::write(economy.join(BUILDINGS_FILE), price_list()).unwrap();
+        std::fs::write(
+            economy.join(RECIPES_FILE),
+            "building,output,input,per_unit\n",
+        )
+        .unwrap();
+        std::fs::write(economy.join(OUTPUTS_FILE), "source,building,good,amount\n").unwrap();
+
+        let error = Catalogue::load(&directory).unwrap_err();
+        assert!(
+            error.to_string().contains("unobtainium"),
+            "expected the orphan to be named, got {error}"
         );
-        let error = Catalogue::read(&goods, &extraction).unwrap_err();
-        assert!(error.to_string().contains("no extraction method"));
         std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_good_reachable_only_as_a_product_is_accepted() {
+        // The case that made the old rule wrong. Nobody mines wool.
+        let directory = temp_dir("product");
+        let economy = directory.join(ECONOMY_DIRECTORY);
+        std::fs::create_dir_all(&economy).unwrap();
+        std::fs::write(
+            economy.join(GOODS_FILE),
+            format!("{HEADER}sheep,Sheep,livestock,Woolly\nwool,Wool,product,Warm\n"),
+        )
+        .unwrap();
+        std::fs::write(
+            economy.join(EXTRACTION_FILE),
+            "good,building,yield\nsheep,pasture,1.0\n",
+        )
+        .unwrap();
+        std::fs::write(economy.join(BUILDINGS_FILE), price_list()).unwrap();
+        std::fs::write(
+            economy.join(RECIPES_FILE),
+            "building,output,input,per_unit\n",
+        )
+        .unwrap();
+        std::fs::write(
+            economy.join(OUTPUTS_FILE),
+            "source,building,good,amount\nsheep,,wool,1.0\n",
+        )
+        .unwrap();
+
+        let catalogue = Catalogue::load(&directory).expect("a product is reachable");
+        let sheep = catalogue.id_of("sheep").unwrap();
+        let outputs = catalogue.outputs_of(sheep, Building::Pasture);
+        assert_eq!(outputs.len(), 1);
+        assert_eq!(outputs[0].good, catalogue.id_of("wool").unwrap());
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    /// A price for every building, since the loader insists on one.
+    fn price_list() -> String {
+        let mut text = String::from("building,cost,upkeep,requires\n");
+        for building in Building::ALL {
+            text.push_str(&format!("{},100,1,\n", building.key()));
+        }
+        text
     }
 
     #[test]

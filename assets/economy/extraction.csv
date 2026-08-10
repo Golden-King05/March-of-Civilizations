@@ -69,8 +69,9 @@ cassava,field,1.0
 # industry rather than a curiosity is vulcanisation, in 1844 — before that the
 # stuff went sticky in summer and brittle in winter.
 rubber,field,1.0,vulcanised_rubber
-palm_oil,field,1.0
+oil_palm,field,1.0
 coconuts,field,1.0
+avocados,field,1.0
 agave,field,1.0
 cotton,field,1.0
 hemp,field,1.0
@@ -145,6 +146,21 @@ seals,hunting_post,1.0
 swans,hunting_post,1.0
 passenger_pigeon,hunting_post,1.0
 great_auk,hunting_post,1.0
+bears,hunting_post,1.0
+sable,hunting_post,1.0
+foxes,hunting_post,1.0
+wolves,hunting_post,1.0
+rhinoceros,hunting_post,1.0
+hippopotamus,hunting_post,1.0
+antelope,hunting_post,1.0
+zebra,hunting_post,1.0
+crocodiles,hunting_post,1.0
+civet,hunting_post,1.0
+pangolin,hunting_post,1.0
+wild_cattle,hunting_post,1.0
+tapir,hunting_post,1.0
+peccary,hunting_post,1.0
+rhea,hunting_post,1.0
 kangaroo,hunting_post,1.0
 emu,hunting_post,1.0
 guanaco,hunting_post,1.0

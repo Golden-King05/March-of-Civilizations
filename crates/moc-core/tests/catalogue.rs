@@ -402,6 +402,166 @@ fn the_dodo_is_kept_rather_than_hunted() {
 }
 
 #[test]
+fn a_pasture_yields_products_rather_than_animals() {
+    // The reframing: a sheep pasture is not a pile of sheep, and what makes it
+    // worth keeping sheep rather than cattle is that wool comes first.
+    let catalogue = catalogue();
+    let sheep = catalogue.id_of("sheep").unwrap();
+    let outputs = catalogue.outputs_of(sheep, Building::Pasture);
+    let named: Vec<&str> = outputs
+        .iter()
+        .map(|output| catalogue.get(output.good).unwrap().key.as_str())
+        .collect();
+    assert!(named.contains(&"wool"), "got {named:?}");
+    assert!(named.contains(&"meat"), "got {named:?}");
+    let wool = outputs
+        .iter()
+        .find(|o| catalogue.get(o.good).unwrap().key == "wool")
+        .unwrap();
+    let meat = outputs
+        .iter()
+        .find(|o| catalogue.get(o.good).unwrap().key == "meat")
+        .unwrap();
+    assert!(wool.amount > meat.amount, "wool first, mutton second");
+}
+
+#[test]
+fn a_crop_with_no_outputs_row_simply_produces_itself() {
+    // Which is why the file is short. Four hundred identity rows would say
+    // nothing at all.
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let outputs = catalogue.outputs_of(wheat, Building::Field);
+    assert_eq!(outputs.len(), 1);
+    assert_eq!(outputs[0].good, wheat);
+    assert_eq!(outputs[0].amount, 1.0);
+}
+
+#[test]
+fn a_kept_elephant_and_a_hunted_one_yield_different_things() {
+    // The one case the per-building column exists for. A working herd gives up
+    // a little ivory over the years; a hunted one is the trade that emptied a
+    // continent.
+    let catalogue = catalogue();
+    let elephants = catalogue.id_of("elephants").unwrap();
+    let ivory = catalogue.id_of("ivory").unwrap();
+    let kept = catalogue.outputs_of(elephants, Building::Pasture);
+    let hunted = catalogue.outputs_of(elephants, Building::HuntingPost);
+    let ivory_from = |outputs: &[moc_core::Output]| {
+        outputs
+            .iter()
+            .find(|output| output.good == ivory)
+            .map(|output| output.amount)
+            .unwrap()
+    };
+    assert!(
+        ivory_from(&hunted) > ivory_from(&kept),
+        "hunting is what the ivory trade was"
+    );
+}
+
+#[test]
+fn the_oil_press_makes_oil_out_of_crops() {
+    // The first building in the game that consumes a good to make another.
+    let catalogue = catalogue();
+    for (crop, oil) in [
+        ("olives", "olive_oil"),
+        ("coconuts", "coconut_oil"),
+        ("oil_palm", "palm_oil"),
+        ("sunflowers", "sunflower_oil"),
+        ("flax", "linseed_oil"),
+        ("soybeans", "soybean_oil"),
+    ] {
+        let output = catalogue
+            .id_of(oil)
+            .unwrap_or_else(|| panic!("`{oil}` missing"));
+        let recipe = catalogue
+            .recipe_for(Building::OilPress, output)
+            .unwrap_or_else(|| panic!("no press recipe for `{oil}`"));
+        assert_eq!(recipe.input, catalogue.id_of(crop).unwrap());
+        assert!(recipe.per_unit > 0.0);
+        // And the press is a real specialisation, so it lists like anything else.
+        assert_eq!(
+            catalogue
+                .get(output)
+                .unwrap()
+                .yield_from(Building::OilPress),
+            Some(1.0)
+        );
+    }
+    // Copra is most of the way to being oil already and an olive is mostly
+    // water, which is why one was worth shipping across an ocean and the other
+    // was pressed where it grew.
+    let coconut = catalogue
+        .recipe_for(Building::OilPress, catalogue.id_of("coconut_oil").unwrap())
+        .unwrap();
+    let olive = catalogue
+        .recipe_for(Building::OilPress, catalogue.id_of("olive_oil").unwrap())
+        .unwrap();
+    assert!(coconut.per_unit > olive.per_unit);
+}
+
+#[test]
+fn a_press_is_limited_by_supply_rather_than_by_the_map() {
+    let catalogue = catalogue();
+    assert_eq!(Building::OilPress.draws_on(), Resource::Inputs);
+    // And it still costs money, which is the only limit that applies.
+    assert!(catalogue.cost(Building::OilPress) > moc_core::Money::ZERO);
+    // A press is old. Nothing gates it, so it is offered from the first day of
+    // any campaign — which is what puts its card in the Building panel in 1836
+    // beside the field and the hunting post.
+    assert_eq!(catalogue.requires(Building::OilPress), None);
+    // The panel hides a building only when its technology is missing, so an
+    // ungated one is always listed. Pinning the count keeps a later gate from
+    // quietly removing a building from the game.
+    let ungated = Building::ALL
+        .into_iter()
+        .filter(|&building| catalogue.requires(building).is_none())
+        .count();
+    assert_eq!(
+        ungated,
+        Building::ALL.len() - 1,
+        "the oil well is the only building gated behind a technology"
+    );
+}
+
+#[test]
+fn the_products_the_design_calls_for_are_present() {
+    let catalogue = catalogue();
+    for key in [
+        "meat",
+        "milk",
+        "wool",
+        "leather",
+        "furs",
+        "eggs",
+        "honey",
+        "wax",
+        "silk",
+        "ivory",
+        "tallow",
+        "feathers",
+        "whale_oil",
+        "musk",
+        "horn",
+        "olive_oil",
+        "palm_oil",
+        "coconut_oil",
+        "avocados",
+    ] {
+        assert!(catalogue.by_key(key).is_some(), "`{key}` is missing");
+    }
+    // The field grows the fruit and the press makes the oil, so these are two
+    // different goods with two different jobs.
+    let oil_palm = catalogue.by_key("oil_palm").unwrap();
+    assert_eq!(oil_palm.yield_from(Building::Field), Some(1.0));
+    assert_eq!(oil_palm.yield_from(Building::OilPress), None);
+    let palm_oil = catalogue.by_key("palm_oil").unwrap();
+    assert_eq!(palm_oil.yield_from(Building::Field), None);
+    assert_eq!(palm_oil.yield_from(Building::OilPress), Some(1.0));
+}
+
+#[test]
 fn the_goods_added_for_early_oil_are_present() {
     // Whale, walrus and sea-cow oil lit lamps before petroleum did.
     let catalogue = catalogue();

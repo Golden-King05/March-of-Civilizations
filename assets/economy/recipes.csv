@@ -1,0 +1,43 @@
+# Things made from other things.
+#
+# Everything in `extraction.csv` comes out of the ground, the water or a herd.
+# This is the first file in the game where that stops being true: a building
+# here consumes a good and produces a different one, and it can only run if
+# something else is producing its input.
+#
+# That difference is why an oil press draws on no pool. A field is limited by
+# acreage and a mine by the deposit under it, but a press is limited by how much
+# fruit is arriving at the door — [`Resource::Inputs`] in the code. Land does
+# not constrain it and neither does geology; supply does, and money.
+#
+# The output column doubles as the specialisation list, the way `extraction.csv`
+# does for the buildings above. An Oil Press specialised to olive oil is an
+# olive press, and what it eats follows from that rather than being chosen
+# separately.
+#
+# Columns
+#   building  key from `buildings.csv`.
+#   output    key from `goods.csv` — what the building is specialised to and
+#             what comes out of it.
+#   input     key from `goods.csv` — what it consumes to make one.
+#   per_unit  output per unit of input. These are roughly the real oil
+#             fractions, which is the whole economics of the trade: copra is
+#             worth shipping across an ocean and olives are not, because two
+#             thirds of a dried coconut is oil and four fifths of an olive is
+#             water.
+#   requires  key from `technologies.csv`, or blank.
+
+building,output,input,per_unit,requires
+
+# --- Oil press ----------------------------------------------------------------
+# A stone wheel, a screw and a great deal of labour. The oldest machine in this
+# file by two thousand years, and the one that turns half the tropics into a
+# plantation economy once steam gets hold of it.
+oil_press,olive_oil,olives,0.2,
+oil_press,coconut_oil,coconuts,0.6,
+oil_press,palm_oil,oil_palm,0.2,
+oil_press,sunflower_oil,sunflowers,0.4,
+oil_press,linseed_oil,flax,0.3,
+# Soy is a poor oilseed and a superb protein cake, which is why nobody in the
+# West pressed it until there was a use for what was left over.
+oil_press,soybean_oil,soybeans,0.18,

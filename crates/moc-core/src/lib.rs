@@ -20,7 +20,9 @@ pub mod tech;
 pub use clock::{Clock, Speed};
 pub use country::{Color, Country, CountryTag, TagError};
 pub use date::Date;
-pub use economy::{Building, Catalogue, EconomyError, Good, GoodId, Method, Resource};
+pub use economy::{
+    Building, Catalogue, EconomyError, Good, GoodId, Method, Output, Recipe, Resource,
+};
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Pools};
 pub use money::Money;
 pub use save::{SaveError, SaveManager, SaveMetadata, SaveSlot};

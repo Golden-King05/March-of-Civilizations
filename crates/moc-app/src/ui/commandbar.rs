@@ -20,6 +20,13 @@
 //! clickable everywhere the panel is not. The floating row is simply lifted
 //! clear of whichever panel is showing.
 //!
+//! There is a second, smaller row down the **left** edge, for the things that
+//! are about the country rather than about the map: Market is the first of
+//! them. It is a column rather than more buttons on the bottom row because the
+//! bottom row is already the width of the circle plus four, and because these
+//! belong to a different question — what do I *have*, rather than what am I
+//! looking at.
+//!
 //! Map modes are the exception: a short column above the circle, since the
 //! choice is one click and belongs next to the control that opened it. Building
 //! takes the full width, because it is a working panel rather than a menu — it
@@ -41,7 +48,11 @@ const BUTTON_WIDTH: f32 = 132.0;
 /// lifted clear of whichever is showing.
 const BUILDING_PANEL_HEIGHT: f32 = 250.0;
 const PLACEHOLDER_PANEL_HEIGHT: f32 = 120.0;
+const MARKET_PANEL_WIDTH: f32 = 460.0;
 const BUTTON_HEIGHT: f32 = 38.0;
+/// The column down the left edge, and how far it clears the top bar.
+const SIDE_BUTTON_WIDTH: f32 = 104.0;
+const SIDE_MARGIN: f32 = 10.0;
 
 /// Which panel the bar currently has open.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -53,6 +64,9 @@ pub enum Panel {
     Budget,
     Production,
     Building,
+    /// What the country produces. Opens down the left rather than along the
+    /// bottom, because it is a list and a list wants height.
+    Market,
 }
 
 /// The bar's own state: nothing but what it has open.
@@ -70,7 +84,7 @@ impl CommandBar {
             + match self.open {
                 Panel::Building => BUILDING_PANEL_HEIGHT,
                 Panel::Population | Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
-                Panel::MapModes | Panel::None => 0.0,
+                Panel::MapModes | Panel::None | Panel::Market => 0.0,
             }
     }
 
@@ -97,13 +111,20 @@ pub fn draw(
 ) {
     // The opened panel is added first so it takes the very bottom of the
     // screen; the row is added after and so sits above it.
+    // The left panel is added before the bottom ones so it takes the full
+    // height of the window and they sit across its foot, rather than the other
+    // way round — a market list wants every pixel of height it can get.
+    if bar.open == Panel::Market {
+        market_panel(ui, session, bar);
+    }
     match bar.open {
         Panel::Building => building_panel(ui, session, bar),
         // Map modes open above the circle rather than stacking below.
-        Panel::MapModes | Panel::None => {}
+        Panel::MapModes | Panel::None | Panel::Market => {}
         other => placeholder_panel(ui, bar, other),
     }
 
+    side_column(ui, bar);
     bar_row(ui, session, bar);
     if bar.open == Panel::MapModes {
         map_mode_panel(ui, session, bar, actions);
@@ -139,6 +160,47 @@ fn bar_row(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
                 slot(ui, bar, Panel::Building, "Building");
             });
         });
+}
+
+/// The column of controls down the left edge.
+///
+/// A transparent panel for the same reason the bottom row is one: a floating
+/// area does not take its own clicks in this build, so every press would land
+/// on the map behind it and deselect whatever the player had just chosen.
+fn side_column(ui: &mut egui::Ui, bar: &mut CommandBar) {
+    egui::Panel::left("side column")
+        .exact_size(SIDE_BUTTON_WIDTH + SIDE_MARGIN * 2.0)
+        .frame(egui::Frame::NONE)
+        .show(ui, |ui| {
+            ui.add_space(SIDE_MARGIN);
+            ui.horizontal(|ui| {
+                ui.add_space(SIDE_MARGIN);
+                ui.vertical(|ui| {
+                    side_slot(ui, bar, Panel::Market, "Market");
+                });
+            });
+        });
+}
+
+/// One control in the left column.
+fn side_slot(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel, label: &str) {
+    let open = bar.open == panel;
+    let button = egui::Button::new(egui::RichText::new(label).size(14.0).color(if open {
+        theme::BACKGROUND
+    } else {
+        theme::TEXT
+    }))
+    .fill(if open {
+        theme::ACCENT
+    } else {
+        theme::PANEL_RAISED
+    })
+    .stroke(egui::Stroke::new(1.0, theme::BORDER))
+    .min_size(egui::vec2(SIDE_BUTTON_WIDTH, BUTTON_HEIGHT));
+
+    if ui.add(button).clicked() {
+        bar.toggle(panel);
+    }
 }
 
 /// One of the four square controls.
@@ -441,6 +503,125 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
                 });
             });
         });
+}
+
+/// What the country can produce, and what makes each of it.
+///
+/// Nothing is produced yet — no building ticks — so this deliberately shows the
+/// *shape* of the economy rather than invented numbers: every good, grouped by
+/// what it is for, and what would have to be built and specialised to get it.
+/// That is the part worth checking now, and it is what a quantity column will
+/// hang off when there is anything to count.
+fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
+    egui::Panel::left("market panel")
+        .exact_size(MARKET_PANEL_WIDTH)
+        .frame(
+            egui::Frame::new()
+                .fill(theme::PANEL)
+                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .inner_margin(egui::Margin::symmetric(18, 14)),
+        )
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new("Market")
+                        .size(15.0)
+                        .color(theme::TEXT)
+                        .strong(),
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.button("Close").clicked() {
+                        bar.close();
+                    }
+                });
+            });
+            ui.label(
+                egui::RichText::new(
+                    "Nothing is produced yet — buildings stand but do not run. \
+                     This is what each good will come from.",
+                )
+                .size(12.0)
+                .color(theme::TEXT_DIM)
+                .italics(),
+            );
+            ui.add_space(10.0);
+
+            let catalogue = session.catalogue();
+            // The scroll bar overlays the content rather than displacing it, so
+            // the right-aligned source list has to be told to stop short of it
+            // or the last word of every row is shaved off.
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                ui.set_max_width(ui.available_width() - 12.0);
+                let mut category = "";
+                for good in catalogue.goods() {
+                    if good.category != category {
+                        category = &good.category;
+                        ui.add_space(8.0);
+                        ui.label(
+                            egui::RichText::new(category.replace('_', " ").to_uppercase())
+                                .size(11.0)
+                                .color(theme::ACCENT)
+                                .strong(),
+                        );
+                        ui.add_space(2.0);
+                    }
+                    market_row(ui, session, good);
+                }
+            });
+        });
+}
+
+/// One good, and the shortest true statement about where it comes from.
+fn market_row(ui: &mut egui::Ui, session: &GameSession, good: &moc_core::Good) {
+    let catalogue = session.catalogue();
+    // A good is either built directly — a wheat field is specialised to wheat —
+    // or it falls out of something else, and saying which is the whole point of
+    // the row. Sources are listed rather than buildings, because "wool" answers
+    // "a pasture" far less usefully than it answers "sheep, alpacas, yaks".
+    let mut sources: Vec<&str> = Vec::new();
+    for source in catalogue.goods() {
+        for method in &source.methods {
+            if catalogue
+                .outputs_of(source.id, method.building)
+                .iter()
+                .any(|output| output.good == good.id)
+                && source.id != good.id
+                && !sources.contains(&source.name.as_str())
+            {
+                sources.push(&source.name);
+            }
+        }
+    }
+    let direct = !good.methods.is_empty();
+
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new(&good.name)
+                .size(13.0)
+                .color(theme::TEXT),
+        );
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let note = if !sources.is_empty() {
+                let mut listed = sources.clone();
+                listed.truncate(4);
+                let more = sources.len().saturating_sub(listed.len());
+                let mut text = listed.join(", ");
+                if more > 0 {
+                    text.push_str(&format!(" +{more}"));
+                }
+                text
+            } else if direct {
+                good.methods
+                    .iter()
+                    .map(|method| method.building.name())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            } else {
+                "nothing yet".to_owned()
+            };
+            ui.label(egui::RichText::new(note).size(11.0).color(theme::TEXT_DIM));
+        });
+    });
 }
 
 /// One building's card in the panel.

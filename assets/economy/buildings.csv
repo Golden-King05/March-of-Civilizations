@@ -14,8 +14,8 @@
 # exactly why oil arrives late and belongs to whoever can afford it.
 #
 # Columns
-#   building  field | pasture | fishery | hunting_post | surface_mine |
-#             mineshaft | bore_well | oil_well | quarry
+#   building  field | pasture | fishery | hunting_post | oil_press |
+#             surface_mine | mineshaft | bore_well | oil_well | quarry
 #   cost      GSC to build one.
 #   upkeep    GSC per year to keep one running. Not yet charged — the column is
 #             here so the file does not have to change shape when it is.
@@ -41,6 +41,12 @@ hunting_post,50,2
 
 # Boats and harbour works cost more than a ploughed field.
 fishery,180,8
+
+# The first building here that makes something rather than gathering it, and
+# priced accordingly: a stone wheel, a screw and a shed. What is expensive about
+# an oil press is not the press, it is having enough olives arriving to keep it
+# turning — and that is a supply problem the map cannot charge for.
+oil_press,240,12
 
 # Stone is dug from the surface with hand tools and carts. Cheap to open,
 # expensive to move, and the moving is a later problem.

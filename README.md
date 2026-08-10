@@ -388,12 +388,65 @@ herd. Eight buildings do that, and what limits each one is the whole design:
 | Fishery | the province's **marine space** |
 | Hunting Post | the state's **wilderness** |
 | Surface Mine, Mineshaft, Bore Well, Oil Well, Quarry | the **deposit** it works |
+| Oil Press | its **inputs** — nothing on the map at all |
 
 A building goes up generic and is specialised afterwards, and that
 specialisation is what turns a Field into a wheat field. Fields and pastures
 draw on one pool between them, so fifty wheat fields and ten of corn is not a
 rule anywhere — it is sixty allocations of one pool, split however the player
 likes.
+
+### A building produces things, not itself
+
+For most of the map the specialisation and the product are the same and
+`outputs.csv` is silent: a wheat field produces wheat, an iron mine produces
+iron, and a source with no rows there yields itself one for one. Writing four
+hundred identity rows would say nothing.
+
+Animals are where it comes apart. A sheep pasture is not a pile of sheep — it is
+wool, mutton and tallow, in that order, and the first of those is the whole
+reason to keep sheep rather than cattle. A hunting post set to beaver is a fur
+trade with a little meat attached. Neither can be said by a building that
+produces its own name.
+
+One column exists for a single real case. A kept elephant is worked and a hunted
+one is killed for its ivory, so `outputs.csv` rows may name a building; those
+win over rows that name none.
+
+### Some things are made rather than gathered
+
+The **Oil Press** is the first building in the game that consumes a good to make
+a different one, and `recipes.csv` is where that lives. An Oil Press specialised
+to olive oil *is* an olive press, so the recipe doubles as the specialisation
+list and the press appears in the Building panel like anything else.
+
+It is also the first building limited by nothing on the map. A field is bounded
+by acreage and a mine by the deposit under it; a press is bounded by how much
+fruit arrives at the door, which is `Resource::Inputs` in the code and no pool
+at all. The per-unit figures are roughly the real oil fractions, and that is the
+whole economics of the trade: two thirds of a dried coconut is oil and four
+fifths of an olive is water, which is why copra was worth shipping across an
+ocean and olives were pressed where they grew.
+
+The field grows the fruit and the press makes the oil, so those are two goods:
+`oil_palm` is a crop and `palm_oil` is not.
+
+### Nothing may be unreachable
+
+Two guards, both of which caught real bugs the day they were written.
+
+The catalogue refuses to load if any good has no path to it at all — not
+extracted, not the output of anything, not made by a recipe. Before products
+existed the rule was simply "every good needs an extraction method", which
+products broke: wool is never dug up, and demanding a method for it would be
+demanding a wool mine.
+
+`generate-resources` refuses to run if a crop, herd or quarry of game appears in
+no climate. A good can be in the catalogue, have a method, carry a range, and
+still be plantable nowhere on Earth, because what a *state* may grow comes from
+the climate table and nothing else. That failure is invisible — the good simply
+never appears anywhere. Rubber, oil palm, ducks and geese were all in exactly
+that state and nobody would have noticed for months.
 
 ### Pools belong to a state *and an owner*
 

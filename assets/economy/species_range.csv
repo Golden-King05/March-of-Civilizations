@@ -84,7 +84,7 @@ agave,north_america south_america,
 rubber,south_america africa asia india oceania,
 # The oil palm is West African and was carried to South-East Asia in the same
 # decades and by the same people who carried rubber the other way.
-palm_oil,africa asia india oceania south_america,
+oil_palm,africa asia india oceania south_america,
 
 # --- Endemics ----------------------------------------------------------------
 # One island each, and nowhere else on Earth. These are the rows the country
@@ -103,7 +103,9 @@ moa,,NZL
 # Deer are the most widely hunted animal on Earth and are on every continent
 # but Australia, which had no hoofed animal at all before Europeans brought
 # them.
-deer,north_america south_america europe asia india central_asia siberia middle_east africa,
+# Africa dropped: the Barbary stag is a Maghreb relict and there is no true
+# deer south of the Sahara at all.
+deer,north_america south_america europe asia india central_asia siberia middle_east,
 # Moose and wapiti: the northern forest, right around the pole.
 elk,north_america europe siberia asia central_asia,
 # Eurasia and North Africa, and hunted there long after the pig was
@@ -120,7 +122,9 @@ capybara,south_america,
 musk_deer,asia central_asia india siberia,
 # The fur that drove the exploration of a continent — and the European beaver,
 # already trapped down to remnants by this era.
-beaver,north_america europe siberia asia,
+# Asia dropped: the Eurasian beaver reached Mongolia once, but by 1836 it is
+# trapped down to remnants and there was never one in Japan.
+beaver,north_america europe siberia,
 # The ice edge, north and south. Taken for oil and fur alongside the whaling
 # fleets, from the same ports and often by the same ships.
 seals,north_america europe siberia asia south_america oceania africa antarctica,,yes
@@ -131,6 +135,55 @@ swans,europe asia north_america siberia central_asia oceania,
 # end year on purpose — 1914 is inside the campaign, and whether it happens
 # should be the player's doing.
 passenger_pigeon,north_america,
+# --- Game of the Old World ---------------------------------------------------
+# Brown, black and Asiatic bears between them cover the whole northern forest,
+# and the Atlas bear the top of Africa until the 1870s. Hunted everywhere for
+# fur, fat and — in East Asia — gall.
+# Africa is left out on purpose: the Atlas bear was a Maghreb animal and was
+# gone by the 1870s, and "africa" here would put bears in the Congo.
+bears,north_america europe siberia asia central_asia india,
+# The eastern half of the fur story the beaver tells in the west. Sable is why
+# Russia crossed Siberia at all, and it is a taiga animal and nothing else.
+sable,siberia asia europe,
+# The staple of the fur trade by sheer number, and near enough everywhere.
+foxes,north_america europe siberia asia central_asia india middle_east africa south_america,
+# Pelts and a bounty. Most states of this era pay men by the tail.
+wolves,north_america europe siberia asia central_asia india middle_east,
+# The great bovines of the Asian forest — gaur, banteng, wild water buffalo.
+# Nothing like the animal in the paddy, which is the point of a separate row.
+wild_cattle,asia india,
+# Horn worth more than ivory in the eastern trade. Africa's two species and
+# Asia's three, all of them shot from horseback or from a hide.
+rhinoceros,africa asia india,
+# Hide for whips and teeth that carve finer than elephant ivory. African rivers.
+hippopotamus,africa,
+# The staple game of a continent, and the meat that fed its interior. Eland,
+# gazelle, kudu, springbok — one row for a family that would otherwise be forty.
+# Asia proper is left out: saiga is central Asian, blackbuck Indian and gazelle
+# Middle Eastern, but there is no antelope in Java or Japan.
+antelope,africa middle_east india central_asia,
+# The plains herds, taken alongside the antelope and never once tamed.
+zebra,africa,
+# Hide for boots and cases, wherever a river is big enough to hold them.
+crocodiles,africa asia india south_america oceania north_america,
+# The musk of the perfume trade. One of the few here sometimes caged rather
+# than killed, which makes it a candidate for the pasture transition later.
+civet,africa asia india,
+# Scales for medicine and for armour, across the forests of both continents.
+pangolin,asia india africa,
+
+# --- Game of the New World ---------------------------------------------------
+# The same animal on two continents that have not touched in a hundred million
+# years, which is a puzzle for anyone who doubts drift.
+# The Malayan tapir is real and is left out anyway: continents and countries
+# are ANDed here, so there is no way yet to say "all of South America, plus
+# these four Asian countries". The American animal is the one worth having.
+tapir,south_america,
+# The New World's wild pig in all but ancestry, from Texas to Patagonia.
+peccary,south_america north_america,
+# South America's flightless runner, hunted with bolas across the pampas.
+rhea,south_america,
+
 # Australia, and nothing else on Earth. The continent had no herd animal to
 # keep, which is exactly why the game column matters there: without these two
 # rows a whole continent has nothing to hunt and nothing to graze but imports.

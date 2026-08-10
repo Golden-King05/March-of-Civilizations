@@ -149,6 +149,7 @@ fn main() -> Result<()> {
 
     let rules = read_climate_rules(&economy.join("climate_crops.csv"), &catalogue)?;
     let ranges = read_species_range(&economy.join("species_range.csv"), &catalogue)?;
+    check_everything_grows_somewhere(&catalogue, &rules, &ranges)?;
     let grid = read_climate_grid(&options.climate)?;
 
     let hierarchy = moc_map::load_hierarchy(&map).context("loading the map hierarchy")?;
@@ -598,6 +599,62 @@ fn read_climate_rules(
         }
     );
     Ok(rules)
+}
+
+/// Every crop, herd and quarry of game must appear in some climate.
+///
+/// A good can be in the catalogue, have an extraction method, carry a range and
+/// still be plantable nowhere on Earth, because what a *state* may grow comes
+/// from the climate table and nothing else. That is not a visible failure: the
+/// good simply never appears, and the omission is only noticed when somebody
+/// goes looking for the crop they added months ago. Rubber and the oil palm
+/// were both in exactly that state.
+///
+/// Endemics are the one exemption. No climate rule can say "Mauritius", so a
+/// species restricted to a country is placed by country and skips this check.
+fn check_everything_grows_somewhere(
+    catalogue: &moc_core::Catalogue,
+    rules: &HashMap<String, ClimateRule>,
+    ranges: &HashMap<String, SpeciesRange>,
+) -> Result<()> {
+    let mut placed: HashSet<&str> = HashSet::new();
+    for rule in rules.values() {
+        placed.extend(rule.crops.iter().map(String::as_str));
+        placed.extend(rule.pastures.iter().map(String::as_str));
+        placed.extend(rule.game.iter().map(String::as_str));
+    }
+
+    let mut missing: BTreeSet<&str> = BTreeSet::new();
+    for good in catalogue.goods() {
+        let from_the_land = [
+            moc_core::Building::Field,
+            moc_core::Building::Pasture,
+            moc_core::Building::HuntingPost,
+        ]
+        .into_iter()
+        .any(|building| good.yield_from(building).is_some());
+        if !from_the_land || placed.contains(good.key.as_str()) {
+            continue;
+        }
+        // An endemic is placed by country instead, so it is allowed to be
+        // absent from every climate.
+        if ranges
+            .get(&good.key)
+            .is_some_and(|range| !range.countries.is_empty())
+        {
+            continue;
+        }
+        missing.insert(good.key.as_str());
+    }
+
+    if !missing.is_empty() {
+        bail!(
+            "these can be grown, grazed or hunted by a building but appear in no \
+             climate, so no state on Earth could ever have them: {}",
+            missing.into_iter().collect::<Vec<_>>().join(", ")
+        );
+    }
+    Ok(())
 }
 
 /// Reads the continent and country restrictions.

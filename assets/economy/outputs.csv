@@ -1,0 +1,209 @@
+# What a specialised building actually produces.
+#
+# A building is put up generic and then specialised to one thing from
+# `extraction.csv` — a Field to wheat, a Pasture to sheep, a Hunting Post to
+# deer. That specialisation is what the building *is*. This file says what comes
+# out of it.
+#
+# For most of the game the two are the same and this file is silent: a wheat
+# field produces wheat, an iron mine produces iron, and a source with no rows
+# here yields itself one for one. Writing four hundred identity rows would say
+# nothing.
+#
+# Animals are where they come apart. A sheep pasture is not a pile of sheep; it
+# is wool and mutton and tallow, in that order of importance, and the whole
+# reason to keep sheep rather than cattle is the first of those. A hunting post
+# set to beaver is a fur trade with a little meat attached. Neither can be
+# expressed by a building that produces its own name.
+#
+# Columns
+#   source    key from `goods.csv` — what the building is specialised to.
+#   building  key from `buildings.csv`, or blank for every building that can
+#             extract this source. The exception exists for one real case: a
+#             kept elephant is worked and a hunted one is killed for its ivory,
+#             so `elephants` produces different things from a pasture and from
+#             a hunting post. Rows naming a building win over blank rows for
+#             that building; blank rows cover everything else.
+#   good      key from `goods.csv` — what comes out.
+#   amount    per unit of the building's own yield. These are proportions
+#             rather than quantities and want balancing once anything consumes
+#             them; what matters now is the ordering within each source, which
+#             is what says why you would keep this animal rather than that one.
+
+source,building,good,amount
+
+# --- Pastures -----------------------------------------------------------------
+# The cow is the most useful animal ever domesticated and the numbers should say
+# so: it is the only one that is first-rate at more than one thing.
+cattle,,meat,1.0
+cattle,,milk,0.9
+cattle,,leather,0.4
+cattle,,tallow,0.2
+# Wool first, mutton second. That ordering is the enclosure of half of England.
+sheep,,wool,1.0
+sheep,,meat,0.5
+sheep,,milk,0.2
+sheep,,tallow,0.2
+goats,,milk,0.7
+goats,,meat,0.5
+goats,,leather,0.2
+pigs,,meat,1.0
+pigs,,tallow,0.3
+pigs,,leather,0.2
+# A horse is kept to pull things, and there is no good in this game yet for
+# traction. What it leaves behind when it stops pulling is all this can say.
+horses,,meat,0.2
+horses,,leather,0.3
+camels,,milk,0.4
+camels,,wool,0.3
+camels,,meat,0.3
+camels,,leather,0.2
+water_buffalo,,milk,0.9
+water_buffalo,,meat,0.5
+water_buffalo,,leather,0.4
+yaks,,milk,0.6
+yaks,,wool,0.6
+yaks,,meat,0.4
+reindeer,,meat,0.8
+reindeer,,leather,0.5
+reindeer,,milk,0.2
+llamas,,wool,0.6
+llamas,,meat,0.4
+llamas,,leather,0.2
+# Bred for the fleece and nothing else, and the fleece is finer than a sheep's.
+alpacas,,wool,1.0
+bison,,meat,0.9
+bison,,leather,0.6
+bison,,wool,0.2
+chickens,,eggs,1.0
+chickens,,meat,0.5
+turkeys,,meat,0.8
+turkeys,,eggs,0.3
+turkeys,,feathers,0.2
+ducks,,eggs,0.7
+ducks,,meat,0.5
+ducks,,feathers,0.4
+# Quills. Every document of this era is written with one.
+geese,,feathers,0.7
+geese,,meat,0.6
+geese,,eggs,0.3
+silkworms,,silk,1.0
+bees,,honey,1.0
+bees,,wax,0.3
+# Feathers were the point, and by the 1870s they were worth more by weight than
+# almost anything else leaving the Cape.
+ostrich,,feathers,1.0
+ostrich,,eggs,0.4
+ostrich,,leather,0.3
+ostrich,,meat,0.3
+# The user's own request: a better bird than a chicken, on the one island that
+# had it. More meat and more egg, and no harder to keep.
+dodo,pasture,meat,1.2
+dodo,pasture,eggs,0.5
+# Kept for haulage and for war. What a working herd yields on the side is a
+# little ivory from the animals that die of old age; what a *hunted* herd
+# yields is the trade that emptied a continent, and that is the row below.
+elephants,pasture,ivory,0.2
+elephants,hunting_post,ivory,1.0
+elephants,hunting_post,meat,0.2
+
+# --- Hunting posts ------------------------------------------------------------
+# Meat and hide for most, and for a handful the animal is worth more than
+# everything it is made of — musk, ivory, horn, and above all fur.
+deer,,meat,0.8
+deer,,leather,0.4
+deer,,horn,0.1
+elk,,meat,1.0
+elk,,leather,0.5
+elk,,horn,0.2
+wild_boar,,meat,0.7
+wild_boar,,leather,0.2
+# The hides were the point. Tens of millions of animals were shot for them and
+# the meat was left where it fell.
+bison_game,,leather,0.8
+bison_game,,meat,0.9
+capybara,,meat,0.5
+capybara,,leather,0.4
+# Worth more than its weight in gold, and the animal has to die for it.
+musk_deer,,musk,1.0
+musk_deer,,meat,0.1
+# The fur trades. Each of these opened a continent to whoever wanted the pelt.
+beaver,,furs,1.0
+beaver,,meat,0.2
+sable,,furs,1.0
+sea_otter,,furs,1.0
+foxes,,furs,0.9
+wolves,,furs,0.7
+bears,,furs,0.9
+bears,,tallow,0.4
+bears,,meat,0.4
+tiger,,furs,0.8
+seals,,furs,0.7
+seals,,whale_oil,0.6
+seals,,meat,0.2
+swans,,feathers,0.6
+swans,,meat,0.3
+passenger_pigeon,,meat,0.6
+passenger_pigeon,,feathers,0.2
+great_auk,,feathers,0.5
+great_auk,,meat,0.4
+great_auk,,whale_oil,0.2
+moa,,meat,1.3
+moa,,feathers,0.3
+kangaroo,,meat,0.7
+kangaroo,,leather,0.5
+emu,,meat,0.5
+emu,,whale_oil,0.3
+emu,,leather,0.2
+emu,,feathers,0.2
+rhea,,feathers,0.7
+rhea,,meat,0.4
+rhea,,leather,0.2
+guanaco,,wool,0.7
+guanaco,,meat,0.4
+guanaco,,leather,0.3
+# The finest wool on Earth, and the reason the animal was very nearly finished.
+vicuna,,wool,1.0
+quagga,,leather,0.6
+quagga,,meat,0.5
+aurochs,,meat,1.0
+aurochs,,leather,0.7
+aurochs,,horn,0.3
+# Horn worth more than ivory in the eastern trade.
+rhinoceros,,horn,1.0
+rhinoceros,,leather,0.4
+hippopotamus,,leather,0.6
+hippopotamus,,ivory,0.5
+hippopotamus,,meat,0.4
+antelope,,meat,0.8
+antelope,,leather,0.5
+antelope,,horn,0.3
+zebra,,leather,0.6
+zebra,,meat,0.4
+crocodiles,,leather,1.0
+crocodiles,,meat,0.2
+civet,,musk,0.7
+civet,,furs,0.3
+# Scales, which this catalogue has no better word for than leather.
+pangolin,,leather,0.4
+wild_cattle,,meat,1.0
+wild_cattle,,leather,0.7
+wild_cattle,,horn,0.3
+tapir,,meat,0.6
+tapir,,leather,0.5
+peccary,,meat,0.5
+peccary,,leather,0.4
+
+# --- Fishery ------------------------------------------------------------------
+# Fish are fish. The big animals are not: a whale is a barrel of oil that has to
+# be caught first, which is exactly why the trade collapsed the moment anyone
+# could pump the same thing out of the ground.
+whales,,whale_oil,1.0
+whales,,meat,0.3
+whales,,wax,0.2
+walruses,,ivory,0.7
+walruses,,whale_oil,0.5
+walruses,,leather,0.3
+stellers_sea_cow,,meat,1.0
+stellers_sea_cow,,whale_oil,0.6
+stellers_sea_cow,,leather,0.3

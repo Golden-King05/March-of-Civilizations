@@ -522,6 +522,11 @@ impl GameSession {
         Some(self.state.annexed_into(base).unwrap_or(base))
     }
 
+    /// The goods catalogue this campaign runs against.
+    pub fn catalogue(&self) -> &moc_core::Catalogue {
+        &self.catalogue
+    }
+
     /// What one country's provinces in one state add up to.
     ///
     /// This is the whole split-state design in one function. The endowment
