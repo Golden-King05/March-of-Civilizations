@@ -206,12 +206,149 @@ fn the_price_list_is_ordered_the_way_the_work_is() {
     // for — which is why oil belongs to whoever can afford to look for it.
     let catalogue = catalogue();
     let cost = |building| catalogue.cost(building);
+    // A hunting post improves nothing — it is a hut and a track next to game
+    // that was already there — so nothing undercuts it.
+    assert!(cost(Building::HuntingPost) < cost(Building::Pasture));
     assert!(cost(Building::Pasture) < cost(Building::Field));
     assert!(cost(Building::Field) < cost(Building::Fishery));
     assert!(cost(Building::Fishery) < cost(Building::Quarry));
     assert!(cost(Building::Quarry) < cost(Building::SurfaceMine));
     assert!(cost(Building::SurfaceMine) < cost(Building::Mineshaft));
     assert!(cost(Building::Mineshaft) < cost(Building::Drill));
+}
+
+#[test]
+fn every_technology_a_building_or_method_waits_on_is_real() {
+    // The catalogue cannot check these itself: it is loaded without the tech
+    // tree and has no way to look a key up. A typo here would gate a building
+    // behind a technology that can never be researched, which is indistinguish-
+    // able from removing it from the game.
+    let catalogue = catalogue();
+    let tree = moc_core::TechTree::load(std::path::Path::new("../../assets"))
+        .expect("the shipped tech tree must load");
+    for building in Building::ALL {
+        if let Some(key) = catalogue.requires(building) {
+            assert!(
+                tree.by_key(key).is_some(),
+                "{} waits on `{key}`, which is not a technology",
+                building.name()
+            );
+        }
+    }
+    for good in catalogue.goods() {
+        for method in &good.methods {
+            if let Some(key) = &method.requires {
+                assert!(
+                    tree.by_key(key).is_some(),
+                    "`{}` by {} waits on `{key}`, which is not a technology",
+                    good.key,
+                    method.building.key()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_drill_is_not_available_before_anyone_invents_one() {
+    // The design's own case: a Victorian player must not be offered an oil
+    // well in 1836, and must be able to see one coming in the tech tree.
+    let catalogue = catalogue();
+    assert_eq!(
+        catalogue.requires(Building::Drill),
+        Some("petroleum_drilling")
+    );
+    assert_eq!(catalogue.requires(Building::Field), None);
+    assert_eq!(catalogue.requires(Building::HuntingPost), None);
+}
+
+#[test]
+fn the_drill_gate_opens_when_the_technology_lands() {
+    // The other half of the gate, and the half a screenshot cannot show: the
+    // drill has to *arrive*. A country at the 1836 frontier has not invented
+    // petroleum drilling and one at the 2016 frontier plainly has, so the same
+    // check that hides the building in the Grand Campaign reveals it in the
+    // modern start.
+    let catalogue = catalogue();
+    let tree = moc_core::TechTree::load(std::path::Path::new("../../assets"))
+        .expect("the shipped tech tree must load");
+    let gate = tree
+        .by_key(catalogue.requires(Building::Drill).unwrap())
+        .expect("the drill's technology exists");
+
+    assert!(
+        !tree.researched_by(1836).contains(gate),
+        "nobody drills for oil in 1836"
+    );
+    assert!(
+        tree.researched_by(1859).contains(gate),
+        "Drake's well is 1859, so the gate opens that year"
+    );
+    assert!(
+        tree.researched_by(2016).contains(gate),
+        "the modern start begins with it"
+    );
+}
+
+#[test]
+fn the_species_the_world_had_already_lost_are_dated() {
+    // A start date decides whether these are in the game at all. The ones whose
+    // extinction falls inside the playable era are deliberately undated, since
+    // causing or preventing them is the point of the hunting post.
+    let catalogue = catalogue();
+    for (key, gone) in [("dodo", 1662), ("moa", 1440), ("stellers_sea_cow", 1768)] {
+        let good = catalogue.by_key(key).unwrap();
+        assert_eq!(good.until_year, Some(gone), "`{key}` should end in {gone}");
+        assert!(
+            !good.exists_in(1836),
+            "`{key}` is not in the Grand Campaign"
+        );
+        assert!(
+            good.exists_in(gone - 100),
+            "`{key}` should exist before then"
+        );
+    }
+    for key in ["great_auk", "passenger_pigeon", "bison_game", "whales"] {
+        let good = catalogue.by_key(key).unwrap();
+        assert_eq!(good.until_year, None, "`{key}` is the player's to lose");
+        assert!(good.exists_in(1836));
+    }
+}
+
+#[test]
+fn a_hunting_post_takes_what_is_already_there() {
+    let catalogue = catalogue();
+    assert_eq!(
+        Building::HuntingPost.draws_on(),
+        Resource::Wilderness,
+        "hunting draws on wild country, not on farmland"
+    );
+    // Where an animal can be both hunted and herded, the herd is better: a
+    // farmed animal is bred for the purpose and does not have to be found.
+    for key in ["elephants", "ducks", "geese"] {
+        let good = catalogue.by_key(key).unwrap();
+        let hunted = good.yield_from(Building::HuntingPost).unwrap();
+        let herded = good.yield_from(Building::Pasture).unwrap();
+        assert!(
+            hunted < herded,
+            "`{key}` should be better herded than hunted"
+        );
+    }
+    // And most game cannot be herded at all.
+    for key in ["deer", "bison_game", "great_auk", "passenger_pigeon"] {
+        let good = catalogue.by_key(key).unwrap();
+        assert_eq!(good.yield_from(Building::Pasture), None, "`{key}` is wild");
+        assert_eq!(good.yield_from(Building::HuntingPost), Some(1.0));
+    }
+}
+
+#[test]
+fn the_dodo_is_kept_rather_than_hunted() {
+    // The user's own case: a dodo is penned like a chicken, not stalked.
+    let catalogue = catalogue();
+    let dodo = catalogue.by_key("dodo").unwrap();
+    assert_eq!(dodo.yield_from(Building::Pasture), Some(1.0));
+    assert_eq!(dodo.yield_from(Building::HuntingPost), None);
 }
 
 #[test]

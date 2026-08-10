@@ -14,18 +14,30 @@
 # why oil arrives late and belongs to whoever can afford it.
 #
 # Columns
-#   building  field | pasture | fishery | surface_mine | mineshaft | drill |
-#             quarry
+#   building  field | pasture | fishery | hunting_post | surface_mine |
+#             mineshaft | drill | quarry
 #   cost      GSC to build one.
 #   upkeep    GSC per year to keep one running. Not yet charged — the column is
 #             here so the file does not have to change shape when it is.
+#   requires  key from `technologies.csv`, or blank for a building anyone can
+#             put up. A country without the technology cannot build one and is
+#             not shown one: it appears in the tech tree, where it can be
+#             researched towards, and nowhere else. Nobody drills for oil in
+#             1836, and offering the option would be the sort of anachronism
+#             the whole tree exists to prevent.
 
-building,cost,upkeep
+building,cost,upkeep,requires
 
 # Agriculture. Cheap: it is mostly labour and land, and the land is already
 # accounted for by the pool.
 field,100,4
 pasture,80,3
+
+# The cheapest building in the game, because it improves nothing. A field is
+# broken and sown and a pasture is fenced and stocked; a hunting post is a hut,
+# a track and people who know the ground. What it lives on was already there —
+# which is also why it is the one building capable of destroying its own supply.
+hunting_post,50,2
 
 # Boats and harbour works cost more than a ploughed field.
 fishery,180,8
@@ -41,5 +53,8 @@ surface_mine,280,14
 mineshaft,750,35
 
 # A drilled well is the most capital-intensive thing a country can build here,
-# which is why oil belongs to whoever can afford to look for it.
-drill,1100,50
+# which is why oil belongs to whoever can afford to look for it — once anyone
+# can. Drake's well is 1859, so for the first twenty-three years of the Grand
+# Campaign this row is something to research towards rather than something to
+# buy.
+drill,1100,50,petroleum_drilling

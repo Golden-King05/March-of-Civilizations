@@ -27,6 +27,16 @@
 #             from crops because grazing tolerates ground no plough would
 #             bother with — reindeer on tundra, camels on desert — so a
 #             climate with almost no arable land is not therefore empty.
+#   wild      fraction of the land here that is wilderness worth hunting, 0.0
+#             to 1.0. This is not one minus `arable`: an ice cap is unfarmed
+#             and unhunted alike, while taiga is nearly all wilderness and
+#             carries a great deal of game. What the number says is how much
+#             of the ground is both wild *and* alive.
+#   game      every animal that can be hunted here, space separated. Hunting
+#             is a third column rather than a note on `pastures` because it is
+#             a different building drawing on a different pool: a pasture is
+#             stock the state raises, and game is what the country already
+#             holds — and, unlike either other column, it can be used up.
 #
 # A listed crop is one the climate permits, not one it is good at. How well it
 # does is a later question, for production methods.
@@ -36,15 +46,15 @@
 # them. Species that are native to one part of the world rather than to one
 # kind of weather are additionally restricted by `species_range.csv`.
 
-climate,name,arable,crops,pastures
+climate,name,arable,crops,pastures,wild,game
 
 # --- A: tropical ------------------------------------------------------------
 # Hot and wet. The plantation crops live here and almost nothing temperate
 # does: wheat, rye and barley all want a cold season these climates never get.
-Af,Tropical rainforest,0.35,rice sugarcane cacao coconuts coffee soybeans beans poppies bitter_melon pumpkin cassava,cattle water_buffalo goats pigs chickens bees silkworms
-Am,Tropical monsoon,0.55,rice sugarcane cacao coconuts coffee tea soybeans beans indigo cotton bitter_melon pumpkin agave cassava,cattle water_buffalo goats pigs chickens bees silkworms
-As,Tropical savanna (dry summer),0.45,millet sugarcane cotton coconuts indigo beans agave watermelon pumpkin bitter_melon cassava,cattle goats sheep camels chickens bees
-Aw,Tropical savanna (dry winter),0.50,rice millet sugarcane cotton coffee cacao coconuts indigo beans soybeans agave watermelon pumpkin bitter_melon cassava,cattle water_buffalo goats sheep chickens bees silkworms
+Af,Tropical rainforest,0.35,rice sugarcane cacao coconuts coffee soybeans beans poppies bitter_melon pumpkin cassava,bees cattle chickens goats pigs silkworms water_buffalo,0.75,capybara deer elephants tiger wild_boar
+Am,Tropical monsoon,0.55,rice sugarcane cacao coconuts coffee tea soybeans beans indigo cotton bitter_melon pumpkin agave cassava,bees cattle chickens goats pigs silkworms water_buffalo,0.7,capybara deer elephants tiger wild_boar
+As,Tropical savanna (dry summer),0.45,millet sugarcane cotton coconuts indigo beans agave watermelon pumpkin bitter_melon cassava,bees camels cattle chickens goats ostrich sheep,0.55,capybara deer elephants kangaroo ostrich wild_boar
+Aw,Tropical savanna (dry winter),0.50,rice millet sugarcane cotton coffee cacao coconuts indigo beans soybeans agave watermelon pumpkin bitter_melon cassava,bees cattle chickens goats ostrich sheep silkworms water_buffalo,0.6,capybara deer elephants kangaroo ostrich tiger wild_boar
 
 # --- B: arid ----------------------------------------------------------------
 # Desert grows nothing without irrigation, which is why the arable fraction is
@@ -53,43 +63,43 @@ Aw,Tropical savanna (dry winter),0.50,rice millet sugarcane cotton coffee cacao 
 # knows about. Steppe is thin but real farmland — the world's great wheat
 # belts sit on the wetter edge of it, and its grazing is better than its
 # ploughing.
-BWh,Hot desert,0.04,millet cotton agave watermelon,camels goats sheep
-BWk,Cold desert,0.04,millet barley watermelon agave,camels goats sheep horses yaks
-BSh,Hot steppe,0.30,millet wheat barley cotton agave watermelon sunflowers,cattle sheep goats camels horses chickens bees
-BSk,Cold steppe,0.40,wheat barley rye oats millet sunflowers flax watermelon potatoes,cattle sheep goats horses camels bison llamas alpacas yaks chickens bees
+BWh,Hot desert,0.04,millet cotton agave watermelon,camels goats ostrich sheep,0.3,deer emu kangaroo ostrich quagga
+BWk,Cold desert,0.04,millet barley watermelon agave,camels goats horses sheep yaks,0.3,deer emu guanaco kangaroo musk_deer quagga vicuna
+BSh,Hot steppe,0.30,millet wheat barley cotton agave watermelon sunflowers,bees camels cattle chickens goats horses ostrich sheep,0.45,bison_game deer emu kangaroo ostrich quagga wild_boar
+BSk,Cold steppe,0.40,wheat barley rye oats millet sunflowers flax watermelon potatoes,alpacas bees bison camels cattle chickens goats horses llamas sheep yaks,0.5,bison_game deer elk emu guanaco kangaroo musk_deer quagga swans vicuna wild_boar
 
 # --- C: temperate -----------------------------------------------------------
 # The most productive farmland on Earth, and where most of this list grows.
-Cfa,Humid subtropical,0.75,rice wheat corn soybeans cotton tobacco sugarcane tea barley oats beans potatoes grapes pumpkin watermelon bitter_melon sunflowers hemp flax,cattle pigs sheep goats horses chickens turkeys bees silkworms
-Cfb,Oceanic,0.75,wheat barley oats rye potatoes beets sugar_beets flax hemp grapes beans pumpkin tulips,cattle sheep pigs horses goats chickens turkeys bees
-Cfc,Subpolar oceanic,0.35,barley oats rye potatoes flax,sheep cattle goats horses
-Csa,Mediterranean (hot summer),0.60,olives grapes wheat barley cotton rice tobacco sunflowers beans lentils watermelon pumpkin agave,sheep goats cattle horses pigs chickens bees silkworms
-Csb,Mediterranean (warm summer),0.60,olives grapes wheat barley oats potatoes beans lentils flax hemp tulips,sheep goats cattle horses pigs chickens bees
-Csc,Mediterranean (cool summer),0.25,barley oats potatoes,sheep goats
-Cwa,Humid subtropical (dry winter),0.70,rice tea cotton sugarcane wheat corn soybeans tobacco poppies coffee millet beans pumpkin bitter_melon,cattle water_buffalo pigs goats chickens bees silkworms
-Cwb,Subtropical highland,0.55,coffee corn wheat barley potatoes tea beans poppies,cattle sheep goats llamas alpacas yaks horses chickens bees
-Cwc,Cold subtropical highland,0.25,barley potatoes,sheep goats llamas alpacas yaks
+Cfa,Humid subtropical,0.75,rice wheat corn soybeans cotton tobacco sugarcane tea barley oats beans potatoes grapes pumpkin watermelon bitter_melon sunflowers hemp flax,bees cattle chickens goats horses pigs sheep silkworms turkeys,0.3,aurochs beaver deer emu kangaroo passenger_pigeon swans tiger wild_boar
+Cfb,Oceanic,0.75,wheat barley oats rye potatoes beets sugar_beets flax hemp grapes beans pumpkin tulips,bees cattle chickens goats horses pigs sheep turkeys,0.3,aurochs beaver deer great_auk kangaroo sea_otter swans wild_boar
+Cfc,Subpolar oceanic,0.35,barley oats rye potatoes flax,cattle goats horses sheep,0.55,beaver deer elk great_auk sea_otter seals swans
+Csa,Mediterranean (hot summer),0.60,olives grapes wheat barley cotton rice tobacco sunflowers beans lentils watermelon pumpkin agave,bees cattle chickens goats horses pigs sheep silkworms,0.35,deer emu kangaroo wild_boar
+Csb,Mediterranean (warm summer),0.60,olives grapes wheat barley oats potatoes beans lentils flax hemp tulips,bees cattle chickens goats horses pigs sheep,0.35,deer emu guanaco kangaroo quagga sea_otter wild_boar
+Csc,Mediterranean (cool summer),0.25,barley oats potatoes,goats sheep,0.55,deer wild_boar
+Cwa,Humid subtropical (dry winter),0.70,rice tea cotton sugarcane wheat corn soybeans tobacco poppies coffee millet beans pumpkin bitter_melon,bees cattle chickens goats pigs silkworms water_buffalo,0.35,deer elephants musk_deer tiger wild_boar
+Cwb,Subtropical highland,0.55,coffee corn wheat barley potatoes tea beans poppies,alpacas bees cattle chickens goats horses llamas sheep yaks,0.45,deer elephants guanaco musk_deer vicuna wild_boar
+Cwc,Cold subtropical highland,0.25,barley potatoes,alpacas goats llamas sheep yaks,0.6,deer guanaco musk_deer vicuna
 
 # --- D: continental ---------------------------------------------------------
 # Cold winters and a short season. Rye, barley, oats and the potato are the
 # crops that made these latitudes habitable, and flax and hemp the fibres —
 # cotton will not ripen here.
-Dfa,Humid continental (hot summer),0.75,wheat corn soybeans oats barley rye potatoes beets sugar_beets sunflowers flax hemp beans tobacco grapes pumpkin,cattle pigs horses sheep chickens turkeys bison bees
-Dfb,Humid continental (warm summer),0.70,wheat rye barley oats potatoes beets sugar_beets flax hemp sunflowers beans,cattle pigs horses sheep chickens turkeys bison bees
-Dfc,Subarctic,0.15,barley oats rye potatoes flax,reindeer cattle horses sheep
-Dfd,Subarctic (severe winter),0.05,barley potatoes,reindeer horses
-Dsa,Continental (dry hot summer),0.45,wheat barley grapes olives lentils beans sunflowers,sheep goats cattle horses
-Dsb,Continental (dry warm summer),0.45,wheat barley oats potatoes lentils beans flax,sheep goats cattle horses
-Dsc,Continental (dry cool summer),0.15,barley potatoes,sheep goats yaks
-Dsd,Continental (dry severe winter),0.05,barley,reindeer horses
-Dwa,Continental (dry winter hot summer),0.65,rice corn wheat soybeans millet cotton beans sunflowers pumpkin,cattle pigs horses sheep goats chickens bees silkworms
-Dwb,Continental (dry winter warm summer),0.55,wheat millet soybeans barley oats potatoes beans flax,cattle pigs horses sheep goats chickens bees
-Dwc,Subarctic (dry winter),0.15,barley oats potatoes millet,reindeer horses yaks sheep
-Dwd,Subarctic (dry severe winter),0.05,barley,reindeer horses
+Dfa,Humid continental (hot summer),0.75,wheat corn soybeans oats barley rye potatoes beets sugar_beets sunflowers flax hemp beans tobacco grapes pumpkin,bees bison cattle chickens horses pigs sheep turkeys,0.4,aurochs beaver bison_game deer elk passenger_pigeon swans wild_boar
+Dfb,Humid continental (warm summer),0.70,wheat rye barley oats potatoes beets sugar_beets flax hemp sunflowers beans,bees bison cattle chickens horses pigs sheep turkeys,0.5,aurochs beaver bison_game deer elk passenger_pigeon sea_otter swans wild_boar
+Dfc,Subarctic,0.15,barley oats rye potatoes flax,cattle horses reindeer sheep,0.8,beaver deer elk musk_deer sea_otter seals swans
+Dfd,Subarctic (severe winter),0.05,barley potatoes,horses reindeer,0.85,beaver elk musk_deer seals
+Dsa,Continental (dry hot summer),0.45,wheat barley grapes olives lentils beans sunflowers,cattle goats horses sheep,0.45,deer wild_boar
+Dsb,Continental (dry warm summer),0.45,wheat barley oats potatoes lentils beans flax,cattle goats horses sheep,0.5,beaver deer elk wild_boar
+Dsc,Continental (dry cool summer),0.15,barley potatoes,goats sheep yaks,0.75,beaver deer elk guanaco musk_deer
+Dsd,Continental (dry severe winter),0.05,barley,horses reindeer,0.85,elk musk_deer
+Dwa,Continental (dry winter hot summer),0.65,rice corn wheat soybeans millet cotton beans sunflowers pumpkin,bees cattle chickens goats horses pigs sheep silkworms,0.4,deer musk_deer swans tiger wild_boar
+Dwb,Continental (dry winter warm summer),0.55,wheat millet soybeans barley oats potatoes beans flax,bees cattle chickens goats horses pigs sheep,0.55,beaver deer elk musk_deer swans tiger wild_boar
+Dwc,Subarctic (dry winter),0.15,barley oats potatoes millet,horses reindeer sheep yaks,0.8,beaver deer elk musk_deer swans
+Dwd,Subarctic (dry severe winter),0.05,barley,horses reindeer,0.85,elk musk_deer seals
 
 # --- E: polar ---------------------------------------------------------------
 # Tundra grows nothing worth ploughing but grazes reindeer perfectly well,
 # which is the whole reason pastures are a separate column. Ice grows nothing
 # and grazes nothing, and the arable fraction says so.
-ET,Tundra,0.02,potatoes,reindeer yaks
-EF,Ice cap,0.00,,
+ET,Tundra,0.02,potatoes,reindeer yaks,0.9,elk great_auk guanaco sea_otter seals swans
+EF,Ice cap,0.00,,,0.1,seals

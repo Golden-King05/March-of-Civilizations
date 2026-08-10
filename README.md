@@ -377,6 +377,96 @@ Nothing has an **effect** yet. A researched technology changes no number
 anywhere; the system exists, runs, saves and displays, and the effects hang off
 it later.
 
+## The economy
+
+Everything a country produces starts by coming out of the ground, the water or a
+herd. Eight buildings do that, and what limits each one is the whole design:
+
+| Building | Limited by |
+| --- | --- |
+| Field, Pasture | the state's **productive land** |
+| Fishery | the province's **marine space** |
+| Hunting Post | the state's **wilderness** |
+| Surface Mine, Mineshaft, Drill, Quarry | the **deposit** it works |
+
+A building goes up generic and is specialised afterwards, and that
+specialisation is what turns a Field into a wheat field. Fields and pastures
+draw on one pool between them, so fifty wheat fields and ten of corn is not a
+rule anywhere — it is sixty allocations of one pool, split however the player
+likes.
+
+### Pools belong to a state *and an owner*
+
+Never to a state alone. The map's endowment sits on provinces, and a country's
+pool is the sum over the provinces of that state it actually holds. Nothing
+about a divided state is a special case: a country holding only the interior
+gets its share of the farmland and no marine space whatever, and taking one
+coastal province starts the fishing in proportion to the coast that came with
+it.
+
+### Where the numbers come from
+
+Thirty Köppen climates are authored by hand in `assets/economy/climate_crops.csv`
+— what grows, what grazes, what runs wild, and what fraction of the ground is
+worth ploughing or worth hunting. `generate-resources` expands that over the map
+into two generated tables the game reads directly:
+
+```text
+climate_crops.csv    30 climates x what grows, grazes and runs wild  (authored)
+species_range.csv    species tied to a continent, country or coast   (authored)
+        v  generate-resources
+state_crops.csv      3,782 states x what they can farm and hunt      (generated)
+province_resources.csv  30,192 provinces x land, coast and wilderness
+```
+
+Climate cannot answer everything. It cannot tell the Andes from the Tibetan
+plateau — same class, and they have never shared an animal — so
+`species_range.csv` narrows a species by continent, by country, or by whether
+the state reaches the sea. Llamas are American and yaks are Asian; the dodo was
+on Mauritius and nowhere else; the great auk bred on North Atlantic rocks and
+not in landlocked Slovenia, which shares its climate with half the coast of
+Europe.
+
+### Technology gates what can be built
+
+`buildings.csv` and `extraction.csv` each carry a `requires` column naming a
+technology. A country without it cannot build the building and **is not shown
+it** — it appears in the tech tree, where it can be researched towards, and
+nowhere else. Nobody drills for oil in 1836, so the Drill is simply absent from
+the Building panel until petroleum drilling is in hand in 1859.
+
+The year columns on `goods.csv` say something different: not that a thing is
+un-invented but that it is not in the world. The moa was gone by about 1440 and
+the dodo by 1662, so neither appears in a campaign starting in 1836 — and both
+will appear, with no further code, in one starting earlier.
+
+### Hunting is the one pool that can be spent
+
+Every other pool is a wall: there is no fifty-first field's worth of acreage.
+Wilderness is a **threshold**, because what limits hunting is not how much
+ground there is but how fast the animals breed. A country can put up more
+hunting posts than the land will bear — that is what over-hunting *is* — and it
+will take more game for as long as there is game to take. The panel shows the
+sustainable figure plainly and the cost of exceeding it beside it:
+
+```text
+Hunting Post
+0 built
+room for 8 more
+then 8 more, against the herd
+```
+
+Past twice the sustainable level there is simply no country left to hunt.
+The consequence — the herd actually thinning, and the pressure spreading to
+neighbouring provinces — waits on production existing, since no building yields
+anything yet. The threshold, the ledger and the warning are in place for it.
+
+A few species can be both hunted and herded, and where both are possible the
+pasture is better: a farmed animal is bred for the purpose and does not have to
+be found first. The ostrich is the clearest case in the game, taken from the
+wild for its feathers until the trade got large enough that people started
+keeping them instead.
+
 ## Disputed countries
 
 The base map carries Somaliland, Kosovo and Palestine as their own countries,

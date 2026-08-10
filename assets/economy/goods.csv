@@ -11,11 +11,24 @@
 #   name        display name.
 #   category    grouping for the UI, and the first cut at what a good is for:
 #               grain | produce | fibre | stimulant | oil_crop | flower |
-#               livestock | marine | metal | fuel | mineral | stone
+#               livestock | game | marine | metal | fuel | mineral | stone
 #   description one line on why it is in the game. Where a good exists for a
 #               specific historical reason, that reason is the description.
+#   from_year   first year the good is in the world, blank for always.
+#   until_year  last year the good is in the world, blank for still.
+#
+# The two year columns are for species the world had already lost before anyone
+# could play them out. The moa was gone by about 1440 and the dodo by 1662, so
+# a campaign starting in 1836 must not offer either — but one starting in 1400
+# should, and will, without another line of code.
+#
+# They are deliberately *not* set for a species whose extinction falls inside
+# the playable era. The great auk went in 1852 and the passenger pigeon in
+# 1914, both squarely inside the Grand Campaign, and both by hunting: those are
+# precisely the extinctions the hunting post exists to let the player cause, or
+# to prevent. Writing them down as history would take the choice away.
 
-key,name,category,description
+key,name,category,description,from_year,until_year
 
 # --- Fields -----------------------------------------------------------------
 # Staple grains first. These feed the world and are the crops most of the map
@@ -26,7 +39,7 @@ rye,Rye,grain,Grows where wheat will not — poor soils and hard northern winter
 barley,Barley,grain,Fodder and malt. Beer and whisky both start here.
 millet,Millet,grain,Drought-tolerant staple across the Sahel and the Deccan.
 corn,Maize,grain,The Americas' staple; also the fodder that fattens livestock.
-oats,Oats,grain,Horse fodder above all, which in this era is fuel.
+oats,Oats,grain,"Horse fodder above all, which in this era is fuel."
 
 # Roots, pulses and vegetables.
 potatoes,Potatoes,produce,More calories per acre than grain — and the crop whose failure emptied Ireland.
@@ -34,50 +47,82 @@ beans,Beans,produce,The protein that makes a grain diet survivable.
 lentils,Lentils,produce,Keeps for years; feeds armies and monasteries alike.
 soybeans,Soybeans,produce,Oil and protein at once; an East Asian staple long before a Western one.
 sugar_beets,Sugar Beets,produce,Temperate sugar. Napoleon's answer to a blockaded cane supply.
-beets,Beets,produce,The table root, grown for food rather than for refining.
+beets,Beets,produce,"The table root, grown for food rather than for refining."
 sugarcane,Sugarcane,produce,Tropical sugar — and the crop that drove the Atlantic slave trade.
 pumpkin,Pumpkin,produce,Field squash: food for people and winter fodder for livestock alike.
-watermelon,Watermelon,produce,Water as much as food, which is how it spread along every desert route.
+watermelon,Watermelon,produce,"Water as much as food, which is how it spread along every desert route."
 bitter_melon,Bitter Melon,produce,Vegetable and medicine at once across South and East Asia.
 cassava,Cassava,produce,Grows in soil too poor for anything else; the tropical famine crop.
 
 # Fibres and industrial crops.
 cotton,Cotton,fibre,The raw material of the Industrial Revolution.
 hemp,Hemp,fibre,Rope and canvas. No sailing navy floats without it.
-flax,Flax,fibre,Linen, and linseed oil from the same plant.
+flax,Flax,fibre,"Linen, and linseed oil from the same plant."
 indigo,Indigo,fibre,The dye that coloured an empire's uniforms before synthetics.
 agave,Agave,fibre,Sisal for rope and binder twine — Yucatán's green gold — and mezcal from the same plant.
-tobacco,Tobacco,stimulant,A cash crop from the first, and taxed accordingly.
+rubber,Natural Rubber,industrial,"Tapped from wild trees, then plantation-grown; the Congo and the Amazon were both remade by it."
+palm_oil,Palm Oil,oil_crop,Soap and machine grease first; the tropical oil crop that outgrew every other.
+tobacco,Tobacco,stimulant,"A cash crop from the first, and taxed accordingly."
 
 # Stimulants and luxuries — low bulk, high value, and the reason for a great
 # deal of nineteenth-century diplomacy.
-tea,Tea,stimulant,Worth a war to Britain, twice.
+tea,Tea,stimulant,"Worth a war to Britain, twice."
 coffee,Coffee,stimulant,Tropical highlands only; the drink that built Brazil.
-cacao,Cacao,stimulant,Chocolate, and before that a currency.
-poppies,Opium Poppies,stimulant,Medicine and addiction, and the cargo Britain forced on China.
-grapes,Grapes,produce,Wine, which is how a great deal of agricultural value is exported.
-olives,Olives,oil_crop,Oil, and the defining crop of the Mediterranean.
+cacao,Cacao,stimulant,"Chocolate, and before that a currency."
+poppies,Opium Poppies,stimulant,"Medicine and addiction, and the cargo Britain forced on China."
+grapes,Grapes,produce,"Wine, which is how a great deal of agricultural value is exported."
+olives,Olives,oil_crop,"Oil, and the defining crop of the Mediterranean."
 sunflowers,Sunflowers,oil_crop,Cooking oil where the olive will not grow.
-coconuts,Coconuts,oil_crop,Copra — the oil that soaps and lubricates an empire, and the tropics' most traded crop.
-tulips,Tulips,flower,A luxury crop, and the subject of the first speculative bubble.
+coconuts,Coconuts,oil_crop,"Copra — the oil that soaps and lubricates an empire, and the tropics' most traded crop."
+tulips,Tulips,flower,"A luxury crop, and the subject of the first speculative bubble."
 
 # --- Pastures ---------------------------------------------------------------
-cattle,Cattle,livestock,Meat, milk, leather and draught power in one animal.
-sheep,Sheep,livestock,Wool first, mutton second — and the enclosure of half of England.
+cattle,Cattle,livestock,"Meat, milk, leather and draught power in one animal."
+sheep,Sheep,livestock,"Wool first, mutton second — and the enclosure of half of England."
 goats,Goats,livestock,Thrives on ground that would starve a cow.
 pigs,Pigs,livestock,Converts waste into meat faster than anything else on the farm.
-horses,Horses,livestock,Transport, ploughing and cavalry. The era's engine.
+horses,Horses,livestock,"Transport, ploughing and cavalry. The era's engine."
 camels,Camels,livestock,The only practical freight across desert.
 water_buffalo,Water Buffalo,livestock,The tractor of the rice paddy.
 yaks,Yaks,livestock,High-altitude survival: milk and wool above the tree line.
 reindeer,Reindeer,livestock,Herded across the Arctic where no crop grows.
-llamas,Llamas,livestock,Andean pack animal, at altitudes that kill horses.
+llamas,Llamas,livestock,"Andean pack animal, at altitudes that kill horses."
 alpacas,Alpacas,livestock,Fleece finer than sheep's wool.
-bison,Bison,livestock,The North American plains herd, hunted to near-extinction in this era.
-chickens,Chickens,livestock,Eggs and meat, on almost no land at all.
+bison,Bison,livestock,"The North American plains herd, hunted to near-extinction in this era."
+chickens,Chickens,livestock,"Eggs and meat, on almost no land at all."
 turkeys,Turkeys,livestock,A New World bird that became a European farm animal.
 silkworms,Silkworms,livestock,China's monopoly for two thousand years; the whole point of the Silk Road.
 bees,Bees,livestock,Honey and wax — and the pollination everything else quietly depends on.
+ducks,Ducks,livestock,"Eggs, meat and down, on water too shallow to fish."
+geese,Geese,livestock,Meat and quills — every document of this era is written with one.
+elephants,Elephants,livestock,"Kept for haulage and for war rather than for meat, the way a horse is."
+dodo,Dodo,livestock,"Flightless, unafraid and easily penned — a better bird than a chicken, on the one island that had it.",,1662
+
+# --- Hunting posts -----------------------------------------------------------
+# Taken rather than raised. Every one of these can be hunted out, which is the
+# whole reason the hunting post is its own building: it is the only thing in the
+# game that can destroy what it lives on.
+deer,Deer,game,Venison and hide; the most widely hunted animal on Earth.
+elk,Elk,game,"Moose and wapiti both — a great deal of meat from one animal."
+wild_boar,Wild Boar,game,Hunted across Eurasia long after the pig was domesticated from it.
+bison_game,Wild Bison,game,"Tens of millions in 1836 and a few hundred by 1889, killed for hides and for the railways."
+capybara,Capybara,game,"The largest rodent alive; hunted through the wetlands of South America."
+musk_deer,Musk Deer,game,"Musk was worth more than its weight in gold, and the animal is killed to take it."
+beaver,Beaver,game,The fur that drove the exploration of a continent.
+seals,Seals,game,Oil and fur from the ice edge; hunted alongside the whale fleets.
+swans,Swans,game,"A royal bird in much of Europe — hunting one was a privilege, not a right."
+passenger_pigeon,Passenger Pigeon,game,"Flocks that darkened the sky for days; shot out to the last bird by 1914."
+great_auk,Great Auk,game,"A flightless northern seabird, clubbed to extinction in 1852 — inside this game's own century."
+kangaroo,Kangaroo,game,"Meat and hide, and the staple game of a continent that had no herds to keep."
+emu,Emu,game,"Oil rendered from the fat, and meat; taken across the Australian interior."
+guanaco,Guanaco,game,"The wild camelid of Patagonia — the animal the llama was bred out of."
+vicuna,Vicuna,game,"The finest wool on Earth, worn by Inca royalty and taken from a wild animal."
+ostrich,Ostrich,game,"Feathers, and a trade so lucrative that within a generation the bird was farmed instead of hunted."
+sea_otter,Sea Otter,game,"The densest fur of any animal, and the entire reason Russia crossed to Alaska."
+tiger,Tiger,game,"Hunted for the skin and for the bounty; a colonial administration paid by the head."
+quagga,Quagga,game,"Half-striped and shot for hide and fodder; the last one died in Amsterdam in 1883."
+aurochs,Aurochs,game,"The wild ox every breed of cattle descends from; the last cow died in Poland in 1627.",,1627
+moa,Moa,game,"Nine species of giant flightless bird, hunted out within two centuries of people reaching New Zealand.",,1440
 
 # --- Fishery ----------------------------------------------------------------
 # `fish` is deliberately generic for now, and will be split into real species
@@ -85,56 +130,57 @@ bees,Bees,livestock,Honey and wax — and the pollination everything else quietl
 # in value and method to be worth naming from the start.
 fish,Fish,marine,The generic catch. To be split into species per water body.
 crawfish,Crawfish,marine,Freshwater only; rivers and bayous rather than open sea.
-lobster,Lobster,marine,A luxury catch, and a cold-water one.
+lobster,Lobster,marine,"A luxury catch, and a cold-water one."
 shrimp,Shrimp,marine,Shallow warm water and estuaries.
 crabs,Crabs,marine,Coastal and estuarine; taken in pots rather than nets.
-shellfish,Shellfish,marine,Oysters, mussels and clams — farmed as much as caught.
-whales,Whales,marine,Oil for lamps and machines, before petroleum took the trade.
-walruses,Walruses,marine,Arctic oil and ivory, taken alongside the whale fishery.
-stellers_sea_cow,Steller's Sea Cow,marine,"Hunted out of existence by 1768, thirty years before this game begins."
+shellfish,Shellfish,marine,"Oysters, mussels and clams — farmed as much as caught."
+whales,Whales,marine,"Oil for lamps and machines, before petroleum took the trade."
+walruses,Walruses,marine,"Arctic oil and ivory, taken alongside the whale fishery."
+eels,Eels,marine,"Fished in rivers and estuaries; a staple wherever they run."
+stellers_sea_cow,Steller's Sea Cow,marine,"Hunted out of existence by 1768, thirty years before this game begins.",,1768
 
 # --- Quarries ---------------------------------------------------------------
 # Bulk stone, worked from the surface. Quarry goods are heavy and cheap by
 # weight, which makes where they sit relative to a river or a railway matter
 # more than for anything else on this list.
 limestone,Limestone,stone,Building stone and the raw material of cement. Indiana's bedrock export.
-stone,Building Stone,stone,Ordinary dressed stone: walls, roads, foundations.
-marble,Marble,stone,The prestige stone, for monuments and public buildings.
-slate,Slate,stone,Roofing, and the writing surface of every schoolroom.
-granite,Granite,stone,Hard stone for docks, bridges and anything meant to outlast the century.
-gravel,Gravel,stone,Roadbed and concrete aggregate; wanted everywhere, prized nowhere.
-clay,Clay,stone,Brick, tile and pottery — the cheapest way to build a city.
+stone,Building Stone,stone,"Ordinary dressed stone: walls, roads, foundations."
+marble,Marble,stone,"The prestige stone, for monuments and public buildings."
+slate,Slate,stone,"Roofing, and the writing surface of every schoolroom."
+granite,Granite,stone,"Hard stone for docks, bridges and anything meant to outlast the century."
+gravel,Gravel,stone,"Roadbed and concrete aggregate; wanted everywhere, prized nowhere."
+clay,Clay,stone,"Brick, tile and pottery — the cheapest way to build a city."
 salt,Salt,mineral,Food preservation before refrigeration; taxed by every state that could.
 
 # --- Mines ------------------------------------------------------------------
 # Metals.
 iron,Iron Ore,metal,The metal the industrial age is built out of.
 copper,Copper,metal,Wire and sheathing; demand explodes with electrification.
-tin,Tin,metal,Bronze, solder and the tin can.
-lead,Lead,metal,Pipes, paint, shot and type.
+tin,Tin,metal,"Bronze, solder and the tin can."
+lead,Lead,metal,"Pipes, paint, shot and type."
 zinc,Zinc,metal,Galvanising and brass.
 nickel,Nickel,metal,Alloy steels and armour plate.
 gold,Gold,metal,Coinage and reserves — and the rushes that settle continents.
-silver,Silver,metal,Coinage and, later, photography.
+silver,Silver,metal,"Coinage and, later, photography."
 mercury,Mercury,metal,Refines gold and silver; also poisons whoever handles it.
 tungsten,Tungsten,metal,Filaments and armour-piercing cores; a strategic metal by 1914.
 chromium,Chromium,metal,Stainless steel and plating.
 manganese,Manganese,metal,Almost no steel is made without it.
 bauxite,Bauxite,metal,Aluminium ore — worthless until electricity makes smelting possible.
-uranium,Uranium,metal,A curiosity for a century, then the most strategic mineral on Earth.
+uranium,Uranium,metal,"A curiosity for a century, then the most strategic mineral on Earth."
 
 # Fuels.
-coal,Coal,fuel,Steam, coke and the whole first century of industry.
-oil,Crude Oil,fuel,Lamp oil first, then the fuel that replaces coal entirely.
+coal,Coal,fuel,"Steam, coke and the whole first century of industry."
+oil,Crude Oil,fuel,"Lamp oil first, then the fuel that replaces coal entirely."
 natural_gas,Natural Gas,fuel,Lighting and heat; needs pipelines to be worth anything.
-peat,Peat,fuel,The poor country's fuel, cut by hand from bog.
+peat,Peat,fuel,"The poor country's fuel, cut by hand from bog."
 
 # Industrial minerals.
-sulphur,Sulphur,mineral,Sulphuric acid, which industry consumes more of than any other chemical.
-saltpetre,Saltpetre,mineral,Gunpowder, and fertiliser before the Haber process.
+sulphur,Sulphur,mineral,"Sulphuric acid, which industry consumes more of than any other chemical."
+saltpetre,Saltpetre,mineral,"Gunpowder, and fertiliser before the Haber process."
 phosphates,Phosphates,mineral,Fertiliser; the reason crop yields stop being fixed by manure.
-potash,Potash,mineral,The third fertiliser element, and a glass and soap feedstock.
-graphite,Graphite,mineral,Crucibles and pencils; later, moderators.
-asbestos,Asbestos,mineral,Fireproofing, used enthusiastically and for far too long.
-diamonds,Diamonds,mineral,Gemstones, and the industrial abrasive that cuts everything else.
-gemstones,Gemstones,mineral,Ruby, sapphire and emerald — high value, tiny volume.
+potash,Potash,mineral,"The third fertiliser element, and a glass and soap feedstock."
+graphite,Graphite,mineral,"Crucibles and pencils; later, moderators."
+asbestos,Asbestos,mineral,"Fireproofing, used enthusiastically and for far too long."
+diamonds,Diamonds,mineral,"Gemstones, and the industrial abrasive that cuts everything else."
+gemstones,Gemstones,mineral,"Ruby, sapphire and emerald — high value, tiny volume."

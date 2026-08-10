@@ -389,31 +389,36 @@ impl GameSession {
         // the long tail of gravel is not.
         deposits.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
 
-        let (pools, land_used, marine_used, standing) = match self.holding_at(id) {
-            Some((state, holding)) => {
-                let pools = self.pools(state, holding.owner);
-                let standing = moc_core::Building::ALL
-                    .into_iter()
-                    .map(|building| {
-                        let count = self
-                            .state
+        let (pools, land_used, marine_used, wilderness_used, over_hunting, standing) =
+            match self.holding_at(id) {
+                Some((state, holding)) => {
+                    let pools = self.pools(state, holding.owner);
+                    let standing = moc_core::Building::ALL
+                        .into_iter()
+                        .map(|building| {
+                            let count = self
+                                .state
+                                .industry
+                                .get(holding, building)
+                                .map_or(0, moc_core::Industry::total);
+                            (building, count)
+                        })
+                        .collect();
+                    (
+                        pools,
+                        self.state.industry.used(holding, moc_core::Building::Field),
+                        self.state
                             .industry
-                            .get(holding, building)
-                            .map_or(0, moc_core::Industry::total);
-                        (building, count)
-                    })
-                    .collect();
-                (
-                    pools,
-                    self.state.industry.used(holding, moc_core::Building::Field),
-                    self.state
-                        .industry
-                        .used(holding, moc_core::Building::Fishery),
-                    standing,
-                )
-            }
-            None => (moc_core::Pools::default(), 0, 0, Vec::new()),
-        };
+                            .used(holding, moc_core::Building::Fishery),
+                        self.state
+                            .industry
+                            .used(holding, moc_core::Building::HuntingPost),
+                        self.state.industry.over_hunting(holding, pools),
+                        standing,
+                    )
+                }
+                None => (moc_core::Pools::default(), 0, 0, 0, 0, Vec::new()),
+            };
 
         let treasury = self
             .holding_at(id)
@@ -424,16 +429,40 @@ impl GameSession {
             .map(|building| (building, self.catalogue.cost(building)))
             .collect();
 
+        // A building whose technology nobody here has invented is not offered
+        // at all: it belongs in the tech tree, where it can be researched
+        // towards, and not in a list of things to buy. A country with no
+        // government of its own — an unclaimed province — is treated as having
+        // nothing, which is the same answer for a different reason.
+        let researched = self
+            .holding_at(id)
+            .and_then(|(_, holding)| self.state.country(holding.owner));
+        let available = moc_core::Building::ALL
+            .into_iter()
+            .filter(|&building| match self.catalogue.requires(building) {
+                None => true,
+                Some(key) => self
+                    .tech
+                    .by_key(key)
+                    .zip(researched)
+                    .is_some_and(|(tech, country)| country.has(tech)),
+            })
+            .collect();
+
         IndustrySummary {
             pools,
             treasury,
             prices,
+            available,
             land_used,
             marine_used,
+            wilderness_used,
+            over_hunting,
             deposits,
             standing,
             crops: farming.map_or(0, |f| f.crops.len()),
             pastures: farming.map_or(0, |f| f.pastures.len()),
+            game: farming.map_or(0, |f| f.game.len()),
             climate: farming.map(|f| f.climate.clone()).unwrap_or_default(),
         }
     }
@@ -513,6 +542,7 @@ impl GameSession {
             }
             pools.productive_land += provinces.resources.land(province);
             pools.marine_space += provinces.resources.marine_space(province);
+            pools.wilderness += provinces.resources.wilderness(province);
         }
         pools
     }
@@ -887,6 +917,12 @@ pub struct IndustrySummary {
     pub land_used: u32,
     /// Fisheries standing, of the marine pool.
     pub marine_used: u32,
+    /// Hunting posts standing, of the wilderness pool.
+    pub wilderness_used: u32,
+    /// Hunting posts standing beyond what the land will bear. Zero while the
+    /// hunting is sustainable; above zero the game here is being taken faster
+    /// than it breeds.
+    pub over_hunting: u32,
     /// What the province has under it, largest first.
     pub deposits: Vec<(String, u8)>,
     /// How many of each kind are standing in this holding.
@@ -895,9 +931,14 @@ pub struct IndustrySummary {
     pub treasury: moc_core::Money,
     /// Price of one of each building, in catalogue order.
     pub prices: Vec<(moc_core::Building, moc_core::Money)>,
+    /// The buildings this holding's owner has the technology for. Anything
+    /// missing here is not shown: it is a research goal, not a purchase.
+    pub available: Vec<moc_core::Building>,
     /// How many distinct crops and herds the state permits.
     pub crops: usize,
     pub pastures: usize,
+    /// How many wild species are in range to hunt.
+    pub game: usize,
     /// Köppen classes covering the state.
     pub climate: String,
 }
@@ -1248,6 +1289,7 @@ mod tests {
         let pools = moc_core::Pools {
             productive_land: 10,
             marine_space: 0,
+            wilderness: 0,
         };
         // Straight through the ledger, since the fixture map grants no pools.
         session
@@ -1283,6 +1325,7 @@ mod tests {
         let pools = moc_core::Pools {
             productive_land: 10,
             marine_space: 0,
+            wilderness: 0,
         };
         // The affordability rule itself, independent of any session: exactly
         // enough buys, a penny short does not.

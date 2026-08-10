@@ -13,10 +13,11 @@
 //! smaller.
 //!
 //! ```text
-//! climate_crops.csv    30 climates × what grows and grazes  (authored)
-//! species_range.csv    species tied to a continent          (authored)
+//! climate_crops.csv    30 climates × what grows, grazes and runs wild
+//!                                                           (authored)
+//! species_range.csv    species tied to a continent or a country (authored)
 //!         ↓  generate-resources
-//! state_crops.csv      3,782 states × what they can farm    (generated)
+//! state_crops.csv      3,782 states × what they can farm and hunt (generated)
 //! ```
 //!
 //! `state_crops.csv` is meant to be edited. It is the file the game reads, so
@@ -49,12 +50,61 @@ const GRID_STEP: f64 = 0.5;
 /// in it.
 const CLIMATE_SHARE_THRESHOLD: f64 = 0.10;
 
+/// Square kilometres of wilderness per unit of the hunting pool.
+///
+/// Five times the acreage a field unit asks for, because that is the honest
+/// ratio: a hunting range feeds a fraction of what the same ground would feed
+/// under the plough. Hunting posts are meant to be few, and this is what makes
+/// them so.
+const KM2_PER_WILD_UNIT: f64 = 5_000.0;
+
 /// One climate's rules.
 struct ClimateRule {
     name: String,
     arable: f64,
+    /// Fraction of the ground that is wilderness worth hunting. Not one minus
+    /// `arable`: an ice cap is neither farmed nor hunted, and taiga is nearly
+    /// all wilderness and full of game.
+    wild: f64,
     crops: Vec<String>,
     pastures: Vec<String>,
+    game: Vec<String>,
+}
+
+/// Where one species is allowed to appear.
+///
+/// Both halves are optional and both are ANDed. Continents answer the common
+/// case — llamas are American, yaks are Asian. Countries answer the endemic
+/// one, where a continent is far too coarse: the dodo was on Mauritius and
+/// nowhere else on Earth, and "Africa" would hand it to the Congo.
+#[derive(Default)]
+struct SpeciesRange {
+    continents: HashSet<Continent>,
+    countries: HashSet<String>,
+    /// Whether the state has to reach the sea. Seals haul out on beaches and
+    /// the great auk bred on offshore rocks; neither has any business in
+    /// Slovenia, which shares its climate with half the coast of Europe.
+    coastal: bool,
+}
+
+impl SpeciesRange {
+    fn allows(&self, continent: Option<Continent>, country: Option<&str>, coastal: bool) -> bool {
+        let by_continent =
+            self.continents.is_empty() || continent.is_some_and(|c| self.continents.contains(&c));
+        let by_country = self.countries.is_empty()
+            || country.is_some_and(|tag| self.countries.contains(&tag.to_uppercase()));
+        by_continent && by_country && (!self.coastal || coastal)
+    }
+
+    /// Whether this species belongs to one country and nothing else — no
+    /// continent, no shoreline, just an island.
+    ///
+    /// These are the only rows allowed to ignore the climate table. No climate
+    /// rule lists the dodo, because no climate is Mauritius; every other row
+    /// here narrows what a climate already offered rather than adding to it.
+    fn is_endemic(&self) -> bool {
+        !self.countries.is_empty() && self.continents.is_empty() && !self.coastal
+    }
 }
 
 struct Options {
@@ -106,6 +156,10 @@ fn main() -> Result<()> {
         .context("loading the province raster")?;
 
     let province_climate = classify_provinces(&hierarchy, &raster, &grid);
+    // Coastal access is wanted twice — once for the marine pool and once for
+    // the shore animals — and the raster sweep that finds it is the most
+    // expensive thing in this tool, so it happens once.
+    let coast = coastal_pixels(&hierarchy, &raster);
     write_state_crops(
         &map.join("state_crops.csv"),
         &hierarchy,
@@ -113,6 +167,8 @@ fn main() -> Result<()> {
         &province_climate,
         &rules,
         &ranges,
+        &catalogue,
+        &coast,
     )?;
 
     let named = read_named_deposits(&economy.join("named_deposits.csv"), &hierarchy, &catalogue)?;
@@ -130,6 +186,7 @@ fn main() -> Result<()> {
         &raster,
         &province_climate,
         &rules,
+        &coast,
     )?;
     Ok(())
 }
@@ -339,21 +396,13 @@ fn write_province_deposits(
 /// Marine space is counted from coastal pixels rather than handed out flat,
 /// because a province facing the sea along its whole length can support far
 /// more fishing than one touching it at a corner.
-fn write_province_resources(
-    path: &Path,
-    hierarchy: &Hierarchy,
-    raster: &ProvinceRaster,
-    province_climate: &[Option<String>],
-    rules: &HashMap<String, ClimateRule>,
-) -> Result<()> {
-    const EQUATORIAL_KM_PER_DEGREE: f64 = 111.32;
-    /// Square kilometres of arable land per unit of pool. A thousand puts an
-    /// ordinary European state in the tens of slots and keeps a Siberian one
-    /// modest despite its size, because almost none of it is arable.
-    const KM2_PER_LAND_UNIT: f64 = 1_000.0;
-    /// Kilometres of coast per unit of marine space.
-    const KM_PER_MARINE_UNIT: f64 = 100.0;
-
+/// How many pixels of each province's edge face open water.
+///
+/// The raster paints land only, so a province pixel next to a no-province pixel
+/// is on the coast and no coastline data is needed to know it. Counting the
+/// pixels rather than the provinces is what separates a country facing the sea
+/// along its whole length from one touching it at a corner.
+fn coastal_pixels(hierarchy: &Hierarchy, raster: &ProvinceRaster) -> Vec<u32> {
     let width = raster.width() as usize;
     let height = raster.height() as usize;
     let ids = raster.ids();
@@ -379,11 +428,30 @@ fn write_province_resources(
             }
         }
     }
+    coast
+}
+
+fn write_province_resources(
+    path: &Path,
+    hierarchy: &Hierarchy,
+    raster: &ProvinceRaster,
+    province_climate: &[Option<String>],
+    rules: &HashMap<String, ClimateRule>,
+    coast: &[u32],
+) -> Result<()> {
+    const EQUATORIAL_KM_PER_DEGREE: f64 = 111.32;
+    /// Square kilometres of arable land per unit of pool. A thousand puts an
+    /// ordinary European state in the tens of slots and keeps a Siberian one
+    /// modest despite its size, because almost none of it is arable.
+    const KM2_PER_LAND_UNIT: f64 = 1_000.0;
+    /// Kilometres of coast per unit of marine space.
+    const KM_PER_MARINE_UNIT: f64 = 100.0;
 
     let degrees_per_pixel = 360.0 / f64::from(raster.width());
     let mut writer = csv::Writer::from_path(path)?;
-    writer.write_record(["hex", "land", "coast_km", "marine"])?;
+    writer.write_record(["hex", "land", "coast_km", "marine", "wilderness"])?;
     let (mut coastal, mut total_km, mut total_land) = (0usize, 0.0f64, 0u64);
+    let mut total_wild = 0u64;
 
     for province in hierarchy.provinces() {
         let latitude = raster
@@ -394,12 +462,17 @@ fn write_province_resources(
 
         // Arable share comes from the province's own climate, so a desert
         // province of an otherwise green state contributes almost nothing.
-        let arable = province_climate[province.id.index()]
+        let rule = province_climate[province.id.index()]
             .as_deref()
-            .and_then(|class| rules.get(class))
-            .map(|rule| rule.arable)
-            .unwrap_or(0.0);
-        let land = (province_area(raster, province.id) * arable / KM2_PER_LAND_UNIT).round() as u32;
+            .and_then(|class| rules.get(class));
+        let arable = rule.map(|rule| rule.arable).unwrap_or(0.0);
+        let area = province_area(raster, province.id);
+        let land = (area * arable / KM2_PER_LAND_UNIT).round() as u32;
+        // Wilderness is the same sum against a coarser divisor. It is not the
+        // leftover of the arable share: taiga is both unploughable and thick
+        // with game, and an ice cap is neither. The climate table says which.
+        let wilderness =
+            (area * rule.map(|rule| rule.wild).unwrap_or(0.0) / KM2_PER_WILD_UNIT).round() as u32;
 
         let coast_km = f64::from(coast[province.id.index()]) * km_per_pixel;
         // Any coast at all supports a fishery. Rounding alone would give a
@@ -416,17 +489,20 @@ fn write_province_resources(
             total_km += coast_km;
         }
         total_land += u64::from(land);
+        total_wild += u64::from(wilderness);
 
         writer.write_record([
             province.color.to_hex(),
             land.to_string(),
             format!("{coast_km:.0}"),
             marine.to_string(),
+            wilderness.to_string(),
         ])?;
     }
     writer.flush()?;
     log::info!(
-        "wrote {}: {total_land} land units, {coastal} coastal provinces, {:.0} km of coastline",
+        "wrote {}: {total_land} land units, {total_wild} wilderness units, \
+         {coastal} coastal provinces, {:.0} km of coastline",
         path.display(),
         total_km
     );
@@ -479,20 +555,36 @@ fn read_climate_rules(
         };
         let crops = check(3, "crop")?;
         let pastures = check(4, "pasture")?;
+        let wild: f64 = field(&record, 5).parse().with_context(|| {
+            format!(
+                "{} line {line}: `{}` is not a number",
+                path.display(),
+                field(&record, 5)
+            )
+        })?;
+        if !(0.0..=1.0).contains(&wild) {
+            bail!(
+                "{} line {line}: wild {wild} is outside 0.0 to 1.0",
+                path.display()
+            );
+        }
+        let game = check(6, "game")?;
 
         rules.insert(
             climate.to_owned(),
             ClimateRule {
                 name: field(&record, 1).to_owned(),
                 arable,
+                wild,
                 crops,
                 pastures,
+                game,
             },
         );
     }
     let barren: Vec<&str> = rules
         .values()
-        .filter(|rule| rule.crops.is_empty() && rule.pastures.is_empty())
+        .filter(|rule| rule.crops.is_empty() && rule.pastures.is_empty() && rule.game.is_empty())
         .map(|rule| rule.name.as_str())
         .collect();
     log::info!(
@@ -508,13 +600,13 @@ fn read_climate_rules(
     Ok(rules)
 }
 
-/// Reads the continent restrictions.
+/// Reads the continent and country restrictions.
 fn read_species_range(
     path: &Path,
     catalogue: &moc_core::Catalogue,
-) -> Result<HashMap<String, HashSet<Continent>>> {
+) -> Result<HashMap<String, SpeciesRange>> {
     let mut reader = csv_reader(path)?;
-    let mut ranges: HashMap<String, HashSet<Continent>> = HashMap::new();
+    let mut ranges: HashMap<String, SpeciesRange> = HashMap::new();
 
     for (index, record) in reader.records().enumerate() {
         let line = index + 2;
@@ -526,21 +618,38 @@ fn read_species_range(
         if catalogue.by_key(good).is_none() {
             bail!("{} line {line}: `{good}` is not a good", path.display());
         }
-        let mut continents = HashSet::new();
+        let mut range = SpeciesRange::default();
         for key in field(&record, 1).split_whitespace() {
             let continent = Continent::from_key(key).with_context(|| {
                 format!("{} line {line}: `{key}` is not a continent", path.display())
             })?;
-            continents.insert(continent);
+            range.continents.insert(continent);
         }
-        if continents.is_empty() {
+        for tag in field(&record, 2).split_whitespace() {
+            if tag.len() != 3 {
+                bail!(
+                    "{} line {line}: `{tag}` is not a three-letter country tag",
+                    path.display()
+                );
+            }
+            range.countries.insert(tag.to_uppercase());
+        }
+        range.coastal = match field(&record, 3) {
+            "" | "no" => false,
+            "yes" => true,
+            other => bail!(
+                "{} line {line}: coastal is `{other}`, which is neither yes nor no",
+                path.display()
+            ),
+        };
+        if range.continents.is_empty() && range.countries.is_empty() && !range.coastal {
             bail!(
-                "{} line {line}: `{good}` lists no continents, so it could never \
+                "{} line {line}: `{good}` is restricted to nowhere, so it could never \
                  appear anywhere; remove the row instead",
                 path.display()
             );
         }
-        ranges.insert(good.to_owned(), continents);
+        ranges.insert(good.to_owned(), range);
     }
     log::info!("read {} range restrictions", ranges.len());
     Ok(ranges)
@@ -635,29 +744,35 @@ fn classify_provinces(
 }
 
 /// Writes the per-state table: what each state can farm, and its arable share.
+#[allow(clippy::too_many_arguments)]
 fn write_state_crops(
     path: &Path,
     hierarchy: &Hierarchy,
     raster: &ProvinceRaster,
     province_climate: &[Option<String>],
     rules: &HashMap<String, ClimateRule>,
-    ranges: &HashMap<String, HashSet<Continent>>,
+    ranges: &HashMap<String, SpeciesRange>,
+    catalogue: &moc_core::Catalogue,
+    coast: &[u32],
 ) -> Result<()> {
     let mut writer = csv::Writer::from_path(path)?;
-    writer.write_record(["state", "climate", "arable", "crops", "pastures"])?;
+    writer.write_record(["state", "climate", "arable", "crops", "pastures", "game"])?;
 
     let mut unknown_climates: BTreeSet<String> = BTreeSet::new();
     let (mut with_crops, mut barren) = (0usize, 0usize);
+    let mut with_game = 0usize;
 
     for state in hierarchy.states() {
         let provinces = hierarchy.provinces_of_state(state.id);
         let continent = provinces
             .first()
             .and_then(|&id| hierarchy.continent_of_province(id));
+        let country = state.country.as_deref();
 
         let (mut arable_area, mut total_area) = (0.0f64, 0.0f64);
         let mut crops: BTreeSet<&str> = BTreeSet::new();
         let mut pastures: BTreeSet<&str> = BTreeSet::new();
+        let mut game: BTreeSet<&str> = BTreeSet::new();
         let mut climates: BTreeSet<&str> = BTreeSet::new();
 
         // First pass: how much of the state each climate actually covers.
@@ -681,8 +796,13 @@ fn write_state_crops(
         // Second pass: only climates covering a real share of the state get to
         // say what it farms. A state with one climate always qualifies, however
         // small it is, since that climate is the whole of it.
+        // A state reaches the sea if any one of its provinces does — the same
+        // rule the marine pool uses, and for the same reason.
+        let coastal_state = provinces
+            .iter()
+            .any(|&province| coast[province.index()] > 0);
         let allowed = |good: &str| match ranges.get(good) {
-            Some(allowed) => continent.is_some_and(|c| allowed.contains(&c)),
+            Some(range) => range.allows(continent, country, coastal_state),
             None => true,
         };
         for (class, area) in &area_by_climate {
@@ -705,6 +825,27 @@ fn write_state_crops(
                     .map(String::as_str)
                     .filter(|g| allowed(g)),
             );
+            game.extend(rule.game.iter().map(String::as_str).filter(|g| allowed(g)));
+        }
+
+        // The endemics never come from a climate rule — no climate can say
+        // "Mauritius" — so they are added here, to the one country that had
+        // them, whatever the weather there is. Whether the year they were lost
+        // in has already passed is the game's question at load time, not this
+        // file's: it is why `goods.csv` carries the years and this does not.
+        for (key, range) in ranges {
+            if !range.is_endemic() || !range.allows(continent, country, coastal_state) {
+                continue;
+            }
+            let Some(good) = catalogue.by_key(key) else {
+                continue;
+            };
+            if good.yield_from(moc_core::Building::Pasture).is_some() {
+                pastures.insert(key.as_str());
+            }
+            if good.yield_from(moc_core::Building::HuntingPost).is_some() {
+                game.insert(key.as_str());
+            }
         }
 
         let arable = if total_area > 0.0 {
@@ -717,6 +858,9 @@ fn write_state_crops(
         } else {
             with_crops += 1;
         }
+        if !game.is_empty() {
+            with_game += 1;
+        }
 
         writer.write_record([
             state.key.clone(),
@@ -724,6 +868,7 @@ fn write_state_crops(
             format!("{arable:.3}"),
             crops.into_iter().collect::<Vec<_>>().join(" "),
             pastures.into_iter().collect::<Vec<_>>().join(" "),
+            game.into_iter().collect::<Vec<_>>().join(" "),
         ])?;
     }
     writer.flush()?;
@@ -735,7 +880,8 @@ fn write_state_crops(
         );
     }
     log::info!(
-        "wrote {}: {with_crops} states can farm something, {barren} cannot",
+        "wrote {}: {with_crops} states can farm something, {barren} cannot, \
+         {with_game} have game worth hunting",
         path.display()
     );
     Ok(())

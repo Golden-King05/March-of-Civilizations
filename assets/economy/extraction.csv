@@ -22,6 +22,11 @@
 #   good      key from `goods.csv`.
 #   building  field | pasture | fishery | surface_mine | mineshaft | drill |
 #             quarry
+#   requires  key from `technologies.csv`, or blank. Gates this one *method*
+#             rather than the good: a country with no petroleum drilling can
+#             still quarry salt and mine it, and simply cannot pump brine.
+#             A building's own technology is in `buildings.csv`; this is for
+#             the cases where the building exists and one use of it does not.
 #   yield     output relative to the same good's best method, 0.0 to 1.0. A
 #             good's best method is 1.0 by definition; anything lower says this
 #             way of reaching it is real but worse. Coal is the clearest case:
@@ -33,7 +38,7 @@
 # surface and worth mining underground, but no amount of drilling will bring it
 # up, so iron simply has no drill row.
 
-good,building,yield
+good,building,yield,requires
 
 # --- Fields -----------------------------------------------------------------
 # Every crop is grown one way, so these are all 1.0. Climate decides what will
@@ -56,6 +61,11 @@ pumpkin,field,1.0
 watermelon,field,1.0
 bitter_melon,field,1.0
 cassava,field,1.0
+# Wild Hevea is tapped with a knife and needs nothing. What made rubber an
+# industry rather than a curiosity is vulcanisation, in 1844 — before that the
+# stuff went sticky in summer and brittle in winter.
+rubber,field,1.0,vulcanised_rubber
+palm_oil,field,1.0
 coconuts,field,1.0
 agave,field,1.0
 cotton,field,1.0
@@ -89,6 +99,17 @@ chickens,pasture,1.0
 turkeys,pasture,1.0
 silkworms,pasture,1.0
 bees,pasture,1.0
+ducks,pasture,1.0
+geese,pasture,1.0
+elephants,pasture,1.0
+# Penned as easily as a chicken and a great deal more meat, which is exactly why
+# it did not last a century after people arrived.
+dodo,pasture,1.0
+# The clearest case in the game of a species crossing from one column to the
+# other. Ostrich feathers were taken from wild birds until the 1860s, when the
+# trade got large enough that people started keeping them instead — and a kept
+# bird plucked twice a year beats a dead one every time.
+ostrich,pasture,1.0
 
 # --- Fishery ----------------------------------------------------------------
 # What a fishery may actually be set to is decided by the water it reaches:
@@ -102,7 +123,39 @@ crabs,fishery,1.0
 shellfish,fishery,1.0
 whales,fishery,1.0
 walruses,fishery,1.0
+eels,fishery,1.0
 stellers_sea_cow,fishery,1.0
+
+# --- Hunting posts -----------------------------------------------------------
+# Taken from the wild. A few of these can also be herded, and where both are
+# possible the pasture is better: a farmed animal is bred for the purpose and
+# does not have to be found first.
+deer,hunting_post,1.0
+elk,hunting_post,1.0
+wild_boar,hunting_post,1.0
+bison_game,hunting_post,1.0
+capybara,hunting_post,1.0
+musk_deer,hunting_post,1.0
+beaver,hunting_post,1.0
+seals,hunting_post,1.0
+swans,hunting_post,1.0
+passenger_pigeon,hunting_post,1.0
+great_auk,hunting_post,1.0
+kangaroo,hunting_post,1.0
+emu,hunting_post,1.0
+guanaco,hunting_post,1.0
+vicuna,hunting_post,1.0
+sea_otter,hunting_post,1.0
+tiger,hunting_post,1.0
+quagga,hunting_post,1.0
+aurochs,hunting_post,1.0
+moa,hunting_post,1.0
+# Wild elephants are taken by hunting; a kept herd is a pasture. Hunting is the
+# worse of the two, which is the general rule for anything that can be both.
+elephants,hunting_post,0.6
+ostrich,hunting_post,0.6
+ducks,hunting_post,0.5
+geese,hunting_post,0.5
 
 # --- Quarries ---------------------------------------------------------------
 # Stone is worked from the surface by definition; a quarry that goes underground
@@ -119,7 +172,7 @@ clay,quarry,1.0
 # of them.
 salt,quarry,0.6
 salt,mineshaft,1.0
-salt,drill,0.5
+salt,drill,0.5,petroleum_drilling
 
 # --- Mines ------------------------------------------------------------------
 # Metals. Most ores were first worked at whatever outcrop gave them away and
@@ -150,8 +203,11 @@ silver,surface_mine,0.3
 silver,mineshaft,1.0
 # Bauxite is a surface laterite. There is no bauxite shaft anywhere.
 bauxite,surface_mine,1.0
-uranium,surface_mine,0.6
-uranium,mineshaft,1.0
+# Nobody mines uranium for anything until there is something to do with it. It
+# was a glass colourant and a curiosity for a century, and a strategic mineral
+# the moment fission was understood.
+uranium,surface_mine,0.6,nuclear_fission
+uranium,mineshaft,1.0,nuclear_fission
 
 # Fuels.
 # The user's own example, and it holds: coal is a shaft resource that is
@@ -160,8 +216,8 @@ coal,surface_mine,0.35
 coal,mineshaft,1.0
 # Oil and gas can only be drilled. Seeps were skimmed by hand for centuries,
 # but that is not an industry.
-oil,drill,1.0
-natural_gas,drill,1.0
+oil,drill,1.0,petroleum_drilling
+natural_gas,drill,1.0,petroleum_drilling
 # Peat is cut from the top of a bog and nothing else.
 peat,surface_mine,1.0
 
@@ -169,13 +225,13 @@ peat,surface_mine,1.0
 # Sulphur is dug from volcanic deposits and melted out of buried domes with
 # superheated water, which is a well rather than a mine.
 sulphur,surface_mine,0.7
-sulphur,drill,1.0
+sulphur,drill,1.0,petroleum_drilling
 # Nitrate beds and guano are surface deposits, scraped rather than dug.
 saltpetre,surface_mine,1.0
 phosphates,surface_mine,1.0
 phosphates,mineshaft,0.7
 potash,mineshaft,1.0
-potash,drill,0.6
+potash,drill,0.6,petroleum_drilling
 graphite,surface_mine,0.5
 graphite,mineshaft,1.0
 asbestos,surface_mine,1.0

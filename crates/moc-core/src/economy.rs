@@ -3,8 +3,9 @@
 //! Two files, both in `assets/economy`:
 //!
 //! ```text
-//! goods.csv       key,name,category,description
-//! extraction.csv  good,building,yield
+//! goods.csv       key,name,category,description,from_year,until_year
+//! extraction.csv  good,building,yield,requires
+//! buildings.csv   building,cost,upkeep,requires
 //! ```
 //!
 //! Extraction is the bottom of the economy: everything here comes out of the
@@ -20,6 +21,12 @@
 //! all. [`Building::draws_on`] is where that split is written down, and it is
 //! what decides whether a building can be specialised to a good freely or only
 //! where the map says so.
+//!
+//! Two things narrow that further, and both are optional columns. A `requires`
+//! technology means a building or a method does not exist until someone has
+//! invented it — nobody drills for oil in 1836, and the drill should not be
+//! offered. A good's year window means the thing itself is not in the world:
+//! the dodo is not waiting on research, it is simply gone.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -62,6 +69,11 @@ pub enum Resource {
     /// A deposit of one specific good. There is no shared mining pool: a
     /// province either holds iron or it does not.
     Deposit,
+    /// Wild country, held per state like farmland. Hunting takes far less
+    /// ground than farming for the same output, but it takes *wilderness* —
+    /// and clearing land for fields is what takes it away, which is why it is
+    /// a separate pool rather than a share of the arable one.
+    Wilderness,
 }
 
 /// A generic extraction building, before it is specialised to a good.
@@ -79,6 +91,10 @@ pub enum Building {
     /// Bulk stone, worked from the surface. A quarry that follows stone
     /// underground has become a mine.
     Quarry,
+    /// Takes what is already there rather than raising it. Cheap, needs no
+    /// improved land, and — unlike every other building here — can exhaust
+    /// what it lives on.
+    HuntingPost,
 }
 
 impl Building {
@@ -91,6 +107,7 @@ impl Building {
             Building::Mineshaft => "mineshaft",
             Building::Drill => "drill",
             Building::Quarry => "quarry",
+            Building::HuntingPost => "hunting_post",
         }
     }
 
@@ -103,6 +120,7 @@ impl Building {
             Building::Mineshaft => "Mineshaft",
             Building::Drill => "Drill",
             Building::Quarry => "Quarry",
+            Building::HuntingPost => "Hunting Post",
         }
     }
 
@@ -115,6 +133,7 @@ impl Building {
             "mineshaft" => Building::Mineshaft,
             "drill" => Building::Drill,
             "quarry" => Building::Quarry,
+            "hunting_post" => Building::HuntingPost,
             _ => return None,
         })
     }
@@ -128,6 +147,7 @@ impl Building {
         match self {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
+            Building::HuntingPost => Resource::Wilderness,
             Building::SurfaceMine | Building::Mineshaft | Building::Drill | Building::Quarry => {
                 Resource::Deposit
             }
@@ -135,7 +155,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 7] = [
+    pub const ALL: [Building; 8] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -143,6 +163,7 @@ impl Building {
         Building::Mineshaft,
         Building::Drill,
         Building::Quarry,
+        Building::HuntingPost,
     ];
 }
 
@@ -154,11 +175,31 @@ pub struct Good {
     pub name: String,
     pub category: String,
     pub description: String,
+    /// First year this good exists in the world at all, or `None` for one that
+    /// has always been there.
+    pub from_year: Option<i32>,
+    /// Last year this good exists in the world at all, or `None` for one that
+    /// still does.
+    ///
+    /// This is for species the world lost *before* anyone could play them out:
+    /// the moa was gone by about 1440 and the dodo by 1662, so a start date in
+    /// 1836 must not offer either, while a start date in 1400 should. It is
+    /// deliberately *not* set for a species whose extinction falls inside the
+    /// playable era — the great auk in 1852, the passenger pigeon in 1914 —
+    /// because those are exactly the ones the hunting post is meant to be able
+    /// to cause, or to prevent.
+    pub until_year: Option<i32>,
     /// Every way this good can be extracted, and how well each one does.
     pub methods: Vec<Method>,
 }
 
 impl Good {
+    /// Whether this good is in the world in the given year.
+    pub fn exists_in(&self, year: i32) -> bool {
+        self.from_year.is_none_or(|first| year >= first)
+            && self.until_year.is_none_or(|last| year <= last)
+    }
+
     /// The yield this building gets, or `None` if it cannot extract this good.
     pub fn yield_from(&self, building: Building) -> Option<f32> {
         self.methods
@@ -176,11 +217,17 @@ impl Good {
 }
 
 /// One way of extracting one good.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Method {
     pub building: Building,
     /// Output relative to this good's best method, which is 1.0 by definition.
     pub yield_fraction: f32,
+    /// Key of the technology this method waits on, if any.
+    ///
+    /// Held as a key rather than a resolved id because the catalogue is loaded
+    /// without the tech tree and has no way to look one up. Whoever asks the
+    /// question has both.
+    pub requires: Option<String>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -214,6 +261,8 @@ pub struct Catalogue {
     by_key: HashMap<String, GoodId>,
     /// What each building costs to put up, and to keep running for a year.
     costs: HashMap<Building, (crate::money::Money, crate::money::Money)>,
+    /// Technology each building waits on, for those that wait on one.
+    requires: HashMap<Building, String>,
 }
 
 impl Catalogue {
@@ -246,6 +295,12 @@ impl Catalogue {
         self.goods
             .iter()
             .filter(move |good| good.yield_from(building).is_some())
+    }
+
+    /// The technology a building waits on, if any. A country without it cannot
+    /// build one and is not shown one.
+    pub fn requires(&self, building: Building) -> Option<&str> {
+        self.requires.get(&building).map(String::as_str)
     }
 
     /// What one of this building costs to put up.
@@ -310,6 +365,10 @@ impl Catalogue {
             };
             self.costs
                 .insert(building, (money(1, "cost")?, money(2, "upkeep")?));
+            let requires = field(&record, 3);
+            if !requires.is_empty() {
+                self.requires.insert(building, requires.to_owned());
+            }
         }
 
         // A building with no price would be free, which is worse than an error:
@@ -335,7 +394,9 @@ impl Catalogue {
             by_key.insert(good.key.clone(), good.id);
         }
 
-        for (line, good_key, building, yield_fraction) in read_extraction(extraction_path)? {
+        for (line, good_key, building, yield_fraction, requires) in
+            read_extraction(extraction_path)?
+        {
             let Some(&id) = by_key.get(&good_key) else {
                 return Err(EconomyError::Malformed {
                     path: extraction_path.to_owned(),
@@ -357,6 +418,7 @@ impl Catalogue {
             methods.push(Method {
                 building,
                 yield_fraction,
+                requires,
             });
         }
 
@@ -365,6 +427,7 @@ impl Catalogue {
             goods,
             by_key,
             costs: HashMap::new(),
+            requires: HashMap::new(),
         })
     }
 }
@@ -444,20 +507,44 @@ fn read_goods(path: &Path) -> Result<Vec<Good>> {
                 problem: format!("`{key}` is already defined on line {first}"),
             });
         }
+        let year = |column: usize| -> Result<Option<i32>> {
+            let raw = field(&record, column);
+            if raw.is_empty() {
+                return Ok(None);
+            }
+            raw.parse().map(Some).map_err(|_| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{raw}` is not a year"),
+            })
+        };
+        let (from_year, until_year) = (year(4)?, year(5)?);
+        if let (Some(first), Some(last)) = (from_year, until_year)
+            && last < first
+        {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{key}` ends in {last}, before it starts in {first}"),
+            });
+        }
         goods.push(Good {
             id: GoodId(goods.len() as u16),
             key,
             name: field(&record, 1).to_owned(),
             category: field(&record, 2).to_owned(),
             description: field(&record, 3).to_owned(),
+            from_year,
+            until_year,
             methods: Vec::new(),
         });
     }
     Ok(goods)
 }
 
-/// Reads the extraction rows as `(line, good, building, yield)`.
-fn read_extraction(path: &Path) -> Result<Vec<(u64, String, Building, f32)>> {
+/// Reads the extraction rows as `(line, good, building, yield, requires)`.
+#[allow(clippy::type_complexity)]
+fn read_extraction(path: &Path) -> Result<Vec<(u64, String, Building, f32, Option<String>)>> {
     let mut reader = csv_reader(path)?;
     let mut rows = Vec::new();
 
@@ -493,7 +580,9 @@ fn read_extraction(path: &Path) -> Result<Vec<(u64, String, Building, f32)>> {
                 ),
             });
         }
-        rows.push((line, good, building, yield_fraction));
+        let requires = field(&record, 3);
+        let requires = (!requires.is_empty()).then(|| requires.to_owned());
+        rows.push((line, good, building, yield_fraction, requires));
     }
     Ok(rows)
 }

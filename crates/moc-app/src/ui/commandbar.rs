@@ -39,7 +39,7 @@ const CIRCLE_DIAMETER: f32 = 76.0;
 const BUTTON_WIDTH: f32 = 132.0;
 /// Heights of the panels that open along the bottom. The floating row is
 /// lifted clear of whichever is showing.
-const BUILDING_PANEL_HEIGHT: f32 = 210.0;
+const BUILDING_PANEL_HEIGHT: f32 = 250.0;
 const PLACEHOLDER_PANEL_HEIGHT: f32 = 120.0;
 const BUTTON_HEIGHT: f32 = 38.0;
 
@@ -336,8 +336,30 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
                         .pools
                         .marine_space
                         .saturating_sub(industry.marine_used);
+                    let wild_free = industry
+                        .pools
+                        .wilderness
+                        .saturating_sub(industry.wilderness_used);
+
+                    // How far past the safe figure each kind can still be
+                    // pushed. Only hunting has any: every other pool is a wall.
+                    let beyond = |building: Building| match building {
+                        Building::HuntingPost if industry.game > 0 => {
+                            moc_core::IndustryLedger::capacity(building, industry.pools)
+                                .saturating_sub(industry.wilderness_used)
+                                .saturating_sub(wild_free)
+                        }
+                        _ => 0,
+                    };
 
                     for building in Building::ALL {
+                        // Not merely disabled — absent. A drill in 1836 is not
+                        // a thing the player cannot afford, it is a thing that
+                        // has not been invented, and the tech tree is where it
+                        // belongs until it has.
+                        if !industry.available.contains(&building) {
+                            continue;
+                        }
                         let standing = industry
                             .standing
                             .iter()
@@ -357,6 +379,33 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
                                     "{} of {} sea used",
                                     industry.marine_used, industry.pools.marine_space
                                 ),
+                            ),
+                            // Wilderness is its own pool, and the only one that
+                            // is a threshold rather than a wall. The figure
+                            // shown is what the land will bear; a player may
+                            // build past it, and the note says so plainly
+                            // rather than hiding it behind a refusal.
+                            Building::HuntingPost => (
+                                // Empty country is not huntable country. A post
+                                // with nothing in range would be buildable and
+                                // impossible to specialise to anything.
+                                if industry.game == 0 { 0 } else { wild_free },
+                                if industry.game == 0 {
+                                    "nothing worth hunting here".to_owned()
+                                } else if industry.over_hunting > 0 {
+                                    format!(
+                                        "{} posts over what the land bears · \
+                                         the game here is being hunted out",
+                                        industry.over_hunting
+                                    )
+                                } else {
+                                    format!(
+                                        "{} of {} sustainable · {} species",
+                                        industry.wilderness_used,
+                                        industry.pools.wilderness,
+                                        industry.game
+                                    )
+                                },
                             ),
                             // Mines and quarries are limited by what is under
                             // the province rather than by a pool.
@@ -383,6 +432,7 @@ fn building_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar
                             building,
                             standing,
                             room,
+                            beyond(building),
                             &note,
                             price,
                             industry.treasury,
@@ -400,6 +450,10 @@ fn building_card(
     building: Building,
     standing: u32,
     room: u32,
+    // How many more can be built past the safe figure, at a cost. Hunting
+    // only — saying "no room" for a hunting post at exactly the sustainable
+    // level would be a plain lie, since one more can always go up.
+    beyond: u32,
     note: &str,
     price: moc_core::Money,
     treasury: moc_core::Money,
@@ -427,6 +481,8 @@ fn building_card(
                 ui.label(
                     egui::RichText::new(if room > 0 {
                         format!("room for {room} more")
+                    } else if beyond > 0 {
+                        "at the safe limit".to_owned()
                     } else {
                         "no room".to_owned()
                     })
@@ -437,6 +493,20 @@ fn building_card(
                         theme::TEXT_DIM
                     }),
                 );
+                if beyond > 0 {
+                    // Worded so it reads correctly either side of the line: the
+                    // extra posts come *after* the safe ones while any remain,
+                    // and are the only ones on offer once none do.
+                    ui.label(
+                        egui::RichText::new(if room > 0 {
+                            format!("then {beyond} more, against the herd")
+                        } else {
+                            format!("{beyond} more, against the herd")
+                        })
+                        .size(12.0)
+                        .color(theme::DANGER),
+                    );
+                }
                 ui.add_space(4.0);
                 // Priced in red when the treasury will not cover one, so the
                 // reason a building cannot go up is visible without trying.

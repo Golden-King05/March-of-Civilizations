@@ -4,8 +4,8 @@
 //! edited afterwards:
 //!
 //! ```text
-//! state_crops.csv        state,climate,arable,crops,pastures
-//! province_resources.csv hex,land,coast_km,marine
+//! state_crops.csv        state,climate,arable,crops,pastures,game
+//! province_resources.csv hex,land,coast_km,marine,wilderness
 //! province_deposits.csv  hex,good,size
 //! ```
 //!
@@ -60,6 +60,11 @@ pub struct StateFarming {
     pub arable: f32,
     pub crops: Vec<String>,
     pub pastures: Vec<String>,
+    /// Wild animals in range here, for the hunting post. Kept apart from
+    /// `pastures` because an animal can be both — a wild elephant is hunted
+    /// and a kept one is herded — and because this is the only one of the
+    /// three lists a player can empty.
+    pub game: Vec<String>,
 }
 
 impl StateFarming {
@@ -67,6 +72,12 @@ impl StateFarming {
     pub fn allows(&self, good: &str) -> bool {
         self.crops.iter().any(|crop| crop == good)
             || self.pastures.iter().any(|animal| animal == good)
+            || self.game.iter().any(|animal| animal == good)
+    }
+
+    /// Whether an animal can be hunted here.
+    pub fn hunts(&self, good: &str) -> bool {
+        self.game.iter().any(|animal| animal == good)
     }
 }
 
@@ -80,6 +91,8 @@ pub struct ResourceTable {
     land: Vec<u32>,
     /// Fishable water per province, indexed by [`ProvinceId`].
     marine: Vec<u32>,
+    /// Huntable wilderness per province, indexed by [`ProvinceId`].
+    wilderness: Vec<u32>,
     /// Deposits per province, indexed by [`ProvinceId`].
     deposits: Vec<Vec<Deposit>>,
 }
@@ -104,6 +117,11 @@ impl ResourceTable {
         self.marine.get(province.index()).copied().unwrap_or(0)
     }
 
+    /// A province's huntable wilderness, or zero where nothing lives.
+    pub fn wilderness(&self, province: ProvinceId) -> u32 {
+        self.wilderness.get(province.index()).copied().unwrap_or(0)
+    }
+
     /// Everything under a province.
     pub fn deposits(&self, province: ProvinceId) -> &[Deposit] {
         self.deposits
@@ -122,6 +140,7 @@ impl ResourceTable {
             farming: vec![StateFarming::default(); hierarchy.states().len()],
             land: vec![0; hierarchy.provinces().len()],
             marine: vec![0; hierarchy.provinces().len()],
+            wilderness: vec![0; hierarchy.provinces().len()],
             deposits: vec![Vec::new(); hierarchy.provinces().len()],
         };
 
@@ -139,10 +158,12 @@ impl ResourceTable {
         }
 
         log::info!(
-            "resources: {} states can farm, {} land units, {} provinces can fish, {} deposits",
+            "resources: {} states can farm, {} land units, {} provinces can fish, \
+             {} wilderness units, {} deposits",
             table.farming.iter().filter(|f| !f.crops.is_empty()).count(),
             table.land.iter().map(|&land| u64::from(land)).sum::<u64>(),
             table.marine.iter().filter(|&&space| space > 0).count(),
+            table.wilderness.iter().map(|&w| u64::from(w)).sum::<u64>(),
             table.deposits.iter().map(Vec::len).sum::<usize>(),
         );
         table
@@ -171,6 +192,7 @@ impl ResourceTable {
                 arable: field(&record, 2).parse().unwrap_or(0.0),
                 crops: split(field(&record, 3)),
                 pastures: split(field(&record, 4)),
+                game: split(field(&record, 5)),
             };
         }
         Ok(())
@@ -187,6 +209,7 @@ impl ResourceTable {
             };
             self.land[province.index()] = field(&record, 1).parse().unwrap_or(0);
             self.marine[province.index()] = field(&record, 3).parse().unwrap_or(0);
+            self.wilderness[province.index()] = field(&record, 4).parse().unwrap_or(0);
         }
         Ok(())
     }
@@ -249,10 +272,15 @@ mod tests {
             arable: 0.75,
             crops: vec!["corn".to_owned(), "wheat".to_owned()],
             pastures: vec!["cattle".to_owned()],
+            game: vec!["deer".to_owned()],
         };
         assert!(farming.allows("corn"));
         assert!(farming.allows("cattle"));
+        assert!(farming.allows("deer"));
         assert!(!farming.allows("coffee"));
+        // Hunting is the narrower question: a cow is not game.
+        assert!(farming.hunts("deer"));
+        assert!(!farming.hunts("cattle"));
     }
 
     #[test]
@@ -263,6 +291,7 @@ mod tests {
         assert!(table.is_empty());
         assert_eq!(table.marine_space(ProvinceId(0)), 0);
         assert_eq!(table.land(ProvinceId(0)), 0);
+        assert_eq!(table.wilderness(ProvinceId(0)), 0);
         assert!(table.deposits(ProvinceId(9999)).is_empty());
         assert!(table.farming(StateId(0)).is_none());
     }

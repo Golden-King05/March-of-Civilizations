@@ -20,6 +20,14 @@
 //!   likes.
 //! - **Marine space** is shared the same way, but summed only from coastal
 //!   provinces.
+//! - **Wilderness** is shared like farmland, but it is the one pool that is a
+//!   *threshold* rather than a wall. Every other pool is the amount of a thing
+//!   that exists: there is no fifty-first field's worth of acreage. Wild
+//!   country is different, because the limit is not how much ground there is
+//!   but how fast the animals breed. A country can put up more hunting posts
+//!   than the land will bear — that is what over-hunting is — and it will take
+//!   more game for as long as there is game to take. See
+//!   [`IndustryLedger::over_hunting`].
 //! - **Deposits** are not shared at all. There is no generic mining pool: a
 //!   mine can only ever be specialised to something the ground actually holds,
 //!   and how much it holds is the limit.
@@ -38,6 +46,10 @@ pub struct Pools {
     pub productive_land: u32,
     /// Slots for fisheries, from coastal provinces only.
     pub marine_space: u32,
+    /// Slots for hunting posts: wild country that has not been put under the
+    /// plough. Separate from farmland rather than a share of it, because
+    /// clearing land for fields is precisely what destroys it.
+    pub wilderness: u32,
 }
 
 impl Pools {
@@ -46,6 +58,7 @@ impl Pools {
         match building {
             Building::Field | Building::Pasture => self.productive_land,
             Building::Fishery => self.marine_space,
+            Building::HuntingPost => self.wilderness,
             // Mines and quarries are limited by the deposit they work, not by
             // a shared pool, so they have no capacity here.
             _ => 0,
@@ -53,9 +66,21 @@ impl Pools {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.productive_land == 0 && self.marine_space == 0
+        self.productive_land == 0 && self.marine_space == 0 && self.wilderness == 0
     }
 }
+
+/// How far past the sustainable level hunting can be pushed before there is
+/// simply nowhere left to put a post.
+///
+/// The sustainable figure is not a physical limit — it is the rate at which the
+/// animals replace themselves — so exceeding it has to be possible or
+/// over-hunting could not happen at all. It is not unbounded either: a hundred
+/// posts on one valley is not a hundred posts' worth of hunting, it is the same
+/// valley emptied faster. Twice the sustainable level is the point where the
+/// country runs out, and the interval between the two is where a player is
+/// spending next decade's game on this decade's yield.
+pub const OVERHUNT_CEILING: u32 = 2;
 
 /// Buildings of one kind, in one state, belonging to one country.
 ///
@@ -149,11 +174,39 @@ impl IndustryLedger {
             .sum()
     }
 
-    /// Room left for more of this kind.
+    /// Room left for more of this kind without doing any harm.
+    ///
+    /// For hunting this is the *sustainable* figure rather than the most that
+    /// can be built: see [`Self::capacity`]. Everywhere else the two are the
+    /// same number, because everywhere else the pool is a wall.
     pub fn free(&self, holding: Holding, building: Building, pools: Pools) -> u32 {
         pools
             .for_building(building)
             .saturating_sub(self.used(holding, building))
+    }
+
+    /// The most of this kind that can physically be built.
+    ///
+    /// Identical to the pool for everything but hunting, where the pool is the
+    /// level the game replaces itself at and the ceiling is where the country
+    /// runs out.
+    pub fn capacity(building: Building, pools: Pools) -> u32 {
+        let pool = pools.for_building(building);
+        match building {
+            Building::HuntingPost => pool.saturating_mul(OVERHUNT_CEILING),
+            _ => pool,
+        }
+    }
+
+    /// How many hunting posts this holding has beyond what the land will bear.
+    ///
+    /// Zero while hunting is sustainable. Above zero the game is being taken
+    /// faster than it breeds, and the province is on its way to having none —
+    /// which is a matter for the production tick rather than for the ledger:
+    /// this only reports the pressure, it does not yet apply it.
+    pub fn over_hunting(&self, holding: Holding, pools: Pools) -> u32 {
+        self.used(holding, Building::HuntingPost)
+            .saturating_sub(pools.wilderness)
     }
 
     /// Puts up `count` generic buildings, or refuses and changes nothing.
@@ -168,7 +221,10 @@ impl IndustryLedger {
         count: u32,
         pools: Pools,
     ) -> Result<(), BuildError> {
-        let free = self.free(holding, building, pools);
+        // Checked against the ceiling rather than against the sustainable
+        // level, which is what makes over-hunting a decision the player can
+        // take instead of one the rules forbid.
+        let free = Self::capacity(building, pools).saturating_sub(self.used(holding, building));
         if count > free {
             return Err(BuildError::NoRoom {
                 free,
@@ -346,6 +402,7 @@ mod tests {
         Pools {
             productive_land: 40,
             marine_space: 6,
+            wilderness: 4,
         }
     }
 
@@ -419,6 +476,7 @@ mod tests {
         let inland_pools = Pools {
             productive_land: 25,
             marine_space: 0,
+            wilderness: 5,
         };
         assert_eq!(ledger.free(inland, Building::Fishery, inland_pools), 0);
         assert!(matches!(
@@ -433,6 +491,66 @@ mod tests {
         ledger
             .build(inland, Building::Fishery, 3, with_coast)
             .unwrap();
+    }
+
+    #[test]
+    fn hunting_can_be_pushed_past_what_the_land_will_bear() {
+        // The whole point of the wilderness pool. Every other pool is a wall;
+        // this one is a rate, and a country is allowed to outrun it.
+        let mut ledger = IndustryLedger::default();
+        let holding = holding("USA");
+        // Four is the sustainable level, so the first four are free of harm.
+        ledger
+            .build(holding, Building::HuntingPost, 4, pools())
+            .unwrap();
+        assert_eq!(ledger.free(holding, Building::HuntingPost, pools()), 0);
+        assert_eq!(ledger.over_hunting(holding, pools()), 0);
+
+        // And the fifth is still allowed — it is simply over-hunting.
+        ledger
+            .build(holding, Building::HuntingPost, 3, pools())
+            .unwrap();
+        assert_eq!(ledger.over_hunting(holding, pools()), 3);
+
+        // But not without end: past the ceiling there is no country left.
+        let error = ledger
+            .build(holding, Building::HuntingPost, 2, pools())
+            .unwrap_err();
+        assert_eq!(error, BuildError::NoRoom { free: 1, wanted: 2 });
+    }
+
+    #[test]
+    fn every_other_pool_is_a_wall_rather_than_a_threshold() {
+        // The contrast that makes the hunting rule mean something: there is no
+        // fifty-first field's worth of acreage, so asking for one is an error.
+        let mut ledger = IndustryLedger::default();
+        let holding = holding("USA");
+        assert_eq!(
+            IndustryLedger::capacity(Building::Field, pools()),
+            pools().productive_land
+        );
+        assert_eq!(
+            IndustryLedger::capacity(Building::Fishery, pools()),
+            pools().marine_space
+        );
+        ledger.build(holding, Building::Field, 40, pools()).unwrap();
+        assert!(ledger.build(holding, Building::Field, 1, pools()).is_err());
+    }
+
+    #[test]
+    fn hunting_and_farming_do_not_take_from_each_other() {
+        // A field is built on cleared ground and a hunting post on wild
+        // country. Filling one pool must leave the other untouched — the
+        // interaction between them is a later mechanic, not an accident of
+        // sharing a counter.
+        let mut ledger = IndustryLedger::default();
+        let holding = holding("USA");
+        ledger.build(holding, Building::Field, 40, pools()).unwrap();
+        assert_eq!(ledger.free(holding, Building::HuntingPost, pools()), 4);
+        ledger
+            .build(holding, Building::HuntingPost, 4, pools())
+            .unwrap();
+        assert_eq!(ledger.used(holding, Building::Field), 40);
     }
 
     #[test]

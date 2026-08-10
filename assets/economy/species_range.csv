@@ -5,7 +5,8 @@
 # animal: llamas are American and yaks are Asian, and neither has any business
 # on the other's mountains. Climate alone would put both on both.
 #
-# So a species listed here is additionally restricted to the continents named.
+# So a species listed here is additionally restricted to the continents named,
+# and — for the handful that never left one island — to the countries named.
 # A species absent from this file is unrestricted and grows or grazes wherever
 # its climate allows — which is most of them, because most of the list spread
 # across the world long before 1836.
@@ -19,41 +20,148 @@
 #   continents   space separated, from the continent keys the map uses:
 #                africa, asia, central_asia, europe, india, middle_east,
 #                north_america, oceania, siberia, south_america, antarctica.
+#                Blank means no continent restriction, which only makes sense
+#                alongside a country list.
+#   countries    space separated three-letter tags, blank for no restriction.
+#                This is the endemic case: an animal that existed on exactly
+#                one island and nowhere else on Earth. A continent is far too
+#                coarse for it — "Africa" would hand the dodo to the Congo.
+#                Where both columns are filled a state must satisfy both.
+#   coastal      yes if the state must reach the sea, blank or no otherwise.
+#                Climate cannot express a shoreline: temperate Slovenia and
+#                temperate Ireland are the same Köppen class, and only one of
+#                them ever had a great auk on it.
+#
+# When a species is gone by a given year that belongs in `goods.csv` instead:
+# this file answers *where*, and the year columns there answer *when*.
 
-good,continents
+good,continents,countries,coastal
 
 # --- Animals of the New World ------------------------------------------------
 # The Andean camelids. Domesticated in Peru and nowhere else, and still
 # essentially confined to South America in this era.
-llamas,south_america
-alpacas,south_america
+llamas,south_america,
+alpacas,south_america,
 # Turkeys were domesticated in Mesoamerica and taken to Europe in the sixteenth
 # century, so by 1836 they are on both sides of the Atlantic.
-turkeys,north_america south_america europe
+turkeys,north_america south_america europe,
 # The plains herd. Tens of millions of animals in 1836 and very nearly none by
 # 1890, which is a story the game should be able to tell.
-bison,north_america
+bison,north_america,
 
 # --- Animals of the Old World ------------------------------------------------
 # The Tibetan plateau and the ranges around it. Yaks do not live below about
 # three thousand metres and have never left Asia.
-yaks,asia central_asia india
+yaks,asia central_asia india,
 # Domesticated in China, and a state secret for two thousand years. Sericulture
 # had reached Persia, Byzantium and Italy long before 1836, so Europe and the
 # Middle East are in — but the Americas are not.
-silkworms,asia india europe middle_east africa
+silkworms,asia india europe middle_east africa,
 # The Asian buffalo of the rice paddy. Present across South and East Asia and
 # into Egypt and Italy, but not the Americas.
-water_buffalo,asia india middle_east africa europe
+water_buffalo,asia india middle_east africa europe,
 # Dromedary and Bactrian between them cover the deserts of the Old World. The
 # Australian herds are a deliberate introduction of the 1840s, so Oceania is
 # left out of the starting distribution on purpose.
-camels,africa middle_east central_asia asia india
+camels,africa middle_east central_asia asia india,
 # Circumpolar, and herded by the peoples of the northern tree line.
-reindeer,europe siberia asia north_america
+reindeer,europe siberia asia north_america,
+# African and Asian elephants both. Kept for haulage and for war rather than
+# for meat, and only ever tamed rather than truly domesticated — which is why
+# the pasture is a captive herd and the hunting post is a wild one.
+elephants,africa asia india,
 
 # --- Crops of the New World --------------------------------------------------
 # Every one of these crossed the Atlantic within a century of 1492 and was
 # thoroughly naturalised by 1836, so they are unrestricted — maize in Italy,
 # potatoes in Ireland, tobacco in Turkey. Only agave is still where it started.
-agave,north_america south_america
+agave,north_america south_america,
+
+# --- Plantation crops of the tropics -----------------------------------------
+# Hevea is Amazonian, and the seeds smuggled to Kew in 1876 are what put it in
+# Malaya and the Congo. Both belong in the starting distribution: the Amazon
+# boom and the plantation belt are the same century.
+rubber,south_america africa asia india oceania,
+# The oil palm is West African and was carried to South-East Asia in the same
+# decades and by the same people who carried rubber the other way.
+palm_oil,africa asia india oceania south_america,
+
+# --- Endemics ----------------------------------------------------------------
+# One island each, and nowhere else on Earth. These are the rows the country
+# column exists for.
+#
+# Mauritius, and only Mauritius. Flightless, unafraid of people and easily
+# penned — which is why it is a better bird than a chicken to keep, and why it
+# did not last a century after the first ship. `goods.csv` ends it in 1662, so
+# it is unreachable in the Grand Campaign and waiting for an earlier start.
+dodo,,MUS
+# Nine species across the two islands of New Zealand, hunted out within two
+# centuries of people arriving. Ends in 1440.
+moa,,NZL
+
+# --- Game --------------------------------------------------------------------
+# Deer are the most widely hunted animal on Earth and are on every continent
+# but Australia, which had no hoofed animal at all before Europeans brought
+# them.
+deer,north_america south_america europe asia india central_asia siberia middle_east africa,
+# Moose and wapiti: the northern forest, right around the pole.
+elk,north_america europe siberia asia central_asia,
+# Eurasia and North Africa, and hunted there long after the pig was
+# domesticated out of it.
+wild_boar,europe asia india middle_east central_asia siberia africa,
+# The American plains herd. The European wisent is deliberately left out: by
+# 1836 it survives as two protected herds, in Białowieża and the Caucasus, and
+# a herd the tsar has men guarding is not a huntable population.
+bison_game,north_america,
+# The wetlands of South America, and only there.
+capybara,south_america,
+# The Himalaya, the Altai and the Siberian taiga. The musk pod is worth more
+# than its weight in gold and can only be taken from a dead animal.
+musk_deer,asia central_asia india siberia,
+# The fur that drove the exploration of a continent — and the European beaver,
+# already trapped down to remnants by this era.
+beaver,north_america europe siberia asia,
+# The ice edge, north and south. Taken for oil and fur alongside the whaling
+# fleets, from the same ports and often by the same ships.
+seals,north_america europe siberia asia south_america oceania africa antarctica,,yes
+# A royal bird in much of Europe: hunting one was a privilege rather than a
+# right, which is a mechanic waiting to happen.
+swans,europe asia north_america siberia central_asia oceania,
+# North America only, in flocks that took days to pass overhead. Not given an
+# end year on purpose — 1914 is inside the campaign, and whether it happens
+# should be the player's doing.
+passenger_pigeon,north_america,
+# Australia, and nothing else on Earth. The continent had no herd animal to
+# keep, which is exactly why the game column matters there: without these two
+# rows a whole continent has nothing to hunt and nothing to graze but imports.
+# Australia and New Guinea. The continent key is too coarse on its own —
+# "Oceania" reaches Fiji and Mauritius, which never saw a kangaroo — so the
+# country list narrows it to the landmass the animals are actually on.
+kangaroo,oceania,AUS PNG,
+emu,oceania,AUS,
+# The wild camelids of the Andes and Patagonia. The llama and the alpaca were
+# bred out of these; the wild animals were still hunted alongside the herds.
+guanaco,south_america,,
+vicuna,south_america,,
+# African and Arabian both. The feather trade of the 1870s was worth more by
+# weight than almost anything else leaving the Cape.
+ostrich,africa middle_east,,
+# The North Pacific rim, on the shore. Russia crossed a continent and an ocean
+# for this animal and founded Alaska to get at it.
+sea_otter,north_america asia siberia,USA CAN RUS JPN,yes
+# India and the forests of East Asia, hunted for the skin and for a bounty the
+# administration paid by the head.
+tiger,asia india middle_east,TUR GEO ARM AZE IRN IRQ AFG PAK IND NPL BTN BGD MMR THA LAO KHM VNM CHN MYS IDN RUS PRK KOR,
+# The Cape, and nowhere else. Shot for hide and for fodder for farm workers;
+# the last one died in Amsterdam in 1883, inside this game's own century, so it
+# is left undated for the same reason the great auk is.
+quagga,,ZAF,
+# The wild ox of the European forest, and the ancestor of every cow in the
+# game. Gone by 1627, so it waits for an earlier start date.
+aurochs,europe,,
+# The North Atlantic, and nothing else. A continent is far too coarse here —
+# "Europe" would put an auk on the Black Sea — so this is the rare row using
+# all three columns at once: the right ocean, the right shores, and cold enough
+# weather. Flightless on land and clubbed to death on its breeding rocks; the
+# last pair was killed in 1852, which is squarely inside this game.
+great_auk,north_america europe,CAN USA GRL ISL FRO NOR GBR IRL DNK SWE SPM,yes
