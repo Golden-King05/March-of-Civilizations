@@ -223,10 +223,6 @@ pub struct Good {
     /// because those are exactly the ones the hunting post is meant to be able
     /// to cause, or to prevent.
     pub until_year: Option<i32>,
-    /// GSC per unit where supply exactly meets demand. The market moves the
-    /// real price above and below this; what matters is the ratio between
-    /// goods rather than the absolute figure.
-    pub base_price: f32,
     /// Every way this good can be extracted, and how well each one does.
     pub methods: Vec<Method>,
 }
@@ -890,25 +886,6 @@ fn read_goods(path: &Path) -> Result<Vec<Good>> {
                 problem: format!("`{key}` ends in {last}, before it starts in {first}"),
             });
         }
-        let raw = field(&record, 6);
-        let base_price: f32 = if raw.is_empty() {
-            1.0
-        } else {
-            raw.parse().map_err(|_| EconomyError::Malformed {
-                path: path.to_owned(),
-                line,
-                problem: format!("`{raw}` is not a price"),
-            })?
-        };
-        if base_price <= 0.0 {
-            return Err(EconomyError::Malformed {
-                path: path.to_owned(),
-                line,
-                problem: format!(
-                    "`{key}` is priced at {base_price}; a free good breaks every ratio the market works in"
-                ),
-            });
-        }
         goods.push(Good {
             id: GoodId(goods.len() as u16),
             key,
@@ -917,7 +894,6 @@ fn read_goods(path: &Path) -> Result<Vec<Good>> {
             description: field(&record, 3).to_owned(),
             from_year,
             until_year,
-            base_price,
             methods: Vec::new(),
         });
     }

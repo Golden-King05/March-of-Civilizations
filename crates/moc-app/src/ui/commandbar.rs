@@ -631,22 +631,28 @@ fn market_row(
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             match market.filter(|market| market.has_run()) {
                 Some(market) => {
-                    let quote = market.quote(good.id, catalogue);
-                    // Priced against its own base, because the absolute figure
-                    // means nothing without it: 12 GSC is dear for grain and
-                    // cheap for silk.
-                    let ratio = quote.price / good.base_price.max(0.01);
-                    let colour = if ratio > 1.25 {
+                    let quote = market.quote(good.id);
+                    // Coloured against the price of an ordinary building-week,
+                    // which is the only fixed point the market has: above it
+                    // the good is scarce here, below it there is more than
+                    // anyone wants.
+                    let colour = if !quote.traded() {
+                        theme::TEXT_DIM
+                    } else if quote.price > moc_core::market::EQUILIBRIUM_PRICE * 1.25 {
                         theme::DANGER
-                    } else if ratio < 0.8 {
+                    } else if quote.price < moc_core::market::EQUILIBRIUM_PRICE * 0.8 {
                         theme::ACCENT
                     } else {
                         theme::TEXT
                     };
                     ui.label(
-                        egui::RichText::new(format!("{:.2}", quote.price))
-                            .size(12.0)
-                            .color(colour),
+                        egui::RichText::new(if quote.traded() {
+                            format!("{:.2}", quote.price)
+                        } else {
+                            "untraded".to_owned()
+                        })
+                        .size(12.0)
+                        .color(colour),
                     );
                     ui.add_space(8.0);
                     // Nothing made and nothing wanted is the ordinary case for

@@ -526,41 +526,27 @@ fn a_press_is_limited_by_supply_rather_than_by_the_map() {
 }
 
 #[test]
-fn every_recipe_is_worth_running_at_base_prices() {
-    // The invariant that catches dead content. A press turns five olives into
-    // one oil, so if the oil is priced below five olives the recipe can never
-    // run at any point in any campaign — the building would be built, set, and
-    // then sit idle for a century. Olive oil shipped in exactly that state.
+fn a_recipe_that_loses_money_is_no_longer_a_content_error() {
+    // This used to be an invariant: an output priced below its input could
+    // never run, so the loader had to reject it. Prices are discovered now, so
+    // the question has no answer at load time — a press is worth running or not
+    // depending on what the country it stands in wants, and that changes week
+    // to week. What the catalogue still owes is a real input and a real output.
     let catalogue = catalogue();
     for recipe in catalogue.recipes() {
-        let output = catalogue.get(recipe.output).unwrap();
-        let input = catalogue.get(recipe.input).unwrap();
-        // How much input one unit of output takes.
-        let per_output = 1.0 / recipe.per_unit;
-        let cost = per_output * input.base_price;
-        assert!(
-            output.base_price > cost,
-            "`{}` is worth {} but takes {per_output:.2} of `{}` at {} — {cost:.2} in, \
-             {} out, so it would never be worth pressing",
-            output.key,
-            output.base_price,
-            input.key,
-            input.base_price,
-            output.base_price
+        assert_ne!(
+            recipe.input, recipe.output,
+            "a recipe must change something"
         );
+        assert!(recipe.per_unit > 0.0);
+        assert!(catalogue.get(recipe.input).is_some());
+        assert!(catalogue.get(recipe.output).is_some());
     }
 }
 
 #[test]
-fn every_good_is_priced_and_every_need_can_be_met() {
+fn every_need_can_be_met_and_has_a_substitute() {
     let catalogue = catalogue();
-    for good in catalogue.goods() {
-        assert!(
-            good.base_price > 0.0,
-            "`{}` is free, which breaks every ratio the market works in",
-            good.key
-        );
-    }
     assert!(!catalogue.needs().is_empty(), "people must want something");
     for need in catalogue.needs() {
         assert!(

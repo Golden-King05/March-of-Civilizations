@@ -31,6 +31,33 @@
 //! also eased toward their target rather than snapped to it, so what the player
 //! sees between pulses is a line rather than a staircase.
 //!
+//! # Nothing is worth anything until it is traded
+//!
+//! There is no price list in this game. A good is worth **zero** until some
+//! market either produces it or wants it, and after that it is worth whatever
+//! scarcity says: demand against supply, and nothing else. A hundred olives in
+//! a country that has no use for them are nearly free; the same hundred where
+//! people live on them are dear. Neither figure is written down anywhere.
+//!
+//! The one asserted number is [`EQUILIBRIUM_PRICE`], what a unit is worth when
+//! exactly as much was wanted as was made. It is a unit of account rather than
+//! a claim about any good — a building-week of work, priced at ten — so at
+//! equal scarcity a week of silkworms and a week of wheat come out the same,
+//! which is the honest consequence of both having cost one building one week.
+//! Silk gets dear anyway, because almost nowhere can raise silkworms and
+//! everywhere can grow wheat.
+//!
+//! This is what makes the input/output question answer itself. A press turns
+//! five olives into one oil; whether that is worth doing is not a fact about
+//! olives, it is a fact about the country the press stands in, and it changes
+//! from week to week. Nobody has to check that oil is priced above olives,
+//! because nobody sets either price — an unprofitable press simply stops, and
+//! in stopping it stops bidding for olives, which lets them come back down.
+//!
+//! It also removes a whole class of content bug. Olive oil once shipped priced
+//! below the olives it takes to press, which made the building unbuildable in
+//! every campaign ever played. A market finds that out in a week.
+//!
 //! # Prices are measured, money is counted
 //!
 //! [`crate::money::Money`] is a whole number of GSC, because a treasury is
@@ -46,22 +73,28 @@ use crate::economy::{Building, Catalogue, GoodId};
 /// Days between pulses.
 pub const PULSE_DAYS: u64 = 7;
 
-/// How far a price may stray from its base, either way.
+/// What a unit is worth when exactly as much is wanted as was made.
 ///
-/// A shortage that cannot raise the price enough to matter is not a shortage,
-/// and a glut that drives a good to nothing makes every producer of it
-/// permanently worthless. Four times up and a quarter down is wide enough to
-/// shut an unprofitable industry and narrow enough that one bad week does not
-/// end an economy.
-pub const PRICE_CEILING: f32 = 4.0;
-pub const PRICE_FLOOR: f32 = 0.25;
+/// The one number in the whole market that is asserted rather than discovered,
+/// and it is a unit of account rather than a claim about any particular good: a
+/// building-week of work, priced at ten. Everything else is measured against it
+/// by scarcity, so at equal scarcity a week of silkworms and a week of wheat
+/// come out at the same price — which is the honest consequence of both having
+/// cost one building a week.
+///
+/// Silk gets dear anyway, because almost nowhere can raise silkworms and
+/// everywhere can grow wheat. That is the model working rather than a number
+/// somebody typed.
+pub const EQUILIBRIUM_PRICE: f32 = 10.0;
 
-/// How hard an imbalance pulls on the price.
+/// How far scarcity may push a price, as a multiple of equilibrium.
 ///
-/// At 1.0 a market with demand and no supply at all reaches the ceiling in one
-/// step; anything less is a market that takes a while to notice. This is the
-/// dial to turn when shortages feel too gentle or too vicious.
-const ELASTICITY: f32 = 1.6;
+/// A good nobody wants is nearly free and a good nobody supplies is dear, but
+/// neither runs away: an unbounded ratio divides by zero the first time a
+/// harvest fails. A hundredfold spread between the cheapest and dearest thing
+/// in the world is wide enough for anything this game needs to say.
+pub const MAX_SCARCITY: f32 = 10.0;
+pub const MIN_SCARCITY: f32 = 0.1;
 
 /// How much of the way to the target a price moves in one week.
 ///
@@ -77,11 +110,21 @@ pub struct Quote {
     pub supply: f32,
     /// Units wanted last week, by buildings and people together.
     pub demand: f32,
-    /// GSC per unit, now.
+    /// GSC per unit, now. **Zero means never traded**, not free: a good that
+    /// nobody has yet made or wanted has no price, because a price is something
+    /// a market does rather than something a good has.
     pub price: f32,
 }
 
 impl Quote {
+    /// Whether this good has a price at all.
+    ///
+    /// False until the first week in which somebody either made it or wanted
+    /// it. Until then it is not cheap — it is simply outside the economy.
+    pub fn traded(&self) -> bool {
+        self.price > 0.0
+    }
+
     /// How far short the week fell, as a fraction of what was wanted.
     ///
     /// Zero when everything asked for was there. This is the number a player
@@ -149,20 +192,12 @@ impl Market {
     }
 
     /// What a good is worth here, and how the week went for it.
-    pub fn quote(&self, good: GoodId, catalogue: &Catalogue) -> Quote {
-        match self.quotes.get(good.index()) {
-            Some(quote) if self.pulses > 0 => *quote,
-            // Before the first pulse — and for a good added since the save was
-            // written — the honest answer is the base price and no trade.
-            _ => Quote {
-                supply: 0.0,
-                demand: 0.0,
-                price: catalogue
-                    .get(good)
-                    .map(|good| good.base_price)
-                    .unwrap_or(1.0),
-            },
-        }
+    ///
+    /// All zeroes for anything this market has never touched, which is an
+    /// honest answer rather than a missing one: the good exists, and here it is
+    /// worth nothing to anybody.
+    pub fn quote(&self, good: GoodId) -> Quote {
+        self.quotes.get(good.index()).copied().unwrap_or_default()
     }
 
     /// What stood idle last week, and why there is nothing to show for it.
@@ -201,9 +236,19 @@ impl Market {
                 .map(|(good, amount)| amount * price(*good))
                 .sum::<f32>()
                 + operation.overhead;
-            // Strictly greater: a building that exactly breaks even is not
-            // worth the trouble, and this keeps a zero-output operation out.
-            if revenue > bill {
+            // A building whose product has never been sold anywhere runs on
+            // spec. Nothing has a price until it is traded, so demanding a
+            // profit before the first week would deadlock the whole economy —
+            // no price, so no profit, so nothing runs, so no price. Somebody
+            // has to take the first olives to market and find out.
+            let untried = operation
+                .outputs
+                .iter()
+                .any(|(good, _)| price(*good) <= 0.0);
+            // Strictly greater otherwise: a building that exactly breaks even
+            // is not worth the trouble, and this keeps a zero-output operation
+            // out.
+            if untried || revenue > bill {
                 running.push(operation);
             } else {
                 self.idle.push(Idled {
@@ -234,17 +279,34 @@ impl Market {
         self.add_population_demand(population, catalogue);
 
         // --- 3. Prices --------------------------------------------------------
-        for (index, quote) in self.quotes.iter_mut().enumerate() {
-            let Some(good) = catalogue.get(GoodId(index as u16)) else {
+        // Scarcity, and nothing else. What a good is worth is how much of it
+        // was wanted against how much of it there was — so a hundred olives
+        // nobody wants are nearly free, and the same hundred in a country that
+        // lives on them are dear. Neither figure is written down anywhere.
+        for quote in self.quotes.iter_mut() {
+            let (supply, demand) = (quote.supply, quote.demand);
+            if supply <= 0.0 && demand <= 0.0 {
+                // No trade at all. A good nobody has ever touched keeps its
+                // zero, and one that has merely gone quiet keeps its last known
+                // price: an idle week is not evidence about value.
                 continue;
+            }
+            let scarcity = if supply <= 0.0 {
+                // Wanted, and unavailable at any quantity. The ceiling does the
+                // work that a division by zero cannot.
+                MAX_SCARCITY
+            } else {
+                (demand / supply).clamp(MIN_SCARCITY, MAX_SCARCITY)
             };
-            let scale = quote.supply.max(quote.demand).max(1.0);
-            let pressure = ((quote.demand - quote.supply) / scale).clamp(-1.0, 1.0);
-            let target = (good.base_price * (1.0 + ELASTICITY * pressure)).clamp(
-                good.base_price * PRICE_FLOOR,
-                good.base_price * PRICE_CEILING,
-            );
-            quote.price += (target - quote.price) * ADJUSTMENT;
+            let target = EQUILIBRIUM_PRICE * scarcity;
+            quote.price = if quote.price <= 0.0 {
+                // The first market for a good sets its price outright. Easing
+                // up from nothing would spend a year pretending a scarce thing
+                // was cheap.
+                target
+            } else {
+                quote.price + (target - quote.price) * ADJUSTMENT
+            };
         }
         self.pulses += 1;
     }
@@ -278,8 +340,18 @@ impl Market {
                         .quotes
                         .get(good.index())
                         .map(|quote| quote.price)
-                        .unwrap_or(1.0);
-                    1.0 / price.max(0.01)
+                        .unwrap_or(0.0);
+                    // A good with no price yet is not free, it is unknown, and
+                    // weighting it as free would pile the entire need onto
+                    // whatever nobody has traded — every good at once, in the
+                    // first week of every campaign. An unknown thing is assumed
+                    // to cost about what things cost.
+                    let price = if price > 0.0 {
+                        price
+                    } else {
+                        EQUILIBRIUM_PRICE
+                    };
+                    1.0 / price
                 })
                 .collect();
             let total: f32 = weights.iter().sum();
@@ -294,19 +366,13 @@ impl Market {
         }
     }
 
-    /// Grows the table to the catalogue and seeds any new good at its base.
+    /// Grows the table to the catalogue.
+    ///
+    /// A good added since the save was written starts at zero like everything
+    /// else, which is exactly right: nobody has traded it here either.
     fn fit(&mut self, catalogue: &Catalogue) {
-        if self.quotes.len() >= catalogue.len() {
-            return;
-        }
-        self.quotes.resize(catalogue.len(), Quote::default());
-        for (index, quote) in self.quotes.iter_mut().enumerate() {
-            if quote.price <= 0.0 {
-                quote.price = catalogue
-                    .get(GoodId(index as u16))
-                    .map(|good| good.base_price)
-                    .unwrap_or(1.0);
-            }
+        if self.quotes.len() < catalogue.len() {
+            self.quotes.resize(catalogue.len(), Quote::default());
         }
     }
 }
@@ -385,11 +451,11 @@ mod tests {
         std::fs::create_dir_all(&economy).unwrap();
         std::fs::write(
             economy.join(crate::economy::GOODS_FILE),
-            "key,name,category,description,from_year,until_year,base_price\n\
-             olives,Olives,oil_crop,Fruit,,,4\n\
-             olive_oil,Olive Oil,oil,Pressed,,,30\n\
-             meat,Meat,product,Food,,,6\n\
-             cattle,Cattle,livestock,Herd,,,10\n",
+            "key,name,category,description,from_year,until_year\n\
+             olives,Olives,oil_crop,Fruit\n\
+             olive_oil,Olive Oil,oil,Pressed\n\
+             meat,Meat,product,Food\n\
+             cattle,Cattle,livestock,Herd\n",
         )
         .unwrap();
         std::fs::write(
@@ -455,10 +521,7 @@ mod tests {
         let catalogue = catalogue();
         let mut market = Market::default();
         market.resolve(&[grove(&catalogue, 3)], 0, &catalogue);
-        assert_eq!(
-            market.quote(good(&catalogue, "olives"), &catalogue).supply,
-            3.0
-        );
+        assert_eq!(market.quote(good(&catalogue, "olives")).supply, 3.0);
     }
 
     #[test]
@@ -471,8 +534,8 @@ mod tests {
         let mut three = Market::default();
         three.resolve(&[grove(&catalogue, 3)], 0, &catalogue);
         assert!(
-            three.quote(good(&catalogue, "olives"), &catalogue).supply
-                > two.quote(good(&catalogue, "olives"), &catalogue).supply
+            three.quote(good(&catalogue, "olives")).supply
+                > two.quote(good(&catalogue, "olives")).supply
         );
     }
 
@@ -485,57 +548,87 @@ mod tests {
             0,
             &catalogue,
         );
-        let olives = market.quote(good(&catalogue, "olives"), &catalogue);
-        let oil = market.quote(good(&catalogue, "olive_oil"), &catalogue);
+        let olives = market.quote(good(&catalogue, "olives"));
+        let oil = market.quote(good(&catalogue, "olive_oil"));
         assert_eq!(olives.supply, 20.0);
         assert_eq!(olives.demand, 5.0, "the press eats five to make one");
         assert_eq!(oil.supply, 1.0);
     }
 
     #[test]
-    fn scarcity_raises_a_price_and_glut_lowers_it() {
+    fn a_good_nobody_has_touched_is_worth_nothing() {
+        // The design's own starting point: a price is something a market does,
+        // not something a good has.
         let catalogue = catalogue();
-        let base = catalogue
-            .get(good(&catalogue, "olives"))
-            .unwrap()
-            .base_price;
+        let market = Market::default();
+        let quote = market.quote(good(&catalogue, "olive_oil"));
+        assert_eq!(quote.price, 0.0);
+        assert!(!quote.traded());
+    }
 
-        // Wanted and not produced.
+    #[test]
+    fn a_hundred_olives_nobody_wants_are_nearly_free() {
+        // And the same hundred in a country that lives on them are dear. The
+        // two halves of the user's example, and nothing anywhere says what an
+        // olive is worth.
+        let catalogue = catalogue();
+        let olives = good(&catalogue, "olives");
+
+        let mut unwanted = Market::default();
+        for _ in 0..12 {
+            unwanted.resolve(&[grove(&catalogue, 100)], 0, &catalogue);
+        }
+
+        let mut wanted = Market::default();
+        for _ in 0..12 {
+            // A hundred olives against a population that eats a great many.
+            wanted.resolve(&[grove(&catalogue, 100)], 4_000_000, &catalogue);
+        }
+
+        let cheap = unwanted.quote(olives).price;
+        let dear = wanted.quote(olives).price;
+        assert!(cheap > 0.0, "they were traded, so they have a price");
+        assert!(
+            dear > cheap * 5.0,
+            "the same harvest should be worth far more where it is wanted: \
+             {cheap} against {dear}"
+        );
+    }
+
+    #[test]
+    fn scarcity_is_the_whole_of_the_price() {
+        let catalogue = catalogue();
+        let olives = good(&catalogue, "olives");
+
+        // Wanted and unsupplied: the ceiling.
         let mut short = Market::default();
-        for _ in 0..8 {
+        for _ in 0..20 {
             short.resolve(&[press(&catalogue, 1)], 0, &catalogue);
         }
-        assert!(
-            short.quote(good(&catalogue, "olives"), &catalogue).price > base,
-            "a good nobody supplies should get dearer"
-        );
-
-        // Produced and wanted by nobody.
+        // Supplied and unwanted: the floor.
         let mut glut = Market::default();
-        for _ in 0..8 {
+        for _ in 0..20 {
             glut.resolve(&[grove(&catalogue, 500)], 0, &catalogue);
         }
-        assert!(
-            glut.quote(good(&catalogue, "olives"), &catalogue).price < base,
-            "a good nobody wants should get cheaper"
-        );
+        assert!(short.quote(olives).price > glut.quote(olives).price * 10.0);
+        assert!(glut.quote(olives).price >= EQUILIBRIUM_PRICE * MIN_SCARCITY - 0.001);
+        assert!(short.quote(olives).price <= EQUILIBRIUM_PRICE * MAX_SCARCITY + 0.001);
     }
 
     #[test]
     fn a_price_never_leaves_its_bounds() {
         let catalogue = catalogue();
         let olives = good(&catalogue, "olives");
-        let base = catalogue.get(olives).unwrap().base_price;
         let mut market = Market::default();
         for _ in 0..200 {
             market.resolve(&[press(&catalogue, 40)], 0, &catalogue);
         }
-        let price = market.quote(olives, &catalogue).price;
+        let price = market.quote(olives).price;
         assert!(
-            price <= base * PRICE_CEILING + 0.001,
+            price <= EQUILIBRIUM_PRICE * MAX_SCARCITY + 0.001,
             "a shortage must not run away: {price}"
         );
-        assert!(price >= base * PRICE_FLOOR);
+        assert!(price >= EQUILIBRIUM_PRICE * MIN_SCARCITY - 0.001);
     }
 
     #[test]
@@ -559,10 +652,7 @@ mod tests {
         assert_eq!(idled.building, Building::OilPress);
         assert_eq!(idled.product, good(&catalogue, "olive_oil"));
         // And having stopped, it stops asking for olives too.
-        assert_eq!(
-            market.quote(good(&catalogue, "olives"), &catalogue).demand,
-            0.0
-        );
+        assert_eq!(market.quote(good(&catalogue, "olives")).demand, 0.0);
     }
 
     #[test]
@@ -570,7 +660,7 @@ mod tests {
         let catalogue = catalogue();
         let mut market = Market::default();
         market.resolve(&[], 1_000_000, &catalogue);
-        let food = market.quote(good(&catalogue, "meat"), &catalogue);
+        let food = market.quote(good(&catalogue, "meat"));
         assert!(food.demand > 0.0, "a million people have to eat");
         assert_eq!(food.supply, 0.0);
         assert!(food.shortfall() > 0.9, "and nothing is feeding them");
@@ -587,30 +677,44 @@ mod tests {
         let mut market = Market::default();
         // One week with both at base, to see the even split.
         market.resolve(&[], 1_000_000, &catalogue);
-        let even = market.quote(meat, &catalogue).demand;
+        let even = market.quote(meat).demand;
 
         // Now flood the market with olives so they get cheap, and starve it of
         // meat so meat gets dear.
         for _ in 0..12 {
             market.resolve(&[grove(&catalogue, 4_000)], 1_000_000, &catalogue);
         }
-        let after = market.quote(meat, &catalogue).demand;
+        let after = market.quote(meat).demand;
         assert!(
             after < even,
             "demand for the dear good should fall: {even} then {after}"
         );
         assert!(
-            market.quote(olives, &catalogue).demand > market.quote(meat, &catalogue).demand,
+            market.quote(olives).demand > market.quote(meat).demand,
             "and move to the cheap one"
         );
     }
 
     #[test]
-    fn a_market_that_has_never_run_quotes_the_base_price() {
+    fn a_market_that_has_never_run_has_no_prices_at_all() {
         let catalogue = catalogue();
         let market = Market::default();
-        let quote = market.quote(good(&catalogue, "olive_oil"), &catalogue);
-        assert_eq!(quote.price, 30.0);
         assert!(!market.has_run());
+        for key in ["olives", "olive_oil", "meat"] {
+            assert_eq!(market.quote(good(&catalogue, key)).price, 0.0);
+        }
+    }
+
+    #[test]
+    fn an_untried_industry_runs_once_to_find_out() {
+        // The bootstrap. Nothing has a price until it is traded, so a press
+        // that demanded a profit before its first week would never have one:
+        // no price, no profit, nothing runs, no price. Somebody takes the first
+        // olives to market.
+        let catalogue = catalogue();
+        let mut market = Market::default();
+        market.resolve(&[press(&catalogue, 1)], 0, &catalogue);
+        assert!(market.idle().is_empty(), "it should have tried");
+        assert!(market.quote(good(&catalogue, "olive_oil")).supply > 0.0);
     }
 }

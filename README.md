@@ -473,28 +473,46 @@ watches between pulses is a trend rather than a staircase.
 Nothing is stockpiled. A week's production meets a week's demand and the
 difference shows up as a price, not a warehouse.
 
-### Prices, and what makes them move
+### Nothing is worth anything until it is traded
 
-Every good has a `base_price`: what it is worth when supply exactly meets
-demand. The real price moves within a quarter and four times that, driven by how
-far the week missed:
+There is no price list. A good is worth **zero** until some market produces it
+or wants it, and after that it is worth whatever scarcity says:
 
 ```text
-pressure = (demand − supply) / max(demand, supply)
-target   = base × (1 + 1.6 × pressure)
-price    += (target − price) × 0.25
+scarcity = clamp(demand / supply, 0.1, 10)
+target   = 10 GSC × scarcity
+price    += (target − price) × 0.25      (snapped outright on the first trade)
 ```
 
-**A building that cannot pay stops.** An oil press turns five olives into one
-oil; if olives get dear enough that five of them are worth more than the oil,
-the press does not run at a loss — it stands idle, and stops bidding for olives,
-which is what lets the olive price come back down. The Market panel names
+A hundred olives in a country with no use for them are nearly free; the same
+hundred where people live on them are dear. Neither figure is written down.
+
+The one asserted number is the equilibrium price — what a unit is worth when
+exactly as much was wanted as was made. It is a unit of account rather than a
+claim about any particular good: **a building-week of work, priced at ten**. So
+at equal scarcity a week of silkworms and a week of wheat come out the same,
+which is the honest consequence of both having cost one building one week. Silk
+gets dear anyway, because almost nowhere can raise silkworms and everywhere can
+grow wheat. That is the model working rather than a number somebody typed.
+
+**Somebody has to go first.** Nothing has a price until it is traded, so
+demanding a profit before the first week would deadlock the whole economy — no
+price, so no profit, so nothing runs, so no price. A building whose product has
+never been sold anywhere runs its first week on spec and finds out.
+
+**A building that cannot pay stops.** A press turns five olives into one oil; if
+olives get dear enough that five are worth more than the oil, the press stands
+idle rather than running at a loss — and in stopping it stops bidding for
+olives, which is what lets their price come back down. The Market panel names
 whatever idled and why, because otherwise the only symptom is that nothing came
 out.
 
-That rule is also an invariant on the content: a test rejects any recipe whose
-output is priced below its input at base, because such a recipe could never run
-in any campaign. Olive oil shipped in exactly that state and the test caught it.
+Whether a recipe is worth running is therefore not a fact about the recipe. It
+is a fact about the country the building stands in, and it changes week to week.
+That deleted an invariant: there used to be a test demanding every output be
+priced above its input, because otherwise the building could never run. It had
+already caught olive oil shipping below the price of olives. With prices
+discovered, the market finds that out in a week and the test is unnecessary.
 
 ### What people want, and what they will take instead
 

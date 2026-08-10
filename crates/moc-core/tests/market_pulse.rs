@@ -64,7 +64,7 @@ fn a_specialised_building_puts_its_product_into_its_country_market() {
 
     let market = &state.country(holding.owner).unwrap().market;
     assert!(market.has_run(), "three weeks should have closed a week");
-    let quote = market.quote(wheat, &catalogue);
+    let quote = market.quote(wheat);
     assert!(
         quote.supply > 0.0,
         "ten wheat fields should have made some wheat, got {quote:?}"
@@ -91,7 +91,7 @@ fn a_building_that_was_never_set_to_anything_produces_nothing() {
 
     let market = &state.country(holding.owner).unwrap().market;
     let wheat = catalogue.id_of("wheat").unwrap();
-    assert_eq!(market.quote(wheat, &catalogue).supply, 0.0);
+    assert_eq!(market.quote(wheat).supply, 0.0);
 }
 
 #[test]
@@ -127,16 +127,15 @@ fn a_population_with_nothing_to_eat_drives_the_price_of_food_up() {
     let catalogue = catalogue();
     let (mut state, _) = campaign(&catalogue, 16_000_000);
     let wheat = catalogue.id_of("wheat").unwrap();
-    let base = catalogue.get(wheat).unwrap().base_price;
 
     run_weeks(&mut state, 20, &catalogue);
 
     let market = &state.country(tag("USA")).unwrap().market;
-    let quote = market.quote(wheat, &catalogue);
+    let quote = market.quote(wheat);
     assert!(quote.demand > 0.0, "sixteen million people have to eat");
     assert!(
-        quote.price > base,
-        "and with nothing feeding them, food should be dear: {} against {base}",
+        quote.price > moc_core::market::EQUILIBRIUM_PRICE,
+        "and with nothing feeding them, food should be dear: {}",
         quote.price
     );
     assert!(
@@ -173,10 +172,71 @@ fn one_country_s_harvest_does_not_feed_another() {
 
     let theirs = &state.country(neighbour).unwrap().market;
     assert_eq!(
-        theirs.quote(wheat, &catalogue).supply,
+        theirs.quote(wheat).supply,
         0.0,
         "the harvest belongs to whoever grew it"
     );
     let ours = &state.country(holding.owner).unwrap().market;
-    assert!(ours.quote(wheat, &catalogue).supply > 0.0);
+    assert!(ours.quote(wheat).supply > 0.0);
+}
+
+#[test]
+fn a_press_finds_out_for_itself_whether_it_is_worth_running() {
+    // The point of discovered prices. Nothing anywhere says what an olive is
+    // worth or what olive oil is worth; the press runs its first week to find
+    // out, and whether it keeps running depends only on whether the country
+    // wants what it makes more than it wants what it eats.
+    let catalogue = catalogue();
+    let olives = catalogue.id_of("olives").unwrap();
+    let oil = catalogue.id_of("olive_oil").unwrap();
+
+    // A country with presses and no groves. Olives get scarce; oil does not.
+    let (mut state, holding) = campaign(&catalogue, 0);
+    let pools = Pools {
+        productive_land: 100,
+        marine_space: 0,
+        wilderness: 0,
+    };
+    state
+        .industry
+        .build(holding, Building::OilPress, 5, pools)
+        .unwrap();
+    state.industry.assign(holding, Building::OilPress, oil, 5);
+
+    run_weeks(&mut state, 1, &catalogue);
+    let market = &state.country(holding.owner).unwrap().market;
+    assert!(
+        market.quote(oil).supply > 0.0,
+        "the first week is run on spec, or nothing ever starts"
+    );
+
+    run_weeks(&mut state, 40, &catalogue);
+    let market = &state.country(holding.owner).unwrap().market;
+    assert!(
+        market.quote(olives).price > market.quote(oil).price,
+        "olives nobody grows should end up dearer than oil nobody wants: \
+         olives {}, oil {}",
+        market.quote(olives).price,
+        market.quote(oil).price
+    );
+    assert!(
+        !market.idle().is_empty(),
+        "and a press that cannot pay for olives should have stopped"
+    );
+}
+
+#[test]
+fn nothing_has_a_price_until_a_market_touches_it() {
+    // Every good in the catalogue starts worth nothing, everywhere.
+    let catalogue = catalogue();
+    let (state, _) = campaign(&catalogue, 0);
+    let market = &state.country(tag("USA")).unwrap().market;
+    for good in catalogue.goods() {
+        assert_eq!(
+            market.quote(good.id).price,
+            0.0,
+            "`{}` should be worth nothing before anyone trades it",
+            good.key
+        );
+    }
 }
