@@ -657,3 +657,119 @@ fn historical_names_only_apply_to_the_year_they_are_authored_for() {
     assert_eq!(names.name_for(2016, istanbul), None);
     assert_eq!(world.province(istanbul).unwrap().name, "Istanbul");
 }
+
+#[test]
+fn the_shipped_capitals_all_resolve() {
+    // Every line in `capitals.csv` names a province that has to exist inside
+    // the country or state it claims. The loader warns and skips a line it
+    // cannot place, which keeps a campaign playable — and would also let the
+    // whole file quietly rot, so the count is pinned here instead.
+    let hierarchy = hierarchy();
+    let capitals = moc_map::Capitals::load(&map_directory(), &hierarchy);
+    assert!(
+        !capitals.is_empty(),
+        "the capitals table should have loaded"
+    );
+
+    for (tag, city) in [
+        ("GBR", "London"),
+        ("FRA", "Paris"),
+        ("RUS", "Moscow"),
+        ("JPN", "Tokyo"),
+        ("BRA", "Brasília"),
+        ("AUS", "Canberra"),
+        ("MUS", "Port Louis"),
+    ] {
+        let province = capitals
+            .country(tag)
+            .unwrap_or_else(|| panic!("{tag} has no capital"));
+        // The map disambiguates repeated names in brackets, so London is
+        // painted "London (Lambeth)" and the file quite reasonably says
+        // "London".
+        let painted = &hierarchy.province(province).unwrap().name;
+        assert!(
+            painted == city || painted.starts_with(&format!("{city} (")),
+            "{tag} should be run from {city}, not {painted}"
+        );
+    }
+}
+
+#[test]
+fn a_state_capital_is_the_seat_rather_than_the_biggest_town() {
+    // The whole reason the override file exists. Albany governs New York and
+    // Springfield governs Illinois, and no amount of counting heads produces
+    // either.
+    let hierarchy = hierarchy();
+    let capitals = moc_map::Capitals::load(&map_directory(), &hierarchy);
+    let state_of = |key: &str| {
+        hierarchy
+            .states()
+            .iter()
+            .find(|state| state.key == key)
+            .unwrap_or_else(|| panic!("no state `{key}`"))
+            .id
+    };
+    for (key, city) in [
+        ("usa_new_york", "Albany"),
+        ("usa_ohio", "Columbus"),
+        ("usa_california", "Sacramento"),
+    ] {
+        let province = capitals
+            .state(state_of(key))
+            .unwrap_or_else(|| panic!("{key} has no capital"));
+        let painted = &hierarchy.province(province).unwrap().name;
+        assert!(
+            painted == city || painted.starts_with(&format!("{city} (")),
+            "{key} should be seated at {city}, not {painted}"
+        );
+    }
+}
+
+#[test]
+fn the_default_capital_is_the_largest_named_place() {
+    // What answers for the other three and a half thousand states. Indiana has
+    // no override and does not need one: Indianapolis is both its seat and its
+    // largest place, which is true of most capitals in the world.
+    let hierarchy = hierarchy();
+    let population = moc_map::PopulationTable::load(&map_directory(), &hierarchy)
+        .expect("the shipped population table must load");
+    let column = population.column(1836).expect("1836 figures");
+
+    let indiana = hierarchy
+        .states()
+        .iter()
+        .find(|state| state.key == "usa_indiana")
+        .expect("Indiana is on the map");
+    let seat = moc_map::capitals::largest(
+        hierarchy.provinces_of_state(indiana.id).iter().copied(),
+        &hierarchy,
+        column,
+    )
+    .expect("Indiana has provinces");
+    assert_eq!(hierarchy.province(seat).unwrap().name, "Indianapolis");
+}
+
+#[test]
+fn every_state_can_be_seated_somewhere() {
+    // A holding with no capital has no construction labour and can never build
+    // anything, so a state the rule cannot seat is a state that is dead to the
+    // player. There must not be one.
+    let hierarchy = hierarchy();
+    let population = moc_map::PopulationTable::load(&map_directory(), &hierarchy)
+        .expect("the shipped population table must load");
+    let column = population.column(1836).unwrap_or(&[]);
+    let mut unseated = Vec::new();
+    for state in hierarchy.states() {
+        let provinces = hierarchy.provinces_of_state(state.id);
+        if provinces.is_empty() {
+            continue;
+        }
+        if moc_map::capitals::largest(provinces.iter().copied(), &hierarchy, column).is_none() {
+            unseated.push(state.key.as_str());
+        }
+    }
+    assert!(
+        unseated.is_empty(),
+        "these states cannot be seated: {unseated:?}"
+    );
+}

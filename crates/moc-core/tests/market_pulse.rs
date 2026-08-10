@@ -240,3 +240,87 @@ fn nothing_has_a_price_until_a_market_touches_it() {
         );
     }
 }
+
+#[test]
+fn a_capital_is_what_lets_a_country_build_its_first_anything() {
+    // The bootstrap, through the real clock. Public Works make the labour that
+    // builds buildings, and a Public Works is a building — so without the
+    // capital standing in as one that nobody built, a country could never lay a
+    // brick anywhere.
+    let catalogue = catalogue();
+    let (mut state, holding) = campaign(&catalogue, 0);
+    state.capital_holdings.insert(holding);
+
+    let cost = catalogue.cost(Building::PublicWorks).0 as f32;
+    state
+        .construction
+        .begin(holding, Building::PublicWorks, cost);
+
+    // It should finish on the capital's trickle alone, inside a couple of years.
+    run_weeks(&mut state, 104, &catalogue);
+    assert!(
+        state.construction.sites(holding).is_empty(),
+        "the capital should have raised it: {:?}",
+        state.construction.sites(holding)
+    );
+    let standing = state
+        .industry
+        .get(holding, Building::PublicWorks)
+        .map_or(0, moc_core::Industry::total);
+    assert_eq!(standing, 1, "and it should be standing when it is done");
+
+    // And now the holding builds far faster than it did.
+    let alone = moc_core::construction::labour(&state.industry, holding, true);
+    assert!(
+        alone > moc_core::construction::CAPITAL_LABOUR,
+        "one works should be worth more than the capital that built it"
+    );
+}
+
+#[test]
+fn a_holding_with_no_seat_of_government_builds_nothing_ever() {
+    let catalogue = catalogue();
+    let (mut state, holding) = campaign(&catalogue, 0);
+    // No capital, no works.
+    state.construction.begin(holding, Building::Field, 100.0);
+    run_weeks(&mut state, 200, &catalogue);
+    assert_eq!(
+        state.construction.sites(holding).len(),
+        1,
+        "the site should have sat there untouched for four years"
+    );
+}
+
+#[test]
+fn five_sites_at_once_leave_a_holding_with_nothing_for_longer() {
+    // The compounding rule, end to end: the same labour split five ways means
+    // five half-built sheds where one building would already be working.
+    let catalogue = catalogue();
+    let cost = catalogue.cost(Building::Field).0 as f32;
+
+    let (mut one, holding) = campaign(&catalogue, 0);
+    one.capital_holdings.insert(holding);
+    one.construction.begin(holding, Building::Field, cost);
+
+    let (mut five, _) = campaign(&catalogue, 0);
+    five.capital_holdings.insert(holding);
+    for _ in 0..5 {
+        five.construction.begin(holding, Building::Field, cost);
+    }
+
+    run_weeks(&mut one, 20, &catalogue);
+    run_weeks(&mut five, 20, &catalogue);
+
+    let standing = |state: &GameState| {
+        state
+            .industry
+            .get(holding, Building::Field)
+            .map_or(0, moc_core::Industry::total)
+    };
+    assert_eq!(standing(&one), 1, "the single field should be up");
+    assert_eq!(
+        standing(&five),
+        0,
+        "and none of the five should be, though the same work went in"
+    );
+}

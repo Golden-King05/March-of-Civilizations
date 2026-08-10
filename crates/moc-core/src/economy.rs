@@ -114,6 +114,11 @@ pub enum Building {
     /// improved land, and — unlike every other building here — can exhaust
     /// what it lives on.
     HuntingPost,
+    /// Masons, carts, scaffolding and the men who know where to put them.
+    /// Produces construction labour, which unlike every other good in the game
+    /// pools per state rather than nationally — a works yard in Indiana builds
+    /// nothing in Ohio.
+    PublicWorks,
     /// Crushes a crop and runs the oil off. The first building in the game that
     /// makes something rather than gathering it, and so the first limited by
     /// its supply rather than by the ground it stands on.
@@ -133,6 +138,7 @@ impl Building {
             Building::Quarry => "quarry",
             Building::HuntingPost => "hunting_post",
             Building::OilPress => "oil_press",
+            Building::PublicWorks => "public_works",
         }
     }
 
@@ -148,6 +154,7 @@ impl Building {
             Building::Quarry => "Quarry",
             Building::HuntingPost => "Hunting Post",
             Building::OilPress => "Oil Press",
+            Building::PublicWorks => "Public Works",
         }
     }
 
@@ -163,6 +170,7 @@ impl Building {
             "quarry" => Building::Quarry,
             "hunting_post" => Building::HuntingPost,
             "oil_press" => Building::OilPress,
+            "public_works" => Building::PublicWorks,
             _ => return None,
         })
     }
@@ -177,7 +185,7 @@ impl Building {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
             Building::HuntingPost => Resource::Wilderness,
-            Building::OilPress => Resource::Inputs,
+            Building::OilPress | Building::PublicWorks => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
             | Building::BoreWell
@@ -187,7 +195,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 10] = [
+    pub const ALL: [Building; 11] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -198,6 +206,7 @@ impl Building {
         Building::Quarry,
         Building::HuntingPost,
         Building::OilPress,
+        Building::PublicWorks,
     ];
 }
 

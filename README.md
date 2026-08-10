@@ -448,6 +448,62 @@ the climate table and nothing else. That failure is invisible — the good simpl
 never appears anywhere. Rubber, oil palm, ducks and geese were all in exactly
 that state and nobody would have noticed for months.
 
+### Capitals, and why they are not decoration
+
+Every country has a capital and every **holding** — one country's share of one
+state — has one too, so a state split between two powers has a seat on each side
+of the line. Both are seeded at load: the authored `capitals.csv` wins where it
+has an opinion, and everywhere else the rule is the largest *named* place in the
+holding. About a fifth of the map's provinces carry real city names and the rest
+are numbered filler, so a named province beats a slightly larger unnamed one —
+"Indiana 7" governing while Fort Wayne sits next door reads as a bug whatever
+the head-count says.
+
+That default is right far more often than not, because most capitals in the
+world are also their country's largest city. Indianapolis needs no override.
+Albany and Sacramento do, and so does every country capital: no amount of
+counting heads produces Canberra.
+
+A player may move either seat at any time, free. Where a country sits is a
+decision, not an expense.
+
+Two gaps worth knowing. The map has no District of Columbia, so the United
+States defaults to New York — wrong, and fixable by painting one province. And
+a dozen American state capitals are deliberately small towns the map has never
+heard of (Annapolis, Olympia, Carson City), so those states fall back to their
+largest city until someone paints them.
+
+### Building things takes labour, and labour does not travel
+
+Construction is the one thing in the economy that is **not** national. It pools
+per holding, because bricklayers and carts and scaffolding are where they are: a
+works yard in Indiana builds nothing in Ohio.
+
+Labour comes from **Public Works**. But a Public Works is a building, and
+buildings need labour — a deadlock, and the capital is the answer to it. **A
+capital counts as one Public Works that nobody built.** It appears in no list,
+cannot be demolished, and is the entire reason a country can put up its first
+anything. It gives less than a real works: enough to escape with, not enough to
+stay on.
+
+A holding's labour is a *rate*, and the queue divides it:
+
+```text
+one site   → all of it        → a field in ten weeks
+five sites → a fifth each     → nothing at all for fifty, then five at once
+```
+
+That is the whole decision the system poses. Build one thing and have it next
+month, or start five and have nothing for a year and then everything. Neither is
+wrong, and a player who wants both should build more Public Works — which is
+exactly the compounding the design asks for.
+
+A holding with no capital and no works has no labour, and laying out a site
+there is refused outright rather than leaving a foundation that could never be
+finished. Space is reserved when the site is laid out rather than when it
+finishes, or a player could queue a hundred fields onto ten fields' worth of
+land.
+
 ### The weekly pulse
 
 Every seventh day each country resolves one week of its economy, in

@@ -17,8 +17,11 @@
 //!   it alone.
 //! - `tag <tag>` switches control to a different country mid-campaign.
 //! - `observer` gives up control of any country.
-//! - `build <field|pasture|fishery> <count>` puts up buildings in the selected
+//! - `build <field|pasture|fishery> <count>` lays out building sites in the selected
 //!   province's state, against the pool that state's owner has there.
+//! - `capital state|country [province]` moves a seat of government, free. A
+//!   capital counts as one Public Works that nobody built, so moving one moves
+//!   a state's ability to build anything at all.
 //! - `error` lists every error the game has logged this session.
 //! - `copyerrorlog` copies that same list to the clipboard, for pasting into
 //!   a bug report.
@@ -161,6 +164,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "tag" => run_tag(&args, session),
         "observer" => run_observer(&args, session),
         "build" => run_build(&args, session),
+        "capital" => run_capital(&args, session),
         "error" => run_error(&args),
         "copyerrorlog" => run_copyerrorlog(console, &args),
         "clearerrorlog" => run_clearerrorlog(&args),
@@ -171,7 +175,8 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              annex continent|region|state|province <id> — annex just that one unit\n\
              tag <tag> — switch control to a different country\n\
              observer — give up control of any country\n\
-             build <field|pasture|fishery> <n> — build in the selected province's state\n\
+             build <field|pasture|fishery> <n> — lay out sites in the selected province's state\n\
+             capital state|country [province] — move a seat of government\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
              clearerrorlog — empty the error log itself\n\
@@ -355,6 +360,32 @@ fn run_observer(args: &[&str], session: &mut GameSession) -> Result<String, Stri
 /// name: the whole point of the exercise is that a pool belongs to a state and
 /// an owner together, and clicking a province is how a player names both at
 /// once.
+/// `capital state|country [province]` — moves a seat of government.
+///
+/// Free by design. Where a country sits is a decision rather than an expense,
+/// and a capital is load-bearing: it counts as one Public Works that nobody
+/// built, so moving one moves a state's ability to build anything at all.
+fn run_capital(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    let scope = args
+        .first()
+        .copied()
+        .ok_or("Usage: capital state|country [province]")?;
+    let province = match args.get(1) {
+        Some(text) => ProvinceId(
+            text.parse::<u32>()
+                .map_err(|_| format!("`{text}` is not a province id"))?,
+        ),
+        None => session
+            .selected_province()
+            .ok_or("Select a province, or name one")?,
+    };
+    match scope {
+        "state" => session.set_state_capital(province),
+        "country" => session.set_country_capital(province),
+        other => Err(format!("`{other}` is neither state nor country")),
+    }
+}
+
 fn run_build(args: &[&str], session: &mut GameSession) -> Result<String, String> {
     let [kind, count] = args else {
         return Err("Usage: build <field|pasture|fishery> <count>".to_owned());
@@ -1030,6 +1061,7 @@ mod tests {
                 country_population: BTreeMap::new(),
                 historical_names: moc_map::HistoricalNames::default(),
                 resources: Default::default(),
+                capitals: Default::default(),
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),

@@ -353,6 +353,28 @@ fn building_panel(
                             .size(14.0)
                             .color(theme::TEXT_DIM),
                     );
+                    // The number that decides everything else on this panel.
+                    // Labour does not travel, so this is what *this state* can
+                    // build with, and the site count is what it is split by.
+                    let labour = details.industry.labour;
+                    ui.label(
+                        egui::RichText::new(if labour <= 0.0 {
+                            "· no construction — no capital, no public works".to_owned()
+                        } else if details.industry.sites > 0 {
+                            format!(
+                                "· {labour:.0} labour across {} sites",
+                                details.industry.sites
+                            )
+                        } else {
+                            format!("· {labour:.0} labour, nothing under way")
+                        })
+                        .size(12.0)
+                        .color(if labour <= 0.0 {
+                            theme::DANGER
+                        } else {
+                            theme::TEXT_DIM
+                        }),
+                    );
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button("Close").clicked() {
@@ -803,10 +825,29 @@ fn building_card(
                         .italics(),
                 );
 
-                // --- The two things a player can actually do here -----------
+                // What is already on the way, which is the difference between
+                // "nothing here" and "three of them arriving in a month".
                 let Some(province) = session.selected_province() else {
                     return;
                 };
+                if let Some((_, holding)) = session.holding_at(province) {
+                    let under_way: Vec<f32> = session
+                        .under_construction(holding, building)
+                        .into_iter()
+                        .collect();
+                    if !under_way.is_empty() {
+                        let best = under_way.iter().cloned().fold(0.0f32, f32::max);
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "{} building, nearest {:.0}%",
+                                under_way.len(),
+                                best * 100.0
+                            ))
+                            .size(12.0)
+                            .color(theme::ACCENT),
+                        );
+                    }
+                }
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     // Room is the sustainable figure; `beyond` is what a

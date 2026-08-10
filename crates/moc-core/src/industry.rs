@@ -235,6 +235,20 @@ impl IndustryLedger {
             .saturating_sub(pools.wilderness)
     }
 
+    /// Puts buildings straight onto the books, with no check of any kind.
+    ///
+    /// The seam construction finishes through. Whether there was room, whether
+    /// anyone could afford it and whether the technology existed were all
+    /// settled when the site was laid out, possibly years earlier; refusing to
+    /// hand over a building that has already been paid for and built would lose
+    /// it entirely.
+    pub fn place(&mut self, holding: Holding, building: Building, count: u32) {
+        self.built
+            .entry((holding, building))
+            .or_default()
+            .unassigned += count;
+    }
+
     /// Puts up `count` generic buildings, or refuses and changes nothing.
     ///
     /// All or nothing: a request for ten with room for four is an error rather

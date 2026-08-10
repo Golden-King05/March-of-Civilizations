@@ -1,0 +1,183 @@
+# Where a country and a state are run from.
+#
+# Every country has one capital and every *holding* — a country's share of one
+# state — has one too, so a state split between two powers has a seat on each
+# side of the line. Both matter beyond flavour: a capital counts as one Public
+# Works that nobody built, and that is the only reason a country can put up its
+# first building at all. See `moc-core::construction`.
+#
+# Most of this file does not need to exist. The default is the most populous
+# province in the holding that carries a real city name, and that is right far
+# more often than not — Indianapolis is both the capital of Indiana and its
+# largest place, and so are most capitals in the world. This file is for the
+# cases where history and size disagree, and for country capitals, which cannot
+# be derived from anything: no amount of counting heads produces Washington or
+# Canberra or Brasília.
+#
+# A player may move either at any time and at no cost. This is where they start.
+#
+# Columns
+#   scope     country | state
+#   key       a three-letter country tag, or a state key from `states.csv`.
+#   province  the province's name, as it appears in `provinces.csv`, within
+#             that country or state. A name this file cannot resolve is warned
+#             about and skipped rather than rejected: the map is regenerated
+#             from time to time and names drift, and a campaign that will not
+#             start because a city was renamed is worse than one that falls
+#             back to the largest town.
+
+scope,key,province
+
+# --- Countries ---------------------------------------------------------------
+# The United States is missing on purpose and it is a real gap rather than an
+# oversight: the map has fifty states and no District of Columbia, so there is
+# no province called Washington that is not the state of that name. Until a
+# province is painted for it the default applies, which lands on New York — the
+# largest American city in 1836, and wrong. Painting a District would fix it.
+
+country,AFG,Kabul
+country,AGO,Luanda
+country,ARG,Buenos Aires
+country,ARM,Yerevan
+country,AUS,Canberra
+country,AUT,Vienna
+country,AZE,Baku
+country,BEL,Brussels
+country,BGD,Dhaka
+country,BGR,Sofia
+country,BLR,Minsk
+country,BOL,La Paz (La Paz)
+country,BRA,Brasília
+country,CAN,Ottawa
+country,CHE,Bern
+country,CHL,Santiago (Región Metropolitana de Santiago)
+country,CHN,Beijing
+country,CIV,Yamoussoukro
+country,CMR,Yaoundé
+country,COD,Kinshasa
+country,COL,Bogota
+country,CUB,Havana
+country,CZE,Prague
+country,DEU,Berlin
+country,DNK,København
+country,DZA,Algiers
+country,ECU,Quito
+country,EGY,Cairo
+country,ESP,Madrid
+country,EST,Tallinn
+country,ETH,Addis Ababa
+country,FIN,Helsinki
+country,FRA,Paris
+country,GBR,London
+country,GEO,Tbilisi
+country,GHA,Accra
+country,GRC,Athens
+country,HRV,Zagreb
+country,HUN,Budapest
+country,IDN,Jakarta
+country,IND,Delhi
+country,IRL,Dublin (Dublin)
+country,IRN,Tehran
+country,IRQ,Baghdad
+country,ISL,Reykjavík
+country,ISR,Tel Aviv
+country,ITA,Rome
+country,JOR,Amman
+country,JPN,Tokyo
+country,KAZ,Nur-Sultan
+country,KEN,Nairobi
+country,KHM,Phnom Penh
+country,KOR,Seoul
+country,LAO,Vientiane
+country,LBN,Beirut
+country,LBY,Tripoli
+country,LKA,Colombo
+country,LTU,Vilnius
+country,LVA,Riga
+country,MAR,Rabat
+country,MEX,Mexico City
+country,MMR,Naypyidaw
+country,MNG,Ulaanbaatar
+country,MOZ,Maputo
+country,MUS,Port Louis
+country,MYS,Kuala Lumpur
+country,NGA,Abuja
+country,NLD,Amsterdam
+country,NOR,Oslo
+country,NPL,Kathmandu
+country,NZL,Wellington
+country,PAK,Islamabad
+country,PER,Lima (Lima Province)
+country,PHL,Manila
+country,POL,Warsaw
+country,PRK,Pyongyang
+country,PRT,Lisbon
+country,PRY,Asunción
+country,ROU,Bucharest
+country,RUS,Moscow
+country,SAU,Riyadh
+country,SDN,Khartoum
+country,SEN,Dakar
+country,SGP,Singapore
+country,SRB,Belgrade
+country,SVK,Bratislava
+country,SVN,Ljubljana
+country,SWE,Stockholm
+country,SYR,Damascus
+country,THA,Bangkok
+country,TUN,Tunis
+country,TUR,Ankara
+country,TZA,Dodoma
+country,UGA,Kampala
+country,UKR,Kyiv
+country,URY,Montevideo
+country,UZB,Tashkent
+country,VEN,Caracas
+country,VNM,Hanoi
+country,ZAF,Johannesburg
+country,ZMB,Lusaka
+country,ZWE,Harare
+
+# --- States where the seat is not the biggest town ----------------------------
+# Overwhelmingly an American habit: nineteenth-century legislatures deliberately
+# put the capital somewhere central and small rather than in whatever port or
+# mill town had grown fastest, on the theory that a government should not sit in
+# the lap of its largest interest. Every one of these would otherwise default to
+# a city three or ten times the size.
+#
+# Which is also why this list is shorter than it ought to be. The map's
+# provinces are drawn from the world's larger cities, and a legislature put
+# somewhere deliberately small is often somewhere the map has never heard of:
+# Annapolis, Olympia, Carson City, Jefferson City and eight others have no
+# province to be seated in, so those states fall back to their largest town.
+# Painting those provinces by hand would let the rows come back — and the loader
+# already warns rather than fails, so adding one before its province exists
+# costs nothing but a line in the log.
+state,aus_new_south_wales,Sydney
+state,aus_victoria,Melbourne
+state,can_ontario,Toronto
+state,usa_alabama,Montgomery
+state,usa_alaska,Juneau
+state,usa_california,Sacramento
+state,usa_florida,Tallahassee
+state,usa_georgia,Atlanta
+state,usa_idaho,Boise
+state,usa_iowa,Des Moines
+state,usa_kansas,Topeka
+state,usa_kentucky,Frankfort
+state,usa_louisiana,Baton Rouge
+state,usa_montana,Helena
+state,usa_new_jersey,Trenton
+state,usa_new_york,Albany
+state,usa_north_carolina,Raleigh
+state,usa_north_dakota,Bismarck
+state,usa_ohio,Columbus
+state,usa_oregon,Salem
+state,usa_pennsylvania,Harrisburg
+state,usa_south_carolina,Columbia (South Carolina)
+state,usa_south_dakota,Pierre
+state,usa_tennessee,Nashville
+state,usa_texas,Austin
+state,usa_vermont,Montpelier
+state,usa_virginia,Richmond
+state,usa_wisconsin,Madison

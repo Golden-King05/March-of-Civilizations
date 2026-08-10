@@ -362,7 +362,17 @@ impl GameSession {
                 .filter(|(a, b)| *a == id || *b == id)
                 .count(),
             population: self.population_of(id),
-            industry: self.industry_of(id),
+            industry: {
+                let mut industry = self.industry_of(id);
+                let (state_seat, country_seat) = self.capital_of(id);
+                industry.state_capital = state_seat;
+                industry.country_capital = country_seat;
+                if let Some((_, holding)) = self.holding_at(id) {
+                    industry.labour = self.construction_labour(holding);
+                    industry.sites = self.state.construction.sites(holding).len();
+                }
+                industry
+            },
         })
     }
 
@@ -462,6 +472,10 @@ impl GameSession {
             over_hunting,
             deposits,
             standing,
+            state_capital: false,
+            country_capital: false,
+            labour: 0.0,
+            sites: 0,
             crops: farming.map_or(0, |f| f.crops.len()),
             pastures: farming.map_or(0, |f| f.pastures.len()),
             game: farming.map_or(0, |f| f.game.len()),
@@ -599,13 +613,23 @@ impl GameSession {
         ))
     }
 
-    /// Puts up buildings in a province's holding, and pays for them.
+    /// Lays out building sites in a province's holding, and pays for them.
     ///
     /// The one place a building is bought, so the console and the panel cannot
     /// drift apart on whether money changes hands. Space is checked first and
     /// money second, and nothing is taken from the treasury unless the whole
-    /// order goes up: a half-paid order would leave a player poorer with
+    /// order is laid out: a half-paid order would leave a player poorer with
     /// nothing to show for it.
+    ///
+    /// Nothing goes up today. The order becomes sites in
+    /// [`moc_core::ConstructionLedger`], and they finish when the holding's
+    /// construction labour has done the work — which is why a holding with no
+    /// capital and no Public Works is refused outright rather than left with a
+    /// site that could never be finished.
+    ///
+    /// Space is reserved the moment the site is laid out rather than when it
+    /// finishes. Otherwise a player could queue a hundred fields on ten fields'
+    /// worth of land and watch ninety of them arrive nowhere.
     pub fn build(
         &mut self,
         province: ProvinceId,
@@ -618,9 +642,26 @@ impl GameSession {
         let pools = self.pools(state, holding.owner);
         let price = self.catalogue.cost(building) * count;
 
+        // Nothing can be built where there is nobody to build it. A holding
+        // with no capital and no works has no labour at all, so a site laid out
+        // there would sit untouched for ever — better to say so now.
+        let labour = self.construction_labour(holding);
+        if labour <= 0.0 {
+            return Err(format!(
+                "Nothing in {} can build: no capital and no public works.",
+                self.state_name(state)
+            ));
+        }
+
         // Ask before taking: `build` on the ledger is all-or-nothing too, so
-        // checking room first means a refusal never costs anything.
-        let free = self.state.industry.free(holding, building, pools);
+        // checking room first means a refusal never costs anything. Sites
+        // already under way count against the room, or a player could queue a
+        // hundred fields onto ten fields' worth of land.
+        let free = self
+            .state
+            .industry
+            .free(holding, building, pools)
+            .saturating_sub(self.queued(holding, building));
         if count > free {
             return Err(format!(
                 "No room: {free} more {} will fit, not {count}.",
@@ -637,24 +678,117 @@ impl GameSession {
             ));
         }
 
-        self.state
-            .industry
-            .build(holding, building, count, pools)
-            .map_err(|error| format!("Cannot build: {error}."))?;
+        let each = self.catalogue.cost(building).0 as f32;
+        for _ in 0..count {
+            self.state.construction.begin(holding, building, each);
+        }
         if let Some(country) = self.state.countries.get_mut(&holding.owner) {
             country.treasury -= price;
         }
 
-        let used = self.state.industry.used(holding, building);
-        let total = pools.for_building(building);
-        let left = self
-            .state
-            .country(holding.owner)
-            .map_or(moc_core::Money::ZERO, |country| country.treasury);
+        // How long the order will take, at today's labour and today's queue.
+        // A forecast rather than a promise: another site started tomorrow
+        // divides the same labour further.
+        let sites = self.state.construction.sites(holding).len().max(1) as f32;
+        let work = each * moc_core::construction::WORK_PER_GSC;
+        let weeks = (work * sites / labour).ceil().max(1.0) as u32;
         Ok(format!(
-            "Built {count} {} for {price}. {used} of {total} used, {left} left.",
+            "Laid out {count} {} for {price}. About {weeks} weeks at the present rate.",
             building.name().to_lowercase()
         ))
+    }
+
+    /// Whether a province is the seat of its holding, its country, or both.
+    pub fn capital_of(&self, province: ProvinceId) -> (bool, bool) {
+        let state_seat = self
+            .holding_at(province)
+            .and_then(|(_, holding)| self.state.state_capitals.get(&holding).copied())
+            == Some(province.0);
+        let country_seat = self
+            .effective_owner(province)
+            .and_then(|tag| self.state.country(tag))
+            .and_then(|country| country.capital)
+            == Some(province.0);
+        (state_seat, country_seat)
+    }
+
+    /// Moves the seat of a holding to a province the same holding owns.
+    ///
+    /// Free, as the design asks. Where a country sits is a decision rather than
+    /// an expense, and a player who wants their capital in a border fortress
+    /// should be able to have it there and live with the consequences.
+    pub fn set_state_capital(&mut self, province: ProvinceId) -> Result<String, String> {
+        let Some((_, holding)) = self.holding_at(province) else {
+            return Err("That province belongs to nobody.".to_owned());
+        };
+        self.state.state_capitals.insert(holding, province.0);
+        self.state.capital_holdings.insert(holding);
+        Ok(format!(
+            "{} is now the seat of this state.",
+            self.province_name(province).unwrap_or("That province")
+        ))
+    }
+
+    /// Moves a country's capital to a province it holds.
+    pub fn set_country_capital(&mut self, province: ProvinceId) -> Result<String, String> {
+        let Some(tag) = self.effective_owner(province) else {
+            return Err("That province belongs to nobody.".to_owned());
+        };
+        let name = self
+            .province_name(province)
+            .unwrap_or("That province")
+            .to_owned();
+        match self.state.countries.get_mut(&tag) {
+            Some(country) => {
+                country.capital = Some(province.0);
+                Ok(format!("{name} is now the capital."))
+            }
+            None => Err("That country is not in this campaign.".to_owned()),
+        }
+    }
+
+    /// How much construction labour a holding has in a week.
+    pub fn construction_labour(&self, holding: moc_core::Holding) -> f32 {
+        moc_core::construction::labour(
+            &self.state.industry,
+            holding,
+            self.state.capital_holdings.contains(&holding),
+        )
+    }
+
+    /// How far along each site of a kind is, from zero to one.
+    pub fn under_construction(
+        &self,
+        holding: moc_core::Holding,
+        building: moc_core::Building,
+    ) -> Vec<f32> {
+        self.state
+            .construction
+            .sites(holding)
+            .iter()
+            .filter(|site| site.building == building)
+            .map(moc_core::Site::progress)
+            .collect()
+    }
+
+    /// How many of a kind are already under construction in a holding.
+    pub fn queued(&self, holding: moc_core::Holding, building: moc_core::Building) -> u32 {
+        self.state
+            .construction
+            .sites(holding)
+            .iter()
+            .filter(|site| site.building == building)
+            .count() as u32
+    }
+
+    /// A state's display name, or its key if the map is not loaded.
+    fn state_name(&self, state: moc_map::StateId) -> String {
+        self.world
+            .provinces
+            .as_ref()
+            .and_then(|provinces| provinces.hierarchy.state(state))
+            .map(|state| state.name.clone())
+            .unwrap_or_else(|| "this state".to_owned())
     }
 
     /// Points idle buildings of one kind at a product.
@@ -1082,6 +1216,13 @@ pub struct IndustrySummary {
     pub game: usize,
     /// Köppen classes covering the state.
     pub climate: String,
+    /// Whether this province is the seat of its holding, and of its country.
+    pub state_capital: bool,
+    pub country_capital: bool,
+    /// Construction labour the holding commands each week, and how many sites
+    /// are sharing it.
+    pub labour: f32,
+    pub sites: usize,
 }
 
 /// A province's population and the totals it contributes to.
@@ -1355,6 +1496,7 @@ mod tests {
                 country_population: std::collections::BTreeMap::new(),
                 historical_names: moc_map::HistoricalNames::default(),
                 resources: Default::default(),
+                capitals: Default::default(),
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),
@@ -1394,7 +1536,31 @@ mod tests {
             state: 0,
             owner: tag("ENG"),
         };
+        // Seat every holding on the fixture map, or nothing can be built for a
+        // different reason than the one under test: a holding with no capital
+        // has no labour at all.
+        for province in 0..8u32 {
+            if let Some((_, seat)) = session.holding_at(ProvinceId(province)) {
+                session.state.capital_holdings.insert(seat);
+            }
+        }
         (session, holding)
+    }
+
+    #[test]
+    fn a_holding_with_nowhere_to_build_from_is_refused_before_anything_else() {
+        // The construction bootstrap, from the failing side. A holding with no
+        // capital and no public works has no labour, so a site laid out there
+        // would sit untouched for ever — better to refuse it outright.
+        let (mut session, _) = money_fixture(10_000);
+        session.state.capital_holdings.clear();
+        let error = session
+            .build(ProvinceId(2), moc_core::Building::Field, 1)
+            .unwrap_err();
+        assert!(
+            error.contains("no capital and no public works"),
+            "got `{error}`"
+        );
     }
 
     #[test]

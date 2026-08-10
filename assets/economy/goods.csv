@@ -170,6 +170,13 @@ whale_oil,Whale Oil,product,"Lamps, lubricants and soap, rendered from blubber â
 musk,Musk,product,The fixative every perfume of this era is built on; taken from a gland and worth its weight in gold.
 horn,Horn,product,"Combs, buttons, cups, lantern panes â€” the plastic of a world that has no plastic."
 
+# --- Construction ---------------------------------------------------------------
+# The odd one out, and deliberately so. Construction labour is the only good in
+# the game that does not go into the national market: it pools per state,
+# because masons and carts and scaffolding are where they are. See
+# `moc-core::construction`.
+construction,Construction Labour,construction,"Masons, carters and scaffolders. Everything else in this game is built out of it, and none of it travels."
+
 # --- Pressed oils --------------------------------------------------------------
 # Made by an oil press from a crop grown in a field. These are the first goods
 # in the game that are manufactured rather than gathered, and `recipes.csv` is

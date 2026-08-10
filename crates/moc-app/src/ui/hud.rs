@@ -411,6 +411,20 @@ fn sidebar_body(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         &format!("{:.2}°, {:.2}°", details.center[1], details.center[0]),
     );
     fact(ui, "Borders", &details.neighbours.to_string());
+    // A capital is not decoration: it is one Public Works that nobody built,
+    // and the only reason a holding with nothing standing can build anything.
+    let seat = match (
+        details.industry.country_capital,
+        details.industry.state_capital,
+    ) {
+        (true, true) => Some("National and state"),
+        (true, false) => Some("National"),
+        (false, true) => Some("State"),
+        (false, false) => None,
+    };
+    if let Some(seat) = seat {
+        fact(ui, "Capital", seat);
+    }
 
     industry(ui, details);
 }

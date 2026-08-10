@@ -15,7 +15,8 @@
 #
 # Columns
 #   building  field | pasture | fishery | hunting_post | oil_press |
-#             surface_mine | mineshaft | bore_well | oil_well | quarry
+#             public_works | surface_mine | mineshaft | bore_well | oil_well |
+#             quarry
 #   cost      GSC to build one.
 #   upkeep    GSC per year to keep one running. Not yet charged — the column is
 #             here so the file does not have to change shape when it is.
@@ -47,6 +48,12 @@ fishery,180,8
 # an oil press is not the press, it is having enough olives arriving to keep it
 # turning — and that is a supply problem the map cannot charge for.
 oil_press,240,12
+
+# The building that builds the others, and the only one whose absence stops
+# everything. Priced high enough that the first one is a real commitment out of
+# a capital's slow trickle of labour, and low enough that the second and third
+# come quickly once the first is standing.
+public_works,300,15
 
 # Stone is dug from the surface with hand tools and carts. Cheap to open,
 # expensive to move, and the moving is a later problem.

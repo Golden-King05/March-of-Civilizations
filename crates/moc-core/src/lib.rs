@@ -7,6 +7,7 @@
 //! server or AI harness later.
 
 pub mod clock;
+pub mod construction;
 pub mod country;
 pub mod date;
 pub mod economy;
@@ -19,6 +20,7 @@ pub mod state;
 pub mod tech;
 
 pub use clock::{Clock, Speed};
+pub use construction::{Completed, ConstructionLedger, Site};
 pub use country::{Color, Country, CountryTag, TagError};
 pub use date::Date;
 pub use economy::{

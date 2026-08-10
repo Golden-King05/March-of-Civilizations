@@ -106,6 +106,20 @@ pub struct GameState {
     /// none of them can drift out of agreement with it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub province_population: Vec<u32>,
+    /// Everything under construction, keyed on the holding paying for it.
+    #[serde(default)]
+    pub construction: crate::construction::ConstructionLedger,
+    /// Where each holding is run from, for the holdings whose capital the
+    /// player has moved. Anything absent uses the map's own default.
+    #[serde(default)]
+    pub state_capitals: std::collections::BTreeMap<crate::industry::Holding, u32>,
+    /// Which holdings have a capital at all, seeded when the world loads.
+    ///
+    /// Held as a set rather than recomputed because whether a holding has a
+    /// seat of government decides whether it can build anything, and the answer
+    /// must not depend on the map being present.
+    #[serde(default)]
+    pub capital_holdings: std::collections::BTreeSet<crate::industry::Holding>,
 }
 
 impl GameState {
@@ -128,6 +142,9 @@ impl GameState {
             province_owners: BTreeMap::new(),
             country_owner: BTreeMap::new(),
             province_population: Vec::new(),
+            construction: crate::construction::ConstructionLedger::default(),
+            state_capitals: std::collections::BTreeMap::new(),
+            capital_holdings: std::collections::BTreeSet::new(),
         }
     }
 
@@ -277,7 +294,28 @@ impl GameState {
         // hundred countries for a century; a week is cheap and still fast
         // enough that a player watching a price sees it move.
         if self.days_elapsed.is_multiple_of(crate::market::PULSE_DAYS) {
+            // Construction first: a building that finishes this week should
+            // produce in this week's market rather than waiting for the next.
+            self.tick_construction();
             self.tick_market(catalogue);
+        }
+    }
+
+    /// Advances every building site by one week.
+    ///
+    /// The labour a holding has to spend comes from its Public Works and from
+    /// its capital, and the queue divides it: one site gets all of it and five
+    /// get a fifth each, which is the whole of the compounding rule.
+    fn tick_construction(&mut self) {
+        let industry = &self.industry;
+        let capitals = &self.capital_holdings;
+        let finished = self.construction.tick_week(|holding| {
+            crate::construction::labour(industry, holding, capitals.contains(&holding))
+        });
+        for done in finished {
+            // A finished building goes up unspecialised, exactly as one built
+            // instantly used to: it is a shed until somebody says what it is.
+            self.industry.place(done.holding, done.building, 1);
         }
     }
 

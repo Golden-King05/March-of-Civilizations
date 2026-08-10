@@ -177,6 +177,12 @@ ostrich,hunting_post,0.6
 ducks,hunting_post,0.5
 geese,hunting_post,0.5
 
+# --- Public works -------------------------------------------------------------
+# One building, one product, and no choice about it. A works yard is set to
+# construction labour or it is set to nothing, which is why this is the only
+# building in the file with exactly one row.
+construction,public_works,1.0
+
 # --- Quarries ---------------------------------------------------------------
 # Stone is worked from the surface by definition; a quarry that goes underground
 # is a mine. One method, so all 1.0.

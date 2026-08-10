@@ -11,6 +11,7 @@
 //! the base map.
 
 pub mod bitmap;
+pub mod capitals;
 pub mod definitions;
 pub mod hierarchy;
 pub mod names;
@@ -20,6 +21,7 @@ pub mod resources;
 pub mod trace;
 
 pub use bitmap::{BitmapError, NO_PROVINCE, ProvinceRaster, ProvinceShape};
+pub use capitals::Capitals;
 pub use definitions::{DefinitionError, load_hierarchy, write_definitions};
 pub use hierarchy::{
     Continent, Hierarchy, HierarchyError, Province, ProvinceId, ProvinceRow, Region, RegionId,

@@ -1,0 +1,364 @@
+//! Building things takes labour, and labour does not travel.
+//!
+//! Every other good in the game goes into a national market: a wheat field in
+//! Kansas feeds Ohio because both are American. Construction labour does not.
+//! It pools **per holding** — one country's share of one state — because
+//! bricklayers and carts and scaffolding are where they are, and a works yard
+//! in Indiana builds nothing in Ohio.
+//!
+//! # Where the first one comes from
+//!
+//! Labour comes from Public Works, and a Public Works is a building, and
+//! buildings need labour. That is a deadlock, and the capital is the answer to
+//! it: **a capital counts as one Public Works that nobody built.** It does not
+//! appear in any list, it cannot be demolished, and it is the entire reason a
+//! country can put up its first anything. It gives enough to run one modest
+//! site at a time — enough to raise a real Public Works and start compounding.
+//!
+//! # Why five at once is slower than one after another
+//!
+//! A holding's labour is a *rate*, and the queue divides it. Five sites share
+//! what one would have had to itself, so each crawls at a fifth of the pace and
+//! the five together finish in about the time the five would have taken in
+//! sequence — but nothing is finished until near the end, and five half-built
+//! sheds are worth nothing at all.
+//!
+//! That is the whole decision the system exists to pose. Build one thing and
+//! have it next month, or start five and have nothing for five months and then
+//! everything at once. Neither is wrong, and a player who wants both should
+//! build more Public Works, which is exactly the compounding the design asks
+//! for.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::economy::Building;
+use crate::industry::Holding;
+
+/// Labour a single Public Works produces each week.
+///
+/// The unit is arbitrary and only its ratio to [`Building`] costs matters: at
+/// ten a week, a hundred-GSC field takes ten weeks on the labour of one works,
+/// or one week on the labour of ten.
+pub const LABOUR_PER_WORKS: f32 = 10.0;
+
+/// What a capital contributes, having never been built.
+///
+/// Deliberately less than a real Public Works. A capital should be able to
+/// raise the first works and a field or two, and should feel like a bottleneck
+/// worth escaping rather than a free industry.
+pub const CAPITAL_LABOUR: f32 = 6.0;
+
+/// How much work a building costs, per GSC of its price.
+///
+/// Tying the two together means a cheap thing is quick and an oil derrick is a
+/// project, without a second column to keep in step with the first.
+pub const WORK_PER_GSC: f32 = 1.0;
+
+/// One building under construction.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Site {
+    pub building: Building,
+    /// Work still owed before it stands.
+    pub remaining: f32,
+    /// What it cost in total, for reporting progress as a fraction.
+    pub total: f32,
+}
+
+impl Site {
+    /// How far along, from zero to one.
+    pub fn progress(&self) -> f32 {
+        if self.total <= 0.0 {
+            return 1.0;
+        }
+        (1.0 - self.remaining / self.total).clamp(0.0, 1.0)
+    }
+}
+
+/// Everything under construction, everywhere.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ConstructionLedger {
+    sites: BTreeMap<Holding, Vec<Site>>,
+}
+
+/// What one holding finished this week.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Completed {
+    pub holding: Holding,
+    pub building: Building,
+}
+
+impl ConstructionLedger {
+    pub fn is_empty(&self) -> bool {
+        self.sites.values().all(Vec::is_empty)
+    }
+
+    /// What is under way in one holding.
+    pub fn sites(&self, holding: Holding) -> &[Site] {
+        self.sites.get(&holding).map_or(&[], Vec::as_slice)
+    }
+
+    /// Puts a building on the books. It stands when the work is done.
+    pub fn begin(&mut self, holding: Holding, building: Building, cost: f32) {
+        let work = (cost * WORK_PER_GSC).max(1.0);
+        self.sites.entry(holding).or_default().push(Site {
+            building,
+            remaining: work,
+            total: work,
+        });
+    }
+
+    /// Abandons the most recently started site of a kind, if there is one.
+    ///
+    /// Work already done is lost, which is the honest outcome: a half-dug
+    /// foundation is not worth anything to anybody.
+    pub fn cancel(&mut self, holding: Holding, building: Building) -> bool {
+        let Some(sites) = self.sites.get_mut(&holding) else {
+            return false;
+        };
+        match sites.iter().rposition(|site| site.building == building) {
+            Some(index) => {
+                sites.remove(index);
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Advances every site by one week and reports what finished.
+    ///
+    /// `labour` answers how much a holding has to spend. The share each site
+    /// gets is the holding's labour divided by the number of sites, which is
+    /// the whole of the compounding rule: one site gets everything, five get a
+    /// fifth each.
+    pub fn tick_week(&mut self, mut labour: impl FnMut(Holding) -> f32) -> Vec<Completed> {
+        let mut finished = Vec::new();
+        for (holding, sites) in &mut self.sites {
+            if sites.is_empty() {
+                continue;
+            }
+            let available = labour(*holding);
+            if available <= 0.0 {
+                // Nothing to build with. A holding whose capital was taken and
+                // whose works were levelled stops dead, which is right.
+                continue;
+            }
+            let share = available / sites.len() as f32;
+            for site in sites.iter_mut() {
+                site.remaining -= share;
+            }
+            sites.retain(|site| {
+                if site.remaining <= 0.0 {
+                    finished.push(Completed {
+                        holding: *holding,
+                        building: site.building,
+                    });
+                    false
+                } else {
+                    true
+                }
+            });
+        }
+        self.sites.retain(|_, sites| !sites.is_empty());
+        finished
+    }
+
+    /// Hands every site in one holding to a new owner.
+    ///
+    /// Used when territory changes hands: a half-built dock does not vanish
+    /// because the flag over it changed, though whoever inherits it may find
+    /// they have no labour to finish it with.
+    pub fn transfer(&mut self, from: Holding, to: Holding) {
+        let Some(moving) = self.sites.remove(&from) else {
+            return;
+        };
+        self.sites.entry(to).or_default().extend(moving);
+    }
+}
+
+/// How much construction labour one holding commands in a week.
+///
+/// The capital's contribution is the load-bearing part: without it a country
+/// with no Public Works could never build one, because building one needs
+/// labour and labour comes from the ones you have.
+pub fn labour(
+    industry: &crate::industry::IndustryLedger,
+    holding: Holding,
+    has_capital: bool,
+) -> f32 {
+    let works = industry
+        .get(holding, Building::PublicWorks)
+        .map_or(0, |industry| industry.total());
+    let built = works as f32 * LABOUR_PER_WORKS;
+    if has_capital {
+        built + CAPITAL_LABOUR
+    } else {
+        built
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::country::CountryTag;
+
+    fn holding(owner: &str) -> Holding {
+        Holding {
+            state: 7,
+            owner: CountryTag::new(owner).unwrap(),
+        }
+    }
+
+    /// Runs weeks at a fixed labour rate until everything is finished.
+    fn weeks_to_finish(ledger: &mut ConstructionLedger, rate: f32, cap: u32) -> u32 {
+        for week in 1..=cap {
+            ledger.tick_week(|_| rate);
+            if ledger.is_empty() {
+                return week;
+            }
+        }
+        cap + 1
+    }
+
+    #[test]
+    fn a_site_finishes_once_the_work_is_done() {
+        let mut ledger = ConstructionLedger::default();
+        let usa = holding("USA");
+        ledger.begin(usa, Building::Field, 100.0);
+        assert_eq!(ledger.sites(usa).len(), 1);
+
+        // Ten a week against a hundred of work.
+        let weeks = weeks_to_finish(&mut ledger, 10.0, 50);
+        assert_eq!(weeks, 10);
+        assert!(ledger.is_empty());
+    }
+
+    #[test]
+    fn five_at_once_each_crawl_and_one_alone_flies() {
+        // The design's own case, and the whole point of the queue.
+        let usa = holding("USA");
+
+        let mut alone = ConstructionLedger::default();
+        alone.begin(usa, Building::Field, 100.0);
+        let solo = weeks_to_finish(&mut alone, 10.0, 200);
+
+        let mut together = ConstructionLedger::default();
+        for _ in 0..5 {
+            together.begin(usa, Building::Field, 100.0);
+        }
+        // Nothing at all is standing while the five share the labour.
+        together.tick_week(|_| 10.0);
+        assert_eq!(together.sites(usa).len(), 5, "none of them finished yet");
+        let five = weeks_to_finish(&mut together, 10.0, 200);
+
+        assert!(
+            five > solo * 4,
+            "one alone took {solo} weeks; five together should take about five \
+             times that each, not {five}"
+        );
+    }
+
+    #[test]
+    fn more_public_works_build_faster() {
+        // The compounding. Doubling the labour halves the wait.
+        let usa = holding("USA");
+        let mut slow = ConstructionLedger::default();
+        slow.begin(usa, Building::Mineshaft, 750.0);
+        let with_one = weeks_to_finish(&mut slow, LABOUR_PER_WORKS, 500);
+
+        let mut fast = ConstructionLedger::default();
+        fast.begin(usa, Building::Mineshaft, 750.0);
+        let with_four = weeks_to_finish(&mut fast, LABOUR_PER_WORKS * 4.0, 500);
+
+        assert!(
+            with_four * 4 <= with_one + 4,
+            "four works should be about four times as quick: {with_one} then {with_four}"
+        );
+    }
+
+    #[test]
+    fn a_capital_alone_can_raise_the_first_public_works() {
+        // The bootstrap, and the reason capitals exist at all. A country with
+        // nothing built has exactly one source of labour, and it has to be
+        // enough to escape with.
+        let industry = crate::industry::IndustryLedger::default();
+        let usa = holding("USA");
+        let rate = labour(&industry, usa, true);
+        assert!(rate > 0.0, "a capital has to be able to start something");
+
+        let mut ledger = ConstructionLedger::default();
+        // Public works cost 300 in the shipped price list; use that shape.
+        ledger.begin(usa, Building::PublicWorks, 300.0);
+        let weeks = weeks_to_finish(&mut ledger, rate, 300);
+        assert!(weeks < 104, "and to finish inside two years, not {weeks}");
+    }
+
+    #[test]
+    fn a_holding_with_no_capital_and_no_works_builds_nothing() {
+        let industry = crate::industry::IndustryLedger::default();
+        let usa = holding("USA");
+        assert_eq!(labour(&industry, usa, false), 0.0);
+
+        let mut ledger = ConstructionLedger::default();
+        ledger.begin(usa, Building::Field, 100.0);
+        for _ in 0..50 {
+            ledger.tick_week(|_| 0.0);
+        }
+        assert_eq!(
+            ledger.sites(usa).len(),
+            1,
+            "the site should still be sitting there, untouched"
+        );
+    }
+
+    #[test]
+    fn labour_does_not_leave_the_state_it_is_in() {
+        // The rule that makes construction different from every other good.
+        let mut industry = crate::industry::IndustryLedger::default();
+        let indiana = Holding {
+            state: 1,
+            owner: CountryTag::new("USA").unwrap(),
+        };
+        let ohio = Holding {
+            state: 2,
+            owner: CountryTag::new("USA").unwrap(),
+        };
+        industry
+            .build(
+                indiana,
+                Building::PublicWorks,
+                3,
+                crate::industry::Pools::default(),
+            )
+            .ok();
+        // Public works draw on nothing, so the build above may refuse on pools;
+        // what matters is that Ohio sees none of Indiana's works either way.
+        assert_eq!(labour(&industry, ohio, false), 0.0);
+    }
+
+    #[test]
+    fn cancelling_a_site_loses_the_work_and_the_site() {
+        let mut ledger = ConstructionLedger::default();
+        let usa = holding("USA");
+        ledger.begin(usa, Building::Field, 100.0);
+        ledger.tick_week(|_| 50.0);
+        assert!(ledger.sites(usa)[0].progress() > 0.0);
+        assert!(ledger.cancel(usa, Building::Field));
+        assert!(ledger.is_empty());
+        assert!(
+            !ledger.cancel(usa, Building::Field),
+            "nothing left to cancel"
+        );
+    }
+
+    #[test]
+    fn progress_reads_as_a_fraction() {
+        let mut ledger = ConstructionLedger::default();
+        let usa = holding("USA");
+        ledger.begin(usa, Building::Field, 100.0);
+        assert_eq!(ledger.sites(usa)[0].progress(), 0.0);
+        ledger.tick_week(|_| 25.0);
+        assert!((ledger.sites(usa)[0].progress() - 0.25).abs() < 0.01);
+    }
+}

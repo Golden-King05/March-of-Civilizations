@@ -25,6 +25,10 @@ pub struct Provinces {
     /// Opening-day population, one column per scenario year. Empty when the
     /// map ships no figures, which leaves a campaign playable with none.
     pub population: PopulationTable,
+    /// The authored starting capitals. Mostly empty by design: the default is
+    /// the largest named place, and this file is for the cases where history
+    /// and size disagree.
+    pub capitals: moc_map::Capitals,
     /// National totals per year, summed from the table once at load.
     ///
     /// The new game screen shows a nation's population before any campaign
@@ -217,6 +221,7 @@ impl WorldMap {
 
         if let (Some(column), Some(provinces)) = (column, self.provinces.as_ref()) {
             state.set_province_populations(column.to_vec());
+            seed_capitals(state, provinces, column);
             let mut totals = moc_map::population::country_totals(&provinces.hierarchy, column);
             if !state.disputed_countries_enabled {
                 fold_disputed_totals(&mut totals);
@@ -370,6 +375,7 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
     };
 
     let resources = moc_map::ResourceTable::load(directory, &hierarchy);
+    let capitals = moc_map::Capitals::load(directory, &hierarchy);
 
     Some(Provinces {
         hierarchy,
@@ -379,7 +385,87 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         country_population,
         historical_names,
         resources,
+        capitals,
     })
+}
+
+/// Gives every country and every holding a seat of government.
+///
+/// A capital is not decoration: it counts as one Public Works that nobody
+/// built, and that is the only reason a country can put up its first building.
+/// So this has to run for *everybody*, including the countries the player will
+/// never look at, or half the world would be unable to build anything at all.
+///
+/// The authored table wins where it has an opinion, and the largest named place
+/// answers everywhere else — which is right far more often than not, because
+/// most capitals in the world are also their country's largest city.
+fn seed_capitals(state: &mut GameState, provinces: &Provinces, population: &[u32]) {
+    use std::collections::BTreeMap;
+
+    let hierarchy = &provinces.hierarchy;
+    // Group each state's provinces by who holds them, so a state split between
+    // two powers gets a seat on each side of the line.
+    let mut holdings: BTreeMap<(u16, String), Vec<moc_map::ProvinceId>> = BTreeMap::new();
+    for province in hierarchy.provinces() {
+        let Some(owner) = hierarchy
+            .state(province.state)
+            .and_then(|state| state.country.clone())
+        else {
+            continue;
+        };
+        holdings
+            .entry((province.state.0, owner))
+            .or_default()
+            .push(province.id);
+    }
+
+    let mut seated = 0usize;
+    for ((state_id, owner), members) in holdings {
+        let Ok(tag) = moc_core::CountryTag::new(&owner) else {
+            continue;
+        };
+        let state_key = moc_map::StateId(state_id);
+        let capital = provinces
+            .capitals
+            .state(state_key)
+            .or_else(|| moc_map::capitals::largest(members, hierarchy, population));
+        let Some(capital) = capital else { continue };
+        let holding = moc_core::Holding {
+            state: state_id,
+            owner: tag,
+        };
+        state.state_capitals.insert(holding, capital.0);
+        state.capital_holdings.insert(holding);
+        seated += 1;
+    }
+
+    // And one seat per country. Authored where it is known — nothing about
+    // counting heads produces Canberra — and the largest place otherwise.
+    let mut country_provinces: BTreeMap<String, Vec<moc_map::ProvinceId>> = BTreeMap::new();
+    for province in hierarchy.provinces() {
+        if let Some(owner) = hierarchy
+            .state(province.state)
+            .and_then(|state| state.country.clone())
+        {
+            country_provinces
+                .entry(owner)
+                .or_default()
+                .push(province.id);
+        }
+    }
+    for (owner, members) in country_provinces {
+        let Ok(tag) = moc_core::CountryTag::new(&owner) else {
+            continue;
+        };
+        let capital = provinces
+            .capitals
+            .country(&owner)
+            .or_else(|| moc_map::capitals::largest(members, hierarchy, population));
+        if let (Some(capital), Some(country)) = (capital, state.countries.get_mut(&tag)) {
+            country.capital = Some(capital.0);
+        }
+    }
+    log::info!("seated {seated} holdings and their countries");
 }
 
 /// What a nation starts with in its treasury.
