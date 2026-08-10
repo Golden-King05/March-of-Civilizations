@@ -15,7 +15,7 @@
 #   name        display name.
 #   family      the broad grouping, for the UI and for eventual mutual
 #               intelligibility: germanic | romance | iroquoian | algonquian |
-#               siouan | uto_aztecan | creole
+#               siouan | uto_aztecan | muskogean | na_dene | creole
 #   description one line on where it stands in this game's century.
 
 key,name,family,description
@@ -26,11 +26,42 @@ french,French,romance,"Left behind in two places by one empire that lost North A
 spanish,Spanish,romance,"The older colonial language of the southwest, spoken from Texas to the Californian missions long before either was American."
 
 # --- Indigenous ------------------------------------------------------------------
-# Both of these are the languages of nations the United States is in the act of
-# removing as this game opens, which is why they are here at the start rather
-# than as later content.
+# All of these are the languages of nations the United States is in the act of
+# removing, dispossessing, or is about to go to war with as this game opens,
+# which is why they are here at the start rather than as later content.
 cherokee,Cherokee,iroquoian,"Written as well as spoken: Sequoyah's syllabary is barely fifteen years old in 1836 and the Cherokee already print a newspaper in it."
 miami_illinois,Miami-Illinois,algonquian,"The language of the Wabash and the Maumee, spoken across the country Indiana was cut out of."
+
+# Seminole is not one people speaking one tongue but two, Muscogee and
+# Mikasuki speakers who became one nation in Spanish Florida by taking in
+# escaped slaves and Creek refugees rather than by sharing a language. The
+# Second Seminole War is a year old when this game opens and will run six
+# more.
+muscogee,Muscogee,muskogean,"One of Seminole's two languages, carried south into Florida by Creek refugees fleeing the Creek War of 1813–14."
+mikasuki,Mikasuki,muskogean,"Seminole's other language, and for many Seminole towns in the Everglades the only one — distinct enough from Muscogee that the two are not dialects of each other."
+
+navajo,Navajo,na_dene,"Spoken across a homeland no one has yet drawn a border through; the Long Walk is still thirty years away in 1836."
+ute,Ute,uto_aztecan,"The language of the Numic-speaking bands of the central Rockies and the Great Basin, still entirely their own country in 1836."
+
+# The Six Nations of the Haudenosaunee — the Iroquois Confederacy — did not
+# stop being six nations for having one council fire. By 1836 most of that
+# territory in New York has already been sold or leased away, and a
+# substantial share of the confederacy lives in Canada, resettled there after
+# the Revolution rather than beside their old neighbors.
+mohawk,Mohawk,iroquoian,"The Confederacy's eastern door, and the nation most of whom left New York for Canada after the Revolution rather than stay beside the side they had fought."
+oneida,Oneida,iroquoian,"The one Haudenosaunee nation that backed the Revolution, and by the 1820s and 30s selling its New York land piece by piece to move to Wisconsin."
+onondaga,Onondaga,iroquoian,"Keeper of the Confederacy's council fire, and of the small remaining reservation nearest where that fire has always burned."
+cayuga,Cayuga,iroquoian,"Dispossessed of nearly all of its New York homeland by treaties signed in the 1790s, with most Cayuga already resettled among other Haudenosaunee territory or in Canada by 1836."
+seneca,Seneca,iroquoian,"The Confederacy's western door and by far its largest nation, still holding several reservations in western New York in 1836."
+tuscarora,Tuscarora,iroquoian,"The sixth nation, adopted into the Confederacy in 1722 after being driven north out of Carolina — the newest member and still the one it's named for."
+
+# The Council of Three Fires — Ojibwe, Odawa, and Potawatomi — is an alliance
+# of three nations who consider each other close kin, not one people, and by
+# the 1830s the Potawatomi in particular are under direct removal pressure
+# from Indiana and Illinois.
+ojibwe,Ojibwe,algonquian,"The largest of the Three Fires, spread from Michigan across the upper Great Lakes and still mostly on its own land in 1836."
+odawa,Odawa,algonquian,"The Three Fires' traders, historically the middlemen of the Great Lakes fur trade between the other two nations and the French."
+potawatomi,Potawatomi,algonquian,"The Three Fires' southernmost nation, settled across northern Indiana and Illinois and the one already being forced west by treaty as this game opens — the Potawatomi Trail of Death is two years away."
 
 # --- Creoles ---------------------------------------------------------------------
 louisiana_creole,Louisiana Creole,creole,"French-lexified and its own language, spoken alongside Cajun French rather than instead of it."

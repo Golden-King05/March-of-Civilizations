@@ -7,7 +7,7 @@ fn cultures() -> Cultures {
 }
 
 #[test]
-fn the_twelve_the_design_calls_for_are_present() {
+fn the_original_twelve_are_still_present() {
     let cultures = cultures();
     for key in [
         "dixie",
@@ -27,6 +27,88 @@ fn the_twelve_the_design_calls_for_are_present() {
     }
     // And the placeholder, which every unwritten state in the world is made of.
     assert!(cultures.culture_by_key("other").is_some());
+}
+
+#[test]
+fn the_tejano_split_and_the_sizable_oversight_are_fixed() {
+    // Texan and Tejano are two cultures, not one with a secondary language,
+    // and the divide is starker than the original design: neither speaks the
+    // other's language as a matter of course any more.
+    let cultures = cultures();
+    let texan = cultures.culture_by_key("texan").expect("Texan exists");
+    let tejano = cultures.culture_by_key("tejano").expect("Tejano exists");
+    assert_ne!(texan.id, tejano.id);
+    let spanish = cultures.language_by_key("spanish").unwrap().id;
+    let english = cultures.language_by_key("english").unwrap().id;
+    assert!(
+        !texan.languages().any(|id| id == spanish),
+        "Texan no longer speaks Spanish at all, for the starker divide"
+    );
+    assert!(tejano.primary.contains(&spanish));
+    assert!(tejano.secondary.contains(&english));
+
+    let african_american = cultures
+        .culture_by_key("african_american")
+        .expect("African American should no longer be an oversight");
+    assert!(african_american.primary.contains(&english));
+}
+
+#[test]
+fn the_new_indigenous_nations_are_present_and_distinct() {
+    let cultures = cultures();
+    for key in [
+        "seminole",
+        "navajo",
+        "ute",
+        "mohawk",
+        "oneida",
+        "onondaga",
+        "cayuga",
+        "seneca",
+        "tuscarora",
+        "ojibwe",
+        "odawa",
+        "potawatomi",
+    ] {
+        assert!(cultures.culture_by_key(key).is_some(), "`{key}` is missing");
+    }
+
+    // The Haudenosaunee are six nations under one council fire, not one
+    // culture, and the same distinction the Francophone section already
+    // draws for Québécois, Acadian and Cajun.
+    let six: Vec<_> = [
+        "mohawk",
+        "oneida",
+        "onondaga",
+        "cayuga",
+        "seneca",
+        "tuscarora",
+    ]
+    .iter()
+    .map(|key| cultures.culture_id(key).unwrap())
+    .collect();
+    let unique: std::collections::HashSet<_> = six.iter().collect();
+    assert_eq!(
+        unique.len(),
+        6,
+        "each Haudenosaunee nation is its own culture"
+    );
+
+    // Seminole is one nation made of two language communities, which is why
+    // it gets two primary languages rather than a false single one.
+    let seminole = cultures.culture_by_key("seminole").unwrap();
+    assert_eq!(seminole.primary.len(), 2);
+}
+
+#[test]
+fn californian_and_cascadian_are_defined_but_left_for_a_later_era() {
+    // The user's own framing: both cultures are real and stay in the
+    // catalogue, but neither belongs in the 1836 scenario's placements —
+    // that is `state_cultures.csv`'s decision, not this file's, so this test
+    // only pins that the *definitions* still exist.
+    let cultures = cultures();
+    assert!(cultures.culture_by_key("californian").is_some());
+    assert!(cultures.culture_by_key("cascadian").is_some());
 }
 
 #[test]

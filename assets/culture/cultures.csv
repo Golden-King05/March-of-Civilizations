@@ -6,11 +6,18 @@
 # that happens to a hundred-person minority is that somebody decides what to do
 # about it.
 #
-# Twelve are written here and all of them are North American, which is not a
-# claim that the rest of the world has no cultures — it is where the authoring
-# started. Everywhere else falls to `other`, a placeholder that exists so the
-# system runs worldwide from the first day rather than waiting for two thousand
-# rows to be written.
+# All of them are North American, which is not a claim that the rest of the
+# world has no cultures — it is where the authoring started. Everywhere else
+# falls to `other`, a placeholder that exists so the system runs worldwide
+# from the first day rather than waiting for two thousand rows to be written.
+#
+# A culture defined here does not have to be placed anywhere in a given
+# scenario. Californian and Cascadian are the example: both are real, both
+# stay defined, and neither belongs on the map in 1836, where a rancho
+# society barely twenty years old and a jointly-occupied fur-trade country
+# with no government at all are not yet what the later, settled versions of
+# those places will be. `state_cultures.csv` is where a scenario decides who
+# actually lives where; this file only decides who could.
 #
 # Columns
 #   key         stable identifier, referenced by `state_cultures.csv` and saves.
@@ -40,9 +47,11 @@ key,name,primary,secondary,description
 yankee,Yankee,english,,"New England and the districts it settled westward. Congregationalist, mercantile, schooled, and about to discover it is abolitionist."
 dixie,Dixie,english,,"The plantation South. An agrarian export economy built on enslaved labour, and a political class that knows exactly how much of the Union's wealth passes through its ports."
 midwesterner,Midwesterner,english,,"The Ohio and upper Mississippi valleys — Yankee and Pennsylvanian and German settlement mixed together on new farmland into something that is neither."
-texan,Texan,english,spanish,"Anglo settlers who took a Mexican province and have been an independent republic for less than a year in 1836. The Spanish is not decoration: they are a minority in the land they have just claimed."
-californian,Californian,spanish,english,"The ranchero society of the Pacific coast, Mexican and Spanish-speaking, and about to be overrun by people who are neither."
-cascadian,Cascadian,english,,"The Columbia and the Willamette. In 1836 this is jointly occupied fur-trade country with no settled government at all, and the culture is forming ahead of the border."
+texan,Texan,english,,"Anglo settlers who took a Mexican province eight months ago and have been drawing the line against the people who were there first ever since. Independence sharpened this divide; it did not soften it."
+tejano,Tejano,spanish,english,"Spanish-speaking Texans of Mexican descent, resident long before the Anglo colonists arrived and now a minority — sometimes a suspect one — in a republic that used to be their country."
+californian,Californian,spanish,english,"The ranchero society of the Pacific coast, Mexican and Spanish-speaking, and about to be overrun by people who are neither. Not placed in the 1836 scenario — this is who California becomes later, not yet who it is."
+cascadian,Cascadian,english,,"The Columbia and the Willamette, forming ahead of any border in country still jointly occupied and ungoverned. Not placed in the 1836 scenario for the same reason as Californian: it is a nineteenth-century culture that has not finished arriving yet."
+african_american,African American,english,,"Enslaved and free Black Americans, the plantation South's majority population in several states and a settled, generations-deep people rather than a recent arrival — the labour the whole cotton economy runs on and, in Nat Turner's Virginia five years past, the reason planters keep the militia ready."
 
 # --- Francophone North America ---------------------------------------------------
 # One empire lost this continent in 1763 and left two French-speaking peoples
@@ -56,12 +65,39 @@ cajun,Cajun,french,english louisiana_creole,"The same deportation, the other end
 canadian,Canadian,english,french,"Upper Canada and the Maritimes outside Acadia — Loyalists who left the revolution, and the British and Irish who followed them."
 
 # --- Indigenous nations ------------------------------------------------------------
-# Both of these are being removed from their own country as this game opens,
-# which is why they are among the first twelve rather than later content: 1836
-# is the year before the Trail of Tears and ten years before the Miami removal,
-# and a game that starts here and cannot represent them is not starting here.
+# All of these are being dispossessed, removed, or fought as this game opens,
+# which is why they are written rather than left for later content: 1836 is
+# the year before the Trail of Tears, ten years before the Miami removal, two
+# years before the Potawatomi Trail of Death, and the second year of the
+# Second Seminole War. A game that starts here and cannot represent that is
+# not starting here.
 cherokee,Cherokee,english cherokee,,"A constitutional republic with a written language, a printing press and a supreme court ruling in its favour that the President has declined to enforce. English first only because so many already speak it."
 miami,Miami,english,miami_illinois,"The Wabash and the Maumee. A nation reduced by treaty after treaty to the country around its own rivers, and ten years from being removed from that."
+seminole,Seminole,muscogee mikasuki,english,"Creek refugees, Florida's original Muscogee and Mikasuki speakers, and escaped slaves who together became a nation the United States is presently at war with rather than removing by treaty."
+navajo,Navajo,navajo,spanish,"The Diné, farming and herding a homeland in the Southwest that in 1836 belongs to Mexico on paper and to nobody in practice."
+ute,Ute,ute,,"The Numic-speaking bands of the central Rockies and the Great Basin — still entirely their own country, with neither the United States nor Mexico governing so much as a mile of it."
+
+# --- The Haudenosaunee (Iroquois Confederacy) ---------------------------------------
+# Six nations under one council fire, not one people — the same distinction the
+# Francophone section above draws for Québécois, Acadian and Cajun, and just as
+# deliberate here. Most of the Confederacy's old New York territory is already
+# sold or leased away by 1836; a substantial share of several of these nations
+# now lives across the border in Canada, resettled there after the Revolution.
+mohawk,Mohawk,mohawk,english french,"The eastern door of the Confederacy. Most Mohawk left New York for Canada after the Revolution rather than stay beside the side they had fought, which is why French sits alongside English here."
+oneida,Oneida,oneida,english,"The one Haudenosaunee nation that backed the Revolution, and the one now selling its New York land piece by piece through the 1820s and 30s to resettle in Wisconsin."
+onondaga,Onondaga,onondaga,english,"Keeper of the Confederacy's council fire, on the smallest of the remaining New York reservations and the closest to where that fire has always burned."
+cayuga,Cayuga,cayuga,english,"Dispossessed of nearly all its New York homeland by treaties signed in the 1790s; most Cayuga are already resettled among other Haudenosaunee territory or in Canada by 1836."
+seneca,Seneca,seneca,english,"The Confederacy's western door and by far its largest nation, still holding several reservations across western New York in 1836."
+tuscarora,Tuscarora,tuscarora,english,"Adopted into the Confederacy in 1722 after being driven north out of Carolina — the newest of the Six Nations, and still the one it is named for."
+
+# --- The Council of Three Fires -----------------------------------------------------
+# Ojibwe, Odawa and Potawatomi consider each other close kin and have allied for
+# generations, but they are three nations, not one, and by the 1830s the
+# Potawatomi specifically are under direct removal pressure that the other two
+# are not yet facing.
+ojibwe,Ojibwe,ojibwe,english french,"The largest of the Three Fires, spread across the upper Great Lakes from Michigan west and still mostly on its own land in 1836."
+odawa,Odawa,odawa,french english,"The Three Fires' traders, historically the middlemen of the Great Lakes fur trade — French sits first here for exactly that reason."
+potawatomi,Potawatomi,potawatomi,english french,"The Three Fires' southernmost nation, settled across northern Indiana and Illinois, and the one already being forced west by treaty as this game opens — the Potawatomi Trail of Death is two years away."
 
 # --- Everywhere else -----------------------------------------------------------------
 # The placeholder, and honest about being one. Every state on Earth that has not

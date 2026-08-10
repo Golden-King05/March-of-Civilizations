@@ -719,16 +719,30 @@ to three **primary** languages (what it speaks among itself) and any number of
 finished learning). Three is a real ceiling: a people with four everyday
 languages is a people the model should be splitting in two.
 
-Twelve are written, all North American, and 1836 is why several of them are:
+All North American so far, and 1836 is why most of them are:
 
 | | |
 | --- | --- |
 | **Yankee, Dixie, Midwesterner** | Not one American culture, because in 1836 there is not one. Within thirty years they settle it by war. |
-| **Texan, Californian** | Independent for eight months, and Mexican-and-Spanish-speaking respectively. The Texan's Spanish is not decoration — they are a minority in the land they have just taken. |
-| **Cascadian** | Jointly occupied fur-trade country with no settled government. The culture forms ahead of the border. |
+| **Texan, Tejano** | Independent for eight months, and the divide the revolution opened between the Anglo colonists and the Spanish-speaking Tejanos who were there under Spain and Mexico first is sharp rather than settling — neither speaks the other's language as a matter of course any more. |
+| **African American** | Enslaved and free Black Americans, the plantation South's majority population in several states, and the labour the whole cotton economy runs on. A sizable oversight in the original twelve, fixed rather than left. |
 | **Québécois, Acadian, Cajun** | One empire lost this continent in 1763 and left French speakers at both ends of it. |
 | **Canadian** | Loyalists who left the revolution, and the British and Irish who followed. |
-| **Cherokee, Miami** | Both are being removed from their own country as the game opens — the Trail of Tears is two years out, the Miami removal ten. A game that starts in 1836 and cannot represent them is not starting in 1836. |
+| **Cherokee, Miami, Seminole** | Cherokee and Miami are both being removed from their own country as the game opens — the Trail of Tears is two years out, the Miami removal ten. Seminole is a nation the United States is presently at war with instead, one made of Muscogee and Mikasuki speakers together with escaped slaves rather than of one people speaking one tongue — the Second Seminole War is a year old in 1836. |
+| **Navajo, Ute** | The Diné and the Numic-speaking bands of the Rockies and Great Basin, both still entirely their own country in 1836 — neither the United States nor Mexico governs so much as a mile of it. |
+| **Mohawk, Oneida, Onondaga, Cayuga, Seneca, Tuscarora** | The Six Nations of the Haudenosaunee — the Iroquois Confederacy — under one council fire but not one people, the same distinction the Francophone cultures above draw for themselves. Most of their old New York territory is already sold or leased away by 1836, and a substantial share of several nations now lives in Canada. |
+| **Ojibwe, Odawa, Potawatomi** | The Council of Three Fires: close kin and long allies, and still three nations. The Potawatomi specifically are under direct removal pressure the other two are not yet facing — the Trail of Death is two years away. |
+
+**Californian and Cascadian** are written too — a Mexican-and-Spanish-speaking
+rancho society on the Pacific coast, and a fur-trade culture forming ahead of
+any border in the jointly-occupied Columbia country — but neither is placed
+anywhere on the 1836 map. Both are how those places read later in the
+nineteenth century, once a rancho society has had time to exist and a
+jointly-occupied territory has had time to settle into one culture; in 1836
+they are not yet who California or the Columbia country are, so `cultures.csv`
+defines them and `state_cultures.csv` leaves them unplaced until a scenario is
+written for the era they belong to. Defining a culture and placing it are two
+different files for exactly this reason.
 
 Everywhere else on Earth is the placeholder, which is named **Unwritten** so it
 cannot be mistaken for a people while the authoring catches up. The sidebar dims

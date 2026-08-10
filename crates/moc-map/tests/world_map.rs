@@ -895,6 +895,74 @@ fn a_state_can_hold_several_peoples_and_one_of_them_can_be_tiny() {
 }
 
 #[test]
+fn californian_and_cascadian_are_not_placed_in_1836() {
+    // Both cultures are defined in `cultures.csv` for a later era, but the
+    // 1836 map data deliberately does not place them — California, Oregon,
+    // Washington, Idaho, Nevada and British Columbia should all read as the
+    // placeholder (or, for British Columbia, as Canadian) rather than as
+    // ranch country or a fur-trade culture that has not formed yet.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let state_of = |key: &str| hierarchy.states().iter().find(|state| state.key == key);
+
+    for key in [
+        "usa_california",
+        "usa_oregon",
+        "usa_washington",
+        "usa_idaho",
+        "usa_nevada",
+    ] {
+        let Some(state) = state_of(key) else { continue };
+        for share in table.of(state.id) {
+            assert_ne!(
+                share.culture, "californian",
+                "`{key}` should not be Californian in 1836"
+            );
+            assert_ne!(
+                share.culture, "cascadian",
+                "`{key}` should not be Cascadian in 1836"
+            );
+        }
+    }
+}
+
+#[test]
+fn texas_holds_the_starker_divide_and_indiana_holds_three_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let state_of = |key: &str| {
+        hierarchy
+            .states()
+            .iter()
+            .find(|state| state.key == key)
+            .unwrap_or_else(|| panic!("no state `{key}`"))
+            .id
+    };
+
+    let texas = table.of(state_of("usa_texas"));
+    assert!(
+        texas.iter().any(|share| share.culture == "texan"),
+        "Texas still has Texans"
+    );
+    assert!(
+        texas.iter().any(|share| share.culture == "tejano"),
+        "and now has Tejanos as a distinct people"
+    );
+    assert!(
+        texas
+            .iter()
+            .any(|share| share.culture == "african_american"),
+        "and African Americans, the sizable oversight"
+    );
+
+    let indiana = table.of(state_of("usa_indiana"));
+    assert!(
+        indiana.iter().any(|share| share.culture == "potawatomi"),
+        "Indiana should hold the Potawatomi alongside the Miami"
+    );
+}
+
+#[test]
 fn the_unwritten_world_is_visibly_unwritten() {
     // Everywhere outside North America falls to the placeholder, which is wrong
     // and is supposed to look wrong. Pinning it means the day somebody writes
