@@ -10,12 +10,12 @@
 # The ordering is the point rather than the absolute figures, which will want
 # balancing against income once there is any. A field is the cheapest thing a
 # country can do with its land; sinking a shaft is a serious undertaking; and
-# drilling a well is the most capital anything here demands, which is exactly
-# why oil arrives late and belongs to whoever can afford it.
+# sinking an oil derrick is the most capital anything here demands, which is
+# exactly why oil arrives late and belongs to whoever can afford it.
 #
 # Columns
 #   building  field | pasture | fishery | hunting_post | surface_mine |
-#             mineshaft | drill | quarry
+#             mineshaft | bore_well | oil_well | quarry
 #   cost      GSC to build one.
 #   upkeep    GSC per year to keep one running. Not yet charged — the column is
 #             here so the file does not have to change shape when it is.
@@ -52,9 +52,21 @@ quarry,220,10
 surface_mine,280,14
 mineshaft,750,35
 
-# A drilled well is the most capital-intensive thing a country can build here,
-# which is why oil belongs to whoever can afford to look for it — once anyone
-# can. Drake's well is 1859, so for the first twenty-three years of the Grand
-# Campaign this row is something to research towards rather than something to
-# buy.
-drill,1100,50,petroleum_drilling
+# Wells. Two of them, because "drilling a hole" covers two industries that have
+# almost nothing else in common.
+#
+# A bore well is the ancient one. The Chinese were sinking brine wells with a
+# percussion rig two thousand years ago, and Cheshire and Michigan were pumping
+# salt out of the ground long before anyone thought to look for oil — so this
+# needs no technology at all and is available from the first day of any
+# campaign. It is more than an open cast and less than a sunk shaft, and it
+# stays shallow: the deeper and more valuable things a well can reach are
+# gated one by one in `extraction.csv` rather than handed over with the hut.
+bore_well,480,22,
+
+# An oil derrick is the modern one, and the most capital-intensive thing a
+# country can build here. Drake's well is 1859, so for the first twenty-three
+# years of the Grand Campaign this row is something to research towards rather
+# than something to buy — and everything downstream of it, refining and
+# cracking and petrochemicals, hangs off the same technology.
+oil_well,1100,50,petroleum_drilling

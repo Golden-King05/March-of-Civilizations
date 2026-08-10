@@ -24,9 +24,13 @@
 //!
 //! Two things narrow that further, and both are optional columns. A `requires`
 //! technology means a building or a method does not exist until someone has
-//! invented it — nobody drills for oil in 1836, and the drill should not be
-//! offered. A good's year window means the thing itself is not in the world:
-//! the dodo is not waiting on research, it is simply gone.
+//! invented it — nobody drills for oil in 1836, and the oil well should not be
+//! offered. The gate sits on the building when the whole industry is missing
+//! and on the method when only one use of an existing building is: a bore well
+//! has been pumping brine since the Han dynasty, and what it may reach *later*
+//! is gated a method at a time rather than handed over with the derrick.
+//! A good's year window means the thing itself is not in the world: the dodo
+//! is not waiting on research, it is simply gone.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -86,8 +90,15 @@ pub enum Building {
     SurfaceMine,
     /// Sunk underground, following the ore down.
     Mineshaft,
-    /// A well rather than a dig, for anything that can be pumped.
-    Drill,
+    /// A hole bored and something pumped back up it. The oldest of the three
+    /// mining methods on this list in one sense — the Chinese were sinking
+    /// brine wells two thousand years ago — and it stays shallow and modest
+    /// until the petroleum industry teaches it how to go deep.
+    BoreWell,
+    /// A derrick over a petroleum field. A bore well by mechanism and a
+    /// different industry by everything else: the capital, the depth, the
+    /// pressure and the entire technology tree hanging off it.
+    OilWell,
     /// Bulk stone, worked from the surface. A quarry that follows stone
     /// underground has become a mine.
     Quarry,
@@ -105,7 +116,8 @@ impl Building {
             Building::Fishery => "fishery",
             Building::SurfaceMine => "surface_mine",
             Building::Mineshaft => "mineshaft",
-            Building::Drill => "drill",
+            Building::BoreWell => "bore_well",
+            Building::OilWell => "oil_well",
             Building::Quarry => "quarry",
             Building::HuntingPost => "hunting_post",
         }
@@ -118,7 +130,8 @@ impl Building {
             Building::Fishery => "Fishery",
             Building::SurfaceMine => "Surface Mine",
             Building::Mineshaft => "Mineshaft",
-            Building::Drill => "Drill",
+            Building::BoreWell => "Bore Well",
+            Building::OilWell => "Oil Well",
             Building::Quarry => "Quarry",
             Building::HuntingPost => "Hunting Post",
         }
@@ -131,7 +144,8 @@ impl Building {
             "fishery" => Building::Fishery,
             "surface_mine" => Building::SurfaceMine,
             "mineshaft" => Building::Mineshaft,
-            "drill" => Building::Drill,
+            "bore_well" => Building::BoreWell,
+            "oil_well" => Building::OilWell,
             "quarry" => Building::Quarry,
             "hunting_post" => Building::HuntingPost,
             _ => return None,
@@ -148,20 +162,23 @@ impl Building {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
             Building::HuntingPost => Resource::Wilderness,
-            Building::SurfaceMine | Building::Mineshaft | Building::Drill | Building::Quarry => {
-                Resource::Deposit
-            }
+            Building::SurfaceMine
+            | Building::Mineshaft
+            | Building::BoreWell
+            | Building::OilWell
+            | Building::Quarry => Resource::Deposit,
         }
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 8] = [
+    pub const ALL: [Building; 9] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
         Building::SurfaceMine,
         Building::Mineshaft,
-        Building::Drill,
+        Building::BoreWell,
+        Building::OilWell,
         Building::Quarry,
         Building::HuntingPost,
     ];
@@ -642,7 +659,7 @@ mod tests {
         assert_eq!(coal.yield_from(Building::SurfaceMine), Some(0.35));
         // Nothing brings coal up a well, and that must read as impossible
         // rather than as a poor yield.
-        assert_eq!(coal.yield_from(Building::Drill), None);
+        assert_eq!(coal.yield_from(Building::OilWell), None);
         std::fs::remove_dir_all(&directory).unwrap();
     }
 
@@ -725,7 +742,7 @@ mod tests {
         let (goods, extraction) = write(
             &directory,
             &format!("{HEADER}iron,Iron,metal,Ore\n"),
-            "good,building,yield\niron,mineshaft,1.0\niron,drill,0.0\n",
+            "good,building,yield\niron,mineshaft,1.0\niron,bore_well,0.0\n",
         );
         let error = Catalogue::read(&goods, &extraction).unwrap_err();
         assert!(error.to_string().contains("should be left out instead"));
@@ -754,7 +771,11 @@ mod tests {
         assert_eq!(Building::Field.draws_on(), Resource::ProductiveLand);
         assert_eq!(Building::Pasture.draws_on(), Resource::ProductiveLand);
         assert_eq!(Building::Fishery.draws_on(), Resource::MarineSpace);
-        for mine in [Building::SurfaceMine, Building::Mineshaft, Building::Drill] {
+        for mine in [
+            Building::SurfaceMine,
+            Building::Mineshaft,
+            Building::OilWell,
+        ] {
             assert_eq!(mine.draws_on(), Resource::Deposit);
         }
         assert_eq!(Building::Quarry.draws_on(), Resource::Deposit);

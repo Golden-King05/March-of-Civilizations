@@ -387,7 +387,7 @@ herd. Eight buildings do that, and what limits each one is the whole design:
 | Field, Pasture | the state's **productive land** |
 | Fishery | the province's **marine space** |
 | Hunting Post | the state's **wilderness** |
-| Surface Mine, Mineshaft, Drill, Quarry | the **deposit** it works |
+| Surface Mine, Mineshaft, Bore Well, Oil Well, Quarry | the **deposit** it works |
 
 A building goes up generic and is specialised afterwards, and that
 specialisation is what turns a Field into a wheat field. Fields and pastures
@@ -432,8 +432,25 @@ Europe.
 `buildings.csv` and `extraction.csv` each carry a `requires` column naming a
 technology. A country without it cannot build the building and **is not shown
 it** — it appears in the tech tree, where it can be researched towards, and
-nowhere else. Nobody drills for oil in 1836, so the Drill is simply absent from
-the Building panel until petroleum drilling is in hand in 1859.
+nowhere else. Nobody drills for oil in 1836, so the Oil Well is simply absent
+from the Building panel until petroleum drilling is in hand in 1859.
+
+Which of the two files carries the gate is the distinction worth keeping. A
+gate on the **building** says the whole industry is missing; a gate on the
+**method** says the building exists and one use of it does not. Drilling is the
+case that needs both. Boring a hole and pumping brine back up it is Han dynasty
+work, so the **Bore Well** needs no technology and is buildable on the first day
+of any campaign — but what a well may *reach* is gated one method at a time:
+sulphur waits for Frasch in 1894, potash for solution mining in 1940, and
+petroleum has its own building entirely. Having an ancient technique early must
+not hand a player a modern capability.
+
+The petroleum branch runs from kerosene refining (1854 — the market that made
+anyone bother to drill) through petroleum drilling, and out into oil tankers,
+gas pipelines, rotary drilling and depth, refining, cracking, petrochemicals
+and the plastics and synthetic rubber past that. Refined goods — petrol, diesel,
+kerosene as *products* — are not in `goods.csv`, because nothing in this game is
+yet made from anything else. They arrive with production recipes.
 
 The year columns on `goods.csv` say something different: not that a thing is
 un-invented but that it is not in the world. The moa was gone by about 1440 and

@@ -143,7 +143,8 @@ fn iron_cannot_be_drilled() {
     let iron = catalogue.by_key("iron").unwrap();
     assert!(iron.yield_from(Building::SurfaceMine).is_some());
     assert!(iron.yield_from(Building::Mineshaft).is_some());
-    assert_eq!(iron.yield_from(Building::Drill), None);
+    assert_eq!(iron.yield_from(Building::BoreWell), None);
+    assert_eq!(iron.yield_from(Building::OilWell), None);
 }
 
 #[test]
@@ -156,7 +157,52 @@ fn oil_and_gas_can_only_be_drilled() {
             1,
             "{key} should have exactly one method"
         );
-        assert_eq!(good.yield_from(Building::Drill), Some(1.0));
+        assert_eq!(good.yield_from(Building::OilWell), Some(1.0));
+        // And specifically not out of the ancient one. A brine well is a hole
+        // in the ground the same way a derrick is, and that is the whole of
+        // what they have in common.
+        assert_eq!(good.yield_from(Building::BoreWell), None);
+    }
+}
+
+#[test]
+fn a_brine_well_needs_no_technology_and_an_oil_well_needs_the_century() {
+    // The split. Boring a hole and pumping brine back up it is Han dynasty
+    // work, so a country in 1836 can already do it; boring a hole and finding
+    // petroleum at the bottom is an entire industry that does not exist yet.
+    let catalogue = catalogue();
+    assert_eq!(catalogue.requires(Building::BoreWell), None);
+    assert_eq!(
+        catalogue.requires(Building::OilWell),
+        Some("petroleum_drilling")
+    );
+
+    // The bore well has to be worth building on day one, or ungating it means
+    // nothing: brine is the row that makes it real.
+    let salt = catalogue.by_key("salt").unwrap();
+    let brine = salt
+        .methods
+        .iter()
+        .find(|method| method.building == Building::BoreWell)
+        .expect("salt comes out of a brine well");
+    assert_eq!(brine.requires, None, "brine has always been pumped");
+    // And it is the worst of the three ways to get salt, which is why having
+    // it early is not the same as having deep extraction early.
+    assert!(brine.yield_fraction < salt.yield_from(Building::Mineshaft).unwrap());
+
+    // What the well can reach *later* is gated one method at a time rather
+    // than handed over with the building.
+    for (good, method) in [("sulphur", "frasch_process"), ("potash", "solution_mining")] {
+        let gated = catalogue
+            .by_key(good)
+            .unwrap()
+            .methods
+            .iter()
+            .find(|m| m.building == Building::BoreWell)
+            .unwrap_or_else(|| panic!("`{good}` should have a bore well row"))
+            .requires
+            .clone();
+        assert_eq!(gated.as_deref(), Some(method), "`{good}` is gated late");
     }
 }
 
@@ -214,7 +260,11 @@ fn the_price_list_is_ordered_the_way_the_work_is() {
     assert!(cost(Building::Fishery) < cost(Building::Quarry));
     assert!(cost(Building::Quarry) < cost(Building::SurfaceMine));
     assert!(cost(Building::SurfaceMine) < cost(Building::Mineshaft));
-    assert!(cost(Building::Mineshaft) < cost(Building::Drill));
+    // A bored hole with a pump on it sits between an open cast and a sunk
+    // shaft, and the derrick is still the most capital anything here asks for.
+    assert!(cost(Building::SurfaceMine) < cost(Building::BoreWell));
+    assert!(cost(Building::BoreWell) < cost(Building::Mineshaft));
+    assert!(cost(Building::Mineshaft) < cost(Building::OilWell));
 }
 
 #[test]
@@ -250,12 +300,12 @@ fn every_technology_a_building_or_method_waits_on_is_real() {
 }
 
 #[test]
-fn a_drill_is_not_available_before_anyone_invents_one() {
+fn an_oil_well_is_not_available_before_anyone_invents_one() {
     // The design's own case: a Victorian player must not be offered an oil
     // well in 1836, and must be able to see one coming in the tech tree.
     let catalogue = catalogue();
     assert_eq!(
-        catalogue.requires(Building::Drill),
+        catalogue.requires(Building::OilWell),
         Some("petroleum_drilling")
     );
     assert_eq!(catalogue.requires(Building::Field), None);
@@ -263,7 +313,7 @@ fn a_drill_is_not_available_before_anyone_invents_one() {
 }
 
 #[test]
-fn the_drill_gate_opens_when_the_technology_lands() {
+fn the_oil_well_gate_opens_when_the_technology_lands() {
     // The other half of the gate, and the half a screenshot cannot show: the
     // drill has to *arrive*. A country at the 1836 frontier has not invented
     // petroleum drilling and one at the 2016 frontier plainly has, so the same
@@ -273,7 +323,7 @@ fn the_drill_gate_opens_when_the_technology_lands() {
     let tree = moc_core::TechTree::load(std::path::Path::new("../../assets"))
         .expect("the shipped tech tree must load");
     let gate = tree
-        .by_key(catalogue.requires(Building::Drill).unwrap())
+        .by_key(catalogue.requires(Building::OilWell).unwrap())
         .expect("the drill's technology exists");
 
     assert!(

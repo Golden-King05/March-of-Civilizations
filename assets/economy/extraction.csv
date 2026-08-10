@@ -20,11 +20,15 @@
 #
 # Columns
 #   good      key from `goods.csv`.
-#   building  field | pasture | fishery | surface_mine | mineshaft | drill |
-#             quarry
+#   building  field | pasture | fishery | hunting_post | surface_mine |
+#             mineshaft | bore_well | oil_well | quarry
 #   requires  key from `technologies.csv`, or blank. Gates this one *method*
-#             rather than the good: a country with no petroleum drilling can
-#             still quarry salt and mine it, and simply cannot pump brine.
+#             rather than the good, and it is what keeps an old technique from
+#             handing over a modern capability. Boring a hole and pumping brine
+#             back up it is Han dynasty work, so the bore well needs no
+#             technology at all — but melting sulphur out of a dome with
+#             superheated water and dissolving a potash bed in place are 1894
+#             and 1940, and they are gated here rather than in `buildings.csv`.
 #             A building's own technology is in `buildings.csv`; this is for
 #             the cases where the building exists and one use of it does not.
 #   yield     output relative to the same good's best method, 0.0 to 1.0. A
@@ -36,7 +40,7 @@
 # A good with no row for a building cannot be extracted by it at all, which is
 # the difference between "worse" and "impossible": iron is worth mining at the
 # surface and worth mining underground, but no amount of drilling will bring it
-# up, so iron simply has no drill row.
+# up, so iron simply has no well row of either kind.
 
 good,building,yield,requires
 
@@ -169,10 +173,12 @@ gravel,quarry,1.0
 clay,quarry,1.0
 # Rock salt is quarried where it outcrops and mined where it does not, and
 # brine is pumped from a well — all three are real, and the shaft is the best
-# of them.
+# of them. The brine well is the row that shows what a bore well is for: it
+# needs no technology whatever, because people have been doing it since the
+# Han dynasty.
 salt,quarry,0.6
 salt,mineshaft,1.0
-salt,drill,0.5,petroleum_drilling
+salt,bore_well,0.5
 
 # --- Mines ------------------------------------------------------------------
 # Metals. Most ores were first worked at whatever outcrop gave them away and
@@ -214,24 +220,29 @@ uranium,mineshaft,1.0,nuclear_fission
 # genuinely present at the surface in thin, real quantities.
 coal,surface_mine,0.35
 coal,mineshaft,1.0
-# Oil and gas can only be drilled. Seeps were skimmed by hand for centuries,
-# but that is not an industry.
-oil,drill,1.0,petroleum_drilling
-natural_gas,drill,1.0,petroleum_drilling
+# Oil and gas come out of a derrick and nothing else. Seeps were skimmed by
+# hand for centuries, but that is not an industry. The building itself waits on
+# petroleum drilling, so these rows need no gate of their own.
+oil,oil_well,1.0
+natural_gas,oil_well,1.0,natural_gas_pipelines
 # Peat is cut from the top of a bog and nothing else.
 peat,surface_mine,1.0
 
 # Industrial minerals.
 # Sulphur is dug from volcanic deposits and melted out of buried domes with
-# superheated water, which is a well rather than a mine.
+# superheated water, which is a well rather than a mine. Frasch's process is
+# 1894 and it destroyed the Sicilian sulphur industry inside a decade — before
+# it, the surface working is all there is.
 sulphur,surface_mine,0.7
-sulphur,drill,1.0,petroleum_drilling
+sulphur,bore_well,1.0,frasch_process
 # Nitrate beds and guano are surface deposits, scraped rather than dug.
 saltpetre,surface_mine,1.0
 phosphates,surface_mine,1.0
 phosphates,mineshaft,0.7
 potash,mineshaft,1.0
-potash,drill,0.6,petroleum_drilling
+# Dissolving a bed in place and pumping the liquor back up is a twentieth
+# century trick, and a poor substitute for cutting it: the shaft stays better.
+potash,bore_well,0.6,solution_mining
 graphite,surface_mine,0.5
 graphite,mineshaft,1.0
 asbestos,surface_mine,1.0

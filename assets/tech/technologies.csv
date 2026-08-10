@@ -98,10 +98,11 @@ electromagnetism,Electromagnetism,science,1855,6,electric_telegraph,Electricity 
 bessemer_process,Bessemer Process,industry,1856,12,puddling_furnace,Air blown through molten iron makes cheap steel; the defining material changes.
 breechloading_rifle,Breechloading Rifle,military,1856,6,rifled_musket,Loading from cover and lying down; the firing line stops having to stand up.
 organic_chemistry,Organic Chemistry,science,1856,6,chemical_elements,Carbon compounds synthesised rather than extracted.
+kerosene_refining,Kerosene Refining,industry,1854,6,chemical_elements,Lamp oil distilled first from coal and then from crude; the whale fishery's death warrant and the reason anyone bothers to drill.
 general_staff,The General Staff,military,1857,6,codified_law,War planned as an institution and not improvised by a commander's household.
 ironclad_warships,Ironclad Warships,military,1859,9,screw_propeller bessemer_process,Armour plate over a wooden hull; every fleet in the world is obsolete at once.
 rifled_artillery,Rifled Artillery,military,1859,6,shell_guns,Spun shells that fly true — range and accuracy transformed together.
-petroleum_drilling,Petroleum Drilling,industry,1859,6,chemical_elements,Oil pumped from the ground rather than rendered from whales.
+petroleum_drilling,Petroleum Drilling,industry,1859,6,chemical_elements kerosene_refining,Oil pumped from the ground rather than rendered from whales — and the root of every branch that follows it.
 railway_logistics,Railway Logistics,military,1859,6,railway_networks,Armies concentrated in days; distance stops protecting the defender.
 evolution,Evolution by Natural Selection,science,1859,6,geology,A mechanism for life's variety that needs no designer.
 spectroscopy,Spectroscopy,science,1859,6,chemical_elements,Light read as composition; the elements in a star identified from Earth.
@@ -148,6 +149,7 @@ smokeless_powder,Smokeless Powder,military,1884,6,organic_chemistry,More power l
 machine_gun,The Machine Gun,military,1884,6,interchangeable_parts smokeless_powder,Sustained automatic fire from a single crew.
 steel_frame_construction,Steel-Frame Construction,industry,1885,6,open_hearth_steel portland_cement,The wall stops holding the building up; cities begin to grow upward.
 automobile,The Automobile,industry,1886,6,internal_combustion,Personal mechanical transport; the road network's purpose changes.
+oil_tankers,Oil Tankers,industry,1886,6,petroleum_drilling steam_shipping_lines,Crude carried in the hull itself instead of in barrels; oil stops being a local product and becomes a world commodity.
 magazine_rifle,Magazine Rifle,military,1886,6,breechloading_rifle smokeless_powder,Repeating fire in every infantryman's hands.
 radio_waves,Radio Waves,science,1887,6,maxwells_equations,Maxwell's prediction confirmed — and a way to signal without a wire.
 alternating_current,Alternating Current,industry,1888,6,electric_power_grid,Power transmitted over distance; the generator need not sit beside the factory.
@@ -156,6 +158,8 @@ antitrust_law,Antitrust Law,society,1890,6,corporations_and_trusts,The state ass
 womens_suffrage_movement,Women's Suffrage Movement,society,1893,6,secret_ballot,An organised demand that half the population be enfranchised.
 x_rays,X-Rays,science,1895,6,spectroscopy,Seeing inside a body without opening it.
 radioactivity,Radioactivity,science,1896,6,x_rays,Matter that emits energy of its own; the atom is not inert.
+natural_gas_pipelines,Natural Gas Pipelines,industry,1891,6,petroleum_drilling open_hearth_steel,Welded steel line from the Indiana field to Chicago; gas stops being flared at the wellhead and becomes worth extracting.
+frasch_process,The Frasch Process,industry,1894,6,petroleum_drilling compound_steam_engine,Superheated water forced down a well melts sulphur underground and lifts it out; Sicily's mines close inside a decade.
 diesel_engine,Diesel Engine,industry,1897,6,internal_combustion,Compression ignition — heavier fuel far better efficiency and a ship's engine.
 quick_firing_artillery,Quick-Firing Artillery,military,1897,6,rifled_artillery smokeless_powder,Recoil absorbed by the carriage; a gun that need not be re-aimed each round.
 the_electron,The Electron,science,1897,6,x_rays,A particle smaller than an atom — so the atom has parts.
@@ -166,7 +170,8 @@ nutrition_science,Nutrition Science,science,1897,6,bacteriology,Deficiency recog
 # quantum mechanics each take a year. Central planning likewise. Each replaces
 # a way of doing things rather than refining one.
 
-oil_refining,Oil Refining,industry,1900,6,petroleum_drilling,Crude separated into fuels and feedstocks; one well supplies many industries.
+oil_refining,Oil Refining,industry,1900,6,petroleum_drilling kerosene_refining,Crude separated into fuels and feedstocks; one well supplies many industries.
+rotary_drilling,Rotary Drilling,industry,1901,6,petroleum_drilling,A turning bit and circulating mud instead of a hammer on a rope; Spindletop and depths no percussion rig could ever reach.
 reinforced_concrete,Reinforced Concrete,industry,1900,6,portland_cement steel_frame_construction,Steel in tension and concrete in compression; almost any shape becomes buildable.
 hydroelectric_power,Hydroelectric Power,industry,1900,6,electric_power_grid,Rivers turned into generating capacity that costs nothing to fuel.
 electric_motors,Electric Motors,industry,1900,6,alternating_current,Every machine gets its own motor; the overhead lineshaft disappears.
@@ -233,6 +238,7 @@ jet_engine,Jet Engine,industry,1937,12,steam_turbine powered_flight,Continuous c
 nuclear_fission,Nuclear Fission,science,1938,12,atomic_nucleus quantum_mechanics,The nucleus split — and the energy released is not of a chemical order.
 helicopters,Helicopters,military,1939,6,powered_flight,Flight without a runway; the vertical dimension opens everywhere.
 petrochemicals,Petrochemicals,industry,1940,6,catalytic_cracking synthetic_polymers,Oil as feedstock rather than fuel; plastics solvents and fertilisers from one barrel.
+solution_mining,Solution Mining,industry,1940,6,frasch_process rotary_drilling,Water pumped down to dissolve a bed and brought back up loaded; the mine becomes a pipe.
 airborne_forces,Airborne Forces,military,1940,6,military_aviation,Troops delivered behind a line instead of through it.
 operations_research,Operations Research,society,1940,6,census_and_statistics,Mathematics applied to logistics and search; management becomes quantitative.
 amphibious_warfare,Amphibious Warfare,military,1942,6,aircraft_carrier,Landing an army on a defended shore as a planned operation.
@@ -242,7 +248,7 @@ ballistic_missiles,Ballistic Missiles,military,1944,12,rocketry,A weapon that le
 jet_fighters,Jet Fighters,military,1944,9,jet_engine military_aviation,Combat aircraft beyond propeller speeds.
 nuclear_weapons,Nuclear Weapons,military,1945,24,nuclear_fission,One aircraft one bomb one city. War's arithmetic changes permanently.
 united_nations,The United Nations,society,1945,6,league_of_nations,A permanent forum with a security council and real if limited teeth.
-offshore_drilling,Offshore Drilling,industry,1947,6,petroleum_drilling,Oil taken from under the sea floor.
+offshore_drilling,Offshore Drilling,industry,1947,6,rotary_drilling,Oil taken from under the sea floor.
 transistor,The Transistor,industry,1947,12,quantum_mechanics vacuum_tube_electronics,Amplification in a solid; electronics can now be made small cheap and reliable.
 decolonisation,Decolonisation,society,1947,6,universal_suffrage,Empire wound up; the number of sovereign states multiplies.
 information_theory,Information Theory,science,1948,6,vacuum_tube_electronics,Information given a unit and a limit; communication becomes an engineering discipline.
