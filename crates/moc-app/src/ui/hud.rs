@@ -426,7 +426,57 @@ fn sidebar_body(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         fact(ui, "Capital", seat);
     }
 
+    cultures(ui, details);
     industry(ui, details);
+}
+
+/// Who lives here.
+///
+/// At the state's grain, because that is where the distribution is authored: a
+/// hundred Miami in Indiana are a fact about Indiana, and putting them in one
+/// township would be inventing detail the file does not have.
+fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    if details.cultures.is_empty() {
+        return;
+    }
+    ui.add_space(14.0);
+    ui.label(
+        egui::RichText::new("PEOPLE")
+            .size(11.0)
+            .color(theme::ACCENT)
+            .strong(),
+    );
+    ui.add_space(4.0);
+    for share in &details.cultures {
+        ui.horizontal(|ui| {
+            ui.label(
+                egui::RichText::new(&share.name)
+                    .size(13.0)
+                    // The placeholder is dimmed and named for what it is, so
+                    // nobody mistakes "Unwritten" for a people.
+                    .color(if share.placeholder {
+                        theme::TEXT_DIM
+                    } else {
+                        theme::TEXT
+                    })
+                    .italics(),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(format_population(share.people))
+                        .size(13.0)
+                        .color(theme::TEXT_DIM),
+                );
+            });
+        });
+        if !share.languages.is_empty() {
+            ui.label(
+                egui::RichText::new(format!("    {}", share.languages.join(", ")))
+                    .size(11.0)
+                    .color(theme::TEXT_DIM),
+            );
+        }
+    }
 }
 
 /// What can be built here, and how much of it already is.

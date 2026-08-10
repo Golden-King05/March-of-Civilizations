@@ -616,6 +616,7 @@ mod tests {
             world,
             Arc::new(tiny_tree()),
             Arc::new(moc_core::Catalogue::default()),
+            Arc::new(moc_core::Cultures::default()),
             &StartingLevels::default(),
             (100, 100),
         )
@@ -1062,6 +1063,7 @@ mod tests {
                 historical_names: moc_map::HistoricalNames::default(),
                 resources: Default::default(),
                 capitals: Default::default(),
+                cultures: Default::default(),
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),
@@ -1079,6 +1081,7 @@ mod tests {
             world,
             Arc::new(tiny_tree()),
             Arc::new(moc_core::Catalogue::default()),
+            Arc::new(moc_core::Cultures::default()),
             (100, 100),
         )
     }

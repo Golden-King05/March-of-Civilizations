@@ -1,0 +1,36 @@
+# What people actually speak.
+#
+# Kept apart from `cultures.csv` because the two are not the same thing and the
+# difference is the point. A Québécois and a Cajun are two cultures a continent
+# apart with two centuries of separate history between them, and they share a
+# language; a Cherokee and a Yankee share a language and share nothing else.
+# Folding language into culture would lose both halves of that.
+#
+# Language is what a later assimilation model will move — a culture does not
+# stop being itself when its grandchildren stop speaking to each other in the
+# old tongue, which is precisely the thing worth simulating.
+#
+# Columns
+#   key         stable identifier, referenced by `cultures.csv` and by saves.
+#   name        display name.
+#   family      the broad grouping, for the UI and for eventual mutual
+#               intelligibility: germanic | romance | iroquoian | algonquian |
+#               siouan | uto_aztecan | creole
+#   description one line on where it stands in this game's century.
+
+key,name,family,description
+
+# --- European ------------------------------------------------------------------
+english,English,germanic,The language of the Atlantic seaboard and of everything its settlers pushed west.
+french,French,romance,"Left behind in two places by one empire that lost North America — the Saint Lawrence and the lower Mississippi — and spoken in both ever since."
+spanish,Spanish,romance,"The older colonial language of the southwest, spoken from Texas to the Californian missions long before either was American."
+
+# --- Indigenous ------------------------------------------------------------------
+# Both of these are the languages of nations the United States is in the act of
+# removing as this game opens, which is why they are here at the start rather
+# than as later content.
+cherokee,Cherokee,iroquoian,"Written as well as spoken: Sequoyah's syllabary is barely fifteen years old in 1836 and the Cherokee already print a newspaper in it."
+miami_illinois,Miami-Illinois,algonquian,"The language of the Wabash and the Maumee, spoken across the country Indiana was cut out of."
+
+# --- Creoles ---------------------------------------------------------------------
+louisiana_creole,Louisiana Creole,creole,"French-lexified and its own language, spoken alongside Cajun French rather than instead of it."

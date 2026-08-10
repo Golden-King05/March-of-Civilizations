@@ -1,0 +1,71 @@
+# Who the people are, as distinct from where they live or what they speak.
+#
+# A state holds as many cultures as it holds, and one of them may be a hundred
+# people. That is deliberate: a minority small enough to round away is exactly
+# the kind this game should be able to talk about, because the interesting thing
+# that happens to a hundred-person minority is that somebody decides what to do
+# about it.
+#
+# Twelve are written here and all of them are North American, which is not a
+# claim that the rest of the world has no cultures — it is where the authoring
+# started. Everywhere else falls to `other`, a placeholder that exists so the
+# system runs worldwide from the first day rather than waiting for two thousand
+# rows to be written.
+#
+# Columns
+#   key         stable identifier, referenced by `state_cultures.csv` and saves.
+#   name        display name.
+#   primary     up to three keys from `languages.csv`, space separated. What
+#               this culture speaks among itself. Three is a real ceiling
+#               rather than a guess at a maximum: a people with four everyday
+#               languages is a people the model should be splitting in two.
+#   secondary   any number of keys, space separated. What it speaks to everyone
+#               else, or what it is losing, or what it has not finished
+#               learning. Blank is common and means the primary is the whole
+#               of it.
+#   description one line on who they are.
+#
+# Both language lists are fixed here for now. Making them movable — a culture
+# picking up a language, or losing one — is the whole of a later assimilation
+# model, and the columns are shaped for it: nothing about this file assumes the
+# lists stay put.
+
+key,name,primary,secondary,description
+
+# --- The Anglophone United States ------------------------------------------------
+# Four regional cultures rather than one American one, because in 1836 there is
+# no such thing as one American one. A Boston merchant and an Alabama planter
+# are further apart in speech, religion, labour system and politics than most
+# pairs of European nations, and within thirty years they will settle it by war.
+yankee,Yankee,english,,"New England and the districts it settled westward. Congregationalist, mercantile, schooled, and about to discover it is abolitionist."
+dixie,Dixie,english,,"The plantation South. An agrarian export economy built on enslaved labour, and a political class that knows exactly how much of the Union's wealth passes through its ports."
+midwesterner,Midwesterner,english,,"The Ohio and upper Mississippi valleys — Yankee and Pennsylvanian and German settlement mixed together on new farmland into something that is neither."
+texan,Texan,english,spanish,"Anglo settlers who took a Mexican province and have been an independent republic for less than a year in 1836. The Spanish is not decoration: they are a minority in the land they have just claimed."
+californian,Californian,spanish,english,"The ranchero society of the Pacific coast, Mexican and Spanish-speaking, and about to be overrun by people who are neither."
+cascadian,Cascadian,english,,"The Columbia and the Willamette. In 1836 this is jointly occupied fur-trade country with no settled government at all, and the culture is forming ahead of the border."
+
+# --- Francophone North America ---------------------------------------------------
+# One empire lost this continent in 1763 and left two French-speaking peoples
+# behind at opposite ends of it, neither of which has assimilated in seventy
+# years and neither of which will.
+quebecois,Québécois,french,english,"The Saint Lawrence: a Catholic, French-speaking nation inside a British colony, outnumbered in its own empire and not going anywhere."
+acadian,Acadian,french,english,"Deported wholesale by the British in 1755 and back in the Maritimes anyway. Distinct from the Québécois, and painfully aware of it."
+cajun,Cajun,french,english louisiana_creole,"The same deportation, the other end of the continent. Acadians who came down the Mississippi rather than back to the Bay of Fundy, and became something else in the bayou."
+
+# --- Anglophone Canada -------------------------------------------------------------
+canadian,Canadian,english,french,"Upper Canada and the Maritimes outside Acadia — Loyalists who left the revolution, and the British and Irish who followed them."
+
+# --- Indigenous nations ------------------------------------------------------------
+# Both of these are being removed from their own country as this game opens,
+# which is why they are among the first twelve rather than later content: 1836
+# is the year before the Trail of Tears and ten years before the Miami removal,
+# and a game that starts here and cannot represent them is not starting here.
+cherokee,Cherokee,english cherokee,,"A constitutional republic with a written language, a printing press and a supreme court ruling in its favour that the President has declined to enforce. English first only because so many already speak it."
+miami,Miami,english,miami_illinois,"The Wabash and the Maumee. A nation reduced by treaty after treaty to the country around its own rivers, and ten years from being removed from that."
+
+# --- Everywhere else -----------------------------------------------------------------
+# The placeholder, and honest about being one. Every state on Earth that has not
+# been written yet is a hundred percent this, which is wrong everywhere and
+# obviously wrong — which is the point of giving it a name that cannot be
+# mistaken for a real people.
+other,Unwritten,english,,"Not a culture. A stand-in for every people not yet authored, so the system runs worldwide while the writing catches up."

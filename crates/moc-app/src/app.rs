@@ -62,6 +62,8 @@ pub struct App {
     tech_levels: StartingLevels,
     /// Goods, extraction methods and building prices, loaded once at startup.
     catalogue: Arc<moc_core::Catalogue>,
+    /// Who the world's peoples are, and what they speak.
+    cultures: Arc<moc_core::Cultures>,
 
     window: Option<Arc<Window>>,
     renderer: Option<Renderer>,
@@ -88,11 +90,13 @@ impl App {
         let has_saves = !saves.list().is_empty();
         let (tech, tech_levels) = load_technology(&assets);
         let catalogue = Arc::new(load_catalogue(&assets));
+        let cultures = Arc::new(load_cultures(&assets));
         Self {
             loader: WorldLoader::spawn(assets.clone()),
             tech: Arc::new(tech),
             tech_levels,
             catalogue,
+            cultures,
             assets,
             saves,
             window: None,
@@ -195,6 +199,7 @@ impl App {
                     world,
                     Arc::clone(&self.tech),
                     Arc::clone(&self.catalogue),
+                    Arc::clone(&self.cultures),
                     self.viewport(),
                 );
                 let name = metadata.name.clone();
@@ -275,6 +280,7 @@ impl App {
                     world,
                     Arc::clone(&self.tech),
                     Arc::clone(&self.catalogue),
+                    Arc::clone(&self.cultures),
                     &self.tech_levels,
                     self.viewport(),
                 );
@@ -737,6 +743,28 @@ fn load_catalogue(assets: &std::path::Path) -> moc_core::Catalogue {
         Err(error) => {
             log::error!("could not load the goods catalogue: {error}");
             moc_core::Catalogue::default()
+        }
+    }
+}
+
+/// Reads the culture and language catalogue.
+///
+/// Missing is survivable the same way a missing goods catalogue is: every state
+/// falls to the placeholder and the game still runs, which is a poorer world but
+/// a running one.
+fn load_cultures(assets: &std::path::Path) -> moc_core::Cultures {
+    match moc_core::Cultures::load(assets) {
+        Ok(cultures) => {
+            log::info!(
+                "loaded {} cultures speaking {} languages",
+                cultures.cultures().len(),
+                cultures.languages().len()
+            );
+            cultures
+        }
+        Err(error) => {
+            log::error!("could not load the culture catalogue: {error}");
+            moc_core::Cultures::default()
         }
     }
 }

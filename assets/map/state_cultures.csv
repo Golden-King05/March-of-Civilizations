@@ -1,0 +1,144 @@
+# Who lives where, as shares of a state's people.
+#
+# A state holds as many cultures as this file gives it, and the shares are
+# applied to whatever population the state actually has — so the same row means
+# four million people in New York and eleven thousand in Vermont. A share small
+# enough to come out as a hundred people is not rounded away, because a hundred
+# people is exactly the scale this was built to represent.
+#
+# Any state absent from this file is entirely `other`, which is wrong for every
+# state on Earth outside North America and is meant to be visibly so.
+#
+# Shares are normalised on load, so they do not have to sum to one and a row can
+# be added or removed without rebalancing the rest by hand.
+#
+# The figures are judgements about 1836 and they are rough. What they are trying
+# to get right is *which* peoples are present and roughly how dominant, not the
+# third decimal place of a census that was never taken.
+#
+# Columns
+#   state    key from `states.csv`.
+#   culture  key from `assets/culture/cultures.csv`.
+#   share    relative weight. Normalised against the other rows for that state.
+
+state,culture,share
+
+# --- New England and the Yankee diaspora -------------------------------------
+usa_massachusetts,yankee,1.0
+usa_connecticut,yankee,1.0
+usa_rhode_island,yankee,1.0
+usa_vermont,yankee,1.0
+usa_new_hampshire,yankee,1.0
+usa_maine,yankee,1.0
+# New York is Yankee upstate and something older around the harbour, but in 1836
+# the Dutch have been absorbed and the great immigrations have not yet landed.
+usa_new_york,yankee,1.0
+usa_new_jersey,yankee,0.7
+usa_new_jersey,midwesterner,0.3
+# Pennsylvania is genuinely its own thing — German-settled and Quaker-founded —
+# and gets a placeholder share rather than a wrong label until it is written.
+usa_pennsylvania,midwesterner,0.6
+usa_pennsylvania,yankee,0.2
+usa_pennsylvania,other,0.2
+
+# --- The South ----------------------------------------------------------------
+usa_virginia,dixie,1.0
+usa_north_carolina,dixie,0.97
+# The Eastern Band: the Cherokee who did not go, and who are still there.
+usa_north_carolina,cherokee,0.03
+usa_south_carolina,dixie,1.0
+usa_georgia,dixie,0.94
+usa_georgia,cherokee,0.06
+usa_alabama,dixie,0.96
+usa_alabama,cherokee,0.04
+usa_tennessee,dixie,0.95
+usa_tennessee,cherokee,0.05
+usa_mississippi,dixie,1.0
+usa_arkansas,dixie,0.95
+usa_arkansas,cherokee,0.05
+usa_kentucky,dixie,1.0
+usa_west_virginia,dixie,0.8
+usa_west_virginia,midwesterner,0.2
+usa_maryland,dixie,0.7
+usa_delaware,dixie,0.6
+usa_delaware,yankee,0.4
+usa_maryland,yankee,0.3
+usa_florida,dixie,1.0
+# Indian Territory. The Cherokee who were removed in 1838 arrive here, and by
+# any date after that this is where the nation mostly is.
+usa_oklahoma,cherokee,0.7
+usa_oklahoma,dixie,0.3
+
+# --- Louisiana ------------------------------------------------------------------
+# The one state in the Union with two languages and a legal system from a third
+# country. Cajun in the southern parishes, Anglo-American planters upriver.
+usa_louisiana,cajun,0.45
+usa_louisiana,dixie,0.55
+
+# --- The Midwest ------------------------------------------------------------------
+usa_ohio,midwesterner,1.0
+usa_illinois,midwesterner,1.0
+usa_michigan,midwesterner,1.0
+usa_wisconsin,midwesterner,1.0
+usa_iowa,midwesterner,1.0
+usa_minnesota,midwesterner,1.0
+usa_missouri,midwesterner,0.7
+usa_missouri,dixie,0.3
+usa_kansas,midwesterner,1.0
+usa_nebraska,midwesterner,1.0
+usa_south_dakota,midwesterner,1.0
+usa_north_dakota,midwesterner,1.0
+# Indiana, and the reason the Miami are in the first twelve. The nation still
+# holds the Wabash country in 1836 and will be removed from it in 1846.
+usa_indiana,midwesterner,0.94
+usa_indiana,miami,0.06
+
+# --- Texas and the southwest ---------------------------------------------------
+# Independent for eight months when this game opens, and the Anglo settlers are
+# the newcomers rather than the natives.
+usa_texas,texan,0.75
+usa_texas,other,0.25
+usa_new_mexico,other,1.0
+usa_arizona,other,1.0
+usa_utah,other,1.0
+usa_colorado,other,1.0
+usa_nevada,californian,0.4
+usa_nevada,other,0.6
+usa_wyoming,other,1.0
+usa_montana,other,1.0
+
+# --- The Pacific -----------------------------------------------------------------
+usa_california,californian,1.0
+# Jointly occupied by Britain and the United States in 1836, with no settled
+# government and a culture forming ahead of the border.
+usa_oregon,cascadian,1.0
+usa_washington,cascadian,1.0
+usa_idaho,cascadian,0.7
+usa_idaho,other,0.3
+usa_alaska,other,1.0
+usa_hawaii,other,1.0
+
+# --- Canada -----------------------------------------------------------------------
+can_quebec,quebecois,0.85
+can_quebec,canadian,0.15
+can_ontario,canadian,0.95
+can_ontario,quebecois,0.05
+can_new_brunswick,acadian,0.35
+can_new_brunswick,canadian,0.65
+can_nova_scotia,acadian,0.15
+can_nova_scotia,canadian,0.85
+can_prince_edward_island,acadian,0.2
+can_prince_edward_island,canadian,0.8
+can_newfoundland_and_labrador,canadian,1.0
+can_manitoba,canadian,0.6
+can_manitoba,other,0.4
+can_saskatchewan,canadian,0.5
+can_saskatchewan,other,0.5
+can_alberta,canadian,0.5
+can_alberta,other,0.5
+can_british_columbia,cascadian,0.5
+can_british_columbia,canadian,0.3
+can_british_columbia,other,0.2
+can_yukon,other,1.0
+can_nunavut,other,1.0
+can_northwest_territories,other,1.0

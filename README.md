@@ -698,6 +698,48 @@ be found first. The ostrich is the clearest case in the game, taken from the
 wild for its feathers until the trade got large enough that people started
 keeping them instead.
 
+## Cultures and languages
+
+A state holds as many peoples as it holds, and one of them may be a hundred
+people. That is the point rather than a tolerance: a minority small enough to
+round away is exactly the kind worth representing, because the interesting thing
+that happens to a hundred-person minority is that somebody decides what to do
+about it.
+
+**Culture and language are separate tables**, and the difference carries most of
+the weight. Québécois, Acadian and Cajun are three peoples — a continent apart,
+with a deportation between two of them — and they share a language. Cherokee and
+Yankee share a language and share nothing else. Folding either into the other
+would lose both halves.
+
+Language is also the half that *moves*. A people does not stop being itself when
+its grandchildren stop speaking the old tongue at home, so a culture carries up
+to three **primary** languages (what it speaks among itself) and any number of
+**secondary** ones (what it speaks to everyone else, or is losing, or has not
+finished learning). Three is a real ceiling: a people with four everyday
+languages is a people the model should be splitting in two.
+
+Twelve are written, all North American, and 1836 is why several of them are:
+
+| | |
+| --- | --- |
+| **Yankee, Dixie, Midwesterner** | Not one American culture, because in 1836 there is not one. Within thirty years they settle it by war. |
+| **Texan, Californian** | Independent for eight months, and Mexican-and-Spanish-speaking respectively. The Texan's Spanish is not decoration — they are a minority in the land they have just taken. |
+| **Cascadian** | Jointly occupied fur-trade country with no settled government. The culture forms ahead of the border. |
+| **Québécois, Acadian, Cajun** | One empire lost this continent in 1763 and left French speakers at both ends of it. |
+| **Canadian** | Loyalists who left the revolution, and the British and Irish who followed. |
+| **Cherokee, Miami** | Both are being removed from their own country as the game opens — the Trail of Tears is two years out, the Miami removal ten. A game that starts in 1836 and cannot represent them is not starting in 1836. |
+
+Everywhere else on Earth is the placeholder, which is named **Unwritten** so it
+cannot be mistaken for a people while the authoring catches up. The sidebar dims
+it and says so.
+
+Three guards, because this is content spread over three files that cannot check
+each other: a culture with no everyday language is rejected, a language listed
+as both primary and secondary is rejected, and a test asserts that every culture
+the map places is one the catalogue actually defines — the distribution loader
+takes any string, since it has no way to know what a culture is.
+
 ## Disputed countries
 
 The base map carries Somaliland, Kosovo and Palestine as their own countries,

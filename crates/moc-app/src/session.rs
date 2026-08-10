@@ -84,6 +84,8 @@ pub struct GameSession {
     /// Goods, extraction methods and building prices. Rules, like the tech
     /// tree, so shared rather than owned.
     pub catalogue: Arc<moc_core::Catalogue>,
+    /// Who the world's peoples are, and what they speak.
+    pub cultures: Arc<moc_core::Cultures>,
     pub camera: Camera2d,
     pub map_mode: MapMode,
     /// Name the campaign was last saved under, used to prefill the save dialog.
@@ -119,6 +121,7 @@ impl GameSession {
         world: Arc<WorldMap>,
         tech: Arc<TechTree>,
         catalogue: Arc<moc_core::Catalogue>,
+        cultures: Arc<moc_core::Cultures>,
         levels: &StartingLevels,
         viewport: (u32, u32),
     ) -> Self {
@@ -132,7 +135,7 @@ impl GameSession {
         state.player = player;
         state.end_date_disabled = disable_end_date;
 
-        let mut session = Self::new(state, world, tech, catalogue, viewport);
+        let mut session = Self::new(state, world, tech, catalogue, cultures, viewport);
         // Open on the player's country when there is one, otherwise the world.
         if let Some(tag) = player {
             session.focus_on_country(tag);
@@ -150,9 +153,10 @@ impl GameSession {
         world: Arc<WorldMap>,
         tech: Arc<TechTree>,
         catalogue: Arc<moc_core::Catalogue>,
+        cultures: Arc<moc_core::Cultures>,
         viewport: (u32, u32),
     ) -> Self {
-        Self::new(state, world, tech, catalogue, viewport)
+        Self::new(state, world, tech, catalogue, cultures, viewport)
     }
 
     fn new(
@@ -160,6 +164,7 @@ impl GameSession {
         world: Arc<WorldMap>,
         tech: Arc<TechTree>,
         catalogue: Arc<moc_core::Catalogue>,
+        cultures: Arc<moc_core::Cultures>,
         viewport: (u32, u32),
     ) -> Self {
         let camera = Camera2d::new(world.geometry.bounds, viewport.0, viewport.1);
@@ -169,6 +174,7 @@ impl GameSession {
             world,
             tech,
             catalogue,
+            cultures,
             camera,
             map_mode: MapMode::default(),
             save_name,
@@ -362,6 +368,7 @@ impl GameSession {
                 .filter(|(a, b)| *a == id || *b == id)
                 .count(),
             population: self.population_of(id),
+            cultures: self.cultures_of(id),
             industry: {
                 let mut industry = self.industry_of(id);
                 let (state_seat, country_seat) = self.capital_of(id);
@@ -696,6 +703,54 @@ impl GameSession {
             "Laid out {count} {} for {price}. About {weeks} weeks at the present rate.",
             building.name().to_lowercase()
         ))
+    }
+
+    /// Who lives in the selected province's state, largest first.
+    ///
+    /// Reported at the *state* rather than the province, because that is the
+    /// grain the distribution is authored at: a hundred Miami in Indiana are a
+    /// fact about Indiana, and pretending to know which township they are in
+    /// would be inventing detail the file does not have.
+    pub fn cultures_of(&self, province: ProvinceId) -> Vec<CultureShare> {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return Vec::new();
+        };
+        let Some(state) = provinces.hierarchy.province(province).map(|p| p.state) else {
+            return Vec::new();
+        };
+        let people =
+            moc_map::population::Totals::new(&provinces.hierarchy, &self.state.province_population)
+                .state(state);
+
+        provinces
+            .cultures
+            .people(state, people)
+            .into_iter()
+            .map(|(key, people)| {
+                let culture = self.cultures.culture_by_key(&key);
+                CultureShare {
+                    name: culture
+                        .map(|culture| culture.name.clone())
+                        .unwrap_or_else(|| key.clone()),
+                    // Primary languages only. What a people speaks among
+                    // itself is the identifying fact; the secondary list is
+                    // long, and a sidebar row is not where it belongs.
+                    languages: culture
+                        .map(|culture| {
+                            culture
+                                .primary
+                                .iter()
+                                .filter_map(|id| self.cultures.language(*id))
+                                .map(|language| language.name.clone())
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                    people,
+                    placeholder: key == moc_map::cultures::FALLBACK,
+                }
+            })
+            .filter(|share| share.people > 0)
+            .collect()
     }
 
     /// Whether a province is the seat of its holding, its country, or both.
@@ -1179,6 +1234,8 @@ pub struct SelectionDetails<'a> {
     /// What this province's state can support for whoever holds this province,
     /// and how much of it is already taken.
     pub industry: IndustrySummary,
+    /// Who lives in this province's state, largest share first.
+    pub cultures: Vec<CultureShare>,
 }
 
 /// The pools of the holding a province belongs to, and their use.
@@ -1223,6 +1280,18 @@ pub struct IndustrySummary {
     /// are sharing it.
     pub labour: f32,
     pub sites: usize,
+}
+
+/// One people's presence in a state, for the sidebar.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CultureShare {
+    pub name: String,
+    /// What they speak among themselves.
+    pub languages: Vec<String>,
+    pub people: u64,
+    /// Whether this is the stand-in for a people nobody has written yet, which
+    /// the sidebar says out loud rather than dressing up as a culture.
+    pub placeholder: bool,
 }
 
 /// A province's population and the totals it contributes to.
@@ -1497,6 +1566,7 @@ mod tests {
                 historical_names: moc_map::HistoricalNames::default(),
                 resources: Default::default(),
                 capitals: Default::default(),
+                cultures: Default::default(),
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),
@@ -1515,6 +1585,7 @@ mod tests {
             world,
             Arc::new(TechTree::default()),
             Arc::new(moc_core::Catalogue::default()),
+            Arc::new(moc_core::Cultures::default()),
             (100, 100),
         )
     }

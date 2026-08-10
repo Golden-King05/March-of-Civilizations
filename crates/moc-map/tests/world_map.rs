@@ -819,3 +819,98 @@ fn a_capital_is_the_one_the_scenario_s_own_century_had() {
         );
     }
 }
+
+#[test]
+fn every_culture_the_map_places_is_one_the_catalogue_defines() {
+    // The cross-file check. `state_cultures.csv` names cultures by key and
+    // `assets/culture/cultures.csv` defines them, and nothing in either file
+    // can catch a typo on its own — the distribution loader takes any string,
+    // because it has no way to know what a culture is.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    assert!(!table.is_empty(), "the culture table should have loaded");
+
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let cultures =
+        moc_core::Cultures::load(&assets).expect("the shipped culture catalogue must load");
+
+    let mut unknown = std::collections::BTreeSet::new();
+    for state in hierarchy.states() {
+        for share in table.of(state.id) {
+            if cultures.culture_by_key(&share.culture).is_none() {
+                unknown.insert(share.culture.clone());
+            }
+        }
+    }
+    assert!(unknown.is_empty(), "no such cultures: {unknown:?}");
+}
+
+#[test]
+fn a_state_can_hold_several_peoples_and_one_of_them_can_be_tiny() {
+    // The design's own ask, against the shipped data: Indiana is overwhelmingly
+    // one culture with the Miami still in it, and Louisiana is genuinely split.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let state_of = |key: &str| {
+        hierarchy
+            .states()
+            .iter()
+            .find(|state| state.key == key)
+            .unwrap_or_else(|| panic!("no state `{key}`"))
+            .id
+    };
+
+    let indiana = table.of(state_of("usa_indiana"));
+    assert!(
+        indiana.len() > 1,
+        "Indiana should hold more than one people"
+    );
+    let miami = indiana
+        .iter()
+        .find(|share| share.culture == "miami")
+        .expect("the Miami are still in Indiana in 1836");
+    assert!(miami.share < 0.2, "and they are a small minority");
+
+    // Louisiana is the one state in the Union with two languages, and the
+    // shares should say so rather than rounding it to one.
+    let louisiana = table.of(state_of("usa_louisiana"));
+    let cajun = louisiana
+        .iter()
+        .find(|share| share.culture == "cajun")
+        .expect("Louisiana is partly Cajun");
+    assert!(cajun.share > 0.2 && cajun.share < 0.8);
+
+    // Shares of a state always sum to one, whatever the file said.
+    for key in ["usa_indiana", "usa_louisiana", "can_quebec", "usa_texas"] {
+        let total: f32 = table
+            .of(state_of(key))
+            .iter()
+            .map(|share| share.share)
+            .sum();
+        assert!(
+            (total - 1.0).abs() < 0.001,
+            "`{key}` shares sum to {total}, not one"
+        );
+    }
+}
+
+#[test]
+fn the_unwritten_world_is_visibly_unwritten() {
+    // Everywhere outside North America falls to the placeholder, which is wrong
+    // and is supposed to look wrong. Pinning it means the day somebody writes
+    // France, this test tells them the fallback is no longer universal.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let state_of = |key: &str| hierarchy.states().iter().find(|state| state.key == key);
+
+    for key in ["fra_ile_de_france", "chn_beijing", "jpn_tokyo"] {
+        let Some(state) = state_of(key) else { continue };
+        let shares = table.of(state.id);
+        assert_eq!(
+            shares.len(),
+            1,
+            "`{key}` should be entirely the placeholder"
+        );
+        assert_eq!(shares[0].culture, moc_map::cultures::FALLBACK);
+    }
+}

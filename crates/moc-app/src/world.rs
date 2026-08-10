@@ -29,6 +29,9 @@ pub struct Provinces {
     /// the largest named place, and this file is for the cases where history
     /// and size disagree.
     pub capitals: moc_map::Capitals,
+    /// Who lives in each state. Mostly empty too, for a plainer reason: only
+    /// North America has been written yet.
+    pub cultures: moc_map::CultureTable,
     /// National totals per year, summed from the table once at load.
     ///
     /// The new game screen shows a nation's population before any campaign
@@ -376,6 +379,7 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
 
     let resources = moc_map::ResourceTable::load(directory, &hierarchy);
     let capitals = moc_map::Capitals::load(directory, &hierarchy);
+    let cultures = moc_map::CultureTable::load(directory, &hierarchy);
 
     Some(Provinces {
         hierarchy,
@@ -386,6 +390,7 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         historical_names,
         resources,
         capitals,
+        cultures,
     })
 }
 
