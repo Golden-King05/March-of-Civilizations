@@ -128,7 +128,6 @@ country,ROU,Bucharest
 country,RUS,Moscow
 country,SAU,Riyadh
 country,SDN,Khartoum
-country,SEN,Dakar
 country,SGP,Singapore
 country,SRB,Belgrade
 country,SVK,Bratislava
@@ -145,7 +144,6 @@ country,URY,Montevideo
 country,UZB,Tashkent
 country,VEN,Caracas
 country,VNM,Hanoi
-country,ZAF,Johannesburg
 country,ZMB,Lusaka
 country,ZWE,Harare
 
@@ -213,7 +211,6 @@ country,IND,Kolkata,
 country,IND,Delhi,1911
 country,KAZ,Almaty,
 country,KAZ,Nur-Sultan,1997
-country,MMR,Mandalay,
 country,MMR,Naypyidaw,2005
 country,NGA,Lagos,
 country,NGA,Abuja,1991
@@ -223,8 +220,14 @@ country,TZA,Dar es Salaam,
 country,TZA,Dodoma,1996
 country,PAK,Karachi,
 country,PAK,Islamabad,1960
+# Left undated on purpose rather than given a wrong 1910 override. South
+# Africa's real executive capital since 1910 is Pretoria, which the map has no
+# province for — and Johannesburg, which a province does exist for, has never
+# been a seat of government at any level despite being the country's largest
+# city. Cape Town is real for both eras (the seat of the Cape Colony in 1836
+# and the legislative capital since 1910), so it stays the answer until
+# Pretoria is painted.
 country,ZAF,Cape Town,
-country,ZAF,Johannesburg,1910
 country,NZL,Auckland,
 country,NZL,Wellington,1865
 country,VNM,Hue,
@@ -240,3 +243,9 @@ country,ITA,Rome,1871
 # same province either way.
 country,JPN,Kyoto,
 country,JPN,Tokyo,1868
+# French West Africa was run from Saint-Louis until Dakar was even founded —
+# 1857 — let alone made the capital, in 1902. Saint-Louis has no province of
+# its own on the map, only numbered filler ("Saint-Louis 1", "Saint-Louis 2"),
+# so the override is left out rather than shipped unresolvable; Dakar answers
+# for both eras until Saint-Louis is painted.
+country,SEN,Dakar,
