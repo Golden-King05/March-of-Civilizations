@@ -68,8 +68,13 @@ cd March-of-Civilizations
 **4. Build and run:**
 
 ```sh
-cargo run --release
+cargo run --release --bin march-of-civilizations
 ```
+
+This is a workspace with several binaries in it — the game itself plus a
+handful of offline map-generation tools (`generate-map`, `generate-names`,
+and so on, covered later in this README) — so `--bin march-of-civilizations`
+is required; a bare `cargo run` will not know which one you mean.
 
 The first build compiles the whole dependency tree, including the renderer and
 the map tessellation pipeline, so expect it to take a few minutes. Every build
