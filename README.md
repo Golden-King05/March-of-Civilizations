@@ -33,17 +33,53 @@ The simulation itself is not written yet.
   in 2016.
 - **Save and load.** A versioned, compressed save format with a readable header.
 
-## Building
+## Installing and running
 
-Requires a recent Rust toolchain (edition 2024, MSRV 1.92) and a GPU with Vulkan
-or DirectX 12.
+There is no packaged installer or prebuilt binary yet — the game is built from
+source with Cargo, which is the normal way to run a Rust project during
+development.
+
+**1. Install Rust**, if you don't already have it. The one-line installer from
+[rustup.rs](https://rustup.rs) works on Linux, macOS and Windows and gives you
+`cargo`:
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+(Windows users can instead grab `rustup-init.exe` from the same page.) A recent
+toolchain is required — the project targets the 2024 edition, MSRV 1.92 — so if
+`rustup` was installed a while ago, run `rustup update` first.
+
+**2. A GPU with Vulkan or DirectX 12 support.** Almost any GPU from the last
+decade qualifies. On Linux, make sure your distro's Vulkan drivers are
+installed (e.g. `mesa-vulkan-drivers` on Debian/Ubuntu, or the proprietary
+NVIDIA driver, which ships its own). Windows 10/11 has DirectX 12 built in.
+macOS is not currently targeted — the renderer speaks Vulkan and DX12, not
+Metal — so it will not run there without a translation layer.
+
+**3. Clone the repository:**
+
+```sh
+git clone https://github.com/Golden-King05/March-of-Civilizations.git
+cd March-of-Civilizations
+```
+
+**4. Build and run:**
 
 ```sh
 cargo run --release
 ```
 
-`cargo run` without `--release` works but the map takes noticeably longer to
-tessellate at startup.
+The first build compiles the whole dependency tree, including the renderer and
+the map tessellation pipeline, so expect it to take a few minutes. Every build
+after that is incremental and much faster. `--release` matters: a debug build
+works but the province map takes noticeably longer to tessellate at startup,
+which is felt every time the app launches, not just once.
+
+You should land on the main menu. From there, **New Game** lets you pick a
+scenario (1836 or 2016) and a nation and drops you into the world view — see
+[Controls](#controls) below for how to move around once you're in.
 
 ## Controls
 
