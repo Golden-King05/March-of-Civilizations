@@ -1,0 +1,40 @@
+name: Build Windows
+
+# Produces a ready-to-run Windows build as a downloadable artifact, so playing
+# the game does not require a local Rust toolchain or MSVC build tools —
+# `windows-latest` runners already carry both. The binary and the `assets/`
+# directory it needs at runtime (see crates/moc-app/src/assets.rs, which walks
+# up from the executable looking for a sibling `assets/`) are packaged
+# together so the download works standalone.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "claude/**"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --bin march-of-civilizations
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item target/release/march-of-civilizations.exe dist/
+          Copy-Item -Recurse assets dist/assets
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: march-of-civilizations-windows
+          path: dist/
