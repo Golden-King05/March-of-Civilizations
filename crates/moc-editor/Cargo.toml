@@ -1,0 +1,25 @@
+[package]
+name = "moc-editor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# A standalone content-authoring tool, not part of the game. It edits the same
+# CSV and PNG files the game loads, but does not depend on moc-app, moc-map or
+# moc-render — it reads and writes the files those crates consume, rather than
+# sharing code with them, so it can carry its own GUI stack (eframe, its own
+# bundled egui) without being pinned to the game's wgpu/winit versions.
+[[bin]]
+name = "map-editor"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.35"
+image = "0.25"
+rfd = "0.17"
+csv = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+env_logger = { workspace = true }

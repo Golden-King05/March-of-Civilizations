@@ -923,6 +923,47 @@ is ODbL-licensed, which carries attribution and share-alike obligations that
 Natural Earth does not; keep any OSM-derived assets in their own directory so
 the licensing stays clear.
 
+## The map editor
+
+`crates/moc-editor` is a standalone tool, not part of the game itself, for
+authoring `provinces.png` and its companion CSVs by hand instead of in a raw
+image editor and a spreadsheet. Run it with:
+
+```sh
+cargo run --release -p moc-editor
+```
+
+It finds `assets/map` the same way the game finds `assets` — walking up from
+the working directory — or an **"Open assets/map folder…"** button picks one.
+
+What it does:
+
+- **Paints directly onto `provinces.png`.** Left-drag with a colour selected
+  paints a filled circle at the brush radius; right-drag pans; scroll zooms
+  toward the cursor. A plain click with no drag colour-picks instead, jumping
+  straight to whatever province already owns that pixel.
+- **Guards a province's identity.** A province's colour *is* its identity
+  (see `moc-map::bitmap`), so painting with a colour nobody uses yet creates
+  a brand new province automatically, selected and ready to name. Painting
+  with a colour already claimed by another province extends that province
+  instead. The brush shows a live "unused" / "already used by …" status, and
+  a **🎲 New province colour** button jumps straight to a free one.
+- **A reference image to trace against**, loaded separately and never saved —
+  just a backdrop, with opacity, scale and offset controls to line it up
+  against the province raster. Most reference world maps are already
+  equirectangular, matching `provinces.png`'s own projection (see
+  `moc_geo::Equirectangular`), so the default alignment is usually already
+  close.
+- **Province details**: name, state key (with a search-as-you-type suggestion
+  list against `states.csv` when the typed key isn't recognised yet), whether
+  it's a water province, and starting population for both scenarios.
+- **Undo**, one stroke at a time, up to 60 strokes back.
+
+**Save All** writes `provinces.png`, `provinces.csv` and `population.csv`
+back in place. It does not touch `states.csv` or anything else — assigning a
+province to a state it doesn't recognise yet still saves the key, with a
+note that `states.csv` needs a matching row added separately.
+
 ## Save files
 
 Saves live in the platform's per-user data directory:

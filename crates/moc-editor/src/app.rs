@@ -1,0 +1,629 @@
+//! The editor's window: a paint canvas over the province raster, a tool
+//! panel for colour, and a details panel for the selected province.
+
+use std::collections::{HashSet, VecDeque};
+use std::path::PathBuf;
+
+use eframe::egui;
+
+use crate::content::{self, ColorStatus, Content};
+
+/// Bounded so an unbroken painting session cannot grow without limit —
+/// each entry only costs as much memory as the pixels one stroke actually
+/// touched, but a very long editing session should still have a ceiling.
+const MAX_UNDO_STROKES: usize = 60;
+
+#[derive(Default)]
+struct Stroke {
+    /// Pixels this stroke changed, with the colour they had before, so undo
+    /// can restore exactly what was there rather than guessing at a fill.
+    changes: Vec<(u32, u32, [u8; 3])>,
+    touched: HashSet<(u32, u32)>,
+}
+
+struct Reference {
+    texture: egui::TextureHandle,
+    opacity: f32,
+    offset: egui::Vec2,
+    scale: f32,
+}
+
+pub struct EditorApp {
+    map_dir: Option<PathBuf>,
+    content: Content,
+    raster: Option<image::RgbImage>,
+    texture: Option<egui::TextureHandle>,
+    reference: Option<Reference>,
+
+    /// Image-pixel coordinates of the point under the canvas's top-left
+    /// corner, and screen pixels per image pixel — the two numbers that
+    /// define the current view.
+    pan: egui::Vec2,
+    zoom: f32,
+
+    brush_rgb: [u8; 3],
+    brush_hex_input: String,
+    brush_radius: f32,
+
+    selected: Option<usize>,
+    search: String,
+
+    undo_stack: VecDeque<Stroke>,
+    current_stroke: Option<Stroke>,
+
+    status: String,
+    unsaved: bool,
+}
+
+impl EditorApp {
+    pub fn new(cc: &eframe::CreationContext<'_>, map_dir: Option<PathBuf>) -> Self {
+        let mut app = EditorApp {
+            map_dir: None,
+            content: Content::default(),
+            raster: None,
+            texture: None,
+            reference: None,
+            pan: egui::Vec2::ZERO,
+            zoom: 1.0,
+            brush_rgb: [255, 0, 0],
+            brush_hex_input: content::rgb_to_hex([255, 0, 0]),
+            brush_radius: 3.0,
+            selected: None,
+            search: String::new(),
+            undo_stack: VecDeque::new(),
+            current_stroke: None,
+            status: String::new(),
+            unsaved: false,
+        };
+        if let Some(dir) = map_dir {
+            app.open(&cc.egui_ctx, dir);
+        }
+        app
+    }
+
+    fn open(&mut self, ctx: &egui::Context, dir: PathBuf) {
+        match Content::load(&dir) {
+            Ok(content) => self.content = content,
+            Err(error) => {
+                self.status = format!("could not read the CSVs in {}: {error}", dir.display());
+                return;
+            }
+        }
+        match image::open(dir.join(content::PROVINCE_IMAGE)) {
+            Ok(image) => {
+                let raster = image.to_rgb8();
+                let color_image = to_color_image(&raster);
+                let texture = ctx.load_texture(
+                    "province-raster",
+                    color_image,
+                    egui::TextureOptions::NEAREST,
+                );
+                self.zoom = 1400.0 / raster.width() as f32;
+                self.raster = Some(raster);
+                self.texture = Some(texture);
+                self.status = format!(
+                    "loaded {} provinces from {}",
+                    self.content.provinces.len(),
+                    dir.display()
+                );
+                self.map_dir = Some(dir);
+                self.unsaved = false;
+            }
+            Err(error) => {
+                self.status = format!("could not read provinces.png: {error}");
+            }
+        }
+    }
+
+    fn save(&mut self) {
+        let Some(dir) = &self.map_dir else { return };
+        let Some(raster) = &self.raster else { return };
+        if let Err(error) = self.content.save(dir) {
+            self.status = format!("save failed: {error}");
+            return;
+        }
+        if let Err(error) = raster.save(dir.join(content::PROVINCE_IMAGE)) {
+            self.status = format!("save failed: {error}");
+            return;
+        }
+        self.unsaved = false;
+        self.status = format!(
+            "saved {} provinces to {}",
+            self.content.provinces.len(),
+            dir.display()
+        );
+    }
+
+    fn set_brush(&mut self, rgb: [u8; 3]) {
+        self.brush_rgb = rgb;
+        self.brush_hex_input = content::rgb_to_hex(rgb);
+    }
+
+    /// Paints a filled circle of the brush colour into the raster, in
+    /// image-pixel coordinates, recording what was there before into the
+    /// in-progress stroke so it can be undone as one action.
+    fn paint_at(&mut self, center: egui::Pos2) {
+        let (Some(raster), Some(texture)) = (&mut self.raster, &mut self.texture) else {
+            return;
+        };
+        let radius = self.brush_radius.max(0.5);
+        let width = raster.width();
+        let height = raster.height();
+        let x_min = (center.x - radius).floor().max(0.0) as u32;
+        let y_min = (center.y - radius).floor().max(0.0) as u32;
+        let x_max = ((center.x + radius).ceil() as i64).clamp(0, width as i64 - 1) as u32;
+        let y_max = ((center.y + radius).ceil() as i64).clamp(0, height as i64 - 1) as u32;
+        if x_min > x_max || y_min > y_max {
+            return;
+        }
+
+        let stroke = self.current_stroke.get_or_insert_with(Stroke::default);
+        let radius_sq = radius * radius;
+        for y in y_min..=y_max {
+            for x in x_min..=x_max {
+                let dx = x as f32 + 0.5 - center.x;
+                let dy = y as f32 + 0.5 - center.y;
+                if dx * dx + dy * dy > radius_sq {
+                    continue;
+                }
+                if !stroke.touched.insert((x, y)) {
+                    continue;
+                }
+                let old = raster.get_pixel(x, y).0;
+                if old == self.brush_rgb {
+                    continue;
+                }
+                stroke.changes.push((x, y, old));
+                raster.put_pixel(x, y, image::Rgb(self.brush_rgb));
+            }
+        }
+
+        let region = region_color_image(raster, x_min, y_min, x_max, y_max);
+        texture.set_partial(
+            [x_min as usize, y_min as usize],
+            region,
+            egui::TextureOptions::NEAREST,
+        );
+        self.unsaved = true;
+    }
+
+    fn finish_stroke(&mut self) {
+        let Some(stroke) = self.current_stroke.take() else {
+            return;
+        };
+        if stroke.changes.is_empty() {
+            return;
+        }
+        // The province the brush colour now belongs to — created fresh if
+        // this hex had never been painted before, so a brand new colour
+        // walks straight into the details panel ready to be named.
+        let index = self
+            .content
+            .get_or_create(&content::rgb_to_hex(self.brush_rgb));
+        self.selected = Some(index);
+        self.undo_stack.push_back(stroke);
+        if self.undo_stack.len() > MAX_UNDO_STROKES {
+            self.undo_stack.pop_front();
+        }
+    }
+
+    fn undo(&mut self) {
+        let (Some(raster), Some(texture)) = (&mut self.raster, &mut self.texture) else {
+            return;
+        };
+        let Some(stroke) = self.undo_stack.pop_back() else {
+            self.status = "nothing to undo".to_owned();
+            return;
+        };
+        let (mut x_min, mut y_min) = (u32::MAX, u32::MAX);
+        let (mut x_max, mut y_max) = (0u32, 0u32);
+        for &(x, y, rgb) in &stroke.changes {
+            raster.put_pixel(x, y, image::Rgb(rgb));
+            x_min = x_min.min(x);
+            y_min = y_min.min(y);
+            x_max = x_max.max(x);
+            y_max = y_max.max(y);
+        }
+        let region = region_color_image(raster, x_min, y_min, x_max, y_max);
+        texture.set_partial(
+            [x_min as usize, y_min as usize],
+            region,
+            egui::TextureOptions::NEAREST,
+        );
+        self.unsaved = true;
+    }
+
+    /// Screen point to image-pixel coordinates, given where the canvas is
+    /// drawn on screen right now.
+    fn to_image_space(&self, canvas_rect: egui::Rect, screen: egui::Pos2) -> egui::Pos2 {
+        egui::pos2(
+            self.pan.x + (screen.x - canvas_rect.min.x) / self.zoom,
+            self.pan.y + (screen.y - canvas_rect.min.y) / self.zoom,
+        )
+    }
+
+    fn load_reference(&mut self, ctx: &egui::Context, path: PathBuf) {
+        match image::open(&path) {
+            Ok(image) => {
+                let rgba = image.to_rgba8();
+                let size = [rgba.width() as usize, rgba.height() as usize];
+                let color_image = egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
+                let texture =
+                    ctx.load_texture("reference", color_image, egui::TextureOptions::LINEAR);
+                self.reference = Some(Reference {
+                    texture,
+                    opacity: 0.5,
+                    offset: egui::Vec2::ZERO,
+                    scale: 1.0,
+                });
+            }
+            Err(error) => self.status = format!("could not load {}: {error}", path.display()),
+        }
+    }
+}
+
+impl eframe::App for EditorApp {
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        // Panels attach to the surrounding `Ui` in this egui version rather
+        // than to the `Context` directly, and must be added in this order:
+        // top/bottom/side panels first, `CentralPanel` last, or a panel
+        // added after it would try to claim space from what it already took.
+        let ctx = root.ctx().clone();
+
+        egui::Panel::top("menu").exact_size(48.0).show(root, |ui| {
+            ui.horizontal(|ui| {
+                if ui.button("Open assets/map folder…").clicked()
+                    && let Some(dir) = rfd::FileDialog::new().pick_folder()
+                {
+                    self.open(&ctx, dir);
+                }
+                let save_enabled = self.map_dir.is_some();
+                if ui
+                    .add_enabled(save_enabled, egui::Button::new("💾 Save all"))
+                    .clicked()
+                {
+                    self.save();
+                }
+                if self.unsaved {
+                    ui.colored_label(egui::Color32::from_rgb(230, 170, 60), "unsaved changes");
+                }
+                ui.separator();
+                ui.label(&self.status);
+            });
+        });
+
+        egui::Panel::left("tools")
+            .default_size(260.0)
+            .show(root, |ui| self.tools_panel(&ctx, ui));
+
+        egui::Panel::right("details")
+            .default_size(320.0)
+            .show(root, |ui| self.details_panel(ui));
+
+        egui::CentralPanel::default().show(root, |ui| self.canvas(ui));
+    }
+}
+
+impl EditorApp {
+    fn tools_panel(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {
+        ui.heading("Brush");
+        ui.horizontal(|ui| {
+            if ui.color_edit_button_srgb(&mut self.brush_rgb).changed() {
+                self.brush_hex_input = content::rgb_to_hex(self.brush_rgb);
+            }
+            let response =
+                ui.add(egui::TextEdit::singleline(&mut self.brush_hex_input).desired_width(70.0));
+            if response.lost_focus() {
+                match content::hex_to_rgb(&self.brush_hex_input) {
+                    Some(rgb) => self.set_brush(rgb),
+                    None => self.brush_hex_input = content::rgb_to_hex(self.brush_rgb),
+                }
+            }
+        });
+
+        match self
+            .content
+            .color_status(&content::rgb_to_hex(self.brush_rgb))
+        {
+            ColorStatus::Free => {
+                ui.colored_label(
+                    egui::Color32::from_rgb(90, 190, 110),
+                    "● unused — safe to start a new province",
+                );
+            }
+            ColorStatus::UsedBy(name) => {
+                ui.colored_label(
+                    egui::Color32::from_rgb(220, 100, 90),
+                    format!("● already used by \"{name}\""),
+                );
+            }
+        }
+
+        if ui.button("🎲 New province colour").clicked() {
+            let hex = self.content.random_unused_color();
+            if let Some(rgb) = content::hex_to_rgb(&hex) {
+                self.set_brush(rgb);
+            }
+        }
+
+        ui.add(egui::Slider::new(&mut self.brush_radius, 0.5..=60.0).text("brush size (px)"));
+
+        ui.separator();
+        if ui
+            .add_enabled(
+                !self.undo_stack.is_empty(),
+                egui::Button::new("↩ Undo last stroke"),
+            )
+            .clicked()
+        {
+            self.undo();
+        }
+
+        ui.separator();
+        ui.heading("Reference image");
+        ui.label("An image to trace against — never saved, just a backdrop.");
+        if ui.button("Load reference image…").clicked()
+            && let Some(path) = rfd::FileDialog::new().pick_file()
+        {
+            self.load_reference(ctx, path);
+        }
+        if let Some(reference) = &mut self.reference {
+            ui.add(egui::Slider::new(&mut reference.opacity, 0.0..=1.0).text("opacity"));
+            ui.add(egui::Slider::new(&mut reference.scale, 0.1..=4.0).text("scale"));
+            ui.horizontal(|ui| {
+                ui.label("offset");
+                ui.add(egui::DragValue::new(&mut reference.offset.x).prefix("x "));
+                ui.add(egui::DragValue::new(&mut reference.offset.y).prefix("y "));
+            });
+            if ui.button("Remove reference image").clicked() {
+                self.reference = None;
+            }
+        }
+
+        ui.separator();
+        ui.label(
+            "Left-drag: paint · Right-drag: pan · Scroll: zoom\n\
+             A province's hex is its identity — paint a colour nobody\n\
+             else has and it becomes a brand new province.",
+        );
+    }
+
+    fn details_panel(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Provinces");
+        ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("search name or hex…"));
+
+        let query = self.search.to_ascii_lowercase();
+        let matches: Vec<usize> = self
+            .content
+            .provinces
+            .iter()
+            .enumerate()
+            .filter(|(_, province)| {
+                query.is_empty()
+                    || province.name.to_ascii_lowercase().contains(&query)
+                    || province.hex.to_ascii_lowercase().contains(&query)
+            })
+            .map(|(index, _)| index)
+            .take(200)
+            .collect();
+        let total = self.content.provinces.len();
+        ui.label(format!(
+            "showing {} of {total} (type to narrow it down)",
+            matches.len()
+        ));
+
+        egui::ScrollArea::vertical()
+            .max_height(220.0)
+            .show(ui, |ui| {
+                for index in matches {
+                    let province = &self.content.provinces[index];
+                    let label = format!("{}  #{}", province.name, province.hex);
+                    if ui
+                        .selectable_label(self.selected == Some(index), label)
+                        .clicked()
+                    {
+                        self.selected = Some(index);
+                    }
+                }
+            });
+
+        ui.separator();
+
+        let Some(index) = self.selected else {
+            ui.label("Select a province from the list, or click one on the map.");
+            return;
+        };
+        if self.content.provinces.get(index).is_none() {
+            self.selected = None;
+            return;
+        }
+
+        // Indexed fresh for each widget rather than held as one `&mut
+        // Province` across the whole panel: the state-validity check below
+        // needs an immutable borrow of `self.content` interleaved with
+        // mutable edits, which a single long-lived reference can't satisfy.
+        let hex = self.content.provinces[index].hex.clone();
+        ui.horizontal(|ui| {
+            let (r, g, b) = (
+                u8::from_str_radix(&hex[0..2], 16).unwrap_or(0),
+                u8::from_str_radix(&hex[2..4], 16).unwrap_or(0),
+                u8::from_str_radix(&hex[4..6], 16).unwrap_or(0),
+            );
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(24.0, 24.0), egui::Sense::hover());
+            ui.painter()
+                .rect_filled(rect, 2.0, egui::Color32::from_rgb(r, g, b));
+            ui.label(format!("#{hex}"));
+        });
+
+        ui.add(
+            egui::TextEdit::singleline(&mut self.content.provinces[index].name).hint_text("name"),
+        );
+
+        ui.horizontal(|ui| {
+            ui.label("state key:");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.content.provinces[index].state)
+                    .desired_width(160.0),
+            );
+        });
+        let state_key = self.content.provinces[index].state.clone();
+        let mut pick_state = None;
+        if state_key.is_empty() {
+            ui.colored_label(egui::Color32::GRAY, "no state assigned yet");
+        } else if self.content.is_known_state(&state_key) {
+            ui.colored_label(egui::Color32::from_rgb(90, 190, 110), "✓ known state");
+        } else {
+            ui.colored_label(
+                egui::Color32::from_rgb(220, 170, 60),
+                "not in states.csv yet — will need adding there too",
+            );
+            let query = state_key.to_ascii_lowercase();
+            let suggestions: Vec<(String, String)> = self
+                .content
+                .states
+                .iter()
+                .filter(|state| {
+                    state.key.to_ascii_lowercase().contains(&query)
+                        || state.name.to_ascii_lowercase().contains(&query)
+                })
+                .take(8)
+                .map(|state| (state.key.clone(), state.name.clone()))
+                .collect();
+            if !suggestions.is_empty() {
+                ui.label("did you mean:");
+                ui.horizontal_wrapped(|ui| {
+                    for (key, name) in suggestions {
+                        if ui.small_button(format!("{name} ({key})")).clicked() {
+                            pick_state = Some(key);
+                        }
+                    }
+                });
+            }
+        }
+        if let Some(key) = pick_state {
+            self.content.provinces[index].state = key;
+        }
+        if let Some(capital) = self.content.state_capitals.get(&state_key) {
+            ui.label(format!("state capital: {capital}"));
+        }
+
+        ui.checkbox(&mut self.content.provinces[index].water, "water province");
+
+        ui.horizontal(|ui| {
+            ui.label("population 1836:");
+            ui.add(egui::DragValue::new(
+                &mut self.content.provinces[index].pop_1836,
+            ));
+        });
+        ui.horizontal(|ui| {
+            ui.label("population 2016:");
+            ui.add(egui::DragValue::new(
+                &mut self.content.provinces[index].pop_2016,
+            ));
+        });
+    }
+
+    fn canvas(&mut self, ui: &mut egui::Ui) {
+        let Some(texture) = &self.texture else {
+            ui.centered_and_justified(|ui| {
+                ui.label("Open the assets/map folder to start editing.");
+            });
+            return;
+        };
+
+        let canvas_rect = ui.available_rect_before_wrap();
+        let response = ui.allocate_rect(canvas_rect, egui::Sense::click_and_drag());
+        let painter = ui.painter_at(canvas_rect);
+
+        let image_size = texture.size_vec2();
+        let screen_origin = canvas_rect.min - self.pan * self.zoom;
+        let image_rect = egui::Rect::from_min_size(screen_origin, image_size * self.zoom);
+        painter.image(
+            texture.id(),
+            image_rect,
+            egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+            egui::Color32::WHITE,
+        );
+
+        if let Some(reference) = &self.reference {
+            // Stretched across the same footprint as the province raster
+            // rather than at its own native size: most reference maps are
+            // already equirectangular world images, so this lines up by
+            // default, and scale/offset are there to nudge whatever doesn't.
+            let reference_rect = egui::Rect::from_min_size(
+                screen_origin + reference.offset * self.zoom,
+                image_size * self.zoom * reference.scale,
+            );
+            painter.image(
+                reference.texture.id(),
+                reference_rect,
+                egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                egui::Color32::from_white_alpha((reference.opacity * 255.0) as u8),
+            );
+        }
+
+        // Scroll to zoom, keeping the point under the cursor fixed.
+        let scroll = ui.input(|input| input.smooth_scroll_delta.y);
+        if scroll != 0.0
+            && let Some(pointer) = response.hover_pos()
+        {
+            let before = self.to_image_space(canvas_rect, pointer);
+            self.zoom = (self.zoom * (1.0 + scroll * 0.001)).clamp(0.05, 32.0);
+            let after = self.to_image_space(canvas_rect, pointer);
+            self.pan += before - after;
+        }
+
+        if response.dragged_by(egui::PointerButton::Secondary) {
+            self.pan -= response.drag_delta() / self.zoom;
+        }
+
+        if response.dragged_by(egui::PointerButton::Primary)
+            && let Some(pointer) = response.interact_pointer_pos()
+        {
+            let image_point = self.to_image_space(canvas_rect, pointer);
+            self.paint_at(image_point);
+        }
+        if response.drag_stopped_by(egui::PointerButton::Primary) {
+            self.finish_stroke();
+        }
+
+        // A plain click, with no drag, colour-picks: it selects whichever
+        // province already owns that pixel rather than painting over it,
+        // which is the more useful default when just clicking to inspect.
+        if response.clicked_by(egui::PointerButton::Primary)
+            && let (Some(raster), Some(pointer)) = (&self.raster, response.interact_pointer_pos())
+        {
+            let point = self.to_image_space(canvas_rect, pointer);
+            if point.x >= 0.0 && point.y >= 0.0 {
+                let (x, y) = (point.x as u32, point.y as u32);
+                if x < raster.width() && y < raster.height() {
+                    let hex = content::rgb_to_hex(raster.get_pixel(x, y).0);
+                    self.selected = self.content.find(&hex);
+                }
+            }
+        }
+    }
+}
+
+fn to_color_image(raster: &image::RgbImage) -> egui::ColorImage {
+    let size = [raster.width() as usize, raster.height() as usize];
+    egui::ColorImage::from_rgb(size, raster.as_raw())
+}
+
+fn region_color_image(
+    raster: &image::RgbImage,
+    x_min: u32,
+    y_min: u32,
+    x_max: u32,
+    y_max: u32,
+) -> egui::ColorImage {
+    let width = (x_max - x_min + 1) as usize;
+    let height = (y_max - y_min + 1) as usize;
+    let mut bytes = Vec::with_capacity(width * height * 3);
+    for y in y_min..=y_max {
+        for x in x_min..=x_max {
+            bytes.extend_from_slice(&raster.get_pixel(x, y).0);
+        }
+    }
+    egui::ColorImage::from_rgb([width, height], &bytes)
+}
