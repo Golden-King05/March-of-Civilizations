@@ -28,6 +28,15 @@ struct Reference {
     scale: f32,
 }
 
+/// Which tier of the administrative hierarchy the right-hand panel is
+/// browsing. The three tiers this tool covers, low to high.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PanelMode {
+    Provinces,
+    States,
+    Regions,
+}
+
 pub struct EditorApp {
     map_dir: Option<PathBuf>,
     content: Content,
@@ -45,8 +54,19 @@ pub struct EditorApp {
     brush_hex_input: String,
     brush_radius: f32,
 
+    mode: PanelMode,
     selected: Option<usize>,
     search: String,
+    new_deposit_good: String,
+    new_deposit_size: u32,
+
+    selected_state: Option<usize>,
+    state_search: String,
+    new_state_key: String,
+
+    selected_region: Option<usize>,
+    region_search: String,
+    new_region_key: String,
 
     undo_stack: VecDeque<Stroke>,
     current_stroke: Option<Stroke>,
@@ -68,8 +88,17 @@ impl EditorApp {
             brush_rgb: [255, 0, 0],
             brush_hex_input: content::rgb_to_hex([255, 0, 0]),
             brush_radius: 3.0,
+            mode: PanelMode::Provinces,
             selected: None,
             search: String::new(),
+            new_deposit_good: String::new(),
+            new_deposit_size: 1,
+            selected_state: None,
+            state_search: String::new(),
+            new_state_key: String::new(),
+            selected_region: None,
+            region_search: String::new(),
+            new_region_key: String::new(),
             undo_stack: VecDeque::new(),
             current_stroke: None,
             status: String::new(),
@@ -102,8 +131,10 @@ impl EditorApp {
                 self.raster = Some(raster);
                 self.texture = Some(texture);
                 self.status = format!(
-                    "loaded {} provinces from {}",
+                    "loaded {} provinces, {} states, {} regions from {}",
                     self.content.provinces.len(),
+                    self.content.states.len(),
+                    self.content.regions.len(),
                     dir.display()
                 );
                 self.map_dir = Some(dir);
@@ -128,8 +159,10 @@ impl EditorApp {
         }
         self.unsaved = false;
         self.status = format!(
-            "saved {} provinces to {}",
+            "saved {} provinces, {} states, {} regions to {}",
             self.content.provinces.len(),
+            self.content.states.len(),
+            self.content.regions.len(),
             dir.display()
         );
     }
@@ -199,7 +232,7 @@ impl EditorApp {
         // walks straight into the details panel ready to be named.
         let index = self
             .content
-            .get_or_create(&content::rgb_to_hex(self.brush_rgb));
+            .get_or_create_province(&content::rgb_to_hex(self.brush_rgb));
         self.selected = Some(index);
         self.undo_stack.push_back(stroke);
         if self.undo_stack.len() > MAX_UNDO_STROKES {
@@ -297,7 +330,8 @@ impl eframe::App for EditorApp {
             .show(root, |ui| self.tools_panel(&ctx, ui));
 
         egui::Panel::right("details")
-            .default_size(320.0)
+            .default_size(360.0)
+            .min_size(300.0)
             .show(root, |ui| self.details_panel(ui));
 
         egui::CentralPanel::default().show(root, |ui| self.canvas(ui));
@@ -389,6 +423,26 @@ impl EditorApp {
     }
 
     fn details_panel(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            for (mode, label) in [
+                (PanelMode::Provinces, "Provinces"),
+                (PanelMode::States, "States"),
+                (PanelMode::Regions, "Regions"),
+            ] {
+                if ui.selectable_label(self.mode == mode, label).clicked() {
+                    self.mode = mode;
+                }
+            }
+        });
+        ui.separator();
+        match self.mode {
+            PanelMode::Provinces => self.provinces_tab(ui),
+            PanelMode::States => self.states_tab(ui),
+            PanelMode::Regions => self.regions_tab(ui),
+        }
+    }
+
+    fn provinces_tab(&mut self, ui: &mut egui::Ui) {
         ui.heading("Provinces");
         ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("search name or hex…"));
 
@@ -470,8 +524,14 @@ impl EditorApp {
         let mut pick_state = None;
         if state_key.is_empty() {
             ui.colored_label(egui::Color32::GRAY, "no state assigned yet");
-        } else if self.content.is_known_state(&state_key) {
-            ui.colored_label(egui::Color32::from_rgb(90, 190, 110), "✓ known state");
+        } else if let Some(state_index) = self.content.find_state(&state_key) {
+            ui.horizontal(|ui| {
+                ui.colored_label(egui::Color32::from_rgb(90, 190, 110), "✓ known state");
+                if ui.small_button("edit state →").clicked() {
+                    self.mode = PanelMode::States;
+                    self.selected_state = Some(state_index);
+                }
+            });
         } else {
             ui.colored_label(
                 egui::Color32::from_rgb(220, 170, 60),
@@ -521,6 +581,450 @@ impl EditorApp {
                 &mut self.content.provinces[index].pop_2016,
             ));
         });
+
+        ui.separator();
+        ui.label(egui::RichText::new("Endowment").strong());
+        ui.horizontal(|ui| {
+            ui.label("land:");
+            ui.add(egui::DragValue::new(
+                &mut self.content.provinces[index].land,
+            ));
+            ui.label("coast (km):");
+            ui.add(egui::DragValue::new(
+                &mut self.content.provinces[index].coast_km,
+            ));
+        });
+        ui.horizontal(|ui| {
+            ui.label("marine:");
+            ui.add(egui::DragValue::new(
+                &mut self.content.provinces[index].marine,
+            ));
+            ui.label("wilderness:");
+            ui.add(egui::DragValue::new(
+                &mut self.content.provinces[index].wilderness,
+            ));
+        });
+
+        ui.separator();
+        ui.label(egui::RichText::new("Deposits").strong());
+        let mut remove_deposit = None;
+        for (deposit_index, deposit) in self.content.provinces[index].deposits.iter().enumerate() {
+            ui.horizontal(|ui| {
+                ui.label(format!("{} × {}", deposit.size, deposit.good));
+                if !self.content.is_known_good(&deposit.good) {
+                    ui.colored_label(egui::Color32::from_rgb(220, 170, 60), "unknown good");
+                }
+                if ui.small_button("✕").clicked() {
+                    remove_deposit = Some(deposit_index);
+                }
+            });
+        }
+        if let Some(remove_index) = remove_deposit {
+            self.content.provinces[index].deposits.remove(remove_index);
+        }
+
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.new_deposit_good)
+                    .hint_text("good key")
+                    .desired_width(110.0),
+            );
+            ui.add(egui::DragValue::new(&mut self.new_deposit_size).range(1..=999));
+            let good = self.new_deposit_good.trim().to_owned();
+            if ui
+                .add_enabled(!good.is_empty(), egui::Button::new("+ add deposit"))
+                .clicked()
+            {
+                self.content.provinces[index]
+                    .deposits
+                    .push(content::Deposit {
+                        good,
+                        size: self.new_deposit_size,
+                    });
+                self.new_deposit_good.clear();
+            }
+        });
+        let typed_good = self.new_deposit_good.trim().to_owned();
+        if !typed_good.is_empty() && !self.content.is_known_good(&typed_good) {
+            let query = typed_good.to_ascii_lowercase();
+            let suggestions: Vec<(String, String)> = self
+                .content
+                .goods
+                .iter()
+                .filter(|good| {
+                    good.key.to_ascii_lowercase().contains(&query)
+                        || good.name.to_ascii_lowercase().contains(&query)
+                })
+                .take(8)
+                .map(|good| (good.key.clone(), good.name.clone()))
+                .collect();
+            if !suggestions.is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    for (key, name) in suggestions {
+                        if ui.small_button(format!("{name} ({key})")).clicked() {
+                            self.new_deposit_good = key;
+                        }
+                    }
+                });
+            }
+        }
+    }
+
+    fn states_tab(&mut self, ui: &mut egui::Ui) {
+        ui.heading("States");
+        ui.add(egui::TextEdit::singleline(&mut self.state_search).hint_text("search key or name…"));
+
+        let query = self.state_search.to_ascii_lowercase();
+        let matches: Vec<usize> = self
+            .content
+            .states
+            .iter()
+            .enumerate()
+            .filter(|(_, state)| {
+                query.is_empty()
+                    || state.key.to_ascii_lowercase().contains(&query)
+                    || state.name.to_ascii_lowercase().contains(&query)
+            })
+            .map(|(index, _)| index)
+            .take(200)
+            .collect();
+        let total = self.content.states.len();
+        ui.label(format!("showing {} of {total}", matches.len()));
+
+        egui::ScrollArea::vertical()
+            .max_height(160.0)
+            .show(ui, |ui| {
+                for index in matches {
+                    let state = &self.content.states[index];
+                    let label = state_label(&state.name, &state.key);
+                    if ui
+                        .selectable_label(self.selected_state == Some(index), label)
+                        .clicked()
+                    {
+                        self.selected_state = Some(index);
+                    }
+                }
+            });
+
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.new_state_key)
+                    .hint_text("new state key")
+                    .desired_width(160.0),
+            );
+            if ui
+                .add_enabled(
+                    !self.new_state_key.trim().is_empty(),
+                    egui::Button::new("+ new state"),
+                )
+                .clicked()
+            {
+                let key = self.new_state_key.trim().to_owned();
+                let index = self.content.get_or_create_state(&key);
+                self.selected_state = Some(index);
+                self.new_state_key.clear();
+            }
+        });
+
+        ui.separator();
+
+        let Some(index) = self.selected_state else {
+            ui.label("Select a state from the list, or jump to one from a province.");
+            return;
+        };
+        if self.content.states.get(index).is_none() {
+            self.selected_state = None;
+            return;
+        }
+
+        ui.label(egui::RichText::new(&self.content.states[index].key).monospace());
+        ui.add(egui::TextEdit::singleline(&mut self.content.states[index].name).hint_text("name"));
+
+        ui.horizontal(|ui| {
+            ui.label("region:");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.content.states[index].region)
+                    .desired_width(140.0),
+            );
+        });
+        let region_key = self.content.states[index].region.clone();
+        let mut pick_region = None;
+        if region_key.is_empty() {
+            ui.colored_label(egui::Color32::GRAY, "no region assigned yet");
+        } else if self.content.is_known_region(&region_key) {
+            ui.colored_label(egui::Color32::from_rgb(90, 190, 110), "✓ known region");
+        } else {
+            ui.colored_label(
+                egui::Color32::from_rgb(220, 170, 60),
+                "not in regions.csv yet",
+            );
+            let query = region_key.to_ascii_lowercase();
+            let suggestions: Vec<(String, String)> = self
+                .content
+                .regions
+                .iter()
+                .filter(|region| {
+                    region.key.to_ascii_lowercase().contains(&query)
+                        || region.name.to_ascii_lowercase().contains(&query)
+                })
+                .take(8)
+                .map(|region| (region.key.clone(), region.name.clone()))
+                .collect();
+            if !suggestions.is_empty() {
+                ui.label("did you mean:");
+                ui.horizontal_wrapped(|ui| {
+                    for (key, name) in suggestions {
+                        if ui.small_button(format!("{name} ({key})")).clicked() {
+                            pick_region = Some(key);
+                        }
+                    }
+                });
+            }
+        }
+        if let Some(key) = pick_region {
+            self.content.states[index].region = key;
+        }
+
+        ui.horizontal(|ui| {
+            ui.label("country tag:");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.content.states[index].country)
+                    .desired_width(60.0),
+            );
+        });
+
+        if let Some(capital) = self
+            .content
+            .state_capitals
+            .get(&self.content.states[index].key)
+        {
+            ui.label(format!("capital: {capital}"));
+        }
+
+        ui.separator();
+        ui.label(egui::RichText::new("Crops (state_crops.csv)").strong());
+        ui.horizontal(|ui| {
+            ui.label("climate:");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.content.states[index].climate)
+                    .desired_width(60.0),
+            );
+        });
+        let climate_key = self.content.states[index].climate.clone();
+        if climate_key.is_empty() {
+            ui.colored_label(
+                egui::Color32::GRAY,
+                "no climate set — arable land and crops default to nothing",
+            );
+        } else if self.content.is_known_climate(&climate_key) {
+            ui.colored_label(egui::Color32::from_rgb(90, 190, 110), "✓ known climate");
+            if let Some(climate) = self.content.climate(&climate_key).cloned()
+                && ui
+                    .button(format!("↓ fill crops from {climate_key} defaults"))
+                    .clicked()
+            {
+                let state = &mut self.content.states[index];
+                state.arable = climate.arable;
+                state.crops = climate.crops.clone();
+                state.pastures = climate.pastures.clone();
+                state.game = climate.game.clone();
+            }
+        } else {
+            ui.colored_label(
+                egui::Color32::from_rgb(220, 170, 60),
+                "not a recognised Köppen code",
+            );
+            let query = climate_key.to_ascii_lowercase();
+            let suggestions: Vec<(String, String)> = self
+                .content
+                .climates
+                .iter()
+                .filter(|climate| {
+                    climate.key.to_ascii_lowercase().contains(&query)
+                        || climate.name.to_ascii_lowercase().contains(&query)
+                })
+                .take(8)
+                .map(|climate| (climate.key.clone(), climate.name.clone()))
+                .collect();
+            if !suggestions.is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    for (key, name) in suggestions {
+                        if ui.small_button(format!("{key} — {name}")).clicked() {
+                            self.content.states[index].climate = key;
+                        }
+                    }
+                });
+            }
+        }
+
+        ui.horizontal(|ui| {
+            ui.label("arable:");
+            ui.add(egui::Slider::new(
+                &mut self.content.states[index].arable,
+                0.0..=1.0,
+            ));
+        });
+        ui.add(
+            egui::TextEdit::multiline(&mut self.content.states[index].crops)
+                .hint_text("crops (space-separated good keys)")
+                .desired_rows(2),
+        );
+        ui.add(
+            egui::TextEdit::multiline(&mut self.content.states[index].pastures)
+                .hint_text("pastures")
+                .desired_rows(1),
+        );
+        ui.add(
+            egui::TextEdit::multiline(&mut self.content.states[index].game)
+                .hint_text("game")
+                .desired_rows(1),
+        );
+
+        ui.separator();
+        ui.label(egui::RichText::new("Member provinces").strong());
+        let state_key = self.content.states[index].key.clone();
+        let members: Vec<usize> = self
+            .content
+            .provinces
+            .iter()
+            .enumerate()
+            .filter(|(_, province)| province.state == state_key)
+            .map(|(province_index, _)| province_index)
+            .collect();
+        ui.label(format!("{} provinces", members.len()));
+        egui::ScrollArea::vertical()
+            .max_height(140.0)
+            .show(ui, |ui| {
+                for province_index in members {
+                    let province = &self.content.provinces[province_index];
+                    let label = format!("{}  #{}", province.name, province.hex);
+                    if ui.small_button(label).clicked() {
+                        self.mode = PanelMode::Provinces;
+                        self.selected = Some(province_index);
+                    }
+                }
+            });
+    }
+
+    fn regions_tab(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Regions");
+        ui.add(
+            egui::TextEdit::singleline(&mut self.region_search).hint_text("search key or name…"),
+        );
+
+        let query = self.region_search.to_ascii_lowercase();
+        let matches: Vec<usize> = self
+            .content
+            .regions
+            .iter()
+            .enumerate()
+            .filter(|(_, region)| {
+                query.is_empty()
+                    || region.key.to_ascii_lowercase().contains(&query)
+                    || region.name.to_ascii_lowercase().contains(&query)
+            })
+            .map(|(index, _)| index)
+            .take(200)
+            .collect();
+        let total = self.content.regions.len();
+        ui.label(format!("showing {} of {total}", matches.len()));
+
+        egui::ScrollArea::vertical()
+            .max_height(200.0)
+            .show(ui, |ui| {
+                for index in matches {
+                    let region = &self.content.regions[index];
+                    let label = state_label(&region.name, &region.key);
+                    if ui
+                        .selectable_label(self.selected_region == Some(index), label)
+                        .clicked()
+                    {
+                        self.selected_region = Some(index);
+                    }
+                }
+            });
+
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.new_region_key)
+                    .hint_text("new region key")
+                    .desired_width(160.0),
+            );
+            if ui
+                .add_enabled(
+                    !self.new_region_key.trim().is_empty(),
+                    egui::Button::new("+ new region"),
+                )
+                .clicked()
+            {
+                let key = self.new_region_key.trim().to_owned();
+                let index = self.content.get_or_create_region(&key);
+                self.selected_region = Some(index);
+                self.new_region_key.clear();
+            }
+        });
+
+        ui.separator();
+
+        let Some(index) = self.selected_region else {
+            ui.label("Select a region from the list.");
+            return;
+        };
+        if self.content.regions.get(index).is_none() {
+            self.selected_region = None;
+            return;
+        }
+
+        ui.label(egui::RichText::new(&self.content.regions[index].key).monospace());
+        ui.add(egui::TextEdit::singleline(&mut self.content.regions[index].name).hint_text("name"));
+
+        ui.label("continent:");
+        let current = self.content.regions[index].continent.clone();
+        let selected_text = content::CONTINENTS
+            .iter()
+            .find(|(key, _)| *key == current)
+            .map(|(_, name)| (*name).to_owned())
+            .unwrap_or_else(|| {
+                if current.is_empty() {
+                    "(none)".to_owned()
+                } else {
+                    format!("{current} (unrecognised)")
+                }
+            });
+        egui::ComboBox::from_id_salt("region-continent")
+            .selected_text(selected_text)
+            .show_ui(ui, |ui| {
+                for (key, name) in content::CONTINENTS {
+                    if ui.selectable_label(current == *key, *name).clicked() {
+                        self.content.regions[index].continent = (*key).to_owned();
+                    }
+                }
+            });
+
+        ui.separator();
+        ui.label(egui::RichText::new("Member states").strong());
+        let region_key = self.content.regions[index].key.clone();
+        let members: Vec<usize> = self
+            .content
+            .states
+            .iter()
+            .enumerate()
+            .filter(|(_, state)| state.region == region_key)
+            .map(|(state_index, _)| state_index)
+            .collect();
+        ui.label(format!("{} states", members.len()));
+        egui::ScrollArea::vertical()
+            .max_height(160.0)
+            .show(ui, |ui| {
+                for state_index in members {
+                    let state = &self.content.states[state_index];
+                    let label = state_label(&state.name, &state.key);
+                    if ui.small_button(label).clicked() {
+                        self.mode = PanelMode::States;
+                        self.selected_state = Some(state_index);
+                    }
+                }
+            });
     }
 
     fn canvas(&mut self, ui: &mut egui::Ui) {
@@ -602,6 +1106,16 @@ impl EditorApp {
                 }
             }
         }
+    }
+}
+
+/// A list-row label for anything with a name and a key, name first — used
+/// for both states and regions, which share exactly this shape.
+fn state_label(name: &str, key: &str) -> String {
+    if name.is_empty() {
+        format!("(unnamed)  ({key})")
+    } else {
+        format!("{name}  ({key})")
     }
 }
 

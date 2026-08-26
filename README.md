@@ -936,7 +936,10 @@ cargo run --release -p moc-editor
 It finds `assets/map` the same way the game finds `assets` — walking up from
 the working directory — or an **"Open assets/map folder…"** button picks one.
 
-What it does:
+The right-hand panel has three tabs, one per tier of the administrative
+hierarchy this tool covers:
+
+**Provinces**
 
 - **Paints directly onto `provinces.png`.** Left-drag with a colour selected
   paints a filled circle at the brush radius; right-drag pans; scroll zooms
@@ -954,15 +957,42 @@ What it does:
   equirectangular, matching `provinces.png`'s own projection (see
   `moc_geo::Equirectangular`), so the default alignment is usually already
   close.
-- **Province details**: name, state key (with a search-as-you-type suggestion
-  list against `states.csv` when the typed key isn't recognised yet), whether
-  it's a water province, and starting population for both scenarios.
 - **Undo**, one stroke at a time, up to 60 strokes back.
+- **Details**: name, state key (search-as-you-type suggestions against
+  `states.csv` when the key isn't recognised, plus a jump straight to that
+  state's tab once it is), water flag, population for both scenarios, land /
+  coast / marine / wilderness endowment, and a list of named deposits (good
+  key plus size) with autocomplete against `goods.csv`.
 
-**Save All** writes `provinces.png`, `provinces.csv` and `population.csv`
-back in place. It does not touch `states.csv` or anything else — assigning a
-province to a state it doesn't recognise yet still saves the key, with a
-note that `states.csv` needs a matching row added separately.
+**States**
+
+Search or create a state, then edit its name, region key (with the same
+suggestion pattern as a province's state key), country tag, and its
+`state_crops.csv` row: climate code (autocompleted against
+`climate_crops.csv`, with a one-click **fill crops from defaults** once a
+recognised climate is set), arable fraction, and space-separated crop /
+pasture / game lists. A scrollable list of the state's member provinces sits
+underneath, each one a button back to the Provinces tab with that province
+selected — this is also how a province gets *moved* to a different state:
+edit its `state key` field from either side.
+
+**Regions**
+
+Search or create a region, edit its name and continent (a fixed dropdown of
+the eleven the game recognises — continents themselves aren't editable
+content), and see its member states the same way a state shows its member
+provinces.
+
+**Save All** writes every file above back in place: `provinces.png`,
+`provinces.csv`, `population.csv`, `province_resources.csv`,
+`province_deposits.csv`, `states.csv`, `state_crops.csv`, and `regions.csv`.
+It does not touch `capitals.csv` or the `assets/economy` catalogue
+(`goods.csv`, `climate_crops.csv`) — both are read for validation and
+autocomplete only. Anything pointing at a key this tool doesn't recognise
+yet — a province's state, a state's region or climate, a deposit's good —
+still saves as typed, with a note that the matching row needs adding
+elsewhere; the same "warn, don't reject" rule the game's own loaders use for
+content that's mid-edit.
 
 ## Save files
 
