@@ -1,11 +1,12 @@
 name: Build Windows
 
-# Produces a ready-to-run Windows build as a downloadable artifact, so playing
-# the game does not require a local Rust toolchain or MSVC build tools —
-# `windows-latest` runners already carry both. The binary and the `assets/`
-# directory it needs at runtime (see crates/moc-app/src/assets.rs, which walks
-# up from the executable looking for a sibling `assets/`) are packaged
-# together so the download works standalone.
+# Produces ready-to-run Windows builds as downloadable artifacts, so neither
+# playing the game nor authoring map content requires a local Rust toolchain
+# or MSVC build tools — `windows-latest` runners already carry both. Each
+# binary is packaged with the `assets/` directory it needs at runtime (see
+# crates/moc-app/src/assets.rs and crates/moc-editor/src/main.rs, which both
+# walk up from the executable looking for a sibling `assets/`), so each
+# download works standalone.
 
 on:
   workflow_dispatch:
@@ -25,16 +26,28 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build
-        run: cargo build --release --bin march-of-civilizations
+        run: cargo build --release --bin march-of-civilizations --bin map-editor
 
-      - name: Package
+      - name: Package game
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path dist | Out-Null
-          Copy-Item target/release/march-of-civilizations.exe dist/
-          Copy-Item -Recurse assets dist/assets
+          New-Item -ItemType Directory -Path dist-game | Out-Null
+          Copy-Item target/release/march-of-civilizations.exe dist-game/
+          Copy-Item -Recurse assets dist-game/assets
+
+      - name: Package map editor
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist-editor | Out-Null
+          Copy-Item target/release/map-editor.exe dist-editor/
+          Copy-Item -Recurse assets dist-editor/assets
 
       - uses: actions/upload-artifact@v4
         with:
           name: march-of-civilizations-windows
-          path: dist/
+          path: dist-game/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-editor-windows
+          path: dist-editor/
