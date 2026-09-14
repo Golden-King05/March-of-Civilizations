@@ -8,6 +8,7 @@
 //! province's colour *is* its identity (see `moc-map::bitmap`).
 
 mod app;
+mod basemap;
 mod content;
 
 use std::path::{Path, PathBuf};

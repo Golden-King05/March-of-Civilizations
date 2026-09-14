@@ -2322,6 +2322,7 @@ dependencies = [
  "env_logger",
  "image",
  "log",
+ "moc-geo",
  "rfd",
  "thiserror 2.0.19",
 ]

@@ -595,6 +595,13 @@ pub fn rgb_to_hex([r, g, b]: [u8; 3]) -> String {
     format!("{r:02X}{g:02X}{b:02X}")
 }
 
+/// Packs a colour into one 24-bit integer, for indexing a dense lookup table
+/// instead of hashing a string — the same trick `moc_map::bitmap` uses to turn
+/// a raster's colours into province ids in one array read per pixel.
+pub fn color_key([r, g, b]: [u8; 3]) -> u32 {
+    (r as u32) << 16 | (g as u32) << 8 | b as u32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

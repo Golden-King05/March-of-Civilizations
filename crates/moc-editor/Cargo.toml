@@ -10,11 +10,17 @@ license.workspace = true
 # moc-render — it reads and writes the files those crates consume, rather than
 # sharing code with them, so it can carry its own GUI stack (eframe, its own
 # bundled egui) without being pinned to the game's wgpu/winit versions.
+#
+# moc-geo is the one exception: it carries none of that baggage (no wgpu, no
+# winit, no strict validation) and is exactly the GeoJSON-to-pixels pipeline
+# the country-outline base map needs, so reimplementing it here would just be
+# a worse copy.
 [[bin]]
 name = "map-editor"
 path = "src/main.rs"
 
 [dependencies]
+moc-geo = { workspace = true }
 eframe = "0.35"
 image = "0.25"
 rfd = "0.17"

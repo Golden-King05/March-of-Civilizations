@@ -6,26 +6,41 @@ use std::path::PathBuf;
 
 use eframe::egui;
 
+use crate::basemap::{BaseMapKind, BaseMaps};
 use crate::content::{self, ColorStatus, Content};
 
-/// Bounded so an unbroken painting session cannot grow without limit —
-/// each entry only costs as much memory as the pixels one stroke actually
-/// touched, but a very long editing session should still have a ceiling.
+/// Bounded so an unbroken painting or erasing session cannot grow without
+/// limit — each entry only costs as much memory as the pixels one stroke
+/// actually touched, but a very long editing session should still have a
+/// ceiling. Undo and redo share this cap: a redo entry only exists because it
+/// was just popped off the undo stack, so the two can never together exceed
+/// twice this, and each stack is capped at it individually.
 const MAX_UNDO_STROKES: usize = 60;
+
+/// Pure black — `moc_map::bitmap::NO_PROVINCE`'s "nothing here" colour — is
+/// what erasing paints back to, so an erased pixel reads as ocean or
+/// unpainted exactly the way it would if it had never been touched.
+const ERASE_COLOR: [u8; 3] = [0, 0, 0];
 
 #[derive(Default)]
 struct Stroke {
-    /// Pixels this stroke changed, with the colour they had before, so undo
-    /// can restore exactly what was there rather than guessing at a fill.
-    changes: Vec<(u32, u32, [u8; 3])>,
+    /// Pixels this stroke changed, as (x, y, colour before, colour after), so
+    /// undo and redo can each restore exactly what was there rather than
+    /// guessing at a fill.
+    changes: Vec<(u32, u32, [u8; 3], [u8; 3])>,
     touched: HashSet<(u32, u32)>,
 }
 
-struct Reference {
-    texture: egui::TextureHandle,
-    opacity: f32,
-    offset: egui::Vec2,
-    scale: f32,
+/// Which action a left-click or left-drag on the canvas performs. Kept as one
+/// exclusive choice rather than folding pick/select into painting's own
+/// click-vs-drag distinction, so each has one unambiguous input rather than
+/// three behaviours sharing one mouse button by accident.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Tool {
+    Paint,
+    Erase,
+    PickColor,
+    Select,
 }
 
 /// Which tier of the administrative hierarchy the right-hand panel is
@@ -42,7 +57,7 @@ pub struct EditorApp {
     content: Content,
     raster: Option<image::RgbImage>,
     texture: Option<egui::TextureHandle>,
-    reference: Option<Reference>,
+    base_maps: BaseMaps,
 
     /// Image-pixel coordinates of the point under the canvas's top-left
     /// corner, and screen pixels per image pixel — the two numbers that
@@ -50,6 +65,7 @@ pub struct EditorApp {
     pan: egui::Vec2,
     zoom: f32,
 
+    tool: Tool,
     brush_rgb: [u8; 3],
     brush_hex_input: String,
     brush_radius: f32,
@@ -69,6 +85,7 @@ pub struct EditorApp {
     new_region_key: String,
 
     undo_stack: VecDeque<Stroke>,
+    redo_stack: VecDeque<Stroke>,
     current_stroke: Option<Stroke>,
 
     status: String,
@@ -82,9 +99,10 @@ impl EditorApp {
             content: Content::default(),
             raster: None,
             texture: None,
-            reference: None,
+            base_maps: BaseMaps::default(),
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
+            tool: Tool::Paint,
             brush_rgb: [255, 0, 0],
             brush_hex_input: content::rgb_to_hex([255, 0, 0]),
             brush_radius: 3.0,
@@ -100,6 +118,7 @@ impl EditorApp {
             region_search: String::new(),
             new_region_key: String::new(),
             undo_stack: VecDeque::new(),
+            redo_stack: VecDeque::new(),
             current_stroke: None,
             status: String::new(),
             unsaved: false,
@@ -130,6 +149,10 @@ impl EditorApp {
                 self.zoom = 1400.0 / raster.width() as f32;
                 self.raster = Some(raster);
                 self.texture = Some(texture);
+                // Cached country and state-boundary layers were rasterised
+                // for whatever was previously open; a different map, quite
+                // possibly a different size, invalidates both.
+                self.base_maps = BaseMaps::default();
                 self.status = format!(
                     "loaded {} provinces, {} states, {} regions from {}",
                     self.content.provinces.len(),
@@ -172,10 +195,14 @@ impl EditorApp {
         self.brush_hex_input = content::rgb_to_hex(rgb);
     }
 
-    /// Paints a filled circle of the brush colour into the raster, in
-    /// image-pixel coordinates, recording what was there before into the
-    /// in-progress stroke so it can be undone as one action.
-    fn paint_at(&mut self, center: egui::Pos2) {
+    /// Paints a filled circle of `color` into the raster, in image-pixel
+    /// coordinates, recording what was there before and after into the
+    /// in-progress stroke so it can be undone, and redone, as one action.
+    ///
+    /// `color` rather than always `self.brush_rgb` is what lets one method
+    /// serve both the Paint and Erase tools — erasing is exactly a paint with
+    /// the colour fixed to [`ERASE_COLOR`] instead of read from the brush.
+    fn paint_at(&mut self, center: egui::Pos2, color: [u8; 3]) {
         let (Some(raster), Some(texture)) = (&mut self.raster, &mut self.texture) else {
             return;
         };
@@ -203,20 +230,15 @@ impl EditorApp {
                     continue;
                 }
                 let old = raster.get_pixel(x, y).0;
-                if old == self.brush_rgb {
+                if old == color {
                     continue;
                 }
-                stroke.changes.push((x, y, old));
-                raster.put_pixel(x, y, image::Rgb(self.brush_rgb));
+                stroke.changes.push((x, y, old, color));
+                raster.put_pixel(x, y, image::Rgb(color));
             }
         }
 
-        let region = region_color_image(raster, x_min, y_min, x_max, y_max);
-        texture.set_partial(
-            [x_min as usize, y_min as usize],
-            region,
-            egui::TextureOptions::NEAREST,
-        );
+        refresh_texture_region(raster, texture, x_min, y_min, x_max, y_max);
         self.unsaved = true;
     }
 
@@ -227,13 +249,25 @@ impl EditorApp {
         if stroke.changes.is_empty() {
             return;
         }
-        // The province the brush colour now belongs to — created fresh if
-        // this hex had never been painted before, so a brand new colour
-        // walks straight into the details panel ready to be named.
-        let index = self
-            .content
-            .get_or_create_province(&content::rgb_to_hex(self.brush_rgb));
-        self.selected = Some(index);
+        // Every change in one stroke paints the same colour, so the first
+        // entry says what the whole stroke did.
+        let painted = stroke.changes[0].3;
+        if painted != ERASE_COLOR {
+            // The province this colour now belongs to — created fresh if
+            // this hex had never been painted before, so a brand new colour
+            // walks straight into the details panel ready to be named. Pure
+            // black never gets this treatment: it is "no province" by
+            // convention (see `moc_map::bitmap::NO_PROVINCE`), not a real one
+            // waiting to be named, which is exactly what erasing relies on.
+            let index = self
+                .content
+                .get_or_create_province(&content::rgb_to_hex(painted));
+            self.selected = Some(index);
+        }
+        // A fresh action invalidates whatever redo history existed, the same
+        // way any other editor's undo tree works: redo only ever replays what
+        // undo just took back, never something else entirely.
+        self.redo_stack.clear();
         self.undo_stack.push_back(stroke);
         if self.undo_stack.len() > MAX_UNDO_STROKES {
             self.undo_stack.pop_front();
@@ -248,22 +282,30 @@ impl EditorApp {
             self.status = "nothing to undo".to_owned();
             return;
         };
-        let (mut x_min, mut y_min) = (u32::MAX, u32::MAX);
-        let (mut x_max, mut y_max) = (0u32, 0u32);
-        for &(x, y, rgb) in &stroke.changes {
-            raster.put_pixel(x, y, image::Rgb(rgb));
-            x_min = x_min.min(x);
-            y_min = y_min.min(y);
-            x_max = x_max.max(x);
-            y_max = y_max.max(y);
-        }
-        let region = region_color_image(raster, x_min, y_min, x_max, y_max);
-        texture.set_partial(
-            [x_min as usize, y_min as usize],
-            region,
-            egui::TextureOptions::NEAREST,
-        );
+        let bounds = apply_stroke(raster, &stroke, StrokeDirection::Undo);
+        refresh_texture_region(raster, texture, bounds.0, bounds.1, bounds.2, bounds.3);
         self.unsaved = true;
+        self.redo_stack.push_back(stroke);
+        if self.redo_stack.len() > MAX_UNDO_STROKES {
+            self.redo_stack.pop_front();
+        }
+    }
+
+    fn redo(&mut self) {
+        let (Some(raster), Some(texture)) = (&mut self.raster, &mut self.texture) else {
+            return;
+        };
+        let Some(stroke) = self.redo_stack.pop_back() else {
+            self.status = "nothing to redo".to_owned();
+            return;
+        };
+        let bounds = apply_stroke(raster, &stroke, StrokeDirection::Redo);
+        refresh_texture_region(raster, texture, bounds.0, bounds.1, bounds.2, bounds.3);
+        self.unsaved = true;
+        self.undo_stack.push_back(stroke);
+        if self.undo_stack.len() > MAX_UNDO_STROKES {
+            self.undo_stack.pop_front();
+        }
     }
 
     /// Screen point to image-pixel coordinates, given where the canvas is
@@ -274,25 +316,6 @@ impl EditorApp {
             self.pan.y + (screen.y - canvas_rect.min.y) / self.zoom,
         )
     }
-
-    fn load_reference(&mut self, ctx: &egui::Context, path: PathBuf) {
-        match image::open(&path) {
-            Ok(image) => {
-                let rgba = image.to_rgba8();
-                let size = [rgba.width() as usize, rgba.height() as usize];
-                let color_image = egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
-                let texture =
-                    ctx.load_texture("reference", color_image, egui::TextureOptions::LINEAR);
-                self.reference = Some(Reference {
-                    texture,
-                    opacity: 0.5,
-                    offset: egui::Vec2::ZERO,
-                    scale: 1.0,
-                });
-            }
-            Err(error) => self.status = format!("could not load {}: {error}", path.display()),
-        }
-    }
 }
 
 impl eframe::App for EditorApp {
@@ -302,6 +325,24 @@ impl eframe::App for EditorApp {
         // top/bottom/side panels first, `CentralPanel` last, or a panel
         // added after it would try to claim space from what it already took.
         let ctx = root.ctx().clone();
+
+        // Global undo/redo shortcuts, skipped while a text field has focus so
+        // they don't fight a `TextEdit`'s own Ctrl+Z history while renaming a
+        // province or typing a hex code.
+        if ctx.memory(|memory| memory.focused().is_none()) {
+            let (undo, redo) = ctx.input(|input| {
+                (
+                    input.modifiers.ctrl && input.key_pressed(egui::Key::Z),
+                    input.modifiers.ctrl && input.key_pressed(egui::Key::Y),
+                )
+            });
+            if undo {
+                self.undo();
+            }
+            if redo {
+                self.redo();
+            }
+        }
 
         egui::Panel::top("menu").exact_size(48.0).show(root, |ui| {
             ui.horizontal(|ui| {
@@ -340,6 +381,21 @@ impl eframe::App for EditorApp {
 
 impl EditorApp {
     fn tools_panel(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {
+        ui.heading("Tool");
+        ui.horizontal_wrapped(|ui| {
+            for (tool, label) in [
+                (Tool::Paint, "🖌 Paint"),
+                (Tool::Erase, "🧹 Erase"),
+                (Tool::PickColor, "💧 Pick colour"),
+                (Tool::Select, "🖱 Select"),
+            ] {
+                if ui.selectable_label(self.tool == tool, label).clicked() {
+                    self.tool = tool;
+                }
+            }
+        });
+
+        ui.separator();
         ui.heading("Brush");
         ui.horizontal(|ui| {
             if ui.color_edit_button_srgb(&mut self.brush_rgb).changed() {
@@ -383,43 +439,129 @@ impl EditorApp {
         ui.add(egui::Slider::new(&mut self.brush_radius, 0.5..=60.0).text("brush size (px)"));
 
         ui.separator();
-        if ui
-            .add_enabled(
-                !self.undo_stack.is_empty(),
-                egui::Button::new("↩ Undo last stroke"),
-            )
-            .clicked()
-        {
-            self.undo();
-        }
+        ui.heading("Edit");
+        ui.horizontal(|ui| {
+            if ui
+                .add_enabled(
+                    !self.undo_stack.is_empty(),
+                    egui::Button::new("↩ Undo (Ctrl+Z)"),
+                )
+                .clicked()
+            {
+                self.undo();
+            }
+            if ui
+                .add_enabled(
+                    !self.redo_stack.is_empty(),
+                    egui::Button::new("↪ Redo (Ctrl+Y)"),
+                )
+                .clicked()
+            {
+                self.redo();
+            }
+        });
 
         ui.separator();
-        ui.heading("Reference image");
-        ui.label("An image to trace against — never saved, just a backdrop.");
-        if ui.button("Load reference image…").clicked()
-            && let Some(path) = rfd::FileDialog::new().pick_file()
-        {
-            self.load_reference(ctx, path);
-        }
-        if let Some(reference) = &mut self.reference {
-            ui.add(egui::Slider::new(&mut reference.opacity, 0.0..=1.0).text("opacity"));
-            ui.add(egui::Slider::new(&mut reference.scale, 0.1..=4.0).text("scale"));
-            ui.horizontal(|ui| {
-                ui.label("offset");
-                ui.add(egui::DragValue::new(&mut reference.offset.x).prefix("x "));
-                ui.add(egui::DragValue::new(&mut reference.offset.y).prefix("y "));
-            });
-            if ui.button("Remove reference image").clicked() {
-                self.reference = None;
+        ui.heading("Base map");
+        ui.label("A layer to trace against, under the province raster.");
+        ui.horizontal_wrapped(|ui| {
+            for (kind, label) in [
+                (BaseMapKind::None, "Off"),
+                (BaseMapKind::Countries, "Countries"),
+                (BaseMapKind::StateBoundaries, "State boundaries"),
+                (BaseMapKind::Custom, "Custom image"),
+            ] {
+                if ui
+                    .selectable_label(self.base_maps.active == kind, label)
+                    .clicked()
+                {
+                    self.base_maps.active = kind;
+                }
+            }
+        });
+
+        match self.base_maps.active {
+            BaseMapKind::None => {}
+            BaseMapKind::Countries => {
+                if let (Some(dir), Some(raster)) = (&self.map_dir, &self.raster) {
+                    let (width, height) = (raster.width(), raster.height());
+                    self.base_maps.ensure_countries(ctx, dir, width, height);
+                }
+                if let Some(layer) = &mut self.base_maps.countries {
+                    ui.add(egui::Slider::new(&mut layer.opacity, 0.0..=1.0).text("opacity"));
+                } else if let Some(error) = self.base_maps.countries_error.clone() {
+                    ui.colored_label(egui::Color32::from_rgb(220, 100, 90), error);
+                    if ui.button("Retry").clicked() {
+                        self.base_maps.countries_error = None;
+                    }
+                } else {
+                    ui.label("Open a map folder first.");
+                }
+            }
+            BaseMapKind::StateBoundaries => {
+                if ui.button("↻ Rebuild from current map").clicked()
+                    && let Some(raster) = &self.raster
+                {
+                    self.base_maps
+                        .rebuild_state_boundaries(ctx, &self.content, raster);
+                }
+                if let Some(layer) = &mut self.base_maps.state_boundaries {
+                    ui.add(egui::Slider::new(&mut layer.opacity, 0.0..=1.0).text("opacity"));
+                } else {
+                    ui.label("Not built yet — click Rebuild.");
+                }
+                ui.label(
+                    "Traces where a province's state differs from its \
+                     neighbour's. Rebuild again after repainting or \
+                     reassigning states — it does not update on its own.",
+                );
+            }
+            BaseMapKind::Custom => {
+                if ui.button("Load custom image…").clicked()
+                    && let Some(path) = rfd::FileDialog::new().pick_file()
+                    && let Err(error) = self.base_maps.load_custom(ctx, &path)
+                {
+                    self.status = format!("could not load {}: {error}", path.display());
+                }
+                if let Some(layer) = &mut self.base_maps.custom {
+                    ui.add(egui::Slider::new(&mut layer.opacity, 0.0..=1.0).text("opacity"));
+                    ui.add(
+                        egui::Slider::new(&mut self.base_maps.custom_scale, 0.1..=4.0)
+                            .text("scale"),
+                    );
+                    ui.horizontal(|ui| {
+                        ui.label("offset");
+                        ui.add(
+                            egui::DragValue::new(&mut self.base_maps.custom_offset.x).prefix("x "),
+                        );
+                        ui.add(
+                            egui::DragValue::new(&mut self.base_maps.custom_offset.y).prefix("y "),
+                        );
+                    });
+                    if ui.button("Remove custom image").clicked() {
+                        self.base_maps.custom = None;
+                    }
+                } else {
+                    ui.label("An arbitrary image to trace against — never saved.");
+                }
             }
         }
 
         ui.separator();
-        ui.label(
-            "Left-drag: paint · Right-drag: pan · Scroll: zoom\n\
-             A province's hex is its identity — paint a colour nobody\n\
-             else has and it becomes a brand new province.",
-        );
+        ui.label(match self.tool {
+            Tool::Paint => {
+                "Left-drag or click: paint · Right-drag: pan · Scroll: zoom\n\
+                 A province's hex is its identity — paint a colour nobody\n\
+                 else has and it becomes a brand new province."
+            }
+            Tool::Erase => {
+                "Left-drag or click: erase back to unpainted (ocean) · \
+                 Right-drag: pan · Scroll: zoom"
+            }
+            Tool::PickColor => "Left-drag or click: sample the brush colour off the map.",
+            Tool::Select => "Click: select the province under the cursor.",
+        });
+        ui.label("Ctrl+Z: undo · Ctrl+Y: redo");
     }
 
     fn details_panel(&mut self, ui: &mut egui::Ui) {
@@ -1049,20 +1191,25 @@ impl EditorApp {
             egui::Color32::WHITE,
         );
 
-        if let Some(reference) = &self.reference {
-            // Stretched across the same footprint as the province raster
-            // rather than at its own native size: most reference maps are
-            // already equirectangular world images, so this lines up by
-            // default, and scale/offset are there to nudge whatever doesn't.
-            let reference_rect = egui::Rect::from_min_size(
-                screen_origin + reference.offset * self.zoom,
-                image_size * self.zoom * reference.scale,
+        if let Some(layer) = self.base_maps.active_layer() {
+            // Countries and state boundaries are rasterised at the province
+            // raster's own size, so they share its footprint exactly; only a
+            // Custom image gets its own offset and scale, since an arbitrary
+            // reference image is not guaranteed to already be aligned.
+            let (offset, scale) = if self.base_maps.active == BaseMapKind::Custom {
+                (self.base_maps.custom_offset, self.base_maps.custom_scale)
+            } else {
+                (egui::Vec2::ZERO, 1.0)
+            };
+            let layer_rect = egui::Rect::from_min_size(
+                screen_origin + offset * self.zoom,
+                image_size * self.zoom * scale,
             );
             painter.image(
-                reference.texture.id(),
-                reference_rect,
+                layer.texture.id(),
+                layer_rect,
                 egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
-                egui::Color32::from_white_alpha((reference.opacity * 255.0) as u8),
+                egui::Color32::from_white_alpha((layer.opacity * 255.0) as u8),
             );
         }
 
@@ -1081,28 +1228,65 @@ impl EditorApp {
             self.pan -= response.drag_delta() / self.zoom;
         }
 
-        if response.dragged_by(egui::PointerButton::Primary)
-            && let Some(pointer) = response.interact_pointer_pos()
-        {
-            let image_point = self.to_image_space(canvas_rect, pointer);
-            self.paint_at(image_point);
-        }
-        if response.drag_stopped_by(egui::PointerButton::Primary) {
-            self.finish_stroke();
-        }
-
-        // A plain click, with no drag, colour-picks: it selects whichever
-        // province already owns that pixel rather than painting over it,
-        // which is the more useful default when just clicking to inspect.
-        if response.clicked_by(egui::PointerButton::Primary)
-            && let (Some(raster), Some(pointer)) = (&self.raster, response.interact_pointer_pos())
-        {
-            let point = self.to_image_space(canvas_rect, pointer);
-            if point.x >= 0.0 && point.y >= 0.0 {
-                let (x, y) = (point.x as u32, point.y as u32);
-                if x < raster.width() && y < raster.height() {
-                    let hex = content::rgb_to_hex(raster.get_pixel(x, y).0);
-                    self.selected = self.content.find(&hex);
+        match self.tool {
+            // Paint and Erase both lay down a colour as the button is held —
+            // Erase is exactly Paint with the colour fixed to `ERASE_COLOR` —
+            // and a plain click with no drag still paints one dab, so a
+            // single click is enough to fill in one stray pixel.
+            Tool::Paint | Tool::Erase => {
+                let color = if self.tool == Tool::Erase {
+                    ERASE_COLOR
+                } else {
+                    self.brush_rgb
+                };
+                if (response.dragged_by(egui::PointerButton::Primary)
+                    || response.clicked_by(egui::PointerButton::Primary))
+                    && let Some(pointer) = response.interact_pointer_pos()
+                {
+                    let image_point = self.to_image_space(canvas_rect, pointer);
+                    self.paint_at(image_point, color);
+                }
+                if response.drag_stopped_by(egui::PointerButton::Primary)
+                    || response.clicked_by(egui::PointerButton::Primary)
+                {
+                    self.finish_stroke();
+                }
+            }
+            // The eyedropper: samples the pixel under the cursor into the
+            // brush, live while the button is held, without touching the
+            // raster or the current selection at all.
+            Tool::PickColor => {
+                if (response.dragged_by(egui::PointerButton::Primary)
+                    || response.clicked_by(egui::PointerButton::Primary))
+                    && let (Some(raster), Some(pointer)) =
+                        (&self.raster, response.interact_pointer_pos())
+                {
+                    let point = self.to_image_space(canvas_rect, pointer);
+                    if point.x >= 0.0 && point.y >= 0.0 {
+                        let (x, y) = (point.x as u32, point.y as u32);
+                        if x < raster.width() && y < raster.height() {
+                            let rgb = raster.get_pixel(x, y).0;
+                            self.set_brush(rgb);
+                        }
+                    }
+                }
+            }
+            // Selects whichever province owns the clicked pixel, without
+            // painting over it — the tool for browsing the map rather than
+            // drawing on it.
+            Tool::Select => {
+                if response.clicked_by(egui::PointerButton::Primary)
+                    && let (Some(raster), Some(pointer)) =
+                        (&self.raster, response.interact_pointer_pos())
+                {
+                    let point = self.to_image_space(canvas_rect, pointer);
+                    if point.x >= 0.0 && point.y >= 0.0 {
+                        let (x, y) = (point.x as u32, point.y as u32);
+                        if x < raster.width() && y < raster.height() {
+                            let hex = content::rgb_to_hex(raster.get_pixel(x, y).0);
+                            self.selected = self.content.find(&hex);
+                        }
+                    }
                 }
             }
         }
@@ -1140,4 +1324,151 @@ fn region_color_image(
         }
     }
     egui::ColorImage::from_rgb([width, height], &bytes)
+}
+
+/// Re-uploads just the pixels a paint, undo or redo touched, rather than the
+/// whole multi-megapixel raster — the same partial-upload path `paint_at`
+/// always used, now shared with `undo` and `redo` too.
+fn refresh_texture_region(
+    raster: &image::RgbImage,
+    texture: &mut egui::TextureHandle,
+    x_min: u32,
+    y_min: u32,
+    x_max: u32,
+    y_max: u32,
+) {
+    let region = region_color_image(raster, x_min, y_min, x_max, y_max);
+    texture.set_partial(
+        [x_min as usize, y_min as usize],
+        region,
+        egui::TextureOptions::NEAREST,
+    );
+}
+
+enum StrokeDirection {
+    /// Restore each pixel's colour from before the stroke.
+    Undo,
+    /// Re-apply each pixel's colour from after the stroke.
+    Redo,
+}
+
+/// Writes a stroke's pixels back into the raster in the given direction, and
+/// returns the bounding box touched so the caller knows what to re-upload.
+fn apply_stroke(
+    raster: &mut image::RgbImage,
+    stroke: &Stroke,
+    direction: StrokeDirection,
+) -> (u32, u32, u32, u32) {
+    let (mut x_min, mut y_min) = (u32::MAX, u32::MAX);
+    let (mut x_max, mut y_max) = (0u32, 0u32);
+    for &(x, y, before, after) in &stroke.changes {
+        let color = match direction {
+            StrokeDirection::Undo => before,
+            StrokeDirection::Redo => after,
+        };
+        raster.put_pixel(x, y, image::Rgb(color));
+        x_min = x_min.min(x);
+        y_min = y_min.min(y);
+        x_max = x_max.max(x);
+        y_max = y_max.max(y);
+    }
+    (x_min, y_min, x_max, y_max)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An `EditorApp` with no map open — enough to exercise the stroke
+    /// bookkeeping in isolation, without an image loaded or an egui context
+    /// to hand it a texture from.
+    fn blank_app() -> EditorApp {
+        EditorApp {
+            map_dir: None,
+            content: Content::default(),
+            raster: None,
+            texture: None,
+            base_maps: BaseMaps::default(),
+            pan: egui::Vec2::ZERO,
+            zoom: 1.0,
+            tool: Tool::Paint,
+            brush_rgb: [0, 0, 0],
+            brush_hex_input: String::new(),
+            brush_radius: 3.0,
+            mode: PanelMode::Provinces,
+            selected: None,
+            search: String::new(),
+            new_deposit_good: String::new(),
+            new_deposit_size: 1,
+            selected_state: None,
+            state_search: String::new(),
+            new_state_key: String::new(),
+            selected_region: None,
+            region_search: String::new(),
+            new_region_key: String::new(),
+            undo_stack: VecDeque::new(),
+            redo_stack: VecDeque::new(),
+            current_stroke: None,
+            status: String::new(),
+            unsaved: false,
+        }
+    }
+
+    #[test]
+    fn finishing_an_erase_stroke_creates_no_phantom_province() {
+        let mut app = blank_app();
+        app.current_stroke = Some(Stroke {
+            changes: vec![(0, 0, [10, 20, 30], ERASE_COLOR)],
+            touched: HashSet::new(),
+        });
+        app.finish_stroke();
+        assert!(
+            app.content.provinces.is_empty(),
+            "erasing must never register pure black as a province"
+        );
+        assert_eq!(app.selected, None);
+        assert_eq!(app.undo_stack.len(), 1);
+    }
+
+    #[test]
+    fn finishing_a_paint_stroke_creates_and_selects_a_province() {
+        let mut app = blank_app();
+        app.current_stroke = Some(Stroke {
+            changes: vec![(0, 0, [0, 0, 0], [1, 2, 3])],
+            touched: HashSet::new(),
+        });
+        app.finish_stroke();
+        assert_eq!(app.content.provinces.len(), 1);
+        assert_eq!(app.content.provinces[0].hex, content::rgb_to_hex([1, 2, 3]));
+        assert_eq!(app.selected, Some(0));
+    }
+
+    #[test]
+    fn a_fresh_stroke_clears_whatever_could_have_been_redone() {
+        let mut app = blank_app();
+        app.redo_stack.push_back(Stroke::default());
+        app.current_stroke = Some(Stroke {
+            changes: vec![(0, 0, [0, 0, 0], [1, 2, 3])],
+            touched: HashSet::new(),
+        });
+        app.finish_stroke();
+        assert!(app.redo_stack.is_empty());
+    }
+
+    #[test]
+    fn undo_then_redo_round_trips_pixel_colors() {
+        let mut raster = image::RgbImage::from_pixel(2, 2, image::Rgb([0, 0, 0]));
+        raster.put_pixel(0, 0, image::Rgb([10, 20, 30]));
+        let stroke = Stroke {
+            changes: vec![(0, 0, [0, 0, 0], [10, 20, 30])],
+            touched: HashSet::new(),
+        };
+
+        let bounds = apply_stroke(&mut raster, &stroke, StrokeDirection::Undo);
+        assert_eq!(raster.get_pixel(0, 0).0, [0, 0, 0]);
+        assert_eq!(bounds, (0, 0, 0, 0));
+
+        apply_stroke(&mut raster, &stroke, StrokeDirection::Redo);
+        assert_eq!(raster.get_pixel(0, 0).0, [10, 20, 30]);
+    }
 }

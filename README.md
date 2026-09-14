@@ -941,23 +941,39 @@ hierarchy this tool covers:
 
 **Provinces**
 
-- **Paints directly onto `provinces.png`.** Left-drag with a colour selected
-  paints a filled circle at the brush radius; right-drag pans; scroll zooms
-  toward the cursor. A plain click with no drag colour-picks instead, jumping
-  straight to whatever province already owns that pixel.
+- **Four tools, one each**, rather than one mouse button doing three
+  different things depending on how it's clicked: **Paint** lays down the
+  brush colour, **Erase** paints back to pure black — `moc_map::bitmap`'s
+  "no province" colour, so an erased pixel reads as ocean or unpainted
+  exactly as if it had never been touched — **Pick colour** samples a pixel
+  into the brush without touching the raster, and **Select** clicks a
+  province into the details panel without painting over it. Left-drag or
+  click acts through whichever tool is active; right-drag pans and scroll
+  zooms regardless of it.
 - **Guards a province's identity.** A province's colour *is* its identity
   (see `moc-map::bitmap`), so painting with a colour nobody uses yet creates
   a brand new province automatically, selected and ready to name. Painting
   with a colour already claimed by another province extends that province
-  instead. The brush shows a live "unused" / "already used by …" status, and
-  a **🎲 New province colour** button jumps straight to a free one.
-- **A reference image to trace against**, loaded separately and never saved —
-  just a backdrop, with opacity, scale and offset controls to line it up
-  against the province raster. Most reference world maps are already
-  equirectangular, matching `provinces.png`'s own projection (see
-  `moc_geo::Equirectangular`), so the default alignment is usually already
-  close.
-- **Undo**, one stroke at a time, up to 60 strokes back.
+  instead. Erasing never does either — pure black is never registered as a
+  province. The brush shows a live "unused" / "already used by …" status,
+  and a **🎲 New province colour** button jumps straight to a free one.
+- **Undo and redo**, one stroke at a time, up to 60 strokes back — `Ctrl+Z`
+  and `Ctrl+Y`, or the buttons in the tools panel. A fresh stroke clears
+  whatever could have been redone, the same way any other editor's undo
+  history works.
+- **Three base maps to trace against**, one active at a time, with its own
+  opacity and a plain **Off**: **Countries** rasterises the same
+  `ne_10m_admin_0_countries.geojson` the game itself loads at startup,
+  pixel-for-pixel aligned to `provinces.png` by construction since both share
+  the same equirectangular projection — no scale or offset to line up.
+  **State boundaries** traces this map's *own* state borders straight off
+  whatever is currently painted and assigned in `states.csv`; nothing else
+  makes them visible, since two neighbouring provinces get unrelated colours
+  regardless of which state either belongs to. It does not update itself —
+  a **↻ Rebuild** button retraces it after repainting or reassigning states.
+  **Custom image** is the original arbitrary reference: any image, loaded
+  from disk and never saved, with its own scale and offset for whatever
+  isn't already aligned.
 - **Details**: name, state key (search-as-you-type suggestions against
   `states.csv` when the key isn't recognised, plus a jump straight to that
   state's tab once it is), water flag, population for both scenarios, land /
