@@ -962,10 +962,13 @@ hierarchy this tool covers:
   whatever could have been redone, the same way any other editor's undo
   history works.
 - **Three base maps to trace against**, one active at a time, with its own
-  opacity and a plain **Off**: **Countries** rasterises the same
-  `ne_10m_admin_0_countries.geojson` the game itself loads at startup,
-  pixel-for-pixel aligned to `provinces.png` by construction since both share
-  the same equirectangular projection — no scale or offset to line up.
+  opacity and a plain **Off**. **Countries** is on from the moment a folder
+  opens — it rasterises the same `ne_10m_admin_0_countries.geojson` the game
+  itself loads at startup, which already ships with the repository, so there
+  is nothing to go find or load by hand — just the opacity slider to adjust.
+  It is pixel-for-pixel aligned to `provinces.png` by construction, since
+  both share the same equirectangular projection, so there is no scale or
+  offset to line up either.
   **State boundaries** traces this map's *own* state borders straight off
   whatever is currently painted and assigned in `states.csv`; nothing else
   makes them visible, since two neighbouring provinces get unrelated colours

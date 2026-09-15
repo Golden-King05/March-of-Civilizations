@@ -147,12 +147,19 @@ impl EditorApp {
                     egui::TextureOptions::NEAREST,
                 );
                 self.zoom = 1400.0 / raster.width() as f32;
+                let (width, height) = (raster.width(), raster.height());
                 self.raster = Some(raster);
                 self.texture = Some(texture);
                 // Cached country and state-boundary layers were rasterised
                 // for whatever was previously open; a different map, quite
                 // possibly a different size, invalidates both.
                 self.base_maps = BaseMaps::default();
+                // The country-outline layer ships with the repository — no
+                // download, no file picker — so it comes up on screen right
+                // away with just its opacity to adjust, rather than sitting
+                // behind a button the first-time user has no reason to press.
+                self.base_maps.active = BaseMapKind::Countries;
+                self.base_maps.ensure_countries(ctx, &dir, width, height);
                 self.status = format!(
                     "loaded {} provinces, {} states, {} regions from {}",
                     self.content.provinces.len(),
