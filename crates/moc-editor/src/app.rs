@@ -476,6 +476,7 @@ impl EditorApp {
                 (BaseMapKind::None, "Off"),
                 (BaseMapKind::Countries, "Countries"),
                 (BaseMapKind::StateBoundaries, "State boundaries"),
+                (BaseMapKind::Satellite, "Satellite"),
                 (BaseMapKind::Custom, "Custom image"),
             ] {
                 if ui
@@ -506,7 +507,12 @@ impl EditorApp {
                 }
             }
             BaseMapKind::StateBoundaries => {
-                if ui.button("↻ Rebuild from current map").clicked()
+                let rebuild_clicked = ui.button("↻ Rebuild from current map").clicked();
+                // Builds itself the first time this is selected, the same as
+                // Countries does, so switching to it actually shows
+                // something instead of an empty layer until the button is
+                // noticed and pressed.
+                if (rebuild_clicked || self.base_maps.state_boundaries.is_none())
                     && let Some(raster) = &self.raster
                 {
                     self.base_maps
@@ -515,13 +521,28 @@ impl EditorApp {
                 if let Some(layer) = &mut self.base_maps.state_boundaries {
                     ui.add(egui::Slider::new(&mut layer.opacity, 0.0..=1.0).text("opacity"));
                 } else {
-                    ui.label("Not built yet — click Rebuild.");
+                    ui.label("Open a map folder first.");
                 }
                 ui.label(
                     "Traces where a province's state differs from its \
                      neighbour's. Rebuild again after repainting or \
                      reassigning states — it does not update on its own.",
                 );
+            }
+            BaseMapKind::Satellite => {
+                if let Some(dir) = &self.map_dir {
+                    self.base_maps.ensure_satellite(ctx, dir);
+                }
+                if let Some(layer) = &mut self.base_maps.satellite {
+                    ui.add(egui::Slider::new(&mut layer.opacity, 0.0..=1.0).text("opacity"));
+                } else if let Some(error) = self.base_maps.satellite_error.clone() {
+                    ui.colored_label(egui::Color32::from_rgb(220, 100, 90), error);
+                    if ui.button("Retry").clicked() {
+                        self.base_maps.satellite_error = None;
+                    }
+                } else {
+                    ui.label("Open a map folder first.");
+                }
             }
             BaseMapKind::Custom => {
                 if ui.button("Load custom image…").clicked()

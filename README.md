@@ -916,6 +916,13 @@ To refresh it:
 ./tools/fetch-map-data.sh
 ```
 
+`assets/map/world_satellite.jpg` is NASA's
+[Blue Marble: Next Generation](https://visibleearth.nasa.gov/collection/1484/blue-marble)
+(December 2004 topography and bathymetry composite), used by the map editor's
+Satellite base map. NASA imagery is a work of the U.S. government and is in
+the **public domain** for the same reason Natural Earth is — no attribution
+required, though again given gladly.
+
 Adding another source — an OpenStreetMap extract for a region needing more
 detail than Natural Earth carries — means implementing `moc_geo::FeatureSource`.
 Projection, tessellation and rendering are unchanged by it. Note that OSM data
@@ -961,22 +968,28 @@ hierarchy this tool covers:
   and `Ctrl+Y`, or the buttons in the tools panel. A fresh stroke clears
   whatever could have been redone, the same way any other editor's undo
   history works.
-- **Three base maps to trace against**, one active at a time, with its own
-  opacity and a plain **Off**. **Countries** is on from the moment a folder
-  opens — it rasterises the same `ne_10m_admin_0_countries.geojson` the game
-  itself loads at startup, which already ships with the repository, so there
-  is nothing to go find or load by hand — just the opacity slider to adjust.
-  It is pixel-for-pixel aligned to `provinces.png` by construction, since
-  both share the same equirectangular projection, so there is no scale or
-  offset to line up either.
-  **State boundaries** traces this map's *own* state borders straight off
-  whatever is currently painted and assigned in `states.csv`; nothing else
-  makes them visible, since two neighbouring provinces get unrelated colours
-  regardless of which state either belongs to. It does not update itself —
-  a **↻ Rebuild** button retraces it after repainting or reassigning states.
-  **Custom image** is the original arbitrary reference: any image, loaded
-  from disk and never saved, with its own scale and offset for whatever
-  isn't already aligned.
+- **Four base maps to trace against**, one active at a time, with its own
+  opacity and a plain **Off**. Three of them ship with the repository and
+  need nothing found or loaded by hand — switching to one just shows it,
+  with only the opacity slider to adjust:
+  - **Countries**, on from the moment a folder opens, rasterises the same
+    `ne_10m_admin_0_countries.geojson` the game itself loads at startup.
+  - **State boundaries** traces this map's *own* state borders straight off
+    whatever is currently painted and assigned in `states.csv`; nothing else
+    makes them visible, since two neighbouring provinces get unrelated
+    colours regardless of which state either belongs to. It builds itself
+    the first time it's selected, and a **↻ Rebuild** button retraces it
+    after repainting or reassigning states — it does not update on its own.
+  - **Satellite** is a real photograph, `assets/map/world_satellite.jpg`
+    (NASA's public-domain Blue Marble), already a full 2:1 equirectangular
+    world image the same shape as `provinces.png`.
+
+  All three line up with `provinces.png` with no scale or offset to guess
+  at, Countries and State boundaries because they are rasterised at its
+  exact size and Satellite because it already covers the whole equirectangular
+  world. **Custom image** is the exception and the only one that still needs
+  a file: an arbitrary reference, loaded from disk and never saved, with its
+  own scale and offset for whatever isn't already aligned.
 - **Details**: name, state key (search-as-you-type suggestions against
   `states.csv` when the key isn't recognised, plus a jump straight to that
   state's tab once it is), water flag, population for both scenarios, land /
