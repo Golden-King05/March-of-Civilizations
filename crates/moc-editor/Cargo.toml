@@ -24,6 +24,10 @@ moc-geo = { workspace = true }
 eframe = "0.35"
 image = "0.25"
 rfd = "0.17"
+# The Satellite base map's live tile fetching — a small, callback-based HTTP
+# client built for exactly this (egui/eframe apps loading images over the
+# network), so it needs no async runtime of its own.
+ehttp = "0.5"
 csv = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }

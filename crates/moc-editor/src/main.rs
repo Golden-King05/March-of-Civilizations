@@ -7,9 +7,16 @@
 //! single easiest mistake to make hand-editing this content, since a
 //! province's colour *is* its identity (see `moc-map::bitmap`).
 
+// A release build is launched by double-clicking, not from a terminal, so a
+// console window popping up alongside the actual window would be pure
+// clutter with nothing useful in it. Left on in debug builds, where `cargo
+// run` already has a terminal attached and `log`'s output is worth seeing.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod app;
 mod basemap;
 mod content;
+mod tiles;
 
 use std::path::{Path, PathBuf};
 

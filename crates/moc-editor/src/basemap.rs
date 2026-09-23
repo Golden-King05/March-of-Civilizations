@@ -11,20 +11,21 @@
 //!                       provinces get unrelated colours regardless of which
 //!                       state either belongs to, so without this layer a
 //!                       state line is invisible on the canvas.
-//!   Satellite        — a real photographic world image, shipped with the
-//!                       repository at `assets/map/world_satellite.jpg`
-//!                       (NASA's public-domain Blue Marble), already in the
-//!                       same 2:1 equirectangular projection as
-//!                       `provinces.png`.
+//!   Satellite,       — live map tiles fetched from Esri over the network
+//!   Labelled map       (see `crate::tiles`), so quality keeps up with zoom
+//!                       the way a photo or a fixed-resolution rasterisation
+//!                       cannot. These are drawn as many small quads rather
+//!                       than the one `Layer` texture every other kind here
+//!                       uses, so `EditorApp::canvas` handles them directly
+//!                       rather than through `active_layer` below.
 //!   Custom           — an arbitrary image, loaded from disk, with its own
 //!                       scale and offset for whatever isn't already aligned.
 //!
-//! Countries, State boundaries and Satellite all line up with the province
-//! raster's own width and height with no scale or offset needed — Countries
-//! and State boundaries because they are rasterised at that exact size,
-//! Satellite because it is already a full 2:1 equirectangular world image.
-//! Custom is the only one that needs a scale and offset control, since an
-//! arbitrary reference image is not guaranteed to already be aligned.
+//! Countries and State boundaries line up with the province raster's own
+//! width and height with no scale or offset needed, because both are
+//! rasterised at that exact size. Custom is the only kind here that needs a
+//! scale and offset control, since an arbitrary reference image is not
+//! guaranteed to already be aligned.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -32,6 +33,7 @@ use std::path::Path;
 use eframe::egui;
 
 use crate::content::{self, Content};
+use crate::tiles::TileCache;
 
 const TRANSPARENT: image::Rgba<u8> = image::Rgba([0, 0, 0, 0]);
 const COUNTRY_LINE: image::Rgba<u8> = image::Rgba([255, 0, 220, 255]);
@@ -44,6 +46,7 @@ pub enum BaseMapKind {
     Countries,
     StateBoundaries,
     Satellite,
+    Labelled,
     Custom,
 }
 
@@ -60,10 +63,11 @@ pub struct BaseMaps {
     /// Countries layer stays selected.
     pub countries_error: Option<String>,
     pub state_boundaries: Option<Layer>,
-    pub satellite: Option<Layer>,
-    /// Same purpose as `countries_error`: a missing or corrupt
-    /// `world_satellite.jpg` is reported once, not every frame.
-    pub satellite_error: Option<String>,
+    /// Shared by both live tile layers — `TileId` already carries which
+    /// source a tile came from, so one cache safely serves both without
+    /// their tiles colliding.
+    pub tiles: TileCache,
+    pub tile_opacity: f32,
     pub custom: Option<Layer>,
     pub custom_offset: egui::Vec2,
     pub custom_scale: f32,
@@ -76,8 +80,8 @@ impl Default for BaseMaps {
             countries: None,
             countries_error: None,
             state_boundaries: None,
-            satellite: None,
-            satellite_error: None,
+            tiles: TileCache::default(),
+            tile_opacity: 0.85,
             custom: None,
             custom_offset: egui::Vec2::ZERO,
             custom_scale: 1.0,
@@ -144,37 +148,6 @@ impl BaseMaps {
         self.state_boundaries = Some(Layer { texture, opacity });
     }
 
-    /// Builds the satellite-photo layer if it is not already loaded, and has
-    /// not already failed to load this session.
-    ///
-    /// `world_satellite.jpg` ships in `assets/map` alongside `provinces.png`
-    /// — a real photo, not a reference the user has to go find and load
-    /// themselves — and is already a full 2:1 equirectangular world image,
-    /// so it is stretched across the raster's footprint exactly like Custom
-    /// is, just without asking for a file first.
-    pub fn ensure_satellite(&mut self, ctx: &egui::Context, map_dir: &Path) {
-        if self.satellite.is_some() || self.satellite_error.is_some() {
-            return;
-        }
-        let path = map_dir.join("world_satellite.jpg");
-        match image::open(&path) {
-            Ok(image) => {
-                let texture = ctx.load_texture(
-                    "basemap-satellite",
-                    to_color_image(&image.to_rgba8()),
-                    egui::TextureOptions::LINEAR,
-                );
-                self.satellite = Some(Layer {
-                    texture,
-                    opacity: 0.7,
-                });
-            }
-            Err(error) => {
-                self.satellite_error = Some(format!("could not load {}: {error}", path.display()))
-            }
-        }
-    }
-
     pub fn load_custom(&mut self, ctx: &egui::Context, path: &Path) -> anyhow::Result<()> {
         let rgba = image::open(path)?.to_rgba8();
         let texture = ctx.load_texture(
@@ -191,12 +164,15 @@ impl BaseMaps {
         Ok(())
     }
 
+    /// The single stretched-texture layers only — `Satellite` and
+    /// `Labelled` are drawn tile-by-tile instead, straight from `self.tiles`
+    /// in `EditorApp::canvas`, since a live tile layer has no one texture to
+    /// return here.
     pub fn active_layer(&self) -> Option<&Layer> {
         match self.active {
-            BaseMapKind::None => None,
+            BaseMapKind::None | BaseMapKind::Satellite | BaseMapKind::Labelled => None,
             BaseMapKind::Countries => self.countries.as_ref(),
             BaseMapKind::StateBoundaries => self.state_boundaries.as_ref(),
-            BaseMapKind::Satellite => self.satellite.as_ref(),
             BaseMapKind::Custom => self.custom.as_ref(),
         }
     }

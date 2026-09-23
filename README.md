@@ -916,12 +916,9 @@ To refresh it:
 ./tools/fetch-map-data.sh
 ```
 
-`assets/map/world_satellite.jpg` is NASA's
-[Blue Marble: Next Generation](https://visibleearth.nasa.gov/collection/1484/blue-marble)
-(December 2004 topography and bathymetry composite), used by the map editor's
-Satellite base map. NASA imagery is a work of the U.S. government and is in
-the **public domain** for the same reason Natural Earth is — no attribution
-required, though again given gladly.
+The map editor's Satellite and Labelled map base maps are live tiles fetched
+from Esri's `World_Imagery` and `World_Street_Map` services rather than a
+file in this repository — see [The map editor](#the-map-editor) below.
 
 Adding another source — an OpenStreetMap extract for a region needing more
 detail than Natural Earth carries — means implementing `moc_geo::FeatureSource`.
@@ -942,6 +939,12 @@ cargo run --release -p moc-editor
 
 It finds `assets/map` the same way the game finds `assets` — walking up from
 the working directory — or an **"Open assets/map folder…"** button picks one.
+
+On Windows, a release build launches as a plain window with no console box
+alongside it — `map-editor.exe` double-clicked from Explorer, or the
+CI-built download, both open clean. A debug build (`cargo run` with no
+`--release`) keeps its console, since that is also where `cargo run`
+already prints `log` output during development.
 
 The right-hand panel has three tabs, one per tier of the administrative
 hierarchy this tool covers:
@@ -968,28 +971,39 @@ hierarchy this tool covers:
   and `Ctrl+Y`, or the buttons in the tools panel. A fresh stroke clears
   whatever could have been redone, the same way any other editor's undo
   history works.
-- **Four base maps to trace against**, one active at a time, with its own
-  opacity and a plain **Off**. Three of them ship with the repository and
-  need nothing found or loaded by hand — switching to one just shows it,
-  with only the opacity slider to adjust:
+- **Five base maps to trace against**, one active at a time, with its own
+  opacity and a plain **Off**:
   - **Countries**, on from the moment a folder opens, rasterises the same
-    `ne_10m_admin_0_countries.geojson` the game itself loads at startup.
+    `ne_10m_admin_0_countries.geojson` the game itself loads at startup —
+    nothing to find or load by hand, and pixel-for-pixel aligned to
+    `provinces.png` since both are rasterised at its exact size.
   - **State boundaries** traces this map's *own* state borders straight off
     whatever is currently painted and assigned in `states.csv`; nothing else
     makes them visible, since two neighbouring provinces get unrelated
     colours regardless of which state either belongs to. It builds itself
     the first time it's selected, and a **↻ Rebuild** button retraces it
     after repainting or reassigning states — it does not update on its own.
-  - **Satellite** is a real photograph, `assets/map/world_satellite.jpg`
-    (NASA's public-domain Blue Marble), already a full 2:1 equirectangular
-    world image the same shape as `provinces.png`.
-
-  All three line up with `provinces.png` with no scale or offset to guess
-  at, Countries and State boundaries because they are rasterised at its
-  exact size and Satellite because it already covers the whole equirectangular
-  world. **Custom image** is the exception and the only one that still needs
-  a file: an arbitrary reference, loaded from disk and never saved, with its
-  own scale and offset for whatever isn't already aligned.
+  - **Satellite** and **Labelled map** are live tiles fetched from Esri's
+    World Imagery and World Street Map services as the view pans and
+    zooms — real aerial photography and a labelled reference map, both
+    needing an internet connection and neither ever saved. A raster image
+    baked into the repository has a fixed pixel count and turns to mush
+    past it; live tiles fetch sharper ones as the view zooms in instead, the
+    same way any web map does. Esri's tile endpoint is used for the
+    labelled map too, in place of OpenStreetMap's own tile servers, because
+    OSM's tile usage policy explicitly excludes this kind of embedded, bulk
+    use from a distributed application. A tile is served in Web Mercator,
+    not this editor's plain equirectangular projection, but Mercator's x
+    depends only on longitude and its y only on latitude, so a tile's fixed
+    edges still land on an axis-aligned longitude/latitude rectangle —
+    which is exactly as axis-aligned here, so every tile is still one
+    stretched quad, just one of many instead of one for the whole world.
+    Esri's required attribution is drawn in the corner of the canvas
+    whenever either is active, and a **Clear tile cache** button drops
+    everything fetched so far.
+  - **Custom image** is the exception and the only one that needs a file:
+    an arbitrary reference, loaded from disk and never saved, with its own
+    scale and offset for whatever isn't already aligned.
 - **Details**: name, state key (search-as-you-type suggestions against
   `states.csv` when the key isn't recognised, plus a jump straight to that
   state's tab once it is), water flag, population for both scenarios, land /

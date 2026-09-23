@@ -8,6 +8,7 @@ use eframe::egui;
 
 use crate::basemap::{BaseMapKind, BaseMaps};
 use crate::content::{self, ColorStatus, Content};
+use crate::tiles::{self, TileSource};
 
 /// Bounded so an unbroken painting or erasing session cannot grow without
 /// limit — each entry only costs as much memory as the pixels one stroke
@@ -477,6 +478,7 @@ impl EditorApp {
                 (BaseMapKind::Countries, "Countries"),
                 (BaseMapKind::StateBoundaries, "State boundaries"),
                 (BaseMapKind::Satellite, "Satellite"),
+                (BaseMapKind::Labelled, "Labelled map"),
                 (BaseMapKind::Custom, "Custom image"),
             ] {
                 if ui
@@ -529,19 +531,22 @@ impl EditorApp {
                      reassigning states — it does not update on its own.",
                 );
             }
-            BaseMapKind::Satellite => {
-                if let Some(dir) = &self.map_dir {
-                    self.base_maps.ensure_satellite(ctx, dir);
-                }
-                if let Some(layer) = &mut self.base_maps.satellite {
-                    ui.add(egui::Slider::new(&mut layer.opacity, 0.0..=1.0).text("opacity"));
-                } else if let Some(error) = self.base_maps.satellite_error.clone() {
-                    ui.colored_label(egui::Color32::from_rgb(220, 100, 90), error);
-                    if ui.button("Retry").clicked() {
-                        self.base_maps.satellite_error = None;
-                    }
+            BaseMapKind::Satellite | BaseMapKind::Labelled => {
+                let source = if self.base_maps.active == BaseMapKind::Satellite {
+                    TileSource::Satellite
                 } else {
-                    ui.label("Open a map folder first.");
+                    TileSource::Labelled
+                };
+                ui.add(
+                    egui::Slider::new(&mut self.base_maps.tile_opacity, 0.0..=1.0).text("opacity"),
+                );
+                ui.colored_label(
+                    egui::Color32::from_rgb(220, 170, 60),
+                    "Needs an internet connection — tiles are fetched live as you pan and zoom.",
+                );
+                ui.label(format!("Map data: {}", source.attribution()));
+                if ui.button("Clear tile cache").clicked() {
+                    self.base_maps.tiles.clear();
                 }
             }
             BaseMapKind::Custom => {
@@ -1197,6 +1202,82 @@ impl EditorApp {
             });
     }
 
+    /// Draws whichever Esri tiles cover the current view, each stretched
+    /// into its own quad.
+    ///
+    /// A Web Mercator tile's fixed x/y edges land on an axis-aligned
+    /// longitude/latitude rectangle (Mercator's x is a function of longitude
+    /// alone and its y of latitude alone), and this editor's own projection
+    /// is plain equirectangular — longitude and latitude directly as pixel
+    /// coordinates — so that rectangle is axis-aligned on this canvas too.
+    /// Each tile is therefore exactly one more `painter.image` call with its
+    /// own rect, the same primitive every other base map layer already uses
+    /// for the whole world at once.
+    fn draw_tile_layer(
+        &self,
+        ctx: &egui::Context,
+        painter: &egui::Painter,
+        canvas_rect: egui::Rect,
+        source: TileSource,
+    ) {
+        let Some(raster) = &self.raster else { return };
+        let (width, height) = (raster.width() as f64, raster.height() as f64);
+
+        // The visible corners, in image pixels, then in longitude/latitude.
+        let top_left = self.to_image_space(canvas_rect, canvas_rect.min);
+        let bottom_right = self.to_image_space(canvas_rect, canvas_rect.max);
+        let to_lonlat = |point: egui::Pos2| -> (f64, f64) {
+            let lon = (point.x as f64 / width * 360.0 - 180.0).clamp(-180.0, 180.0);
+            let lat = (90.0 - point.y as f64 / height * 180.0).clamp(-85.0511, 85.0511);
+            (lon, lat)
+        };
+        let (lon_min, lat_max) = to_lonlat(top_left);
+        let (lon_max, lat_min) = to_lonlat(bottom_right);
+
+        // A zoom level whose tiles are about as fine as the screen already
+        // is, so panning and zooming asks for more detail exactly when the
+        // view can actually show it.
+        let pixels_per_degree = self.zoom as f64 * (width / 360.0);
+        let z = tiles::zoom_for_pixels_per_degree(pixels_per_degree);
+
+        let (x_min, y_min) = tiles::tile_at(z, lon_min, lat_max);
+        let (x_max, y_max) = tiles::tile_at(z, lon_max, lat_min);
+
+        let tint = egui::Color32::from_white_alpha((self.base_maps.tile_opacity * 255.0) as u8);
+        let screen_origin = canvas_rect.min - self.pan * self.zoom;
+        let to_screen = |lon: f64, lat: f64| -> egui::Pos2 {
+            let image_x = ((lon + 180.0) / 360.0 * width) as f32;
+            let image_y = ((90.0 - lat) / 180.0 * height) as f32;
+            screen_origin + egui::vec2(image_x, image_y) * self.zoom
+        };
+
+        for tile_y in y_min..=y_max {
+            for tile_x in x_min..=x_max {
+                let Some(texture) = self.base_maps.tiles.get(ctx, source, z, tile_x, tile_y) else {
+                    continue;
+                };
+                let (lon0, lat0) = tiles::tile_corner(z, tile_x, tile_y);
+                let (lon1, lat1) = tiles::tile_corner(z, tile_x + 1, tile_y + 1);
+                let tile_rect =
+                    egui::Rect::from_min_max(to_screen(lon0, lat0), to_screen(lon1, lat1));
+                painter.image(
+                    texture.id(),
+                    tile_rect,
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                    tint,
+                );
+            }
+        }
+
+        painter.text(
+            canvas_rect.left_bottom() + egui::vec2(6.0, -6.0),
+            egui::Align2::LEFT_BOTTOM,
+            source.attribution(),
+            egui::FontId::proportional(11.0),
+            egui::Color32::from_white_alpha(220),
+        );
+    }
+
     fn canvas(&mut self, ui: &mut egui::Ui) {
         let Some(texture) = &self.texture else {
             ui.centered_and_justified(|ui| {
@@ -1205,6 +1286,7 @@ impl EditorApp {
             return;
         };
 
+        let ctx = ui.ctx().clone();
         let canvas_rect = ui.available_rect_before_wrap();
         let response = ui.allocate_rect(canvas_rect, egui::Sense::click_and_drag());
         let painter = ui.painter_at(canvas_rect);
@@ -1219,26 +1301,37 @@ impl EditorApp {
             egui::Color32::WHITE,
         );
 
-        if let Some(layer) = self.base_maps.active_layer() {
-            // Countries and state boundaries are rasterised at the province
-            // raster's own size, so they share its footprint exactly; only a
-            // Custom image gets its own offset and scale, since an arbitrary
-            // reference image is not guaranteed to already be aligned.
-            let (offset, scale) = if self.base_maps.active == BaseMapKind::Custom {
-                (self.base_maps.custom_offset, self.base_maps.custom_scale)
-            } else {
-                (egui::Vec2::ZERO, 1.0)
-            };
-            let layer_rect = egui::Rect::from_min_size(
-                screen_origin + offset * self.zoom,
-                image_size * self.zoom * scale,
-            );
-            painter.image(
-                layer.texture.id(),
-                layer_rect,
-                egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
-                egui::Color32::from_white_alpha((layer.opacity * 255.0) as u8),
-            );
+        match self.base_maps.active {
+            BaseMapKind::Satellite => {
+                self.draw_tile_layer(&ctx, &painter, canvas_rect, TileSource::Satellite)
+            }
+            BaseMapKind::Labelled => {
+                self.draw_tile_layer(&ctx, &painter, canvas_rect, TileSource::Labelled)
+            }
+            _ => {
+                if let Some(layer) = self.base_maps.active_layer() {
+                    // Countries and state boundaries are rasterised at the
+                    // province raster's own size, so they share its
+                    // footprint exactly; only a Custom image gets its own
+                    // offset and scale, since an arbitrary reference image
+                    // is not guaranteed to already be aligned.
+                    let (offset, scale) = if self.base_maps.active == BaseMapKind::Custom {
+                        (self.base_maps.custom_offset, self.base_maps.custom_scale)
+                    } else {
+                        (egui::Vec2::ZERO, 1.0)
+                    };
+                    let layer_rect = egui::Rect::from_min_size(
+                        screen_origin + offset * self.zoom,
+                        image_size * self.zoom * scale,
+                    );
+                    painter.image(
+                        layer.texture.id(),
+                        layer_rect,
+                        egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                        egui::Color32::from_white_alpha((layer.opacity * 255.0) as u8),
+                    );
+                }
+            }
         }
 
         // Scroll to zoom, keeping the point under the cursor fixed.
