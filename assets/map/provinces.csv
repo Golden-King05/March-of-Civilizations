@@ -461,7 +461,7 @@ AD75F3,Beer Sheva,isr_hadarom,0
 4BAD6C,Nazareth,isr_hazafon,0
 E9E4E5,Gaza City,psx_west_bank,0
 881C5E,Haifa,isr_haifa,0
-2653D7,Haifa 2,isr_haifa,0
+2653D7,Gaza,psx_west_bank,0
 C48B50,Tel Aviv,isr_hamerkaz,0
 62C2C9,HaMerkaz 2,isr_hamerkaz,0
 00FA42,Nabatiye et Tahta,lbn_an_nabatiyah,0
@@ -6755,7 +6755,7 @@ F71760,Ontario 116,can_ontario,0
 338652,Ontario 118,can_ontario,0
 D1BDCB,Ottawa,can_ontario,0
 6FF544,Cornwall,can_ontario,0
-0E2CBD,Ontario 121,can_ontario,0
+0E2CBD,Canadian Lake Huron,can_ontario,1
 AC6436,Wiarton,can_ontario,0
 4A9BAF,Orangeville,can_ontario,0
 E8D328,Oshawa,can_ontario,0
@@ -6768,8 +6768,8 @@ FFE885,Kitchener,can_ontario,0
 3C5777,Windsor,can_ontario,0
 DA8EF0,Ontario 132,can_ontario,0
 78C669,Ontario 133,can_ontario,0
-16FDE2,Michigan 1,usa_michigan,0
-B5355B,Michigan 2,usa_michigan,0
+16FDE2,American Lake Superior,usa_michigan,1
+B5355B,Isle Royal,usa_michigan,0
 536CD4,Michigan 3,usa_michigan,0
 F1A44D,Michigan 4,usa_michigan,0
 8FDBC6,Hancock,usa_michigan,0
@@ -6784,7 +6784,7 @@ E36015,Michigan 12,usa_michigan,0
 1FCF07,Michigan 14,usa_michigan,0
 BE0680,Michigan 15,usa_michigan,0
 5C3DF9,Sault Ste. Marie,usa_michigan,0
-FA7572,Michigan 17,usa_michigan,0
+FA7572,American Lake Huron,usa_michigan,1
 98ACEB,Iron Mountain,usa_michigan,0
 36E464,Escanaba,usa_michigan,0
 D51BDD,Michigan 20,usa_michigan,0
@@ -6805,7 +6805,7 @@ DDED02,Detroit,usa_michigan,0
 1A5BF4,Benton Harbor,usa_michigan,0
 B8936D,Kalamazoo,usa_michigan,0
 56CAE6,Ann Arbor,usa_michigan,0
-F5025F,Ohio 1,usa_ohio,0
+F5025F,American Lake Erie,usa_ohio,1
 9339D8,Ohio 2,usa_ohio,0
 317151,Cleveland,usa_ohio,0
 CFA8CA,Ohio 4,usa_ohio,0
@@ -6849,7 +6849,7 @@ ADAD47,Watertown,usa_new_york,0
 4BE4C0,New York 7,usa_new_york,0
 EA1C39,New York 8,usa_new_york,0
 8853B2,New York 9,usa_new_york,0
-268B2B,New York 10,usa_new_york,0
+268B2B,Lake America,usa_new_york,1
 C4C2A4,Buffalo,usa_new_york,0
 62FA1D,New York 12,usa_new_york,0
 013196,Rochester (New York),usa_new_york,0
@@ -6861,14 +6861,14 @@ DBD801,Albany (New York),usa_new_york,0
 B67E6C,New York 19,usa_new_york,0
 54B5E5,Poughkeepsie,usa_new_york,0
 F2ED5E,New York 21,usa_new_york,0
-9124D7,New York,usa_new_york,0
+9124D7,Manhattan,usa_new_york,0
 2F5C50,New York 23,usa_new_york,0
 CD93C9,New York 24,usa_new_york,0
 6BCB42,New York 25,usa_new_york,0
 0A02BB,New York 26,usa_new_york,0
 A83A34,New York 27,usa_new_york,0
 4671AD,New York 28,usa_new_york,0
-E4A926,New York 29,usa_new_york,0
+E4A926,Staten Island,usa_new_york,0
 82E09F,New York 30,usa_new_york,0
 211818,New York 31,usa_new_york,0
 BF4F91,Ivugivik,can_quebec,0
@@ -9504,7 +9504,7 @@ F0C5B5,Hadramawt 17,yem_hadramawt,0
 2D34A7,Al Mukalla,yem_hadramawt,0
 CB6C20,Hadramawt 20,yem_hadramawt,0
 69A399,Hadramawt 21,yem_hadramawt,0
-07DB12,Hadiboh,yem_hadramawt,0
+07DB12,Socotra,socotra,0
 A6128B,Hadramawt 23,yem_hadramawt,0
 444A04,Hadramawt 24,yem_hadramawt,0
 E2817D,Hadramawt 25,yem_hadramawt,0
@@ -19359,10 +19359,10 @@ AA40BC,Boston,usa_massachusetts,0
 E6AFAE,Massachusetts 3,usa_massachusetts,0
 84E727,Massachusetts 4,usa_massachusetts,0
 231EA0,Massachusetts 5,usa_massachusetts,0
-C15619,Massachusetts 6,usa_massachusetts,0
+C15619,Martha's Vineyard,usa_massachusetts,0
 5F8D92,Massachusetts 7,usa_massachusetts,0
 FDC50B,Massachusetts 8,usa_massachusetts,0
-9BFC84,Massachusetts 9,usa_massachusetts,0
+9BFC84,Nantucket,usa_massachusetts,0
 3A33FD,Ngöbe Buglé 1,pan_ngobe_bugle,0
 D86B76,Ngöbe Buglé 2,pan_ngobe_bugle,0
 76A2EF,Atlántico Sur 1,nic_atlantico_sur,0
@@ -25247,7 +25247,7 @@ A61FBC,North Abaco 1,bhs_north_abaco,0
 E28EAE,North Abaco 3,bhs_north_abaco,0
 80C627,North Abaco 4,bhs_north_abaco,0
 1EFDA0,Smith's 1,bmu_smith_s,0
-BD3519,Hamilton (Warwick),bmu_warwick,0
+BD3519,Bermuda,bmu_warwick,0
 5B6C92,Saint George's 1,bmu_saint_george_s,0
 F9A40B,Kalmyk 1,rus_kalmyk,0
 97DB84,Kalmyk 2,rus_kalmyk,0
@@ -25480,11 +25480,11 @@ A69CDD,Ragusa 1,ita_ragusa,0
 E30BCF,Siracusa,ita_siracusa,0
 814348,Siracusa 2,ita_siracusa,0
 1F7AC1,Catania,ita_catania,0
-BDB23A,Palma,esp_baleares,0
-5BE9B3,Baleares 2,esp_baleares,0
+BDB23A,Mallorca,esp_baleares,0
+5BE9B3,Menorca,esp_baleares,0
 FA212C,Baleares 3,esp_baleares,0
 9858A5,Baleares 4,esp_baleares,0
-36901E,Baleares 5,esp_baleares,0
+36901E,Ibiza,esp_baleares,0
 D4C797,Baleares 6,esp_baleares,0
 72FF10,Baleares 7,esp_baleares,0
 113689,Carbonia-Iglesias 1,ita_carbonia_iglesias,0
@@ -25510,7 +25510,7 @@ CF5484,Sark 1,ggy_sark,0
 6D8BFD,Sark 2,ggy_sark,0
 0BC376,Isle of Wight 1,gbr_isle_of_wight,0
 A9FAEF,Anglesey 1,gbr_anglesey,0
-483268,Douglas (Isle of Man),imn_isle_of_man,0
+483268,Isle of Man,imn_isle_of_man,0
 E669E1,Isle of Man 2,imn_isle_of_man,0
 84A15A,Roskilde,dnk_sja_lland,0
 22D8D3,Sjaælland 2,dnk_sja_lland,0
@@ -29924,7 +29924,7 @@ CFCCD2,Wisconsin 11,usa_wisconsin,0
 6E044B,Wausau,usa_wisconsin,0
 0C3BC4,Wisconsin 13,usa_wisconsin,0
 AA733D,Marinette,usa_wisconsin,0
-48AAB6,Wisconsin 15,usa_wisconsin,0
+48AAB6,Lake Michigan,usa_michigan,1
 E6E22F,Eau Claire,usa_wisconsin,0
 8519A8,La Crosse,usa_wisconsin,0
 235121,Wisconsin 18,usa_wisconsin,0
@@ -30032,15 +30032,15 @@ F0FC65,West Virginia 12,usa_west_virginia,0
 2D6B57,Indiana 1,usa_indiana,0
 CBA2D0,Gary,usa_indiana,0
 69DA49,South Bend,usa_indiana,0
-0811C2,Indiana 4,usa_indiana,0
+0811C2,Stueben,usa_indiana,0
 A6493B,Indiana 5,usa_indiana,0
 4480B4,Indiana 6,usa_indiana,0
-E2B82D,Indiana 7,usa_indiana,0
+E2B82D,North Wabash,usa_indiana,0
 80EFA6,Fort Wayne,usa_indiana,0
-1F271F,Indiana 9,usa_indiana,0
-BD5E98,Lafayette (Indiana),usa_indiana,0
-5B9611,Indianapolis,usa_indiana,0
-F9CD8A,Muncie,usa_indiana,0
+1F271F,Indianapolis,usa_indiana,0
+BD5E98,Terre Haute,usa_indiana,0
+5B9611,Richmond,usa_indiana,0
+F9CD8A,Kokomo,usa_indiana,0
 980503,Evansville,usa_indiana,0
 363C7C,Terre Haute,usa_indiana,0
 D473F5,New Albany,usa_indiana,0
@@ -30191,3 +30191,16 @@ D3A805,Ħamrun 1,mlt_amrun,0
 71DF7E,Kirkop 1,mlt_kirkop,0
 1016F7,Għaxaq 1,mlt_g_axaq,0
 AE4E70,Valletta,mlt_cospicua,0
+350832,Brooklyn & Queens,usa_new_york,0
+D1FDE8,Stony Point,usa_new_york,0
+E28322,Yonkers,usa_new_york,0
+8B1B58,Dead Sea,jor_madaba,1
+421032,Sea of Galilee,isr_hazafon,1
+134188,Colón,pan_colon,0
+4D1E57,Panama City,pan_panama,0
+006B2D,Muncie & Anderson,usa_indiana,0
+2F3258,Lake Simcoe,can_ontario,1
+1BCF86,American Lake Saint Clair,usa_michigan,0
+4B648F,Canadian Lake Saint Clair,can_ontario,0
+9E7238,Canadian Lake Erie,can_ontario,1
+E71B95,Lake Ontario,can_ontario,1
