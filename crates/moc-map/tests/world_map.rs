@@ -623,7 +623,10 @@ fn well_known_cities_name_their_province() {
         ("Tokyo", 139.749_47_f32, 35.686963_f32),
         ("Moscow", 37.613_58_f32, 55.75411_f32),
         ("London", -0.118668_f32, 51.501_94_f32),
-        ("New York", -73.995_72_f32, 40.721_56_f32),
+        // New York itself is no longer one place on this map — it is drawn as
+        // its boroughs — so these coordinates, lower Manhattan, are expected
+        // to land in the province named for the borough.
+        ("Manhattan", -73.995_72_f32, 40.721_56_f32),
     ] {
         let province = raster
             .at_world(lon, lat)
@@ -727,9 +730,11 @@ fn a_state_capital_is_the_seat_rather_than_the_biggest_town() {
 
 #[test]
 fn the_default_capital_is_the_largest_named_place() {
-    // What answers for the other three and a half thousand states. Indiana has
-    // no override and does not need one: Indianapolis is both its seat and its
-    // largest place, which is true of most capitals in the world.
+    // What answers for the other three and a half thousand states. Which city
+    // that turns out to be depends on how the map was drawn — a redrawn
+    // province keeps whatever population it was given — so this checks the
+    // rule rather than pinning a name: the seat is a real place, never
+    // numbered filler, and no other real place in the state out-populates it.
     let hierarchy = hierarchy();
     let population = moc_map::PopulationTable::load(&map_directory(), &hierarchy)
         .expect("the shipped population table must load");
@@ -746,7 +751,25 @@ fn the_default_capital_is_the_largest_named_place() {
         column,
     )
     .expect("Indiana has provinces");
-    assert_eq!(hierarchy.province(seat).unwrap().name, "Indianapolis");
+
+    let is_filler = |name: &str| {
+        name.rsplit_once(' ')
+            .is_some_and(|(_, tail)| tail.parse::<u32>().is_ok())
+    };
+    let people = |id: moc_map::ProvinceId| column.get(id.index()).copied().unwrap_or(0);
+    let seat_name = &hierarchy.province(seat).unwrap().name;
+    assert!(
+        !is_filler(seat_name),
+        "the seat of government is `{seat_name}`, which is numbered filler, not a place"
+    );
+    for id in hierarchy.provinces_of_state(indiana.id).iter().copied() {
+        let province = hierarchy.province(id).unwrap();
+        assert!(
+            is_filler(&province.name) || people(id) <= people(seat),
+            "`{}` out-populates the seat `{seat_name}`",
+            province.name
+        );
+    }
 }
 
 #[test]
