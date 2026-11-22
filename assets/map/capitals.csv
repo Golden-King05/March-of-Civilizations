@@ -8,9 +8,10 @@
 #
 # Most of this file does not need to exist. The default is the most populous
 # province in the holding that carries a real city name, and that is right far
-# more often than not — Indianapolis is both the capital of Indiana and its
-# largest place, and so are most capitals in the world. This file is for the
-# cases where history and size disagree, and for country capitals, which cannot
+# more often than not — most capitals in the world are also the largest place
+# in their state. This file is for the cases where history and size disagree
+# (Indianapolis, whose province was redrawn smaller than Richmond's), and for
+# country capitals, which cannot
 # be derived from anything: no amount of counting heads produces Washington or
 # Canberra or Brasília.
 #
@@ -171,6 +172,7 @@ state,usa_california,Sacramento
 state,usa_florida,Tallahassee
 state,usa_georgia,Atlanta
 state,usa_idaho,Boise
+state,usa_indiana,Indianapolis
 state,usa_iowa,Des Moines
 state,usa_kansas,Topeka
 state,usa_kentucky,Frankfort

@@ -716,6 +716,9 @@ fn a_state_capital_is_the_seat_rather_than_the_biggest_town() {
         ("usa_new_york", "Albany"),
         ("usa_ohio", "Columbus"),
         ("usa_california", "Sacramento"),
+        // The redrawn Indianapolis province is far smaller than Richmond's, so
+        // the default rule would seat Indiana at the wrong end of the state.
+        ("usa_indiana", "Indianapolis"),
     ] {
         let province = capitals
             .state(state_of(key), 2016)
