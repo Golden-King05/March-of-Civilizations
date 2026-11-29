@@ -1098,8 +1098,11 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
         "usa_washington",
         "usa_nevada",
     ] {
+        // California is also the largest Mexican American population in the
+        // country, so its West Coast peoples are a plurality, not a majority.
+        let needed = if state == "usa_california" { 0.35 } else { 0.5 };
         assert!(
-            west(state) > 0.5,
+            west(state) > needed,
             "`{state}` should be mostly West Coaster, Californian or Cascadian"
         );
     }
@@ -1120,10 +1123,17 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
     // ...and the Southerners of Texas and eastern New Mexico.
     // Texas is Southern, and also the Tejano border and the Mexican American
     // cities: Southerner is its largest old stock, not its only people.
-    assert!(mean("usa_texas", "dixie") + mean("usa_texas", "texan") > 0.5);
+    // In the all-residents ancestry map most of Texas is Mexican, so the state is
+    // Southerner and Texan in the east and north and Mexican American and Tejano
+    // across the south, west and centre.
+    assert!(mean("usa_texas", "dixie") + mean("usa_texas", "texan") > 0.3);
     assert!(
-        mean("usa_texas", "texan") > 0.2,
+        mean("usa_texas", "texan") > 0.08,
         "Texans are a people of their own"
+    );
+    assert!(
+        mean("usa_texas", "mexican_american") + mean("usa_texas", "tejano") > 0.3,
+        "most of Texas is Mexican American or Tejano"
     );
     assert!(mean("usa_texas", "tejano") > 0.08);
     assert!(mean("usa_new_mexico", "dixie") > 0.1);
@@ -1442,7 +1452,6 @@ fn the_2016_enclaves_are_where_they_actually_are() {
         ("Omaha", "african_american", 0.12),
         ("Tulsa", "african_american", 0.12),
         // Asian America beyond the coasts.
-        ("Honolulu", "asian_american", 0.2),
         ("Yuba City", "asian_american", 0.12),
         ("Wausau", "asian_american", 0.05),
         ("Greenville (Mississippi)", "chinese_american", 0.015),
@@ -1482,8 +1491,8 @@ fn the_2016_map_holds_the_real_communities_the_first_pass_left_out() {
 
     for (name, culture, at_least) in [
         // The border and the Southwest.
-        ("Laredo", "tejano", 0.8),
-        ("McAllen", "tejano", 0.8),
+        ("Laredo", "tejano", 0.75),
+        ("McAllen", "tejano", 0.75),
         ("El Paso", "mexican_american", 0.7),
         ("Santa Fe (New Mexico)", "hispano", 0.4),
         ("Las Vegas (New Mexico)", "hispano", 0.6),
@@ -1548,7 +1557,7 @@ fn the_2016_map_holds_the_real_communities_the_first_pass_left_out() {
         "polish_american",
         "franco_american",
         "portuguese_american",
-        "pennsylvania_german",
+        "amish",
         "jewish_american",
         "russian_american",
         "basque_american",
@@ -1979,6 +1988,61 @@ fn german_norwegian_and_midwestern_are_one_people_the_game_calls_midwesterner() 
             "the Midwesterner should lead 80% of {state}, leads {led} of {total}"
         );
     }
+}
+
+#[test]
+fn the_2016_map_follows_the_all_residents_ancestry_map_and_the_amish_are_named() {
+    // A second reference map counts everyone, not only white residents. It shows
+    // Mexican as the largest group across most of California, south and central
+    // Arizona and most of Texas; the Navajo as a large block of the Southwest;
+    // Filipino leading most of Hawaii and the Native Hawaiians the Big Island;
+    // Chinese leading San Francisco; and the white plurality of south-central
+    // Alaska as German, which the game calls Midwesterner.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let cultures = moc_core::Cultures::load(&assets).expect("catalogue");
+
+    let leader_of = |name: &str| {
+        table.of(province_named(&hierarchy, name).id, 2016)[0]
+            .culture
+            .clone()
+    };
+    let leads = |state: &str, culture: &str| {
+        provinces_of(&hierarchy, state)
+            .into_iter()
+            .filter(|&id| table.of(id, 2016)[0].culture == culture)
+            .count()
+    };
+    let leads_either = |state: &str| leads(state, "mexican_american") + leads(state, "tejano");
+
+    assert!(leads_either("usa_california") >= 20, "California");
+    assert!(leads_either("usa_arizona") >= 6, "Arizona");
+    assert!(leads_either("usa_texas") >= 45, "Texas");
+    assert!(
+        leads("usa_arizona", "navajo") + leads("usa_new_mexico", "navajo") >= 12,
+        "the Navajo Nation is a large block"
+    );
+
+    assert_eq!(leader_of("Lihue"), "filipino_american");
+    assert_eq!(leader_of("Honolulu"), "filipino_american");
+    assert_eq!(leader_of("Hilo"), "native_hawaiian");
+    assert_eq!(leader_of("San Francisco (California)"), "chinese_american");
+    assert_eq!(leader_of("Anchorage"), "midwesterner");
+
+    // Pennsylvania German is the Amish, and is named so.
+    assert!(cultures.culture_by_key("pennsylvania_german").is_none());
+    let amish = cultures.culture_by_key("amish").expect("amish");
+    assert_eq!(amish.name, "Amish");
+    let amish_in = |name: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == "amish")
+            .map_or(0.0, |share| share.share)
+    };
+    assert!(amish_in("Harrisburg") >= 0.25, "Lancaster County's Amish");
+    assert!(amish_in("Mansfield") >= 0.2, "Holmes County's Amish");
 }
 
 #[test]

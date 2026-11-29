@@ -310,12 +310,12 @@ indiana/South Bend: mexican_american .08 polish_american .10
 indiana/Fort Wayne: mexican_american .05
 indiana/Indianapolis: mexican_american .07
 indiana/North Wabash: miami .08
-zone: pennsylvania_german -85.9 41.65 .4 .22 Elkhart Amish
+zone: amish -85.9 41.65 .4 .22 Elkhart Amish
 ohio/Cleveland: polish_american .08 irish_american .05 puerto_rican .04 jewish_american .03
 ohio/Toledo: polish_american .08 arab_american .03 mexican_american .05
 ohio/Cincinnati: irish_american .04
-zone: pennsylvania_german -81.9 40.6 .4 .55 Holmes County Amish
-zone: pennsylvania_german -81.1 41.5 .25 .25 Geauga Amish
+zone: amish -81.9 40.6 .4 .55 Holmes County Amish
+zone: amish -81.1 41.5 .25 .25 Geauga Amish
 # ======================= IOWA, MISSOURI =======================
 iowa/Des Moines: mexican_american .08 dutch_american .03
 iowa/Sioux City: mexican_american .22
@@ -393,7 +393,7 @@ tennessee/Nashville: mexican_american .08
 tennessee/Memphis: mexican_american .06
 virginia/Alexandria: central_american .08 indian_american .05 vietnamese_american .04 mexican_american .05
 virginia/Richmond: mexican_american .04
-virginia/Harrisonburg: pennsylvania_german .10
+virginia/Harrisonburg: amish .10
 kentucky/Louisville: mexican_american .04
 arkansas/Fayetteville: mexican_american .20
 arkansas/Little Rock: mexican_american .08
@@ -440,15 +440,15 @@ zone: wabanaki -68.6 45.0 .3 .12 Penobscot
 pennsylvania/Philadelphia: puerto_rican .09 irish_american .12 polish_american .03 jewish_american .05 vietnamese_american .02 indian_american .03 dominican_american .02
 pennsylvania/Pittsburgh: polish_american .10 irish_american .08
 pennsylvania/Erie: polish_american .10 puerto_rican .02
-pennsylvania/Harrisburg: pennsylvania_german .22 puerto_rican .05
+pennsylvania/Harrisburg: amish .22 puerto_rican .05
 pennsylvania/Wilkes-Barre: polish_american .12 irish_american .10 puerto_rican .04
-pennsylvania/Williamsport: pennsylvania_german .15
-pennsylvania/Altoona: pennsylvania_german .10
-zone: pennsylvania_german -76.3 40.05 .5 .72 Lancaster County
-zone: pennsylvania_german -75.9 40.4 .45 .60 Berks County
-zone: pennsylvania_german -75.45 40.6 .4 .45 Lehigh Valley
-zone: pennsylvania_german -76.7 40.1 .4 .45 York and Lebanon
-zone: pennsylvania_german -77.6 40.65 .25 .35 Big Valley Amish
+pennsylvania/Williamsport: amish .15
+pennsylvania/Altoona: amish .10
+zone: amish -76.3 40.05 .5 .72 Lancaster County
+zone: amish -75.9 40.4 .45 .60 Berks County
+zone: amish -75.45 40.6 .4 .45 Lehigh Valley
+zone: amish -76.7 40.1 .4 .45 York and Lebanon
+zone: amish -77.6 40.65 .25 .35 Big Valley Amish
 zone: puerto_rican -75.5 40.55 .4 .20 Allentown and Reading
 maryland/Washington; D.C.: central_american .07 indian_american .04 jewish_american .03 irish_american .04 vietnamese_american .02 mexican_american .02
 zone: polish_american -76.6 39.3 .4 .05 Baltimore
@@ -654,34 +654,34 @@ oregon/Klamath Falls: cascadian .14
 oregon/Pendleton: cascadian .10
 oregon/La Grande: cascadian .12
 # ---------- Texas: Texans
-zone: texan -98.0 31.2 4.5 .42 Texans
+zone: texan -96.6 32.3 2.7 .42 East and North Texas
 texas/Dallas: texan .24
 texas/Houston: texan .22
 texas/Ft. Worth: texan .32
 texas/Austin: texan .26
 texas/San Antonio: texan .12
-texas/Waco: texan .40
+texas/Waco: texan 0.38
 texas/Tyler: texan .40
 texas/Longview: texan .42
 texas/Lufkin: texan .42
-texas/Lubbock: texan .40
-texas/Amarillo: texan .42
-texas/Abilene: texan .42
-texas/Wichita Falls: texan .40
-texas/San Angelo: texan .40
-texas/Odessa: texan .30
+texas/Lubbock: texan 0.28
+texas/Amarillo: texan 0.30
+texas/Abilene: texan 0.30
+texas/Wichita Falls: texan 0.38
+texas/San Angelo: texan 0.26
+texas/Odessa: texan 0.16
 texas/Bryan: texan .40
 texas/Conroe: texan .36
-texas/Victoria: texan .24
+texas/Victoria: texan 0.16
 texas/Beaumont: texan .30
-texas/Galveston: texan .22
-texas/Corpus Christi: texan .12
-texas/Brownwood: texan .44
-texas/Childress: texan .44
-texas/Vernon: texan .44
-texas/Dumas: texan .32
-texas/Big Spring: texan .36
-texas/San Marcos: texan .20
+texas/Galveston: texan 0.18
+texas/Corpus Christi: texan 0.08
+texas/Brownwood: texan 0.34
+texas/Childress: texan 0.34
+texas/Vernon: texan 0.34
+texas/Dumas: texan 0.24
+texas/Big Spring: texan 0.24
+texas/San Marcos: texan 0.14
 # ---------- Gullah Geechee and Louisiana Creole
 zone: gullah_geechee -80.8 32.2 .8 .30 South Carolina Sea Islands
 zone: gullah_geechee -81.2 31.3 .6 .25 Georgia coast
@@ -1022,3 +1022,80 @@ california/Fresno: danish_american .03
 nebraska/Omaha: danish_american .05 swedish_american .05
 # the German-Midwest conversion and the wider floors must not squeeze the smallest communities out
 california/Fresno: armenian_american .12
+# ======================= THE ALL-RESIDENTS ANCESTRY MAP =======================
+# A second reference map (largest ancestry or ethnicity of everyone in each county, not
+# only white residents) shows Mexican as the largest group across most of California,
+# southern and central Arizona and most of Texas; the Navajo as a large block of the
+# Southwest; Filipino as the largest group on most Hawaiian islands with the Native
+# Hawaiians leading the Big Island; Chinese leading San Francisco; and the white plurality
+# of south-central Alaska as German (Midwesterner here).
+# ---------- California
+zone: mexican_american -119.0 35.4 4.2 .64 Central and Southern California
+california/Los Angeles: mexican_american .44
+california/San Diego: mexican_american .38
+california/Oceanside: mexican_american .40
+california/San Bernardino: mexican_american .50
+california/Palm Springs: mexican_american .56
+california/Lancaster: mexican_american .44
+california/Barstow: mexican_american .40
+california/El Centro: mexican_american .84
+california/Bakersfield: mexican_american .52
+california/Fresno: mexican_american .56
+california/Modesto: mexican_american .46
+california/Sacramento: mexican_american .28
+california/San Jose: mexican_american .28
+california/Salinas: mexican_american .62
+california/Santa Maria: mexican_american .58
+california/Monterey: mexican_american .36
+california/San Luis Obispo: mexican_american .26
+california/Yuba City: mexican_american .30
+california/San Francisco: chinese_american .34 mexican_american .14
+# ---------- Arizona and the Southwest
+arizona/Phoenix: mexican_american .42
+arizona/Mesa: mexican_american .34
+arizona/Tucson: mexican_american .50
+arizona/Yuma: mexican_american .68
+arizona/Casa Grande: mexican_american .48
+arizona/Gila Bend: mexican_american .44
+zone: navajo -109.4 36.0 2.1 .76 The Navajo Nation, in full
+# ---------- Texas: the south, west and centre are Mexican American and Tejano
+zone: mexican_american -100.0 30.8 5.0 .66 West, Central and South Texas
+texas/Houston: mexican_american .34
+texas/Dallas: mexican_american .30
+texas/Ft. Worth: mexican_american .30
+texas/Austin: mexican_american .30
+texas/San Antonio: tejano .46
+texas/Lubbock: mexican_american .38
+texas/Amarillo: mexican_american .30
+texas/Odessa: mexican_american .54
+texas/Abilene: mexican_american .28
+texas/San Angelo: mexican_american .40
+texas/Big Spring: mexican_american .44
+texas/Corpus Christi: tejano .58
+texas/Waco: mexican_american .26
+texas/Brownwood: mexican_american .28
+texas/Galveston: mexican_american .28
+# ---------- Washington, Idaho, Colorado
+washington/Yakima: mexican_american .54
+washington/Wenatchee: mexican_american .38
+idaho/Burley: mexican_american .44
+idaho/Caldwell: mexican_american .34
+colorado/Lamar: mexican_american .36
+# ---------- Hawaii: Filipino and Native Hawaiian lead the islands
+hawaii/Honolulu: filipino_american .24 japanese_american .20 native_hawaiian .10
+hawaii/Hilo: native_hawaiian .30 filipino_american .20 japanese_american .20
+hawaii/Lihue: filipino_american .42 japanese_american .14 native_hawaiian .10
+hawaii/Wailuku: filipino_american .36 japanese_american .14 native_hawaiian .12
+# ---------- South-central Alaska: the white plurality is German, the Midwesterner
+alaska/Anchorage: german_american .30
+alaska/Fairbanks: german_american .30
+alaska/Kenai: german_american .32
+alaska/Juneau: german_american .22
+zone: german_american -149.0 62.0 2.6 .26 Matanuska-Susitna and Kenai
+# ---------- The Amish: the province that holds Lancaster, Holmes County and Elkhart
+pennsylvania/Harrisburg: amish .32
+pennsylvania/Williamsport: amish .16
+ohio/Mansfield: amish .26
+ohio/Akron: amish .14
+indiana/South Bend: amish .12
+indiana/Kokomo: amish .04

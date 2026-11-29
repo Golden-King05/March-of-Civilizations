@@ -94,7 +94,7 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
                          Galveston, Pueblo and Trinidad, Butte, the Iron Range,
                          Price UT, North Beach and Monterey, Florida retirees.
       Midwesterners      the Texas Hill Country and German-Czech belt,
-                         Lancaster/Berks/Lehigh PA Dutch, Holmes County OH,
+                         Lancaster/Berks/Lehigh Amish country, Holmes County OH,
                          the Shenandoah Valley, Sun Belt retirees (Sarasota,
                          Fort Myers, Lake Havasu City, Prescott, Yuma).
       Yankees            Florida retirees and The Villages, the LDS corridor
@@ -188,7 +188,22 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     Dutch, Finnish and Czech America are folded in as well: they kept their
     ancestors' heritage but are almost entirely homogenised as Midwestern, and a
     later feature may track that heritage on its own. The Polish American and
-    Pennsylvania German communities are still separate cultures.
+    Amish (formerly Pennsylvania German) communities are still separate cultures.
+
+  - Checked against a second map. A county map of the largest ancestry or ethnicity
+    of everyone (not only white residents) shows Mexican as the largest group
+    across most of California, southern and central Arizona and most of Texas; the
+    Navajo as a large block of northeast Arizona and northwest New Mexico;
+    Filipino as the largest group on most Hawaiian islands with the Native
+    Hawaiians leading the Big Island; Chinese leading San Francisco; and the white
+    plurality of south-central Alaska as German (the Midwesterner here). Ours was
+    changed to match: Mexican American and Tejano now lead about 60 provinces of
+    California and 60 of Texas and Arizona between them, Texans are an East and
+    North Texas people, the Navajo Nation is its full size, Hawaii leads Filipino
+    and Native Hawaiian, San Francisco leads Chinese American, and Anchorage and
+    the Mat-Su and Kenai are Midwesterner. The Amish (formerly Pennsylvania
+    German) hold Lancaster County, Holmes County and Elkhart. See
+    `placement_communities_2016.txt`.
 
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).

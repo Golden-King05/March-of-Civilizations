@@ -462,10 +462,10 @@ georgia/Atlanta: KA .03 CH .02 AS .04
 washington/Seattle: CH .06 KA .03 AS .07
 washington/Tacoma: KA .04 AS .08
 oregon/Portland: CH .03 AS .06
-hawaii/Honolulu: AS .20 CH .06
-hawaii/Hilo: AS .15
-hawaii/Lihue: AS .15
-hawaii/Wailuku: AS .15
+hawaii/Honolulu: AS .06 CH .05
+hawaii/Hilo: AS .05
+hawaii/Lihue: AS .05
+hawaii/Wailuku: AS .05
 nevada/Las Vegas: CH .02 AS .10
 california/San Francisco: CH .15 AS .11
 california/San Jose: CH .15 AS .15
@@ -555,9 +555,9 @@ colorado/Glenwood Springs: W .45
 colorado/Gunnison: W .45
 colorado/Grand Junction: W .35
 utah/Moab: W .45
-hawaii/Hilo: W .35
-hawaii/Wailuku: W .45
-hawaii/Lihue: W .30
+hawaii/Hilo: W 0.12
+hawaii/Wailuku: W 0.20
+hawaii/Lihue: W 0.14
 illinois/Chicago: W .03
 massachusetts/Boston: W .03
 pennsylvania/Philadelphia: W .03
