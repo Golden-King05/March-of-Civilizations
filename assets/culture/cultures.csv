@@ -16,11 +16,12 @@
 # stay defined, and neither belongs on the map in 1836, where a rancho
 # society barely twenty years old and a jointly-occupied fur-trade country
 # with no government at all are not yet what the later, settled versions of
-# those places will be. `state_cultures.csv` is where a scenario decides who
-# actually lives where; this file only decides who could.
+# those places will be. `province_cultures.csv` is where a scenario decides who
+# actually lives where, one set of rows per scenario year; this file only decides
+# who could.
 #
 # Columns
-#   key         stable identifier, referenced by `state_cultures.csv` and saves.
+#   key         stable identifier, referenced by `province_cultures.csv` and saves.
 #   name        display name.
 #   primary     up to three keys from `languages.csv`, space separated. What
 #               this culture speaks among itself. Three is a real ceiling
@@ -44,14 +45,14 @@ key,name,primary,secondary,description
 # no such thing as one American one. A Boston merchant and an Alabama planter
 # are further apart in speech, religion, labour system and politics than most
 # pairs of European nations, and within thirty years they will settle it by war.
-yankee,Yankee,english,,"New England and the districts it settled westward. Congregationalist, mercantile, schooled, and about to discover it is abolitionist."
-dixie,Dixie,english,,"The plantation South. An agrarian export economy built on enslaved labour, and a political class that knows exactly how much of the Union's wealth passes through its ports."
-midwesterner,Midwesterner,english,,"The Ohio and upper Mississippi valleys — Yankee and Pennsylvanian and German settlement mixed together on new farmland into something that is neither."
+yankee,Yankee,english,,"The oldest of the American stocks: English-descended New England and the districts it settled westward — upstate New York, the Western Reserve, and Utah, which the Mormon migration made Yankee in all but name. In 1836 Congregationalist, mercantile, schooled and about to discover it is abolitionist; by 2016 the old ruling class, the Boston-to-Washington establishment of old money, elite schools and good manners whose habits the rest of the country still measures itself against."
+dixie,Southerner,english,,"The plantation South, and everything that grew from it. An agrarian export economy built on enslaved labour in 1836, and a political class that knows exactly how much of the Union's wealth passes through its ports; by 2016 a region of church, football, hospitality and long memory, from Virginia to Texas and east New Mexico."
+midwesterner,Midwesterner,english,,"The Ohio and upper Mississippi valleys, where Yankee and Pennsylvanian and German settlement mixed on new farmland into something that is neither. By 2016 most often German by descent, Scandinavian further north, and the stock that kept going west to settle Montana, the Dakotas and the Idaho panhandle on the same wheat, with the same church suppers."
 texan,Texan,english,,"Anglo settlers who took a Mexican province eight months ago and have been drawing the line against the people who were there first ever since. Independence sharpened this divide; it did not soften it."
 tejano,Tejano,spanish,english,"Spanish-speaking Texans of Mexican descent, resident long before the Anglo colonists arrived and now a minority — sometimes a suspect one — in a republic that used to be their country."
 californian,Californian,spanish,english,"The ranchero society of the Pacific coast, Mexican and Spanish-speaking, and about to be overrun by people who are neither. Not placed in the 1836 scenario — this is who California becomes later, not yet who it is."
 cascadian,Cascadian,english,,"The Columbia and the Willamette, forming ahead of any border in country still jointly occupied and ungoverned. Not placed in the 1836 scenario for the same reason as Californian: it is a nineteenth-century culture that has not finished arriving yet."
-african_american,African American,english,,"Enslaved and free Black Americans, the plantation South's majority population in several states and a settled, generations-deep people rather than a recent arrival — the labour the whole cotton economy runs on and, in Nat Turner's Virginia five years past, the reason planters keep the militia ready."
+african_american,African American,english,,"Black Americans: in 1836 the enslaved and free labour the whole cotton economy runs on and the plantation South's majority in several states, a settled, generations-deep people rather than a recent arrival. By 2016 the descendants of the Great Migration as well as of the South, in Atlanta and Chicago and Detroit as much as in the Black Belt."
 
 # --- Francophone North America ---------------------------------------------------
 # One empire lost this continent in 1763 and left two French-speaking peoples
@@ -59,7 +60,7 @@ african_american,African American,english,,"Enslaved and free Black Americans, t
 # years and neither of which will.
 quebecois,Québécois,french,english,"The Saint Lawrence: a Catholic, French-speaking nation inside a British colony, outnumbered in its own empire and not going anywhere."
 acadian,Acadian,french,english,"Deported wholesale by the British in 1755 and back in the Maritimes anyway. Distinct from the Québécois, and painfully aware of it."
-cajun,Cajun,french,english louisiana_creole,"The same deportation, the other end of the continent. Acadians who came down the Mississippi rather than back to the Bay of Fundy, and became something else in the bayou."
+cajun,Cajun,french,english louisiana_creole,"The same deportation as the Acadians, the other end of the continent: families who came down the Mississippi rather than back to the Bay of Fundy, and became something else in the bayou. Still French-speaking in 1836 and, through every effort to stop it, still present in south Louisiana in 2016 — in the food, the music and the grandparents."
 
 # --- Anglophone Canada -------------------------------------------------------------
 canadian,Canadian,english,french,"Upper Canada and the Maritimes outside Acadia — Loyalists who left the revolution, and the British and Irish who followed them."
@@ -98,6 +99,27 @@ tuscarora,Tuscarora,tuscarora,english,"Adopted into the Confederacy in 1722 afte
 ojibwe,Ojibwe,ojibwe,english french,"The largest of the Three Fires, spread across the upper Great Lakes from Michigan west and still mostly on its own land in 1836."
 odawa,Odawa,odawa,french english,"The Three Fires' traders, historically the middlemen of the Great Lakes fur trade — French sits first here for exactly that reason."
 potawatomi,Potawatomi,potawatomi,english french,"The Three Fires' southernmost nation, settled across northern Indiana and Illinois, and the one already being forced west by treaty as this game opens — the Potawatomi Trail of Death is two years away."
+
+# Added for 2016 -------------------------------------------------------------------
+# The Anglophone United States is no longer four cultures. These were not distinct
+# peoples in 1836 or are not present to be counted, so none of them appears in the
+# 1836 scenario; they are placed in the 2016 rows of `province_cultures.csv`.
+appalachian,Appalachian,english,,"The mountain South from West Virginia to north Georgia, and its overspill into the Ozarks and the Ohio Valley. Poorer than the plantation South beside it and usually Scots-Irish and Irish by descent — hill farmers, miners and, later, the people the coal companies owned. Fiercely independent, mistrustful of outsiders and of government, and carrying more of the old Ulster ballad and fiddle tradition than Ulster itself."
+italian_american,Italian American,english,italian,"The south Italians and Sicilians who arrived in the great wave of 1880 to 1920 and settled in the cities of the Eastern seaboard, above all New York. A people who started at the bottom of the labour market, built their own parishes and neighbourhoods, and by 2016 are three generations deep and fully American, holding on to little but the food, the church calendar and the family."
+west_coaster,West Coaster,english,,"The white majority of California, Oregon and Washington, and of the interior West down to Nevada and Arizona: a mutt of every people who ever moved west — Yankees, Midwesterners, Southerners, Okies — who left their old culture behind on the way and have not entirely agreed on a new one. Informal, mobile, suspicious of the East, and politically unpredictable. Its country runs east until it meets the Germans of Montana, the Dakotas and Idaho, the Yankees of Utah and southeast Idaho, and the Southerners of Texas and eastern New Mexico."
+
+# --- Asian Americans ---------------------------------------------------------------
+# One of the live questions of the period is whether this is one people or several.
+# Chinese Americans (since the 1850s), Japanese Americans (since about 1900) and
+# Korean Americans (mostly since 1965) arrived in different centuries from
+# different countries, and each has a community that can be entirely its own. Set
+# against that is a younger, American-born generation that has more in common with
+# each other than with a grandparent's country and has begun to call itself Asian
+# American. The game keeps both: the specific cultures for those who stay tied to
+# their old ones, and the merged culture for those who do not.
+asian_american,Asian American,english,chinese korean japanese,"The pan-Asian identity of the American-born: Chinese, Korean, Japanese and others who have decided that what they share, in the schools, the offices and the way the country sees them, outweighs what divides them. A melting pot of its own, more mixed with every generation, and arguing with itself about whether to become one people or stay many."
+chinese_american,Chinese American,english chinese,,"The oldest of the Asian American communities, begun by gold-rush labourers in the 1850s and kept small and mostly male for ninety years by exclusion law. Since 1965 it has grown into one of the most varied: San Francisco and New York Chinatowns that are still their own country, and the suburban Silicon Valley and San Gabriel Valley communities beside them."
+korean_american,Korean American,english korean,,"A distinct and tightly knit community, built mostly since 1965 around the church, the family business and, above all, Los Angeles: Koreatown is the largest Korean city outside Korea, and its children are still being brought up in two languages. Holds to its own identity more firmly than the other Asian American communities and has the least need to merge with them."
 
 # --- Everywhere else -----------------------------------------------------------------
 # The placeholder, and honest about being one. Every state on Earth that has not

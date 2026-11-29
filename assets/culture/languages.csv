@@ -65,3 +65,11 @@ potawatomi,Potawatomi,algonquian,"The Three Fires' southernmost nation, settled 
 
 # --- Creoles ---------------------------------------------------------------------
 louisiana_creole,Louisiana Creole,creole,"French-lexified and its own language, spoken alongside Cajun French rather than instead of it."
+
+# --- Languages that came with later arrivals -------------------------------------
+# Nobody speaks these as an everyday language in 1836. They are here for 2016, where
+# they are what a grandparent speaks and a grandchild half-understands.
+italian,Italian,romance,"Brought to the Eastern seaboard by the great migration from southern Italy and Sicily, and by the third generation mostly a language of food, church and swearing."
+chinese,Chinese,sinitic,"Written Chinese is one script over several mutually unintelligible speech forms: Cantonese for the first Chinese Americans, Mandarin for most who came after. Kept as one entry here because the game cares who a family is, not which dialect it ordered in."
+korean,Korean,koreanic,"The language of a community built almost entirely since 1965 — large enough in Los Angeles to run its own newspapers, churches and banks, and young enough that its children are still being brought up bilingual."
+japanese,Japanese,japonic,"The oldest of the East Asian languages in America, carried to Hawaii and the West Coast around 1900. By now spoken mostly by grandparents, and by recent arrivals who never became part of the Nikkei communities that were here before them."

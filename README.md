@@ -769,12 +769,15 @@ about it.
 **A province's population is made of groups, one per people.** A thousand people
 might be five hundred of one culture and five hundred of another, or five
 hundred, two hundred and fifty and two hundred and fifty. They are authored as
-relative weights in `assets/map/province_cultures.csv` (`hex,culture,share`) —
+relative weights in `assets/map/province_cultures.csv` (`hex,year,culture,share`) —
 500 and 500 means the same as 1 and 1 — and applied to whatever population the
 province actually has, so the same rows mean a different head-count in a city
 than in a village. The sidebar lists each group with its size. It is the
 province, not the state, that carries them, so two provinces of one state can be
-different peoples altogether. The groups are worked out from the shares each
+different peoples altogether. Each scenario year has its own rows, so who lives in a
+province in 2016 is a separate fact from who lived there in 1836, and a campaign
+reads the year it opens in; a year with no rows is the placeholder rather than
+borrowing another era's answer. The groups are worked out from the shares each
 time they are asked for; they are not yet stored as things that grow, migrate or
 assimilate, which is what will make them real pops later.
 
@@ -791,11 +794,13 @@ to three **primary** languages (what it speaks among itself) and any number of
 finished learning). Three is a real ceiling: a people with four everyday
 languages is a people the model should be splitting in two.
 
-All North American so far, and 1836 is why most of them are:
+All North American so far. The first twelve are 1836's; the 2016 American cultures
+follow the table.
+
 
 | | |
 | --- | --- |
-| **Yankee, Dixie, Midwesterner** | Not one American culture, because in 1836 there is not one. Within thirty years they settle it by war. |
+| **Yankee, Dixie (shown as Southerner), Midwesterner** | Not one American culture, because in 1836 there is not one. Within thirty years they settle it by war. They carry on into 2016: Yankee as the old English-descended ruling class (and, through Mormon settlement, the people of Utah), Southerner across the South and into Texas and eastern New Mexico, Midwesterner as the German-descended stock of the Midwest that runs on into Montana, the Dakotas and Idaho. |
 | **Texan, Tejano** | Independent for eight months, and the divide the revolution opened between the Anglo colonists and the Spanish-speaking Tejanos who were there under Spain and Mexico first is sharp rather than settling — neither speaks the other's language as a matter of course any more. |
 | **African American** | Enslaved and free Black Americans, the plantation South's majority population in several states, and the labour the whole cotton economy runs on. A sizable oversight in the original twelve, fixed rather than left. |
 | **Québécois, Acadian, Cajun** | One empire lost this continent in 1763 and left French speakers at both ends of it. |
@@ -804,6 +809,10 @@ All North American so far, and 1836 is why most of them are:
 | **Navajo, Ute** | The Diné and the Numic-speaking bands of the Rockies and Great Basin, both still entirely their own country in 1836 — neither the United States nor Mexico governs so much as a mile of it. |
 | **Mohawk, Oneida, Onondaga, Cayuga, Seneca, Tuscarora** | The Six Nations of the Haudenosaunee — the Iroquois Confederacy — under one council fire but not one people, the same distinction the Francophone cultures above draw for themselves. Most of their old New York territory is already sold or leased away by 1836, and a substantial share of several nations now lives in Canada. |
 | **Ojibwe, Odawa, Potawatomi** | The Council of Three Fires: close kin and long allies, and still three nations. The Potawatomi specifically are under direct removal pressure the other two are not yet facing — the Trail of Death is two years away. |
+| **Appalachian** | *2016.* The mountain South, poorer than the plantation South beside it and usually Scots-Irish and Irish by descent. |
+| **Italian American** | *2016.* The south Italian migration of 1880–1920, centred on New York. |
+| **West Coaster** | *2016.* The white majority of California, Oregon and Washington — a mutt of every people who moved west — and of the interior West, running east until it meets the Germans of Montana, the Dakotas and Idaho, the Yankees of Utah and southeast Idaho, and the Southerners of Texas and eastern New Mexico. |
+| **Asian American, Chinese American, Korean American** | *2016.* The live question in the Asian cultures: whether to stay tied to the old country's own culture, as the Chinese and especially the Korean communities of Los Angeles do, or merge into one American Asian identity. The game keeps both — the specific cultures for those who stay tied, the merged one for those who do not. |
 
 **Californian and Cascadian** are written too — a Mexican-and-Spanish-speaking
 rancho society on the Pacific coast, and a fur-trade culture forming ahead of
@@ -814,14 +823,18 @@ jointly-occupied territory has had time to settle into one culture; in 1836
 they are not yet who California or the Columbia country are, so `cultures.csv`
 defines them and `province_cultures.csv` leaves them unplaced until a scenario
 is written for the era they belong to. The reasoning behind where each 1836
-people was placed is kept in `assets/culture/placement_notes_1836.txt`. Defining a culture and placing it are two
+people was placed is kept in `assets/culture/placement_notes_1836.txt`, and for 2016 in `assets/culture/placement_notes_2016.txt`. Defining a culture and placing it are two
 different files for exactly this reason.
 
 Every province not written is the placeholder, which is named **Unwritten** so it
 cannot be mistaken for a people while the authoring catches up. The sidebar dims
 it and says so. For now only the provinces of North American states carry
-shares, copied down from the state-level table these were first written in; the
-map editor's Provinces tab is where a province gets its own.
+shares: 1836's were copied down from the state-level table they were first
+written in, and 2016's are authored for the United States only (Canada, Mexico
+and the rest read as Unwritten in 2016). Californian and Cascadian are still
+unplaced in 2016 — West Coaster is the culture that does that job there. The map
+editor's Provinces tab is where a province gets its own, with a switch between the
+two years.
 
 Three guards, because this is content spread over three files that cannot check
 each other: a culture with no everyday language is rejected, a language listed
@@ -1041,8 +1054,9 @@ hierarchy this tool covers:
 - **Details**: name, state key (search-as-you-type suggestions against
   `states.csv` when the key isn't recognised, plus a jump straight to that
   state's tab once it is), water flag, population for both scenarios, its
-  peoples (which cultures its population is made of, as relative weights, with
-  autocomplete against `assets/culture/cultures.csv`), its
+  peoples (which cultures its population is made of in 1836 and in 2016, with a
+  year switch, as relative weights, with autocomplete against
+  `assets/culture/cultures.csv`), its
   `province_farming.csv` row — climate code (autocompleted against
   `climate_crops.csv`, with a one-click **fill crops from defaults** once a
   recognised climate is set), arable fraction, and space-separated crop /

@@ -737,10 +737,13 @@ impl GameSession {
             return Vec::new();
         };
         let people = self.population_of(province).province;
+        // The peoples of the year the campaign opened in, the same year its
+        // population was read from.
+        let year = self.state.scenario.start_date().year();
 
         provinces
             .cultures
-            .people(province, people)
+            .people(province, year, people)
             .into_iter()
             .map(|(key, people)| {
                 let culture = self.cultures.culture_by_key(&key);
@@ -1769,6 +1772,42 @@ mod tests {
         provinces.resources = moc_map::ResourceTable::load(&directory, &provinces.hierarchy);
         std::fs::remove_dir_all(&directory).ok();
         session
+    }
+
+    #[test]
+    fn a_campaign_reads_the_peoples_of_the_year_it_opens_in() {
+        // Who lives in a province is a fact about a year. The same province is
+        // Yankee in 1836 and Italian American in 2016 here, and a campaign must
+        // show the set for its own start year, not the other one.
+        let directory = std::env::temp_dir().join(format!(
+            "moc-cultures-year-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        std::fs::write(
+            directory.join(moc_map::cultures::PROVINCE_CULTURES_FILE),
+            "hex,year,culture,share\n010000,1836,yankee,1\n010000,2016,italian_american,1\n",
+        )
+        .unwrap();
+
+        let alpha = ProvinceId(0);
+        for (scenario, expected) in [
+            (ScenarioId::GrandCampaign1836, "yankee"),
+            (ScenarioId::ModernDay2016, "italian_american"),
+        ] {
+            let mut session = annex_fixture();
+            session.state.scenario = scenario;
+            let world = Arc::get_mut(&mut session.world).expect("the fixture owns its world");
+            let provinces = world.provinces.as_mut().unwrap();
+            provinces.cultures = moc_map::CultureTable::load(&directory, &provinces.hierarchy);
+
+            let peoples = session.cultures_of(alpha);
+            assert_eq!(peoples.len(), 1, "{scenario:?}");
+            assert_eq!(peoples[0].name, expected, "{scenario:?}");
+            assert!(!peoples[0].placeholder);
+        }
+        std::fs::remove_dir_all(&directory).ok();
     }
 
     #[test]

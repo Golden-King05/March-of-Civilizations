@@ -104,7 +104,7 @@ fn the_new_indigenous_nations_are_present_and_distinct() {
 fn californian_and_cascadian_are_defined_but_left_for_a_later_era() {
     // The user's own framing: both cultures are real and stay in the
     // catalogue, but neither belongs in the 1836 scenario's placements —
-    // that is `state_cultures.csv`'s decision, not this file's, so this test
+    // that is `province_cultures.csv`'s decision, not this file's, so this test
     // only pins that the *definitions* still exist.
     let cultures = cultures();
     assert!(cultures.culture_by_key("californian").is_some());
@@ -192,4 +192,51 @@ fn every_language_is_spoken_by_somebody() {
         .map(|language| language.key.as_str())
         .collect();
     assert!(orphans.is_empty(), "nobody speaks these: {orphans:?}");
+}
+
+#[test]
+fn the_2016_american_cultures_are_defined_and_distinct() {
+    // The peoples the 2016 scenario places across the United States. Pinning
+    // them as a set means a culture cannot be quietly dropped from the
+    // catalogue while the province rows still name it.
+    let cultures = cultures();
+    for key in [
+        "yankee",
+        "dixie",
+        "midwesterner",
+        "appalachian",
+        "african_american",
+        "italian_american",
+        "west_coaster",
+        "cajun",
+        "asian_american",
+        "chinese_american",
+        "korean_american",
+    ] {
+        assert!(cultures.culture_by_key(key).is_some(), "`{key}` is missing");
+    }
+
+    // The Asian American cultures are three peoples and one merged identity:
+    // each of the specific ones keeps its own heritage language, and the merged
+    // one speaks all three of them as heritage rather than everyday languages.
+    let english = cultures.language_by_key("english").expect("english").id;
+    let merged = cultures.culture_by_key("asian_american").unwrap();
+    assert_eq!(merged.primary, vec![english]);
+    assert_eq!(merged.secondary.len(), 3, "Chinese, Korean and Japanese");
+    for (key, language) in [
+        ("chinese_american", "chinese"),
+        ("korean_american", "korean"),
+    ] {
+        let culture = cultures.culture_by_key(key).unwrap();
+        let language = cultures
+            .language_by_key(language)
+            .expect("heritage language")
+            .id;
+        assert!(culture.primary.contains(&language), "`{key}`");
+        assert!(culture.primary.contains(&english), "`{key}`");
+        assert!(
+            !merged.primary.contains(&language),
+            "the merged identity speaks English day to day"
+        );
+    }
 }

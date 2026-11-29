@@ -23,6 +23,9 @@ const MAX_UNDO_STROKES: usize = 60;
 /// unpainted exactly the way it would if it had never been touched.
 const ERASE_COLOR: [u8; 3] = [0, 0, 0];
 
+/// The scenario years a province's peoples are authored for.
+const PEOPLE_YEARS: [i32; 2] = [1836, 2016];
+
 #[derive(Default)]
 struct Stroke {
     /// Pixels this stroke changed, as (x, y, colour before, colour after), so
@@ -78,6 +81,8 @@ pub struct EditorApp {
     new_deposit_size: u32,
     new_people_culture: String,
     new_people_share: f32,
+    /// Which scenario year's peoples the Provinces tab is showing.
+    people_year: i32,
 
     selected_state: Option<usize>,
     state_search: String,
@@ -116,6 +121,7 @@ impl EditorApp {
             new_deposit_size: 1,
             new_people_culture: String::new(),
             new_people_share: 1.0,
+            people_year: PEOPLE_YEARS[1],
             selected_state: None,
             state_search: String::new(),
             new_state_key: String::new(),
@@ -788,28 +794,44 @@ impl EditorApp {
         ui.label(egui::RichText::new("Peoples (province_cultures.csv)").strong());
         ui.label(
             "Shares are relative weights: 500 and 500, or 2 and 1, mean the same \
-             thing. Nothing here means the placeholder culture.",
+             thing. Nothing here means the placeholder culture. Each year is its \
+             own set of peoples.",
         );
-        let total_share: f32 = self.content.provinces[index]
+        ui.horizontal(|ui| {
+            ui.label("year:");
+            for year in PEOPLE_YEARS {
+                ui.selectable_value(&mut self.people_year, year, year.to_string());
+            }
+        });
+        let year = self.people_year;
+        // Rows of every year live in one list; only this year's are shown, and
+        // `rows` maps what is on screen back to its place in that list.
+        let rows: Vec<usize> = self.content.provinces[index]
             .peoples
             .iter()
-            .map(|people| people.share.max(0.0))
+            .enumerate()
+            .filter(|(_, people)| people.year == year)
+            .map(|(row, _)| row)
+            .collect();
+        let total_share: f32 = rows
+            .iter()
+            .map(|&row| self.content.provinces[index].peoples[row].share.max(0.0))
             .sum();
-        let known: Vec<(bool, Option<String>)> = self.content.provinces[index]
-            .peoples
+        let known: Vec<(bool, Option<String>)> = rows
             .iter()
-            .map(|people| {
+            .map(|&row| {
+                let culture = &self.content.provinces[index].peoples[row].culture;
                 let name = self
                     .content
                     .cultures
                     .iter()
-                    .find(|culture| culture.key == people.culture)
-                    .map(|culture| culture.name.clone());
-                (self.content.is_known_culture(&people.culture), name)
+                    .find(|info| &info.key == culture)
+                    .map(|info| info.name.clone());
+                (self.content.is_known_culture(culture), name)
             })
             .collect();
         let mut remove_people = None;
-        for (row, (is_known, name)) in known.iter().enumerate() {
+        for (&row, (is_known, name)) in rows.iter().zip(known.iter()) {
             ui.horizontal(|ui| {
                 let people = &mut self.content.provinces[index].peoples[row];
                 ui.add(egui::TextEdit::singleline(&mut people.culture).desired_width(110.0));
@@ -859,6 +881,7 @@ impl EditorApp {
                 self.content.provinces[index]
                     .peoples
                     .push(content::PeopleShare {
+                        year,
                         culture,
                         share: self.new_people_share,
                     });
@@ -1632,6 +1655,7 @@ mod tests {
             new_deposit_size: 1,
             new_people_culture: String::new(),
             new_people_share: 1.0,
+            people_year: PEOPLE_YEARS[1],
             selected_state: None,
             state_search: String::new(),
             new_state_key: String::new(),

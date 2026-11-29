@@ -871,10 +871,12 @@ fn every_culture_the_map_places_is_one_the_catalogue_defines() {
         moc_core::Cultures::load(&assets).expect("the shipped culture catalogue must load");
 
     let mut unknown = std::collections::BTreeSet::new();
-    for province in hierarchy.provinces() {
-        for share in table.of(province.id) {
-            if cultures.culture_by_key(&share.culture).is_none() {
-                unknown.insert(share.culture.clone());
+    for year in table.years() {
+        for province in hierarchy.provinces() {
+            for share in table.of(province.id, year) {
+                if cultures.culture_by_key(&share.culture).is_none() {
+                    unknown.insert(share.culture.clone());
+                }
             }
         }
     }
@@ -891,12 +893,12 @@ fn a_province_can_hold_several_peoples_and_one_of_them_can_be_tiny() {
 
     let indiana = provinces_of(&hierarchy, "usa_indiana");
     assert!(
-        indiana.iter().any(|&id| table.of(id).len() > 1),
+        indiana.iter().any(|&id| table.of(id, 1836).len() > 1),
         "some Indiana province should hold more than one people"
     );
     let miami = indiana
         .iter()
-        .flat_map(|&id| table.of(id))
+        .flat_map(|&id| table.of(id, 1836))
         .find(|share| share.culture == "miami")
         .expect("the Miami are still in Indiana in 1836");
     assert!(miami.share < 0.2, "and they are a small minority");
@@ -905,7 +907,7 @@ fn a_province_can_hold_several_peoples_and_one_of_them_can_be_tiny() {
     // shares should say so rather than rounding it to one.
     let cajun = provinces_of(&hierarchy, "usa_louisiana")
         .into_iter()
-        .flat_map(|id| table.of(id))
+        .flat_map(|id| table.of(id, 1836))
         .find(|share| share.culture == "cajun")
         .expect("Louisiana is partly Cajun");
     assert!(cajun.share > 0.2 && cajun.share < 0.8);
@@ -913,7 +915,7 @@ fn a_province_can_hold_several_peoples_and_one_of_them_can_be_tiny() {
     // A province's shares always sum to one, whatever the file said.
     for key in ["usa_indiana", "usa_louisiana", "can_quebec", "usa_texas"] {
         for id in provinces_of(&hierarchy, key) {
-            let total: f32 = table.of(id).iter().map(|share| share.share).sum();
+            let total: f32 = table.of(id, 1836).iter().map(|share| share.share).sum();
             assert!(
                 (total - 1.0).abs() < 0.001,
                 "a province of `{key}` has shares summing to {total}, not one"
@@ -930,9 +932,9 @@ fn a_province_splits_its_own_people_by_share() {
     let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
     let id = provinces_of(&hierarchy, "usa_louisiana")
         .into_iter()
-        .find(|&id| table.of(id).len() > 1)
+        .find(|&id| table.of(id, 1836).len() > 1)
         .expect("a Louisiana province holds several peoples");
-    let groups = table.people(id, 1000);
+    let groups = table.people(id, 1836, 1000);
     assert!(groups.len() > 1);
     assert_eq!(
         groups.iter().map(|(_, people)| people).sum::<u64>(),
@@ -962,7 +964,7 @@ fn californian_and_cascadian_are_not_placed_in_1836() {
             continue;
         }
         for id in provinces_of(&hierarchy, key) {
-            for share in table.of(id) {
+            for share in table.of(id, 1836) {
                 assert_ne!(
                     share.culture, "californian",
                     "`{key}` should not be Californian in 1836"
@@ -983,7 +985,7 @@ fn texas_holds_the_starker_divide_and_indiana_holds_three_peoples() {
     let peoples = |key: &str| -> std::collections::BTreeSet<String> {
         provinces_of(&hierarchy, key)
             .into_iter()
-            .flat_map(|id| table.of(id))
+            .flat_map(|id| table.of(id, 1836))
             .map(|share| share.culture)
             .collect()
     };
@@ -1005,6 +1007,192 @@ fn texas_holds_the_starker_divide_and_indiana_holds_three_peoples() {
     );
 }
 
+/// A culture's share of one state's provinces, averaged province by province.
+///
+/// Province by province rather than head-count weighted, because the question is
+/// where a people *lives*: a single lumped metropolis should not decide what
+/// Utah or Montana is.
+fn mean_share(
+    hierarchy: &moc_map::Hierarchy,
+    table: &moc_map::CultureTable,
+    state: &str,
+    year: i32,
+    culture: &str,
+) -> f32 {
+    let provinces = provinces_of(hierarchy, state);
+    let total: f32 = provinces
+        .iter()
+        .map(|&id| {
+            table
+                .of(id, year)
+                .iter()
+                .find(|share| share.culture == culture)
+                .map_or(0.0, |share| share.share)
+        })
+        .sum();
+    total / provinces.len() as f32
+}
+
+fn province_named<'a>(hierarchy: &'a moc_map::Hierarchy, name: &str) -> &'a moc_map::Province {
+    hierarchy
+        .provinces()
+        .iter()
+        .find(|province| province.name == name)
+        .unwrap_or_else(|| panic!("no province named `{name}`"))
+}
+
+#[test]
+fn every_american_land_province_has_2016_peoples() {
+    // The 2016 scenario is authored for the whole United States, so no
+    // American province should show as "Unwritten" in it.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+
+    let mut unwritten = Vec::new();
+    for province in hierarchy.provinces().iter().filter(|province| {
+        !province.is_water
+            && hierarchy
+                .state(province.state)
+                .is_some_and(|state| state.key.starts_with("usa_"))
+    }) {
+        let shares = table.of(province.id, 2016);
+        if shares
+            .iter()
+            .all(|share| share.culture == moc_map::cultures::FALLBACK)
+        {
+            unwritten.push(province.name.clone());
+        }
+    }
+    assert!(
+        unwritten.is_empty(),
+        "{} American provinces have no 2016 peoples, e.g. {:?}",
+        unwritten.len(),
+        &unwritten[..unwritten.len().min(8)]
+    );
+}
+
+#[test]
+fn the_2016_united_states_follows_the_geography_it_was_written_from() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+
+    // Utah is largely Yankee, from the Mormon settlement.
+    assert!(
+        mean("usa_utah", "yankee") > 0.5,
+        "Utah should be mostly Yankee"
+    );
+
+    // The West Coast's white majority is the West Coaster, and so is the
+    // interior West that runs east from it.
+    for state in [
+        "usa_california",
+        "usa_oregon",
+        "usa_washington",
+        "usa_nevada",
+    ] {
+        assert!(
+            mean(state, "west_coaster") > 0.5,
+            "`{state}` should be mostly West Coaster"
+        );
+    }
+
+    // ...until it meets the Germans of Montana, the Dakotas and Idaho, who are
+    // the Midwesterner of German descent...
+    assert!(mean("usa_north_dakota", "midwesterner") > 0.5);
+    assert!(mean("usa_south_dakota", "midwesterner") > 0.5);
+    assert!(mean("usa_montana", "midwesterner") > 0.3);
+    assert!(mean("usa_idaho", "midwesterner") > 0.2);
+    // ...the Yankees of Utah and southeast Idaho...
+    assert!(mean("usa_idaho", "yankee") > 0.2);
+    // ...and the Southerners of Texas and eastern New Mexico.
+    assert!(mean("usa_texas", "dixie") > 0.5);
+    assert!(mean("usa_new_mexico", "dixie") > 0.1);
+    let roswell = province_named(&hierarchy, "Roswell");
+    let dixie_at_roswell = table
+        .of(roswell.id, 2016)
+        .iter()
+        .find(|share| share.culture == "dixie")
+        .map_or(0.0, |share| share.share);
+    assert!(dixie_at_roswell > 0.5, "east New Mexico is Southern");
+
+    // The Midwest, the South, the mountains.
+    assert!(mean("usa_ohio", "midwesterner") > 0.3);
+    assert!(mean("usa_west_virginia", "appalachian") > 0.5);
+    assert!(mean("usa_georgia", "african_american") > 0.2);
+    assert!(mean("usa_new_york", "yankee") > 0.4, "upstate is Yankee");
+    assert!(mean("usa_vermont", "yankee") > 0.9);
+}
+
+#[test]
+fn the_2016_cities_hold_the_peoples_they_were_asked_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+
+    // New York is where Italian America lives.
+    assert!(share_in("Manhattan (New York)", "italian_american") > 0.2);
+    assert!(
+        share_in("Manhattan (New York)", "italian_american")
+            > share_in("Los Angeles", "italian_american") * 3.0
+    );
+    // Korean Americans are a distinct presence in Los Angeles especially.
+    assert!(share_in("Los Angeles", "korean_american") > 0.08);
+    assert!(
+        share_in("Los Angeles", "korean_american") > share_in("Seattle", "korean_american") * 2.0
+    );
+    // All three Asian American cultures are present on the West Coast, where
+    // the merged identity and the specific ones sit side by side.
+    for culture in ["asian_american", "chinese_american", "korean_american"] {
+        assert!(share_in("Los Angeles", culture) > 0.0, "{culture}");
+    }
+    assert!(
+        share_in("San Francisco (California)", "chinese_american")
+            > share_in("San Francisco (California)", "korean_american")
+    );
+    // Cajun country is Cajun.
+    assert!(share_in("Lafayette (Louisiana)", "cajun") > 0.5);
+    assert!(share_in("Houma (Louisiana)", "cajun") > 0.5);
+    // A Southern Black majority city, and a Northern one.
+    assert!(share_in("Jackson (Mississippi)", "african_american") >= 0.5);
+    assert!(share_in("Detroit", "african_american") > 0.4);
+}
+
+#[test]
+fn the_2016_cultures_do_not_leak_into_1836() {
+    // Italian, Appalachian, West Coast and Asian American peoples are 2016's;
+    // 1836 has its own distribution and must not borrow them.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    assert!(table.years().any(|year| year == 1836));
+    assert!(table.years().any(|year| year == 2016));
+
+    let new_in_2016 = [
+        "appalachian",
+        "italian_american",
+        "west_coaster",
+        "asian_american",
+        "chinese_american",
+        "korean_american",
+    ];
+    for province in hierarchy.provinces() {
+        for share in table.of(province.id, 1836) {
+            assert!(
+                !new_in_2016.contains(&share.culture.as_str()),
+                "`{}` is placed in 1836 in `{}`",
+                share.culture,
+                province.name
+            );
+        }
+    }
+}
+
 #[test]
 fn the_unwritten_world_is_visibly_unwritten() {
     // Everywhere outside North America falls to the placeholder, which is wrong
@@ -1018,7 +1206,7 @@ fn the_unwritten_world_is_visibly_unwritten() {
             continue;
         }
         for id in provinces_of(&hierarchy, key) {
-            let shares = table.of(id);
+            let shares = table.of(id, 1836);
             assert_eq!(
                 shares.len(),
                 1,

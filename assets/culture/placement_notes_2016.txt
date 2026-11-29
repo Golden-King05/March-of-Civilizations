@@ -1,0 +1,88 @@
+Where the 2016 American peoples were placed, and why.
+
+The 2016 rows of `assets/map/province_cultures.csv` are authored for every
+province of every `usa_*` state. They were seeded from the rules below by a
+throwaway script and are meant to be hand-edited from here: the editor's
+Provinces tab has a 1836 / 2016 year switch, and the numbers are judgement, not
+census data. Shares are relative weights; the loader normalises them.
+
+Gameplay over strict realism, as asked. Where the two pull apart the rules
+lean towards a map that has recognisably different places on it.
+
+THE PEOPLES
+
+  yankee            English-descended old stock; the old ruling class.
+  dixie             Shown in-game as "Southerner". The South, Texas, east NM.
+  appalachian       Poorer, Scots-Irish and Irish by descent; the mountains.
+  african_american  The South, and the Great Migration cities.
+  midwesterner      Often German descent (Scandinavian further north).
+  west_coaster      The white majority of CA/OR/WA, "a mutt of peoples who
+                    moved west", and the interior West.
+  italian_american  New York above all.
+  cajun             South Louisiana.
+  asian_american    The merged, American-born Asian identity.
+  chinese_american  Kept distinct: Chinatowns, Bay Area, San Gabriel Valley.
+  korean_american   Kept distinct: Los Angeles especially.
+
+THE GEOGRAPHY (from the brief)
+
+  - Yankee: New England, upstate New York, and Utah (Mormon settlement) and
+    southeast Idaho.
+  - Midwesterner: the Midwest, and the German stock that carries on west
+    through Montana, the Dakotas and Idaho.
+  - West Coaster: California, Oregon, Washington, and east from there across
+    Nevada, Arizona, Colorado and Wyoming until it runs into
+      the Germans (Montana, the Dakotas, Idaho),
+      the Yankees (Utah and southeast Idaho), and
+      the Southerners (Texas and east New Mexico: split at about 105.5 W).
+  - Southerner: the South, including Texas and Oklahoma.
+  - Appalachian: provinces in the mountain belt, by longitude/latitude
+    rules per state: all of West Virginia, east Kentucky, east Tennessee,
+    southwest Virginia, west North Carolina, north Georgia and Alabama, the
+    Ozarks, southern Ohio/Indiana/Illinois, and an Okie strand in the
+    Central Valley.
+  - African American: the Black Belt and the Southern cities, plus Chicago,
+    Detroit, Philadelphia, New York and the other Great Migration cities.
+  - Italian American: strongest in New York City; a real share in New
+    Jersey, Connecticut, Rhode Island, Philadelphia, Boston, Providence.
+  - Cajun: south Louisiana west and south of Baton Rouge, with a smaller
+    share in Baton Rouge and New Orleans.
+
+THE ASIAN CULTURES
+
+  The design tension is whether Asian Americans stay tied to the old
+  country's culture or merge into one American Asian identity, so all three
+  sets are placed side by side in the same metros instead of picking one.
+    Los Angeles       asian_american, korean_american, chinese_american
+    San Francisco     chinese_american largest, then asian_american
+    San Jose          asian_american and chinese_american (Silicon Valley)
+    New York          chinese_american, asian_american, korean_american
+    Seattle, Atlanta, Washington D.C., Chicago, Houston, Honolulu: smaller
+    mixes. Hawaii leans asian_american (Japanese and others) over the rest.
+  The drawn metro provinces are large and lumped (Los Angeles holds the whole
+  basin), so Asian American weights were scaled to 0.6 of the first draft to
+  keep the national total near six percent. Hawaii is unscaled.
+
+KNOWN GAPS — these are omissions, not claims
+
+  The 2016 rows only use the cultures that exist in the catalogue, and the
+  catalogue so far has no Hispanic or Latino culture, so:
+    - New Mexico, Arizona, Texas (especially the Rio Grande Valley and El
+      Paso), south Florida, and Los Angeles are all much more Hispanic than
+      they read here.
+    - Native American nations appear in 1836 and not in 2016: the Navajo
+      Nation, the Dakotas' reservations, Oklahoma and Alaska are
+      undercounted.
+    - Hawaii has no Native Hawaiian culture; Alaska has no Alaska Native one.
+    - Polish, Irish, Scandinavian, Dutch, Portuguese, Vietnamese, Filipino,
+      Indian, Arab and Jewish Americans are folded into the nearest culture
+      (mostly Midwesterner, Yankee or Asian American) until they are written.
+  Californian and Cascadian remain defined and unplaced; West Coaster does
+  their job in 2016.
+
+POPULATIONS ARE STALE
+
+  The seed used each province's centroid and name only. Several of the drawn
+  provinces carry population figures that no longer match what was redrawn
+  (the New York City province holds the whole metro; "Brooklyn & Queens" has
+  none), so what these rows describe is who lives in a place, not how many.

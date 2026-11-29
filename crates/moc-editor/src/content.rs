@@ -54,6 +54,9 @@ pub struct Deposit {
 /// One people's share of one province's population.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PeopleShare {
+    /// The scenario year this row describes: who lives here in 1836 and in 2016
+    /// are separate sets of rows.
+    pub year: i32,
     /// A key from `assets/culture/cultures.csv`.
     pub culture: String,
     /// A relative weight, not a percentage: five hundred and five hundred mean
@@ -310,13 +313,17 @@ impl Content {
                 let Some(&index) = content.by_hex.get(&hex) else {
                     continue;
                 };
-                let culture = record.get(1).unwrap_or_default().trim().to_owned();
+                let Ok(year) = record.get(1).unwrap_or_default().trim().parse::<i32>() else {
+                    continue;
+                };
+                let culture = record.get(2).unwrap_or_default().trim().to_owned();
                 if culture.is_empty() {
                     continue;
                 }
                 content.provinces[index].peoples.push(PeopleShare {
+                    year,
                     culture,
-                    share: parse_or_default(record.get(2).unwrap_or_default()),
+                    share: parse_or_default(record.get(3).unwrap_or_default()),
                 });
             }
         }
@@ -438,7 +445,7 @@ impl Content {
         let mut deposits_writer = csv::Writer::from_path(map_dir.join(PROVINCE_DEPOSITS_FILE))?;
         deposits_writer.write_record(["hex", "good", "size"])?;
         let mut cultures_writer = csv::Writer::from_path(map_dir.join(PROVINCE_CULTURES_FILE))?;
-        cultures_writer.write_record(["hex", "culture", "share"])?;
+        cultures_writer.write_record(["hex", "year", "culture", "share"])?;
         let mut farming_writer = csv::Writer::from_path(map_dir.join(PROVINCE_FARMING_FILE))?;
         farming_writer.write_record(["hex", "climate", "arable", "crops", "pastures", "game"])?;
 
@@ -464,6 +471,7 @@ impl Content {
             for people in &province.peoples {
                 cultures_writer.write_record([
                     province.hex.as_str(),
+                    &people.year.to_string(),
                     people.culture.as_str(),
                     &people.share.to_string(),
                 ])?;
@@ -720,8 +728,8 @@ mod tests {
     #[test]
     fn a_provinces_peoples_survive_a_save_and_a_load() {
         // The editor rewrites these files on every save, so anything it does not
-        // write back is silently lost: pin that the peoples, and their relative
-        // weights, make the round trip.
+        // write back is silently lost: pin that the peoples, their relative
+        // weights and the year each belongs to make the round trip.
         let directory = std::env::temp_dir().join(format!(
             "moc-editor-peoples-{}-{:?}",
             std::process::id(),
@@ -733,12 +741,19 @@ mod tests {
         let index = content.get_or_create_province("112233");
         content.provinces[index].peoples = vec![
             PeopleShare {
+                year: 1836,
                 culture: "yankee".to_owned(),
                 share: 500.0,
             },
             PeopleShare {
+                year: 1836,
                 culture: "miami".to_owned(),
                 share: 250.0,
+            },
+            PeopleShare {
+                year: 2016,
+                culture: "italian_american".to_owned(),
+                share: 3.0,
             },
         ];
         content.get_or_create_province("445566");
