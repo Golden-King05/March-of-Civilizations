@@ -596,3 +596,217 @@ texas/Houston: korean_american .035
 michigan/Ann Arbor: korean_american .04
 colorado/Denver: korean_american .035
 hawaii/Honolulu: korean_american .04
+# ======================= REGIONAL IDENTITIES =======================
+# The big blocks (one West Coaster West, one Midwesterner Plains, one Southerner South)
+# broken up into the regional peoples who actually live inside them.
+# ---------- California: the native-born Californian, strongest on the coast and in the old valleys
+zone: californian -121.0 37.2 4.3 .38 Californians
+california/San Francisco: californian .22
+california/San Jose: californian .16
+california/Sacramento: californian .22
+california/Santa Rosa: californian .34
+california/Monterey: californian .28
+california/San Luis Obispo: californian .32
+california/Santa Maria: californian .22
+california/Salinas: californian .16
+california/Modesto: californian .20
+california/Fresno: californian .14
+california/Bakersfield: californian .12
+california/Redding: californian .34
+california/Eureka: californian .40
+california/Arcata: californian .40
+california/Ukiah: californian .38
+california/Mendocino: californian .40
+california/Crescent City: californian .34
+california/Yuba City: californian .34
+california/Bishop: californian .24
+california/Los Angeles: californian .12
+california/San Diego: californian .22
+california/Oceanside: californian .22
+california/San Bernardino: californian .14
+california/Palm Springs: californian .12
+california/Lancaster: californian .10
+california/Barstow: californian .12
+california/El Centro: californian .08
+california/Needles: californian .10
+# ---------- Oregon and Washington: Cascadians
+zone: cascadian -122.3 46.5 3.2 .42 Cascadia west of the mountains
+zone: cascadian -120.5 45.8 2.2 .22 Cascadia east of the mountains
+washington/Seattle: cascadian .26
+washington/Tacoma: cascadian .26
+washington/Bellingham: cascadian .32
+washington/Aberdeen: cascadian .36
+washington/Bremerton: cascadian .32
+washington/Spokane: cascadian .10
+washington/Wenatchee: cascadian .14
+washington/Yakima: cascadian .08
+washington/Kennewick: cascadian .08
+washington/Walla Walla: cascadian .12
+oregon/Portland: cascadian .24
+oregon/Salem: cascadian .26
+oregon/Eugene: cascadian .32
+oregon/Coos Bay: cascadian .36
+oregon/Tillamook: cascadian .40
+oregon/Longview: cascadian .32
+oregon/Medford: cascadian .22
+oregon/Bend: cascadian .22
+oregon/Klamath Falls: cascadian .14
+oregon/Pendleton: cascadian .10
+oregon/La Grande: cascadian .12
+# ---------- Texas: Texans
+zone: texan -98.0 31.2 4.5 .42 Texans
+texas/Dallas: texan .24
+texas/Houston: texan .22
+texas/Ft. Worth: texan .32
+texas/Austin: texan .26
+texas/San Antonio: texan .12
+texas/Waco: texan .40
+texas/Tyler: texan .40
+texas/Longview: texan .42
+texas/Lufkin: texan .42
+texas/Lubbock: texan .40
+texas/Amarillo: texan .42
+texas/Abilene: texan .42
+texas/Wichita Falls: texan .40
+texas/San Angelo: texan .40
+texas/Odessa: texan .30
+texas/Bryan: texan .40
+texas/Conroe: texan .36
+texas/Victoria: texan .24
+texas/Beaumont: texan .30
+texas/Galveston: texan .22
+texas/Corpus Christi: texan .12
+texas/Brownwood: texan .44
+texas/Childress: texan .44
+texas/Vernon: texan .44
+texas/Dumas: texan .32
+texas/Big Spring: texan .36
+texas/San Marcos: texan .20
+# ---------- Gullah Geechee and Louisiana Creole
+zone: gullah_geechee -80.8 32.2 .8 .30 South Carolina Sea Islands
+zone: gullah_geechee -81.2 31.3 .6 .25 Georgia coast
+south_carolina/Beaufort: gullah_geechee .36
+south_carolina/Charleston: gullah_geechee .16
+georgia/Savannah: gullah_geechee .12
+florida/Jacksonville: gullah_geechee .04
+louisiana/New Orleans: louisiana_creole .09
+louisiana/Lafayette: louisiana_creole .11
+louisiana/Baton Rouge: louisiana_creole .05
+louisiana/Lake Charles: louisiana_creole .07
+louisiana/Alexandria: louisiana_creole .08
+zone: louisiana_creole -92.9 31.5 .5 .12 Cane River
+# ---------- German America
+zone: german_american -88.0 43.3 1.2 .38 Wisconsin's Germans
+zone: german_american -91.2 38.6 1.3 .30 Missouri Rhineland
+zone: german_american -99.0 41.0 1.8 .24 Nebraska Germans
+zone: german_american -98.6 38.8 1.2 .28 Kansas Volga Germans
+zone: german_american -100.5 46.5 2.5 .40 Germans from Russia in the Dakotas
+zone: german_american -95.0 44.5 1.3 .30 New Ulm and Minnesota's Germans
+zone: german_american -83.7 43.4 .6 .30 Frankenmuth and Saginaw
+zone: german_american -84.5 39.3 1.0 .22 Cincinnati's Over-the-Rhine
+zone: german_american -86.0 38.1 .8 .30 Southern Indiana
+zone: german_american -91.0 42.5 1.2 .28 Dubuque and Davenport
+zone: german_american -104.8 40.4 .8 .28 Greeley Volga Germans
+zone: german_american -107.0 46.5 2.5 .14 Montana Germans
+zone: german_american -117.0 46.5 1.0 .20 The Palouse
+zone: german_american -122.8 45.1 .5 .20 Mount Angel
+zone: german_american -98.9 30.1 .8 .46 Texas Hill Country
+zone: german_american -82.9 40.8 1.3 .15 Ohio Germans
+zone: german_american -119.8 36.7 .5 .10 Fresno's Volga Germans
+wisconsin/Milwaukee: german_american .24
+wisconsin/Sheboygan: german_american .46
+wisconsin/Appleton: german_american .32
+wisconsin/Waukesha: german_american .38
+wisconsin/Madison: german_american .22
+wisconsin/La Crosse: german_american .22
+wisconsin/Eau Claire: german_american .20
+wisconsin/Wausau: german_american .30
+wisconsin/Marinette: german_american .20
+missouri/St. Louis: german_american .20
+missouri/Cape Girardeau: german_american .30
+missouri/Columbia: german_american .12
+missouri/Springfield: german_american .08
+illinois/Belleville: german_american .20
+illinois/Chicago: german_american .08
+illinois/Peoria: german_american .18
+indiana/Evansville: german_american .26
+indiana/Fort Wayne: german_american .22
+indiana/New Albany: german_american .20
+ohio/Cincinnati: german_american .20
+ohio/Toledo: german_american .15
+ohio/Dayton: german_american .12
+ohio/Columbus: german_american .10
+ohio/Lima: german_american .20
+kentucky/Covington: german_american .22
+kentucky/Louisville: german_american .18
+iowa/Davenport: german_american .24
+iowa/Dubuque: german_american .30
+iowa/Des Moines: german_american .12
+iowa/Sioux City: german_american .14
+iowa/Cedar Rapids: german_american .14
+minnesota/Mankato: german_american .32
+minnesota/St. Cloud: german_american .30
+minnesota/Rochester: german_american .12
+minnesota/Minneapolis: german_american .12
+nebraska/Grand Island: german_american .30
+nebraska/Norfolk: german_american .36
+nebraska/North Platte: german_american .20
+nebraska/Scottsbluff: german_american .30
+nebraska/Omaha: german_american .14
+south_dakota/Sioux Falls: german_american .20
+south_dakota/Aberdeen: german_american .30
+south_dakota/Mitchell: german_american .36
+nebraska/Yankton: german_american .30
+south_dakota/Pierre: german_american .24
+north_dakota/Bismarck: german_american .38
+north_dakota/Dickinson: german_american .40
+north_dakota/Minot: german_american .20
+north_dakota/Jamestown: german_american .32
+north_dakota/Fargo: german_american .12
+kansas/Hays: german_american .42
+kansas/Salina: german_american .30
+kansas/Wichita: german_american .18
+kansas/Topeka: german_american .15
+kansas/Manhattan: german_american .14
+michigan/Flint: german_american .16
+michigan/Grand Rapids: german_american .12
+colorado/Fort Collins: german_american .24
+colorado/Denver: german_american .10
+montana/Billings: german_american .12
+montana/Glendive: german_american .24
+montana/Miles City: german_american .18
+montana/Great Falls: german_american .14
+idaho/Lewiston: german_american .22
+idaho/Coeur d'Alene: german_american .12
+washington/Spokane: german_american .12
+oregon/Salem: german_american .12
+oregon/Pendleton: german_american .20
+texas/San Antonio: german_american .14
+texas/San Marcos: german_american .24
+texas/Austin: german_american .08
+texas/Victoria: german_american .16
+new_york/Buffalo: german_american .12
+new_york/Rochester: german_american .08
+maryland/Washington; D.C.: german_american .06
+# ---------- The Yankee settlement belts that run through the Midwest
+zone: yankee -89.5 42.0 1.3 .30 Rock River Yankees
+zone: yankee -93.5 42.0 1.5 .22 Iowa Yankee belt
+zone: yankee -96.5 39.0 1.0 .24 Free-State Kansas
+zone: yankee -86.0 42.3 1.0 .32 Southwest Michigan Yankees
+zone: yankee -88.8 43.2 1.2 .24 Southern Wisconsin Yankees
+zone: yankee -82.5 40.2 1.2 .18 Central Ohio Yankees
+zone: yankee -122.7 45.4 1.0 .16 Oregon Trail Yankees
+# ---------- Swedes and Norwegians beyond the Dakotas
+zone: scandinavian_american -89.3 42.3 .8 .14 Rockford's Swedes
+zone: scandinavian_american -93.6 42.4 1.2 .10 Iowa's Norwegians
+zone: scandinavian_american -89.0 43.9 1.2 .10 Wisconsin Norwegians
+zone: scandinavian_american -122.3 48.0 1.2 .10 Puget Sound Scandinavians
+zone: scandinavian_american -99.5 41.5 2.0 .08 Nebraska Swedes
+# ---------- Great Basin Paiute
+zone: paiute -118.5 40.0 2.0 .12 Northern Paiute
+zone: paiute -119.6 40.0 .35 .50 Pyramid Lake
+zone: paiute -113.5 37.0 1.0 .10 Southern Paiute
+nevada/Winnemucca: paiute .12
+nevada/Reno: paiute .03
+nevada/Tonopah: paiute .08
+oregon/Ontario: paiute .06

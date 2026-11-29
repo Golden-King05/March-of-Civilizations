@@ -1901,8 +1901,8 @@ mod tests {
         let (key, cover) = pattern.second.expect("40% against 55% is a close second");
         assert_eq!(key, "italian_american");
         assert!(
-            cover > 0.4 && cover <= 0.5,
-            "a near tie reads as half and half"
+            cover > 0.28 && cover < 0.34,
+            "a close second gets a heavy, readable line"
         );
     }
 

@@ -146,6 +146,20 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     Memphis, Cajuns in New Orleans) stay on the map. A hub is a place whose
     province-wide leader is not its state's.
 
+  - Regional peoples, so the map is not a few big blocks. The Californian,
+    Cascadian and Texan (defined for 2016's era from the start) and the new
+    German American, Gullah Geechee and Louisiana Creole each have a map zone
+    and named places in `placement_communities_2016.txt`. A regional people is
+    a part of a bigger one, so in the seeding it takes its share from its
+    parent first (Californian and Cascadian from West Coaster, Texan from
+    Southerner, German American from Midwesterner, Gullah Geechee and Louisiana
+    Creole from African American). Yankee settlement belts across northern
+    Illinois, Iowa, Michigan and Kansas, the Scandinavian belts beyond the
+    Dakotas and the Paiute of the Great Basin cut across what were single-
+    colour regions. About half of all provinces now carry a second culture,
+    thirty-nine peoples lead somewhere, and no single one leads more than a
+    fifth of the country's provinces.
+
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).
   Every American culture reaches at least 4 states (Cajun) and most reach

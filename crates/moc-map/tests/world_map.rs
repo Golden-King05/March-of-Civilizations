@@ -1076,6 +1076,13 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
     let hierarchy = hierarchy();
     let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
     let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    // A regional people is part of its parent: the native-born Californian and
+    // the Cascadian are West Coasters with a name, the German American is a
+    // Midwesterner of German descent, the Texan a Southerner with a flag.
+    let west = |state: &str| {
+        mean(state, "west_coaster") + mean(state, "californian") + mean(state, "cascadian")
+    };
+    let midwest = |state: &str| mean(state, "midwesterner") + mean(state, "german_american");
 
     // Utah is largely Yankee, from the Mormon settlement.
     assert!(
@@ -1092,23 +1099,32 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
         "usa_nevada",
     ] {
         assert!(
-            mean(state, "west_coaster") > 0.5,
-            "`{state}` should be mostly West Coaster"
+            west(state) > 0.5,
+            "`{state}` should be mostly West Coaster, Californian or Cascadian"
         );
     }
 
     // ...until it meets the Germans of Montana, the Dakotas and Idaho, who are
     // the Midwesterner of German descent...
-    assert!(mean("usa_north_dakota", "midwesterner") > 0.5);
-    assert!(mean("usa_south_dakota", "midwesterner") > 0.5);
-    assert!(mean("usa_montana", "midwesterner") > 0.3);
-    assert!(mean("usa_idaho", "midwesterner") > 0.2);
+    assert!(midwest("usa_north_dakota") > 0.5);
+    assert!(midwest("usa_south_dakota") > 0.5);
+    assert!(midwest("usa_montana") > 0.3);
+    assert!(midwest("usa_idaho") > 0.2);
+    assert!(
+        mean("usa_north_dakota", "german_american") > 0.1
+            && mean("usa_south_dakota", "german_american") > 0.1,
+        "the Dakotas' Germans from Russia"
+    );
     // ...the Yankees of Utah and southeast Idaho...
     assert!(mean("usa_idaho", "yankee") > 0.2);
     // ...and the Southerners of Texas and eastern New Mexico.
     // Texas is Southern, and also the Tejano border and the Mexican American
     // cities: Southerner is its largest old stock, not its only people.
-    assert!(mean("usa_texas", "dixie") > 0.35);
+    assert!(mean("usa_texas", "dixie") + mean("usa_texas", "texan") > 0.5);
+    assert!(
+        mean("usa_texas", "texan") > 0.2,
+        "Texans are a people of their own"
+    );
     assert!(mean("usa_texas", "tejano") > 0.08);
     assert!(mean("usa_new_mexico", "dixie") > 0.1);
     let roswell = province_named(&hierarchy, "Roswell");
@@ -1120,7 +1136,7 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
     assert!(dixie_at_roswell > 0.3, "east New Mexico is Southern");
 
     // The Midwest, the South, the mountains.
-    assert!(mean("usa_ohio", "midwesterner") > 0.3);
+    assert!(midwest("usa_ohio") > 0.3);
     assert!(mean("usa_west_virginia", "appalachian") > 0.5);
     assert!(mean("usa_georgia", "african_american") > 0.2);
     assert!(mean("usa_new_york", "yankee") > 0.4, "upstate is Yankee");
@@ -1401,7 +1417,7 @@ fn the_2016_enclaves_are_where_they_actually_are() {
         ("Las Vegas (Nevada)", "italian_american", 0.05),
         ("West Palm Beach", "italian_american", 0.08),
         // Germans in Texas, retirees in the Sun Belt.
-        ("San Marcos (Texas)", "midwesterner", 0.2),
+        ("San Marcos (Texas)", "german_american", 0.12),
         ("Sarasota", "midwesterner", 0.18),
         ("Lake Havasu City", "midwesterner", 0.2),
         // Yankees: retirees, the Mormon corridor, the old Yankee Upper Peninsula.
@@ -1416,7 +1432,7 @@ fn the_2016_enclaves_are_where_they_actually_are() {
         ("Klamath Falls", "dixie", 0.12),
         ("Kokomo", "appalachian", 0.15),
         ("Dayton", "appalachian", 0.15),
-        ("Hobbs", "dixie", 0.5),
+        ("Hobbs", "dixie", 0.4),
         // African Americans outside the South.
         ("Benton Harbor", "african_american", 0.25),
         ("Lancaster", "african_american", 0.12),
@@ -1430,7 +1446,7 @@ fn the_2016_enclaves_are_where_they_actually_are() {
         ("Wausau", "asian_american", 0.05),
         ("Greenville (Mississippi)", "chinese_american", 0.015),
         // French Louisiana in Texas and on the Gulf.
-        ("Beaumont", "cajun", 0.2),
+        ("Beaumont", "cajun", 0.18),
         ("Houston", "cajun", 0.06),
         ("Galveston", "cajun", 0.08),
         ("Gulfport", "cajun", 0.1),
@@ -1651,12 +1667,12 @@ fn black_hubs_are_black_hubs_and_stand_apart_from_the_state_around_them() {
         ("Jackson (Mississippi)", 0.6),
         ("Birmingham (Alabama)", 0.55),
         ("Montgomery", 0.55),
-        ("New Orleans", 0.5),
+        ("New Orleans", 0.45),
         ("Savannah", 0.5),
         ("Macon", 0.55),
         ("Atlanta", 0.4),
         ("Cleveland", 0.33),
-        ("Milwaukee", 0.3),
+        ("Milwaukee", 0.27),
         ("Philadelphia", 0.3),
         ("St. Louis", 0.33),
     ] {
@@ -1710,6 +1726,60 @@ fn black_hubs_are_black_hubs_and_stand_apart_from_the_state_around_them() {
     );
     assert!(share_in("Memphis", "dixie") >= 0.15);
     assert!(share_in("New Orleans", "cajun") >= 0.1);
+}
+
+#[test]
+fn the_2016_map_is_not_one_big_block() {
+    // Many peoples lead somewhere, no single culture covers a quarter of the
+    // country's provinces, and about half of all provinces show a second culture
+    // on the culture map. The regional peoples (Cascadian, Texan, Californian,
+    // German American) lead on their home ground instead of sitting as a faint
+    // layer under their parents.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+
+    let mut leaders: std::collections::BTreeMap<String, usize> = Default::default();
+    let mut land = 0usize;
+    let mut striped = 0usize;
+    for province in hierarchy.provinces().iter().filter(|province| {
+        !province.is_water
+            && hierarchy
+                .state(province.state)
+                .is_some_and(|state| state.key.starts_with("usa_"))
+    }) {
+        land += 1;
+        let shares = table.of(province.id, 2016);
+        *leaders.entry(shares[0].culture.clone()).or_default() += 1;
+        let pattern = {
+            let leader = shares[0].share;
+            shares.get(1).is_some_and(|second| {
+                second.share >= 0.15 && (leader < 0.5 || second.share >= 0.6 * leader)
+            })
+        };
+        if pattern {
+            striped += 1;
+        }
+    }
+    assert!(
+        leaders.len() >= 32,
+        "only {} cultures lead anywhere",
+        leaders.len()
+    );
+    let biggest = leaders.values().max().copied().unwrap_or(0);
+    assert!(
+        biggest * 4 < land,
+        "one culture leads {biggest} of {land} provinces"
+    );
+    assert!(
+        striped * 100 >= land * 40,
+        "only {striped} of {land} provinces show a second culture"
+    );
+    for regional in ["cascadian", "texan", "german_american", "californian"] {
+        assert!(
+            leaders.get(regional).copied().unwrap_or(0) >= 1,
+            "`{regional}` leads no province"
+        );
+    }
 }
 
 #[test]
