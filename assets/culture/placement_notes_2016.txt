@@ -148,11 +148,11 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
 
   - Regional peoples, so the map is not a few big blocks. The Californian,
     Cascadian and Texan (defined for 2016's era from the start) and the new
-    German American, Gullah Geechee and Louisiana Creole each have a map zone
+    Gullah Geechee and Louisiana Creole each have a map zone
     and named places in `placement_communities_2016.txt`. A regional people is
     a part of a bigger one, so in the seeding it takes its share from its
     parent first (Californian and Cascadian from West Coaster, Texan from
-    Southerner, German American from Midwesterner, Gullah Geechee and Louisiana
+    Southerner, Gullah Geechee and Louisiana
     Creole from African American). Yankee settlement belts across northern
     Illinois, Iowa, Michigan and Kansas, the Scandinavian belts beyond the
     Dakotas and the Paiute of the Great Basin cut across what were single-
@@ -168,23 +168,25 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     northern New England and the St. Lawrence corner of New York; Portuguese on
     the Hawaiian islands; Scotch-Irish in the Appalachians; Irish and Italian
     along the Northeast corridor; English across the South and West. Where ours
-    differed it was changed: German American now leads in the Plains, Montana
-    and much of the Midwest with Midwesterner as the runner-up; New Mexico leads
+    differed it was changed: the Midwesterner (which is the German and Norwegian
+    Midwest) now leads the Plains, Montana and the Midwest; New Mexico leads
     Hispano and Mexican American; the Red River is Scandinavian; northern Maine
-    is French. German American leads over two hundred provinces. See
+    is French. The Midwesterner leads about three hundred and sixty provinces. See
     `placement_communities_2016.txt`.
 
-  - German America is the Midwest culture. In the states where the generic
-    Midwesterner used to carry the people, most of it is German by descent, so
-    the seeding now converts 35-80% of it (by state) into German American and
-    leaves the generic Midwesterner as the old-stock remainder: German America
-    leads about 300 provinces, nearly every province of Iowa, Nebraska, Kansas,
-    South Dakota and Wisconsin. Norwegian is the other great culture of the
-    upper Midwest, written as its own people (the Red River Valley, the Dakotas,
-    western Minnesota and Wisconsin, Ballard), with Swedish America (Chisago,
-    Lindsborg, Rockford) and Danish America (Elk Horn, Dannebrog, Sanpete,
-    Solvang) as their own peoples, and the pan-Scandinavian identity kept for the
-    Twin Cities and the Superior shore.
+  - German, Norwegian and Midwestern are one people. German Americans,
+    Norwegian Americans (and the Swedes and Danes with them) are the Midwesterner,
+    and the game calls them Midwesterner: there is no separate German American,
+    Norwegian American, Swedish American, Danish American or Scandinavian
+    American culture. The specs still write the communities down by their
+    ancestry (Wisconsin's Germans, the Red River Norwegians, Chisago's Swedes,
+    Elk Horn's Danes, the Germans from Russia, Texas Hill Country) because that is
+    how the ancestry is recorded, and the seeding folds them into the Midwesterner
+    before the rows are written. German, Norwegian, Swedish and Danish are the
+    Midwesterner's heritage languages. The Midwesterner leads about a fifth of
+    all provinces and nearly every province of the Midwest and Plains. The
+    smaller Midwest immigrant communities that kept towns of their own (Dutch,
+    Finnish, Czech, Polish, Pennsylvania German) are still separate cultures.
 
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).
