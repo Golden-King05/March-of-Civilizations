@@ -37,7 +37,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::country::CountryTag;
-use crate::economy::{Building, GoodId};
+use crate::economy::{Building, Catalogue, GoodId, Resource};
 
 /// How much of each pool a country has in one province.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,6 +50,19 @@ pub struct Pools {
     /// plough. Separate from farmland rather than a share of it, because
     /// clearing land for fields is precisely what destroys it.
     pub wilderness: u32,
+    /// Room for each building that works a deposit: the combined size of every
+    /// deposit in the province that this kind of building can get at.
+    ///
+    /// Kept per building rather than as one number because the same ground
+    /// offers different things to different buildings — a quarry can work
+    /// limestone and not iron, a mineshaft iron and not limestone — so a
+    /// province with a size-4 iron deposit has room for four mineshafts and
+    /// no quarry at all.
+    pub surface_mine: u32,
+    pub mineshaft: u32,
+    pub bore_well: u32,
+    pub oil_well: u32,
+    pub quarry: u32,
 }
 
 impl Pools {
@@ -62,15 +75,65 @@ impl Pools {
             // A press is limited by what arrives at its door, and the map has
             // no way to say how much that is. Nothing here constrains it; the
             // ceiling comes from `IndustryLedger::capacity`.
-            Building::OilPress => 0,
-            // Mines and quarries are limited by the deposit they work, not by
-            // a shared pool, so they have no capacity here.
-            _ => 0,
+            Building::OilPress | Building::PublicWorks => 0,
+            // Mines and quarries are limited by the deposits they can work.
+            Building::SurfaceMine => self.surface_mine,
+            Building::Mineshaft => self.mineshaft,
+            Building::BoreWell => self.bore_well,
+            Building::OilWell => self.oil_well,
+            Building::Quarry => self.quarry,
+        }
+    }
+
+    /// Adds the room a province's deposits give, given what each building can
+    /// work.
+    ///
+    /// A deposit counts towards every building kind that can extract its good,
+    /// at full size for each — iron is room for mineshafts and surface mines
+    /// alike, since either can be built to work it. Which of them ends up
+    /// doing so is the player's choice, and how much of the deposit is actually
+    /// being worked is [`IndustryLedger::worked`]'s question, not this one's.
+    pub fn with_deposits<'a>(
+        mut self,
+        catalogue: &Catalogue,
+        deposits: impl IntoIterator<Item = (&'a str, u32)>,
+    ) -> Self {
+        for (key, size) in deposits {
+            let Some(good) = catalogue.by_key(key) else {
+                continue;
+            };
+            for building in Building::ALL {
+                if building.draws_on() == Resource::Deposit
+                    && good.yield_from(building).is_some()
+                    && let Some(slot) = self.deposit_slot_mut(building)
+                {
+                    *slot += size;
+                }
+            }
+        }
+        self
+    }
+
+    fn deposit_slot_mut(&mut self, building: Building) -> Option<&mut u32> {
+        match building {
+            Building::SurfaceMine => Some(&mut self.surface_mine),
+            Building::Mineshaft => Some(&mut self.mineshaft),
+            Building::BoreWell => Some(&mut self.bore_well),
+            Building::OilWell => Some(&mut self.oil_well),
+            Building::Quarry => Some(&mut self.quarry),
+            _ => None,
         }
     }
 
     pub fn is_empty(&self) -> bool {
-        self.productive_land == 0 && self.marine_space == 0 && self.wilderness == 0
+        self.productive_land == 0
+            && self.marine_space == 0
+            && self.wilderness == 0
+            && self.surface_mine == 0
+            && self.mineshaft == 0
+            && self.bore_well == 0
+            && self.oil_well == 0
+            && self.quarry == 0
     }
 }
 
@@ -157,8 +220,6 @@ impl Plot {
 pub enum BuildError {
     /// The pool is full, or was never big enough.
     NoRoom { free: u32, wanted: u32 },
-    /// Nothing here to dig. Mines and quarries only.
-    NoDeposit,
 }
 
 impl std::fmt::Display for BuildError {
@@ -167,7 +228,6 @@ impl std::fmt::Display for BuildError {
             BuildError::NoRoom { free, wanted } => {
                 write!(f, "room for {free} more, not {wanted}")
             }
-            BuildError::NoDeposit => write!(f, "nothing here to extract"),
         }
     }
 }
@@ -249,6 +309,17 @@ impl IndustryLedger {
             .saturating_sub(self.used(plot, building))
     }
 
+    /// How many more of this kind can physically go up on a plot.
+    ///
+    /// The rule [`Self::build`] enforces, and the one a caller should check
+    /// before asking. It is the *ceiling* rather than [`Self::free`]'s
+    /// sustainable level, so it is what lets hunting be pushed past what the
+    /// land will bear; and it is effectively unlimited for a building that
+    /// draws on its inputs rather than on the map.
+    pub fn buildable(&self, plot: Plot, building: Building, pools: Pools) -> u32 {
+        Self::capacity(building, pools).saturating_sub(self.used(plot, building))
+    }
+
     /// The most of this kind that can physically be built.
     ///
     /// Identical to the pool for everything but hunting, where the pool is the
@@ -265,6 +336,23 @@ impl IndustryLedger {
             _ if building.draws_on() == crate::economy::Resource::Inputs => u32::MAX,
             _ => pool,
         }
+    }
+
+    /// How many buildings on a plot are already working one good, across every
+    /// kind that digs.
+    ///
+    /// A deposit is one fixed quantity of one good, and a surface mine and a
+    /// mineshaft working the same iron are drawing on the same seam, so this
+    /// sums across building kinds. It is what a deposit's size is checked
+    /// against when a building is set to work it.
+    pub fn worked(&self, plot: Plot, good: GoodId) -> u32 {
+        self.built
+            .iter()
+            .filter(|((held, building), _)| {
+                *held == plot && building.draws_on() == Resource::Deposit
+            })
+            .filter_map(|(_, industry)| industry.assigned.get(&good))
+            .sum()
     }
 
     /// How many hunting posts this province has beyond what the land will bear.
@@ -304,33 +392,7 @@ impl IndustryLedger {
         // Checked against the ceiling rather than against the sustainable
         // level, which is what makes over-hunting a decision the player can
         // take instead of one the rules forbid.
-        let free = Self::capacity(building, pools).saturating_sub(self.used(plot, building));
-        if count > free {
-            return Err(BuildError::NoRoom {
-                free,
-                wanted: count,
-            });
-        }
-        self.built.entry((plot, building)).or_default().unassigned += count;
-        Ok(())
-    }
-
-    /// Puts up `count` buildings against a named deposit, up to its size.
-    ///
-    /// Mines and quarries take this path instead: what limits them is the
-    /// deposit they are working, so the capacity comes from the ground rather
-    /// than from a shared pool.
-    pub fn build_on_deposit(
-        &mut self,
-        plot: Plot,
-        building: Building,
-        count: u32,
-        deposit_size: u32,
-    ) -> Result<(), BuildError> {
-        if deposit_size == 0 {
-            return Err(BuildError::NoDeposit);
-        }
-        let free = deposit_size.saturating_sub(self.used(plot, building));
+        let free = self.buildable(plot, building, pools);
         if count > free {
             return Err(BuildError::NoRoom {
                 free,
@@ -467,6 +529,7 @@ mod tests {
             productive_land: 40,
             marine_space: 6,
             wilderness: 4,
+            ..Pools::default()
         }
     }
 
@@ -541,6 +604,7 @@ mod tests {
             productive_land: 25,
             marine_space: 0,
             wilderness: 5,
+            ..Pools::default()
         };
         assert_eq!(ledger.free(inland, Building::Fishery, inland_pools), 0);
         assert!(matches!(
@@ -618,28 +682,94 @@ mod tests {
     }
 
     #[test]
-    fn a_mine_is_limited_by_its_deposit_rather_than_a_pool() {
+    fn a_mine_is_limited_by_its_deposits_rather_than_a_shared_pool() {
         let mut ledger = IndustryLedger::default();
-        let holding = plot("DEU");
-        // The Ruhr, at size 9.
-        ledger
-            .build_on_deposit(holding, Building::Mineshaft, 9, 9)
-            .unwrap();
+        let plot = plot("DEU");
+        // The Ruhr: coal and iron worth nine mineshafts between them.
+        let ruhr = Pools {
+            mineshaft: 9,
+            ..Pools::default()
+        };
+        ledger.build(plot, Building::Mineshaft, 9, ruhr).unwrap();
         assert!(matches!(
-            ledger.build_on_deposit(holding, Building::Mineshaft, 1, 9),
+            ledger.build(plot, Building::Mineshaft, 1, ruhr),
             Err(BuildError::NoRoom { free: 0, .. })
         ));
         // And the land pool is untouched by any of it.
-        assert_eq!(ledger.free(holding, Building::Field, pools()), 40);
+        assert_eq!(ledger.free(plot, Building::Field, pools()), 40);
     }
 
     #[test]
-    fn building_where_there_is_no_deposit_is_refused() {
+    fn a_deposit_only_gives_room_to_the_buildings_that_can_work_it() {
+        // Size-4 iron: room for mineshafts, and none at all for a quarry.
         let mut ledger = IndustryLedger::default();
+        let plot = plot("DEU");
+        let iron = Pools {
+            mineshaft: 4,
+            ..Pools::default()
+        };
+        assert_eq!(ledger.buildable(plot, Building::Mineshaft, iron), 4);
+        assert_eq!(ledger.buildable(plot, Building::Quarry, iron), 0);
+        assert!(matches!(
+            ledger.build(plot, Building::Quarry, 1, iron),
+            Err(BuildError::NoRoom { free: 0, .. })
+        ));
+    }
+
+    #[test]
+    fn buildings_that_run_on_inputs_are_not_limited_by_the_map() {
+        // A Public Works draws on nothing the map has, so there is no ceiling
+        // to hit: what stops a thousandth is money, not geography.
+        let mut ledger = IndustryLedger::default();
+        let plot = plot("USA");
+        assert!(ledger.buildable(plot, Building::PublicWorks, Pools::default()) >= 1_000);
+        ledger
+            .build(plot, Building::PublicWorks, 50, Pools::default())
+            .unwrap();
+        ledger
+            .build(plot, Building::OilPress, 5, Pools::default())
+            .unwrap();
+    }
+
+    #[test]
+    fn buildable_is_the_ceiling_where_free_is_the_sustainable_level() {
+        // Hunting is the one place the two differ, and the whole point of it.
+        let mut ledger = IndustryLedger::default();
+        let plot = plot("USA");
+        ledger
+            .build(plot, Building::HuntingPost, 4, pools())
+            .unwrap();
+        assert_eq!(ledger.free(plot, Building::HuntingPost, pools()), 0);
         assert_eq!(
-            ledger.build_on_deposit(plot("DEU"), Building::Mineshaft, 1, 0),
-            Err(BuildError::NoDeposit)
+            ledger.buildable(plot, Building::HuntingPost, pools()),
+            4,
+            "four more can still go up, against the herd"
         );
+    }
+
+    #[test]
+    fn a_seam_is_shared_by_every_kind_of_building_that_works_it() {
+        // A surface mine and a mineshaft on the same iron draw on one seam, so
+        // what is being worked is the sum, not a count per kind.
+        let mut ledger = IndustryLedger::default();
+        let plot = plot("DEU");
+        let iron = GoodId(5);
+        let both = Pools {
+            surface_mine: 4,
+            mineshaft: 4,
+            ..Pools::default()
+        };
+        ledger.build(plot, Building::SurfaceMine, 2, both).unwrap();
+        ledger.build(plot, Building::Mineshaft, 3, both).unwrap();
+        ledger.assign(plot, Building::SurfaceMine, iron, 2);
+        ledger.assign(plot, Building::Mineshaft, iron, 3);
+        assert_eq!(ledger.worked(plot, iron), 5);
+        assert_eq!(ledger.worked(plot, GoodId(6)), 0);
+        // A field set to something with the same id does not count: only
+        // buildings that dig work a deposit.
+        ledger.build(plot, Building::Field, 1, pools()).unwrap();
+        ledger.assign(plot, Building::Field, iron, 1);
+        assert_eq!(ledger.worked(plot, iron), 5);
     }
 
     #[test]

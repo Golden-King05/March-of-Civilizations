@@ -428,8 +428,18 @@ herd. Eight buildings do that, and what limits each one is the whole design:
 | Field, Pasture | the province's **productive land** |
 | Fishery | the province's **marine space** |
 | Hunting Post | the province's **wilderness** |
-| Surface Mine, Mineshaft, Bore Well, Oil Well, Quarry | the **deposit** it works |
-| Oil Press | its **inputs** — nothing on the map at all |
+| Surface Mine, Mineshaft, Bore Well, Oil Well, Quarry | the **deposits** in the province it can work |
+| Oil Press, Public Works | its **inputs** — nothing on the map at all |
+
+A mine's room is the combined size (1 to 10) of every deposit under the province
+that its kind of building can reach: a size-4 iron seam and a size-2 coal seam
+give a province room for six mineshafts, and a limestone seam under it adds
+none, because only a quarry can get at limestone. The seam itself is a fixed
+quantity, shared by everything that digs it — a surface mine and a mineshaft
+working the same iron draw on the same four — so a building can only be set to
+a good while some of that deposit is still unworked. Oil Press and Public Works
+run on what is brought to them rather than on anything in the ground, so the
+map puts no ceiling on either.
 
 A building goes up generic and is specialised afterwards, and that
 specialisation is what turns a Field into a wheat field. Fields and pastures

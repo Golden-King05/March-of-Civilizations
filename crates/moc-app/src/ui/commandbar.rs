@@ -501,18 +501,34 @@ fn building_panel(
                                 },
                             ),
                             // Mines and quarries are limited by what is under
-                            // the province rather than by a pool.
-                            _ => {
-                                let deposits = industry.deposits.len();
+                            // the province: the combined size of the deposits
+                            // this kind of building can actually work.
+                            Building::SurfaceMine
+                            | Building::Mineshaft
+                            | Building::BoreWell
+                            | Building::OilWell
+                            | Building::Quarry => {
+                                let capacity = industry.pools.for_building(building);
                                 (
-                                    0,
-                                    if deposits == 0 {
-                                        "nothing to extract here".to_owned()
+                                    capacity.saturating_sub(standing),
+                                    if capacity == 0 {
+                                        "nothing here this can work".to_owned()
                                     } else {
-                                        format!("{deposits} deposits here")
+                                        format!("{standing} of {capacity} deposit slots used")
                                     },
                                 )
                             }
+                            // These run on what is brought to them, not on
+                            // anything the map has, so there is no ceiling to
+                            // show. What stops a thousandth is the price.
+                            Building::OilPress | Building::PublicWorks => (
+                                u32::MAX,
+                                if building == Building::PublicWorks {
+                                    "adds labour to the whole state".to_owned()
+                                } else {
+                                    "limited by its inputs, not the map".to_owned()
+                                },
+                            ),
                         };
                         let price = industry
                             .prices
@@ -778,7 +794,9 @@ fn building_card(
                         .color(theme::TEXT),
                 );
                 ui.label(
-                    egui::RichText::new(if room > 0 {
+                    egui::RichText::new(if room == u32::MAX {
+                        "no limit".to_owned()
+                    } else if room > 0 {
                         format!("room for {room} more")
                     } else if beyond > 0 {
                         "at the safe limit".to_owned()

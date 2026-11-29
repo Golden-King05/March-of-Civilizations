@@ -17,8 +17,9 @@
 //!   it alone.
 //! - `tag <tag>` switches control to a different country mid-campaign.
 //! - `observer` gives up control of any country.
-//! - `build <field|pasture|fishery> <count>` lays out building sites in the selected
-//!   province, against that province's own pools.
+//! - `build <building> <count>` lays out building sites in the selected province,
+//!   against that province's own pools and deposits. The building is named by its
+//!   key: field, pasture, fishery, hunting_post, quarry, mineshaft and so on.
 //! - `capital state|country [province]` moves a seat of government, free. A
 //!   capital counts as one Public Works that nobody built, so moving one moves
 //!   a state's ability to build anything at all.
@@ -175,7 +176,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              annex continent|region|state|province <id> — annex just that one unit\n\
              tag <tag> — switch control to a different country\n\
              observer — give up control of any country\n\
-             build <field|pasture|fishery> <n> — lay out sites in the selected province\n\
+             build <building> <n> — lay out sites in the selected province\n\
              capital state|country [province] — move a seat of government\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
@@ -353,7 +354,7 @@ fn run_observer(args: &[&str], session: &mut GameSession) -> Result<String, Stri
     Ok(session.set_observer())
 }
 
-/// `build <field|pasture|fishery> <count>` — puts up buildings in the selected
+/// `build <building> <count>` — puts up buildings in the selected
 /// province.
 ///
 /// Deliberately operates on the *selected* province rather than taking a name:
@@ -387,24 +388,28 @@ fn run_capital(args: &[&str], session: &mut GameSession) -> Result<String, Strin
 
 fn run_build(args: &[&str], session: &mut GameSession) -> Result<String, String> {
     let [kind, count] = args else {
-        return Err("Usage: build <field|pasture|fishery> <count>".to_owned());
+        return Err("Usage: build <building> <count>, e.g. build mineshaft 2".to_owned());
     };
-    let building = match kind.to_ascii_lowercase().as_str() {
-        "field" => moc_core::Building::Field,
-        "pasture" => moc_core::Building::Pasture,
-        "fishery" => moc_core::Building::Fishery,
-        other => {
-            return Err(format!(
-                "`{other}` is not a pooled building. Try field, pasture or fishery."
-            ));
-        }
+    let kind = kind.to_ascii_lowercase();
+    let Some(building) = moc_core::Building::ALL
+        .into_iter()
+        .find(|building| building.key() == kind)
+    else {
+        let keys: Vec<&str> = moc_core::Building::ALL
+            .into_iter()
+            .map(moc_core::Building::key)
+            .collect();
+        return Err(format!(
+            "`{kind}` is not a building. Try one of: {}.",
+            keys.join(", ")
+        ));
     };
     let count: u32 = count
         .parse()
         .map_err(|_| format!("`{count}` is not a number."))?;
 
     let Some(province) = session.selected else {
-        return Err("Select a province first — the pool belongs to its state.".to_owned());
+        return Err("Select a province first — buildings go up in the selected one.".to_owned());
     };
     session.build(province, building, count)
 }

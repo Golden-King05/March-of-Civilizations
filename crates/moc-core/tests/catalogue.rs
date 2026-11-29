@@ -618,3 +618,25 @@ fn the_goods_added_for_early_oil_are_present() {
         assert!(catalogue.by_key(key).is_some(), "`{key}` is missing");
     }
 }
+
+#[test]
+fn deposits_give_room_to_exactly_the_buildings_that_can_work_them() {
+    // Against the shipped extraction table: iron can be mined at the surface
+    // and underground but never quarried, limestone only quarried, and oil
+    // only drilled — so a province with all three has room for each building
+    // in proportion to what it can actually reach.
+    let catalogue = catalogue();
+    let pools = moc_core::Pools::default().with_deposits(
+        &catalogue,
+        [("iron", 4), ("limestone", 3), ("oil", 2), ("not_a_good", 9)],
+    );
+    assert_eq!(pools.mineshaft, 4, "iron by mineshaft");
+    assert_eq!(pools.surface_mine, 4, "iron by surface mine");
+    assert_eq!(pools.quarry, 3, "limestone by quarry, and nothing else");
+    assert_eq!(pools.oil_well, 2, "oil by well");
+    assert_eq!(pools.bore_well, 0, "nothing here a bore well can reach");
+    assert_eq!(
+        pools.productive_land, 0,
+        "deposits are not farmland, and an unknown good adds nothing"
+    );
+}

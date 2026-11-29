@@ -56,6 +56,7 @@ fn a_specialised_building_puts_its_product_into_its_country_market() {
         productive_land: 50,
         marine_space: 0,
         wilderness: 20,
+        ..Pools::default()
     };
     let wheat = catalogue.id_of("wheat").unwrap();
     state
@@ -85,6 +86,7 @@ fn a_building_that_was_never_set_to_anything_produces_nothing() {
         productive_land: 50,
         marine_space: 0,
         wilderness: 0,
+        ..Pools::default()
     };
     state
         .industry
@@ -164,6 +166,7 @@ fn one_country_s_harvest_does_not_feed_another() {
         productive_land: 40,
         marine_space: 0,
         wilderness: 0,
+        ..Pools::default()
     };
     let wheat = catalogue.id_of("wheat").unwrap();
     state
@@ -200,6 +203,7 @@ fn a_press_finds_out_for_itself_whether_it_is_worth_running() {
         productive_land: 100,
         marine_space: 0,
         wilderness: 0,
+        ..Pools::default()
     };
     state
         .industry

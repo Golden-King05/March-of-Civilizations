@@ -577,10 +577,11 @@ impl GameSession {
     /// What one province offers to build against.
     ///
     /// The endowment sits on the province and nowhere else: a field here draws
-    /// on this province's acreage, a fishery on this province's coast, and a
-    /// hunting post on this province's wild country. Nothing is summed over a
-    /// state, so a province redrawn across a state line, or the far half of a
-    /// state taken by another country, behaves exactly like any other.
+    /// on this province's acreage, a fishery on this province's coast, a
+    /// hunting post on this province's wild country, and a mine on the
+    /// deposits under it. Nothing is summed over a state, so a province
+    /// redrawn across a state line, or the far half of a state taken by
+    /// another country, behaves exactly like any other.
     pub fn pools(&self, province: ProvinceId) -> moc_core::Pools {
         let Some(provinces) = self.world.provinces.as_ref() else {
             return moc_core::Pools::default();
@@ -589,7 +590,16 @@ impl GameSession {
             productive_land: provinces.resources.land(province),
             marine_space: provinces.resources.marine_space(province),
             wilderness: provinces.resources.wilderness(province),
+            ..moc_core::Pools::default()
         }
+        .with_deposits(
+            &self.catalogue,
+            provinces
+                .resources
+                .deposits(province)
+                .iter()
+                .map(|deposit| (deposit.good.as_str(), u32::from(deposit.size))),
+        )
     }
 
     /// The province as one country's plot — the key buildings are kept
@@ -669,10 +679,13 @@ impl GameSession {
         // checking room first means a refusal never costs anything. Sites
         // already under way count against the room, or a player could queue a
         // hundred fields onto ten fields' worth of land.
+        // The ceiling rather than the sustainable level: a hunting post past
+        // what the land bears is a decision the player may take, and a
+        // building that runs on its inputs has no ceiling on the map at all.
         let free = self
             .state
             .industry
-            .free(plot, building, pools)
+            .buildable(plot, building, pools)
             .saturating_sub(self.queued(plot, building));
         if count > free {
             return Err(format!(
@@ -903,6 +916,32 @@ impl GameSession {
             if !allowed {
                 return Err(format!("{} cannot be had here.", entry.name));
             }
+        }
+
+        // A deposit is a fixed quantity, and everything that digs it — surface
+        // mines and shafts alike — draws on the same seam. What is left to
+        // work is its size less what is already working it; without this a
+        // player could build five shafts and set all five to a size-three
+        // coal seam.
+        let mut count = count;
+        if building.draws_on() == moc_core::Resource::Deposit
+            && let Some(provinces) = self.world.provinces.as_ref()
+        {
+            let size: u32 = provinces
+                .resources
+                .deposits(province)
+                .iter()
+                .filter(|deposit| deposit.good == good)
+                .map(|deposit| u32::from(deposit.size))
+                .sum();
+            let left = size.saturating_sub(self.state.industry.worked(plot, product));
+            if left == 0 {
+                return Err(format!(
+                    "All of the {} here is already being worked.",
+                    entry.name.to_lowercase()
+                ));
+            }
+            count = count.min(left);
         }
 
         let moved = self.state.industry.assign(plot, building, product, count);
@@ -1673,6 +1712,7 @@ mod tests {
             productive_land: 10,
             marine_space: 0,
             wilderness: 0,
+            ..moc_core::Pools::default()
         };
         // Straight through the ledger, since the fixture map grants no pools.
         session
@@ -1698,6 +1738,111 @@ mod tests {
         );
     }
 
+    /// Alpha, held by the USA, with the shipped goods catalogue and a province
+    /// that has iron (4), coal (2) and limestone (3) under it.
+    fn mine_fixture() -> GameSession {
+        let mut session = annex_fixture();
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        session.catalogue =
+            Arc::new(moc_core::Catalogue::load(&assets).expect("the shipped catalogue must load"));
+        if let Some(country) = session.state.countries.get_mut(&tag("USA")) {
+            country.treasury = moc_core::Money(1_000_000);
+        }
+        for province in 0..8u32 {
+            if let Some((_, seat)) = session.holding_at(ProvinceId(province)) {
+                session.state.capital_holdings.insert(seat);
+            }
+        }
+
+        // One folder per call: tests run in parallel, and sharing one would let
+        // a test delete the file another is about to read.
+        static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let directory = std::env::temp_dir().join(format!(
+            "moc-mines-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        std::fs::write(
+            directory.join("province_deposits.csv"),
+            "hex,good,size\n010000,iron,4\n010000,coal,2\n010000,limestone,3\n",
+        )
+        .unwrap();
+        let world = Arc::get_mut(&mut session.world).expect("the fixture owns its world");
+        let provinces = world.provinces.as_mut().unwrap();
+        provinces.resources = moc_map::ResourceTable::load(&directory, &provinces.hierarchy);
+        std::fs::remove_dir_all(&directory).ok();
+        session
+    }
+
+    #[test]
+    fn a_mine_can_be_built_up_to_what_the_ground_holds() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        // Iron 4 and coal 2 can both be worked underground: room for six
+        // mineshafts, and the limestone, which only a quarry can reach, adds
+        // none of it.
+        assert_eq!(session.pools(alpha).mineshaft, 6);
+        assert_eq!(session.pools(alpha).quarry, 3);
+        assert_eq!(session.pools(alpha).bore_well, 0);
+
+        session
+            .build(alpha, moc_core::Building::Mineshaft, 6)
+            .expect("six mineshafts fit");
+        let error = session
+            .build(alpha, moc_core::Building::Mineshaft, 1)
+            .unwrap_err();
+        assert!(error.contains("No room"), "got `{error}`");
+
+        // And a building for ground this province does not have is refused.
+        let error = session
+            .build(alpha, moc_core::Building::BoreWell, 1)
+            .unwrap_err();
+        assert!(error.contains("No room"), "got `{error}`");
+    }
+
+    #[test]
+    fn buildings_that_run_on_inputs_can_be_built_anywhere() {
+        // Public Works and the oil press draw on nothing the map has. They were
+        // unbuildable from the panel because "no pool" was read as "no room".
+        let mut session = mine_fixture();
+        let beta = ProvinceId(1);
+        assert!(
+            session
+                .build(beta, moc_core::Building::PublicWorks, 3)
+                .is_ok()
+        );
+        assert!(session.build(beta, moc_core::Building::OilPress, 1).is_ok());
+    }
+
+    #[test]
+    fn a_seam_cannot_be_worked_by_more_buildings_than_its_size() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let plot = session.plot_at(alpha).unwrap();
+        // Six shafts standing idle, as if already finished.
+        session
+            .state
+            .industry
+            .place(plot, moc_core::Building::Mineshaft, 6);
+
+        // Asked to point five at a size-two coal seam, only two are put to it.
+        let message = session
+            .specialise(alpha, moc_core::Building::Mineshaft, "coal", 5)
+            .unwrap();
+        assert!(message.contains("Set 2"), "got `{message}`");
+        let error = session
+            .specialise(alpha, moc_core::Building::Mineshaft, "coal", 1)
+            .unwrap_err();
+        assert!(error.contains("already being worked"), "got `{error}`");
+
+        // The iron is a separate seam of its own, and takes its full four.
+        let message = session
+            .specialise(alpha, moc_core::Building::Mineshaft, "iron", 9)
+            .unwrap();
+        assert!(message.contains("Set 4"), "got `{message}`");
+    }
+
     #[test]
     fn a_treasury_that_cannot_cover_the_price_refuses_the_order() {
         let mut ledger = moc_core::IndustryLedger::default();
@@ -1710,6 +1855,7 @@ mod tests {
             productive_land: 10,
             marine_space: 0,
             wilderness: 0,
+            ..moc_core::Pools::default()
         };
         // The affordability rule itself, independent of any session: exactly
         // enough buys, a penny short does not.
