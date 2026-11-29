@@ -1265,6 +1265,65 @@ fn the_2016_united_states_is_mixed_not_a_patchwork_of_pure_provinces() {
 }
 
 #[test]
+fn the_black_belt_is_an_arc_of_african_american_majorities_across_the_south() {
+    // From the Mississippi Delta through the Alabama Black Prairie and Georgia
+    // to the Carolinas: provinces where African Americans are the majority, set
+    // against the uplands beside them where they are a small minority.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == "african_american")
+            .map_or(0.0, |share| share.share)
+    };
+
+    for name in [
+        "Greenville (Mississippi)",
+        "Montgomery",
+        "Selma",
+        "Albany (Georgia)",
+        "Monroe",
+    ] {
+        assert!(share_in(name) >= 0.5, "{name} is in the Black Belt");
+    }
+    // The belt against the uplands beside it.
+    assert!(share_in("Greenville (Mississippi)") > share_in("Tupelo") * 1.4);
+    assert!(share_in("Montgomery") > share_in("Huntsville") * 2.5);
+    assert!(share_in("Albany (Georgia)") > share_in("Dalton") * 3.0);
+    assert!(
+        share_in("Charleston (South Carolina)") > share_in("Greenville (South Carolina)") * 2.5
+    );
+
+    // And it is an arc rather than a handful of cities.
+    let south = [
+        "usa_alabama",
+        "usa_arkansas",
+        "usa_georgia",
+        "usa_louisiana",
+        "usa_mississippi",
+        "usa_north_carolina",
+        "usa_south_carolina",
+        "usa_virginia",
+    ];
+    let majority = south
+        .iter()
+        .flat_map(|state| provinces_of(&hierarchy, state))
+        .filter(|&id| {
+            table
+                .of(id, 2016)
+                .iter()
+                .any(|share| share.culture == "african_american" && share.share >= 0.5)
+        })
+        .count();
+    assert!(
+        majority >= 10,
+        "only {majority} southern provinces are majority African American"
+    );
+}
+
+#[test]
 fn the_2016_cultures_do_not_leak_into_1836() {
     // Italian, Appalachian, West Coast and Asian American peoples are 2016's;
     // 1836 has its own distribution and must not borrow them.
