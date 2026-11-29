@@ -1,29 +1,24 @@
-//! Generates what each state can farm and how much land it has to farm with.
+//! Generates what each province can farm and how much land it has to farm with.
 //!
 //! Climate is a geographic fact, so it is sampled per *province* — every
-//! province centroid takes the Köppen class of the nearest grid point. Fields
-//! and pastures are built against a *state's* pool of productive land, so the
-//! per-province answers are rolled up into one per-state row here, once, at
-//! generation time. The game then reads a table and runs no climate model at
-//! all.
-//!
-//! Rolling up is a union rather than a vote: a state grows a crop if any of its
-//! provinces can. A state spanning a coast and a mountain range really can farm
-//! both, and taking only the dominant climate would lose whichever half was
-//! smaller.
+//! province centroid takes the Köppen class of the nearest grid point — and
+//! that answer stands for the province. Nothing is rolled up to the state:
+//! the province is the unit the game's economy is built on, and a state is
+//! only a label over its provinces.
 //!
 //! ```text
 //! climate_crops.csv    30 climates × what grows, grazes and runs wild
 //!                                                           (authored)
 //! species_range.csv    species tied to a continent or a country (authored)
 //!         ↓  generate-resources
-//! state_crops.csv      3,782 states × what they can farm and hunt (generated)
+//! province_farming.csv one row per province: what it can farm and hunt
+//!                                                          (generated)
 //! ```
 //!
-//! `state_crops.csv` is meant to be edited. It is the file the game reads, so
-//! correcting one state is a one-line change — and correcting every state that
-//! shares a climate is a one-line change to `climate_crops.csv` followed by a
-//! regeneration.
+//! `province_farming.csv` is meant to be edited. It is the file the game
+//! reads, so correcting one province is a one-line change — and correcting
+//! every province that shares a climate is a one-line change to
+//! `climate_crops.csv` followed by a regeneration.
 //!
 //! ```text
 //! ./tools/fetch-map-data.sh --with-climate
@@ -39,16 +34,6 @@ use moc_map::{Continent, Hierarchy, ProvinceId, ProvinceRaster};
 
 /// Spacing of the Köppen grid, in degrees.
 const GRID_STEP: f64 = 0.5;
-
-/// Share of a state's area a climate must cover before it contributes crops.
-///
-/// The roll-up is a union, because a state spanning a coast and a mountain
-/// range really can farm both halves. Left unbounded, though, one small
-/// province of mild weather hands its whole state that weather's entire crop
-/// list — which is how Alaska ends up growing grapes off a sliver of oceanic
-/// panhandle. A climate has to be a real part of the state, not merely present
-/// in it.
-const CLIMATE_SHARE_THRESHOLD: f64 = 0.10;
 
 /// Square kilometres of wilderness per unit of the hunting pool.
 ///
@@ -161,10 +146,9 @@ fn main() -> Result<()> {
     // the shore animals — and the raster sweep that finds it is the most
     // expensive thing in this tool, so it happens once.
     let coast = coastal_pixels(&hierarchy, &raster);
-    write_state_crops(
-        &map.join("state_crops.csv"),
+    write_province_farming(
+        &map.join("province_farming.csv"),
         &hierarchy,
-        &raster,
         &province_climate,
         &rules,
         &ranges,
@@ -800,12 +784,12 @@ fn classify_provinces(
     climates
 }
 
-/// Writes the per-state table: what each state can farm, and its arable share.
+/// Writes the per-province table: what each province can farm, and its arable
+/// share.
 #[allow(clippy::too_many_arguments)]
-fn write_state_crops(
+fn write_province_farming(
     path: &Path,
     hierarchy: &Hierarchy,
-    raster: &ProvinceRaster,
     province_climate: &[Option<String>],
     rules: &HashMap<String, ClimateRule>,
     ranges: &HashMap<String, SpeciesRange>,
@@ -813,68 +797,42 @@ fn write_state_crops(
     coast: &[u32],
 ) -> Result<()> {
     let mut writer = csv::Writer::from_path(path)?;
-    writer.write_record(["state", "climate", "arable", "crops", "pastures", "game"])?;
+    writer.write_record(["hex", "climate", "arable", "crops", "pastures", "game"])?;
 
     let mut unknown_climates: BTreeSet<String> = BTreeSet::new();
     let (mut with_crops, mut barren) = (0usize, 0usize);
     let mut with_game = 0usize;
 
-    for state in hierarchy.states() {
-        let provinces = hierarchy.provinces_of_state(state.id);
-        let continent = provinces
-            .first()
-            .and_then(|&id| hierarchy.continent_of_province(id));
-        let country = state.country.as_deref();
+    for province in hierarchy.provinces() {
+        // Where a province is decides which species are in range of it. The
+        // country comes from the state it is filed under, which is the one
+        // thing a state is still asked for here.
+        let continent = hierarchy.continent_of_province(province.id);
+        let country = hierarchy
+            .state(province.state)
+            .and_then(|state| state.country.as_deref());
+        let coastal = coast[province.id.index()] > 0;
+        let allowed = |good: &str| match ranges.get(good) {
+            Some(range) => range.allows(continent, country, coastal),
+            None => true,
+        };
 
-        let (mut arable_area, mut total_area) = (0.0f64, 0.0f64);
+        let class = province_climate[province.id.index()].as_deref();
+        let rule = match class {
+            Some(class) => match rules.get(class) {
+                Some(rule) => Some(rule),
+                None => {
+                    unknown_climates.insert(class.to_owned());
+                    None
+                }
+            },
+            None => None,
+        };
+
         let mut crops: BTreeSet<&str> = BTreeSet::new();
         let mut pastures: BTreeSet<&str> = BTreeSet::new();
         let mut game: BTreeSet<&str> = BTreeSet::new();
-        let mut climates: BTreeSet<&str> = BTreeSet::new();
-
-        // First pass: how much of the state each climate actually covers.
-        // Arable share is weighted by area throughout, so a state that is nine
-        // parts desert and one part river valley reads as mostly desert.
-        let mut area_by_climate: HashMap<&str, f64> = HashMap::new();
-        for &province in provinces {
-            let Some(class) = province_climate[province.index()].as_deref() else {
-                continue;
-            };
-            let Some(rule) = rules.get(class) else {
-                unknown_climates.insert(class.to_owned());
-                continue;
-            };
-            let area = province_area(raster, province);
-            total_area += area;
-            arable_area += area * rule.arable;
-            *area_by_climate.entry(class).or_default() += area;
-        }
-
-        // Second pass: only climates covering a real share of the state get to
-        // say what it farms. A state with one climate always qualifies, however
-        // small it is, since that climate is the whole of it.
-        // A state reaches the sea if any one of its provinces does — the same
-        // rule the marine pool uses, and for the same reason.
-        let coastal_state = provinces
-            .iter()
-            .any(|&province| coast[province.index()] > 0);
-        let allowed = |good: &str| match ranges.get(good) {
-            Some(range) => range.allows(continent, country, coastal_state),
-            None => true,
-        };
-        for (class, area) in &area_by_climate {
-            let share = if total_area > 0.0 {
-                area / total_area
-            } else {
-                0.0
-            };
-            if area_by_climate.len() > 1 && share < CLIMATE_SHARE_THRESHOLD {
-                continue;
-            }
-            let Some(rule) = rules.get(*class) else {
-                continue;
-            };
-            climates.insert(class);
+        if let Some(rule) = rule {
             crops.extend(rule.crops.iter().map(String::as_str).filter(|g| allowed(g)));
             pastures.extend(
                 rule.pastures
@@ -891,7 +849,7 @@ fn write_state_crops(
         // in has already passed is the game's question at load time, not this
         // file's: it is why `goods.csv` carries the years and this does not.
         for (key, range) in ranges {
-            if !range.is_endemic() || !range.allows(continent, country, coastal_state) {
+            if !range.is_endemic() || !range.allows(continent, country, coastal) {
                 continue;
             }
             let Some(good) = catalogue.by_key(key) else {
@@ -905,11 +863,6 @@ fn write_state_crops(
             }
         }
 
-        let arable = if total_area > 0.0 {
-            arable_area / total_area
-        } else {
-            0.0
-        };
         if crops.is_empty() && pastures.is_empty() {
             barren += 1;
         } else {
@@ -920,9 +873,9 @@ fn write_state_crops(
         }
 
         writer.write_record([
-            state.key.clone(),
-            climates.into_iter().collect::<Vec<_>>().join(" "),
-            format!("{arable:.3}"),
+            province.color.to_hex(),
+            class.unwrap_or_default().to_owned(),
+            format!("{:.3}", rule.map_or(0.0, |rule| rule.arable)),
             crops.into_iter().collect::<Vec<_>>().join(" "),
             pastures.into_iter().collect::<Vec<_>>().join(" "),
             game.into_iter().collect::<Vec<_>>().join(" "),
@@ -937,7 +890,7 @@ fn write_state_crops(
         );
     }
     log::info!(
-        "wrote {}: {with_crops} states can farm something, {barren} cannot, \
+        "wrote {}: {with_crops} provinces can farm something, {barren} cannot, \
          {with_game} have game worth hunting",
         path.display()
     );

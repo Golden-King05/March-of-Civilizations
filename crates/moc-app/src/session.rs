@@ -393,11 +393,11 @@ impl GameSession {
         let Some(provinces) = self.world.provinces.as_ref() else {
             return IndustrySummary::default();
         };
-        let Some(province) = provinces.hierarchy.province(id) else {
+        if provinces.hierarchy.province(id).is_none() {
             return IndustrySummary::default();
-        };
+        }
 
-        let farming = provinces.resources.farming(province.state);
+        let farming = provinces.resources.farming(id);
         let mut deposits: Vec<(String, u8)> = provinces
             .resources
             .deposits(id)
@@ -875,10 +875,10 @@ impl GameSession {
         if !entry.exists_in(self.state.date.year()) {
             return Err(format!("{} is not in the world any more.", entry.name));
         }
-        let Some((state, holding)) = self.holding_at(province) else {
+        let Some((_, holding)) = self.holding_at(province) else {
             return Err("That province belongs to nobody.".to_owned());
         };
-        // What the ground allows. A field can only grow what the state's
+        // What the ground allows. A field can only grow what this province's
         // climate permits, and a mine only what is actually buried there.
         if let Some(provinces) = self.world.provinces.as_ref() {
             let allowed = match building.draws_on() {
@@ -890,7 +890,7 @@ impl GameSession {
                 moc_core::Resource::Inputs => true,
                 _ => provinces
                     .resources
-                    .farming(state)
+                    .farming(province)
                     .is_some_and(|farming| farming.allows(good)),
             };
             if !allowed {
@@ -927,9 +927,9 @@ impl GameSession {
         building: moc_core::Building,
     ) -> Vec<(String, String)> {
         let year = self.state.date.year();
-        let Some((state, _)) = self.holding_at(province) else {
+        if self.holding_at(province).is_none() {
             return Vec::new();
-        };
+        }
         let provinces = self.world.provinces.as_ref();
         self.catalogue
             .extractable_by(building)
@@ -945,7 +945,7 @@ impl GameSession {
                     moc_core::Resource::Inputs => true,
                     _ => provinces
                         .resources
-                        .farming(state)
+                        .farming(province)
                         .is_some_and(|farming| farming.allows(&good.key)),
                 },
             })

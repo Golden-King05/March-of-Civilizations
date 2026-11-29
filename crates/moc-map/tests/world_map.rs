@@ -1008,3 +1008,39 @@ fn the_unwritten_world_is_visibly_unwritten() {
         assert_eq!(shares[0].culture, moc_map::cultures::FALLBACK);
     }
 }
+
+#[test]
+fn what_grows_is_a_fact_about_the_province_not_its_state() {
+    let hierarchy = hierarchy();
+    let resources = moc_map::ResourceTable::load(&map_directory(), &hierarchy);
+
+    // Every province carries its own row, so nearly the whole map can grow
+    // something: only ice, open water and bare rock should come up empty.
+    let farmable = hierarchy
+        .provinces()
+        .iter()
+        .filter(|province| {
+            resources
+                .farming(province.id)
+                .is_some_and(|farming| !farming.crops.is_empty())
+        })
+        .count();
+    assert!(
+        farmable * 10 > hierarchy.provinces().len() * 6,
+        "only {farmable} of {} provinces can grow anything — the province farming table \
+         is probably not loading",
+        hierarchy.provinces().len()
+    );
+
+    // Indianapolis sits in the corn belt.
+    let indianapolis = hierarchy
+        .provinces()
+        .iter()
+        .find(|province| province.name == "Indianapolis")
+        .expect("Indianapolis is on the map");
+    let farming = resources
+        .farming(indianapolis.id)
+        .expect("Indianapolis has a farming row");
+    assert!(farming.allows("corn"), "Indianapolis should grow corn");
+    assert!(farming.arable > 0.0);
+}

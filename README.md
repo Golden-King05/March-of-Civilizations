@@ -484,7 +484,7 @@ demanding a wool mine.
 
 `generate-resources` refuses to run if a crop, herd or quarry of game appears in
 no climate. A good can be in the catalogue, have a method, carry a range, and
-still be plantable nowhere on Earth, because what a *state* may grow comes from
+still be plantable nowhere on Earth, because what a *province* may grow comes from
 the climate table and nothing else. That failure is invisible — the good simply
 never appears anywhere. Rubber, oil palm, ducks and geese were all in exactly
 that state and nobody would have noticed for months.
@@ -664,20 +664,20 @@ it.
 Thirty Köppen climates are authored by hand in `assets/economy/climate_crops.csv`
 — what grows, what grazes, what runs wild, and what fraction of the ground is
 worth ploughing or worth hunting. `generate-resources` expands that over the map
-into two generated tables the game reads directly:
+into generated tables the game reads directly, one row per province:
 
 ```text
 climate_crops.csv    30 climates x what grows, grazes and runs wild  (authored)
 species_range.csv    species tied to a continent, country or coast   (authored)
         v  generate-resources
-state_crops.csv      3,782 states x what they can farm and hunt      (generated)
-province_resources.csv  30,192 provinces x land, coast and wilderness
+province_farming.csv    every province x what it can farm and hunt      (generated)
+province_resources.csv  every province x land, coast and wilderness       (generated)
 ```
 
 Climate cannot answer everything. It cannot tell the Andes from the Tibetan
 plateau — same class, and they have never shared an animal — so
 `species_range.csv` narrows a species by continent, by country, or by whether
-the state reaches the sea. Llamas are American and yaks are Asian; the dodo was
+the province reaches the sea. Llamas are American and yaks are Asian; the dodo was
 on Mauritius and nowhere else; the great auk bred on North Atlantic rocks and
 not in landlocked Slovenia, which shares its climate with half the coast of
 Europe.
@@ -1006,18 +1006,21 @@ hierarchy this tool covers:
     scale and offset for whatever isn't already aligned.
 - **Details**: name, state key (search-as-you-type suggestions against
   `states.csv` when the key isn't recognised, plus a jump straight to that
-  state's tab once it is), water flag, population for both scenarios, land /
-  coast / marine / wilderness endowment, and a list of named deposits (good
-  key plus size) with autocomplete against `goods.csv`.
+  state's tab once it is), water flag, population for both scenarios, its
+  `province_farming.csv` row — climate code (autocompleted against
+  `climate_crops.csv`, with a one-click **fill crops from defaults** once a
+  recognised climate is set), arable fraction, and space-separated crop /
+  pasture / game lists — land / coast / marine / wilderness endowment, and a
+  list of named deposits (good key plus size) with autocomplete against
+  `goods.csv`.
 
 **States**
 
 Search or create a state, then edit its name, region key (with the same
-suggestion pattern as a province's state key), country tag, and its
-`state_crops.csv` row: climate code (autocompleted against
-`climate_crops.csv`, with a one-click **fill crops from defaults** once a
-recognised climate is set), arable fraction, and space-separated crop /
-pasture / game lists. A scrollable list of the state's member provinces sits
+suggestion pattern as a province's state key) and country tag. That is all a
+state is: a label over its provinces. What grows, what can be fished and what
+lies underground are each a fact about one province, and are edited on the
+Provinces tab. A scrollable list of the state's member provinces sits
 underneath, each one a button back to the Provinces tab with that province
 selected — this is also how a province gets *moved* to a different state:
 edit its `state key` field from either side.
@@ -1030,12 +1033,13 @@ content), and see its member states the same way a state shows its member
 provinces.
 
 **Save All** writes every file above back in place: `provinces.png`,
-`provinces.csv`, `population.csv`, `province_resources.csv`,
-`province_deposits.csv`, `states.csv`, `state_crops.csv`, and `regions.csv`.
+`provinces.csv`, `population.csv`, `province_farming.csv`,
+`province_resources.csv`, `province_deposits.csv`, `states.csv`, and
+`regions.csv`.
 It does not touch `capitals.csv` or the `assets/economy` catalogue
 (`goods.csv`, `climate_crops.csv`) — both are read for validation and
 autocomplete only. Anything pointing at a key this tool doesn't recognise
-yet — a province's state, a state's region or climate, a deposit's good —
+yet — a province's state, a state's region, a province's climate, a deposit's good —
 still saves as typed, with a note that the matching row needs adding
 elsewhere; the same "warn, don't reject" rule the game's own loaders use for
 content that's mid-edit.

@@ -4,29 +4,27 @@
 //! edited afterwards:
 //!
 //! ```text
-//! state_crops.csv        state,climate,arable,crops,pastures,game
+//! province_farming.csv   hex,climate,arable,crops,pastures,game
 //! province_resources.csv hex,land,coast_km,marine,wilderness
 //! province_deposits.csv  hex,good,size
 //! ```
 //!
-//! The split between them is the split the design rests on. Land is a state's
-//! business, because a field is built against a state's pool of acreage.
-//! Marine space and deposits are a *province's*, because whether you can fish
-//! depends on owning a particular coastline and whether you can mine depends
-//! on owning the particular ground the ore is under. A state divided between
-//! two countries therefore divides sensibly, with the inland half getting
-//! farmland and no fishery at all.
+//! All three are keyed on the province, because the province is the unit the
+//! game's economy is built on: what grows, what can be fished and what lies
+//! under the ground are each a fact about one small piece of country. A state
+//! is only a label over them — it decides none of this, which is why a state
+//! divided between two countries, or a province redrawn across a state line,
+//! needs no special handling.
 //!
 //! Nothing here knows who owns anything. This is the map's fixed endowment;
 //! turning it into pools that belong to somebody is [`moc_core::industry`]'s
 //! job, and it needs ownership to do it.
 
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use crate::hierarchy::{Hierarchy, ProvinceId, Rgb, StateId};
+use crate::hierarchy::{Hierarchy, ProvinceId, Rgb};
 
-pub const STATE_CROPS_FILE: &str = "state_crops.csv";
+pub const PROVINCE_FARMING_FILE: &str = "province_farming.csv";
 pub const PROVINCE_RESOURCES_FILE: &str = "province_resources.csv";
 pub const PROVINCE_DEPOSITS_FILE: &str = "province_deposits.csv";
 
@@ -51,12 +49,12 @@ pub struct Deposit {
     pub size: u8,
 }
 
-/// What one state can grow and graze.
+/// What one province can grow and graze.
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct StateFarming {
-    /// Köppen classes covering the state, for display.
+pub struct Farming {
+    /// The province's Köppen class, for display.
     pub climate: String,
-    /// Fraction of the state's land worth farming, 0.0 to 1.0.
+    /// Fraction of the province's land worth farming, 0.0 to 1.0.
     pub arable: f32,
     pub crops: Vec<String>,
     pub pastures: Vec<String>,
@@ -67,7 +65,7 @@ pub struct StateFarming {
     pub game: Vec<String>,
 }
 
-impl StateFarming {
+impl Farming {
     /// Whether a good may be produced here at all.
     pub fn allows(&self, good: &str) -> bool {
         self.crops.iter().any(|crop| crop == good)
@@ -84,10 +82,9 @@ impl StateFarming {
 /// The map's fixed endowment: what can be farmed, fished and dug, and where.
 #[derive(Debug, Clone, Default)]
 pub struct ResourceTable {
-    /// Indexed by [`StateId`].
-    farming: Vec<StateFarming>,
-    /// Farmable land per province, indexed by [`ProvinceId`]. Per province
-    /// rather than per state so that a divided state divides its land too.
+    /// What each province can grow, indexed by [`ProvinceId`].
+    farming: Vec<Farming>,
+    /// Farmable land per province, indexed by [`ProvinceId`].
     land: Vec<u32>,
     /// Fishable water per province, indexed by [`ProvinceId`].
     marine: Vec<u32>,
@@ -107,9 +104,10 @@ impl ResourceTable {
         self.land.get(province.index()).copied().unwrap_or(0)
     }
 
-    /// What a state can grow and graze. Empty for a state the table omits.
-    pub fn farming(&self, state: StateId) -> Option<&StateFarming> {
-        self.farming.get(state.index())
+    /// What a province can grow and graze. Empty for a province the table
+    /// omits.
+    pub fn farming(&self, province: ProvinceId) -> Option<&Farming> {
+        self.farming.get(province.index())
     }
 
     /// A province's marine space, or zero if it is landlocked.
@@ -137,14 +135,14 @@ impl ResourceTable {
     /// with nothing to build rather than no game at all.
     pub fn load(directory: &Path, hierarchy: &Hierarchy) -> Self {
         let mut table = ResourceTable {
-            farming: vec![StateFarming::default(); hierarchy.states().len()],
+            farming: vec![Farming::default(); hierarchy.provinces().len()],
             land: vec![0; hierarchy.provinces().len()],
             marine: vec![0; hierarchy.provinces().len()],
             wilderness: vec![0; hierarchy.provinces().len()],
             deposits: vec![Vec::new(); hierarchy.provinces().len()],
         };
 
-        if let Err(error) = table.read_farming(&directory.join(STATE_CROPS_FILE), hierarchy) {
+        if let Err(error) = table.read_farming(&directory.join(PROVINCE_FARMING_FILE), hierarchy) {
             log::warn!("no farming table: {error}");
         }
         if let Err(error) =
@@ -158,7 +156,7 @@ impl ResourceTable {
         }
 
         log::info!(
-            "resources: {} states can farm, {} land units, {} provinces can fish, \
+            "resources: {} provinces can farm, {} land units, {} provinces can fish, \
              {} wilderness units, {} deposits",
             table.farming.iter().filter(|f| !f.crops.is_empty()).count(),
             table.land.iter().map(|&land| u64::from(land)).sum::<u64>(),
@@ -170,24 +168,18 @@ impl ResourceTable {
     }
 
     fn read_farming(&mut self, path: &Path, hierarchy: &Hierarchy) -> Result<()> {
-        let by_key: HashMap<&str, StateId> = hierarchy
-            .states()
-            .iter()
-            .map(|state| (state.key.as_str(), state.id))
-            .collect();
-
         for record in reader(path)?.records() {
             let record = record.map_err(|source| ResourceError::Csv {
                 path: path.to_owned(),
                 source,
             })?;
-            // A row naming a state the map no longer has is skipped rather
-            // than rejected, for the same reason a province row is: the map is
-            // regenerated from time to time and keys drift.
-            let Some(&state) = by_key.get(field(&record, 0)) else {
+            // A row whose colour no province claims is skipped rather than
+            // rejected: deleting a province from the artwork should not stop
+            // the game starting.
+            let Some(province) = province_of(&record, hierarchy) else {
                 continue;
             };
-            self.farming[state.index()] = StateFarming {
+            self.farming[province.index()] = Farming {
                 climate: field(&record, 1).to_owned(),
                 arable: field(&record, 2).parse().unwrap_or(0.0),
                 crops: split(field(&record, 3)),
@@ -266,8 +258,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_state_allows_both_its_crops_and_its_herds() {
-        let farming = StateFarming {
+    fn a_province_allows_both_its_crops_and_its_herds() {
+        let farming = Farming {
             climate: "Cfa".to_owned(),
             arable: 0.75,
             crops: vec!["corn".to_owned(), "wheat".to_owned()],
@@ -293,7 +285,7 @@ mod tests {
         assert_eq!(table.land(ProvinceId(0)), 0);
         assert_eq!(table.wilderness(ProvinceId(0)), 0);
         assert!(table.deposits(ProvinceId(9999)).is_empty());
-        assert!(table.farming(StateId(0)).is_none());
+        assert!(table.farming(ProvinceId(0)).is_none());
     }
 
     #[test]

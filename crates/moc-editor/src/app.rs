@@ -781,6 +781,85 @@ impl EditorApp {
         });
 
         ui.separator();
+        ui.label(egui::RichText::new("Farming (province_farming.csv)").strong());
+        ui.horizontal(|ui| {
+            ui.label("climate:");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.content.provinces[index].climate)
+                    .desired_width(60.0),
+            );
+        });
+        let climate_key = self.content.provinces[index].climate.clone();
+        if climate_key.is_empty() {
+            ui.colored_label(
+                egui::Color32::GRAY,
+                "no climate set — arable land and crops default to nothing",
+            );
+        } else if self.content.is_known_climate(&climate_key) {
+            ui.colored_label(egui::Color32::from_rgb(90, 190, 110), "✓ known climate");
+            if let Some(climate) = self.content.climate(&climate_key).cloned()
+                && ui
+                    .button(format!("↓ fill crops from {climate_key} defaults"))
+                    .clicked()
+            {
+                let province = &mut self.content.provinces[index];
+                province.arable = climate.arable;
+                province.crops = climate.crops.clone();
+                province.pastures = climate.pastures.clone();
+                province.game = climate.game.clone();
+            }
+        } else {
+            ui.colored_label(
+                egui::Color32::from_rgb(220, 170, 60),
+                "not a recognised Köppen code",
+            );
+            let query = climate_key.to_ascii_lowercase();
+            let suggestions: Vec<(String, String)> = self
+                .content
+                .climates
+                .iter()
+                .filter(|climate| {
+                    climate.key.to_ascii_lowercase().contains(&query)
+                        || climate.name.to_ascii_lowercase().contains(&query)
+                })
+                .take(8)
+                .map(|climate| (climate.key.clone(), climate.name.clone()))
+                .collect();
+            if !suggestions.is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    for (key, name) in suggestions {
+                        if ui.small_button(format!("{key} — {name}")).clicked() {
+                            self.content.provinces[index].climate = key;
+                        }
+                    }
+                });
+            }
+        }
+
+        ui.horizontal(|ui| {
+            ui.label("arable:");
+            ui.add(egui::Slider::new(
+                &mut self.content.provinces[index].arable,
+                0.0..=1.0,
+            ));
+        });
+        ui.add(
+            egui::TextEdit::multiline(&mut self.content.provinces[index].crops)
+                .hint_text("crops (space-separated good keys)")
+                .desired_rows(2),
+        );
+        ui.add(
+            egui::TextEdit::multiline(&mut self.content.provinces[index].pastures)
+                .hint_text("pastures")
+                .desired_rows(1),
+        );
+        ui.add(
+            egui::TextEdit::multiline(&mut self.content.provinces[index].game)
+                .hint_text("game")
+                .desired_rows(1),
+        );
+
+        ui.separator();
         ui.label(egui::RichText::new("Deposits").strong());
         let mut remove_deposit = None;
         for (deposit_index, deposit) in self.content.provinces[index].deposits.iter().enumerate() {
@@ -975,85 +1054,6 @@ impl EditorApp {
         {
             ui.label(format!("capital: {capital}"));
         }
-
-        ui.separator();
-        ui.label(egui::RichText::new("Crops (state_crops.csv)").strong());
-        ui.horizontal(|ui| {
-            ui.label("climate:");
-            ui.add(
-                egui::TextEdit::singleline(&mut self.content.states[index].climate)
-                    .desired_width(60.0),
-            );
-        });
-        let climate_key = self.content.states[index].climate.clone();
-        if climate_key.is_empty() {
-            ui.colored_label(
-                egui::Color32::GRAY,
-                "no climate set — arable land and crops default to nothing",
-            );
-        } else if self.content.is_known_climate(&climate_key) {
-            ui.colored_label(egui::Color32::from_rgb(90, 190, 110), "✓ known climate");
-            if let Some(climate) = self.content.climate(&climate_key).cloned()
-                && ui
-                    .button(format!("↓ fill crops from {climate_key} defaults"))
-                    .clicked()
-            {
-                let state = &mut self.content.states[index];
-                state.arable = climate.arable;
-                state.crops = climate.crops.clone();
-                state.pastures = climate.pastures.clone();
-                state.game = climate.game.clone();
-            }
-        } else {
-            ui.colored_label(
-                egui::Color32::from_rgb(220, 170, 60),
-                "not a recognised Köppen code",
-            );
-            let query = climate_key.to_ascii_lowercase();
-            let suggestions: Vec<(String, String)> = self
-                .content
-                .climates
-                .iter()
-                .filter(|climate| {
-                    climate.key.to_ascii_lowercase().contains(&query)
-                        || climate.name.to_ascii_lowercase().contains(&query)
-                })
-                .take(8)
-                .map(|climate| (climate.key.clone(), climate.name.clone()))
-                .collect();
-            if !suggestions.is_empty() {
-                ui.horizontal_wrapped(|ui| {
-                    for (key, name) in suggestions {
-                        if ui.small_button(format!("{key} — {name}")).clicked() {
-                            self.content.states[index].climate = key;
-                        }
-                    }
-                });
-            }
-        }
-
-        ui.horizontal(|ui| {
-            ui.label("arable:");
-            ui.add(egui::Slider::new(
-                &mut self.content.states[index].arable,
-                0.0..=1.0,
-            ));
-        });
-        ui.add(
-            egui::TextEdit::multiline(&mut self.content.states[index].crops)
-                .hint_text("crops (space-separated good keys)")
-                .desired_rows(2),
-        );
-        ui.add(
-            egui::TextEdit::multiline(&mut self.content.states[index].pastures)
-                .hint_text("pastures")
-                .desired_rows(1),
-        );
-        ui.add(
-            egui::TextEdit::multiline(&mut self.content.states[index].game)
-                .hint_text("game")
-                .desired_rows(1),
-        );
 
         ui.separator();
         ui.label(egui::RichText::new("Member provinces").strong());

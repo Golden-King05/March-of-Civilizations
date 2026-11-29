@@ -32,7 +32,7 @@ pub use hierarchy::{
 pub use names::{HistoricalNames, NamesError};
 pub use overlay::{OverlaySegment, OverlayVertex, ProvinceOverlay};
 pub use population::{PopulationError, PopulationTable, Totals};
-pub use resources::{Deposit, ResourceError, ResourceTable, StateFarming};
+pub use resources::{Deposit, Farming, ResourceError, ResourceTable};
 pub use trace::{ProvinceOutline, TraceOptions, trace};
 
 /// Where the map lives inside the assets directory.

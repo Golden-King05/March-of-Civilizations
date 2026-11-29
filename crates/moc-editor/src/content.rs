@@ -8,15 +8,15 @@
 //! them back in the same shape it found them.
 //!
 //! Three tiers, matching the game's own administrative hierarchy:
-//!   province — `provinces.csv`, `population.csv`, `province_resources.csv`,
-//!              `province_deposits.csv` — identity, people, land/coast/marine
-//!              endowment, and named mineral deposits.
-//!   state    — `states.csv`, `state_crops.csv` — identity plus what grows
-//!              and grazes there. Land is a state's business and marine space
-//!              is a province's, the same split `moc_map::resources` draws
-//!              and for the same reason: a state divided between two
-//!              countries divides its farmland with it, but a coastline
-//!              belongs wholly to whichever piece touches the sea.
+//!   province — `provinces.csv`, `population.csv`, `province_farming.csv`,
+//!              `province_resources.csv`, `province_deposits.csv` — identity,
+//!              people, climate and what grows there, land/coast/marine
+//!              endowment, and named mineral deposits. The province is the
+//!              unit the game's economy is built on, so everything the game
+//!              computes from the map lives here.
+//!   state    — `states.csv` — a name, a region and a country tag. A state is
+//!              a label over its provinces and decides none of what they can
+//!              grow, fish or dig.
 //!   region   — `regions.csv` — just a name and which continent it belongs
 //!              to. Nothing above this: continents are a fixed eleven, not
 //!              editable content.
@@ -35,7 +35,7 @@ pub const POPULATION_FILE: &str = "population.csv";
 pub const CAPITALS_FILE: &str = "capitals.csv";
 pub const PROVINCE_RESOURCES_FILE: &str = "province_resources.csv";
 pub const PROVINCE_DEPOSITS_FILE: &str = "province_deposits.csv";
-pub const STATE_CROPS_FILE: &str = "state_crops.csv";
+pub const PROVINCE_FARMING_FILE: &str = "province_farming.csv";
 pub const PROVINCE_IMAGE: &str = "provinces.png";
 pub const CLIMATE_CROPS_FILE: &str = "climate_crops.csv";
 pub const GOODS_FILE: &str = "goods.csv";
@@ -65,6 +65,13 @@ pub struct Province {
     pub marine: u32,
     pub wilderness: u32,
     pub deposits: Vec<Deposit>,
+    /// A Köppen-Geiger code, or blank if this province has no farming row yet.
+    pub climate: String,
+    pub arable: f32,
+    /// Space-separated good keys, same shape as `climate_crops.csv`.
+    pub crops: String,
+    pub pastures: String,
+    pub game: String,
 }
 
 impl Province {
@@ -81,24 +88,22 @@ impl Province {
             marine: 0,
             wilderness: 0,
             deposits: Vec::new(),
+            climate: String::new(),
+            arable: 0.0,
+            crops: String::new(),
+            pastures: String::new(),
+            game: String::new(),
         }
     }
 }
 
-/// One state: its identity, and what grows and grazes there.
+/// One state: a label over its provinces, with a region and a country tag.
 #[derive(Debug, Clone)]
 pub struct StateInfo {
     pub key: String,
     pub name: String,
     pub region: String,
     pub country: String,
-    /// A Köppen-Geiger code, or blank if this state has no crops row yet.
-    pub climate: String,
-    pub arable: f32,
-    /// Space-separated good keys, same shape as `climate_crops.csv`.
-    pub crops: String,
-    pub pastures: String,
-    pub game: String,
 }
 
 impl StateInfo {
@@ -108,11 +113,6 @@ impl StateInfo {
             name: String::new(),
             region: String::new(),
             country: String::new(),
-            climate: String::new(),
-            arable: 0.0,
-            crops: String::new(),
-            pastures: String::new(),
-            game: String::new(),
         }
     }
 }
@@ -277,18 +277,18 @@ impl Content {
             }
         }
 
-        if let Ok(mut reader) = open_csv(&map_dir.join(STATE_CROPS_FILE)) {
+        if let Ok(mut reader) = open_csv(&map_dir.join(PROVINCE_FARMING_FILE)) {
             for record in reader.records().flatten() {
-                let key = record.get(0).unwrap_or_default().trim();
-                let Some(&index) = content.state_index.get(key) else {
+                let hex = normalise_hex(record.get(0).unwrap_or_default());
+                let Some(&index) = content.by_hex.get(&hex) else {
                     continue;
                 };
-                let state = &mut content.states[index];
-                state.climate = record.get(1).unwrap_or_default().trim().to_owned();
-                state.arable = parse_or_default(record.get(2).unwrap_or_default());
-                state.crops = record.get(3).unwrap_or_default().trim().to_owned();
-                state.pastures = record.get(4).unwrap_or_default().trim().to_owned();
-                state.game = record.get(5).unwrap_or_default().trim().to_owned();
+                let province = &mut content.provinces[index];
+                province.climate = record.get(1).unwrap_or_default().trim().to_owned();
+                province.arable = parse_or_default(record.get(2).unwrap_or_default());
+                province.crops = record.get(3).unwrap_or_default().trim().to_owned();
+                province.pastures = record.get(4).unwrap_or_default().trim().to_owned();
+                province.game = record.get(5).unwrap_or_default().trim().to_owned();
             }
         }
 
@@ -368,10 +368,9 @@ impl Content {
     /// province or state in insertion order — newly created rows landed at
     /// the end of the relevant list, so they land at the end of the file too.
     ///
-    /// `states.csv`, `regions.csv`, `capitals.csv` and the `assets/economy`
-    /// reference files are untouched by this tool except `states.csv` and
-    /// `regions.csv`, which this *does* write — the state/region editors are
-    /// this tool's job, unlike capitals and the fixed economy catalogue.
+    /// `capitals.csv` and the `assets/economy` reference files are never
+    /// written by this tool — unlike `states.csv` and `regions.csv`, which
+    /// this *does* write, since the state and region editors are its job.
     pub fn save(&self, map_dir: &Path) -> anyhow::Result<()> {
         let mut provinces_writer = csv::Writer::from_path(map_dir.join(PROVINCES_FILE))?;
         provinces_writer.write_record(["hex", "name", "state", "water"])?;
@@ -381,6 +380,8 @@ impl Content {
         resources_writer.write_record(["hex", "land", "coast_km", "marine", "wilderness"])?;
         let mut deposits_writer = csv::Writer::from_path(map_dir.join(PROVINCE_DEPOSITS_FILE))?;
         deposits_writer.write_record(["hex", "good", "size"])?;
+        let mut farming_writer = csv::Writer::from_path(map_dir.join(PROVINCE_FARMING_FILE))?;
+        farming_writer.write_record(["hex", "climate", "arable", "crops", "pastures", "game"])?;
 
         for province in &self.provinces {
             provinces_writer.write_record([
@@ -401,6 +402,14 @@ impl Content {
                 &province.marine.to_string(),
                 &province.wilderness.to_string(),
             ])?;
+            farming_writer.write_record([
+                province.hex.as_str(),
+                province.climate.as_str(),
+                &province.arable.to_string(),
+                province.crops.as_str(),
+                province.pastures.as_str(),
+                province.game.as_str(),
+            ])?;
             for deposit in &province.deposits {
                 deposits_writer.write_record([
                     province.hex.as_str(),
@@ -413,11 +422,10 @@ impl Content {
         population_writer.flush()?;
         resources_writer.flush()?;
         deposits_writer.flush()?;
+        farming_writer.flush()?;
 
         let mut states_writer = csv::Writer::from_path(map_dir.join(STATES_FILE))?;
         states_writer.write_record(["key", "name", "region", "country"])?;
-        let mut crops_writer = csv::Writer::from_path(map_dir.join(STATE_CROPS_FILE))?;
-        crops_writer.write_record(["state", "climate", "arable", "crops", "pastures", "game"])?;
         for state in &self.states {
             states_writer.write_record([
                 state.key.as_str(),
@@ -425,17 +433,8 @@ impl Content {
                 state.region.as_str(),
                 state.country.as_str(),
             ])?;
-            crops_writer.write_record([
-                state.key.as_str(),
-                state.climate.as_str(),
-                &state.arable.to_string(),
-                state.crops.as_str(),
-                state.pastures.as_str(),
-                state.game.as_str(),
-            ])?;
         }
         states_writer.flush()?;
-        crops_writer.flush()?;
 
         let mut regions_writer = csv::Writer::from_path(map_dir.join(REGIONS_FILE))?;
         regions_writer.write_record(["key", "name", "continent"])?;
