@@ -1324,6 +1324,128 @@ fn the_black_belt_is_an_arc_of_african_american_majorities_across_the_south() {
 }
 
 #[test]
+fn every_2016_american_culture_turns_up_well_outside_its_home() {
+    // No culture should sit in one block of the map. Counting the states where a
+    // culture has at least 5% of some province: the migrating, retiring and
+    // diaspora cultures all reach far beyond where their map says they live.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+
+    let states_reached = |culture: &str, at_least: f32| {
+        let mut states = std::collections::BTreeSet::new();
+        for province in hierarchy.provinces() {
+            let has = table
+                .of(province.id, 2016)
+                .iter()
+                .any(|share| share.culture == culture && share.share >= at_least);
+            if has && let Some(state) = hierarchy.state(province.state) {
+                if state.key.starts_with("usa_") {
+                    states.insert(state.key.clone());
+                }
+            }
+        }
+        states.len()
+    };
+
+    for (culture, at_least, states) in [
+        ("yankee", 0.05, 40),
+        ("midwesterner", 0.05, 33),
+        ("dixie", 0.05, 30),
+        ("appalachian", 0.05, 20),
+        ("african_american", 0.05, 38),
+        ("italian_american", 0.05, 22),
+        ("west_coaster", 0.05, 17),
+        ("asian_american", 0.05, 12),
+        ("chinese_american", 0.03, 9),
+        ("korean_american", 0.03, 8),
+        ("cajun", 0.05, 4),
+    ] {
+        let reached = states_reached(culture, at_least);
+        assert!(
+            reached >= states,
+            "`{culture}` reaches only {reached} states at {:.0}% (wanted {states})",
+            at_least * 100.0
+        );
+    }
+}
+
+#[test]
+fn the_2016_enclaves_are_where_they_actually_are() {
+    // Communities outside their natural range, each pinned to the place that
+    // carries it: the real-world pockets this was written from.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+
+    for (name, culture, at_least) in [
+        // Italian America beyond New York: the mill towns, the Sicilian ports,
+        // the mining and farming pockets of the West, and Florida.
+        ("Utica", "italian_american", 0.25),
+        ("Providence", "italian_american", 0.3),
+        ("Pittsburgh", "italian_american", 0.15),
+        ("Kansas City (Missouri)", "italian_american", 0.05),
+        ("Tampa", "italian_american", 0.08),
+        ("Trinidad (Colorado)", "italian_american", 0.1),
+        ("Price", "italian_american", 0.1),
+        ("Monterey", "italian_american", 0.1),
+        ("New Orleans", "italian_american", 0.06),
+        ("Las Vegas (Nevada)", "italian_american", 0.05),
+        ("West Palm Beach", "italian_american", 0.1),
+        // Germans in Texas, retirees in the Sun Belt.
+        ("San Marcos (Texas)", "midwesterner", 0.2),
+        ("Sarasota", "midwesterner", 0.18),
+        ("Lake Havasu City", "midwesterner", 0.2),
+        // Yankees: retirees, the Mormon corridor, the old Yankee Upper Peninsula.
+        ("Sarasota", "yankee", 0.2),
+        ("Safford", "yankee", 0.3),
+        ("Powell", "yankee", 0.3),
+        ("Petoskey", "yankee", 0.4),
+        ("Flagstaff", "yankee", 0.1),
+        // Okies, and the Hillbilly Highway north.
+        ("Bakersfield", "dixie", 0.15),
+        ("Bakersfield", "appalachian", 0.15),
+        ("Klamath Falls", "dixie", 0.12),
+        ("Kokomo", "appalachian", 0.15),
+        ("Dayton", "appalachian", 0.15),
+        ("Hobbs", "dixie", 0.5),
+        // African Americans outside the South.
+        ("Benton Harbor", "african_american", 0.25),
+        ("Lancaster", "african_american", 0.12),
+        ("Kansas City (Kansas)", "african_american", 0.2),
+        ("Gary", "african_american", 0.4),
+        ("Omaha", "african_american", 0.12),
+        ("Tulsa", "african_american", 0.12),
+        // Asian America beyond the coasts.
+        ("Honolulu", "asian_american", 0.45),
+        ("Yuba City", "asian_american", 0.12),
+        ("Wausau", "asian_american", 0.05),
+        ("Greenville (Mississippi)", "chinese_american", 0.015),
+        // French Louisiana in Texas and on the Gulf.
+        ("Beaumont", "cajun", 0.2),
+        ("Houston", "cajun", 0.06),
+        ("Galveston", "cajun", 0.08),
+        ("Gulfport", "cajun", 0.1),
+        // Californians in the mountains and in Texas.
+        ("Austin", "west_coaster", 0.2),
+        ("Missoula", "west_coaster", 0.35),
+        ("Boise", "west_coaster", 0.4),
+    ] {
+        assert!(
+            share_in(name, culture) >= at_least,
+            "{name} should be at least {:.1}% {culture}, is {:.1}%",
+            at_least * 100.0,
+            share_in(name, culture) * 100.0
+        );
+    }
+}
+
+#[test]
 fn the_2016_cultures_do_not_leak_into_1836() {
     // Italian, Appalachian, West Coast and Asian American peoples are 2016's;
     // 1836 has its own distribution and must not borrow them.

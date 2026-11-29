@@ -86,8 +86,47 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     cannot wear it away, and the uplands beside it (Tupelo, Huntsville,
     Dalton, Greenville SC) stay low.
 
+  - Enclaves, researched. A survey of where each people turns up well outside
+    its home (see `placement_enclaves_2016.txt`, which is the readable source
+    for the data) added about 500 place and map-zone rules. Examples:
+      Italian Americans  Utica, Providence, Johnstown, Youngstown, the Hill in
+                         St. Louis, Kansas City, Tampa (Ybor), New Orleans,
+                         Galveston, Pueblo and Trinidad, Butte, the Iron Range,
+                         Price UT, North Beach and Monterey, Florida retirees.
+      Midwesterners      the Texas Hill Country and German-Czech belt,
+                         Lancaster/Berks/Lehigh PA Dutch, Holmes County OH,
+                         the Shenandoah Valley, Sun Belt retirees (Sarasota,
+                         Fort Myers, Lake Havasu City, Prescott, Yuma).
+      Yankees            Florida retirees and The Villages, the LDS corridor
+                         beyond Utah (Star Valley, Big Horn Basin, Gila Valley,
+                         Little Colorado), Hawaii's missionary descendants,
+                         college and resort towns, the Western Reserve.
+      Southerners and    the Okies of Kern and Tulare and the Klamath Basin,
+      Appalachians       Little Texas around Hobbs and Clovis, Little Dixie
+                         round Columbia MO, oil-patch Williston, military
+                         towns; and the Hillbilly Highway: Detroit, Dayton,
+                         Cincinnati, Muncie, Kokomo, Akron, Baltimore, Chicago.
+      African Americans  every Great Migration city, Benton Harbor, Gary, East
+                         St. Louis, Kansas City KS, Antelope Valley, the all-
+                         Black towns of Oklahoma and Nicodemus, military towns.
+      Asian Americans    Honolulu and the other islands, Yuba City (Punjabi),
+                         Stockton/Modesto (Filipino), Fresno and Wausau and
+                         Minneapolis (Hmong), Ann Arbor, Virginia Beach, and a
+                         trace of Chinese Americans in the Mississippi Delta.
+      Cajuns             the Golden Triangle (Beaumont, Port Arthur, Orange),
+                         Houston and Galveston, the Mississippi and Alabama
+                         Gulf coast.
+      West Coasters      Californians in the mountains: Boise, Coeur d'Alene,
+                         Bozeman, Missoula, Kalispell, the Colorado ski towns,
+                         Moab; and in Austin, Dallas and Atlanta.
+    Enclave floors are exact, apply after the mixing, and also leak 60% of
+    their size into neighbouring provinces so none of them reads as an
+    isolated dot.
+
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).
+  Every American culture reaches at least 4 states (Cajun) and most reach
+  20 to 45 states at 5% or more in some province.
 
 THE ASIAN CULTURES
 

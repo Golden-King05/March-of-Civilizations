@@ -1,0 +1,568 @@
+# kind: "state/Place: CULTURE share ..."  or  "zone: CULTURE lon lat radius share label"
+# CULTURE codes: Y yankee, M midwesterner, D dixie(southerner), A appalachian, AA african_american,
+# IA italian_american, W west_coaster, AS asian_american, KA korean_american, CH chinese_american, CJ cajun
+
+# ---------------- Italian American: the Northeast mill and port cities, and the long tail west and south
+new_york/Utica: IA .30
+new_york/Syracuse: IA .22
+new_york/Rochester: IA .18
+new_york/Buffalo: IA .18
+new_york/Albany: IA .18
+new_york/Binghamton: IA .16
+new_york/Jamestown: IA .24
+new_york/Poughkeepsie: IA .26
+new_york/Watertown: IA .10
+new_york/Plattsburgh: IA .08
+new_york/Yonkers: IA .30
+new_york/Stony Point: IA .30
+new_jersey/Trenton: IA .32 KA .04 CH .03
+connecticut/Bridgeport: IA .26
+rhode_island/Providence: IA .34
+massachusetts/Boston: IA .18
+new_hampshire/Manchester: IA .10
+vermont/Montpelier: IA .16
+vermont/Burlington: IA .06
+maine/Portland: IA .07
+pennsylvania/Philadelphia: IA .22
+pennsylvania/Pittsburgh: IA .20
+pennsylvania/Johnstown: IA .15
+pennsylvania/Erie: IA .15
+pennsylvania/Beaver Falls: IA .16
+pennsylvania/Wilkes-Barre: IA .30
+pennsylvania/Harrisburg: IA .08
+maryland/Washington; D.C.: IA .12
+delaware/Wilmington: IA .12
+virginia/Alexandria: IA .05
+virginia/Virginia Beach: IA .04
+ohio/Cleveland: IA .16
+ohio/Youngstown: IA .22
+ohio/Akron: IA .16
+ohio/Toledo: IA .08
+ohio/Columbus: IA .06
+ohio/Cincinnati: IA .05
+ohio/Mansfield: IA .05
+illinois/Chicago: IA .13
+illinois/Elgin: IA .10
+illinois/Joliet: IA .11
+illinois/Peoria: IA .06
+indiana/Gary: IA .10
+indiana/South Bend: IA .08
+wisconsin/Milwaukee: IA .08
+wisconsin/Madison: IA .03
+michigan/Detroit: IA .05
+michigan/Flint: IA .05
+michigan/Hancock: IA .08
+michigan/Iron Mountain: IA .10
+michigan/Ironwood: IA .12
+michigan/Marquette: IA .07
+minnesota/Duluth: IA .06
+missouri/St. Louis: IA .09
+missouri/Kansas City: IA .07
+kansas/Kansas City: IA .08
+colorado/Trinidad: IA .13
+colorado/Denver: IA .05
+wyoming/Green River: IA .06
+utah/Price: IA .12
+utah/Salt Lake City: IA .04
+washington/Seattle: IA .04
+washington/Tacoma: IA .04
+oregon/Portland: IA .03
+california/San Francisco: IA .08
+california/Santa Rosa: IA .11
+california/Sacramento: IA .06
+california/Monterey: IA .13
+california/Salinas: IA .08
+california/Santa Maria: IA .05
+california/Modesto: IA .05
+california/Fresno: IA .05
+california/San Jose: IA .06
+california/Los Angeles: IA .04
+california/Ukiah: IA .04
+nevada/Las Vegas: IA .07
+arizona/Phoenix: IA .04
+arizona/Tucson: IA .03
+arizona/Prescott: IA .04
+florida/Tampa: IA .10
+florida/Miami: IA .09
+florida/Miami Beach: IA .12
+florida/West Palm Beach: IA .13
+florida/Ft. Myers: IA .08
+florida/Sarasota: IA .10
+florida/Naples: IA .10
+florida/St. Petersburg: IA .08
+florida/Orlando: IA .06
+florida/Melbourne: IA .06
+florida/Daytona Beach: IA .06
+florida/Jacksonville: IA .04
+louisiana/New Orleans: IA .08
+louisiana/Baton Rouge: IA .03
+louisiana/Slidell: IA .04
+alabama/Birmingham: IA .03
+texas/Houston: IA .04
+texas/Galveston: IA .07
+texas/Dallas: IA .03
+texas/Austin: IA .03
+georgia/Atlanta: IA .03
+north_carolina/Raleigh: IA .03
+north_carolina/Charlotte: IA .03
+hawaii/Honolulu: IA .02
+zone: IA -104.6 38.25 .5 .15 Pueblo's Sicilians
+zone: IA -112.5 46.0 .5 .12 Butte
+zone: IA -92.5 47.5 .6 .08 Iron Range
+
+# ---------------- Yankee: retirees, Mormons beyond Utah, college towns, missionaries, the Western Reserve
+florida/Sarasota: Y .25
+florida/Naples: Y .22
+florida/Ft. Myers: Y .18
+florida/West Palm Beach: Y .25
+florida/Miami Beach: Y .20
+florida/Melbourne: Y .15
+florida/Daytona Beach: Y .10
+florida/St. Petersburg: Y .15
+florida/Tampa: Y .15
+florida/Key West: Y .12
+florida/Orlando: Y .15
+zone: Y -82.0 28.9 .5 .22 The Villages
+arizona/Phoenix: Y .12
+arizona/Tucson: Y .10
+arizona/Prescott: Y .15
+arizona/Lake Havasu City: Y .08
+arizona/Flagstaff: Y .15
+arizona/Safford: Y .35
+arizona/Winslow: Y .25
+zone: Y -109.7 32.8 .6 .35 Gila Valley LDS
+zone: Y -110.0 34.6 .8 .30 Little Colorado LDS
+zone: Y -108.6 44.7 .7 .35 Big Horn Basin LDS
+zone: Y -110.9 42.8 .5 .55 Star Valley LDS
+wyoming/Green River: Y .40
+wyoming/Powell: Y .35
+wyoming/Cody: Y .20
+wyoming/Lander: Y .10
+nevada/Las Vegas: Y .10
+nevada/Reno: Y .10
+nevada/Ely: Y .25
+new_mexico/Farmington: Y .20
+colorado/Grand Junction: Y .15
+colorado/Montrose: Y .10
+colorado/Craig: Y .10
+colorado/Durango: Y .08
+colorado/Boulder: Y .20
+colorado/Denver: Y .13
+colorado/Glenwood Springs: Y .15
+montana/Bozeman: Y .15
+montana/Missoula: Y .12
+montana/Dillon: Y .12
+montana/Kalispell: Y .08
+idaho/Coeur d'Alene: Y .12
+washington/Kennewick: Y .12
+washington/Wenatchee: Y .08
+washington/Bellingham: Y .14
+washington/Walla Walla: Y .14
+washington/Spokane: Y .10
+oregon/Portland: Y .10
+oregon/Bend: Y .10
+hawaii/Honolulu: Y .05
+hawaii/Lihue: Y .10
+hawaii/Wailuku: Y .08
+california/San Francisco: Y .10
+california/San Diego: Y .07
+california/Monterey: Y .08
+new_mexico/Los Alamos: Y .22
+new_mexico/Santa Fe: Y .22
+north_carolina/Raleigh: Y .17
+north_carolina/Charlotte: Y .18
+north_carolina/Asheville: Y .15
+north_carolina/Wilmington: Y .12
+north_carolina/Kitty Hawk: Y .15
+south_carolina/Charleston: Y .12
+south_carolina/Beaufort: Y .12
+georgia/Atlanta: Y .12
+georgia/Savannah: Y .08
+virginia/Alexandria: Y .30
+virginia/Virginia Beach: Y .17
+texas/Austin: Y .08
+texas/Houston: Y .07
+michigan/Traverse City: Y .45
+michigan/Petoskey: Y .50
+michigan/Marquette: Y .50
+wisconsin/Madison: Y .15
+wisconsin/Eau Claire: Y .10
+minnesota/Minneapolis: Y .15
+minnesota/Duluth: Y .15
+illinois/Galesburg: Y .20
+kansas/Topeka: Y .15
+kansas/Manhattan: Y .12
+zone: Y -81.2 41.35 1.0 .55 Western Reserve
+
+# ---------------- Midwesterner: Germans and Czechs in Texas, Pennsylvania Dutch, retirees, Volga Germans
+zone: M -98.9 30.1 .8 .45 Texas Hill Country Germans
+zone: M -96.9 29.7 .8 .22 Texas German-Czech belt
+zone: M -76.3 40.05 .5 .70 Lancaster County
+zone: M -75.9 40.4 .45 .62 Berks County
+zone: M -75.45 40.6 .4 .55 Lehigh Valley
+zone: M -81.9 40.6 .4 .65 Holmes County
+zone: M -78.8 38.5 .7 .25 Shenandoah Valley
+zone: M -80.2 36.0 .7 .15 North Carolina Piedmont Germans
+texas/San Antonio: M .18
+texas/Austin: M .10
+texas/San Marcos: M .25
+texas/Victoria: M .20
+texas/Bryan: M .15
+texas/Waco: M .06
+virginia/Harrisonburg: M .28
+virginia/Winchester: M .22
+maryland/Washington; D.C.: M .06
+florida/Sarasota: M .20
+florida/Naples: M .15
+florida/Ft. Myers: M .22
+florida/Tampa: M .10
+florida/St. Petersburg: M .12
+florida/Orlando: M .08
+florida/Daytona Beach: M .12
+florida/Melbourne: M .12
+florida/Panama City: M .12
+florida/Pensacola: M .06
+florida/Gainesville: M .06
+zone: M -82.0 28.9 .5 .22 The Villages
+arizona/Phoenix: M .18
+arizona/Mesa: M .15
+arizona/Tucson: M .18
+arizona/Prescott: M .20
+arizona/Lake Havasu City: M .25
+arizona/Yuma: M .20
+arizona/Kingman: M .15
+arizona/Casa Grande: M .18
+oregon/Salem: M .20
+oregon/Portland: M .12
+oregon/Eugene: M .10
+washington/Walla Walla: M .20
+washington/Kennewick: M .15
+washington/Yakima: M .15
+washington/Wenatchee: M .15
+california/Fresno: M .12
+california/Modesto: M .10
+colorado/Fort Collins: M .35
+colorado/Boulder: M .30
+colorado/Grand Junction: M .25
+colorado/Colorado Springs: M .30
+maryland/Washington; D.C.: M .06
+north_carolina/Greensboro: M .15
+north_carolina/Hickory: M .15
+
+# ---------------- Southerner: Okies, Texans in the oil patch, Little Dixie, military towns
+zone: D -119.0 35.4 .8 .22 Kern and Tulare Okies
+zone: A -119.0 35.4 .8 .22 Kern and Tulare Okies
+zone: D -121.8 42.2 .5 .15 Klamath Basin Okies
+zone: A -121.8 42.2 .5 .10 Klamath Basin Okies
+california/Bakersfield: D .20 A .20
+california/Fresno: D .12 A .12
+california/Modesto: D .12 A .10
+california/Lancaster: D .12 A .08
+california/Barstow: D .12 A .08
+california/Sacramento: D .08 A .06
+california/Yuba City: D .08 A .06
+california/Redding: D .12 A .08
+california/Santa Maria: D .10 A .08
+california/San Bernardino: D .08 A .05
+california/Oceanside: D .06
+california/El Centro: D .06
+california/Palm Springs: D .05
+california/Salinas: D .05
+california/Eureka: D .05
+arizona/Casa Grande: D .12 A .10
+arizona/Phoenix: D .10 A .05
+arizona/Yuma: D .08
+arizona/Safford: D .12
+arizona/Kingman: D .12 A .08
+oregon/Medford: D .10 A .05
+oregon/Klamath Falls: D .15 A .10
+oregon/Coos Bay: D .06
+oregon/Eugene: D .05 A .05
+washington/Aberdeen: D .06 A .06
+washington/Yakima: D .05 A .04
+washington/Spokane: D .05 A .04
+washington/Tacoma: D .05
+washington/Kennewick: D .06
+idaho/Caldwell: D .08 A .08
+idaho/Coeur d'Alene: A .05
+idaho/Wallace: A .04
+idaho/Boise: A .04
+nevada/Las Vegas: D .07
+nevada/Reno: D .05
+colorado/Lamar: D .12 A .08
+colorado/Colorado Springs: D .15
+colorado/Denver: D .05 A .03
+new_mexico/Alamogordo: D .20
+new_mexico/Hobbs: D .60
+new_mexico/Clovis: D .60
+new_mexico/Raton: D .08
+kansas/Coffeyville: D .30
+kansas/Manhattan: D .12
+missouri/Columbia: D .30
+missouri/Kirksville: D .08
+missouri/Kansas City: D .20
+indiana/New Albany: D .25 A .20
+indiana/Indianapolis: D .05 A .08
+north_dakota/Williston: D .10 A .04 CJ .03
+north_dakota/Dickinson: D .05
+texas/Odessa: CJ .03
+alaska/Prudhoe Bay: D .10 CJ .05
+alaska/Fairbanks: D .08 AA .07
+new_york/Watertown: D .08 A .04
+virginia/Hampton: D .35 AA .30
+wyoming/Cheyenne: D .06 AA .05
+montana/Great Falls: D .04 AA .04
+south_dakota/Rapid City: D .05 AA .04
+north_dakota/Minot: D .05 AA .04
+illinois/Chicago: D .05 A .04
+michigan/Detroit: D .05 A .09
+ohio/Cleveland: D .03 A .06
+ohio/Dayton: D .05 A .20
+ohio/Columbus: D .03 A .10
+
+# ---------------- Appalachian: the Hillbilly Highway
+ohio/Cincinnati: A .15
+ohio/Akron: A .10
+ohio/Toledo: A .06
+ohio/Youngstown: A .05
+ohio/Lima: A .08
+ohio/Mansfield: A .08
+ohio/Huntington: A .40
+ohio/Zanesville: A .45
+indiana/Muncie & Anderson: A .20
+indiana/Kokomo: A .20
+indiana/Evansville: A .15
+indiana/Terre Haute: A .08
+indiana/Richmond: A .10
+indiana/Fort Wayne: A .05
+indiana/South Bend: A .04
+indiana/Gary: A .05
+kentucky/Covington: A .25
+kentucky/Lexington: A .20
+kentucky/Louisville: A .05
+kentucky/Paducah: A .20
+michigan/Flint: A .09
+michigan/Ann Arbor: A .06
+michigan/Kalamazoo: A .05
+pennsylvania/Johnstown: A .35
+pennsylvania/Altoona: A .30
+pennsylvania/State College: A .25
+pennsylvania/Erie: A .06
+pennsylvania/Wilkes-Barre: A .05
+pennsylvania/Harrisburg: A .10
+pennsylvania/Philadelphia: A .03
+west_virginia/Wheeling: A .55
+zone: A -76.6 39.3 .4 .12 Baltimore
+maryland/Washington; D.C.: A .03
+missouri/Springfield: A .25
+missouri/Joplin: A .30
+missouri/St. Louis: A .06
+missouri/Kansas City: A .08
+texas/Tyler: A .15 D .05
+texas/Longview: A .15
+texas/Wichita Falls: A .12
+texas/Abilene: A .08
+texas/Lubbock: A .08
+texas/Amarillo: A .08
+texas/Ft. Worth: A .06
+oklahoma/Tulsa: A .15
+oklahoma/Oklahoma City: A .14
+
+# ---------------- African American: the Great Migration cities, the military towns, the all-Black towns
+california/San Francisco: AA .13
+california/Sacramento: AA .11
+california/Modesto: AA .06
+california/Lancaster: AA .15
+california/Barstow: AA .10
+california/Bakersfield: AA .06
+california/Fresno: AA .06
+california/San Diego: AA .08
+california/Oceanside: AA .06
+california/El Centro: AA .05
+california/Palm Springs: AA .05
+washington/Seattle: AA .08
+washington/Tacoma: AA .09
+washington/Spokane: AA .03
+oregon/Portland: AA .06
+nevada/Las Vegas: AA .13
+colorado/Colorado Springs: AA .08
+colorado/Denver: AA .08
+arizona/Phoenix: AA .06
+alaska/Anchorage: AA .07
+oklahoma/Tulsa: AA .15
+oklahoma/Oklahoma City: AA .16
+oklahoma/Lawton: AA .12
+oklahoma/McAlester: AA .10
+zone: AA -96.5 35.5 .4 .35 Boley and the all-Black towns
+zone: AA -99.6 39.4 .3 .20 Nicodemus
+kansas/Kansas City: AA .25
+kansas/Wichita: AA .10
+kansas/Topeka: AA .10
+kansas/Manhattan: AA .08
+nebraska/Omaha: AA .14
+minnesota/Minneapolis: AA .09
+wisconsin/Milwaukee: AA .28
+wisconsin/Madison: AA .06
+iowa/Des Moines: AA .06
+iowa/Davenport: AA .06
+illinois/Peoria: AA .12
+illinois/Joliet: AA .12
+illinois/Belleville: AA .22
+illinois/Chicago: AA .30
+indiana/Gary: AA .45
+indiana/South Bend: AA .12
+indiana/Fort Wayne: AA .08
+indiana/Indianapolis: AA .25
+indiana/Evansville: AA .08
+michigan/Detroit: AA .45
+michigan/Flint: AA .30
+michigan/Benton Harbor: AA .30
+michigan/Kalamazoo: AA .12
+michigan/Muskegon: AA .15
+michigan/Grand Rapids: AA .10
+michigan/Ann Arbor: AA .10
+ohio/Cleveland: AA .26
+ohio/Toledo: AA .15
+ohio/Akron: AA .12
+ohio/Youngstown: AA .15
+ohio/Cincinnati: AA .25
+ohio/Dayton: AA .20
+ohio/Columbus: AA .15
+missouri/St. Louis: AA .26
+missouri/Kansas City: AA .22
+missouri/Columbia: AA .10
+new_york/Buffalo: AA .15
+new_york/Rochester: AA .14
+new_york/Syracuse: AA .10
+new_york/Albany: AA .09
+new_york/Poughkeepsie: AA .10
+new_york/Yonkers: AA .20
+connecticut/Bridgeport: AA .13
+rhode_island/Providence: AA .09
+massachusetts/Boston: AA .11
+pennsylvania/Philadelphia: AA .31
+pennsylvania/Pittsburgh: AA .15
+pennsylvania/Harrisburg: AA .10
+new_jersey/Trenton: AA .20
+west_virginia/Charleston: AA .06
+hawaii/Honolulu: AA .04
+
+# ---------------- Asian American, Chinese American, Korean American: the pockets
+mississippi/Greenville: CH .02
+mississippi/Vicksburg: CH .015
+mississippi/Natchez: CH .015
+zone: CH -90.7 33.5 1.0 .02 Delta Chinese grocers
+new_york/Brooklyn & Queens: CH .15 KA .08 AS .08
+massachusetts/Boston: CH .09
+pennsylvania/Philadelphia: CH .05
+maryland/Washington; D.C.: CH .04 KA .04
+virginia/Alexandria: KA .06 CH .04 AS .09
+illinois/Chicago: CH .02 KA .02 AS .04
+texas/Houston: CH .03 AS .07
+texas/Dallas: KA .03 CH .02 AS .05
+texas/Austin: AS .08 CH .03
+texas/San Antonio: AS .04
+georgia/Atlanta: KA .03 CH .02 AS .04
+washington/Seattle: CH .06 KA .03 AS .07
+washington/Tacoma: KA .04 AS .08
+oregon/Portland: CH .03 AS .06
+hawaii/Honolulu: AS .52 CH .10
+hawaii/Hilo: AS .50
+hawaii/Lihue: AS .55
+hawaii/Wailuku: AS .50
+nevada/Las Vegas: CH .02 AS .10
+california/San Francisco: CH .15 AS .11
+california/San Jose: CH .15 AS .15
+california/Los Angeles: CH .07 KA .10 AS .12
+california/San Bernardino: CH .03 AS .08
+california/San Diego: AS .13
+california/Sacramento: AS .15 CH .05
+california/Oceanside: AS .10
+california/Modesto: AS .09
+california/Yuba City: AS .15
+california/Fresno: AS .10
+california/Bakersfield: AS .06
+california/Santa Rosa: AS .08
+minnesota/Minneapolis: AS .08
+wisconsin/Milwaukee: AS .06
+wisconsin/Wausau: AS .06
+wisconsin/Sheboygan: AS .05
+wisconsin/Eau Claire: AS .05
+wisconsin/La Crosse: AS .04
+wisconsin/Madison: AS .09
+michigan/Ann Arbor: AS .12 CH .06 KA .03
+michigan/Detroit: AS .05
+ohio/Columbus: AS .04
+indiana/Indianapolis: AS .04
+nebraska/Omaha: AS .06
+iowa/Des Moines: AS .05
+missouri/Kansas City: AS .05
+missouri/St. Louis: AS .04
+new_jersey/Trenton: AS .08
+new_york/Yonkers: AS .08
+virginia/Virginia Beach: AS .10
+virginia/Hampton: AS .05
+tennessee/Clarksville: KA .03
+oklahoma/Lawton: KA .03
+alaska/Anchorage: AS .09
+alaska/Fairbanks: AS .05 KA .02
+colorado/Denver: AS .03 KA .02
+utah/Salt Lake City: AS .03
+
+# ---------------- Cajun: the Golden Triangle, Houston, the Gulf coast
+zone: CJ -94.0 30.0 .6 .30 Golden Triangle
+texas/Beaumont: CJ .25
+texas/Houston: CJ .08
+texas/Galveston: CJ .10
+texas/Conroe: CJ .04
+texas/Lufkin: CJ .03
+texas/Victoria: CJ .04
+texas/Corpus Christi: CJ .04
+mississippi/Gulfport: CJ .12
+mississippi/Natchez: CJ .04
+alabama/Mobile: CJ .06
+florida/Pensacola: CJ .04
+louisiana/Baton Rouge: CJ .25
+louisiana/New Orleans: CJ .20
+louisiana/Alexandria: CJ .08
+louisiana/Monroe: CJ .02
+louisiana/Shreveport: CJ .02
+
+# ---------------- West Coaster: the Californians who moved to the mountains and the Sun Belt
+georgia/Atlanta: W .05
+north_carolina/Raleigh: W .04
+north_carolina/Charlotte: W .03
+tennessee/Nashville: W .04
+texas/Dallas: W .12
+texas/Houston: W .08
+texas/Austin: W .25
+texas/San Antonio: W .14
+texas/San Marcos: W .20
+florida/Orlando: W .04
+florida/Miami: W .04
+florida/Tampa: W .04
+florida/Key West: W .12
+utah/Salt Lake City: W .20
+idaho/Boise: W .45
+idaho/Coeur d'Alene: W .40
+idaho/Idaho Falls: W .15
+montana/Bozeman: W .35
+montana/Missoula: W .40
+montana/Kalispell: W .45
+montana/Helena: W .40
+wyoming/Cody: W .30
+wyoming/Laramie: W .40
+colorado/Boulder: W .35
+colorado/Fort Collins: W .35
+colorado/Durango: W .45
+colorado/Glenwood Springs: W .45
+colorado/Gunnison: W .45
+colorado/Grand Junction: W .35
+utah/Moab: W .45
+hawaii/Hilo: W .35
+hawaii/Wailuku: W .45
+hawaii/Lihue: W .30
+illinois/Chicago: W .03
+massachusetts/Boston: W .03
+pennsylvania/Philadelphia: W .03
+maryland/Washington; D.C.: W .04
