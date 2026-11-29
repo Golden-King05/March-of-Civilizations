@@ -1121,6 +1121,13 @@ impl GameSession {
     ) {
         let visible = self.map_mode.uses_overlay() || highlight.is_some();
         layer.set_visible(visible);
+        layer.set_border_opacity(
+            if self.map_mode == MapMode::Culture && highlight.is_none() {
+                CULTURE_BORDER_OPACITY
+            } else {
+                1.0
+            },
+        );
         if !self.province_colors_dirty || !visible {
             return;
         }
@@ -1151,10 +1158,6 @@ impl GameSession {
                     paint(&pattern.leader),
                     pattern
                         .second
-                        .as_ref()
-                        .map(|(key, cover)| (paint(key), *cover)),
-                    pattern
-                        .third
                         .as_ref()
                         .map(|(key, cover)| (paint(key), *cover)),
                 );
@@ -1404,20 +1407,20 @@ pub struct CulturePattern {
     /// The largest culture, which fills the province.
     pub leader: String,
     /// The runner-up and the share of each stripe it fills, when it is close
-    /// enough to matter.
+    /// enough to matter. Only ever one: a province is drawn as its leader with
+    /// at most one other culture's lines across it, so the map stays readable.
     pub second: Option<(String, f32)>,
-    /// The third culture, on the same terms, drawn as cross-hatching.
-    pub third: Option<(String, f32)>,
 }
 
 /// Decides who is drawn where on the culture map.
 ///
-/// The leader always fills the province. A smaller culture is striped across it
-/// when it has at least 15% of the people and either the leader has no majority
-/// or the culture is within 60% of the leader's size, so a province that is
-/// "55% Yankee, 40% Italian American" shows both and one that is "85% Yankee,
-/// 8% Italian American" shows only the Yankee. The stripe's weight follows its
-/// share of the two, so a near-tie reads as half and half.
+/// The leader always fills the province. The runner-up is striped across it when
+/// it has at least 15% of the people and either the leader has no majority or the
+/// runner-up is within 60% of the leader's size, so a province that is "55%
+/// Yankee, 40% Italian American" shows both and one that is "85% Yankee, 8%
+/// Italian American" shows only the Yankee. Only the runner-up is ever drawn:
+/// a third culture, however large, does not add a second pattern. The stripe's
+/// weight grows a little with the runner-up's share of the two.
 ///
 /// `shares` is largest first, as the culture table returns it.
 pub fn culture_pattern(shares: &[moc_map::Share]) -> CulturePattern {
@@ -1425,23 +1428,35 @@ pub fn culture_pattern(shares: &[moc_map::Share]) -> CulturePattern {
         return CulturePattern {
             leader: moc_map::cultures::FALLBACK.to_owned(),
             second: None,
-            third: None,
         };
     };
     let stripe = |share: Option<&moc_map::Share>| {
         let share = share?;
         let close = leader.share < 0.5 || share.share >= 0.6 * leader.share;
         (share.share >= 0.15 && close).then(|| {
-            let cover = (share.share / (leader.share + share.share)).clamp(0.2, 0.5);
-            (share.culture.clone(), cover)
+            let ratio = (share.share / (leader.share + share.share)).min(0.5);
+            (
+                share.culture.clone(),
+                STRIPE_COVERAGE_MIN + STRIPE_COVERAGE_GAIN * ratio,
+            )
         })
     };
     CulturePattern {
         leader: leader.culture.clone(),
         second: stripe(shares.get(1)),
-        third: stripe(shares.get(2)),
     }
 }
+
+/// The fraction of each stripe period the lines fill: thick enough that the
+/// second culture's colour is easy to read, thin enough that the leader's still
+/// is the colour of the province.
+const STRIPE_COVERAGE_MIN: f32 = 0.22;
+const STRIPE_COVERAGE_GAIN: f32 = 0.20;
+
+/// How opaque province borders are on the culture map. Faded, so that
+/// neighbouring provinces of one culture read as one region and the map is not
+/// boxed into a grid of blocks.
+const CULTURE_BORDER_OPACITY: f32 = 0.16;
 
 fn color_from_key(key: u32) -> Color {
     let mut hash = key.wrapping_add(0x9e37_79b9);
@@ -1877,7 +1892,6 @@ mod tests {
         let pattern = culture_pattern(&[share("yankee", 0.85), share("italian_american", 0.08)]);
         assert_eq!(pattern.leader, "yankee");
         assert_eq!(pattern.second, None, "8% is too small to stripe");
-        assert_eq!(pattern.third, None);
     }
 
     #[test]
@@ -1893,7 +1907,9 @@ mod tests {
     }
 
     #[test]
-    fn no_majority_stripes_the_minorities_and_cross_hatches_a_third() {
+    fn only_the_runner_up_is_ever_striped_even_with_no_majority() {
+        // Three cultures all well over the threshold: the leader fills, the
+        // runner-up is striped, and the third is not drawn at all.
         let pattern = culture_pattern(&[
             share("african_american", 0.38),
             share("midwesterner", 0.27),
@@ -1902,7 +1918,23 @@ mod tests {
         ]);
         assert_eq!(pattern.leader, "african_american");
         assert_eq!(pattern.second.unwrap().0, "midwesterner");
-        assert_eq!(pattern.third.unwrap().0, "yankee");
+    }
+
+    #[test]
+    fn stripes_are_thick_enough_to_read_and_never_swallow_the_province() {
+        let near_tie = culture_pattern(&[share("a", 0.5), share("b", 0.5)]);
+        let faint = culture_pattern(&[share("a", 0.4), share("b", 0.16)]);
+        let (_, thick) = near_tie.second.unwrap();
+        let (_, thin) = faint.second.unwrap();
+        assert!(thick > thin, "a closer second gets a heavier line");
+        assert!(
+            thin >= STRIPE_COVERAGE_MIN,
+            "even the faintest line is readable"
+        );
+        assert!(
+            thick < 0.4,
+            "and none covers so much that the leader is lost"
+        );
     }
 
     #[test]

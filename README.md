@@ -831,7 +831,7 @@ is written for the era they belong to. The reasoning behind where each 1836
 people was placed is kept in `assets/culture/placement_notes_1836.txt`, and for 2016 in `assets/culture/placement_notes_2016.txt`. Defining a culture and placing it are two
 different files for exactly this reason.
 
-**Culture map mode.** One of the map modes colours each province by the culture with the most people in it, in the colour its row in `cultures.csv` gives it. Where the leader has no majority, or a second culture has at least 15% and is within 60% of the leader's size, stripes of the runner-up's colour run across the province, with a third as cross-hatching, so a mixed province reads as mixed instead of as whoever happens to be first. The stripes are drawn in screen space and keep one weight at every zoom.
+**Culture map mode.** One of the map modes colours each province by the culture with the most people in it, in the colour its row in `cultures.csv` gives it. Where the leader has no majority, or the runner-up has at least 15% and is within 60% of the leader's size, widely spaced lines of the runner-up's colour run across the province. It is only ever the runner-up, never a third culture, so a province is at most two colours and reads at a glance. The lines are drawn in screen space and keep one weight at every zoom. Province outlines are faded to a sixth of their usual strength in this mode, so neighbouring provinces of one culture read as one region instead of a grid of blocks.
 
 Every province not written is the placeholder, which is named **Unwritten** so it
 cannot be mistaken for a people while the authoring catches up. The sidebar dims

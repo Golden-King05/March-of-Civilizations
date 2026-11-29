@@ -43,9 +43,9 @@ impl Default for OverlayStyle {
 }
 
 /// One province's colours as the GPU reads them.
-type ProvinceColors = [[f32; 4]; 3];
+type ProvinceColors = [[f32; 4]; 2];
 
-/// Stripes of a minority colour across a province, as `(colour, coverage)`,
+/// Stripes of a second culture's colour across a province, as `(colour, coverage)`,
 /// where coverage is the fraction of each stripe period the lines fill.
 pub type Stripe = (Color, f32);
 
@@ -57,7 +57,7 @@ pub struct ProvinceLayer {
     camera_buffer: wgpu::Buffer,
     camera_bind_group: wgpu::BindGroup,
 
-    /// Per province: fill colour, then two stripe colours whose alpha is stripe
+    /// Per province: fill colour, then a stripe colour whose alpha is stripe
     /// coverage (see `province_fill.wgsl`).
     colors: Vec<ProvinceColors>,
     color_buffer: wgpu::Buffer,
@@ -65,6 +65,11 @@ pub struct ProvinceLayer {
     colors_dirty: bool,
 
     border_color_bind_group: wgpu::BindGroup,
+    border_color_buffer: wgpu::Buffer,
+    /// How opaque province borders are drawn, 0 to 1. The culture map fades them
+    /// so neighbouring provinces of one culture read as one region.
+    border_opacity: f32,
+    border_opacity_dirty: bool,
 
     vertex_buffer: wgpu::Buffer,
     index_buffer: wgpu::Buffer,
@@ -319,6 +324,9 @@ impl ProvinceLayer {
             color_bind_group,
             colors_dirty: false,
             border_color_bind_group,
+            border_color_buffer,
+            border_opacity: 1.0,
+            border_opacity_dirty: false,
             vertex_buffer,
             index_buffer,
             index_count: overlay.indices.len() as u32,
@@ -349,32 +357,30 @@ impl ProvinceLayer {
     /// Sets one province's colour, with no stripes. Takes effect on the next
     /// frame.
     pub fn set_province_color(&mut self, province: usize, color: Color) {
-        self.set_province_pattern(province, color, None, None);
+        self.set_province_pattern(province, color, None);
     }
 
-    /// Sets one province's fill and up to two stripe colours laid across it.
-    pub fn set_province_pattern(
-        &mut self,
-        province: usize,
-        color: Color,
-        stripe_a: Option<Stripe>,
-        stripe_b: Option<Stripe>,
-    ) {
-        let stripe = |stripe: Option<Stripe>| {
-            stripe.map_or([0.0; 4], |(color, coverage)| {
-                to_rgba(color, coverage.clamp(0.05, 0.9))
-            })
-        };
-        let value = [
-            to_rgba(color, self.style.fill_alpha),
-            stripe(stripe_a),
-            stripe(stripe_b),
-        ];
+    /// Sets one province's fill and, optionally, a stripe colour laid across it.
+    pub fn set_province_pattern(&mut self, province: usize, color: Color, stripe: Option<Stripe>) {
+        let stripe = stripe.map_or([0.0; 4], |(color, coverage)| {
+            to_rgba(color, coverage.clamp(0.05, 0.9))
+        });
+        let value = [to_rgba(color, self.style.fill_alpha), stripe];
         if let Some(slot) = self.colors.get_mut(province)
             && *slot != value
         {
             *slot = value;
             self.colors_dirty = true;
+        }
+    }
+
+    /// Sets how opaque province borders are, 0 to 1. Takes effect on the next
+    /// frame.
+    pub fn set_border_opacity(&mut self, opacity: f32) {
+        let opacity = opacity.clamp(0.0, 1.0);
+        if (self.border_opacity - opacity).abs() > f32::EPSILON {
+            self.border_opacity = opacity;
+            self.border_opacity_dirty = true;
         }
     }
 
@@ -393,6 +399,14 @@ impl ProvinceLayer {
             0,
             bytemuck::bytes_of(&CameraUniform::new(camera, self.effective_border_width)),
         );
+        if self.border_opacity_dirty {
+            queue.write_buffer(
+                &self.border_color_buffer,
+                0,
+                bytemuck::cast_slice(&[to_rgba(self.style.border, self.border_opacity)]),
+            );
+            self.border_opacity_dirty = false;
+        }
         if self.colors_dirty {
             queue.write_buffer(&self.color_buffer, 0, bytemuck::cast_slice(&self.colors));
             self.colors_dirty = false;
@@ -468,7 +482,7 @@ fn masked_by_land() -> wgpu::DepthStencilState {
 
 /// A fill colour with no stripes.
 fn plain(color: [f32; 4]) -> ProvinceColors {
-    [color, [0.0; 4], [0.0; 4]]
+    [color, [0.0; 4]]
 }
 
 fn to_rgba(color: Color, alpha: f32) -> [f32; 4] {
