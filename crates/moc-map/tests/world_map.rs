@@ -1621,6 +1621,98 @@ fn alaska_is_mostly_alaska_native_villages_not_one_colour() {
 }
 
 #[test]
+fn black_hubs_are_black_hubs_and_stand_apart_from_the_state_around_them() {
+    // Cities that are African American centres now, whatever their history:
+    // Detroit, Gary, Flint and Benton Harbor in the Great Lakes, East St. Louis,
+    // and the Southern cities. Each leads its province, far above the state
+    // around it, while the other peoples who live there are still on the map.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    let leader_of = |name: &str| {
+        table.of(province_named(&hierarchy, name).id, 2016)[0]
+            .culture
+            .clone()
+    };
+
+    for (name, at_least) in [
+        ("Detroit", 0.5),
+        ("Gary", 0.55),
+        ("Flint", 0.45),
+        ("Benton Harbor", 0.6),
+        ("Belleville", 0.4),
+        ("Memphis", 0.55),
+        ("Jackson (Mississippi)", 0.6),
+        ("Birmingham (Alabama)", 0.55),
+        ("Montgomery", 0.55),
+        ("New Orleans", 0.5),
+        ("Savannah", 0.5),
+        ("Macon", 0.55),
+        ("Atlanta", 0.4),
+        ("Cleveland", 0.33),
+        ("Milwaukee", 0.3),
+        ("Philadelphia", 0.3),
+        ("St. Louis", 0.33),
+    ] {
+        assert!(
+            share_in(name, "african_american") >= at_least,
+            "{name} should be at least {:.0}% African American, is {:.0}%",
+            at_least * 100.0,
+            share_in(name, "african_american") * 100.0
+        );
+    }
+    for name in [
+        "Detroit",
+        "Gary",
+        "Flint",
+        "Benton Harbor",
+        "Memphis",
+        "Jackson (Mississippi)",
+        "Birmingham (Alabama)",
+        "New Orleans",
+    ] {
+        assert_eq!(leader_of(name), "african_american", "{name} leads");
+    }
+
+    // The hub against the rest of its state: Gary is what separates Indiana's
+    // northwest from everywhere else in Indiana, and Detroit does the same for
+    // Michigan.
+    for (hub, state) in [
+        ("Gary", "usa_indiana"),
+        ("Detroit", "usa_michigan"),
+        ("Belleville", "usa_illinois"),
+    ] {
+        let rest = mean_share(&hierarchy, &table, state, 2016, "african_american");
+        assert!(
+            share_in(hub, "african_american") > rest * 3.0,
+            "{hub} should stand well apart from the rest of {state} ({:.0}% vs a {:.0}% mean)",
+            share_in(hub, "african_american") * 100.0,
+            rest * 100.0
+        );
+    }
+
+    // Everyone else who lives in a hub is still there.
+    assert!(
+        share_in("Gary", "mexican_american") >= 0.05,
+        "East Chicago's Mexican Americans"
+    );
+    assert!(share_in("Gary", "italian_american") >= 0.04);
+    assert!(share_in("Detroit", "arab_american") >= 0.05, "Dearborn");
+    assert!(
+        share_in("Detroit", "appalachian") >= 0.05,
+        "the Hillbilly Highway"
+    );
+    assert!(share_in("Memphis", "dixie") >= 0.15);
+    assert!(share_in("New Orleans", "cajun") >= 0.1);
+}
+
+#[test]
 fn the_2016_cultures_do_not_leak_into_1836() {
     // Italian, Appalachian, West Coast and Asian American peoples are 2016's;
     // 1836 has its own distribution and must not borrow them.

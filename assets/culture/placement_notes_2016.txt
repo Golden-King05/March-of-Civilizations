@@ -135,6 +135,17 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     land in one place they are capped together so the people who make up the
     rest of it are not squeezed out.
 
+  - Black hubs. Cities that are African American centres now, whatever their
+    history, are written as hubs in `placement_communities_2016.txt`: Detroit
+    52%, Gary 60%, Flint 53%, Benton Harbor 71%, East St. Louis 49%, Memphis
+    65%, Jackson 71%, Birmingham 63%, New Orleans 55%, Savannah 56% and so on,
+    with Chicago, Cleveland, Milwaukee, St. Louis, Philadelphia, Atlanta and
+    Washington at 30-45% as the lumped metros they are. Each leads its province
+    and stands far above the state around it, and the other peoples who live
+    there (Mexican Americans in Gary, Arab Americans in Detroit, Southerners in
+    Memphis, Cajuns in New Orleans) stay on the map. A hub is a place whose
+    province-wide leader is not its state's.
+
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).
   Every American culture reaches at least 4 states (Cajun) and most reach

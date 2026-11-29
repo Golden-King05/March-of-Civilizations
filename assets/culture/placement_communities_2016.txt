@@ -502,3 +502,97 @@ michigan/Detroit: arab_american .08
 utah/Salt Lake City: samoan_american .06
 oklahoma/Tulsa: creek .08
 florida/Miami: haitian_american .07
+# ======================= BLACK HUBS =======================
+# Cities that are now African American centres, whatever their history: the share a
+# traveller would call "a Black city". Provinces here lump a core city with its
+# suburbs, so the figures sit below the city proper but well above the state around.
+# --- the Great Lakes and Midwest
+michigan/Detroit: african_american .60
+michigan/Flint: african_american .52
+michigan/Benton Harbor: african_american .70
+michigan/Muskegon: african_american .30
+michigan/Kalamazoo: african_american .16
+indiana/Gary: african_american .72
+indiana/Indianapolis: african_american .32
+illinois/Chicago: african_american .38
+illinois/Belleville: african_american .48
+illinois/Joliet: african_american .15
+illinois/Peoria: african_american .16
+missouri/St. Louis: african_american .38
+missouri/Kansas City: african_american .30
+kansas/Kansas City: african_american .34
+ohio/Cleveland: african_american .38
+ohio/Cincinnati: african_american .30
+ohio/Dayton: african_american .30
+ohio/Youngstown: african_american .28
+ohio/Toledo: african_american .24
+ohio/Columbus: african_american .22
+wisconsin/Milwaukee: african_american .36
+nebraska/Omaha: african_american .18
+# --- the Northeast and Mid-Atlantic
+pennsylvania/Philadelphia: african_american .42
+pennsylvania/Pittsburgh: african_american .20
+new_york/Buffalo: african_american .30
+new_york/Rochester: african_american .24
+new_york/Yonkers: african_american .26
+new_jersey/Trenton: african_american .26
+delaware/Wilmington: african_american .30
+maryland/Washington; D.C.: african_american .42
+connecticut/Bridgeport: african_american .15
+massachusetts/Boston: african_american .14
+# --- the West
+california/Los Angeles: african_american .14
+california/San Francisco: african_american .15
+california/Sacramento: african_american .12
+california/San Bernardino: african_american .12
+california/Lancaster: african_american .17
+nevada/Las Vegas: african_american .14
+# --- the South: where the hubs are the cities themselves
+mississippi/Jackson: african_american .70
+mississippi/Vicksburg: african_american .58
+mississippi/Natchez: african_american .56
+alabama/Birmingham: african_american .62
+alabama/Montgomery: african_american .62
+alabama/Selma: african_american .62
+alabama/Tuscaloosa: african_american .52
+alabama/Mobile: african_american .50
+georgia/Atlanta: african_american .52
+georgia/Macon: african_american .62
+georgia/Albany: african_american .60
+georgia/Savannah: african_american .55
+georgia/Augusta: african_american .54
+georgia/Columbus: african_american .50
+tennessee/Memphis: african_american .64
+tennessee/Jackson: african_american .42
+tennessee/Barlett: african_american .45
+louisiana/New Orleans: african_american .56
+louisiana/Baton Rouge: african_american .52
+louisiana/Shreveport: african_american .48
+louisiana/Monroe: african_american .56
+louisiana/Alexandria: african_american .46
+south_carolina/Charleston: african_american .54
+south_carolina/Columbia: african_american .50
+south_carolina/Aiken: african_american .54
+north_carolina/Durham: african_american .42
+north_carolina/Greensboro: african_american .38
+north_carolina/Charlotte: african_american .36
+north_carolina/Raleigh: african_american .32
+north_carolina/Greenville: african_american .50
+virginia/Richmond: african_american .46
+virginia/Hampton: african_american .40
+virginia/Virginia Beach: african_american .30
+arkansas/Pine Bluff: african_american .52
+arkansas/Little Rock: african_american .40
+texas/Houston: african_american .30
+texas/Dallas: african_american .28
+florida/Jacksonville: african_american .32
+florida/Miami: african_american .15
+# Korean America stays distinct where the hub floors would otherwise squeeze it
+california/Los Angeles: korean_american .12
+illinois/Chicago: korean_american .04
+texas/Dallas: korean_american .04
+georgia/Atlanta: korean_american .045
+texas/Houston: korean_american .035
+michigan/Ann Arbor: korean_american .04
+colorado/Denver: korean_american .035
+hawaii/Honolulu: korean_american .04
