@@ -397,8 +397,8 @@ pub fn operations(
     const WEEKS_PER_YEAR: f32 = 52.0;
 
     let mut operations = Vec::new();
-    for (holding, building, product, count) in industry.specialised() {
-        if holding.owner != owner || count == 0 {
+    for (plot, building, product, count) in industry.specialised() {
+        if plot.owner != owner || count == 0 {
             continue;
         }
         let Some(good) = catalogue.get(product) else {

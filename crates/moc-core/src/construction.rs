@@ -6,6 +6,12 @@
 //! bricklayers and carts and scaffolding are where they are, and a works yard
 //! in Indiana builds nothing in Ohio.
 //!
+//! Buildings themselves stand in a particular province, not in a holding: a
+//! site remembers which province it is for, and the finished building goes up
+//! there. Only the *labour* behind it is pooled wider, across every province
+//! the holding has, which is why a Public Works anywhere in a state speeds up
+//! building everywhere in it.
+//!
 //! # Where the first one comes from
 //!
 //! Labour comes from Public Works, and a Public Works is a building, and
@@ -34,7 +40,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::economy::Building;
-use crate::industry::Holding;
+use crate::industry::{Holding, IndustryLedger};
 
 /// Labour a single Public Works produces each week.
 ///
@@ -60,6 +66,8 @@ pub const WORK_PER_GSC: f32 = 1.0;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Site {
     pub building: Building,
+    /// The province it is being built in, matching the map's `ProvinceId`.
+    pub province: u32,
     /// Work still owed before it stands.
     pub remaining: f32,
     /// What it cost in total, for reporting progress as a fraction.
@@ -79,6 +87,7 @@ impl Site {
 /// Everything under construction, everywhere.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ConstructionLedger {
+    #[serde(with = "crate::serde_pairs")]
     sites: BTreeMap<Holding, Vec<Site>>,
 }
 
@@ -86,6 +95,7 @@ pub struct ConstructionLedger {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Completed {
     pub holding: Holding,
+    pub province: u32,
     pub building: Building,
 }
 
@@ -100,24 +110,29 @@ impl ConstructionLedger {
     }
 
     /// Puts a building on the books. It stands when the work is done.
-    pub fn begin(&mut self, holding: Holding, building: Building, cost: f32) {
+    pub fn begin(&mut self, holding: Holding, province: u32, building: Building, cost: f32) {
         let work = (cost * WORK_PER_GSC).max(1.0);
         self.sites.entry(holding).or_default().push(Site {
             building,
+            province,
             remaining: work,
             total: work,
         });
     }
 
-    /// Abandons the most recently started site of a kind, if there is one.
+    /// Abandons the most recently started site of a kind in a province, if
+    /// there is one.
     ///
     /// Work already done is lost, which is the honest outcome: a half-dug
     /// foundation is not worth anything to anybody.
-    pub fn cancel(&mut self, holding: Holding, building: Building) -> bool {
+    pub fn cancel(&mut self, holding: Holding, province: u32, building: Building) -> bool {
         let Some(sites) = self.sites.get_mut(&holding) else {
             return false;
         };
-        match sites.iter().rposition(|site| site.building == building) {
+        match sites
+            .iter()
+            .rposition(|site| site.building == building && site.province == province)
+        {
             Some(index) => {
                 sites.remove(index);
                 true
@@ -152,6 +167,7 @@ impl ConstructionLedger {
                 if site.remaining <= 0.0 {
                     finished.push(Completed {
                         holding: *holding,
+                        province: site.province,
                         building: site.building,
                     });
                     false
@@ -182,15 +198,8 @@ impl ConstructionLedger {
 /// The capital's contribution is the load-bearing part: without it a country
 /// with no Public Works could never build one, because building one needs
 /// labour and labour comes from the ones you have.
-pub fn labour(
-    industry: &crate::industry::IndustryLedger,
-    holding: Holding,
-    has_capital: bool,
-) -> f32 {
-    let works = industry
-        .get(holding, Building::PublicWorks)
-        .map_or(0, |industry| industry.total());
-    let built = works as f32 * LABOUR_PER_WORKS;
+pub fn labour(industry: &IndustryLedger, holding: Holding, has_capital: bool) -> f32 {
+    let built = industry.works(holding) as f32 * LABOUR_PER_WORKS;
     if has_capital {
         built + CAPITAL_LABOUR
     } else {
@@ -225,7 +234,7 @@ mod tests {
     fn a_site_finishes_once_the_work_is_done() {
         let mut ledger = ConstructionLedger::default();
         let usa = holding("USA");
-        ledger.begin(usa, Building::Field, 100.0);
+        ledger.begin(usa, 1, Building::Field, 100.0);
         assert_eq!(ledger.sites(usa).len(), 1);
 
         // Ten a week against a hundred of work.
@@ -240,12 +249,12 @@ mod tests {
         let usa = holding("USA");
 
         let mut alone = ConstructionLedger::default();
-        alone.begin(usa, Building::Field, 100.0);
+        alone.begin(usa, 1, Building::Field, 100.0);
         let solo = weeks_to_finish(&mut alone, 10.0, 200);
 
         let mut together = ConstructionLedger::default();
         for _ in 0..5 {
-            together.begin(usa, Building::Field, 100.0);
+            together.begin(usa, 1, Building::Field, 100.0);
         }
         // Nothing at all is standing while the five share the labour.
         together.tick_week(|_| 10.0);
@@ -264,11 +273,11 @@ mod tests {
         // The compounding. Doubling the labour halves the wait.
         let usa = holding("USA");
         let mut slow = ConstructionLedger::default();
-        slow.begin(usa, Building::Mineshaft, 750.0);
+        slow.begin(usa, 1, Building::Mineshaft, 750.0);
         let with_one = weeks_to_finish(&mut slow, LABOUR_PER_WORKS, 500);
 
         let mut fast = ConstructionLedger::default();
-        fast.begin(usa, Building::Mineshaft, 750.0);
+        fast.begin(usa, 1, Building::Mineshaft, 750.0);
         let with_four = weeks_to_finish(&mut fast, LABOUR_PER_WORKS * 4.0, 500);
 
         assert!(
@@ -289,7 +298,7 @@ mod tests {
 
         let mut ledger = ConstructionLedger::default();
         // Public works cost 300 in the shipped price list; use that shape.
-        ledger.begin(usa, Building::PublicWorks, 300.0);
+        ledger.begin(usa, 1, Building::PublicWorks, 300.0);
         let weeks = weeks_to_finish(&mut ledger, rate, 300);
         assert!(weeks < 104, "and to finish inside two years, not {weeks}");
     }
@@ -301,7 +310,7 @@ mod tests {
         assert_eq!(labour(&industry, usa, false), 0.0);
 
         let mut ledger = ConstructionLedger::default();
-        ledger.begin(usa, Building::Field, 100.0);
+        ledger.begin(usa, 1, Building::Field, 100.0);
         for _ in 0..50 {
             ledger.tick_week(|_| 0.0);
         }
@@ -316,38 +325,74 @@ mod tests {
     fn labour_does_not_leave_the_state_it_is_in() {
         // The rule that makes construction different from every other good.
         let mut industry = crate::industry::IndustryLedger::default();
+        let usa = CountryTag::new("USA").unwrap();
         let indiana = Holding {
             state: 1,
-            owner: CountryTag::new("USA").unwrap(),
+            owner: usa,
         };
         let ohio = Holding {
             state: 2,
-            owner: CountryTag::new("USA").unwrap(),
+            owner: usa,
         };
-        industry
-            .build(
-                indiana,
-                Building::PublicWorks,
-                3,
-                crate::industry::Pools::default(),
-            )
-            .ok();
-        // Public works draw on nothing, so the build above may refuse on pools;
-        // what matters is that Ohio sees none of Indiana's works either way.
+        industry.place(
+            crate::industry::Plot {
+                state: 1,
+                province: 10,
+                owner: usa,
+            },
+            Building::PublicWorks,
+            3,
+        );
+        assert_eq!(labour(&industry, indiana, false), 3.0 * LABOUR_PER_WORKS);
         assert_eq!(labour(&industry, ohio, false), 0.0);
+    }
+
+    #[test]
+    fn works_in_any_province_of_a_holding_add_to_its_labour() {
+        // Labour pools by state, not by province: a works in one province of
+        // Indiana speeds up building in every other province of Indiana.
+        let mut industry = crate::industry::IndustryLedger::default();
+        let usa = CountryTag::new("USA").unwrap();
+        let indiana = Holding {
+            state: 1,
+            owner: usa,
+        };
+        for province in [10, 11] {
+            industry.place(
+                crate::industry::Plot {
+                    state: 1,
+                    province,
+                    owner: usa,
+                },
+                Building::PublicWorks,
+                1,
+            );
+        }
+        assert_eq!(labour(&industry, indiana, false), 2.0 * LABOUR_PER_WORKS);
+    }
+
+    #[test]
+    fn a_finished_site_reports_which_province_it_was_for() {
+        let mut ledger = ConstructionLedger::default();
+        let usa = holding("USA");
+        ledger.begin(usa, 42, Building::Field, 10.0);
+        let done = ledger.tick_week(|_| 100.0);
+        assert_eq!(done.len(), 1);
+        assert_eq!(done[0].province, 42);
+        assert_eq!(done[0].holding, usa);
     }
 
     #[test]
     fn cancelling_a_site_loses_the_work_and_the_site() {
         let mut ledger = ConstructionLedger::default();
         let usa = holding("USA");
-        ledger.begin(usa, Building::Field, 100.0);
+        ledger.begin(usa, 1, Building::Field, 100.0);
         ledger.tick_week(|_| 50.0);
         assert!(ledger.sites(usa)[0].progress() > 0.0);
-        assert!(ledger.cancel(usa, Building::Field));
+        assert!(ledger.cancel(usa, 1, Building::Field));
         assert!(ledger.is_empty());
         assert!(
-            !ledger.cancel(usa, Building::Field),
+            !ledger.cancel(usa, 1, Building::Field),
             "nothing left to cancel"
         );
     }
@@ -356,7 +401,7 @@ mod tests {
     fn progress_reads_as_a_fraction() {
         let mut ledger = ConstructionLedger::default();
         let usa = holding("USA");
-        ledger.begin(usa, Building::Field, 100.0);
+        ledger.begin(usa, 1, Building::Field, 100.0);
         assert_eq!(ledger.sites(usa)[0].progress(), 0.0);
         ledger.tick_week(|_| 25.0);
         assert!((ledger.sites(usa)[0].progress() - 0.25).abs() < 0.01);

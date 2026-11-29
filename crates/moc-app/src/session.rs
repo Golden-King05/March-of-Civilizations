@@ -385,10 +385,9 @@ impl GameSession {
 
     /// The pools and endowment behind one province, for the sidebar.
     ///
-    /// Reported for the *holding* — this province's state as held by whoever
-    /// holds this province — rather than for the state as a whole, so a
-    /// divided state shows a player their own share rather than a figure they
-    /// cannot build against.
+    /// Reported for the province itself, as held by whoever holds it: the
+    /// province is the unit buildings are put up against, so these are exactly
+    /// the figures a player can build against here and nowhere else.
     fn industry_of(&self, id: ProvinceId) -> IndustrySummary {
         let Some(provinces) = self.world.provinces.as_ref() else {
             return IndustrySummary::default();
@@ -409,30 +408,28 @@ impl GameSession {
         deposits.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
 
         let (pools, land_used, marine_used, wilderness_used, over_hunting, standing) =
-            match self.holding_at(id) {
-                Some((state, holding)) => {
-                    let pools = self.pools(state, holding.owner);
+            match self.plot_at(id) {
+                Some(plot) => {
+                    let pools = self.pools(id);
                     let standing = moc_core::Building::ALL
                         .into_iter()
                         .map(|building| {
                             let count = self
                                 .state
                                 .industry
-                                .get(holding, building)
+                                .get(plot, building)
                                 .map_or(0, moc_core::Industry::total);
                             (building, count)
                         })
                         .collect();
                     (
                         pools,
-                        self.state.industry.used(holding, moc_core::Building::Field),
+                        self.state.industry.used(plot, moc_core::Building::Field),
+                        self.state.industry.used(plot, moc_core::Building::Fishery),
                         self.state
                             .industry
-                            .used(holding, moc_core::Building::Fishery),
-                        self.state
-                            .industry
-                            .used(holding, moc_core::Building::HuntingPost),
-                        self.state.industry.over_hunting(holding, pools),
+                            .used(plot, moc_core::Building::HuntingPost),
+                        self.state.industry.over_hunting(plot, pools),
                         standing,
                     )
                 }
@@ -560,15 +557,15 @@ impl GameSession {
         self.selected
     }
 
-    /// How many buildings of this kind stand in the province's holding without
-    /// being set to anything.
+    /// How many buildings of this kind stand in the province without being set
+    /// to anything.
     ///
     /// The number the Set button acts on. A building with no product is a shed:
     /// it occupies its pool, it cost money, and the weekly market pulse walks
     /// straight past it.
     pub fn idle_count(&self, province: ProvinceId, building: moc_core::Building) -> u32 {
-        self.holding_at(province)
-            .and_then(|(_, holding)| self.state.industry.get(holding, building))
+        self.plot_at(province)
+            .and_then(|plot| self.state.industry.get(plot, building))
             .map_or(0, |industry| industry.unassigned)
     }
 
@@ -577,33 +574,38 @@ impl GameSession {
         &self.catalogue
     }
 
-    /// What one country's provinces in one state add up to.
+    /// What one province offers to build against.
     ///
-    /// This is the whole split-state design in one function. The endowment
-    /// sits on provinces, so a country's pool is simply the sum over the
-    /// provinces of that state which it actually owns — and a state held
-    /// whole is the ordinary case of the same sum. A country holding only the
-    /// interior gets farmland and no marine space at all; take one coastal
-    /// province and the fishing starts, in proportion to the coast that came
-    /// with it.
-    pub fn pools(&self, state: moc_map::StateId, owner: CountryTag) -> moc_core::Pools {
+    /// The endowment sits on the province and nowhere else: a field here draws
+    /// on this province's acreage, a fishery on this province's coast, and a
+    /// hunting post on this province's wild country. Nothing is summed over a
+    /// state, so a province redrawn across a state line, or the far half of a
+    /// state taken by another country, behaves exactly like any other.
+    pub fn pools(&self, province: ProvinceId) -> moc_core::Pools {
         let Some(provinces) = self.world.provinces.as_ref() else {
             return moc_core::Pools::default();
         };
-        let mut pools = moc_core::Pools::default();
-        for &province in provinces.hierarchy.provinces_of_state(state) {
-            if self.effective_owner(province) != Some(owner) {
-                continue;
-            }
-            pools.productive_land += provinces.resources.land(province);
-            pools.marine_space += provinces.resources.marine_space(province);
-            pools.wilderness += provinces.resources.wilderness(province);
+        moc_core::Pools {
+            productive_land: provinces.resources.land(province),
+            marine_space: provinces.resources.marine_space(province),
+            wilderness: provinces.resources.wilderness(province),
         }
-        pools
+    }
+
+    /// The province as one country's plot — the key buildings are kept
+    /// under — or `None` for a province nobody holds.
+    pub fn plot_at(&self, province: ProvinceId) -> Option<moc_core::Plot> {
+        let (state, holding) = self.holding_at(province)?;
+        Some(moc_core::Plot {
+            state: state.0,
+            province: province.0,
+            owner: holding.owner,
+        })
     }
 
     /// The state a province belongs to, and who effectively holds that
-    /// province — the pair a [`moc_core::Holding`] is keyed on.
+    /// province — the pair a [`moc_core::Holding`] is keyed on, which is what
+    /// construction labour and capitals are pooled by.
     pub fn holding_at(
         &self,
         province: ProvinceId,
@@ -620,7 +622,7 @@ impl GameSession {
         ))
     }
 
-    /// Lays out building sites in a province's holding, and pays for them.
+    /// Lays out building sites in a province, and pays for them.
     ///
     /// The one place a building is bought, so the console and the panel cannot
     /// drift apart on whether money changes hands. Space is checked first and
@@ -629,10 +631,11 @@ impl GameSession {
     /// nothing to show for it.
     ///
     /// Nothing goes up today. The order becomes sites in
-    /// [`moc_core::ConstructionLedger`], and they finish when the holding's
-    /// construction labour has done the work — which is why a holding with no
-    /// capital and no Public Works is refused outright rather than left with a
-    /// site that could never be finished.
+    /// [`moc_core::ConstructionLedger`], and they finish when the construction
+    /// labour of the province's state, as held by its owner, has done the work
+    /// — which is why a province whose state has no capital and no Public
+    /// Works is refused outright rather than left with a site that could never
+    /// be finished. The building itself stands in this province.
     ///
     /// Space is reserved the moment the site is laid out rather than when it
     /// finishes. Otherwise a player could queue a hundred fields on ten fields'
@@ -643,10 +646,12 @@ impl GameSession {
         building: moc_core::Building,
         count: u32,
     ) -> Result<String, String> {
-        let Some((state, holding)) = self.holding_at(province) else {
+        let (Some((state, holding)), Some(plot)) =
+            (self.holding_at(province), self.plot_at(province))
+        else {
             return Err("That province belongs to no country.".to_owned());
         };
-        let pools = self.pools(state, holding.owner);
+        let pools = self.pools(province);
         let price = self.catalogue.cost(building) * count;
 
         // Nothing can be built where there is nobody to build it. A holding
@@ -667,8 +672,8 @@ impl GameSession {
         let free = self
             .state
             .industry
-            .free(holding, building, pools)
-            .saturating_sub(self.queued(holding, building));
+            .free(plot, building, pools)
+            .saturating_sub(self.queued(plot, building));
         if count > free {
             return Err(format!(
                 "No room: {free} more {} will fit, not {count}.",
@@ -687,7 +692,9 @@ impl GameSession {
 
         let each = self.catalogue.cost(building).0 as f32;
         for _ in 0..count {
-            self.state.construction.begin(holding, building, each);
+            self.state
+                .construction
+                .begin(holding, province.0, building, each);
         }
         if let Some(country) = self.state.countries.get_mut(&holding.owner) {
             country.treasury -= price;
@@ -814,25 +821,25 @@ impl GameSession {
     /// How far along each site of a kind is, from zero to one.
     pub fn under_construction(
         &self,
-        holding: moc_core::Holding,
+        plot: moc_core::Plot,
         building: moc_core::Building,
     ) -> Vec<f32> {
         self.state
             .construction
-            .sites(holding)
+            .sites(plot.holding())
             .iter()
-            .filter(|site| site.building == building)
+            .filter(|site| site.building == building && site.province == plot.province)
             .map(moc_core::Site::progress)
             .collect()
     }
 
-    /// How many of a kind are already under construction in a holding.
-    pub fn queued(&self, holding: moc_core::Holding, building: moc_core::Building) -> u32 {
+    /// How many of a kind are already under construction in a province.
+    pub fn queued(&self, plot: moc_core::Plot, building: moc_core::Building) -> u32 {
         self.state
             .construction
-            .sites(holding)
+            .sites(plot.holding())
             .iter()
-            .filter(|site| site.building == building)
+            .filter(|site| site.building == building && site.province == plot.province)
             .count() as u32
     }
 
@@ -875,7 +882,7 @@ impl GameSession {
         if !entry.exists_in(self.state.date.year()) {
             return Err(format!("{} is not in the world any more.", entry.name));
         }
-        let Some((_, holding)) = self.holding_at(province) else {
+        let Some(plot) = self.plot_at(province) else {
             return Err("That province belongs to nobody.".to_owned());
         };
         // What the ground allows. A field can only grow what this province's
@@ -898,10 +905,7 @@ impl GameSession {
             }
         }
 
-        let moved = self
-            .state
-            .industry
-            .assign(holding, building, product, count);
+        let moved = self.state.industry.assign(plot, building, product, count);
         if moved == 0 {
             return Err(format!(
                 "No idle {} to set to {}.",
@@ -1596,15 +1600,16 @@ mod tests {
     // build path is exercised through a holding built by hand. What is under
     // test is the money, not the acreage.
 
-    /// A session whose player holds a state with room to build and cash to
+    /// A session whose player holds a province with room to build and cash to
     /// spend, with a catalogue that charges 100 a field.
-    fn money_fixture(treasury: i64) -> (GameSession, moc_core::Holding) {
+    fn money_fixture(treasury: i64) -> (GameSession, moc_core::Plot) {
         let mut session = annex_fixture();
         if let Some(country) = session.state.countries.get_mut(&tag("ENG")) {
             country.treasury = moc_core::Money(treasury);
         }
-        let holding = moc_core::Holding {
+        let plot = moc_core::Plot {
             state: 0,
+            province: 2,
             owner: tag("ENG"),
         };
         // Seat every holding on the fixture map, or nothing can be built for a
@@ -1615,7 +1620,7 @@ mod tests {
                 session.state.capital_holdings.insert(seat);
             }
         }
-        (session, holding)
+        (session, plot)
     }
 
     #[test]
@@ -1638,7 +1643,7 @@ mod tests {
     fn a_refused_build_costs_nothing() {
         // Nothing is taken from the treasury unless the whole order goes up: a
         // half-paid order would leave a player poorer with nothing to show.
-        let (mut session, holding) = money_fixture(10_000);
+        let (mut session, plot) = money_fixture(10_000);
         let before = session.state.country(tag("ENG")).unwrap().treasury;
 
         // No pools on this fixture's map, so there is no room for anything.
@@ -1656,14 +1661,14 @@ mod tests {
             session
                 .state
                 .industry
-                .get(holding, moc_core::Building::Field)
+                .get(plot, moc_core::Building::Field)
                 .is_none()
         );
     }
 
     #[test]
     fn building_deducts_the_price_from_the_treasury() {
-        let (mut session, holding) = money_fixture(1_000);
+        let (mut session, plot) = money_fixture(1_000);
         let pools = moc_core::Pools {
             productive_land: 10,
             marine_space: 0,
@@ -1673,7 +1678,7 @@ mod tests {
         session
             .state
             .industry
-            .build(holding, moc_core::Building::Field, 3, pools)
+            .build(plot, moc_core::Building::Field, 3, pools)
             .unwrap();
         if let Some(country) = session.state.countries.get_mut(&tag("ENG")) {
             country.treasury -= session.catalogue.cost(moc_core::Building::Field) * 3;
@@ -1686,7 +1691,7 @@ mod tests {
             session
                 .state
                 .industry
-                .get(holding, moc_core::Building::Field)
+                .get(plot, moc_core::Building::Field)
                 .unwrap()
                 .total(),
             3
@@ -1696,8 +1701,9 @@ mod tests {
     #[test]
     fn a_treasury_that_cannot_cover_the_price_refuses_the_order() {
         let mut ledger = moc_core::IndustryLedger::default();
-        let holding = moc_core::Holding {
+        let plot = moc_core::Plot {
             state: 0,
+            province: 2,
             owner: tag("ENG"),
         };
         let pools = moc_core::Pools {
@@ -1711,9 +1717,9 @@ mod tests {
         assert!(moc_core::Money(300).covers(price));
         assert!(!moc_core::Money(299).covers(price));
         ledger
-            .build(holding, moc_core::Building::Field, 3, pools)
+            .build(plot, moc_core::Building::Field, 3, pools)
             .unwrap();
-        assert_eq!(ledger.used(holding, moc_core::Building::Field), 3);
+        assert_eq!(ledger.used(plot, moc_core::Building::Field), 3);
     }
 
     #[test]

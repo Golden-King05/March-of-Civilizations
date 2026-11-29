@@ -18,7 +18,7 @@
 //! - `tag <tag>` switches control to a different country mid-campaign.
 //! - `observer` gives up control of any country.
 //! - `build <field|pasture|fishery> <count>` lays out building sites in the selected
-//!   province's state, against the pool that state's owner has there.
+//!   province, against that province's own pools.
 //! - `capital state|country [province]` moves a seat of government, free. A
 //!   capital counts as one Public Works that nobody built, so moving one moves
 //!   a state's ability to build anything at all.
@@ -175,7 +175,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              annex continent|region|state|province <id> — annex just that one unit\n\
              tag <tag> — switch control to a different country\n\
              observer — give up control of any country\n\
-             build <field|pasture|fishery> <n> — lay out sites in the selected province's state\n\
+             build <field|pasture|fishery> <n> — lay out sites in the selected province\n\
              capital state|country [province] — move a seat of government\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
@@ -354,12 +354,11 @@ fn run_observer(args: &[&str], session: &mut GameSession) -> Result<String, Stri
 }
 
 /// `build <field|pasture|fishery> <count>` — puts up buildings in the selected
-/// province's holding.
+/// province.
 ///
-/// Deliberately operates on the *selected* province rather than taking a state
-/// name: the whole point of the exercise is that a pool belongs to a state and
-/// an owner together, and clicking a province is how a player names both at
-/// once.
+/// Deliberately operates on the *selected* province rather than taking a name:
+/// a pool belongs to a province and an owner together, and clicking a province
+/// is how a player names both at once.
 /// `capital state|country [province]` — moves a seat of government.
 ///
 /// Free by design. Where a country sits is a decision rather than an expense,

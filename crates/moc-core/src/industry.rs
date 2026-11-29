@@ -1,25 +1,25 @@
 //! Pools, and the extraction buildings that compete for them.
 //!
-//! A pool belongs to a **state and an owner together**, never to a state alone.
-//! That is the whole design, and it is what makes a divided state behave: the
-//! map's endowment sits on provinces, and a country's share of it is whatever
-//! its own provinces contribute. A country holding the inland half of a state
-//! gets its share of the farmland and no marine space whatever; take one
-//! coastal province and the fishing starts, in proportion to the coast that
-//! came with it.
+//! A pool belongs to **a province and an owner together**. The map's endowment
+//! sits on provinces, and the province is the unit the economy is built on:
+//! a field goes up in a particular province and draws on that province's own
+//! acreage, a fishery on that province's own coast, a hunting post on that
+//! province's own wild country. Nothing is pooled across a state — a state is
+//! only a label over its provinces — so a province redrawn across a state
+//! line, or one half of a state taken by another country, needs no special
+//! handling at all.
 //!
-//! Nothing about that is a special case. [`Pools::of`] simply sums the
-//! provinces one country owns, and a state that is wholly owned is the
-//! ordinary case of the same sum.
+//! The one thing that is still grouped by state is construction labour, which
+//! pools per [`Holding`]: see [`crate::construction`].
 //!
 //! The three pools differ in what limits them:
 //!
-//! - **Productive land** is shared. Every field and pasture in the state draws
-//!   on one pool of acreage, so fifty wheat fields and ten of corn is not a
-//!   rule anywhere — it is sixty allocations of one pool, split as the player
+//! - **Productive land** is shared. Every field and pasture in the province
+//!   draws on one pool of acreage, so fifty wheat fields and ten of corn is not
+//!   a rule anywhere — it is sixty allocations of one pool, split as the player
 //!   likes.
-//! - **Marine space** is shared the same way, but summed only from coastal
-//!   provinces.
+//! - **Marine space** is shared the same way, and is only there at all in a
+//!   coastal province.
 //! - **Wilderness** is shared like farmland, but it is the one pool that is a
 //!   *threshold* rather than a wall. Every other pool is the amount of a thing
 //!   that exists: there is no fifty-first field's worth of acreage. Wild
@@ -39,7 +39,7 @@ use serde::{Deserialize, Serialize};
 use crate::country::CountryTag;
 use crate::economy::{Building, GoodId};
 
-/// How much of each pool a country has in one state.
+/// How much of each pool a country has in one province.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Pools {
     /// Slots for fields and pastures together.
@@ -111,16 +111,45 @@ impl Industry {
     }
 }
 
-/// A state, and the country whose buildings these are.
+/// One country's share of one state: the grain construction labour pools at.
 ///
-/// Keyed on both because a divided state has a separate account per owner:
-/// what Prussia has built in a state says nothing about what Austria has built
-/// in the same one.
+/// Labour does not travel — a works yard in Indiana builds nothing in Ohio —
+/// so every site laid out anywhere in a holding draws on the same labour, and
+/// every Public Works anywhere in it adds to that labour. Capitals are seated
+/// per holding too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Holding {
     /// Index of the state, matching the map hierarchy's `StateId`.
     pub state: u16,
     pub owner: CountryTag,
+}
+
+/// A province, and the country whose buildings these are.
+///
+/// Keyed on the owner as well as the province because buildings belong to a
+/// country, not to the ground: what Prussia has built in a province says
+/// nothing about what Austria might build there after a war.
+///
+/// The state rides along so that this crate, which knows nothing of the map,
+/// can still answer which holding a building adds labour to. It is a fact
+/// about the province that never changes during a campaign.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct Plot {
+    /// Index of the state the province is filed under.
+    pub state: u16,
+    /// Index of the province, matching the map hierarchy's `ProvinceId`.
+    pub province: u32,
+    pub owner: CountryTag,
+}
+
+impl Plot {
+    /// The holding whose labour a building on this plot belongs to.
+    pub fn holding(self) -> Holding {
+        Holding {
+            state: self.state,
+            owner: self.owner,
+        }
+    }
 }
 
 /// Why a build was refused.
@@ -146,7 +175,8 @@ impl std::fmt::Display for BuildError {
 /// Every country's extraction buildings, everywhere.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct IndustryLedger {
-    built: BTreeMap<(Holding, Building), Industry>,
+    #[serde(with = "crate::serde_pairs")]
+    built: BTreeMap<(Plot, Building), Industry>,
 }
 
 impl IndustryLedger {
@@ -155,37 +185,50 @@ impl IndustryLedger {
     }
 
     /// Every specialised group of buildings, anywhere, as
-    /// `(holding, kind, product, count)`.
+    /// `(plot, kind, product, count)`.
     ///
     /// Idle buildings are skipped: one that has not been set to anything is a
     /// shed, and a shed produces nothing. This is what the weekly market pulse
     /// walks.
-    pub fn specialised(&self) -> impl Iterator<Item = (Holding, Building, GoodId, u32)> + '_ {
+    pub fn specialised(&self) -> impl Iterator<Item = (Plot, Building, GoodId, u32)> + '_ {
+        self.built.iter().flat_map(|((plot, building), industry)| {
+            industry
+                .assigned
+                .iter()
+                .map(move |(good, count)| (*plot, *building, *good, *count))
+        })
+    }
+
+    /// What one country has built of one kind on one plot.
+    pub fn get(&self, plot: Plot, building: Building) -> Option<&Industry> {
+        self.built.get(&(plot, building))
+    }
+
+    /// How many Public Works a holding has, across every province in it.
+    ///
+    /// This is the one place buildings are summed over more than a plot,
+    /// because it is the one thing that is still pooled by state: a Public
+    /// Works adds to the labour of the whole holding, wherever in it it stands.
+    pub fn works(&self, holding: Holding) -> u32 {
         self.built
             .iter()
-            .flat_map(|((holding, building), industry)| {
-                industry
-                    .assigned
-                    .iter()
-                    .map(move |(good, count)| (*holding, *building, *good, *count))
+            .filter(|((plot, building), _)| {
+                *building == Building::PublicWorks && plot.holding() == holding
             })
+            .map(|(_, industry)| industry.total())
+            .sum()
     }
 
-    /// What one country has built of one kind in one state.
-    pub fn get(&self, holding: Holding, building: Building) -> Option<&Industry> {
-        self.built.get(&(holding, building))
-    }
-
-    /// How much of a holding's pool is already taken.
+    /// How much of a province's pool is already taken.
     ///
     /// Fields and pastures share their pool, so the answer counts both — which
     /// is exactly the point of a shared pool, and the reason this cannot be a
     /// simple per-building count.
-    pub fn used(&self, holding: Holding, pool_of: Building) -> u32 {
+    pub fn used(&self, plot: Plot, pool_of: Building) -> u32 {
         self.built
             .iter()
             .filter(|((held, kind), _)| {
-                *held == holding
+                *held == plot
                     && kind.draws_on() == pool_of.draws_on()
                     // Deposit-limited buildings do not share anything, so only
                     // the same kind counts against the same kind.
@@ -200,10 +243,10 @@ impl IndustryLedger {
     /// For hunting this is the *sustainable* figure rather than the most that
     /// can be built: see [`Self::capacity`]. Everywhere else the two are the
     /// same number, because everywhere else the pool is a wall.
-    pub fn free(&self, holding: Holding, building: Building, pools: Pools) -> u32 {
+    pub fn free(&self, plot: Plot, building: Building, pools: Pools) -> u32 {
         pools
             .for_building(building)
-            .saturating_sub(self.used(holding, building))
+            .saturating_sub(self.used(plot, building))
     }
 
     /// The most of this kind that can physically be built.
@@ -224,14 +267,14 @@ impl IndustryLedger {
         }
     }
 
-    /// How many hunting posts this holding has beyond what the land will bear.
+    /// How many hunting posts this province has beyond what the land will bear.
     ///
     /// Zero while hunting is sustainable. Above zero the game is being taken
     /// faster than it breeds, and the province is on its way to having none —
     /// which is a matter for the production tick rather than for the ledger:
     /// this only reports the pressure, it does not yet apply it.
-    pub fn over_hunting(&self, holding: Holding, pools: Pools) -> u32 {
-        self.used(holding, Building::HuntingPost)
+    pub fn over_hunting(&self, plot: Plot, pools: Pools) -> u32 {
+        self.used(plot, Building::HuntingPost)
             .saturating_sub(pools.wilderness)
     }
 
@@ -242,11 +285,8 @@ impl IndustryLedger {
     /// settled when the site was laid out, possibly years earlier; refusing to
     /// hand over a building that has already been paid for and built would lose
     /// it entirely.
-    pub fn place(&mut self, holding: Holding, building: Building, count: u32) {
-        self.built
-            .entry((holding, building))
-            .or_default()
-            .unassigned += count;
+    pub fn place(&mut self, plot: Plot, building: Building, count: u32) {
+        self.built.entry((plot, building)).or_default().unassigned += count;
     }
 
     /// Puts up `count` generic buildings, or refuses and changes nothing.
@@ -256,7 +296,7 @@ impl IndustryLedger {
     /// kind of thing a player notices only after it has cost them something.
     pub fn build(
         &mut self,
-        holding: Holding,
+        plot: Plot,
         building: Building,
         count: u32,
         pools: Pools,
@@ -264,17 +304,14 @@ impl IndustryLedger {
         // Checked against the ceiling rather than against the sustainable
         // level, which is what makes over-hunting a decision the player can
         // take instead of one the rules forbid.
-        let free = Self::capacity(building, pools).saturating_sub(self.used(holding, building));
+        let free = Self::capacity(building, pools).saturating_sub(self.used(plot, building));
         if count > free {
             return Err(BuildError::NoRoom {
                 free,
                 wanted: count,
             });
         }
-        self.built
-            .entry((holding, building))
-            .or_default()
-            .unassigned += count;
+        self.built.entry((plot, building)).or_default().unassigned += count;
         Ok(())
     }
 
@@ -285,7 +322,7 @@ impl IndustryLedger {
     /// than from a shared pool.
     pub fn build_on_deposit(
         &mut self,
-        holding: Holding,
+        plot: Plot,
         building: Building,
         count: u32,
         deposit_size: u32,
@@ -293,17 +330,14 @@ impl IndustryLedger {
         if deposit_size == 0 {
             return Err(BuildError::NoDeposit);
         }
-        let free = deposit_size.saturating_sub(self.used(holding, building));
+        let free = deposit_size.saturating_sub(self.used(plot, building));
         if count > free {
             return Err(BuildError::NoRoom {
                 free,
                 wanted: count,
             });
         }
-        self.built
-            .entry((holding, building))
-            .or_default()
-            .unassigned += count;
+        self.built.entry((plot, building)).or_default().unassigned += count;
         Ok(())
     }
 
@@ -313,14 +347,8 @@ impl IndustryLedger {
     /// standing idle. Unlike building, this is deliberately forgiving: nothing
     /// is lost by assigning fewer than asked, and a player dragging a slider is
     /// better served by it stopping than by it refusing.
-    pub fn assign(
-        &mut self,
-        holding: Holding,
-        building: Building,
-        good: GoodId,
-        count: u32,
-    ) -> u32 {
-        let Some(industry) = self.built.get_mut(&(holding, building)) else {
+    pub fn assign(&mut self, plot: Plot, building: Building, good: GoodId, count: u32) -> u32 {
+        let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return 0;
         };
         let moved = count.min(industry.unassigned);
@@ -332,14 +360,8 @@ impl IndustryLedger {
     }
 
     /// Returns `count` buildings from a product to the idle pile.
-    pub fn unassign(
-        &mut self,
-        holding: Holding,
-        building: Building,
-        good: GoodId,
-        count: u32,
-    ) -> u32 {
-        let Some(industry) = self.built.get_mut(&(holding, building)) else {
+    pub fn unassign(&mut self, plot: Plot, building: Building, good: GoodId, count: u32) -> u32 {
+        let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return 0;
         };
         let Some(assigned) = industry.assigned.get_mut(&good) else {
@@ -359,8 +381,8 @@ impl IndustryLedger {
     /// Idle first because a player demolishing to make room means to give up
     /// the least: taking a producing building while an empty one stands is
     /// never what was wanted.
-    pub fn demolish(&mut self, holding: Holding, building: Building, count: u32) -> u32 {
-        let Some(industry) = self.built.get_mut(&(holding, building)) else {
+    pub fn demolish(&mut self, plot: Plot, building: Building, count: u32) -> u32 {
+        let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return 0;
         };
         let mut left = count;
@@ -384,7 +406,7 @@ impl IndustryLedger {
         }
 
         if industry.is_empty() {
-            self.built.remove(&(holding, building));
+            self.built.remove(&(plot, building));
         }
         count - left
     }
@@ -397,19 +419,20 @@ impl IndustryLedger {
         let moving: Vec<_> = self
             .built
             .keys()
-            .filter(|(holding, _)| holding.owner == from)
+            .filter(|(plot, _)| plot.owner == from)
             .copied()
             .collect();
         for key in moving {
             let Some(industry) = self.built.remove(&key) else {
                 continue;
             };
-            let (holding, building) = key;
+            let (plot, building) = key;
             let destination = self
                 .built
                 .entry((
-                    Holding {
-                        state: holding.state,
+                    Plot {
+                        state: plot.state,
+                        province: plot.province,
                         owner: to,
                     },
                     building,
@@ -431,9 +454,10 @@ mod tests {
         CountryTag::new(text).unwrap()
     }
 
-    fn holding(owner: &str) -> Holding {
-        Holding {
+    fn plot(owner: &str) -> Plot {
+        Plot {
             state: 7,
+            province: 70,
             owner: tag(owner),
         }
     }
@@ -451,7 +475,7 @@ mod tests {
         // The design's own case: not a cap per building type, one pool split
         // however the player likes.
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         ledger.build(holding, Building::Field, 30, pools()).unwrap();
         assert_eq!(ledger.free(holding, Building::Pasture, pools()), 10);
         ledger
@@ -463,7 +487,7 @@ mod tests {
     #[test]
     fn a_fishery_does_not_touch_the_land_pool() {
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         ledger.build(holding, Building::Field, 40, pools()).unwrap();
         // Land is full, but the sea is untouched.
         assert_eq!(ledger.free(holding, Building::Fishery, pools()), 6);
@@ -475,7 +499,7 @@ mod tests {
     #[test]
     fn building_more_than_there_is_room_for_builds_nothing() {
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         let error = ledger
             .build(holding, Building::Field, 41, pools())
             .unwrap_err();
@@ -491,12 +515,12 @@ mod tests {
     }
 
     #[test]
-    fn two_owners_of_one_state_keep_separate_books() {
-        // The case the whole design exists for. Both hold part of state 7, and
-        // neither one's building fills the other's pool.
+    fn two_owners_of_one_province_keep_separate_books() {
+        // A province that changes hands: the old owner's buildings stay on the
+        // old owner's books, and neither one's fills the other's pool.
         let mut ledger = IndustryLedger::default();
-        let prussia = holding("PRU");
-        let austria = holding("AUT");
+        let prussia = plot("PRU");
+        let austria = plot("AUT");
         ledger.build(prussia, Building::Field, 40, pools()).unwrap();
         assert_eq!(ledger.free(prussia, Building::Field, pools()), 0);
         assert_eq!(
@@ -508,11 +532,11 @@ mod tests {
     }
 
     #[test]
-    fn an_inland_owner_has_no_marine_space_at_all() {
-        // A state split coast from interior: the inland half farms and cannot
-        // fish, however much of the state it holds.
+    fn an_inland_province_has_no_marine_space_at_all() {
+        // An inland province farms and cannot fish, however much of the coast
+        // lies in the next one along.
         let mut ledger = IndustryLedger::default();
-        let inland = holding("CHE");
+        let inland = plot("CHE");
         let inland_pools = Pools {
             productive_land: 25,
             marine_space: 0,
@@ -523,7 +547,7 @@ mod tests {
             ledger.build(inland, Building::Fishery, 1, inland_pools),
             Err(BuildError::NoRoom { free: 0, .. })
         ));
-        // Taking one coastal province starts the fishing, in proportion.
+        // The same plot with a stretch of coast gives fishing, in proportion.
         let with_coast = Pools {
             marine_space: 3,
             ..inland_pools
@@ -538,7 +562,7 @@ mod tests {
         // The whole point of the wilderness pool. Every other pool is a wall;
         // this one is a rate, and a country is allowed to outrun it.
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         // Four is the sustainable level, so the first four are free of harm.
         ledger
             .build(holding, Building::HuntingPost, 4, pools())
@@ -564,7 +588,7 @@ mod tests {
         // The contrast that makes the hunting rule mean something: there is no
         // fifty-first field's worth of acreage, so asking for one is an error.
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         assert_eq!(
             IndustryLedger::capacity(Building::Field, pools()),
             pools().productive_land
@@ -584,7 +608,7 @@ mod tests {
         // interaction between them is a later mechanic, not an accident of
         // sharing a counter.
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         ledger.build(holding, Building::Field, 40, pools()).unwrap();
         assert_eq!(ledger.free(holding, Building::HuntingPost, pools()), 4);
         ledger
@@ -596,7 +620,7 @@ mod tests {
     #[test]
     fn a_mine_is_limited_by_its_deposit_rather_than_a_pool() {
         let mut ledger = IndustryLedger::default();
-        let holding = holding("DEU");
+        let holding = plot("DEU");
         // The Ruhr, at size 9.
         ledger
             .build_on_deposit(holding, Building::Mineshaft, 9, 9)
@@ -613,7 +637,7 @@ mod tests {
     fn building_where_there_is_no_deposit_is_refused() {
         let mut ledger = IndustryLedger::default();
         assert_eq!(
-            ledger.build_on_deposit(holding("DEU"), Building::Mineshaft, 1, 0),
+            ledger.build_on_deposit(plot("DEU"), Building::Mineshaft, 1, 0),
             Err(BuildError::NoDeposit)
         );
     }
@@ -621,7 +645,7 @@ mod tests {
     #[test]
     fn a_building_is_specialised_after_it_is_built() {
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         ledger.build(holding, Building::Field, 10, pools()).unwrap();
 
         let corn = GoodId(3);
@@ -637,7 +661,7 @@ mod tests {
     #[test]
     fn assigning_more_than_stand_idle_assigns_what_there_is() {
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         ledger.build(holding, Building::Field, 5, pools()).unwrap();
         assert_eq!(ledger.assign(holding, Building::Field, GoodId(1), 99), 5);
         assert_eq!(ledger.assign(holding, Building::Field, GoodId(1), 1), 0);
@@ -646,7 +670,7 @@ mod tests {
     #[test]
     fn unassigning_returns_buildings_to_the_idle_pile() {
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         let wheat = GoodId(2);
         ledger.build(holding, Building::Field, 8, pools()).unwrap();
         ledger.assign(holding, Building::Field, wheat, 8);
@@ -662,7 +686,7 @@ mod tests {
         // A player clearing room means to give up the least, so a producing
         // field should never go while an empty one is standing.
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         let corn = GoodId(3);
         ledger.build(holding, Building::Field, 10, pools()).unwrap();
         ledger.assign(holding, Building::Field, corn, 6);
@@ -676,7 +700,7 @@ mod tests {
     #[test]
     fn demolishing_past_the_idle_ones_eats_into_production() {
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         let corn = GoodId(3);
         ledger.build(holding, Building::Field, 10, pools()).unwrap();
         ledger.assign(holding, Building::Field, corn, 6);
@@ -687,7 +711,7 @@ mod tests {
     #[test]
     fn demolishing_everything_leaves_no_trace() {
         let mut ledger = IndustryLedger::default();
-        let holding = holding("USA");
+        let holding = plot("USA");
         ledger.build(holding, Building::Field, 5, pools()).unwrap();
         assert_eq!(ledger.demolish(holding, Building::Field, 99), 5);
         assert!(ledger.get(holding, Building::Field).is_none());
@@ -698,7 +722,7 @@ mod tests {
     fn annexing_hands_industry_over_rather_than_destroying_it() {
         let mut ledger = IndustryLedger::default();
         let corn = GoodId(3);
-        let ethiopia = holding("ETH");
+        let ethiopia = plot("ETH");
         ledger
             .build(ethiopia, Building::Field, 10, pools())
             .unwrap();
@@ -707,7 +731,7 @@ mod tests {
         ledger.transfer(tag("ETH"), tag("SOM"));
 
         assert!(ledger.get(ethiopia, Building::Field).is_none());
-        let somalia = holding("SOM");
+        let somalia = plot("SOM");
         let industry = ledger.get(somalia, Building::Field).unwrap();
         assert_eq!(industry.unassigned, 6);
         assert_eq!(industry.assigned[&corn], 4);
@@ -719,17 +743,17 @@ mod tests {
         let mut ledger = IndustryLedger::default();
         let corn = GoodId(3);
         ledger
-            .build(holding("ETH"), Building::Field, 6, pools())
+            .build(plot("ETH"), Building::Field, 6, pools())
             .unwrap();
-        ledger.assign(holding("ETH"), Building::Field, corn, 6);
+        ledger.assign(plot("ETH"), Building::Field, corn, 6);
         ledger
-            .build(holding("SOM"), Building::Field, 4, pools())
+            .build(plot("SOM"), Building::Field, 4, pools())
             .unwrap();
-        ledger.assign(holding("SOM"), Building::Field, corn, 1);
+        ledger.assign(plot("SOM"), Building::Field, corn, 1);
 
         ledger.transfer(tag("ETH"), tag("SOM"));
 
-        let industry = ledger.get(holding("SOM"), Building::Field).unwrap();
+        let industry = ledger.get(plot("SOM"), Building::Field).unwrap();
         assert_eq!(industry.assigned[&corn], 7);
         assert_eq!(industry.unassigned, 3);
     }
@@ -743,5 +767,60 @@ mod tests {
         // Deposit-limited buildings have no shared pool to draw on.
         assert_eq!(pools.for_building(Building::Mineshaft), 0);
         assert_eq!(pools.for_building(Building::Quarry), 0);
+    }
+
+    #[test]
+    fn two_provinces_of_one_state_keep_separate_pools() {
+        // The point of the change: a state is only a label. A field raised in
+        // one province uses that province's acreage and leaves its neighbour's
+        // alone, even when both are filed under the same state.
+        let mut ledger = IndustryLedger::default();
+        let north = Plot {
+            province: 1,
+            ..plot("USA")
+        };
+        let south = Plot {
+            province: 2,
+            ..plot("USA")
+        };
+        ledger.build(north, Building::Field, 40, pools()).unwrap();
+        assert_eq!(ledger.free(north, Building::Field, pools()), 0);
+        assert_eq!(
+            ledger.free(south, Building::Field, pools()),
+            40,
+            "filling one province must not fill the next"
+        );
+    }
+
+    #[test]
+    fn public_works_add_up_across_a_holding_but_stop_at_its_edge() {
+        // Labour is the one thing still pooled by state: works anywhere in the
+        // holding count towards it, works in another state or held by another
+        // country do not.
+        let mut ledger = IndustryLedger::default();
+        let here = |province| Plot {
+            province,
+            ..plot("USA")
+        };
+        ledger.place(here(1), Building::PublicWorks, 2);
+        ledger.place(here(2), Building::PublicWorks, 3);
+        ledger.place(here(2), Building::Field, 9);
+        ledger.place(
+            Plot {
+                state: 8,
+                ..here(3)
+            },
+            Building::PublicWorks,
+            4,
+        );
+        ledger.place(
+            Plot {
+                owner: tag("CAN"),
+                ..here(4)
+            },
+            Building::PublicWorks,
+            5,
+        );
+        assert_eq!(ledger.works(here(1).holding()), 5);
     }
 }

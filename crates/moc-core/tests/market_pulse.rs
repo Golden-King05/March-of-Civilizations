@@ -5,7 +5,7 @@
 //! resolves markets, that it happens weekly rather than daily, and that a
 //! country's buildings show up in its own market and nobody else's.
 
-use moc_core::{Building, Catalogue, CountryTag, GameState, Holding, Pools, ScenarioId, TechTree};
+use moc_core::{Building, Catalogue, CountryTag, GameState, Plot, Pools, ScenarioId, TechTree};
 
 fn catalogue() -> Catalogue {
     Catalogue::load(std::path::Path::new("../../assets")).expect("the shipped catalogue must load")
@@ -15,8 +15,8 @@ fn tag(text: &str) -> CountryTag {
     CountryTag::new(text).unwrap()
 }
 
-/// A campaign with one country holding one state, and nothing else going on.
-fn campaign(catalogue: &Catalogue, population: u64) -> (GameState, Holding) {
+/// A campaign with one country holding one province, and nothing else going on.
+fn campaign(catalogue: &Catalogue, population: u64) -> (GameState, Plot) {
     let mut state = GameState::new(ScenarioId::GrandCampaign1836);
     let owner = tag("USA");
     let country = state.countries.entry(owner).or_insert_with(|| {
@@ -26,7 +26,14 @@ fn campaign(catalogue: &Catalogue, population: u64) -> (GameState, Holding) {
     });
     country.population = population;
     let _ = catalogue;
-    (state, Holding { state: 1, owner })
+    (
+        state,
+        Plot {
+            state: 1,
+            province: 10,
+            owner,
+        },
+    )
 }
 
 /// One in-game day, at the slowest running speed: one real second per day.
@@ -44,7 +51,7 @@ fn run_weeks(state: &mut GameState, weeks: u32, catalogue: &Catalogue) {
 #[test]
 fn a_specialised_building_puts_its_product_into_its_country_market() {
     let catalogue = catalogue();
-    let (mut state, holding) = campaign(&catalogue, 0);
+    let (mut state, plot) = campaign(&catalogue, 0);
     let pools = Pools {
         productive_land: 50,
         marine_space: 0,
@@ -53,16 +60,13 @@ fn a_specialised_building_puts_its_product_into_its_country_market() {
     let wheat = catalogue.id_of("wheat").unwrap();
     state
         .industry
-        .build(holding, Building::Field, 10, pools)
+        .build(plot, Building::Field, 10, pools)
         .unwrap();
-    assert_eq!(
-        state.industry.assign(holding, Building::Field, wheat, 10),
-        10
-    );
+    assert_eq!(state.industry.assign(plot, Building::Field, wheat, 10), 10);
 
     run_weeks(&mut state, 3, &catalogue);
 
-    let market = &state.country(holding.owner).unwrap().market;
+    let market = &state.country(plot.owner).unwrap().market;
     assert!(market.has_run(), "three weeks should have closed a week");
     let quote = market.quote(wheat);
     assert!(
@@ -76,7 +80,7 @@ fn a_building_that_was_never_set_to_anything_produces_nothing() {
     // A field with no crop in it is a ploughed acre. It cost money, it holds
     // its share of the pool, and the pulse walks straight past it.
     let catalogue = catalogue();
-    let (mut state, holding) = campaign(&catalogue, 0);
+    let (mut state, plot) = campaign(&catalogue, 0);
     let pools = Pools {
         productive_land: 50,
         marine_space: 0,
@@ -84,12 +88,12 @@ fn a_building_that_was_never_set_to_anything_produces_nothing() {
     };
     state
         .industry
-        .build(holding, Building::Field, 10, pools)
+        .build(plot, Building::Field, 10, pools)
         .unwrap();
 
     run_weeks(&mut state, 3, &catalogue);
 
-    let market = &state.country(holding.owner).unwrap().market;
+    let market = &state.country(plot.owner).unwrap().market;
     let wheat = catalogue.id_of("wheat").unwrap();
     assert_eq!(market.quote(wheat).supply, 0.0);
 }
@@ -150,7 +154,7 @@ fn one_country_s_harvest_does_not_feed_another() {
     // a grain surplus starves anyway, which is wrong, and is exactly what trade
     // is for — but it must be *visibly* wrong rather than quietly averaged.
     let catalogue = catalogue();
-    let (mut state, holding) = campaign(&catalogue, 0);
+    let (mut state, plot) = campaign(&catalogue, 0);
     let neighbour = tag("MEX");
     state.countries.insert(
         neighbour,
@@ -164,9 +168,9 @@ fn one_country_s_harvest_does_not_feed_another() {
     let wheat = catalogue.id_of("wheat").unwrap();
     state
         .industry
-        .build(holding, Building::Field, 20, pools)
+        .build(plot, Building::Field, 20, pools)
         .unwrap();
-    state.industry.assign(holding, Building::Field, wheat, 20);
+    state.industry.assign(plot, Building::Field, wheat, 20);
 
     run_weeks(&mut state, 4, &catalogue);
 
@@ -176,7 +180,7 @@ fn one_country_s_harvest_does_not_feed_another() {
         0.0,
         "the harvest belongs to whoever grew it"
     );
-    let ours = &state.country(holding.owner).unwrap().market;
+    let ours = &state.country(plot.owner).unwrap().market;
     assert!(ours.quote(wheat).supply > 0.0);
 }
 
@@ -191,7 +195,7 @@ fn a_press_finds_out_for_itself_whether_it_is_worth_running() {
     let oil = catalogue.id_of("olive_oil").unwrap();
 
     // A country with presses and no groves. Olives get scarce; oil does not.
-    let (mut state, holding) = campaign(&catalogue, 0);
+    let (mut state, plot) = campaign(&catalogue, 0);
     let pools = Pools {
         productive_land: 100,
         marine_space: 0,
@@ -199,19 +203,19 @@ fn a_press_finds_out_for_itself_whether_it_is_worth_running() {
     };
     state
         .industry
-        .build(holding, Building::OilPress, 5, pools)
+        .build(plot, Building::OilPress, 5, pools)
         .unwrap();
-    state.industry.assign(holding, Building::OilPress, oil, 5);
+    state.industry.assign(plot, Building::OilPress, oil, 5);
 
     run_weeks(&mut state, 1, &catalogue);
-    let market = &state.country(holding.owner).unwrap().market;
+    let market = &state.country(plot.owner).unwrap().market;
     assert!(
         market.quote(oil).supply > 0.0,
         "the first week is run on spec, or nothing ever starts"
     );
 
     run_weeks(&mut state, 40, &catalogue);
-    let market = &state.country(holding.owner).unwrap().market;
+    let market = &state.country(plot.owner).unwrap().market;
     assert!(
         market.quote(olives).price > market.quote(oil).price,
         "olives nobody grows should end up dearer than oil nobody wants: \
@@ -248,29 +252,29 @@ fn a_capital_is_what_lets_a_country_build_its_first_anything() {
     // capital standing in as one that nobody built, a country could never lay a
     // brick anywhere.
     let catalogue = catalogue();
-    let (mut state, holding) = campaign(&catalogue, 0);
-    state.capital_holdings.insert(holding);
+    let (mut state, plot) = campaign(&catalogue, 0);
+    state.capital_holdings.insert(plot.holding());
 
     let cost = catalogue.cost(Building::PublicWorks).0 as f32;
     state
         .construction
-        .begin(holding, Building::PublicWorks, cost);
+        .begin(plot.holding(), plot.province, Building::PublicWorks, cost);
 
     // It should finish on the capital's trickle alone, inside a couple of years.
     run_weeks(&mut state, 104, &catalogue);
     assert!(
-        state.construction.sites(holding).is_empty(),
+        state.construction.sites(plot.holding()).is_empty(),
         "the capital should have raised it: {:?}",
-        state.construction.sites(holding)
+        state.construction.sites(plot.holding())
     );
     let standing = state
         .industry
-        .get(holding, Building::PublicWorks)
+        .get(plot, Building::PublicWorks)
         .map_or(0, moc_core::Industry::total);
     assert_eq!(standing, 1, "and it should be standing when it is done");
 
     // And now the holding builds far faster than it did.
-    let alone = moc_core::construction::labour(&state.industry, holding, true);
+    let alone = moc_core::construction::labour(&state.industry, plot.holding(), true);
     assert!(
         alone > moc_core::construction::CAPITAL_LABOUR,
         "one works should be worth more than the capital that built it"
@@ -280,12 +284,14 @@ fn a_capital_is_what_lets_a_country_build_its_first_anything() {
 #[test]
 fn a_holding_with_no_seat_of_government_builds_nothing_ever() {
     let catalogue = catalogue();
-    let (mut state, holding) = campaign(&catalogue, 0);
+    let (mut state, plot) = campaign(&catalogue, 0);
     // No capital, no works.
-    state.construction.begin(holding, Building::Field, 100.0);
+    state
+        .construction
+        .begin(plot.holding(), plot.province, Building::Field, 100.0);
     run_weeks(&mut state, 200, &catalogue);
     assert_eq!(
-        state.construction.sites(holding).len(),
+        state.construction.sites(plot.holding()).len(),
         1,
         "the site should have sat there untouched for four years"
     );
@@ -298,14 +304,16 @@ fn five_sites_at_once_leave_a_holding_with_nothing_for_longer() {
     let catalogue = catalogue();
     let cost = catalogue.cost(Building::Field).0 as f32;
 
-    let (mut one, holding) = campaign(&catalogue, 0);
-    one.capital_holdings.insert(holding);
-    one.construction.begin(holding, Building::Field, cost);
+    let (mut one, plot) = campaign(&catalogue, 0);
+    one.capital_holdings.insert(plot.holding());
+    one.construction
+        .begin(plot.holding(), plot.province, Building::Field, cost);
 
     let (mut five, _) = campaign(&catalogue, 0);
-    five.capital_holdings.insert(holding);
+    five.capital_holdings.insert(plot.holding());
     for _ in 0..5 {
-        five.construction.begin(holding, Building::Field, cost);
+        five.construction
+            .begin(plot.holding(), plot.province, Building::Field, cost);
     }
 
     run_weeks(&mut one, 20, &catalogue);
@@ -314,7 +322,7 @@ fn five_sites_at_once_leave_a_holding_with_nothing_for_longer() {
     let standing = |state: &GameState| {
         state
             .industry
-            .get(holding, Building::Field)
+            .get(plot, Building::Field)
             .map_or(0, moc_core::Industry::total)
     };
     assert_eq!(standing(&one), 1, "the single field should be up");

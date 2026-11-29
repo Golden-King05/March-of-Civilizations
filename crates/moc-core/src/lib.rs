@@ -17,6 +17,7 @@ pub mod market;
 pub mod money;
 pub mod save;
 pub mod scenario;
+mod serde_pairs;
 pub mod state;
 pub mod tech;
 
@@ -28,7 +29,7 @@ pub use date::Date;
 pub use economy::{
     Building, Catalogue, EconomyError, Good, GoodId, Method, Output, Recipe, Resource,
 };
-pub use industry::{BuildError, Holding, Industry, IndustryLedger, Pools};
+pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools};
 pub use market::{Idled, Market, Operation, Quote};
 pub use money::Money;
 pub use save::{SaveError, SaveManager, SaveMetadata, SaveSlot};

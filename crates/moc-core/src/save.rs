@@ -41,7 +41,7 @@ use crate::state::GameState;
 const MAGIC: &[u8; 8] = b"MOCSAVE\x1a";
 
 /// Current save format version. Bump on any incompatible layout change.
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
 
 /// Extension used for save files on disk.
 pub const SAVE_EXTENSION: &str = "mocsave";
@@ -519,6 +519,42 @@ mod tests {
             .filter(|e| e.path().to_string_lossy().ends_with(".tmp"))
             .collect();
         assert!(leftovers.is_empty(), "temporary files left behind");
+
+        fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_state_with_capitals_buildings_and_sites_saves_and_loads() {
+        // Every real campaign has these: the world seeds a seat for every
+        // holding the moment it loads, and a player builds from the first week.
+        // JSON cannot use a struct as a map key, so a save that stored them as
+        // plain maps failed on the very first real game while every test,
+        // which used an empty state, passed.
+        let directory = temp_dir("capitals");
+        let manager = SaveManager::new(&directory);
+        let mut state = sample_state();
+        let holding = crate::industry::Holding {
+            state: 3,
+            owner: crate::country::CountryTag::new("USA").unwrap(),
+        };
+        state.state_capitals.insert(holding, 42);
+        state.capital_holdings.insert(holding);
+        state.industry.place(
+            crate::industry::Plot {
+                state: 3,
+                province: 42,
+                owner: holding.owner,
+            },
+            crate::economy::Building::Field,
+            2,
+        );
+        state
+            .construction
+            .begin(holding, 42, crate::economy::Building::Field, 100.0);
+
+        let path = manager.save("Capitals", &state).unwrap();
+        let (_, restored) = manager.load(&path).unwrap();
+        assert_eq!(restored, state);
 
         fs::remove_dir_all(&directory).unwrap();
     }

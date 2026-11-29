@@ -111,7 +111,7 @@ pub struct GameState {
     pub construction: crate::construction::ConstructionLedger,
     /// Where each holding is run from, for the holdings whose capital the
     /// player has moved. Anything absent uses the map's own default.
-    #[serde(default)]
+    #[serde(default, with = "crate::serde_pairs")]
     pub state_capitals: std::collections::BTreeMap<crate::industry::Holding, u32>,
     /// Which holdings have a capital at all, seeded when the world loads.
     ///
@@ -315,7 +315,14 @@ impl GameState {
         for done in finished {
             // A finished building goes up unspecialised, exactly as one built
             // instantly used to: it is a shed until somebody says what it is.
-            self.industry.place(done.holding, done.building, 1);
+            // It stands in the province the site was laid out in, not merely
+            // somewhere in the holding that paid for it.
+            let plot = crate::industry::Plot {
+                state: done.holding.state,
+                province: done.province,
+                owner: done.holding.owner,
+            };
+            self.industry.place(plot, done.building, 1);
         }
     }
 

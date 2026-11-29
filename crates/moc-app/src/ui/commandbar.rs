@@ -355,7 +355,8 @@ fn building_panel(
                     );
                     // The number that decides everything else on this panel.
                     // Labour does not travel, so this is what *this state* can
-                    // build with, and the site count is what it is split by.
+                    // build with — in any of its provinces — and the site count
+                    // is what it is split by.
                     let labour = details.industry.labour;
                     ui.label(
                         egui::RichText::new(if labour <= 0.0 {
@@ -404,8 +405,8 @@ fn building_panel(
             let Some(details) = details else {
                 ui.label(
                     egui::RichText::new(
-                        "Select a province. Buildings are built against the pool its \
-                             state's owner has there.",
+                        "Select a province. Buildings are built against that \
+                             province's own land, coast and wild country.",
                     )
                     .size(14.0)
                     .color(theme::TEXT_DIM)
@@ -830,9 +831,9 @@ fn building_card(
                 let Some(province) = session.selected_province() else {
                     return;
                 };
-                if let Some((_, holding)) = session.holding_at(province) {
+                if let Some(plot) = session.plot_at(province) {
                     let under_way: Vec<f32> = session
-                        .under_construction(holding, building)
+                        .under_construction(plot, building)
                         .into_iter()
                         .collect();
                     if !under_way.is_empty() {

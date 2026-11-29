@@ -425,9 +425,9 @@ herd. Eight buildings do that, and what limits each one is the whole design:
 
 | Building | Limited by |
 | --- | --- |
-| Field, Pasture | the state's **productive land** |
+| Field, Pasture | the province's **productive land** |
 | Fishery | the province's **marine space** |
-| Hunting Post | the state's **wilderness** |
+| Hunting Post | the province's **wilderness** |
 | Surface Mine, Mineshaft, Bore Well, Oil Well, Quarry | the **deposit** it works |
 | Oil Press | its **inputs** — nothing on the map at all |
 
@@ -538,8 +538,12 @@ largest city until someone paints them.
 ### Building things takes labour, and labour does not travel
 
 Construction is the one thing in the economy that is **not** national. It pools
-per holding, because bricklayers and carts and scaffolding are where they are: a
-works yard in Indiana builds nothing in Ohio.
+per holding — one country's share of one state — because bricklayers and carts
+and scaffolding are where they are: a works yard in Indiana builds nothing in
+Ohio. This is the one place a state still does any work. The buildings
+themselves stand in a particular province, but the labour behind them is shared
+by every province the holding has, so a Public Works anywhere in Indiana speeds
+up building everywhere in Indiana.
 
 Labour comes from **Public Works**. But a Public Works is a building, and
 buildings need labour — a deadlock, and the capital is the answer to it. **A
@@ -561,8 +565,8 @@ wrong, and a player who wants both should build more Public Works — which is
 exactly the compounding the design asks for.
 
 A holding with no capital and no works has no labour, and laying out a site
-there is refused outright rather than leaving a foundation that could never be
-finished. Space is reserved when the site is laid out rather than when it
+in any of its provinces is refused outright rather than leaving a foundation
+that could never be finished. Space is reserved when the site is laid out rather than when it
 finishes, or a player could queue a hundred fields onto ten fields' worth of
 land.
 
@@ -650,14 +654,19 @@ that grows no food starves next to one throwing grain away. That is wrong, it is
 what trade is for, and a test pins it so the wrongness stays visible rather than
 being quietly averaged away.
 
-### Pools belong to a state *and an owner*
+### Pools belong to a province *and an owner*
 
-Never to a state alone. The map's endowment sits on provinces, and a country's
-pool is the sum over the provinces of that state it actually holds. Nothing
-about a divided state is a special case: a country holding only the interior
-gets its share of the farmland and no marine space whatever, and taking one
-coastal province starts the fishing in proportion to the coast that came with
-it.
+The map's endowment sits on provinces, and so do the pools: a field built in a
+province draws on that province's own acreage, a fishery on its own coast, a
+hunting post on its own wild country. Nothing is pooled across a state, because
+a state is only a label over its provinces. That makes the awkward cases
+disappear rather than need handling — half a state taken by another country, or
+a province redrawn across a state line, is just two provinces with two owners,
+and an inland province has no marine space because it has no coast.
+
+The owner is part of the key because buildings belong to a country, not to the
+ground: what one country built in a province stays on its books if the province
+changes hands.
 
 ### Where the numbers come from
 

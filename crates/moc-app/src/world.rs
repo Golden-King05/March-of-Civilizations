@@ -1055,4 +1055,43 @@ mod tests {
 
         assert_eq!(hidden.len(), 2);
     }
+
+    #[test]
+    fn a_real_modern_day_campaign_saves_and_loads() {
+        // The shipped map, end to end, with the ledgers a real game fills in:
+        // every holding seated at load, and a building and a site on the books.
+        // Saving used to fail on exactly this, because JSON cannot use a struct
+        // as a map key, and no test ever saved a state that had any.
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = WorldMap::load(&assets).expect("the shipped map must load");
+        let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
+        world.seed(&mut state);
+        assert!(
+            !state.state_capitals.is_empty(),
+            "seeding should seat every holding"
+        );
+
+        let (&holding, &seat) = state.state_capitals.iter().next().unwrap();
+        state.industry.place(
+            moc_core::Plot {
+                state: holding.state,
+                province: seat,
+                owner: holding.owner,
+            },
+            moc_core::Building::Field,
+            3,
+        );
+        state
+            .construction
+            .begin(holding, seat, moc_core::Building::Field, 100.0);
+
+        let directory = std::env::temp_dir().join(format!("moc-real-save-{}", std::process::id()));
+        let manager = moc_core::SaveManager::new(&directory);
+        let path = manager
+            .save("Real campaign", &state)
+            .expect("a real campaign must be savable");
+        let (_, restored) = manager.load(&path).expect("and loadable again");
+        assert_eq!(restored, state);
+        std::fs::remove_dir_all(&directory).ok();
+    }
 }
