@@ -725,26 +725,22 @@ impl GameSession {
         ))
     }
 
-    /// Who lives in the selected province's state, largest first.
+    /// Who lives in the selected province, largest first.
     ///
-    /// Reported at the *state* rather than the province, because that is the
-    /// grain the distribution is authored at: a hundred Miami in Indiana are a
-    /// fact about Indiana, and pretending to know which township they are in
-    /// would be inventing detail the file does not have.
+    /// Each people is a group of the province's own population, sized by its
+    /// share: a province of a thousand people with two cultures at fifty-fifty
+    /// has two groups of five hundred. The grain is the province because that
+    /// is where the shares are authored, so a hundred Miami in a township are
+    /// a fact about that township rather than a figure smeared over a state.
     pub fn cultures_of(&self, province: ProvinceId) -> Vec<CultureShare> {
         let Some(provinces) = self.world.provinces.as_ref() else {
             return Vec::new();
         };
-        let Some(state) = provinces.hierarchy.province(province).map(|p| p.state) else {
-            return Vec::new();
-        };
-        let people =
-            moc_map::population::Totals::new(&provinces.hierarchy, &self.state.province_population)
-                .state(state);
+        let people = self.population_of(province).province;
 
         provinces
             .cultures
-            .people(state, people)
+            .people(province, people)
             .into_iter()
             .map(|(key, people)| {
                 let culture = self.cultures.culture_by_key(&key);

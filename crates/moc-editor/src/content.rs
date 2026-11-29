@@ -8,9 +8,10 @@
 //! them back in the same shape it found them.
 //!
 //! Three tiers, matching the game's own administrative hierarchy:
-//!   province — `provinces.csv`, `population.csv`, `province_farming.csv`,
-//!              `province_resources.csv`, `province_deposits.csv` — identity,
-//!              people, climate and what grows there, land/coast/marine
+//!   province — `provinces.csv`, `population.csv`, `province_cultures.csv`,
+//!              `province_farming.csv`, `province_resources.csv`,
+//!              `province_deposits.csv` — identity, people and which peoples
+//!              they are, climate and what grows there, land/coast/marine
 //!              endowment, and named mineral deposits. The province is the
 //!              unit the game's economy is built on, so everything the game
 //!              computes from the map lives here.
@@ -21,9 +22,9 @@
 //!              to. Nothing above this: continents are a fixed eleven, not
 //!              editable content.
 //!
-//! `assets/economy/climate_crops.csv` and `assets/economy/goods.csv` are
-//! read too, but only as reference data for validation and autocomplete —
-//! this tool never writes either.
+//! `assets/economy/climate_crops.csv`, `assets/economy/goods.csv` and
+//! `assets/culture/cultures.csv` are read too, but only as reference data for
+//! validation and autocomplete — this tool never writes any of them.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -37,8 +38,10 @@ pub const PROVINCE_RESOURCES_FILE: &str = "province_resources.csv";
 pub const PROVINCE_DEPOSITS_FILE: &str = "province_deposits.csv";
 pub const PROVINCE_FARMING_FILE: &str = "province_farming.csv";
 pub const PROVINCE_IMAGE: &str = "provinces.png";
+pub const PROVINCE_CULTURES_FILE: &str = "province_cultures.csv";
 pub const CLIMATE_CROPS_FILE: &str = "climate_crops.csv";
 pub const GOODS_FILE: &str = "goods.csv";
+pub const CULTURES_FILE: &str = "cultures.csv";
 
 /// A named deposit — ore, stone, oil, whatever a province happens to sit on.
 #[derive(Debug, Clone, PartialEq)]
@@ -46,6 +49,16 @@ pub struct Deposit {
     /// A key from `goods.csv`.
     pub good: String,
     pub size: u32,
+}
+
+/// One people's share of one province's population.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PeopleShare {
+    /// A key from `assets/culture/cultures.csv`.
+    pub culture: String,
+    /// A relative weight, not a percentage: five hundred and five hundred mean
+    /// the same as one and one, and the game normalises them on load.
+    pub share: f32,
 }
 
 /// One province: its identity, its colour, its people, and its endowment.
@@ -65,6 +78,9 @@ pub struct Province {
     pub marine: u32,
     pub wilderness: u32,
     pub deposits: Vec<Deposit>,
+    /// Which peoples its population is made of, and in what proportion. Empty
+    /// means unwritten, which the game shows as the placeholder culture.
+    pub peoples: Vec<PeopleShare>,
     /// A Köppen-Geiger code, or blank if this province has no farming row yet.
     pub climate: String,
     pub arable: f32,
@@ -88,6 +104,7 @@ impl Province {
             marine: 0,
             wilderness: 0,
             deposits: Vec::new(),
+            peoples: Vec::new(),
             climate: String::new(),
             arable: 0.0,
             crops: String::new(),
@@ -143,6 +160,13 @@ pub struct GoodInfo {
     pub name: String,
 }
 
+/// Reference data from `assets/culture/cultures.csv`, for peoples autocomplete.
+#[derive(Debug, Clone)]
+pub struct CultureInfo {
+    pub key: String,
+    pub name: String,
+}
+
 /// The eleven continents the game recognises. Fixed, not editable content —
 /// see `moc_map::hierarchy::Continent`.
 pub const CONTINENTS: &[(&str, &str)] = &[
@@ -184,6 +208,9 @@ pub struct Content {
 
     pub goods: Vec<GoodInfo>,
     good_keys: HashSet<String>,
+
+    pub cultures: Vec<CultureInfo>,
+    culture_keys: HashSet<String>,
 
     /// The one capital this tool shows: a state's, if `capitals.csv` names
     /// one and it happens to resolve to a province already in `provinces`.
@@ -277,6 +304,23 @@ impl Content {
             }
         }
 
+        if let Ok(mut reader) = open_csv(&map_dir.join(PROVINCE_CULTURES_FILE)) {
+            for record in reader.records().flatten() {
+                let hex = normalise_hex(record.get(0).unwrap_or_default());
+                let Some(&index) = content.by_hex.get(&hex) else {
+                    continue;
+                };
+                let culture = record.get(1).unwrap_or_default().trim().to_owned();
+                if culture.is_empty() {
+                    continue;
+                }
+                content.provinces[index].peoples.push(PeopleShare {
+                    culture,
+                    share: parse_or_default(record.get(2).unwrap_or_default()),
+                });
+            }
+        }
+
         if let Ok(mut reader) = open_csv(&map_dir.join(PROVINCE_FARMING_FILE)) {
             for record in reader.records().flatten() {
                 let hex = normalise_hex(record.get(0).unwrap_or_default());
@@ -346,6 +390,19 @@ impl Content {
                     });
                 }
             }
+            if let Ok(mut reader) = open_csv(&assets.join("culture").join(CULTURES_FILE)) {
+                for record in reader.records().flatten() {
+                    let key = record.get(0).unwrap_or_default().trim().to_owned();
+                    if key.is_empty() {
+                        continue;
+                    }
+                    content.culture_keys.insert(key.clone());
+                    content.cultures.push(CultureInfo {
+                        key,
+                        name: record.get(1).unwrap_or_default().trim().to_owned(),
+                    });
+                }
+            }
             if let Ok(mut reader) = open_csv(&economy.join(GOODS_FILE)) {
                 for record in reader.records().flatten() {
                     let key = record.get(0).unwrap_or_default().trim().to_owned();
@@ -368,8 +425,8 @@ impl Content {
     /// province or state in insertion order — newly created rows landed at
     /// the end of the relevant list, so they land at the end of the file too.
     ///
-    /// `capitals.csv` and the `assets/economy` reference files are never
-    /// written by this tool — unlike `states.csv` and `regions.csv`, which
+    /// `capitals.csv` and the `assets/economy` and `assets/culture` reference
+    /// files are never written by this tool — unlike `states.csv` and `regions.csv`, which
     /// this *does* write, since the state and region editors are its job.
     pub fn save(&self, map_dir: &Path) -> anyhow::Result<()> {
         let mut provinces_writer = csv::Writer::from_path(map_dir.join(PROVINCES_FILE))?;
@@ -380,6 +437,8 @@ impl Content {
         resources_writer.write_record(["hex", "land", "coast_km", "marine", "wilderness"])?;
         let mut deposits_writer = csv::Writer::from_path(map_dir.join(PROVINCE_DEPOSITS_FILE))?;
         deposits_writer.write_record(["hex", "good", "size"])?;
+        let mut cultures_writer = csv::Writer::from_path(map_dir.join(PROVINCE_CULTURES_FILE))?;
+        cultures_writer.write_record(["hex", "culture", "share"])?;
         let mut farming_writer = csv::Writer::from_path(map_dir.join(PROVINCE_FARMING_FILE))?;
         farming_writer.write_record(["hex", "climate", "arable", "crops", "pastures", "game"])?;
 
@@ -402,6 +461,13 @@ impl Content {
                 &province.marine.to_string(),
                 &province.wilderness.to_string(),
             ])?;
+            for people in &province.peoples {
+                cultures_writer.write_record([
+                    province.hex.as_str(),
+                    people.culture.as_str(),
+                    &people.share.to_string(),
+                ])?;
+            }
             farming_writer.write_record([
                 province.hex.as_str(),
                 province.climate.as_str(),
@@ -423,6 +489,7 @@ impl Content {
         resources_writer.flush()?;
         deposits_writer.flush()?;
         farming_writer.flush()?;
+        cultures_writer.flush()?;
 
         let mut states_writer = csv::Writer::from_path(map_dir.join(STATES_FILE))?;
         states_writer.write_record(["key", "name", "region", "country"])?;
@@ -468,6 +535,10 @@ impl Content {
 
     pub fn is_known_good(&self, key: &str) -> bool {
         self.good_keys.contains(key)
+    }
+
+    pub fn is_known_culture(&self, key: &str) -> bool {
+        self.culture_keys.contains(key)
     }
 
     pub fn climate(&self, key: &str) -> Option<&ClimateInfo> {
@@ -644,5 +715,44 @@ mod tests {
         let second = content.get_or_create_state("usa_indiana");
         assert_eq!(first, second);
         assert_eq!(content.states[second].name, "Indiana");
+    }
+
+    #[test]
+    fn a_provinces_peoples_survive_a_save_and_a_load() {
+        // The editor rewrites these files on every save, so anything it does not
+        // write back is silently lost: pin that the peoples, and their relative
+        // weights, make the round trip.
+        let directory = std::env::temp_dir().join(format!(
+            "moc-editor-peoples-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+
+        let mut content = Content::default();
+        let index = content.get_or_create_province("112233");
+        content.provinces[index].peoples = vec![
+            PeopleShare {
+                culture: "yankee".to_owned(),
+                share: 500.0,
+            },
+            PeopleShare {
+                culture: "miami".to_owned(),
+                share: 250.0,
+            },
+        ];
+        content.get_or_create_province("445566");
+        content.save(&directory).unwrap();
+
+        let loaded = Content::load(&directory).unwrap();
+        let restored = &loaded.provinces[loaded.find("112233").unwrap()];
+        assert_eq!(restored.peoples, content.provinces[index].peoples);
+        let bare = &loaded.provinces[loaded.find("445566").unwrap()];
+        assert!(
+            bare.peoples.is_empty(),
+            "an unwritten province stays unwritten"
+        );
+
+        std::fs::remove_dir_all(&directory).ok();
     }
 }

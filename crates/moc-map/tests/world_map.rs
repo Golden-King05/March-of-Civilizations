@@ -846,9 +846,19 @@ fn a_capital_is_the_one_the_scenario_s_own_century_had() {
     }
 }
 
+/// Every province filed under a state, by the state's key.
+fn provinces_of(hierarchy: &moc_map::Hierarchy, key: &str) -> Vec<moc_map::ProvinceId> {
+    let state = hierarchy
+        .states()
+        .iter()
+        .find(|state| state.key == key)
+        .unwrap_or_else(|| panic!("no state `{key}`"));
+    hierarchy.provinces_of_state(state.id).to_vec()
+}
+
 #[test]
 fn every_culture_the_map_places_is_one_the_catalogue_defines() {
-    // The cross-file check. `state_cultures.csv` names cultures by key and
+    // The cross-file check. `province_cultures.csv` names cultures by key and
     // `assets/culture/cultures.csv` defines them, and nothing in either file
     // can catch a typo on its own — the distribution loader takes any string,
     // because it has no way to know what a culture is.
@@ -861,8 +871,8 @@ fn every_culture_the_map_places_is_one_the_catalogue_defines() {
         moc_core::Cultures::load(&assets).expect("the shipped culture catalogue must load");
 
     let mut unknown = std::collections::BTreeSet::new();
-    for state in hierarchy.states() {
-        for share in table.of(state.id) {
+    for province in hierarchy.provinces() {
+        for share in table.of(province.id) {
             if cultures.culture_by_key(&share.culture).is_none() {
                 unknown.insert(share.culture.clone());
             }
@@ -872,52 +882,63 @@ fn every_culture_the_map_places_is_one_the_catalogue_defines() {
 }
 
 #[test]
-fn a_state_can_hold_several_peoples_and_one_of_them_can_be_tiny() {
-    // The design's own ask, against the shipped data: Indiana is overwhelmingly
-    // one culture with the Miami still in it, and Louisiana is genuinely split.
+fn a_province_can_hold_several_peoples_and_one_of_them_can_be_tiny() {
+    // The design's own ask, against the shipped data: a province's people are
+    // split into groups by culture, and a group can be a small minority.
+    // Indiana still has the Miami in it, and Louisiana is genuinely split.
     let hierarchy = hierarchy();
     let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
-    let state_of = |key: &str| {
-        hierarchy
-            .states()
-            .iter()
-            .find(|state| state.key == key)
-            .unwrap_or_else(|| panic!("no state `{key}`"))
-            .id
-    };
 
-    let indiana = table.of(state_of("usa_indiana"));
+    let indiana = provinces_of(&hierarchy, "usa_indiana");
     assert!(
-        indiana.len() > 1,
-        "Indiana should hold more than one people"
+        indiana.iter().any(|&id| table.of(id).len() > 1),
+        "some Indiana province should hold more than one people"
     );
     let miami = indiana
         .iter()
+        .flat_map(|&id| table.of(id))
         .find(|share| share.culture == "miami")
         .expect("the Miami are still in Indiana in 1836");
     assert!(miami.share < 0.2, "and they are a small minority");
 
     // Louisiana is the one state in the Union with two languages, and the
     // shares should say so rather than rounding it to one.
-    let louisiana = table.of(state_of("usa_louisiana"));
-    let cajun = louisiana
-        .iter()
+    let cajun = provinces_of(&hierarchy, "usa_louisiana")
+        .into_iter()
+        .flat_map(|id| table.of(id))
         .find(|share| share.culture == "cajun")
         .expect("Louisiana is partly Cajun");
     assert!(cajun.share > 0.2 && cajun.share < 0.8);
 
-    // Shares of a state always sum to one, whatever the file said.
+    // A province's shares always sum to one, whatever the file said.
     for key in ["usa_indiana", "usa_louisiana", "can_quebec", "usa_texas"] {
-        let total: f32 = table
-            .of(state_of(key))
-            .iter()
-            .map(|share| share.share)
-            .sum();
-        assert!(
-            (total - 1.0).abs() < 0.001,
-            "`{key}` shares sum to {total}, not one"
-        );
+        for id in provinces_of(&hierarchy, key) {
+            let total: f32 = table.of(id).iter().map(|share| share.share).sum();
+            assert!(
+                (total - 1.0).abs() < 0.001,
+                "a province of `{key}` has shares summing to {total}, not one"
+            );
+        }
     }
+}
+
+#[test]
+fn a_province_splits_its_own_people_by_share() {
+    // Five hundred of one culture and five hundred of another, out of a
+    // thousand: the groups are the province's people, not the state's.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let id = provinces_of(&hierarchy, "usa_louisiana")
+        .into_iter()
+        .find(|&id| table.of(id).len() > 1)
+        .expect("a Louisiana province holds several peoples");
+    let groups = table.people(id, 1000);
+    assert!(groups.len() > 1);
+    assert_eq!(
+        groups.iter().map(|(_, people)| people).sum::<u64>(),
+        1000,
+        "the groups should add back up to the province's whole population"
+    );
 }
 
 #[test]
@@ -929,7 +950,6 @@ fn californian_and_cascadian_are_not_placed_in_1836() {
     // ranch country or a fur-trade culture that has not formed yet.
     let hierarchy = hierarchy();
     let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
-    let state_of = |key: &str| hierarchy.states().iter().find(|state| state.key == key);
 
     for key in [
         "usa_california",
@@ -938,16 +958,20 @@ fn californian_and_cascadian_are_not_placed_in_1836() {
         "usa_idaho",
         "usa_nevada",
     ] {
-        let Some(state) = state_of(key) else { continue };
-        for share in table.of(state.id) {
-            assert_ne!(
-                share.culture, "californian",
-                "`{key}` should not be Californian in 1836"
-            );
-            assert_ne!(
-                share.culture, "cascadian",
-                "`{key}` should not be Cascadian in 1836"
-            );
+        if !hierarchy.states().iter().any(|state| state.key == key) {
+            continue;
+        }
+        for id in provinces_of(&hierarchy, key) {
+            for share in table.of(id) {
+                assert_ne!(
+                    share.culture, "californian",
+                    "`{key}` should not be Californian in 1836"
+                );
+                assert_ne!(
+                    share.culture, "cascadian",
+                    "`{key}` should not be Cascadian in 1836"
+                );
+            }
         }
     }
 }
@@ -956,34 +980,27 @@ fn californian_and_cascadian_are_not_placed_in_1836() {
 fn texas_holds_the_starker_divide_and_indiana_holds_three_peoples() {
     let hierarchy = hierarchy();
     let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
-    let state_of = |key: &str| {
-        hierarchy
-            .states()
-            .iter()
-            .find(|state| state.key == key)
-            .unwrap_or_else(|| panic!("no state `{key}`"))
-            .id
+    let peoples = |key: &str| -> std::collections::BTreeSet<String> {
+        provinces_of(&hierarchy, key)
+            .into_iter()
+            .flat_map(|id| table.of(id))
+            .map(|share| share.culture)
+            .collect()
     };
 
-    let texas = table.of(state_of("usa_texas"));
+    let texas = peoples("usa_texas");
+    assert!(texas.contains("texan"), "Texas still has Texans");
     assert!(
-        texas.iter().any(|share| share.culture == "texan"),
-        "Texas still has Texans"
-    );
-    assert!(
-        texas.iter().any(|share| share.culture == "tejano"),
+        texas.contains("tejano"),
         "and now has Tejanos as a distinct people"
     );
     assert!(
-        texas
-            .iter()
-            .any(|share| share.culture == "african_american"),
+        texas.contains("african_american"),
         "and African Americans, the sizable oversight"
     );
 
-    let indiana = table.of(state_of("usa_indiana"));
     assert!(
-        indiana.iter().any(|share| share.culture == "potawatomi"),
+        peoples("usa_indiana").contains("potawatomi"),
         "Indiana should hold the Potawatomi alongside the Miami"
     );
 }
@@ -995,17 +1012,20 @@ fn the_unwritten_world_is_visibly_unwritten() {
     // France, this test tells them the fallback is no longer universal.
     let hierarchy = hierarchy();
     let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
-    let state_of = |key: &str| hierarchy.states().iter().find(|state| state.key == key);
 
     for key in ["fra_ile_de_france", "chn_beijing", "jpn_tokyo"] {
-        let Some(state) = state_of(key) else { continue };
-        let shares = table.of(state.id);
-        assert_eq!(
-            shares.len(),
-            1,
-            "`{key}` should be entirely the placeholder"
-        );
-        assert_eq!(shares[0].culture, moc_map::cultures::FALLBACK);
+        if !hierarchy.states().iter().any(|state| state.key == key) {
+            continue;
+        }
+        for id in provinces_of(&hierarchy, key) {
+            let shares = table.of(id);
+            assert_eq!(
+                shares.len(),
+                1,
+                "every province of `{key}` should be entirely the placeholder"
+            );
+            assert_eq!(shares[0].culture, moc_map::cultures::FALLBACK);
+        }
     }
 }
 

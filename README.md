@@ -760,11 +760,23 @@ keeping them instead.
 
 ## Cultures and languages
 
-A state holds as many peoples as it holds, and one of them may be a hundred
+A province holds as many peoples as it holds, and one of them may be a hundred
 people. That is the point rather than a tolerance: a minority small enough to
 round away is exactly the kind worth representing, because the interesting thing
 that happens to a hundred-person minority is that somebody decides what to do
 about it.
+
+**A province's population is made of groups, one per people.** A thousand people
+might be five hundred of one culture and five hundred of another, or five
+hundred, two hundred and fifty and two hundred and fifty. They are authored as
+relative weights in `assets/map/province_cultures.csv` (`hex,culture,share`) —
+500 and 500 means the same as 1 and 1 — and applied to whatever population the
+province actually has, so the same rows mean a different head-count in a city
+than in a village. The sidebar lists each group with its size. It is the
+province, not the state, that carries them, so two provinces of one state can be
+different peoples altogether. The groups are worked out from the shares each
+time they are asked for; they are not yet stored as things that grow, migrate or
+assimilate, which is what will make them real pops later.
 
 **Culture and language are separate tables**, and the difference carries most of
 the weight. Québécois, Acadian and Cajun are three peoples — a continent apart,
@@ -800,13 +812,16 @@ anywhere on the 1836 map. Both are how those places read later in the
 nineteenth century, once a rancho society has had time to exist and a
 jointly-occupied territory has had time to settle into one culture; in 1836
 they are not yet who California or the Columbia country are, so `cultures.csv`
-defines them and `state_cultures.csv` leaves them unplaced until a scenario is
-written for the era they belong to. Defining a culture and placing it are two
+defines them and `province_cultures.csv` leaves them unplaced until a scenario
+is written for the era they belong to. The reasoning behind where each 1836
+people was placed is kept in `assets/culture/placement_notes_1836.txt`. Defining a culture and placing it are two
 different files for exactly this reason.
 
-Everywhere else on Earth is the placeholder, which is named **Unwritten** so it
+Every province not written is the placeholder, which is named **Unwritten** so it
 cannot be mistaken for a people while the authoring catches up. The sidebar dims
-it and says so.
+it and says so. For now only the provinces of North American states carry
+shares, copied down from the state-level table these were first written in; the
+map editor's Provinces tab is where a province gets its own.
 
 Three guards, because this is content spread over three files that cannot check
 each other: a culture with no everyday language is rejected, a language listed
@@ -1026,6 +1041,8 @@ hierarchy this tool covers:
 - **Details**: name, state key (search-as-you-type suggestions against
   `states.csv` when the key isn't recognised, plus a jump straight to that
   state's tab once it is), water flag, population for both scenarios, its
+  peoples (which cultures its population is made of, as relative weights, with
+  autocomplete against `assets/culture/cultures.csv`), its
   `province_farming.csv` row — climate code (autocompleted against
   `climate_crops.csv`, with a one-click **fill crops from defaults** once a
   recognised climate is set), arable fraction, and space-separated crop /
@@ -1052,12 +1069,12 @@ content), and see its member states the same way a state shows its member
 provinces.
 
 **Save All** writes every file above back in place: `provinces.png`,
-`provinces.csv`, `population.csv`, `province_farming.csv`,
-`province_resources.csv`, `province_deposits.csv`, `states.csv`, and
-`regions.csv`.
-It does not touch `capitals.csv` or the `assets/economy` catalogue
-(`goods.csv`, `climate_crops.csv`) — both are read for validation and
-autocomplete only. Anything pointing at a key this tool doesn't recognise
+`provinces.csv`, `population.csv`, `province_cultures.csv`,
+`province_farming.csv`, `province_resources.csv`, `province_deposits.csv`,
+`states.csv`, and `regions.csv`.
+It does not touch `capitals.csv`, the `assets/economy` catalogue
+(`goods.csv`, `climate_crops.csv`) or `assets/culture/cultures.csv` — all are
+read for validation and autocomplete only. Anything pointing at a key this tool doesn't recognise
 yet — a province's state, a state's region, a province's climate, a deposit's good —
 still saves as typed, with a note that the matching row needs adding
 elsewhere; the same "warn, don't reject" rule the game's own loaders use for

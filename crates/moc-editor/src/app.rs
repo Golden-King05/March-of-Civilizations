@@ -76,6 +76,8 @@ pub struct EditorApp {
     search: String,
     new_deposit_good: String,
     new_deposit_size: u32,
+    new_people_culture: String,
+    new_people_share: f32,
 
     selected_state: Option<usize>,
     state_search: String,
@@ -112,6 +114,8 @@ impl EditorApp {
             search: String::new(),
             new_deposit_good: String::new(),
             new_deposit_size: 1,
+            new_people_culture: String::new(),
+            new_people_share: 1.0,
             selected_state: None,
             state_search: String::new(),
             new_state_key: String::new(),
@@ -779,6 +783,111 @@ impl EditorApp {
                 &mut self.content.provinces[index].wilderness,
             ));
         });
+
+        ui.separator();
+        ui.label(egui::RichText::new("Peoples (province_cultures.csv)").strong());
+        ui.label(
+            "Shares are relative weights: 500 and 500, or 2 and 1, mean the same \
+             thing. Nothing here means the placeholder culture.",
+        );
+        let total_share: f32 = self.content.provinces[index]
+            .peoples
+            .iter()
+            .map(|people| people.share.max(0.0))
+            .sum();
+        let known: Vec<(bool, Option<String>)> = self.content.provinces[index]
+            .peoples
+            .iter()
+            .map(|people| {
+                let name = self
+                    .content
+                    .cultures
+                    .iter()
+                    .find(|culture| culture.key == people.culture)
+                    .map(|culture| culture.name.clone());
+                (self.content.is_known_culture(&people.culture), name)
+            })
+            .collect();
+        let mut remove_people = None;
+        for (row, (is_known, name)) in known.iter().enumerate() {
+            ui.horizontal(|ui| {
+                let people = &mut self.content.provinces[index].peoples[row];
+                ui.add(egui::TextEdit::singleline(&mut people.culture).desired_width(110.0));
+                ui.add(
+                    egui::DragValue::new(&mut people.share)
+                        .speed(0.01)
+                        .range(0.0..=1_000_000.0),
+                );
+                if total_share > 0.0 {
+                    ui.label(format!(
+                        "{:.0}%",
+                        people.share.max(0.0) / total_share * 100.0
+                    ));
+                }
+                if *is_known {
+                    if let Some(name) = name {
+                        ui.colored_label(egui::Color32::from_rgb(90, 190, 110), name);
+                    }
+                } else {
+                    ui.colored_label(egui::Color32::from_rgb(220, 170, 60), "unknown culture");
+                }
+                if ui.small_button("✕").clicked() {
+                    remove_people = Some(row);
+                }
+            });
+        }
+        if let Some(row) = remove_people {
+            self.content.provinces[index].peoples.remove(row);
+        }
+
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.new_people_culture)
+                    .hint_text("culture key")
+                    .desired_width(110.0),
+            );
+            ui.add(
+                egui::DragValue::new(&mut self.new_people_share)
+                    .speed(0.01)
+                    .range(0.0..=1_000_000.0),
+            );
+            let culture = self.new_people_culture.trim().to_owned();
+            if ui
+                .add_enabled(!culture.is_empty(), egui::Button::new("+ add people"))
+                .clicked()
+            {
+                self.content.provinces[index]
+                    .peoples
+                    .push(content::PeopleShare {
+                        culture,
+                        share: self.new_people_share,
+                    });
+                self.new_people_culture.clear();
+            }
+        });
+        let typed_culture = self.new_people_culture.trim().to_ascii_lowercase();
+        if !typed_culture.is_empty() && !self.content.is_known_culture(&typed_culture) {
+            let suggestions: Vec<(String, String)> = self
+                .content
+                .cultures
+                .iter()
+                .filter(|culture| {
+                    culture.key.to_ascii_lowercase().contains(&typed_culture)
+                        || culture.name.to_ascii_lowercase().contains(&typed_culture)
+                })
+                .take(8)
+                .map(|culture| (culture.key.clone(), culture.name.clone()))
+                .collect();
+            if !suggestions.is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    for (key, name) in suggestions {
+                        if ui.small_button(format!("{name} ({key})")).clicked() {
+                            self.new_people_culture = key;
+                        }
+                    }
+                });
+            }
+        }
 
         ui.separator();
         ui.label(egui::RichText::new("Farming (province_farming.csv)").strong());
@@ -1521,6 +1630,8 @@ mod tests {
             search: String::new(),
             new_deposit_good: String::new(),
             new_deposit_size: 1,
+            new_people_culture: String::new(),
+            new_people_share: 1.0,
             selected_state: None,
             state_search: String::new(),
             new_state_key: String::new(),

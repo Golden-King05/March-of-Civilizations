@@ -341,6 +341,7 @@ mod tests {
             marine: 0,
             wilderness: 0,
             deposits: Vec::new(),
+            peoples: Vec::new(),
             climate: String::new(),
             arable: 0.0,
             crops: String::new(),

@@ -1,0 +1,79 @@
+Placement notes for the 1836 cultures
+=====================================
+
+Kept from the state-level table these shares were first written in, before
+peoples moved to the province (`assets/map/province_cultures.csv`). Every
+province in each state named below started with that state's shares; the
+reasoning is about the places, not the file layout, so it still applies.
+
+Who lives where, as shares of a state's people.
+
+A state holds as many cultures as this file gives it, and the shares are
+applied to whatever population the state actually has — so the same row means
+four million people in New York and eleven thousand in Vermont. A share small
+enough to come out as a hundred people is not rounded away, because a hundred
+people is exactly the scale this was built to represent.
+
+Any state absent from this file is entirely `other`, which is wrong for every
+state on Earth outside North America and is meant to be visibly so. It is
+also the right answer on purpose for a handful of American and Canadian
+states — California, Oregon, Washington, Idaho, Nevada, British Columbia —
+whose Californian and Cascadian cultures are defined in `cultures.csv` but
+deliberately not placed here: both are how those places read later in the
+nineteenth century, not in 1836.
+
+Shares are normalised on load, so they do not have to sum to one and a row can
+be added or removed without rebalancing the rest by hand.
+
+The figures are judgements about 1836 and they are rough. What they are trying
+to get right is *which* peoples are present and roughly how dominant, not the
+third decimal place of a census that was never taken.
+
+Columns
+state    key from `states.csv`.
+culture  key from `assets/culture/cultures.csv`.
+share    relative weight. Normalised against the other rows for that state.
+--- New England and the Yankee diaspora -------------------------------------
+New York is Yankee upstate and something older around the harbour, but in 1836
+the Dutch have been absorbed and the great immigrations have not yet landed.
+What is left of Haudenosaunee territory sits in small pieces across the west
+of the state — six nations under one council fire, not one people.
+Pennsylvania is genuinely its own thing — German-settled and Quaker-founded —
+and gets a placeholder share rather than a wrong label until it is written.
+--- The South ----------------------------------------------------------------
+The Eastern Band: the Cherokee who did not go, and who are still there.
+Florida is a territory, not yet a state, but the game treats it as one either
+way. The Second Seminole War is a year old when this game opens.
+Indian Territory. The Cherokee who were removed in 1838 arrive here, and by
+any date after that this is where the nation mostly is.
+--- Louisiana ------------------------------------------------------------------
+The one state in the Union with two languages and a legal system from a third
+country. Cajun in the southern parishes, Anglo-American planters upriver, and
+the enslaved labour force that made the sugar and cotton economy possible.
+--- The Midwest ------------------------------------------------------------------
+The Oneida who sold their New York land through the 1820s and 30s and moved
+west resettle here, ahead of the rest of the century's removals.
+Indiana, and the reason the Miami are in the first cultures written. The
+nation still holds the Wabash country in 1836 and will be removed from it in
+1846. The Potawatomi, settled across the north of the state, actually
+outnumber the Miami by the 1830s and are the ones already being forced out
+by treaty — the Trail of Death is two years away.
+--- Texas and the southwest ---------------------------------------------------
+Independent for eight months when this game opens, and the divide the
+revolution opened between the Anglo colonists and the Tejano population that
+was there under Spain and Mexico first is sharp rather than settling.
+New Mexico and Arizona are Mexican territory in 1836; the Navajo homeland
+straddles both without either government governing much of it.
+--- The Pacific -----------------------------------------------------------------
+California, Oregon, Washington and Idaho have no rows here on purpose.
+Californian rancho society and the Cascadian culture of the jointly-occupied
+Columbia country are both real and both defined in `cultures.csv`, but
+neither is who these places are yet in 1836 — they read as `other` in this
+scenario and are meant to appear once a scenario is written for the era they
+actually belong to.
+--- Canada -----------------------------------------------------------------------
+Mohawk who left New York for Canada after the Revolution rather than stay
+beside the side they had fought settle mainly in Ontario and Quebec.
+British Columbia has no Cascadian row for the same reason the Pacific states
+above do not: the culture belongs to a later, settled Columbia country, not
+to jointly-occupied 1836.
