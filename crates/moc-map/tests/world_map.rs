@@ -1783,6 +1783,62 @@ fn the_2016_map_is_not_one_big_block() {
 }
 
 #[test]
+fn irish_america_is_concentrated_where_it_really_is_and_leads_some_of_it() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == "irish_american")
+            .map_or(0.0, |share| share.share)
+    };
+
+    for (name, at_least) in [
+        ("Boston", 0.2),
+        ("Newport", 0.3),
+        ("Staten Island", 0.18),
+        ("Albany (New York)", 0.2),
+        ("Wilkes-Barre", 0.25),
+        ("Wilmington (Delaware)", 0.16),
+        ("Philadelphia", 0.16),
+        ("Dubuque", 0.25),
+        ("Chicago", 0.08),
+        ("San Francisco (California)", 0.08),
+        ("Savannah", 0.06),
+    ] {
+        assert!(
+            share_in(name) >= at_least,
+            "{name} should be at least {:.0}% Irish American, is {:.0}%",
+            at_least * 100.0,
+            share_in(name) * 100.0
+        );
+    }
+    // Irish America leads in places, not only as a runner-up.
+    let mut leads = 0;
+    let mut tenth = std::collections::BTreeSet::new();
+    for province in hierarchy.provinces() {
+        let shares = table.of(province.id, 2016);
+        if shares[0].culture == "irish_american" {
+            leads += 1;
+        }
+        if shares
+            .iter()
+            .any(|share| share.culture == "irish_american" && share.share >= 0.1)
+            && let Some(state) = hierarchy.state(province.state)
+        {
+            tenth.insert(state.key.clone());
+        }
+    }
+    assert!(leads >= 2, "Irish America leads only {leads} provinces");
+    assert!(
+        tenth.len() >= 12,
+        "Irish America reaches 10% in only {} states",
+        tenth.len()
+    );
+}
+
+#[test]
 fn the_2016_cultures_do_not_leak_into_1836() {
     // Italian, Appalachian, West Coast and Asian American peoples are 2016's;
     // 1836 has its own distribution and must not borrow them.

@@ -810,3 +810,70 @@ nevada/Winnemucca: paiute .12
 nevada/Reno: paiute .03
 nevada/Tonopah: paiute .08
 oregon/Ontario: paiute .06
+# ======================= IRISH AMERICA =======================
+# One of the largest ancestry groups in the country, and one of the most concentrated:
+# the Massachusetts South Shore, Rhode Island's coast, Scranton and the Pennsylvania
+# coalfields, Delaware County, the Hudson Valley and Long Island, Chicago's South Side,
+# Butte, Dubuque, and the old Irish colonies of the Texas coast.
+massachusetts/Boston: irish_american .26
+massachusetts/Massachusetts 3: irish_american .40
+massachusetts/Massachusetts 2: irish_american .24
+massachusetts/Martha's Vineyard: irish_american .14
+massachusetts/Nantucket: irish_american .14
+rhode_island/Newport: irish_american .36
+rhode_island/Providence: irish_american .14
+connecticut/Bridgeport: irish_american .18
+new_hampshire/Manchester: irish_american .18
+vermont/Burlington: irish_american .14
+vermont/Montpelier: irish_american .12
+maine/Portland: irish_american .14
+new_york/Staten Island: irish_american .22
+new_york/Yonkers: irish_american .20
+new_york/Brooklyn & Queens: irish_american .08
+new_york/Manhattan: irish_american .07
+new_york/Albany: irish_american .24
+new_york/Syracuse: irish_american .22
+new_york/Buffalo: irish_american .16
+new_york/Rochester: irish_american .12
+new_york/Poughkeepsie: irish_american .20
+new_york/Stony Point: irish_american .22
+new_york/Binghamton: irish_american .16
+new_york/Utica: irish_american .14
+new_york/Watertown: irish_american .16
+zone: irish_american -70.8 42.0 .7 .28 Massachusetts South Shore
+zone: irish_american -71.3 41.7 .4 .22 Rhode Island and Fall River
+zone: irish_american -73.1 40.8 .7 .22 Long Island
+zone: irish_american -73.9 41.5 .5 .18 Hudson Valley
+zone: irish_american -75.7 41.4 .4 .34 Scranton and the coalfields
+zone: irish_american -75.4 39.95 .3 .32 Delaware County
+zone: irish_american -90.7 42.5 .4 .28 Dubuque
+zone: irish_american -112.5 46.0 .4 .26 Butte
+zone: irish_american -97.2 28.3 .4 .16 Refugio and San Patricio, Texas
+new_jersey/Trenton: irish_american .15
+pennsylvania/Philadelphia: irish_american .20
+pennsylvania/Wilkes-Barre: irish_american .30
+pennsylvania/Pittsburgh: irish_american .14
+pennsylvania/Harrisburg: irish_american .08
+pennsylvania/Erie: irish_american .12
+delaware/Wilmington: irish_american .20
+maryland/Washington; D.C.: irish_american .06
+illinois/Chicago: irish_american .10
+illinois/Joliet: irish_american .10
+illinois/Peoria: irish_american .08
+iowa/Dubuque: irish_american .30
+iowa/Davenport: irish_american .10
+iowa/Des Moines: irish_american .08
+missouri/St. Louis: irish_american .10
+missouri/Kansas City: irish_american .08
+ohio/Cleveland: irish_american .10
+ohio/Cincinnati: irish_american .06
+michigan/Detroit: irish_american .04
+wisconsin/Milwaukee: irish_american .05
+minnesota/Minneapolis: irish_american .06
+montana/Dillon: irish_american .10
+montana/Helena: irish_american .10
+california/San Francisco: irish_american .10
+georgia/Savannah: irish_american .08
+louisiana/New Orleans: irish_american .05
+texas/Victoria: irish_american .06
+texas/Corpus Christi: irish_american .05
