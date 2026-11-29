@@ -1518,8 +1518,8 @@ fn the_2016_map_holds_the_real_communities_the_first_pass_left_out() {
         ("Honolulu", "filipino_american", 0.1),
         ("Honolulu", "native_hawaiian", 0.05),
         // Peoples with their own towns.
-        ("Hancock", "finnish_american", 0.25),
-        ("Grand Rapids", "dutch_american", 0.25),
+        ("Hancock", "midwesterner", 0.4),
+        ("Grand Rapids", "midwesterner", 0.4),
         ("Fargo", "midwesterner", 0.4),
         ("Manchester (New Hampshire)", "franco_american", 0.2),
         ("Buffalo", "polish_american", 0.12),
@@ -1549,12 +1549,9 @@ fn the_2016_map_holds_the_real_communities_the_first_pass_left_out() {
         "franco_american",
         "portuguese_american",
         "pennsylvania_german",
-        "dutch_american",
-        "finnish_american",
         "jewish_american",
         "russian_american",
         "basque_american",
-        "czech_american",
         "armenian_american",
         "arab_american",
         "vietnamese_american",
@@ -1924,7 +1921,16 @@ fn german_norwegian_and_midwestern_are_one_people_the_game_calls_midwesterner() 
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
     let cultures = moc_core::Cultures::load(&assets).expect("catalogue");
 
-    for gone in [] {
+    for gone in [
+        "german_american",
+        "norwegian_american",
+        "swedish_american",
+        "danish_american",
+        "scandinavian_american",
+        "dutch_american",
+        "finnish_american",
+        "czech_american",
+    ] {
         assert!(
             cultures.culture_by_key(gone).is_none(),
             "`{gone}` is the Midwesterner and should not be a culture of its own"
@@ -1933,7 +1939,15 @@ fn german_norwegian_and_midwestern_are_one_people_the_game_calls_midwesterner() 
     let midwesterner = cultures
         .culture_by_key("midwesterner")
         .expect("midwesterner");
-    for language in ["german", "norwegian", "swedish", "danish"] {
+    for language in [
+        "german",
+        "norwegian",
+        "swedish",
+        "danish",
+        "dutch",
+        "finnish",
+        "czech",
+    ] {
         let id = cultures.language_by_key(language).expect(language).id;
         assert!(
             midwesterner.secondary.contains(&id),

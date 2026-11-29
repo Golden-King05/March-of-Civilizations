@@ -185,8 +185,10 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     before the rows are written. German, Norwegian, Swedish and Danish are the
     Midwesterner's heritage languages. The Midwesterner leads about a fifth of
     all provinces and nearly every province of the Midwest and Plains. The
-    smaller Midwest immigrant communities that kept towns of their own (Dutch,
-    Finnish, Czech, Polish, Pennsylvania German) are still separate cultures.
+    Dutch, Finnish and Czech America are folded in as well: they kept their
+    ancestors' heritage but are almost entirely homogenised as Midwestern, and a
+    later feature may track that heritage on its own. The Polish American and
+    Pennsylvania German communities are still separate cultures.
 
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).
