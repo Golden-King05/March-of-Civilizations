@@ -123,6 +123,18 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     their size into neighbouring provinces so none of them reads as an
     isolated dot.
 
+  - Real communities, added. A second pass went region by region adding the
+    peoples the first twelve could not carry: 52 new cultures (Latino peoples,
+    European-descended towns, Asian, Arab and Pacific communities, Native
+    nations, Alaska Natives), placed by about 600 named-place rules and 100
+    map zones in `placement_communities_2016.txt` (same format as the enclaves
+    file). A line like `texas/Laredo: tejano .88` sets a floor for one place;
+    `zone: lakota -102.5 43.3 .5 .85 Pine Ridge` sets a strength at a point
+    on the map that falls away with distance. Zones speak for a small province
+    in full and for a big city province only a little, and where many floors
+    land in one place they are capped together so the people who make up the
+    rest of it are not squeezed out.
+
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).
   Every American culture reaches at least 4 states (Cajun) and most reach
@@ -143,20 +155,24 @@ THE ASIAN CULTURES
   basin), so Asian American weights were scaled to 0.6 of the first draft to
   keep the national total near six percent. Hawaii is unscaled.
 
-KNOWN GAPS — these are omissions, not claims
+KNOWN GAPS (what is still missing; this is the first of many map versions)
 
-  The 2016 rows only use the cultures that exist in the catalogue, and the
-  catalogue so far has no Hispanic or Latino culture, so:
-    - New Mexico, Arizona, Texas (especially the Rio Grande Valley and El
-      Paso), south Florida, and Los Angeles are all much more Hispanic than
-      they read here.
-    - Native American nations appear in 1836 and not in 2016: the Navajo
-      Nation, the Dakotas' reservations, Oklahoma and Alaska are
-      undercounted.
-    - Hawaii has no Native Hawaiian culture; Alaska has no Alaska Native one.
-    - Polish, Irish, Scandinavian, Dutch, Portuguese, Vietnamese, Filipino,
-      Indian, Arab and Jewish Americans are folded into the nearest culture
-      (mostly Midwesterner, Yankee or Asian American) until they are written.
+  - Black Americans of Caribbean and African descent beyond the Haitians (Jamaican,
+    Nigerian, Ethiopian, Somali) are folded into African American.
+  - Native nations not yet written: Hopi (inside Pueblo), Pima, Hualapai, Ho-Chunk,
+    Menominee, Kiowa, Pawnee, Yakama, Umatilla, Colville, Puyallup, Houma,
+    Mohegan, Pequot, Wampanoag and the roughly 300 others. They ride in the
+    nearest listed culture or the neighbouring majority.
+  - Many smaller communities are not written: Greek, Lebanese Christian beyond
+    the Arab entry, Somali, Hmong beyond three towns, Cambodian, Laotian, Thai,
+    Burmese, Ethiopian, Bosnian, Ukrainian, Slovak, Hungarian, Croatian,
+    Lithuanian, Cape Verdean, Gullah (rolled into African American), Cornish,
+    Welsh, German-from-Russia (inside Midwesterner).
+  - The Northeast's provinces are very coarse (a whole state to a province in
+    several cases), so the mixes there are lumps of what is really a sequence
+    of neighbourhoods.
+  - Shares are judgement, not census data, and several metro provinces are
+    lumped and stale (see below).
   Californian and Cascadian remain defined and unplaced; West Coaster does
   their job in 2016.
 

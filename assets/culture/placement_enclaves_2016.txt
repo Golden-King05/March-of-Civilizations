@@ -197,10 +197,6 @@ zone: Y -81.2 41.35 1.0 .55 Western Reserve
 # ---------------- Midwesterner: Germans and Czechs in Texas, Pennsylvania Dutch, retirees, Volga Germans
 zone: M -98.9 30.1 .8 .45 Texas Hill Country Germans
 zone: M -96.9 29.7 .8 .22 Texas German-Czech belt
-zone: M -76.3 40.05 .5 .70 Lancaster County
-zone: M -75.9 40.4 .45 .62 Berks County
-zone: M -75.45 40.6 .4 .55 Lehigh Valley
-zone: M -81.9 40.6 .4 .65 Holmes County
 zone: M -78.8 38.5 .7 .25 Shenandoah Valley
 zone: M -80.2 36.0 .7 .15 North Carolina Piedmont Germans
 texas/San Antonio: M .18
@@ -466,10 +462,10 @@ georgia/Atlanta: KA .03 CH .02 AS .04
 washington/Seattle: CH .06 KA .03 AS .07
 washington/Tacoma: KA .04 AS .08
 oregon/Portland: CH .03 AS .06
-hawaii/Honolulu: AS .52 CH .10
-hawaii/Hilo: AS .50
-hawaii/Lihue: AS .55
-hawaii/Wailuku: AS .50
+hawaii/Honolulu: AS .20 CH .06
+hawaii/Hilo: AS .15
+hawaii/Lihue: AS .15
+hawaii/Wailuku: AS .15
 nevada/Las Vegas: CH .02 AS .10
 california/San Francisco: CH .15 AS .11
 california/San Jose: CH .15 AS .15

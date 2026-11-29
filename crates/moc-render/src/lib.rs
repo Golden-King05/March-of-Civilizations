@@ -227,6 +227,14 @@ mod shader_tests {
     }
 
     #[test]
+    fn province_fill_shader_compiles() {
+        validate(
+            "province_fill.wgsl",
+            include_str!("shaders/province_fill.wgsl"),
+        );
+    }
+
+    #[test]
     fn border_shader_compiles() {
         validate("border.wgsl", include_str!("shaders/border.wgsl"));
     }

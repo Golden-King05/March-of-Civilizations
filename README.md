@@ -18,7 +18,7 @@ The simulation itself is not written yet.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508
-  regions and 11 continents, with map modes for each tier.
+  regions and 11 continents, with map modes for each tier and one for the culture of each province.
 - **Province sidebar.** Clicking a province opens a panel on the left taking
   three eighths of the window, showing its name — renameable for the campaign —
   its population, and everything it belongs to, from its state up to its
@@ -813,6 +813,11 @@ follow the table.
 | **Italian American** | *2016.* The south Italian migration of 1880–1920, centred on New York. |
 | **West Coaster** | *2016.* The white majority of California, Oregon and Washington — a mutt of every people who moved west — and of the interior West, running east until it meets the Germans of Montana, the Dakotas and Idaho, the Yankees of Utah and southeast Idaho, and the Southerners of Texas and eastern New Mexico. |
 | **Asian American, Chinese American, Korean American** | *2016.* The live question in the Asian cultures: whether to stay tied to the old country's own culture, as the Chinese and especially the Korean communities of Los Angeles do, or merge into one American Asian identity. The game keeps both — the specific cultures for those who stay tied, the merged one for those who do not. |
+| **Mexican American, Hispano, Tejano, Puerto Rican, Cuban American, Dominican American, Central American** | *2016.* The Latino peoples as the separate communities they are rather than one block: Tejanos of the Rio Grande border (older than Texas), the Hispano villages of northern New Mexico (here since the 1590s), Mexican Americans from the Central Valley to Chicago, Puerto Ricans from Spanish Harlem to Springfield and Orlando, Cubans in Miami, Dominicans in Washington Heights and Lawrence. |
+| **Irish, Polish, Scandinavian, Franco-American, Portuguese, Pennsylvania German, Dutch, Finnish, Czech, Basque, Armenian, Russian, Jewish American** | *2016.* The European-descended communities that still hold towns of their own: Lancaster's Amish, Holland's Dutch, the Finnish Upper Peninsula, Boise's Basques, Fresno's Armenians, New Bedford's Azoreans, Texas Czechs, Maine's Franco-Americans. |
+| **Arab, Vietnamese, Indian, Filipino, Hmong and Japanese American, Haitian American, Native Hawaiian, Samoan** | *2016.* Dearborn, Little Saigon, Edison, Daly City, Wausau, Gardena, Little Haiti, Honolulu. |
+| **Lakota, Apache, Pueblo, Choctaw, Muscogee (Creek), Chickasaw, Osage, Comanche, Crow, Blackfeet, Cheyenne, Arapaho, Shoshone, Nez Perce, Salish and Kootenai, Tohono O'odham, Lumbee, Wabanaki** | *2016.* Native nations placed where their reservations and homelands actually are, with Navajo, Cherokee, Ute, Seminole, the Six Nations, Ojibwe and the Three Fires carried over from 1836. |
+| **Iñupiat, Yup'ik, Athabaskan, Tlingit and Haida, Aleut** | *2016.* Alaska's five Native peoples hold most of its five hundred provinces: the North Slope and Kotzebue Sound, the Yukon-Kuskokwim delta, the interior rivers, the Southeast coast and the Aleutian chain. |
 
 **Californian and Cascadian** are written too — a Mexican-and-Spanish-speaking
 rancho society on the Pacific coast, and a fur-trade culture forming ahead of
@@ -825,6 +830,8 @@ defines them and `province_cultures.csv` leaves them unplaced until a scenario
 is written for the era they belong to. The reasoning behind where each 1836
 people was placed is kept in `assets/culture/placement_notes_1836.txt`, and for 2016 in `assets/culture/placement_notes_2016.txt`. Defining a culture and placing it are two
 different files for exactly this reason.
+
+**Culture map mode.** One of the map modes colours each province by the culture with the most people in it, in the colour its row in `cultures.csv` gives it. Where the leader has no majority, or a second culture has at least 15% and is within 60% of the leader's size, stripes of the runner-up's colour run across the province, with a third as cross-hatching, so a mixed province reads as mixed instead of as whoever happens to be first. The stripes are drawn in screen space and keep one weight at every zoom.
 
 Every province not written is the placeholder, which is named **Unwritten** so it
 cannot be mistaken for a people while the authoring catches up. The sidebar dims

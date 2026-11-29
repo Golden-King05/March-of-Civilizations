@@ -38,17 +38,22 @@ pub enum MapMode {
     Region,
     /// Provinces coloured by their continent.
     Continent,
+    /// Provinces coloured by the culture with the most people in them, with
+    /// stripes of the next culture where it holds a close second place or the
+    /// leader has no majority.
+    Culture,
 }
 
 impl MapMode {
     /// The modes shown in the map mode switcher, in order.
-    pub const ALL: [MapMode; 6] = [
+    pub const ALL: [MapMode; 7] = [
         MapMode::Blank,
         MapMode::Political,
         MapMode::Province,
         MapMode::State,
         MapMode::Region,
         MapMode::Continent,
+        MapMode::Culture,
     ];
 
     pub fn label(self) -> &'static str {
@@ -59,6 +64,7 @@ impl MapMode {
             MapMode::State => "States",
             MapMode::Region => "Regions",
             MapMode::Continent => "Continents",
+            MapMode::Culture => "Cultures",
         }
     }
 
@@ -66,7 +72,11 @@ impl MapMode {
     pub fn uses_overlay(self) -> bool {
         matches!(
             self,
-            MapMode::Province | MapMode::State | MapMode::Region | MapMode::Continent
+            MapMode::Province
+                | MapMode::State
+                | MapMode::Region
+                | MapMode::Continent
+                | MapMode::Culture
         )
     }
 }
@@ -1120,7 +1130,36 @@ impl GameSession {
         };
         let hierarchy = &provinces.hierarchy;
 
+        let year = self.state.scenario.start_date().year();
         for province in hierarchy.provinces() {
+            // The culture map is the one mode that paints more than a flat
+            // colour: the leading culture fills the province and a close
+            // second (or a lack of any majority) shows as stripes.
+            if highlight.is_none()
+                && self.map_mode == MapMode::Culture
+                && Some(province.id) != self.selected
+            {
+                let shares = provinces.cultures.of(province.id, year);
+                let pattern = culture_pattern(&shares);
+                let paint = |key: &str| {
+                    self.cultures
+                        .culture_by_key(key)
+                        .map_or(UNKNOWN_CULTURE, |culture| culture.color)
+                };
+                layer.set_province_pattern(
+                    province.id.index(),
+                    paint(&pattern.leader),
+                    pattern
+                        .second
+                        .as_ref()
+                        .map(|(key, cover)| (paint(key), *cover)),
+                    pattern
+                        .third
+                        .as_ref()
+                        .map(|(key, cover)| (paint(key), *cover)),
+                );
+                continue;
+            }
             let color = if let Some(picked) = highlight {
                 if picked.contains(&province.id) {
                     TOOL_SELECTED
@@ -1216,7 +1255,8 @@ impl GameSession {
             | MapMode::Province
             | MapMode::State
             | MapMode::Region
-            | MapMode::Continent => map.reset_feature_colors(),
+            | MapMode::Continent
+            | MapMode::Culture => map.reset_feature_colors(),
             MapMode::Political => {
                 let land = map.style().land;
                 let player_country = self.state.player_country();
@@ -1354,6 +1394,55 @@ pub struct Population {
 /// continent, none of which have authored colours yet. Hashing the key spreads
 /// neighbouring groupings far apart in hue so adjacent areas stay
 /// distinguishable.
+/// Grey, for a culture the catalogue does not know.
+const UNKNOWN_CULTURE: Color = Color([150, 150, 150]);
+
+/// How the culture map paints one province: who fills it, and who is striped
+/// across it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CulturePattern {
+    /// The largest culture, which fills the province.
+    pub leader: String,
+    /// The runner-up and the share of each stripe it fills, when it is close
+    /// enough to matter.
+    pub second: Option<(String, f32)>,
+    /// The third culture, on the same terms, drawn as cross-hatching.
+    pub third: Option<(String, f32)>,
+}
+
+/// Decides who is drawn where on the culture map.
+///
+/// The leader always fills the province. A smaller culture is striped across it
+/// when it has at least 15% of the people and either the leader has no majority
+/// or the culture is within 60% of the leader's size, so a province that is
+/// "55% Yankee, 40% Italian American" shows both and one that is "85% Yankee,
+/// 8% Italian American" shows only the Yankee. The stripe's weight follows its
+/// share of the two, so a near-tie reads as half and half.
+///
+/// `shares` is largest first, as the culture table returns it.
+pub fn culture_pattern(shares: &[moc_map::Share]) -> CulturePattern {
+    let Some(leader) = shares.first() else {
+        return CulturePattern {
+            leader: moc_map::cultures::FALLBACK.to_owned(),
+            second: None,
+            third: None,
+        };
+    };
+    let stripe = |share: Option<&moc_map::Share>| {
+        let share = share?;
+        let close = leader.share < 0.5 || share.share >= 0.6 * leader.share;
+        (share.share >= 0.15 && close).then(|| {
+            let cover = (share.share / (leader.share + share.share)).clamp(0.2, 0.5);
+            (share.culture.clone(), cover)
+        })
+    };
+    CulturePattern {
+        leader: leader.culture.clone(),
+        second: stripe(shares.get(1)),
+        third: stripe(shares.get(2)),
+    }
+}
+
 fn color_from_key(key: u32) -> Color {
     let mut hash = key.wrapping_add(0x9e37_79b9);
     hash = (hash ^ (hash >> 16)).wrapping_mul(0x21f0_aaad);
@@ -1463,7 +1552,8 @@ mod tests {
         assert_eq!(MapMode::default(), MapMode::Blank);
         assert_eq!(MapMode::Blank.label(), "Terrain");
         assert_eq!(MapMode::Political.label(), "Political");
-        assert_eq!(MapMode::ALL.len(), 6);
+        assert_eq!(MapMode::Culture.label(), "Cultures");
+        assert_eq!(MapMode::ALL.len(), 7);
         for mode in MapMode::ALL {
             assert!(!mode.label().is_empty());
         }
@@ -1478,6 +1568,7 @@ mod tests {
             MapMode::State,
             MapMode::Region,
             MapMode::Continent,
+            MapMode::Culture,
         ] {
             assert!(
                 mode.uses_overlay(),
@@ -1772,6 +1863,61 @@ mod tests {
         provinces.resources = moc_map::ResourceTable::load(&directory, &provinces.hierarchy);
         std::fs::remove_dir_all(&directory).ok();
         session
+    }
+
+    fn share(culture: &str, share: f32) -> moc_map::Share {
+        moc_map::Share {
+            culture: culture.to_owned(),
+            share,
+        }
+    }
+
+    #[test]
+    fn a_clear_majority_is_one_flat_colour() {
+        let pattern = culture_pattern(&[share("yankee", 0.85), share("italian_american", 0.08)]);
+        assert_eq!(pattern.leader, "yankee");
+        assert_eq!(pattern.second, None, "8% is too small to stripe");
+        assert_eq!(pattern.third, None);
+    }
+
+    #[test]
+    fn a_close_second_is_striped_even_when_the_leader_has_a_majority() {
+        let pattern = culture_pattern(&[share("yankee", 0.55), share("italian_american", 0.40)]);
+        assert_eq!(pattern.leader, "yankee");
+        let (key, cover) = pattern.second.expect("40% against 55% is a close second");
+        assert_eq!(key, "italian_american");
+        assert!(
+            cover > 0.4 && cover <= 0.5,
+            "a near tie reads as half and half"
+        );
+    }
+
+    #[test]
+    fn no_majority_stripes_the_minorities_and_cross_hatches_a_third() {
+        let pattern = culture_pattern(&[
+            share("african_american", 0.38),
+            share("midwesterner", 0.27),
+            share("yankee", 0.20),
+            share("italian_american", 0.05),
+        ]);
+        assert_eq!(pattern.leader, "african_american");
+        assert_eq!(pattern.second.unwrap().0, "midwesterner");
+        assert_eq!(pattern.third.unwrap().0, "yankee");
+    }
+
+    #[test]
+    fn a_distant_second_is_not_striped_in_a_majority_province() {
+        // 70% against 25%: the leader has a majority and the runner-up is well
+        // under 60% of its size.
+        let pattern = culture_pattern(&[share("dixie", 0.70), share("african_american", 0.25)]);
+        assert_eq!(pattern.second, None);
+    }
+
+    #[test]
+    fn an_unwritten_province_is_the_placeholder_with_no_stripes() {
+        let pattern = culture_pattern(&[]);
+        assert_eq!(pattern.leader, moc_map::cultures::FALLBACK);
+        assert_eq!(pattern.second, None);
     }
 
     #[test]

@@ -81,6 +81,8 @@ pub struct Culture {
     /// learning. Often empty.
     pub secondary: Vec<LanguageId>,
     pub description: String,
+    /// The colour this culture is drawn in on the culture map mode.
+    pub color: crate::Color,
 }
 
 impl Culture {
@@ -290,6 +292,7 @@ impl Cultures {
             }
 
             let id = CultureId(self.cultures.len() as u16);
+            let key_text = key.clone();
             self.by_culture.insert(key.clone(), id);
             self.cultures.push(Culture {
                 id,
@@ -298,10 +301,36 @@ impl Cultures {
                 primary,
                 secondary,
                 description: field(&record, 4).to_owned(),
+                color: parse_color(field(&record, 5)).unwrap_or_else(|| fallback_color(&key_text)),
             });
         }
         Ok(())
     }
+}
+
+/// Parses `RRGGBB` or `#RRGGBB`.
+fn parse_color(text: &str) -> Option<crate::Color> {
+    let text = text.trim().trim_start_matches('#');
+    if text.len() != 6 {
+        return None;
+    }
+    let value = u32::from_str_radix(text, 16).ok()?;
+    let [_, r, g, b] = value.to_be_bytes();
+    Some(crate::Color([r, g, b]))
+}
+
+/// A stable colour for a culture whose row does not give one, so a culture
+/// added without a colour is still distinguishable on the map instead of
+/// failing the load.
+fn fallback_color(key: &str) -> crate::Color {
+    // FNV-1a, then three channels out of the hash, kept mid-bright.
+    let mut hash: u32 = 0x811c_9dc5;
+    for byte in key.bytes() {
+        hash ^= u32::from(byte);
+        hash = hash.wrapping_mul(0x0100_0193);
+    }
+    let [a, b, c, _] = hash.to_be_bytes();
+    crate::Color([96 + a % 128, 96 + b % 128, 96 + c % 128])
 }
 
 fn csv_reader(path: &Path) -> Result<csv::Reader<std::fs::File>> {
@@ -453,5 +482,28 @@ mod tests {
             .collect();
         assert_eq!(speakers, ["quebecois", "cajun"]);
         std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_culture_carries_its_map_colour_or_a_stable_fallback() {
+        let directory = temp_dir("colour");
+        let (l, c) = write(
+            &directory,
+            LANGUAGES,
+            &format!(
+                "key,name,primary,secondary,description,color\n\
+                 cajun,Cajun,french,english,Bayou,9CCC3C\n\
+                 yankee,Yankee,english,,Old stock,\n"
+            ),
+        );
+        let cultures = Cultures::read(&l, &c).expect("loads");
+        assert_eq!(
+            cultures.culture_by_key("cajun").unwrap().color,
+            crate::Color([0x9C, 0xCC, 0x3C])
+        );
+        // No colour given: still a colour, and the same one every time.
+        let first = cultures.culture_by_key("yankee").unwrap().color;
+        let again = Cultures::read(&l, &c).expect("loads");
+        assert_eq!(again.culture_by_key("yankee").unwrap().color, first);
     }
 }

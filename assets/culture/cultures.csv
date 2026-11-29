@@ -23,6 +23,7 @@
 # Columns
 #   key         stable identifier, referenced by `province_cultures.csv` and saves.
 #   name        display name.
+#   color       RRGGBB, the culture's colour on the culture map mode.
 #   primary     up to three keys from `languages.csv`, space separated. What
 #               this culture speaks among itself. Three is a real ceiling
 #               rather than a guess at a maximum: a people with four everyday
@@ -38,32 +39,32 @@
 # model, and the columns are shaped for it: nothing about this file assumes the
 # lists stay put.
 
-key,name,primary,secondary,description
+key,name,primary,secondary,description,color
 
 # --- The Anglophone United States ------------------------------------------------
 # Four regional cultures rather than one American one, because in 1836 there is
 # no such thing as one American one. A Boston merchant and an Alabama planter
 # are further apart in speech, religion, labour system and politics than most
 # pairs of European nations, and within thirty years they will settle it by war.
-yankee,Yankee,english,,"The oldest of the American stocks: English-descended New England and the districts it settled westward — upstate New York, the Western Reserve, and Utah, which the Mormon migration made Yankee in all but name. In 1836 Congregationalist, mercantile, schooled and about to discover it is abolitionist; by 2016 the old ruling class, the Boston-to-Washington establishment of old money, elite schools and good manners whose habits the rest of the country still measures itself against."
-dixie,Southerner,english,,"The plantation South, and everything that grew from it. An agrarian export economy built on enslaved labour in 1836, and a political class that knows exactly how much of the Union's wealth passes through its ports; by 2016 a region of church, football, hospitality and long memory, from Virginia to Texas and east New Mexico."
-midwesterner,Midwesterner,english,,"The Ohio and upper Mississippi valleys, where Yankee and Pennsylvanian and German settlement mixed on new farmland into something that is neither. By 2016 most often German by descent, Scandinavian further north, and the stock that kept going west to settle Montana, the Dakotas and the Idaho panhandle on the same wheat, with the same church suppers."
-texan,Texan,english,,"Anglo settlers who took a Mexican province eight months ago and have been drawing the line against the people who were there first ever since. Independence sharpened this divide; it did not soften it."
-tejano,Tejano,spanish,english,"Spanish-speaking Texans of Mexican descent, resident long before the Anglo colonists arrived and now a minority — sometimes a suspect one — in a republic that used to be their country."
-californian,Californian,spanish,english,"The ranchero society of the Pacific coast, Mexican and Spanish-speaking, and about to be overrun by people who are neither. Not placed in the 1836 scenario — this is who California becomes later, not yet who it is."
-cascadian,Cascadian,english,,"The Columbia and the Willamette, forming ahead of any border in country still jointly occupied and ungoverned. Not placed in the 1836 scenario for the same reason as Californian: it is a nineteenth-century culture that has not finished arriving yet."
-african_american,African American,english,,"Black Americans: in 1836 the enslaved and free labour the whole cotton economy runs on and the plantation South's majority in several states, a settled, generations-deep people rather than a recent arrival. By 2016 the descendants of the Great Migration as well as of the South, in Atlanta and Chicago and Detroit as much as in the Black Belt."
+yankee,Yankee,english,,"The oldest of the American stocks: English-descended New England and the districts it settled westward — upstate New York, the Western Reserve, and Utah, which the Mormon migration made Yankee in all but name. In 1836 Congregationalist, mercantile, schooled and about to discover it is abolitionist; by 2016 the old ruling class, the Boston-to-Washington establishment of old money, elite schools and good manners whose habits the rest of the country still measures itself against.",3A6EA5
+dixie,Southerner,english,,"The plantation South, and everything that grew from it. An agrarian export economy built on enslaved labour in 1836, and a political class that knows exactly how much of the Union's wealth passes through its ports; by 2016 a region of church, football, hospitality and long memory, from Virginia to Texas and east New Mexico.",C0392B
+midwesterner,Midwesterner,english,,"The Ohio and upper Mississippi valleys, where Yankee and Pennsylvanian and German settlement mixed on new farmland into something that is neither. By 2016 most often German by descent, Scandinavian further north, and the stock that kept going west to settle Montana, the Dakotas and the Idaho panhandle on the same wheat, with the same church suppers.",E0B13A
+texan,Texan,english,,"Anglo settlers who took a Mexican province eight months ago and have been drawing the line against the people who were there first ever since. Independence sharpened this divide; it did not soften it.",8E2C2C
+tejano,Tejano,spanish,english,"Spanish-speaking Texans of Mexican descent, resident long before the Anglo colonists arrived and now a minority — sometimes a suspect one — in a republic that used to be their country. In 2016 the Spanish-speaking, Texas-rooted majority of the Rio Grande Valley and the border towns, deeply local and older than the state.",D98C5F
+californian,Californian,spanish,english,"The ranchero society of the Pacific coast, Mexican and Spanish-speaking, and about to be overrun by people who are neither. Not placed in the 1836 scenario — this is who California becomes later, not yet who it is.",E8C07D
+cascadian,Cascadian,english,,"The Columbia and the Willamette, forming ahead of any border in country still jointly occupied and ungoverned. Not placed in the 1836 scenario for the same reason as Californian: it is a nineteenth-century culture that has not finished arriving yet.",2F7F6F
+african_american,African American,english,,"Black Americans: in 1836 the enslaved and free labour the whole cotton economy runs on and the plantation South's majority in several states, a settled, generations-deep people rather than a recent arrival. By 2016 the descendants of the Great Migration as well as of the South, in Atlanta and Chicago and Detroit as much as in the Black Belt.",6A3D9A
 
 # --- Francophone North America ---------------------------------------------------
 # One empire lost this continent in 1763 and left two French-speaking peoples
 # behind at opposite ends of it, neither of which has assimilated in seventy
 # years and neither of which will.
-quebecois,Québécois,french,english,"The Saint Lawrence: a Catholic, French-speaking nation inside a British colony, outnumbered in its own empire and not going anywhere."
-acadian,Acadian,french,english,"Deported wholesale by the British in 1755 and back in the Maritimes anyway. Distinct from the Québécois, and painfully aware of it."
-cajun,Cajun,french,english louisiana_creole,"The same deportation as the Acadians, the other end of the continent: families who came down the Mississippi rather than back to the Bay of Fundy, and became something else in the bayou. Still French-speaking in 1836 and, through every effort to stop it, still present in south Louisiana in 2016 — in the food, the music and the grandparents."
+quebecois,Québécois,french,english,"The Saint Lawrence: a Catholic, French-speaking nation inside a British colony, outnumbered in its own empire and not going anywhere.",1C3F94
+acadian,Acadian,french,english,"Deported wholesale by the British in 1755 and back in the Maritimes anyway. Distinct from the Québécois, and painfully aware of it.",5B8FD1
+cajun,Cajun,french,english louisiana_creole,"The same deportation as the Acadians, the other end of the continent: families who came down the Mississippi rather than back to the Bay of Fundy, and became something else in the bayou. Still French-speaking in 1836 and, through every effort to stop it, still present in south Louisiana in 2016 — in the food, the music and the grandparents.",9CCC3C
 
 # --- Anglophone Canada -------------------------------------------------------------
-canadian,Canadian,english,french,"Upper Canada and the Maritimes outside Acadia — Loyalists who left the revolution, and the British and Irish who followed them."
+canadian,Canadian,english,french,"Upper Canada and the Maritimes outside Acadia — Loyalists who left the revolution, and the British and Irish who followed them.",B03A5B
 
 # --- Indigenous nations ------------------------------------------------------------
 # All of these are being dispossessed, removed, or fought as this game opens,
@@ -72,11 +73,11 @@ canadian,Canadian,english,french,"Upper Canada and the Maritimes outside Acadia 
 # years before the Potawatomi Trail of Death, and the second year of the
 # Second Seminole War. A game that starts here and cannot represent that is
 # not starting here.
-cherokee,Cherokee,english cherokee,,"A constitutional republic with a written language, a printing press and a supreme court ruling in its favour that the President has declined to enforce. English first only because so many already speak it."
-miami,Miami,english,miami_illinois,"The Wabash and the Maumee. A nation reduced by treaty after treaty to the country around its own rivers, and ten years from being removed from that."
-seminole,Seminole,muscogee mikasuki,english,"Creek refugees, Florida's original Muscogee and Mikasuki speakers, and escaped slaves who together became a nation the United States is presently at war with rather than removing by treaty."
-navajo,Navajo,navajo,spanish,"The Diné, farming and herding a homeland in the Southwest that in 1836 belongs to Mexico on paper and to nobody in practice."
-ute,Ute,ute,,"The Numic-speaking bands of the central Rockies and the Great Basin — still entirely their own country, with neither the United States nor Mexico governing so much as a mile of it."
+cherokee,Cherokee,english cherokee,,"A constitutional republic with a written language, a printing press and a supreme court ruling in its favour that the President has declined to enforce. English first only because so many already speak it. In 2016 the Cherokee Nation of Oklahoma, the largest tribe in the country by enrolment, and the Eastern Band in the North Carolina mountains.",00796B
+miami,Miami,english,miami_illinois,"The Wabash and the Maumee. A nation reduced by treaty after treaty to the country around its own rivers, and ten years from being removed from that. In 2016 the Miami Nation of Oklahoma and the Miami of Indiana, rebuilding their identity and their language.",FF7043
+seminole,Seminole,muscogee mikasuki,english,"Creek refugees, Florida's original Muscogee and Mikasuki speakers, and escaped slaves who together became a nation the United States is presently at war with rather than removing by treaty. In 2016 the Seminole Tribe of Florida, with its Hollywood and Brighton reservations, and the Seminole Nation of Oklahoma.",26A69A
+navajo,Navajo,navajo,spanish,"The Diné, farming and herding a homeland in the Southwest that in 1836 belongs to Mexico on paper and to nobody in practice. In 2016 the Navajo Nation, the largest reservation in the country, with the largest Native language community.",A1887F
+ute,Ute,ute,,"The Numic-speaking bands of the central Rockies and the Great Basin — still entirely their own country, with neither the United States nor Mexico governing so much as a mile of it. In 2016 the Southern Ute and Ute Mountain nations of Colorado and the Uintah and Ouray reservation of Utah.",8D6E63
 
 # --- The Haudenosaunee (Iroquois Confederacy) ---------------------------------------
 # Six nations under one council fire, not one people — the same distinction the
@@ -84,29 +85,29 @@ ute,Ute,ute,,"The Numic-speaking bands of the central Rockies and the Great Basi
 # deliberate here. Most of the Confederacy's old New York territory is already
 # sold or leased away by 1836; a substantial share of several of these nations
 # now lives across the border in Canada, resettled there after the Revolution.
-mohawk,Mohawk,mohawk,english french,"The eastern door of the Confederacy. Most Mohawk left New York for Canada after the Revolution rather than stay beside the side they had fought, which is why French sits alongside English here."
-oneida,Oneida,oneida,english,"The one Haudenosaunee nation that backed the Revolution, and the one now selling its New York land piece by piece through the 1820s and 30s to resettle in Wisconsin."
-onondaga,Onondaga,onondaga,english,"Keeper of the Confederacy's council fire, on the smallest of the remaining New York reservations and the closest to where that fire has always burned."
-cayuga,Cayuga,cayuga,english,"Dispossessed of nearly all its New York homeland by treaties signed in the 1790s; most Cayuga are already resettled among other Haudenosaunee territory or in Canada by 1836."
-seneca,Seneca,seneca,english,"The Confederacy's western door and by far its largest nation, still holding several reservations across western New York in 1836."
-tuscarora,Tuscarora,tuscarora,english,"Adopted into the Confederacy in 1722 after being driven north out of Carolina — the newest of the Six Nations, and still the one it is named for."
+mohawk,Mohawk,mohawk,english french,"The eastern door of the Confederacy. Most Mohawk left New York for Canada after the Revolution rather than stay beside the side they had fought, which is why French sits alongside English here. In 2016 chiefly Akwesasne on the St. Lawrence, straddling New York, Ontario and Quebec.",455A9A
+oneida,Oneida,oneida,english,"The one Haudenosaunee nation that backed the Revolution, and the one now selling its New York land piece by piece through the 1820s and 30s to resettle in Wisconsin. In 2016 the Oneida Nation in central New York and the larger Oneida Nation of Wisconsin around Green Bay.",5C6BC0
+onondaga,Onondaga,onondaga,english,"Keeper of the Confederacy's council fire, on the smallest of the remaining New York reservations and the closest to where that fire has always burned. In 2016 the Onondaga Nation just south of Syracuse, still the Confederacy's council fire.",7986CB
+cayuga,Cayuga,cayuga,english,"Dispossessed of nearly all its New York homeland by treaties signed in the 1790s; most Cayuga are already resettled among other Haudenosaunee territory or in Canada by 1836. In 2016 the Cayuga Nation of the Finger Lakes country and its kin in Oklahoma and Ontario.",3949AB
+seneca,Seneca,seneca,english,"The Confederacy's western door and by far its largest nation, still holding several reservations across western New York in 1836. In 2016 the Seneca Nation's Allegany and Cattaraugus territories and the Tonawanda Band, in western New York.",5E72B8
+tuscarora,Tuscarora,tuscarora,english,"Adopted into the Confederacy in 1722 after being driven north out of Carolina — the newest of the Six Nations, and still the one it is named for. In 2016 the Tuscarora Nation near Lewiston, New York.",8693D6
 
 # --- The Council of Three Fires -----------------------------------------------------
 # Ojibwe, Odawa and Potawatomi consider each other close kin and have allied for
 # generations, but they are three nations, not one, and by the 1830s the
 # Potawatomi specifically are under direct removal pressure that the other two
 # are not yet facing.
-ojibwe,Ojibwe,ojibwe,english french,"The largest of the Three Fires, spread across the upper Great Lakes from Michigan west and still mostly on its own land in 1836."
-odawa,Odawa,odawa,french english,"The Three Fires' traders, historically the middlemen of the Great Lakes fur trade — French sits first here for exactly that reason."
-potawatomi,Potawatomi,potawatomi,english french,"The Three Fires' southernmost nation, settled across northern Indiana and Illinois, and the one already being forced west by treaty as this game opens — the Potawatomi Trail of Death is two years away."
+ojibwe,Ojibwe,ojibwe,english french,"The largest of the Three Fires, spread across the upper Great Lakes from Michigan west and still mostly on its own land in 1836. In 2016 the Ojibwe nations of Minnesota, Wisconsin and Michigan — Red Lake, White Earth, Leech Lake, Lac du Flambeau — with wild rice and treaty fishing rights at the centre of their politics.",5D9C59
+odawa,Odawa,odawa,french english,"The Three Fires' traders, historically the middlemen of the Great Lakes fur trade — French sits first here for exactly that reason. In 2016 the Little Traverse Bay and Grand Traverse Bands of northern Michigan.",66BB6A
+potawatomi,Potawatomi,potawatomi,english french,"The Three Fires' southernmost nation, settled across northern Indiana and Illinois, and the one already being forced west by treaty as this game opens — the Potawatomi Trail of Death is two years away. In 2016 the Citizen Potawatomi of Oklahoma, the Forest County and Pokagon bands and the Prairie Band of Kansas.",2E7D32
 
 # Added for 2016 -------------------------------------------------------------------
 # The Anglophone United States is no longer four cultures. These were not distinct
 # peoples in 1836 or are not present to be counted, so none of them appears in the
 # 1836 scenario; they are placed in the 2016 rows of `province_cultures.csv`.
-appalachian,Appalachian,english,,"The mountain South from West Virginia to north Georgia, and its overspill into the Ozarks and the Ohio Valley. Poorer than the plantation South beside it and usually Scots-Irish and Irish by descent — hill farmers, miners and, later, the people the coal companies owned. Fiercely independent, mistrustful of outsiders and of government, and carrying more of the old Ulster ballad and fiddle tradition than Ulster itself."
-italian_american,Italian American,english,italian,"The south Italians and Sicilians who arrived in the great wave of 1880 to 1920 and settled in the cities of the Eastern seaboard, above all New York. A people who started at the bottom of the labour market, built their own parishes and neighbourhoods, and by 2016 are three generations deep and fully American, holding on to little but the food, the church calendar and the family."
-west_coaster,West Coaster,english,,"The white majority of California, Oregon and Washington, and of the interior West down to Nevada and Arizona: a mutt of every people who ever moved west — Yankees, Midwesterners, Southerners, Okies — who left their old culture behind on the way and have not entirely agreed on a new one. Informal, mobile, suspicious of the East, and politically unpredictable. Its country runs east until it meets the Germans of Montana, the Dakotas and Idaho, the Yankees of Utah and southeast Idaho, and the Southerners of Texas and eastern New Mexico."
+appalachian,Appalachian,english,,"The mountain South from West Virginia to north Georgia, and its overspill into the Ozarks and the Ohio Valley. Poorer than the plantation South beside it and usually Scots-Irish and Irish by descent — hill farmers, miners and, later, the people the coal companies owned. Fiercely independent, mistrustful of outsiders and of government, and carrying more of the old Ulster ballad and fiddle tradition than Ulster itself.",7A5230
+italian_american,Italian American,english,italian,"The south Italians and Sicilians who arrived in the great wave of 1880 to 1920 and settled in the cities of the Eastern seaboard, above all New York. A people who started at the bottom of the labour market, built their own parishes and neighbourhoods, and by 2016 are three generations deep and fully American, holding on to little but the food, the church calendar and the family.",2E9E6B
+west_coaster,West Coaster,english,,"The white majority of California, Oregon and Washington, and of the interior West down to Nevada and Arizona: a mutt of every people who ever moved west — Yankees, Midwesterners, Southerners, Okies — who left their old culture behind on the way and have not entirely agreed on a new one. Informal, mobile, suspicious of the East, and politically unpredictable. Its country runs east until it meets the Germans of Montana, the Dakotas and Idaho, the Yankees of Utah and southeast Idaho, and the Southerners of Texas and eastern New Mexico.",F08A3C
 
 # --- Asian Americans ---------------------------------------------------------------
 # One of the live questions of the period is whether this is one people or several.
@@ -117,13 +118,75 @@ west_coaster,West Coaster,english,,"The white majority of California, Oregon and
 # each other than with a grandparent's country and has begun to call itself Asian
 # American. The game keeps both: the specific cultures for those who stay tied to
 # their old ones, and the merged culture for those who do not.
-asian_american,Asian American,english,chinese korean japanese,"The pan-Asian identity of the American-born: Chinese, Korean, Japanese and others who have decided that what they share, in the schools, the offices and the way the country sees them, outweighs what divides them. A melting pot of its own, more mixed with every generation, and arguing with itself about whether to become one people or stay many."
-chinese_american,Chinese American,english chinese,,"The oldest of the Asian American communities, begun by gold-rush labourers in the 1850s and kept small and mostly male for ninety years by exclusion law. Since 1965 it has grown into one of the most varied: San Francisco and New York Chinatowns that are still their own country, and the suburban Silicon Valley and San Gabriel Valley communities beside them."
-korean_american,Korean American,english korean,,"A distinct and tightly knit community, built mostly since 1965 around the church, the family business and, above all, Los Angeles: Koreatown is the largest Korean city outside Korea, and its children are still being brought up in two languages. Holds to its own identity more firmly than the other Asian American communities and has the least need to merge with them."
+asian_american,Asian American,english,chinese korean japanese,"The pan-Asian identity of the American-born: Chinese, Korean, Japanese and others who have decided that what they share, in the schools, the offices and the way the country sees them, outweighs what divides them. A melting pot of its own, more mixed with every generation, and arguing with itself about whether to become one people or stay many.",F48FB1
+chinese_american,Chinese American,english chinese,,"The oldest of the Asian American communities, begun by gold-rush labourers in the 1850s and kept small and mostly male for ninety years by exclusion law. Since 1965 it has grown into one of the most varied: San Francisco and New York Chinatowns that are still their own country, and the suburban Silicon Valley and San Gabriel Valley communities beside them.",C2185B
+korean_american,Korean American,english korean,,"A distinct and tightly knit community, built mostly since 1965 around the church, the family business and, above all, Los Angeles: Koreatown is the largest Korean city outside Korea, and its children are still being brought up in two languages. Holds to its own identity more firmly than the other Asian American communities and has the least need to merge with them.",00ACC1
+
+
+# --- 2016's other Americas -------------------------------------------------------------
+# Real, distinct communities the first 2016 pass left out, added so the map can show
+# who actually lives where: the Latino peoples of the Southwest, Florida and the
+# Northeast; the European-descended communities that still hold their own towns; the
+# Asian and Middle Eastern communities; and the Native nations and Alaska Native
+# peoples whose homelands the country was drawn across. Not placed in the 1836
+# scenario, which has its own, older Native cultures.
+mexican_american,Mexican American,english spanish,,"The largest Latino people in the country and the one with the longest roots in the Southwest: some families were here before the border, most came after it, and the Central Valley, Los Angeles, Chicago and the Rio Grande towns are all part of the same people. Bilingual by generation rather than by place.",E5748C
+hispano,Hispano,spanish english,,"The Spanish colonial people of northern New Mexico and southern Colorado, here since the 1590s: not immigrants and not Mexican Americans, but a land-grant people with their own Spanish, their own saints and their own acequias. Its villages along the Rio Grande are among the oldest European settlements in the United States.",B8577E
+puerto_rican,Puerto Rican,english spanish,,"Island-born citizens and their children, from the 1950s airlift to the post-Maria exodus: Spanish Harlem and the South Bronx, then Springfield, Hartford, Lehigh Valley mill towns, Orlando and Philadelphia's Fairhill. Citizens by birth and still moving between two homes.",F2859C
+cuban_american,Cuban American,spanish english,,"Exiles of 1959 and later, who built Little Havana and Hialeah and turned Miami into a Cuban capital in all but name. The rooted, anticommunist political core of south Florida, with a smaller colony in Union City, New Jersey.",D94F70
+dominican_american,Dominican American,spanish english,,"The Dominican migration since the 1960s, centred on Washington Heights and the Bronx and then Lawrence, Providence and Paterson: a community built on bodegas, baseball and a very tight link to the island.",C73E6B
+central_american,Central American,spanish english,,"Salvadorans, Guatemalans and Hondurans, most of whom came to flee civil war or gang violence: Pico-Union and Langley Park, Houston's Gulfton, Long Island's Brentwood. The Maya among them often speak a Mayan language before Spanish.",E08A8A
+irish_american,Irish American,english,irish,"The famine generation and the ones after it: Boston, New York, Philadelphia, Chicago and Savannah, still celebrating St. Patrick's Day on the scale of a civic holiday. Once the poorest immigrants in the country and long since fully American.",3C9F40
+polish_american,Polish American,english,polish,"The mill and stockyard workers of the Great Lakes, who built the parishes of Chicago, Buffalo, Detroit, Milwaukee, Cleveland and Hamtramck and the church bell towers that still rule their skylines. Now mostly third generation and keeping the pierogi.",D8344B
+scandinavian_american,Scandinavian American,english,norwegian swedish,"Norwegians, Swedes and Danes of the upper Midwest — Minnesota, the Dakotas, Wisconsin — in Lutheran farm country that tells jokes about its own reserve. In 2016 most are fourth or fifth generation and keep lutefisk for Christmas.",7FB4D9
+franco_american,Franco-American,english,french,"The Québécois mill workers who came south from 1860 to 1930 to work the New England mills: Lewiston, Lowell, Woonsocket, Manchester and the St. John Valley of Maine. French-speaking in one generation, mostly English-speaking in two, and still Catholic.",4F6DB8
+portuguese_american,Portuguese American,english,portuguese,"Azorean and mainland Portuguese in the New Bedford and Fall River mills and fisheries, Provincetown, Hawaii's sugar plantations and the dairy farms of the San Joaquin Valley, with festas for the Holy Spirit every summer.",E6C229
+pennsylvania_german,Pennsylvania German,english,pennsylvania_german,"Descendants of the Palatine Germans of the 1700s, in Lancaster, Berks and Lehigh counties: Lutheran and Reformed farmers, plus the Plain communities — Amish and Old Order Mennonites — who still speak Pennsylvania German and drive buggies. Distinct from the later Germans of the Midwest.",A57C52
+dutch_american,Dutch American,english,dutch,"The Reformed Dutch of western Michigan, Pella and Sioux County, Iowa, and the Hudson's old Dutch families before them. Calvinist, hardworking, orderly, and famously thorough about church.",E36F2C
+finnish_american,Finnish American,english,finnish,"The copper miners of Upper Michigan and the Iron Range, with saunas in every yard and a cooperative tradition that built its own stores and halls. Sisu is a word they do not need to explain.",5BC0BE
+jewish_american,Jewish American,english,hebrew,"Ashkenazi Jews of the great 1880 to 1924 migration and their descendants, centred on New York, then Los Angeles, Miami and Chicago — with the Hasidic communities of Brooklyn and Rockland County a world of their own. A people more than a faith, and one that moved north and west into every metropolis.",2F4B8F
+russian_american,Russian American,english,russian,"Soviet-era Jewish emigres of Brighton Beach, Old Believers of Oregon, and the Slavic Evangelicals of Sacramento, Spokane and Vancouver, Washington: three very different communities who share a language and not much else.",A23B72
+basque_american,Basque American,english,basque,"Sheepherders from the Pyrenees who came to Idaho, Nevada and Oregon's high desert after 1880 and stayed to run boarding houses and restaurants. Boise and Elko hold the largest Basque communities outside Europe and a festival every summer.",B23A48
+czech_american,Czech American,english,czech,"Czech and Moravian farmers of Texas, Nebraska and Wisconsin, with polka halls, kolaches and a surprisingly Catholic and freethinking mix. West, Texas, is the capital of a kolache belt that stretches halfway to Houston.",C85A54
+armenian_american,Armenian American,english,armenian,"Survivors and descendants of the 1915 genocide, in Fresno's old farm country and Watertown, and Soviet-era arrivals in Glendale and Hollywood: a diaspora that organised itself around church, school and a long memory.",8C1C3E
+arab_american,Arab American,english,arabic,"Lebanese and Syrian Christians who arrived in the 1900s, Iraqi and Yemeni Shias and Palestinian Muslims after: a mix of faiths in a few concentrated places, above all Dearborn, with Detroit's Southend and Brooklyn's Bay Ridge.",8E5A2B
+vietnamese_american,Vietnamese American,english vietnamese,,"Refugees of 1975 and the boat people who followed, and their American-born children: Little Saigon in Westminster and Garden Grove, San Jose, Houston's Bellaire, the fishing towns of the Gulf and New Orleans East. A community built from nothing and now thoroughly rooted.",FFB703
+indian_american,Indian American,english hindi,,"The post-1965 professional migration — doctors, engineers, technologists — and the motel owners of the Gujarati Patel network: Edison and Jersey City, Fremont and Sunnyvale, Houston's Sugar Land, Chicago's Devon Avenue, Atlanta. The fastest-growing and best-educated large immigrant group in the country.",FB5607
+filipino_american,Filipino American,english tagalog,,"Navy stewards, farm labourers and nurses: a presence in Hawaii since 1906 and in California since the Manongs of the Delta, centred now on Daly City, San Diego, Stockton and Honolulu. The largest Asian group in much of the Navy's America.",06D6A0
+hmong_american,Hmong American,hmong english,,"Refugees who fought for the US in Laos and were resettled in the late 1970s and 1980s, now concentrated in St. Paul, Fresno and Wausau, with farms, markets and clan networks that run the whole community.",7209B7
+japanese_american,Japanese American,english,japanese,"The oldest of the later Asian communities after the Chinese, here since the 1880s, rounded up and interned in 1942, and now mostly fourth and fifth generation. Dominant in Hawaii, with the Nikkei towns of Gardena, Torrance, Seattle's International District and the Central Valley.",D00000
+native_hawaiian,Native Hawaiian,english,hawaiian,"Kānaka Maoli, the people of the islands, whose kingdom was overthrown in 1893 and whose language and hula were suppressed and then revived. A renaissance of language, canoes and sovereignty, concentrated on Oahu, the Big Island and Molokai.",1B998B
+samoan_american,Samoan American,english,samoan,"Samoans from American Samoa and Samoa, with Honolulu, Carson, Salt Lake City and Seattle's Rainier Valley as their American homes, and football and the church as the twin hearts of the community.",2D7DD2
+haitian_american,Haitian American,haitian_creole english,french,"Haitians who came after the Duvalier years and again after 2010: Little Haiti in Miami, Flatbush in Brooklyn, Mattapan in Boston, Port Chester and Spring Valley. French is the language of school and church, Creole the language of home.",1D3557
+lakota,Lakota,lakota english,,"The Teton Sioux of the northern Plains — Pine Ridge, Rosebud, Standing Rock and Cheyenne River — holders of the Black Hills grievance and of the Lakota language revival. The reservations are among the poorest places in the country and some of the proudest.",BC6C25
+apache,Apache,english,western_apache,"The Western Apache nations of Arizona — San Carlos, White Mountain and others — and the Mescalero of New Mexico: mountain people who held out the longest against the army and now run their own forestry, ski areas and casinos.",B58B5C
+pueblo,Pueblo,english,keres hopi,"The nineteen Pueblos of New Mexico and the Hopi villages of Arizona: farming towns that have been continuously inhabited for centuries, with ceremonial calendars that hold the year together. Several languages, not one.",C4793C
+choctaw,Choctaw,english,choctaw,"The Choctaw Nation of southeastern Oklahoma, removed on the Trail of Tears, and the Mississippi Band of Choctaw who stayed behind: the first nation to be removed and one of the largest to survive.",6D8B74
+creek,Muscogee (Creek),english,muscogee,"The Muscogee Nation of east-central Oklahoma, removed from Georgia and Alabama in 1836, still governed by its own council in Okmulgee and keeping the stomp dances and the language of the old towns.",7B9E89
+crow,Crow,english,crow,"The Apsáalooke of south-central Montana, whose reservation holds the Little Bighorn battlefield; farmers, ranchers and one of the strongest language communities on the Plains.",8C6D8F
+blackfeet,Blackfeet,english,blackfeet,"The Blackfeet Nation on the east slope of Glacier National Park, the American part of the Blackfoot Confederacy, with the Browning rodeo as a highlight of the northern Plains year.",5C7C99
+inupiat,Iñupiat,english,inupiaq,"The whaling peoples of Alaska's North Slope and the Seward Peninsula: Utqiaġvik, Kotzebue, Nome. Living with the ice, and now with the oil money and the thawing that comes with it.",7FA8C9
+yupik,Yup'ik,yupik english,,"The Yup'ik people of the Yukon-Kuskokwim delta, Alaska's largest Native nation and the one where children still learn the language first. Fish camps, dog teams and Bethel as the hub of a roadless region.",6B9AAE
+athabaskan,Athabaskan,english,koyukon,"The Dene peoples of Alaska's interior — Koyukon, Gwich'in, Tanana and others — hunters and fishers of the river country between the Brooks Range and the Alaska Range.",8FAE8B
+tlingit_haida,Tlingit and Haida,english,tlingit,"The clan peoples of Southeast Alaska's coast, matrilineal and potlatching, whose totem poles and Chilkat blankets are among the great art of the Pacific coast. Juneau, Sitka, Hoonah and Hydaburg.",4F7F7A
+aleut,Aleut,english,unangam,"The Unangan of the Aleutians and the Pribilofs, nearly erased by Russian fur traders and then evacuated by the United States in 1942, and now rebuilding.",9CA3B8
+
+shoshone,Shoshone,english,shoshone,"The Eastern Shoshone of Wind River, the Shoshone-Bannock of Fort Hall and the Western Shoshone of Nevada's Great Basin: people of the sagebrush country whose homeland the Oregon Trail ran straight through.",A8A178
+arapaho,Arapaho,english,arapaho,"The Northern Arapaho of the Wind River reservation, sharing it with the Shoshone who were their enemies, and keeping the Arapaho language alive in school.",B0654E
+cheyenne,Cheyenne,english,cheyenne,"The Northern Cheyenne of southeastern Montana and the Southern Cheyenne of Oklahoma, the two halves of a people divided by the wars of the 1870s and joined by the Sun Dance.",A94C4C
+nez_perce,Nez Perce,english,nez_perce,"The Nimiipuu of the Clearwater and Snake river country of Idaho and Washington, whose 1877 flight toward Canada made them famous and whose salmon and horses make them proud.",3D7EA6
+salish,Salish and Kootenai,english,salish,The Confederated Salish and Kootenai Tribes of the Flathead reservation in western Montana: Polson and Ronan around the south end of Flathead Lake.,5E8C6A
+tohono_oodham,Tohono O'odham,english,oodham,"The Desert People of southern Arizona, whose reservation is the size of Connecticut and straddles the Mexican border they never agreed to.",C49A6C
+osage,Osage,english,osage,"The Osage Nation of northeastern Oklahoma, who bought their own reservation and then struck oil under it. Pawhuska is the capital of a nation that owns its mineral rights.",7F5539
+comanche,Comanche,english,comanche,"The Comanche Nation of Lawton and Fort Sill, the heirs of the southern Plains horse empire, and the closest Native neighbour of the Kiowa and Apache.",D08C60
+chickasaw,Chickasaw,english,chickasaw,"The Chickasaw Nation of south-central Oklahoma, removed from Mississippi and now one of the wealthiest tribal governments in the country, with Ada as its capital.",6A8CAF
+
+lumbee,Lumbee,english,,"The Lumbee Tribe of Robeson County, North Carolina: the largest Native nation east of the Mississippi and the largest in the state, with an English dialect of its own, a history of fighting the Klan in 1958 and a long wait for federal recognition.",B07A4A
+wabanaki,Wabanaki,english,wabanaki,"The Passamaquoddy, Penobscot, Maliseet and Mi'kmaq of Maine, People of the Dawn, whose reservations at Pleasant Point, Indian Island and Houlton hold the oldest continuously Native communities in New England.",4A7A5F
 
 # --- Everywhere else -----------------------------------------------------------------
 # The placeholder, and honest about being one. Every state on Earth that has not
 # been written yet is a hundred percent this, which is wrong everywhere and
 # obviously wrong — which is the point of giving it a name that cannot be
 # mistaken for a real people.
-other,Unwritten,english,,"Not a culture. A stand-in for every people not yet authored, so the system runs worldwide while the writing catches up."
+other,Unwritten,english,,"Not a culture. A stand-in for every people not yet authored, so the system runs worldwide while the writing catches up.",B0B0B0

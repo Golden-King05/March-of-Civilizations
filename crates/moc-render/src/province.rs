@@ -42,6 +42,13 @@ impl Default for OverlayStyle {
     }
 }
 
+/// One province's colours as the GPU reads them.
+type ProvinceColors = [[f32; 4]; 3];
+
+/// Stripes of a minority colour across a province, as `(colour, coverage)`,
+/// where coverage is the fraction of each stripe period the lines fill.
+pub type Stripe = (Color, f32);
+
 /// Draws the province layer.
 pub struct ProvinceLayer {
     fill_pipeline: wgpu::RenderPipeline,
@@ -50,7 +57,9 @@ pub struct ProvinceLayer {
     camera_buffer: wgpu::Buffer,
     camera_bind_group: wgpu::BindGroup,
 
-    colors: Vec<[f32; 4]>,
+    /// Per province: fill colour, then two stripe colours whose alpha is stripe
+    /// coverage (see `province_fill.wgsl`).
+    colors: Vec<ProvinceColors>,
     color_buffer: wgpu::Buffer,
     color_bind_group: wgpu::BindGroup,
     colors_dirty: bool,
@@ -102,7 +111,7 @@ impl ProvinceLayer {
         });
 
         // --- Per-province colours -------------------------------------------
-        let neutral = to_rgba(style.neutral, style.fill_alpha);
+        let neutral = plain(to_rgba(style.neutral, style.fill_alpha));
         let colors = vec![neutral; overlay.ranges.len().max(1)];
 
         let color_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -164,7 +173,8 @@ impl ProvinceLayer {
         });
 
         // --- Pipelines -------------------------------------------------------
-        let fill_shader = device.create_shader_module(wgpu::include_wgsl!("shaders/map.wgsl"));
+        let fill_shader =
+            device.create_shader_module(wgpu::include_wgsl!("shaders/province_fill.wgsl"));
         let border_shader = device.create_shader_module(wgpu::include_wgsl!("shaders/border.wgsl"));
 
         let fill_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -336,20 +346,41 @@ impl ProvinceLayer {
         self.colors.len()
     }
 
-    /// Sets one province's colour. Takes effect on the next frame.
+    /// Sets one province's colour, with no stripes. Takes effect on the next
+    /// frame.
     pub fn set_province_color(&mut self, province: usize, color: Color) {
-        let rgba = to_rgba(color, self.style.fill_alpha);
+        self.set_province_pattern(province, color, None, None);
+    }
+
+    /// Sets one province's fill and up to two stripe colours laid across it.
+    pub fn set_province_pattern(
+        &mut self,
+        province: usize,
+        color: Color,
+        stripe_a: Option<Stripe>,
+        stripe_b: Option<Stripe>,
+    ) {
+        let stripe = |stripe: Option<Stripe>| {
+            stripe.map_or([0.0; 4], |(color, coverage)| {
+                to_rgba(color, coverage.clamp(0.05, 0.9))
+            })
+        };
+        let value = [
+            to_rgba(color, self.style.fill_alpha),
+            stripe(stripe_a),
+            stripe(stripe_b),
+        ];
         if let Some(slot) = self.colors.get_mut(province)
-            && *slot != rgba
+            && *slot != value
         {
-            *slot = rgba;
+            *slot = value;
             self.colors_dirty = true;
         }
     }
 
     /// Resets every province to the neutral colour.
     pub fn reset_colors(&mut self) {
-        let neutral = to_rgba(self.style.neutral, self.style.fill_alpha);
+        let neutral = plain(to_rgba(self.style.neutral, self.style.fill_alpha));
         self.colors.fill(neutral);
         self.colors_dirty = true;
     }
@@ -433,6 +464,11 @@ fn masked_by_land() -> wgpu::DepthStencilState {
         },
         bias: wgpu::DepthBiasState::default(),
     }
+}
+
+/// A fill colour with no stripes.
+fn plain(color: [f32; 4]) -> ProvinceColors {
+    [color, [0.0; 4], [0.0; 4]]
 }
 
 fn to_rgba(color: Color, alpha: f32) -> [f32; 4] {
