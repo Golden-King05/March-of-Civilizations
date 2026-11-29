@@ -1121,7 +1121,7 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
     assert!(mean("usa_west_virginia", "appalachian") > 0.5);
     assert!(mean("usa_georgia", "african_american") > 0.2);
     assert!(mean("usa_new_york", "yankee") > 0.4, "upstate is Yankee");
-    assert!(mean("usa_vermont", "yankee") > 0.9);
+    assert!(mean("usa_vermont", "yankee") > 0.8);
 }
 
 #[test]
@@ -1157,11 +1157,111 @@ fn the_2016_cities_hold_the_peoples_they_were_asked_for() {
             > share_in("San Francisco (California)", "korean_american")
     );
     // Cajun country is Cajun.
-    assert!(share_in("Lafayette (Louisiana)", "cajun") > 0.5);
-    assert!(share_in("Houma (Louisiana)", "cajun") > 0.5);
+    for name in ["Lafayette (Louisiana)", "Houma (Louisiana)"] {
+        let peoples = table.of(province_named(&hierarchy, name).id, 2016);
+        assert_eq!(peoples[0].culture, "cajun", "{name} should be mostly Cajun");
+        assert!(peoples[0].share > 0.4, "{name}");
+    }
     // A Southern Black majority city, and a Northern one.
-    assert!(share_in("Jackson (Mississippi)", "african_american") >= 0.5);
-    assert!(share_in("Detroit", "african_american") > 0.4);
+    assert!(share_in("Jackson (Mississippi)", "african_american") >= 0.4);
+    assert!(share_in("Detroit", "african_american") > 0.3);
+}
+
+#[test]
+fn the_2016_united_states_is_mixed_not_a_patchwork_of_pure_provinces() {
+    // The brief asked for variety along borders, and for groups where you would
+    // not expect them: African Americans in Chicago, New York, Los Angeles,
+    // Seattle and Atlanta, and every big city holding several peoples.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+
+    // The Great Migration reached all of these, and further than the South.
+    for name in [
+        "Chicago",
+        "Manhattan (New York)",
+        "Los Angeles",
+        "Seattle",
+        "Atlanta",
+        "Portland (Oregon)",
+        "Denver",
+        "Minneapolis",
+        "Boston",
+        "Detroit",
+        "Phoenix",
+    ] {
+        assert!(
+            share_in(name, "african_american") >= 0.05,
+            "{name} should have a real African American community"
+        );
+    }
+    // The Appalachian migration north, and Southerners well outside the South.
+    assert!(share_in("Detroit", "appalachian") >= 0.05);
+    assert!(share_in("Cincinnati", "appalachian") >= 0.1);
+    assert!(share_in("Chicago", "dixie") >= 0.03);
+    assert!(share_in("Los Angeles", "dixie") >= 0.03);
+    // The Gulf coast's French South runs on into Texas.
+    assert!(share_in("Houston", "cajun") >= 0.04);
+
+    // Borders blend: the places where two peoples meet hold both.
+    for (name, a, b) in [
+        ("Roswell", "dixie", "west_coaster"),
+        ("Idaho Falls", "yankee", "midwesterner"),
+        ("Billings", "midwesterner", "west_coaster"),
+    ] {
+        assert!(share_in(name, a) >= 0.15, "{name}: {a}");
+        assert!(share_in(name, b) >= 0.15, "{name}: {b}");
+    }
+
+    let mut three = 0;
+    let mut four = 0;
+    let mut pure = 0;
+    let mut land = 0;
+    for province in hierarchy.provinces().iter().filter(|province| {
+        !province.is_water
+            && hierarchy
+                .state(province.state)
+                .is_some_and(|state| state.key.starts_with("usa_"))
+    }) {
+        land += 1;
+        let shares = table.of(province.id, 2016);
+        // The migrating American cultures are present a little everywhere.
+        assert!(
+            shares
+                .iter()
+                .any(|share| share.culture == "african_american"),
+            "`{}` has no African Americans at all",
+            province.name
+        );
+        if shares[0].share >= 0.95 {
+            pure += 1;
+        }
+        let peoples = shares.iter().filter(|share| share.share >= 0.02).count();
+        if peoples >= 3 {
+            three += 1;
+        }
+        if peoples >= 4 {
+            four += 1;
+        }
+    }
+    assert!(
+        pure * 20 < land,
+        "{pure} of {land} provinces are essentially one culture"
+    );
+    assert!(
+        three * 10 > land * 9,
+        "nearly every province should hold three peoples of 2% or more"
+    );
+    assert!(
+        four * 100 > land * 35,
+        "a good share should hold four or more"
+    );
 }
 
 #[test]

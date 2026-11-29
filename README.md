@@ -830,7 +830,7 @@ Every province not written is the placeholder, which is named **Unwritten** so i
 cannot be mistaken for a people while the authoring catches up. The sidebar dims
 it and says so. For now only the provinces of North American states carry
 shares: 1836's were copied down from the state-level table they were first
-written in, and 2016's are authored for the United States only (Canada, Mexico
+written in, and 2016's are authored for the United States only, with blended borders, mixed big cities and the Great Migration and other long moves written in (see `placement_notes_2016.txt`) (Canada, Mexico
 and the rest read as Unwritten in 2016). Californian and Cascadian are still
 unplaced in 2016 — West Coaster is the culture that does that job there. The map
 editor's Provinces tab is where a province gets its own, with a switch between the

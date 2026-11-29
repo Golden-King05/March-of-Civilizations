@@ -48,6 +48,36 @@ THE GEOGRAPHY (from the brief)
   - Cajun: south Louisiana west and south of Baton Rouge, with a smaller
     share in Baton Rouge and New Orleans.
 
+MIXING: BORDERS, BIG CITIES, MIGRATIONS
+
+  The first draft gave every province a tidy blend of two or three peoples
+  from its state's rules. That reads as a patchwork of pure provinces, so a
+  second pass layers variety on top:
+
+  - Borders blend. Each province takes about 38% of its mix from the
+    provinces within roughly 100-300 km (a Gaussian falloff on distance,
+    across state lines), and named cities about 12%. So the places where two
+    peoples meet hold both: Roswell is Southern and West Coaster, Idaho Falls
+    Yankee and Midwesterner, Billings Midwesterner and West Coaster.
+  - Big places draw from everywhere. Provinces over 250,000 people, and every
+    named city, are blended toward the national mix by 10-26%, more the bigger
+    they are, so a large city never reads as its region alone.
+  - The migrating American cultures (Yankee, Midwesterner, Southerner, West
+    Coaster, African American) are present at 1% or more in every province.
+  - Every province over 150,000 outside the South has at least 3% African
+    American.
+  - Named floors for the long moves: African Americans well outside the South
+    (Seattle 7%, Los Angeles 11%, Boston 10%, Denver 7%, Minneapolis 9%,
+    Phoenix 6%, Sacramento 10%, and the Great Migration cities Chicago,
+    Detroit, New York and Atlanta); Appalachians in Detroit, Cincinnati,
+    Dayton, Akron, Columbus and Flint; Southerners in Chicago, Detroit and
+    Los Angeles; Cajuns in Houston and Beaumont; Yankees and Midwesterners
+    retiring to Florida and Arizona; West Coasters in Texas, Atlanta and
+    Raleigh; Italian Americans in Tampa, Miami and Orlando.
+
+  Result: about six peoples per province on average, and fewer than 3% of
+  provinces are 95% or more one culture (mostly rural northern New England).
+
 THE ASIAN CULTURES
 
   The design tension is whether Asian Americans stay tied to the old
