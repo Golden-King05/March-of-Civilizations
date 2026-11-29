@@ -7,12 +7,14 @@
 //! written over ground that is half somebody else's.
 //!
 //! How much of that to show depends on the zoom, and it falls out of one rule:
-//! a name is sized to fit inside its block on screen, and is dropped when it
-//! would have to be smaller than something legible. From orbit only the largest
-//! blocks carry their names; zooming in lets smaller and smaller ones appear,
-//! and the smallest that ever get one are blocks about the size of the Navajo
-//! Nation. Anything smaller than that is never named at all, however close you
-//! look, because a label over one province is clutter, not a name for a region.
+//! a name is sized to fit inside its block on screen. So it scales with the
+//! zoom, growing as the player zooms in and shrinking as they zoom out, without
+//! a ceiling to stop it growing; and it fades in as it passes the smallest size
+//! that reads, rather than popping into view. From orbit only the largest blocks
+//! carry their names; zooming in lets smaller and smaller ones appear, and the
+//! smallest that ever get one are blocks about the size of the Navajo Nation.
+//! Anything smaller than that is never named at all, however close you look,
+//! because a label over one province is clutter, not a name for a region.
 
 use moc_map::{ProvinceId, ProvinceShape};
 
@@ -145,20 +147,42 @@ pub fn find_blocks(
     blocks
 }
 
-/// The size to draw a name at, in points, or `None` to leave it out.
+/// How a name is drawn: its size in points and how opaque it is.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LabelStyle {
+    pub size: f32,
+    /// 0 to 1: how far the name has faded in.
+    pub alpha: f32,
+}
+
+/// The smallest size, in points, at which a name reads at all.
+const MIN_SIZE: f32 = 11.0;
+/// The size at which a name has finished fading in.
+const FULL_SIZE: f32 = 17.0;
+/// A ceiling that is only there so a block deep under the camera cannot ask the
+/// font system for a glyph the size of a building; far past any normal view.
+const MAX_SIZE: f32 = 260.0;
+
+/// How to draw a name over a block `block_width` points wide on screen, or
+/// `None` to leave it out.
 ///
-/// `block_width` is the block's room for the name, in points on screen. The
-/// size is whatever makes the name fit that, capped so the biggest blocks do not
-/// get a banner, and the name is left out below the smallest size that reads.
-pub fn label_size(name: &str, block_width: f32) -> Option<f32> {
-    const MIN: f32 = 11.0;
-    const MAX: f32 = 34.0;
+/// The size is whatever makes the name fit the block, so it follows the zoom all
+/// the way in: twice the zoom, twice the lettering. Below the smallest size that
+/// reads the name is dropped, and between that and a slightly larger size it
+/// fades in so a label does not snap into view as the player zooms.
+pub fn label_style(name: &str, block_width: f32) -> Option<LabelStyle> {
     // Proportional capitals-and-lowercase text is about this many ems per
     // character wide.
     const EM_PER_CHAR: f32 = 0.56;
     let chars = name.chars().count().max(1) as f32;
     let fits = block_width * 0.92 / (chars * EM_PER_CHAR);
-    (fits >= MIN).then_some(fits.min(MAX))
+    if fits < MIN_SIZE {
+        return None;
+    }
+    Some(LabelStyle {
+        size: fits.min(MAX_SIZE),
+        alpha: ((fits - MIN_SIZE) / (FULL_SIZE - MIN_SIZE)).clamp(0.0, 1.0),
+    })
 }
 
 /// Writes the names over the blocks, on the culture map only.
@@ -183,15 +207,19 @@ pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession) {
         let name = session.culture_name(&block.culture);
         // How wide the block is on screen, in points.
         let width = block.extent[0] / degrees_per_pixel * points_per_pixel;
-        let Some(size) = label_size(&name, width) else {
+        let Some(LabelStyle { size, alpha }) = label_style(&name, width) else {
             continue;
         };
         let at = camera.world_to_screen(glam::Vec2::new(block.center[0], block.center[1]));
         let at = egui::pos2(at.x * points_per_pixel, at.y * points_per_pixel);
-        if !screen.contains(at) {
+        // Drawn while any part of the name is on screen, so a name does not
+        // vanish the moment the middle of its block leaves the window.
+        let text_size = egui::vec2(name.chars().count() as f32 * size * 0.56, size * 1.2);
+        if !screen.intersects(egui::Rect::from_center_size(at, text_size)) {
             continue;
         }
         let font = egui::FontId::proportional(size);
+        let fade = |channel: u8| (f32::from(channel) * alpha) as u8;
         // A dark edge under pale letters keeps the name readable over any of the
         // culture colours.
         for (dx, dy) in [(-1.2, 0.0), (1.2, 0.0), (0.0, -1.2), (0.0, 1.2)] {
@@ -200,7 +228,7 @@ pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession) {
                 egui::Align2::CENTER_CENTER,
                 &name,
                 font.clone(),
-                egui::Color32::from_rgba_unmultiplied(20, 16, 12, 200),
+                egui::Color32::from_rgba_unmultiplied(20, 16, 12, fade(200)),
             );
         }
         painter.text(
@@ -208,7 +236,7 @@ pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession) {
             egui::Align2::CENTER_CENTER,
             &name,
             font,
-            egui::Color32::from_rgb(250, 247, 238),
+            egui::Color32::from_rgba_unmultiplied(250, 247, 238, fade(255)),
         );
     }
 }
@@ -315,22 +343,31 @@ mod tests {
     }
 
     #[test]
-    fn names_shrink_with_the_block_and_vanish_when_too_small_to_read() {
-        let big = label_size("Midwesterner", 150.0).expect("a big block");
-        let medium = label_size("Midwesterner", 100.0).expect("a medium block");
-        assert!(big > medium, "a bigger block gets bigger lettering");
-        assert_eq!(
-            label_size("Midwesterner", 900.0),
-            Some(34.0),
-            "but a continent-sized block does not get a banner"
+    fn lettering_scales_with_the_zoom_all_the_way_in() {
+        // Twice the zoom is twice the block on screen and so twice the lettering,
+        // with no ceiling that stops a name growing once the block is big.
+        let at = |width: f32| label_style("Midwesterner", width).expect("fits").size;
+        assert!((at(300.0) / at(150.0) - 2.0).abs() < 1e-3);
+        assert!((at(600.0) / at(300.0) - 2.0).abs() < 1e-3);
+        assert!(
+            (at(1200.0) / at(600.0) - 2.0).abs() < 1e-3,
+            "still growing at 160 points"
         );
-        assert_eq!(
-            label_size("Midwesterner", 70.0),
-            None,
-            "a block too small for its name gets none"
-        );
+        // Only a far-out-of-range block meets the safety ceiling.
+        assert_eq!(label_style("Midwesterner", 1.0e6).unwrap().size, MAX_SIZE);
+    }
+
+    #[test]
+    fn a_name_fades_in_as_it_reaches_a_readable_size_instead_of_popping() {
+        let alpha = |width: f32| label_style("Midwesterner", width).map(|style| style.alpha);
+        assert_eq!(alpha(70.0), None, "too small to read: left out");
+        let just_in = alpha(82.0).expect("just readable");
+        let part_way = alpha(95.0).expect("part way");
+        let full = alpha(150.0).expect("comfortably readable");
+        assert!(just_in < part_way && part_way < full, "it fades in");
+        assert_eq!(full, 1.0);
         // A short name fits a smaller block than a long one.
-        assert!(label_size("Navajo", 70.0).is_some());
+        assert!(label_style("Navajo", 70.0).is_some());
     }
 
     #[test]
