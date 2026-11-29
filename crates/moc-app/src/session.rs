@@ -113,6 +113,10 @@ pub struct GameSession {
     /// under one owner mid-campaign, which is the only thing that changes
     /// which border segments should be hidden.
     borders_dirty: bool,
+    /// The blocks the culture map writes names over. Found once, the first time
+    /// the culture map is shown: who lives where does not change within a
+    /// campaign yet, and finding them walks every province.
+    culture_blocks: Option<Vec<crate::culture_labels::Block>>,
 }
 
 impl GameSession {
@@ -192,6 +196,7 @@ impl GameSession {
             colors_dirty: true,
             province_colors_dirty: true,
             borders_dirty: true,
+            culture_blocks: None,
         }
     }
 
@@ -1107,6 +1112,19 @@ impl GameSession {
         }
     }
 
+    /// The blocks the culture map names, biggest first. Empty until the culture
+    /// map has been shown once.
+    pub fn culture_blocks(&self) -> &[crate::culture_labels::Block] {
+        self.culture_blocks.as_deref().unwrap_or(&[])
+    }
+
+    /// A culture's display name, or its key when the catalogue does not know it.
+    pub fn culture_name(&self, key: &str) -> String {
+        self.cultures
+            .culture_by_key(key)
+            .map_or_else(|| key.to_owned(), |culture| culture.name.clone())
+    }
+
     /// Pushes the current colours to the province overlay if anything changed.
     ///
     /// `highlight`, when set, completely overrides the map mode's colouring:
@@ -1138,6 +1156,31 @@ impl GameSession {
         let hierarchy = &provinces.hierarchy;
 
         let year = self.state.scenario.start_date().year();
+        if self.map_mode == MapMode::Culture && self.culture_blocks.is_none() {
+            let leaders: Vec<Option<(String, f32)>> = hierarchy
+                .provinces()
+                .iter()
+                .map(|province| {
+                    if province.is_water {
+                        return None;
+                    }
+                    let shares = provinces.cultures.of(province.id, year);
+                    shares
+                        .first()
+                        .map(|share| (share.culture.clone(), share.share))
+                })
+                .collect();
+            let raster = &provinces.raster;
+            self.culture_blocks = Some(crate::culture_labels::find_blocks(
+                &leaders,
+                raster.adjacency(),
+                raster.shapes(),
+                [
+                    360.0 / raster.width() as f32,
+                    180.0 / raster.height() as f32,
+                ],
+            ));
+        }
         for province in hierarchy.provinces() {
             // The culture map is the one mode that paints more than a flat
             // colour: the leading culture fills the province and a close

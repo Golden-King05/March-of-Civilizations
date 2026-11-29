@@ -72,6 +72,8 @@ pub fn draw(
     // everything and attach to the context.
     let ctx = ui.ctx().clone();
 
+    // First, so the names sit on the background layer under every panel.
+    crate::culture_labels::draw(&ctx, session);
     top_bar(ui, session, dialog, actions);
     // Before the sidebar: the bar and anything it has open are bottom panels,
     // and a side panel added first would run the full height of the window and

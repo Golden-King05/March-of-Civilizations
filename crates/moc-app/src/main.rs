@@ -11,6 +11,7 @@
 
 mod app;
 mod assets;
+mod culture_labels;
 mod errorlog;
 mod input;
 mod session;
