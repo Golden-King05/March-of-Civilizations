@@ -877,3 +877,119 @@ georgia/Savannah: irish_american .08
 louisiana/New Orleans: irish_american .05
 texas/Victoria: irish_american .06
 texas/Corpus Christi: irish_american .05
+# ======================= THE ANCESTRY MAP PASS =======================
+# From a county map of the most common ethnicity of white North Americans. It shows
+# German as the plurality across nearly the whole Midwest, the Plains, Montana, the
+# Idaho panhandle and Alaska; Spanish across all of New Mexico and the border; Norwegian
+# across the Red River Valley; French in northern New England and the St. Lawrence corner
+# of New York; Portuguese on the Hawaiian islands; Scotch-Irish in the Appalachians; and
+# Irish and Italian along the Northeast corridor.
+# ---------- German America, as the plurality across the middle of the country
+zone: german_american -82.8 40.6 2.4 0.51 Ohio
+zone: german_american -86.2 40.3 2.0 0.49 Indiana
+zone: german_american -89.0 40.8 2.6 0.47 Illinois
+zone: german_american -93.5 42.0 2.8 0.55 Iowa
+zone: german_american -92.5 38.6 2.4 0.47 Missouri
+zone: german_american -98.5 38.8 3.2 0.55 Kansas
+zone: german_american -98.5 41.3 3.4 0.55 Nebraska
+zone: german_american -94.5 45.0 2.4 0.51 Southern Minnesota
+zone: german_american -84.5 43.4 2.2 0.47 Michigan
+zone: german_american -89.0 44.2 2.6 0.60 Wisconsin
+zone: german_american -100.2 46.0 3.8 0.60 The Dakotas
+zone: german_american -108.5 47.0 4.5 0.55 Montana
+zone: german_american -106.0 43.2 3.2 0.47 Wyoming
+zone: german_american -103.8 39.8 2.4 0.51 Colorado plains
+zone: german_american -116.5 47.2 1.2 0.51 Idaho panhandle
+zone: german_american -79.0 41.5 1.5 0.43 Northwest Pennsylvania and western New York
+zone: german_american -77.5 43.0 1.0 0.43 Rochester
+zone: german_american -85.6 38.3 .8 0.47 The Ohio River in Kentucky
+zone: german_american -149.0 62.0 3.5 0.25 Alaska
+alaska/Anchorage: german_american 0.30
+alaska/Fairbanks: german_american 0.30
+alaska/Kenai: german_american 0.30
+alaska/Juneau: german_american 0.26
+alaska/Ketchikan: german_american 0.26
+wyoming/Casper: german_american 0.40
+wyoming/Cheyenne: german_american 0.38
+wyoming/Gillette: german_american 0.40
+wyoming/Laramie: german_american 0.34
+colorado/Fort Collins: german_american 0.44
+colorado/Lamar: german_american 0.34
+montana/Havre: german_american 0.44
+montana/Great Falls: german_american 0.44
+montana/Billings: german_american 0.42
+montana/Miles City: german_american 0.46
+montana/Glasgow: german_american 0.44
+montana/Helena: german_american 0.38
+idaho/Wallace: german_american 0.40
+idaho/Coeur d'Alene: german_american 0.42
+idaho/Lewiston: german_american 0.44
+oregon/Pendleton: german_american 0.40
+ohio/Lima: german_american 0.48
+ohio/Mansfield: german_american 0.44
+ohio/Toledo: german_american 0.38
+ohio/Akron: german_american 0.36
+michigan/Flint: german_american 0.38
+michigan/Grand Rapids: german_american 0.34
+indiana/Fort Wayne: german_american 0.44
+indiana/Kokomo: german_american 0.36
+indiana/Richmond: german_american 0.40
+illinois/Peoria: german_american 0.40
+illinois/Galesburg: german_american 0.42
+illinois/Elgin: german_american 0.38
+illinois/Joliet: german_american 0.34
+iowa/Cedar Rapids: german_american 0.44
+iowa/Iowa City: german_american 0.42
+iowa/Ames: german_american 0.46
+iowa/Mason City: german_american 0.44
+iowa/Ft. Dodge: german_american 0.44
+iowa/Sioux City: german_american 0.38
+iowa/Council Bluffs: german_american 0.42
+missouri/Independence: german_american 0.34
+missouri/Joplin: german_american 0.28
+missouri/St. Joseph: german_american 0.42
+kansas/Emporia: german_american 0.44
+kansas/Garden City: german_american 0.32
+kansas/Dodge City: german_american 0.32
+kansas/Goodland: german_american 0.48
+nebraska/Chadron: german_american 0.40
+pennsylvania/Erie: german_american 0.40
+pennsylvania/Beaver Falls: german_american 0.36
+pennsylvania/Johnstown: german_american 0.38
+new_york/Jamestown: german_american 0.38
+new_york/Rochester: german_american 0.34
+# ---------- Spanish: all of New Mexico, the border and southern Colorado
+new_mexico/Albuquerque: hispano .38 mexican_american .12
+new_mexico/Roswell: mexican_american .40 hispano .06
+new_mexico/Clovis: mexican_american .36
+new_mexico/Hobbs: mexican_american .46
+new_mexico/Alamogordo: mexican_american .36 hispano .08
+new_mexico/Farmington: hispano .12
+zone: hispano -106.0 34.8 1.4 .40 Central New Mexico
+zone: mexican_american -104.2 33.8 1.0 .36 East and southeast New Mexico
+zone: mexican_american -110.5 31.7 .8 .50 Santa Cruz and Cochise counties
+zone: hispano -104.6 38.25 .4 .30 Pueblo
+# ---------- Norwegian: the Red River Valley and western Wisconsin
+zone: scandinavian_american -97.0 47.5 1.5 .46 Red River Valley
+zone: scandinavian_american -91.3 44.2 .8 .28 Trempealeau and Vernon counties
+north_dakota/Fargo: scandinavian_american .42
+north_dakota/Grand Forks: scandinavian_american .44
+minnesota/Moorhead: scandinavian_american .46
+minnesota/Crookston: scandinavian_american .42
+minnesota/Bemidji: scandinavian_american .24
+# ---------- French: northern New England and the St. Lawrence corner of New York
+maine/Presque Isle: acadian .45 franco_american .20
+zone: franco_american -71.3 44.8 .7 .34 Coos and Essex counties
+zone: franco_american -69.5 45.7 1.0 .32 Northern Maine
+zone: franco_american -74.5 44.8 .5 .22 Franklin and Clinton counties, New York
+new_york/Plattsburgh: franco_american .28
+vermont/Burlington: franco_american .20
+# ---------- Portuguese: the Hawaiian islands and the California valley
+hawaii/Honolulu: portuguese_american .05
+hawaii/Hilo: portuguese_american .06
+hawaii/Lihue: portuguese_american .07
+hawaii/Wailuku: portuguese_american .07
+zone: portuguese_american -120.4 36.9 .8 .10 Central Valley dairy Portuguese
+# the hubs must stay hubs when the German belt is widened
+michigan/Detroit: african_american .68
+michigan/Flint: african_american .56

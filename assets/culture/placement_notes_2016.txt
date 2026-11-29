@@ -160,6 +160,20 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     thirty-nine peoples lead somewhere, and no single one leads more than a
     fifth of the country's provinces.
 
+  - Checked against an ancestry map. A county map of the most common ancestry of
+    white North Americans was used to test the whole 2016 distribution. It shows
+    German as the plurality across nearly the whole Midwest, the Plains, Montana,
+    the Idaho panhandle and Alaska; Spanish across New Mexico, west Texas and the
+    southern Colorado border; Norwegian in the Red River Valley; French in
+    northern New England and the St. Lawrence corner of New York; Portuguese on
+    the Hawaiian islands; Scotch-Irish in the Appalachians; Irish and Italian
+    along the Northeast corridor; English across the South and West. Where ours
+    differed it was changed: German American now leads in the Plains, Montana
+    and much of the Midwest with Midwesterner as the runner-up; New Mexico leads
+    Hispano and Mexican American; the Red River is Scandinavian; northern Maine
+    is French. German American leads over two hundred provinces. See
+    `placement_communities_2016.txt`.
+
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).
   Every American culture reaches at least 4 states (Cajun) and most reach

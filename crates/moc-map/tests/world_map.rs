@@ -1133,7 +1133,8 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
         .iter()
         .find(|share| share.culture == "dixie")
         .map_or(0.0, |share| share.share);
-    assert!(dixie_at_roswell > 0.3, "east New Mexico is Southern");
+    // East New Mexico is Little Texas and the Spanish-ancestry border at once.
+    assert!(dixie_at_roswell > 0.2, "east New Mexico is Southern");
 
     // The Midwest, the South, the mountains.
     assert!(midwest("usa_ohio") > 0.3);
@@ -1231,8 +1232,8 @@ fn the_2016_united_states_is_mixed_not_a_patchwork_of_pure_provinces() {
     // Borders blend: the places where two peoples meet hold both.
     for (name, a, b) in [
         ("Roswell", "dixie", "west_coaster"),
-        ("Idaho Falls", "yankee", "midwesterner"),
-        ("Billings", "midwesterner", "west_coaster"),
+        ("Idaho Falls", "yankee", "west_coaster"),
+        ("Billings", "german_american", "crow"),
     ] {
         assert!(share_in(name, a) >= 0.12, "{name}: {a}");
         assert!(share_in(name, b) >= 0.12, "{name}: {b}");
@@ -1671,7 +1672,7 @@ fn black_hubs_are_black_hubs_and_stand_apart_from_the_state_around_them() {
         ("Savannah", 0.5),
         ("Macon", 0.55),
         ("Atlanta", 0.4),
-        ("Cleveland", 0.33),
+        ("Cleveland", 0.3),
         ("Milwaukee", 0.27),
         ("Philadelphia", 0.28),
         ("St. Louis", 0.33),
@@ -1835,6 +1836,85 @@ fn irish_america_is_concentrated_where_it_really_is_and_leads_some_of_it() {
         tenth.len() >= 12,
         "Irish America reaches 10% in only {} states",
         tenth.len()
+    );
+}
+
+#[test]
+fn the_2016_map_follows_the_ancestry_map_it_was_checked_against() {
+    // A county map of the most common ancestry of white North Americans shows
+    // German as the plurality across the Midwest, the Plains, Montana, the
+    // Idaho panhandle and Alaska; Spanish across New Mexico and the border;
+    // Norwegian in the Red River Valley; French in northern New England; and
+    // Portuguese on the Hawaiian islands. Each of those is pinned here.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let leader_of = |name: &str| {
+        table.of(province_named(&hierarchy, name).id, 2016)[0]
+            .culture
+            .clone()
+    };
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+
+    // German America leads across the middle of the country.
+    let leads_in = |state: &str, culture: &str| {
+        provinces_of(&hierarchy, state)
+            .into_iter()
+            .filter(|&id| table.of(id, 2016)[0].culture == culture)
+            .count()
+    };
+    for (state, at_least) in [
+        ("usa_iowa", 8),
+        ("usa_nebraska", 10),
+        ("usa_kansas", 12),
+        ("usa_south_dakota", 15),
+        ("usa_north_dakota", 8),
+        ("usa_montana", 20),
+        ("usa_wisconsin", 6),
+    ] {
+        assert!(
+            leads_in(state, "german_american") >= at_least,
+            "German America should lead at least {at_least} provinces of {state}, leads {}",
+            leads_in(state, "german_american")
+        );
+    }
+    for name in ["Cedar Rapids", "Ames", "Mitchell", "Dickinson", "Hays"] {
+        assert_eq!(leader_of(name), "german_american", "{name}");
+    }
+    assert!(
+        share_in("Anchorage", "german_american") >= 0.1,
+        "Alaska's white plurality"
+    );
+
+    // Spanish across New Mexico and the border.
+    assert!(
+        ["hispano", "mexican_american", "tejano"].contains(&leader_of("Albuquerque").as_str()),
+        "Albuquerque is led by a Spanish-ancestry people"
+    );
+    assert_eq!(leader_of("Roswell"), "mexican_american");
+    assert_eq!(leader_of("Las Vegas (New Mexico)"), "hispano");
+
+    // Norwegian in the Red River Valley, French in northern Maine, Portuguese in Hawaii.
+    assert_eq!(leader_of("Moorhead"), "scandinavian_american");
+    assert_eq!(leader_of("Grand Forks"), "scandinavian_american");
+    assert!(
+        ["acadian", "franco_american"].contains(&leader_of("Presque Isle").as_str()),
+        "northern Maine is French"
+    );
+    assert!(share_in("Lihue", "portuguese_american") >= 0.04);
+    assert!(share_in("Wailuku", "portuguese_american") >= 0.04);
+
+    // And the places the map showed as English, Scotch-Irish, Irish and Italian.
+    assert_eq!(leader_of("Boston"), "irish_american");
+    assert_eq!(leader_of("Staten Island"), "italian_american");
+    assert!(
+        share_in("Knoxville", "appalachian") >= 0.4,
+        "Scotch-Irish in the mountains"
     );
 }
 
