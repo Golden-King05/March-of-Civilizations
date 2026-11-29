@@ -1520,7 +1520,7 @@ fn the_2016_map_holds_the_real_communities_the_first_pass_left_out() {
         // Peoples with their own towns.
         ("Hancock", "finnish_american", 0.25),
         ("Grand Rapids", "dutch_american", 0.25),
-        ("Fargo", "scandinavian_american", 0.25),
+        ("Fargo", "norwegian_american", 0.25),
         ("Manchester (New Hampshire)", "franco_american", 0.2),
         ("Buffalo", "polish_american", 0.12),
         ("Fresno", "armenian_american", 0.04),
@@ -1547,6 +1547,9 @@ fn the_2016_map_holds_the_real_communities_the_first_pass_left_out() {
         "irish_american",
         "polish_american",
         "scandinavian_american",
+        "norwegian_american",
+        "swedish_american",
+        "danish_american",
         "franco_american",
         "portuguese_american",
         "pennsylvania_german",
@@ -1900,8 +1903,8 @@ fn the_2016_map_follows_the_ancestry_map_it_was_checked_against() {
     assert_eq!(leader_of("Las Vegas (New Mexico)"), "hispano");
 
     // Norwegian in the Red River Valley, French in northern Maine, Portuguese in Hawaii.
-    assert_eq!(leader_of("Moorhead"), "scandinavian_american");
-    assert_eq!(leader_of("Grand Forks"), "scandinavian_american");
+    assert_eq!(leader_of("Moorhead"), "norwegian_american");
+    assert_eq!(leader_of("Grand Forks"), "norwegian_american");
     assert!(
         ["acadian", "franco_american"].contains(&leader_of("Presque Isle").as_str()),
         "northern Maine is French"
@@ -1915,6 +1918,67 @@ fn the_2016_map_follows_the_ancestry_map_it_was_checked_against() {
     assert!(
         share_in("Knoxville", "appalachian") >= 0.4,
         "Scotch-Irish in the mountains"
+    );
+}
+
+#[test]
+fn german_america_is_the_midwest_culture_and_norwegian_the_upper_midwests() {
+    // German America is the Midwest's culture, not a patch inside a generic
+    // Midwesterner: it leads nearly every province of the Midwestern states, and
+    // the generic Midwesterner is only what is left over. Norwegian America is
+    // the other Midwest culture, in the Red River Valley and western Minnesota,
+    // with Swedes and Danes in their own corners.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let count = |state: &str, culture: &str| {
+        provinces_of(&hierarchy, state)
+            .into_iter()
+            .filter(|&id| table.of(id, 2016)[0].culture == culture)
+            .count()
+    };
+
+    for state in [
+        "usa_iowa",
+        "usa_nebraska",
+        "usa_kansas",
+        "usa_south_dakota",
+        "usa_wisconsin",
+        "usa_indiana",
+    ] {
+        let total = provinces_of(&hierarchy, state).len();
+        let german = count(state, "german_american");
+        let generic = count(state, "midwesterner");
+        assert!(
+            german * 10 >= total * 8,
+            "German America should lead 80% of {state}, leads {german} of {total}"
+        );
+        assert!(
+            generic * 10 <= total,
+            "Midwesterner leads {generic} of {total} in {state}"
+        );
+    }
+
+    let mut norwegian = 0;
+    for state in ["usa_north_dakota", "usa_minnesota"] {
+        norwegian += count(state, "norwegian_american");
+    }
+    assert!(
+        norwegian >= 15,
+        "Norwegian America leads only {norwegian} provinces"
+    );
+
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    assert!(share_in("Fargo", "norwegian_american") >= 0.25);
+    assert!(share_in("Minneapolis", "swedish_american") >= 0.04);
+    assert!(
+        share_in("Provo", "danish_american") >= 0.04,
+        "Sanpete's Danes"
     );
 }
 

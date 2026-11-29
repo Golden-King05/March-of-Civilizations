@@ -174,6 +174,18 @@ MIXING: BORDERS, BIG CITIES, MIGRATIONS
     is French. German American leads over two hundred provinces. See
     `placement_communities_2016.txt`.
 
+  - German America is the Midwest culture. In the states where the generic
+    Midwesterner used to carry the people, most of it is German by descent, so
+    the seeding now converts 35-80% of it (by state) into German American and
+    leaves the generic Midwesterner as the old-stock remainder: German America
+    leads about 300 provinces, nearly every province of Iowa, Nebraska, Kansas,
+    South Dakota and Wisconsin. Norwegian is the other great culture of the
+    upper Midwest, written as its own people (the Red River Valley, the Dakotas,
+    western Minnesota and Wisconsin, Ballard), with Swedish America (Chisago,
+    Lindsborg, Rockford) and Danish America (Elk Horn, Dannebrog, Sanpete,
+    Solvang) as their own peoples, and the pan-Scandinavian identity kept for the
+    Twin Cities and the Superior shore.
+
   Result: about six peoples per province on average, and fewer than 3% of
   provinces are 95% or more one culture (mostly rural northern New England).
   Every American culture reaches at least 4 states (Cajun) and most reach
