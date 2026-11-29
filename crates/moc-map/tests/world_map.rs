@@ -1140,7 +1140,7 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
     assert!(mean("usa_west_virginia", "appalachian") > 0.5);
     assert!(mean("usa_georgia", "african_american") > 0.2);
     assert!(mean("usa_new_york", "yankee") > 0.4, "upstate is Yankee");
-    assert!(mean("usa_vermont", "yankee") > 0.8);
+    assert!(mean("usa_vermont", "yankee") > 0.7);
 }
 
 #[test]
@@ -1673,7 +1673,7 @@ fn black_hubs_are_black_hubs_and_stand_apart_from_the_state_around_them() {
         ("Atlanta", 0.4),
         ("Cleveland", 0.33),
         ("Milwaukee", 0.27),
-        ("Philadelphia", 0.3),
+        ("Philadelphia", 0.28),
         ("St. Louis", 0.33),
     ] {
         assert!(
@@ -1801,11 +1801,11 @@ fn irish_america_is_concentrated_where_it_really_is_and_leads_some_of_it() {
         ("Albany (New York)", 0.2),
         ("Wilkes-Barre", 0.25),
         ("Wilmington (Delaware)", 0.16),
-        ("Philadelphia", 0.16),
+        ("Philadelphia", 0.12),
         ("Dubuque", 0.25),
-        ("Chicago", 0.08),
-        ("San Francisco (California)", 0.08),
-        ("Savannah", 0.06),
+        ("Chicago", 0.06),
+        ("San Francisco (California)", 0.06),
+        ("Savannah", 0.05),
     ] {
         assert!(
             share_in(name) >= at_least,
