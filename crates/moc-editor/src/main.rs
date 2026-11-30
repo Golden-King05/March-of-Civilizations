@@ -16,6 +16,7 @@
 mod app;
 mod basemap;
 mod content;
+mod guides;
 mod tiles;
 
 use std::path::{Path, PathBuf};

@@ -1060,6 +1060,28 @@ hierarchy this tool covers:
   - **Custom image** is the exception and the only one that needs a file:
     an arbitrary reference, loaded from disk and never saved, with its own
     scale and offset for whatever isn't already aligned.
+- **Guides** are GeoJSON outlines drawn over the canvas to work from, and they
+  are never saved into the map. Every `.geojson` in the map folder's `guides/`
+  directory loads when the map opens, switched on. Each guide has an on/off
+  checkbox, an opacity slider, a checkbox per priority (red P1, orange P2,
+  yellow P3) and a list of its areas; click an area in the list to fly to it and
+  select its province, or hover one on the canvas for a tooltip saying why it is
+  there. **Add GeoJSON…** loads any other file of polygons in world degrees, and
+  **Reload** re-reads a guide after it has been regenerated. A feature may carry
+  `name`, `note`, `priority` (1 to 3), `hex` (a province colour, so the list can
+  select it), `population_2016` and `peoples`; all are optional.
+
+  **`split_guide.geojson`** ships with the map and marks the provinces that
+  should be cut into several, because the current provinces are a first version
+  and some hide real differences. P1 is a lumped metro or a province with a
+  hand-written note (the New York metro in one province, Los Angeles, the whole
+  of New Jersey and of Connecticut as single provinces, Lancaster's Amish
+  sharing Harrisburg); P2 is a large province in which four or more peoples each
+  hold a tenth or more; P3 is a large province whose biggest people has under
+  35%. Regenerate it after the map or the 2016 peoples change with
+  `cargo run --release --bin generate-split-guide -- --map assets/map`. The
+  criteria, with their thresholds and the curated notes, are in
+  `crates/moc-tools/src/split_guide.rs` and are unit tested.
 - **Details**: name, state key (search-as-you-type suggestions against
   `states.csv` when the key isn't recognised, plus a jump straight to that
   state's tab once it is), water flag, population for both scenarios, its

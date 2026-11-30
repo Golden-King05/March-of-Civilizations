@@ -8,6 +8,7 @@ use eframe::egui;
 
 use crate::basemap::{BaseMapKind, BaseMaps};
 use crate::content::{self, ColorStatus, Content};
+use crate::guides::{self, Guides};
 use crate::tiles::{self, TileSource};
 
 /// Bounded so an unbroken painting or erasing session cannot grow without
@@ -62,6 +63,8 @@ pub struct EditorApp {
     raster: Option<image::RgbImage>,
     texture: Option<egui::TextureHandle>,
     base_maps: BaseMaps,
+    /// GeoJSON outlines to work from, drawn over the canvas.
+    guides: Guides,
 
     /// Image-pixel coordinates of the point under the canvas's top-left
     /// corner, and screen pixels per image pixel — the two numbers that
@@ -108,6 +111,7 @@ impl EditorApp {
             raster: None,
             texture: None,
             base_maps: BaseMaps::default(),
+            guides: Guides::default(),
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
             tool: Tool::Paint,
@@ -171,6 +175,10 @@ impl EditorApp {
                 // behind a button the first-time user has no reason to press.
                 self.base_maps.active = BaseMapKind::Countries;
                 self.base_maps.ensure_countries(ctx, &dir, width, height);
+                // Guides belong to the map folder like the base maps do, and
+                // the ones that ship with it come up switched on.
+                let (guides, problems) = Guides::load(&dir);
+                self.guides = guides;
                 self.status = format!(
                     "loaded {} provinces, {} states, {} regions from {}",
                     self.content.provinces.len(),
@@ -178,6 +186,10 @@ impl EditorApp {
                     self.content.regions.len(),
                     dir.display()
                 );
+                if let Some(problem) = problems.first() {
+                    self.status
+                        .push_str(&format!(" — could not read guide {problem}"));
+                }
                 self.map_dir = Some(dir);
                 self.unsaved = false;
             }
@@ -328,6 +340,210 @@ impl EditorApp {
 
     /// Screen point to image-pixel coordinates, given where the canvas is
     /// drawn on screen right now.
+    /// The Guides section of the side panel: which outline layers are on, what
+    /// priorities they show, and a list to jump to each area from.
+    fn guides_panel(&mut self, ui: &mut egui::Ui) {
+        ui.separator();
+        ui.heading("Guides");
+        ui.label("GeoJSON outlines to work from. Never saved into the map.");
+        if self.guides.layers.is_empty() {
+            ui.label("No guides in this map's guides/ folder.");
+        }
+
+        let mut remove = None;
+        let mut reload = None;
+        let mut jump = None;
+        for (layer_index, layer) in self.guides.layers.iter_mut().enumerate() {
+            ui.group(|ui| {
+                ui.horizontal(|ui| {
+                    ui.checkbox(&mut layer.enabled, &layer.name);
+                    ui.label(format!("({})", layer.features.len()));
+                });
+                if !layer.enabled {
+                    return;
+                }
+                ui.add(egui::Slider::new(&mut layer.opacity, 0.1..=1.0).text("opacity"));
+                let counts = layer.counts();
+                ui.horizontal(|ui| {
+                    for (slot, count) in counts.iter().enumerate() {
+                        let [r, g, b] = guides::priority_color(slot as u8 + 1);
+                        let label = egui::RichText::new(format!("P{} · {count}", slot + 1))
+                            .color(egui::Color32::from_rgb(r, g, b));
+                        ui.checkbox(&mut layer.show_priority[slot], label);
+                    }
+                });
+                egui::CollapsingHeader::new("Areas")
+                    .id_salt(("guide-areas", layer_index))
+                    .show(ui, |ui| {
+                        egui::ScrollArea::vertical()
+                            .max_height(240.0)
+                            .show(ui, |ui| {
+                                for (feature_index, feature) in layer.features.iter().enumerate() {
+                                    if !layer.shows(feature) {
+                                        continue;
+                                    }
+                                    let [r, g, b] = guides::priority_color(feature.priority);
+                                    let text = egui::RichText::new(format!(
+                                        "P{} {}",
+                                        feature.priority, feature.name
+                                    ))
+                                    .color(egui::Color32::from_rgb(r, g, b));
+                                    if ui.selectable_label(false, text).clicked() {
+                                        jump = Some((layer_index, feature_index));
+                                    }
+                                }
+                            });
+                    });
+                ui.horizontal(|ui| {
+                    if layer.path.is_some() && ui.small_button("↻ Reload").clicked() {
+                        reload = Some(layer_index);
+                    }
+                    if ui.small_button("✖ Remove").clicked() {
+                        remove = Some(layer_index);
+                    }
+                });
+            });
+        }
+
+        if ui.button("Add GeoJSON…").clicked()
+            && let Some(path) = rfd::FileDialog::new()
+                .add_filter("GeoJSON", &["geojson", "json"])
+                .pick_file()
+        {
+            self.status = match self.guides.add_file(&path) {
+                Ok(()) => format!("added guide {}", path.display()),
+                Err(error) => format!("could not load {}: {error:#}", path.display()),
+            };
+        }
+        if let Some(index) = reload {
+            self.status = match self.guides.reload(index) {
+                Ok(()) => "reloaded the guide".to_owned(),
+                Err(error) => format!("could not reload the guide: {error:#}"),
+            };
+        }
+        if let Some(index) = remove {
+            self.guides.remove(index);
+        }
+        if let Some((layer, feature)) = jump {
+            self.guides.focus = Some((layer, feature));
+            self.guides.picked = Some((layer, feature));
+            // Select the province too, so its fields are right there to edit.
+            if let Some(hex) = self.guides.layers[layer].features[feature].hex.clone() {
+                self.selected = self.content.find(&hex);
+            }
+        }
+    }
+
+    /// Brings the focused guide area into view, zoomed to fit it.
+    fn apply_guide_focus(&mut self, canvas_rect: egui::Rect, image_size: egui::Vec2) {
+        let Some((layer, feature)) = self.guides.focus.take() else {
+            return;
+        };
+        let Some(feature) = self
+            .guides
+            .layers
+            .get(layer)
+            .and_then(|layer| layer.features.get(feature))
+        else {
+            return;
+        };
+        let [min_lon, min_lat, max_lon, max_lat] = feature.bounds;
+        let low = guides::world_to_image(min_lon, max_lat, image_size.x, image_size.y);
+        let high = guides::world_to_image(max_lon, min_lat, image_size.x, image_size.y);
+        let (width, height) = ((high[0] - low[0]).max(1.0), (high[1] - low[1]).max(1.0));
+        // Leave room around the area, and never zoom past where a province's
+        // own pixels are readable.
+        let fit = (canvas_rect.width() / width).min(canvas_rect.height() / height) * 0.45;
+        self.zoom = fit.clamp(0.3, 12.0);
+        self.pan = egui::vec2(
+            (low[0] + high[0]) / 2.0 - canvas_rect.width() / 2.0 / self.zoom,
+            (low[1] + high[1]) / 2.0 - canvas_rect.height() / 2.0 / self.zoom,
+        );
+    }
+
+    /// Draws every shown guide outline over the canvas, and a tooltip for the
+    /// area under the pointer.
+    fn draw_guides(
+        &self,
+        painter: &egui::Painter,
+        response: &egui::Response,
+        canvas_rect: egui::Rect,
+        screen_origin: egui::Pos2,
+        image_size: egui::Vec2,
+    ) {
+        let to_screen = |point: [f32; 2]| {
+            let pixel = guides::world_to_image(point[0], point[1], image_size.x, image_size.y);
+            screen_origin + egui::vec2(pixel[0], pixel[1]) * self.zoom
+        };
+
+        let hovered = response.hover_pos().and_then(|pointer| {
+            let image = self.to_image_space(canvas_rect, pointer);
+            let [lon, lat] = guides::image_to_world(image.x, image.y, image_size.x, image_size.y);
+            self.guides
+                .layers
+                .iter()
+                .enumerate()
+                .filter(|(_, layer)| layer.enabled)
+                .find_map(|(index, layer)| layer.feature_at(lon, lat).map(|f| (index, f)))
+        });
+
+        for (layer_index, layer) in self.guides.layers.iter().enumerate() {
+            if !layer.enabled {
+                continue;
+            }
+            let alpha = (layer.opacity * 255.0) as u8;
+            for (feature_index, feature) in layer.features.iter().enumerate() {
+                if !layer.shows(feature) {
+                    continue;
+                }
+                // Skip what is off screen; a guide can hold thousands of areas.
+                let corner_a = to_screen([feature.bounds[0], feature.bounds[3]]);
+                let corner_b = to_screen([feature.bounds[2], feature.bounds[1]]);
+                if !canvas_rect.intersects(egui::Rect::from_two_pos(corner_a, corner_b)) {
+                    continue;
+                }
+                let emphasised = hovered == Some((layer_index, feature_index))
+                    || self.guides.picked == Some((layer_index, feature_index));
+                let [r, g, b] = guides::priority_color(feature.priority);
+                let color = egui::Color32::from_rgba_unmultiplied(r, g, b, alpha);
+                // A wide faint stroke under a narrow bright one reads against
+                // both the dark ocean and the pale province colours.
+                let halo = egui::Stroke::new(
+                    if emphasised { 7.0 } else { 4.0 },
+                    egui::Color32::from_rgba_unmultiplied(0, 0, 0, alpha / 3),
+                );
+                let line = egui::Stroke::new(if emphasised { 3.5 } else { 2.0 }, color);
+                for ring in &feature.rings {
+                    let points: Vec<egui::Pos2> = ring.iter().map(|p| to_screen(*p)).collect();
+                    painter.add(egui::epaint::PathShape::closed_line(points.clone(), halo));
+                    painter.add(egui::epaint::PathShape::closed_line(points, line));
+                }
+            }
+        }
+
+        if let Some((layer, feature)) = hovered {
+            let feature = &self.guides.layers[layer].features[feature];
+            response.clone().on_hover_ui_at_pointer(|ui| {
+                ui.set_max_width(340.0);
+                let [r, g, b] = guides::priority_color(feature.priority);
+                ui.colored_label(
+                    egui::Color32::from_rgb(r, g, b),
+                    egui::RichText::new(format!("P{} · {}", feature.priority, feature.name))
+                        .strong(),
+                );
+                if let Some(population) = feature.population {
+                    ui.label(format!("{population} people in 2016"));
+                }
+                if let Some(peoples) = &feature.peoples {
+                    ui.label(peoples);
+                }
+                if !feature.note.is_empty() {
+                    ui.label(&feature.note);
+                }
+            });
+        }
+    }
+
     fn to_image_space(&self, canvas_rect: egui::Rect, screen: egui::Pos2) -> egui::Pos2 {
         egui::pos2(
             self.pan.x + (screen.x - canvas_rect.min.x) / self.zoom,
@@ -589,6 +805,8 @@ impl EditorApp {
                 }
             }
         }
+
+        self.guides_panel(ui);
 
         ui.separator();
         ui.label(match self.tool {
@@ -1466,6 +1684,10 @@ impl EditorApp {
             }
         }
 
+        self.apply_guide_focus(canvas_rect, image_size);
+        let screen_origin = canvas_rect.min - self.pan * self.zoom;
+        self.draw_guides(&painter, &response, canvas_rect, screen_origin, image_size);
+
         // Scroll to zoom, keeping the point under the cursor fixed.
         let scroll = ui.input(|input| input.smooth_scroll_delta.y);
         if scroll != 0.0
@@ -1642,6 +1864,7 @@ mod tests {
             raster: None,
             texture: None,
             base_maps: BaseMaps::default(),
+            guides: Guides::default(),
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
             tool: Tool::Paint,
