@@ -1007,12 +1007,14 @@ hierarchy this tool covers:
 
 **Provinces**
 
-- **Five tools, one each**, rather than one mouse button doing three
+- **Six tools, one each**, rather than one mouse button doing three
   different things depending on how it's clicked: **Paint** lays down the
   brush colour, **Erase** paints back to pure black — `moc_map::bitmap`'s
   "no province" colour, so an erased pixel reads as ocean or unpainted
   exactly as if it had never been touched — **Pick colour** samples a pixel
-  into the brush without touching the raster, **Fill** is a bucket, and
+  into the brush without touching the raster (and opens that province in the
+  details panel at once, with its state made the active one, so there is no need
+  to paint with a colour just to see what it is), **Fill** is a bucket, **Set state** assigns states, and
   **Select** clicks a province into the details panel without painting over
   it. Left-drag or click acts through whichever tool is active; right-drag pans
   and scroll zooms regardless of it.

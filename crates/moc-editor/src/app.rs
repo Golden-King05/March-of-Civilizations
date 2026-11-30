@@ -812,14 +812,50 @@ impl EditorApp {
 
     /// Set state with Ctrl held: reads the state off the province instead.
     fn pick_state_at(&mut self, point: egui::Pos2) {
-        let Some(index) = self.province_at(point) else {
-            return;
-        };
+        if let Some(index) = self.province_at(point) {
+            self.adopt_state_of(index);
+        }
+    }
+
+    /// Makes a province's state the active one, if it has one.
+    fn adopt_state_of(&mut self, index: usize) {
         let state = self.content.provinces[index].state.clone();
         if !state.is_empty() && state != self.state_view.active {
             self.state_view.active = state.clone();
-            self.state_view.dirty = true;
+            // Only the active-only view depends on which state is active.
+            if self.state_view.mode == ViewMode::ActiveOnly {
+                self.state_view.dirty = true;
+            }
             self.status = format!("active state: {state}");
+        }
+    }
+
+    /// The eyedropper. Samples the colour into the brush, and also opens the
+    /// province that colour belongs to: it is selected, so its name, state and
+    /// everything else show in the details panel at once, and its state becomes
+    /// the active one, all without painting anything.
+    fn pick_at(&mut self, point: egui::Pos2) {
+        let Some(raster) = &self.raster else { return };
+        if point.x < 0.0 || point.y < 0.0 {
+            return;
+        }
+        let (x, y) = (point.x as u32, point.y as u32);
+        if x >= raster.width() || y >= raster.height() {
+            return;
+        }
+        let rgb = raster.get_pixel(x, y).0;
+        self.set_brush(rgb);
+        // A colour with no province, pure black included, shows nothing rather
+        // than leaving the last province up as if it were this one.
+        self.selected = if rgb == ERASE_COLOR {
+            None
+        } else {
+            self.content.find(&content::rgb_to_hex(rgb))
+        };
+        if let Some(index) = self.selected {
+            // The details are on the Provinces tab, wherever the panel was.
+            self.mode = PanelMode::Provinces;
+            self.adopt_state_of(index);
         }
     }
 
@@ -1146,7 +1182,10 @@ impl EditorApp {
                 "Left-drag or click: erase back to unpainted (ocean) · \
                  Right-drag: pan · Scroll: zoom"
             }
-            Tool::PickColor => "Left-drag or click: sample the brush colour off the map.",
+            Tool::PickColor => {
+                "Left-drag or click: sample the brush colour off the map, and \
+                 open that province in the details panel."
+            }
             Tool::Fill => match self.fill_mode {
                 FillMode::Connected => {
                     "Click: fill the connected area under the cursor with the brush \
@@ -2111,17 +2150,10 @@ impl EditorApp {
             Tool::PickColor => {
                 if (response.dragged_by(egui::PointerButton::Primary)
                     || response.clicked_by(egui::PointerButton::Primary))
-                    && let (Some(raster), Some(pointer)) =
-                        (&self.raster, response.interact_pointer_pos())
+                    && let Some(pointer) = response.interact_pointer_pos()
                 {
                     let point = self.to_image_space(canvas_rect, pointer);
-                    if point.x >= 0.0 && point.y >= 0.0 {
-                        let (x, y) = (point.x as u32, point.y as u32);
-                        if x < raster.width() && y < raster.height() {
-                            let rgb = raster.get_pixel(x, y).0;
-                            self.set_brush(rgb);
-                        }
-                    }
+                    self.pick_at(point);
                 }
             }
             // Set state: assign the active state to every province touched, and
@@ -2574,6 +2606,42 @@ mod tests {
             "back to unassigned"
         );
         assert!(app.state_view.undo.is_empty());
+    }
+
+    #[test]
+    fn the_eyedropper_opens_the_province_without_painting() {
+        let mut app = blank_app();
+        let mut raster = image::RgbImage::new(3, 1);
+        raster.put_pixel(0, 0, image::Rgb([0, 0, 1]));
+        raster.put_pixel(1, 0, image::Rgb([0, 0, 2])); // painted, no province row
+        app.raster = Some(raster.clone());
+        let index = app.content.get_or_create_province("000001");
+        app.content.provinces[index].state = "usa_maine".to_owned();
+        app.mode = PanelMode::States;
+
+        app.pick_at(egui::pos2(0.5, 0.5));
+        assert_eq!(app.brush_rgb, [0, 0, 1], "the colour is in the brush");
+        assert_eq!(app.brush_hex_input, "000001");
+        assert_eq!(app.selected, Some(index), "and the province is selected");
+        assert!(app.mode == PanelMode::Provinces, "with its details on show");
+        assert_eq!(
+            app.state_view.active, "usa_maine",
+            "its state is the active one"
+        );
+        assert_eq!(app.raster.as_ref(), Some(&raster));
+        assert!(
+            !app.unsaved && app.undo_stack.is_empty(),
+            "nothing was painted"
+        );
+
+        // A colour with no province clears the selection instead of keeping the last.
+        app.pick_at(egui::pos2(1.5, 0.5));
+        assert_eq!(app.brush_rgb, [0, 0, 2]);
+        assert_eq!(app.selected, None);
+        // So does the unpainted background.
+        app.selected = Some(index);
+        app.pick_at(egui::pos2(2.5, 0.5));
+        assert_eq!(app.selected, None);
     }
 
     #[test]
