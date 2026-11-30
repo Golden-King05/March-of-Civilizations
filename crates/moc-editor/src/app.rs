@@ -46,7 +46,22 @@ enum Tool {
     Erase,
     PickColor,
     Select,
+    Fill,
 }
+
+/// What the fill bucket replaces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FillMode {
+    /// The clicked pixel's colour, but only the pieces joined to it.
+    Connected,
+    /// Every pixel on the map with the clicked pixel's colour.
+    AllOfColor,
+}
+
+/// The most pixels one fill may change. Each changed pixel is kept for undo, so
+/// filling the whole ocean would cost hundreds of megabytes; past this the fill
+/// is refused and nothing changes.
+const MAX_FILL_PIXELS: usize = 6_000_000;
 
 /// Which tier of the administrative hierarchy the right-hand panel is
 /// browsing. The three tiers this tool covers, low to high.
@@ -73,6 +88,7 @@ pub struct EditorApp {
     zoom: f32,
 
     tool: Tool,
+    fill_mode: FillMode,
     brush_rgb: [u8; 3],
     brush_hex_input: String,
     brush_radius: f32,
@@ -115,6 +131,7 @@ impl EditorApp {
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
             tool: Tool::Paint,
+            fill_mode: FillMode::Connected,
             brush_rgb: [255, 0, 0],
             brush_hex_input: content::rgb_to_hex([255, 0, 0]),
             brush_radius: 3.0,
@@ -270,6 +287,53 @@ impl EditorApp {
 
         refresh_texture_region(raster, texture, x_min, y_min, x_max, y_max);
         self.unsaved = true;
+    }
+
+    /// The fill bucket: replaces the colour under `point` with the brush colour,
+    /// either just the connected area or every pixel of that colour, as one
+    /// undoable action.
+    fn fill_at(&mut self, point: egui::Pos2) {
+        let color = self.brush_rgb;
+        let mode = self.fill_mode;
+        let (Some(raster), Some(texture)) = (&mut self.raster, &mut self.texture) else {
+            return;
+        };
+        if point.x < 0.0 || point.y < 0.0 {
+            return;
+        }
+        let (x, y) = (point.x as u32, point.y as u32);
+        if x >= raster.width() || y >= raster.height() {
+            return;
+        }
+        match fill(raster, x, y, color, mode, MAX_FILL_PIXELS) {
+            Err(FillError::SameColor) => {
+                self.status = "that area is already the brush colour".to_owned();
+            }
+            Err(FillError::TooLarge) => {
+                self.status = format!(
+                    "that fill would change more than {MAX_FILL_PIXELS} pixels — \
+                     nothing was changed"
+                );
+            }
+            Ok(changes) => {
+                let (mut x_min, mut y_min) = (u32::MAX, u32::MAX);
+                let (mut x_max, mut y_max) = (0, 0);
+                for &(x, y, _, _) in &changes {
+                    x_min = x_min.min(x);
+                    y_min = y_min.min(y);
+                    x_max = x_max.max(x);
+                    y_max = y_max.max(y);
+                }
+                refresh_texture_region(raster, texture, x_min, y_min, x_max, y_max);
+                self.status = format!("filled {} pixels", changes.len());
+                self.unsaved = true;
+                self.current_stroke = Some(Stroke {
+                    changes,
+                    touched: HashSet::new(),
+                });
+                self.finish_stroke();
+            }
+        }
     }
 
     fn finish_stroke(&mut self) {
@@ -621,6 +685,7 @@ impl EditorApp {
                 (Tool::Paint, "🖌 Paint"),
                 (Tool::Erase, "🧹 Erase"),
                 (Tool::PickColor, "💧 Pick colour"),
+                (Tool::Fill, "🪣 Fill"),
                 (Tool::Select, "🖱 Select"),
             ] {
                 if ui.selectable_label(self.tool == tool, label).clicked() {
@@ -628,6 +693,12 @@ impl EditorApp {
                 }
             }
         });
+        if self.tool == Tool::Fill {
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut self.fill_mode, FillMode::Connected, "Connected");
+                ui.selectable_value(&mut self.fill_mode, FillMode::AllOfColor, "All of colour");
+            });
+        }
 
         ui.separator();
         ui.heading("Brush");
@@ -820,6 +891,17 @@ impl EditorApp {
                  Right-drag: pan · Scroll: zoom"
             }
             Tool::PickColor => "Left-drag or click: sample the brush colour off the map.",
+            Tool::Fill => match self.fill_mode {
+                FillMode::Connected => {
+                    "Click: fill the connected area under the cursor with the brush \
+                     colour. Fill with black to erase an area."
+                }
+                FillMode::AllOfColor => {
+                    "Click: replace every pixel on the map that has the clicked \
+                     pixel's colour, connected or not, with the brush colour. \
+                     Merges a province into another, or recolours it."
+                }
+            },
             Tool::Select => "Click: select the province under the cursor.",
         });
         ui.label("Ctrl+Z: undo · Ctrl+Y: redo");
@@ -1746,6 +1828,15 @@ impl EditorApp {
                     }
                 }
             }
+            // The fill bucket: one click, one undoable action.
+            Tool::Fill => {
+                if response.clicked_by(egui::PointerButton::Primary)
+                    && let Some(pointer) = response.interact_pointer_pos()
+                {
+                    let point = self.to_image_space(canvas_rect, pointer);
+                    self.fill_at(point);
+                }
+            }
             // Selects whichever province owns the clicked pixel, without
             // painting over it — the tool for browsing the map rather than
             // drawing on it.
@@ -1827,6 +1918,100 @@ enum StrokeDirection {
     Redo,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum FillError {
+    /// The area is already the colour being filled with.
+    SameColor,
+    /// More than the allowed number of pixels would change.
+    TooLarge,
+}
+
+/// Replaces the colour at `(x, y)` with `color`, in place, and returns every
+/// pixel changed as `(x, y, before, after)`. If more than `limit` pixels would
+/// change, the raster is put back as it was and `TooLarge` is returned.
+fn fill(
+    raster: &mut image::RgbImage,
+    x: u32,
+    y: u32,
+    color: [u8; 3],
+    mode: FillMode,
+    limit: usize,
+) -> Result<Vec<(u32, u32, [u8; 3], [u8; 3])>, FillError> {
+    let target = raster.get_pixel(x, y).0;
+    if target == color {
+        return Err(FillError::SameColor);
+    }
+    let (width, height) = (raster.width(), raster.height());
+    let mut changes: Vec<(u32, u32, [u8; 3], [u8; 3])> = Vec::new();
+    let mut too_large = false;
+
+    match mode {
+        FillMode::AllOfColor => {
+            'scan: for py in 0..height {
+                for px in 0..width {
+                    if raster.get_pixel(px, py).0 == target {
+                        if changes.len() >= limit {
+                            too_large = true;
+                            break 'scan;
+                        }
+                        raster.put_pixel(px, py, image::Rgb(color));
+                        changes.push((px, py, target, color));
+                    }
+                }
+            }
+        }
+        // Scanline flood fill, four-connected. Painting as it goes is what
+        // marks a pixel visited, which is why filling with the colour already
+        // there is refused above.
+        FillMode::Connected => {
+            let mut seeds = vec![(x, y)];
+            'fill: while let Some((seed_x, seed_y)) = seeds.pop() {
+                if raster.get_pixel(seed_x, seed_y).0 != target {
+                    continue;
+                }
+                let mut left = seed_x;
+                while left > 0 && raster.get_pixel(left - 1, seed_y).0 == target {
+                    left -= 1;
+                }
+                let mut above = false;
+                let mut below = false;
+                let mut px = left;
+                while px < width && raster.get_pixel(px, seed_y).0 == target {
+                    if changes.len() >= limit {
+                        too_large = true;
+                        break 'fill;
+                    }
+                    raster.put_pixel(px, seed_y, image::Rgb(color));
+                    changes.push((px, seed_y, target, color));
+                    if seed_y > 0 {
+                        let open = raster.get_pixel(px, seed_y - 1).0 == target;
+                        if open && !above {
+                            seeds.push((px, seed_y - 1));
+                        }
+                        above = open;
+                    }
+                    if seed_y + 1 < height {
+                        let open = raster.get_pixel(px, seed_y + 1).0 == target;
+                        if open && !below {
+                            seeds.push((px, seed_y + 1));
+                        }
+                        below = open;
+                    }
+                    px += 1;
+                }
+            }
+        }
+    }
+
+    if too_large {
+        for &(px, py, before, _) in &changes {
+            raster.put_pixel(px, py, image::Rgb(before));
+        }
+        return Err(FillError::TooLarge);
+    }
+    Ok(changes)
+}
+
 /// Writes a stroke's pixels back into the raster in the given direction, and
 /// returns the bounding box touched so the caller knows what to re-upload.
 fn apply_stroke(
@@ -1868,6 +2053,7 @@ mod tests {
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
             tool: Tool::Paint,
+            fill_mode: FillMode::Connected,
             brush_rgb: [0, 0, 0],
             brush_hex_input: String::new(),
             brush_radius: 3.0,
@@ -1932,6 +2118,104 @@ mod tests {
         });
         app.finish_stroke();
         assert!(app.redo_stack.is_empty());
+    }
+
+    /// A 7x3 raster of colour A split by a column of B at x = 3, with one more
+    /// A pixel stranded inside the wall.
+    fn walled_raster() -> image::RgbImage {
+        let (a, b) = ([10, 10, 10], [200, 0, 0]);
+        let mut raster = image::RgbImage::from_pixel(7, 3, image::Rgb(a));
+        for y in 0..3 {
+            raster.put_pixel(3, y, image::Rgb(b));
+        }
+        raster
+    }
+
+    #[test]
+    fn a_connected_fill_stops_at_the_wall() {
+        let mut raster = walled_raster();
+        let new = [0, 200, 0];
+        let changes = fill(&mut raster, 0, 0, new, FillMode::Connected, 1000).unwrap();
+        assert_eq!(changes.len(), 9, "only the left side, 3 columns of 3");
+        assert_eq!(raster.get_pixel(2, 1).0, new);
+        assert_eq!(
+            raster.get_pixel(3, 1).0,
+            [200, 0, 0],
+            "the wall is untouched"
+        );
+        assert_eq!(
+            raster.get_pixel(5, 1).0,
+            [10, 10, 10],
+            "the far side is untouched"
+        );
+    }
+
+    #[test]
+    fn an_all_of_colour_fill_crosses_the_wall() {
+        let mut raster = walled_raster();
+        let new = [0, 200, 0];
+        let changes = fill(&mut raster, 0, 0, new, FillMode::AllOfColor, 1000).unwrap();
+        assert_eq!(changes.len(), 18, "both sides");
+        assert_eq!(raster.get_pixel(5, 1).0, new);
+        assert_eq!(raster.get_pixel(3, 1).0, [200, 0, 0]);
+    }
+
+    #[test]
+    fn a_connected_fill_reaches_around_corners_but_not_diagonals() {
+        // An L-shaped channel of A, and a pixel of A touching it only diagonally.
+        let (a, b) = ([10, 10, 10], [200, 0, 0]);
+        let mut raster = image::RgbImage::from_pixel(4, 4, image::Rgb(b));
+        for p in [(0, 0), (1, 0), (2, 0), (2, 1), (2, 2)] {
+            raster.put_pixel(p.0, p.1, image::Rgb(a));
+        }
+        raster.put_pixel(3, 3, image::Rgb(a));
+        let changes = fill(&mut raster, 0, 0, [0, 9, 0], FillMode::Connected, 100).unwrap();
+        assert_eq!(changes.len(), 5, "the whole L");
+        assert_eq!(
+            raster.get_pixel(3, 3).0,
+            a,
+            "diagonal contact is not connected"
+        );
+    }
+
+    #[test]
+    fn filling_with_the_colour_already_there_changes_nothing() {
+        let mut raster = walled_raster();
+        let result = fill(&mut raster, 0, 0, [10, 10, 10], FillMode::Connected, 1000);
+        assert_eq!(result, Err(FillError::SameColor));
+    }
+
+    #[test]
+    fn a_fill_over_the_limit_is_undone_and_refused() {
+        for mode in [FillMode::Connected, FillMode::AllOfColor] {
+            let mut raster = walled_raster();
+            let before = raster.clone();
+            let result = fill(&mut raster, 0, 0, [0, 200, 0], mode, 5);
+            assert_eq!(result, Err(FillError::TooLarge));
+            assert_eq!(raster, before, "{mode:?} left the raster as it found it");
+        }
+    }
+
+    #[test]
+    fn a_fill_is_one_undoable_stroke() {
+        let mut app = blank_app();
+        let mut raster = walled_raster();
+        let before = raster.clone();
+        let changes = fill(&mut raster, 0, 0, [0, 200, 0], FillMode::Connected, 1000).unwrap();
+        app.current_stroke = Some(Stroke {
+            changes,
+            touched: HashSet::new(),
+        });
+        app.finish_stroke();
+        assert_eq!(app.undo_stack.len(), 1);
+        assert_eq!(
+            app.content.provinces.len(),
+            1,
+            "the fill colour became a province"
+        );
+        let stroke = app.undo_stack.pop_back().unwrap();
+        apply_stroke(&mut raster, &stroke, StrokeDirection::Undo);
+        assert_eq!(raster, before, "one undo takes the whole fill back");
     }
 
     #[test]

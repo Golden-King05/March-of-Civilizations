@@ -1007,15 +1007,24 @@ hierarchy this tool covers:
 
 **Provinces**
 
-- **Four tools, one each**, rather than one mouse button doing three
+- **Five tools, one each**, rather than one mouse button doing three
   different things depending on how it's clicked: **Paint** lays down the
   brush colour, **Erase** paints back to pure black — `moc_map::bitmap`'s
   "no province" colour, so an erased pixel reads as ocean or unpainted
   exactly as if it had never been touched — **Pick colour** samples a pixel
-  into the brush without touching the raster, and **Select** clicks a
-  province into the details panel without painting over it. Left-drag or
-  click acts through whichever tool is active; right-drag pans and scroll
-  zooms regardless of it.
+  into the brush without touching the raster, **Fill** is a bucket, and
+  **Select** clicks a province into the details panel without painting over
+  it. Left-drag or click acts through whichever tool is active; right-drag pans
+  and scroll zooms regardless of it.
+- **The fill bucket** has two modes. **Connected** fills only the pieces joined
+  to the clicked pixel (up, down, left, right; touching diagonally does not
+  count), so it recolours one province or fills in a gap. **All of colour**
+  replaces every pixel on the map that has the clicked pixel's colour, joined or
+  not, which is how to merge one province into another or recolour it across
+  its separate pieces. Either fills with the brush colour (fill with black to
+  erase an area), is one undo step, and refuses, changing nothing, if it would
+  touch more than six million pixels, which is what filling the open ocean
+  would do.
 - **Guards a province's identity.** A province's colour *is* its identity
   (see `moc-map::bitmap`), so painting with a colour nobody uses yet creates
   a brand new province automatically, selected and ready to name. Painting
