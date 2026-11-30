@@ -94,7 +94,7 @@ pub struct Province {
 }
 
 impl Province {
-    fn blank(hex: String) -> Self {
+    pub(crate) fn blank(hex: String) -> Self {
         Province {
             hex,
             name: "Unnamed".to_owned(),

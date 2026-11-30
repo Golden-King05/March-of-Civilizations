@@ -1069,6 +1069,23 @@ hierarchy this tool covers:
   - **Custom image** is the exception and the only one that needs a file:
     an arbitrary reference, loaded from disk and never saved, with its own
     scale and offset for whatever isn't already aligned.
+- **States** colours every province by its state, so a province in the wrong
+  state, or in none, stands out. Tick **Show states over the map** under
+  States in the left panel. Each state gets a colour from a hash of its key, so
+  it never changes between sessions; provinces with no state, or a key that
+  `states.csv` does not have, are hot pink (stateless water is left clear). The
+  panel counts them. Three views: **All states**, **Active state only**
+  (brightens one state and dims everything else, as a filter) and **Unassigned
+  only**. Hovering a province names it and its state.
+
+  Pick the **active state** by searching its name or key and clicking a
+  suggestion. The **🏷 Set state** tool then puts every province you click or
+  drag across into that state, live in the overlay, and a whole drag is one
+  step for **Undo state change**. Ctrl+click with the tool takes the active
+  state from the province under the cursor, to copy a state onto its
+  neighbours. The overlay follows painting, filling and undo as they happen. A
+  state change is saved with **Save All** like any other edit, and does not
+  change the province's colour or its raster.
 - **Guides** are GeoJSON outlines drawn over the canvas to work from, and they
   are never saved into the map. Every `.geojson` in the map folder's `guides/`
   directory loads when the map opens, switched on. Each guide has an on/off

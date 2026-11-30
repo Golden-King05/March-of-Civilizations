@@ -9,6 +9,7 @@ use eframe::egui;
 use crate::basemap::{BaseMapKind, BaseMaps};
 use crate::content::{self, ColorStatus, Content};
 use crate::guides::{self, Guides};
+use crate::states_view::{StateView, ViewMode};
 use crate::tiles::{self, TileSource};
 
 /// Bounded so an unbroken painting or erasing session cannot grow without
@@ -47,6 +48,8 @@ enum Tool {
     PickColor,
     Select,
     Fill,
+    /// Assigns the active state to whichever province is clicked or dragged over.
+    SetState,
 }
 
 /// What the fill bucket replaces.
@@ -80,6 +83,10 @@ pub struct EditorApp {
     base_maps: BaseMaps,
     /// GeoJSON outlines to work from, drawn over the canvas.
     guides: Guides,
+    /// Provinces coloured by state, and the tool to change a province's state.
+    state_view: StateView,
+    /// The provinces the state tool has changed since the pointer went down.
+    state_batch: Vec<(usize, String)>,
 
     /// Image-pixel coordinates of the point under the canvas's top-left
     /// corner, and screen pixels per image pixel — the two numbers that
@@ -128,6 +135,8 @@ impl EditorApp {
             texture: None,
             base_maps: BaseMaps::default(),
             guides: Guides::default(),
+            state_view: StateView::default(),
+            state_batch: Vec::new(),
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
             tool: Tool::Paint,
@@ -196,6 +205,8 @@ impl EditorApp {
                 // the ones that ship with it come up switched on.
                 let (guides, problems) = Guides::load(&dir);
                 self.guides = guides;
+                self.state_view = StateView::default();
+                self.state_batch.clear();
                 self.status = format!(
                     "loaded {} provinces, {} states, {} regions from {}",
                     self.content.provinces.len(),
@@ -286,6 +297,8 @@ impl EditorApp {
         }
 
         refresh_texture_region(raster, texture, x_min, y_min, x_max, y_max);
+        self.state_view
+            .refresh_region(raster, (x_min, y_min, x_max, y_max));
         self.unsaved = true;
     }
 
@@ -325,6 +338,8 @@ impl EditorApp {
                     y_max = y_max.max(y);
                 }
                 refresh_texture_region(raster, texture, x_min, y_min, x_max, y_max);
+                self.state_view
+                    .refresh_region(raster, (x_min, y_min, x_max, y_max));
                 self.status = format!("filled {} pixels", changes.len());
                 self.unsaved = true;
                 self.current_stroke = Some(Stroke {
@@ -378,6 +393,7 @@ impl EditorApp {
         };
         let bounds = apply_stroke(raster, &stroke, StrokeDirection::Undo);
         refresh_texture_region(raster, texture, bounds.0, bounds.1, bounds.2, bounds.3);
+        self.state_view.refresh_region(raster, bounds);
         self.unsaved = true;
         self.redo_stack.push_back(stroke);
         if self.redo_stack.len() > MAX_UNDO_STROKES {
@@ -395,6 +411,7 @@ impl EditorApp {
         };
         let bounds = apply_stroke(raster, &stroke, StrokeDirection::Redo);
         refresh_texture_region(raster, texture, bounds.0, bounds.1, bounds.2, bounds.3);
+        self.state_view.refresh_region(raster, bounds);
         self.unsaved = true;
         self.undo_stack.push_back(stroke);
         if self.undo_stack.len() > MAX_UNDO_STROKES {
@@ -534,7 +551,7 @@ impl EditorApp {
         canvas_rect: egui::Rect,
         screen_origin: egui::Pos2,
         image_size: egui::Vec2,
-    ) {
+    ) -> bool {
         let to_screen = |point: [f32; 2]| {
             let pixel = guides::world_to_image(point[0], point[1], image_size.x, image_size.y);
             screen_origin + egui::vec2(pixel[0], pixel[1]) * self.zoom
@@ -606,6 +623,239 @@ impl EditorApp {
                 }
             });
         }
+        hovered.is_some()
+    }
+
+    /// The States section of the side panel: show the states over the map, filter
+    /// to one, pick the state the Set state tool assigns, and find provinces
+    /// that have none.
+    fn states_panel(&mut self, ui: &mut egui::Ui) {
+        ui.separator();
+        ui.heading("States");
+        ui.label("Colour every province by its state, and change it by click.");
+        if ui
+            .checkbox(&mut self.state_view.enabled, "Show states over the map")
+            .changed()
+        {
+            self.state_view.dirty = true;
+        }
+        if !self.state_view.enabled {
+            return;
+        }
+        ui.add(egui::Slider::new(&mut self.state_view.opacity, 0.1..=1.0).text("opacity"));
+        ui.horizontal_wrapped(|ui| {
+            for (mode, label) in [
+                (ViewMode::AllStates, "All states"),
+                (ViewMode::ActiveOnly, "Active state only"),
+                (ViewMode::UnassignedOnly, "Unassigned only"),
+            ] {
+                if ui
+                    .selectable_label(self.state_view.mode == mode, label)
+                    .clicked()
+                {
+                    self.state_view.mode = mode;
+                    self.state_view.dirty = true;
+                }
+            }
+        });
+
+        // The active state: searched by name or key, never typed blind.
+        ui.label("Active state — the filter's subject and what Set state assigns:");
+        ui.add(
+            egui::TextEdit::singleline(&mut self.state_view.search)
+                .hint_text("search states by name or key"),
+        );
+        let query = self.state_view.search.trim().to_ascii_lowercase();
+        let mut chosen = None;
+        if !query.is_empty() {
+            let matches: Vec<(String, String)> = self
+                .content
+                .states
+                .iter()
+                .filter(|state| {
+                    state.key.to_ascii_lowercase().contains(&query)
+                        || state.name.to_ascii_lowercase().contains(&query)
+                })
+                .take(10)
+                .map(|state| (state.key.clone(), state.name.clone()))
+                .collect();
+            if matches.is_empty() {
+                ui.colored_label(egui::Color32::GRAY, "no state matches");
+            }
+            ui.horizontal_wrapped(|ui| {
+                for (key, name) in matches {
+                    let [r, g, b] = crate::states_view::state_color(&key);
+                    let label = egui::RichText::new(format!("{name} ({key})"))
+                        .color(egui::Color32::from_rgb(r, g, b));
+                    if ui.small_button(label).clicked() {
+                        chosen = Some(key);
+                    }
+                }
+            });
+        }
+        if let Some(key) = chosen {
+            self.state_view.active = key;
+            self.state_view.search.clear();
+            self.state_view.dirty = true;
+        }
+        if self.state_view.active.is_empty() {
+            ui.colored_label(egui::Color32::GRAY, "no active state chosen yet");
+        } else {
+            let key = self.state_view.active.clone();
+            let name = self
+                .content
+                .find_state(&key)
+                .map_or(String::new(), |index| {
+                    self.content.states[index].name.clone()
+                });
+            let count = self
+                .content
+                .provinces
+                .iter()
+                .filter(|province| province.state == key)
+                .count();
+            let [r, g, b] = crate::states_view::state_color(&key);
+            ui.colored_label(
+                egui::Color32::from_rgb(r, g, b),
+                format!("● {name} ({key}) — {count} provinces"),
+            );
+        }
+
+        let unassigned = self
+            .content
+            .provinces
+            .iter()
+            .filter(|province| {
+                !(province.water && province.state.is_empty())
+                    && (province.state.is_empty()
+                        || self.content.find_state(&province.state).is_none())
+            })
+            .count();
+        if unassigned == 0 {
+            ui.colored_label(
+                egui::Color32::from_rgb(90, 190, 110),
+                "every province has a state",
+            );
+        } else {
+            ui.colored_label(
+                egui::Color32::from_rgb(255, 80, 210),
+                format!("{unassigned} provinces have no valid state (hot pink)"),
+            );
+        }
+
+        ui.horizontal(|ui| {
+            if ui.small_button("↻ Refresh").clicked() {
+                self.state_view.dirty = true;
+            }
+            let undo_label = format!("↩ Undo state change ({})", self.state_view.undo.len());
+            if ui
+                .add_enabled(
+                    !self.state_view.undo.is_empty(),
+                    egui::Button::new(undo_label).small(),
+                )
+                .clicked()
+            {
+                self.undo_state_change();
+            }
+        });
+    }
+
+    /// The province under an image-space point, if it has a row.
+    fn province_at(&self, point: egui::Pos2) -> Option<usize> {
+        let raster = self.raster.as_ref()?;
+        if point.x < 0.0 || point.y < 0.0 {
+            return None;
+        }
+        let (x, y) = (point.x as u32, point.y as u32);
+        if x >= raster.width() || y >= raster.height() {
+            return None;
+        }
+        let rgb = raster.get_pixel(x, y).0;
+        if rgb == ERASE_COLOR {
+            return None;
+        }
+        self.content.find(&content::rgb_to_hex(rgb))
+    }
+
+    /// Recolours one province in the overlay after its state changed.
+    fn refresh_state_overlay(&mut self, index: usize) {
+        let Some(raster) = &self.raster else { return };
+        let province = self.content.provinces[index].clone();
+        let content = &self.content;
+        self.state_view.update_province(
+            &province,
+            &|key| content.find_state(key).is_some(),
+            raster,
+            &content.provinces,
+        );
+    }
+
+    /// Set state: puts the province under `point` in the active state.
+    fn assign_state_at(&mut self, point: egui::Pos2) {
+        let Some(index) = self.province_at(point) else {
+            return;
+        };
+        let active = self.state_view.active.clone();
+        if active.is_empty() {
+            self.status = "choose an active state under States first".to_owned();
+            return;
+        }
+        if self.content.provinces[index].state == active {
+            return;
+        }
+        let old = std::mem::replace(&mut self.content.provinces[index].state, active.clone());
+        self.state_batch.push((index, old));
+        self.unsaved = true;
+        self.refresh_state_overlay(index);
+        self.status = format!("{} → {active}", self.content.provinces[index].name);
+    }
+
+    /// Set state with Ctrl held: reads the state off the province instead.
+    fn pick_state_at(&mut self, point: egui::Pos2) {
+        let Some(index) = self.province_at(point) else {
+            return;
+        };
+        let state = self.content.provinces[index].state.clone();
+        if !state.is_empty() && state != self.state_view.active {
+            self.state_view.active = state.clone();
+            self.state_view.dirty = true;
+            self.status = format!("active state: {state}");
+        }
+    }
+
+    /// Ends a click or drag of the Set state tool: its changes become one undo step.
+    fn finish_state_batch(&mut self) {
+        let batch = std::mem::take(&mut self.state_batch);
+        if batch.is_empty() {
+            return;
+        }
+        self.status = format!(
+            "put {} province{} in {}",
+            batch.len(),
+            if batch.len() == 1 { "" } else { "s" },
+            self.state_view.active
+        );
+        self.state_view.push_undo(batch);
+    }
+
+    fn undo_state_change(&mut self) {
+        let Some(batch) = self.state_view.undo.pop() else {
+            return;
+        };
+        for (index, old) in batch.iter().rev() {
+            if let Some(province) = self.content.provinces.get_mut(*index) {
+                province.state = old.clone();
+            }
+        }
+        if batch.len() > 25 {
+            self.state_view.dirty = true;
+        } else {
+            for (index, _) in &batch {
+                self.refresh_state_overlay(*index);
+            }
+        }
+        self.unsaved = true;
+        self.status = format!("undid a state change to {} provinces", batch.len());
     }
 
     fn to_image_space(&self, canvas_rect: egui::Rect, screen: egui::Pos2) -> egui::Pos2 {
@@ -686,10 +936,15 @@ impl EditorApp {
                 (Tool::Erase, "🧹 Erase"),
                 (Tool::PickColor, "💧 Pick colour"),
                 (Tool::Fill, "🪣 Fill"),
+                (Tool::SetState, "🏷 Set state"),
                 (Tool::Select, "🖱 Select"),
             ] {
                 if ui.selectable_label(self.tool == tool, label).clicked() {
                     self.tool = tool;
+                    if tool == Tool::SetState {
+                        // The tool is pointless without seeing the states.
+                        self.state_view.enabled = true;
+                    }
                 }
             }
         });
@@ -877,6 +1132,7 @@ impl EditorApp {
             }
         }
 
+        self.states_panel(ui);
         self.guides_panel(ui);
 
         ui.separator();
@@ -902,6 +1158,11 @@ impl EditorApp {
                      Merges a province into another, or recolours it."
                 }
             },
+            Tool::SetState => {
+                "Click or drag: put every province you touch in the active state \
+                 (choose it under States). Ctrl+click: take the active state from \
+                 the province under the cursor."
+            }
             Tool::Select => "Click: select the province under the cursor.",
         });
         ui.label("Ctrl+Z: undo · Ctrl+Y: redo");
@@ -1768,7 +2029,42 @@ impl EditorApp {
 
         self.apply_guide_focus(canvas_rect, image_size);
         let screen_origin = canvas_rect.min - self.pan * self.zoom;
-        self.draw_guides(&painter, &response, canvas_rect, screen_origin, image_size);
+
+        // The state overlay sits over the base maps and under the guides.
+        if self.state_view.enabled
+            && let Some(raster) = &self.raster
+        {
+            let content = &self.content;
+            self.state_view
+                .sync(&ctx, raster, &content.provinces, &|key| {
+                    content.find_state(key).is_some()
+                });
+            if let Some(overlay) = self.state_view.texture() {
+                painter.image(
+                    overlay.id(),
+                    egui::Rect::from_min_size(screen_origin, image_size * self.zoom),
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                    egui::Color32::from_white_alpha((self.state_view.opacity * 255.0) as u8),
+                );
+            }
+        }
+        let over_guide =
+            self.draw_guides(&painter, &response, canvas_rect, screen_origin, image_size);
+        if self.state_view.enabled
+            && !over_guide
+            && let Some(pointer) = response.hover_pos()
+            && let Some(index) = self.province_at(self.to_image_space(canvas_rect, pointer))
+        {
+            let province = &self.content.provinces[index];
+            let state = match self.content.find_state(&province.state) {
+                Some(state) => format!("{} ({})", self.content.states[state].name, province.state),
+                None if province.state.is_empty() => "no state".to_owned(),
+                None => format!("{} (not in states.csv)", province.state),
+            };
+            response
+                .clone()
+                .on_hover_text(format!("{}\n{state}", province.name));
+        }
 
         // Scroll to zoom, keeping the point under the cursor fixed.
         let scroll = ui.input(|input| input.smooth_scroll_delta.y);
@@ -1826,6 +2122,26 @@ impl EditorApp {
                             self.set_brush(rgb);
                         }
                     }
+                }
+            }
+            // Set state: assign the active state to every province touched, and
+            // take a drag as one undoable step.
+            Tool::SetState => {
+                if (response.dragged_by(egui::PointerButton::Primary)
+                    || response.clicked_by(egui::PointerButton::Primary))
+                    && let Some(pointer) = response.interact_pointer_pos()
+                {
+                    let point = self.to_image_space(canvas_rect, pointer);
+                    if ui.input(|input| input.modifiers.command) {
+                        self.pick_state_at(point);
+                    } else {
+                        self.assign_state_at(point);
+                    }
+                }
+                if response.drag_stopped_by(egui::PointerButton::Primary)
+                    || response.clicked_by(egui::PointerButton::Primary)
+                {
+                    self.finish_state_batch();
                 }
             }
             // The fill bucket: one click, one undoable action.
@@ -2050,6 +2366,8 @@ mod tests {
             texture: None,
             base_maps: BaseMaps::default(),
             guides: Guides::default(),
+            state_view: StateView::default(),
+            state_batch: Vec::new(),
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
             tool: Tool::Paint,
@@ -2216,6 +2534,58 @@ mod tests {
         let stroke = app.undo_stack.pop_back().unwrap();
         apply_stroke(&mut raster, &stroke, StrokeDirection::Undo);
         assert_eq!(raster, before, "one undo takes the whole fill back");
+    }
+
+    #[test]
+    fn the_set_state_tool_assigns_a_batch_and_undoes_it_as_one() {
+        let mut app = blank_app();
+        let mut raster = image::RgbImage::new(3, 1);
+        raster.put_pixel(0, 0, image::Rgb([0, 0, 1]));
+        raster.put_pixel(1, 0, image::Rgb([0, 0, 2]));
+        // The third pixel stays black: no province there.
+        app.raster = Some(raster);
+        let first = app.content.get_or_create_province("000001");
+        let second = app.content.get_or_create_province("000002");
+        app.content.provinces[first].state = "usa_ohio".to_owned();
+        app.content.get_or_create_state("usa_ohio");
+        app.content.get_or_create_state("usa_texas");
+
+        // With no active state, nothing happens.
+        app.assign_state_at(egui::pos2(0.5, 0.5));
+        assert_eq!(app.content.provinces[first].state, "usa_ohio");
+        assert!(app.status.contains("active state"));
+
+        app.state_view.active = "usa_texas".to_owned();
+        app.assign_state_at(egui::pos2(0.5, 0.5));
+        app.assign_state_at(egui::pos2(1.5, 0.5));
+        app.assign_state_at(egui::pos2(2.5, 0.5)); // black: ignored
+        app.assign_state_at(egui::pos2(1.5, 0.5)); // already done: not recorded twice
+        assert_eq!(app.content.provinces[first].state, "usa_texas");
+        assert_eq!(app.content.provinces[second].state, "usa_texas");
+        assert!(app.unsaved);
+
+        app.finish_state_batch();
+        assert_eq!(app.state_view.undo.len(), 1, "one drag is one undo step");
+
+        app.undo_state_change();
+        assert_eq!(app.content.provinces[first].state, "usa_ohio");
+        assert_eq!(
+            app.content.provinces[second].state, "",
+            "back to unassigned"
+        );
+        assert!(app.state_view.undo.is_empty());
+    }
+
+    #[test]
+    fn ctrl_click_takes_the_active_state_from_the_province() {
+        let mut app = blank_app();
+        let mut raster = image::RgbImage::new(1, 1);
+        raster.put_pixel(0, 0, image::Rgb([0, 0, 1]));
+        app.raster = Some(raster);
+        let index = app.content.get_or_create_province("000001");
+        app.content.provinces[index].state = "usa_maine".to_owned();
+        app.pick_state_at(egui::pos2(0.5, 0.5));
+        assert_eq!(app.state_view.active, "usa_maine");
     }
 
     #[test]
