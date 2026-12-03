@@ -794,8 +794,8 @@ to three **primary** languages (what it speaks among itself) and any number of
 finished learning). Three is a real ceiling: a people with four everyday
 languages is a people the model should be splitting in two.
 
-All North American so far. The first twelve are 1836's; the 2016 American cultures
-follow the table.
+All North American so far, bar one from Vietnam. The first twelve are 1836's; the 2016
+American cultures follow the table.
 
 
 | | |
@@ -820,6 +820,7 @@ follow the table.
 | **Iñupiat, Yup'ik, Athabaskan, Tlingit and Haida, Aleut** | *2016.* Alaska's five Native peoples hold most of its five hundred provinces: the North Slope and Kotzebue Sound, the Yukon-Kuskokwim delta, the interior rivers, the Southeast coast and the Aleutian chain. |
 | **Californian, Cascadian, Texan** | *2016.* The regional peoples the catalogue defined for a later era, now placed: the native-born Californian of the coast and valleys, the Cascadian of western Oregon and Washington, the Texan of the whole state outside the border and the newcomers' cities. Each is a part of a bigger people that has taken a name — West Coaster, West Coaster, Southerner — and takes its share out of that parent where it lives, so the parent drops to a runner-up on the coasts and in Texas instead of staying a wall. |
 | **Gullah Geechee, Louisiana Creole, Paiute** | *2016.* Gullah Geechee of the Sea Islands, Louisiana Creoles of New Orleans and Cane River, and the Paiute of the Great Basin. |
+| **Rục** | *2016.* A small Vietic people of the limestone forests of Minh Hóa district in Quảng Bình, near the Lao border, counted with the other Chứt: cave and rock-shelter hunter-gatherers until they were resettled in villages in the second half of the twentieth century, a few hundred people now. The first culture written for Vietnam. They are placed at their real size (about 700 in 1.1 million) inside Quảng Bình's single province, so they are a speck on the map until Minh Hóa is split out of it; the rest of Vietnam is still Unwritten. 2016 only. |
 
 **Californian and Cascadian** are written too — a Mexican-and-Spanish-speaking
 rancho society on the Pacific coast, and a fur-trade culture forming ahead of

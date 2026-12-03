@@ -186,6 +186,12 @@ gullah_geechee,Gullah Geechee,english gullah,,"The descendants of rice-coast Afr
 paiute,Paiute,english,paiute,"The Northern Paiute of Pyramid Lake, Walker River and Burns, and the Southern Paiute of southern Utah and Nevada: desert people who fished the terminal lakes and gathered pine nuts and whose reservations lie in the Great Basin's driest corners.",B9A06A
 
 
+# --- Vietnam -------------------------------------------------------------------------
+# Vietnam is otherwise still the placeholder in every scenario. The Rục come first
+# because they are one of the smallest and least known peoples in the country, and are
+# written down before the large ones so they are not forgotten.
+ruc,Rục,ruc,vietnamese,"A small Vietic people of the limestone forests of Minh Hóa district in Quảng Bình, near the Lao border, counted with the other Chứt peoples. They lived by hunting and gathering, sheltering in caves and rock shelters and moving with the seasons, until they were resettled in villages in the second half of the twentieth century. Today a few hundred people farm and gather in the forest and speak a language of their own. Placed in 2016 only, and at their true size: Quảng Bình is one province on the map, so they are a speck inside it until Minh Hóa is split out.",2A9D8F
+
 # --- Everywhere else -----------------------------------------------------------------
 # The placeholder, and honest about being one. Every state on Earth that has not
 # been written yet is a hundred percent this, which is wrong everywhere and

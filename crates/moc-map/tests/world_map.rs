@@ -2133,3 +2133,55 @@ fn what_grows_is_a_fact_about_the_province_not_its_state() {
     assert!(farming.allows("corn"), "Indianapolis should grow corn");
     assert!(farming.arable > 0.0);
 }
+
+#[test]
+fn the_ruc_of_quang_binh_are_a_few_hundred_people_in_one_province() {
+    // The Rục of Minh Hóa district are written down at their true size inside
+    // Quảng Bình, which is one province on the map, with the rest of Vietnam
+    // still the placeholder.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let population = moc_map::PopulationTable::load(&map_directory(), &hierarchy)
+        .expect("the shipped population table must load");
+
+    let quang_binh = province_named(&hierarchy, "Đồng Hới");
+    assert_eq!(
+        hierarchy.state(quang_binh.state).unwrap().key,
+        "vnm_qu_ng_binh",
+        "Đồng Hới is Quảng Bình's one province"
+    );
+    let people = table.people(
+        quang_binh.id,
+        2016,
+        u64::from(population.get(2016, quang_binh.id)),
+    );
+    let ruc = people
+        .iter()
+        .find(|(culture, _)| culture == "ruc")
+        .map_or(0, |(_, count)| *count);
+    assert!(
+        (400..=1_000).contains(&ruc),
+        "a few hundred Rục, not {ruc}: that is the size of the people"
+    );
+    assert_eq!(
+        people[0].0, "other",
+        "the rest of Vietnam is not written yet, so it stays the placeholder"
+    );
+
+    // Nowhere else, and not in 1836, where nothing in Vietnam is written.
+    for province in hierarchy.provinces() {
+        let anywhere = |year| {
+            table
+                .of(province.id, year)
+                .iter()
+                .any(|share| share.culture == "ruc")
+        };
+        assert!(!anywhere(1836), "{} has Rục in 1836", province.name);
+        assert_eq!(
+            anywhere(2016),
+            province.id == quang_binh.id,
+            "{} in 2016",
+            province.name
+        );
+    }
+}
