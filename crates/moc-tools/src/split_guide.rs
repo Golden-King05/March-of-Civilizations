@@ -6,24 +6,41 @@
 //! decides which are which, so the map editor can show them as a guide layer and
 //! whoever is drawing the next version knows where to cut first.
 //!
-//! A province is flagged for one or more reasons, from the strongest:
+//! A province is flagged for one or more reasons:
 //!
 //! - **Curated.** A hand-written note for a province whose problem is known: the
 //!   lumped New York metro, Los Angeles and its dozen different peoples, the
-//!   province that holds both Lancaster's Amish and the state capital.
+//!   province that holds both Lancaster's Amish and the state capital, or the
+//!   one province that is all of Quảng Bình and hides the Rục in its north-west.
 //! - **Lumped metro.** A very large population in one province: a metro area of
-//!   several different towns, suburbs and neighbourhoods.
-//! - **A whole state.** One province that is most of its state, so the state has
-//!   no internal structure at all.
+//!   several different towns, suburbs and neighbourhoods. This works for the whole
+//!   world, because it needs only the population table.
+//! - **A whole state.** One province that is most of its state (or country), so
+//!   the state has no internal structure at all.
 //! - **Large and mixed.** A big province in which four or more peoples each hold a
 //!   tenth or more, or whose leading culture has no real majority: wherever the
 //!   people change inside a province, the province boundary cannot follow them.
+//!   Only provinces whose peoples have been written can be judged this way, which
+//!   today is the United States in 2016; the rest of the world is flagged on
+//!   population and size alone until its peoples are written.
 //!
-//! Priority 1 is a lumped or curated province, 2 is large with four or more
-//! peoples, 3 is large with no clear majority. The thresholds are public so the generator and its tests agree on them.
+//! Priority 1 is a curated province or one of ten million people or more. Priority 2
+//! is five million or more, a whole state, or large with four or more peoples.
+//! Priority 3 is two and a half million or more, or large with no clear majority.
+//! The thresholds are public so the generator and its tests agree on them.
 
 /// A province with 2016 population at least this large is a lumped metro.
 pub const LUMPED_METRO_POPULATION: u64 = 2_500_000;
+
+/// A lumped metro this large is more urgent.
+pub const BIG_METRO_POPULATION: u64 = 5_000_000;
+
+/// And this large, the most urgent. About sixty provinces in the world.
+pub const HUGE_METRO_POPULATION: u64 = 10_000_000;
+
+/// A province whose written peoples add up to less than this is one the world
+/// has not been written for yet, however much `other` it has.
+pub const WRITTEN: f32 = 0.5;
 
 /// A province at least this large, in square degrees, is big enough that a mix of
 /// peoples inside it matters. Provinces run from nothing to about 2.7, the median
@@ -48,6 +65,11 @@ pub const STATE_WORTH_SPLITTING: f32 = 2.0;
 
 /// Provinces whose problem is known, as `(state key, province name, note)`.
 pub const CURATED: &[(&str, &str, &str)] = &[
+    (
+        "vnm_qu_ng_binh",
+        "Đồng Hới",
+        "All of Quảng Bình in one province. Minh Hóa district in its north-west, on the Lao border, holds the Rục, a few hundred people who are in the game at their true size and cannot be seen until Minh Hóa is cut out of the province.",
+    ),
     (
         "usa_new_york",
         "Manhattan (New York)",
@@ -180,6 +202,8 @@ pub const CURATED: &[(&str, &str, &str)] = &[
 pub struct Candidate {
     pub name: String,
     pub state: String,
+    /// Three-letter country tag, or empty.
+    pub country: String,
     pub hex: String,
     /// 2016 population.
     pub population: u64,
@@ -215,7 +239,14 @@ pub fn assess(candidate: &Candidate) -> Option<Flag> {
     }
 
     if candidate.population >= LUMPED_METRO_POPULATION {
-        priority = priority.min(1);
+        let tier = if candidate.population >= HUGE_METRO_POPULATION {
+            1
+        } else if candidate.population >= BIG_METRO_POPULATION {
+            2
+        } else {
+            3
+        };
+        priority = priority.min(tier);
         reasons.push(format!(
             "Lumped metro: {} people in one province.",
             million(candidate.population)
@@ -223,9 +254,9 @@ pub fn assess(candidate: &Candidate) -> Option<Flag> {
     }
 
     if candidate.state_area >= STATE_WORTH_SPLITTING && candidate.state_share >= WHOLE_STATE_SHARE {
-        priority = priority.min(1);
+        priority = priority.min(2);
         reasons.push(format!(
-            "A whole state: this province is {:.0}% of its state, so the state has no internal structure.",
+            "A whole state: this province is {:.0}% of its state (or country), so it has no internal structure.",
             candidate.state_share * 100.0
         ));
     }
@@ -344,6 +375,7 @@ pub fn feature(candidate: &Candidate, flag: &Flag, rings: &[Vec<[f32; 2]>]) -> s
             "name": candidate.name,
             "hex": candidate.hex,
             "state": candidate.state,
+            "country": candidate.country,
             "priority": flag.priority,
             "note": flag.reasons.join(" "),
             "population_2016": candidate.population,
@@ -352,6 +384,21 @@ pub fn feature(candidate: &Candidate, flag: &Flag, rings: &[Vec<[f32; 2]>]) -> s
         },
         "geometry": geometry(rings),
     })
+}
+
+/// The peoples of a province that have actually been written, largest first, with
+/// the placeholder removed. A province that is mostly placeholder returns none,
+/// since a lone written group of a few hundred people says nothing about whether
+/// the province is mixed.
+pub fn written_shares(all: Vec<(String, f32)>) -> Vec<(String, f32)> {
+    let written: Vec<(String, f32)> = all
+        .into_iter()
+        .filter(|(culture, _)| culture != "other")
+        .collect();
+    if written.iter().map(|(_, share)| share).sum::<f32>() < WRITTEN {
+        return Vec::new();
+    }
+    written
 }
 
 fn million(people: u64) -> String {
@@ -366,6 +413,7 @@ mod tests {
         Candidate {
             name: name.to_owned(),
             state: "usa_test".to_owned(),
+            country: "USA".to_owned(),
             hex: "112233".to_owned(),
             population: 50_000,
             area: 0.3,
@@ -399,7 +447,7 @@ mod tests {
     #[test]
     fn a_feature_carries_what_the_editor_shows() {
         let mut metro = candidate("Bigtown");
-        metro.population = 4_200_000;
+        metro.population = 12_000_000;
         metro.shares = vec![("midwesterner".into(), 0.5), ("amish".into(), 0.2)];
         let flag = assess(&metro).unwrap();
         let ring = vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]];
@@ -415,16 +463,60 @@ mod tests {
     }
 
     #[test]
+    fn the_rest_of_the_world_is_flagged_without_any_peoples() {
+        let mut dhaka = candidate("Dhaka");
+        dhaka.state = "bgd_dhaka".to_owned();
+        dhaka.country = "BGD".to_owned();
+        dhaka.population = 14_000_000;
+        dhaka.shares = Vec::new();
+        assert_eq!(assess(&dhaka).unwrap().priority, 1);
+        // A large unwritten province is not "mixed" or "without a majority".
+        let mut empty = candidate("Emptyland");
+        empty.area = 1.5;
+        empty.shares = Vec::new();
+        assert_eq!(assess(&empty), None);
+    }
+
+    #[test]
+    fn the_rucs_province_is_curated_and_a_lone_written_group_does_not_count() {
+        let mut quang_binh = candidate("Đồng Hới");
+        quang_binh.state = "vnm_qu_ng_binh".to_owned();
+        quang_binh.country = "VNM".to_owned();
+        quang_binh.area = 1.4;
+        quang_binh.state_share = 1.0;
+        quang_binh.state_area = 1.4;
+        let flag = assess(&quang_binh).expect("Minh Hóa is on the list");
+        assert_eq!(flag.priority, 1);
+        assert!(flag.reasons[0].contains("Minh Hóa"));
+        // 700 Rục and the rest unwritten is not a province with one people in it.
+        let shares = written_shares(vec![("other".into(), 0.9994), ("ruc".into(), 0.0006)]);
+        assert!(shares.is_empty());
+        // A properly written province keeps its peoples, minus the placeholder.
+        let kept = written_shares(vec![
+            ("a".into(), 0.7),
+            ("other".into(), 0.1),
+            ("b".into(), 0.2),
+        ]);
+        assert_eq!(kept.len(), 2);
+    }
+
+    #[test]
     fn an_ordinary_province_is_fine() {
         assert_eq!(assess(&candidate("Quiet County")), None);
     }
 
     #[test]
-    fn a_lumped_metro_is_the_most_urgent() {
+    fn a_lumped_metro_is_more_urgent_the_bigger_it_is() {
         let mut metro = candidate("Bigtown");
+        for (people, priority) in [(2_600_000, 3), (5_100_000, 2), (12_000_000, 1)] {
+            metro.population = people;
+            let flag = assess(&metro).expect("a metro of millions is flagged");
+            assert_eq!(flag.priority, priority, "{people} people");
+        }
+        metro.population = 2_400_000;
+        assert_eq!(assess(&metro), None, "under two and a half million is fine");
         metro.population = 4_200_000;
-        let flag = assess(&metro).expect("a metro of four million is flagged");
-        assert_eq!(flag.priority, 1);
+        let flag = assess(&metro).unwrap();
         assert!(
             flag.reasons[0].contains("4.2 million"),
             "{:?}",
@@ -437,7 +529,7 @@ mod tests {
         let mut whole = candidate("Wholestate");
         whole.state_share = 0.9;
         whole.state_area = 5.0;
-        assert_eq!(assess(&whole).unwrap().priority, 1);
+        assert_eq!(assess(&whole).unwrap().priority, 2);
         // A state too small to split into anything useful is left alone.
         let mut tiny = candidate("Tiny");
         tiny.state_share = 1.0;
@@ -489,7 +581,7 @@ mod tests {
     #[test]
     fn reasons_accumulate_and_the_strongest_priority_wins() {
         let mut both = candidate("Everything");
-        both.population = 9_000_000;
+        both.population = 12_000_000;
         both.area = 1.5;
         both.shares = vec![
             ("a".into(), 0.3),

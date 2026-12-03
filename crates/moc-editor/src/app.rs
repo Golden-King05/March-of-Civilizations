@@ -453,6 +453,10 @@ impl EditorApp {
                         ui.checkbox(&mut layer.show_priority[slot], label);
                     }
                 });
+                ui.add(
+                    egui::TextEdit::singleline(&mut layer.filter)
+                        .hint_text("filter by name, state key, country or note"),
+                );
                 egui::CollapsingHeader::new("Areas")
                     .id_salt(("guide-areas", layer_index))
                     .show(ui, |ui| {
@@ -464,8 +468,13 @@ impl EditorApp {
                                         continue;
                                     }
                                     let [r, g, b] = guides::priority_color(feature.priority);
+                                    let place = if feature.state.is_empty() {
+                                        String::new()
+                                    } else {
+                                        format!(" · {}", feature.state)
+                                    };
                                     let text = egui::RichText::new(format!(
-                                        "P{} {}",
+                                        "P{} {}{place}",
                                         feature.priority, feature.name
                                     ))
                                     .color(egui::Color32::from_rgb(r, g, b));
@@ -612,6 +621,9 @@ impl EditorApp {
                     egui::RichText::new(format!("P{} · {}", feature.priority, feature.name))
                         .strong(),
                 );
+                if !feature.state.is_empty() {
+                    ui.label(format!("{} ({})", feature.state, feature.country));
+                }
                 if let Some(population) = feature.population {
                     ui.label(format!("{population} people in 2016"));
                 }

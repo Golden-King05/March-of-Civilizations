@@ -1101,13 +1101,21 @@ hierarchy this tool covers:
   select it), `population_2016` and `peoples`; all are optional.
 
   **`split_guide.geojson`** ships with the map and marks the provinces that
-  should be cut into several, because the current provinces are a first version
-  and some hide real differences. P1 is a lumped metro or a province with a
-  hand-written note (the New York metro in one province, Los Angeles, the whole
-  of New Jersey and of Connecticut as single provinces, Lancaster's Amish
-  sharing Harrisburg); P2 is a large province in which four or more peoples each
-  hold a tenth or more; P3 is a large province whose biggest people has under
-  35%. Regenerate it after the map or the 2016 peoples change with
+  should be cut into several, across the whole world, because the current
+  provinces are a first version and some hide real differences (908 areas today).
+  **P1** is a province with a hand-written note, or one of ten million people or
+  more: the New York metro in one province, Los Angeles, the whole of New Jersey
+  and of Connecticut as single provinces, Lancaster's Amish sharing Harrisburg,
+  and Quảng Bình, whose north-western Minh Hóa district holds the Rục and has to
+  be cut out for them to show. **P2** is five million people or more, a province
+  that is most of its state or country (Saxony, say), or a large province in
+  which four or more peoples each hold a tenth or more. **P3** is two and a half
+  million or more, or a large province whose biggest people has under 35%. The
+  peoples tests need peoples written, which today is the United States in 2016;
+  the rest of the world is flagged on population and size, and gains the others
+  as its peoples are written. Each guide has a **filter box** that narrows both
+  the list and the outlines by name, state key (`vnm_` for Vietnam), country tag
+  or the note's text. Regenerate it after the map or the peoples change with
   `cargo run --release --bin generate-split-guide -- --map assets/map`. The
   criteria, with their thresholds and the curated notes, are in
   `crates/moc-tools/src/split_guide.rs` and are unit tested.

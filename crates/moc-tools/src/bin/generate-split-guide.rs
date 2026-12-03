@@ -16,7 +16,7 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
 use moc_map::{CultureTable, PopulationTable, ProvinceRaster, TraceOptions};
-use moc_tools::split_guide::{Candidate, assess, feature};
+use moc_tools::split_guide::{Candidate, assess, feature, written_shares};
 
 /// The year the guide reads peoples and population for.
 const YEAR: i32 = 2016;
@@ -60,26 +60,24 @@ fn main() -> Result<()> {
     let mut candidates = Vec::new();
     for province in hierarchy.provinces().iter().filter(|p| !p.is_water) {
         let state = hierarchy.state(province.state).context("province state")?;
-        // The guide is about the 2016 peoples map, which only covers the US.
-        if state.country.as_deref() != Some("USA") {
-            continue;
-        }
         let area = area_of(province.id);
         let total = state_area.get(&province.state).copied().unwrap_or(area);
         candidates.push(Candidate {
             name: province.name.clone(),
             state: state.key.clone(),
+            country: state.country.clone().unwrap_or_default(),
             hex: province.color.to_hex(),
             population: u64::from(population.get(YEAR, province.id)),
             area,
             state_share: if total > 0.0 { area / total } else { 0.0 },
             state_area: total,
-            shares: cultures
-                .of(province.id, YEAR)
-                .into_iter()
-                .filter(|share| share.culture != "other")
-                .map(|share| (share.culture, share.share))
-                .collect(),
+            shares: written_shares(
+                cultures
+                    .of(province.id, YEAR)
+                    .into_iter()
+                    .map(|share| (share.culture, share.share))
+                    .collect(),
+            ),
         });
     }
 

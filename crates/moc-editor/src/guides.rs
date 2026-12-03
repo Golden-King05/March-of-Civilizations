@@ -18,6 +18,7 @@
 //! - `name`: what to call it in the list and tooltip.
 //! - `note`: why it is here.
 //! - `priority`: 1 (most urgent) to 3, which picks the outline colour.
+//! - `state` and `country`: where it is, shown in the list and searchable.
 //! - `hex`: a province's colour, so clicking the feature in the list selects
 //!   that province.
 //! - `population_2016` and `peoples`: shown in the tooltip when present.
@@ -41,6 +42,11 @@ pub struct GuideFeature {
     pub priority: u8,
     /// The province this outlines, when it outlines one.
     pub hex: Option<String>,
+    /// The state key and country tag, when the file gives them.
+    pub state: String,
+    pub country: String,
+    /// Lowercased name, state, country and note, which a search matches against.
+    haystack: String,
     pub population: Option<u64>,
     pub peoples: Option<String>,
     /// Closed rings in world degrees, `[lon, lat]`. Together they are the
@@ -88,11 +94,18 @@ pub struct GuideLayer {
     pub opacity: f32,
     /// Which priorities are drawn and listed, indexed from priority 1.
     pub show_priority: [bool; LOWEST_PRIORITY as usize],
+    /// Only areas whose name, state, country or note contain this text, once
+    /// lowercased, are shown and listed. Empty shows them all.
+    pub filter: String,
 }
 
 impl GuideLayer {
     pub fn shows(&self, feature: &GuideFeature) -> bool {
         self.show_priority[usize::from(feature.priority.clamp(1, LOWEST_PRIORITY)) - 1]
+            && (self.filter.is_empty()
+                || feature
+                    .haystack
+                    .contains(&self.filter.trim().to_lowercase()))
     }
 
     /// How many features of each priority the layer holds.
@@ -173,7 +186,9 @@ impl Guides {
         let fresh = load_file(&path)?;
         let layer = &mut self.layers[index];
         let (enabled, opacity, show) = (layer.enabled, layer.opacity, layer.show_priority);
+        let filter = std::mem::take(&mut layer.filter);
         *layer = fresh;
+        layer.filter = filter;
         layer.enabled = enabled;
         layer.opacity = opacity;
         layer.show_priority = show;
@@ -241,6 +256,7 @@ pub fn parse(text: &str, fallback_name: &str) -> Result<GuideLayer> {
         enabled: true,
         opacity: 0.9,
         show_priority: [true; LOWEST_PRIORITY as usize],
+        filter: String::new(),
     })
 }
 
@@ -302,9 +318,18 @@ fn feature_from(item: &Value) -> Option<GuideFeature> {
         .map_or(2, |priority| {
             priority.clamp(1, u64::from(LOWEST_PRIORITY)) as u8
         });
+    let name = text("name").unwrap_or_else(|| "Unnamed area".to_owned());
+    let note = text("note").unwrap_or_default();
+    let (state, country) = (
+        text("state").unwrap_or_default(),
+        text("country").unwrap_or_default(),
+    );
     Some(GuideFeature {
-        name: text("name").unwrap_or_else(|| "Unnamed area".to_owned()),
-        note: text("note").unwrap_or_default(),
+        haystack: format!("{name} {state} {country} {note}").to_lowercase(),
+        name,
+        note,
+        state,
+        country,
         priority,
         hex: text("hex"),
         population: properties
@@ -452,6 +477,26 @@ mod tests {
     }
 
     #[test]
+    fn a_search_narrows_what_is_shown_and_hit() {
+        let text = r#"{"type":"FeatureCollection","features":[
+            {"type":"Feature","properties":{"name":"Hanoi","state":"vnm_ha_noi","country":"VNM","note":"capital"},"geometry":{"type":"Polygon","coordinates":[[[0,0],[4,0],[4,4],[0,4],[0,0]]]}},
+            {"type":"Feature","properties":{"name":"Paris","state":"fra_ile","country":"FRA"},"geometry":{"type":"Polygon","coordinates":[[[10,0],[14,0],[14,4],[10,4],[10,0]]]}}]}"#;
+        let mut layer = parse(text, "x").unwrap();
+        assert_eq!(layer.feature_at(12.0, 2.0), Some(1));
+        layer.filter = "VNM".to_owned();
+        assert_eq!(layer.feature_at(12.0, 2.0), None, "Paris is filtered out");
+        assert_eq!(layer.feature_at(2.0, 2.0), Some(0));
+        layer.filter = "  capital ".to_owned();
+        assert_eq!(
+            layer.feature_at(2.0, 2.0),
+            Some(0),
+            "notes and spaces are fine"
+        );
+        layer.filter = "nowhere".to_owned();
+        assert_eq!(layer.feature_at(2.0, 2.0), None);
+    }
+
+    #[test]
     fn world_and_image_coordinates_round_trip() {
         let (w, h) = (8192.0, 4096.0);
         assert_eq!(world_to_image(-180.0, 90.0, w, h), [0.0, 0.0]);
@@ -509,9 +554,10 @@ mod tests {
             .expect("assets/map/guides/split_guide.geojson ships with the map");
         let counts = layer.counts();
         assert!(
-            counts[0] >= 25 && counts[1] >= 20,
-            "urgent and large-and-mixed provinces are both present: {counts:?}"
+            counts[0] >= 50 && counts[1] >= 200 && counts[2] >= 200,
+            "every priority is well filled across the world: {counts:?}"
         );
+        assert!(layer.features.len() > 800, "the guide covers the world");
 
         let mut known = std::collections::HashSet::new();
         for row in csv::Reader::from_path(map.join("provinces.csv"))
@@ -539,6 +585,17 @@ mod tests {
                 assert!((-180.0..=180.0).contains(lon) && (-90.0..=90.0).contains(lat));
             }
         }
+        // The rest of the world is in it too, with Minh Hóa's province on top.
+        assert!(
+            layer.feature_at(139.69, 35.69).is_some(),
+            "Tokyo is flagged"
+        );
+        let minh_hoa = &layer.features[layer
+            .feature_at(105.75, 17.85)
+            .expect("Quảng Bình is flagged")];
+        assert_eq!(minh_hoa.priority, 1);
+        assert!(minh_hoa.note.contains("Minh Hóa"), "{}", minh_hoa.note);
+        assert_eq!(minh_hoa.country, "VNM");
         // Outlines are in the United States.
         assert!(
             layer.feature_at(-118.24, 34.05).is_some(),
