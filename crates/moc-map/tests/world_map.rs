@@ -1084,11 +1084,11 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
     };
     let midwest = |state: &str| mean(state, "midwesterner");
 
-    // Utah is largely Mormon: the Wasatch Front and the valleys, with the rest of
-    // the state a mix of Westerners, Latinos and Native nations.
+    // Utah is largely Yankee, from the Mormon settlement: the Latter-day Saints are
+    // New Englanders by origin and are not a culture of their own.
     assert!(
-        mean("usa_utah", "mormon") > 0.5,
-        "Utah should be mostly Mormon"
+        mean("usa_utah", "yankee") > 0.5,
+        "Utah should be mostly Yankee"
     );
 
     // The West Coast's white majority is the West Coaster, and so is the
@@ -1119,8 +1119,8 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
             && mean("usa_south_dakota", "midwesterner") > 0.5,
         "the Dakotas' Germans from Russia are Midwesterners"
     );
-    // ...the Mormons of Utah and southeast Idaho...
-    assert!(mean("usa_idaho", "mormon") > 0.15);
+    // ...the Yankees of Utah and southeast Idaho...
+    assert!(mean("usa_idaho", "yankee") > 0.2);
     // ...and the Southerners of Texas and eastern New Mexico.
     // Texas is Southern, and also the Tejano border and the Mexican American
     // cities: Southerner is its largest old stock, not its only people.
@@ -1243,7 +1243,7 @@ fn the_2016_united_states_is_mixed_not_a_patchwork_of_pure_provinces() {
     // Borders blend: the places where two peoples meet hold both.
     for (name, a, b) in [
         ("Roswell", "dixie", "west_coaster"),
-        ("Idaho Falls", "mormon", "west_coaster"),
+        ("Idaho Falls", "yankee", "west_coaster"),
         ("Billings", "midwesterner", "crow"),
     ] {
         assert!(share_in(name, a) >= 0.12, "{name}: {a}");
@@ -1432,9 +1432,9 @@ fn the_2016_enclaves_are_where_they_actually_are() {
         ("San Marcos (Texas)", "midwesterner", 0.12),
         ("Sarasota", "midwesterner", 0.18),
         ("Lake Havasu City", "midwesterner", 0.2),
-        // Yankees: retirees and the old Yankee Upper Peninsula; Mormons in the Gila valley.
+        // Yankees: retirees, the Mormon corridor, the old Yankee Upper Peninsula.
         ("Sarasota", "yankee", 0.2),
-        ("Safford", "mormon", 0.25),
+        ("Safford", "yankee", 0.3),
         ("Powell", "yankee", 0.3),
         ("Petoskey", "yankee", 0.4),
         ("Flagstaff", "yankee", 0.1),
@@ -2350,7 +2350,6 @@ fn every_new_canadian_and_american_culture_is_placed_and_defined() {
         ("arab_canadian", 0.05),
         ("cape_bretoner", 0.5),
         ("icelandic_canadian", 0.15),
-        ("mormon", 0.7),
         ("greek_american", 0.02),
         ("ukrainian_american", 0.02),
         ("iranian_american", 0.015),
@@ -2383,6 +2382,11 @@ fn every_new_canadian_and_american_culture_is_placed_and_defined() {
             at_least * 100.0
         );
     }
+    // The Latter-day Saints are Yankee, not a culture of their own.
+    assert!(
+        cultures.culture_by_key("mormon").is_none(),
+        "Mormon is folded into Yankee"
+    );
     // None of them is a 1836 culture.
     for province in hierarchy.provinces() {
         for share in table.of(province.id, 1836) {

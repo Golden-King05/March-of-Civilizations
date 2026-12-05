@@ -301,16 +301,16 @@ identity), Tamil 0.22 million (about 0.15 million).
 === THE UNITED STATES, SECOND PASS ===
 
 `placement_us_additions_2016.txt`, in the format of the other US specs, adds the
-peoples the first pass left out: Mormon, Mennonite, Greek, Ukrainian, Iranian,
+peoples the first pass left out: Mennonite, Greek, Ukrainian, Iranian,
 Assyrian and Chaldean, West Indian, West African, Somali and Cambodian American,
 Hopi, Dakota and the California Indians.
 
-Mormon is the one that changed the old data. The Mountain West had no Mormon
-culture, so Utah, southeast Idaho, the Gila valley and the Mormon corridor were
-written as Yankee, for the settlers' New England origins. Now they are Mormon:
-the Utah and southeast Idaho defaults and city rules were rewritten from Yankee to
-Mormon, with exact shares for Salt Lake City (about half), Provo (about 85%),
-Logan, St. George, Idaho Falls and Mesa, and zones for the valleys. The Mormon
-total, about 2.7 million, is the concentrated LDS population of those places,
-not every Latter-day Saint in the country.
-
+The Latter-day Saints stay Yankee. They were briefly written as a Mormon culture
+of their own and folded back: they are New Englanders by origin (Joseph Smith and
+Brigham Young were both Vermonters), and their faith is a heritage inside the
+Yankee people the way German is inside the Midwesterner. What the Mormon rules
+did keep is the geography: exact Yankee shares for Salt Lake City (about half),
+Provo (about 85%), Logan, St. George, Idaho Falls and Mesa, zones for the
+valleys of Utah, the Snake River plain, Star Valley and the Gila valley, and,
+across the border, Cardston and Lethbridge in Alberta. Those are floors on top
+of the old Yankee defaults, which were already there.

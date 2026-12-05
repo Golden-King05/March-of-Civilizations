@@ -183,7 +183,7 @@ pub const CURATED: &[(&str, &str, &str)] = &[
     (
         "usa_arizona",
         "Phoenix",
-        "Phoenix, Mesa's Mormon belt, Scottsdale and the Gila River reservation in one province.",
+        "Phoenix, Mesa's Latter-day Saints, Scottsdale and the Gila River reservation in one province.",
     ),
     (
         "usa_colorado",

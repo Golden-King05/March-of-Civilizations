@@ -3,36 +3,36 @@
 # CULTURE is the key from assets/culture/cultures.csv.  A named place is exact; a zone fades out
 # with distance and counts for less in a big metro province than in a small rural one.
 
-# ---------- Mormon: the Wasatch Front, Cache Valley, the Snake River plain, the Gila valley, Mesa
-utah/Salt Lake City: mormon .50
-utah/Provo: mormon .85
-utah/Logan: mormon .75
-utah/St. George: mormon .65
-utah/Cedar City: mormon .72
-utah/Richfield: mormon .82
-utah/Price: mormon .55
-utah/Vernal: mormon .60
-utah/Moab: mormon .32
-utah/Monticello: mormon .30
-zone: mormon -111.9 39.5 1.9 .74 Utah's valleys
-zone: mormon -111.5 37.9 1.1 .55 Central and southern Utah
-zone: mormon -113.2 37.6 1.2 .66 Dixie, southern Utah
-idaho/Idaho Falls: mormon .58
-idaho/Montpelier: mormon .80
-idaho/Burley: mormon .36
-idaho/Twin Falls: mormon .30
-idaho/Boise: mormon .12
-idaho/Caldwell: mormon .10
-zone: mormon -111.7 43.3 1.9 .68 Upper Snake River, Rexburg
-zone: mormon -111.0 42.6 .8 .60 Star Valley
-arizona/Mesa: mormon .22
-arizona/Safford: mormon .38
-arizona/Phoenix: mormon .05
-arizona/Winslow: mormon .12
-zone: mormon -110.0 34.5 .9 .30 Snowflake, Show Low and the White Mountains
-zone: mormon -109.9 32.8 .6 .35 Gila Valley
-nevada/Las Vegas: mormon .10
-zone: mormon -114.1 36.8 .6 .42 Mesquite and the Virgin River
+# ---------- Yankee (Mormon): the Wasatch Front, Cache Valley, the Snake River plain, the Gila valley, Mesa
+utah/Salt Lake City: yankee .50
+utah/Provo: yankee .85
+utah/Logan: yankee .75
+utah/St. George: yankee .65
+utah/Cedar City: yankee .72
+utah/Richfield: yankee .82
+utah/Price: yankee .55
+utah/Vernal: yankee .60
+utah/Moab: yankee .32
+utah/Monticello: yankee .30
+zone: yankee -111.9 39.5 1.9 .74 Utah's valleys
+zone: yankee -111.5 37.9 1.1 .55 Central and southern Utah
+zone: yankee -113.2 37.6 1.2 .66 Dixie, southern Utah
+idaho/Idaho Falls: yankee .58
+idaho/Montpelier: yankee .80
+idaho/Burley: yankee .36
+idaho/Twin Falls: yankee .30
+idaho/Boise: yankee .12
+idaho/Caldwell: yankee .10
+zone: yankee -111.7 43.3 1.9 .68 Upper Snake River, Rexburg
+zone: yankee -111.0 42.6 .8 .60 Star Valley
+arizona/Mesa: yankee .22
+arizona/Safford: yankee .38
+arizona/Phoenix: yankee .05
+arizona/Winslow: yankee .12
+zone: yankee -110.0 34.5 .9 .30 Snowflake, Show Low and the White Mountains
+zone: yankee -109.9 32.8 .6 .35 Gila Valley
+nevada/Las Vegas: yankee .10
+zone: yankee -114.1 36.8 .6 .42 Mesquite and the Virgin River
 
 # ---------- Mennonite: the Plain communities beyond Lancaster
 zone: mennonite -86.0 41.7 .6 .16 Goshen and Elkhart County, Indiana

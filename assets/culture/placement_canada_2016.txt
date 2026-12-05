@@ -149,14 +149,14 @@ zone: inuit -61.5 56.0 1.6 .75 Nunatsiavut
 zone: inuit -57.0 52.5 1.2 .32 Southern Labrador
 
 # ================================ THE PRAIRIES ================================
-place can_alberta/Calgary: prairie_canadian 56 chinese_canadian 7 punjabi_canadian 5 filipino_canadian 6 canadian 7 ukrainian_canadian 3 black_canadian 3 arab_canadian 3 mormon 1.5 metis 1.5 blackfeet 1 italian_canadian 1 cree 1
+place can_alberta/Calgary: prairie_canadian 56 chinese_canadian 7 punjabi_canadian 5 filipino_canadian 6 canadian 7 ukrainian_canadian 3 black_canadian 3 arab_canadian 3 yankee 1.5 metis 1.5 blackfeet 1 italian_canadian 1 cree 1
 place can_alberta/Edmonton: prairie_canadian 52 ukrainian_canadian 10 filipino_canadian 6 punjabi_canadian 3.5 chinese_canadian 4 canadian 4 metis 4 arab_canadian 4 cree 3 black_canadian 3 italian_canadian 1
 place can_alberta/Red Deer: prairie_canadian 82 ukrainian_canadian 4 metis 2 mennonite 2
-place can_alberta/Lethbridge: prairie_canadian 66 mormon 10 blackfeet 6 mennonite 4 punjabi_canadian 3 chinese_canadian 2
+place can_alberta/Lethbridge: prairie_canadian 66 yankee 10 blackfeet 6 mennonite 4 punjabi_canadian 3 chinese_canadian 2
 place can_alberta/Brooks: prairie_canadian 52 filipino_canadian 18 black_canadian 8 punjabi_canadian 3
 place can_alberta/Grand Prairie: prairie_canadian 70 metis 5 cree 5 mennonite 3 dene 2
 zone: ukrainian_canadian -112.0 53.6 1.8 .25 The Ukrainian bloc east of Edmonton
-zone: mormon -113.2 49.4 .8 .35 Cardston and Raymond
+zone: yankee -113.2 49.4 .8 .35 Cardston and Raymond
 zone: blackfeet -112.9 50.8 .4 .35 Siksika
 zone: blackfeet -113.3 49.5 .4 .40 Kainai, the Blood Reserve
 zone: blackfeet -113.9 49.55 .3 .35 Piikani
