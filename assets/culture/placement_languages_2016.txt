@@ -56,6 +56,7 @@ rule jamaican @ country JAM : jamaican_patois 62 english 38
 rule jamaican @ else : english 70 jamaican_patois 30
 rule indo_caribbean @ country TTO,GRD,BRB,ATG,LCA,GUY : english 94 caribbean_hindustani 6
 rule indo_caribbean @ country JAM : english 90 jamaican_patois 10
+rule indo_caribbean @ country FRA : french 85 caribbean_hindustani 5 english 10
 rule indo_caribbean @ else : english 85 spanish 15
 rule saint_lucian @ else : saint_lucian_creole 68 english 32
 rule dominican @ else : dominican_creole 62 english 38
@@ -185,6 +186,29 @@ rule hindustani_surinamese @ else : sarnami 58 dutch 22 sranan_tongo 20
 rule mixed_surinamese @ else : sranan_tongo 62 dutch 28 english 10
 rule surinamese_creole @ else : sranan_tongo 78 dutch 22
 rule maroon @ country SUR : maroon_creole_languages 78 sranan_tongo 12 dutch 10
+
+# ============================== THE ATLANTIC ISLANDS ==============================
+# --- Greenland and the North Atlantic
+rule kalaallit @ else : kalaallisut 90 danish 10
+rule tunumiit @ else : tunumiisut 75 kalaallisut 15 danish 10
+rule inughuit @ else : inuktun 80 kalaallisut 12 danish 8
+rule polish @ country ISL : polish 70 icelandic 30
+# --- Cape Verde and São Tomé
+rule badiu @ else : kabuverdianu 98 portuguese 2
+rule sampadjudu @ else : kabuverdianu 98 portuguese 2
+rule forro @ else : portuguese 65 forro 35
+rule angolar @ else : angolar 55 portuguese 45
+rule tonga_sao_tome @ else : portuguese 85 forro 15
+rule principense @ else : portuguese 95 lungie 5
+# --- Bermuda and the Azores
+rule azorean @ country BMU : english 65 portuguese 35
+# --- The French Antilles and French Guiana
+rule guadeloupean @ else : guadeloupean_creole 55 french 45
+rule martinican @ else : martinican_creole 55 french 45
+rule french_guianese_creole @ else : guianese_creole 50 french 50
+rule maroon @ country FRA : maroon_creole_languages 70 french 30
+rule haitian @ country FRA : haitian_creole 70 french 30
+rule hmong_and_miao @ country FRA : hmong 70 french 30
 
 # ============================== THE UNITED STATES ==============================
 # --- Native nations

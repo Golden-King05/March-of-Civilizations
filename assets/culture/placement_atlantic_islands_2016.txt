@@ -1,0 +1,105 @@
+# 2016 PEOPLES OF THE ATLANTIC ISLANDS AND FRENCH GUIANA, as rules, in the format of placement_latin_america_2016.txt:
+#
+#   default KEY: culture weight ...        a province of the state KEY (cpv_praia) or, failing that, of the country KEY (GRL)
+#   place KEY/Name: culture weight ...     a named place, replacing the default: the mix as written
+#   zone: culture lon lat radius share label
+#                                          a homeland: the culture holds `share` of a small province at the centre,
+#                                          fading to nothing at about `radius` degrees
+#
+# Iceland, the Faroes, Greenland, the Azores, Madeira, the Canaries, Cape Verde, São Tomé and Príncipe, Bermuda, Saint Helena,
+# Ascension, Tristan da Cunha, South Georgia, Saint-Pierre et Miquelon, Guadeloupe, Martinique and French Guiana. Each island group
+# blends inside itself and not into the next.
+
+# ================================ ICELAND AND THE FAROES ================================
+default ISL: icelandic 94 polish 3 lithuanian .6 danish .8 english .8 german .5
+default isl_hofu_borgarsv_i: icelandic 86 polish 7 lithuanian 1.5 danish 1.2 english 2 german 1.2
+default isl_austurland: icelandic 85 polish 10 lithuanian 2 english 1 danish 1 german 1
+default isl_vestfir_ir: icelandic 87 polish 9 lithuanian 1 danish 1.5 english 1
+default isl_su_urnes: icelandic 88 polish 6 lithuanian 2 english 2 german 1
+place isl_hofu_borgarsv_i/Reykjavík: icelandic 86 polish 7 lithuanian 1.5 danish 1.2 english 2 german 1.3
+default FRO: faroese 90 danish 7 icelandic 1 english 1 german .5
+place fro_eysturoyar/Tórshavn: faroese 85 danish 11 icelandic 1 english 1.5 german .5
+# ================================ GREENLAND ================================
+# About fifty-six thousand people on an island of two million square kilometres, almost all of them on the west coast.
+default GRL: kalaallit 90 danish 8 english .3
+default grl_kommuneqarfik_sermersooq: kalaallit 86 danish 12
+default grl_qaasuitsup_kommunia: kalaallit 94 danish 5
+default grl_qeqqata_kommunia: kalaallit 88 danish 10
+default grl_kommune_kujalleq: kalaallit 88 danish 10
+default grl_nationalparken: danish 45 kalaallit 55
+default grl_pituffik: kalaallit 24 danish 32 inughuit 8 yankee 36
+place grl_kommuneqarfik_sermersooq/Nuuk: kalaallit 78 danish 20 polish .5 german .5
+place grl_kommuneqarfik_sermersooq/Tasiilaq: tunumiit 90 kalaallit 6 danish 4
+place grl_kommuneqarfik_sermersooq/Ittoqqortoormiit: tunumiit 92 kalaallit 3 danish 5
+place grl_qaasuitsup_kommunia/Qaanaaq: inughuit 80 kalaallit 14 danish 6
+place grl_qaasuitsup_kommunia/Upernavik: kalaallit 96 danish 3 german .3
+place grl_qaasuitsup_kommunia/Ilulissat: kalaallit 90 danish 9
+place grl_qeqqata_kommunia/Sisimiut: kalaallit 89 danish 10
+place grl_kommune_kujalleq/Qaqortoq: kalaallit 86 danish 12
+zone: tunumiit -37.2 66.1 1.5 .85 The East Greenlanders of Ammassalik
+zone: tunumiit -22.1 70.9 1.0 .85 The East Greenlanders of Scoresbysund
+zone: inughuit -69.1 78.0 2.0 .90 The Polar Inuit of Thule
+# ================================ THE AZORES, MADEIRA AND THE CANARIES ================================
+default prt_azores: azorean 95 portuguese 3.5 nordestino 1
+default prt_madeira: madeiran 94 portuguese 4 english .8 german .7 nordestino .5
+place prt_azores/Ponta Delgada: azorean 90 portuguese 6 nordestino 2 english .5
+place prt_madeira/Funchal: madeiran 89 portuguese 6 english 1.5 german 1.5 nordestino .6 mestizo_venezuela 1
+default esp_las_palmas: canarian 72 spanish 14 english 4 german 4 mestizo_venezuela 1.5 cuban 1.5 mestizo_colombia 1.5
+default esp_santa_cruz_de_tenerife: canarian 72 spanish 13 english 5 german 4 mestizo_venezuela 2 cuban 2 mestizo_colombia 1.5
+place esp_las_palmas/Arrecife: canarian 68 spanish 14 english 6 german 5 mestizo_venezuela 1 cuban 1 mestizo_colombia 2
+place esp_las_palmas/Las Palmas: canarian 74 spanish 13 mestizo_venezuela 2 cuban 2 mestizo_colombia 2 english 2 german 2
+place esp_santa_cruz_de_tenerife/Santa Cruz de Tenerife: canarian 74 spanish 13 mestizo_venezuela 3 cuban 2.5 mestizo_colombia 2 english 2 german 2
+# ================================ CAPE VERDE ================================
+# Santiago and Maio are the Badiu; the northern islands the Sampadjudu; Fogo and Brava a mix of the two.
+default CPV: badiu 48 sampadjudu 50 portuguese 1.5
+default cpv_praia: badiu 84 sampadjudu 12 portuguese 3
+default cpv_santa_catarina: badiu 96 sampadjudu 3 portuguese .5
+default cpv_tarrafal: badiu 96 sampadjudu 3 portuguese .5
+default cpv_ribeira_grande_de_santiago: badiu 96 sampadjudu 3 portuguese .5
+default cpv_santa_cruz: badiu 96 sampadjudu 3 portuguese .5
+default cpv_sao_domingos: badiu 95 sampadjudu 4 portuguese .5
+default cpv_sao_miguel: badiu 96 sampadjudu 3 portuguese .5
+default cpv_sao_salvador_do_mundo: badiu 96 sampadjudu 3
+default cpv_sao_lourenco_dos_rgaos: badiu 96 sampadjudu 3
+default cpv_maio: badiu 88 sampadjudu 10 portuguese 1.5
+default cpv_sao_filipe: sampadjudu 55 badiu 42 portuguese 1.5
+default cpv_mosteiros: sampadjudu 55 badiu 42 portuguese 1.5
+default cpv_santa_catarina_do_fogo: sampadjudu 55 badiu 42
+default cpv_brava: sampadjudu 68 badiu 30 portuguese 1.5
+default cpv_boa_vista: sampadjudu 62 badiu 33 portuguese 3 english 1.5
+default cpv_sal: sampadjudu 66 badiu 28 portuguese 3 english 1.5
+default cpv_sao_vicente: sampadjudu 86 badiu 10 portuguese 3
+place cpv_sao_vicente/Mindelo: sampadjudu 86 badiu 10 portuguese 3
+# ================================ SÃO TOMÉ AND PRÍNCIPE ================================
+default stp_sao_tome: forro 74 angolar 7 tonga_sao_tome 13 principense 2 portuguese 2.5
+default stp_principe: principense 58 forro 20 tonga_sao_tome 16 portuguese 3 angolar 3
+zone: angolar 6.5 0.1 0.3 .20 The Angolares of the south of São Tomé
+# ================================ BERMUDA AND THE SOUTH ATLANTIC ================================
+default BMU: black_bermudian 52 white_bermudian 30 azorean 7 jamaican 3 english 4 haitian 1
+default shn_saint_helena: saint_helenian 95 english 5
+default shn_ascension: saint_helenian 62 english 30 yankee 5 falkland_islander 3
+default shn_tristan_da_cunha: tristan_islander 96 saint_helenian 2 english 2
+default SGS: english 60 falkland_islander 40
+default spm_saint_pierre: saint_pierrais 88 french 8 acadian 4
+default spm_miquelon_langlade: saint_pierrais 82 french 10 acadian 8
+# ================================ THE FRENCH ANTILLES ================================
+default fra_guadeloupe: guadeloupean 78 french 8 indo_caribbean 7 haitian 3 martinican 2 lebanese .5 dominican_republic .5
+place fra_guadeloupe/Pointe-à-Pitre: guadeloupean 76 french 9 indo_caribbean 5 haitian 5 martinican 3 lebanese .8
+default fra_martinique: martinican 82 french 9 indo_caribbean 3 haitian 1.5 guadeloupean 1.5 lebanese .6
+# ================================ FRENCH GUIANA ================================
+# A territory of France on the shield of the Guianas: a Creole coast, a Maroon west, a Brazilian and Haitian east of newcomers,
+# the Hmong villages of Cacao and Javouhey, and an Amerindian interior.
+default fra_guyane_francaise: french_guianese_creole 28 french 14 maroon 18 haitian 8 surinamese_creole 3 nordestino 6 caboclo 5 guyanese_mixed 3 mixed_surinamese 1 kali_na 3 palikur .8 lokono .8 wayana .5 wayampi .5 teko .2 hmong_and_miao 1.5 indo_caribbean .5
+place fra_guyane_francaise/Cayenne: french_guianese_creole 36 french 20 haitian 10 nordestino 8 maroon 6 guyanese_mixed 5 caboclo 4 surinamese_creole 3 hmong_and_miao 2 mixed_surinamese 1 indo_caribbean 1
+place fra_guyane_francaise/Kourou: french 30 french_guianese_creole 28 maroon 10 haitian 8 nordestino 6 caboclo 4 guyanese_mixed 3 surinamese_creole 3 hmong_and_miao 1 kali_na 1
+place fra_guyane_francaise/Saint-Laurent-du-Maroni: maroon 48 french_guianese_creole 12 haitian 8 surinamese_creole 8 french 8 kali_na 4 lokono 3 hmong_and_miao 3 mixed_surinamese 2
+place fra_guyane_francaise/Saint-Georges: nordestino 22 caboclo 20 french_guianese_creole 14 french 8 palikur 8 haitian 8 maroon 6 teko 1 wayampi 1
+place fra_guyane_francaise/Iracoubo: french_guianese_creole 52 kali_na 12 maroon 15 haitian 5 french 5 palikur 3
+zone: kali_na -53.9 5.6 0.5 .45 The Kali'na of the Mana coast
+zone: palikur -51.9 3.9 0.3 .30 The Palikur of Regina and Saint-Georges
+zone: lokono -53.9 5.4 0.3 .15 The Lokono of the Mana river
+zone: wayana -54.0 3.3 0.6 .40 The Wayana of the Maroni
+zone: wayampi -52.5 3.0 0.6 .30 The Wayampi of the Oyapock
+zone: teko -52.5 3.4 0.4 .22 The Teko of the Camopi
+zone: maroon -54.0 4.3 0.6 .45 The Maroons of Maripasoula and Papaichton
+zone: hmong_and_miao -52.45 4.57 0.2 .25 The Hmong of Cacao

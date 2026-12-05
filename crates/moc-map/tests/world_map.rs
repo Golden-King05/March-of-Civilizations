@@ -3438,3 +3438,126 @@ fn every_amazonian_people_is_on_the_map_and_the_big_territories_lead() {
         assert!(spoken, "{people}'s language is not spoken anywhere");
     }
 }
+
+#[test]
+fn every_atlantic_island_and_french_guiana_has_2016_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mut provinces = provinces_of_countries(
+        &hierarchy,
+        &["ISL", "FRO", "GRL", "CPV", "STP", "BMU", "SHN"],
+    );
+    provinces.extend(provinces_of_countries(&hierarchy, &["SGS", "SPM"]));
+    for state in [
+        "prt_azores",
+        "prt_madeira",
+        "esp_las_palmas",
+        "esp_santa_cruz_de_tenerife",
+        "fra_guadeloupe",
+        "fra_martinique",
+        "fra_guyane_francaise",
+    ] {
+        provinces.extend(provinces_of(&hierarchy, state));
+    }
+    assert!(provinces.len() > 900, "{} provinces", provinces.len());
+    for id in provinces {
+        let shares = table.of(id, 2016);
+        assert!(
+            shares.iter().all(|share| share.culture != "other"),
+            "{} is still the placeholder in 2016",
+            hierarchy.province(id).unwrap().name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.01, "shares sum to {total}");
+    }
+}
+
+#[test]
+fn the_atlantic_islands_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Reykjavík", "icelandic", 0.8),
+        ("Reykjavík", "polish", 0.05),
+        ("Tórshavn", "faroese", 0.8),
+        ("Nuuk", "kalaallit", 0.7),
+        ("Nuuk", "danish", 0.15),
+        ("Tasiilaq", "tunumiit", 0.8),
+        ("Qaanaaq", "inughuit", 0.7),
+        ("Funchal", "madeiran", 0.8),
+        ("Ponta Delgada", "azorean", 0.8),
+        ("Praia", "badiu", 0.8),
+        ("Mindelo", "sampadjudu", 0.8),
+        ("São Tomé", "forro", 0.4),
+        ("Bermuda", "black_bermudian", 0.45),
+        ("Bermuda", "white_bermudian", 0.25),
+        ("Fort-de-France", "martinican", 0.75),
+        ("Pointe-à-Pitre", "guadeloupean", 0.7),
+        ("Cayenne", "french_guianese_creole", 0.25),
+        ("Saint-Laurent-du-Maroni", "maroon", 0.4),
+        ("Kourou", "french", 0.25),
+        ("Saint-Pierre 1", "saint_pierrais", 0.8),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+    // Every island group is its own people: the Canaries are Canarian, the Azores Azorean.
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    assert!(mean("esp_las_palmas", "canarian") > 0.6);
+    assert!(mean("prt_azores", "azorean") > 0.85);
+    assert!(mean("prt_madeira", "madeiran") > 0.8);
+    assert!(mean("prt_azores", "madeiran") < 0.01);
+    assert!(mean("fra_guyane_francaise", "wayampi") > 0.01);
+}
+
+#[test]
+fn the_atlantic_islands_speak_what_they_should() {
+    let hierarchy = hierarchy();
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    assert_eq!(leader("Reykjavík"), "icelandic");
+    assert_eq!(leader("Tórshavn"), "faroese");
+    assert_eq!(leader("Nuuk"), "kalaallisut");
+    assert!(speaks("Nuuk", "danish") > 0.15);
+    assert_eq!(leader("Tasiilaq"), "tunumiisut");
+    assert_eq!(leader("Qaanaaq"), "inuktun");
+    assert_eq!(leader("Praia"), "kabuverdianu");
+    assert_eq!(leader("São Tomé"), "portuguese");
+    assert!(speaks("São Tomé", "forro") > 0.1);
+    assert_eq!(leader("Funchal"), "portuguese");
+    assert!(speaks("Fort-de-France", "martinican_creole") > 0.35);
+    assert!(speaks("Fort-de-France", "french") > 0.4);
+    assert_eq!(leader("Cayenne"), "french");
+    assert!(speaks("Cayenne", "guianese_creole") > 0.1);
+    assert!(speaks("Saint-Laurent-du-Maroni", "maroon_creole_languages") > 0.2);
+    // No written province is left unknown on the language map.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for id in provinces_of_countries(&hierarchy, &["ISL", "FRO", "GRL", "CPV", "STP", "BMU"]) {
+        let mix = languages.of(id, 2016, &cultures, &catalogue);
+        let unknown: f32 = mix
+            .iter()
+            .filter(|share| share.culture == "other")
+            .map(|share| share.share)
+            .sum();
+        assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+    }
+}

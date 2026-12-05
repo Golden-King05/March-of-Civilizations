@@ -464,3 +464,32 @@ a large area.
 The uncontacted peoples are on the map as peoples (Mashco-Piro, Korubo, Zuruahã) and their numbers are nobody's.
 Many groups of the Brazilian northeast and east (Pataxó, Fulni-ô, Xukuru, Potiguara and others),
 and of the Colombian Caribbean (Iku, Ette Ennaka), are also written, smaller.
+
+=== THE ATLANTIC ISLANDS AND FRENCH GUIANA ===
+
+`placement_atlantic_islands_2016.txt`, in the format of the Latin American spec, places the
+peoples of Iceland, the Faroes and Greenland, the Azores, Madeira and the Canary Islands, Cape
+Verde and São Tomé and Príncipe, Bermuda, Saint Helena, Ascension, Tristan da Cunha and South
+Georgia, Saint-Pierre et Miquelon, Guadeloupe and Martinique (which the Caribbean pass had left
+out, since the map files them under France), and French Guiana. "French Guinea" was read as
+French Guiana: Guinea in West Africa is not yet written. Great Britain and Ireland, Equatorial
+Guinea and the Indian Ocean islands are not part of it.
+
+Sixteen peoples were written for it: the Greenlandic Kalaallit, the East Greenlanders (Tunumiit)
+and the Polar Inuit (Inughuit); the Azoreans and Madeirans; the Badiu of Santiago and the
+Sampadjudu of the northern islands of Cape Verde; the Forros, Angolares, Tongas and Principenses
+of São Tomé and Príncipe; the white Bermudians; the Saint Helenians and the Tristan islanders;
+the Saint-Pierrais; and the Teko of French Guiana. Eight languages came with them. Fifteen
+placeholder peoples that were already in the catalogue (the Canarians, Faroese, Icelanders,
+Danes, Black Bermudians, Guadeloupeans, Martiniquais, French Guianese Creoles and others) were
+given real descriptions.
+
+Each island group blends inside itself and not into the next: the Azores do not blend into
+Madeira, nor Madeira into the Canaries. Greenland is written province by province, with its
+Danes in Nuuk and the north-east station, its East Greenlanders around Tasiilaq and Scoresbysund,
+and the Polar Inuit at Qaanaaq; French Guiana has a Creole coast, a Maroon west, Brazilian and
+Haitian newcomers in the east, the Hmong villages of Cacao and Javouhey and an Amerindian
+interior (Kali'na, Palikur, Lokono, Wayana, Wayampi, Teko). Head counts are only as good as
+`population.csv`, which is stale on the smallest islands: Tristan da Cunha and Principe look
+several times as big as they are, so the Tristan islanders and Principenses look like a larger share
+of their island groups than they are.
