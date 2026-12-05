@@ -3561,3 +3561,133 @@ fn the_atlantic_islands_speak_what_they_should() {
         assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
     }
 }
+
+const NORTH_AFRICA: &[&str] = &["MAR", "DZA", "TUN", "LBY", "EGY", "SAH", "MRT", "SDN"];
+
+#[test]
+fn every_north_african_province_has_2016_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces = provinces_of_countries(&hierarchy, NORTH_AFRICA);
+    assert!(provinces.len() > 1000, "{} provinces", provinces.len());
+    for id in provinces {
+        let shares = table.of(id, 2016);
+        assert!(
+            shares.iter().all(|share| share.culture != "other"),
+            "{} is still the placeholder in 2016",
+            hierarchy.province(id).unwrap().name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.01, "shares sum to {total}");
+    }
+}
+
+#[test]
+fn north_africa_reads_as_its_own_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("mar_souss_massa_draa", "shilha", 0.55),
+        ("mar_taza_al_hoceima_taounate", "riffian", 0.35),
+        ("mar_tadla_azilal", "central_atlas_amazigh", 0.4),
+        ("mar_grand_casablanca", "moroccan_arab", 0.75),
+        ("mar_laayoune_boujdour_sakia_el_hamra", "sahrawi", 0.4),
+        ("dza_tizi_ouzou", "kabyle", 0.7),
+        ("dza_batna", "chaoui", 0.4),
+        ("dza_ghardaia", "mozabite", 0.35),
+        ("dza_tamanghasset", "tuareg", 0.45),
+        ("dza_oran", "algerian_arab", 0.9),
+        ("tun_tataouine", "nafusi", 0.08),
+        ("lby_ghat", "tuareg", 0.4),
+        ("lby_al_kufrah", "toubou", 0.35),
+        ("lby_benghazi", "libyan_arab", 0.6),
+        ("lby_mizdah", "nafusi", 0.15),
+        ("egy_al_minya", "copt", 0.25),
+        ("egy_al_qahirah", "egyptian", 0.6),
+        ("egy_qina", "saidi", 0.6),
+        ("egy_aswan", "nubian", 0.15),
+        ("egy_matruh", "siwi", 0.01),
+        ("mrt_brakna", "fula_and_toucouleur", 0.12),
+        ("mrt_guidimaka", "soninke", 0.4),
+        ("mrt_adrar", "moor", 0.4),
+        ("sdn_central_darfur", "fur", 0.4),
+        ("sdn_western_darfur", "masalit", 0.25),
+        ("sdn_north_darfur", "zaghawa", 0.3),
+        ("sdn_south_kordufan", "nuba", 0.25),
+        ("sdn_red_sea", "beja", 0.4),
+        ("sdn_northern", "nubian", 0.35),
+        ("sdn_eastern_darfur", "baggara", 0.3),
+        ("sdn_river_nile", "jaaliyin", 0.35),
+    ] {
+        let found = mean(state, culture);
+        assert!(found > at_least, "{culture} in {state}: {found}");
+    }
+    // The Arab majorities stop at their borders.
+    assert!(mean("dza_oran", "libyan_arab") < 0.01);
+    assert!(mean("lby_benghazi", "algerian_arab") < 0.01);
+}
+
+#[test]
+fn north_african_cities_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Algiers", "algerian_arab", 0.65),
+        ("Algiers", "kabyle", 0.12),
+        ("Cairo", "egyptian", 0.65),
+        ("Cairo", "copt", 0.07),
+        ("Khartoum", "sudanese_arab", 0.3),
+        ("Khartoum", "jaaliyin", 0.15),
+        ("Tripoli", "libyan_arab", 0.65),
+        ("Marrakesh", "shilha", 0.2),
+        ("Nouakchott", "haratin", 0.3),
+        ("Casablanca", "moroccan_arab", 0.75),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn north_africa_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    assert_eq!(leader("Cairo"), "arabic");
+    assert_eq!(leader("Algiers"), "arabic");
+    assert!(speaks("Algiers", "french") > 0.1);
+    assert!(speaks("Algiers", "kabyle") > 0.1);
+    assert!(speaks("Marrakesh", "tashelhit") > 0.15);
+    assert_eq!(leader("Nouakchott"), "hassaniya");
+    // No written province is left unknown on the language map.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for id in provinces_of_countries(&hierarchy, NORTH_AFRICA) {
+        let mix = languages.of(id, 2016, &cultures, &catalogue);
+        let unknown: f32 = mix
+            .iter()
+            .filter(|share| share.culture == "other")
+            .map(|share| share.share)
+            .sum();
+        assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+    }
+}

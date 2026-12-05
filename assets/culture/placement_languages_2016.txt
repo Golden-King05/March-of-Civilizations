@@ -210,6 +210,40 @@ rule maroon @ country FRA : maroon_creole_languages 70 french 30
 rule haitian @ country FRA : haitian_creole 70 french 30
 rule hmong_and_miao @ country FRA : hmong 70 french 30
 
+# ============================== NORTH AFRICA ==============================
+# Arabic is the language of the Arab majorities, with French in the Maghreb, and the Amazigh, Saharan and Sudanese peoples
+# keep their own beside it.
+rule algerian_arab @ else : arabic 86 french 14
+rule tunisian_arab @ else : arabic 86 french 14
+rule moroccan_arab @ else : arabic 88 french 12
+rule kabyle @ else : kabyle 82 arabic 8 french 10
+rule chaoui @ else : shawiya 78 arabic 14 french 8
+rule mozabite @ else : mozabite 85 arabic 15
+rule nafusi @ else : nafusi 82 arabic 18
+rule tuareg @ else : tamasheq 88 arabic 8 french 4
+rule riffian @ else : tarifit 72 arabic 20 spanish 8
+rule shilha @ else : tashelhit 75 arabic 25
+rule central_atlas_amazigh @ else : central_atlas_tamazight 72 arabic 28
+rule sahrawi @ else : hassaniya 90 arabic 6 spanish 4
+rule moor @ else : hassaniya 92 french 8
+rule haratin @ else : hassaniya 92 french 8
+rule siwi @ else : siwi 85 arabic 15
+rule nubian @ else : nubian 55 arabic 45
+rule beja @ else : beja 68 arabic 32
+rule fur @ else : fur 62 arabic 38
+rule masalit @ else : masalit 60 arabic 40
+rule zaghawa @ else : zaghawa 66 arabic 34
+rule daju @ else : daju 55 arabic 45
+rule tama @ else : tama 60 arabic 40
+rule berta @ else : berta 60 arabic 40
+rule nuba @ else : nuba 55 arabic 45
+rule berti @ else : arabic 92 berti 8
+rule toubou @ else : toubou 85 arabic 15
+rule dinka @ else : dinka 80 arabic 20
+rule hausa @ country SDN : hausa 80 arabic 20
+rule fula_and_toucouleur @ country SDN : fula 75 arabic 25
+rule soninke @ country MRT : soninke 90 french 10
+
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

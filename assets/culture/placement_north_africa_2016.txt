@@ -1,0 +1,197 @@
+# 2016 PEOPLES OF NORTH AFRICA, as rules, in the format of placement_latin_america_2016.txt:
+#
+#   default KEY: culture weight ...        a province of the state KEY (dza_batna) or, failing that, of the country KEY (DZA)
+#   place KEY/Name: culture weight ...     a named place, replacing the default: the mix as written
+#   zone: culture lon lat radius share label
+#                                          a homeland: the culture holds `share` of a small province at the centre,
+#                                          fading to nothing at about `radius` degrees
+#
+# Morocco, Western Sahara, Algeria, Tunisia, Libya, Egypt, Mauritania and Sudan. The Arab majorities are the national peoples
+# and stop at their borders; the peoples who live across them (the Amazigh of the Maghreb, the Tuareg, the Toubou, the Sahrawi,
+# the Beja, the Nubians and the Darfur peoples) are zones, which do not care about borders.
+
+# ================================ MOROCCO AND WESTERN SAHARA ================================
+default MAR: moroccan_arab 66 shilha 14 central_atlas_amazigh 9 riffian 5 sahrawi 1 haratin 2
+default mar_grand_casablanca: moroccan_arab 82 shilha 11 central_atlas_amazigh 4 riffian 2 sahrawi .5
+default mar_rabat_sale_zemmour_zaer: moroccan_arab 82 central_atlas_amazigh 8 shilha 6 riffian 3
+default mar_chaouia_ouardigha: moroccan_arab 90 shilha 5 central_atlas_amazigh 4
+default mar_doukkala_abda: moroccan_arab 92 shilha 5 central_atlas_amazigh 2
+default mar_gharb_chrarda_beni_hssen: moroccan_arab 88 riffian 6 central_atlas_amazigh 4
+default mar_tanger_tetouan: moroccan_arab 78 riffian 18 shilha 2
+default mar_taza_al_hoceima_taounate: riffian 48 moroccan_arab 46 central_atlas_amazigh 4
+default mar_oriental: moroccan_arab 60 riffian 30 central_atlas_amazigh 6 haratin 2
+default mar_fes_boulemane: moroccan_arab 68 central_atlas_amazigh 27 riffian 3
+default mar_meknes_tafilalet: central_atlas_amazigh 40 moroccan_arab 42 haratin 8 shilha 4 sahrawi 2
+default mar_tadla_azilal: central_atlas_amazigh 52 moroccan_arab 43 shilha 3
+default mar_marrakech_tensift_al_haouz: moroccan_arab 52 shilha 36 central_atlas_amazigh 8 haratin 2
+default mar_souss_massa_draa: shilha 76 moroccan_arab 12 haratin 7 sahrawi 3 central_atlas_amazigh 2
+default mar_guelmim_es_semara: sahrawi 50 shilha 22 moroccan_arab 18 haratin 6 moor 2
+default mar_laayoune_boujdour_sakia_el_hamra: sahrawi 52 moroccan_arab 42 shilha 3 haratin 2
+default mar_oued_el_dahab: sahrawi 56 moroccan_arab 36 shilha 3 moor 3 haratin 2
+default SAH: sahrawi 52 moroccan_arab 44 shilha 2 haratin 2
+place mar_marrakech_tensift_al_haouz/Marrakesh: moroccan_arab 58 shilha 32 central_atlas_amazigh 7 haratin 3
+place mar_souss_massa_draa/Agadir: shilha 72 moroccan_arab 22 sahrawi 2 haratin 2 riffian 1
+zone: riffian -4.0 35.0 1.0 .52 The Rif
+zone: shilha -8.9 30.0 1.5 .55 The Souss and the Anti-Atlas
+zone: central_atlas_amazigh -5.0 32.5 1.2 .50 The Middle Atlas
+zone: central_atlas_amazigh -6.5 31.5 0.8 .40 The High Atlas of Azilal
+zone: haratin -5.9 30.9 1.0 .14 The oases of the Draa and Tafilalet
+zone: sahrawi -13.0 27.2 3.0 .45 The Sahrawi country
+# ================================ ALGERIA ================================
+default DZA: algerian_arab 72 kabyle 10 chaoui 5 bedouin 4 mozabite 1 tuareg 1 haratin 2
+default dza_blida: algerian_arab 76 kabyle 20 chaoui 2 mozabite .5 tuareg .2
+place dza_blida/Algiers: algerian_arab 76 kabyle 20 chaoui 2 mozabite .8 tuareg .2
+default dza_tizi_ouzou: kabyle 95 algerian_arab 4
+default dza_bejaia: kabyle 88 algerian_arab 11
+default dza_bouira: kabyle 56 algerian_arab 43
+default dza_boumerdes: kabyle 50 algerian_arab 48
+default dza_bordj_bou_arreridj: kabyle 30 algerian_arab 68 chaoui 1.5
+default dza_jijel: kabyle 18 algerian_arab 81
+default dza_setif: algerian_arab 78 kabyle 12 chaoui 8
+default dza_mila: algerian_arab 90 chaoui 8
+default dza_batna: chaoui 62 algerian_arab 36 kabyle .5
+default dza_khenchela: chaoui 72 algerian_arab 26
+default dza_oum_el_bouaghi: algerian_arab 62 chaoui 36
+default dza_tebessa: algerian_arab 66 chaoui 30 bedouin 3
+default dza_souk_ahras: algerian_arab 78 chaoui 20
+default dza_biskra: algerian_arab 68 chaoui 24 bedouin 6
+default dza_m_sila: algerian_arab 76 kabyle 6 chaoui 8 bedouin 8
+default dza_ghardaia: mozabite 48 algerian_arab 30 bedouin 12 haratin 6 chaoui 1
+default dza_tamanghasset: tuareg 58 algerian_arab 18 haratin 10 bedouin 4 moor 1
+default dza_illizi: tuareg 55 algerian_arab 24 bedouin 10 haratin 8
+default dza_adrar: algerian_arab 54 haratin 20 bedouin 10 tuareg 6 moor 4 mozabite 1
+default dza_ouargla: algerian_arab 62 bedouin 20 mozabite 5 haratin 8 tuareg 1
+default dza_el_oued: algerian_arab 82 bedouin 12 haratin 3
+default dza_tindouf: sahrawi 52 algerian_arab 34 haratin 6 moor 3
+default dza_bechar: algerian_arab 66 bedouin 14 haratin 9 shilha 4 sahrawi 2
+default dza_naama: algerian_arab 78 bedouin 18
+default dza_el_bayadh: algerian_arab 78 bedouin 18
+default dza_laghouat: algerian_arab 76 bedouin 16 mozabite 4 chaoui 2
+default dza_djelfa: algerian_arab 70 bedouin 25 mozabite 1
+default dza_oran: algerian_arab 97 moroccan_arab 2
+default dza_tlemcen: algerian_arab 94 moroccan_arab 4
+zone: kabyle 4.4 36.7 0.7 .55 Kabylia
+zone: chaoui 6.4 35.2 0.9 .45 The Aurès
+zone: mozabite 3.7 32.5 0.4 .42 The Mzab
+zone: tuareg 6.0 23.5 2.5 .50 The Ahaggar and the Tassili n'Ajjer
+zone: tuareg 10.5 25.5 1.4 .45 The Tuareg of Ghat and Ghadames
+zone: tuareg 1.0 18.5 1.8 .40 The Tuareg of the Adrar des Ifoghas
+generic DZA: algerian_arab .03
+# ================================ TUNISIA ================================
+default TUN: tunisian_arab 96 bedouin 2 haratin 1 nafusi .5 algerian_arab .5
+default tun_tataouine: tunisian_arab 72 bedouin 10 nafusi 14 haratin 2
+default tun_medenine: tunisian_arab 78 bedouin 8 nafusi 10 haratin 2
+default tun_gabes: tunisian_arab 90 nafusi 4 bedouin 4
+default tun_kebili: tunisian_arab 88 bedouin 8 haratin 3
+default tun_tozeur: tunisian_arab 90 bedouin 6 haratin 3
+default tun_gafsa: tunisian_arab 94 bedouin 4 haratin 1
+# ================================ LIBYA ================================
+default LBY: libyan_arab 62 bedouin 20 nafusi 4 toubou 2 tuareg 1 egyptian 4 haratin 2 sudanese_arab 2 tunisian_arab 1
+place lby_tajura_wa_an_nawahi_al_arba/Tripoli: libyan_arab 78 bedouin 5 nafusi 4 egyptian 4 tunisian_arab 2 sudanese_arab 3 haratin 2 toubou .5 tuareg .5
+place lby_benghazi/Banghazi: libyan_arab 72 bedouin 18 egyptian 6 sudanese_arab 2 haratin 2
+default lby_misratah: libyan_arab 90 bedouin 4 haratin 3 tunisian_arab 1 nafusi 1
+default lby_an_nuqat_al_khams: libyan_arab 78 nafusi 18 bedouin 3
+default lby_az_zawiyah: libyan_arab 80 nafusi 14 bedouin 4
+default lby_al_jifarah: libyan_arab 78 nafusi 10 bedouin 10
+default lby_al_marqab: libyan_arab 92 bedouin 5 egyptian 2
+default lby_mizdah: libyan_arab 62 nafusi 24 bedouin 8 haratin 4
+default lby_ghadamis: tuareg 36 libyan_arab 40 nafusi 12 haratin 6 bedouin 4
+default lby_ghat: tuareg 62 libyan_arab 20 haratin 8 toubou 4 bedouin 4
+default lby_murzuq: toubou 32 libyan_arab 28 tuareg 14 haratin 14 bedouin 8 sudanese_arab 2
+default lby_sabha: libyan_arab 56 tuareg 12 toubou 10 haratin 10 bedouin 8 sudanese_arab 2
+default lby_ash_shati: libyan_arab 62 haratin 14 tuareg 8 toubou 4 bedouin 10
+default lby_wadi_al_hayaa: libyan_arab 62 haratin 14 tuareg 10 bedouin 12
+default lby_al_kufrah: toubou 52 bedouin 24 libyan_arab 14 sudanese_arab 4 zaghawa 4
+default lby_al_butnan: bedouin 60 libyan_arab 24 egyptian 14
+default lby_al_jabal_al_akhdar: bedouin 66 libyan_arab 26 egyptian 6
+default lby_al_marj: bedouin 62 libyan_arab 30 egyptian 6
+default lby_al_qubbah: bedouin 66 libyan_arab 26 egyptian 6
+default lby_ajdabiya: bedouin 60 libyan_arab 28 egyptian 6 haratin 4
+default lby_surt: libyan_arab 72 bedouin 22 haratin 3
+default lby_al_jufrah: libyan_arab 62 bedouin 24 haratin 10 toubou 2
+zone: nafusi 12.2 32.0 0.8 .55 The Nafusa mountains
+zone: nafusi 12.1 32.9 0.3 .50 Zuwara
+zone: toubou 17.0 24.0 3.0 .30 The Toubou of Kufra and Tibesti
+# ================================ EGYPT ================================
+default EGY: egyptian 70 saidi 17 copt 8 bedouin 2 nubian .5 beja .4
+default egy_al_qahirah: egyptian 74 saidi 13 copt 10 nubian .8 sudanese_arab .6
+default egy_al_jizah: egyptian 62 saidi 22 copt 11 nubian .5
+default egy_al_iskandariyah: egyptian 86 copt 5 saidi 4 bedouin 3
+default egy_ad_daqahliyah: egyptian 91 copt 5 saidi 2
+default egy_al_buhayrah: egyptian 90 copt 4 bedouin 4 saidi 2
+default egy_al_gharbiyah: egyptian 91 copt 5 saidi 2
+default egy_ash_sharqiyah: egyptian 88 copt 4 bedouin 6 saidi 2
+default egy_kafr_ash_shaykh: egyptian 93 copt 4 saidi 2
+default egy_al_minufiyah: egyptian 93 copt 4 saidi 2
+default egy_al_qalyubiyah: egyptian 85 copt 6 saidi 8
+default egy_as_suways: egyptian 84 saidi 8 copt 3 bedouin 4 nubian 1
+default egy_al_isma_iliyah: egyptian 82 saidi 8 copt 4 bedouin 4 nubian 1
+default egy_al_fayyum: egyptian 58 saidi 26 copt 12 bedouin 3
+default egy_bani_suwayf: saidi 56 egyptian 24 copt 17 bedouin 2
+default egy_al_minya: saidi 48 copt 36 egyptian 14 bedouin 1
+default egy_asyut: saidi 50 copt 38 egyptian 10 bedouin 1
+default egy_suhaj: saidi 62 copt 30 egyptian 6 bedouin 1
+default egy_qina: saidi 78 copt 15 nubian 2 beja 2 egyptian 3
+default egy_aswan: saidi 60 nubian 24 copt 5 beja 7 egyptian 3
+default egy_al_bahr_al_ahmar: egyptian 48 saidi 30 beja 12 bedouin 5 copt 3 nubian 1
+default egy_matruh: bedouin 45 egyptian 35 saidi 14 siwi 3 copt 2
+default egy_al_wadi_at_jadid: saidi 50 egyptian 30 bedouin 8 copt 5 nubian 1 siwi .5
+default egy_shamal_sina: bedouin 38 egyptian 50 saidi 10 copt 2
+default egy_janub_sina: bedouin 40 egyptian 48 saidi 10 copt 2
+zone: nubian 32.8 23.0 0.7 .45 Old Nubia and Aswan
+zone: siwi 25.5 29.2 0.3 .60 Siwa
+zone: beja 34.0 24.0 1.8 .45 The Ababda and Bishari of the Eastern Desert
+zone: bedouin 28.0 30.5 1.5 .30 The Bedouin of the Western Desert
+zone: copt 30.7 27.5 0.8 .30 The Copts of Minya and Asyut
+# ================================ MAURITANIA ================================
+default MRT: moor 38 haratin 38 fula_and_toucouleur 14 soninke 6 wolof 3 bamanan 1
+place mrt_nouakchott/Nouakchott: moor 38 haratin 36 fula_and_toucouleur 14 wolof 6 soninke 4 bamanan 2
+default mrt_adrar: moor 56 haratin 38 sahrawi 3 fula_and_toucouleur 2 soninke 1
+default mrt_tiris_zemmour: moor 58 haratin 32 sahrawi 8 fula_and_toucouleur 1
+default mrt_inchiri: moor 60 haratin 34 sahrawi 4 fula_and_toucouleur 2
+default mrt_dakhlet_nouadhibou: moor 52 haratin 30 fula_and_toucouleur 8 wolof 5 soninke 3 sahrawi 2
+default mrt_tagant: moor 48 haratin 42 soninke 5 fula_and_toucouleur 4
+default mrt_assaba: moor 40 haratin 42 fula_and_toucouleur 12 soninke 6
+default mrt_brakna: moor 40 haratin 35 fula_and_toucouleur 22 soninke 2
+default mrt_gorgol: fula_and_toucouleur 52 haratin 24 moor 14 soninke 8 bamanan 2
+default mrt_guidimaka: soninke 56 fula_and_toucouleur 24 haratin 10 moor 6 bamanan 4
+default mrt_trarza: moor 46 haratin 40 wolof 8 fula_and_toucouleur 6
+default mrt_hodh_ech_chargui: moor 42 haratin 40 soninke 8 fula_and_toucouleur 5 bamanan 3 tuareg 2
+default mrt_hodh_el_gharbi: moor 40 haratin 40 soninke 8 fula_and_toucouleur 8 bamanan 3
+zone: soninke -12.2 15.4 0.6 .30 The Soninke of the Guidimaka
+zone: fula_and_toucouleur -12.5 16.4 1.0 .30 The Fulbe of the Senegal river
+zone: wolof -16.0 16.6 0.5 .20 The Wolof of the Senegal delta
+# ================================ SUDAN ================================
+default SDN: sudanese_arab 33 jaaliyin 9 baggara 8 nubian 3 beja 6 fur 6 masalit 1.5 zaghawa 2 nuba 5 berta 1 hausa 2 fula_and_toucouleur 2 daju 1 tama 1 dinka .8 rashaida .4
+default sdn_khartoum: sudanese_arab 38 jaaliyin 22 nubian 6 baggara 5 beja 5 fur 6 nuba 5 hausa 2 dinka 2 fula_and_toucouleur 2 zaghawa 1 berta .5
+place sdn_khartoum/Khartoum: sudanese_arab 38 jaaliyin 22 nubian 6 baggara 5 beja 5 fur 6 nuba 5 hausa 2 dinka 2 fula_and_toucouleur 2 zaghawa 1
+default sdn_gezira: sudanese_arab 60 jaaliyin 14 hausa 4 fula_and_toucouleur 4 nuba 4 beja 3 fur 4 baggara 3 berta 1
+default sdn_white_nile: sudanese_arab 52 baggara 18 jaaliyin 8 hausa 4 fula_and_toucouleur 4 fur 4 dinka 3 nuba 3
+default sdn_sennar: sudanese_arab 52 hausa 8 fula_and_toucouleur 8 fur 6 jaaliyin 6 nuba 4 berta 4 baggara 4 beja 2
+default sdn_blue_nile: sudanese_arab 38 berta 18 hausa 8 fula_and_toucouleur 8 jaaliyin 6 fur 6 nuba 4 baggara 4 beja 2
+default sdn_gedarif: sudanese_arab 48 beja 10 hausa 8 fula_and_toucouleur 10 rashaida 4 tigre 4 jaaliyin 6 fur 4 nuba 3 berta 2
+default sdn_kassala: beja 52 sudanese_arab 18 rashaida 6 tigre 6 bilen 2 hausa 4 fula_and_toucouleur 4 jaaliyin 4 nuba 2 fur 2
+default sdn_red_sea: beja 60 sudanese_arab 16 rashaida 5 nubian 2 jaaliyin 4 hausa 2 fur 3 nuba 2 tigre 3 egyptian 1
+default sdn_river_nile: jaaliyin 52 sudanese_arab 24 nubian 6 beja 6 fur 3 baggara 3 hausa 2 nuba 2 fula_and_toucouleur 2
+default sdn_northern: nubian 52 jaaliyin 25 sudanese_arab 14 beja 3 fur 2 baggara 2 hausa 1 egyptian 1
+default sdn_north_kordufan: sudanese_arab 40 baggara 22 nuba 8 fur 8 jaaliyin 6 zaghawa 3 hausa 3 fula_and_toucouleur 3 beja 2 berti 3 bedouin 2
+default sdn_south_kordufan: nuba 38 baggara 28 sudanese_arab 14 dinka 5 fur 5 hausa 2 fula_and_toucouleur 3 jaaliyin 2 daju 1
+default sdn_north_darfur: zaghawa 38 fur 20 sudanese_arab 12 berti 8 tama 6 baggara 6 daju 2 masalit 2 bedouin 2 toubou 2 hausa 1
+default sdn_western_darfur: masalit 48 sudanese_arab 14 fur 12 baggara 8 daju 4 zaghawa 4 tama 3 hausa 3 fula_and_toucouleur 2 bedouin 2
+default sdn_central_darfur: fur 54 sudanese_arab 14 masalit 6 baggara 8 zaghawa 4 daju 4 tama 2 hausa 3 fula_and_toucouleur 3 bedouin 2
+default sdn_southern_darfur: baggara 32 fur 20 daju 8 sudanese_arab 14 hausa 6 fula_and_toucouleur 6 zaghawa 4 masalit 3 nuba 2 dinka 2 bedouin 3
+default sdn_eastern_darfur: baggara 50 sudanese_arab 14 fur 8 zaghawa 8 daju 4 hausa 4 fula_and_toucouleur 4 masalit 3 bedouin 3 nuba 2
+zone: fur 24.2 13.0 1.0 .55 The Jebel Marra
+zone: masalit 22.0 13.2 0.8 .52 Dar Masalit
+zone: zaghawa 23.5 15.5 1.5 .50 Dar Zaghawa
+zone: tama 22.0 14.5 0.6 .35 Dar Tama
+zone: berta 34.5 10.5 0.8 .38 The Berta of the Blue Nile
+zone: nuba 30.8 11.5 1.2 .45 The Nuba Mountains
+zone: daju 24.5 12.0 0.6 .30 The Daju of Darfur
+zone: berti 26.0 14.0 0.7 .28 The Berti of North Darfur
+zone: beja 36.0 19.0 3.0 .50 The Beja of the Red Sea hills
+zone: nubian 30.5 19.5 2.0 .42 Nubia in Sudan
+zone: baggara 27.5 11.5 2.0 .30 The Baggara belt
+zone: jaaliyin 33.5 17.0 1.0 .35 The riverain Arabs
+zone: rashaida 36.0 16.0 1.5 .10 The Rashaida of the coast
+zone: hausa 35.5 13.5 1.5 .08 The West Africans of the Gedaref

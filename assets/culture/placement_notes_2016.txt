@@ -493,3 +493,31 @@ interior (Kali'na, Palikur, Lokono, Wayana, Wayampi, Teko). Head counts are only
 `population.csv`, which is stale on the smallest islands: Tristan da Cunha and Principe look
 several times as big as they are, so the Tristan islanders and Principenses look like a larger share
 of their island groups than they are.
+
+=== NORTH AFRICA ===
+
+`placement_north_africa_2016.txt`, in the format of the Latin American spec, places the peoples of
+Morocco, Western Sahara, Algeria, Tunisia, Libya, Egypt, Mauritania and Sudan, a pass that takes
+Sudan with the north (as the United Nations does) and leaves South Sudan for the east. West
+Africa, East Africa, the Horn and the Great Lakes come in their own passes.
+
+Five peoples were written for it: the Copts, the Upper Egyptians (Saidi), the Siwi, the riverain
+Arabs of Sudan (Ja'aliyin) and the Baggara cattle Arabs. Thirty-eight peoples already in the
+catalogue as placeholders were given real descriptions: the Amazigh peoples (Kabyle, Chaoui,
+Mozabite, Riffian, Shilha, Central Atlas Amazigh, Nafusi, Tuareg), the Arab nations (Moroccan,
+Algerian, Tunisian, Libyan, Egyptian, Sudanese), the Moors, Haratin and Sahrawi, the Nubians and
+Beja, the Darfur and Kordofan peoples (Fur, Masalit, Zaghawa, Daju, Tama, Berti, Berta, Nuba)
+and the West African peoples (Hausa, Fula, Soninke, Wolof, Bamanan) who live in Mauritania and
+Sudan.
+
+The Arab majorities are the national peoples and stop at their borders; the peoples who live
+across them (the Amazigh, the Tuareg, the Toubou, the Sahrawi, the Beja, the Nubians and the
+Darfur peoples) are homeland zones. Every homeland is anchored to its nearest small province, so
+none falls between province centres. Colours for the six Arab nations were changed so the nations
+can be told apart on the map, as the catalogue gave them nearly one colour. Head counts are only
+as good as `population.csv`, which is badly stale in Egypt (the Red Sea and Matruh governorates
+hold many times their real population), so the Bedouin and Beja look a larger share of Egypt than
+they are.
+
+Language rules: Arabic with French in the Maghreb; the Amazigh and Saharan peoples keep their
+own languages beside Arabic, the Kabyle more fully than the Shilha, the Tuareg most of all.
