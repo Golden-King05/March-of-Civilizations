@@ -1,0 +1,193 @@
+# 2016 PEOPLES OF CENTRAL AMERICA AND THE CARIBBEAN, as rules, in the format of placement_canada_2016.txt but
+# keyed by country tag rather than state:
+#
+#   default CCC: culture weight ...        the people of a province of country CCC with nothing more specific known
+#   place CCC/Name: culture weight ...     a named place, replacing the default: the mix as written
+#   zone: culture lon lat radius share label
+#                                          a homeland: the culture holds `share` of a small province at the centre,
+#                                          fading to nothing at about `radius` degrees; big city provinces feel it less
+#   generic CCC: culture share ...         a small floor for every province of the country under 150,000 people
+#
+# Weights are relative and the loader normalises them. After the rules are applied each province takes part of its
+# character from its neighbours, across the land borders of the isthmus and between Haiti and the Dominican Republic,
+# and never across the sea: Cuba does not blur into Haiti, and the islands stay themselves.
+
+# ================================ GUATEMALA ================================
+default GTM: ladino 62 kiche 7 kaqchikel 5 mam 5 qeqchi 8 maya 4 xinka 1 garifuna .5
+place GTM/Guatemala City: ladino 80 kiche 5 kaqchikel 5 mam 3 qeqchi 2 maya 2 xinka .5 garifuna .5
+place GTM/Cobán: qeqchi 74 ladino 14 maya 9 kiche 2
+place GTM/Puerto Barrios: ladino 54 qeqchi 29 garifuna 5 maya 3 kaqchikel 1 mam 1 kiche 1
+place GTM/San Luis: ladino 50 qeqchi 38 maya 7 kiche 2 mam 1
+place GTM/Santa Cruz Del Quiche: kiche 60 maya 18 ladino 18 qeqchi 2 kaqchikel 1
+place GTM/Huehuetenango: mam 38 maya 30 ladino 28 kiche 2 kaqchikel 1
+place GTM/Escuintla: ladino 84 kaqchikel 5 kiche 4 mam 3 qeqchi 2 maya 1
+place GTM/Flores: ladino 78 qeqchi 12 maya 7 mam 1 kiche 1
+place GTM/Quetzaltenango: kiche 46 mam 20 ladino 32 maya 1
+place GTM/Jutiapa: ladino 92 xinka 5 maya 1 mam 1
+place GTM/Cuilapa: ladino 86 xinka 9 kaqchikel 1 maya 1
+place GTM/Salamá: ladino 52 maya 28 qeqchi 15 kaqchikel 2 kiche 1
+place GTM/Zacapa: ladino 94 maya 3 qeqchi 1
+place GTM/El Progreso: ladino 95 maya 2 kaqchikel 1 qeqchi 1
+place GTM/Chiquimula: ladino 78 maya 20 qeqchi 1
+place GTM/San Marcos: ladino 58 mam 37 kiche 2 maya 1
+place GTM/Jalapa: ladino 78 xinka 12 maya 8 kaqchikel 1
+place GTM/Mazatenango: ladino 54 kiche 24 kaqchikel 8 maya 11 mam 2
+place GTM/Chimaltenango: kaqchikel 74 ladino 22 kiche 2 maya 1
+place GTM/Retalhuleu: ladino 70 kiche 18 mam 8 maya 2 kaqchikel 1
+place GTM/Totonicapán: kiche 92 ladino 6 maya 1 mam 1
+place GTM/Sololá: kaqchikel 44 kiche 34 maya 20 ladino 2
+zone: kiche -91.3 15.0 1.0 .70 The K'iche' highlands
+zone: kaqchikel -90.9 14.65 .5 .62 The Kaqchikel of Chimaltenango and Sololá
+zone: mam -91.7 15.2 1.0 .55 The Mam of Huehuetenango and San Marcos
+zone: qeqchi -90.3 15.5 .9 .80 Alta Verapaz
+zone: qeqchi -89.0 16.0 1.0 .35 The Q'eqchi' of Izabal, the Petén and southern Belize
+zone: maya -91.0 15.45 1.0 .35 The Ixil, Chuj, Q'anjob'al and the northern highlands
+zone: garifuna -88.75 15.83 .3 .55 Livingston
+zone: xinka -90.2 14.3 .5 .12 Santa Rosa and Jutiapa
+
+# ================================ BELIZE ================================
+default BLZ: mestizo_belize 40 belizean_kriol 24 maya 11 garifuna 6 mennonite 4 indo_caribbean 3 qeqchi 3
+place BLZ/Belize City: belizean_kriol 54 mestizo_belize 22 garifuna 8 indo_caribbean 4 maya 3 mennonite 1 qeqchi 1
+place BLZ/Corozal: mestizo_belize 78 belizean_kriol 8 mennonite 5 maya 4 indo_caribbean 3
+place BLZ/Orange Walk: mestizo_belize 53 mennonite 20 belizean_kriol 8 maya 9 indo_caribbean 5
+place BLZ/El Cayo: mestizo_belize 52 belizean_kriol 14 maya 12 mennonite 9 qeqchi 6 garifuna 2
+place BLZ/Dangriga: garifuna 40 belizean_kriol 24 mestizo_belize 14 maya 8 qeqchi 6 indo_caribbean 3
+place BLZ/Punta Gorda: qeqchi 28 maya 20 garifuna 18 belizean_kriol 12 mestizo_belize 12 indo_caribbean 6 mennonite 2
+
+# ================================ HONDURAS ================================
+default HND: mestizo_honduras 92 lenca 4 maya 1 garifuna .8 miskitu .4 tolupan .3 pech .1 bay_islander_creole .3
+place HND/Tegucigalpa: mestizo_honduras 95 lenca 2 garifuna .8 tolupan .5 maya .5 miskitu .4 bay_islander_creole .4
+place HND/San Pedro Sula: mestizo_honduras 94 garifuna 2 lenca 1.5 bay_islander_creole .8 maya 1 miskitu .4
+place HND/La Ceiba: mestizo_honduras 78 garifuna 14 bay_islander_creole 4 miskitu 2 lenca 1 pech .5
+place HND/Trujillo: mestizo_honduras 60 garifuna 22 miskitu 8 pech 3 bay_islander_creole 4 tolupan .5
+place HND/Puerto Lempira: miskitu 74 mestizo_honduras 12 mayangna 7 garifuna 4 pech 1 rama 1
+place HND/Juticalpa: mestizo_honduras 92 pech 3 tolupan 2 miskitu 1 mayangna 1 lenca 1
+place HND/Yoro: mestizo_honduras 82 tolupan 14 lenca 2 garifuna 1 pech 1
+place HND/La Esperanza: lenca 55 mestizo_honduras 44 maya .5
+place HND/Gracias: lenca 60 mestizo_honduras 38 maya 1.5
+place HND/Santa Rosa de Copán: mestizo_honduras 86 lenca 8 maya 5 garifuna .5
+place HND/Nueva Ocotepeque: mestizo_honduras 88 lenca 6 maya 5
+place HND/La Paz: lenca 42 mestizo_honduras 56 maya 1
+place HND/Choluteca: mestizo_honduras 98 lenca 1 garifuna .5
+zone: bay_islander_creole -86.5 16.3 .6 .55 The Bay Islands
+zone: miskitu -84.4 15.2 1.3 .6 La Mosquitia
+zone: garifuna -86.5 15.8 1.0 .12 The Garifuna coast
+
+# ================================ EL SALVADOR ================================
+default SLV: mestizo_el_salvador 95 nahua 3 lenca 1
+place SLV/San Salvador: mestizo_el_salvador 97 nahua 1.5 lenca .5
+place SLV/Sonsonate: mestizo_el_salvador 84 nahua 14 lenca 1
+place SLV/Ahuachapán: mestizo_el_salvador 86 nahua 12 lenca 1
+place SLV/San Miguel: mestizo_el_salvador 95 lenca 3 nahua 1
+place SLV/La Unión: mestizo_el_salvador 94 lenca 4 nahua 1
+place SLV/San Francisco Gotera: mestizo_el_salvador 93 lenca 5 nahua 1
+zone: nahua -89.7 13.7 .45 .14 The Izalco and Nahuizalco Pipil
+
+# ================================ NICARAGUA ================================
+default NIC: mestizo_nicaragua 90 caribbean_coast_mestizo 3 chorotega 2 miskitu 1 nicaraguan_creole .5 mayangna .5
+place NIC/Managua: mestizo_nicaragua 94 chorotega 1.5 caribbean_coast_mestizo 2 miskitu .8 nicaraguan_creole .7 garifuna .3
+place NIC/Bluefields: caribbean_coast_mestizo 52 nicaraguan_creole 18 miskitu 10 mestizo_nicaragua 10 mayangna 4 rama 3 garifuna 3
+place NIC/Bilwi: miskitu 60 caribbean_coast_mestizo 26 mestizo_nicaragua 5 mayangna 5 nicaraguan_creole 4
+place NIC/Atlántico Norte 9: miskitu 44 mayangna 20 caribbean_coast_mestizo 30 mestizo_nicaragua 6
+place NIC/Matagalpa: mestizo_nicaragua 92 caribbean_coast_mestizo 3 mayangna 2 chorotega 3
+place NIC/Jinotega: mestizo_nicaragua 88 caribbean_coast_mestizo 6 mayangna 4 miskitu 1 chorotega 1
+place NIC/San Carlos: mestizo_nicaragua 92 caribbean_coast_mestizo 5 rama 2 miskitu 1
+place NIC/Masaya: mestizo_nicaragua 88 chorotega 10 caribbean_coast_mestizo 1 miskitu 1
+place NIC/Juigalpa: mestizo_nicaragua 91 caribbean_coast_mestizo 7 mayangna 1 miskitu 1
+zone: miskitu -83.8 14.2 1.4 .4 The Río Coco and the Miskitu coast
+zone: nicaraguan_creole -83.7 12.0 .5 .3 Bluefields and the Corn Islands
+zone: mayangna -85.0 13.5 1.2 .15 Bosawás and the Mayangna
+
+# ================================ COSTA RICA ================================
+default CRI: mestizo_costa_rica 94 afro_costa_rican 2 cabecar .6 bribri .4 ngabe .5 brunca .3 maleku .1 huetar .1
+place CRI/San José: mestizo_costa_rica 96 afro_costa_rican 1.5 cabecar .5 bribri .4 huetar .3 ngabe .3
+place CRI/Alajuela: mestizo_costa_rica 97 maleku .5 afro_costa_rican 1 ngabe .3
+place CRI/Liberia: mestizo_costa_rica 96 chorotega 1 afro_costa_rican 1 ngabe .5
+place CRI/Limón: mestizo_costa_rica 54 afro_costa_rican 34 bribri 4 cabecar 4 indo_caribbean 1.5 ngabe 1
+place CRI/Cartago: mestizo_costa_rica 96 cabecar 2 bribri .5 huetar .5 afro_costa_rican .5
+place CRI/Puntarenas: mestizo_costa_rica 93 afro_costa_rican 2 ngabe 2 brunca 1 cabecar .5
+place CRI/Golfito: mestizo_costa_rica 80 ngabe 11 brunca 4 bribri 1 cabecar 1 afro_costa_rican 1
+place CRI/Heredia: mestizo_costa_rica 98 afro_costa_rican 1
+zone: bribri -83.0 9.5 .5 .45 Talamanca, the Bribri
+zone: cabecar -83.5 9.6 .5 .45 Chirripó, the Cabécar
+zone: brunca -83.3 9.0 .3 .35 Boruca and Rey Curré
+zone: maleku -84.8 10.7 .3 .45 Guatuso, the Maleku
+zone: ngabe -82.9 8.5 .6 .45 Coto Brus and the Ngäbe
+
+# ================================ PANAMA ================================
+default PAN: mestizo_panama 72 afro_panamanian 10 ngabe 6 bugle 1 guna 1.5 embera 1.5 wounaan .5 naso_tjerdi .1
+place PAN/Panama City: mestizo_panama 72 afro_panamanian 13 ngabe 3 guna 3 embera 1 bugle 1 wounaan .5
+place PAN/Colón: afro_panamanian 36 mestizo_panama 54 guna 3 ngabe 3 embera 1 bugle 1
+place PAN/La Palma: embera 30 wounaan 7 afro_panamanian 16 mestizo_panama 42 guna 4
+place PAN/David: mestizo_panama 66 ngabe 28 bugle 4 afro_panamanian 1
+place PAN/Ngöbe Buglé 1: ngabe 80 bugle 12 mestizo_panama 7
+place PAN/Almirante: ngabe 38 mestizo_panama 24 afro_panamanian 20 bugle 8 naso_tjerdi 5 guna 1
+place PAN/Bocas del Toro: ngabe 24 afro_panamanian 26 mestizo_panama 32 naso_tjerdi 5 bugle 8 indo_caribbean 2
+place PAN/Emberá 1: embera 72 wounaan 10 afro_panamanian 6 mestizo_panama 12
+place PAN/Emberá 2: embera 72 wounaan 10 afro_panamanian 6 mestizo_panama 12
+place PAN/Kuna Yala 1: guna 94 mestizo_panama 4 afro_panamanian 2
+place PAN/El Porvenir: guna 88 mestizo_panama 8 afro_panamanian 3
+place PAN/Santiago: mestizo_panama 88 ngabe 8 bugle 2 afro_panamanian 2
+zone: naso_tjerdi -82.6 9.2 .35 .3 The Naso of the Teribe
+zone: embera -77.7 8.2 1.0 .35 The Darién
+zone: ngabe -81.8 8.7 .8 .35 The Ngäbe-Buglé comarca
+
+# ================================ CUBA ================================
+default CUB: cuban 66 afro_cuban 32 haitian .5
+place CUB/Havana: cuban 62 afro_cuban 36 haitian .5
+place CUB/Matanzas: cuban 62 afro_cuban 37
+place CUB/Camagüey: cuban 70 afro_cuban 29
+place CUB/Santiago de Cuba: cuban 50 afro_cuban 46 haitian 3
+place CUB/Santa Clara: cuban 80 afro_cuban 19
+place CUB/Holguín: cuban 62 afro_cuban 36 haitian 1
+place CUB/Bayamo: cuban 60 afro_cuban 38 haitian 1
+place CUB/Pinar del Rio: cuban 85 afro_cuban 14
+place CUB/Guantánamo: cuban 46 afro_cuban 46 haitian 7
+place CUB/Las Tunas: cuban 64 afro_cuban 34
+place CUB/Ciego de Ávila: cuban 74 afro_cuban 25
+place CUB/Sancti Spíritus: cuban 80 afro_cuban 19
+place CUB/Cienfuegos: cuban 70 afro_cuban 29
+
+# ================================ HISPANIOLA ================================
+default DOM: dominican_republic 84 afro_dominican 8 haitian 7
+place DOM/Santo Domingo: dominican_republic 84 afro_dominican 8 haitian 7
+place DOM/Santiago: dominican_republic 86 afro_dominican 6 haitian 7
+place DOM/La Romana: dominican_republic 70 afro_dominican 13 haitian 17
+place DOM/San Pedro de Macorís: dominican_republic 68 afro_dominican 16 haitian 15
+place DOM/Jimaní: dominican_republic 62 haitian 32 afro_dominican 5
+place DOM/Monte Plata: dominican_republic 76 afro_dominican 7 haitian 17
+place DOM/Barahona: dominican_republic 78 afro_dominican 8 haitian 13
+place DOM/Puerto Plata: dominican_republic 82 afro_dominican 9 haitian 8
+zone: haitian -71.7 19.0 1.0 .3 The Haitian border
+zone: afro_dominican -69.4 18.5 .3 .12 The cocolos of San Pedro de Macorís
+default HTI: haitian 100
+# ================================ THE ENGLISH-SPEAKING CARIBBEAN ================================
+default JAM: jamaican 97 indo_caribbean 2 haitian .2
+place JAM/Kingston: jamaican 95 indo_caribbean 3 haitian .3
+default BHS: bahamian 90 haitian 8
+default BRB: barbadian 97 indo_caribbean 1
+default TTO: afro_trinidadian_and_tobagonian 50 indo_caribbean 30
+place TTO/Port-of-Spain: afro_trinidadian_and_tobagonian 62 indo_caribbean 20
+place TTO/San Fernando: indo_caribbean 42 afro_trinidadian_and_tobagonian 38
+zone: indo_caribbean -61.35 10.3 .5 .55 Central and south Trinidad
+default GRD: grenadian 97 indo_caribbean 1
+default LCA: saint_lucian 95 indo_caribbean 2
+default VCT: vincentian 94 garifuna 2 indo_caribbean 2
+default ATG: antiguan_and_barbudan 95 indo_caribbean 1
+default KNA: kittitian_and_nevisian 97
+default DMA: dominican 93 kalinago 3
+zone: kalinago -61.28 15.47 .2 .85 The Kalinago Territory
+default PRI: puerto_rican 90 afro_puerto_rican 9
+default VIR: virgin_islander 80 puerto_rican 10
+default CYM: caymanian 55 jamaican 25 bahamian 3
+default TCA: turks_and_caicos_islander 50 haitian 30 bahamian 6
+default AIA: anguillian 92
+default MSR: montserratian 92
+default VGB: virgin_islander 82
+default ABW: aruban 82
+default CUW: afro_curacaoan 82
+default SXM: sint_maartener_and_saint_martinois 90
+default MAF: sint_maartener_and_saint_martinois 90
+default BLM: french 70 guadeloupean 20
+default BMU: black_bermudian 60
+default COL: mestizo_colombia 100

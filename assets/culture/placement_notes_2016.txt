@@ -330,3 +330,44 @@ Provo (about 85%), Logan, St. George, Idaho Falls and Mesa, zones for the
 valleys of Utah, the Snake River plain, Star Valley and the Gila valley, and,
 across the border, Cardston and Lethbridge in Alberta. Those are floors on top
 of the old Yankee defaults, which were already there.
+
+=== CENTRAL AMERICA AND THE CARIBBEAN ===
+
+`placement_central_america_caribbean_2016.txt` places the peoples of Guatemala,
+Belize, Honduras, El Salvador, Nicaragua, Costa Rica and Panama, and of Cuba,
+Haiti, the Dominican Republic, Jamaica, the Bahamas, Barbados, Trinidad and
+Tobago, the Eastern Caribbean, Puerto Rico, the Virgin Islands, the Caymans, the
+Turks and Caicos, Aruba, Curaçao and Saint Martin, in the format of the Canadian
+spec but keyed by country. Mexico and Colombia are left as they were.
+
+Seven peoples were written for it: the Cubans, the Dominicans of the Dominican
+Republic (the key `dominican` is the people of Dominica), the Caymanians, and the
+K'iche', Kaqchikel, Q'eqchi' and Mam of the Guatemalan highlands, each with a
+language of their own. The Maya of Guatemala were five peoples in one; the other
+Maya languages of the country are still folded into `maya`. The descriptions of
+the fifty-eight Central American and Caribbean peoples already in the catalogue
+were rewritten.
+
+Borders are soft where a border is not a line in the country, but the national
+peoples stop at their own: Salvadoran, Honduran and Nicaraguan mestizos do not
+blur into one another, and Haiti and the Dominican Republic keep their own people
+apart (the Haitians of the Dominican Republic are written in as a floor, the
+bateyes and the border towns, rather than a blur). The Maya, the Garifuna, the
+Miskitu and the Ngäbe do cross, because they live on both sides.
+
+Totals as written, 2016, against rough national figures, as a sanity check and
+not a target: Guatemala is 54% ladino and about 45% Maya (the census says 41%,
+surveys of self-identification more); Honduras 79% mestizo; El Salvador 87%
+mestizo; Nicaragua 77% mestizo; Costa Rica 90%; Panama 62% mestizo with 13%
+Afro-Panamanian and about 23% indigenous peoples between the Ngäbe, Emberá, Guna,
+Buglé and Wounaan (the census: 12%); Cuba two-thirds white and a third Black or
+mixed; Haiti wholly Haitian; the Dominican Republic 82% Dominican, 10% Haitian,
+8% Afro-Dominican; Trinidad 62% African and 38% South Asian by the placements,
+which leave the large mixed population out.
+
+Languages are in `placement_languages_2016.txt`, now with a `country` scope: the
+Guatemalan Maya mostly speak their own languages at home but Q'eqchi' far more so
+than Kaqchikel; Puerto Ricans speak Spanish on the island and English in the
+Virgin Islands; Jamaicans speak Patois more than English; the Saint Lucians and
+Dominicans their Kwéyòl; the Garifuna of Honduras more Garifuna than those of
+Guatemala.

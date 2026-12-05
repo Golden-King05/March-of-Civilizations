@@ -2865,3 +2865,166 @@ fn canada_speaks_french_english_and_the_languages_of_the_north_where_it_should()
         assert!((total - 1.0).abs() < 1e-3);
     }
 }
+
+/// Land provinces of the countries with these three-letter tags.
+fn provinces_of_countries(
+    hierarchy: &moc_map::Hierarchy,
+    countries: &[&str],
+) -> Vec<moc_map::ProvinceId> {
+    hierarchy
+        .provinces()
+        .iter()
+        .filter(|province| !province.is_water)
+        .filter(|province| {
+            hierarchy.state(province.state).is_some_and(|state| {
+                state
+                    .country
+                    .as_deref()
+                    .is_some_and(|tag| countries.contains(&tag))
+            })
+        })
+        .map(|province| province.id)
+        .collect()
+}
+
+const CENTRAL_AMERICA_AND_CARIBBEAN: &[&str] = &[
+    "GTM", "BLZ", "HND", "SLV", "NIC", "CRI", "PAN", "CUB", "HTI", "DOM", "JAM", "BHS", "BRB",
+    "TTO", "GRD", "LCA", "VCT", "ATG", "KNA", "DMA", "PRI", "VIR", "CYM", "TCA", "AIA", "MSR",
+    "VGB", "ABW", "CUW", "SXM", "MAF", "BLM",
+];
+
+#[test]
+fn every_central_american_and_caribbean_province_has_2016_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces = provinces_of_countries(&hierarchy, CENTRAL_AMERICA_AND_CARIBBEAN);
+    assert!(provinces.len() > 400, "{} provinces", provinces.len());
+    for id in provinces {
+        let shares = table.of(id, 2016);
+        assert!(
+            shares.iter().all(|share| share.culture != "other"),
+            "{} is still the placeholder in 2016",
+            hierarchy.province(id).unwrap().name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.01, "shares sum to {total}");
+    }
+}
+
+#[test]
+fn central_america_and_the_caribbean_read_as_their_own_countries() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    // The mean share of a people across a country's provinces.
+    let mean = |country: &str, culture: &str| -> f32 {
+        let provinces = provinces_of_countries(&hierarchy, &[country]);
+        let total: f32 = provinces
+            .iter()
+            .map(|&id| {
+                table
+                    .of(id, 2016)
+                    .iter()
+                    .find(|share| share.culture == culture)
+                    .map_or(0.0, |share| share.share)
+            })
+            .sum();
+        total / provinces.len() as f32
+    };
+    for (country, culture, at_least) in [
+        ("GTM", "ladino", 0.45),
+        ("GTM", "qeqchi", 0.08),
+        ("GTM", "kiche", 0.06),
+        ("HND", "mestizo_honduras", 0.5),
+        ("SLV", "mestizo_el_salvador", 0.75),
+        ("NIC", "mestizo_nicaragua", 0.65),
+        ("CRI", "mestizo_costa_rica", 0.75),
+        ("PAN", "mestizo_panama", 0.5),
+        ("CUB", "cuban", 0.55),
+        ("CUB", "afro_cuban", 0.25),
+        ("HTI", "haitian", 0.95),
+        ("DOM", "dominican_republic", 0.7),
+        ("JAM", "jamaican", 0.9),
+        ("TTO", "indo_caribbean", 0.3),
+    ] {
+        let found = mean(country, culture);
+        assert!(found > at_least, "{culture} in {country}: {found}");
+    }
+    // The border between Haiti and the Dominican Republic is a border: the national peoples do not
+    // blur across it, and neither do the mestizos of one isthmus country into the next.
+    assert!(mean("HTI", "dominican_republic") < 0.01);
+    assert!(mean("HND", "mestizo_el_salvador") < 0.01);
+    assert!(mean("SLV", "mestizo_honduras") < 0.01);
+    // Regional peoples do cross: the Garifuna, Miskitu and Maya live on both sides.
+    assert!(mean("HND", "miskitu") > 0.005 && mean("NIC", "miskitu") > 0.02);
+    assert!(mean("BLZ", "qeqchi") > 0.05);
+}
+
+#[test]
+fn central_american_and_caribbean_places_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Cobán", "qeqchi", 0.6),
+        ("Guatemala City", "ladino", 0.7),
+        ("Bluefields", "nicaraguan_creole", 0.05),
+        ("Belize City", "belizean_kriol", 0.3),
+        ("Havana", "cuban", 0.5),
+        ("Port-au-Prince", "haitian", 0.99),
+        ("Tegucigalpa", "mestizo_honduras", 0.8),
+        ("Managua", "mestizo_nicaragua", 0.8),
+        ("Kuna Yala 1", "guna", 0.8),
+        ("Castries", "saint_lucian", 0.8),
+        ("San Juan (Puerto Rico)", "puerto_rican", 0.6),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn central_america_and_the_caribbean_speak_what_they_should() {
+    let hierarchy = hierarchy();
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    assert_eq!(leader("Guatemala City"), "spanish");
+    assert_eq!(leader("Cobán"), "qeqchi");
+    assert_eq!(leader("Havana"), "spanish");
+    assert_eq!(leader("Port-au-Prince"), "haitian_creole");
+    assert_eq!(leader("Kuna Yala 1"), "guna");
+    assert_eq!(leader("San Juan (Puerto Rico)"), "spanish");
+    assert!(speaks("San Juan (Puerto Rico)", "english") > 0.01);
+    assert_eq!(leader("Kingston (Saint Catherine)"), "jamaican_patois");
+    assert!(speaks("Kingston (Saint Catherine)", "english") > 0.3);
+    assert_eq!(leader("Castries"), "saint_lucian_creole");
+    assert_eq!(leader("Belize City"), "belize_kriol");
+    // No written province is left unknown on the language map.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for id in provinces_of_countries(&hierarchy, CENTRAL_AMERICA_AND_CARIBBEAN) {
+        let mix = languages.of(id, 2016, &cultures, &catalogue);
+        let unknown: f32 = mix
+            .iter()
+            .filter(|share| share.culture == "other")
+            .map(|share| share.share)
+            .sum();
+        assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+    }
+}

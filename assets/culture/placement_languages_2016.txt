@@ -9,11 +9,62 @@
 #
 #   rule CULTURE @ SCOPE : language weight language weight ...
 #
-# SCOPE is `state KEY[,KEY...]` (the map's state keys), `zone LON LAT RADIUS` (degrees, about the
+# SCOPE is `state KEY[,KEY...]` (the map's state keys), `country ISO[,ISO...]` (three-letter country
+# codes, for places whose states are many and small), `zone LON LAT RADIUS` (degrees, about the
 # way the culture zones are), or `else` for everywhere else. For each province the first rule of the
 # culture whose scope holds wins, so specific rules come before `else`. A language need not be one of
 # the culture's own. Weights are relative. A culture with no rule here speaks its own languages.
 # Written to province_languages.csv, for the provinces where the culture is at least 1% of the people.
+
+# ============================== CENTRAL AMERICA AND THE CARIBBEAN ==============================
+# These come before the United States and Canada so a people found in both (Puerto Ricans, Mennonites)
+# speak what is right in each. The Maya peoples are the Guatemalan highlands' own: most still speak their
+# language at home, and the younger and the town-dwelling a good deal more Spanish.
+# --- Maya peoples
+rule kiche @ country GTM : kiche 62 spanish 38
+rule kiche @ else : spanish 70 kiche 30
+rule kaqchikel @ country GTM : kaqchikel 55 spanish 45
+rule kaqchikel @ else : spanish 75 kaqchikel 25
+rule qeqchi @ country GTM : qeqchi 84 spanish 16
+rule qeqchi @ country BLZ : qeqchi 70 english 15 spanish 15
+rule qeqchi @ else : spanish 60 qeqchi 40
+rule mam @ country GTM : mam 62 spanish 38
+rule maya @ country BLZ : maya 55 spanish 25 english 20
+rule maya @ else : spanish 65 maya 35
+rule mennonite @ country BLZ : low_german 70 english 20 spanish 10
+rule mennonite @ country GTM : low_german 60 spanish 40
+# --- The peoples of the isthmus
+rule garifuna @ country HND : garifuna 55 spanish 45
+rule garifuna @ country BLZ : garifuna 45 english 30 spanish 25
+rule garifuna @ country VCT : english 100
+rule garifuna @ else : spanish 60 garifuna 40
+rule miskitu @ country NIC : miskitu 70 spanish 30
+rule miskitu @ country HND : miskitu 85 spanish 15
+rule nahua @ country SLV : spanish 93 nahua 7
+rule ngabe @ country PAN : ngabe 78 spanish 22
+rule ngabe @ country CRI : ngabe 50 spanish 50
+rule embera @ country PAN : embera 85 spanish 15
+rule guna @ country PAN : guna 88 spanish 12
+rule nicaraguan_creole @ else : miskito_coast_creole 65 english 20 spanish 15
+rule bay_islander_creole @ else : bay_islands_creole 60 spanish 25 english 15
+rule mestizo_belize @ else : spanish 45 english 30 belize_kriol 25
+# --- The Caribbean
+rule haitian @ country DOM : haitian_creole 85 spanish 15
+rule haitian @ country CUB : haitian_creole 60 spanish 40
+rule haitian @ country BHS,TCA : haitian_creole 75 english 25
+rule jamaican @ country JAM : jamaican_patois 62 english 38
+rule jamaican @ else : english 70 jamaican_patois 30
+rule indo_caribbean @ country TTO,GRD,BRB,ATG,LCA : english 94 caribbean_hindustani 6
+rule indo_caribbean @ country JAM : english 90 jamaican_patois 10
+rule indo_caribbean @ else : english 85 spanish 15
+rule saint_lucian @ else : saint_lucian_creole 68 english 32
+rule dominican @ else : dominican_creole 62 english 38
+rule caymanian @ else : english 85 jamaican_patois 15
+rule puerto_rican @ country PRI : spanish 94 english 6
+rule puerto_rican @ country VIR : english 66 spanish 34
+rule afro_puerto_rican @ else : spanish 94 english 6
+rule afro_curacaoan @ else : papiamentu 80 dutch 12 english 8
+rule aruban @ else : papiamentu 82 dutch 10 spanish 8
 
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
