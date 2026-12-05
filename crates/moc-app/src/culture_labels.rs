@@ -783,12 +783,27 @@ mod tests {
                 && (35.0..37.5).contains(&navajo.center[1])
         );
 
-        // The Midwest is the biggest, and nothing smaller than the cutoff is named.
-        assert_eq!(blocks[0].culture, "midwesterner");
+        // The Midwest is one of the very biggest, with the Canadian Prairies, and nothing
+        // smaller than the cutoff is named.
+        let midwest = blocks
+            .iter()
+            .position(|block| block.culture == "midwesterner")
+            .expect("the Midwest is a block");
+        assert!(
+            midwest <= 2,
+            "the Midwest is among the three biggest blocks"
+        );
+        assert!(blocks[midwest].area > 150.0);
+        assert!(
+            blocks[..3]
+                .iter()
+                .any(|block| block.culture == "prairie_canadian"),
+            "so is the Prairies"
+        );
         assert!(blocks.iter().all(|block| block.area >= MIN_BLOCK_AREA));
         assert!(blocks.iter().all(|block| block.culture != "other"));
         assert!(
-            (8..=40).contains(&blocks.len()),
+            (8..=60).contains(&blocks.len()),
             "{} labelled blocks is the wrong order of magnitude",
             blocks.len()
         );
@@ -801,7 +816,7 @@ mod tests {
 
         // "Midwesterner" spreads across the Midwest rather than sitting at its
         // centre: the spine runs most of the block's width, left to right.
-        let midwest = &blocks[0];
+        let midwest = &blocks[midwest];
         let (first, last) = (midwest.spine[0], *midwest.spine.last().unwrap());
         assert!(first[0] < last[0], "read left to right");
         assert!(

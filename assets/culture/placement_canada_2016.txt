@@ -1,0 +1,255 @@
+# 2016 PEOPLES OF CANADA, as rules.  Weights are relative; the loader normalises them.
+#
+#   default STATE: culture weight ...      the people of a province with nothing more specific known
+#   place STATE/Name: culture weight ...   a named place, replacing the default: the mix as written
+#   zone: culture lon lat radius share label
+#                                          a country of its own: the culture holds `share` of a
+#                                          small province at the centre and fades out to nothing at
+#                                          about `radius` degrees. Big city provinces feel it less.
+#   generic STATE: culture share ...       a small floor for every province under 150,000 people
+#
+# Province names are the map's. A Canadian province is often a whole metro lumped together, and
+# its population says so (Toronto is the whole Golden Horseshoe, Vancouver the Fraser Valley), so
+# a place's mix describes the lumped metro.
+
+# ================================ DEFAULTS BY PROVINCE ================================
+default can_newfoundland_and_labrador: newfoundlander 93 canadian 4 quebecois 1
+default can_prince_edward_island: canadian 92 acadian 5 wabanaki 2
+default can_nova_scotia: canadian 80 cape_bretoner 6 acadian 4 black_canadian 3 wabanaki 2
+default can_new_brunswick: canadian 62 acadian 32 wabanaki 3
+default can_quebec: quebecois 87 canadian 6 acadian 1
+default can_ontario: canadian 91 franco_ontarian 2.5 ojibwe .8 metis 1
+default can_manitoba: prairie_canadian 69 ukrainian_canadian 8 mennonite 4 metis 8 cree 3 ojibwe 2
+default can_saskatchewan: prairie_canadian 68 ukrainian_canadian 9 metis 6 cree 6 mennonite 3 ojibwe 2 dene 1
+default can_alberta: prairie_canadian 78 ukrainian_canadian 4 metis 4 cree 2 mennonite 2
+default can_british_columbia: cascadian 88 canadian 6 chinese_canadian 1 punjabi_canadian 1.5 northwest_coast .4 interior_salish .5 coast_salish .5 metis 1
+default can_yukon: canadian 70 dene 16 tlingit_haida 3 quebecois 3
+default can_northwest_territories: dene 48 canadian 22 metis 12 inuit 8 quebecois 2
+default can_nunavut: inuit 87 canadian 11 quebecois 2
+
+generic can_ontario: ojibwe .012 metis .008
+generic can_manitoba: metis .05 cree .03 ojibwe .02
+generic can_saskatchewan: metis .04 cree .045
+generic can_alberta: metis .03 cree .015
+
+# ================================ ONTARIO ================================
+place can_ontario/Toronto: canadian 32 chinese_canadian 8 black_canadian 8 punjabi_canadian 5.5 italian_canadian 6 filipino_canadian 5 tamil_canadian 2.2 portuguese_canadian 3 jewish_canadian 3 arab_canadian 1.5 franco_ontarian 1 ukrainian_canadian 1 mennonite .5 metis .4 ojibwe .3
+place can_ontario/Ottawa: canadian 52 franco_ontarian 13 quebecois 6 arab_canadian 5 chinese_canadian 4 black_canadian 4 punjabi_canadian 3 italian_canadian 2 filipino_canadian 1
+place can_ontario/Oshawa: canadian 70 black_canadian 5 chinese_canadian 4 punjabi_canadian 3 tamil_canadian 1.2 italian_canadian 3 filipino_canadian 2 ukrainian_canadian 1 franco_ontarian 1 ojibwe 1
+place can_ontario/Kitchener: canadian 62 mennonite 8 italian_canadian 5 portuguese_canadian 4 punjabi_canadian 3 chinese_canadian 3 black_canadian 2 arab_canadian 2 mohawk 1 cayuga .5 onondaga .15 oneida .15
+place can_ontario/London: canadian 72 arab_canadian 4 black_canadian 3 chinese_canadian 3 punjabi_canadian 3 italian_canadian 2 mennonite 2 ojibwe 1
+place can_ontario/Kingston: canadian 85 franco_ontarian 3 chinese_canadian 2 arab_canadian 2 quebecois 2 black_canadian 1 mohawk 1
+place can_ontario/Peterborough: canadian 90 ojibwe 2 franco_ontarian 1 black_canadian 1 chinese_canadian 1
+place can_ontario/Orangeville: canadian 56 punjabi_canadian 10 black_canadian 6 italian_canadian 5 filipino_canadian 4 chinese_canadian 3 portuguese_canadian 3 tamil_canadian 1 mennonite 2
+place can_ontario/Ontario 133: canadian 56 arab_canadian 10 italian_canadian 8 franco_ontarian 8 black_canadian 5 chinese_canadian 2 punjabi_canadian 2 ojibwe 1
+place can_ontario/Sarnia: canadian 84 arab_canadian 2 black_canadian 2 ojibwe 2 italian_canadian 1 franco_ontarian 1
+place can_ontario/Wiarton: canadian 90 mennonite 2 ojibwe 3
+place can_ontario/Sudbury: canadian 50 franco_ontarian 28 ojibwe 4 italian_canadian 3 ukrainian_canadian 1 black_canadian 1
+place can_ontario/Parry Sound: canadian 86 ojibwe 4 franco_ontarian 3
+place can_ontario/Thunder Bay: canadian 62 ojibwe 12 italian_canadian 6 metis 5 ukrainian_canadian 3 franco_ontarian 3 cree 1
+place can_ontario/Cornwall: canadian 58 franco_ontarian 28 mohawk 6 quebecois 4
+place can_ontario/North Bay: canadian 62 franco_ontarian 22 ojibwe 5
+place can_ontario/Timmins: canadian 42 franco_ontarian 38 cree 5 ojibwe 5 italian_canadian 2
+place can_ontario/Little Current: canadian 56 ojibwe 24 odawa 6 potawatomi 4 franco_ontarian 4 metis 2
+place can_ontario/Kenora: canadian 58 ojibwe 20 metis 5 ukrainian_canadian 2 cree 1
+place can_ontario/Sioux Lookout: ojibwe 42 canadian 38 cree 12 metis 2
+place can_ontario/Red Lake: canadian 50 ojibwe 30 metis 5 cree 3
+place can_ontario/Hearst: franco_ontarian 85 canadian 8 cree 3 ojibwe 2
+place can_ontario/Kapuskasing: franco_ontarian 72 canadian 15 cree 5
+place can_ontario/Cochrane: franco_ontarian 50 canadian 28 cree 12
+place can_ontario/Chapleau: canadian 40 franco_ontarian 34 cree 14 ojibwe 8
+place can_ontario/Wawa: canadian 60 ojibwe 20 franco_ontarian 14
+place can_ontario/New Liskeard: canadian 60 franco_ontarian 28 ojibwe 3
+place can_ontario/Deer Lake: ojibwe 66 cree 20 canadian 10
+place can_ontario/Moosonee: cree 70 canadian 20 franco_ontarian 6
+zone: cree -83.0 52.8 2.2 .72 Mushkegowuk, the James Bay lowlands
+zone: ojibwe -91.0 51.5 3.2 .34 Northwestern Ontario, Treaties 3, 5 and 9
+zone: franco_ontarian -81.6 49.0 2.0 .40 Northeastern Ontario, Hearst to Timmins
+zone: franco_ontarian -75.0 45.4 1.0 .32 Prescott-Russell
+zone: franco_ontarian -82.7 42.3 .4 .14 Windsor-Essex, the Detroit River
+zone: franco_ontarian -79.9 44.8 .3 .20 Penetanguishene
+zone: mennonite -80.5 43.55 .6 .12 Waterloo Region
+zone: mennonite -81.0 42.8 .4 .06 Aylmer and Elgin County
+zone: mohawk -80.1 43.0 .3 .30 Six Nations of the Grand River
+zone: cayuga -80.1 43.0 .3 .20 Six Nations of the Grand River
+zone: onondaga -80.1 43.0 .3 .05 Six Nations of the Grand River
+zone: oneida -80.1 43.0 .3 .05 Six Nations of the Grand River
+zone: oneida -81.4 42.8 .25 .25 Oneida of the Thames
+zone: mohawk -77.2 44.2 .25 .35 Tyendinaga
+zone: ojibwe -81.4 45.8 .5 .25 Manitoulin and the North Channel, with Odawa and Potawatomi
+
+# ================================ QUEBEC ================================
+place can_quebec/Montréal: quebecois 52 canadian 11 black_canadian 7 arab_canadian 6 italian_canadian 5 chinese_canadian 4 jewish_canadian 4 portuguese_canadian 2 punjabi_canadian 2 mohawk .25 filipino_canadian 1 acadian .5
+place can_quebec/Québec: quebecois 93 black_canadian 1 arab_canadian 1 canadian 2 innu .5
+place can_quebec/Sherbrooke: quebecois 86 canadian 6 arab_canadian 2 black_canadian 1
+place can_quebec/Québec 201: quebecois 78 canadian 12 arab_canadian 3 black_canadian 1
+place can_quebec/Pembroke: quebecois 55 canadian 28 franco_ontarian 12 ojibwe 3
+place can_quebec/Gaspé: quebecois 72 canadian 10 acadian 10 wabanaki 6
+place can_quebec/Val d'Or: quebecois 82 ojibwe 10 cree 3 canadian 3
+place can_quebec/Amos: quebecois 88 ojibwe 6 cree 2
+place can_quebec/Rouyn-Noranda: quebecois 90 ojibwe 3 canadian 4
+place can_quebec/La Sarre: quebecois 94 ojibwe 2
+place can_quebec/Sept-Îles: quebecois 80 innu 14 canadian 3
+place can_quebec/Baie-Comeau: quebecois 88 innu 6 canadian 3
+place can_quebec/Mingan: innu 70 quebecois 25
+place can_quebec/Matagami: quebecois 55 cree 40
+place can_quebec/Eastmain: cree 90 quebecois 6
+place can_quebec/Chicoutimi: quebecois 94 innu 2 canadian 1
+zone: inuit -70.0 58.2 3.0 .88 Nunavik, Ungava Bay
+zone: inuit -76.5 60.5 3.0 .88 Nunavik, Hudson Bay
+zone: cree -77.0 52.5 2.6 .72 Eeyou Istchee, the James Bay Cree
+zone: innu -65.0 50.6 2.5 .18 The Côte-Nord, Nitassinan
+zone: innu -68.7 49.0 .5 .20 Pessamit
+zone: innu -72.2 48.6 .4 .18 Mashteuiatsh
+zone: innu -61.0 54.0 1.8 .25 Labrador's Innu, Sheshatshiu and Natuashish
+zone: mohawk -73.7 45.4 .3 .45 Kahnawake
+zone: mohawk -74.6 45.0 .3 .50 Akwesasne
+zone: mohawk -74.1 45.5 .2 .18 Kanesatake
+zone: wabanaki -66.7 48.0 .5 .35 Listuguj and Gesgapegiag, the Mi'kmaq of the Gaspé
+zone: acadian -65.8 48.1 .8 .22 The Baie des Chaleurs
+
+# ================================ ATLANTIC ================================
+place can_nova_scotia/Halifax: canadian 70 cape_bretoner 4 black_canadian 5 arab_canadian 3 chinese_canadian 3 acadian 2 wabanaki 2 filipino_canadian 1 jewish_canadian 1
+place can_nova_scotia/Yarmouth: canadian 66 acadian 30
+place can_nova_scotia/New Glasgow: canadian 88 black_canadian 3 wabanaki 3 cape_bretoner 3
+place can_nova_scotia/Sydney: cape_bretoner 62 canadian 20 wabanaki 6 acadian 4 black_canadian 3 arab_canadian 2
+place can_nova_scotia/Antigonish: cape_bretoner 40 canadian 45 acadian 5 wabanaki 3
+place can_nova_scotia/Baddeck: cape_bretoner 82 canadian 8 acadian 5
+place can_nova_scotia/Amherst: canadian 85 acadian 6
+zone: cape_bretoner -60.6 46.0 1.4 .72 Cape Breton Island
+zone: acadian -66.0 44.0 .6 .45 Clare
+zone: acadian -61.0 46.6 .4 .55 Chéticamp
+zone: acadian -60.9 45.5 .3 .70 Isle Madame
+zone: acadian -65.8 43.7 .4 .50 Pubnico
+zone: black_canadian -63.4 44.7 .3 .50 Preston and Cherry Brook
+zone: black_canadian -65.3 43.8 .3 .25 Birchtown and Shelburne
+zone: wabanaki -60.6 46.2 .35 .55 Eskasoni and Membertou
+place can_new_brunswick/Saint John: canadian 90 acadian 3 black_canadian 1 chinese_canadian 1 wabanaki 1 arab_canadian 1
+place can_new_brunswick/Moncton: canadian 52 acadian 38 arab_canadian 3 black_canadian 2 chinese_canadian 1
+place can_new_brunswick/Edmundston: acadian 90 canadian 5 quebecois 3
+place can_new_brunswick/Bathurst: acadian 62 canadian 30 wabanaki 3
+place can_new_brunswick/New Brunswick 12: canadian 85 acadian 6 wabanaki 3 black_canadian 1
+place can_new_brunswick/New Brunswick 9: acadian 78 canadian 17 wabanaki 3
+zone: acadian -64.9 47.1 1.5 .72 The Acadian Peninsula and the Kent coast
+zone: acadian -68.4 47.4 .8 .88 Madawaska
+zone: wabanaki -65.4 46.6 .3 .50 Elsipogtog
+zone: wabanaki -65.3 47.2 .3 .30 Esgenoôpetitj
+zone: wabanaki -67.3 46.8 .4 .20 The Wolastoq, Maliseet
+place can_prince_edward_island/Charlottetown: canadian 85 acadian 6 wabanaki 2 chinese_canadian 1 arab_canadian 1
+zone: acadian -64.0 46.6 .4 .30 Evangeline and Tignish
+zone: wabanaki -63.9 46.8 .2 .50 Lennox Island
+place can_newfoundland_and_labrador/St. John's: newfoundlander 88 canadian 6 chinese_canadian 1 arab_canadian 1
+place can_newfoundland_and_labrador/Corner Brook: newfoundlander 82 canadian 6 acadian 4 wabanaki 3
+place can_newfoundland_and_labrador/Labrador City: canadian 52 newfoundlander 18 quebecois 12 innu 4
+place can_newfoundland_and_labrador/Happy Valley - Goose Bay: newfoundlander 36 canadian 22 innu 10 inuit 8
+place can_newfoundland_and_labrador/Stephenville: newfoundlander 72 acadian 12 wabanaki 5
+zone: acadian -58.7 48.5 .5 .45 The Port au Port peninsula
+zone: wabanaki -55.45 47.9 .3 .80 Miawpukek
+zone: inuit -61.5 56.0 1.6 .75 Nunatsiavut
+zone: inuit -57.0 52.5 1.2 .32 Southern Labrador
+
+# ================================ THE PRAIRIES ================================
+place can_alberta/Calgary: prairie_canadian 56 chinese_canadian 7 punjabi_canadian 5 filipino_canadian 6 canadian 7 ukrainian_canadian 3 black_canadian 3 arab_canadian 3 mormon 1.5 metis 1.5 blackfeet 1 italian_canadian 1 cree 1
+place can_alberta/Edmonton: prairie_canadian 52 ukrainian_canadian 10 filipino_canadian 6 punjabi_canadian 3.5 chinese_canadian 4 canadian 4 metis 4 arab_canadian 4 cree 3 black_canadian 3 italian_canadian 1
+place can_alberta/Red Deer: prairie_canadian 82 ukrainian_canadian 4 metis 2 mennonite 2
+place can_alberta/Lethbridge: prairie_canadian 66 mormon 10 blackfeet 6 mennonite 4 punjabi_canadian 3 chinese_canadian 2
+place can_alberta/Brooks: prairie_canadian 52 filipino_canadian 18 black_canadian 8 punjabi_canadian 3
+place can_alberta/Grand Prairie: prairie_canadian 70 metis 5 cree 5 mennonite 3 dene 2
+zone: ukrainian_canadian -112.0 53.6 1.8 .25 The Ukrainian bloc east of Edmonton
+zone: mormon -113.2 49.4 .8 .35 Cardston and Raymond
+zone: blackfeet -112.9 50.8 .4 .35 Siksika
+zone: blackfeet -113.3 49.5 .4 .40 Kainai, the Blood Reserve
+zone: blackfeet -113.9 49.55 .3 .35 Piikani
+zone: cree -113.7 52.8 .5 .35 Maskwacis
+zone: cree -114.5 56.5 2.5 .22 Northern Alberta Cree
+zone: dene -111.2 58.7 1.2 .35 Fort Chipewyan and Fort McKay
+zone: dene -117.6 58.5 1.0 .32 The Dene Tha'
+zone: metis -112.5 54.7 1.2 .12 The Métis Settlements
+zone: mennonite -117.0 58.2 .9 .35 La Crete
+zone: quebecois -110.8 54.0 .5 .08 St. Paul and Bonnyville
+place can_manitoba/Winnipeg: prairie_canadian 46 filipino_canadian 12 ukrainian_canadian 8 metis 8 punjabi_canadian 4 cree 3 ojibwe 3 mennonite 3 black_canadian 3 quebecois 3 chinese_canadian 2 canadian 2 icelandic_canadian 1 jewish_canadian 1 italian_canadian 1
+place can_manitoba/Selkirk: prairie_canadian 62 metis 14 ukrainian_canadian 8 icelandic_canadian 3 ojibwe 3 cree 2
+place can_manitoba/Brandon: prairie_canadian 70 filipino_canadian 5 ukrainian_canadian 6 metis 4 ojibwe 3 dakota 2 mennonite 2
+place can_manitoba/Gimli: prairie_canadian 45 icelandic_canadian 24 ukrainian_canadian 10 metis 8 ojibwe 5
+place can_manitoba/Dauphin: prairie_canadian 40 ukrainian_canadian 32 metis 8 ojibwe 5 cree 4
+place can_manitoba/Thompson: prairie_canadian 38 cree 20 metis 14 canadian 8 dene 4 ojibwe 3
+place can_manitoba/The Pas: cree 35 prairie_canadian 30 metis 22
+place can_manitoba/Norway House: cree 88 metis 4 prairie_canadian 5
+place can_manitoba/Flin Flon: prairie_canadian 55 cree 15 metis 14 ukrainian_canadian 4
+place can_manitoba/Berens River: ojibwe 45 cree 25 metis 5
+zone: mennonite -96.7 49.5 .5 .30 Steinbach
+zone: mennonite -98.0 49.2 .5 .40 Winkler and Morden
+zone: cree -98.0 55.5 2.5 .45 Northern Manitoba Cree
+zone: dene -101.5 58.0 1.5 .40 Tadoule Lake and Lac Brochet
+zone: ojibwe -98.5 51.0 1.4 .16 The Interlake and Lake Manitoba
+zone: ojibwe -97.0 52.4 1.5 .32 The east shore of Lake Winnipeg
+zone: ukrainian_canadian -98.0 51.0 1.5 .12 The Interlake
+zone: icelandic_canadian -97.0 50.7 .5 .12 New Iceland
+zone: quebecois -97.1 49.85 .15 .05 Saint-Boniface
+place can_saskatchewan/Saskatoon: prairie_canadian 58 ukrainian_canadian 7 metis 7 cree 5 canadian 5 filipino_canadian 5 chinese_canadian 3 punjabi_canadian 2 mennonite 2 arab_canadian 2 black_canadian 2
+place can_saskatchewan/Regina: prairie_canadian 58 filipino_canadian 6 metis 6 cree 5 ukrainian_canadian 4 canadian 4 punjabi_canadian 3 chinese_canadian 3 ojibwe 3 black_canadian 2
+place can_saskatchewan/Prince Albert: prairie_canadian 42 cree 22 metis 15 ukrainian_canadian 5 dene 2
+place can_saskatchewan/North Battleford: prairie_canadian 56 cree 20 metis 10 ukrainian_canadian 6
+place can_saskatchewan/Meadow Lake: prairie_canadian 52 cree 20 metis 10 dene 6
+place can_saskatchewan/Yorkton: prairie_canadian 60 ukrainian_canadian 18 ojibwe 6 cree 5 metis 3
+place can_saskatchewan/Swift Current: prairie_canadian 78 mennonite 6 ukrainian_canadian 3
+place can_saskatchewan/Moose Jaw: prairie_canadian 80 metis 3 cree 3 ukrainian_canadian 3
+zone: cree -106.0 55.2 2.5 .28 Northern Saskatchewan
+zone: cree -107.5 53.3 1.6 .25 The Plains and Woodland Cree
+zone: dene -107.0 58.5 2.2 .35 The Athabasca Dene
+zone: metis -107.9 55.4 1.0 .40 Île-à-la-Crosse and Green Lake
+zone: metis -106.1 52.7 .5 .15 Batoche
+zone: ukrainian_canadian -103.0 52.5 2.2 .22 East-central Saskatchewan
+zone: mennonite -106.4 52.2 .5 .20 Hague and Osler
+zone: ojibwe -103.0 50.6 .6 .20 The Qu'Appelle Valley Saulteaux
+zone: quebecois -106.6 49.9 .3 .20 Gravelbourg
+
+# ================================ BRITISH COLUMBIA ================================
+place can_british_columbia/Vancouver: cascadian 44 chinese_canadian 17 punjabi_canadian 10 filipino_canadian 5 canadian 5 italian_canadian 1.5 black_canadian 1.5 coast_salish .8 arab_canadian 1 portuguese_canadian 1 tamil_canadian .5 northwest_coast .5 mennonite .5
+place can_british_columbia/Victoria: cascadian 78 canadian 6 chinese_canadian 4 coast_salish 4 punjabi_canadian 2
+place can_british_columbia/Chilliwack: cascadian 58 punjabi_canadian 10 mennonite 8 coast_salish 6 canadian 4 chinese_canadian 3 filipino_canadian 2 ukrainian_canadian 1
+place can_british_columbia/Kelowna: cascadian 76 canadian 8 interior_salish 4 punjabi_canadian 4 chinese_canadian 2 mennonite 2
+place can_british_columbia/Campbell River: cascadian 70 northwest_coast 8 coast_salish 6 canadian 6
+place can_british_columbia/Courtenay: cascadian 72 coast_salish 6 northwest_coast 4 canadian 6
+place can_british_columbia/Kamloops: cascadian 66 interior_salish 12 canadian 8 punjabi_canadian 4 filipino_canadian 3
+place can_british_columbia/Prince George: cascadian 64 canadian 10 dene 10 metis 3 punjabi_canadian 3 filipino_canadian 2
+place can_british_columbia/Fort St. John: cascadian 56 canadian 14 dene 8 cree 6 mennonite 4 metis 4
+place can_british_columbia/Lillooet: cascadian 55 interior_salish 32 canadian 6
+place can_british_columbia/Powell River: cascadian 66 coast_salish 20 canadian 6
+zone: northwest_coast -132.0 53.2 1.0 .45 Haida Gwaii
+zone: northwest_coast -129.0 54.8 2.0 .30 The Skeena and Nass, Tsimshian, Nisga'a and Gitxsan
+zone: northwest_coast -128.1 52.2 1.0 .55 The Central Coast, Heiltsuk and Nuxalk
+zone: northwest_coast -127.3 50.7 1.2 .40 Kwakwaka'wakw, Port Hardy and Alert Bay
+zone: northwest_coast -126.0 49.4 1.0 .30 The Nuu-chah-nulth of the west coast of Vancouver Island
+zone: coast_salish -121.9 49.2 .8 .08 The Stó:lō, Fraser Valley
+zone: coast_salish -123.7 48.8 .8 .12 The Cowichan, south-east Vancouver Island
+zone: coast_salish -123.7 49.6 .5 .20 The Sechelt and Tla'amin, Sunshine Coast
+zone: coast_salish -123.15 49.7 .4 .12 Squamish
+zone: interior_salish -120.8 51.2 1.6 .18 The Secwepemc, Kamloops to Williams Lake
+zone: interior_salish -121.4 50.2 .8 .18 The Nlaka'pamux, the Thompson
+zone: interior_salish -119.4 49.9 1.0 .08 The Syilx, the Okanagan
+zone: dene -124.0 54.0 2.2 .14 The Carrier and Sekani
+zone: dene -130.5 58.5 2.0 .20 The Tahltan and Kaska
+zone: dene -121.0 56.5 2.0 .06 Treaty 8, the Dene-zaa
+zone: punjabi_canadian -122.6 49.1 .6 .22 Surrey and Abbotsford
+zone: mennonite -122.3 49.05 .4 .10 Abbotsford
+
+# ================================ THE NORTH ================================
+place can_yukon/Whitehorse: canadian 66 dene 12 filipino_canadian 5 quebecois 4 tlingit_haida 3
+place can_yukon/Dawson City: canadian 66 dene 20 quebecois 3
+place can_northwest_territories/Yellowknife: canadian 60 dene 14 metis 6 quebecois 4 filipino_canadian 4 inuit 2
+place can_northwest_territories/Hay River: canadian 48 dene 20 metis 12 quebecois 3
+place can_northwest_territories/Inuvik: canadian 30 inuit 28 dene 22 metis 8
+zone: inuit -132.0 69.5 2.0 .85 The Inuvialuit
+zone: inuit -117.7 70.7 1.5 .85 Ulukhaktok and the western Arctic coast
+zone: dene -135.3 67.3 1.2 .90 The Gwich'in
+zone: dene -125.0 65.5 3.0 .80 The Sahtu Dene and Métis
+zone: dene -116.5 63.2 1.6 .85 The Tłı̨chǫ
+zone: dene -121.4 61.9 1.0 .65 The Dehcho
+zone: dene -113.7 61.2 .5 .75 Fort Resolution
+zone: dene -110.7 62.4 .5 .90 Łutselk'e
+zone: dene -111.9 60.0 .5 .25 Fort Smith
+zone: tlingit_haida -134.9 60.2 .6 .20 Carcross and Teslin
+place can_nunavut/Iqaluit: inuit 58 canadian 30 quebecois 5 filipino_canadian 3 black_canadian 2
+place can_nunavut/Rankin Inlet: inuit 82 canadian 13 quebecois 2
+place can_nunavut/Alert: canadian 100

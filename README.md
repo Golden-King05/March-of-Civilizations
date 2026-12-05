@@ -794,7 +794,7 @@ to three **primary** languages (what it speaks among itself) and any number of
 finished learning). Three is a real ceiling: a people with four everyday
 languages is a people the model should be splitting in two.
 
-All North American so far, bar one from Vietnam. The first twelve are 1836's; the 2016
+All North American so far, bar one from Vietnam, and Canada's are listed after the American ones. The first twelve are 1836's; the 2016
 American cultures follow the table.
 
 
@@ -821,6 +821,13 @@ American cultures follow the table.
 | **Californian, Cascadian, Texan** | *2016.* The regional peoples the catalogue defined for a later era, now placed: the native-born Californian of the coast and valleys, the Cascadian of western Oregon and Washington, the Texan of the whole state outside the border and the newcomers' cities. Each is a part of a bigger people that has taken a name — West Coaster, West Coaster, Southerner — and takes its share out of that parent where it lives, so the parent drops to a runner-up on the coasts and in Texas instead of staying a wall. |
 | **Gullah Geechee, Louisiana Creole, Paiute** | *2016.* Gullah Geechee of the Sea Islands, Louisiana Creoles of New Orleans and Cane River, and the Paiute of the Great Basin. |
 | **Rục** | *2016.* A small Vietic people of the limestone forests of Minh Hóa district in Quảng Bình, near the Lao border, counted with the other Chứt: cave and rock-shelter hunter-gatherers until they were resettled in villages in the second half of the twentieth century, a few hundred people now. The first culture written for Vietnam. They are placed at their real size (about 700 in 1.1 million) inside Quảng Bình's single province, so they are a speck on the map until Minh Hóa is split out of it; the rest of Vietnam is still Unwritten. 2016 only. |
+| **Cree, Innu, Inuit, Dene, Métis** | *2016, Canada.* Canada's northern peoples: the Cree from the Rockies to Labrador and the James Bay Cree of Quebec, the Innu of the Côte-Nord and Labrador, the Inuit of Inuit Nunangat (Nunavut, Nunavik, Nunatsiavut, the Inuvialuit), the Dene of the Mackenzie, Athabasca and Yukon, and the Métis Nation of the Red River and the plains. |
+| **Northwest Coast First Nations, Coast Salish, Interior Salish** | *2016, Canada.* The peoples of British Columbia: Haida, Tsimshian, Nisga'a, Gitxsan, Heiltsuk, Kwakwaka'wakw and Nuu-chah-nulth on the coast, the Musqueam, Squamish, Stó:lō and Cowichan of the south, and the Secwepemc, Nlaka'pamux, St'át'imc and Syilx of the interior. |
+| **Newfoundlander, Prairie Canadian, Franco-Ontarian, Cape Breton Gael, Icelandic Canadian** | *2016, Canada.* The regional peoples inside English and French Canada: the outports, the grain and oil provinces, French Ontario, Cape Breton's Highland Gaels and New Iceland at Gimli. Québécois, Acadian and Canadian are older and already defined; Cascadian now stretches into British Columbia. |
+| **Ukrainian, Chinese, Punjabi, Filipino, Italian, Portuguese, Tamil, Jewish, Arab and Black Canadian** | *2016, Canada.* The immigrant communities with places of their own: the prairie Ukrainian bloc, Richmond and Markham, Surrey and Brampton, Winnipeg's Filipinos, Woodbridge and Saint-Léonard, Little Portugal, Scarborough, Côte-Saint-Luc, Windsor and Montréal's Lebanese and Maghrebis, and the Black Nova Scotians and the Caribbean, Haitian and African communities of Toronto and Montréal. |
+| **Mennonite, Mormon** | *2016, both countries.* The Anabaptists of Manitoba, Waterloo Region, Lancaster and Goshen, with the Hutterites; and the Latter-day Saints of Utah, eastern Idaho, Mesa, Star Valley and Cardston, Alberta. Mormon replaces the Yankee that stood in for it in the Mountain West. |
+| **Greek, Ukrainian, Iranian, Assyrian and Chaldean, West Indian, West African, Somali and Cambodian American** | *2016, United States.* More immigrant communities with places of their own: Tarpon Springs and Astoria, Ukrainian Village, Tehrangeles, Detroit's Chaldeans and San Diego's El Cajon, Flatbush and Miami-Dade, the Bronx and Houston's Alief, Cedar-Riverside and Columbus, and Long Beach and Lowell. |
+| **Hopi, Dakota, California Indian** | *2016, United States.* The Hopi mesas of Arizona, the Dakota of Minnesota, Lake Traverse, Spirit Lake and Santee, and the dozens of California's nations from the Hoopa and Yurok on the Klamath to the Cahuilla and Kumeyaay. |
 
 **Californian and Cascadian** are written too — a Mexican-and-Spanish-speaking
 rancho society on the Pacific coast, and a fur-trade culture forming ahead of
@@ -840,9 +847,9 @@ Every province not written is the placeholder, which is named **Unwritten** so i
 cannot be mistaken for a people while the authoring catches up. The sidebar dims
 it and says so. For now only the provinces of North American states carry
 shares: 1836's were copied down from the state-level table they were first
-written in, and 2016's are authored for the United States only, with blended borders, mixed big cities, the Black Belt, and about five hundred researched enclaves of peoples living well outside their home range (Italian American mill towns and Sicilian ports, Texas Germans, Okies, the Hillbilly Highway, Delta Chinese, Golden Triangle Cajuns, Californians in the mountains and so on; see `placement_notes_2016.txt` and `placement_enclaves_2016.txt`) (Canada, Mexico
-and the rest read as Unwritten in 2016). Californian and Cascadian are still
-unplaced in 2016 — West Coaster is the culture that does that job there. The map
+written in, and 2016's are authored for the United States and Canada, with blended borders, mixed big cities, the Black Belt, and about five hundred researched enclaves of peoples living well outside their home range (Italian American mill towns and Sicilian ports, Texas Germans, Okies, the Hillbilly Highway, Delta Chinese, Golden Triangle Cajuns, Californians in the mountains and so on; see `placement_notes_2016.txt` and `placement_enclaves_2016.txt`) (Canada is written too, from `placement_canada_2016.txt`: Québécois and Acadians, Franco-Ontarians, Newfoundlanders, the Prairies' own people, a dozen First Nations, Métis and Inuit, and the cities' Chinese, Punjabi, Black, Italian, Filipino and Tamil communities. Mexico
+and the rest read as Unwritten in 2016.) Californian, Cascadian and Texan are placed in 2016 as the regional peoples of the
+Pacific coast and Texas (Cascadian reaching into British Columbia), and not in 1836. The map
 editor's Provinces tab is where a province gets its own, with a switch between the
 two years.
 

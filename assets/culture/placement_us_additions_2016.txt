@@ -1,0 +1,94 @@
+# ======================= US PEOPLES THE FIRST PASS MISSED =======================
+# kind: "state/Place: CULTURE share ..."  or  "zone: CULTURE lon lat radius share label"
+# CULTURE is the key from assets/culture/cultures.csv.  A named place is exact; a zone fades out
+# with distance and counts for less in a big metro province than in a small rural one.
+
+# ---------- Mormon: the Wasatch Front, Cache Valley, the Snake River plain, the Gila valley, Mesa
+utah/Salt Lake City: mormon .50
+utah/Provo: mormon .85
+utah/Logan: mormon .75
+utah/St. George: mormon .65
+utah/Cedar City: mormon .72
+utah/Richfield: mormon .82
+utah/Price: mormon .55
+utah/Vernal: mormon .60
+utah/Moab: mormon .32
+utah/Monticello: mormon .30
+zone: mormon -111.9 39.5 1.9 .74 Utah's valleys
+zone: mormon -111.5 37.9 1.1 .55 Central and southern Utah
+zone: mormon -113.2 37.6 1.2 .66 Dixie, southern Utah
+idaho/Idaho Falls: mormon .58
+idaho/Montpelier: mormon .80
+idaho/Burley: mormon .36
+idaho/Twin Falls: mormon .30
+idaho/Boise: mormon .12
+idaho/Caldwell: mormon .10
+zone: mormon -111.7 43.3 1.9 .68 Upper Snake River, Rexburg
+zone: mormon -111.0 42.6 .8 .60 Star Valley
+arizona/Mesa: mormon .22
+arizona/Safford: mormon .38
+arizona/Phoenix: mormon .05
+arizona/Winslow: mormon .12
+zone: mormon -110.0 34.5 .9 .30 Snowflake, Show Low and the White Mountains
+zone: mormon -109.9 32.8 .6 .35 Gila Valley
+nevada/Las Vegas: mormon .10
+zone: mormon -114.1 36.8 .6 .42 Mesquite and the Virgin River
+
+# ---------- Mennonite: the Plain communities beyond Lancaster
+zone: mennonite -86.0 41.7 .6 .16 Goshen and Elkhart County, Indiana
+zone: mennonite -81.8 40.6 .5 .12 Holmes County, Ohio
+zone: mennonite -97.2 38.1 .7 .10 Newton and Hillsboro, Kansas
+zone: mennonite -76.3 40.1 .4 .07 Lancaster County
+zone: mennonite -97.4 40.2 .6 .06 Henderson, Nebraska
+zone: mennonite -99.0 36.0 .8 .04 Oklahoma's Cheyenne country
+
+# ---------- Greek, Ukrainian and Iranian America
+florida/Tampa: greek_american .035
+new_york/Brooklyn & Queens: greek_american .05 ukrainian_american .025 west_indian_american .14 west_african_american .03
+new_york/Manhattan: greek_american .02 ukrainian_american .02 west_indian_american .08 west_african_american .03 iranian_american .012
+new_york/Staten Island: west_african_american .035 greek_american .015
+new_york/Yonkers: west_indian_american .06 iranian_american .01
+illinois/Chicago: greek_american .03 ukrainian_american .035 assyrian_american .015 west_african_american .012 somali_american .004
+pennsylvania/Philadelphia: ukrainian_american .02 greek_american .008 west_indian_american .02 west_african_american .012 cambodian_american .004
+ohio/Cleveland: ukrainian_american .035 greek_american .015
+ohio/Columbus: somali_american .035 west_african_american .02
+massachusetts/Boston: greek_american .03 west_indian_american .04 west_african_american .015 cambodian_american .01 ukrainian_american .01
+michigan/Detroit: assyrian_american .008
+california/Los Angeles: iranian_american .02 cambodian_american .006 assyrian_american .004 ukrainian_american .004 greek_american .004
+california/San Diego: assyrian_american .035 iranian_american .015 somali_american .01
+california/San Francisco: iranian_american .02 greek_american .008
+california/San Jose: iranian_american .018 cambodian_american .008
+california/Sacramento: ukrainian_american .03 cambodian_american .012 assyrian_american .006
+zone: cambodian_american -121.3 37.95 .35 .05 Stockton
+california/Fresno: cambodian_american .03
+california/Modesto: assyrian_american .035
+maryland/Washington; D.C.: west_african_american .04 iranian_american .015 west_indian_american .02 ukrainian_american .006
+new_jersey/Trenton: west_indian_american .04 greek_american .02 ukrainian_american .015
+connecticut/Bridgeport: west_indian_american .04 greek_american .02 ukrainian_american .012
+georgia/Atlanta: west_indian_american .02 west_african_american .025 somali_american .004
+texas/Houston: west_african_american .028 west_indian_american .01 iranian_american .012
+texas/Dallas: west_african_american .018 iranian_american .015
+florida/Miami: west_indian_american .10 greek_american .01
+florida/Orlando: west_indian_american .035
+rhode_island/Providence: west_african_american .035 cambodian_american .025
+minnesota/Minneapolis: somali_american .035 west_african_american .02 dakota .01
+washington/Seattle: somali_american .012 cambodian_american .015
+tennessee/Nashville: somali_american .015
+maine/Portland: somali_american .03
+zone: cambodian_american -71.3 42.65 .25 .12 Lowell
+
+# ---------- Hopi, Dakota and the California Indians
+zone: hopi -110.6 35.8 .5 .32 The Hopi mesas
+zone: dakota -94.9 44.6 .5 .10 Lower Sioux and Upper Sioux
+zone: dakota -93.5 44.8 .25 .02 Shakopee and Prairie Island
+zone: dakota -97.0 45.6 .6 .32 Sisseton-Wahpeton, Lake Traverse
+zone: dakota -98.9 48.0 .45 .20 Spirit Lake
+zone: dakota -97.8 42.8 .4 .12 Santee Sioux
+zone: california_indian -123.7 41.2 .5 .45 Hoopa and the Yurok on the Klamath
+zone: california_indian -123.2 41.7 .4 .22 Karuk
+zone: california_indian -123.3 39.8 .4 .30 Round Valley
+zone: california_indian -122.8 39.0 .5 .10 Pomo, Lake County
+zone: california_indian -120.5 38.0 .4 .07 Miwok
+zone: california_indian -118.8 36.1 .3 .08 Tule River
+zone: california_indian -116.4 33.7 .5 .05 Agua Caliente and the Cahuilla
+zone: california_indian -116.8 32.8 .5 .07 Kumeyaay

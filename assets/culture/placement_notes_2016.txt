@@ -252,3 +252,65 @@ POPULATIONS ARE STALE
   provinces carry population figures that no longer match what was redrawn
   (the New York City province holds the whole metro; "Brooklyn & Queens" has
   none), so what these rows describe is who lives in a place, not how many.
+
+
+=== CANADA ===
+
+Added after the US pass. The 2016 rows now cover every province of every `can_*`
+state (2,331 of them), from the rules in `placement_canada_2016.txt`, which is
+the data of record and uses a small format of its own (defaults, named places,
+zones, small floors) explained at its head. Seeded by a throwaway script, to be
+hand-edited from here.
+
+The shape of it:
+
+  - English Canada splits the way the US did: `canadian` for Ontario, the
+    Maritimes and the North; `cascadian` (now stretching across the border) for
+    British Columbia; `prairie_canadian` for Manitoba, Saskatchewan and Alberta;
+    `newfoundlander` for Newfoundland, which is a country in all but name.
+  - French Canada is `quebecois`, with `acadian` in New Brunswick, Nova Scotia,
+    Prince Edward Island and Gaspé, and `franco_ontarian` across Ontario's east
+    and north-east. Franco-Manitobans, Franco-Albertans and the Fransaskois are
+    small, and are written as Québécois where they are written at all.
+  - The First Nations, Métis and Inuit are written where they are in 2016: Nunavut
+    is Inuit, the Northwest Territories Dene and Métis outside Yellowknife and
+    Hay River, the north of every province Cree, Dene or Ojibwe, the James Bay
+    coast Cree, the Côte-Nord and Labrador Innu, the BC coast and interior their
+    own peoples. Peoples that cross the border are written once: `ojibwe`
+    stands for the Anishinaabe, the Oji-Cree and the Algonquin; `wabanaki` for
+    the Mi'kmaq and Maliseet; `blackfeet` for the Blackfoot Confederacy;
+    `mohawk`, `cayuga`, `oneida` and the rest for the Six Nations.
+  - The cities are lumped metros, as in the US, so a place's mix describes the
+    whole metro: Toronto is the Golden Horseshoe, Vancouver the Fraser Valley.
+    A narrow reserve inside a metro of millions falls under the 0.4% cutoff and
+    does not appear, as it would not.
+
+Population comes from `population.csv` as it stands, which is generated and in
+places stale (Nunavut and Newfoundland are well over their real populations);
+the shares are right for the place, the head counts are only as good as that
+table.
+
+National totals as written, against the 2016 census, as a sanity check and not a
+target: Québécois about 6.0 million, Chinese Canadian 1.8 million (census:
+1.8 million of Chinese origin), Punjabi 1.2 million (0.9 million), Black 1.4 million
+(1.2 million), Filipino 0.9 million (0.85 million), Franco-Ontarian 0.86 million
+(0.6 million), Cree 0.43 million (0.36 million), Métis 0.39 million (0.59 million;
+the Métis here are those living as a community rather than all who reported the
+identity), Tamil 0.22 million (about 0.15 million).
+
+=== THE UNITED STATES, SECOND PASS ===
+
+`placement_us_additions_2016.txt`, in the format of the other US specs, adds the
+peoples the first pass left out: Mormon, Mennonite, Greek, Ukrainian, Iranian,
+Assyrian and Chaldean, West Indian, West African, Somali and Cambodian American,
+Hopi, Dakota and the California Indians.
+
+Mormon is the one that changed the old data. The Mountain West had no Mormon
+culture, so Utah, southeast Idaho, the Gila valley and the Mormon corridor were
+written as Yankee, for the settlers' New England origins. Now they are Mormon:
+the Utah and southeast Idaho defaults and city rules were rewritten from Yankee to
+Mormon, with exact shares for Salt Lake City (about half), Provo (about 85%),
+Logan, St. George, Idaho Falls and Mesa, and zones for the valleys. The Mormon
+total, about 2.7 million, is the concentrated LDS population of those places,
+not every Latter-day Saint in the country.
+

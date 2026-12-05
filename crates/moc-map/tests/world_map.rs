@@ -1084,10 +1084,11 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
     };
     let midwest = |state: &str| mean(state, "midwesterner");
 
-    // Utah is largely Yankee, from the Mormon settlement.
+    // Utah is largely Mormon: the Wasatch Front and the valleys, with the rest of
+    // the state a mix of Westerners, Latinos and Native nations.
     assert!(
-        mean("usa_utah", "yankee") > 0.5,
-        "Utah should be mostly Yankee"
+        mean("usa_utah", "mormon") > 0.5,
+        "Utah should be mostly Mormon"
     );
 
     // The West Coast's white majority is the West Coaster, and so is the
@@ -1118,8 +1119,8 @@ fn the_2016_united_states_follows_the_geography_it_was_written_from() {
             && mean("usa_south_dakota", "midwesterner") > 0.5,
         "the Dakotas' Germans from Russia are Midwesterners"
     );
-    // ...the Yankees of Utah and southeast Idaho...
-    assert!(mean("usa_idaho", "yankee") > 0.2);
+    // ...the Mormons of Utah and southeast Idaho...
+    assert!(mean("usa_idaho", "mormon") > 0.15);
     // ...and the Southerners of Texas and eastern New Mexico.
     // Texas is Southern, and also the Tejano border and the Mexican American
     // cities: Southerner is its largest old stock, not its only people.
@@ -1242,7 +1243,7 @@ fn the_2016_united_states_is_mixed_not_a_patchwork_of_pure_provinces() {
     // Borders blend: the places where two peoples meet hold both.
     for (name, a, b) in [
         ("Roswell", "dixie", "west_coaster"),
-        ("Idaho Falls", "yankee", "west_coaster"),
+        ("Idaho Falls", "mormon", "west_coaster"),
         ("Billings", "midwesterner", "crow"),
     ] {
         assert!(share_in(name, a) >= 0.12, "{name}: {a}");
@@ -1431,9 +1432,9 @@ fn the_2016_enclaves_are_where_they_actually_are() {
         ("San Marcos (Texas)", "midwesterner", 0.12),
         ("Sarasota", "midwesterner", 0.18),
         ("Lake Havasu City", "midwesterner", 0.2),
-        // Yankees: retirees, the Mormon corridor, the old Yankee Upper Peninsula.
+        // Yankees: retirees and the old Yankee Upper Peninsula; Mormons in the Gila valley.
         ("Sarasota", "yankee", 0.2),
-        ("Safford", "yankee", 0.3),
+        ("Safford", "mormon", 0.25),
         ("Powell", "yankee", 0.3),
         ("Petoskey", "yankee", 0.4),
         ("Flagstaff", "yankee", 0.1),
@@ -2183,5 +2184,249 @@ fn the_ruc_of_quang_binh_are_a_few_hundred_people_in_one_province() {
             "{} in 2016",
             province.name
         );
+    }
+}
+
+/// The Canadian provinces of the map, by state key.
+fn canadian_provinces(hierarchy: &moc_map::Hierarchy) -> Vec<moc_map::ProvinceId> {
+    hierarchy
+        .provinces()
+        .iter()
+        .filter(|province| !province.is_water)
+        .filter(|province| {
+            hierarchy
+                .state(province.state)
+                .is_some_and(|state| state.country.as_deref() == Some("CAN"))
+        })
+        .map(|province| province.id)
+        .collect()
+}
+
+#[test]
+fn every_canadian_land_province_has_2016_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces = canadian_provinces(&hierarchy);
+    assert!(
+        provinces.len() > 2000,
+        "{} Canadian provinces",
+        provinces.len()
+    );
+    for id in provinces {
+        let shares = table.of(id, 2016);
+        assert!(
+            shares.iter().all(|share| share.culture != "other"),
+            "{} is still the placeholder in 2016",
+            hierarchy.province(id).unwrap().name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.01, "shares sum to {total}");
+    }
+}
+
+#[test]
+fn canada_reads_as_its_own_regions() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+
+    // Each region is the people it is known for.
+    assert!(mean("can_quebec", "quebecois") > 0.6, "Quebec is Québécois");
+    assert!(mean("can_nunavut", "inuit") > 0.8, "Nunavut is Inuit");
+    assert!(mean("can_newfoundland_and_labrador", "newfoundlander") > 0.7);
+    assert!(mean("can_british_columbia", "cascadian") > 0.6);
+    assert!(mean("can_ontario", "canadian") > 0.6);
+    for state in ["can_alberta", "can_saskatchewan", "can_manitoba"] {
+        assert!(mean(state, "prairie_canadian") > 0.5, "{state} is Prairie");
+    }
+    assert!(
+        mean("can_northwest_territories", "dene") > 0.35,
+        "the NWT is Dene"
+    );
+    assert!(mean("can_new_brunswick", "acadian") > 0.2);
+    assert!(mean("can_nova_scotia", "cape_bretoner") > 0.03);
+
+    // And the minorities are where they should be.
+    assert!(mean("can_saskatchewan", "ukrainian_canadian") > 0.05);
+    assert!(mean("can_manitoba", "metis") > 0.04);
+    assert!(mean("can_saskatchewan", "cree") > 0.04);
+    assert!(mean("can_ontario", "franco_ontarian") > 0.02);
+}
+
+#[test]
+fn canadian_cities_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        // The big metros are the most mixed places in the country.
+        ("Toronto", "chinese_canadian", 0.07),
+        ("Toronto", "black_canadian", 0.06),
+        ("Toronto", "italian_canadian", 0.05),
+        ("Toronto", "punjabi_canadian", 0.04),
+        ("Toronto", "tamil_canadian", 0.015),
+        ("Vancouver", "chinese_canadian", 0.15),
+        ("Vancouver", "punjabi_canadian", 0.08),
+        ("Montréal", "quebecois", 0.45),
+        ("Montréal", "arab_canadian", 0.05),
+        ("Montréal", "jewish_canadian", 0.03),
+        ("Montréal", "italian_canadian", 0.04),
+        ("Winnipeg", "filipino_canadian", 0.1),
+        ("Winnipeg", "metis", 0.06),
+        ("Edmonton", "ukrainian_canadian", 0.08),
+        ("Ottawa", "franco_ontarian", 0.1),
+        ("Halifax", "black_canadian", 0.04),
+        ("Québec", "quebecois", 0.9),
+        ("St. John's", "newfoundlander", 0.8),
+        // Towns that are one people's.
+        ("Hearst", "franco_ontarian", 0.8),
+        ("Edmundston", "acadian", 0.85),
+        ("Sydney (Nova Scotia)", "cape_bretoner", 0.55),
+        ("Gimli", "icelandic_canadian", 0.2),
+        ("Norway House", "cree", 0.8),
+        ("Iqaluit", "inuit", 0.5),
+        ("Inuvik", "inuit", 0.25),
+        ("Kitchener", "mennonite", 0.07),
+        ("Dauphin", "ukrainian_canadian", 0.28),
+        ("Sept-Îles", "innu", 0.12),
+    ] {
+        assert!(
+            share_in(name, culture) >= at_least,
+            "{name} should be at least {:.0}% {culture}, is {:.1}%",
+            at_least * 100.0,
+            share_in(name, culture) * 100.0
+        );
+    }
+    // A Canadian city is not one people.
+    for name in ["Toronto", "Vancouver", "Montréal", "Calgary", "Winnipeg"] {
+        let peoples = table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .filter(|share| share.share >= 0.04)
+            .count();
+        assert!(
+            peoples >= 4,
+            "{name} holds only {peoples} peoples of 4% or more"
+        );
+    }
+}
+
+#[test]
+fn every_new_canadian_and_american_culture_is_placed_and_defined() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let cultures = moc_core::Cultures::load(&assets).expect("catalogue");
+
+    // key, the share it must reach somewhere on the map.
+    let added = [
+        ("cree", 0.5),
+        ("innu", 0.2),
+        ("inuit", 0.8),
+        ("dene", 0.6),
+        ("metis", 0.2),
+        ("northwest_coast", 0.3),
+        ("coast_salish", 0.1),
+        ("interior_salish", 0.2),
+        ("newfoundlander", 0.8),
+        ("prairie_canadian", 0.7),
+        ("franco_ontarian", 0.6),
+        ("ukrainian_canadian", 0.25),
+        ("mennonite", 0.2),
+        ("black_canadian", 0.04),
+        ("chinese_canadian", 0.15),
+        ("punjabi_canadian", 0.08),
+        ("filipino_canadian", 0.1),
+        ("italian_canadian", 0.04),
+        ("portuguese_canadian", 0.02),
+        ("tamil_canadian", 0.015),
+        ("jewish_canadian", 0.03),
+        ("arab_canadian", 0.05),
+        ("cape_bretoner", 0.5),
+        ("icelandic_canadian", 0.15),
+        ("mormon", 0.7),
+        ("greek_american", 0.02),
+        ("ukrainian_american", 0.02),
+        ("iranian_american", 0.015),
+        ("assyrian_american", 0.015),
+        ("west_indian_american", 0.05),
+        ("west_african_american", 0.02),
+        ("somali_american", 0.02),
+        ("cambodian_american", 0.02),
+        ("hopi", 0.1),
+        ("dakota", 0.1),
+        ("california_indian", 0.2),
+    ];
+    let mut peak = std::collections::HashMap::<String, f32>::new();
+    for province in hierarchy.provinces() {
+        for share in table.of(province.id, 2016) {
+            let entry = peak.entry(share.culture).or_default();
+            *entry = entry.max(share.share);
+        }
+    }
+    for (key, at_least) in added {
+        assert!(
+            cultures.culture_by_key(key).is_some(),
+            "`{key}` is not defined"
+        );
+        let reached = peak.get(key).copied().unwrap_or(0.0);
+        assert!(
+            reached >= at_least,
+            "`{key}` peaks at {:.1}% of a province, expected at least {:.1}%",
+            reached * 100.0,
+            at_least * 100.0
+        );
+    }
+    // None of them is a 1836 culture.
+    for province in hierarchy.provinces() {
+        for share in table.of(province.id, 1836) {
+            assert!(
+                !added.iter().any(|(key, _)| *key == share.culture),
+                "`{}` is placed in 1836 in {}",
+                share.culture,
+                province.name
+            );
+        }
+    }
+}
+
+#[test]
+fn the_canadian_first_nations_that_cross_the_border_are_written_once() {
+    // Peoples who live on both sides are one culture in both countries, not two.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let in_state = |state: &str, culture: &str| {
+        let provinces: Vec<_> = hierarchy
+            .provinces()
+            .iter()
+            .filter(|province| {
+                hierarchy
+                    .state(province.state)
+                    .is_some_and(|candidate| candidate.key == state)
+            })
+            .map(|province| province.id)
+            .collect();
+        provinces.iter().any(|&id| {
+            table
+                .of(id, 2016)
+                .iter()
+                .any(|share| share.culture == culture && share.share >= 0.05)
+        })
+    };
+    for (american, canadian, culture) in [
+        ("usa_minnesota", "can_ontario", "ojibwe"),
+        ("usa_maine", "can_new_brunswick", "wabanaki"),
+        ("usa_montana", "can_alberta", "blackfeet"),
+        ("usa_new_york", "can_ontario", "mohawk"),
+        ("usa_washington", "can_british_columbia", "cascadian"),
+    ] {
+        assert!(in_state(american, culture), "{culture} in {american}");
+        assert!(in_state(canadian, culture), "{culture} in {canadian}");
     }
 }
