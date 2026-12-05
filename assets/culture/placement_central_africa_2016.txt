@@ -1,0 +1,195 @@
+# 2016 PEOPLES OF CENTRAL AFRICA, as rules, in the format of placement_north_africa_2016.txt:
+#
+#   default KEY: culture weight ...        a province of the state KEY (cmr_centre) or, failing that, of the country KEY (CMR)
+#   place KEY/Name: culture weight ...     a named place, replacing the default: the mix as written
+#   zone: culture lon lat radius share label
+#                                          a homeland: the culture holds `share` of a small province at the centre,
+#                                          fading to nothing at about `radius` degrees
+#
+# Cameroon, the Central African Republic, Chad, the Republic of the Congo, the Democratic Republic of the Congo, Gabon,
+# Equatorial Guinea, Angola, Burundi and Rwanda. Peoples are written by state and by homeland zone; the peoples who live
+# across the borders (the Kongo, the Fang, the Sara, the Zande, the Chokwe, the Lunda, the Pygmy peoples) are zones.
+
+# ================================ CAMEROON ================================
+default CMR: beti_pahuin 20 bamileke 14 fula_and_toucouleur 8 bamum 3 tikar 4 duala 2 basaa 3 bakoko 2 gbaya 2 mafa 3 mofu 2 kotoko 2 giziga 2 tupuri 2 masa 2 shuwa_arab 2 hausa 3 ngemba 3 oroko 2 ejagham 2 baka 1
+default cmr_centre: beti_pahuin 66 bamileke 10 basaa 5 bafia 5 banen 3 tikar 4 bakoko 1 fula_and_toucouleur 1 hausa 1 igbo 1 baka .5
+place cmr_centre/Yaoundé: beti_pahuin 56 bamileke 16 basaa 6 bafia 4 tikar 3 hausa 2 fula_and_toucouleur 2 igbo 2 bamum 3 french 1 lebanese .3
+default cmr_littoral: bamileke 30 duala 14 basaa 14 bakoko 6 beti_pahuin 8 oroko 3 mbo 3 bamum 3 tikar 2 hausa 3 fula_and_toucouleur 2 igbo 3 french 1
+place cmr_littoral/Douala: bamileke 30 duala 14 basaa 12 bakoko 6 beti_pahuin 8 oroko 3 mbo 3 bamum 3 hausa 3 igbo 4 fula_and_toucouleur 2 french 1 lebanese .4
+default cmr_ouest: bamileke 80 bamum 12 tikar 3 fula_and_toucouleur 2 hausa 1
+default cmr_nord_ouest: ngemba 24 bali_nyonga 6 aghem 8 wimbum 6 yamba 4 kom 8 tikar 6 fula_and_toucouleur 12 oku 4 bamum 2 bamileke 2 mambila 2 ngie 4 meta 3
+default cmr_sud_ouest: oroko 16 bakweri 8 ejagham 8 bakossi 12 mbo 6 bamileke 12 ngemba 4 igbo 5 hausa 3 fula_and_toucouleur 3 kako 2 banyang 6
+default cmr_sud: beti_pahuin 80 baka 4 bakoko 4 kele 2 maka 3 ndowe 1
+default cmr_est: gbaya 20 kako 10 maka 10 beti_pahuin 10 baka 8 mbum 4 fula_and_toucouleur 4 hausa 3 shuwa_arab 2 kota 2 banen 1 bamileke 2
+default cmr_adamaoua: fula_and_toucouleur 40 mbum 12 gbaya 12 tikar 8 hausa 6 vute 4 mambila 4 beti_pahuin 4 bamileke 4 mada_cameroon 1
+default cmr_nord: fula_and_toucouleur 40 masa 6 mundang 6 tupuri 6 mafa 4 bata 5 chamba 3 hausa 6 kanuri 2 dii 6 kotoko 2 wandala 2 giziga 4
+default cmr_extreme_nord: fula_and_toucouleur 22 mafa 16 mofu 12 kanuri 6 musgum 6 giziga 8 wandala 6 kotoko 6 shuwa_arab 5 tupuri 4 masa 3 hausa 3 muyang 3 mada_cameroon 4
+zone: baka 14.0 3.0 1.5 .06 The Baka of the forests of the south-east
+zone: bamum 10.5 5.8 0.5 .30 The Bamum of Foumban
+# ================================ CENTRAL AFRICAN REPUBLIC ================================
+default CAF: banda 30 gbaya 22 mbandja 8 manza 6 ngbaka 7 ngbandi 4 yakoma 3 zande 3 sara 2 baka 1 aka 1 fula_and_toucouleur 4 shuwa_arab 2 hausa 2
+default caf_ombella_m_poko: banda 22 gbaya 18 mbandja 14 ngbaka 14 yakoma 8 ngbandi 6 manza 4 sara 3 fula_and_toucouleur 2 french .5 lebanese .5
+place caf_ombella_m_poko/Bangui: banda 22 gbaya 18 mbandja 14 ngbaka 12 yakoma 8 ngbandi 6 manza 4 sara 3 fula_and_toucouleur 3 hausa 2 french .8 lebanese .6
+default caf_vakaga: shuwa_arab 24 banda 20 fula_and_toucouleur 12 sara 12 gbaya 10 hausa 4 zaghawa 3 bilala 2
+default caf_haute_kotto: banda 50 fula_and_toucouleur 10 shuwa_arab 8 gbaya 6 sara 6 yakoma 4
+default caf_bamingui_bangoran: banda 36 sara 18 fula_and_toucouleur 10 shuwa_arab 6 gbaya 10 manza 6
+default caf_ouham: gbaya 40 sara 8 ngbaka 4 banda 12 fula_and_toucouleur 8 mbum 6 manza 8
+default caf_ouham_pende: gbaya 55 mbum 6 fula_and_toucouleur 10 manza 8 sara 2
+default caf_nana_mambere: gbaya 66 baka 4 aka 3 fula_and_toucouleur 12 hausa 3 kako 4 mbum 3
+default caf_mambere_kadei: gbaya 66 baka 4 aka 3 fula_and_toucouleur 12 hausa 3 kako 4 mbum 3
+default caf_lobaye: ngbaka 36 aka 12 gbaya 16 banda 10 mbandja 8
+default caf_sangha_mbaere: gbaya 20 aka 14 ngbaka 10 kako 10 baka 6
+default caf_mbomou: zande 34 banda 28 ngbandi 12 yakoma 8
+default caf_haut_mbomou: zande 40 banda 26 ngbandi 10 yakoma 6
+default caf_ouaka: banda 50 ngbandi 14 yakoma 10 fula_and_toucouleur 8 manza 4
+default caf_basse_kotto: banda 50 ngbandi 14 yakoma 10 fula_and_toucouleur 8 manza 4
+default caf_kemo: banda 36 gbaya 14 manza 14 ngbandi 8
+default caf_nana_grebizi: gbaya 36 banda 26 manza 10 fula_and_toucouleur 10
+zone: banda 21.0 6.0 2.5 .40 The Banda country
+zone: gbaya 15.5 5.0 2.5 .45 The Gbaya country
+zone: ngbaka 18.0 4.0 1.0 .35 The Ngbaka of the Lobaye
+zone: zande 25.0 5.0 1.5 .45 The Zande of the Mbomou
+zone: ngbandi 22.5 4.2 1.0 .25 The Ngbandi of the Ubangi
+zone: aka 17.5 3.5 1.0 .08 The Aka of the Lobaye forest
+# ================================ CHAD ================================
+default TCD: sara 24 shuwa_arab 14 kanembu 6 kanuri 3 toubou 5 zaghawa 3 masa 3 mundang 3 tupuri 3 bagirmi 3 bilala 2 hadjerai 5 maba 3 daju 1 masalit 2 tama 2 fula_and_toucouleur 4 kotoko 2 buduma 1
+default tcd_logone_occidental: sara 56 mundang 8 masa 4 fula_and_toucouleur 4 shuwa_arab 3
+default tcd_logone_oriental: sara 70 fula_and_toucouleur 4 shuwa_arab 3
+default tcd_tandjile: sara 52 mundang 18 masa 6 fula_and_toucouleur 4 shuwa_arab 4
+default tcd_mandoul: sara 70 shuwa_arab 6 fula_and_toucouleur 4
+default tcd_moyen_chari: sara 64 nangtchere_gabri_and_kabalaye 8 shuwa_arab 6 fula_and_toucouleur 4 bagirmi 2
+default tcd_mayo_kebbi_est: masa 22 tupuri 24 mundang 12 fali 5 kanuri 3 fula_and_toucouleur 8 shuwa_arab 3 sara 6 giziga 3
+default tcd_mayo_kebbi_ouest: mundang 22 tupuri 14 masa 10 kotoko 6 fula_and_toucouleur 12 fali 6 mafa 4 giziga 6 sara 6
+default tcd_chari_baguirmi: sara 22 shuwa_arab 20 bagirmi 10 kotoko 8 kanembu 4 fula_and_toucouleur 4 masa 4 hausa 4 maba 3 hadjerai 5 zaghawa 2 kanuri 4 toubou 2
+place tcd_chari_baguirmi/N'Djamena: sara 22 shuwa_arab 20 bagirmi 8 kotoko 8 kanembu 5 fula_and_toucouleur 4 masa 4 hausa 4 maba 3 hadjerai 5 zaghawa 3 kanuri 4 toubou 2 french .5 lebanese .5
+default tcd_hadjer_lamis: shuwa_arab 36 kanembu 16 kanuri 12 buduma 4 hadjerai 6 bagirmi 6 fula_and_toucouleur 5 kotoko 4 sara 3
+default tcd_lac: buduma 24 kanembu 28 kanuri 14 shuwa_arab 14 hausa 3 fula_and_toucouleur 3 toubou 6
+default tcd_kanem: kanembu 50 toubou 8 shuwa_arab 12 kanuri 8 buduma 4 fula_and_toucouleur 2
+default tcd_barh_el_gazel: kanembu 24 toubou 20 shuwa_arab 18 hadjerai 4 bilala 4 zaghawa 3 fula_and_toucouleur 3
+default tcd_batha: shuwa_arab 28 bilala 12 maba 6 zaghawa 12 daju 4 toubou 8 hadjerai 14 tama 4
+default tcd_guera: hadjerai 54 shuwa_arab 12 bilala 8 sara 5 fula_and_toucouleur 4
+default tcd_salamat: shuwa_arab 38 daju 8 masalit 6 fula_and_toucouleur 8 sara 8 hadjerai 6 bilala 4 tama 6
+default tcd_ouaddai: maba 36 masalit 12 zaghawa 10 tama 14 daju 8 shuwa_arab 8 fula_and_toucouleur 4 bilala 3
+default tcd_wadi_fira: tama 28 zaghawa 22 maba 16 masalit 6 daju 4 shuwa_arab 10 fula_and_toucouleur 2
+default tcd_sila: daju 28 masalit 14 shuwa_arab 18 maba 8 zaghawa 6 tama 8 fula_and_toucouleur 4 hadjerai 4
+default tcd_borkou: toubou 66 zaghawa 8 shuwa_arab 8 kanembu 6 fula_and_toucouleur 1
+default tcd_ennedi: zaghawa 50 toubou 30 shuwa_arab 6 tama 3
+default tcd_tibesti: toubou 92 zaghawa 3 shuwa_arab 2
+zone: sara 16.5 8.8 1.8 .50 The Sara country
+zone: zaghawa 21.0 15.5 1.8 .45 Dar Zaghawa
+zone: toubou 17.5 21.0 3.0 .50 The Tibesti and Borkou
+zone: kanembu 15.0 14.5 1.5 .35 Kanem
+zone: buduma 14.3 13.5 0.5 .30 The islands of Lake Chad
+zone: masa 15.5 10.5 1.0 .30 The Masa of the Logone
+zone: tupuri 15.0 9.3 0.8 .28 The Tupuri
+zone: mundang 14.5 9.0 0.7 .25 The Mundang of Léré
+zone: bagirmi 16.5 11.5 0.8 .25 Baguirmi
+zone: hadjerai 18.7 11.5 1.0 .45 The Hadjerai of the Guéra
+zone: maba 21.3 13.5 1.2 .38 The Maba of Ouaddai
+zone: tama 21.8 14.8 0.8 .30 The Tama
+zone: daju 21.5 10.5 1.0 .28 The Daju of Sila
+# ================================ REPUBLIC OF THE CONGO ================================
+default COG: kongo 45 teke 17 mbochi 13 punu 3 nzebi 4 kota 2 baka 1 aka 2 mbede 2 bangala 2 french 1
+place cog_brazzaville/Brazzaville: kongo 50 teke 18 mbochi 12 bangala 4 punu 2 nzebi 2 french 1 lebanese .3
+place cog_kouilou/Pointe-Noire: kongo 66 punu 6 nzebi 4 teke 6 mbochi 4 french 1.5 bamileke 1
+default cog_pool: kongo 90 teke 5
+default cog_bouenza: kongo 90 teke 4 punu 3
+default cog_niari: kongo 60 punu 14 nzebi 10 teke 4
+default cog_lekoumou: nzebi 42 punu 22 kongo 20 teke 8
+default cog_cuvette: mbochi 66 teke 6 bangala 8 kota 3
+default cog_cuvette_ouest: mbochi 50 kota 14 teke 10 mbede 10
+default cog_plateaux: teke 70 mbochi 14 kongo 6
+default cog_sangha: mbochi 20 bangala 16 kota 10 baka 12 aka 8 kongo 6 mbede 4
+default cog_likouala: bangala 38 aka 10 mbochi 14 ngbaka 8 ngbandi 4 baka 6 kota 2
+zone: kongo 14.0 -4.5 2.0 .55 The Kongo country
+zone: teke 15.5 -3.0 1.2 .45 The Teke plateaux
+zone: mbochi 15.8 0.2 1.3 .45 The Mbochi of the Cuvette
+zone: aka 17.0 1.0 1.5 .06 The Aka of the Likouala forest
+# ================================ DEMOCRATIC REPUBLIC OF THE CONGO ================================
+default COD: luba 22 kongo 12 mongo 10 bangala 8 zande 2 mangbetu 2 lunda 3 chokwe 2 bemba 3 tetela_kusu 5 songye 4 swahili 4 lega 3 shi 3 nande_and_konzo 3 hunde 1.5 banyarwanda 3 yaka 2 pende 2 mbala 1 suku 1 mbuun 1 yansi 1 teke 1 mbuti 1 twa 1
+default cod_kinshasa_city: kongo 36 luba 18 bangala 10 mongo 8 yaka 4 tetela_kusu 4 pende 2 mbala 2 songye 2 chokwe 2 swahili 3 lunda 2 teke 2 mbuun 1 yansi 1 french .5 lebanese .3 portuguese .3
+default cod_bas_congo: kongo 88 yaka 3 mbuun 2 pende 1 luba 2 teke 1 portuguese .3
+default cod_bandundu: yaka 14 pende 12 mbala 8 mbuun 10 suku 8 teke 6 yansi 12 sakata 6 kongo 6 luba 4 bangala 3 tetela_kusu 3 chokwe 1
+default cod_kasai_occidental: luba 56 chokwe 6 pende 6 kuba 8 songye 2 lunda 4 kanyok 6 tetela_kusu 3
+default cod_kasai_oriental: luba 52 kanyok 16 songye 10 tetela_kusu 10 kuba 3 hemba 2
+default cod_katanga: luba 30 lunda 10 bemba 10 tabwa 6 hemba 6 sanga 6 kaonde 6 swahili 6 songye 4 chokwe 4 aushi 2 lala 2 ila 1 mbuti .5
+place cod_katanga/Lubumbashi: luba 26 bemba 16 swahili 14 lunda 8 tabwa 5 sanga 5 hemba 5 kaonde 5 songye 3 chokwe 3 aushi 3 lebanese .3 portuguese .3 french .5
+default cod_maniema: lega 22 manyema 22 songye 14 komo_dr_congo 8 bembe 8 tetela_kusu 8 swahili 8 luba 4 mbuti 1
+default cod_nord_kivu: nande_and_konzo 34 hunde 14 banyarwanda 16 tembo 4 komo_dr_congo 4 swahili 8 lega 3 alur 2 mbuti 1.5 twa 1 hema 2
+default cod_sud_kivu: shi 30 havu 12 fuliiru 12 bembe 14 banyarwanda 8 lega 6 swahili 5 nande_and_konzo 1 twa 1 tembo 2
+default cod_orientale: mangbetu 8 zande 8 lugbara_and_aringa 4 alur 8 lendu_and_ngiti 6 hema 6 bangala 12 budu 4 mamvu 3 komo_dr_congo 4 logo 3 ma_di 3 mbuti 3 budja 4 lokele 6 ngbandi 3 mongo 8 manyema 4 swahili 6 lega 2 nande_and_konzo 2 kakwa 2
+default cod_quateur: mongo 42 bangala 12 ngombe 10 budja 8 ngbaka 6 ngbandi 6 twa 2 yakoma 2 lokele 3 sakata 3 mbuti .5
+zone: kongo 14.5 -5.5 1.6 .55 The Bakongo of the lower Congo
+zone: luba 23.5 -6.5 2.0 .45 The Luba of the Kasai
+zone: luba 26.5 -8.5 1.5 .35 The Luba of Katanga
+zone: mongo 20.5 -1.0 2.0 .45 The Mongo of the Cuvette Centrale
+zone: bangala 21.5 2.0 2.0 .35 The Bangala of the Congo river
+zone: zande 26.0 4.2 1.0 .45 The Zande of the Uele
+zone: mangbetu 28.5 3.0 1.0 .38 The Mangbetu
+zone: lunda 24.5 -11.0 1.5 .35 The Lunda
+zone: chokwe 21.0 -9.5 1.0 .30 The Chokwe
+zone: bemba 28.5 -10.5 1.2 .30 The Bemba of Katanga
+zone: tetela_kusu 24.0 -3.0 1.2 .38 The Tetela of the Sankuru
+zone: songye 25.5 -4.5 1.0 .38 The Songye
+zone: lega 27.0 -3.0 1.0 .38 The Lega
+zone: shi 28.8 -2.5 0.6 .45 The Shi of Bukavu
+zone: nande_and_konzo 29.2 -0.5 0.6 .50 The Nande of Butembo
+zone: hunde 29.0 -1.4 0.5 .35 The Hunde of Masisi
+zone: yaka 18.0 -6.0 0.8 .35 The Yaka
+zone: pende 18.5 -5.5 0.8 .30 The Pende of Kasai
+zone: mbuti 28.5 1.5 2.0 .06 The Mbuti of the Ituri forest
+zone: alur 30.5 2.5 0.7 .28 The Alur of Ituri
+zone: lendu_and_ngiti 30.4 1.8 0.5 .30 The Lendu and Ngiti
+zone: hema 30.2 1.5 0.5 .25 The Hema
+# ================================ GABON ================================
+default GAB: beti_pahuin 32 myene 6 punu 12 nzebi 6 tsogho 3 kota 5 teke 4 mbede 5 shira 6 kele 3 baka 1 bongo 1
+place gab_estuaire/Libreville: beti_pahuin 42 myene 10 punu 8 nzebi 4 kota 4 teke 3 shira 4 mbede 3 bamileke 4 french 2 lebanese 1
+default gab_haut_ogooue: teke 20 mbede 22 nzebi 12 kota 8 punu 5 beti_pahuin 6 bongo 1
+default gab_moyen_ogooue: myene 22 beti_pahuin 30 shira 8 tsogho 6 punu 8
+default gab_ngounie: punu 38 shira 12 nzebi 8 tsogho 12 beti_pahuin 6 kele 4
+default gab_nyanga: punu 56 shira 8 nzebi 8
+default gab_ogooue_ivindo: beti_pahuin 22 kota 18 mbede 6 kele 14 baka 8 bongo 6
+default gab_ogooue_lolo: nzebi 16 punu 8 beti_pahuin 14 mbede 10 teke 6 kota 10 tsogho 6
+default gab_ogooue_maritime: myene 20 punu 14 beti_pahuin 22 shira 8 nzebi 6 bamileke 2
+default gab_wouleu_ntem: beti_pahuin 88 baka 1 bamileke 2
+zone: beti_pahuin 11.5 1.5 1.5 .40 The Fang of Woleu-Ntem and Estuaire
+zone: baka 13.0 1.0 1.5 .05 The Baka and Bongo of the Gabonese forest
+# ================================ EQUATORIAL GUINEA ================================
+default GNQ: beti_pahuin 80 bubi 6 ndowe 4 bisio 2 fernandino 2 igbo 2
+default gnq_bioko_sur: bubi 40 beti_pahuin 25 fernandino 8 ndowe 4 igbo 8 mbo 2
+default gnq_litoral: beti_pahuin 40 ndowe 30 bisio 10 bubi 2 fernandino 3
+default gnq_centro_sur: beti_pahuin 94 igbo 1
+default gnq_wele_nzas: beti_pahuin 94 igbo 1
+default gnq_kie_ntem: beti_pahuin 94 igbo 1
+zone: bubi 8.7 3.5 0.5 .35 The Bubi of Bioko
+# ================================ ANGOLA ================================
+default AGO: ovimbundu 36 mbundu 24 kongo 12 chokwe 6 ovambo 3 nyaneka_humbe 4 ngangela 4 luchazi 2 lunda 2 luvale 3 herero 1 mbunda 1 portuguese 1 san .5
+place ago_luanda/Luanda: mbundu 40 ovimbundu 20 kongo 14 chokwe 3 portuguese 2.5 ovambo 1 nyaneka_humbe 1 lunda 1
+default ago_luanda: mbundu 40 ovimbundu 20 kongo 14 chokwe 3 portuguese 2.5
+default ago_bengo: mbundu 80 kongo 8 ovimbundu 8
+default ago_cuanza_norte: mbundu 82 kongo 6 ovimbundu 8
+default ago_malanje: mbundu 60 ovimbundu 12 chokwe 8 kongo 4
+default ago_uige: kongo 70 mbundu 15 ovimbundu 5 chokwe 3
+default ago_zaire: kongo 88 mbundu 4 ovimbundu 3
+default ago_cabinda: kongo 82 portuguese 2 ovimbundu 4 mbundu 4
+default ago_cuanza_sul: ovimbundu 50 mbundu 40 kongo 2
+default ago_benguela: ovimbundu 80 nyaneka_humbe 4 mbundu 6 portuguese 2
+default ago_huambo: ovimbundu 94 mbundu 2 ngangela 1
+default ago_bie: ovimbundu 88 chokwe 3 luchazi 3 ngangela 4
+default ago_huila: nyaneka_humbe 54 ovimbundu 20 ngangela 6 herero 4 ovambo 3 portuguese 2
+default ago_namibe: nyaneka_humbe 26 herero 8 ovimbundu 36 mbundu 5 san 1 ovambo 4 portuguese 3
+default ago_cunene: ovambo 34 nyaneka_humbe 34 herero 14 ovimbundu 8 san 1
+default ago_cuando_cubango: ngangela 28 ovambo 12 mbunda 14 nyaneka_humbe 4 kavango 12 san 5 herero 3 luchazi 4 ovimbundu 12
+default ago_moxico: luvale 28 chokwe 12 luchazi 22 mbunda 14 ngangela 12 lunda 3 ovimbundu 5
+default ago_lunda_sul: chokwe 52 lunda 22 luchazi 3 mbundu 12
+default ago_lunda_norte: chokwe 56 lunda 22 kongo 6 mbundu 6 luvale 2
+zone: kongo 14.0 -6.5 2.0 .40 The Kongo of northern Angola
+zone: ovambo 15.7 -17.0 1.0 .40 The Kwanyama of the Cunene
+zone: herero 13.0 -16.5 1.0 .25 The Himba and Herero of the Kunene
+zone: kavango 19.0 -17.0 1.2 .20 The Kavango of the Cubango
+zone: san 20.0 -16.0 2.0 .05 The San of the south-east
+# ================================ BURUNDI AND RWANDA ================================
+default BDI: barundi 97 twa 1 swahili 1 french .5
+place bdi_bujumbura_rural/Bujumbura: barundi 90 swahili 4 banyarwanda 2 french 2 lebanese .3
+default RWA: banyarwanda 98 twa 1 swahili .5
+place rwa_eastern/Kigali: banyarwanda 94 swahili 2 french 1 lebanese .5 twa .5

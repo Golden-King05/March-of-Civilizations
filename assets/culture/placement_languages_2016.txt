@@ -244,6 +244,32 @@ rule hausa @ country SDN : hausa 80 arabic 20
 rule fula_and_toucouleur @ country SDN : fula 75 arabic 25
 rule soninke @ country MRT : soninke 90 french 10
 
+# ============================== CENTRAL AFRICA ==============================
+# The peoples speak their own languages at home; French (and Portuguese in Angola) is the language of school, state and city,
+# and Lingala, Swahili, Sango and Kituba are the languages the peoples share. These rules are where a people's home speech
+# is mixed with the national or common language.
+rule bangala @ else : bangala 92 french 8
+rule beti_pahuin @ country GAB : fang 85 french 15
+rule beti_pahuin @ country GNQ : fang 92 spanish 8
+rule beti_pahuin @ else : beti 85 french 15
+rule duala @ else : duala 75 french 25
+rule bamileke @ else : bamileke 70 french 30
+rule swahili @ country COD : swahili 85 french 15
+rule luba @ else : luba 85 swahili 5 french 10
+rule banyarwanda @ country COD : kinyarwanda 90 swahili 5 french 5
+rule shuwa_arab @ country TCD : arabic 90 french 10
+rule sara @ else : sara 85 french 15
+rule mbundu @ else : mbundu 40 portuguese 60
+rule ovimbundu @ else : ovimbundu 60 portuguese 40
+rule kongo @ country AGO : kongo 70 portuguese 30
+rule kongo @ country COD : kongo 80 french 20
+rule kongo @ country COG : kongo 75 french 25
+rule chokwe @ country AGO : chokwe 75 portuguese 25
+rule ovambo @ country AGO : ovambo 70 portuguese 30
+rule nyaneka_humbe @ else : nyaneka 70 portuguese 30
+rule myene @ else : myene 70 french 30
+rule fernandino @ else : english 60 spanish 40
+
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

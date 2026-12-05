@@ -3691,3 +3691,137 @@ fn north_africa_speaks_what_it_should() {
         assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
     }
 }
+
+const CENTRAL_AFRICA: &[&str] = &[
+    "CMR", "CAF", "TCD", "COG", "COD", "GAB", "GNQ", "AGO", "BDI", "RWA",
+];
+
+#[test]
+fn every_central_african_province_has_2016_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces = provinces_of_countries(&hierarchy, CENTRAL_AFRICA);
+    assert!(provinces.len() > 800, "{} provinces", provinces.len());
+    for id in provinces {
+        let shares = table.of(id, 2016);
+        assert!(
+            shares.iter().all(|share| share.culture != "other"),
+            "{} is still the placeholder in 2016",
+            hierarchy.province(id).unwrap().name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.01, "shares sum to {total}");
+    }
+}
+
+#[test]
+fn central_africa_reads_as_its_own_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("cmr_ouest", "bamileke", 0.6),
+        ("cmr_sud", "beti_pahuin", 0.6),
+        ("cmr_littoral", "duala", 0.07),
+        ("cmr_adamaoua", "fula_and_toucouleur", 0.25),
+        ("cmr_extreme_nord", "mafa", 0.08),
+        ("caf_nana_mambere", "gbaya", 0.5),
+        ("caf_ouaka", "banda", 0.35),
+        ("caf_mbomou", "zande", 0.25),
+        ("tcd_logone_oriental", "sara", 0.5),
+        ("tcd_tibesti", "toubou", 0.6),
+        ("tcd_kanem", "kanembu", 0.3),
+        ("tcd_ouaddai", "maba", 0.25),
+        ("cog_pool", "kongo", 0.75),
+        ("cog_plateaux", "teke", 0.5),
+        ("cog_cuvette", "mbochi", 0.45),
+        ("cod_bas_congo", "kongo", 0.65),
+        ("cod_kasai_oriental", "luba", 0.35),
+        ("cod_quateur", "mongo", 0.3),
+        ("cod_nord_kivu", "nande_and_konzo", 0.2),
+        ("cod_sud_kivu", "shi", 0.2),
+        ("cod_katanga", "luba", 0.18),
+        ("gab_wouleu_ntem", "beti_pahuin", 0.6),
+        ("gab_nyanga", "punu", 0.4),
+        ("gnq_centro_sur", "beti_pahuin", 0.8),
+        ("ago_huambo", "ovimbundu", 0.75),
+        ("ago_zaire", "kongo", 0.6),
+        ("ago_lunda_norte", "chokwe", 0.4),
+        ("ago_cunene", "ovambo", 0.25),
+        ("bdi_gitega", "barundi", 0.9),
+        ("rwa_northern", "banyarwanda", 0.9),
+    ] {
+        let found = mean(state, culture);
+        assert!(found > at_least, "{culture} in {state}: {found}");
+    }
+    // The Kongo of Angola, the Congo and the Republic are one people on three sides of the border.
+    assert!(mean("ago_zaire", "kongo") > 0.5 && mean("cog_pool", "kongo") > 0.7);
+    assert!(mean("cod_bas_congo", "mbundu") < 0.01);
+}
+
+#[test]
+fn central_african_cities_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Yaoundé", "beti_pahuin", 0.45),
+        ("Douala", "bamileke", 0.25),
+        ("Bangui", "banda", 0.2),
+        ("N'Djamena", "sara", 0.15),
+        ("N'Djamena", "shuwa_arab", 0.15),
+        ("Brazzaville", "kongo", 0.45),
+        ("Kinshasa", "kongo", 0.3),
+        ("Kinshasa", "luba", 0.12),
+        ("Lubumbashi", "swahili", 0.08),
+        ("Luanda", "mbundu", 0.35),
+        ("Libreville", "beti_pahuin", 0.35),
+        ("Kigali", "banyarwanda", 0.9),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn central_africa_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    assert_eq!(leader("Luanda"), "portuguese");
+    assert!(speaks("Luanda", "mbundu") > 0.1);
+    assert_eq!(leader("Kigali"), "kinyarwanda");
+    assert_eq!(leader("Bujumbura"), "kirundi");
+    assert!(speaks("Douala", "french") > 0.05);
+    assert!(speaks("Kinshasa", "french") > 0.05);
+    assert!(speaks("N'Djamena", "arabic") > 0.1);
+    // No written province is left unknown on the language map.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for id in provinces_of_countries(&hierarchy, CENTRAL_AFRICA) {
+        let mix = languages.of(id, 2016, &cultures, &catalogue);
+        let unknown: f32 = mix
+            .iter()
+            .filter(|share| share.culture == "other")
+            .map(|share| share.share)
+            .sum();
+        assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+    }
+}

@@ -521,3 +521,32 @@ they are.
 
 Language rules: Arabic with French in the Maghreb; the Amazigh and Saharan peoples keep their
 own languages beside Arabic, the Kabyle more fully than the Shilha, the Tuareg most of all.
+
+=== CENTRAL AFRICA ===
+
+`placement_central_africa_2016.txt` places the peoples of Cameroon, the Central African Republic,
+Chad, the Republic of the Congo, the Democratic Republic of the Congo, Gabon, Equatorial Guinea,
+Angola, Burundi and Rwanda: the Middle Africa of the United Nations, with the two Great Lakes
+countries that are Congolese in culture. (São Tomé and Príncipe was written with the Atlantic
+islands.) West and East Africa have their own passes.
+
+No people had to be invented: the catalogue held all of them as placeholders, and 144 were given
+real descriptions: the Beti and Pahuin, Bamileke and Bamum of Cameroon; the Banda, Gbaya and Zande
+of the Central African Republic; the Sara, Kanembu, Toubou, Zaghawa and Arab peoples of Chad; the
+Kongo, Teke and Mbochi of the Congo; the Luba, Mongo, Bangala, Lunda, Chokwe, Shi and Nande of the
+Democratic Republic; the Fang, Punu and Myene of Gabon; the Mbundu, Ovimbundu and Ovambo of Angola;
+the Barundi and Banyarwanda; the Pygmy peoples (Baka, Aka, Mbuti, Twa, Bongo); and the San. The
+largest peoples have been given colours of their own: the catalogue's colours for Bantu peoples
+were all nearly one green.
+
+The Democratic Republic is written by its eleven old provinces, which keeps the great peoples
+(Luba, Kongo, Mongo, Bangala) in their own regions, with a fan of peoples in each of the eastern
+and northern ones. Ethnic identity in the Great Lakes is the most contested in Africa, and Burundi
+and Rwanda are written as one culture each, Barundi and Banyarwanda, with the Twa apart: the
+Hutu, Tutsi and Twa share a language, a religion and a history. The Kongo, Fang, Sara, Zande, Chokwe,
+Lunda and the Pygmy peoples are homeland zones, which ignore national borders. Head counts are only
+as good as `population.csv`, which is stale in places (Bengo, Uíge and Zaire in Angola).
+
+Language rules mix French or Portuguese into the home speech of the capital peoples (Luanda
+speaks Portuguese first; Douala, Kinshasa and Libreville a good deal of French), and leave the rest
+with their own languages.
