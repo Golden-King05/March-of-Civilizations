@@ -784,19 +784,17 @@ mod tests {
                 && (35.0..37.5).contains(&navajo.center[1])
         );
 
-        // The Midwest is one of the very biggest, with the Canadian Prairies, and nothing
+        // The Midwest is one of the biggest blocks of North America, with the Canadian
+        // Prairies (the Amazon and the Brazilian Northeast are bigger still), and nothing
         // smaller than the cutoff is named.
         let midwest = blocks
             .iter()
             .position(|block| block.culture == "midwesterner")
             .expect("the Midwest is a block");
-        assert!(
-            midwest <= 2,
-            "the Midwest is among the three biggest blocks"
-        );
+        assert!(midwest <= 9, "the Midwest is among the ten biggest blocks");
         assert!(blocks[midwest].area > 150.0);
         assert!(
-            blocks[..3]
+            blocks[..12]
                 .iter()
                 .any(|block| block.culture == "prairie_canadian"),
             "so is the Prairies"
@@ -804,7 +802,7 @@ mod tests {
         assert!(blocks.iter().all(|block| block.area >= MIN_BLOCK_AREA));
         assert!(blocks.iter().all(|block| block.culture != "other"));
         assert!(
-            (8..=60).contains(&blocks.len()),
+            (8..=150).contains(&blocks.len()),
             "{} labelled blocks is the wrong order of magnitude",
             blocks.len()
         );

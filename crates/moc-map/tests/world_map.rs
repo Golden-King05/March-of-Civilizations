@@ -3028,3 +3028,167 @@ fn central_america_and_the_caribbean_speak_what_they_should() {
         assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
     }
 }
+
+const LATIN_AMERICA: &[&str] = &[
+    "MEX", "BRA", "ARG", "URY", "CHL", "BOL", "PER", "ECU", "COL", "VEN", "GUY", "SUR", "PRY",
+    "FLK",
+];
+
+#[test]
+fn every_latin_american_province_has_2016_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces = provinces_of_countries(&hierarchy, LATIN_AMERICA);
+    assert!(provinces.len() > 2500, "{} provinces", provinces.len());
+    for id in provinces {
+        let province = hierarchy.province(id).unwrap();
+        let shares = table.of(id, 2016);
+        assert!(
+            shares.iter().all(|share| share.culture != "other"),
+            "{} is still the placeholder in 2016",
+            province.name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.01, "shares sum to {total}");
+    }
+}
+
+#[test]
+fn latin_american_regions_read_as_their_own_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("mex_nuevo_leon", "norteno", 0.8),
+        ("mex_distrito_federal", "mestizo_mexico", 0.85),
+        ("mex_yucatan", "yucatec_maya", 0.35),
+        ("mex_veracruz", "jarocho", 0.35),
+        ("mex_oaxaca", "zapotec", 0.1),
+        ("mex_chiapas", "tzotzil", 0.05),
+        ("bra_sao_paulo", "paulista", 0.5),
+        ("bra_rio_grande_do_sul", "gaucho", 0.4),
+        ("bra_santa_catarina", "teuto_brazilian", 0.25),
+        ("bra_bahia", "baiano", 0.45),
+        ("bra_ceara", "nordestino", 0.85),
+        ("bra_amazonas", "caboclo", 0.6),
+        ("bra_minas_gerais", "mineiro", 0.6),
+        ("bra_parana", "polish_brazilian", 0.05),
+        ("arg_buenos_aires", "argentine", 0.65),
+        ("arg_mendoza", "cuyano", 0.5),
+        ("arg_chubut", "patagonian", 0.3),
+        ("arg_jujuy", "kolla", 0.15),
+        ("ury_canelones", "uruguayan", 0.8),
+        ("chl_region_metropolitana_de_santiago", "mestizo_chile", 0.8),
+        ("chl_la_araucania", "mapuche", 0.25),
+        ("chl_los_lagos", "chilote", 0.15),
+        ("bol_la_paz", "aymara", 0.45),
+        ("bol_cochabamba", "quechua_and_kichwa", 0.45),
+        ("bol_santa_cruz", "camba", 0.35),
+        ("per_puno", "aymara", 0.2),
+        ("per_cusco", "quechua_and_kichwa", 0.45),
+        ("per_loreto", "ribereno", 0.4),
+        ("ecu_chimborazo", "quechua_and_kichwa", 0.3),
+        ("ecu_esmeraldas", "afro_ecuadorian", 0.38),
+        ("col_antioquia", "paisa", 0.65),
+        ("col_atlantico", "costeno", 0.75),
+        ("col_choco", "afro_colombian", 0.6),
+        ("col_la_guajira", "wayuu", 0.3),
+        ("col_casanare", "llanero", 0.55),
+        ("ven_apure", "llanero", 0.4),
+        ("pry_central", "mestizo_paraguay", 0.9),
+        ("pry_boqueron", "mennonite", 0.1),
+        ("guy_east_berbice_corentyne", "indo_caribbean", 0.5),
+        ("sur_nickerie", "hindustani_surinamese", 0.45),
+        ("sur_brokopondo", "maroon", 0.65),
+    ] {
+        let found = mean(state, culture);
+        assert!(found > at_least, "{culture} in {state}: {found}");
+    }
+    // A national border is a border: the national peoples do not blur across it.
+    assert!(mean("ury_canelones", "mestizo_argentina") < 0.01);
+    assert!(mean("pry_central", "mestizo_argentina") < 0.02);
+    assert!(mean("ecu_carchi", "mestizo_colombia") < 0.01);
+}
+
+#[test]
+fn latin_american_cities_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Mexico City", "mestizo_mexico", 0.85),
+        ("Monterrey", "norteno", 0.85),
+        ("São Paulo", "paulista", 0.45),
+        ("São Paulo", "nordestino", 0.15),
+        ("São Paulo", "japanese_brazilian", 0.03),
+        ("Salvador", "baiano", 0.4),
+        ("Salvador", "afro_brazilian", 0.25),
+        ("Caxias do Sul", "italo_brazilian", 0.55),
+        ("Porto Alegre", "gaucho", 0.35),
+        ("Manaus", "caboclo", 0.5),
+        ("Buenos Aires", "argentine", 0.65),
+        ("Bogota", "mestizo_colombia", 0.85),
+        ("Medellín", "paisa", 0.8),
+        ("Cali", "afro_colombian", 0.25),
+        ("Cochabamba", "quechua_and_kichwa", 0.4),
+        ("Quito", "mestizo_ecuador", 0.8),
+        ("Guayaquil", "montubio", 0.1),
+        ("Caracas", "mestizo_venezuela", 0.75),
+        ("Maracaibo", "wayuu", 0.1),
+        ("Asunción", "mestizo_paraguay", 0.9),
+        ("Montevideo", "uruguayan", 0.8),
+        ("Temuco", "mapuche", 0.25),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn latin_america_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    assert_eq!(leader("São Paulo"), "portuguese");
+    assert_eq!(leader("Buenos Aires"), "spanish");
+    assert_eq!(leader("Mexico City"), "spanish");
+    // The whole of Paraguay speaks Guaraní, and about half speak it at home.
+    assert!(speaks("Asunción", "guarani") > 0.4);
+    assert!(speaks("Asunción", "spanish") > 0.4);
+    assert!(speaks("Cusco", "quechua") > 0.25);
+    assert!(speaks("Cochabamba", "quechua") > 0.25);
+    assert!(speaks("Caxias do Sul", "talian") > 0.1);
+    assert!(speaks("Joinville", "hunsrik") > 0.1);
+    assert!(speaks("Maracaibo", "wayuu") > 0.05);
+    assert!(speaks("Mérida (Yucatán)", "yucatec") > 0.1);
+    assert_eq!(leader("Paramaribo"), "sranan_tongo");
+    // No written province is left unknown on the language map.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for id in provinces_of_countries(&hierarchy, LATIN_AMERICA) {
+        let mix = languages.of(id, 2016, &cultures, &catalogue);
+        let unknown: f32 = mix
+            .iter()
+            .filter(|share| share.culture == "other")
+            .map(|share| share.share)
+            .sum();
+        assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+    }
+}

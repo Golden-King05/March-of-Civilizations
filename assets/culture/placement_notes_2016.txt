@@ -380,3 +380,57 @@ before the 2021 evacuation, and the community then was roughly 100,000 people
 the East Bay, Northern Virginia, Sacramento, Queens, Los Angeles and Houston, and
 it should not be spread as a post-2021 resettlement would be (Texas, Arizona,
 Washington, Kentucky and the rest). A later 2021 scenario would raise it.
+
+=== LATIN AMERICA ===
+
+`placement_latin_america_2016.txt` places the peoples of Mexico and of South
+(Brazil, Argentina, Uruguay, Paraguay, Chile, Bolivia, Peru, Ecuador, Colombia,
+Venezuela, Guyana, Suriname and the Falklands), in the format of the Central
+American spec but keyed by state (`arg_cordoba`) with country fallbacks. The
+Bahamas and the rest of the Caribbean were done earlier; French Guiana is not
+in the map's data, and Bermuda is not Latin America.
+
+Thirty-nine peoples were written for it. The regions of Brazil: Paulista, Carioca
+and Fluminense, Mineiro, Baiano, Nordestino, Gaúcho (shared with Uruguay and the
+Argentine plains), the Amazonian Caboclo and the Center-West Goiano, with the
+German, Italian, Japanese and Polish settlers of the south and southeast. Mexico's
+Norteño, Jarocho and Yucateco, and the Maya of Yucatán, Tseltal, Tsotsil, Ch'ol,
+Tojolabal, the Teenek and the Seri. Argentina's Argentine, Cuyano and Patagonian, the
+Uruguayans, the Chilotes and German Chileans, the Camba of Santa Cruz, the Ribereños of
+the Peruvian Amazon, Colombia's Paisa, Costeño, Llanero, Santandereano and Raizal, the
+Venezuelan mestizos, and the Mixed Guyanese, Mixed Surinamese and Hindustani
+Surinamese. Eleven languages came with them. The catalogue's 154 other peoples that
+are placed, from the nine national mestizos to the Yanomami, were given real
+descriptions in place of the placeholders.
+
+Nothing blurs across a national border: the peoples of a country stop at it, and the
+ones who live on both sides (the Quechua, Aymara, Guaraní, Wayuu, Yanomami, Mennonites)
+are written as homeland zones, which ignore borders. Inside a country the
+provinces take a third of their character from their neighbours, so a state line is
+not a wall; but the blur is gentler than in the United States, because most Latin
+American states are one province and a half-and-half blend would erase them (Esmeraldas
+would stop being the Black coast of Ecuador).
+
+The mestizo is the nation, not a race: Mexico, Colombia, Peru, Chile, Bolivia, Ecuador,
+Venezuela and Paraguay each have a "Mestizo (country)" mainstream, and the regional
+peoples are written as peoples of their own where there is a real region (the paisa
+hills, the Caribbean coast, the Llanos, the sertão, the pampa, Yucatán). The European
+majority of Argentina and Uruguay is Argentine and Uruguayan, not mestizo; the
+provincial mestizos of the Argentine north and of Greater Buenos Aires keep that name.
+
+Totals as written, 2016, as a sanity check and not a target: Mexico 55% mestizo
+and 27% Norteño, Brazil a fifth Nordestino, a sixth Paulista and a seventh Mineiro,
+Argentina 60% Argentine, Colombia 41% mestizo and 19% Paisa, Peru 61% mestizo and 23%
+Quechua, Chile 85% mestizo and 8% Mapuche, Bolivia a third mestizo, a quarter Quechua, a
+fifth Camba and a sixth Aymara, Paraguay 89% mestizo. The head counts are only as good
+as `population.csv`, which is stale in places (Suriname's interior and Guyana's coast), so
+Suriname's Maroons look like a third of the country and are about a fifth.
+Afro-Latin American peoples are the Black communities where they are strongest, not all
+who report that origin: most pardos and pretos of Brazil are counted in their region.
+
+Languages are in `placement_languages_2016.txt` with the rest: the Guaraní of Paraguay
+speak Guaraní, and a mestizo Paraguayan as often speaks it as Spanish; the Quechua of
+Bolivia speak Quechua at home far more than the Kichwa of Ecuador; Mexico's Nahua and
+Mixtec are mostly Spanish-speaking, Tseltal and Tsotsil mostly not; the Italian Brazilians
+speak Talian and the Germans of Santa Catarina Hunsrik; the Gaúchos of Brazil speak
+Portuguese and those of Uruguay Spanish.

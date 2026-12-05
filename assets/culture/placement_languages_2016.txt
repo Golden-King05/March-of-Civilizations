@@ -54,7 +54,7 @@ rule haitian @ country CUB : haitian_creole 60 spanish 40
 rule haitian @ country BHS,TCA : haitian_creole 75 english 25
 rule jamaican @ country JAM : jamaican_patois 62 english 38
 rule jamaican @ else : english 70 jamaican_patois 30
-rule indo_caribbean @ country TTO,GRD,BRB,ATG,LCA : english 94 caribbean_hindustani 6
+rule indo_caribbean @ country TTO,GRD,BRB,ATG,LCA,GUY : english 94 caribbean_hindustani 6
 rule indo_caribbean @ country JAM : english 90 jamaican_patois 10
 rule indo_caribbean @ else : english 85 spanish 15
 rule saint_lucian @ else : saint_lucian_creole 68 english 32
@@ -65,6 +65,126 @@ rule puerto_rican @ country VIR : english 66 spanish 34
 rule afro_puerto_rican @ else : spanish 94 english 6
 rule afro_curacaoan @ else : papiamentu 80 dutch 12 english 8
 rule aruban @ else : papiamentu 82 dutch 10 spanish 8
+
+# ============================== LATIN AMERICA ==============================
+# Mexico and South America. Spanish and Portuguese are the language of nearly everyone, and the rules below are where a
+# people keeps its own: how much of the Quechua of Peru still speak Quechua at home against the Kichwa of Ecuador, the
+# Guaraní of Paraguay (the whole country speaks it), the Maya of Yucatán against the Nahua of the capital's edge.
+# --- The Andes
+rule quechua_and_kichwa @ country PER : quechua 62 spanish 38
+rule quechua_and_kichwa @ country BOL : quechua 68 spanish 32
+rule quechua_and_kichwa @ country ECU : quechua 45 spanish 55
+rule quechua_and_kichwa @ country ARG : spanish 70 quechua 30
+rule quechua_and_kichwa @ else : spanish 72 quechua 28
+rule aymara @ country BOL : aymara 58 spanish 42
+rule aymara @ country PER : aymara 66 spanish 34
+rule aymara @ else : spanish 85 aymara 15
+rule yanacona @ else : spanish 100
+rule kolla @ else : spanish 94 quechua 6
+# --- The Southern Cone
+rule mapuche @ country CHL : spanish 88 mapuche 12
+rule mapuche @ else : spanish 93 mapuche 7
+rule rapa_nui @ else : spanish 55 rapa_nui 45
+rule guarani @ country PRY : guarani 85 spanish 15
+rule guarani @ country BRA : guarani 88 portuguese 12
+rule guarani @ else : guarani 60 spanish 40
+rule mestizo_paraguay @ else : guarani 52 spanish 48
+rule gaucho @ country BRA : portuguese 100
+rule gaucho @ country URY : spanish 82 portuguese 18
+rule gaucho @ country PRY : portuguese 55 spanish 45
+rule gaucho @ else : spanish 97 portuguese 3
+rule welsh @ country ARG : spanish 90 welsh 8 english 2
+rule palestinian @ country CHL : spanish 93 arabic 7
+rule lebanese @ country BRA : portuguese 93 arabic 7
+rule lebanese @ else : spanish 94 arabic 6
+rule mennonite @ country MEX : low_german 70 spanish 30
+rule mennonite @ country BOL : low_german 68 german 5 spanish 27
+rule mennonite @ country PRY : low_german 72 german 10 spanish 18
+# --- Brazil
+rule teuto_brazilian @ else : portuguese 72 hunsrik 24 german 4
+rule italo_brazilian @ else : portuguese 80 talian 18 italian 2
+rule japanese_brazilian @ else : portuguese 94 japanese 6
+rule polish_brazilian @ else : portuguese 92 polish 8
+rule tikuna @ country BRA : tikuna 70 portuguese 30
+rule tikuna @ country PER : tikuna 62 spanish 38
+rule tikuna @ else : spanish 55 tikuna 45
+rule yanomami @ country BRA : yanomami 95 portuguese 5
+rule yanomami @ else : yanomami 94 spanish 6
+rule makushi @ country BRA : makushi 60 portuguese 40
+rule makushi @ country GUY : english 60 makushi 40
+rule makushi @ else : makushi 60 spanish 40
+rule wapishana @ country BRA : wapishana 62 portuguese 38
+rule wapishana @ else : english 60 wapishana 40
+rule mebengokre @ else : mebengokre 85 portuguese 15
+rule munduruku @ else : munduruku 80 portuguese 20
+rule akwe @ else : akwe 80 portuguese 20
+rule tenetehara @ else : tenetehara 68 portuguese 32
+rule terena @ else : portuguese 72 terena 28
+rule satere_mawe @ else : satere_mawe 78 portuguese 22
+rule huni_kuin @ country BRA : huni_kuin 75 portuguese 25
+rule huni_kuin @ else : huni_kuin 70 spanish 30
+rule baniwa_curripaco @ country BRA : baniwa_curripaco 80 portuguese 20
+rule baniwa_curripaco @ else : baniwa_curripaco 78 spanish 22
+rule tukano @ country BRA : tukano 80 portuguese 20
+rule tukano @ else : tukano 80 spanish 20
+rule matses @ country BRA : matses 90 portuguese 10
+rule matses @ else : matses 88 spanish 12
+# --- Mexico's indigenous peoples
+rule nahua @ country MEX : spanish 70 nahua 30
+rule mixtec @ country MEX : spanish 64 mixtec 36
+rule zapotec @ country MEX : spanish 70 zapotec 30
+rule otomi @ else : spanish 75 otomi 25
+rule totonac @ else : spanish 64 totonac 36
+rule p_urhepecha @ else : spanish 75 p_urhepecha 25
+rule me_phaa @ else : spanish 55 me_phaa 45
+rule mazatec @ else : mazatec 55 spanish 45
+rule ayuuk @ else : ayuuk 60 spanish 40
+rule chinantec @ else : chinantec 55 spanish 45
+rule chatino @ else : chatino 68 spanish 32
+rule amuzgo @ else : amuzgo 80 spanish 20
+rule popoluca @ else : popoluca 50 spanish 50
+rule mazahua @ else : spanish 55 mazahua 45
+rule zoque @ else : zoque 50 spanish 50
+rule tzeltal @ else : tzeltal 80 spanish 20
+rule tzotzil @ else : tzotzil 80 spanish 20
+rule chol @ else : chol 75 spanish 25
+rule tojolabal @ else : tojolabal 70 spanish 30
+rule teenek @ else : teenek 60 spanish 40
+rule wixarika @ else : wixarika 70 spanish 30
+rule naayeri @ else : naayeri 65 spanish 35
+rule tepehuan @ else : tepehuan 60 spanish 40
+rule raramuri @ else : raramuri 70 spanish 30
+rule yoeme @ else : yoeme 60 spanish 40
+rule yoreme @ else : spanish 62 yoreme 38
+rule comcaac @ else : comcaac 70 spanish 30
+rule xi_iuy @ else : spanish 70 xi_iuy 30
+rule yucatec_maya @ else : yucatec 60 spanish 40
+rule mam @ country MEX : spanish 75 mam 25
+# --- The northern Andes and the Orinoco
+rule wayuu @ country COL : wayuu 55 spanish 45
+rule wayuu @ country VEN : wayuu 70 spanish 30
+rule nasa @ else : nasa 55 spanish 45
+rule misak @ else : misak 60 spanish 40
+rule kogui @ else : kogui 85 spanish 15
+rule embera @ country COL : embera 60 spanish 40
+rule warao @ else : warao 80 spanish 20
+rule pemon @ else : pemon 75 spanish 25
+rule ye_kwana @ else : ye_kwana 80 spanish 20
+rule uwottuja @ else : uwottuja 80 spanish 20
+rule ashaninka @ else : ashaninka 85 spanish 15
+rule awajun @ else : awajun 85 spanish 15
+rule shipibo_konibo @ else : shipibo_konibo 75 spanish 25
+rule shuar @ else : shuar 70 spanish 30
+rule achuar @ else : achuar 85 spanish 15
+rule waorani @ else : waorani 85 spanish 15
+rule matsigenka @ else : matsigenka 80 spanish 20
+rule raizal @ else : san_andres_creole 60 spanish 25 english 15
+# --- The Guianas
+rule javanese @ country SUR : javanese 55 dutch 25 sranan_tongo 20
+rule hindustani_surinamese @ else : sarnami 58 dutch 22 sranan_tongo 20
+rule mixed_surinamese @ else : sranan_tongo 62 dutch 28 english 10
+rule surinamese_creole @ else : sranan_tongo 78 dutch 22
+rule maroon @ country SUR : maroon_creole_languages 78 sranan_tongo 12 dutch 10
 
 # ============================== THE UNITED STATES ==============================
 # --- Native nations

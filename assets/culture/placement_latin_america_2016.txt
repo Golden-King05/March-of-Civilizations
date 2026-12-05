@@ -1,0 +1,594 @@
+# 2016 PEOPLES OF LATIN AMERICA, as rules, in the format of placement_central_america_caribbean_2016.txt:
+#
+#   default KEY: culture weight ...        the people of a province of the state KEY (arg_cordoba) or, failing that,
+#                                          of the country KEY (ARG), with nothing more specific known
+#   place KEY/Name: culture weight ...     a named place, replacing the default: the mix as written
+#   zone: culture lon lat radius share label
+#                                          a homeland: the culture holds `share` of a small province at the centre,
+#                                          fading to nothing at about `radius` degrees; big city provinces feel it less
+#   generic KEY: culture share ...         a small floor for every province of KEY under 150,000 people
+#
+# Weights are relative and the loader normalises them. After the rules are applied each province takes part of its
+# character from its neighbours inside its own country, so state lines on the map are not walls; nothing blurs across a
+# national border, and the peoples who straddle one (the Quechua, Aymara, Guaraní, Wayuu, the Yanomami, the Mennonites)
+# are written as zones, which do not care about borders.
+
+# ================================ MEXICO ================================
+# The centre is the mestizo heartland, the north its own frontier country, the Gulf and the peninsula their own.
+default MEX: mestizo_mexico 70 norteno 12 jarocho 4 nahua 4 zapotec 1 mixtec 1 afro_mexican 1
+default mex_distrito_federal: mestizo_mexico 92 nahua 3 otomi 1 mixtec 1 zapotec 1 mazahua .5 afro_mexican 1
+default mex_mexico: mestizo_mexico 89 mazahua 3 otomi 3 nahua 3 matlatzinca .5 afro_mexican .5 norteno 1
+default mex_hidalgo: mestizo_mexico 76 otomi 10 nahua 13 teenek .5 tepehua .5
+default mex_morelos: mestizo_mexico 94 nahua 5 afro_mexican .5
+default mex_tlaxcala: mestizo_mexico 90 nahua 8 otomi 1 afro_mexican .5
+default mex_puebla: mestizo_mexico 68 nahua 18 totonac 5 mixtec 3 popoloca 1.5 mazatec 1 otomi 1 afro_mexican 1
+default mex_queretaro: mestizo_mexico 93 otomi 3 norteno 3 nahua .5
+default mex_guanajuato: mestizo_mexico 90 norteno 6 otomi 1.5 nahua .5
+default mex_aguascalientes: mestizo_mexico 66 norteno 32 nahua .5
+default mex_zacatecas: norteno 60 mestizo_mexico 38 wixarika .5 tepehuan .5
+default mex_san_luis_potosi: norteno 25 mestizo_mexico 52 nahua 11 teenek 8 xi_iuy 1.5
+default mex_jalisco: mestizo_mexico 78 norteno 17 wixarika 1 nahua 1.5 p_urhepecha .5 afro_mexican .5
+default mex_nayarit: mestizo_mexico 55 norteno 30 naayeri 4 wixarika 4 tepehuan 2 yoreme 1
+default mex_colima: mestizo_mexico 90 norteno 4 nahua 2 afro_mexican 1
+default mex_michoacan: mestizo_mexico 86 p_urhepecha 8 nahua 2 mazahua .5 otomi .5 afro_mexican .5
+default mex_guerrero: mestizo_mexico 60 afro_mexican 9 nahua 12 mixtec 7 me_phaa 7 amuzgo 2
+default mex_oaxaca: mestizo_mexico 40 zapotec 17 mixtec 14 mazatec 5 ayuuk 6 chinantec 4 chatino 1.5 ikoots 1 cuicatec .5 triqui 1 afro_mexican 2.5 nahua 2
+default mex_chiapas: mestizo_mexico 53 tzeltal 14 tzotzil 12 chol 6 tojolabal 2.5 zoque 2 mam 2 afro_mexican .5
+default mex_veracruz: jarocho 52 mestizo_mexico 22 nahua 9 totonac 5 popoluca 2 teenek 2 zapotec 1 afro_mexican 1.5 norteno 2
+default mex_tabasco: jarocho 76 mestizo_mexico 14 chol 4 chontal_of_oaxaca 3 afro_mexican 1
+default mex_campeche: yucateco 52 mestizo_mexico 22 yucatec_maya 12 chol 4 mennonite 1 jarocho 6
+default mex_yucatan: yucateco 40 yucatec_maya 52 mestizo_mexico 6 mennonite .3
+default mex_quintana_roo: yucateco 30 yucatec_maya 25 mestizo_mexico 40 jarocho 3 mennonite .5
+default mex_baja_california: norteno 55 mestizo_mexico 38 mixtec 2 zapotec 1 nahua 1 yuman_peoples .5
+default mex_baja_california_sur: norteno 66 mestizo_mexico 30 mixtec 1.5 afro_mexican .2
+default mex_sonora: norteno 87 mestizo_mexico 6 yoeme 2.5 yoreme 2 comcaac .3 o_odham .3
+default mex_chihuahua: norteno 85 mestizo_mexico 6 raramuri 3 mennonite 1.5 tepehuan .5
+default mex_coahuila: norteno 91 mestizo_mexico 6 nahua .5
+default mex_nuevo_leon: norteno 86 mestizo_mexico 11 nahua 1
+default mex_tamaulipas: norteno 78 mestizo_mexico 11 jarocho 6 teenek 1 nahua 1.5
+default mex_durango: norteno 79 mestizo_mexico 12 tepehuan 3 wixarika .5 mennonite 1 nahua 1
+default mex_sinaloa: norteno 77 mestizo_mexico 13 yoreme 5 tepehuan .5 mixtec 1
+place mex_distrito_federal/Mexico City: mestizo_mexico 90 nahua 3 otomi 1 mixtec 1.5 zapotec 1.5 mazahua .5 afro_mexican 1 norteno 1.5
+place mex_nuevo_leon/Monterrey: norteno 90 mestizo_mexico 8 nahua 1.5
+place mex_jalisco/Guadalajara: mestizo_mexico 86 norteno 10 wixarika .5 nahua 1.5 afro_mexican .5
+place mex_baja_california/Tijuana: norteno 50 mestizo_mexico 42 mixtec 2.5 zapotec 1.5 nahua 1.5 afro_mexican .5
+place mex_chihuahua/Ciudad Juárez: norteno 70 mestizo_mexico 25 raramuri 1.5 mennonite .5
+place mex_veracruz/Veracruz: jarocho 70 mestizo_mexico 15 nahua 3 afro_mexican 3 norteno 3
+place mex_quintana_roo/Cancún: mestizo_mexico 52 yucatec_maya 12 yucateco 22 jarocho 6 norteno 4 afro_mexican 1
+place mex_yucatan/Mérida: yucateco 66 yucatec_maya 25 mestizo_mexico 7 lebanese 1
+place mex_guerrero/Acapulco: mestizo_mexico 62 afro_mexican 12 nahua 8 mixtec 4 me_phaa 4 amuzgo 1 norteno 1
+place mex_chiapas/San Cristobal de Las Casas: tzotzil 44 mestizo_mexico 40 tzeltal 11 chol 2 tojolabal 1
+place mex_oaxaca/Oaxaca: zapotec 32 mestizo_mexico 40 mixtec 14 mazatec 3 ayuuk 3 chinantec 3 afro_mexican 2 nahua 1
+place mex_puebla/Puebla: mestizo_mexico 78 nahua 15 mixtec 2 totonac 1.5 afro_mexican 1.5
+# --- Mexico's peoples at home
+zone: nahua -98.6 21.2 1.0 .32 The Huasteca Nahua
+zone: nahua -97.8 20.1 0.6 .28 The Nahua of the Sierra Norte de Puebla
+zone: nahua -98.9 17.5 0.8 .30 The Nahua of the Guerrero mountains
+zone: nahua -97.0 18.5 0.5 .40 The Nahua of the Zongolica sierra
+zone: otomi -99.2 20.5 0.5 .45 The Otomi of the Mezquital valley
+zone: otomi -100.1 20.2 0.3 .25 The Otomi of Amealco
+zone: mazahua -100.0 19.6 0.4 .30 The Mazahua of the State of Mexico
+zone: totonac -97.6 20.2 0.5 .45 The Totonac of Papantla and the Sierra Norte
+zone: p_urhepecha -101.9 19.6 0.5 .50 The Purépecha of the Michoacán plateau and Lake Pátzcuaro
+zone: zapotec -96.6 16.9 0.5 .40 The Valley Zapotec of Oaxaca
+zone: zapotec -95.2 16.5 0.5 .55 The Isthmus Zapotec of Juchitán
+zone: zapotec -96.2 17.3 0.4 .40 The Sierra Zapotec
+zone: mixtec -97.8 17.2 0.7 .55 The Mixteca of Oaxaca, Puebla and Guerrero
+zone: mixtec -98.6 16.9 0.4 .30 The Mixtec of the Costa Chica
+zone: mixtec -115.9 30.5 0.4 .18 The Mixtec farmworkers of San Quintín
+zone: mazatec -96.8 18.2 0.35 .65 The Mazatec of the Sierra Mazateca
+zone: chinantec -96.2 17.8 0.35 .60 The Chinantec of the Papaloapan
+zone: ayuuk -96.0 17.1 0.4 .65 The Mixe of Oaxaca
+zone: me_phaa -99.0 17.2 0.5 .45 The Me'phaa (Tlapanec) of the Guerrero mountains
+zone: amuzgo -98.2 16.9 0.25 .40 The Amuzgo of the Costa Chica
+zone: chatino -97.1 16.2 0.3 .45 The Chatino of the Oaxaca coast
+zone: ikoots -95.0 16.2 0.25 .50 The Huave of the Tehuantepec lagoons
+zone: popoloca -97.8 18.4 0.3 .35 The Popoloca of Puebla
+zone: popoluca -95.0 18.2 0.4 .40 The Popoluca of the Los Tuxtlas
+zone: zoque -93.6 17.2 0.5 .40 The Zoque of Chiapas
+zone: tzeltal -92.2 16.9 0.7 .45 The Tseltal of Ocosingo and Altamirano
+zone: tzotzil -92.7 16.9 0.5 .50 The Tsotsil of the Chiapas highlands
+zone: chol -92.2 17.4 0.5 .45 The Ch'ol of Palenque and Tila
+zone: tojolabal -91.8 16.2 0.4 .40 The Tojolabal of Las Margaritas
+zone: mam -92.0 15.3 0.3 .25 The Mam of the Soconusco
+zone: wixarika -104.3 22.0 0.5 .50 The Huichol of the Sierra Madre Occidental
+zone: naayeri -104.7 22.3 0.4 .40 The Cora of Nayarit
+zone: tepehuan -105.7 24.2 0.6 .30 The Tepehuan of southern Durango
+zone: raramuri -107.5 27.3 1.0 .22 The Rarámuri of the Sierra Tarahumara
+zone: yoeme -109.9 27.7 0.4 .28 The Yaqui of Sonora
+zone: yoreme -109.1 26.8 0.6 .22 The Mayo of Sonora and Sinaloa
+zone: yoreme -108.5 25.9 0.5 .15 The Mayo of Sinaloa
+zone: comcaac -112.1 29.0 0.3 .50 The Seri of the Sonoran coast
+zone: teenek -98.9 21.6 0.5 .38 The Huastec of San Luis Potosí
+zone: xi_iuy -99.6 21.3 0.3 .20 The Pame of San Luis Potosí
+zone: yucatec_maya -88.9 20.5 1.5 .62 The Yucatec Maya of the peninsula
+zone: yucatec_maya -88.3 19.2 0.8 .35 The Maya of the Quintana Roo interior
+zone: afro_mexican -98.2 16.4 0.7 .38 The Afro-Mexicans of the Costa Chica
+zone: afro_mexican -96.8 18.8 0.3 .08 The Afro-Mexicans of Veracruz
+zone: mennonite -106.9 28.4 0.5 .30 The Mennonites of Cuauhtémoc
+zone: mennonite -105.0 24.9 0.4 .12 The Mennonites of Durango
+zone: mennonite -89.8 19.8 0.4 .10 The Mennonites of Hopelchén
+zone: lebanese -99.1 19.3 0.5 .015 The Lebanese of Mexico City
+generic MEX: nahua .02
+# ================================ BRAZIL ================================
+# Brazilians are of every colour and mostly of one language; what differs is the country they come from. The
+# regions are written as peoples of their own: Paulistas, Cariocas, Mineiros, Baianos, Nordestinos, Gaúchos, the
+# Amazonian Caboclos and the Center-West, with the German, Italian, Japanese and Polish settlements of the south and
+# southeast, and the Afro-Brazilian communities where they are strongest. The Indians are about 0.4% of the country,
+# almost all in the Amazon.
+default BRA: nordestino 25 paulista 25 mineiro 10 carioca 8 gaucho 7 caboclo 8 goiano 6 afro_brazilian 5 baiano 3 italo_brazilian 2 teuto_brazilian 1
+default bra_sao_paulo: paulista 62 italo_brazilian 8 nordestino 12 afro_brazilian 5 mineiro 4 japanese_brazilian 3 lebanese 1.5 teuto_brazilian .5 polish_brazilian .3 baiano .6 carioca 1.5
+default bra_rio_de_janeiro: carioca 72 afro_brazilian 9 nordestino 8 mineiro 5 paulista 3 baiano 1
+default bra_espirito_santo: carioca 56 italo_brazilian 12 teuto_brazilian 6 afro_brazilian 8 mineiro 14 baiano 3 nordestino 1
+default bra_minas_gerais: mineiro 80 afro_brazilian 6 paulista 4 nordestino 4 goiano 2 carioca 2 italo_brazilian 2 baiano 1
+default bra_bahia: baiano 58 nordestino 12 afro_brazilian 20 mineiro 3 goiano 2 gaucho 2 paulista 1 caboclo 1
+default bra_sergipe: nordestino 74 baiano 10 afro_brazilian 14 mineiro 1
+default bra_alagoas: nordestino 86 afro_brazilian 10 baiano 2
+default bra_pernambuco: nordestino 87 afro_brazilian 9 paulista 1 baiano 2
+default bra_paraiba: nordestino 92 afro_brazilian 6 baiano 1
+default bra_rio_grande_do_norte: nordestino 93 afro_brazilian 5 baiano 1
+default bra_ceara: nordestino 93 afro_brazilian 4 baiano 1.5
+default bra_piaui: nordestino 88 caboclo 3 afro_brazilian 5 goiano 2 gaucho 1.5 baiano 1
+default bra_maranhao: nordestino 66 caboclo 18 afro_brazilian 11 goiano 2 gaucho 1 tenetehara 1
+default bra_para: caboclo 70 nordestino 18 afro_brazilian 6 goiano 2 paulista 1 mineiro 1 gaucho .8 japanese_brazilian .3
+default bra_amazonas: caboclo 82 nordestino 8 afro_brazilian 3 paulista 1 baiano 1 mineiro 1
+default bra_amapa: caboclo 60 nordestino 20 afro_brazilian 12 carioca 1 paulista 1
+default bra_roraima: caboclo 38 nordestino 20 mineiro 6 gaucho 8 goiano 6 makushi 5 wapishana 3 yanomami 3 afro_brazilian 3
+default bra_acre: caboclo 70 nordestino 18 afro_brazilian 3 gaucho 3 mineiro 2 paulista 2 huni_kuin 1.5 ashaninka .6
+default bra_rondonia: caboclo 38 nordestino 14 gaucho 12 goiano 12 mineiro 10 paulista 6 afro_brazilian 3 teuto_brazilian 2 italo_brazilian 2
+default bra_tocantins: goiano 56 nordestino 26 caboclo 8 afro_brazilian 3 gaucho 3 mineiro 2 paulista 1
+default bra_goias: goiano 78 mineiro 8 nordestino 6 paulista 3 afro_brazilian 2 gaucho 2 baiano 1
+default bra_distrito_federal: goiano 52 nordestino 22 mineiro 10 paulista 4 carioca 4 afro_brazilian 3 baiano 2 gaucho 2
+default bra_mato_grosso: goiano 40 gaucho 24 nordestino 10 caboclo 10 paulista 6 mineiro 4 afro_brazilian 2 teuto_brazilian 2 italo_brazilian 1 mestizo_bolivia .5
+default bra_mato_grosso_do_sul: goiano 48 paulista 14 gaucho 16 teuto_brazilian 4 japanese_brazilian 2 nordestino 5 mineiro 4 mestizo_paraguay 2 afro_brazilian 2 guarani 1.5 terena .6
+default bra_parana: paulista 40 polish_brazilian 10 italo_brazilian 10 teuto_brazilian 8 gaucho 12 japanese_brazilian 3 mineiro 6 nordestino 6 afro_brazilian 3
+default bra_santa_catarina: teuto_brazilian 30 italo_brazilian 26 gaucho 18 polish_brazilian 6 paulista 8 nordestino 3 afro_brazilian 3 mineiro 2 japanese_brazilian .5
+default bra_rio_grande_do_sul: gaucho 55 italo_brazilian 17 teuto_brazilian 19 afro_brazilian 4 polish_brazilian 1.5 paulista 1.5 kaingang .6 guarani .3
+place bra_sao_paulo/São Paulo: paulista 50 nordestino 18 italo_brazilian 10 afro_brazilian 7 japanese_brazilian 4 mineiro 4 lebanese 2 baiano 2 carioca 2 teuto_brazilian .7 polish_brazilian .3
+place bra_rio_de_janeiro/Rio de Janeiro: carioca 66 nordestino 12 afro_brazilian 10 mineiro 6 paulista 3 baiano 2 lebanese .5
+place bra_bahia/Salvador: baiano 46 afro_brazilian 32 nordestino 14 mineiro 2 paulista 2 lebanese .8
+place bra_minas_gerais/Belo Horizonte: mineiro 78 afro_brazilian 7 paulista 4 nordestino 4 carioca 2 italo_brazilian 2 baiano 1 goiano 1
+place bra_distrito_federal/Brasília: goiano 52 nordestino 22 mineiro 10 paulista 4 carioca 4 afro_brazilian 3 baiano 2 gaucho 2
+place bra_ceara/Fortaleza: nordestino 93 afro_brazilian 4 baiano 1 paulista 1
+place bra_pernambuco/Recife: nordestino 82 afro_brazilian 12 baiano 2 paulista 2 carioca 1
+place bra_amazonas/Manaus: caboclo 62 nordestino 18 afro_brazilian 5 mineiro 3 paulista 3 baiano 3 japanese_brazilian .5 tikuna 1
+place bra_para/Belém: caboclo 54 nordestino 28 afro_brazilian 9 baiano 2 carioca 1 paulista 1 japanese_brazilian .5
+place bra_parana/Curitiba: paulista 38 polish_brazilian 16 italo_brazilian 11 teuto_brazilian 8 gaucho 10 japanese_brazilian 3 afro_brazilian 3 mineiro 5 nordestino 4
+place bra_santa_catarina/Joinville: teuto_brazilian 52 italo_brazilian 12 gaucho 10 polish_brazilian 8 paulista 6 nordestino 4 afro_brazilian 3
+place bra_santa_catarina/Florianópolis: paulista 20 gaucho 30 teuto_brazilian 12 italo_brazilian 12 nordestino 6 afro_brazilian 4 mineiro 3 carioca 3
+place bra_rio_grande_do_sul/Porto Alegre: gaucho 43 teuto_brazilian 16 italo_brazilian 20 afro_brazilian 10 polish_brazilian 2 paulista 3 nordestino 2 lebanese .5
+place bra_rio_grande_do_sul/Caxias do Sul: italo_brazilian 66 gaucho 16 teuto_brazilian 8 afro_brazilian 3 polish_brazilian 2 nordestino 1
+place bra_goias/Goiânia: goiano 72 mineiro 9 nordestino 8 paulista 4 afro_brazilian 3 baiano 2 gaucho 1
+place bra_maranhao/São Luís: nordestino 60 afro_brazilian 18 caboclo 14 baiano 2 goiano 2
+place bra_mato_grosso/Cuiabá: goiano 55 gaucho 14 nordestino 10 caboclo 8 paulista 5 mineiro 4 afro_brazilian 3 guarani .5
+place bra_mato_grosso_do_sul/Campo Grande: goiano 38 paulista 18 gaucho 14 japanese_brazilian 4 nordestino 6 mineiro 5 teuto_brazilian 4 afro_brazilian 3 mestizo_paraguay 4 lebanese 2
+place bra_espirito_santo/Vitória: carioca 55 afro_brazilian 14 mineiro 12 italo_brazilian 8 nordestino 4 teuto_brazilian 4 baiano 3
+# --- Brazil's peoples at home
+zone: afro_brazilian -38.9 -12.7 0.6 .30 The Recôncavo and the Bahian coast
+zone: afro_brazilian -43.9 -2.7 0.4 .18 The Black communities of the Maranhão coast
+zone: afro_brazilian -43.4 -16.5 0.5 .12 The quilombo country of the Jequitinhonha
+zone: gaucho -54.5 -30.0 1.6 .45 The Pampa of Rio Grande do Sul
+zone: gaucho -51.0 -28.0 0.8 .30 The planalto of Rio Grande do Sul
+zone: gaucho -54.5 -12.0 1.8 .20 The Gaúchos of the Mato Grosso frontier
+zone: gaucho -45.5 -12.0 1.0 .10 The Gaúchos of the Matopiba soy frontier
+zone: italo_brazilian -51.2 -29.0 0.6 .50 The Italian Serra Gaúcha
+zone: italo_brazilian -49.3 -28.6 0.5 .25 The Italians of southern Santa Catarina
+zone: italo_brazilian -47.0 -22.6 0.5 .12 The Italians of the Campinas coffee country
+zone: teuto_brazilian -51.1 -29.7 0.5 .40 The Germans of the Vale do Rio dos Sinos
+zone: teuto_brazilian -49.1 -26.9 0.6 .55 The Germans of the Itajaí valley
+zone: teuto_brazilian -52.2 -29.6 0.5 .30 The Germans of Santa Cruz do Sul
+zone: polish_brazilian -50.9 -25.4 0.7 .22 The Poles of Paraná
+zone: japanese_brazilian -47.8 -24.5 0.5 .12 The Japanese of the Ribeira valley
+zone: japanese_brazilian -50.3 -21.8 0.6 .05 The Japanese of western São Paulo
+zone: japanese_brazilian -46.6 -23.6 0.2 .08 Liberdade, São Paulo
+zone: caboclo -54.0 -2.8 2.5 .22 The Amazon river peoples
+zone: caboclo -62.0 -4.5 2.5 .20 The Amazon of Amazonas
+zone: goiano -49.0 -15.0 2.5 .20 The Center-West
+zone: yanomami -63.7 2.8 1.4 .62 The Yanomami
+zone: makushi -60.4 4.0 1.0 .55 The Makushi of Roraima
+zone: wapishana -60.0 2.6 0.9 .38 The Wapishana of Roraima
+zone: tikuna -69.8 -4.0 1.2 .55 The Tikuna of the upper Solimões
+zone: munduruku -57.5 -6.5 1.0 .40 The Munduruku of the Tapajós
+zone: mebengokre -52.3 -7.0 1.3 .32 The Kayapó of southern Pará
+zone: akwe -52.5 -13.0 1.0 .25 The Xavante of Mato Grosso
+zone: akwe -48.0 -9.5 0.7 .22 The Xerente of Tocantins
+zone: tenetehara -46.0 -4.2 0.8 .14 The Guajajara of Maranhão
+zone: kraho -47.2 -8.5 0.5 .30 The Krahô of Tocantins
+zone: guarani -55.2 -22.8 1.0 .12 The Guarani of Mato Grosso do Sul
+zone: kaingang -51.5 -26.6 1.2 .06 The Kaingang of the Southern plateau
+zone: terena -55.5 -20.5 0.6 .07 The Terena of Mato Grosso do Sul
+zone: kadiweu -57.5 -21.5 0.5 .10 The Kadiwéu of the Pantanal
+zone: huni_kuin -70.3 -9.1 0.7 .14 The Huni Kuin of Acre
+zone: baniwa_curripaco -67.5 1.2 0.9 .50 The Baniwa and Curripaco of the Rio Negro
+zone: tukano -69.8 0.5 0.9 .50 The Tukano of the Vaupés
+zone: satere_mawe -58.5 -3.0 0.6 .40 The Sateré-Mawé of the Maués
+zone: matses -72.5 -5.5 0.8 .15 The Matsés of the Javari valley
+zone: lebanese -46.6 -23.6 0.5 .015 The Lebanese of São Paulo
+# ================================ ARGENTINA ================================
+# A country of immigrants: the Argentine of the Pampa is mostly Italian and Spanish by descent, the interior and the
+# north mostly provincial mestizo, and Patagonia a frontier. The Indian nations are small and mostly in the north.
+default ARG: argentine 50 mestizo_argentina 25 cuyano 6 gaucho 6 patagonian 4 afro_argentine 1
+default arg_buenos_aires: argentine 73 mestizo_argentina 16 gaucho 5 afro_argentine 1.5 mapuche .5
+default arg_santa_fe: argentine 82 mestizo_argentina 8 gaucho 5 qom 1.5 moqoit .5 afro_argentine .5
+default arg_entre_rios: argentine 70 gaucho 20 mestizo_argentina 8 afro_argentine .5
+default arg_cordoba: argentine 80 mestizo_argentina 12 gaucho 5 afro_argentine .5 comechingon .5
+default arg_la_pampa: argentine 66 gaucho 10 mestizo_argentina 18 mapuche 2 patagonian 2
+default arg_corrientes: mestizo_argentina 55 argentine 20 gaucho 18 guarani 4
+default arg_misiones: argentine 40 mestizo_argentina 38 teuto_brazilian 4 guarani 4 mestizo_paraguay 6
+default arg_chaco: mestizo_argentina 52 argentine 25 qom 9 wichi 5 moqoit 3 guarani 1
+default arg_formosa: mestizo_argentina 52 argentine 20 qom 11 wichi 9 nivacle 1 guarani 1 mestizo_paraguay 4
+default arg_santiago_del_estero: mestizo_argentina 58 argentine 26 quechua_and_kichwa 11 qom .5
+default arg_tucuman: argentine 46 mestizo_argentina 40 diaguita 6 kolla 3 quechua_and_kichwa 2
+default arg_salta: mestizo_argentina 52 argentine 22 wichi 9 kolla 8 guarani 3 diaguita 3 omaguaca .5
+default arg_jujuy: mestizo_argentina 40 kolla 28 argentine 20 omaguaca 4 guarani 3 quechua_and_kichwa 3 mestizo_bolivia 2
+default arg_catamarca: mestizo_argentina 54 argentine 28 diaguita 12 kolla 3 quechua_and_kichwa 2
+default arg_la_rioja: mestizo_argentina 50 argentine 40 diaguita 6 quechua_and_kichwa 2
+default arg_san_juan: cuyano 58 mestizo_argentina 18 argentine 17 huarpe 5 afro_argentine .5
+default arg_mendoza: cuyano 62 argentine 22 mestizo_argentina 10 huarpe 3 mapuche 1 mestizo_bolivia 1.5
+default arg_san_luis: cuyano 50 argentine 24 mestizo_argentina 20 huarpe 2 comechingon 1
+default arg_neuquen: argentine 48 patagonian 22 mapuche 13 mestizo_argentina 14 mestizo_chile 2
+default arg_rio_negro: argentine 46 patagonian 24 mapuche 9 mestizo_argentina 16 mestizo_chile 3
+default arg_chubut: patagonian 40 argentine 32 mapuche 7 welsh 4 mestizo_argentina 12 mestizo_chile 3
+default arg_santa_cruz: patagonian 55 argentine 24 mestizo_argentina 12 mapuche 3 mestizo_chile 5
+default arg_tierra_del_fuego: patagonian 50 argentine 28 mestizo_argentina 14 mestizo_chile 6 selk_nam .5
+place arg_buenos_aires/Buenos Aires: argentine 70 mestizo_argentina 22 afro_argentine 2 mapuche .5 qom .3 mestizo_bolivia 3 mestizo_paraguay 2
+place arg_cordoba/Córdoba: argentine 82 mestizo_argentina 14 afro_argentine .5 comechingon .5
+place arg_santa_fe/Rosario: argentine 88 mestizo_argentina 8 qom 1.5 afro_argentine .5
+place arg_mendoza/Mendoza: cuyano 60 argentine 26 mestizo_argentina 10 huarpe 1 mestizo_bolivia 2
+place arg_tucuman/Tucumán: argentine 50 mestizo_argentina 40 diaguita 5 kolla 3
+place arg_salta/Salta: argentine 36 mestizo_argentina 50 kolla 5 wichi 3 guarani 2 diaguita 3
+place arg_misiones/Posadas: argentine 52 mestizo_argentina 30 mestizo_paraguay 12 guarani 1 teuto_brazilian 2
+zone: welsh -65.5 -43.3 0.4 .30 The Welsh of the Chubut valley
+zone: mapuche -70.9 -39.8 1.1 .25 The Mapuche of Neuquén and Río Negro
+zone: mapuche -69.0 -41.2 0.8 .12 The Mapuche of Río Negro
+zone: qom -60.5 -26.0 1.3 .14 The Qom of Chaco and Formosa
+zone: wichi -62.0 -23.5 1.4 .22 The Wichí of the Pilcomayo
+zone: moqoit -61.0 -28.0 0.8 .08 The Moqoit of Chaco and Santa Fe
+zone: kolla -65.5 -23.8 1.2 .25 The Kolla of the Puna and Quebrada
+zone: diaguita -66.0 -26.3 0.9 .20 The Diaguita of the Calchaquí valleys
+zone: huarpe -67.9 -32.0 0.6 .10 The Huarpe of Cuyo
+zone: guarani -54.8 -26.6 0.4 .06 The Mbyá Guaraní of Misiones
+zone: afro_argentine -58.4 -34.6 0.2 .02 The Afro-Argentines of Buenos Aires
+generic ARG: argentine .03
+# ================================ URUGUAY ================================
+default URY: uruguayan 90 afro_uruguayan 4 gaucho 4 charrua .5
+default ury_artigas: uruguayan 72 gaucho 14 afro_uruguayan 7
+default ury_rivera: uruguayan 62 gaucho 20 afro_uruguayan 8 charrua .5
+default ury_cerro_largo: uruguayan 68 gaucho 18 afro_uruguayan 8
+default ury_tacuarembo: uruguayan 66 gaucho 22 afro_uruguayan 7 charrua 1
+default ury_salto: uruguayan 74 gaucho 14 afro_uruguayan 5
+default ury_paysandu: uruguayan 80 gaucho 10 afro_uruguayan 4
+default ury_rio_negro: uruguayan 84 gaucho 8 afro_uruguayan 3
+default ury_canelones: uruguayan 88 afro_uruguayan 7 gaucho 2
+place ury_canelones/Montevideo: uruguayan 87 afro_uruguayan 8 gaucho 1
+zone: gaucho -55.5 -32.5 1.5 .18 The Uruguayan gaucho country
+# ================================ CHILE ================================
+default CHL: mestizo_chile 88 mapuche 7 german_chilean 1 chilote 1
+default chl_arica_y_parinacota: mestizo_chile 58 aymara 24 afro_chilean 4 quechua_and_kichwa 2 mestizo_peru 6 mestizo_bolivia 5
+default chl_tarapaca: mestizo_chile 54 aymara 22 mestizo_bolivia 6 quechua_and_kichwa 3 mestizo_peru 4 lickanantay 1
+default chl_antofagasta: mestizo_chile 74 lickanantay 7 aymara 5 mestizo_bolivia 6 quechua_and_kichwa 2 mapuche 2 mestizo_colombia 2
+default chl_atacama: mestizo_chile 90 diaguita 4 mapuche 2 lickanantay 1 aymara .5
+default chl_coquimbo: mestizo_chile 92 diaguita 4 mapuche 2
+default chl_valparaiso: mestizo_chile 93 mapuche 2.5 rapa_nui .3 german_chilean .5 aymara .3
+default chl_region_metropolitana_de_santiago: mestizo_chile 88 mapuche 8 aymara .6 afro_chilean .3 palestinian 1 mestizo_peru 2
+default chl_libertador_general_bernardo_o_higgins: mestizo_chile 93 mapuche 4
+default chl_maule: mestizo_chile 93 mapuche 4
+default chl_uble: mestizo_chile 92 mapuche 3
+default chl_bio_bio: mestizo_chile 82 mapuche 12 german_chilean 1.5
+default chl_la_araucania: mestizo_chile 54 mapuche 36 german_chilean 3 chilote .5
+default chl_los_rios: mestizo_chile 62 mapuche 22 german_chilean 9 chilote 3
+default chl_los_lagos: mestizo_chile 48 chilote 24 mapuche 14 german_chilean 8 patagonian 3
+default chl_aisen_del_general_carlos_ibanez_del_campo: mestizo_chile 58 patagonian 22 mapuche 8 chilote 8
+default chl_magallanes_y_antartica_chilena: patagonian 52 mestizo_chile 32 mapuche 6 chilote 5 kawesqar .5 yagan .5
+place chl_region_metropolitana_de_santiago/Santiago: mestizo_chile 87 mapuche 8.5 palestinian 1.5 mestizo_peru 1.5 aymara .5 afro_chilean .3
+place chl_valparaiso/Valparaíso: mestizo_chile 92 mapuche 3 german_chilean 1 rapa_nui .4 palestinian .5
+place chl_los_lagos/Puerto Montt: mestizo_chile 56 chilote 22 mapuche 6 german_chilean 12
+place chl_la_araucania/Temuco: mestizo_chile 62 mapuche 30 german_chilean 4 chilote 1
+zone: mapuche -72.7 -38.7 1.0 .30 The Mapuche heartland
+zone: mapuche -72.9 -40.3 0.8 .22 The Huilliche country
+zone: mapuche -70.7 -33.5 0.3 .02 The Mapuche of Santiago
+zone: chilote -73.8 -42.5 0.6 .60 The island of Chiloé
+zone: german_chilean -72.9 -41.0 0.7 .30 The German lake country
+zone: german_chilean -73.2 -40.0 0.4 .25 The Germans of Valdivia
+zone: lickanantay -68.2 -22.9 0.9 .40 The Atacameño of San Pedro and Calama
+zone: aymara -69.2 -19.5 0.9 .35 The Aymara of the Chilean altiplano
+zone: diaguita -70.8 -28.5 0.7 .12 The Diaguita of Huasco and Elqui
+zone: afro_chilean -70.0 -18.4 0.3 .05 The Afro-Chileans of the Azapa valley
+zone: rapa_nui -109.4 -27.1 0.5 .60 The Rapa Nui of Easter Island
+zone: kawesqar -74.0 -50.5 1.0 .04 The Kawésqar of the western channels
+zone: yagan -69.0 -54.9 0.6 .05 The Yagán of Puerto Williams
+generic CHL: mestizo_chile .02
+# ================================ BOLIVIA ================================
+# The country of the Quechua and the Aymara, the largest indigenous majority in the Americas, and of the lowland east.
+default BOL: mestizo_bolivia 38 quechua_and_kichwa 28 aymara 22 camba 8 guarani 2
+default bol_la_paz: aymara 55 mestizo_bolivia 33 quechua_and_kichwa 8 afro_bolivian .5
+default bol_oruro: quechua_and_kichwa 38 aymara 28 mestizo_bolivia 31 uru .6
+default bol_potosi: quechua_and_kichwa 66 mestizo_bolivia 28 aymara 3
+default bol_chuquisaca: quechua_and_kichwa 52 mestizo_bolivia 38 guarani 5
+default bol_cochabamba: quechua_and_kichwa 55 mestizo_bolivia 38 aymara 3
+default bol_tarija: mestizo_bolivia 78 guarani 5 quechua_and_kichwa 6 camba 4
+default bol_santa_cruz: camba 44 mestizo_bolivia 24 quechua_and_kichwa 13 chiquitano 8 guarani 4 mennonite 1.5 ayoreo 1 aymara 2
+default bol_el_beni: camba 46 mestizo_bolivia 24 mojeno 10 quechua_and_kichwa 6 aymara 3 movima 2
+default bol_pando: camba 52 mestizo_bolivia 28 quechua_and_kichwa 8 aymara 4 tacana 2
+place bol_la_paz/La Paz: aymara 55 mestizo_bolivia 34 quechua_and_kichwa 8 afro_bolivian .5
+place bol_cochabamba/Cochabamba: quechua_and_kichwa 44 mestizo_bolivia 48 aymara 4
+place bol_santa_cruz/Santa Cruz: camba 50 mestizo_bolivia 24 quechua_and_kichwa 14 aymara 3 mennonite 1 chiquitano 3
+place bol_chuquisaca/Sucre: quechua_and_kichwa 40 mestizo_bolivia 52 guarani 2
+zone: aymara -69.0 -16.3 1.2 .40 The Aymara altiplano
+zone: aymara -69.4 -15.6 1.3 .35 The Aymara of Lake Titicaca (Peru and Bolivia)
+zone: quechua_and_kichwa -65.9 -18.5 1.5 .35 The Quechua valleys of Bolivia
+zone: guarani -63.0 -20.3 0.9 .18 The Guaraní of the Chaco
+zone: chiquitano -61.5 -16.9 1.0 .24 The Chiquitania
+zone: mojeno -65.0 -14.5 1.2 .30 The Moxos plains
+zone: moseten -67.0 -15.2 0.3 .30 The Mosetén
+zone: movima -66.0 -13.7 0.4 .30 The Movima of the Beni
+zone: tacana -67.5 -13.0 0.6 .25 The Tacana of the Madidi
+zone: ayoreo -61.0 -18.0 0.8 .12 The Ayoreo of the Chaco
+zone: uru -67.8 -18.5 0.4 .05 The Uru of Lake Poopó
+zone: afro_bolivian -67.4 -16.3 0.3 .15 The Afro-Bolivians of the Yungas
+zone: mennonite -62.4 -17.2 0.5 .05 The Mennonites of Santa Cruz
+generic BOL: quechua_and_kichwa .03
+# ================================ PERU ================================
+default PER: mestizo_peru 60 quechua_and_kichwa 24 aymara 3 ribereno 4 afro_peruvian 2
+default per_lima_province: mestizo_peru 70 quechua_and_kichwa 18 afro_peruvian 4 aymara 2 ribereno 1
+default per_lima: mestizo_peru 76 quechua_and_kichwa 16 afro_peruvian 4
+default per_ica: mestizo_peru 82 quechua_and_kichwa 7 afro_peruvian 8
+default per_arequipa: mestizo_peru 66 quechua_and_kichwa 24 aymara 6 afro_peruvian .5
+default per_moquegua: mestizo_peru 60 aymara 18 quechua_and_kichwa 20
+default per_tacna: mestizo_peru 70 aymara 18 quechua_and_kichwa 8 mestizo_chile 2
+default per_puno: aymara 28 quechua_and_kichwa 40 mestizo_peru 30
+default per_cusco: quechua_and_kichwa 56 mestizo_peru 38 matsigenka 2 ashaninka .8 yine .5
+default per_apurimac: quechua_and_kichwa 70 mestizo_peru 28
+default per_ayacucho: quechua_and_kichwa 64 mestizo_peru 33 ashaninka 1
+default per_huancavelica: quechua_and_kichwa 70 mestizo_peru 28
+default per_junin: mestizo_peru 56 quechua_and_kichwa 28 ashaninka 7 nomatsigenga 1
+default per_pasco: mestizo_peru 48 quechua_and_kichwa 40 ashaninka 5 yanesha 3
+default per_huanuco: mestizo_peru 52 quechua_and_kichwa 40 ashaninka 1 shipibo_konibo 1
+default per_ncash: mestizo_peru 54 quechua_and_kichwa 42
+default per_la_libertad: mestizo_peru 82 quechua_and_kichwa 12 afro_peruvian 1
+default per_lambayeque: mestizo_peru 86 quechua_and_kichwa 8 afro_peruvian 2 awajun .5
+default per_piura: mestizo_peru 86 quechua_and_kichwa 5 afro_peruvian 4
+default per_tumbes: mestizo_peru 93 afro_peruvian 2 quechua_and_kichwa 1
+default per_cajamarca: mestizo_peru 80 quechua_and_kichwa 12 awajun 1
+default per_amazonas: mestizo_peru 56 awajun 20 quechua_and_kichwa 10 wampis 3 ribereno 6
+default per_san_martin: mestizo_peru 58 ribereno 18 quechua_and_kichwa 12 awajun 3 shawi 1.5 kandozi .5
+default per_loreto: ribereno 54 mestizo_peru 14 quechua_and_kichwa 6 shawi 1.5 kandozi 1 matses .5 tikuna 1 awajun 1 achuar 1 bora 1 yagua 1 shipibo_konibo 1
+default per_ucayali: ribereno 52 mestizo_peru 22 shipibo_konibo 9 ashaninka 5 yine 1 yanesha .5 kakataibo 1 quechua_and_kichwa 5
+default per_madre_de_dios: mestizo_peru 56 quechua_and_kichwa 24 ribereno 9 matsigenka 1 yine 1
+place per_lima_province/Lima: mestizo_peru 70 quechua_and_kichwa 18 afro_peruvian 4 aymara 2 mestizo_venezuela 3 ribereno 1
+place per_loreto/Iquitos: ribereno 70 mestizo_peru 16 quechua_and_kichwa 4 bora 1 yagua 1 shipibo_konibo 1
+place per_ucayali/Pucallpa: ribereno 50 mestizo_peru 28 shipibo_konibo 8 quechua_and_kichwa 6 ashaninka 2
+place per_cusco/Cusco: quechua_and_kichwa 52 mestizo_peru 44 matsigenka 1
+place per_arequipa/Arequipa: mestizo_peru 76 quechua_and_kichwa 17 aymara 4
+place per_puno/Juliaca: aymara 36 quechua_and_kichwa 28 mestizo_peru 34
+zone: quechua_and_kichwa -72.5 -13.5 1.6 .20 The Quechua of the southern Andes
+zone: aymara -69.8 -15.5 1.0 .45 The Aymara of Puno
+zone: aymara -70.4 -17.4 0.7 .25 The Aymara of Tacna and Moquegua
+zone: afro_peruvian -76.2 -13.4 0.5 .12 The Afro-Peruvians of Chincha and El Carmen
+zone: ashaninka -74.5 -11.5 0.8 .30 The Asháninka of the Ene and Tambo rivers
+zone: matsigenka -72.5 -12.0 0.7 .35 The Matsigenka of the Urubamba
+zone: awajun -78.0 -5.0 0.7 .40 The Awajún of the Alto Marañón
+zone: wampis -77.9 -4.5 0.4 .30 The Wampis of the Santiago river
+zone: shipibo_konibo -74.0 -8.0 0.7 .30 The Shipibo-Konibo of the Ucayali
+zone: shawi -76.3 -5.9 0.4 .35 The Shawi of Alto Amazonas
+zone: kandozi -76.7 -4.9 0.4 .30 The Kandozi of the Pastaza
+zone: achuar -76.8 -3.6 0.5 .30 The Achuar of the Pastaza
+zone: matses -73.5 -5.3 0.6 .25 The Matsés of the Javari
+zone: tikuna -70.2 -3.9 0.6 .25 The Ticuna of the Peruvian Amazon
+zone: bora -72.3 -3.3 0.5 .25 The Bora of the Ampiyacu
+zone: yagua -72.0 -3.1 0.5 .20 The Yagua of the Napo
+zone: yine -73.0 -11.5 0.6 .25 The Yine of the Urubamba
+zone: yanesha -75.1 -10.5 0.4 .35 The Yánesha of Oxapampa
+zone: nomatsigenga -74.5 -11.9 0.4 .25 The Nomatsigenga of Satipo
+zone: kakataibo -75.8 -9.2 0.4 .30 The Kakataibo of Huánuco
+generic PER: quechua_and_kichwa .03
+# ================================ ECUADOR ================================
+default ECU: mestizo_ecuador 70 montubio 8 quechua_and_kichwa 8 afro_ecuadorian 6
+default ecu_pichincha: mestizo_ecuador 86 quechua_and_kichwa 8 afro_ecuadorian 2 montubio 1 tsachila .5
+default ecu_carchi: mestizo_ecuador 90 afro_ecuadorian 5 awa 1 quechua_and_kichwa 3
+default ecu_imbabura: mestizo_ecuador 66 quechua_and_kichwa 26 afro_ecuadorian 5
+default ecu_cotopaxi: mestizo_ecuador 68 quechua_and_kichwa 28
+default ecu_tungurahua: mestizo_ecuador 70 quechua_and_kichwa 26 afro_ecuadorian 1
+default ecu_chimborazo: quechua_and_kichwa 55 mestizo_ecuador 42
+default ecu_bolivar: mestizo_ecuador 60 quechua_and_kichwa 33 montubio 3 afro_ecuadorian 1
+default ecu_canar: mestizo_ecuador 58 quechua_and_kichwa 38
+default ecu_azuay: mestizo_ecuador 90 quechua_and_kichwa 4 montubio .5
+default ecu_loja: mestizo_ecuador 94 quechua_and_kichwa 3
+default ecu_el_oro: mestizo_ecuador 86 montubio 4 afro_ecuadorian 4 quechua_and_kichwa 2
+default ecu_guayas: mestizo_ecuador 62 montubio 20 afro_ecuadorian 6 quechua_and_kichwa 2
+default ecu_los_rios: montubio 46 mestizo_ecuador 44 afro_ecuadorian 4
+default ecu_manabi: montubio 52 mestizo_ecuador 40 afro_ecuadorian 3
+default ecu_santa_elena: mestizo_ecuador 80 montubio 12 afro_ecuadorian 2
+default ecu_santo_domingo_de_los_tsachilas: mestizo_ecuador 78 afro_ecuadorian 7 tsachila 3 quechua_and_kichwa 4 montubio 4
+default ecu_esmeraldas: afro_ecuadorian 55 mestizo_ecuador 30 chachi 5 awa 2 montubio 2
+default ecu_napo: quechua_and_kichwa 44 mestizo_ecuador 46 waorani 1
+default ecu_orellana: mestizo_ecuador 52 quechua_and_kichwa 20 waorani 6 shuar 2
+default ecu_sucumbios: mestizo_ecuador 64 quechua_and_kichwa 12 a_i_cofan 3 siona_and_secoya 2 shuar 2 afro_ecuadorian 3
+default ecu_pastaza: quechua_and_kichwa 24 mestizo_ecuador 36 shuar 9 achuar 6 waorani 5
+default ecu_morona_santiago: shuar 36 mestizo_ecuador 50 achuar 4 quechua_and_kichwa 3
+default ecu_zamora_chinchipe: mestizo_ecuador 80 shuar 9 quechua_and_kichwa 2
+default ecu_galapagos: mestizo_ecuador 90 quechua_and_kichwa 4 afro_ecuadorian 2
+place ecu_pichincha/Quito: mestizo_ecuador 86 quechua_and_kichwa 8 afro_ecuadorian 3 montubio 1
+place ecu_guayas/Guayaquil: mestizo_ecuador 66 montubio 14 afro_ecuadorian 8 quechua_and_kichwa 2 lebanese .5
+zone: quechua_and_kichwa -78.7 -1.7 0.9 .25 The Kichwa of the central highlands
+zone: shuar -78.0 -3.0 0.8 .28 The Shuar of the Cordillera del Cóndor
+zone: achuar -77.0 -2.5 0.5 .20 The Achuar of the Pastaza
+zone: waorani -76.5 -1.0 0.7 .22 The Waorani of the Yasuní
+zone: a_i_cofan -76.6 0.1 0.4 .30 The A'i Cofán of Sucumbíos
+zone: siona_and_secoya -75.9 -0.2 0.4 .25 The Siona and Secoya of the Aguarico
+zone: tsachila -79.2 -0.3 0.3 .35 The Tsáchila of Santo Domingo
+zone: chachi -79.0 0.8 0.4 .30 The Chachi of the Esmeraldas forest
+zone: awa -78.4 1.0 0.4 .25 The Awá of the Ecuador and Colombia border
+zone: afro_ecuadorian -78.4 0.6 0.5 .30 The Afro-Ecuadorians of the Chota valley and the coast
+generic ECU: mestizo_ecuador .03
+# ================================ COLOMBIA ================================
+# Five countries in one: the Andean centre, the paisa coffee hills, the Caribbean coast, the Pacific Black coast and the
+# eastern plains and forest.
+default COL: mestizo_colombia 52 paisa 12 costeno 12 afro_colombian 10 llanero 3 santandereano 5 nasa 1
+default col_bogota: mestizo_colombia 94 afro_colombian 2.5 paisa 1.5 costeno 1 mestizo_venezuela 1
+default col_cundinamarca: mestizo_colombia 93 afro_colombian 2 paisa 2 costeno 1 muisca .5
+default col_boyaca: mestizo_colombia 92 santandereano 4 u_wa .5 muisca 1.5
+default col_tolima: mestizo_colombia 90 paisa 4 pijao 2 nasa 1 afro_colombian 1
+default col_huila: mestizo_colombia 88 nasa 3 paisa 3 afro_colombian 2 yanacona 1
+default col_antioquia: paisa 80 mestizo_colombia 6 afro_colombian 8 costeno 3 embera 1.5
+default col_caldas: paisa 86 mestizo_colombia 10 afro_colombian 1 embera 1
+default col_risaralda: paisa 84 mestizo_colombia 10 afro_colombian 3 embera 2
+default col_quindio: paisa 85 mestizo_colombia 11 afro_colombian 1
+default col_santander: santandereano 84 mestizo_colombia 11 afro_colombian 2 paisa 1
+default col_norte_de_santander: santandereano 55 mestizo_colombia 30 costeno 3 bari_isthmo_colombian_and_caribbean 1.5 mestizo_venezuela 8
+default col_arauca: llanero 52 mestizo_colombia 32 mestizo_venezuela 8 u_wa 2 sikuani 3
+default col_casanare: llanero 70 mestizo_colombia 24 sikuani 1 u_wa .5
+default col_meta: llanero 50 mestizo_colombia 40 paisa 3 sikuani 1 nasa .5
+default col_vichada: llanero 25 sikuani 32 piapoco 10 mestizo_colombia 20 puinave 3
+default col_guaviare: mestizo_colombia 62 llanero 8 sikuani 3 puinave 4 nasa 2
+default col_guainia: puinave 28 baniwa_curripaco 18 piapoco 10 mestizo_colombia 24 sikuani 4
+default col_vaupes: tukano 34 cubeo 18 baniwa_curripaco 6 mestizo_colombia 20 yukuna 5
+default col_amazonas: tikuna 36 murui_muinane 14 mestizo_colombia 24 yukuna 4 mestizo_peru 6
+default col_caqueta: mestizo_colombia 72 paisa 6 nasa 4 murui_muinane 3 korebaju 2
+default col_putumayo: mestizo_colombia 64 kamentsa 5 quechua_and_kichwa 6 nasa 3 siona_and_secoya 2 murui_muinane 3 afro_colombian 3
+default col_narino: mestizo_colombia 58 pastos 11 afro_colombian 22 awa 3 quechua_and_kichwa 2
+default col_cauca: mestizo_colombia 42 nasa 22 afro_colombian 22 misak 4 yanacona 6 totoro 1
+default col_valle_del_cauca: mestizo_colombia 46 afro_colombian 28 paisa 18 nasa 2 embera 1 costeno 1
+default col_choco: afro_colombian 76 embera 12 mestizo_colombia 6 paisa 3
+default col_atlantico: costeno 82 mestizo_colombia 4 afro_colombian 8 lebanese 3 mestizo_venezuela 2
+default col_magdalena: costeno 80 afro_colombian 7 mestizo_colombia 6 kogui 2 wiwa 1.5 kankuamo .5 lebanese 1
+default col_la_guajira: wayuu 40 costeno 38 mestizo_colombia 8 afro_colombian 4 lebanese 2 mestizo_venezuela 4
+default col_cesar: costeno 66 mestizo_colombia 14 afro_colombian 8 kankuamo 2 yukpa 2 wiwa 1
+default col_bolivar: costeno 56 afro_colombian 30 mestizo_colombia 7 zenu 2 lebanese 1
+default col_cordoba: costeno 58 mestizo_colombia 18 zenu 12 afro_colombian 8 embera 2
+default col_sucre: costeno 60 mestizo_colombia 24 afro_colombian 8 zenu 5
+default col_san_andres_y_providencia: raizal 40 costeno 30 mestizo_colombia 24 lebanese 2
+place col_bogota/Bogota: mestizo_colombia 92 afro_colombian 3 paisa 2 costeno 1.5 mestizo_venezuela 1.5
+place col_antioquia/Medellín: paisa 86 mestizo_colombia 6 afro_colombian 5 costeno 2
+place col_valle_del_cauca/Cali: mestizo_colombia 40 afro_colombian 32 paisa 24 nasa 1 costeno 2
+place col_atlantico/Barranquilla: costeno 80 afro_colombian 8 mestizo_colombia 5 lebanese 4 mestizo_venezuela 2
+place col_bolivar/Cartagena: costeno 55 afro_colombian 33 mestizo_colombia 6 lebanese 2
+zone: nasa -76.2 2.9 0.5 .45 The Nasa of Cauca
+zone: misak -76.7 2.6 0.3 .45 The Misak of Silvia
+zone: yanacona -76.5 1.8 0.5 .22 The Yanacona of the Macizo
+zone: pastos -77.7 0.9 0.5 .30 The Pastos of Ipiales
+zone: awa -78.2 1.2 0.4 .25 The Awá of Nariño
+zone: embera -76.5 6.0 0.7 .12 The Emberá of Chocó and Antioquia
+zone: kogui -73.7 11.0 0.4 .35 The Kogui of the Sierra Nevada
+zone: wiwa -73.1 10.8 0.3 .25 The Wiwa of the Sierra Nevada
+zone: kankuamo -73.3 10.6 0.2 .35 The Kankuamo of the Sierra Nevada
+zone: yukpa -72.8 9.8 0.4 .30 The Yukpa of the Serranía de Perijá
+zone: zenu -75.6 8.7 0.5 .25 The Zenú of San Andrés de Sotavento
+zone: wayuu -72.0 11.6 0.9 .45 The Wayuu of the Guajira
+zone: u_wa -72.3 6.4 0.4 .35 The U'wa of the Sierra Nevada del Cocuy
+zone: sikuani -69.8 4.5 1.4 .32 The Sikuani of the Llanos
+zone: piapoco -68.8 3.5 0.7 .30 The Piapoco of the Guaviare
+zone: puinave -67.8 3.2 0.8 .30 The Puinave of the Inírida
+zone: tukano -70.0 0.3 0.8 .42 The Tukano of the Vaupés
+zone: cubeo -70.8 1.2 0.5 .35 The Cubeo of the Vaupés
+zone: yukuna -70.6 -0.7 0.5 .35 The Yukuna of the Mirití
+zone: tikuna -70.0 -3.9 0.6 .30 The Ticuna of Leticia
+zone: murui_muinane -73.0 -1.0 0.9 .20 The Uitoto and Muinane of the Caquetá-Putumayo
+zone: korebaju -75.3 0.9 0.4 .20 The Koreguaje of the Caquetá
+zone: kamentsa -77.0 1.15 0.25 .25 The Kamëntsá of the Sibundoy valley
+zone: pijao -75.2 3.5 0.5 .05 The Pijao of Tolima
+zone: muisca -73.8 5.0 0.4 .02 The Muisca of Boyacá and Cundinamarca
+zone: afro_colombian -77.0 3.8 0.8 .45 The Black Pacific coast
+zone: afro_colombian -75.5 10.0 0.5 .15 The Palenque country of the Caribbean coast
+zone: afro_colombian -76.2 3.2 0.4 .12 The Black communities of northern Cauca
+zone: lebanese -74.8 10.9 0.3 .03 The Lebanese of Barranquilla
+generic COL: mestizo_colombia .03
+# ================================ VENEZUELA ================================
+default VEN: mestizo_venezuela 80 afro_venezuelan 8 llanero 4 wayuu 1.5
+default ven_vargas: mestizo_venezuela 80 afro_venezuelan 10 mestizo_colombia 3 lebanese 1
+default ven_miranda: mestizo_venezuela 80 afro_venezuelan 14 mestizo_colombia 2
+default ven_aragua: mestizo_venezuela 88 afro_venezuelan 7 llanero 2
+default ven_carabobo: mestizo_venezuela 86 afro_venezuelan 8 llanero 2 mestizo_colombia 2
+default ven_yaracuy: mestizo_venezuela 86 afro_venezuelan 8 llanero 2
+default ven_lara: mestizo_venezuela 92 afro_venezuelan 3 llanero 2
+default ven_falcon: mestizo_venezuela 82 afro_venezuelan 9 llanero 1
+default ven_zulia: mestizo_venezuela 70 wayuu 14 mestizo_colombia 8 afro_venezuelan 3 lebanese 1
+default ven_merida: mestizo_venezuela 95 mestizo_colombia 2
+default ven_tachira: mestizo_venezuela 82 mestizo_colombia 14
+default ven_trujillo: mestizo_venezuela 96
+default ven_barinas: mestizo_venezuela 52 llanero 38 mestizo_colombia 4 afro_venezuelan 2
+default ven_portuguesa: mestizo_venezuela 58 llanero 34 afro_venezuelan 3
+default ven_cojedes: mestizo_venezuela 58 llanero 34 afro_venezuelan 4
+default ven_guarico: mestizo_venezuela 56 llanero 36 afro_venezuelan 4
+default ven_apure: mestizo_venezuela 36 llanero 48 mestizo_colombia 8 pume 2 sikuani 1
+default ven_anzoategui: mestizo_venezuela 88 afro_venezuelan 5 llanero 3
+default ven_monagas: mestizo_venezuela 86 afro_venezuelan 4 warao 3 llanero 2
+default ven_sucre: mestizo_venezuela 88 afro_venezuelan 5 warao .5
+default ven_nueva_esparta: mestizo_venezuela 92 afro_venezuelan 4 lebanese 1
+default ven_bolivar: mestizo_venezuela 70 pemon 10 afro_venezuelan 6 yanomami 1 ye_kwana 1 warao 1 llanero 2
+default ven_delta_amacuro: warao 42 mestizo_venezuela 44 afro_venezuelan 4
+default ven_amazonas: mestizo_venezuela 30 yanomami 18 ye_kwana 4 baniwa_curripaco 5 uwottuja 15 puinave 3 piapoco 3 sikuani 2
+default ven_dependencias_federales: mestizo_venezuela 92 afro_venezuelan 4
+place ven_vargas/Caracas: mestizo_venezuela 80 afro_venezuelan 10 mestizo_colombia 4 lebanese 1 llanero 2
+place ven_zulia/Maracaibo: mestizo_venezuela 66 wayuu 16 mestizo_colombia 8 afro_venezuelan 3 lebanese 1.5
+place ven_carabobo/Valencia: mestizo_venezuela 84 afro_venezuelan 8 mestizo_colombia 3 llanero 2
+zone: wayuu -71.7 10.9 0.9 .38 The Wayuu of the Guajira (Venezuela)
+zone: pemon -61.5 5.3 1.1 .55 The Pemón of the Gran Sabana
+zone: warao -61.5 9.0 1.0 .35 The Warao of the Orinoco delta
+zone: yanomami -64.5 3.5 1.2 .45 The Yanomami of the upper Orinoco
+zone: ye_kwana -65.5 4.8 0.8 .32 The Ye'kwana of the Caura and Ventuari
+zone: uwottuja -67.0 5.2 0.8 .30 The Piaroa of the Orinoco
+zone: baniwa_curripaco -67.4 1.8 0.6 .25 The Baniwa and Curripaco of the Guainía
+zone: pume -68.5 7.0 0.7 .08 The Yaruro of Apure
+zone: sikuani -68.0 6.5 0.7 .08 The Sikuani of Apure
+zone: afro_venezuelan -66.2 10.4 0.4 .12 The Afro-Venezuelans of Barlovento
+zone: llanero -67.0 8.7 1.8 .20 The Llanos
+generic VEN: mestizo_venezuela .03
+# ================================ PARAGUAY ================================
+# Guaraní is the country's language, spoken by nearly all Paraguayans, and the mestizo majority is the Guaraní's own
+# heir. The Chaco holds the Mennonite colonies and a dozen Indian nations.
+default PRY: mestizo_paraguay 92 guarani 1.5 gaucho .5
+default pry_central: mestizo_paraguay 94 mestizo_argentina .8
+default pry_alto_parana: mestizo_paraguay 70 gaucho 9 teuto_brazilian 3 guarani 3
+default pry_canindeyu: mestizo_paraguay 62 gaucho 14 guarani 5 teuto_brazilian 3 goiano 8
+default pry_amambay: mestizo_paraguay 72 goiano 8 gaucho 6 guarani 3
+default pry_itapua: mestizo_paraguay 84 teuto_brazilian 4 guarani 2 gaucho 2
+default pry_boqueron: mestizo_paraguay 30 mennonite 16 enxet 10 nivacle 14 enlhet 8 ayoreo 4 toba_maskoy 2
+default pry_presidente_hayes: mestizo_paraguay 52 enxet 22 enlhet 8 sanapana 2 mennonite 1 nivacle 3
+default pry_alto_paraguay: mestizo_paraguay 50 ayoreo 12 guarani 4 mennonite 2
+place pry_central/Asunción: mestizo_paraguay 92 mestizo_argentina 1 guarani .5 maka_chaco_and_southern_cone .4
+place pry_alto_parana/Ciudad del Este: mestizo_paraguay 70 goiano 8 gaucho 8 lebanese 3
+zone: mennonite -60.0 -22.4 0.7 .38 The Mennonites of Filadelfia and the Chaco
+zone: mennonite -56.2 -25.1 0.5 .06 The Mennonites of Eastern Paraguay
+zone: enxet -58.5 -23.6 0.8 .30 The Enxet of the Chaco
+zone: enlhet -59.3 -23.0 0.5 .20 The Enlhet of the central Chaco
+zone: nivacle -61.0 -22.0 0.6 .28 The Nivaclé of the Pilcomayo
+zone: ayoreo -60.5 -20.5 0.8 .16 The Ayoreo of the northern Chaco
+zone: guarani -55.5 -24.3 0.9 .08 The Guaraní of the Mbyá country
+zone: toba_maskoy -57.8 -23.3 0.4 .10 The Toba-Maskoy of the Chaco
+zone: sanapana -58.2 -23.7 0.3 .08 The Sanapaná of the Chaco
+generic PRY: mestizo_paraguay .03
+# ================================ THE GUIANAS AND THE FALKLANDS ================================
+default GUY: indo_caribbean 38 afro_guyanese 28 guyanese_mixed 20 makushi 4 wapishana 2 lokono 2
+default guy_demerara_mahaica: afro_guyanese 52 indo_caribbean 22 guyanese_mixed 24
+default guy_essequibo_islands_west_demerara: indo_caribbean 48 afro_guyanese 22 guyanese_mixed 26
+default guy_mahaica_berbice: indo_caribbean 54 afro_guyanese 22 guyanese_mixed 20 lokono 1
+default guy_east_berbice_corentyne: indo_caribbean 60 afro_guyanese 16 guyanese_mixed 22
+default guy_pomeroon_supenaam: indo_caribbean 50 afro_guyanese 14 guyanese_mixed 22 lokono 6 makushi 2
+default guy_upper_demerara_berbice: afro_guyanese 58 indo_caribbean 12 guyanese_mixed 22 makushi 1 wapishana 1
+default guy_barima_waini: lokono 30 kali_na 12 warao 8 afro_guyanese 18 indo_caribbean 12 guyanese_mixed 14 makushi 2
+default guy_cuyuni_mazaruni: makushi 22 afro_guyanese 22 guyanese_mixed 22 indo_caribbean 20 wapishana 4
+default guy_potaro_siparuni: makushi 38 wapishana 10 guyanese_mixed 22 afro_guyanese 14 indo_caribbean 10
+default guy_upper_takutu_upper_essequibo: wapishana 38 makushi 24 guyanese_mixed 20 indo_caribbean 5 afro_guyanese 5 wai_wai 3
+default SUR: hindustani_surinamese 26 javanese 14 maroon 22 surinamese_creole 16 mixed_surinamese 12 kali_na 1 lokono 1
+default sur_commewijne: hindustani_surinamese 38 javanese 28 surinamese_creole 14 maroon 8 mixed_surinamese 10
+default sur_coronie: surinamese_creole 40 hindustani_surinamese 28 javanese 20 mixed_surinamese 8 maroon 2
+default sur_nickerie: hindustani_surinamese 66 javanese 14 surinamese_creole 8 mixed_surinamese 8 maroon 3
+default sur_para: javanese 28 hindustani_surinamese 24 surinamese_creole 18 maroon 18 mixed_surinamese 10
+default sur_saramacca: hindustani_surinamese 46 javanese 22 surinamese_creole 12 maroon 12 mixed_surinamese 6
+default sur_brokopondo: maroon 78 surinamese_creole 6 javanese 6 hindustani_surinamese 5 mixed_surinamese 3
+default sur_marowijne: maroon 40 surinamese_creole 18 kali_na 14 lokono 6 javanese 8 hindustani_surinamese 6 mixed_surinamese 6
+default sur_sipaliwini: maroon 56 tiriyo 6 kali_na 6 wai_wai 4 lokono 2 surinamese_creole 8 javanese 4 mixed_surinamese 4 wayampi 2
+place sur_commewijne/Paramaribo: surinamese_creole 34 hindustani_surinamese 24 javanese 18 maroon 12 mixed_surinamese 10
+default FLK: falkland_islander 90 mestizo_chile 4
+zone: makushi -59.5 4.1 0.9 .30 The Makushi of the Rupununi
+zone: wapishana -59.3 3.0 0.8 .30 The Wapishana of the Rupununi
+zone: lokono -58.5 7.3 0.5 .18 The Arawak of the Guyana coast
+zone: kali_na -54.0 4.5 0.7 .12 The Kali'na of the Guianas
+zone: wai_wai -59.0 1.8 0.5 .30 The Wai-Wai of southern Guyana
+zone: tiriyo -55.7 2.9 0.5 .35 The Trio of southern Suriname
+zone: wayampi -54.2 3.1 0.4 .18 The Wayana and Wayampi of the Tumuc-Humac
+zone: maroon -55.2 4.0 0.9 .22 The Maroon country of the Suriname interior
+zone: maroon -54.0 5.2 0.6 .18 The Maroons of the Marowijne
+zone: warao -59.7 8.3 0.5 .12 The Warao of the Guyana coast
+generic GUY: guyanese_mixed .02
