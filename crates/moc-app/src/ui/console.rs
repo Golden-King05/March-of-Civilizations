@@ -1068,6 +1068,7 @@ mod tests {
                 resources: Default::default(),
                 capitals: Default::default(),
                 cultures: Default::default(),
+                languages: Default::default(),
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),

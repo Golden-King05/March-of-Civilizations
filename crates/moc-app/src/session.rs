@@ -42,11 +42,15 @@ pub enum MapMode {
     /// stripes of the next culture where it holds a close second place or the
     /// leader has no majority.
     Culture,
+    /// Provinces coloured by the language most of their people speak, with the same
+    /// stripes for a close second. Not the same map as the cultures: a language belongs
+    /// to the people in a place, so Cherokee country can be English-speaking.
+    Language,
 }
 
 impl MapMode {
     /// The modes shown in the map mode switcher, in order.
-    pub const ALL: [MapMode; 7] = [
+    pub const ALL: [MapMode; 8] = [
         MapMode::Blank,
         MapMode::Political,
         MapMode::Province,
@@ -54,6 +58,7 @@ impl MapMode {
         MapMode::Region,
         MapMode::Continent,
         MapMode::Culture,
+        MapMode::Language,
     ];
 
     pub fn label(self) -> &'static str {
@@ -65,6 +70,7 @@ impl MapMode {
             MapMode::Region => "Regions",
             MapMode::Continent => "Continents",
             MapMode::Culture => "Cultures",
+            MapMode::Language => "Languages",
         }
     }
 
@@ -77,6 +83,7 @@ impl MapMode {
                 | MapMode::Region
                 | MapMode::Continent
                 | MapMode::Culture
+                | MapMode::Language
         )
     }
 }
@@ -117,6 +124,8 @@ pub struct GameSession {
     /// the culture map is shown: who lives where does not change within a
     /// campaign yet, and finding them walks every province.
     culture_blocks: Option<Vec<crate::culture_labels::Block>>,
+    /// The same for the language map, whose blocks are runs of provinces that share a majority language.
+    language_blocks: Option<Vec<crate::culture_labels::Block>>,
 }
 
 impl GameSession {
@@ -197,6 +206,7 @@ impl GameSession {
             province_colors_dirty: true,
             borders_dirty: true,
             culture_blocks: None,
+            language_blocks: None,
         }
     }
 
@@ -384,6 +394,7 @@ impl GameSession {
                 .count(),
             population: self.population_of(id),
             cultures: self.cultures_of(id),
+            languages: self.languages_of(id),
             industry: {
                 let mut industry = self.industry_of(id);
                 let (state_seat, country_seat) = self.capital_of(id);
@@ -787,6 +798,29 @@ impl GameSession {
             .collect()
     }
 
+    /// What the people of the selected province speak, largest first.
+    ///
+    /// Not the same list as the cultures': each culture's people are split among the languages they
+    /// speak in this province, so a province of Cherokee can be mostly English-speaking.
+    pub fn languages_of(&self, province: ProvinceId) -> Vec<LanguageShare> {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return Vec::new();
+        };
+        let people = self.population_of(province).province;
+        let year = self.state.scenario.start_date().year();
+        provinces
+            .languages
+            .people(province, year, people, &provinces.cultures, &self.cultures)
+            .into_iter()
+            .filter(|(_, people)| *people > 0)
+            .map(|(key, people)| LanguageShare {
+                name: self.language_name(&key),
+                people,
+                placeholder: key == moc_map::languages::UNKNOWN,
+            })
+            .collect()
+    }
+
     /// Whether a province is the seat of its holding, its country, or both.
     pub fn capital_of(&self, province: ProvinceId) -> (bool, bool) {
         let state_seat = self
@@ -1118,6 +1152,50 @@ impl GameSession {
         self.culture_blocks.as_deref().unwrap_or(&[])
     }
 
+    /// The blocks the language map names, biggest first. Empty until it has been shown.
+    pub fn language_blocks(&self) -> &[crate::culture_labels::Block] {
+        self.language_blocks.as_deref().unwrap_or(&[])
+    }
+
+    /// The blocks the current map mode names: cultures on the culture map and languages on the
+    /// language map, and none on any other.
+    pub fn map_blocks(&self) -> &[crate::culture_labels::Block] {
+        match self.map_mode {
+            MapMode::Culture => self.culture_blocks(),
+            MapMode::Language => self.language_blocks(),
+            _ => &[],
+        }
+    }
+
+    /// The name written over a block of the current map mode: a culture's, or a language's.
+    pub fn block_name(&self, key: &str) -> String {
+        if self.map_mode == MapMode::Language {
+            return self.language_name(key);
+        }
+        self.culture_name(key)
+    }
+
+    /// A language's display name, "Unwritten" for the placeholder, or its key when the catalogue does
+    /// not know it.
+    pub fn language_name(&self, key: &str) -> String {
+        if key == moc_map::languages::UNKNOWN {
+            return "Unwritten".to_owned();
+        }
+        self.cultures
+            .language_by_key(key)
+            .map_or_else(|| key.to_owned(), |language| language.name.clone())
+    }
+
+    /// The colour a language is drawn in on the language map.
+    fn language_color(&self, key: &str) -> Color {
+        if key == moc_map::languages::UNKNOWN {
+            return PLACEHOLDER_LANGUAGE;
+        }
+        self.cultures
+            .language_by_key(key)
+            .map_or(UNKNOWN_CULTURE, |language| language.color)
+    }
+
     /// A culture's display name, or its key when the catalogue does not know it.
     pub fn culture_name(&self, key: &str) -> String {
         self.cultures
@@ -1140,7 +1218,8 @@ impl GameSession {
         let visible = self.map_mode.uses_overlay() || highlight.is_some();
         layer.set_visible(visible);
         layer.set_border_opacity(
-            if self.map_mode == MapMode::Culture && highlight.is_none() {
+            if matches!(self.map_mode, MapMode::Culture | MapMode::Language) && highlight.is_none()
+            {
                 CULTURE_BORDER_OPACITY
             } else {
                 1.0
@@ -1181,6 +1260,32 @@ impl GameSession {
                 ],
             ));
         }
+        if self.map_mode == MapMode::Language && self.language_blocks.is_none() {
+            let leaders: Vec<Option<(String, f32)>> = hierarchy
+                .provinces()
+                .iter()
+                .map(|province| {
+                    if province.is_water {
+                        return None;
+                    }
+                    provinces
+                        .languages
+                        .of(province.id, year, &provinces.cultures, &self.cultures)
+                        .first()
+                        .map(|share| (share.culture.clone(), share.share))
+                })
+                .collect();
+            let raster = &provinces.raster;
+            self.language_blocks = Some(crate::culture_labels::find_blocks(
+                &leaders,
+                raster.adjacency(),
+                raster.shapes(),
+                [
+                    360.0 / raster.width() as f32,
+                    180.0 / raster.height() as f32,
+                ],
+            ));
+        }
         for province in hierarchy.provinces() {
             // The culture map is the one mode that paints more than a flat
             // colour: the leading culture fills the province and a close
@@ -1203,6 +1308,26 @@ impl GameSession {
                         .second
                         .as_ref()
                         .map(|(key, cover)| (paint(key), *cover)),
+                );
+                continue;
+            }
+            // The language map paints the same way, from what each province speaks.
+            if highlight.is_none()
+                && self.map_mode == MapMode::Language
+                && Some(province.id) != self.selected
+            {
+                let shares =
+                    provinces
+                        .languages
+                        .of(province.id, year, &provinces.cultures, &self.cultures);
+                let pattern = culture_pattern(&shares);
+                layer.set_province_pattern(
+                    province.id.index(),
+                    self.language_color(&pattern.leader),
+                    pattern
+                        .second
+                        .as_ref()
+                        .map(|(key, cover)| (self.language_color(key), *cover)),
                 );
                 continue;
             }
@@ -1302,7 +1427,8 @@ impl GameSession {
             | MapMode::State
             | MapMode::Region
             | MapMode::Continent
-            | MapMode::Culture => map.reset_feature_colors(),
+            | MapMode::Culture
+            | MapMode::Language => map.reset_feature_colors(),
             MapMode::Political => {
                 let land = map.style().land;
                 let player_country = self.state.player_country();
@@ -1364,6 +1490,8 @@ pub struct SelectionDetails<'a> {
     pub industry: IndustrySummary,
     /// Who lives in this province's state, largest share first.
     pub cultures: Vec<CultureShare>,
+    /// What the people of this province speak, largest first.
+    pub languages: Vec<LanguageShare>,
 }
 
 /// The pools of the holding a province belongs to, and their use.
@@ -1422,6 +1550,15 @@ pub struct CultureShare {
     pub placeholder: bool,
 }
 
+/// One language's speakers in a province, for the sidebar.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LanguageShare {
+    pub name: String,
+    pub people: u64,
+    /// Whether this is the stand-in for people nobody has written yet.
+    pub placeholder: bool,
+}
+
 /// A province's population and the totals it contributes to.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Population {
@@ -1442,6 +1579,9 @@ pub struct Population {
 /// distinguishable.
 /// Grey, for a culture the catalogue does not know.
 const UNKNOWN_CULTURE: Color = Color([150, 150, 150]);
+
+/// The language map's grey for a people nobody has written, the same grey as the placeholder culture.
+const PLACEHOLDER_LANGUAGE: Color = Color([176, 176, 176]);
 
 /// How the culture map paints one province: who fills it, and who is striped
 /// across it.
@@ -1611,7 +1751,8 @@ mod tests {
         assert_eq!(MapMode::Blank.label(), "Terrain");
         assert_eq!(MapMode::Political.label(), "Political");
         assert_eq!(MapMode::Culture.label(), "Cultures");
-        assert_eq!(MapMode::ALL.len(), 7);
+        assert_eq!(MapMode::Language.label(), "Languages");
+        assert_eq!(MapMode::ALL.len(), 8);
         for mode in MapMode::ALL {
             assert!(!mode.label().is_empty());
         }
@@ -1627,6 +1768,7 @@ mod tests {
             MapMode::Region,
             MapMode::Continent,
             MapMode::Culture,
+            MapMode::Language,
         ] {
             assert!(
                 mode.uses_overlay(),
@@ -1758,6 +1900,7 @@ mod tests {
                 resources: Default::default(),
                 capitals: Default::default(),
                 cultures: Default::default(),
+                languages: Default::default(),
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),
@@ -1993,6 +2136,62 @@ mod tests {
         let pattern = culture_pattern(&[]);
         assert_eq!(pattern.leader, moc_map::cultures::FALLBACK);
         assert_eq!(pattern.second, None);
+    }
+
+    #[test]
+    fn the_sidebar_lists_what_a_province_speaks_apart_from_its_culture() {
+        // A province of Cherokee people that a file says speak mostly English: the sidebar lists
+        // languages of their own, in the order the people speak them, and not the culture's list.
+        let directory = std::env::temp_dir().join(format!("moc-speech-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        std::fs::write(
+            directory.join(moc_map::cultures::PROVINCE_CULTURES_FILE),
+            "hex,year,culture,share\n010000,2016,cherokee,1\n",
+        )
+        .unwrap();
+        std::fs::write(
+            directory.join(moc_map::languages::PROVINCE_LANGUAGES_FILE),
+            "hex,year,culture,language,share\n\
+             010000,2016,cherokee,english,97\n010000,2016,cherokee,cherokee,3\n",
+        )
+        .unwrap();
+
+        let alpha = ProvinceId(0);
+        let mut session = annex_fixture();
+        session.state.scenario = ScenarioId::ModernDay2016;
+        let world = Arc::get_mut(&mut session.world).expect("the fixture owns its world");
+        let provinces = world.provinces.as_mut().unwrap();
+        provinces.cultures = moc_map::CultureTable::load(&directory, &provinces.hierarchy);
+        provinces.languages = moc_map::LanguageTable::load(&directory, &provinces.hierarchy);
+
+        let speech = session.languages_of(alpha);
+        assert_eq!(speech.len(), 2, "{speech:?}");
+        assert_eq!(speech[0].name, "english");
+        assert_eq!(speech[1].name, "cherokee");
+        assert!(speech[0].people > speech[1].people * 20);
+        assert!(!speech[0].placeholder);
+
+        // The language map paints from the same mix, not from the culture's.
+        let shares = provinces_of_fixture_shares(&session, alpha);
+        assert_eq!(culture_pattern(&shares).leader, "english");
+        // And a province with no peoples written is the placeholder, never a language.
+        let unwritten = session.languages_of(ProvinceId(1));
+        assert!(
+            unwritten.iter().all(|share| share.placeholder),
+            "{unwritten:?}"
+        );
+        std::fs::remove_dir_all(&directory).ok();
+    }
+
+    /// The language mix the map paints one province from.
+    fn provinces_of_fixture_shares(
+        session: &GameSession,
+        province: ProvinceId,
+    ) -> Vec<moc_map::Share> {
+        let provinces = session.world.provinces.as_ref().unwrap();
+        provinces
+            .languages
+            .of(province, 2016, &provinces.cultures, &session.cultures)
     }
 
     #[test]

@@ -67,6 +67,11 @@ pub struct Language {
     /// The broad grouping, for the UI and for eventual mutual intelligibility.
     pub family: String,
     pub description: String,
+    /// The colour the language map mode draws it in. Not authored: the
+    /// big languages have fixed colours so they read at a glance, and the rest
+    /// take a colour from their family (languages of one family are
+    /// neighbours on the colour wheel) varied a little by name.
+    pub color: crate::Color,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -86,6 +91,30 @@ pub struct Culture {
 }
 
 impl Culture {
+    /// What this culture speaks at home, and in what proportions, as the default
+    /// for a place that says nothing more.
+    ///
+    /// Only the primary languages: the secondary list is what a people speaks to
+    /// everyone else or is losing, not what is said at its own table. The first
+    /// primary language counts for most, so a people written `english cherokee`
+    /// is two-thirds English and one-third Cherokee ("some speak Cherokee, a
+    /// lot speak English"), and one with three primary languages splits four,
+    /// two and one. A province can say otherwise: the same culture speaks
+    /// something else in another place.
+    pub fn at_home(&self) -> Vec<(LanguageId, f32)> {
+        let n = self.primary.len();
+        if n == 0 {
+            return Vec::new();
+        }
+        let weights: Vec<f32> = (0..n).map(|i| (1u32 << (n - 1 - i)) as f32).collect();
+        let total: f32 = weights.iter().sum();
+        self.primary
+            .iter()
+            .zip(weights)
+            .map(|(&id, weight)| (id, weight / total))
+            .collect()
+    }
+
     /// Every language this culture has, primary first.
     pub fn languages(&self) -> impl Iterator<Item = LanguageId> + '_ {
         self.primary.iter().chain(&self.secondary).copied()
@@ -206,10 +235,11 @@ impl Cultures {
             self.by_language.insert(key.clone(), id);
             self.languages.push(Language {
                 id,
-                key,
                 name: field(&record, 1).to_owned(),
+                color: language_color(&key, field(&record, 2)),
                 family: field(&record, 2).to_owned(),
                 description: field(&record, 3).to_owned(),
+                key,
             });
         }
         Ok(())
@@ -319,6 +349,59 @@ fn parse_color(text: &str) -> Option<crate::Color> {
     Some(crate::Color([r, g, b]))
 }
 
+/// The colour of a language on the language map.
+///
+/// The languages that cover continents have colours of their own, so English is
+/// always blue and Spanish amber wherever they turn up. Every other language
+/// takes its family's hue, so the Romance or the Bantu languages sit near one
+/// another on the wheel, and varies in saturation and lightness by name so two
+/// neighbours of one family are still two colours.
+pub fn language_color(key: &str, family: &str) -> crate::Color {
+    const MAJOR: [(&str, [u8; 3]); 11] = [
+        ("english", [0x4A, 0x78, 0xC2]),
+        ("spanish", [0xE3, 0xA7, 0x2F]),
+        ("french", [0x8E, 0x5D, 0xC2]),
+        ("portuguese", [0x3A, 0xA6, 0x6B]),
+        ("german", [0x7C, 0x8A, 0x96]),
+        ("russian", [0xC4, 0x52, 0x4C]),
+        ("arabic", [0x2F, 0x9E, 0x8F]),
+        ("chinese", [0xD2, 0x69, 0x1E]),
+        ("hindi", [0xE0, 0x7B, 0xA0]),
+        ("japanese", [0xB0, 0x3A, 0x5B]),
+        ("korean", [0x5E, 0x6B, 0xC0]),
+    ];
+    if let Some((_, rgb)) = MAJOR.iter().find(|(name, _)| *name == key) {
+        return crate::Color(*rgb);
+    }
+    let hash = |text: &str| {
+        let mut hash: u32 = 0x811c_9dc5;
+        for byte in text.bytes() {
+            hash ^= u32::from(byte);
+            hash = hash.wrapping_mul(0x0100_0193);
+        }
+        hash
+    };
+    let hue = (hash(family) % 360) as f32;
+    let h = hash(key);
+    let saturation = 0.42 + (h & 0xff) as f32 / 255.0 * 0.28;
+    let lightness = 0.44 + ((h >> 8) & 0xff) as f32 / 255.0 * 0.22;
+    // HSL to RGB.
+    let chroma = (1.0 - (2.0 * lightness - 1.0f32).abs()) * saturation;
+    let sector = hue / 60.0;
+    let x = chroma * (1.0 - (sector % 2.0 - 1.0).abs());
+    let (r, g, b) = match sector as u32 {
+        0 => (chroma, x, 0.0),
+        1 => (x, chroma, 0.0),
+        2 => (0.0, chroma, x),
+        3 => (0.0, x, chroma),
+        4 => (x, 0.0, chroma),
+        _ => (chroma, 0.0, x),
+    };
+    let m = lightness - chroma / 2.0;
+    let to_byte = |v: f32| ((v + m) * 255.0).round().clamp(0.0, 255.0) as u8;
+    crate::Color([to_byte(r), to_byte(g), to_byte(b)])
+}
+
 /// A stable colour for a culture whose row does not give one, so a culture
 /// added without a colour is still distinguishable on the map instead of
 /// failing the load.
@@ -416,6 +499,60 @@ mod tests {
         let error = Cultures::read(&l, &c).unwrap_err();
         assert!(error.to_string().contains("is two peoples"), "{error}");
         std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn what_a_culture_speaks_at_home_is_weighted_by_the_order_of_its_primary_languages() {
+        let directory = temp_dir("home");
+        let (l, c) = write(
+            &directory,
+            LANGUAGES,
+            &format!(
+                "{HEADER}one,One,french,english,x\n\
+                 two,Two,english cherokee,,x\n\
+                 three,Three,english french cherokee,spanish,x\n"
+            ),
+        );
+        let cultures = Cultures::read(&l, &c).unwrap();
+        let weights = |key: &str| -> Vec<(String, f32)> {
+            cultures
+                .culture_by_key(key)
+                .unwrap()
+                .at_home()
+                .into_iter()
+                .map(|(id, weight)| (cultures.language(id).unwrap().key.clone(), weight))
+                .collect()
+        };
+        assert_eq!(
+            weights("one"),
+            vec![("french".to_owned(), 1.0)],
+            "secondary is not at home"
+        );
+        let two = weights("two");
+        assert_eq!(two[0].0, "english");
+        assert!((two[0].1 - 2.0 / 3.0).abs() < 1e-6 && (two[1].1 - 1.0 / 3.0).abs() < 1e-6);
+        let three = weights("three");
+        assert!((three[0].1 - 4.0 / 7.0).abs() < 1e-6);
+        assert!((three.iter().map(|w| w.1).sum::<f32>() - 1.0).abs() < 1e-6);
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn languages_have_colours_the_big_ones_fixed_and_the_rest_by_family() {
+        let english = language_color("english", "germanic");
+        assert_eq!(
+            english,
+            language_color("english", "anything"),
+            "a major language ignores its family"
+        );
+        assert_ne!(english, language_color("spanish", "romance"));
+        // Two languages of one family are different colours, near one another in hue.
+        let a = language_color("tswana", "bantu");
+        let b = language_color("zulu", "bantu");
+        assert_ne!(a, b);
+        assert_eq!(a, language_color("tswana", "bantu"), "stable");
+        // A language of a different family is not that colour.
+        assert_ne!(a, language_color("tswana", "romance"));
     }
 
     #[test]

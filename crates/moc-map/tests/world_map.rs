@@ -2669,3 +2669,199 @@ fn a_people_whose_members_mostly_speak_the_countrys_language_lists_it_beside_its
         assert!(culture.speaks(own_id), "`{people}` keeps {own}");
     }
 }
+
+/// The language mix of one province in 2016, as `(language, share)`.
+fn language_mix(
+    hierarchy: &moc_map::Hierarchy,
+    province: moc_map::ProvinceId,
+) -> Vec<(String, f32)> {
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    let cultures = moc_map::CultureTable::load(&map_directory(), hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), hierarchy);
+    languages
+        .of(province, 2016, &cultures, &catalogue)
+        .into_iter()
+        .map(|share| (share.culture, share.share))
+        .collect()
+}
+
+fn language_share(mix: &[(String, f32)], language: &str) -> f32 {
+    mix.iter()
+        .find(|(key, _)| key == language)
+        .map_or(0.0, |(_, share)| *share)
+}
+
+#[test]
+fn a_provinces_languages_come_from_its_people_not_just_its_culture() {
+    let hierarchy = hierarchy();
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    assert!(
+        !languages.is_empty(),
+        "province_languages.csv ships with the map"
+    );
+
+    // The Cherokee: most speak English, and more speak Cherokee in Oklahoma than in North Carolina.
+    let cherokee_speakers = |state: &str| -> f32 {
+        provinces_of(&hierarchy, state)
+            .into_iter()
+            .map(|id| {
+                let cherokee_people = cultures
+                    .of(id, 2016)
+                    .iter()
+                    .find(|share| share.culture == "cherokee")
+                    .map_or(0.0, |share| share.share);
+                cherokee_people * language_share(&language_mix(&hierarchy, id), "cherokee")
+            })
+            .fold(0.0, f32::max)
+    };
+    assert!(
+        cherokee_speakers("usa_oklahoma") > cherokee_speakers("usa_north_carolina"),
+        "Oklahoma should speak more Cherokee than North Carolina"
+    );
+    // ...but a province of Cherokee people is English-speaking nearly everywhere.
+    let mut checked = 0;
+    for id in provinces_of(&hierarchy, "usa_oklahoma")
+        .into_iter()
+        .chain(provinces_of(&hierarchy, "usa_north_carolina"))
+    {
+        let cherokee = cultures
+            .of(id, 2016)
+            .iter()
+            .find(|share| share.culture == "cherokee")
+            .map_or(0.0, |share| share.share);
+        if cherokee < 0.12 {
+            continue;
+        }
+        checked += 1;
+        let mix = language_mix(&hierarchy, id);
+        assert_eq!(
+            mix[0].0, "english",
+            "a mostly Cherokee province speaks English first"
+        );
+        assert!(language_share(&mix, "cherokee") > 0.0);
+    }
+    assert!(
+        checked > 0,
+        "there are provinces where the Cherokee are most of the people"
+    );
+
+    // The default is still the culture's own home languages: the Rục province is placeholder,
+    // and an unwritten province is entirely unknown.
+    let paris = province_named(&hierarchy, "Paris");
+    let mix = language_mix(&hierarchy, paris.id);
+    assert_eq!(
+        mix[0].0, "other",
+        "an unwritten province speaks nothing known"
+    );
+    assert!((mix[0].1 - 1.0).abs() < 1e-4);
+    let _ = catalogue;
+}
+
+#[test]
+fn language_and_culture_come_apart_where_they_should() {
+    let hierarchy = hierarchy();
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+
+    // Provinces whose leading people is Cajun speak English first; only Acadiana speaks French.
+    let mut cajun_led = 0;
+    for province in hierarchy.provinces().iter().filter(|p| !p.is_water) {
+        let shares = cultures.of(province.id, 2016);
+        if shares[0].culture != "cajun" {
+            continue;
+        }
+        cajun_led += 1;
+        let mix = language_mix(&hierarchy, province.id);
+        assert_eq!(
+            mix[0].0, "english",
+            "{} is Cajun but speaks English",
+            province.name
+        );
+        assert!(language_share(&mix, "french") > 0.0);
+    }
+    assert!(cajun_led > 0);
+
+    // The Amish speak Pennsylvania German at home.
+    let amish = hierarchy
+        .provinces()
+        .iter()
+        .filter(|p| !p.is_water)
+        .max_by(|a, b| {
+            let share = |id| {
+                cultures
+                    .of(id, 2016)
+                    .iter()
+                    .find(|s| s.culture == "amish")
+                    .map_or(0.0, |s| s.share)
+            };
+            share(a.id).total_cmp(&share(b.id))
+        })
+        .unwrap();
+    let mix = language_mix(&hierarchy, amish.id);
+    assert!(
+        language_share(&mix, "pennsylvania_german") > 0.1,
+        "{}: {mix:?}",
+        amish.name
+    );
+
+    // Spanish: the Rio Grande border speaks far more of it than the Midwest does.
+    let spanish_in = |state: &str| -> f32 {
+        provinces_of(&hierarchy, state)
+            .into_iter()
+            .map(|id| language_share(&language_mix(&hierarchy, id), "spanish"))
+            .fold(0.0, f32::max)
+    };
+    assert!(
+        spanish_in("usa_texas") > 0.35,
+        "the Rio Grande valley is Spanish-speaking"
+    );
+    assert!(spanish_in("usa_ohio") < 0.2);
+}
+
+#[test]
+fn canada_speaks_french_english_and_the_languages_of_the_north_where_it_should() {
+    let hierarchy = hierarchy();
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    assert_eq!(leader("Québec"), "french");
+    assert_eq!(leader("Montréal"), "french");
+    assert!(speaks("Montréal", "english") > 0.15, "English Montréal");
+    assert!(speaks("Montréal", "arabic") > 0.02);
+    assert_eq!(leader("Toronto"), "english");
+    assert!(speaks("Toronto", "chinese") > 0.03 && speaks("Toronto", "punjabi") > 0.02);
+    assert_eq!(leader("Vancouver"), "english");
+    assert!(speaks("Vancouver", "chinese") > 0.05);
+    assert_eq!(leader("Hearst"), "french", "northern Ontario's French");
+    assert_eq!(leader("Edmundston"), "french");
+    assert_eq!(leader("Rankin Inlet"), "inuktitut");
+    assert_eq!(leader("Norway House"), "cree");
+    assert!(speaks("Winnipeg", "tagalog") > 0.03);
+    // No written Canadian province is left unknown.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for id in canadian_provinces(&hierarchy) {
+        let mix = languages.of(id, 2016, &cultures, &catalogue);
+        let unknown: f32 = mix
+            .iter()
+            .filter(|share| share.culture == "other")
+            .map(|share| share.share)
+            .sum();
+        assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+        let total: f32 = mix.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 1e-3);
+    }
+}

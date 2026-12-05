@@ -60,6 +60,14 @@ impl CultureTable {
             .all(|provinces| provinces.iter().all(Vec::is_empty))
     }
 
+    /// A table of one year with the given provinces written, in order, for tests that need
+    /// peoples without a file.
+    pub fn from_shares(year: i32, provinces: Vec<Vec<Share>>) -> Self {
+        CultureTable {
+            years: BTreeMap::from([(year, provinces)]),
+        }
+    }
+
     /// The years the file has rows for, earliest first.
     pub fn years(&self) -> impl Iterator<Item = i32> + '_ {
         self.years.keys().copied()

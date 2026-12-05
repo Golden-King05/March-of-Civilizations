@@ -388,7 +388,8 @@ pub fn path_length(path: &[[f32; 2]]) -> f32 {
 /// player zooms toward its block, follows the block's curve, and drops out when
 /// the block gets too small for it.
 pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession) {
-    if session.map_mode != crate::session::MapMode::Culture {
+    use crate::session::MapMode;
+    if !matches!(session.map_mode, MapMode::Culture | MapMode::Language) {
         return;
     }
     let painter = ctx.layer_painter(egui::LayerId::new(
@@ -401,7 +402,7 @@ pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession) {
     let points_per_degree = points_per_pixel / degrees_per_pixel;
     let screen = ctx.content_rect();
 
-    for block in session.culture_blocks() {
+    for block in session.map_blocks() {
         // The spine in screen points.
         let path: Vec<[f32; 2]> = block
             .spine
@@ -413,7 +414,7 @@ pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession) {
             .collect();
         let length = path_length(&path);
         let thickness = block.thickness * points_per_degree;
-        let name = session.culture_name(&block.culture);
+        let name = session.block_name(&block.culture);
         let Some(LabelStyle { size, alpha }) = label_style(&name, length, thickness) else {
             continue;
         };

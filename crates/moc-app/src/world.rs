@@ -32,6 +32,9 @@ pub struct Provinces {
     /// Who lives in each state. Mostly empty too, for a plainer reason: only
     /// North America has been written yet.
     pub cultures: moc_map::CultureTable,
+    /// Where a province speaks something other than what its cultures speak at home: the
+    /// Cherokee of North Carolina speak English, those of Oklahoma English and Cherokee.
+    pub languages: moc_map::LanguageTable,
     /// National totals per year, summed from the table once at load.
     ///
     /// The new game screen shows a nation's population before any campaign
@@ -380,6 +383,7 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
     let resources = moc_map::ResourceTable::load(directory, &hierarchy);
     let capitals = moc_map::Capitals::load(directory, &hierarchy);
     let cultures = moc_map::CultureTable::load(directory, &hierarchy);
+    let languages = moc_map::LanguageTable::load(directory, &hierarchy);
 
     Some(Provinces {
         hierarchy,
@@ -391,6 +395,7 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         resources,
         capitals,
         cultures,
+        languages,
     })
 }
 

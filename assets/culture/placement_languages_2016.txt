@@ -1,0 +1,122 @@
+# WHAT EACH CULTURE SPEAKS WHERE, in 2016, where it is not what its culture's own language list says.
+#
+# A culture lists the languages it speaks, and a province speaks those by default: someone of a
+# culture written `english cherokee` is two-thirds English and a third Cherokee everywhere. These
+# rules are where a place says otherwise, because a language belongs to the people in a place and
+# not to their culture. Most Cherokee speak English; some speak Cherokee, and more of them do in
+# Oklahoma than in North Carolina. Most Mexican Americans speak English at home, except on the
+# border. The Acadians of New Brunswick speak French and those of Nova Scotia mostly English.
+#
+#   rule CULTURE @ SCOPE : language weight language weight ...
+#
+# SCOPE is `state KEY[,KEY...]` (the map's state keys), `zone LON LAT RADIUS` (degrees, about the
+# way the culture zones are), or `else` for everywhere else. For each province the first rule of the
+# culture whose scope holds wins, so specific rules come before `else`. A language need not be one of
+# the culture's own. Weights are relative. A culture with no rule here speaks its own languages.
+# Written to province_languages.csv, for the provinces where the culture is at least 1% of the people.
+
+# ============================== THE UNITED STATES ==============================
+# --- Native nations
+rule cherokee @ state usa_oklahoma : english 90 cherokee 10
+rule cherokee @ state usa_north_carolina : english 97 cherokee 3
+rule cherokee @ else : english 98 cherokee 2
+rule navajo @ zone -109.5 36.0 1.7 : navajo 55 english 45
+rule navajo @ else : english 96 navajo 4
+rule lakota @ zone -101.5 43.4 1.6 : lakota 14 english 86
+rule lakota @ else : english 99 lakota 1
+rule dakota @ else : english 97 dakota 3
+rule hopi @ zone -110.6 35.8 1.0 : hopi 50 english 50
+rule hopi @ else : english 98 hopi 2
+rule apache @ zone -110.2 33.6 1.2 : western_apache 35 english 65
+rule apache @ else : english 99 western_apache 1
+rule choctaw @ state usa_mississippi : choctaw 55 english 45
+rule choctaw @ else : english 97 choctaw 3
+rule creek @ else : english 98 muscogee 2
+rule seminole @ state usa_florida : mikasuki 40 english 60
+rule seminole @ else : english 93 muscogee 7
+rule ojibwe @ zone -95.0 47.9 0.8 : english 85 ojibwe 15
+rule ojibwe @ state usa_minnesota,usa_wisconsin,usa_michigan : english 97 ojibwe 3
+rule mohawk @ state usa_new_york : english 94 mohawk 6
+rule yupik @ state usa_alaska : yupik 60 english 40
+rule inupiat @ state usa_alaska : english 90 inupiaq 10
+rule athabaskan @ state usa_alaska : english 95 koyukon 5
+rule native_hawaiian @ else : english 97 hawaiian 3
+rule samoan_american @ else : english 55 samoan 45
+# --- Latinos: English at home nearly everywhere, Spanish on the border and in Miami
+rule mexican_american @ zone -98.3 26.5 1.4 : spanish 65 english 35
+rule mexican_american @ zone -99.5 27.5 1.0 : spanish 62 english 38
+rule mexican_american @ zone -106.4 31.8 0.9 : spanish 55 english 45
+rule mexican_american @ zone -115.5 32.8 1.2 : spanish 55 english 45
+rule mexican_american @ state usa_california,usa_arizona,usa_new_mexico,usa_texas : spanish 40 english 60
+rule mexican_american @ else : english 72 spanish 28
+rule tejano @ zone -98.3 26.5 1.4 : spanish 65 english 35
+rule tejano @ else : english 62 spanish 38
+rule hispano @ else : english 78 spanish 22
+rule puerto_rican @ else : english 55 spanish 45
+rule cuban_american @ state usa_florida : spanish 65 english 35
+rule cuban_american @ else : english 55 spanish 45
+rule dominican_american @ else : spanish 55 english 45
+rule central_american @ else : spanish 55 english 45
+# --- others whose own language is not what they speak at home
+rule cajun @ zone -92.0 30.3 1.3 : english 88 french 12
+rule cajun @ else : english 99 french 1
+rule louisiana_creole @ else : english 88 french 8 louisiana_creole 4
+rule amish @ else : pennsylvania_german 82 english 18
+rule gullah_geechee @ else : english 95 gullah 5
+rule franco_american @ zone -68.0 47.2 1.2 : french 16 english 84
+rule franco_american @ else : english 97 french 3
+rule haitian_american @ else : haitian_creole 45 english 40 french 15
+rule arab_american @ else : english 60 arabic 40
+rule armenian_american @ else : english 70 armenian 30
+rule russian_american @ else : english 65 russian 35
+rule jewish_american @ else : english 96 hebrew 4
+
+# ============================== CANADA ==============================
+# --- French Canada
+rule quebecois @ state can_quebec : french 96 english 4
+rule quebecois @ else : french 70 english 30
+rule acadian @ state can_new_brunswick : french 86 english 14
+rule acadian @ zone -66.0 44.0 0.8 : french 70 english 30
+rule acadian @ zone -61.0 46.6 0.6 : french 75 english 25
+rule acadian @ else : english 72 french 28
+rule franco_ontarian @ zone -81.6 49.0 2.0 : french 75 english 25
+rule franco_ontarian @ zone -75.0 45.4 1.0 : french 62 english 38
+rule franco_ontarian @ else : french 45 english 55
+rule canadian @ state can_quebec : english 86 french 14
+rule canadian @ else : english 97 french 3
+# --- First Nations, Métis and Inuit
+rule cree @ state can_quebec : cree 85 french 8 english 7
+rule cree @ zone -83.0 52.8 2.4 : cree 80 english 20
+rule cree @ zone -98.0 55.5 2.8 : cree 82 english 18
+rule cree @ zone -105.5 56.3 3.0 : cree 75 english 25
+rule cree @ else : english 88 cree 12
+rule innu @ state can_quebec : innu_aimun 80 french 17 english 3
+rule innu @ else : innu_aimun 72 english 28
+rule inuit @ state can_nunavut : inuktitut 65 english 35
+rule inuit @ state can_quebec : inuktitut 88 french 7 english 5
+rule inuit @ state can_northwest_territories : english 85 inuktitut 15
+rule inuit @ else : english 72 inuktitut 28
+rule ojibwe @ zone -91.0 51.5 3.2 : ojibwe 58 english 42
+rule ojibwe @ zone -98.5 51.0 1.4 : ojibwe 18 english 82
+rule ojibwe @ else : english 94 ojibwe 6
+rule dene @ zone -107.5 58.8 2.4 : dene 62 english 38
+rule dene @ zone -116.5 63.2 1.6 : dene 60 english 40
+rule dene @ else : english 88 dene 12
+rule metis @ else : english 90 french 5 michif 2 cree 3
+rule mohawk @ else : english 90 mohawk 5 french 5
+rule blackfeet @ else : english 92 blackfeet 8
+rule wabanaki @ else : english 92 wabanaki 8
+# --- immigrant communities
+rule punjabi_canadian @ else : punjabi 52 english 48
+rule chinese_canadian @ else : chinese 52 english 48
+rule filipino_canadian @ else : tagalog 35 english 65
+rule ukrainian_canadian @ else : english 92 ukrainian 8
+rule italian_canadian @ else : english 88 italian 12
+rule tamil_canadian @ else : tamil 60 english 40
+rule arab_canadian @ state can_quebec : arabic 45 french 40 english 15
+rule arab_canadian @ else : arabic 45 english 55
+rule portuguese_canadian @ else : english 70 portuguese 30
+rule mennonite @ state can_manitoba,can_saskatchewan,can_alberta : low_german 55 english 45
+rule mennonite @ else : english 55 low_german 35 german 10
+rule black_canadian @ state can_quebec : french 50 english 35 haitian_creole 15
+rule cape_bretoner @ else : english 97 scottish_gaelic 3

@@ -15,6 +15,7 @@ pub mod capitals;
 pub mod cultures;
 pub mod definitions;
 pub mod hierarchy;
+pub mod languages;
 pub mod names;
 pub mod overlay;
 pub mod population;
@@ -29,6 +30,7 @@ pub use hierarchy::{
     Continent, Hierarchy, HierarchyError, Province, ProvinceId, ProvinceRow, Region, RegionId,
     RegionRow, Rgb, State, StateId, StateRow,
 };
+pub use languages::LanguageTable;
 pub use names::{HistoricalNames, NamesError};
 pub use overlay::{OverlaySegment, OverlayVertex, ProvinceOverlay};
 pub use population::{PopulationError, PopulationTable, Totals};

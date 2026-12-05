@@ -429,7 +429,48 @@ fn sidebar_body(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     }
 
     cultures(ui, details);
+    languages(ui, details);
     industry(ui, details);
+}
+
+/// What they speak.
+///
+/// Its own list, because a language belongs to the people in a place and not to their culture: the
+/// province's Cherokee may be mostly English-speaking, and the Mexican Americans of one county
+/// speak more Spanish than those of the next.
+fn languages(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    if details.languages.is_empty() {
+        return;
+    }
+    ui.add_space(14.0);
+    ui.label(
+        egui::RichText::new("LANGUAGES")
+            .size(11.0)
+            .color(theme::ACCENT)
+            .strong(),
+    );
+    ui.add_space(4.0);
+    for share in &details.languages {
+        ui.horizontal(|ui| {
+            ui.label(
+                egui::RichText::new(&share.name)
+                    .size(13.0)
+                    .color(if share.placeholder {
+                        theme::TEXT_DIM
+                    } else {
+                        theme::TEXT
+                    })
+                    .italics(),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(format_population(share.people))
+                        .size(13.0)
+                        .color(theme::TEXT_DIM),
+                );
+            });
+        });
+    }
 }
 
 /// Who lives here.
