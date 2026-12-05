@@ -2622,8 +2622,9 @@ fn the_worlds_peoples_speak_their_own_languages_not_a_stand_in() {
             "`{people}` should speak `{primary}`"
         );
         if let Some(secondary) = secondary {
+            let all: Vec<_> = culture.languages().collect();
             assert!(
-                speaks(secondary, &culture.secondary),
+                speaks(secondary, &all),
                 "`{people}` should also speak `{secondary}`"
             );
         }
@@ -2632,6 +2633,39 @@ fn the_worlds_peoples_speak_their_own_languages_not_a_stand_in() {
     // A minority in Russia or China is not monolingual in a language of its own.
     for key in ["tuvan", "buryat", "evenk"] {
         let culture = cultures.culture_by_key(key).expect(key);
-        assert!(!culture.secondary.is_empty(), "`{key}` also speaks Russian");
+        let russian = cultures.language_by_key("russian").expect("russian").id;
+        assert!(culture.speaks(russian), "`{key}` also speaks Russian");
+    }
+}
+
+#[test]
+fn a_people_whose_members_mostly_speak_the_countrys_language_lists_it_beside_its_own() {
+    // Like the Cherokee, some of whom speak Cherokee and a lot of whom speak English: the
+    // country's language is a primary language of such a people, not a second one.
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let cultures = moc_core::Cultures::load(&assets).expect("catalogue");
+    for (people, own, national) in [
+        ("cherokee", "cherokee", "english"),
+        ("cree", "cree", "english"),
+        ("navajo", "navajo", "english"),
+        ("ojibwe", "ojibwe", "english"),
+        ("mohawk", "mohawk", "english"),
+        ("nahua", "nahua", "spanish"),
+        ("maya", "maya", "spanish"),
+        ("mixtec", "mixtec", "spanish"),
+        ("tuvan", "tuvan", "russian"),
+        ("buryat", "buryat", "russian"),
+        ("mari", "mari", "russian"),
+    ] {
+        let culture = cultures.culture_by_key(people).expect(people);
+        let primary = |key: &str| {
+            cultures
+                .language_by_key(key)
+                .is_some_and(|language| culture.primary.contains(&language.id))
+        };
+        assert!(primary(national), "`{people}` speaks {national} at home");
+        // Their own language is still one of the languages they have, even where few speak it.
+        let own_id = cultures.language_by_key(own).expect(own).id;
+        assert!(culture.speaks(own_id), "`{people}` keeps {own}");
     }
 }
