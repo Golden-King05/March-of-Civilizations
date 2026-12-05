@@ -434,3 +434,33 @@ Bolivia speak Quechua at home far more than the Kichwa of Ecuador; Mexico's Nahu
 Mixtec are mostly Spanish-speaking, Tseltal and Tsotsil mostly not; the Italian Brazilians
 speak Talian and the Germans of Santa Catarina Hunsrik; the Gaúchos of Brazil speak
 Portuguese and those of Uruguay Spanish.
+
+=== THE PEOPLES OF THE AMAZON ===
+
+The Amazon basin and its edges are written people by people, in the last section of
+`placement_latin_america_2016.txt`: about 165 indigenous peoples, each its own culture with
+a language of its own, from the Waimiri-Atroari north of Manaus to the Tsimané of the Beni,
+from the Kuikuro, Kalapalo, Kamayurá and Wauja of the upper Xingu to the Marubo and Korubo
+of the Javari, the Tukanoan peoples of the Vaupés (Tukano, Desana, Barasana, Tuyuca, Wanano,
+Makuna), the Panoan peoples of Acre and Peru, the Tupí-Mondé of Rondônia (Suruí, Cinta Larga,
+Zoró), the Timbira of Maranhão, the Zo'é, the Awá-Guajá and the isolated Mashco-Piro. Ninety-two
+of them were written for it, since the catalogue held only a few dozen of the peoples of the
+basin; the rest were already in the catalogue, were placed with the Amazon, and had their
+descriptions written. The Xavante (A'uwẽ) and the Xerente (Akwẽ) are two peoples, and so
+are the Wayana and the Wayampi.
+
+A homeland is a zone: the people takes a share of the provinces around its centre, fading
+with distance, and the zones of the Amazon are drawn larger and heavier than the others
+because the territories (Terras Indígenas, resguardos, territorios comunales) are large and
+nearly empty: the provinces there have few people, and the Indian peoples are most of them.
+A homeland smaller than the space between two province centres would otherwise fall between
+them and vanish, so every homeland is anchored to its nearest small province. The upshot is
+that more than 150 provinces are led by an Amazonian people, among them the Yanomami (about
+twenty), the Sikuani, Tikuna, Tukano, Makushi, Baniwa, Mojeño and Munduruku. The groups too
+small to lead anywhere (some of a few hundred people) still hold a province's share in the
+province that holds them, which overstates them against the head count, because a province is
+a large area.
+
+The uncontacted peoples are on the map as peoples (Mashco-Piro, Korubo, Zuruahã) and their numbers are nobody's.
+Many groups of the Brazilian northeast and east (Pataxó, Fulni-ô, Xukuru, Potiguara and others),
+and of the Colombian Caribbean (Iku, Ette Ennaka), are also written, smaller.

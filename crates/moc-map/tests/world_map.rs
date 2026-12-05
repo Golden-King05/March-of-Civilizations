@@ -3070,7 +3070,7 @@ fn latin_american_regions_read_as_their_own_peoples() {
         ("bra_santa_catarina", "teuto_brazilian", 0.25),
         ("bra_bahia", "baiano", 0.45),
         ("bra_ceara", "nordestino", 0.85),
-        ("bra_amazonas", "caboclo", 0.6),
+        ("bra_amazonas", "caboclo", 0.5),
         ("bra_minas_gerais", "mineiro", 0.6),
         ("bra_parana", "polish_brazilian", 0.05),
         ("arg_buenos_aires", "argentine", 0.65),
@@ -3081,25 +3081,25 @@ fn latin_american_regions_read_as_their_own_peoples() {
         ("chl_region_metropolitana_de_santiago", "mestizo_chile", 0.8),
         ("chl_la_araucania", "mapuche", 0.25),
         ("chl_los_lagos", "chilote", 0.15),
-        ("bol_la_paz", "aymara", 0.45),
-        ("bol_cochabamba", "quechua_and_kichwa", 0.45),
+        ("bol_la_paz", "aymara", 0.4),
+        ("bol_cochabamba", "quechua_and_kichwa", 0.4),
         ("bol_santa_cruz", "camba", 0.35),
         ("per_puno", "aymara", 0.2),
-        ("per_cusco", "quechua_and_kichwa", 0.45),
-        ("per_loreto", "ribereno", 0.4),
+        ("per_cusco", "quechua_and_kichwa", 0.3),
+        ("per_loreto", "ribereno", 0.3),
         ("ecu_chimborazo", "quechua_and_kichwa", 0.3),
-        ("ecu_esmeraldas", "afro_ecuadorian", 0.38),
+        ("ecu_esmeraldas", "afro_ecuadorian", 0.3),
         ("col_antioquia", "paisa", 0.65),
         ("col_atlantico", "costeno", 0.75),
         ("col_choco", "afro_colombian", 0.6),
         ("col_la_guajira", "wayuu", 0.3),
-        ("col_casanare", "llanero", 0.55),
+        ("col_casanare", "llanero", 0.4),
         ("ven_apure", "llanero", 0.4),
         ("pry_central", "mestizo_paraguay", 0.9),
         ("pry_boqueron", "mennonite", 0.1),
         ("guy_east_berbice_corentyne", "indo_caribbean", 0.5),
         ("sur_nickerie", "hindustani_surinamese", 0.45),
-        ("sur_brokopondo", "maroon", 0.65),
+        ("sur_brokopondo", "maroon", 0.6),
     ] {
         let found = mean(state, culture);
         assert!(found > at_least, "{culture} in {state}: {found}");
@@ -3190,5 +3190,251 @@ fn latin_america_speaks_what_it_should() {
             .map(|share| share.share)
             .sum();
         assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+    }
+}
+
+/// The indigenous peoples of the Amazon basin and its edges, each written as a people of its own.
+const AMAZONIAN_PEOPLES: &[&str] = &[
+    "waimiri_atroari",
+    "palikur",
+    "wayana",
+    "aparai",
+    "akuriyo",
+    "zoe",
+    "hixkaryana",
+    "kaxuyana",
+    "juruna",
+    "arara_para",
+    "asurini_xingu",
+    "asurini_tocantins",
+    "parakana",
+    "tembe",
+    "kaapor",
+    "guaja",
+    "xikrin",
+    "apinaje",
+    "canela",
+    "krikati",
+    "gaviao_parkateje",
+    "tapirape",
+    "kuikuro",
+    "kalapalo",
+    "kamayura",
+    "waura",
+    "yawalapiti",
+    "mehinako",
+    "ikpeng",
+    "kisedje",
+    "trumai",
+    "kayabi",
+    "bakairi",
+    "rikbaktsa",
+    "enawene_nawe",
+    "surui_paiter",
+    "cinta_larga",
+    "zoro",
+    "wari",
+    "karipuna_rondonia",
+    "uru_eu_wau_wau",
+    "tenharim",
+    "piraha",
+    "jarawara",
+    "paumari",
+    "deni",
+    "katukina",
+    "yawanawa",
+    "shanenawa",
+    "nukini",
+    "marubo",
+    "korubo",
+    "manchineri",
+    "zuruaha",
+    "tariana",
+    "tuyuca",
+    "desana",
+    "wanano",
+    "barasana",
+    "makuna",
+    "nukak",
+    "guayabero",
+    "andoke",
+    "mirana",
+    "carijona",
+    "tanimuka",
+    "urarina",
+    "arabela",
+    "lamista",
+    "napo_runa",
+    "harakbut",
+    "nanti",
+    "amahuaca",
+    "sharanahua",
+    "yaminawa",
+    "yora",
+    "mashco_piro",
+    "iquito",
+    "maijuna",
+    "ocaina",
+    "shiwilu",
+    "zapara",
+    "tsimane",
+    "araona",
+    "cavinena",
+    "ese_ejja",
+    "chacobo",
+    "siriono",
+    "more_itene",
+    "canichana",
+    "hoti",
+    "karina",
+    "a_uwe",
+    "akwe",
+    "wayampi",
+    "apurina",
+    "bare",
+    "baure",
+    "boe",
+    "e_nepa",
+    "guarayo",
+    "haliti",
+    "iny",
+    "itonama",
+    "kambeba",
+    "kanamari",
+    "kapon",
+    "kukama",
+    "leco",
+    "madija",
+    "mura",
+    "nambikwara",
+    "yuracare",
+    "nomatsigenga",
+    "yanomami",
+    "makushi",
+    "wapishana",
+    "tikuna",
+    "munduruku",
+    "mebengokre",
+    "tenetehara",
+    "kraho",
+    "huni_kuin",
+    "baniwa_curripaco",
+    "tukano",
+    "satere_mawe",
+    "matses",
+    "cubeo",
+    "yukuna",
+    "murui_muinane",
+    "puinave",
+    "sikuani",
+    "piapoco",
+    "bora",
+    "yagua",
+    "achuar",
+    "shuar",
+    "awajun",
+    "wampis",
+    "shawi",
+    "kandozi",
+    "shipibo_konibo",
+    "ashaninka",
+    "matsigenka",
+    "yine",
+    "yanesha",
+    "kakataibo",
+    "a_i_cofan",
+    "siona_and_secoya",
+    "waorani",
+    "kali_na",
+    "lokono",
+    "tiriyo",
+    "wai_wai",
+    "pemon",
+    "warao",
+    "ye_kwana",
+    "uwottuja",
+    "mojeno",
+    "movima",
+    "moseten",
+    "tacana",
+    "korebaju",
+    "kamentsa",
+    "pume",
+];
+
+#[test]
+fn every_amazonian_people_is_on_the_map_and_the_big_territories_lead() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces = provinces_of_countries(&hierarchy, LATIN_AMERICA);
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    let mut led = std::collections::HashMap::<String, usize>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        for people in AMAZONIAN_PEOPLES {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+        if let Some(leader) = shares
+            .iter()
+            .max_by(|a, b| a.share.partial_cmp(&b.share).unwrap())
+        {
+            if AMAZONIAN_PEOPLES.contains(&leader.culture.as_str()) {
+                *led.entry(leader.culture.clone()).or_default() += 1;
+            }
+        }
+    }
+    for people in AMAZONIAN_PEOPLES {
+        assert!(
+            best[people] > 0.01,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+    // Their homelands are not just stripes: dozens of provinces are led by an Amazonian people,
+    // and the great territories of the Yanomami, Tikuna, Tukano, Sikuani and Makushi are theirs.
+    let provinces_led: usize = led.values().sum();
+    assert!(provinces_led > 150, "{provinces_led} provinces led");
+    for people in [
+        "yanomami",
+        "tikuna",
+        "tukano",
+        "sikuani",
+        "makushi",
+        "munduruku",
+        "pemon",
+    ] {
+        assert!(
+            led.get(people).copied().unwrap_or(0) >= 3,
+            "{people} leads too few provinces"
+        );
+    }
+    // Every one has a language of its own, spoken somewhere.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for people in [
+        "waimiri_atroari",
+        "kuikuro",
+        "piraha",
+        "urarina",
+        "tsimane",
+        "nukak",
+        "wari",
+    ] {
+        assert!(catalogue.culture_by_key(people).is_some(), "{people}");
+        assert!(catalogue.language_by_key(people).is_some(), "{people}");
+        let spoken = provinces.iter().any(|&id| {
+            languages
+                .of(id, 2016, &cultures, &catalogue)
+                .iter()
+                .any(|share| share.culture == people && share.share > 0.005)
+        });
+        assert!(spoken, "{people}'s language is not spoken anywhere");
     }
 }

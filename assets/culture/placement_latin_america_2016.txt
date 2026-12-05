@@ -184,25 +184,25 @@ zone: japanese_brazilian -46.6 -23.6 0.2 .08 Liberdade, São Paulo
 zone: caboclo -54.0 -2.8 2.5 .22 The Amazon river peoples
 zone: caboclo -62.0 -4.5 2.5 .20 The Amazon of Amazonas
 zone: goiano -49.0 -15.0 2.5 .20 The Center-West
-zone: yanomami -63.7 2.8 1.4 .62 The Yanomami
-zone: makushi -60.4 4.0 1.0 .55 The Makushi of Roraima
-zone: wapishana -60.0 2.6 0.9 .38 The Wapishana of Roraima
-zone: tikuna -69.8 -4.0 1.2 .55 The Tikuna of the upper Solimões
-zone: munduruku -57.5 -6.5 1.0 .40 The Munduruku of the Tapajós
-zone: mebengokre -52.3 -7.0 1.3 .32 The Kayapó of southern Pará
-zone: akwe -52.5 -13.0 1.0 .25 The Xavante of Mato Grosso
-zone: akwe -48.0 -9.5 0.7 .22 The Xerente of Tocantins
-zone: tenetehara -46.0 -4.2 0.8 .14 The Guajajara of Maranhão
-zone: kraho -47.2 -8.5 0.5 .30 The Krahô of Tocantins
+zone: yanomami -63.7 2.8 2.1 0.85 The Yanomami
+zone: makushi -60.4 4.0 1.5 0.85 The Makushi of Roraima
+zone: wapishana -60.0 2.6 1.35 0.76 The Wapishana of Roraima
+zone: tikuna -69.8 -4.0 1.8 0.85 The Tikuna of the upper Solimões
+zone: munduruku -57.5 -6.5 1.5 0.8 The Munduruku of the Tapajós
+zone: mebengokre -52.3 -7.0 1.95 0.64 The Kayapó of southern Pará
+zone: akwe -52.5 -13.0 1.5 0.5 The Xavante of Mato Grosso
+zone: akwe -48.0 -9.5 1.05 0.44 The Xerente of Tocantins
+zone: tenetehara -46.0 -4.2 1.2 0.28 The Guajajara of Maranhão
+zone: kraho -47.2 -8.5 0.75 0.6 The Krahô of Tocantins
 zone: guarani -55.2 -22.8 1.0 .12 The Guarani of Mato Grosso do Sul
 zone: kaingang -51.5 -26.6 1.2 .06 The Kaingang of the Southern plateau
 zone: terena -55.5 -20.5 0.6 .07 The Terena of Mato Grosso do Sul
 zone: kadiweu -57.5 -21.5 0.5 .10 The Kadiwéu of the Pantanal
-zone: huni_kuin -70.3 -9.1 0.7 .14 The Huni Kuin of Acre
-zone: baniwa_curripaco -67.5 1.2 0.9 .50 The Baniwa and Curripaco of the Rio Negro
-zone: tukano -69.8 0.5 0.9 .50 The Tukano of the Vaupés
-zone: satere_mawe -58.5 -3.0 0.6 .40 The Sateré-Mawé of the Maués
-zone: matses -72.5 -5.5 0.8 .15 The Matsés of the Javari valley
+zone: huni_kuin -70.3 -9.1 1.05 0.28 The Huni Kuin of Acre
+zone: baniwa_curripaco -67.5 1.2 1.35 0.85 The Baniwa and Curripaco of the Rio Negro
+zone: tukano -69.8 0.5 1.35 0.85 The Tukano of the Vaupés
+zone: satere_mawe -58.5 -3.0 0.9 0.8 The Sateré-Mawé of the Maués
+zone: matses -72.5 -5.5 1.2 0.3 The Matsés of the Javari valley
 zone: lebanese -46.6 -23.6 0.5 .015 The Lebanese of São Paulo
 # ================================ ARGENTINA ================================
 # A country of immigrants: the Argentine of the Pampa is mostly Italian and Spanish by descent, the interior and the
@@ -319,10 +319,10 @@ zone: aymara -69.4 -15.6 1.3 .35 The Aymara of Lake Titicaca (Peru and Bolivia)
 zone: quechua_and_kichwa -65.9 -18.5 1.5 .35 The Quechua valleys of Bolivia
 zone: guarani -63.0 -20.3 0.9 .18 The Guaraní of the Chaco
 zone: chiquitano -61.5 -16.9 1.0 .24 The Chiquitania
-zone: mojeno -65.0 -14.5 1.2 .30 The Moxos plains
-zone: moseten -67.0 -15.2 0.3 .30 The Mosetén
-zone: movima -66.0 -13.7 0.4 .30 The Movima of the Beni
-zone: tacana -67.5 -13.0 0.6 .25 The Tacana of the Madidi
+zone: mojeno -65.0 -14.5 1.8 0.6 The Moxos plains
+zone: moseten -67.0 -15.2 0.45 0.6 The Mosetén
+zone: movima -66.0 -13.7 0.6 0.6 The Movima of the Beni
+zone: tacana -67.5 -13.0 0.9 0.5 The Tacana of the Madidi
 zone: ayoreo -61.0 -18.0 0.8 .12 The Ayoreo of the Chaco
 zone: uru -67.8 -18.5 0.4 .05 The Uru of Lake Poopó
 zone: afro_bolivian -67.4 -16.3 0.3 .15 The Afro-Bolivians of the Yungas
@@ -365,22 +365,22 @@ zone: quechua_and_kichwa -72.5 -13.5 1.6 .20 The Quechua of the southern Andes
 zone: aymara -69.8 -15.5 1.0 .45 The Aymara of Puno
 zone: aymara -70.4 -17.4 0.7 .25 The Aymara of Tacna and Moquegua
 zone: afro_peruvian -76.2 -13.4 0.5 .12 The Afro-Peruvians of Chincha and El Carmen
-zone: ashaninka -74.5 -11.5 0.8 .30 The Asháninka of the Ene and Tambo rivers
-zone: matsigenka -72.5 -12.0 0.7 .35 The Matsigenka of the Urubamba
-zone: awajun -78.0 -5.0 0.7 .40 The Awajún of the Alto Marañón
-zone: wampis -77.9 -4.5 0.4 .30 The Wampis of the Santiago river
-zone: shipibo_konibo -74.0 -8.0 0.7 .30 The Shipibo-Konibo of the Ucayali
-zone: shawi -76.3 -5.9 0.4 .35 The Shawi of Alto Amazonas
-zone: kandozi -76.7 -4.9 0.4 .30 The Kandozi of the Pastaza
-zone: achuar -76.8 -3.6 0.5 .30 The Achuar of the Pastaza
-zone: matses -73.5 -5.3 0.6 .25 The Matsés of the Javari
-zone: tikuna -70.2 -3.9 0.6 .25 The Ticuna of the Peruvian Amazon
-zone: bora -72.3 -3.3 0.5 .25 The Bora of the Ampiyacu
-zone: yagua -72.0 -3.1 0.5 .20 The Yagua of the Napo
-zone: yine -73.0 -11.5 0.6 .25 The Yine of the Urubamba
-zone: yanesha -75.1 -10.5 0.4 .35 The Yánesha of Oxapampa
-zone: nomatsigenga -74.5 -11.9 0.4 .25 The Nomatsigenga of Satipo
-zone: kakataibo -75.8 -9.2 0.4 .30 The Kakataibo of Huánuco
+zone: ashaninka -74.5 -11.5 1.2 0.6 The Asháninka of the Ene and Tambo rivers
+zone: matsigenka -72.5 -12.0 1.05 0.7 The Matsigenka of the Urubamba
+zone: awajun -78.0 -5.0 1.05 0.8 The Awajún of the Alto Marañón
+zone: wampis -77.9 -4.5 0.6 0.6 The Wampis of the Santiago river
+zone: shipibo_konibo -74.0 -8.0 1.05 0.6 The Shipibo-Konibo of the Ucayali
+zone: shawi -76.3 -5.9 0.6 0.7 The Shawi of Alto Amazonas
+zone: kandozi -76.7 -4.9 0.6 0.6 The Kandozi of the Pastaza
+zone: achuar -76.8 -3.6 0.75 0.6 The Achuar of the Pastaza
+zone: matses -73.5 -5.3 0.9 0.5 The Matsés of the Javari
+zone: tikuna -70.2 -3.9 0.9 0.5 The Ticuna of the Peruvian Amazon
+zone: bora -72.3 -3.3 0.75 0.5 The Bora of the Ampiyacu
+zone: yagua -72.0 -3.1 0.75 0.4 The Yagua of the Napo
+zone: yine -73.0 -11.5 0.9 0.5 The Yine of the Urubamba
+zone: yanesha -75.1 -10.5 0.6 0.7 The Yánesha of Oxapampa
+zone: nomatsigenga -74.5 -11.9 0.6 0.5 The Nomatsigenga of Satipo
+zone: kakataibo -75.8 -9.2 0.6 0.6 The Kakataibo of Huánuco
 generic PER: quechua_and_kichwa .03
 # ================================ ECUADOR ================================
 default ECU: mestizo_ecuador 70 montubio 8 quechua_and_kichwa 8 afro_ecuadorian 6
@@ -411,11 +411,11 @@ default ecu_galapagos: mestizo_ecuador 90 quechua_and_kichwa 4 afro_ecuadorian 2
 place ecu_pichincha/Quito: mestizo_ecuador 86 quechua_and_kichwa 8 afro_ecuadorian 3 montubio 1
 place ecu_guayas/Guayaquil: mestizo_ecuador 66 montubio 14 afro_ecuadorian 8 quechua_and_kichwa 2 lebanese .5
 zone: quechua_and_kichwa -78.7 -1.7 0.9 .25 The Kichwa of the central highlands
-zone: shuar -78.0 -3.0 0.8 .28 The Shuar of the Cordillera del Cóndor
-zone: achuar -77.0 -2.5 0.5 .20 The Achuar of the Pastaza
-zone: waorani -76.5 -1.0 0.7 .22 The Waorani of the Yasuní
-zone: a_i_cofan -76.6 0.1 0.4 .30 The A'i Cofán of Sucumbíos
-zone: siona_and_secoya -75.9 -0.2 0.4 .25 The Siona and Secoya of the Aguarico
+zone: shuar -78.0 -3.0 1.2 0.56 The Shuar of the Cordillera del Cóndor
+zone: achuar -77.0 -2.5 0.75 0.4 The Achuar of the Pastaza
+zone: waorani -76.5 -1.0 1.05 0.44 The Waorani of the Yasuní
+zone: a_i_cofan -76.6 0.1 0.6 0.6 The A'i Cofán of Sucumbíos
+zone: siona_and_secoya -75.9 -0.2 0.6 0.5 The Siona and Secoya of the Aguarico
 zone: tsachila -79.2 -0.3 0.3 .35 The Tsáchila of Santo Domingo
 zone: chachi -79.0 0.8 0.4 .30 The Chachi of the Esmeraldas forest
 zone: awa -78.4 1.0 0.4 .25 The Awá of the Ecuador and Colombia border
@@ -476,16 +476,16 @@ zone: yukpa -72.8 9.8 0.4 .30 The Yukpa of the Serranía de Perijá
 zone: zenu -75.6 8.7 0.5 .25 The Zenú of San Andrés de Sotavento
 zone: wayuu -72.0 11.6 0.9 .45 The Wayuu of the Guajira
 zone: u_wa -72.3 6.4 0.4 .35 The U'wa of the Sierra Nevada del Cocuy
-zone: sikuani -69.8 4.5 1.4 .32 The Sikuani of the Llanos
-zone: piapoco -68.8 3.5 0.7 .30 The Piapoco of the Guaviare
-zone: puinave -67.8 3.2 0.8 .30 The Puinave of the Inírida
-zone: tukano -70.0 0.3 0.8 .42 The Tukano of the Vaupés
-zone: cubeo -70.8 1.2 0.5 .35 The Cubeo of the Vaupés
-zone: yukuna -70.6 -0.7 0.5 .35 The Yukuna of the Mirití
-zone: tikuna -70.0 -3.9 0.6 .30 The Ticuna of Leticia
-zone: murui_muinane -73.0 -1.0 0.9 .20 The Uitoto and Muinane of the Caquetá-Putumayo
-zone: korebaju -75.3 0.9 0.4 .20 The Koreguaje of the Caquetá
-zone: kamentsa -77.0 1.15 0.25 .25 The Kamëntsá of the Sibundoy valley
+zone: sikuani -69.8 4.5 2.1 0.64 The Sikuani of the Llanos
+zone: piapoco -68.8 3.5 1.05 0.6 The Piapoco of the Guaviare
+zone: puinave -67.8 3.2 1.2 0.6 The Puinave of the Inírida
+zone: tukano -70.0 0.3 1.2 0.84 The Tukano of the Vaupés
+zone: cubeo -70.8 1.2 0.75 0.7 The Cubeo of the Vaupés
+zone: yukuna -70.6 -0.7 0.75 0.7 The Yukuna of the Mirití
+zone: tikuna -70.0 -3.9 0.9 0.6 The Ticuna of Leticia
+zone: murui_muinane -73.0 -1.0 1.35 0.4 The Uitoto and Muinane of the Caquetá-Putumayo
+zone: korebaju -75.3 0.9 0.6 0.4 The Koreguaje of the Caquetá
+zone: kamentsa -77.0 1.15 0.45 0.5 The Kamëntsá of the Sibundoy valley
 zone: pijao -75.2 3.5 0.5 .05 The Pijao of Tolima
 zone: muisca -73.8 5.0 0.4 .02 The Muisca of Boyacá and Cundinamarca
 zone: afro_colombian -77.0 3.8 0.8 .45 The Black Pacific coast
@@ -523,14 +523,14 @@ place ven_vargas/Caracas: mestizo_venezuela 80 afro_venezuelan 10 mestizo_colomb
 place ven_zulia/Maracaibo: mestizo_venezuela 66 wayuu 16 mestizo_colombia 8 afro_venezuelan 3 lebanese 1.5
 place ven_carabobo/Valencia: mestizo_venezuela 84 afro_venezuelan 8 mestizo_colombia 3 llanero 2
 zone: wayuu -71.7 10.9 0.9 .38 The Wayuu of the Guajira (Venezuela)
-zone: pemon -61.5 5.3 1.1 .55 The Pemón of the Gran Sabana
+zone: pemon -61.5 5.3 1.65 0.85 The Pemón of the Gran Sabana
 zone: warao -61.5 9.0 1.0 .35 The Warao of the Orinoco delta
-zone: yanomami -64.5 3.5 1.2 .45 The Yanomami of the upper Orinoco
-zone: ye_kwana -65.5 4.8 0.8 .32 The Ye'kwana of the Caura and Ventuari
-zone: uwottuja -67.0 5.2 0.8 .30 The Piaroa of the Orinoco
-zone: baniwa_curripaco -67.4 1.8 0.6 .25 The Baniwa and Curripaco of the Guainía
-zone: pume -68.5 7.0 0.7 .08 The Yaruro of Apure
-zone: sikuani -68.0 6.5 0.7 .08 The Sikuani of Apure
+zone: yanomami -64.5 3.5 1.8 0.85 The Yanomami of the upper Orinoco
+zone: ye_kwana -65.5 4.8 1.2 0.64 The Ye'kwana of the Caura and Ventuari
+zone: uwottuja -67.0 5.2 1.2 0.6 The Piaroa of the Orinoco
+zone: baniwa_curripaco -67.4 1.8 0.9 0.5 The Baniwa and Curripaco of the Guainía
+zone: pume -68.5 7.0 1.05 0.16 The Yaruro of Apure
+zone: sikuani -68.0 6.5 1.05 0.16 The Sikuani of Apure
 zone: afro_venezuelan -66.2 10.4 0.4 .12 The Afro-Venezuelans of Barlovento
 zone: llanero -67.0 8.7 1.8 .20 The Llanos
 generic VEN: mestizo_venezuela .03
@@ -581,14 +581,153 @@ default sur_marowijne: maroon 40 surinamese_creole 18 kali_na 14 lokono 6 javane
 default sur_sipaliwini: maroon 56 tiriyo 6 kali_na 6 wai_wai 4 lokono 2 surinamese_creole 8 javanese 4 mixed_surinamese 4 wayampi 2
 place sur_commewijne/Paramaribo: surinamese_creole 34 hindustani_surinamese 24 javanese 18 maroon 12 mixed_surinamese 10
 default FLK: falkland_islander 90 mestizo_chile 4
-zone: makushi -59.5 4.1 0.9 .30 The Makushi of the Rupununi
-zone: wapishana -59.3 3.0 0.8 .30 The Wapishana of the Rupununi
-zone: lokono -58.5 7.3 0.5 .18 The Arawak of the Guyana coast
-zone: kali_na -54.0 4.5 0.7 .12 The Kali'na of the Guianas
-zone: wai_wai -59.0 1.8 0.5 .30 The Wai-Wai of southern Guyana
-zone: tiriyo -55.7 2.9 0.5 .35 The Trio of southern Suriname
-zone: wayampi -54.2 3.1 0.4 .18 The Wayana and Wayampi of the Tumuc-Humac
+zone: makushi -59.5 4.1 1.35 0.6 The Makushi of the Rupununi
+zone: wapishana -59.3 3.0 1.2 0.6 The Wapishana of the Rupununi
+zone: lokono -58.5 7.3 0.75 0.36 The Arawak of the Guyana coast
+zone: kali_na -54.0 4.5 1.05 0.24 The Kali'na of the Guianas
+zone: wai_wai -59.0 1.8 0.75 0.6 The Wai-Wai of southern Guyana
+zone: tiriyo -55.7 2.9 0.75 0.7 The Trio of southern Suriname
+zone: wayampi -54.2 3.1 0.6 0.36 The Wayana and Wayampi of the Tumuc-Humac
 zone: maroon -55.2 4.0 0.9 .22 The Maroon country of the Suriname interior
 zone: maroon -54.0 5.2 0.6 .18 The Maroons of the Marowijne
-zone: warao -59.7 8.3 0.5 .12 The Warao of the Guyana coast
+zone: warao -59.7 8.3 0.75 0.24 The Warao of the Guyana coast
 generic GUY: guyanese_mixed .02
+# ================================ THE PEOPLES OF THE AMAZON ================================
+# One zone to a people: where it lives, how much of a small province it makes, and how far that reaches.
+zone: waimiri_atroari -60.0 -1.0 0.9 0.7 The Waimiri-Atroari
+zone: palikur -51.8 3.7 0.45 0.5 The Palikur
+zone: wayana -54.3 2.8 0.45 0.6 The Wayana
+zone: aparai -54.6 1.8 0.6 0.5 The Aparai
+zone: akuriyo -55.5 2.8 0.45 0.3 The Akuriyo
+zone: zoe -55.0 1.0 0.45 0.4 The Zo'é
+zone: hixkaryana -58.0 -0.5 0.6 0.5 The Hixkaryana
+zone: kaxuyana -57.0 1.0 0.45 0.3 The Kaxuyana
+zone: juruna -52.5 -3.3 0.9 0.3 The Juruna
+zone: arara_para -53.5 -3.8 0.6 0.3 The Arara (Pará)
+zone: asurini_xingu -52.8 -3.5 0.45 0.4 The Asurini of the Xingu
+zone: asurini_tocantins -49.4 -4.2 0.45 0.4 The Asurini of the Tocantins
+zone: parakana -50.0 -4.5 0.6 0.36 The Parakanã
+zone: tembe -47.5 -2.7 0.75 0.3 The Tembé
+zone: kaapor -46.2 -2.8 0.6 0.3 The Ka'apor
+zone: guaja -45.8 -3.5 0.45 0.24 The Guajá
+zone: xikrin -51.8 -6.5 0.6 0.4 The Xikrin
+zone: apinaje -48.2 -6.0 0.6 0.3 The Apinajé
+zone: canela -45.0 -6.5 0.6 0.24 The Canela
+zone: krikati -46.5 -5.5 0.45 0.2 The Krikati
+zone: gaviao_parkateje -49.5 -5.5 0.45 0.2 The Gavião Parkatejê
+zone: tapirape -51.0 -10.5 0.45 0.3 The Tapirapé
+zone: kuikuro -53.2 -12.2 0.45 0.8 The Kuikuro
+zone: kalapalo -53.5 -12.4 0.45 0.7 The Kalapalo
+zone: kamayura -53.1 -12.6 0.45 0.7 The Kamayurá
+zone: waura -53.6 -12.8 0.45 0.7 The Wauja
+zone: yawalapiti -53.4 -12.5 0.45 0.6 The Yawalapiti
+zone: mehinako -53.9 -12.9 0.45 0.6 The Mehinako
+zone: ikpeng -53.0 -11.8 0.45 0.6 The Ikpeng
+zone: kisedje -53.3 -11.1 0.45 0.6 The Kĩsêdjê
+zone: trumai -53.2 -12.0 0.45 0.6 The Trumai
+zone: kayabi -55.7 -10.5 1.05 0.3 The Kayabi
+zone: bakairi -55.0 -14.5 0.45 0.24 The Bakairi
+zone: rikbaktsa -58.5 -11.0 0.6 0.4 The Rikbaktsa
+zone: enawene_nawe -58.3 -12.5 0.45 0.4 The Enawene Nawe
+zone: surui_paiter -61.2 -11.2 0.45 0.6 The Paiter Suruí
+zone: cinta_larga -60.0 -11.3 0.6 0.5 The Cinta Larga
+zone: zoro -60.3 -10.5 0.45 0.4 The Zoró
+zone: wari -64.8 -11.0 0.6 0.5 The Wari'
+zone: karipuna_rondonia -63.5 -9.5 0.45 0.24 The Karipuna of Rondônia
+zone: uru_eu_wau_wau -64.0 -10.5 0.45 0.4 The Uru-Eu-Wau-Wau
+zone: tenharim -62.8 -8.0 0.45 0.3 The Tenharim
+zone: piraha -62.0 -7.5 0.45 0.24 The Pirahã
+zone: jarawara -66.0 -6.5 0.45 0.3 The Jarawara
+zone: paumari -64.5 -6.5 0.6 0.3 The Paumari
+zone: deni -67.0 -7.0 0.45 0.3 The Deni
+zone: katukina -71.0 -7.8 0.6 0.3 The Katukina
+zone: yawanawa -71.5 -9.3 0.45 0.3 The Yawanawá
+zone: shanenawa -70.2 -8.9 0.45 0.24 The Shanenawa
+zone: nukini -73.1 -7.7 0.45 0.3 The Nukini
+zone: marubo -72.8 -5.0 0.6 0.44 The Marubo
+zone: korubo -72.0 -5.5 0.45 0.2 The Korubo
+zone: manchineri -69.0 -10.3 0.45 0.3 The Manchineri
+zone: zuruaha -66.5 -7.7 0.45 0.3 The Zuruahã
+zone: tariana -69.9 0.8 0.45 0.4 The Tariana
+zone: tuyuca -70.2 0.9 0.45 0.4 The Tuyuca
+zone: desana -70.0 0.8 0.45 0.4 The Desana
+zone: wanano -70.5 1.1 0.45 0.4 The Wanano
+zone: barasana -70.3 0.0 0.6 0.5 The Barasana
+zone: makuna -70.0 -0.3 0.45 0.4 The Makuna
+zone: nukak -71.9 2.0 0.6 0.4 The Nukak
+zone: guayabero -72.5 2.6 0.6 0.5 The Guayabero
+zone: andoke -72.2 -0.5 0.45 0.4 The Andoke
+zone: mirana -71.5 -1.0 0.45 0.4 The Miraña
+zone: carijona -72.5 0.0 0.45 0.3 The Carijona
+zone: tanimuka -69.8 -0.2 0.45 0.3 The Tanimuka
+zone: urarina -75.8 -3.7 0.75 0.5 The Urarina
+zone: arabela -74.2 -2.1 0.45 0.4 The Arabela
+zone: lamista -76.5 -6.4 0.6 0.6 The Kichwa Lamista
+zone: napo_runa -73.5 -2.4 0.75 0.3 The Napo Runa
+zone: harakbut -71.3 -12.5 0.75 0.4 The Harakbut
+zone: nanti -72.0 -11.8 0.45 0.3 The Nanti
+zone: amahuaca -72.5 -10.0 0.45 0.24 The Amahuaca
+zone: sharanahua -72.0 -10.2 0.45 0.3 The Sharanahua
+zone: yaminawa -71.8 -10.8 0.6 0.3 The Yaminahua
+zone: yora -72.8 -10.2 0.45 0.2 The Yora
+zone: mashco_piro -71.5 -12.0 0.6 0.1 The Mashco-Piro
+zone: iquito -73.3 -3.5 0.45 0.24 The Iquito
+zone: maijuna -73.0 -2.7 0.45 0.3 The Maijuna
+zone: ocaina -73.0 -3.1 0.45 0.2 The Ocaina
+zone: shiwilu -76.5 -5.8 0.45 0.24 The Shiwilu
+zone: zapara -76.8 -2.0 0.45 0.24 The Zápara
+zone: tsimane -66.5 -14.8 1.05 0.4 The Tsimané
+zone: araona -67.8 -12.3 0.45 0.3 The Araona
+zone: cavinena -66.7 -12.5 0.6 0.4 The Cavineña
+zone: ese_ejja -66.0 -11.3 0.45 0.3 The Ese Ejja
+zone: chacobo -65.5 -11.0 0.6 0.3 The Chácobo
+zone: siriono -64.0 -15.0 0.6 0.3 The Sirionó
+zone: more_itene -64.5 -13.0 0.45 0.24 The Moré
+zone: canichana -64.7 -13.0 0.45 0.3 The Canichana
+zone: hoti -65.8 5.3 0.6 0.24 The Hoti
+zone: karina -64.2 8.3 0.75 0.24 The Kariña
+zone: a_uwe -52.3 -13.8 1.35 0.7 The A Uwe
+zone: akwe -48.0 -9.5 1.05 0.44 The Akwe
+zone: wayampi -54.2 3.1 0.6 0.36 The Wayampi
+zone: apurina -66.5 -8.0 1.5 0.4 The Apurina
+zone: bare -66.8 0.0 1.2 0.5 The Bare
+zone: baure -63.5 -13.5 0.6 0.4 The Baure
+zone: boe -55.0 -16.5 0.9 0.4 The Boe
+zone: e_nepa -66.3 5.8 0.9 0.7 The E Nepa
+zone: guarayo -63.0 -15.2 0.9 0.6 The Guarayo
+zone: haliti -58.0 -13.5 0.9 0.4 The Haliti
+zone: iny -50.0 -11.5 1.2 0.3 The Iny
+zone: itonama -64.0 -13.5 0.45 0.4 The Itonama
+zone: kambeba -65.0 -3.5 0.9 0.3 The Kambeba
+zone: kanamari -69.5 -6.5 0.9 0.4 The Kanamari
+zone: kapon -60.5 5.5 1.2 0.5 The Kapon
+zone: kukama -74.8 -4.9 0.9 0.24 The Kukama
+zone: leco -68.0 -15.3 0.45 0.3 The Leco
+zone: madija -70.0 -8.5 1.05 0.3 The Madija
+zone: mura -61.0 -5.0 1.5 0.16 The Mura
+zone: nambikwara -59.5 -13.0 1.5 0.24 The Nambikwara
+zone: yuracare -65.5 -16.5 0.75 0.4 The Yuracare
+zone: nomatsigenga -74.5 -11.9 0.6 0.5 The Nomatsigenga
+zone: pataxo -39.2 -16.8 0.3 0.12 The Pataxo
+zone: tupinamba -39.5 -14.0 0.3 0.08 The Tupinamba
+zone: tupiniquim -40.0 -19.8 0.3 0.06 The Tupiniquim
+zone: kiriri -38.5 -11.1 0.3 0.06 The Kiriri
+zone: xukuru -36.8 -8.3 0.3 0.06 The Xukuru
+zone: xukuru_kariri -36.4 -9.6 0.2 0.05 The Xukuru Kariri
+zone: pankararu -38.0 -9.0 0.2 0.05 The Pankararu
+zone: pankara -38.0 -8.7 0.2 0.03 The Pankara
+zone: atikum -38.0 -8.0 0.2 0.04 The Atikum
+zone: truka -38.8 -9.0 0.2 0.04 The Truka
+zone: kambiwa -37.8 -8.6 0.2 0.03 The Kambiwa
+zone: fulni_o -37.0 -9.0 0.2 0.05 The Fulni O
+zone: anace -39.0 -3.7 0.2 0.04 The Anace
+zone: pitaguary -38.6 -3.9 0.2 0.04 The Pitaguary
+zone: tapeba -38.7 -3.7 0.6 0.04 The Tapeba
+zone: tremembe -39.8 -3.1 0.2 0.05 The Tremembe
+zone: potiguara -35.0 -6.7 0.3 0.08 The Potiguara
+zone: tabajara -35.0 -7.0 0.2 0.04 The Tabajara
+zone: xakriaba -44.0 -14.4 0.3 0.08 The Xakriaba
+zone: kumanagoto -64.0 10.3 0.3 0.02 The Kumanagoto
+zone: iku -73.6 10.9 0.3 0.25 The Iku
+zone: ette_ennaka -74.0 10.0 0.8 0.15 The Ette Ennaka
+zone: mokana -75.0 10.7 0.2 0.03 The Mokana
