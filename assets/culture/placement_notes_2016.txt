@@ -580,3 +580,39 @@ as good as `population.csv`, which is stale in places (Mozambique's interior and
 Language rules: the Zulu, Xhosa and Pedi speak English beside their own language in the cities, the
 Coloured and Cape Malay speak Afrikaans and English, Mozambique's peoples Portuguese, and Zimbabwe's
 Shona English.
+
+=== WEST AFRICA, AND EAST AFRICA AND THE HORN: THE WHOLE OF AFRICA ===
+
+`placement_west_africa_2016.txt` places the peoples of Senegal, the Gambia, Guinea-Bissau, Guinea,
+Sierra Leone, Liberia, Côte d'Ivoire, Ghana, Togo, Benin, Burkina Faso, Mali, Niger and Nigeria;
+`placement_east_africa_2016.txt` those of Ethiopia, Eritrea, Djibouti, Somalia and Somaliland,
+South Sudan, Kenya, Uganda and Tanzania. With the North, Central and Southern passes before them,
+every African province is now written (Cape Verde and São Tomé and Príncipe were written with the
+Atlantic islands).
+
+THE METHOD: PEOPLES ARE NOT DETERMINED BY BORDERS. Africa's borders were drawn in Berlin, Paris
+and London, and they cut across its peoples: the Hausa live in Niger and Nigeria, the Yoruba in
+Nigeria and Benin, the Ewe in Ghana, Togo and Benin, the Akan in Ghana and Côte d'Ivoire, the Somali
+in five states, the Oromo in Ethiopia and Kenya, the Kongo in three countries, the Tuareg in five.
+So an African people is written as a *homeland*, a zone with a centre, a reach and a share, and a
+province takes its peoples from whichever homelands cover it, in whichever country it lies. The
+West and East specs are made almost entirely of homelands (`zone!:`, which keep their full strength
+in the biggest provinces too); the country `default` lines are only the fallback for a province no
+homeland covers. For the same reason the whole of Africa is now seeded in a single run, and nothing
+is walled in by a border: neighbouring provinces blend across frontiers, and peoples continue
+across the lines between the passes. The earlier North, Central and Southern passes were reseeded
+this way, and their tests, which had assumed the Arab nations stop at their borders, now check
+instead that the Tuareg, Toubou, Tswana, Fang and Kongo cross them. Named places, the cities above
+all, keep the mix they were written with: the homelands around do not override them.
+
+Nobody had to be invented for East Africa and only one people for West Africa (the Americo-Liberians):
+the catalogue held nearly everyone as a placeholder, and 111 West African and 107 East African peoples
+were given real descriptions, with the largest recoloured so that neighbours can be told apart.
+Head counts are only as good as `population.csv`, which is stale in places (Nigeria's Oyo, Ogun and
+Kogi, Ethiopia's Oromia and Kenya's Rift Valley): so the Yoruba and Maasai look a larger share of
+their countries than they are.
+
+The Hutu, Tutsi and Twa distinctions, the Fulani as a dispersed people (a thin zone across the
+whole Sahel), and the many small peoples of Nigeria's Middle Belt, the Omo valley and the Ugandan
+and Tanzanian Bantu clans were not all written: a few hundred of the catalogue's African peoples
+remain catalogue-only.

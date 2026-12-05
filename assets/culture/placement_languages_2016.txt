@@ -288,6 +288,72 @@ rule ronga @ else : ronga 70 portuguese 30
 rule tsonga @ country MOZ : tsonga 90 portuguese 10
 rule chewa_and_nyanja @ country ZMB : chewa 82 english 18
 
+# ============================== WEST AFRICA ==============================
+# The peoples of West Africa speak their own languages at home, and the language of school and state (French, English, Portuguese)
+# is mixed in for the educated and the cities. A people's language does not depend on which side of a border it lives.
+rule wolof @ else : wolof 92 french 8
+rule krio @ else : krio 95 english 5
+rule akan @ country GHA : akan 88 english 12
+rule akan @ country CIV : akan 85 french 15
+rule ga_dangme @ else : ga 80 english 20
+rule gbe @ country GHA : ewe 85 english 15
+rule gbe @ country TGO : ewe 88 french 12
+rule gbe @ country BEN : fon 88 french 12
+rule gbe @ else : ewe 85 english 15
+rule yoruba @ country NGA : yoruba 90 english 10
+rule yoruba @ country BEN : yoruba 90 french 10
+rule igbo @ else : igbo 85 english 15
+rule ijaw @ else : ijaw 85 english 15
+rule ibibio @ else : ibibio 85 english 15
+rule edo @ else : edo 85 english 15
+rule efik @ else : efik 80 english 20
+rule hausa @ country NGA : hausa 94 english 6
+rule hausa @ country NER : hausa 93 french 7
+rule mossi @ else : moore 93 french 7
+rule bamanan @ else : bambara 93 french 7
+rule malinke @ country GIN : maninka 92 french 8
+rule malinke @ country SEN : mandinka 90 french 10
+rule malinke @ country GMB : mandinka 92 english 8
+rule malinke @ country MLI : maninka 93 french 7
+rule malinke @ else : maninka 90 french 10
+rule dyula @ else : dyula 90 french 10
+rule senufo @ else : senufo 94 french 6
+rule temne @ else : temne 94 english 6
+rule mende @ else : mende 94 english 6
+rule kpelle @ country LBR : kpelle 94 english 6
+rule kpelle @ else : kpelle 92 french 8
+rule susu @ else : susu 92 french 8
+rule fula_and_toucouleur @ country NGA : fula 92 hausa 3 english 5
+rule fula_and_toucouleur @ country NER : fula 90 hausa 5 french 5
+rule fula_and_toucouleur @ country GIN : fula 93 french 7
+rule fula_and_toucouleur @ country SEN : fula 92 wolof 3 french 5
+rule fula_and_toucouleur @ else : fula 92 french 8
+rule songhai @ else : songhai 93 french 7
+rule zarma @ else : zarma 92 french 8
+rule kabye @ else : kabiye 90 french 10
+rule dagomba @ else : dagbani 94 english 6
+rule tiv @ else : tiv 92 english 8
+rule nupe @ else : nupe 94 english 6
+rule kanuri @ country NGA : kanuri 92 hausa 4 english 4
+rule kanuri @ else : kanuri 90 hausa 5 french 5
+
+# ============================== EAST AFRICA AND THE HORN ==============================
+# A people's language does not depend on the side of a border it lives on: the Somali speak Somali in five countries. The language of
+# the state (English, Swahili, Amharic, Italian, Arabic) is mixed in for the cities.
+rule amhara @ else : amharic 96 english 4
+rule baganda @ else : luganda 90 english 10
+rule kikuyu @ else : kikuyu 90 swahili 6 english 4
+rule luo @ else : luo 88 swahili 7 english 5
+rule luhya @ else : luhya 88 swahili 8 english 4
+rule kalenjin @ else : kalenjin 88 swahili 8 english 4
+rule kamba @ else : kamba 88 swahili 8 english 4
+rule chaga @ else : chaga 88 swahili 12
+rule sukuma @ else : sukuma 88 swahili 12
+rule nyamwezi @ else : nyamwezi 85 swahili 15
+rule gogo @ else : gogo 88 swahili 12
+rule banyankole @ else : runyankole 90 english 10
+rule maa_speaking @ else : maa 88 swahili 12
+rule zaramo @ else : zaramo 60 swahili 40
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

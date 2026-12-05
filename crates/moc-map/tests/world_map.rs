@@ -2566,7 +2566,7 @@ fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
                 .collect::<Vec<_>>()
         })
         .collect();
-    for key in ["yoruba", "viet", "han", "kikuyu", "tibetan"] {
+    for key in ["viet", "han", "tibetan"] {
         if cultures.culture_by_key(key).is_some() {
             assert!(
                 !placed.contains(key),
@@ -3597,7 +3597,7 @@ fn north_africa_reads_as_its_own_peoples() {
         ("dza_batna", "chaoui", 0.4),
         ("dza_ghardaia", "mozabite", 0.35),
         ("dza_tamanghasset", "tuareg", 0.45),
-        ("dza_oran", "algerian_arab", 0.9),
+        ("dza_oran", "algerian_arab", 0.8),
         ("tun_tataouine", "nafusi", 0.08),
         ("lby_ghat", "tuareg", 0.4),
         ("lby_al_kufrah", "toubou", 0.35),
@@ -3623,9 +3623,11 @@ fn north_africa_reads_as_its_own_peoples() {
         let found = mean(state, culture);
         assert!(found > at_least, "{culture} in {state}: {found}");
     }
-    // The Arab majorities stop at their borders.
-    assert!(mean("dza_oran", "libyan_arab") < 0.01);
-    assert!(mean("lby_benghazi", "algerian_arab") < 0.01);
+    // Peoples are not walled in by borders: the Tuareg are Algerian, Libyan, Malian and Nigerien
+    // at once, and the Toubou Libyan and Chadian.
+    assert!(mean("dza_tamanghasset", "tuareg") > 0.4 && mean("lby_ghat", "tuareg") > 0.4);
+    assert!(mean("mli_kidal", "tuareg") > 0.2 && mean("ner_agadez", "tuareg") > 0.15);
+    assert!(mean("lby_al_kufrah", "toubou") > 0.3 && mean("tcd_tibesti", "toubou") > 0.6);
 }
 
 #[test]
@@ -3748,15 +3750,18 @@ fn central_africa_reads_as_its_own_peoples() {
         ("ago_zaire", "kongo", 0.6),
         ("ago_lunda_norte", "chokwe", 0.4),
         ("ago_cunene", "ovambo", 0.25),
-        ("bdi_gitega", "barundi", 0.9),
-        ("rwa_northern", "banyarwanda", 0.9),
+        ("bdi_gitega", "barundi", 0.75),
+        ("rwa_northern", "banyarwanda", 0.65),
     ] {
         let found = mean(state, culture);
         assert!(found > at_least, "{culture} in {state}: {found}");
     }
-    // The Kongo of Angola, the Congo and the Republic are one people on three sides of the border.
+    // The Kongo of Angola, the Congo and the Republic are one people on three sides of the border,
+    // and the Fang live in Cameroon, Gabon and Equatorial Guinea.
     assert!(mean("ago_zaire", "kongo") > 0.5 && mean("cog_pool", "kongo") > 0.7);
-    assert!(mean("cod_bas_congo", "mbundu") < 0.01);
+    assert!(
+        mean("gab_wouleu_ntem", "beti_pahuin") > 0.6 && mean("gnq_centro_sur", "beti_pahuin") > 0.8
+    );
 }
 
 #[test]
@@ -3865,8 +3870,8 @@ fn southern_africa_reads_as_its_own_peoples() {
         ("nam_karas", "nama", 0.25),
         ("bwa_central", "tswana", 0.5),
         ("bwa_north_east", "kalanga", 0.4),
-        ("lso_maseru", "sotho", 0.9),
-        ("swz_manzini", "swazi", 0.9),
+        ("lso_maseru", "sotho", 0.8),
+        ("swz_manzini", "swazi", 0.7),
         ("zwe_matabeleland_north", "ndebele_zimbabwe", 0.4),
         ("zwe_manicaland", "shona", 0.7),
         ("zmb_western", "lozi", 0.4),
@@ -3886,10 +3891,9 @@ fn southern_africa_reads_as_its_own_peoples() {
         let found = mean(state, culture);
         assert!(found > at_least, "{culture} in {state}: {found}");
     }
-    // The Tswana, Sotho and Tonga are one people on both sides of a border; their national
-    // majorities do not blur across it.
+    // The Tswana, Sotho and Tonga are one people on both sides of a border.
     assert!(mean("zaf_north_west", "tswana") > 0.5 && mean("bwa_central", "tswana") > 0.5);
-    assert!(mean("lso_maseru", "afrikaner") < 0.01);
+    assert!(mean("lso_maseru", "sotho") > 0.8 && mean("zaf_free_state", "sotho") > 0.5);
 }
 
 #[test]
@@ -3956,5 +3960,217 @@ fn southern_africa_speaks_what_it_should() {
             .map(|share| share.share)
             .sum();
         assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+    }
+}
+
+#[test]
+fn african_peoples_are_not_determined_by_borders() {
+    // Africa's borders were drawn by Europeans and cut across its peoples, so a people is a
+    // homeland and not a country: each of these lives on both sides of a frontier or more.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (culture, states, at_least) in [
+        (
+            "hausa",
+            &["ner_maradi", "ner_zinder", "nga_kano", "nga_sokoto"][..],
+            0.4,
+        ),
+        ("yoruba", &["nga_oyo", "ben_plateau"][..], 0.4),
+        (
+            "gbe",
+            &["gha_volta", "tgo_maritime", "ben_atlantique"][..],
+            0.2,
+        ),
+        ("akan", &["gha_ashanti", "civ_n_zi_comoe"][..], 0.5),
+        (
+            "malinke",
+            &["gin_kankan", "civ_denguele", "gmb_upper_river"][..],
+            0.2,
+        ),
+        ("senufo", &["civ_savanes", "bfa_kenedougou"][..], 0.3),
+        (
+            "fula_and_toucouleur",
+            &["gin_labe", "sen_matam", "mli_mopti"][..],
+            0.2,
+        ),
+        ("kanuri", &["nga_borno", "ner_diffa", "tcd_lac"][..], 0.1),
+        (
+            "somali",
+            &[
+                "som_bay",
+                "eth_somali",
+                "ken_north_eastern",
+                "dji_arta",
+                "sol_somaliland",
+            ][..],
+            0.3,
+        ),
+        ("afar", &["eth_afar", "eri_debubawi_keyih_bahri"][..], 0.15),
+        (
+            "kongo",
+            &["cod_bas_congo", "cog_pool", "ago_zaire"][..],
+            0.7,
+        ),
+        (
+            "beti_pahuin",
+            &["cmr_sud", "gab_wouleu_ntem", "gnq_centro_sur"][..],
+            0.7,
+        ),
+        ("tswana", &["zaf_north_west", "bwa_central"][..], 0.5),
+        ("sotho", &["lso_maseru", "zaf_free_state"][..], 0.5),
+        ("ovambo", &["nam_oshana", "ago_cunene"][..], 0.3),
+        ("zaghawa", &["tcd_ennedi", "sdn_north_darfur"][..], 0.3),
+        ("masalit", &["sdn_western_darfur", "tcd_ouaddai"][..], 0.1),
+        ("tsonga", &["zaf_limpopo", "moz_gaza"][..], 0.2),
+        ("lozi", &["zmb_western", "nam_caprivi"][..], 0.2),
+        ("nuer", &["sds_upper_nile", "eth_gambela_peoples"][..], 0.15),
+    ] {
+        for state in states {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+}
+
+const WEST_AFRICA: &[&str] = &[
+    "SEN", "GMB", "GNB", "GIN", "SLE", "LBR", "CIV", "GHA", "TGO", "BEN", "BFA", "MLI", "NER",
+    "NGA",
+];
+const EAST_AFRICA: &[&str] = &[
+    "ETH", "ERI", "DJI", "SOM", "SOL", "SDS", "KEN", "UGA", "TZA",
+];
+
+#[test]
+fn every_west_and_east_african_province_has_2016_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    for (countries, at_least) in [(WEST_AFRICA, 600), (EAST_AFRICA, 600)] {
+        let provinces = provinces_of_countries(&hierarchy, countries);
+        assert!(provinces.len() > at_least, "{} provinces", provinces.len());
+        for id in provinces {
+            let shares = table.of(id, 2016);
+            assert!(
+                shares.iter().all(|share| share.culture != "other"),
+                "{} is still the placeholder in 2016",
+                hierarchy.province(id).unwrap().name
+            );
+            let total: f32 = shares.iter().map(|share| share.share).sum();
+            assert!((total - 1.0).abs() < 0.01, "shares sum to {total}");
+        }
+    }
+}
+
+#[test]
+fn west_and_east_africa_read_as_their_own_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("sen_louga", "wolof", 0.5),
+        ("sen_ziguinchor", "jola", 0.3),
+        ("gin_mamou", "fula_and_toucouleur", 0.3),
+        ("sle_southern", "mende", 0.4),
+        ("lbr_nimba", "dan", 0.3),
+        ("gha_ashanti", "akan", 0.7),
+        ("gha_northern", "dagomba", 0.15),
+        ("tgo_kara", "kabye", 0.4),
+        ("ben_atakora", "betammaribe", 0.2),
+        ("bfa_kadiogo", "mossi", 0.6),
+        ("mli_mopti", "dogon", 0.1),
+        ("mli_segou", "bamanan", 0.4),
+        ("ner_dosso", "zarma", 0.4),
+        ("nga_enugu", "igbo", 0.7),
+        ("nga_lagos", "yoruba", 0.5),
+        ("nga_rivers", "ijaw", 0.15),
+        ("nga_benue", "tiv", 0.4),
+        ("eth_amhara", "amhara", 0.6),
+        ("eth_tigray", "tigrayan_and_tigrinya", 0.55),
+        ("eth_afar", "afar", 0.3),
+        ("som_bari", "somali", 0.8),
+        ("sds_jonglei", "dinka", 0.25),
+        ("ken_central", "kikuyu", 0.3),
+        ("ken_nyanza", "luo", 0.35),
+        ("ken_western", "luhya", 0.3),
+        ("tza_mwanza", "sukuma", 0.5),
+        ("tza_kilimanjaro", "chaga", 0.6),
+        ("tza_dar_es_salaam", "zaramo", 0.1),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+}
+
+#[test]
+fn west_and_east_african_cities_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Lagos", "yoruba", 0.45),
+        ("Lagos", "igbo", 0.08),
+        ("Kano", "hausa", 0.6),
+        ("Port Harcourt", "ikwerre", 0.12),
+        ("Accra", "ga_dangme", 0.15),
+        ("Abidjan", "akan", 0.12),
+        ("Dakar", "wolof", 0.3),
+        ("Bamako", "bamanan", 0.25),
+        ("Ouagadougou", "mossi", 0.5),
+        ("Freetown", "krio", 0.1),
+        ("Monrovia", "kpelle", 0.1),
+        ("Addis Ababa", "amhara", 0.3),
+        ("Nairobi", "kikuyu", 0.25),
+        ("Nairobi", "luo", 0.08),
+        ("Dar es Salaam", "swahili", 0.08),
+        ("Mogadishu", "somali", 0.8),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn west_and_east_africa_speak_what_they_should() {
+    let hierarchy = hierarchy();
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    assert_eq!(leader("Kano"), "hausa");
+    assert_eq!(leader("Mogadishu"), "somali");
+    assert_eq!(leader("Dakar"), "wolof");
+    assert!(speaks("Lagos", "english") > 0.03);
+    assert!(speaks("Abidjan", "french") > 0.03);
+    assert!(speaks("Nairobi", "swahili") > 0.03);
+    // No written province is left unknown on the language map.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for countries in [WEST_AFRICA, EAST_AFRICA] {
+        for id in provinces_of_countries(&hierarchy, countries) {
+            let mix = languages.of(id, 2016, &cultures, &catalogue);
+            let unknown: f32 = mix
+                .iter()
+                .filter(|share| share.culture == "other")
+                .map(|share| share.share)
+                .sum();
+            assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+        }
     }
 }

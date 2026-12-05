@@ -1,0 +1,196 @@
+# 2016 PEOPLES OF WEST AFRICA, as rules, in the format of placement_central_africa_2016.txt, with one difference of method.
+#
+# West Africa's borders were drawn in Berlin, Paris and London, and they cut across its peoples: the Hausa, Yoruba, Ewe, Fula, Tuareg,
+# Mande, Senufo, Mossi-Gurma, Akan and Kanuri live on both sides of one or more of them. So here a people is a *homeland*, a zone
+# with a centre, a reach and a share, and its zone does not stop at a border, and a province takes its peoples from the homelands that
+# cover it whichever country it is in. A `zone!:` is a homeland that keeps its full strength in the big provinces too. The country
+# `default` lines are only the people of a province no homeland covers, and the cities are written as `place` mixes.
+#
+#   default KEY: culture weight ...        the fallback for a state KEY or a country KEY with nothing more specific known
+#   place KEY/Name: culture weight ...     a named place, replacing the default
+#   zone!: culture lon lat radius share label
+#                                          a homeland: the culture holds `share` of a province at the centre, fading to nothing
+#                                          at about `radius` degrees, whichever side of a border it lies
+
+# --- Fallbacks (the peoples of a province no homeland covers)
+default SEN: wolof 40 fula_and_toucouleur 25 serer 12 malinke 6 jola 5 soninke 3
+default GMB: malinke 36 fula_and_toucouleur 22 wolof 14 jola 11 soninke 8
+default GNB: balanta 30 fula_and_toucouleur 28 manjak 14 malinke 13 papel 7
+default GIN: fula_and_toucouleur 40 malinke 30 susu 20 kpelle 5 kissi 4
+default SLE: temne 35 mende 31 limba 8 kono 5 krio 3
+default LBR: kpelle 20 bassa 13 grebo 10 dan 8 mano 8 kru 7 loma 6
+default CIV: akan 30 senufo 12 dyula 10 malinke 8 bete 8 mossi 8 guro 4 dan 4
+default GHA: akan 47 dagomba 8 gbe 14 ga_dangme 7 guan 4 mossi 1
+default TGO: gbe 34 kabye 22 tem 4 gurma 4 konkomba 3
+default BEN: gbe 52 yoruba 12 bariba 9 fula_and_toucouleur 7 betammaribe 4
+default BFA: mossi 52 fula_and_toucouleur 8 gurma 7 bobo 7 gurunsi 6 senufo 4 lobi 5 bissa 4
+default MLI: bamanan 34 fula_and_toucouleur 17 soninke 9 senufo 10 malinke 9 dogon 8 songhai 6 tuareg 3
+default NER: hausa 53 zarma 21 tuareg 11 fula_and_toucouleur 6 kanuri 6
+default NGA: hausa 29 yoruba 21 igbo 18 ijaw 8 kanuri 4 ibibio 3 tiv 2.5 nupe 1.2 edo 2
+# --- The Wolof, Serer, Jola and the Senegambian peoples
+zone!: wolof -15.8 14.8 1.3 .80 The Wolof country
+zone!: serer -16.5 14.2 0.6 .60 The Serer of Sine and Saloum
+zone!: jola -16.5 12.8 0.5 .62 The Jola of the Casamance
+zone!: malinke -15.5 13.2 0.8 .55 The Mandinka of the Gambia river
+zone!: fula_and_toucouleur -14.0 16.0 1.0 .72 Futa Toro
+zone!: fula_and_toucouleur -14.5 13.0 1.0 .50 The Fula of Fouladou
+zone!: fula_and_toucouleur -12.3 11.5 1.3 .70 Futa Jallon
+zone!: soninke -12.5 15.0 1.0 .55 The Soninke of the Senegal river
+zone!: manjak -15.4 12.0 0.4 .50 The Manjak
+zone!: balanta -15.2 12.0 0.5 .50 The Balanta
+zone!: papel -15.7 11.9 0.3 .50 The Papel
+zone!: biafada -14.9 11.9 0.3 .40 The Biafada
+zone!: bijago -16.0 11.2 0.4 .55 The Bijagós islands
+zone!: mancanha -15.5 12.2 0.3 .30 The Mancanha
+zone!: tenda -12.3 12.6 0.5 .40 The Bassari and Coniagui
+zone!: nalu -14.6 11.0 0.3 .30 The Nalu
+zone!: baga -14.2 10.6 0.3 .30 The Baga
+# --- Guinea, Sierra Leone, Liberia
+zone!: susu -13.5 10.2 0.6 .60 The Susu of the Guinea coast
+zone!: malinke -9.0 10.3 1.8 .70 The Maninka of Upper Guinea
+zone!: kissi -10.1 9.0 0.5 .60 The Kissi
+zone!: kpelle -9.0 8.0 1.0 .55 The Kpelle of Guinea and Liberia
+zone!: loma -9.0 8.4 0.5 .45 The Loma
+zone!: temne -12.5 8.8 0.8 .60 The Temne
+zone!: mende -11.6 8.0 1.2 .62 The Mende
+zone!: limba -11.8 9.3 0.5 .50 The Limba
+zone!: kono -10.9 8.6 0.5 .50 The Kono
+zone!: kuranko -11.0 9.5 0.5 .50 The Koranko
+zone!: sherbro -12.8 7.6 0.4 .40 The Sherbro
+zone!: krio -13.2 8.4 0.3 .55 The Krio of the Freetown peninsula
+zone!: gola -11.0 7.0 0.4 .40 The Gola
+zone!: vai -11.3 6.9 0.4 .50 The Vai
+zone!: bassa -9.8 6.3 0.7 .50 The Bassa of Liberia
+zone!: grebo -8.0 5.0 0.6 .50 The Grebo
+zone!: krahn_and_we -7.8 6.0 0.6 .50 The Krahn and Wè
+zone!: dan -8.4 7.3 1.0 .55 The Dan, or Gio, of Nimba
+zone!: mano -8.9 7.6 0.4 .45 The Mano
+zone!: kru -9.0 4.8 0.4 .40 The Kru of the Liberian coast
+zone!: sapo -8.5 5.4 0.4 .30 The Sapo
+zone!: americo_liberian -10.8 6.3 0.4 .20 The Americo-Liberians of Monrovia and the coast
+# --- Côte d'Ivoire and the Akan, Gur and Mande peoples across it
+zone!: akan -1.6 6.8 2.0 .80 The Akan of Ghana and eastern Côte d'Ivoire
+zone!: akan -4.8 7.3 1.5 .65 The Baoulé and Agni of Côte d'Ivoire
+zone!: bete -6.0 6.5 0.8 .60 The Bété
+zone!: dida -5.5 5.8 0.5 .50 The Dida
+zone!: guro -6.0 7.2 0.6 .55 The Guro
+zone!: attie -3.8 5.8 0.4 .45 The Attié
+zone!: abbey -4.3 5.9 0.3 .40 The Abbey
+zone!: adioukrou -4.6 5.3 0.3 .45 The Adioukrou
+zone!: ebrie -4.0 5.3 0.2 .40 The Ébrié of Abidjan
+zone!: senufo -5.5 10.5 1.5 .60 The Senufo of the Côte d'Ivoire, Mali and Burkina Faso
+zone!: kulango -3.2 8.5 0.8 .50 The Kulango
+zone!: dyula -6.0 9.5 1.5 .35 The Dyula of the north of Côte d'Ivoire
+zone!: dyula -4.3 11.3 0.6 .35 The Dyula of Bobo-Dioulasso
+zone!: malinke -7.5 9.5 1.0 .55 The Malinke of Odienné
+zone!: lobi -3.3 10.3 0.6 .60 The Lobi
+zone!: bobo -4.3 11.5 0.5 .55 The Bobo
+zone!: bwa -3.3 12.0 0.5 .50 The Bwa
+# --- Ghana, Togo, Benin
+zone!: guan -0.3 8.0 0.8 .40 The Guan
+zone!: ga_dangme -0.2 5.8 0.4 .60 The Ga and Dangme
+zone!: gbe 0.6 6.5 0.8 .70 The Ewe of the Volta and Togo
+zone!: gbe 2.2 7.0 0.6 .70 The Fon and Adja of Benin
+zone!: ghana_togo_mountain_peoples 0.5 7.2 0.7 .40 The Ghana-Togo mountain peoples
+zone!: dagomba -0.5 9.8 0.7 .60 The Dagomba
+zone!: mamprusi -0.2 10.4 0.5 .50 The Mamprusi
+zone!: nanumba 0.0 8.8 0.3 .50 The Nanumba
+zone!: kusasi 0.0 10.8 0.4 .50 The Kusasi
+zone!: frafra -0.9 10.7 0.4 .50 The Frafra
+zone!: builsa -1.1 10.8 0.3 .40 The Builsa
+zone!: dagaaba -2.5 10.5 0.5 .50 The Dagara
+zone!: sisaala -2.2 10.7 0.4 .40 The Sisaala
+zone!: wala -2.5 10.1 0.3 .40 The Wala
+zone!: konkomba 0.8 9.0 0.5 .50 The Konkomba
+zone!: kabye 1.2 9.5 0.5 .70 The Kabye of Kara
+zone!: tem 1.2 8.8 0.3 .35 The Tem of Sokodé
+zone!: bariba 2.5 10.0 0.8 .60 The Bariba of Borgu
+zone!: betammaribe 1.4 10.2 0.4 .50 The Somba of Atakora
+zone!: moba 0.2 10.8 0.4 .55 The Moba
+zone!: yoa_lokpa 1.8 11.0 0.3 .30 The Yoa-Lokpa
+# --- Burkina Faso and the Mossi-Gurma peoples
+zone!: mossi -1.5 12.5 1.8 .85 The Mossi country
+zone!: gurma 0.5 12.0 1.5 .55 The Gurma
+zone!: gurunsi -2.0 11.5 0.7 .50 The Gurunsi
+zone!: bissa -0.5 11.3 0.5 .50 The Bissa
+zone!: samo -3.0 13.0 0.4 .40 The Samo
+zone!: marka_dafing -3.3 13.2 0.5 .45 The Marka and Dafing
+zone!: kurumba_burkina_faso -2.0 13.8 0.5 .40 The Kurumba
+zone!: busa 3.0 10.0 0.4 .30 The Boko-Busa
+# --- Mali, Niger and the Sahel
+zone!: bamanan -6.5 12.8 1.8 .70 The Bamana
+zone!: malinke -8.5 12.0 1.2 .55 The Malinke of Kita
+zone!: khassonke -10.5 14.0 0.5 .50 The Khassonke
+zone!: soninke -9.5 15.0 1.2 .60 The Soninke of Kayes
+zone!: dogon -3.5 14.3 0.6 .60 The Dogon
+zone!: bozo -4.0 14.5 0.5 .40 The Bozo of the inland delta
+zone!: songhai -1.0 16.5 1.5 .55 The Songhai of the Niger bend
+zone!: zarma 3.0 13.5 1.5 .65 The Zarma of the Niger valley
+zone!: dendi 2.7 11.8 0.4 .40 The Dendi
+zone!: tuareg 1.5 19.0 2.0 .60 The Tuareg of the Adrar des Ifoghas
+zone!: tuareg -1.5 17.5 1.5 .30 The Tuareg of the Azawad
+zone!: tuareg 8.5 18.0 2.0 .60 The Tuareg of the Aïr
+zone!: tuareg 4.5 16.5 1.8 .40 The Tuareg of the Azawagh
+zone!: toubou 12.5 17.0 2.0 .45 The Toubou of the Kawar
+zone!: kanuri 12.5 12.5 1.8 .75 Kanem-Bornu
+zone!: hausa 8.0 12.0 3.5 .82 The Hausa country
+zone!: hausa 6.0 13.5 1.5 .70 The Hausa of Sokoto and Maradi
+zone!: hausa 8.0 13.5 1.5 .78 The Hausa of Zinder
+zone!: fula_and_toucouleur -4.5 14.5 1.5 .40 Macina
+zone!: fula_and_toucouleur -0.5 14.0 1.0 .50 The Fula of Seno
+zone!: fula_and_toucouleur 3.0 12.5 7.0 .06 The Fulani of the Sahel
+# --- Nigeria
+zone!: yoruba 4.0 7.5 1.9 .85 Yorubaland
+zone!: igbo 7.2 6.0 1.6 .90 Igboland
+zone!: edo 5.9 6.3 0.8 .70 The Edo of Benin City
+zone!: esan 6.2 6.7 0.4 .60 The Esan
+zone!: urhobo 5.8 5.6 0.4 .60 The Urhobo
+zone!: isoko 6.2 5.5 0.3 .50 The Isoko
+zone!: itsekiri 5.5 5.8 0.3 .50 The Itsekiri
+zone!: ijaw 6.0 4.8 1.2 .70 The Ijaw of the Niger delta
+zone!: ikwerre 6.9 5.0 0.3 .60 The Ikwerre
+zone!: ogoni 7.3 4.7 0.3 .50 The Ogoni
+zone!: ibibio 7.9 5.0 0.6 .70 The Ibibio
+zone!: annang 7.6 5.0 0.3 .50 The Annang
+zone!: efik 8.3 5.0 0.3 .60 The Efik of Calabar
+zone!: oron 8.2 4.8 0.2 .50 The Oron
+zone!: idoma 8.2 7.0 0.6 .60 The Idoma
+zone!: igala 6.8 7.4 0.6 .60 The Igala
+zone!: ebira 6.3 7.5 0.5 .60 The Ebira
+zone!: nupe 5.5 9.2 0.9 .65 The Nupe
+zone!: gbagyi 7.0 9.5 0.8 .55 The Gbagyi of Abuja
+zone!: tiv 9.0 7.2 0.8 .75 The Tiv of Benue
+zone!: jukun 9.8 7.8 0.6 .40 The Jukun
+zone!: berom 8.8 9.8 0.4 .50 The Berom of Jos
+zone!: tarok 9.9 9.0 0.3 .35 The Tarok
+zone!: bade 11.0 12.8 0.5 .60 The Bade
+zone!: ngizim 11.0 12.5 0.3 .30 The Ngizim
+zone!: bura 12.0 10.5 0.5 .50 The Bura
+zone!: marghi 13.5 10.5 0.5 .50 The Marghi
+zone!: karekare 10.9 11.3 0.4 .40 The Karekare
+zone!: warji 10.5 11.6 0.4 .40 The Warji
+zone!: tera 11.5 10.7 0.4 .40 The Tera
+zone!: ngas 9.4 9.5 0.3 .30 The Ngas
+zone!: kambari 4.5 11.0 0.4 .40 The Kambari
+zone!: gwandara 7.2 9.0 0.3 .30 The Gwandara
+zone!: kamuku 6.5 10.5 0.3 .30 The Kamuku
+# --- The cities
+place nga_lagos/Lagos: yoruba 62 igbo 14 hausa 8 edo 3 ijaw 2 ibibio 2 itsekiri 1 urhobo 1 lebanese .3
+place nga_federal_capital_territory/Abuja: hausa 22 gbagyi 14 igbo 14 yoruba 12 nupe 5 tiv 3 fula_and_toucouleur 4 edo 3 igala 3 idoma 3 ijaw 2 ibibio 2 efik 1
+place nga_rivers/Port Harcourt: ijaw 20 ikwerre 24 igbo 16 ogoni 8 ibibio 6 yoruba 6 hausa 4 efik 2 itsekiri 1
+place nga_kano/Kano: hausa 85 fula_and_toucouleur 6 yoruba 3 igbo 3 kanuri 1 nupe .5
+place nga_kaduna/Kaduna: hausa 38 gbagyi 10 yoruba 8 igbo 8 fula_and_toucouleur 8 tiv 3 berom 2 kamuku 4
+place nga_borno/Maiduguri: kanuri 52 hausa 18 fula_and_toucouleur 6 shuwa_arab 6 bura 4 marghi 4 yoruba 2 igbo 2
+place civ_lagunes/Abidjan: akan 22 ebrie 6 attie 4 adioukrou 4 abbey 3 mossi 12 dyula 10 malinke 8 bete 6 senufo 6 guro 3 dan 3 bamanan 3 lebanese 1.5 french 2
+place gha_greater_accra/Accra: ga_dangme 28 akan 28 gbe 16 dagomba 4 mossi 2 hausa 3 guan 3 yoruba 3 igbo 1 lebanese .4
+place gha_ashanti/Kumasi: akan 82 dagomba 3 hausa 4 gbe 2 ga_dangme 2 mossi 2
+place sen_thies/Dakar: wolof 44 fula_and_toucouleur 18 serer 12 jola 4 malinke 4 soninke 3 lebanese 1 french 2 bamanan 1
+place mli_koulikoro/Bamako: bamanan 38 malinke 14 soninke 8 fula_and_toucouleur 10 dogon 5 songhai 5 senufo 5 tuareg 1 lebanese .3
+place bfa_kadiogo/Ouagadougou: mossi 66 fula_and_toucouleur 6 gurunsi 4 bobo 3 dagaaba 3 bamanan 3 gurma 4 marka_dafing 2 dyula 2 lebanese .3
+place bfa_houet/Bobo Dioulasso: bobo 22 dyula 24 mossi 18 bamanan 8 senufo 6 fula_and_toucouleur 6 bwa 4 marka_dafing 3 lobi 2
+place gin_dubreka/Conakry: susu 36 fula_and_toucouleur 26 malinke 22 kpelle 4 kissi 3 baga 2 lebanese .5
+place sle_northern/Freetown: krio 24 temne 26 mende 18 limba 5 fula_and_toucouleur 6 lebanese 1 kono 3
+place lbr_montserrado/Monrovia: americo_liberian 6 kpelle 18 bassa 14 grebo 6 kru 6 vai 5 loma 4 dan 6 mano 4 gola 6 krahn_and_we 4 malinke 4 lebanese 1
+place tgo_maritime/Lomé: gbe 66 kabye 8 akan 3 ga_dangme 2 yoruba 3 hausa 2 french 1 lebanese .5
+place ben_atlantique/Cotonou: gbe 72 yoruba 10 fula_and_toucouleur 2 igbo 1 french 1 lebanese .5 bariba 2
+place ner_tillaberi/Niamey: zarma 52 hausa 14 fula_and_toucouleur 10 songhai 6 tuareg 4 gurma 2 french .5

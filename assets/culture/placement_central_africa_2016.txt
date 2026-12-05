@@ -193,3 +193,4 @@ default BDI: barundi 97 twa 1 swahili 1 french .5
 place bdi_bujumbura_rural/Bujumbura: barundi 90 swahili 4 banyarwanda 2 french 2 lebanese .3
 default RWA: banyarwanda 98 twa 1 swahili .5
 place rwa_eastern/Kigali: banyarwanda 94 swahili 2 french 1 lebanese .5 twa .5
+zone: chokwe 22.5 -12.5 0.8 .35 The Chokwe of north-western Zambia

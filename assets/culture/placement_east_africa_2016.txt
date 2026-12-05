@@ -1,0 +1,196 @@
+# 2016 PEOPLES OF EAST AFRICA AND THE HORN, in the format of placement_west_africa_2016.txt: a people is a homeland, a zone that does
+# not stop at a border, and a province takes its peoples from the homelands that cover it, whichever country it lies in.
+#
+# Ethiopia, Eritrea, Djibouti, Somalia and Somaliland, South Sudan, Kenya, Uganda and Tanzania. The Somali are one people in five
+# states; the Oromo, Afar, Tigrinya, Dinka, Nuer, Luo, Maasai, Turkana, Toposa and Sukuma live on both sides of borders; and most of
+# Kenya's, Uganda's and Tanzania's Bantu and Nilotic peoples straddle the lines drawn between them. The country `default` lines are
+# only the fallback for a province no homeland covers.
+#
+#   zone!: culture lon lat radius share label
+
+# --- Fallbacks
+default ETH: oromo 34 amhara 27 somali 6 tigrayan_and_tigrinya 6 sidama 4 wolaita 2.3 gurage 2.5 afar 2
+default ERI: tigrayan_and_tigrinya 55 tigre 30 afar 4 saho 4 kunama 2 bilen 2
+default eth_tigray: tigrayan_and_tigrinya 90 afar 4 saho 2 amhara 3
+default eth_amhara: amhara 90 oromo 4 afar 2 tigrayan_and_tigrinya 2
+default eth_oromiya: oromo 70 amhara 15 gurage 4 somali 2 sidama 2 tigrayan_and_tigrinya 1
+default eth_afar: afar 80 amhara 6 oromo 6 tigrayan_and_tigrinya 3 somali 2
+default eth_somali: somali 92 oromo 5 amhara 1
+default eth_southern_nations_nationalities_and_peoples: sidama 15 wolaita 14 gurage 8 gamo 8 hadiya 6 kambaata 4 oromo 10 amhara 8 konso 2 hamer 1
+default eth_benshangul_gumaz: gumuz 25 berta 25 amhara 12 oromo 12 shinasha 3
+default eth_gambela_peoples: nuer 40 anuak 27 amhara 8 oromo 5 majang 3
+default eth_dire_dawa: oromo 50 somali 30 amhara 12 harari 3
+default eri_maekel: tigrayan_and_tigrinya 94 tigre 3 saho 1
+default eri_debub: tigrayan_and_tigrinya 85 saho 5 tigre 3
+default eri_anseba: tigre 40 tigrayan_and_tigrinya 40 bilen 10 kunama 3
+default eri_gash_barka: kunama 30 tigre 30 tigrayan_and_tigrinya 15 beja 6 bilen 4
+default eri_semenawi_keyih_bahri: tigre 40 beja 20 saho 15 tigrayan_and_tigrinya 15
+default eri_debubawi_keyih_bahri: afar 70 saho 15 tigrayan_and_tigrinya 10
+default DJI: somali 60 afar 35
+default SOM: somali 90 somali_bantu 3 benadiri 2
+default SOL: somali 98
+default SDS: dinka 36 nuer 15 zande 6 bari 4 shilluk 2 toposa 3 murle 3
+default KEN: kikuyu 17 luhya 14 kalenjin 13 luo 10 kamba 10 somali 6 abagusii 6 mijikenda 5 meru 4
+default UGA: baganda 17 banyankole 10 basoga 9 bakiga 7 iteso 7 langi 6 acholi 4 lugbara_and_aringa 4
+default TZA: sukuma 16 nyamwezi 4 chaga 6 haya 5 gogo 5 hehe 3 makonde 3
+# --- The Horn: Amhara, Tigrinya, Oromo and the peoples of the south and west of Ethiopia
+zone!: amhara 38.5 11.0 2.5 .92 The Amhara highlands
+zone!: tigrayan_and_tigrinya 39.0 13.5 1.8 .92 Tigray
+zone!: tigrayan_and_tigrinya 38.9 15.3 1.0 .85 The Eritrean highlands
+zone!: oromo 38.5 8.5 2.0 .75 The Oromo of Shewa and the central highlands
+zone!: oromo 36.0 9.0 1.2 .80 The Oromo of Wollega
+zone!: oromo 41.0 8.5 1.5 .60 The Oromo of Hararghe
+zone!: oromo 38.0 6.0 1.2 .35 The Oromo of Arsi and Bale
+zone!: borana 38.5 4.0 1.2 .65 The Borana of the south
+zone!: gabra 38.0 3.5 0.6 .45 The Gabra
+zone!: orma 40.0 -2.0 1.0 .55 The Orma of the Tana river
+zone!: somali 44.0 7.0 2.5 .85 The Somali of the Ogaden
+zone!: somali 46.0 3.0 3.0 .90 The Somali of southern Somalia
+zone!: somali 47.0 8.5 2.0 .90 The Somali of the north
+zone!: somali 40.0 2.0 1.5 .80 The Somali of north-eastern Kenya
+zone!: somali 43.0 11.5 0.7 .50 The Issa of Djibouti
+zone!: afar 41.0 11.5 1.5 .80 The Afar of the Danakil
+zone!: afar 40.5 14.0 1.0 .70 The Afar of Eritrea
+zone!: sidama 38.5 6.5 0.8 .70 The Sidama
+zone!: wolaita 37.8 6.8 0.5 .80 The Wolaita
+zone!: gurage 38.3 8.0 0.5 .80 The Gurage
+zone!: hadiya 37.7 7.6 0.4 .70 The Hadiya
+zone!: gamo 37.2 6.0 0.5 .70 The Gamo
+zone!: kafficho 36.0 7.2 0.5 .70 The Kaffa
+zone!: gedeo 38.3 6.2 0.3 .70 The Gedeo
+zone!: kambaata 37.8 7.2 0.3 .70 The Kambaata
+zone!: konso 37.4 5.3 0.3 .60 The Konso
+zone!: hamer 36.7 5.0 0.4 .50 The Hamar
+zone!: mursi 36.0 5.8 0.3 .40 The Mursi
+zone!: daasanach 36.0 4.5 0.4 .50 The Daasanach
+zone!: bench 35.5 6.5 0.3 .50 The Bench
+zone!: silte 38.3 7.9 0.3 .50 The Silte
+zone!: harari 42.1 9.3 0.2 .60 The Harari of Harar
+zone!: argobba 40.0 10.5 0.3 .30 The Argobba
+zone!: gumuz 35.5 11.0 0.8 .50 The Gumuz
+zone!: berta 34.8 10.5 0.6 .40 The Berta of Benishangul
+zone!: shinasha 35.5 10.8 0.4 .50 The Shinasha
+zone!: majang 35.3 7.0 0.3 .40 The Majang
+zone!: anuak 34.2 7.7 0.6 .60 The Anuak of Gambela
+zone!: nuer 34.2 8.3 0.7 .50 The Nuer of Gambela
+zone!: tigre 37.5 15.7 1.2 .60 The Tigre of the Eritrean lowlands
+zone!: kunama 37.0 14.8 0.5 .60 The Kunama
+zone!: saho 39.8 14.8 0.5 .60 The Saho
+zone!: bilen 38.8 15.8 0.3 .50 The Bilen of Keren
+zone!: beja 36.8 17.5 1.0 .40 The Beja of Eritrea
+# --- Somalia's smaller peoples
+zone!: benadiri 45.3 2.0 0.4 .30 The Benadiri of the Benadir coast
+zone!: somali_bantu 42.5 0.5 0.8 .30 The Somali Bantu of the Jubba valley
+zone!: rendille 37.5 2.5 0.6 .50 The Rendille
+zone!: aweer 41.0 -1.8 0.4 .30 The Aweer
+# --- South Sudan
+zone!: dinka 31.5 6.5 1.2 .80 The Dinka of Bor
+zone!: dinka 28.5 9.0 1.5 .80 The Dinka of northern Bahr el Ghazal
+zone!: dinka 29.5 6.8 1.0 .80 The Dinka of Rumbek
+zone!: nuer 30.5 8.5 1.5 .80 The Nuer of the Upper Nile
+zone!: shilluk 31.7 10.0 0.5 .80 The Shilluk
+zone!: murle 33.5 6.5 0.8 .70 The Murle
+zone!: toposa 34.0 5.0 1.0 .80 The Toposa
+zone!: bari 31.6 4.8 0.6 .75 The Bari
+zone!: pojulu 30.8 4.3 0.4 .60 The Pojulu
+zone!: kakwa 30.8 3.6 0.4 .60 The Kakwa
+zone!: mundari 31.8 5.5 0.4 .60 The Mundari
+zone!: otuho 32.4 4.3 0.4 .50 The Otuho
+zone!: zande 28.0 5.0 1.0 .70 The Zande of Western Equatoria
+zone!: moru 29.5 5.0 0.4 .50 The Moru
+zone!: didinga 33.5 4.2 0.4 .50 The Didinga
+zone!: jie 33.8 4.5 0.3 .40 The Jie
+zone!: luwo 28.5 7.5 0.5 .50 The Luwo of Wau
+zone!: mabaan 33.3 9.8 0.3 .50 The Maban
+# --- Kenya
+zone!: kikuyu 36.9 -0.8 1.0 .90 The Kikuyu of the central highlands
+zone!: kamba 37.8 -1.8 1.2 .85 Ukambani
+zone!: meru 37.9 0.2 0.6 .80 The Meru
+zone!: embu 37.6 -0.5 0.4 .80 The Embu
+zone!: tharaka 37.9 -0.2 0.3 .70 The Tharaka
+zone!: mbeere 37.6 -0.8 0.3 .70 The Mbeere
+zone!: luhya 34.5 0.5 0.8 .85 The Luhya of western Kenya
+zone!: luo 34.5 -0.5 1.0 .85 The Luo of Nyanza and the Gulf of Winam
+zone!: abagusii 34.8 -0.7 0.5 .85 The Gusii highlands
+zone!: kuria 34.4 -1.4 0.4 .60 The Kuria
+zone!: kalenjin 35.4 0.3 1.2 .80 The Kalenjin of the Rift Valley highlands
+zone!: ogiek 35.7 -0.4 0.3 .30 The Ogiek of the Mau forest
+zone!: maa_speaking 36.5 -2.0 1.2 .50 The Maasai of Kenya and Tanzania
+zone!: maa_speaking 37.0 1.3 0.6 .60 The Samburu
+zone!: turkana 35.5 3.5 1.5 .85 Turkana
+zone!: mijikenda 39.6 -3.5 0.8 .80 The Mijikenda of the coast
+zone!: swahili 39.7 -4.0 1.0 .35 The Swahili of the Kenya coast
+zone!: pokomo 40.1 -2.0 0.4 .50 The Pokomo of the Tana river
+zone!: taita 38.3 -3.4 0.4 .70 The Taita
+zone!: taveta 37.7 -3.4 0.2 .60 The Taveta
+zone!: bajuni 41.5 -2.1 0.4 .40 The Bajuni islands
+zone!: nubi 36.8 -1.3 0.2 .30 The Nubi of Kibera
+# --- Uganda
+zone!: baganda 32.0 0.2 1.0 .85 Buganda
+zone!: basoga 33.5 0.7 0.6 .80 Busoga
+zone!: bagisu 34.3 1.0 0.4 .80 The Gisu of Mount Elgon
+zone!: iteso 33.6 1.7 0.6 .80 Teso
+zone!: langi 32.9 2.2 0.7 .80 Lango
+zone!: acholi 32.8 3.0 0.9 .85 Acholiland
+zone!: alur 31.1 2.5 0.5 .70 The Alur of West Nile
+zone!: lugbara_and_aringa 30.9 3.3 0.6 .80 The Lugbara of West Nile
+zone!: ma_di 31.7 3.4 0.4 .70 The Madi of West Nile
+zone!: banyankole 30.5 -0.5 0.7 .80 Ankole
+zone!: bakiga 29.85 -1.0 0.4 .85 The Kiga of Kigezi
+zone!: banyoro 31.5 1.5 0.7 .70 Bunyoro
+zone!: batooro 30.3 0.7 0.4 .70 Toro
+zone!: karimojong 34.5 2.5 0.7 .80 Karamoja
+zone!: dodoth 34.0 3.7 0.4 .60 The Dodoth
+zone!: jopadhola 34.2 0.7 0.3 .70 The Jopadhola
+zone!: kumam 33.4 2.0 0.4 .50 The Kumam
+zone!: batuku 30.4 1.5 0.3 .30 The Tuku
+# --- Tanzania
+zone!: sukuma 33.0 -2.8 1.3 .85 Usukuma
+zone!: nyamwezi 32.8 -5.0 1.2 .80 Unyamwezi
+zone!: haya 31.5 -1.8 0.5 .80 The Haya of Kagera
+zone!: ha 30.3 -4.5 0.8 .80 The Ha of Kigoma
+zone!: chaga 37.5 -3.6 0.6 .85 The Chagga of Kilimanjaro
+zone!: pare 37.9 -4.0 0.4 .80 The Pare
+zone!: shambaa 38.3 -4.8 0.4 .80 The Shambaa of the Usambara
+zone!: zigua 38.4 -5.8 0.5 .60 The Zigua
+zone!: zaramo 39.0 -6.8 0.5 .60 The Zaramo of Dar es Salaam
+zone!: gogo 35.8 -6.2 0.8 .80 The Gogo of Dodoma
+zone!: hehe 35.7 -8.0 0.6 .80 The Hehe of Iringa
+zone!: makonde 39.6 -10.8 0.6 .70 The Makonde of the Rovuma
+zone!: ngoni 35.7 -10.7 0.6 .60 The Ngoni of Songea
+zone!: nyakyusa_ngonde 33.7 -9.4 0.5 .80 The Nyakyusa of Rungwe
+zone!: safwa 33.3 -8.6 0.4 .60 The Safwa
+zone!: nyiha 32.8 -9.0 0.3 .50 The Nyiha
+zone!: fipa 31.5 -7.8 0.5 .80 The Fipa
+zone!: mambwe_lungu 31.5 -8.5 0.3 .60 The Mambwe
+zone!: iramba 34.7 -4.5 0.5 .70 The Iramba
+zone!: nyaturu 34.6 -5.0 0.5 .70 The Nyaturu
+zone!: datooga 35.0 -4.2 0.6 .50 The Datoga
+zone!: iraqw 35.5 -3.6 0.5 .70 The Iraqw
+zone!: kerewe 32.5 -2.0 0.3 .60 The Kerewe
+zone!: jita 33.8 -1.8 0.4 .70 The Jita
+zone!: luguru 37.7 -6.9 0.5 .80 The Luguru
+zone!: sagara 37.0 -6.5 0.4 .70 The Sagara
+zone!: kaguru 36.8 -6.2 0.4 .70 The Kaguru
+zone!: kimbu 33.3 -6.3 0.5 .50 The Kimbu
+zone!: bena 34.7 -9.0 0.5 .80 The Bena
+zone!: kinga 34.3 -9.5 0.3 .70 The Kinga
+zone!: pogoro 36.7 -8.7 0.4 .50 The Pogoro
+zone!: sangu 34.0 -8.5 0.3 .60 The Sangu
+zone!: swahili 39.0 -6.0 2.0 .35 The Swahili coast of Tanzania
+zone!: shirazi 39.3 -6.0 0.3 .60 The Shirazi of Zanzibar
+zone!: zinza 31.4 -2.5 0.4 .50 The Zinza
+zone!: mwera 39.0 -9.7 0.4 .60 The Mwera
+zone!: matengo 35.1 -10.8 0.3 .60 The Matengo
+zone!: yao_east_africa 38.5 -10.5 0.6 .50 The Yao of southern Tanzania
+zone!: kuria 34.4 -1.4 0.3 .60 The Kuria of Mara
+zone!: suba 34.2 -0.7 0.2 .40 The Suba of Lake Victoria
+zone!: sumbwa 32.0 -4.5 0.4 .40 The Sumbwa
+zone!: bondei 38.7 -5.0 0.3 .60 The Bondei
+zone!: rwa 37.5 -3.4 0.2 .50 The Meru-Rwa of Arusha
+zone!: kwere 38.5 -6.3 0.4 .60 The Kwere
+# --- Cities
+place eth_oromiya/Addis Ababa: amhara 44 oromo 20 gurage 16 tigrayan_and_tigrinya 6 wolaita 4 sidama 2 silte 2 hadiya 1.5 gamo 1.5
+place ken_central/Nairobi: kikuyu 36 luhya 14 kamba 14 luo 14 meru 5 kalenjin 3 abagusii 3 somali 4 mijikenda 1.5 swahili 1.5 nubi .5 embu 2
+place tza_dar_es_salaam/Dar es Salaam: zaramo 18 swahili 14 sukuma 8 chaga 6 haya 4 nyamwezi 4 gogo 5 makonde 4 ngoni 3 hehe 3 shirazi 2 zigua 4 luguru 4
+place som_shabeellaha_hoose/Mogadishu: somali 90 benadiri 4 somali_bantu 3
