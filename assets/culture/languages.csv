@@ -154,135 +154,1573 @@ khmer,Khmer,austroasiatic,"The language of Cambodia, carried to Long Beach, Stoc
 dakota,Dakota,siouan,"The eastern dialect of the Sioux language, spoken on the Minnesota, North Dakota and Nebraska reservations."
 greek,Greek,hellenic,The language of the sponge divers of Tarpon Springs and the shopkeepers of Astoria.
 
-# --- The rest of the world: one stand-in per group of peoples ---------------------------
-# Each of the world's peoples written from the peoples tree needs an everyday language, and
-# the individual languages are not written down yet. Until they are, a people speaks the
-# stand-in for its group ("Chadic languages"), which is a placeholder and not a claim that
-# the group shares a language. Peoples whose language is already in the catalogue use it.
-lang_aboriginal_australian,Aboriginal Australian languages,papuan_melanesian_and_aboriginal_australian,"Stands in for the languages of the Aboriginal Australian group of peoples, in the Papuan, Melanesian and Aboriginal Australian family, until each is written down on its own."
-lang_adamawa_ubangi,Adamawa-Ubangi languages,west_and_central_african,"Stands in for the languages of the Adamawa-Ubangi group of peoples, in the West and Central African family, until each is written down on its own."
-lang_afro_caribbean,Afro-Caribbean languages,west_and_central_african,"Stands in for the languages of the Afro-Caribbean group of peoples, in the West and Central African family, until each is written down on its own."
-lang_albanian,Albanian languages,southern_european,"Stands in for the languages of the Albanian group of peoples, in the Southern European family, until each is written down on its own."
-lang_amazigh,Amazigh languages,middle_eastern_and_north_african,"Stands in for the languages of the Amazigh group of peoples, in the Middle Eastern and North African family, until each is written down on its own."
-lang_amazonian,Amazonian languages,indigenous_american,"Stands in for the languages of the Amazonian group of peoples, in the Indigenous American family, until each is written down on its own."
-lang_andean,Andean languages,indigenous_american,"Stands in for the languages of the Andean group of peoples, in the Indigenous American family, until each is written down on its own."
-lang_arabian_peninsula_arab,Arabian Peninsula Arab languages,middle_eastern_and_north_african,"Stands in for the languages of the Arabian Peninsula Arab group of peoples, in the Middle Eastern and North African family, until each is written down on its own."
-lang_arctic,Arctic languages,indigenous_american,"Stands in for the languages of the Arctic group of peoples, in the Indigenous American family, until each is written down on its own."
-lang_armenian,Armenian languages,iranian_anatolian_and_caucasus_peoples,"Stands in for the languages of the Armenian group of peoples, in the Iranian, Anatolian and Caucasus peoples family, until each is written down on its own."
-lang_ashkenazi_jewish,Ashkenazi Jewish languages,eastern_european,"Stands in for the languages of the Ashkenazi Jewish group of peoples, in the Eastern European family, until each is written down on its own."
-lang_assyrian_and_other_minorities,Assyrian and other minorities languages,middle_eastern_and_north_african,"Stands in for the languages of the Assyrian and other minorities group of peoples, in the Middle Eastern and North African family, until each is written down on its own."
-lang_atlantic_and_fula,Atlantic and Fula languages,west_and_central_african,"Stands in for the languages of the Atlantic and Fula group of peoples, in the West and Central African family, until each is written down on its own."
-lang_baltic,Baltic languages,eastern_european,"Stands in for the languages of the Baltic group of peoples, in the Eastern European family, until each is written down on its own."
-lang_bangsamoro,Bangsamoro languages,austronesian,"Stands in for the languages of the Bangsamoro group of peoples, in the Austronesian family, until each is written down on its own."
-lang_bhil_and_other_adivasi,Bhil and other Adivasi languages,dravidian_and_adivasi_south_asian,"Stands in for the languages of the Bhil and other Adivasi group of peoples, in the Dravidian and Adivasi South Asian family, until each is written down on its own."
-lang_bodo_garo_and_jingpho,Bodo-Garo and Jingpho languages,tibeto_burman,"Stands in for the languages of the Bodo-Garo and Jingpho group of peoples, in the Tibeto-Burman family, until each is written down on its own."
-lang_bornean,Bornean languages,austronesian,"Stands in for the languages of the Bornean group of peoples, in the Austronesian family, until each is written down on its own."
-lang_britain_and_ireland,Britain and Ireland languages,northern_and_western_european,"Stands in for the languages of the Britain and Ireland group of peoples, in the Northern and Western European family, until each is written down on its own."
-lang_burmish,Burmish languages,tibeto_burman,"Stands in for the languages of the Burmish group of peoples, in the Tibeto-Burman family, until each is written down on its own."
-lang_central_african_forest_peoples,Central African forest peoples languages,khoe_san_and_central_african_forest_peoples,"Stands in for the languages of the Central African forest peoples group of peoples, in the Khoe-San and Central African forest peoples family, until each is written down on its own."
-lang_central_asian_turkic,Central Asian Turkic languages,turkic_mongolic_and_siberian,"Stands in for the languages of the Central Asian Turkic group of peoples, in the Turkic, Mongolic and Siberian family, until each is written down on its own."
-lang_central_sudanic,Central Sudanic languages,nilotic_and_saharan,"Stands in for the languages of the Central Sudanic group of peoples, in the Nilotic and Saharan family, until each is written down on its own."
-lang_chaco_and_southern_cone,Chaco and Southern Cone languages,indigenous_american,"Stands in for the languages of the Chaco and Southern Cone group of peoples, in the Indigenous American family, until each is written down on its own."
-lang_chadic,Chadic languages,west_and_central_african,"Stands in for the languages of the Chadic group of peoples, in the West and Central African family, until each is written down on its own."
-lang_chamic_and_moken,Chamic and Moken languages,austronesian,"Stands in for the languages of the Chamic and Moken group of peoples, in the Austronesian family, until each is written down on its own."
-lang_congo_basin,Congo basin languages,bantu,"Stands in for the languages of the Congo basin group of peoples, in the Bantu family, until each is written down on its own."
-lang_creole_maroon_and_atlantic_return,"Creole, Maroon and Atlantic return languages",west_and_central_african,"Stands in for the languages of the Creole, Maroon and Atlantic return group of peoples, in the West and Central African family, until each is written down on its own."
-lang_dravidian,Dravidian languages,dravidian_and_adivasi_south_asian,"Stands in for the languages of the Dravidian group of peoples, in the Dravidian and Adivasi South Asian family, until each is written down on its own."
-lang_dravidian_speaking_adivasi,Dravidian-speaking Adivasi languages,dravidian_and_adivasi_south_asian,"Stands in for the languages of the Dravidian-speaking Adivasi group of peoples, in the Dravidian and Adivasi South Asian family, until each is written down on its own."
-lang_dutch_flemish_and_frisian,"Dutch, Flemish and Frisian languages",northern_and_western_european,"Stands in for the languages of the Dutch, Flemish and Frisian group of peoples, in the Northern and Western European family, until each is written down on its own."
-lang_east_asian_not_further_specified,"East Asian, not further specified languages",east_asian,"Stands in for the languages of the East Asian, not further specified group of peoples, in the East Asian family, until each is written down on its own."
-lang_east_central_bantu,East-Central Bantu languages,bantu,"Stands in for the languages of the East-Central Bantu group of peoples, in the Bantu family, until each is written down on its own."
-lang_east_slavic,East Slavic languages,eastern_european,"Stands in for the languages of the East Slavic group of peoples, in the Eastern European family, until each is written down on its own."
-lang_eastern_indo_aryan,Eastern Indo-Aryan languages,indo_aryan_south_asian,"Stands in for the languages of the Eastern Indo-Aryan group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_eastern_nilotic,Eastern Nilotic languages,nilotic_and_saharan,"Stands in for the languages of the Eastern Nilotic group of peoples, in the Nilotic and Saharan family, until each is written down on its own."
-lang_eastern_romance,Eastern Romance languages,eastern_european,"Stands in for the languages of the Eastern Romance group of peoples, in the Eastern European family, until each is written down on its own."
-lang_ethiosemitic,Ethiosemitic languages,horn_of_africa,"Stands in for the languages of the Ethiosemitic group of peoples, in the Horn of Africa family, until each is written down on its own."
-lang_finnic,Finnic languages,northern_and_western_european,"Stands in for the languages of the Finnic group of peoples, in the Northern and Western European family, until each is written down on its own."
-lang_first_nations_and_native_american,First Nations and Native American languages,indigenous_american,"Stands in for the languages of the First Nations and Native American group of peoples, in the Indigenous American family, until each is written down on its own."
-lang_french_and_walloon,French and Walloon languages,northern_and_western_european,"Stands in for the languages of the French and Walloon group of peoples, in the Northern and Western European family, until each is written down on its own."
-lang_fur_nuba_and_other_nilo_saharan,"Fur, Nuba and other Nilo-Saharan languages",nilotic_and_saharan,"Stands in for the languages of the Fur, Nuba and other Nilo-Saharan group of peoples, in the Nilotic and Saharan family, until each is written down on its own."
-lang_georgian_and_kartvelian,Georgian and Kartvelian languages,iranian_anatolian_and_caucasus_peoples,"Stands in for the languages of the Georgian and Kartvelian group of peoples, in the Iranian, Anatolian and Caucasus peoples family, until each is written down on its own."
-lang_german_speaking,German-speaking languages,northern_and_western_european,"Stands in for the languages of the German-speaking group of peoples, in the Northern and Western European family, until each is written down on its own."
-lang_grassfields,Grassfields languages,bantu,"Stands in for the languages of the Grassfields group of peoples, in the Bantu family, until each is written down on its own."
-lang_great_lakes,Great Lakes languages,bantu,"Stands in for the languages of the Great Lakes group of peoples, in the Bantu family, until each is written down on its own."
-lang_greek,Greek languages,southern_european,"Stands in for the languages of the Greek group of peoples, in the Southern European family, until each is written down on its own."
-lang_gur_voltaic,Gur (Voltaic) languages,west_and_central_african,"Stands in for the languages of the Gur (Voltaic) group of peoples, in the West and Central African family, until each is written down on its own."
-lang_himalayan,Himalayan languages,tibeto_burman,"Stands in for the languages of the Himalayan group of peoples, in the Tibeto-Burman family, until each is written down on its own."
-lang_hindi_belt,Hindi belt languages,indo_aryan_south_asian,"Stands in for the languages of the Hindi belt group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_hmong_mien,Hmong-Mien languages,mainland_southeast_asian,"Stands in for the languages of the Hmong-Mien group of peoples, in the Mainland Southeast Asian family, until each is written down on its own."
-lang_hungarian,Hungarian languages,eastern_european,"Stands in for the languages of the Hungarian group of peoples, in the Eastern European family, until each is written down on its own."
-lang_iberian,Iberian languages,southern_european,"Stands in for the languages of the Iberian group of peoples, in the Southern European family, until each is written down on its own."
-lang_igorot_lumad_and_aeta,"Igorot, Lumad and Aeta languages",austronesian,"Stands in for the languages of the Igorot, Lumad and Aeta group of peoples, in the Austronesian family, until each is written down on its own."
-lang_indo_caribbean_and_indentured_diaspora,Indo-Caribbean and indentured diaspora languages,indo_aryan_south_asian,"Stands in for the languages of the Indo-Caribbean and indentured diaspora group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_island_melanesian,Island Melanesian languages,papuan_melanesian_and_aboriginal_australian,"Stands in for the languages of the Island Melanesian group of peoples, in the Papuan, Melanesian and Aboriginal Australian family, until each is written down on its own."
-lang_isthmo_colombian_and_caribbean,Isthmo-Colombian and Caribbean languages,indigenous_american,"Stands in for the languages of the Isthmo-Colombian and Caribbean group of peoples, in the Indigenous American family, until each is written down on its own."
-lang_italian_sardinian_and_maltese,"Italian, Sardinian and Maltese languages",southern_european,"Stands in for the languages of the Italian, Sardinian and Maltese group of peoples, in the Southern European family, until each is written down on its own."
-lang_japonic_and_ainu,Japonic and Ainu languages,east_asian,"Stands in for the languages of the Japonic and Ainu group of peoples, in the East Asian family, until each is written down on its own."
-lang_javanese_sundanese_and_balinese,"Javanese, Sundanese and Balinese languages",austronesian,"Stands in for the languages of the Javanese, Sundanese and Balinese group of peoples, in the Austronesian family, until each is written down on its own."
-lang_jewish,Jewish languages,middle_eastern_and_north_african,"Stands in for the languages of the Jewish group of peoples, in the Middle Eastern and North African family, until each is written down on its own."
-lang_karenic,Karenic languages,tibeto_burman,"Stands in for the languages of the Karenic group of peoples, in the Tibeto-Burman family, until each is written down on its own."
-lang_kashmiri_and_dardic,Kashmiri and Dardic languages,indo_aryan_south_asian,"Stands in for the languages of the Kashmiri and Dardic group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_khmer_mon_and_other_austroasiatic,"Khmer, Mon and other Austroasiatic languages",mainland_southeast_asian,"Stands in for the languages of the Khmer, Mon and other Austroasiatic group of peoples, in the Mainland Southeast Asian family, until each is written down on its own."
-lang_khoe_san_and_east_african_click_speakers,Khoe-San and East African click-speakers languages,khoe_san_and_central_african_forest_peoples,"Stands in for the languages of the Khoe-San and East African click-speakers group of peoples, in the Khoe-San and Central African forest peoples family, until each is written down on its own."
-lang_kongo_and_mbundu,Kongo and Mbundu languages,bantu,"Stands in for the languages of the Kongo and Mbundu group of peoples, in the Bantu family, until each is written down on its own."
-lang_kuki_chin_naga_and_meitei,"Kuki-Chin, Naga and Meitei languages",tibeto_burman,"Stands in for the languages of the Kuki-Chin, Naga and Meitei group of peoples, in the Tibeto-Burman family, until each is written down on its own."
-lang_kurdish_and_related,Kurdish and related languages,iranian_anatolian_and_caucasus_peoples,"Stands in for the languages of the Kurdish and related group of peoples, in the Iranian, Anatolian and Caucasus peoples family, until each is written down on its own."
-lang_kwa_and_kru,Kwa and Kru languages,west_and_central_african,"Stands in for the languages of the Kwa and Kru group of peoples, in the West and Central African family, until each is written down on its own."
-lang_levantine_and_iraqi_arab,Levantine and Iraqi Arab languages,middle_eastern_and_north_african,"Stands in for the languages of the Levantine and Iraqi Arab group of peoples, in the Middle Eastern and North African family, until each is written down on its own."
-lang_loloish_and_yunnan,Loloish and Yunnan languages,tibeto_burman,"Stands in for the languages of the Loloish and Yunnan group of peoples, in the Tibeto-Burman family, until each is written down on its own."
-lang_lower_niger_and_cross_river,Lower Niger and Cross River languages,west_and_central_african,"Stands in for the languages of the Lower Niger and Cross River group of peoples, in the West and Central African family, until each is written down on its own."
-lang_lowland_filipino,Lowland Filipino languages,austronesian,"Stands in for the languages of the Lowland Filipino group of peoples, in the Austronesian family, until each is written down on its own."
-lang_luba_lunda_and_bemba,"Luba, Lunda and Bemba languages",bantu,"Stands in for the languages of the Luba, Lunda and Bemba group of peoples, in the Bantu family, until each is written down on its own."
-lang_maghrebi_arab,Maghrebi Arab languages,middle_eastern_and_north_african,"Stands in for the languages of the Maghrebi Arab group of peoples, in the Middle Eastern and North African family, until each is written down on its own."
-lang_malagasy,Malagasy languages,african,"Stands in for the languages of the Malagasy group of peoples, in the African family, until each is written down on its own."
-lang_malayic,Malayic languages,austronesian,"Stands in for the languages of the Malayic group of peoples, in the Austronesian family, until each is written down on its own."
-lang_mande,Mande languages,west_and_central_african,"Stands in for the languages of the Mande group of peoples, in the West and Central African family, until each is written down on its own."
-lang_mesoamerican,Mesoamerican languages,indigenous_american,"Stands in for the languages of the Mesoamerican group of peoples, in the Indigenous American family, until each is written down on its own."
-lang_micronesian,Micronesian languages,pacific_islander_and_aboriginal_australian,"Stands in for the languages of the Micronesian group of peoples, in the Pacific Islander and Aboriginal Australian family, until each is written down on its own."
-lang_mongolic,Mongolic languages,turkic_mongolic_and_siberian,"Stands in for the languages of the Mongolic group of peoples, in the Turkic, Mongolic and Siberian family, until each is written down on its own."
-lang_munda_speaking_peoples,Munda-speaking peoples languages,dravidian_and_adivasi_south_asian,"Stands in for the languages of the Munda-speaking peoples group of peoples, in the Dravidian and Adivasi South Asian family, until each is written down on its own."
-lang_nepali_and_pahari,Nepali and Pahari languages,indo_aryan_south_asian,"Stands in for the languages of the Nepali and Pahari group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_nguni_and_sotho_tswana,Nguni and Sotho-Tswana languages,bantu,"Stands in for the languages of the Nguni and Sotho-Tswana group of peoples, in the Bantu family, until each is written down on its own."
-lang_nigerian_middle_belt_and_plateau,Nigerian Middle Belt and Plateau languages,west_and_central_african,"Stands in for the languages of the Nigerian Middle Belt and Plateau group of peoples, in the West and Central African family, until each is written down on its own."
-lang_nile_valley,Nile valley languages,middle_eastern_and_north_african,"Stands in for the languages of the Nile valley group of peoples, in the Middle Eastern and North African family, until each is written down on its own."
-lang_nordic,Nordic languages,northern_and_western_european,"Stands in for the languages of the Nordic group of peoples, in the Northern and Western European family, until each is written down on its own."
-lang_north_caucasian,North Caucasian languages,iranian_anatolian_and_caucasus_peoples,"Stands in for the languages of the North Caucasian group of peoples, in the Iranian, Anatolian and Caucasus peoples family, until each is written down on its own."
-lang_northeast_bantu_and_swahili,Northeast Bantu and Swahili languages,bantu,"Stands in for the languages of the Northeast Bantu and Swahili group of peoples, in the Bantu family, until each is written down on its own."
-lang_northwest_bantu,Northwest Bantu languages,bantu,"Stands in for the languages of the Northwest Bantu group of peoples, in the Bantu family, until each is written down on its own."
-lang_nusa_tenggara_and_maluku,Nusa Tenggara and Maluku languages,austronesian,"Stands in for the languages of the Nusa Tenggara and Maluku group of peoples, in the Austronesian family, until each is written down on its own."
-lang_omotic,Omotic languages,horn_of_africa,"Stands in for the languages of the Omotic group of peoples, in the Horn of Africa family, until each is written down on its own."
-lang_oromo,Oromo languages,horn_of_africa,"Stands in for the languages of the Oromo group of peoples, in the Horn of Africa family, until each is written down on its own."
-lang_papuan,Papuan languages,papuan_melanesian_and_aboriginal_australian,"Stands in for the languages of the Papuan group of peoples, in the Papuan, Melanesian and Aboriginal Australian family, until each is written down on its own."
-lang_pashtun_baloch_and_eastern_iranian,"Pashtun, Baloch and eastern Iranian languages",iranian_anatolian_and_caucasus_peoples,"Stands in for the languages of the Pashtun, Baloch and eastern Iranian group of peoples, in the Iranian, Anatolian and Caucasus peoples family, until each is written down on its own."
-lang_persian_and_western_iranian,Persian and western Iranian languages,iranian_anatolian_and_caucasus_peoples,"Stands in for the languages of the Persian and western Iranian group of peoples, in the Iranian, Anatolian and Caucasus peoples family, until each is written down on its own."
-lang_polynesian,Polynesian languages,pacific_islander_and_aboriginal_australian,"Stands in for the languages of the Polynesian group of peoples, in the Pacific Islander and Aboriginal Australian family, until each is written down on its own."
-lang_punjab_and_sindh,Punjab and Sindh languages,indo_aryan_south_asian,"Stands in for the languages of the Punjab and Sindh group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_qiangic_and_tujia,Qiangic and Tujia languages,tibeto_burman,"Stands in for the languages of the Qiangic and Tujia group of peoples, in the Tibeto-Burman family, until each is written down on its own."
-lang_romani_dom_and_lom_peoples,"Romani, Dom and Lom peoples languages",indo_aryan_south_asian,"Stands in for the languages of the Romani, Dom and Lom peoples group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_saharan,Saharan languages,nilotic_and_saharan,"Stands in for the languages of the Saharan group of peoples, in the Nilotic and Saharan family, until each is written down on its own."
-lang_sami,Sámi languages,northern_and_western_european,"Stands in for the languages of the Sámi group of peoples, in the Northern and Western European family, until each is written down on its own."
-lang_shona_venda_and_tsonga,"Shona, Venda and Tsonga languages",bantu,"Stands in for the languages of the Shona, Venda and Tsonga group of peoples, in the Bantu family, until each is written down on its own."
-lang_siberian_turkic,Siberian Turkic languages,turkic_mongolic_and_siberian,"Stands in for the languages of the Siberian Turkic group of peoples, in the Turkic, Mongolic and Siberian family, until each is written down on its own."
-lang_sidama_beja_and_other_cushitic,"Sidama, Beja and other Cushitic languages",horn_of_africa,"Stands in for the languages of the Sidama, Beja and other Cushitic group of peoples, in the Horn of Africa family, until each is written down on its own."
-lang_sinhalese_and_dhivehi,Sinhalese and Dhivehi languages,indo_aryan_south_asian,"Stands in for the languages of the Sinhalese and Dhivehi group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_sinitic,Sinitic languages,east_asian,"Stands in for the languages of the Sinitic group of peoples, in the East Asian family, until each is written down on its own."
-lang_somali_and_afar,Somali and Afar languages,horn_of_africa,"Stands in for the languages of the Somali and Afar group of peoples, in the Horn of Africa family, until each is written down on its own."
-lang_songhai_and_zarma,Songhai and Zarma languages,west_and_central_african,"Stands in for the languages of the Songhai and Zarma group of peoples, in the West and Central African family, until each is written down on its own."
-lang_south_slavic,South Slavic languages,eastern_european,"Stands in for the languages of the South Slavic group of peoples, in the Eastern European family, until each is written down on its own."
-lang_southern_nilotic,Southern Nilotic languages,nilotic_and_saharan,"Stands in for the languages of the Southern Nilotic group of peoples, in the Nilotic and Saharan family, until each is written down on its own."
-lang_southwest_bantu,Southwest Bantu languages,bantu,"Stands in for the languages of the Southwest Bantu group of peoples, in the Bantu family, until each is written down on its own."
-lang_sulawesi,Sulawesi languages,austronesian,"Stands in for the languages of the Sulawesi group of peoples, in the Austronesian family, until each is written down on its own."
-lang_sumatran,Sumatran languages,austronesian,"Stands in for the languages of the Sumatran group of peoples, in the Austronesian family, until each is written down on its own."
-lang_tai_kadai,Tai-Kadai languages,mainland_southeast_asian,"Stands in for the languages of the Tai-Kadai group of peoples, in the Mainland Southeast Asian family, until each is written down on its own."
-lang_taiwanese_indigenous_peoples,Taiwanese Indigenous peoples languages,austronesian,"Stands in for the languages of the Taiwanese Indigenous peoples group of peoples, in the Austronesian family, until each is written down on its own."
-lang_tibetic,Tibetic languages,tibeto_burman,"Stands in for the languages of the Tibetic group of peoples, in the Tibeto-Burman family, until each is written down on its own."
-lang_torres_strait_islander,Torres Strait Islander languages,papuan_melanesian_and_aboriginal_australian,"Stands in for the languages of the Torres Strait Islander group of peoples, in the Papuan, Melanesian and Aboriginal Australian family, until each is written down on its own."
-lang_tungusic,Tungusic languages,turkic_mongolic_and_siberian,"Stands in for the languages of the Tungusic group of peoples, in the Turkic, Mongolic and Siberian family, until each is written down on its own."
-lang_turkish_and_azerbaijani,Turkish and Azerbaijani languages,iranian_anatolian_and_caucasus_peoples,"Stands in for the languages of the Turkish and Azerbaijani group of peoples, in the Iranian, Anatolian and Caucasus peoples family, until each is written down on its own."
-lang_uralic_and_paleo_siberian_of_siberia,Uralic and Paleo-Siberian of Siberia languages,turkic_mongolic_and_siberian,"Stands in for the languages of the Uralic and Paleo-Siberian of Siberia group of peoples, in the Turkic, Mongolic and Siberian family, until each is written down on its own."
-lang_vietic,Vietic languages,mainland_southeast_asian,"Stands in for the languages of the Vietic group of peoples, in the Mainland Southeast Asian family, until each is written down on its own."
-lang_volga_and_crimean_turkic,Volga and Crimean Turkic languages,turkic_mongolic_and_siberian,"Stands in for the languages of the Volga and Crimean Turkic group of peoples, in the Turkic, Mongolic and Siberian family, until each is written down on its own."
-lang_volga_and_permic_uralic,Volga and Permic Uralic languages,eastern_european,"Stands in for the languages of the Volga and Permic Uralic group of peoples, in the Eastern European family, until each is written down on its own."
-lang_west_slavic,West Slavic languages,eastern_european,"Stands in for the languages of the West Slavic group of peoples, in the Eastern European family, until each is written down on its own."
-lang_western_indo_aryan,Western Indo-Aryan languages,indo_aryan_south_asian,"Stands in for the languages of the Western Indo-Aryan group of peoples, in the Indo-Aryan South Asian family, until each is written down on its own."
-lang_western_nilotic,Western Nilotic languages,nilotic_and_saharan,"Stands in for the languages of the Western Nilotic group of peoples, in the Nilotic and Saharan family, until each is written down on its own."
+# --- The rest of the world's languages ------------------------------------------------------
+# One language for each people of the rest of the world, generated for the peoples tree and
+# checked group by group: a people speaks the language named after it unless it is known to
+# speak another (a national or regional identity speaks the country's language; a Caribbean or
+# Latin American people speaks English, Spanish, French, Portuguese or Dutch; a minority in
+# Russia or China also speaks Russian or Chinese). The descriptions are placeholders: only the
+# name and family are known here. Families are the nearest sensible label, not a classification.
+a_i_cofan,A'i Cofán,amazonian,The language of the A'i Cofán.
+a_uwe,A'uwẽ,amazonian,The language of the A'uwẽ.
+abaza,Abaza,caucasian,The language of the Abaza.
+abbey,Abbey,niger_congo,The language of the Abbey.
+abenaki,Abenaki,native_north_american,The language of the Abenaki.
+abkhaz,Abkhaz,caucasian,The language of the Abkhaz.
+abua,Abua,niger_congo,The language of the Abua.
+acehnese,Acehnese,austronesian,The language of the Acehnese.
+achang,Achang,tibeto_burman,The language of the Achang.
+acholi,Acholi,nilotic,The language of the Acholi.
+achuar,Achuar,amazonian,The language of the Achuar.
+adara,Adara,niger_congo,The language of the Adara.
+adi,Adi,tibeto_burman,The language of the Adi.
+adioukrou,Adioukrou,niger_congo,The language of the Adioukrou.
+adja,Adja,niger_congo,The language of the Adja.
+adyghe,Adyghe,caucasian,The language of the Adyghe.
+aeta,Aeta,austronesian,The language of the Aeta.
+afar,Afar,cushitic,The language of the Afar.
+afemai,Afemai,niger_congo,The language of the Afemai.
+afizere,Afizere,niger_congo,The language of the Afizere.
+afrikaans,Afrikaans,germanic,The language of the Afrikaans.
+agariya,Agariya,adivasi,The language of the Agariya.
+aghem,Aghem,niger_congo,The language of the Aghem.
+agul,Agul,caucasian,The language of the Agul.
+ahirani,Ahirani,indo_aryan,The language of the Ahirani.
+aimaq,Aimaq,iranian,The language of the Aimaq.
+ainu,Ainu,isolate,The language of the Ainu.
+aka,Aka,central_african_forest,The language of the Aka.
+akan,Akan,niger_congo,The language of the Akan.
+akwe,Akwẽ,amazonian,The language of the Akwẽ.
+alago,Alago,niger_congo,The language of the Alago.
+alak,Alak,austroasiatic,The language of the Alak.
+alas,Alas,austronesian,The language of the Alas.
+albanian,Albanian,albanian,The language of the Albanian.
+alor,Alor,papuan,The language of the Alor.
+alsatian,Alsatian,romance,The language of the Alsatian.
+altai,Altai,turkic,The language of the Altai.
+alur,Alur,nilotic,The language of the Alur.
+ambonese,Ambonese,austronesian,The language of the Ambonese.
+amharic,Amharic,semitic,The language of the Amharic.
+amis,Amis,austronesian,The language of the Amis.
+amo,Amo,niger_congo,The language of the Amo.
+amungme,Amungme,papuan,The language of the Amungme.
+amuzgo,Amuzgo,mesoamerican,The language of the Amuzgo.
+andamanese,Andamanese,adivasi,The language of the Andamanese.
+andh,Andh,adivasi,The language of the Andh.
+aneuk_jamee,Aneuk Jamee,austronesian,The language of the Aneuk Jamee.
+angaite,Angaité,southern_cone,The language of the Angaité.
+angika,Angika,indo_aryan,The language of the Angika.
+anishinaabe,Anishinaabe,native_north_american,The language of the Anishinaabe.
+annang,Annang,niger_congo,The language of the Annang.
+anu,Añu,isthmo_colombian,The language of the Añu.
+anuak,Anuak,nilotic,The language of the Anuak.
+apatani,Apatani,tibeto_burman,The language of the Apatani.
+apsaalooke,Apsáalooke,native_north_american,The language of the Apsáalooke.
+apurina,Apurinã,amazonian,The language of the Apurinã.
+aragonese,Aragonese,romance,The language of the Aragonese.
+arberesh,Arbëresh,albanian,The language of the Arbëresh.
+arbore,Arbore,cushitic,The language of the Arbore.
+arfak,Arfak,papuan,The language of the Arfak.
+argobba,Argobba,semitic,The language of the Argobba.
+ari,Ari,omotic,The language of the Ari.
+aromanian,Aromanian,romance,The language of the Aromanian.
+arpitan,Arpitan,romance,The language of the Arpitan.
+aru_islanders,Aru Islanders,austronesian,The language of the Aru Islanders.
+ashaninka,Asháninka,amazonian,The language of the Asháninka.
+aslian_languages,Aslian languages,austroasiatic,The Aslian languages.
+asmat,Asmat,papuan,The language of the Asmat.
+assamese,Assamese,indo_aryan,The language of the Assamese.
+asturian,Asturian,romance,The language of the Asturian.
+asur,Asur,munda,The language of the Asur.
+atayal,Atayal,austronesian,The language of the Atayal.
+ati,Ati,austronesian,The language of the Ati.
+atikamekw,Atikamekw,native_north_american,The language of the Atikamekw.
+atoni,Atoni,austronesian,The language of the Atoni.
+attie,Attié,niger_congo,The language of the Attié.
+atyap,Atyap,niger_congo,The language of the Atyap.
+aushi,Aushi,bantu,The language of the Aushi.
+australian_aboriginal_languages,Australian Aboriginal languages,australian,The Australian Aboriginal languages.
+avar,Avar,caucasian,The language of the Avar.
+awa,Awá,isthmo_colombian,The language of the Awá.
+awadhi,Awadhi,indo_aryan,The language of the Awadhi.
+awajun,Awajún,amazonian,The language of the Awajún.
+aweer,Aweer,cushitic,The language of the Aweer.
+awi,Awi,cushitic,The language of the Awi.
+aymara,Aymara,andean,The language of the Aymara.
+ayoreo,Ayoreo,southern_cone,The language of the Ayoreo.
+ayuuk,Ayuuk,mesoamerican,The language of the Ayuuk.
+azerbaijani,Azerbaijani,turkic,The language of the Azerbaijani.
+b_laan,B'laan,austronesian,The language of the B'laan.
+baatonum,Baatonum,gur,The language of the Baatonum.
+bachama,Bachama,chadic,The language of the Bachama.
+badaga,Badaga,dravidian,The language of the Badaga.
+bade,Bade,chadic,The language of the Bade.
+bafia,Bafia,bantu,The language of the Bafia.
+baga,Baga,niger_congo,The language of the Baga.
+bagata,Bagata,adivasi,The language of the Bagata.
+bagheli,Bagheli,indo_aryan,The language of the Bagheli.
+bagirmi,Bagirmi,central_sudanic,The language of the Bagirmi.
+bago,Bago,austronesian,The language of the Bago.
+bagobo,Bagobo,austronesian,The language of the Bagobo.
+bahnar,Bahnar,austroasiatic,The language of the Bahnar.
+bai,Bai,tibeto_burman,The language of the Bai.
+baiga,Baiga,adivasi,The language of the Baiga.
+bajjika,Bajjika,indo_aryan,The language of the Bajjika.
+bajju,Bajju,niger_congo,The language of the Bajju.
+bajuni,Bajuni,bantu,The language of the Bajuni.
+baka,Baka,central_african_forest,The language of the Baka.
+bakoko,Bakoko,bantu,The language of the Bakoko.
+bakossi,Bakossi,bantu,The language of the Bakossi.
+bakumpai,Bakumpai,austronesian,The language of the Bakumpai.
+bakweri,Bakweri,bantu,The language of the Bakweri.
+balanta,Balanta,niger_congo,The language of the Balanta.
+bali_nyonga,Bali-Nyonga,niger_congo,The language of the Bali-Nyonga.
+balinese,Balinese,austronesian,The language of the Balinese.
+balochi,Balochi,iranian,The language of the Balochi.
+balti,Balti,tibeto_burman,The language of the Balti.
+bambara,Bambara,mande,The language of the Bambara.
+bamileke,Bamileke,niger_congo,The language of the Bamileke.
+bamum,Bamum,niger_congo,The language of the Bamum.
+banda,Banda,adamawa_ubangi,The language of the Banda.
+banen,Banen,bantu,The language of the Banen.
+bangala,Bangala,bantu,The language of the Bangala.
+banggai,Banggai,austronesian,The language of the Banggai.
+baniwa_curripaco,Baniwa-Curripaco,amazonian,The language of the Baniwa-Curripaco.
+banjar,Banjar,austronesian,The language of the Banjar.
+banna,Banna,omotic,The language of the Banna.
+bantenese,Bantenese,austronesian,The language of the Bantenese.
+banyang,Banyang,bantu,The language of the Banyang.
+baram,Baram,tibeto_burman,The language of the Baram.
+bare,Baré,amazonian,The language of the Baré.
+bari_eastern_nilotic,Bari (Eastern Nilotic),nilotic,The language of the Bari (Eastern Nilotic).
+bari_isthmo_colombian_and_caribbean,Barí (Isthmo-Colombian and Caribbean),isthmo_colombian,The language of the Barí (Isthmo-Colombian and Caribbean).
+basa,Basa,niger_congo,The language of the Basa.
+basaa,Basaa,bantu,The language of the Basaa.
+bashkir,Bashkir,turkic,The language of the Bashkir.
+basketo,Basketo,omotic,The language of the Basketo.
+bassa,Bassa,niger_congo,The language of the Bassa.
+bata,Bata,chadic,The language of the Bata.
+batak,Batak,austronesian,The language of the Batak.
+bathudi,Bathudi,adivasi,The language of the Bathudi.
+baure,Baure,amazonian,The language of the Baure.
+bawean,Bawean,austronesian,The language of the Bawean.
+bay_islands_creole,Bay Islands Creole,creole,The language of the Bay Islands Creole.
+bedia,Bedia,adivasi,The language of the Bedia.
+beja,Beja,cushitic,The language of the Beja.
+bekwarra,Bekwarra,niger_congo,The language of the Bekwarra.
+belarusian,Belarusian,slavic,The language of the Belarusian.
+belize_kriol,Belize Kriol,creole,The language of the Belize Kriol.
+belle,Belle,niger_congo,The language of the Belle.
+bemba,Bemba,bantu,The language of the Bemba.
+bembe,Bembe,bantu,The language of the Bembe.
+bena,Bena,bantu,The language of the Bena.
+benadiri,Benadiri,cushitic,The language of the Benadiri.
+bench,Bench,omotic,The language of the Bench.
+bengali,Bengali,indo_aryan,The language of the Bengali.
+benuaq,Benuaq,austronesian,The language of the Benuaq.
+berom,Berom,niger_congo,The language of the Berom.
+berta,Berta,nilo_saharan,The language of the Berta.
+berti,Berti,saharan,The language of the Berti.
+betawi,Betawi,austronesian,The language of the Betawi.
+bete,Bété,niger_congo,The language of the Bété.
+beti,Beti,bantu,The language of the Beti.
+bhaina,Bhaina,adivasi,The language of the Bhaina.
+bharia,Bharia,adivasi,The language of the Bharia.
+bhatra,Bhatra,adivasi,The language of the Bhatra.
+bhili,Bhili,adivasi,The language of the Bhili.
+bhojpuri,Bhojpuri,indo_aryan,The language of the Bhojpuri.
+bhot,Bhot,tibeto_burman,The language of the Bhot.
+bhuiyan,Bhuiyan,adivasi,The language of the Bhuiyan.
+bhujel,Bhujel,tibeto_burman,The language of the Bhujel.
+bhumia,Bhumia,adivasi,The language of the Bhumia.
+bhumij,Bhumij,munda,The language of the Bhumij.
+biafada,Biafada,niger_congo,The language of the Biafada.
+biak,Biak,papuan,The language of the Biak.
+bidayuh,Bidayuh,austronesian,The language of the Bidayuh.
+bijago,Bijagó,niger_congo,The language of the Bijagó.
+bikol,Bikol,austronesian,The language of the Bikol.
+bilala,Bilala,central_sudanic,The language of the Bilala.
+bilen,Bilen,cushitic,The language of the Bilen.
+bimanese,Bimanese,austronesian,The language of the Bimanese.
+binjhwar,Binjhwar,adivasi,The language of the Binjhwar.
+birhor,Birhor,munda,The language of the Birhor.
+birwa,Birwa,bantu,The language of the Birwa.
+bisa,Bisa,bantu,The language of the Bisa.
+bishnupriya_manipuri,Bishnupriya Manipuri,indo_aryan,The language of the Bishnupriya Manipuri.
+bisio,Bisio,bantu,The language of the Bisio.
+bislama,Bislama,creole,The language of the Bislama.
+bissa,Bissa,mande,The language of the Bissa.
+blackfoot,Blackfoot,native_north_american,The language of the Blackfoot.
+blang,Blang,austroasiatic,The language of the Blang.
+boa,Boa,bantu,The language of the Boa.
+bobo,Bobo,mande,The language of the Bobo.
+bodo,Bodo,tibeto_burman,The language of the Bodo.
+boe,Boe,amazonian,The language of the Boe.
+boghom,Boghom,chadic,The language of the Boghom.
+bole,Bole,chadic,The language of the Bole.
+bonan,Bonan,mongolic,The language of the Bonan.
+bonda,Bonda,munda,The language of the Bonda.
+bondei,Bondei,bantu,The language of the Bondei.
+bongo,Bongo,central_african_forest,The language of the Bongo.
+bontoc,Bontoc,austronesian,The language of the Bontoc.
+bora,Bora,amazonian,The language of the Bora.
+borana,Borana,cushitic,The language of the Borana.
+bosnian,Bosnian,slavic,The language of the Bosnian.
+bote,Bote,adivasi,The language of the Bote.
+bouyei,Bouyei,tai_kadai,The language of the Bouyei.
+bozo,Bozo,mande,The language of the Bozo.
+brahui,Brahui,dravidian,The language of the Brahui.
+braj,Braj,indo_aryan,The language of the Braj.
+brao,Brao,austroasiatic,The language of the Brao.
+breton,Breton,romance,The language of the Breton.
+bribri,Bribri,isthmo_colombian,The language of the Bribri.
+bru_katuic,Bru (Katuic),austroasiatic,The language of the Bru (Katuic).
+bru_reang,Bru (Reang),tibeto_burman,The language of the Bru (Reang).
+brunca,Brunca,isthmo_colombian,The language of the Brunca.
+bubi,Bubi,bantu,The language of the Bubi.
+budja,Budja,bantu,The language of the Budja.
+budu,Budu,bantu,The language of the Budu.
+buduma,Buduma,chadic,The language of the Buduma.
+bugis,Bugis,austronesian,The language of the Bugis.
+bugkalot,Bugkalot,austronesian,The language of the Bugkalot.
+bugle,Buglé,isthmo_colombian,The language of the Buglé.
+bukhori,Bukhori,iranian,The language of the Bukhori.
+bukidnon,Bukidnon,austronesian,The language of the Bukidnon.
+buksa,Buksa,adivasi,The language of the Buksa.
+bulgarian,Bulgarian,slavic,The language of the Bulgarian.
+buli,Buli,gur,The language of the Buli.
+bulu,Bulu,bantu,The language of the Bulu.
+bumthap,Bumthap,tibeto_burman,The language of the Bumthap.
+bunak,Bunak,papuan,The language of the Bunak.
+bundeli,Bundeli,indo_aryan,The language of the Bundeli.
+bunun,Bunun,austronesian,The language of the Bunun.
+buol,Buol,austronesian,The language of the Buol.
+bura,Bura,chadic,The language of the Bura.
+burji,Burji,cushitic,The language of the Burji.
+burmese,Burmese,tibeto_burman,The language of the Burmese.
+buru,Buru,austronesian,The language of the Buru.
+burushaski,Burushaski,isolate,The language of the Burushaski.
+buryat,Buryat,mongolic,The language of the Buryat.
+busa,Busa,mande,The language of the Busa.
+butonese,Butonese,austronesian,The language of the Butonese.
+bwa,Bwa,gur,The language of the Bwa.
+bwile,Bwile,bantu,The language of the Bwile.
+byasi,Byasi,tibeto_burman,The language of the Byasi.
+cabecar,Cabécar,isthmo_colombian,The language of the Cabécar.
+cagayanen,Cagayanen,austronesian,The language of the Cagayanen.
+caribbean_hindustani,Caribbean Hindustani,indo_aryan,The language of the Caribbean Hindustani.
+carolinian,Carolinian,austronesian,The language of the Carolinian.
+catalan,Catalan,romance,The language of the Catalan.
+cebuano,Cebuano,austronesian,The language of the Cebuano.
+central_atlas_tamazight,Central Atlas Tamazight,berber,The language of the Central Atlas Tamazight.
+chachi,Chachi,isthmo_colombian,The language of the Chachi.
+chaga,Chaga,bantu,The language of the Chaga.
+chakma,Chakma,tibeto_burman,The language of the Chakma.
+cham,Cham,austronesian,The language of the Cham.
+chamba,Chamba,adamawa_ubangi,The language of the Chamba.
+chamorro,Chamorro,austronesian,The language of the Chamorro.
+chara,Chara,omotic,The language of the Chara.
+chatino,Chatino,mesoamerican,The language of the Chatino.
+chaudhri,Chaudhri,adivasi,The language of the Chaudhri.
+chavacano,Chavacano,creole,The language of the Chavacano.
+chechen,Chechen,caucasian,The language of the Chechen.
+chenchu,Chenchu,dravidian,The language of the Chenchu.
+chepang,Chepang,tibeto_burman,The language of the Chepang.
+chero,Chero,adivasi,The language of the Chero.
+chewa,Chewa,bantu,The language of the Chewa.
+chhantyal,Chhantyal,tibeto_burman,The language of the Chhantyal.
+chhattisgarhi,Chhattisgarhi,indo_aryan,The language of the Chhattisgarhi.
+chik_baraik,Chik Baraik,adivasi,The language of the Chik Baraik.
+chin_languages,Chin languages,tibeto_burman,The Chin languages.
+chinantec,Chinantec,mesoamerican,The language of the Chinantec.
+chip,Chip,chadic,The language of the Chip.
+chiquitano,Chiquitano,amazonian,The language of the Chiquitano.
+chishinga,Chishinga,bantu,The language of the Chishinga.
+cho_ro,Chơ Ro,austroasiatic,The language of the Chơ Ro.
+chokwe,Chokwe,bantu,The language of the Chokwe.
+chontal_of_oaxaca,Chontal of Oaxaca,mesoamerican,The language of the Chontal of Oaxaca.
+chope,Chope,nilotic,The language of the Chope.
+chopi,Chopi,bantu,The language of the Chopi.
+chu_ru,Chu Ru,austronesian,The language of the Chu Ru.
+chukchi,Chukchi,siberian,The language of the Chukchi.
+chut,Chứt,vietic,The language of the Chứt.
+chuukese,Chuukese,austronesian,The language of the Chuukese.
+chuvash,Chuvash,turkic,The language of the Chuvash.
+chuwabo,Chuwabo,bantu,The language of the Chuwabo.
+cirebonese,Cirebonese,austronesian,The language of the Cirebonese.
+co,Co,austroasiatic,The language of the Co.
+co_ho,Cơ Ho,austroasiatic,The language of the Cơ Ho.
+colville,Colville,native_north_american,The language of the Colville.
+comorian,Comorian,bantu,The language of the Comorian.
+cong,Cống,tibeto_burman,The language of the Cống.
+cook_islands_maori,Cook Islands Māori,polynesian,The language of the Cook Islands Māori.
+cornish,Cornish,celtic,The language of the Cornish.
+corsican,Corsican,romance,The language of the Corsican.
+crimean_tatar,Crimean Tatar,turkic,The language of the Crimean Tatar.
+croatian,Croatian,slavic,The language of the Croatian.
+cubeo,Cubeo,amazonian,The language of the Cubeo.
+cuicatec,Cuicatec,mesoamerican,The language of the Cuicatec.
+daasanach,Daasanach,cushitic,The language of the Daasanach.
+daba,Daba,chadic,The language of the Daba.
+dagaare,Dagaare,gur,The language of the Dagaare.
+dagbani,Dagbani,gur,The language of the Dagbani.
+dai,Dai,tai_kadai,The language of the Dai.
+daju,Daju,nilo_saharan,The language of the Daju.
+dal,Dal,adivasi,The language of the Dal.
+damara,Damara,khoe_san,The language of the Damara.
+damor,Damor,adivasi,The language of the Damor.
+dan,Dan,mande,The language of the Dan.
+dani,Dani,papuan,The language of the Dani.
+danuwar,Danuwar,adivasi,The language of the Danuwar.
+darai,Darai,adivasi,The language of the Darai.
+dargin,Dargin,caucasian,The language of the Dargin.
+dari,Dari,turkic,The language of the Dari.
+datooga,Datooga,nilotic,The language of the Datooga.
+daur,Daur,mongolic,The language of the Daur.
+dawro,Dawro,omotic,The language of the Dawro.
+daya,Daya,austronesian,The language of the Daya.
+dendi,Dendi,songhay,The language of the Dendi.
+deori,Deori,tibeto_burman,The language of the Deori.
+derung,Derung,tibeto_burman,The language of the Derung.
+dey,Dey,niger_congo,The language of the Dey.
+dhanka,Dhanka,adivasi,The language of the Dhanka.
+dhanwar,Dhanwar,adivasi,The language of the Dhanwar.
+dhimal,Dhimal,tibeto_burman,The language of the Dhimal.
+dhivehi,Dhivehi,indo_aryan,The language of the Dhivehi.
+dhodia,Dhodia,adivasi,The language of the Dhodia.
+dida,Dida,niger_congo,The language of the Dida.
+didinga,Didinga,nilo_saharan,The language of the Didinga.
+dii,Dii,adamawa_ubangi,The language of the Dii.
+dimasa,Dimasa,tibeto_burman,The language of the Dimasa.
+dime,Dime,omotic,The language of the Dime.
+dine,Diné,native_north_american,The language of the Diné.
+dinka,Dinka,nilotic,The language of the Dinka.
+dirashe,Dirashe,cushitic,The language of the Dirashe.
+ditammari,Ditammari,gur,The language of the Ditammari.
+dizi,Dizi,omotic,The language of the Dizi.
+dodoth,Dodoth,nilotic,The language of the Dodoth.
+dogon,Dogon,gur,The language of the Dogon.
+dogri,Dogri,indo_aryan,The language of the Dogri.
+dolgan,Dolgan,turkic,The language of the Dolgan.
+domari,Domari,indo_aryan,The language of the Domari.
+dominican_creole,Dominican Creole,creole,The language of the Dominican Creole.
+dong,Dong,tai_kadai,The language of the Dong.
+donga,Donga,cushitic,The language of the Donga.
+dongxiang,Dongxiang,mongolic,The language of the Dongxiang.
+duala,Duala,bantu,The language of the Duala.
+dura,Dura,tibeto_burman,The language of the Dura.
+dyula,Dyula,mande,The language of the Dyula.
+dzongkha,Dzongkha,tibeto_burman,The language of the Dzongkha.
+e_nepa,E'ñepa,amazonian,The language of the E'ñepa.
+ebira,Ebira,niger_congo,The language of the Ebira.
+ebrie,Ébrié,niger_congo,The language of the Ébrié.
+edo,Edo,niger_congo,The language of the Edo.
+efe,Efe,central_african_forest,The language of the Efe.
+efik,Efik,niger_congo,The language of the Efik.
+eggon,Eggon,niger_congo,The language of the Eggon.
+ejagham,Ejagham,niger_congo,The language of the Ejagham.
+ekegusii,Ekegusii,bantu,The language of the Ekegusii.
+ekpeye,Ekpeye,niger_congo,The language of the Ekpeye.
+eloyi,Eloyi,niger_congo,The language of the Eloyi.
+embera,Emberá,isthmo_colombian,The language of the Emberá.
+embu,Embu,bantu,The language of the Embu.
+enga,Enga,papuan,The language of the Enga.
+enim,Enim,austronesian,The language of the Enim.
+enlhet,Enlhet,southern_cone,The language of the Enlhet.
+enxet,Enxet,southern_cone,The language of the Enxet.
+erzya,Erzya,uralic,The language of the Erzya.
+esan,Esan,niger_congo,The language of the Esan.
+estonian,Estonian,uralic,The language of the Estonian.
+ethur,Ethur,nilotic,The language of the Ethur.
+ette_ennaka,Ette Ennaka,isthmo_colombian,The language of the Ette Ennaka.
+etulo,Etulo,niger_congo,The language of the Etulo.
+even,Even,tungusic,The language of the Even.
+evenki,Evenki,tungusic,The language of the Evenki.
+ewe,Ewe,niger_congo,The language of the Ewe.
+fadashi,Fadashi,nilo_saharan,The language of the Fadashi.
+fali,Fali,adamawa_ubangi,The language of the Fali.
+fang,Fang,bantu,The language of the Fang.
+faroese,Faroese,germanic,The language of the Faroese.
+fataluku,Fataluku,papuan,The language of the Fataluku.
+fiji_hindi,Fiji Hindi,indo_aryan,The language of the Fiji Hindi.
+fijian,Fijian,austronesian,The language of the Fijian.
+fipa,Fipa,bantu,The language of the Fipa.
+fon,Fon,niger_congo,The language of the Fon.
+frafra,Frafra,gur,The language of the Frafra.
+frisian,Frisian,germanic,The language of the Frisian.
+friulian,Friulian,romance,The language of the Friulian.
+fula,Fula,niger_congo,The language of the Fula.
+fuliiru,Fuliiru,bantu,The language of the Fuliiru.
+fur,Fur,nilo_saharan,The language of the Fur.
+futunan,Futunan,polynesian,The language of the Futunan.
+ga,Ga,niger_congo,The language of the Ga.
+gaam,Gaam,nilo_saharan,The language of the Gaam.
+gabra,Gabra,cushitic,The language of the Gabra.
+gadaba,Gadaba,munda,The language of the Gadaba.
+gaddang,Gaddang,austronesian,The language of the Gaddang.
+gaddi,Gaddi,indo_aryan,The language of the Gaddi.
+gagauz,Gagauz,turkic,The language of the Gagauz.
+galela,Galela,papuan,The language of the Galela.
+galician,Galician,romance,The language of the Galician.
+galo,Galo,tibeto_burman,The language of the Galo.
+galoli,Galoli,austronesian,The language of the Galoli.
+gamit,Gamit,adivasi,The language of the Gamit.
+gamo,Gamo,omotic,The language of the Gamo.
+gangai,Gangai,adivasi,The language of the Gangai.
+gangte,Gangte,tibeto_burman,The language of the Gangte.
+garhwali,Garhwali,indo_aryan,The language of the Garhwali.
+garifuna,Garifuna,arawakan,The language of the Garifuna.
+garo,Garo,tibeto_burman,The language of the Garo.
+gawda,Gawda,adivasi,The language of the Gawda.
+gawwada,Gawwada,cushitic,The language of the Gawwada.
+gayo,Gayo,austronesian,The language of the Gayo.
+gbagyi,Gbagyi,niger_congo,The language of the Gbagyi.
+gbandi,Gbandi,mande,The language of the Gbandi.
+gbaya,Gbaya,adamawa_ubangi,The language of the Gbaya.
+gedeo,Gedeo,cushitic,The language of the Gedeo.
+gelao,Gelao,tai_kadai,The language of the Gelao.
+georgian,Georgian,semitic,The language of the Georgian.
+ghana_togo_mountain_languages,Ghana-Togo Mountain languages,niger_congo,The Ghana-Togo Mountain languages.
+giay,Giáy,tai_kadai,The language of the Giáy.
+gidicho,Gidicho,omotic,The language of the Gidicho.
+gie_trieng,Giẻ Triêng,austroasiatic,The language of the Giẻ Triêng.
+gilaki,Gilaki,iranian,The language of the Gilaki.
+gitxsan,Gitxsan,native_north_american,The language of the Gitxsan.
+giziga,Giziga,chadic,The language of the Giziga.
+goemai,Goemai,chadic,The language of the Goemai.
+gofa,Gofa,omotic,The language of the Gofa.
+gogo,Gogo,bantu,The language of the Gogo.
+gojri,Gojri,indo_aryan,The language of the Gojri.
+gola,Gola,niger_congo,The language of the Gola.
+gondi,Gondi,dravidian,The language of the Gondi.
+gorani,Gorani,slavic,The language of the Gorani.
+gorontalo,Gorontalo,austronesian,The language of the Gorontalo.
+gorowa,Gorowa,cushitic,The language of the Gorowa.
+grebo,Grebo,niger_congo,The language of the Grebo.
+guadeloupean_creole,Guadeloupean Creole,creole,The language of the Guadeloupean Creole.
+guan,Guan,niger_congo,The language of the Guan.
+guarani,Guaraní,southern_cone,The language of the Guaraní.
+guarayo,Guarayo,amazonian,The language of the Guarayo.
+gude,Gude,chadic,The language of the Gude.
+guernesiais,Guernésiais,germanic,The language of the Guernésiais.
+guianese_creole,Guianese Creole,creole,The language of the Guianese Creole.
+guidar,Guidar,chadic,The language of the Guidar.
+gujarati,Gujarati,indo_aryan,The language of the Gujarati.
+gumuz,Gumuz,nilo_saharan,The language of the Gumuz.
+guna,Guna,isthmo_colombian,The language of the Guna.
+gurage,Gurage,semitic,The language of the Gurage.
+gurma,Gurma,gur,The language of the Gurma.
+guro,Guro,mande,The language of the Guro.
+gurung,Gurung,tibeto_burman,The language of the Gurung.
+gurunsi,Gurunsi,gur,The language of the Gurunsi.
+gwandara,Gwandara,chadic,The language of the Gwandara.
+ha,Ha,bantu,The language of the Ha.
+hadiya,Hadiya,cushitic,The language of the Hadiya.
+hadjerai,Hadjerai,chadic,The language of the Hadjerai.
+hajong,Hajong,tibeto_burman,The language of the Hajong.
+halaba,Halaba,cushitic,The language of the Halaba.
+halba,Halba,adivasi,The language of the Halba.
+haliti,Haliti,amazonian,The language of the Haliti.
+halpati,Halpati,adivasi,The language of the Halpati.
+ham,Ham,niger_congo,The language of the Ham.
+hamer,Hamer,omotic,The language of the Hamer.
+hani,Hani,tibeto_burman,The language of the Hani.
+harari,Harari,semitic,The language of the Harari.
+haryanvi,Haryanvi,indo_aryan,The language of the Haryanvi.
+hasalaru,Hasalaru,dravidian,The language of the Hasalaru.
+hassaniya,Hassaniya,semitic,The language of the Hassaniya.
+haudenosaunee,Haudenosaunee,native_north_american,The language of the Haudenosaunee.
+hausa,Hausa,chadic,The language of the Hausa.
+havu,Havu,bantu,The language of the Havu.
+haya,Haya,bantu,The language of the Haya.
+hazaragi,Hazaragi,iranian,The language of the Hazaragi.
+hehe,Hehe,bantu,The language of the Hehe.
+hema,Hema,bantu,The language of the Hema.
+hemba,Hemba,bantu,The language of the Hemba.
+herero,Herero,bantu,The language of the Herero.
+higaonon,Higaonon,austronesian,The language of the Higaonon.
+hiligaynon,Hiligaynon,austronesian,The language of the Hiligaynon.
+himachali_pahari,Himachali Pahari,indo_aryan,The language of the Himachali Pahari.
+hindko,Hindko,indo_aryan,The language of the Hindko.
+hmar,Hmar,tibeto_burman,The language of the Hmar.
+ho,Ho,munda,The language of the Ho.
+ho_chunk,Ho-Chunk,native_north_american,The language of the Ho-Chunk.
+holva,Holva,adivasi,The language of the Holva.
+homshetsi,Homshetsi,armenian,The language of the Homshetsi.
+hre,Hrê,austroasiatic,The language of the Hrê.
+huetar,Huetar,isthmo_colombian,The language of the Huetar.
+huli,Huli,papuan,The language of the Huli.
+hun_saare,Hun-Saare,niger_congo,The language of the Hun-Saare.
+hunde,Hunde,bantu,The language of the Hunde.
+hungarian,Hungarian,uralic,The language of the Hungarian.
+huni_kuin,Huni Kuin,amazonian,The language of the Huni Kuin.
+hyolmo,Hyolmo,tibeto_burman,The language of the Hyolmo.
+i_kiribati,I-Kiribati,austronesian,The language of the I-Kiribati.
+ibaloi,Ibaloi,austronesian,The language of the Ibaloi.
+iban,Iban,austronesian,The language of the Iban.
+ibanag,Ibanag,austronesian,The language of the Ibanag.
+ibibio,Ibibio,niger_congo,The language of the Ibibio.
+ichen,Ichen,niger_congo,The language of the Ichen.
+idalaka,Idalaka,austronesian,The language of the Idalaka.
+idoma,Idoma,niger_congo,The language of the Idoma.
+ifugao,Ifugao,austronesian,The language of the Ifugao.
+igala,Igala,niger_congo,The language of the Igala.
+igbo,Igbo,niger_congo,The language of the Igbo.
+igede,Igede,niger_congo,The language of the Igede.
+ijaw,Ijaw,niger_congo,The language of the Ijaw.
+ik,Ik,nilo_saharan,The language of the Ik.
+ikoots,Ikoots,mesoamerican,The language of the Ikoots.
+iku,Iku,isthmo_colombian,The language of the Iku.
+ikwerre,Ikwerre,niger_congo,The language of the Ikwerre.
+ila,Ila,bantu,The language of the Ila.
+ilocano,Ilocano,austronesian,The language of the Ilocano.
+ilwana,Ilwana,bantu,The language of the Ilwana.
+ingush,Ingush,caucasian,The language of the Ingush.
+iny,Iny,amazonian,The language of the Iny.
+iramba,Iramba,bantu,The language of the Iramba.
+iranun,Iranun,austronesian,The language of the Iranun.
+iraqw,Iraqw,cushitic,The language of the Iraqw.
+irigwe,Irigwe,niger_congo,The language of the Irigwe.
+irula,Irula,dravidian,The language of the Irula.
+isnag,Isnag,austronesian,The language of the Isnag.
+isoko,Isoko,niger_congo,The language of the Isoko.
+itawes,Itawes,austronesian,The language of the Itawes.
+itelmen,Itelmen,siberian,The language of the Itelmen.
+iteso,Iteso,nilotic,The language of the Iteso.
+itneg,Itneg,austronesian,The language of the Itneg.
+itonama,Itonama,amazonian,The language of the Itonama.
+itsekiri,Itsekiri,niger_congo,The language of the Itsekiri.
+ivatan,Ivatan,austronesian,The language of the Ivatan.
+iyojwa_ja,Iyojwa'ja,southern_cone,The language of the Iyojwa'ja.
+jamatia,Jamatia,tibeto_burman,The language of the Jamatia.
+jarai,Jarai,austronesian,The language of the Jarai.
+jatapu,Jatapu,dravidian,The language of the Jatapu.
+jaunsari,Jaunsari,indo_aryan,The language of the Jaunsari.
+javanese,Javanese,austronesian,The language of the Javanese.
+jerriais,Jèrriais,germanic,The language of the Jèrriais.
+jie,Jie,nilotic,The language of the Jie.
+jino,Jino,tibeto_burman,The language of the Jino.
+jirel,Jirel,tibeto_burman,The language of the Jirel.
+jita,Jita,bantu,The language of the Jita.
+jola,Jola,niger_congo,The language of the Jola.
+jonam,Jonam,nilotic,The language of the Jonam.
+jopadhola,Jopadhola,nilotic,The language of the Jopadhola.
+juang,Juang,munda,The language of the Juang.
+judeo_tat,Judeo-Tat,iranian,The language of the Judeo-Tat.
+jukun,Jukun,niger_congo,The language of the Jukun.
+kabiye,Kabiyé,gur,The language of the Kabiyé.
+kabyle,Kabyle,berber,The language of the Kabyle.
+kachama_ganjule,Kachama-Ganjule,omotic,The language of the Kachama-Ganjule.
+kachin,Kachin,tibeto_burman,The language of the Kachin.
+kadazan_dusun,Kadazan-Dusun,austronesian,The language of the Kadazan-Dusun.
+kadiweu,Kadiwéu,southern_cone,The language of the Kadiwéu.
+kadu,Kadu,tibeto_burman,The language of the Kadu.
+kafficho,Kafficho,omotic,The language of the Kafficho.
+kaguru,Kaguru,bantu,The language of the Kaguru.
+kaili,Kaili,austronesian,The language of the Kaili.
+kaingang,Kaingang,southern_cone,The language of the Kaingang.
+kakataibo,Kakataibo,amazonian,The language of the Kakataibo.
+kako,Kako,bantu,The language of the Kako.
+kakwa,Kakwa,nilotic,The language of the Kakwa.
+kalagan,Kalagan,austronesian,The language of the Kalagan.
+kalanga,Kalanga,bantu,The language of the Kalanga.
+kalanguya,Kalanguya,austronesian,The language of the Kalanguya.
+kalasha,Kalasha,indo_aryan,The language of the Kalasha.
+kalenjin,Kalenjin,nilotic,The language of the Kalenjin.
+kali_na,Kali'na,amazonian,The language of the Kali'na.
+kalinago,Kalinago,isthmo_colombian,The language of the Kalinago.
+kalinga,Kalinga,austronesian,The language of the Kalinga.
+kalmyk,Kalmyk,mongolic,The language of the Kalmyk.
+kamar,Kamar,adivasi,The language of the Kamar.
+kamba,Kamba,bantu,The language of the Kamba.
+kambaata,Kambaata,cushitic,The language of the Kambaata.
+kambari,Kambari,niger_congo,The language of the Kambari.
+kambeba,Kambeba,amazonian,The language of the Kambeba.
+kamentsa,Kamëntšá,andean,The language of the Kamëntšá.
+kammara,Kammara,adivasi,The language of the Kammara.
+kamoro,Kamoro,papuan,The language of the Kamoro.
+kamuku,Kamuku,niger_congo,The language of the Kamuku.
+kamwe,Kamwe,chadic,The language of the Kamwe.
+kanak_languages,Kanak languages,austronesian,The Kanak languages.
+kanamari,Kanamari,amazonian,The language of the Kanamari.
+kanayatn,Kanayatn,austronesian,The language of the Kanayatn.
+kandozi,Kandozi,amazonian,The language of the Kandozi.
+kanembu,Kanembu,saharan,The language of the Kanembu.
+kanikkar,Kanikkar,dravidian,The language of the Kanikkar.
+kankanaey,Kankanaey,austronesian,The language of the Kankanaey.
+kankuamo,Kankuamo,isthmo_colombian,The language of the Kankuamo.
+kannada,Kannada,dravidian,The language of the Kannada.
+kanuri,Kanuri,saharan,The language of the Kanuri.
+kanyok,Kanyok,bantu,The language of the Kanyok.
+kaonde,Kaonde,bantu,The language of the Kaonde.
+kapampangan,Kapampangan,austronesian,The language of the Kapampangan.
+kapon,Kapon,amazonian,The language of the Kapon.
+karachay_balkar,Karachay-Balkar,caucasian,The language of the Karachay-Balkar.
+karakalpak,Karakalpak,turkic,The language of the Karakalpak.
+karbi,Karbi,tibeto_burman,The language of the Karbi.
+karekare,Karekare,chadic,The language of the Karekare.
+karelian,Karelian,uralic,The language of the Karelian.
+karen,Karen,tibeto_burman,The language of the Karen.
+karimojong,Karimojong,nilotic,The language of the Karimojong.
+karmali,Karmali,munda,The language of the Karmali.
+karo,Karo,omotic,The language of the Karo.
+kashmiri,Kashmiri,indo_aryan,The language of the Kashmiri.
+kashubian,Kashubian,slavic,The language of the Kashubian.
+katang,Katang,austroasiatic,The language of the Katang.
+katkari,Katkari,adivasi,The language of the Katkari.
+kattunayakan,Kattunayakan,dravidian,The language of the Kattunayakan.
+katu,Katu,austroasiatic,The language of the Katu.
+kavalan,Kavalan,austronesian,The language of the Kavalan.
+kavango,Kavango,bantu,The language of the Kavango.
+kawar,Kawar,adivasi,The language of the Kawar.
+kawesqar,Kawésqar,southern_cone,The language of the Kawésqar.
+kayah_li,Kayah Li,tibeto_burman,The language of the Kayah Li.
+kayan,Kayan,austronesian,The language of the Kayan.
+kazakh,Kazakh,turkic,The language of the Kazakh.
+kebena,Kebena,cushitic,The language of the Kebena.
+kebu,Kebu,central_sudanic,The language of the Kebu.
+kedayan,Kedayan,austronesian,The language of the Kedayan.
+kei,Kei,austronesian,The language of the Kei.
+kele,Kele,bantu,The language of the Kele.
+kemak,Kemak,austronesian,The language of the Kemak.
+kenyah,Kenyah,austronesian,The language of the Kenyah.
+kera,Kera,chadic,The language of the Kera.
+kerewe,Kerewe,bantu,The language of the Kerewe.
+kerinci,Kerinci,austronesian,The language of the Kerinci.
+ket,Ket,siberian,The language of the Ket.
+kgalagadi,Kgalagadi,bantu,The language of the Kgalagadi.
+khakas,Khakas,turkic,The language of the Khakas.
+khang,Kháng,austroasiatic,The language of the Kháng.
+khanty,Khanty,siberian,The language of the Khanty.
+kharia,Kharia,munda,The language of the Kharia.
+kharwar,Kharwar,adivasi,The language of the Kharwar.
+khasi,Khasi,austroasiatic,The language of the Khasi.
+khassonke,Khassonké,mande,The language of the Khassonké.
+kheng,Kheng,tibeto_burman,The language of the Kheng.
+khmu,Khmu,austroasiatic,The language of the Khmu.
+khorasani_turkic,Khorasani Turkic,turkic,The language of the Khorasani Turkic.
+khortha,Khortha,indo_aryan,The language of the Khortha.
+khowar,Khowar,indo_aryan,The language of the Khowar.
+kickapoo,Kickapoo,native_north_american,The language of the Kickapoo.
+kikuyu,Kikuyu,bantu,The language of the Kikuyu.
+kilba,Kilba,chadic,The language of the Kilba.
+kimbu,Kimbu,bantu,The language of the Kimbu.
+kinga,Kinga,bantu,The language of the Kinga.
+kinnaura,Kinnaura,tibeto_burman,The language of the Kinnaura.
+kinyarwanda,Kinyarwanda,bantu,The language of the Kinyarwanda.
+kiowa,Kiowa,native_north_american,The language of the Kiowa.
+kirundi,Kirundi,bantu,The language of the Kirundi.
+kisan,Kisan,dravidian,The language of the Kisan.
+kissi,Kissi,niger_congo,The language of the Kissi.
+koch,Koch,tibeto_burman,The language of the Koch.
+koda,Koda,munda,The language of the Koda.
+kodava,Kodava,dravidian,The language of the Kodava.
+kofyar,Kofyar,chadic,The language of the Kofyar.
+kogui,Kogui,isthmo_colombian,The language of the Kogui.
+kohistani,Kohistani,indo_aryan,The language of the Kohistani.
+kokna,Kokna,adivasi,The language of the Kokna.
+kol,Kol,adivasi,The language of the Kol.
+kolam,Kolam,dravidian,The language of the Kolam.
+kolhi,Kolhi,adivasi,The language of the Kolhi.
+koli_dhor,Koli Dhor,adivasi,The language of the Koli Dhor.
+kom,Kom,niger_congo,The language of the Kom.
+komering,Komering,austronesian,The language of the Komering.
+komi,Komi,uralic,The language of the Komi.
+komo_dr_congo,Komo (DR Congo),bantu,The language of the Komo (DR Congo).
+komo_ethiopia_sudan,Komo (Ethiopia–Sudan),nilo_saharan,The language of the Komo (Ethiopia–Sudan).
+konda_dora,Konda Dora,dravidian,The language of the Konda Dora.
+konda_reddi,Konda Reddi,dravidian,The language of the Konda Reddi.
+kongo,Kongo,bantu,The language of the Kongo.
+konkani,Konkani,indo_aryan,The language of the Konkani.
+kono,Kono,mande,The language of the Kono.
+konso,Konso,cushitic,The language of the Konso.
+konta,Konta,omotic,The language of the Konta.
+koonzime,Koonzime,bantu,The language of the Koonzime.
+koore,Koore,omotic,The language of the Koore.
+korebaju,Korebaju,amazonian,The language of the Korebaju.
+korku,Korku,munda,The language of the Korku.
+koro,Koro,niger_congo,The language of the Koro.
+korwa,Korwa,munda,The language of the Korwa.
+koryak,Koryak,siberian,The language of the Koryak.
+kosraean,Kosraean,austronesian,The language of the Kosraean.
+kota,Kota,bantu,The language of the Kota.
+kotia,Kotia,adivasi,The language of the Kotia.
+kotoko,Kotoko,chadic,The language of the Kotoko.
+kotokoli,Kotokoli,gur,The language of the Kotokoli.
+kotwalia,Kotwalia,adivasi,The language of the Kotwalia.
+koya,Koya,dravidian,The language of the Koya.
+kpelle,Kpelle,mande,The language of the Kpelle.
+krahn,Krahn,niger_congo,The language of the Krahn.
+kraho,Krahô,amazonian,The language of the Krahô.
+kreung,Kreung,austroasiatic,The language of the Kreung.
+kriang,Kriang,austroasiatic,The language of the Kriang.
+krim,Krim,niger_congo,The language of the Krim.
+krio,Krio,creole,The language of the Krio.
+kru,Kru,niger_congo,The language of the Kru.
+kuba,Kuba,bantu,The language of the Kuba.
+kui,Kui,dravidian,The language of the Kui.
+kukama,Kukama,amazonian,The language of the Kukama.
+kuki_languages,Kuki languages,tibeto_burman,The Kuki languages.
+kuku,Kuku,nilotic,The language of the Kuku.
+kulango,Kulango,gur,The language of the Kulango.
+kumal,Kumal,adivasi,The language of the Kumal.
+kumam,Kumam,nilotic,The language of the Kumam.
+kumanagoto,Kumanagoto,amazonian,The language of the Kumanagoto.
+kumaoni,Kumaoni,indo_aryan,The language of the Kumaoni.
+kumyk,Kumyk,caucasian,The language of the Kumyk.
+kunama,Kunama,nilo_saharan,The language of the Kunama.
+kunbi,Kunbi,adivasi,The language of the Kunbi.
+kunda,Kunda,bantu,The language of the Kunda.
+kurama,Kurama,niger_congo,The language of the Kurama.
+kuranko,Kuranko,mande,The language of the Kuranko.
+kurdish,Kurdish,iranian,The language of the Kurdish.
+kuria,Kuria,bantu,The language of the Kuria.
+kurichiya,Kurichiya,dravidian,The language of the Kurichiya.
+kurmali,Kurmali,indo_aryan,The language of the Kurmali.
+kurukh,Kurukh,dravidian,The language of the Kurukh.
+kurumba_burkina_faso,Kurumba (Burkina Faso),gur,The language of the Kurumba (Burkina Faso).
+kurumba_nilgiris,Kurumba (Nilgiris),dravidian,The language of the Kurumba (Nilgiris).
+kusaal,Kusaal,gur,The language of the Kusaal.
+kusume,Kusume,cushitic,The language of the Kusume.
+kutai,Kutai,austronesian,The language of the Kutai.
+kutchi,Kutchi,indo_aryan,The language of the Kutchi.
+kuteb,Kuteb,niger_congo,The language of the Kuteb.
+kutin,Kutin,adamawa_ubangi,The language of the Kutin.
+kuy,Kuy,austroasiatic,The language of the Kuy.
+kuyu,Kuyu,bantu,The language of the Kuyu.
+kwakwaka_wakw,Kwakwaka'wakw,native_north_american,The language of the Kwakwaka'wakw.
+kwegu,Kwegu,nilo_saharan,The language of the Kwegu.
+kwere,Kwere,bantu,The language of the Kwere.
+kyrgyz,Kyrgyz,turkic,The language of the Kyrgyz.
+la_chi,La Chí,tai_kadai,The language of the La Chí.
+la_ha,La Ha,tai_kadai,The language of the La Ha.
+ladakhi,Ladakhi,tibeto_burman,The language of the Ladakhi.
+ladin,Ladin,romance,The language of the Ladin.
+ladino,Ladino,romance,The language of the Ladino.
+lahauli,Lahauli,tibeto_burman,The language of the Lahauli.
+lahu,Lahu,tibeto_burman,The language of the Lahu.
+lak,Lak,caucasian,The language of the Lak.
+laklano,Laklãnõ,southern_cone,The language of the Laklãnõ.
+lala,Lala,bantu,The language of the Lala.
+lala_roba,Lala-Roba,adamawa_ubangi,The language of the Lala-Roba.
+lamaholot,Lamaholot,austronesian,The language of the Lamaholot.
+lamba_togo,Lamba (Togo),gur,The language of the Lamba (Togo).
+lamba_zambia,Lamba (Zambia),bantu,The language of the Lamba (Zambia).
+lambadi,Lambadi,indo_aryan,The language of the Lambadi.
+lambya,Lambya,bantu,The language of the Lambya.
+lamet,Lamet,austroasiatic,The language of the Lamet.
+lampung,Lampung,austronesian,The language of the Lampung.
+langi,Langi,nilotic,The language of the Langi.
+lao,Lao,tai_kadai,The language of the Lao.
+latgalian,Latgalian,baltic,The language of the Latgalian.
+latvian,Latvian,baltic,The language of the Latvian.
+laven,Laven,austroasiatic,The language of the Laven.
+lawa,Lawa,austroasiatic,The language of the Lawa.
+laz,Laz,kartvelian,The language of the Laz.
+leco,Leco,amazonian,The language of the Leco.
+lega,Lega,bantu,The language of the Lega.
+lela,Lela,niger_congo,The language of the Lela.
+lembak,Lembak,austronesian,The language of the Lembak.
+lenape,Lenape,native_north_american,The language of the Lenape.
+lendu,Lendu,central_sudanic,The language of the Lendu.
+lenje,Lenje,bantu,The language of the Lenje.
+lepcha,Lepcha,tibeto_burman,The language of the Lepcha.
+lezgin,Lezgin,caucasian,The language of the Lezgin.
+lhoba,Lhoba,tibeto_burman,The language of the Lhoba.
+li,Li,tai_kadai,The language of the Li.
+libido,Libido,cushitic,The language of the Libido.
+likpakpaln,Likpakpaln,gur,The language of the Likpakpaln.
+limba,Limba,niger_congo,The language of the Limba.
+lio,Lio,austronesian,The language of the Lio.
+lisu,Lisu,tibeto_burman,The language of the Lisu.
+lithuanian,Lithuanian,baltic,The language of the Lithuanian.
+lobi,Lobi,gur,The language of the Lobi.
+lodha,Lodha,munda,The language of the Lodha.
+lodhi,Lodhi,indo_aryan,The language of the Lodhi.
+logo,Logo,central_sudanic,The language of the Logo.
+lohra,Lohra,munda,The language of the Lohra.
+lokele,Lokele,bantu,The language of the Lokele.
+loko,Loko,mande,The language of the Loko.
+lokono,Lokono,amazonian,The language of the Lokono.
+loma,Loma,mande,The language of the Loma.
+lomwe,Lomwe,bantu,The language of the Lomwe.
+longuda,Longuda,adamawa_ubangi,The language of the Longuda.
+lozi,Lozi,bantu,The language of the Lozi.
+luba,Luba,bantu,The language of the Luba.
+lubwisi,Lubwisi,bantu,The language of the Lubwisi.
+luchazi,Luchazi,bantu,The language of the Luchazi.
+luganda,Luganda,bantu,The language of the Luganda.
+lugbara,Lugbara,central_sudanic,The language of the Lugbara.
+lugungu,Lugungu,bantu,The language of the Lugungu.
+luguru,Luguru,bantu,The language of the Luguru.
+lugwe,Lugwe,bantu,The language of the Lugwe.
+lugwere,Lugwere,bantu,The language of the Lugwere.
+luhya,Luhya,bantu,The language of the Luhya.
+lukenyi,Lukenyi,bantu,The language of the Lukenyi.
+lumasaba,Lumasaba,bantu,The language of the Lumasaba.
+lunda,Lunda,bantu,The language of the Lunda.
+lunyole,Lunyole,bantu,The language of the Lunyole.
+luo,Luo,nilotic,The language of the Luo.
+lur,Lur,iranian,The language of the Lur.
+luruuli,Luruuli,bantu,The language of the Luruuli.
+lusoga,Lusoga,bantu,The language of the Lusoga.
+luvale,Luvale,bantu,The language of the Luvale.
+luwo,Luwo,nilotic,The language of the Luwo.
+luwu,Luwu,austronesian,The language of the Luwu.
+luxembourgish,Luxembourgish,germanic,The language of the Luxembourgish.
+ma,Mạ,austroasiatic,The language of the Mạ.
+ma_anyan,Ma'anyan,austronesian,The language of the Ma'anyan.
+ma_di,Ma'di,central_sudanic,The language of the Ma'di.
+maa,Maa,nilotic,The language of the Maa.
+maay,Maay,cushitic,The language of the Maay.
+maba,Maba,nilo_saharan,The language of the Maba.
+mabaan,Mabaan,nilotic,The language of the Mabaan.
+macedonian,Macedonian,slavic,The language of the Macedonian.
+mada_cameroon,Mada (Cameroon),chadic,The language of the Mada (Cameroon).
+mada_nigeria,Mada (Nigeria),niger_congo,The language of the Mada (Nigeria).
+madija,Madija,amazonian,The language of the Madija.
+madurese,Madurese,austronesian,The language of the Madurese.
+mafa,Mafa,chadic,The language of the Mafa.
+mafwe,Mafwe,bantu,The language of the Mafwe.
+magahi,Magahi,indo_aryan,The language of the Magahi.
+magar,Magar,tibeto_burman,The language of the Magar.
+maguindanao,Maguindanao,austronesian,The language of the Maguindanao.
+mahadev_koli,Mahadev Koli,adivasi,The language of the Mahadev Koli.
+mahali,Mahali,munda,The language of the Mahali.
+maithili,Maithili,indo_aryan,The language of the Maithili.
+majang,Majang,nilo_saharan,The language of the Majang.
+majhi_central_india,Majhi (central India),adivasi,The language of the Majhi (central India).
+majhi_nepal_and_bihar,Majhi (Nepal and Bihar),adivasi,The language of the Majhi (Nepal and Bihar).
+majhwar,Majhwar,adivasi,The language of the Majhwar.
+maka_chaco_and_southern_cone,Maká (Chaco and Southern Cone),southern_cone,The language of the Maká (Chaco and Southern Cone).
+maka_northwest_bantu,Maka (Northwest Bantu),bantu,The language of the Maka (Northwest Bantu).
+makalero,Makalero,papuan,The language of the Makalero.
+makasae,Makasae,papuan,The language of the Makasae.
+makassarese,Makassarese,austronesian,The language of the Makassarese.
+makhuwa,Makhuwa,bantu,The language of the Makhuwa.
+makian,Makian,austronesian,The language of the Makian.
+makonde,Makonde,bantu,The language of the Makonde.
+makurawe,Makurawe,mesoamerican,The language of the Makurawe.
+makushi,Makushi,amazonian,The language of the Makushi.
+mal_paharia,Mal Paharia,adivasi,The language of the Mal Paharia.
+malagasy,Malagasy,austronesian,The language of the Malagasy.
+malai_arayan,Malai Arayan,dravidian,The language of the Malai Arayan.
+malay,Malay,austronesian,The language of the Malay.
+malayalam,Malayalam,dravidian,The language of the Malayalam.
+malayali_gounder,Malayali Gounder,dravidian,The language of the Malayali Gounder.
+male,Male,omotic,The language of the Male.
+maleku,Maleku,isthmo_colombian,The language of the Maleku.
+maltese,Maltese,semitic,The language of the Maltese.
+malvi,Malvi,indo_aryan,The language of the Malvi.
+mamanwa,Mamanwa,austronesian,The language of the Mamanwa.
+mamasa,Mamasa,austronesian,The language of the Mamasa.
+mambai,Mambai,austronesian,The language of the Mambai.
+mambila,Mambila,niger_congo,The language of the Mambila.
+mambwe,Mambwe,bantu,The language of the Mambwe.
+mampruli,Mampruli,gur,The language of the Mampruli.
+mamuju,Mamuju,austronesian,The language of the Mamuju.
+mamvu,Mamvu,central_sudanic,The language of the Mamvu.
+mancanha,Mancanha,niger_congo,The language of the Mancanha.
+manchu,Manchu,tungusic,The language of the Manchu.
+mandaic,Mandaic,semitic,The language of the Mandaic.
+mandar,Mandar,austronesian,The language of the Mandar.
+mandaya,Mandaya,austronesian,The language of the Mandaya.
+mandinka,Mandinka,mande,The language of the Mandinka.
+mang,Mảng,austroasiatic,The language of the Mảng.
+mangbetu,Mangbetu,central_sudanic,The language of the Mangbetu.
+manggarai,Manggarai,austronesian,The language of the Manggarai.
+mangyan,Mangyan,austronesian,The language of the Mangyan.
+maninka,Maninka,mande,The language of the Maninka.
+manjak,Manjak,niger_congo,The language of the Manjak.
+mano,Mano,mande,The language of the Mano.
+manobo,Manobo,austronesian,The language of the Manobo.
+mansaka,Mansaka,austronesian,The language of the Mansaka.
+mansi,Mansi,siberian,The language of the Mansi.
+mansoanca,Mansoanca,niger_congo,The language of the Mansoanca.
+manx,Manx,celtic,The language of the Manx.
+manyema,Manyema,bantu,The language of the Manyema.
+manza,Manza,adamawa_ubangi,The language of the Manza.
+mao,Mao,omotic,The language of the Mao.
+maonan,Maonan,tai_kadai,The language of the Maonan.
+maori,Māori,polynesian,The language of the Māori.
+mapuche,Mapuche,southern_cone,The language of the Mapuche.
+mara,Mara,tibeto_burman,The language of the Mara.
+maranao,Maranao,austronesian,The language of the Maranao.
+marathi,Marathi,indo_aryan,The language of the Marathi.
+marba,Marba,chadic,The language of the Marba.
+marghi,Marghi,chadic,The language of the Marghi.
+mari,Mari,uralic,The language of the Mari.
+marind,Marind,papuan,The language of the Marind.
+marka,Marka,mande,The language of the Marka.
+maroon_creole_languages,Maroon Creole languages,creole,The Maroon Creole languages.
+marquesan,Marquesan,polynesian,The language of the Marquesan.
+marshallese,Marshallese,austronesian,The language of the Marshallese.
+martinican_creole,Martinican Creole,creole,The language of the Martinican Creole.
+masa,Masa,chadic,The language of the Masa.
+masalit,Masalit,nilo_saharan,The language of the Masalit.
+mashola,Mashola,cushitic,The language of the Mashola.
+massenrempulu,Massenrempulu,austronesian,The language of the Massenrempulu.
+matengo,Matengo,bantu,The language of the Matengo.
+matlatzinca,Matlatzinca,mesoamerican,The language of the Matlatzinca.
+matses,Matsés,amazonian,The language of the Matsés.
+matsigenka,Matsigenka,amazonian,The language of the Matsigenka.
+matya,Matya,adivasi,The language of the Matya.
+mauritian_creole,Mauritian Creole,creole,The language of the Mauritian Creole.
+mavilan,Mavilan,dravidian,The language of the Mavilan.
+maya,Maya,mesoamerican,The language of the Maya.
+mayangna,Mayangna,isthmo_colombian,The language of the Mayangna.
+maybrat,Maybrat,papuan,The language of the Maybrat.
+mazahua,Mazahua,mesoamerican,The language of the Mazahua.
+mazandarani,Mazandarani,iranian,The language of the Mazandarani.
+mazatec,Mazatec,mesoamerican,The language of the Mazatec.
+mbala,Mbala,bantu,The language of the Mbala.
+mbandja,Mbandja,adamawa_ubangi,The language of the Mbandja.
+mbede,Mbede,bantu,The language of the Mbede.
+mbeere,Mbeere,bantu,The language of the Mbeere.
+mbo,Mbo,bantu,The language of the Mbo.
+mbochi,Mbochi,bantu,The language of the Mbochi.
+mbum,Mbum,adamawa_ubangi,The language of the Mbum.
+mbunda,Mbunda,bantu,The language of the Mbunda.
+mbundu,Mbundu,bantu,The language of the Mbundu.
+mbuti,Mbuti,central_african_forest,The language of the Mbuti.
+mbuun,Mbuun,bantu,The language of the Mbuun.
+me_en,Me'en,nilo_saharan,The language of the Me'en.
+me_phaa,Me'phaa,mesoamerican,The language of the Me'phaa.
+mebengokre,Mebêngôkre,amazonian,The language of the Mebêngôkre.
+meda,Meda,adivasi,The language of the Meda.
+mee,Mee,papuan,The language of the Mee.
+mehri,Mehri,semitic,The language of the Mehri.
+meitei,Meitei,tibeto_burman,The language of the Meitei.
+melanau,Melanau,austronesian,The language of the Melanau.
+mende,Mende,mande,The language of the Mende.
+menominee,Menominee,native_north_american,The language of the Menominee.
+mentawai,Mentawai,austronesian,The language of the Mentawai.
+meru,Meru,bantu,The language of the Meru.
+mesmedje,Mesmedjé,nilo_saharan,The language of the Mesmedjé.
+meta,Meta',niger_congo,The language of the Meta'.
+mewati,Mewati,indo_aryan,The language of the Mewati.
+mi_kmaq,Mi'kmaq,native_north_american,The language of the Mi'kmaq.
+midiki,Midiki,austronesian,The language of the Midiki.
+mien,Mien,hmong_mien,The language of the Mien.
+mijikenda,Mijikenda,bantu,The language of the Mijikenda.
+minahasa,Minahasa,austronesian,The language of the Minahasa.
+minangkabau,Minangkabau,austronesian,The language of the Minangkabau.
+misak,Misak,andean,The language of the Misak.
+mishmi,Mishmi,tibeto_burman,The language of the Mishmi.
+mising,Mising,tibeto_burman,The language of the Mising.
+miskito_coast_creole,Miskito Coast Creole,creole,The language of the Miskito Coast Creole.
+miskitu,Miskitu,isthmo_colombian,The language of the Miskitu.
+mixtec,Mixtec,mesoamerican,The language of the Mixtec.
+mizo,Mizo,tibeto_burman,The language of the Mizo.
+mnong,Mnông,austroasiatic,The language of the Mnông.
+moba,Moba,gur,The language of the Moba.
+mofu,Mofu,chadic,The language of the Mofu.
+moi,Moi,papuan,The language of the Moi.
+mojeno,Mojeño,amazonian,The language of the Mojeño.
+mokana,Mokaná,isthmo_colombian,The language of the Mokaná.
+moken,Moken,austronesian,The language of the Moken.
+moksha,Moksha,uralic,The language of the Moksha.
+mon,Mon,austroasiatic,The language of the Mon.
+monegasque,Monégasque,romance,The language of the Monégasque.
+mongo,Mongo,bantu,The language of the Mongo.
+mongolian,Mongolian,mongolic,The language of the Mongolian.
+mongondow,Mongondow,austronesian,The language of the Mongondow.
+monguor,Monguor,mongolic,The language of the Monguor.
+moni,Moni,papuan,The language of the Moni.
+monpa,Monpa,tibeto_burman,The language of the Monpa.
+montenegrin,Montenegrin,slavic,The language of the Montenegrin.
+moore,Mooré,gur,The language of the Mooré.
+moqoit,Moqoit,southern_cone,The language of the Moqoit.
+moronene,Moronene,austronesian,The language of the Moronene.
+mortlockese,Mortlockese,austronesian,The language of the Mortlockese.
+moru,Moru,central_sudanic,The language of the Moru.
+moseten,Mosetén,amazonian,The language of the Mosetén.
+movima,Movima,amazonian,The language of the Movima.
+mozabite,Mozabite,berber,The language of the Mozabite.
+mru,Mru,tibeto_burman,The language of the Mru.
+mukha_dhora,Mukha Dhora,dravidian,The language of the Mukha Dhora.
+mulam,Mulam,tai_kadai,The language of the Mulam.
+mumuye,Mumuye,adamawa_ubangi,The language of the Mumuye.
+muna,Muna,austronesian,The language of the Muna.
+mundang,Mundang,adamawa_ubangi,The language of the Mundang.
+mundari_munda,Mundari (Munda),munda,The language of the Mundari (Munda).
+mundari_nilotic,Mundari (Nilotic),nilotic,The language of the Mundari (Nilotic).
+munduruku,Munduruku,amazonian,The language of the Munduruku.
+muong,Mường,vietic,The language of the Mường.
+mura,Mura,amazonian,The language of the Mura.
+murle,Murle,nilo_saharan,The language of the Murle.
+mursi,Mursi,nilo_saharan,The language of the Mursi.
+murui_muinane,Murui-Muinane,amazonian,The language of the Murui-Muinane.
+murut,Murut,austronesian,The language of the Murut.
+musgum,Musgum,chadic,The language of the Musgum.
+mushere,Mushere,chadic,The language of the Mushere.
+muthuvan,Muthuvan,dravidian,The language of the Muthuvan.
+muyang,Muyang,chadic,The language of the Muyang.
+muyu,Muyu,papuan,The language of the Muyu.
+mwaghavul,Mwaghavul,chadic,The language of the Mwaghavul.
+mwani,Mwani,bantu,The language of the Mwani.
+mwera,Mwera,bantu,The language of the Mwera.
+myene,Myene,bantu,The language of the Myene.
+naayeri,Náayeri,mesoamerican,The language of the Náayeri.
+nafusi,Nafusi,berber,The language of the Nafusi.
+naga_languages,Naga languages,tibeto_burman,The Naga languages.
+nagpuri,Nagpuri,indo_aryan,The language of the Nagpuri.
+nahua,Nahua,mesoamerican,The language of the Nahua.
+naikda,Naikda,adivasi,The language of the Naikda.
+nakoda,Nakoda,native_north_american,The language of the Nakoda.
+nalu,Nalu,niger_congo,The language of the Nalu.
+nama,Nama,khoe_san,The language of the Nama.
+nambikwara,Nambikwara,amazonian,The language of the Nambikwara.
+nambya,Nambya,bantu,The language of the Nambya.
+namwanga,Namwanga,bantu,The language of the Namwanga.
+nanai,Nanai,tungusic,The language of the Nanai.
+nande,Nande,bantu,The language of the Nande.
+nangtchere,Nangtchéré,chadic,The language of the Nangtchéré.
+nanuni,Nanuni,gur,The language of the Nanuni.
+nao,Nao,omotic,The language of the Nao.
+napore,Napore,nilo_saharan,The language of the Napore.
+nara,Nara,nilo_saharan,The language of the Nara.
+nasa,Nasa,andean,The language of the Nasa.
+naso_tjerdi,Naso Tjërdi,isthmo_colombian,The language of the Naso Tjërdi.
+naueti,Naueti,austronesian,The language of the Naueti.
+nauruan,Nauruan,austronesian,The language of the Nauruan.
+nawdm,Nawdm,gur,The language of the Nawdm.
+naxi,Naxi,tibeto_burman,The language of the Naxi.
+ncam,Ncam,gur,The language of the Ncam.
+ndali,Ndali,bantu,The language of the Ndali.
+ndau,Ndau,bantu,The language of the Ndau.
+ndebele_south_africa,Ndebele (South Africa),bantu,The language of the Ndebele (South Africa).
+ndebele_zimbabwe,Ndebele (Zimbabwe),bantu,The language of the Ndebele (Zimbabwe).
+ndendeule,Ndendeule,bantu,The language of the Ndendeule.
+ndengereko,Ndengereko,bantu,The language of the Ndengereko.
+ndowe,Ndowe,bantu,The language of the Ndowe.
+nenets,Nenets,siberian,The language of the Nenets.
+nepali,Nepali,indo_aryan,The language of the Nepali.
+newar,Newar,tibeto_burman,The language of the Newar.
+ngabe,Ngäbe,isthmo_colombian,The language of the Ngäbe.
+ngada,Ngada,austronesian,The language of the Ngada.
+ngaju,Ngaju,austronesian,The language of the Ngaju.
+ngalum,Ngalum,papuan,The language of the Ngalum.
+ngam_gam,Ngam-gam,gur,The language of the Ngam-gam.
+ngamo,Ngamo,chadic,The language of the Ngamo.
+ngangela,Ngangela,bantu,The language of the Ngangela.
+ngas,Ngas,chadic,The language of the Ngas.
+ngbaka,Ngbaka,adamawa_ubangi,The language of the Ngbaka.
+ngbandi,Ngbandi,adamawa_ubangi,The language of the Ngbandi.
+ngemba,Ngemba,niger_congo,The language of the Ngemba.
+ngie,Ngie,niger_congo,The language of the Ngie.
+ngindo,Ngindo,bantu,The language of the Ngindo.
+ngizim,Ngizim,chadic,The language of the Ngizim.
+ngombe,Ngombe,bantu,The language of the Ngombe.
+ngoni,Ngoni,bantu,The language of the Ngoni.
+nias,Nias,austronesian,The language of the Nias.
+nicobarese,Nicobarese,austroasiatic,The language of the Nicobarese.
+nimadi,Nimadi,indo_aryan,The language of the Nimadi.
+ninzo,Ninzo,niger_congo,The language of the Ninzo.
+nisga_a,Nisga'a,native_north_american,The language of the Nisga'a.
+niuean,Niuean,polynesian,The language of the Niuean.
+nivacle,Nivaclé,southern_cone,The language of the Nivaclé.
+nivkh,Nivkh,siberian,The language of the Nivkh.
+nkoya,Nkoya,bantu,The language of the Nkoya.
+nocte,Nocte,tibeto_burman,The language of the Nocte.
+nogai,Nogai,turkic,The language of the Nogai.
+nomatsigenga,Nomatsigenga,amazonian,The language of the Nomatsigenga.
+northern_sotho,Northern Sotho,bantu,The language of the Northern Sotho.
+northern_thai,Northern Thai,tai_kadai,The language of the Northern Thai.
+nsenga,Nsenga,bantu,The language of the Nsenga.
+nso,Nso,niger_congo,The language of the Nso.
+nu,Nu,tibeto_burman,The language of the Nu.
+nuba,Nuba,nilo_saharan,The language of the Nuba.
+nubi,Nubi,nilo_saharan,The language of the Nubi.
+nubian,Nubian,semitic,The language of the Nubian.
+nuer,Nuer,nilotic,The language of the Nuer.
+numana,Numana,niger_congo,The language of the Numana.
+nung,Nùng,tai_kadai,The language of the Nùng.
+nungu,Nungu,niger_congo,The language of the Nungu.
+nupe,Nupe,niger_congo,The language of the Nupe.
+nuristani,Nuristani,indo_aryan,The language of the Nuristani.
+nuu_chah_nulth,Nuu-chah-nulth,native_north_american,The language of the Nuu-chah-nulth.
+nyakyusa,Nyakyusa,bantu,The language of the Nyakyusa.
+nyambo,Nyambo,bantu,The language of the Nyambo.
+nyamwezi,Nyamwezi,bantu,The language of the Nyamwezi.
+nyaneka,Nyaneka,bantu,The language of the Nyaneka.
+nyangatom,Nyangatom,nilotic,The language of the Nyangatom.
+nyangia,Nyangia,nilo_saharan,The language of the Nyangia.
+nyaturu,Nyaturu,bantu,The language of the Nyaturu.
+nyiha,Nyiha,bantu,The language of the Nyiha.
+nyishi,Nyishi,tibeto_burman,The language of the Nyishi.
+nyungwe,Nyungwe,bantu,The language of the Nyungwe.
+nzebi,Nzebi,bantu,The language of the Nzebi.
+obolo,Obolo,niger_congo,The language of the Obolo.
+odia,Odia,indo_aryan,The language of the Odia.
+odual,Odual,niger_congo,The language of the Odual.
+ogan,Ogan,austronesian,The language of the Ogan.
+ogba,Ogba,niger_congo,The language of the Ogba.
+ogiek,Ogiek,nilotic,The language of the Ogiek.
+ogoni,Ogoni,niger_congo,The language of the Ogoni.
+oku,Oku,niger_congo,The language of the Oku.
+omanatya,Omanatya,adivasi,The language of the Omanatya.
+opo,Opo,nilo_saharan,The language of the Opo.
+orma,Orma,cushitic,The language of the Orma.
+oroko,Oroko,bantu,The language of the Oroko.
+oromo,Oromo,cushitic,The language of the Oromo.
+oron,Oron,niger_congo,The language of the Oron.
+oroqen,Oroqen,tungusic,The language of the Oroqen.
+ossetian,Ossetian,caucasian,The language of the Ossetian.
+ot_danum,Ot Danum,austronesian,The language of the Ot Danum.
+otomi,Otomí,mesoamerican,The language of the Otomí.
+otuho,Otuho,nilotic,The language of the Otuho.
+ovambo,Ovambo,bantu,The language of the Ovambo.
+ovimbundu,Ovimbundu,bantu,The language of the Ovimbundu.
+oy,Oy,austroasiatic,The language of the Oy.
+oyda,Oyda,omotic,The language of the Oyda.
+p_urhepecha,P'urhépecha,mesoamerican,The language of the P'urhépecha.
+pa_o,Pa-O,tibeto_burman,The language of the Pa-O.
+pa_then,Pà Thẻn,hmong_mien,The language of the Pà Thẻn.
+pacoh,Pacoh,austroasiatic,The language of the Pacoh.
+padhar,Padhar,adivasi,The language of the Padhar.
+pahari_pothwari,Pahari-Pothwari,indo_aryan,The language of the Pahari-Pothwari.
+paite,Paite,tibeto_burman,The language of the Paite.
+paiwan,Paiwan,austronesian,The language of the Paiwan.
+palauan,Palauan,austronesian,The language of the Palauan.
+palaw_an,Palaw'an,austronesian,The language of the Palaw'an.
+palembang,Palembang,austronesian,The language of the Palembang.
+pamiri_languages,Pamiri languages,iranian,The Pamiri languages.
+pamona,Pamona,austronesian,The language of the Pamona.
+panay_bukidnon,Panay Bukidnon,austronesian,The language of the Panay Bukidnon.
+panchpargania,Panchpargania,indo_aryan,The language of the Panchpargania.
+pangasinan,Pangasinan,austronesian,The language of the Pangasinan.
+panika,Panika,adivasi,The language of the Panika.
+paniya,Paniya,dravidian,The language of the Paniya.
+pao,Pao,adivasi,The language of the Pao.
+papel,Papel,niger_congo,The language of the Papel.
+papiamentu,Papiamentu,creole,The language of the Papiamentu.
+pardhan,Pardhan,dravidian,The language of the Pardhan.
+pardhi,Pardhi,adivasi,The language of the Pardhi.
+pare,Pare,bantu,The language of the Pare.
+parhaiya,Parhaiya,adivasi,The language of the Parhaiya.
+paroja,Paroja,dravidian,The language of the Paroja.
+paser,Paser,austronesian,The language of the Paser.
+pashai,Pashai,indo_aryan,The language of the Pashai.
+pashto,Pashto,iranian,The language of the Pashto.
+pech,Pech,isthmo_colombian,The language of the Pech.
+pemon,Pemón,amazonian,The language of the Pemón.
+pende,Pende,bantu,The language of the Pende.
+phong,Phong,vietic,The language of the Phong.
+phu_la,Phù Lá,tibeto_burman,The language of the Phù Lá.
+phu_tai,Phu Tai,tai_kadai,The language of the Phu Tai.
+phunoy,Phunoy,tibeto_burman,The language of the Phunoy.
+piapoco,Piapoco,amazonian,The language of the Piapoco.
+pichinglis,Pichinglis,creole,The language of the Pichinglis.
+pogoro,Pogoro,bantu,The language of the Pogoro.
+pohnpeian,Pohnpeian,austronesian,The language of the Pohnpeian.
+pojulu,Pojulu,nilotic,The language of the Pojulu.
+pokomo,Pokomo,bantu,The language of the Pokomo.
+polynesian_outlier_languages,Polynesian Outlier languages,polynesian,The Polynesian Outlier languages.
+pomak,Pomak,slavic,The language of the Pomak.
+pontic_greek,Pontic Greek,hellenic,The language of the Pontic Greek.
+popoloca,Popoloca,mesoamerican,The language of the Popoloca.
+popoluca,Popoluca,mesoamerican,The language of the Popoluca.
+powari,Powari,indo_aryan,The language of the Powari.
+prai,Prai,austroasiatic,The language of the Prai.
+puinave,Puinave,amazonian,The language of the Puinave.
+pume,Pumé,amazonian,The language of the Pumé.
+pumi,Pumi,tibeto_burman,The language of the Pumi.
+punan,Punan,austronesian,The language of the Punan.
+punu,Punu,bantu,The language of the Punu.
+purik,Purik,tibeto_burman,The language of the Purik.
+puyuma,Puyuma,austronesian,The language of the Puyuma.
+pyem,Pyem,niger_congo,The language of the Pyem.
+qashqai,Qashqai,turkic,The language of the Qashqai.
+qiang,Qiang,tibeto_burman,The language of the Qiang.
+qimant,Qimant,cushitic,The language of the Qimant.
+qom,Qom,southern_cone,The language of the Qom.
+quechua,Quechua,andean,The language of the Quechua.
+rabha,Rabha,tibeto_burman,The language of the Rabha.
+rade,Rade,austronesian,The language of the Rade.
+raglai,Raglai,austronesian,The language of the Raglai.
+rai,Rai,tibeto_burman,The language of the Rai.
+rajasthani,Rajasthani,indo_aryan,The language of the Rajasthani.
+rajbanshi,Rajbanshi,indo_aryan,The language of the Rajbanshi.
+raji,Raji,tibeto_burman,The language of the Raji.
+rakhine,Rakhine,tibeto_burman,The language of the Rakhine.
+rama,Rama,isthmo_colombian,The language of the Rama.
+rambang,Rambang,austronesian,The language of the Rambang.
+rangi,Rangi,bantu,The language of the Rangi.
+rapa_nui,Rapa Nui,polynesian,The language of the Rapa Nui.
+raramuri,Rarámuri,mesoamerican,The language of the Rarámuri.
+rathwa,Rathwa,adivasi,The language of the Rathwa.
+rawas,Rawas,austronesian,The language of the Rawas.
+rejang,Rejang,austronesian,The language of the Rejang.
+rendille,Rendille,cushitic,The language of the Rendille.
+rohingya,Rohingya,indo_aryan,The language of the Rohingya.
+romani,Romani,indo_aryan,The language of the Romani.
+romanian,Romanian,romance,The language of the Romanian.
+romansh,Romansh,romance,The language of the Romansh.
+ron,Ron,chadic,The language of the Ron.
+ronga,Ronga,bantu,The language of the Ronga.
+rotenese,Rotenese,austronesian,The language of the Rotenese.
+rotuman,Rotuman,polynesian,The language of the Rotuman.
+rukai,Rukai,austronesian,The language of the Rukai.
+rukiga,Rukiga,bantu,The language of the Rukiga.
+runyakitara,Runyakitara,bantu,The language of the Runyakitara.
+runyankole,Runyankole,bantu,The language of the Runyankole.
+runyoro,Runyoro,bantu,The language of the Runyoro.
+rusyn,Rusyn,slavic,The language of the Rusyn.
+rutooro,Rutooro,bantu,The language of the Rutooro.
+rutul,Rutul,caucasian,The language of the Rutul.
+rwa,Rwa,bantu,The language of the Rwa.
+ryukyuan_languages,Ryukyuan languages,japonic,The Ryukyuan languages.
+safwa,Safwa,bantu,The language of the Safwa.
+sagara,Sagara,bantu,The language of the Sagara.
+sahariya,Sahariya,adivasi,The language of the Sahariya.
+saho,Saho,cushitic,The language of the Saho.
+saint_lucian_creole,Saint Lucian Creole,creole,The language of the Saint Lucian Creole.
+saisiyat,Saisiyat,austronesian,The language of the Saisiyat.
+sakata,Sakata,bantu,The language of the Sakata.
+sakha,Sakha,turkic,The language of the Sakha.
+sakizaya,Sakizaya,austronesian,The language of the Sakizaya.
+sakuye,Sakuye,cushitic,The language of the Sakuye.
+salar,Salar,turkic,The language of the Salar.
+saluan,Saluan,austronesian,The language of the Saluan.
+sama_bajau,Sama-Bajau,austronesian,The language of the Sama-Bajau.
+sambal,Sambal,austronesian,The language of the Sambal.
+sami,Sámi,uralic,The language of the Sámi.
+samo,Samo,mande,The language of the Samo.
+san,San,khoe_san,The language of the San.
+san_chay,Sán Chay,tai_kadai,The language of the Sán Chay.
+san_diu,Sán Dìu,hmong_mien,The language of the Sán Dìu.
+sanapana,Sanapaná,southern_cone,The language of the Sanapaná.
+sandawe,Sandawe,khoe_san,The language of the Sandawe.
+sanga,Sanga,bantu,The language of the Sanga.
+sangirese,Sangirese,austronesian,The language of the Sangirese.
+sangu,Sangu,bantu,The language of the Sangu.
+santali,Santali,munda,The language of the Santali.
+saparua,Saparua,austronesian,The language of the Saparua.
+sapo,Sapo,niger_congo,The language of the Sapo.
+sara,Sara,central_sudanic,The language of the Sara.
+saraiki,Saraiki,indo_aryan,The language of the Saraiki.
+sardinian,Sardinian,romance,The language of the Sardinian.
+sasak,Sasak,austronesian,The language of the Sasak.
+satere_mawe,Sateré-Mawé,amazonian,The language of the Sateré-Mawé.
+saur,Saur,adivasi,The language of the Saur.
+saurashtra,Saurashtra,indo_aryan,The language of the Saurashtra.
+sauria_paharia,Sauria Paharia,dravidian,The language of the Sauria Paharia.
+savunese,Savunese,austronesian,The language of the Savunese.
+scots,Scots,germanic,The language of the Scots.
+seediq,Seediq,austronesian,The language of the Seediq.
+selayar,Selayar,austronesian,The language of the Selayar.
+selkup,Selkup,siberian,The language of the Selkup.
+sena,Sena,bantu,The language of the Sena.
+senga,Senga,bantu,The language of the Senga.
+sentani,Sentani,papuan,The language of the Sentani.
+senufo,Senufo,gur,The language of the Senufo.
+seram_islanders,Seram Islanders,austronesian,The language of the Seram Islanders.
+serbian,Serbian,romance,The language of the Serbian.
+serbo_croatian,Serbo-Croatian,slavic,The language of the Serbo-Croatian.
+serer,Serer,niger_congo,The language of the Serer.
+shabaki,Shabaki,iranian,The language of the Shabaki.
+shambaa,Shambaa,bantu,The language of the Shambaa.
+shan,Shan,tai_kadai,The language of the Shan.
+sharchop,Sharchop,tibeto_burman,The language of the Sharchop.
+shawi,Shawi,amazonian,The language of the Shawi.
+shawiya,Shawiya,berber,The language of the Shawiya.
+shawnee,Shawnee,native_north_american,The language of the Shawnee.
+she,She,hmong_mien,The language of the She.
+shekacho,Shekacho,omotic,The language of the Shekacho.
+sheko,Sheko,omotic,The language of the Sheko.
+shelta,Shelta,celtic,The language of the Shelta.
+sherbro,Sherbro,niger_congo,The language of the Sherbro.
+sherpa,Sherpa,tibeto_burman,The language of the Sherpa.
+shi,Shi,bantu,The language of the Shi.
+shilluk,Shilluk,nilotic,The language of the Shilluk.
+shina,Shina,indo_aryan,The language of the Shina.
+shinasha,Shinasha,omotic,The language of the Shinasha.
+shipibo_konibo,Shipibo-Konibo,amazonian,The language of the Shipibo-Konibo.
+shira,Shira,bantu,The language of the Shira.
+shona,Shona,bantu,The language of the Shona.
+shor,Shor,turkic,The language of the Shor.
+shuar,Shuar,amazonian,The language of the Shuar.
+sidama,Sidama,cushitic,The language of the Sidama.
+sikkimese,Sikkimese,tibeto_burman,The language of the Sikkimese.
+sikuani,Sikuani,amazonian,The language of the Sikuani.
+sila,Sila,tibeto_burman,The language of the Sila.
+silesian,Silesian,slavic,The language of the Silesian.
+silte,Silte,semitic,The language of the Silte.
+simeulue,Simeulue,austronesian,The language of the Simeulue.
+sindhi,Sindhi,indo_aryan,The language of the Sindhi.
+singkil,Singkil,austronesian,The language of the Singkil.
+sinhala,Sinhala,indo_aryan,The language of the Sinhala.
+siona,Siona,amazonian,The language of the Siona.
+sisaala,Sisaala,gur,The language of the Sisaala.
+slovak,Slovak,slavic,The language of the Slovak.
+slovene,Slovene,slavic,The language of the Slovene.
+soli,Soli,bantu,The language of the Soli.
+soliga,Soliga,dravidian,The language of the Soliga.
+solomons_pijin,Solomons Pijin,creole,The language of the Solomons Pijin.
+songhai,Songhai,songhay,The language of the Songhai.
+songye,Songye,bantu,The language of the Songye.
+soninke,Soninke,mande,The language of the Soninke.
+sonowal_kachari,Sonowal Kachari,tibeto_burman,The language of the Sonowal Kachari.
+soqotri,Soqotri,semitic,The language of the Soqotri.
+sora,Sora,munda,The language of the Sora.
+sorbian,Sorbian,slavic,The language of the Sorbian.
+sounti,Sounti,adivasi,The language of the Sounti.
+southern_sotho,Southern Sotho,bantu,The language of the Southern Sotho.
+southern_thai,Southern Thai,tai_kadai,The language of the Southern Thai.
+soyot,Soyot,turkic,The language of the Soyot.
+sranan_tongo,Sranan Tongo,creole,The language of the Sranan Tongo.
+stieng,Stiêng,austroasiatic,The language of the Stiêng.
+suba,Suba,bantu,The language of the Suba.
+subanen,Subanen,austronesian,The language of the Subanen.
+subiya,Subiya,bantu,The language of the Subiya.
+sugpiaq,Sugpiaq,eskimo_aleut,The language of the Sugpiaq.
+sui,Sui,tai_kadai,The language of the Sui.
+suku,Suku,bantu,The language of the Suku.
+sukuma,Sukuma,bantu,The language of the Sukuma.
+sukwa,Sukwa,bantu,The language of the Sukwa.
+sula,Sula,austronesian,The language of the Sula.
+sumbanese,Sumbanese,austronesian,The language of the Sumbanese.
+sumbawan,Sumbawan,austronesian,The language of the Sumbawan.
+sumbwa,Sumbwa,bantu,The language of the Sumbwa.
+sundanese,Sundanese,austronesian,The language of the Sundanese.
+sunuwar,Sunuwar,tibeto_burman,The language of the Sunuwar.
+surgujia,Surgujia,indo_aryan,The language of the Surgujia.
+suri,Suri,nilo_saharan,The language of the Suri.
+surjapuri,Surjapuri,indo_aryan,The language of the Surjapuri.
+susu,Susu,mande,The language of the Susu.
+swahili,Swahili,bantu,The language of the Swahili.
+swati,Swati,bantu,The language of the Swati.
+swiss_german,Swiss German,germanic,The language of the Swiss German.
+t_boli,T'boli,austronesian,The language of the T'boli.
+ta_ang,Ta'ang,austroasiatic,The language of the Ta'ang.
+ta_oi,Ta Oi,austroasiatic,The language of the Ta Oi.
+tabasaran,Tabasaran,caucasian,The language of the Tabasaran.
+tabwa,Tabwa,bantu,The language of the Tabwa.
+tacana,Tacana,amazonian,The language of the Tacana.
+tagbanwa,Tagbanwa,austronesian,The language of the Tagbanwa.
+tagin,Tagin,tibeto_burman,The language of the Tagin.
+tahitian,Tahitian,polynesian,The language of the Tahitian.
+tai_dam,Tai Dam,tai_kadai,The language of the Tai Dam.
+tai_khamti,Tai Khamti,tai_kadai,The language of the Tai Khamti.
+tai_khun,Tai Khün,tai_kadai,The language of the Tai Khün.
+taita,Taita,bantu,The language of the Taita.
+tajik,Tajik,iranian,The language of the Tajik.
+tajpuriya,Tajpuriya,adivasi,The language of the Tajpuriya.
+talaandig,Talaandig,austronesian,The language of the Talaandig.
+talaud,Talaud,austronesian,The language of the Talaud.
+talysh,Talysh,iranian,The language of the Talysh.
+tama,Tama,nilo_saharan,The language of the Tama.
+tamang,Tamang,tibeto_burman,The language of the Tamang.
+tamasheq,Tamasheq,berber,The language of the Tamasheq.
+tampuan,Tampuan,austroasiatic,The language of the Tampuan.
+tanchangya,Tanchangya,tibeto_burman,The language of the Tanchangya.
+tangale,Tangale,chadic,The language of the Tangale.
+tangsa,Tangsa,tibeto_burman,The language of the Tangsa.
+tanimbarese,Tanimbarese,austronesian,The language of the Tanimbarese.
+tao,Tao,austronesian,The language of the Tao.
+tarifit,Tarifit,berber,The language of the Tarifit.
+tarok,Tarok,niger_congo,The language of the Tarok.
+tashelhit,Tashelhit,berber,The language of the Tashelhit.
+tat,Tat,iranian,The language of the Tat.
+tatar,Tatar,turkic,The language of the Tatar.
+tausug,Tausug,austronesian,The language of the Tausug.
+taveta,Taveta,bantu,The language of the Taveta.
+tay,Tày,tai_kadai,The language of the Tày.
+tchamba,Tchamba,gur,The language of the Tchamba.
+teduray,Teduray,austronesian,The language of the Teduray.
+tehit,Tehit,papuan,The language of the Tehit.
+teke,Teke,bantu,The language of the Teke.
+telugu,Telugu,dravidian,The language of the Telugu.
+tembaro,Tembaro,cushitic,The language of the Tembaro.
+tembo,Tembo,bantu,The language of the Tembo.
+temne,Temne,niger_congo,The language of the Temne.
+tenda,Tenda,niger_congo,The language of the Tenda.
+tenetehara,Tenetehara,amazonian,The language of the Tenetehara.
+tepehua,Tepehua,mesoamerican,The language of the Tepehua.
+tepehuan,Tepehuán,mesoamerican,The language of the Tepehuán.
+tera,Tera,chadic,The language of the Tera.
+terena,Terena,southern_cone,The language of the Terena.
+ternatean,Ternatean,papuan,The language of the Ternatean.
+tetela,Tetela,bantu,The language of the Tetela.
+tetum,Tetum,austronesian,The language of the Tetum.
+thadou,Thadou,tibeto_burman,The language of the Thadou.
+thai,Thai,tai_kadai,The language of the Thai.
+thakali,Thakali,tibeto_burman,The language of the Thakali.
+thakar,Thakar,adivasi,The language of the Thakar.
+thami,Thami,tibeto_burman,The language of the Thami.
+tharaka,Tharaka,bantu,The language of the Tharaka.
+tharu,Tharu,adivasi,The language of the Tharu.
+tho,Thổ,vietic,The language of the Thổ.
+tibetan,Tibetan,tibeto_burman,The language of the Tibetan.
+tidorese,Tidorese,papuan,The language of the Tidorese.
+tidung,Tidung,austronesian,The language of the Tidung.
+tigre,Tigre,semitic,The language of the Tigre.
+tigrinya,Tigrinya,semitic,The language of the Tigrinya.
+tikar,Tikar,niger_congo,The language of the Tikar.
+tikuna,Tikuna,amazonian,The language of the Tikuna.
+tiriyo,Tiriyó,amazonian,The language of the Tiriyó.
+tiv,Tiv,niger_congo,The language of the Tiv.
+tiwa,Tiwa,tibeto_burman,The language of the Tiwa.
+toba_maskoy,Toba Maskoy,southern_cone,The language of the Toba Maskoy.
+tobelo,Tobelo,papuan,The language of the Tobelo.
+toda,Toda,dravidian,The language of the Toda.
+tok_pisin,Tok Pisin,creole,The language of the Tok Pisin.
+toka_leya,Toka-Leya,bantu,The language of the Toka-Leya.
+tokelauan,Tokelauan,polynesian,The language of the Tokelauan.
+tokodede,Tokodede,austronesian,The language of the Tokodede.
+tolaki,Tolaki,austronesian,The language of the Tolaki.
+tolupan,Tolupan,isthmo_colombian,The language of the Tolupan.
+tomini,Tomini,austronesian,The language of the Tomini.
+tonga_inhambane,Tonga (Inhambane),bantu,The language of the Tonga (Inhambane).
+tonga_malawi,Tonga (Malawi),bantu,The language of the Tonga (Malawi).
+tonga_zambia_and_zimbabwe,Tonga (Zambia and Zimbabwe),bantu,The language of the Tonga (Zambia and Zimbabwe).
+tongan,Tongan,polynesian,The language of the Tongan.
+toposa,Toposa,nilotic,The language of the Toposa.
+toraja,Toraja,austronesian,The language of the Toraja.
+torres_strait_creole,Torres Strait Creole,creole,The language of the Torres Strait Creole.
+totonac,Totonac,mesoamerican,The language of the Totonac.
+toubou,Toubou,saharan,The language of the Toubou.
+tripuri,Tripuri,tibeto_burman,The language of the Tripuri.
+triqui,Triqui,mesoamerican,The language of the Triqui.
+truku,Truku,austronesian,The language of the Truku.
+tsachila,Tsáchila,isthmo_colombian,The language of the Tsáchila.
+tsakhur,Tsakhur,caucasian,The language of the Tsakhur.
+tsamai,Tsamai,cushitic,The language of the Tsamai.
+tsogho,Tsogho,bantu,The language of the Tsogho.
+tsonga,Tsonga,bantu,The language of the Tsonga.
+tsou,Tsou,austronesian,The language of the Tsou.
+tswa,Tswa,bantu,The language of the Tswa.
+tswana,Tswana,bantu,The language of the Tswana.
+tswapong,Tswapong,bantu,The language of the Tswapong.
+tujia,Tujia,tibeto_burman,The language of the Tujia.
+tukano,Tukano,amazonian,The language of the Tukano.
+tuki,Tuki,bantu,The language of the Tuki.
+tula,Tula,adamawa_ubangi,The language of the Tula.
+tulu,Tulu,dravidian,The language of the Tulu.
+tumbuka,Tumbuka,bantu,The language of the Tumbuka.
+tupuri,Tupuri,adamawa_ubangi,The language of the Tupuri.
+turi,Turi,munda,The language of the Turi.
+turkana,Turkana,nilotic,The language of the Turkana.
+turkish,Turkish,turkic,The language of the Turkish.
+turkmen,Turkmen,turkic,The language of the Turkmen.
+tuvaluan,Tuvaluan,polynesian,The language of the Tuvaluan.
+tuvan,Tuvan,turkic,The language of the Tuvan.
+twa,Twa,central_african_forest,The language of the Twa.
+u_wa,U'wa,andean,The language of the U'wa.
+udi,Udi,caucasian,The language of the Udi.
+udihe,Udihe,tungusic,The language of the Udihe.
+udmurt,Udmurt,uralic,The language of the Udmurt.
+uduk,Uduk,nilo_saharan,The language of the Uduk.
+ukwuani,Ukwuani,niger_congo,The language of the Ukwuani.
+ulch,Ulch,tungusic,The language of the Ulch.
+ulster_scots,Ulster Scots,germanic,The language of the Ulster Scots.
+urdu,Urdu,iranian,The language of the Urdu.
+urhobo,Urhobo,niger_congo,The language of the Urhobo.
+uwottuja,Uwottüja,amazonian,The language of the Uwottüja.
+uyghur,Uyghur,turkic,The language of the Uyghur.
+uza,Úza,mesoamerican,The language of the Úza.
+uzbek,Uzbek,turkic,The language of the Uzbek.
+vai,Vai,mande,The language of the Vai.
+vaiphei,Vaiphei,tibeto_burman,The language of the Vaiphei.
+valmiki,Valmiki,adivasi,The language of the Valmiki.
+vedda,Vedda,adivasi,The language of the Vedda.
+velip,Velip,adivasi,The language of the Velip.
+venda,Venda,bantu,The language of the Venda.
+venetian,Venetian,romance,The language of the Venetian.
+veps,Veps,uralic,The language of the Veps.
+vute,Vute,niger_congo,The language of the Vute.
+wa,Wa,austroasiatic,The language of the Wa.
+wai_wai,Wai-Wai,amazonian,The language of the Wai-Wai.
+waima_a,Waima'a,austronesian,The language of the Waima'a.
+waja,Waja,adamawa_ubangi,The language of the Waja.
+wali,Wali,gur,The language of the Wali.
+wallisian,Wallisian,polynesian,The language of the Wallisian.
+walloon,Walloon,romance,The language of the Walloon.
+wampis,Wampis,amazonian,The language of the Wampis.
+wancho,Wancho,tibeto_burman,The language of the Wancho.
+wandala,Wandala,chadic,The language of the Wandala.
+wandamen,Wandamen,papuan,The language of the Wandamen.
+waorani,Waorani,amazonian,The language of the Waorani.
+wapishana,Wapishana,amazonian,The language of the Wapishana.
+warao,Warao,amazonian,The language of the Warao.
+waray,Waray,austronesian,The language of the Waray.
+wardei,Wardei,cushitic,The language of the Wardei.
+warji,Warji,chadic,The language of the Warji.
+warli,Warli,adivasi,The language of the Warli.
+waropen,Waropen,papuan,The language of the Waropen.
+wayampi,Wayampi,amazonian,The language of the Wayampi.
+wayuu,Wayuu,isthmo_colombian,The language of the Wayuu.
+welsh,Welsh,celtic,The language of the Welsh.
+wichi,Wichí,southern_cone,The language of the Wichí.
+wimbum,Wimbum,niger_congo,The language of the Wimbum.
+wiwa,Wiwa,isthmo_colombian,The language of the Wiwa.
+wixarika,Wixárika,mesoamerican,The language of the Wixárika.
+wolaita,Wolaita,omotic,The language of the Wolaita.
+wolastoqiyik,Wolastoqiyik,native_north_american,The language of the Wolastoqiyik.
+wolof,Wolof,niger_congo,The language of the Wolof.
+wounaan,Wounaan,isthmo_colombian,The language of the Wounaan.
+xamir,Xamir,cushitic,The language of the Xamir.
+xhosa,Xhosa,bantu,The language of the Xhosa.
+xi_iuy,Xi'iuy,mesoamerican,The language of the Xi'iuy.
+xibe,Xibe,tungusic,The language of the Xibe.
+xinh_mun,Xinh Mun,austroasiatic,The language of the Xinh Mun.
+xinka,Xinka,mesoamerican,The language of the Xinka.
+xo_ang,Xơ Đăng,austroasiatic,The language of the Xơ Đăng.
+yaathe,Yaathe,amazonian,The language of the Yaathe.
+yagua,Yagua,amazonian,The language of the Yagua.
+yaka,Yaka,bantu,The language of the Yaka.
+yakama,Yakama,native_north_american,The language of the Yakama.
+yakan,Yakan,austronesian,The language of the Yakan.
+yakkha,Yakkha,tibeto_burman,The language of the Yakkha.
+yakoma,Yakoma,adamawa_ubangi,The language of the Yakoma.
+yakthung,Yakthung,tibeto_burman,The language of the Yakthung.
+yakurr,Yakurr,niger_congo,The language of the Yakurr.
+yali,Yali,papuan,The language of the Yali.
+yalunka,Yalunka,mande,The language of the Yalunka.
+yamba,Yamba,niger_congo,The language of the Yamba.
+yambassa,Yambassa,bantu,The language of the Yambassa.
+yanadi,Yanadi,dravidian,The language of the Yanadi.
+yanesha,Yanesha,amazonian,The language of the Yanesha.
+yanomami,Yanomami,amazonian,The language of the Yanomami.
+yansi,Yansi,bantu,The language of the Yansi.
+yao,Yao,bantu,The language of the Yao.
+yap_outer_islands_languages,Yap Outer Islands languages,austronesian,The Yap Outer Islands languages.
+yapen,Yapen,papuan,The language of the Yapen.
+yapese,Yapese,austronesian,The language of the Yapese.
+ye_kwana,Ye'kwana,amazonian,The language of the Ye'kwana.
+yem,Yem,omotic,The language of the Yem.
+yendang,Yendang,adamawa_ubangi,The language of the Yendang.
+yerava,Yerava,dravidian,The language of the Yerava.
+yerukula,Yerukula,dravidian,The language of the Yerukula.
+yeyi,Yeyi,bantu,The language of the Yeyi.
+yi,Yi,tibeto_burman,The language of the Yi.
+yiddish,Yiddish,germanic,The language of the Yiddish.
+yine,Yine,amazonian,The language of the Yine.
+yoa_lokpa,Yoa-Lokpa,gur,The language of the Yoa-Lokpa.
+yoeme,Yoeme,native_north_american,The language of the Yoeme.
+yoreme,Yoreme,mesoamerican,The language of the Yoreme.
+yugur,Yugur,turkic,The language of the Yugur.
+yukaghir,Yukaghir,siberian,The language of the Yukaghir.
+yukpa,Yukpa,isthmo_colombian,The language of the Yukpa.
+yukuna,Yukuna,amazonian,The language of the Yukuna.
+yuman,Yuman,native_north_american,The language of the Yuman.
+yungur,Yungur,adamawa_ubangi,The language of the Yungur.
+yuracare,Yuracaré,amazonian,The language of the Yuracaré.
+zaar,Zaar,chadic,The language of the Zaar.
+zaghawa,Zaghawa,saharan,The language of the Zaghawa.
+zande,Zande,adamawa_ubangi,The language of the Zande.
+zapotec,Zapotec,mesoamerican,The language of the Zapotec.
+zaramo,Zaramo,bantu,The language of the Zaramo.
+zarma,Zarma,songhay,The language of the Zarma.
+zazaki,Zazaki,iranian,The language of the Zazaki.
+zenu,Zenú,isthmo_colombian,The language of the Zenú.
+zeyse,Zeyse,omotic,The language of the Zeyse.
+zhuang,Zhuang,tai_kadai,The language of the Zhuang.
+zigua,Zigua,bantu,The language of the Zigua.
+zilmamu,Zilmamu,nilo_saharan,The language of the Zilmamu.
+zime,Zimé,chadic,The language of the Zimé.
+zinza,Zinza,bantu,The language of the Zinza.
+zoque,Zoque,mesoamerican,The language of the Zoque.
+zou,Zou,tibeto_burman,The language of the Zou.
+zulu,Zulu,bantu,The language of the Zulu.

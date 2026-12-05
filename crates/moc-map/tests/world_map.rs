@@ -2575,3 +2575,63 @@ fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
         }
     }
 }
+
+#[test]
+fn the_worlds_peoples_speak_their_own_languages_not_a_stand_in() {
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let cultures = moc_core::Cultures::load(&assets).expect("catalogue");
+
+    // No group stand-in ("Chadic languages") is left: every people has a language of its own,
+    // or the one the country speaks.
+    assert!(
+        cultures
+            .languages()
+            .iter()
+            .all(|language| !language.key.starts_with("lang_")),
+        "a group stand-in language survived"
+    );
+
+    // (people, primary language, a secondary one it should also have, if any)
+    let expected: &[(&str, &str, Option<&str>)] = &[
+        ("yoruba", "yoruba", None),
+        ("baganda", "luganda", None),
+        ("mossi", "moore", None),
+        ("viet", "vietnamese", None),
+        ("han", "chinese", None),
+        ("jamaican", "english", Some("jamaican_patois")),
+        ("scottish", "english", Some("scottish_gaelic")),
+        ("swiss_german", "swiss_german", Some("german")),
+        ("haitian", "haitian_creole", Some("french")),
+        ("afrikaner", "afrikaans", Some("english")),
+        ("sakha", "sakha", Some("russian")),
+        ("quechua_and_kichwa", "quechua", Some("spanish")),
+        ("afro_brazilian", "portuguese", None),
+        ("muisca", "spanish", None),
+    ];
+    for (people, primary, secondary) in expected {
+        let culture = cultures
+            .culture_by_key(people)
+            .unwrap_or_else(|| panic!("`{people}` is not defined"));
+        let speaks = |key: &str, among: &[moc_core::LanguageId]| {
+            cultures
+                .language_by_key(key)
+                .is_some_and(|language| among.contains(&language.id))
+        };
+        assert!(
+            speaks(primary, &culture.primary),
+            "`{people}` should speak `{primary}`"
+        );
+        if let Some(secondary) = secondary {
+            assert!(
+                speaks(secondary, &culture.secondary),
+                "`{people}` should also speak `{secondary}`"
+            );
+        }
+    }
+
+    // A minority in Russia or China is not monolingual in a language of its own.
+    for key in ["tuvan", "buryat", "evenk"] {
+        let culture = cultures.culture_by_key(key).expect(key);
+        assert!(!culture.secondary.is_empty(), "`{key}` also speaks Russian");
+    }
+}
