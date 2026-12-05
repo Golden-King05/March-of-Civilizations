@@ -550,3 +550,33 @@ as good as `population.csv`, which is stale in places (Bengo, Uíge and Zaire in
 Language rules mix French or Portuguese into the home speech of the capital peoples (Luanda
 speaks Portuguese first; Douala, Kinshasa and Libreville a good deal of French), and leave the rest
 with their own languages.
+
+=== SOUTHERN AFRICA ===
+
+`placement_southern_africa_2016.txt` places the peoples of South Africa, Namibia, Botswana, Lesotho,
+Eswatini, Zimbabwe, Zambia, Malawi, Mozambique, Madagascar and the Comoros: the Southern Africa of
+the SADC rather than of the United Nations, which counts the last six as eastern. West Africa and
+East Africa remain to be written: Nigeria and the Sahel and coast, and Ethiopia, Kenya, Tanzania,
+Uganda, the Horn and South Sudan.
+
+Four peoples were written for it: the Coloured people (Cape Coloured), the Cape Malay, the
+Rehoboth Basters and the German Namibians. Seventy-three placeholder peoples were given real
+descriptions: the Zulu, Xhosa, Sotho, Tswana, Pedi, Tsonga, Swazi, Venda and Ndebele; the Afrikaners
+and Indian South Africans; the Nama, Damara and San; the Shona, Kalanga, Nambya and Zimbabwean Ndebele;
+the peoples of Zambia (Lozi, Tonga, Chewa, Lunda, Kaonde and the Bemba kinfolk) and Malawi (Chewa,
+Lomwe, Yao, Tumbuka, Ngoni); the Makhuwa, Makonde, Sena, Nyungwe, Chopi and Ronga of Mozambique; and
+the Malagasy peoples (Merina, Betsileo, Betsimisaraka, Sakalava, Antandroy and eleven others). The
+largest peoples were recoloured, as the catalogue gave the Nguni and Sotho-Tswana peoples nearly one
+colour.
+
+South Africa is written by province with its great cities, Johannesburg, Durban, Cape Town and Port
+Elizabeth, as mixes; the Zulu, Xhosa, Sotho and Tswana are zones with strongholds, so a province
+is a mix and not a block. The Tswana, Sotho, Tsonga, Tonga, Lozi, Kalanga, Venda and San are
+homeland zones, which ignore borders. Namibia is written by region (the Ovambo north, Herero east,
+Nama south, the Germans of Windhoek and Swakopmund and the Basters of Rehoboth); Madagascar by
+its twenty-two regions, with each of the island's peoples in its own homeland. Head counts are only
+as good as `population.csv`, which is stale in places (Mozambique's interior and Malawi's lakeshore).
+
+Language rules: the Zulu, Xhosa and Pedi speak English beside their own language in the cities, the
+Coloured and Cape Malay speak Afrikaans and English, Mozambique's peoples Portuguese, and Zimbabwe's
+Shona English.

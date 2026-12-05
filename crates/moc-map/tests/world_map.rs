@@ -2566,7 +2566,7 @@ fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
                 .collect::<Vec<_>>()
         })
         .collect();
-    for key in ["yoruba", "viet", "han", "zulu", "kikuyu", "tibetan"] {
+    for key in ["yoruba", "viet", "han", "kikuyu", "tibetan"] {
         if cultures.culture_by_key(key).is_some() {
             assert!(
                 !placed.contains(key),
@@ -3816,6 +3816,139 @@ fn central_africa_speaks_what_it_should() {
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
     let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
     for id in provinces_of_countries(&hierarchy, CENTRAL_AFRICA) {
+        let mix = languages.of(id, 2016, &cultures, &catalogue);
+        let unknown: f32 = mix
+            .iter()
+            .filter(|share| share.culture == "other")
+            .map(|share| share.share)
+            .sum();
+        assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
+    }
+}
+
+const SOUTHERN_AFRICA: &[&str] = &[
+    "ZAF", "NAM", "BWA", "LSO", "SWZ", "ZWE", "ZMB", "MWI", "MOZ", "MDG", "COM",
+];
+
+#[test]
+fn every_southern_african_province_has_2016_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces = provinces_of_countries(&hierarchy, SOUTHERN_AFRICA);
+    assert!(provinces.len() > 750, "{} provinces", provinces.len());
+    for id in provinces {
+        let shares = table.of(id, 2016);
+        assert!(
+            shares.iter().all(|share| share.culture != "other"),
+            "{} is still the placeholder in 2016",
+            hierarchy.province(id).unwrap().name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.01, "shares sum to {total}");
+    }
+}
+
+#[test]
+fn southern_africa_reads_as_its_own_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("zaf_kwazulu_natal", "zulu", 0.6),
+        ("zaf_eastern_cape", "xhosa", 0.55),
+        ("zaf_western_cape", "coloured", 0.35),
+        ("zaf_free_state", "sotho", 0.5),
+        ("zaf_limpopo", "pedi", 0.4),
+        ("zaf_north_west", "tswana", 0.5),
+        ("nam_oshana", "ovambo", 0.65),
+        ("nam_omaheke", "herero", 0.25),
+        ("nam_karas", "nama", 0.25),
+        ("bwa_central", "tswana", 0.5),
+        ("bwa_north_east", "kalanga", 0.4),
+        ("lso_maseru", "sotho", 0.9),
+        ("swz_manzini", "swazi", 0.9),
+        ("zwe_matabeleland_north", "ndebele_zimbabwe", 0.4),
+        ("zwe_manicaland", "shona", 0.7),
+        ("zmb_western", "lozi", 0.4),
+        ("zmb_southern", "tonga_zambia_and_zimbabwe", 0.5),
+        ("zmb_northern", "bemba", 0.4),
+        ("mwi_blantyre", "lomwe", 0.3),
+        ("mwi_lilongwe", "chewa_and_nyanja", 0.65),
+        ("moz_nampula", "makhuwa", 0.5),
+        ("moz_gaza", "tsonga", 0.6),
+        ("moz_cabo_delgado", "makonde", 0.3),
+        ("mdg_analamanga", "merina", 0.7),
+        ("mdg_androy", "antandroy", 0.65),
+        ("mdg_sofia", "tsimihety", 0.4),
+        ("mdg_atsinanana", "betsimisaraka", 0.6),
+        ("com_andjazidja", "comorian", 0.9),
+    ] {
+        let found = mean(state, culture);
+        assert!(found > at_least, "{culture} in {state}: {found}");
+    }
+    // The Tswana, Sotho and Tonga are one people on both sides of a border; their national
+    // majorities do not blur across it.
+    assert!(mean("zaf_north_west", "tswana") > 0.5 && mean("bwa_central", "tswana") > 0.5);
+    assert!(mean("lso_maseru", "afrikaner") < 0.01);
+}
+
+#[test]
+fn southern_african_cities_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Johannesburg", "zulu", 0.12),
+        ("Johannesburg", "afrikaner", 0.05),
+        ("Durban", "south_african_indian", 0.15),
+        ("Cape Town", "coloured", 0.35),
+        ("Cape Town", "cape_malay", 0.05),
+        ("Port Elizabeth", "xhosa", 0.4),
+        ("Harare", "shona", 0.7),
+        ("Lusaka", "chewa_and_nyanja", 0.3),
+        ("Lilongwe", "chewa_and_nyanja", 0.6),
+        ("Blantyre", "lomwe", 0.3),
+        ("Maputo", "ronga", 0.4),
+        ("Antananarivo", "merina", 0.7),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn southern_africa_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    assert_eq!(leader("Cape Town"), "afrikaans");
+    assert!(speaks("Cape Town", "english") > 0.1);
+    assert!(speaks("Cape Town", "xhosa") > 0.2);
+    assert_eq!(leader("Antananarivo"), "malagasy");
+    assert!(speaks("Durban", "english") > 0.2);
+    assert!(speaks("Maputo", "portuguese") > 0.1);
+    assert_eq!(leader("Harare"), "shona");
+    // No written province is left unknown on the language map.
+    let cultures = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let languages = moc_map::LanguageTable::load(&map_directory(), &hierarchy);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let catalogue = moc_core::Cultures::load(&assets).expect("catalogue");
+    for id in provinces_of_countries(&hierarchy, SOUTHERN_AFRICA) {
         let mix = languages.of(id, 2016, &cultures, &catalogue);
         let unknown: f32 = mix
             .iter()

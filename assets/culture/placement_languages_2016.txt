@@ -270,6 +270,24 @@ rule nyaneka_humbe @ else : nyaneka 70 portuguese 30
 rule myene @ else : myene 70 french 30
 rule fernandino @ else : english 60 spanish 40
 
+# ============================== SOUTHERN AFRICA ==============================
+# Most peoples speak their own languages at home, with English or Portuguese beside them in the cities, and the Coloured and Cape
+# Malay peoples speak Afrikaans and English.
+rule zulu @ else : zulu 94 english 6
+rule xhosa @ else : xhosa 94 english 6
+rule pedi @ else : northern_sotho 96 english 4
+rule tswana @ country ZAF : tswana 96 english 4
+rule coloured @ else : afrikaans 78 english 22
+rule cape_malay @ else : afrikaans 60 english 40
+rule german_namibian @ else : german 80 afrikaans 12 english 8
+rule nama @ else : nama 70 afrikaans 30
+rule shona @ country ZWE : shona 92 english 8
+rule shona @ country MOZ : shona 90 portuguese 10
+rule makhuwa @ else : makhuwa 92 portuguese 8
+rule ronga @ else : ronga 70 portuguese 30
+rule tsonga @ country MOZ : tsonga 90 portuguese 10
+rule chewa_and_nyanja @ country ZMB : chewa 82 english 18
+
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

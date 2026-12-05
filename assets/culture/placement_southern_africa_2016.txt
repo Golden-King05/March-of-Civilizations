@@ -1,0 +1,224 @@
+# 2016 PEOPLES OF SOUTHERN AFRICA, as rules, in the format of placement_central_africa_2016.txt:
+#
+#   default KEY: culture weight ...        a province of the state KEY (zaf_gauteng) or, failing that, of the country KEY (ZAF)
+#   place KEY/Name: culture weight ...     a named place, replacing the default: the mix as written
+#   zone: culture lon lat radius share label
+#                                          a homeland: the culture holds `share` of a small province at the centre,
+#                                          fading to nothing at about `radius` degrees
+#
+# South Africa, Namibia, Botswana, Lesotho, Eswatini, Zimbabwe, Zambia, Malawi, Mozambique, Madagascar and the Comoros: the
+# Southern Africa of the SADC rather than of the United Nations, which puts the last five in the east. Peoples are written by
+# state, and the ones who live across borders (the Tswana, Sotho, Swazi, Tsonga, Ndebele, Venda, Kalanga, Tonga, Lozi, the San)
+# are homeland zones.
+
+# ================================ SOUTH AFRICA ================================
+default ZAF: zulu 22 xhosa 16 pedi 9 tswana 8 sotho 7 tsonga 4 swazi 2.5 venda 2.4 ndebele_south_africa 2 coloured 8.8 afrikaner 5 english 2.5 south_african_indian 2.5 cape_malay 1 nama .3
+default zaf_gauteng: zulu 18 xhosa 8 pedi 12 tswana 12 sotho 8 tsonga 8 ndebele_south_africa 3 venda 2 swazi 2 afrikaner 8 english 4 coloured 3 south_african_indian 3
+place zaf_gauteng/Johannesburg: zulu 18 xhosa 8 pedi 12 tswana 12 sotho 8 tsonga 8 ndebele_south_africa 3 venda 2 swazi 2 afrikaner 8 english 4 coloured 3 south_african_indian 3 lebanese .3 portuguese .5
+default zaf_kwazulu_natal: zulu 76 south_african_indian 8 xhosa 3 english 4 afrikaner 1 coloured 1 swazi 1 pedi 1
+place zaf_kwazulu_natal/Durban: zulu 56 south_african_indian 24 english 8 coloured 3 xhosa 4 afrikaner 2 sotho 1
+default zaf_eastern_cape: xhosa 76 coloured 8 afrikaner 3 english 4 sotho 2 zulu 1
+place zaf_eastern_cape/Port Elizabeth: xhosa 50 coloured 18 english 12 afrikaner 8 south_african_indian 2 sotho 1
+default zaf_western_cape: coloured 48 xhosa 22 afrikaner 14 english 8 cape_malay 5 zulu 1
+place zaf_western_cape/Cape Town: coloured 42 xhosa 28 afrikaner 8 english 9 cape_malay 8 zulu 1 south_african_indian 1
+default zaf_northern_cape: coloured 42 tswana 22 afrikaner 14 xhosa 8 english 2 san .5 nama 1.5
+default zaf_free_state: sotho 66 xhosa 8 tswana 6 afrikaner 9 coloured 3 zulu 2 english 1
+default zaf_north_west: tswana 66 afrikaner 8 xhosa 6 sotho 4 tsonga 4 zulu 2 coloured 2 english 1 pedi 2
+default zaf_limpopo: pedi 52 tsonga 24 venda 18 afrikaner 2 tswana 2 ndebele_south_africa 1
+default zaf_mpumalanga: swazi 28 zulu 22 tsonga 12 ndebele_south_africa 12 pedi 10 afrikaner 6 sotho 3 english 1
+zone: zulu 31.0 -28.5 1.5 .55 Zululand
+zone: xhosa 27.5 -32.0 2.0 .55 The Xhosa country of the Eastern Cape
+zone: venda 30.4 -23.0 0.6 .50 Venda
+zone: tsonga 31.5 -23.5 1.0 .40 The Tsonga of the Lowveld
+zone: pedi 29.5 -24.5 1.3 .45 The Pedi
+zone: tswana 25.0 -26.0 2.0 .45 The Tswana country
+zone: sotho 27.5 -29.0 1.5 .45 The Sotho of the Free State
+zone: swazi 31.2 -26.3 0.7 .50 The Swazi
+zone: ndebele_south_africa 29.0 -25.5 0.7 .35 The Ndebele of Mpumalanga
+zone: coloured 19.5 -30.0 3.0 .35 The Coloured country of the Cape
+zone: nama 17.5 -29.0 1.0 .20 The Nama of Namaqualand
+zone: cape_malay 18.4 -33.9 0.3 .25 The Cape Malay of the Bo-Kaap
+zone: afrikaner 22.0 -26.5 2.5 .06 The Afrikaner farm country
+
+# ================================ NAMIBIA ================================
+default NAM: ovambo 48 kavango 9 herero 7 damara 8 nama 5 san 3 baster 2 afrikaner 4 german_namibian 1.5 coloured 8
+place nam_khomas/Windhoek: ovambo 30 damara 14 herero 10 nama 8 coloured 12 afrikaner 6 german_namibian 4 baster 3 san 1 kavango 4
+default nam_khomas: ovambo 30 damara 14 herero 10 nama 8 coloured 12 afrikaner 6 german_namibian 4 baster 3 san 1 kavango 4
+default nam_ohangwena: ovambo 94 san 1 kavango 2
+default nam_omusati: ovambo 96
+default nam_oshana: ovambo 96
+default nam_oshikoto: ovambo 90 san 3 herero 2
+default nam_kavango: kavango 86 san 3 ovambo 6 herero 2
+default nam_caprivi: lozi 24 mafwe 30 subiya 18 yeyi 4 ovambo 4 kavango 6 san 2
+default nam_kunene: herero 40 ovambo 20 damara 16 san 2 nama 2 afrikaner 2
+default nam_erongo: damara 22 ovambo 24 herero 8 coloured 14 german_namibian 4 afrikaner 6 nama 6 baster 1
+default nam_hardap: nama 28 baster 14 coloured 16 afrikaner 12 damara 8 ovambo 6 herero 5 san 2
+default nam_karas: nama 36 coloured 24 afrikaner 14 damara 6 ovambo 4 german_namibian 2
+default nam_omaheke: herero 40 san 14 afrikaner 8 damara 6 nama 4 ovambo 8 coloured 8 german_namibian 3
+default nam_otjozondjupa: herero 30 ovambo 18 san 10 damara 12 afrikaner 8 kavango 4 german_namibian 4 coloured 6
+zone: herero 17.5 -21.5 2.0 .35 The Herero country
+zone: damara 15.5 -21.0 2.5 .30 Damaraland
+zone: nama 17.0 -26.0 2.0 .40 Great Namaqualand
+zone: ovambo 16.0 -18.0 1.2 .50 Ovamboland
+zone: san 21.0 -19.5 2.0 .10 The San of the Kalahari
+zone: baster 17.1 -23.5 0.4 .30 Rehoboth
+zone: german_namibian 17.1 -22.6 0.5 .08 The Germans of Windhoek and Swakopmund
+zone: kavango 19.5 -17.8 0.8 .50 The Kavango river
+# ================================ BOTSWANA, LESOTHO AND ESWATINI ================================
+default BWA: tswana 79 kalanga 11 kgalagadi 3 san 3 herero 1 yeyi 1 subiya .5 birwa .5
+default bwa_central: tswana 66 kalanga 22 tswapong 4 san 2
+default bwa_north_east: kalanga 62 tswana 28 english 1
+default bwa_north_west: tswana 30 san 10 herero 12 kavango 8 yeyi 12 subiya 6 kalanga 3
+default bwa_ghanzi: san 28 tswana 24 kgalagadi 10 herero 12 kalanga 2
+default bwa_kgalagadi: kgalagadi 42 tswana 30 san 20
+default bwa_kgatleng: tswana 94 kalanga 2
+default bwa_kweneng: tswana 90 kalanga 4 kgalagadi 2
+default bwa_south_east: tswana 82 kalanga 8 english 1 south_african_indian 1
+default bwa_southern: tswana 92 birwa 3 kgalagadi 2
+zone: kalanga 27.5 -20.5 1.0 .45 The Kalanga of Francistown
+zone: san 21.0 -22.0 3.0 .08 The San of the Central Kalahari
+zone: herero 22.0 -19.0 1.0 .18 The Herero of Ngamiland
+zone: yeyi 23.0 -19.8 0.8 .18 The Yeyi of the Okavango
+zone: tswapong 27.0 -22.0 0.5 .30 The Tswapong hills
+default LSO: sotho 99 english .3
+default SWZ: swazi 95 zulu 2 afrikaner .5 portuguese .3
+# ================================ ZIMBABWE ================================
+default ZWE: shona 70 ndebele_zimbabwe 14 kalanga 4 tonga_zambia_and_zimbabwe 2 venda 1 tsonga 1 ndau 2 chewa_and_nyanja 3 english 1
+place zwe_harare/Harare: shona 82 ndebele_zimbabwe 6 chewa_and_nyanja 4 english 2 afrikaner .2
+default zwe_harare: shona 82 ndebele_zimbabwe 6 chewa_and_nyanja 4 english 2
+default zwe_mashonaland_central: shona 92 chewa_and_nyanja 4
+default zwe_mashonaland_east: shona 92 chewa_and_nyanja 3
+default zwe_mashonaland_west: shona 78 chewa_and_nyanja 8 tonga_zambia_and_zimbabwe 4 ndebele_zimbabwe 4
+default zwe_manicaland: shona 86 ndau 10
+default zwe_masvingo: shona 90 venda 3 tsonga 2
+default zwe_midlands: shona 66 ndebele_zimbabwe 24
+default zwe_matabeleland_north: ndebele_zimbabwe 54 kalanga 12 tonga_zambia_and_zimbabwe 12 nambya 8 shona 6 san 1
+default zwe_matabeleland_south: ndebele_zimbabwe 56 kalanga 10 venda 10 shona 8 tsonga 3
+zone: ndebele_zimbabwe 28.8 -20.0 1.2 .50 Matabeleland
+zone: kalanga 27.5 -19.5 1.0 .30 The Kalanga of the south-west
+zone: nambya 26.5 -18.8 0.4 .35 The Nambya of Hwange
+zone: tonga_zambia_and_zimbabwe 28.0 -17.0 1.0 .30 The Tonga of Binga and the Zambezi valley
+zone: venda 30.0 -22.0 0.6 .20 The Venda of the Limpopo
+zone: ndau 33.0 -20.5 1.0 .35 The Ndau of Chipinge
+zone: shona 31.0 -18.5 2.0 .55 The Shona plateau
+# ================================ ZAMBIA ================================
+default ZMB: bemba 21 tonga_zambia_and_zimbabwe 13 chewa_and_nyanja 15 lozi 6 tumbuka 3 ngoni 4 lunda 3 mambwe_lungu 3 bisa 2 namwanga 2 lala 3 aushi 2 soli 2 ila 2 toka_leya 1.5 nkoya 2 kaonde 3 luvale 3 lenje 2 lamba_zambia 2
+place zmb_lusaka/Lusaka: chewa_and_nyanja 38 bemba 25 tonga_zambia_and_zimbabwe 12 lenje 6 ngoni 4 lozi 4 tumbuka 3 english 1 south_african_indian 1
+default zmb_lusaka: chewa_and_nyanja 38 bemba 25 tonga_zambia_and_zimbabwe 12 lenje 6 ngoni 4 lozi 4 tumbuka 3 english 1 south_african_indian 1
+default zmb_copperbelt: bemba 56 lamba_zambia 8 lala 6 chewa_and_nyanja 8 lunda 4 tonga_zambia_and_zimbabwe 4 ngoni 3 kaonde 4 aushi 3
+default zmb_central: lala 14 lenje 10 chewa_and_nyanja 18 tonga_zambia_and_zimbabwe 14 bemba 14 soli 8 kaonde 4 ila 3
+default zmb_eastern: chewa_and_nyanja 66 ngoni 14 tumbuka 6 bisa 3
+default zmb_luapula: bemba 40 aushi 14 lunda 14 chishinga 12 bisa 4
+default zmb_muchinga: bemba 28 bisa 18 namwanga 10 mambwe_lungu 6 ngoni 8 tumbuka 8 chewa_and_nyanja 6
+default zmb_northern: bemba 56 mambwe_lungu 16 namwanga 12 bisa 4 tumbuka 2 lunda 2
+default zmb_north_western: kaonde 22 lunda 20 luvale 16 mbunda 8 luchazi 8 chokwe 6 bemba 6
+default zmb_southern: tonga_zambia_and_zimbabwe 66 toka_leya 8 ila 4 lozi 6 bemba 4 chewa_and_nyanja 4
+default zmb_western: lozi 56 nkoya 8 mbunda 12 luvale 6 luchazi 4 lunda 2 chokwe 4
+zone: lozi 23.5 -15.5 1.5 .45 Barotseland
+zone: tonga_zambia_and_zimbabwe 27.0 -16.5 1.5 .45 The Tonga plateau
+zone: bemba 30.5 -11.0 2.0 .40 The Bemba country
+zone: chewa_and_nyanja 32.5 -13.5 1.5 .40 The Chewa of the Eastern Province
+zone: lunda 24.0 -12.0 1.0 .30 The Lunda of the Luapula and the north-west
+zone: kaonde 25.5 -12.5 0.8 .30 The Kaonde
+zone: ila 26.5 -15.5 0.6 .25 The Ila of the Kafue flats
+# ================================ MALAWI ================================
+default MWI: chewa_and_nyanja 32 lomwe 18 yao_east_africa 13 tumbuka 9 sena 4 ngoni 11 tonga_malawi 2 nyakyusa_ngonde 1 lambya 1
+default mwi_chitipa: lambya 20 nyakyusa_ngonde 16 tumbuka 30 namwanga 12 ngoni 4
+default mwi_chitipa_2: lambya 20 nyakyusa_ngonde 16 tumbuka 30 namwanga 12 ngoni 4
+default mwi_rumphi: tumbuka 70 tonga_malawi 8 ngoni 8
+default mwi_mzimba: ngoni 36 tumbuka 50 chewa_and_nyanja 4
+default mwi_nkhata_bay: tonga_malawi 40 tumbuka 30 chewa_and_nyanja 8
+default mwi_kasungu: chewa_and_nyanja 82 ngoni 10 tumbuka 4
+default mwi_nkhotakota: chewa_and_nyanja 40 yao_east_africa 30 tumbuka 10 ngoni 4
+default mwi_ntchisi: chewa_and_nyanja 84 ngoni 10
+default mwi_dowa: chewa_and_nyanja 70 ngoni 22
+default mwi_salima: chewa_and_nyanja 50 yao_east_africa 30 tonga_malawi 4 lomwe 4
+default mwi_lilongwe: chewa_and_nyanja 80 ngoni 8 tumbuka 3 yao_east_africa 3
+place mwi_lilongwe/Lilongwe: chewa_and_nyanja 76 ngoni 9 tumbuka 5 yao_east_africa 4 lomwe 3 south_african_indian .3
+default mwi_dedza: chewa_and_nyanja 60 ngoni 28
+default mwi_ntcheu: chewa_and_nyanja 60 ngoni 28
+default mwi_mchinji: chewa_and_nyanja 76 ngoni 14 tumbuka 2
+default mwi_blantyre: lomwe 40 chewa_and_nyanja 24 yao_east_africa 16 sena 4 ngoni 6
+place mwi_blantyre/Blantyre: lomwe 38 chewa_and_nyanja 22 yao_east_africa 16 tumbuka 5 ngoni 6 sena 4 south_african_indian .5
+default mwi_thyolo: lomwe 70 yao_east_africa 12 chewa_and_nyanja 8
+default mwi_mulanje: lomwe 70 yao_east_africa 12 chewa_and_nyanja 8
+default mwi_phalombe: lomwe 70 yao_east_africa 12 chewa_and_nyanja 8
+default mwi_chikwawa: sena 36 chewa_and_nyanja 40 lomwe 14
+default mwi_nsanje: sena 36 chewa_and_nyanja 40 lomwe 14
+default mwi_machinga: yao_east_africa 52 lomwe 14 chewa_and_nyanja 20
+default mwi_mangochi: yao_east_africa 52 lomwe 14 chewa_and_nyanja 20
+default mwi_zomba: yao_east_africa 40 lomwe 24 chewa_and_nyanja 20
+default mwi_balaka: yao_east_africa 36 chewa_and_nyanja 36 ngoni 8 lomwe 8
+default mwi_neno: chewa_and_nyanja 50 ngoni 20 lomwe 10 yao_east_africa 8
+zone: chewa_and_nyanja 33.7 -13.5 1.2 .40 The Chewa of the central plateau
+zone: lomwe 35.5 -16.0 1.0 .35 The Lomwe of the Shire highlands
+zone: yao_east_africa 35.2 -14.5 1.0 .35 The Yao of the Lake Malawi shore
+zone: tumbuka 33.6 -11.5 1.0 .40 The Tumbuka of the north
+zone: ngoni 33.6 -12.0 1.0 .20 The Ngoni of Mzimba
+zone: sena 35.0 -16.5 0.6 .20 The Sena of the lower Shire
+# ================================ MOZAMBIQUE ================================
+default MOZ: makhuwa 26 tsonga 11 lomwe 7 sena 7 ndau 4 chuwabo 4 nyungwe 4 makonde 5 yao_east_africa 3 ronga 3 tswa 2 chopi 2 tonga_inhambane 2 mwani 2 ngoni 2 portuguese 1 shona 4
+default moz_cabo_delgado: makonde 38 makhuwa 30 mwani 12 yao_east_africa 8 swahili 4 portuguese .5
+default moz_nampula: makhuwa 66 mwani 6 lomwe 8 swahili 4 makonde 2 portuguese .5
+default moz_niassa: yao_east_africa 40 makhuwa 14 ngoni 10 chewa_and_nyanja 12 lomwe 8
+default moz_zambezia: lomwe 28 chuwabo 18 makhuwa 22 sena 8 nyungwe 4
+default moz_tete: nyungwe 34 sena 12 chewa_and_nyanja 18 ngoni 8 shona 6 tumbuka 4
+default moz_manica: shona 56 ndau 14 sena 8 tonga_inhambane 2
+default moz_sofala: sena 28 ndau 36 shona 6 chuwabo 4 portuguese 1
+default moz_inhambane: tonga_inhambane 44 chopi 22 tsonga 12 ronga 4
+default moz_gaza: tsonga 78 chopi 8 tswa 8 ronga 2
+default moz_maputo: ronga 46 tsonga 30 portuguese 2 south_african_indian 1 chopi 4 swazi 2
+place moz_maputo/Maputo: ronga 52 tsonga 24 portuguese 3 south_african_indian 1.5 chopi 4 lebanese .3
+zone: makhuwa 38.5 -14.5 2.0 .55 The Makhuwa country
+zone: makonde 39.5 -11.5 0.8 .45 The Makonde plateau
+zone: lomwe 37.0 -16.0 1.0 .35 The Lomwe of Zambezia
+zone: sena 34.5 -17.5 1.0 .30 The Sena of the lower Zambezi
+zone: nyungwe 33.5 -15.5 1.0 .35 The Nyungwe of Tete
+zone: tsonga 33.0 -24.0 1.5 .55 The Tsonga of the Limpopo
+zone: chopi 34.0 -24.5 0.5 .35 The Chopi of Inhambane
+zone: ndau 33.5 -19.5 0.8 .35 The Ndau of Sofala
+zone: yao_east_africa 36.0 -12.5 1.0 .30 The Yao of Niassa
+zone: mwani 40.4 -12.3 0.4 .25 The Mwani of the Cabo Delgado coast
+# ================================ MADAGASCAR AND THE COMOROS ================================
+default MDG: merina 24 betsileo 12 betsimisaraka 15 tsimihety 7 sakalava 6 antandroy 5 antaisaka 5 bara 3 tanala 2 antaimoro 3 sihanaka 2 antankarana 2 antanosy 2 masikoro 2 vezo 2 mahafaly 2
+default mdg_analamanga: merina 90 betsileo 4 comorian 1
+default mdg_vakinankaratra: merina 70 betsileo 15 sakalava 1
+default mdg_itasy: merina 85 betsileo 5
+default mdg_bongolava: merina 30 sakalava 30 betsileo 15 tsimihety 10
+default mdg_amoron_i_mania: betsileo 82 merina 10
+default mdg_haute_matsiatra: betsileo 70 bara 8 tanala 6 merina 8 antaimoro 4
+default mdg_vatovavy_fitovinany: antaimoro 38 tanala 18 betsileo 12 antambahoaka 8 betsimisaraka 8 antaisaka 4
+default mdg_atsimo_atsinanana: antaisaka 40 antaifasy 20 antanosy 10 antaimoro 10 tanala 8
+default mdg_ihorombe: bara 60 betsileo 14 antandroy 8 merina 4
+default mdg_atsimo_andrefana: antandroy 12 masikoro 24 vezo 16 mahafaly 14 bara 10 sakalava 6 merina 4
+default mdg_androy: antandroy 94 mahafaly 2
+default mdg_anosy: antanosy 38 antandroy 22 mahafaly 8 bara 8 antaisaka 8
+default mdg_menabe: sakalava 52 vezo 10 bara 8 masikoro 10 merina 6 betsileo 6
+default mdg_melaky: sakalava 60 tsimihety 8 merina 8
+default mdg_boeny: sakalava 36 merina 14 tsimihety 10 comorian 4
+default mdg_betsiboka: sakalava 24 merina 22 tsimihety 20 betsileo 14
+default mdg_sofia: tsimihety 56 sakalava 12 betsimisaraka 8 merina 6
+default mdg_diana: antankarana 28 sakalava 22 merina 10 tsimihety 14 makoa 4 comorian 4
+default mdg_sava: betsimisaraka 40 tsimihety 20 antankarana 10 merina 4
+default mdg_analanjirofo: betsimisaraka 78 tsimihety 6 merina 6
+default mdg_atsinanana: betsimisaraka 72 merina 12 antaimoro 4 sihanaka 3
+default mdg_alaotra_mangoro: sihanaka 36 betsimisaraka 24 merina 14 bezanozano 10 tsimihety 8
+zone: merina 47.5 -19.0 1.0 .55 Imerina
+zone: betsileo 47.0 -21.5 0.8 .50 The Betsileo country
+zone: antaimoro 47.8 -21.2 0.6 .35 The Antaimoro of Manakara
+zone: tanala 47.5 -22.5 0.5 .30 The Tanala forest
+zone: bara 46.0 -22.5 1.0 .35 The Bara of the south-west plateau
+zone: antandroy 45.5 -24.8 1.0 .55 The Antandroy of the spiny desert
+zone: mahafaly 44.0 -24.5 0.8 .35 The Mahafaly
+zone: vezo 43.5 -22.5 1.0 .25 The Vezo of the south-west coast
+zone: masikoro 44.5 -22.5 1.0 .28 The Masikoro
+zone: sakalava 44.5 -19.0 2.0 .38 The Sakalava of the west
+zone: antanosy 46.8 -24.5 0.6 .35 The Antanosy of Fort-Dauphin
+zone: antankarana 49.0 -12.8 0.6 .35 The Antankarana of the north
+zone: tsimihety 49.0 -15.5 1.0 .38 The Tsimihety
+zone: betsimisaraka 49.0 -17.5 1.5 .45 The Betsimisaraka of the east coast
+zone: sihanaka 48.3 -17.8 0.5 .30 The Sihanaka of Lake Alaotra
+zone: antaisaka 47.5 -23.5 0.6 .32 The Antaisaka
+zone: antaifasy 47.3 -24.0 0.4 .28 The Antaifasy
+zone: antambahoaka 48.1 -22.3 0.2 .28 The Antambahoaka of Mananjary
+default COM: comorian 96 shirazi 1 merina .5 french .5
