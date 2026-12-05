@@ -285,6 +285,22 @@ The shape of it:
     A narrow reserve inside a metro of millions falls under the 0.4% cutoff and
     does not appear, as it would not.
 
+Borders are soft. After the rules are applied each Canadian province takes about half
+of its rural character from its neighbours within a degree or two, across provincial
+lines and across the border with the United States (a named town keeps most of its own
+mix), and then the floors for reserves and named places are put back. On top of that
+`placement_canada_2016.txt` ends with the transitions that are real rather than
+averaged: English Quebec up the Ottawa valley and in the Eastern Townships, French
+Ontario's edge, Kenora and Lake of the Woods as Winnipeg's cottage country, the
+Crowsnest Pass and the Peace River block as Alberta on the far side of the Rockies,
+the Restigouche. The northern halves of the Prairie provinces are written as Cree and
+Dene country, since that is who lives there. The Canadian peoples are also written a
+little way into the United States (`placement_us_additions_2016.txt`, the last
+block): the Prairie Canadian in the Hi-Line, the Canadian at the Sault, the Thousand
+Islands and Windsor-Detroit. The culture map only draws a second colour where the
+runner-up is a near tie, so a border can hold a fifth of the other people and still
+read as one colour; the shares are in the data and in the province panel.
+
 Population comes from `population.csv` as it stands, which is generated and in
 places stale (Nunavut and Newfoundland are well over their real populations);
 the shares are right for the place, the head counts are only as good as that

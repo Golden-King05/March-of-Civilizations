@@ -161,7 +161,7 @@ zone: blackfeet -112.9 50.8 .4 .35 Siksika
 zone: blackfeet -113.3 49.5 .4 .40 Kainai, the Blood Reserve
 zone: blackfeet -113.9 49.55 .3 .35 Piikani
 zone: cree -113.7 52.8 .5 .35 Maskwacis
-zone: cree -114.5 56.5 2.5 .22 Northern Alberta Cree
+zone: cree -114.5 56.8 2.6 .30 Northern Alberta Cree
 zone: dene -111.2 58.7 1.2 .35 Fort Chipewyan and Fort McKay
 zone: dene -117.6 58.5 1.0 .32 The Dene Tha'
 zone: metis -112.5 54.7 1.2 .12 The Métis Settlements
@@ -179,7 +179,7 @@ place can_manitoba/Flin Flon: prairie_canadian 55 cree 15 metis 14 ukrainian_can
 place can_manitoba/Berens River: ojibwe 45 cree 25 metis 5
 zone: mennonite -96.7 49.5 .5 .30 Steinbach
 zone: mennonite -98.0 49.2 .5 .40 Winkler and Morden
-zone: cree -98.0 55.5 2.5 .45 Northern Manitoba Cree
+zone: cree -98.0 55.5 2.8 .60 Northern Manitoba Cree
 zone: dene -101.5 58.0 1.5 .40 Tadoule Lake and Lac Brochet
 zone: ojibwe -98.5 51.0 1.4 .16 The Interlake and Lake Manitoba
 zone: ojibwe -97.0 52.4 1.5 .32 The east shore of Lake Winnipeg
@@ -194,9 +194,9 @@ place can_saskatchewan/Meadow Lake: prairie_canadian 52 cree 20 metis 10 dene 6
 place can_saskatchewan/Yorkton: prairie_canadian 60 ukrainian_canadian 18 ojibwe 6 cree 5 metis 3
 place can_saskatchewan/Swift Current: prairie_canadian 78 mennonite 6 ukrainian_canadian 3
 place can_saskatchewan/Moose Jaw: prairie_canadian 80 metis 3 cree 3 ukrainian_canadian 3
-zone: cree -106.0 55.2 2.5 .28 Northern Saskatchewan
+zone: cree -105.5 56.3 3.0 .50 Northern Saskatchewan, La Ronge and the Churchill River
 zone: cree -107.5 53.3 1.6 .25 The Plains and Woodland Cree
-zone: dene -107.0 58.5 2.2 .35 The Athabasca Dene
+zone: dene -107.5 58.8 2.4 .60 The Athabasca Dene
 zone: metis -107.9 55.4 1.0 .40 Île-à-la-Crosse and Green Lake
 zone: metis -106.1 52.7 .5 .15 Batoche
 zone: ukrainian_canadian -103.0 52.5 2.2 .22 East-central Saskatchewan
@@ -253,3 +253,17 @@ zone: tlingit_haida -134.9 60.2 .6 .20 Carcross and Teslin
 place can_nunavut/Iqaluit: inuit 58 canadian 30 quebecois 5 filipino_canadian 3 black_canadian 2
 place can_nunavut/Rankin Inlet: inuit 82 canadian 13 quebecois 2
 place can_nunavut/Alert: canadian 100
+
+# ================================ WHERE ONE PEOPLE RUNS INTO ANOTHER ================================
+# Provincial borders are lines on a map, not lines in the country. The peoples spill over them
+# along rivers, valleys and railways, and these are the places where they spill hardest.
+zone: canadian -76.0 45.6 1.0 .30 Outaouais and Pontiac, English Quebec up the Ottawa Valley
+zone: canadian -71.8 45.2 .9 .30 The Eastern Townships
+zone: quebecois -74.6 45.3 .8 .30 The Ottawa Valley and Glengarry, French Ontario's edge
+zone: quebecois -66.9 47.9 .8 .18 Campbellton and the Restigouche
+zone: prairie_canadian -94.5 49.8 1.2 .35 Lake of the Woods, Kenora and Rainy River, the Winnipeg cottage country
+zone: prairie_canadian -116.2 50.5 1.2 .30 The Crowsnest Pass and the Elk Valley
+zone: prairie_canadian -120.5 55.8 1.6 .38 The Peace River block, Alberta's far side of the Rockies
+zone: prairie_canadian -105.0 54.0 .8 .05 The Saskatchewan border towns
+zone: cascadian -117.5 49.5 1.0 .20 The Kootenays and Boundary country, Washington's neighbours
+zone: canadian -109.9 52.9 .8 .15 Lloydminster and the border cities

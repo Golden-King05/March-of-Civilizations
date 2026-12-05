@@ -2231,13 +2231,26 @@ fn canada_reads_as_its_own_regions() {
     let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
 
     // Each region is the people it is known for.
-    assert!(mean("can_quebec", "quebecois") > 0.6, "Quebec is Québécois");
+    // Quebec is Québécois in the south, and in the north Cree, Inuit and Innu.
+    assert!(
+        mean("can_quebec", "quebecois") > 0.45,
+        "Quebec is Québécois"
+    );
     assert!(mean("can_nunavut", "inuit") > 0.8, "Nunavut is Inuit");
-    assert!(mean("can_newfoundland_and_labrador", "newfoundlander") > 0.7);
-    assert!(mean("can_british_columbia", "cascadian") > 0.6);
-    assert!(mean("can_ontario", "canadian") > 0.6);
-    for state in ["can_alberta", "can_saskatchewan", "can_manitoba"] {
-        assert!(mean(state, "prairie_canadian") > 0.5, "{state} is Prairie");
+    assert!(mean("can_newfoundland_and_labrador", "newfoundlander") > 0.6);
+    assert!(mean("can_british_columbia", "cascadian") > 0.55);
+    assert!(mean("can_ontario", "canadian") > 0.5);
+    // The northern halves of the Prairie provinces are Cree and Dene country, so the
+    // provincial averages sit lower than the farm belt to the south.
+    for (state, at_least) in [
+        ("can_alberta", 0.5),
+        ("can_saskatchewan", 0.35),
+        ("can_manitoba", 0.4),
+    ] {
+        assert!(
+            mean(state, "prairie_canadian") > at_least,
+            "{state} is Prairie"
+        );
     }
     assert!(
         mean("can_northwest_territories", "dene") > 0.35,
@@ -2285,10 +2298,10 @@ fn canadian_cities_hold_the_peoples_they_are_known_for() {
         ("Québec", "quebecois", 0.9),
         ("St. John's", "newfoundlander", 0.8),
         // Towns that are one people's.
-        ("Hearst", "franco_ontarian", 0.8),
+        ("Hearst", "franco_ontarian", 0.7),
         ("Edmundston", "acadian", 0.85),
         ("Sydney (Nova Scotia)", "cape_bretoner", 0.55),
-        ("Gimli", "icelandic_canadian", 0.2),
+        ("Gimli", "icelandic_canadian", 0.15),
         ("Norway House", "cree", 0.8),
         ("Iqaluit", "inuit", 0.5),
         ("Inuvik", "inuit", 0.25),
@@ -2433,4 +2446,48 @@ fn the_canadian_first_nations_that_cross_the_border_are_written_once() {
         assert!(in_state(american, culture), "{culture} in {american}");
         assert!(in_state(canadian, culture), "{culture} in {canadian}");
     }
+}
+
+#[test]
+fn a_provincial_border_in_canada_is_not_a_wall() {
+    // Peoples run over provincial and national borders along rivers, valleys and railways,
+    // so a place beside a border holds a good deal of the people on the other side.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        // Ontario and Quebec, along the Ottawa River.
+        ("Ottawa", "quebecois", 0.05),
+        ("Cornwall", "quebecois", 0.08),
+        ("Québec 201", "canadian", 0.12),
+        ("Sherbrooke", "canadian", 0.04),
+        // Quebec and the Maritimes, New Brunswick's two halves.
+        ("Moncton", "acadian", 0.3),
+        ("Saint John", "acadian", 0.1),
+        // Ontario and Manitoba, and the Rockies.
+        ("Kenora", "prairie_canadian", 0.2),
+        ("Fort St. John", "prairie_canadian", 0.25),
+        ("Fort St. John", "cascadian", 0.25),
+        ("Cranbrook", "prairie_canadian", 0.1),
+        // And across the border with the United States.
+        ("Winnipeg", "midwesterner", 0.03),
+        ("Regina", "midwesterner", 0.03),
+        ("Sherbrooke", "yankee", 0.03),
+    ] {
+        assert!(
+            share_in(name, culture) >= at_least,
+            "{name} should be at least {:.0}% {culture}, is {:.1}%",
+            at_least * 100.0,
+            share_in(name, culture) * 100.0
+        );
+    }
+    // And the walls that are real stay real: the Prairies and the coast do not become one.
+    assert!(share_in("Calgary", "cascadian") < 0.03);
+    assert!(share_in("Vancouver", "prairie_canadian") < 0.05);
 }
