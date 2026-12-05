@@ -2491,3 +2491,87 @@ fn a_provincial_border_in_canada_is_not_a_wall() {
     assert!(share_in("Calgary", "cascadian") < 0.03);
     assert!(share_in("Vancouver", "prairie_canadian") < 0.05);
 }
+
+#[test]
+fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let cultures = moc_core::Cultures::load(&assets).expect("catalogue");
+    assert!(
+        cultures.cultures().len() >= 1_800,
+        "the world's peoples are catalogued: {} cultures",
+        cultures.cultures().len()
+    );
+
+    // No bucket categories made it in as if they were peoples.
+    for culture in cultures.cultures() {
+        assert!(
+            !culture.name.starts_with("Other ") && !culture.name.contains("unspecified"),
+            "`{}` is a bucket, not a people",
+            culture.name
+        );
+    }
+
+    // A spread of well-known peoples, from every inhabited continent, is there.
+    let sample = [
+        "yoruba",
+        "igbo",
+        "hausa",
+        "zulu",
+        "amhara",
+        "kikuyu",
+        "viet",
+        "han",
+        "tibetan",
+        "javanese",
+        "pashtun",
+        "uyghur",
+        "kazakh",
+        "turkish",
+        "mapuche",
+        "aymara",
+        "guarani",
+        "maori_new_zealand",
+        "aboriginal_australian",
+        "sami",
+        "basque",
+        "welsh",
+        "scottish",
+        "catalan",
+        "ukrainian",
+    ];
+    let present = sample
+        .iter()
+        .filter(|key| cultures.culture_by_key(key).is_some())
+        .count();
+    assert!(present >= 22, "only {present} of the sample are defined");
+
+    // The people the first catalogue wrote for Vietnam, and the group that holds them.
+    assert!(cultures.culture_by_key("ruc").is_some());
+    assert!(
+        cultures.culture_by_key("chut").is_some(),
+        "the Chứt, whose Rục are already written"
+    );
+
+    // They exist to be placed: none is on a province yet except the ones written by hand.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let placed: std::collections::HashSet<String> = hierarchy
+        .provinces()
+        .iter()
+        .flat_map(|province| {
+            [1836, 2016]
+                .into_iter()
+                .flat_map(|year| table.of(province.id, year))
+                .map(|share| share.culture)
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    for key in ["yoruba", "viet", "han", "zulu", "kikuyu", "tibetan"] {
+        if cultures.culture_by_key(key).is_some() {
+            assert!(
+                !placed.contains(key),
+                "`{key}` is placed but was meant to be unwritten"
+            );
+        }
+    }
+}
