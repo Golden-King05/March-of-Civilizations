@@ -210,6 +210,56 @@ rule maroon @ country FRA : maroon_creole_languages 70 french 30
 rule haitian @ country FRA : haitian_creole 70 french 30
 rule hmong_and_miao @ country FRA : hmong 70 french 30
 
+# ============================== FRANCE, SPAIN AND PORTUGAL ==============================
+# French, Spanish and Portuguese are the languages of school and the state; the regional languages, Breton, Alsatian, Occitan, Corsican, Basque,
+# Catalan, Galician, are spoken at home by a minority in France and by a large part of the people in Spain, where they are official languages,
+# and Catalan, Basque and Galician are the languages of the regional governments and schools.
+rule breton @ else : breton 12 french 88
+rule alsatian @ else : alsatian 40 french 60
+rule corsican @ else : corsican 22 french 78
+rule occitan @ else : occitan 10 french 90
+rule provencal @ else : occitan 8 french 92
+rule gascon @ else : occitan 10 french 90
+rule picard @ else : picard 12 french 88
+rule norman @ else : french 100
+rule lorrainer @ else : french 100
+rule burgundian @ else : french 100
+rule savoyard @ else : french 100
+rule catalan @ country FRA : catalan 40 french 60
+rule catalan @ country ESP : catalan 62 spanish 38
+rule basque @ country FRA : basque 25 french 75
+rule basque @ country ESP : basque 55 spanish 45
+rule valencian @ else : catalan 38 spanish 62
+rule balearic @ else : catalan 55 spanish 45
+rule galician @ else : galician 62 spanish 38
+rule asturian @ else : spanish 85 asturian 15
+rule aragonese @ else : spanish 98 aragonese 2
+rule navarrese @ else : spanish 82 basque 18
+rule andalusian @ else : spanish 100
+rule leonese @ else : spanish 97 leonese 3
+rule cantabrian @ else : spanish 100
+rule extremaduran @ else : spanish 100
+rule murcian @ else : spanish 100
+rule manchegan @ else : spanish 100
+rule mirandese @ else : mirandese 50 portuguese 50
+rule reunionnais @ else : reunion_creole 70 french 30
+rule mahorais @ else : shimaore 60 kibushi 15 french 25
+rule comorian @ country FRA : comorian 40 french 60
+rule andorran @ else : catalan 50 spanish 30 french 15 portuguese 5
+rule alander @ else : swedish 98 finnish 2
+rule portuguese @ country FRA : portuguese 55 french 45
+rule moroccan_arab @ country ESP : arabic 60 spanish 40
+rule romanian @ country ESP : romanian 70 spanish 30
+rule tamil @ country FRA : tamil 30 french 40 reunion_creole 30
+rule han @ country FRA : chinese 60 french 40
+rule han @ country ESP : chinese 60 spanish 40
+rule minhoto @ else : portuguese 100
+rule transmontano @ else : portuguese 100
+rule beirao @ else : portuguese 100
+rule estremenho @ else : portuguese 100
+rule alentejano @ else : portuguese 100
+rule algarvian @ else : portuguese 100
+
 # ============================== NORTH AFRICA ==============================
 # Arabic is the language of the Arab majorities, with French in the Maghreb, and the Amazigh, Saharan and Sudanese peoples
 # keep their own beside it.

@@ -2750,7 +2750,7 @@ fn a_provinces_languages_come_from_its_people_not_just_its_culture() {
 
     // The default is still the culture's own home languages: the Rục province is placeholder,
     // and an unwritten province is entirely unknown.
-    let paris = province_named(&hierarchy, "Paris");
+    let paris = province_named(&hierarchy, "Berlin");
     let mix = language_mix(&hierarchy, paris.id);
     assert_eq!(
         mix[0].0, "other",
@@ -7671,4 +7671,310 @@ fn balkans_italy_romania_speaks_what_it_should() {
     assert!(speaks("Tetovo", "albanian") > 0.15);
     assert!(speaks("Chișinău", "russian") > 0.1);
     assert!(speaks("Tirana", "gheg") > 0.3);
+}
+
+// ---------------------------------------------------------------- France, Spain and Portugal
+
+const FRANCE_SPAIN_PORTUGAL: &[&str] = &["FRA", "ESP", "PRT", "AND", "ALD"];
+const FRANCE_SPAIN_PORTUGAL_NEW_PEOPLES: &[&str] = &[
+    "occitan",
+    "provencal",
+    "gascon",
+    "norman",
+    "picard",
+    "lorrainer",
+    "burgundian",
+    "reunionnais",
+    "mahorais",
+    "leonese",
+    "extremaduran",
+    "murcian",
+    "manchegan",
+    "cantabrian",
+    "minhoto",
+    "transmontano",
+    "beirao",
+    "estremenho",
+    "alentejano",
+    "algarvian",
+    "mirandese",
+    "alander",
+];
+const FRANCE_SPAIN_PORTUGAL_PEOPLES: &[&str] = &[
+    "alsatian",
+    "andalusian",
+    "andorran",
+    "aragonese",
+    "asturian",
+    "balearic",
+    "basque",
+    "breton",
+    "catalan",
+    "corsican",
+    "galician",
+    "navarrese",
+    "savoyard",
+    "valencian",
+];
+
+#[test]
+fn france_spain_portugal_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, FRANCE_SPAIN_PORTUGAL)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 228 provinces of metropolitan France, La Réunion and Mayotte, Spain, Portugal, Andorra and Åland.
+    assert!(provinces.len() > 220, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in FRANCE_SPAIN_PORTUGAL_NEW_PEOPLES
+            .iter()
+            .chain(FRANCE_SPAIN_PORTUGAL_PEOPLES)
+        {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in FRANCE_SPAIN_PORTUGAL_NEW_PEOPLES
+        .iter()
+        .chain(FRANCE_SPAIN_PORTUGAL_PEOPLES)
+    {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_france_spain_portugal_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("fra_finistere", "breton", 0.45),
+        ("fra_morbihan", "breton", 0.44),
+        ("fra_manche", "norman", 0.52),
+        ("fra_nord", "picard", 0.43),
+        ("fra_moselle", "lorrainer", 0.41),
+        ("fra_bas_rhin", "alsatian", 0.38),
+        ("fra_cote_d_or", "burgundian", 0.42),
+        ("fra_gironde", "gascon", 0.34),
+        ("fra_haute_garonne", "occitan", 0.39),
+        ("fra_cantal", "occitan", 0.42),
+        ("fra_var", "provencal", 0.36),
+        ("fra_savoie", "savoyard", 0.42),
+        ("fra_haute_corse", "corsican", 0.49),
+        ("fra_pyrenees_orientales", "catalan", 0.24),
+        ("fra_la_reunion", "reunionnais", 0.39),
+        ("fra_mayotte", "mahorais", 0.56),
+        ("fra_paris", "french", 0.50),
+        ("fra_indre_et_loire", "french", 0.62),
+        ("esp_la_coruna", "galician", 0.63),
+        ("esp_asturias", "asturian", 0.46),
+        ("esp_cantabria", "cantabrian", 0.42),
+        ("esp_bizkaia", "basque", 0.38),
+        ("esp_gipuzkoa", "basque", 0.47),
+        ("esp_navarra", "navarrese", 0.37),
+        ("esp_zaragoza", "aragonese", 0.52),
+        ("esp_barcelona", "catalan", 0.42),
+        ("esp_valencia", "valencian", 0.42),
+        ("esp_alicante", "valencian", 0.33),
+        ("esp_baleares", "balearic", 0.48),
+        ("esp_sevilla", "andalusian", 0.62),
+        ("esp_murcia", "murcian", 0.54),
+        ("esp_badajoz", "extremaduran", 0.48),
+        ("esp_leon", "leonese", 0.39),
+        ("esp_toledo", "manchegan", 0.52),
+        ("esp_madrid", "spanish", 0.55),
+        ("esp_burgos", "spanish", 0.43),
+        ("prt_braga", "minhoto", 0.66),
+        ("prt_porto", "minhoto", 0.58),
+        ("prt_braganca", "transmontano", 0.60),
+        ("prt_coimbra", "beirao", 0.62),
+        ("prt_lisboa", "estremenho", 0.49),
+        ("prt_beja", "alentejano", 0.37),
+        ("prt_faro", "algarvian", 0.51),
+        ("and_andorra_la_vella", "andorran", 0.42),
+        ("ald_mariehamn", "alander", 0.57),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Basques live in two states, the Catalans in France, Spain and Andorra, the Galicians beside the Portuguese, the Occitans of the Val d'Aran in
+    // Catalonia, the Alsatians beside the Germans, and the Portuguese and Moroccans of both countries are written into the cities.
+    for (state, culture) in [
+        ("fra_pyrenees_atlantiques", "basque"),
+        ("esp_navarra", "basque"),
+        ("esp_bizkaia", "basque"),
+        ("fra_pyrenees_orientales", "catalan"),
+        ("esp_barcelona", "catalan"),
+        ("and_andorra_la_vella", "catalan"),
+        ("esp_lerida", "occitan"),
+        ("fra_haute_garonne", "occitan"),
+        ("esp_la_coruna", "galician"),
+        ("prt_viana_do_castelo", "galician"),
+        ("fra_paris", "algerian_arab"),
+        ("fra_bouches_du_rhone", "algerian_arab"),
+        ("esp_madrid", "moroccan_arab"),
+        ("fra_paris", "moroccan_arab"),
+        ("esp_murcia", "moroccan_arab"),
+        ("fra_paris", "portuguese"),
+        ("fra_rhone", "portuguese"),
+        ("prt_lisboa", "badiu"),
+        ("esp_madrid", "romanian"),
+        ("esp_zaragoza", "romanian"),
+        ("prt_lisboa", "romanian"),
+        ("esp_madrid", "mestizo_ecuador"),
+        ("esp_madrid", "mestizo_colombia"),
+        ("fra_paris", "han"),
+        ("esp_madrid", "han"),
+        ("prt_lisboa", "han"),
+        ("fra_la_reunion", "tamil"),
+        ("fra_la_reunion", "comorian"),
+        ("fra_mayotte", "comorian"),
+        ("fra_bouches_du_rhone", "comorian"),
+        ("fra_paris", "ashkenazi_jewish"),
+        ("fra_pyrenees_orientales", "romani"),
+        ("esp_madrid", "romani"),
+        ("esp_malaga", "english"),
+        ("esp_alicante", "english"),
+        ("prt_faro", "english"),
+        ("esp_cadiz", "gibraltarian"),
+        ("fra_bas_rhin", "german"),
+        ("fra_moselle", "german"),
+        ("fra_bouches_du_rhone", "italian"),
+        ("fra_alpes_maritimes", "italian"),
+        ("fra_corse_du_sud", "italian"),
+        ("fra_haute_corse", "moroccan_arab"),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+        }
+    }
+    // France and Spain are their regions: the Bretons are not the Provençals, the Catalans not the Andalusians.
+    assert!(mean("fra_finistere", "breton") > mean("fra_var", "breton"));
+    assert!(mean("fra_var", "provencal") > mean("fra_finistere", "provencal"));
+    assert!(mean("esp_barcelona", "catalan") > mean("esp_sevilla", "catalan"));
+    assert!(mean("esp_sevilla", "andalusian") > mean("esp_barcelona", "andalusian"));
+}
+
+#[test]
+fn the_cities_of_france_spain_portugal_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Paris", "french", 0.50),
+        ("Paris", "algerian_arab", 0.03),
+        ("Marseille", "provencal", 0.26),
+        ("Marseille", "algerian_arab", 0.06),
+        ("Lyon", "french", 0.57),
+        ("Toulouse", "occitan", 0.39),
+        ("Nice", "provencal", 0.41),
+        ("Nantes", "breton", 0.16),
+        ("Strasbourg", "alsatian", 0.38),
+        ("Montpellier", "occitan", 0.37),
+        ("Bordeaux", "gascon", 0.34),
+        ("Lille", "picard", 0.36),
+        ("Rennes", "breton", 0.32),
+        ("Toulon", "provencal", 0.34),
+        ("Dijon", "burgundian", 0.42),
+        ("Reims", "lorrainer", 0.41),
+        ("Metz", "lorrainer", 0.41),
+        ("Rouen", "norman", 0.49),
+        ("Caen", "norman", 0.54),
+        ("Amiens", "picard", 0.51),
+        ("Limoges", "occitan", 0.44),
+        ("Clermont-Ferrand", "occitan", 0.37),
+        ("Ajaccio", "corsican", 0.50),
+        ("Bastia", "corsican", 0.49),
+        ("Perpignan", "catalan", 0.24),
+        ("Biarritz", "basque", 0.15),
+        ("Annecy", "savoyard", 0.36),
+        ("St.-Denis", "reunionnais", 0.39),
+        ("St.-Denis", "tamil", 0.14),
+        ("Dzaoudzi", "mahorais", 0.56),
+        ("Madrid", "spanish", 0.52),
+        ("Madrid", "romanian", 0.02),
+        ("Barcelona (Barcelona)", "catalan", 0.42),
+        ("Valencia (Valencia)", "valencian", 0.42),
+        ("Seville", "andalusian", 0.62),
+        ("Málaga", "andalusian", 0.54),
+        ("Bilbao", "basque", 0.38),
+        ("San Sebastián", "basque", 0.47),
+        ("Pamplona", "navarrese", 0.37),
+        ("Zaragoza", "aragonese", 0.52),
+        ("Murcia", "murcian", 0.54),
+        ("La Coruña", "galician", 0.63),
+        ("Gibraltar", "gibraltarian", 0.53),
+        ("Lisbon", "estremenho", 0.49),
+        ("Lisbon", "badiu", 0.02),
+        ("Porto", "minhoto", 0.58),
+        ("Coimbra", "beirao", 0.62),
+        ("Braga", "minhoto", 0.66),
+        ("Portimão", "algarvian", 0.51),
+        ("Setúbal", "estremenho", 0.43),
+        ("Mariehamn", "alander", 0.57),
+        ("Andorra", "andorran", 0.42),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn france_spain_portugal_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Paris"), "french");
+    assert_eq!(leader("Madrid"), "spanish");
+    assert_eq!(leader("Lisbon"), "portuguese");
+    assert!(speaks("Barcelona (Barcelona)", "catalan") > 0.3);
+    assert_eq!(leader("Bilbao"), "spanish");
+    assert_eq!(leader("La Coruña"), "galician");
+    assert_eq!(leader("Seville"), "spanish");
+    assert_eq!(leader("St.-Denis"), "reunion_creole");
+    assert!(speaks("Strasbourg", "alsatian") > 0.2);
+    assert!(speaks("Rennes", "breton") > 0.03);
+    assert!(speaks("Marseille", "arabic") > 0.05);
+    assert!(speaks("Bilbao", "basque") > 0.2);
+    assert!(speaks("Valencia (Valencia)", "catalan") > 0.15);
+    assert!(speaks("Paris", "portuguese") > 0.01);
+    assert!(speaks("Bastia", "corsican") > 0.1);
+    assert!(speaks("Pamplona", "basque") > 0.05);
+    assert!(speaks("Andorra", "catalan") > 0.25);
+    assert!(speaks("Mariehamn", "swedish") > 0.8);
 }

@@ -981,3 +981,41 @@ written as a share, not as a homeland, and are undercounted as in every census. 
 ethnic proportions are written from the 2010 estimates and the 2013 census where one exists. Population
 figures in `population.csv` are stale in places. Poland, Czechia, Slovakia, Hungary, Austria and the rest of
 Europe are not part of this pass.
+
+=== FRANCE, SPAIN AND PORTUGAL ===
+
+`placement_france_spain_portugal_2016.txt` writes 228 provinces: metropolitan France with Corsica, La Réunion
+and Mayotte; Spain; Portugal; Andorra; and the Åland Islands, which the Nordic pass had left out. French
+Guiana, Martinique and Guadeloupe were written with the Atlantic islands, the Canary Islands, Madeira and the
+Azores with the same pass, and New Caledonia and French Polynesia with the Pacific.
+
+These are three states made of regional peoples who speak different languages, and the map is written as
+homelands that cross the borders: the Basques of two states, the Catalans of Spain, France and Andorra, the
+Galicians beside the Portuguese, the Alsatians beside the Germans, the Occitans of the Val d'Aran in
+Catalonia, the Mirandese of Trás-os-Montes. France is written as the Bretons, Normans, Picards, Lorrainers
+and Champenois, Alsatians, Burgundians, Occitans, Gascons, Provençals, Savoyards and Corsicans, with the
+French of the Île-de-France and the Loire as `french`; Spain as its autonomous communities (Galicians,
+Asturians, Cantabrians, Basques, Navarrese, Aragonese, Catalans, Valencians, Balearics, Andalusians,
+Murcians, Extremeños, Leonese, Castilians and Manchegans); Portugal as the Minhotos, Transmontanos,
+Beirões, Estremenhos and Lisboetas, Alentejanos and Algarvians. Immigrant communities are written into
+the cities: Algerians, Moroccans and Portuguese in France, Moroccans, Romanians and Latin Americans in
+Spain, Cape Verdeans, Ukrainians and Britons in Portugal.
+
+NEW PEOPLES (22). The Occitans, Provençals, Gascons, Normans, Picards, Lorrainers and Burgundians of France;
+the Réunionnais and Mahorais; the Leonese, Extremeños, Murcians, Manchegans and Cantabrians of Spain; the
+Minhotos, Transmontanos, Beirões, Estremenhos, Alentejanos, Algarvians and Mirandese of Portugal; and the
+Ålanders. 15 catalogue peoples were given real descriptions, and seven languages were added (Occitan,
+Picard, Réunion Creole, Shimaore, Kibushi, Leonese and Mirandese).
+
+LANGUAGES. French, Spanish and Portuguese are the languages of school and the state. The regional languages
+are spoken at home by a minority in France (Breton, Alsatian, Occitan, Corsican) and by a large part of
+the people in Spain, where Catalan, Basque and Galician are official and the languages of regional schools
+and governments; the immigrants speak their own language and the language of the country.
+
+WHAT IS APPROXIMATE. France's regional peoples are regional identities, written at the department level, so
+their borders are sharper than the real ones, and France keeps no ethnic census; the Spanish and
+Portuguese regions are written from the autonomous communities and the provinces. Paris is one large
+province and carries the whole mix. Monaco and Gibraltar are not provinces of their own on the map (Gibraltar is
+a small province inside Cádiz and is written as such). Population figures in `population.csv` are stale in
+places. Britain, Ireland, the Low Countries, the German-speaking countries and Central Europe are not part
+of this pass.

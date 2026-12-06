@@ -1,0 +1,254 @@
+# 2016 PEOPLES OF FRANCE, SPAIN AND PORTUGAL, in the format of placement_south_asia_2016.txt: a people is a homeland, a zone that does not stop at
+# a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: metropolitan France with Corsica, La Réunion and Mayotte (the Antilles and Guyane were written with the Atlantic islands, New
+# Caledonia and Polynesia with the Pacific); Spain, with the Canary Islands already written; Portugal, with Madeira and the Azores already
+# written; Andorra; and the Åland Islands. These are three states made of regional peoples who speak different languages: the Bretons, Alsatians,
+# Occitans, Provençals, Gascons, Normans and Corsicans of France; the Basques, Catalans, Galicians, Asturians, Aragonese, Valencians and Andalusians
+# of Spain; the Minhotos, Alentejanos and Algarvians of Portugal. The Basques live in two states, the Catalans in four (Spain, France, Andorra
+# and Sardinia), the Galicians beside the Portuguese, and the Occitans of the Val d'Aran in Catalonia. The immigrant communities, Algerians and
+# Moroccans, Portuguese in France, Moroccans, Romanians and Latin Americans in Spain, are written into the cities.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== FRANCE ===============================
+default FRA: french 84 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_finistere: breton 62 french 30 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_cotes_d_armor: breton 62 french 30 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_morbihan: breton 62 french 30 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_ille_et_vilaine: breton 62 french 30 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_manche: norman 78 french 14 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_calvados: norman 78 french 14 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_eure: norman 78 french 14 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_seine_maritime: norman 78 french 14 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_orne: norman 78 french 14 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_nord: picard 66 french 20 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_somme: picard 66 french 20 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_aisne: picard 66 french 20 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_pas_de_calais: picard 66 french 20 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_ardennes: lorrainer 72 french 18 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_meuse: lorrainer 72 french 18 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_meurthe_et_moselle: lorrainer 72 french 18 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_moselle: lorrainer 72 french 18 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_vosges: lorrainer 72 french 18 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_marne: lorrainer 72 french 18 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_aube: lorrainer 72 french 18 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_haute_marne: lorrainer 72 french 18 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_bas_rhin: alsatian 62 french 26 german 2 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_haute_rhin: alsatian 62 french 26 german 2 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_cote_d_or: burgundian 70 french 22 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_saone_et_loire: burgundian 70 french 22 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_nievre: burgundian 70 french 22 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_yonne: burgundian 70 french 22 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_doubs: burgundian 70 french 22 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_jura: burgundian 70 french 22 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_haute_saone: burgundian 70 french 22 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_territoire_de_belfort: burgundian 70 french 22 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_yvelines: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_essonne: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_seien_et_marne: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_val_d_oise: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_loiret: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_eure_et_loir: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_loir_et_cher: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_indre_et_loire: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_cher: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_indre: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_maine_et_loire: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_sarthe: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_mayenne: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_vendee: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_charente_maritime: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_charente: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_vienne: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_deux_sevres: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_rhone: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_loire: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_isere: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_drome: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_ardeche: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_ain: french 88 occitan 3 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_gironde: gascon 50 french 38 occitan 4 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_landes: gascon 50 french 38 occitan 4 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_lot_et_garonne: gascon 50 french 38 occitan 4 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_gers: gascon 50 french 38 occitan 4 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_hautes_pyrenees: gascon 50 french 38 occitan 4 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_haute_garonne: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_tarn: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_tarn_et_garonne: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_aveyron: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_lot: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_ariege: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_aude: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_herault: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_gard: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_lozere: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_dordogne: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_haute_vienne: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_correze: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_creuse: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_cantal: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_haute_loire: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_puy_de_dome: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_allier: occitan 58 french 34 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_var: provencal 50 french 36 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_bouches_du_rhone: provencal 50 french 36 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_vaucluse: provencal 50 french 36 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_alpes_maritimes: provencal 50 french 36 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_hautes_alpes: provencal 50 french 36 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_alpes_de_haute_provence: provencal 50 french 36 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_savoie: savoyard 58 french 32 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_haute_savoie: savoyard 58 french 32 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_haute_corse: corsican 74 french 20 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_corse_du_sud: corsican 74 french 20 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_loire_atlantique: breton 24 french 62 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_pyrenees_atlantiques: gascon 38 basque 20 french 36 algerian_arab 1.2 moroccan_arab .8 portuguese 1 turkish .4 italian .3 kabyle .3 han .2 romani .2
+default fra_pyrenees_orientales: catalan 38 french 46 occitan 4 algerian_arab 2.2 moroccan_arab 1.5 portuguese 1.5 turkish .8 italian .4 kabyle .6 wolof .3 soninke .3 han .4 viet .3 romani .2 armenian .2 ashkenazi_jewish .4
+default fra_la_reunion: reunionnais 52 tamil 22 french 10 han 3 comorian 2 gujarati 2
+default fra_mayotte: mahorais 78 comorian 14 french 4
+place fra_paris/Paris: french 66 algerian_arab 4 moroccan_arab 3 portuguese 3 turkish 1.2 wolof 1 soninke 1 han 2.2 viet .8 ashkenazi_jewish 1.5 armenian .4 romani .3 italian .8 tamil .6 comorian .3 breton 2 occitan 1.5 alsatian .6 kabyle 1.2 corsican .5 provencal .6
+place fra_bouches_du_rhone/Marseille: provencal 36 french 28 algerian_arab 9 moroccan_arab 3.5 kabyle 2 comorian 3 italian 3 armenian 3 turkish 1.2 portuguese 1 corsican 3 ashkenazi_jewish 1.5 han .8 romani .4
+place fra_rhone/Lyon: french 80 algerian_arab 4 moroccan_arab 2 portuguese 2 turkish 2 han .8 armenian 1 italian .8 kabyle .8 ashkenazi_jewish .5 savoyard 1.5 occitan 2
+place fra_haute_garonne/Toulouse: occitan 56 french 28 moroccan_arab 3 algerian_arab 3 portuguese 2 han .8 kabyle .6 turkish .6 gascon 3 italian .5
+place fra_alpes_maritimes/Nice: provencal 56 french 22 italian 6 algerian_arab 3 moroccan_arab 3 portuguese 1.5 han .6 armenian .6 ashkenazi_jewish 1
+place fra_loire_atlantique/Nantes: breton 22 french 66 portuguese 1.5 algerian_arab 2 moroccan_arab 1.5 turkish .6 han .5
+place fra_bas_rhin/Strasbourg: alsatian 54 french 28 turkish 3 algerian_arab 3 moroccan_arab 2.5 portuguese 1.5 german 2 kabyle .8 han .6
+place fra_herault/Montpellier: occitan 50 french 32 algerian_arab 5 moroccan_arab 4 portuguese 1.5 kabyle 1 han .6 turkish .4
+place fra_gironde/Bordeaux: gascon 44 french 38 portuguese 3 algerian_arab 2 moroccan_arab 2 han .8 turkish .4 italian .4
+place fra_nord/Lille: picard 46 french 30 algerian_arab 5 moroccan_arab 4 portuguese 1.5 turkish 1.2 han .6 kabyle 1 italian .5
+place fra_ille_et_vilaine/Rennes: breton 44 french 46 portuguese 1.2 algerian_arab 1.2 moroccan_arab 1 turkish .6 han .8
+place fra_var/Toulon: provencal 46 french 36 algerian_arab 5 moroccan_arab 3 portuguese 1.5 comorian 1 kabyle 1 italian 1
+place fra_isere/Grenoble: french 78 algerian_arab 5 moroccan_arab 3 portuguese 2 turkish 1.5 italian 1.5 savoyard 2 occitan 2 kabyle 1
+place fra_cote_d_or/Dijon: burgundian 58 french 28 algerian_arab 3 moroccan_arab 2.5 portuguese 2 turkish 2 han .6
+place fra_marne/Reims: lorrainer 56 french 28 algerian_arab 4 moroccan_arab 3 portuguese 1.5 turkish 1.2
+place fra_moselle/Metz: lorrainer 58 french 24 algerian_arab 4 moroccan_arab 2.5 turkish 2 portuguese 1.5 italian 2 german 3
+place fra_meurthe_et_moselle/Nancy: lorrainer 62 french 24 algerian_arab 3 moroccan_arab 2.5 portuguese 1.5 italian 2 turkish 1
+place fra_seine_maritime/Rouen: norman 68 french 18 algerian_arab 3 moroccan_arab 2.5 portuguese 1.5 turkish 1 kabyle .8
+place fra_calvados/Caen: norman 74 french 16 algerian_arab 1.5 moroccan_arab 1.5 portuguese 1
+place fra_somme/Amiens: picard 70 french 18 algerian_arab 2 moroccan_arab 2.5 portuguese 1.5 turkish 1
+place fra_haute_vienne/Limoges: occitan 62 french 30 algerian_arab 1.2 moroccan_arab 1 portuguese 1.5
+place fra_puy_de_dome/Clermont-Ferrand: occitan 52 french 36 algerian_arab 2.5 moroccan_arab 2.5 portuguese 2 turkish 1.2
+place fra_corse_du_sud/Ajaccio: corsican 70 french 20 moroccan_arab 2.5 algerian_arab 1.5 portuguese 1.5 italian 1.5
+place fra_haute_corse/Bastia: corsican 68 french 20 moroccan_arab 4 algerian_arab 1.5 portuguese 2 italian 1.5
+place fra_pyrenees_orientales/Perpignan: catalan 34 french 40 occitan 3 algerian_arab 6 moroccan_arab 4 romani 3 portuguese 1.5 kabyle 1 spanish 2
+place fra_pyrenees_atlantiques/Biarritz: basque 22 gascon 26 french 40 spanish 4 portuguese 2 moroccan_arab 1.5 algerian_arab 1.2
+place fra_haute_savoie/Annecy: savoyard 50 french 32 portuguese 4 algerian_arab 2.5 moroccan_arab 2 italian 2 turkish 1
+place fra_gard/Nîmes: occitan 54 french 28 algerian_arab 5 moroccan_arab 4 portuguese 1.5 romani 1 kabyle 1
+place fra_loire/Saint-Étienne: french 80 algerian_arab 5 moroccan_arab 3 turkish 3 portuguese 2 italian 1.5 kabyle 1 occitan 2
+place fra_la_reunion/St.-Denis: reunionnais 54 tamil 20 french 12 han 3 comorian 3 gujarati 3
+zone!: breton -3.0 48.2 0.9 0.7 Brittany
+zone!: alsatian 7.5 48.3 0.5 0.65 Alsace
+zone!: corsican 9.1 42.15 0.4 0.8 Corsica
+zone!: basque -1.2 43.3 0.5 0.55 The Basque Country of France
+zone!: catalan 2.8 42.6 0.4 0.45 Roussillon
+zone!: savoyard 6.3 45.6 0.6 0.6 Savoy
+zone!: norman -0.2 49.1 1.1 0.75 Normandy
+zone!: picard 2.5 50.1 1.0 0.6 Picardy and the Nord
+# =============================== SPAIN ===============================
+default ESP: spanish 55 andalusian 8 catalan 6 galician 5 moroccan_arab 2.5 romanian 1.8 english 1.2 mestizo_colombia .8 mestizo_ecuador .6 mestizo_peru .3 han .4 romani .8 italian .3 german .5 argentine .4 mestizo_bolivia .3 mestizo_venezuela .4 dominican_republic .3
+default esp_la_coruna: galician 82 spanish 10 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_lugo: galician 82 spanish 10 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_orense: galician 82 spanish 10 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_pontevedra: galician 82 spanish 10 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_asturias: asturian 70 spanish 20 galician 2 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_cantabria: cantabrian 68 spanish 24 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_huesca: aragonese 74 spanish 14 catalan 3 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_zaragoza: aragonese 74 spanish 14 catalan 3 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_teruel: aragonese 74 spanish 14 catalan 3 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_murcia: murcian 78 spanish 10 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_huelva: andalusian 84 spanish 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_sevilla: andalusian 84 spanish 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_cadiz: andalusian 84 spanish 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_cordoba: andalusian 84 spanish 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_jaen: andalusian 84 spanish 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_granada: andalusian 84 spanish 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_malaga: andalusian 84 spanish 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_almeria: andalusian 84 spanish 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_badajoz: extremaduran 82 spanish 8 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_caceres: extremaduran 82 spanish 8 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_leon: leonese 70 spanish 20 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_zamora: leonese 70 spanish 20 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_salamanca: leonese 70 spanish 20 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_albacete: manchegan 76 spanish 12 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_cuenca: manchegan 76 spanish 12 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_toledo: manchegan 76 spanish 12 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_ciudad_real: manchegan 76 spanish 12 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_guadalajara: manchegan 76 spanish 12 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_soria: spanish 90 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_burgos: spanish 90 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_palencia: spanish 90 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_valladolid: spanish 90 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_segovia: spanish 90 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_vila: spanish 90 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_la_rioja: spanish 90 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_madrid: spanish 76 manchegan 6 moroccan_arab 2.5 romanian 1.8 english 1.2 mestizo_colombia .8 mestizo_ecuador .6 mestizo_peru .3 han .4 romani .8 italian .3 german .5 argentine .4 mestizo_bolivia .3 mestizo_venezuela .4 dominican_republic .3
+default esp_bizkaia: basque 58 spanish 30 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_gipuzkoa: basque 58 spanish 30 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_lava: basque 38 spanish 52 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_navarra: navarrese 54 basque 12 spanish 24 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_barcelona: catalan 62 spanish 26 moroccan_arab 2.5 romanian 1.8 english 1.2 mestizo_colombia .8 mestizo_ecuador .6 mestizo_peru .3 han .4 romani .8 italian .3 german .5 argentine .4 mestizo_bolivia .3 mestizo_venezuela .4 dominican_republic .3
+default esp_gerona: catalan 62 spanish 26 moroccan_arab 2.5 romanian 1.8 english 1.2 mestizo_colombia .8 mestizo_ecuador .6 mestizo_peru .3 han .4 romani .8 italian .3 german .5 argentine .4 mestizo_bolivia .3 mestizo_venezuela .4 dominican_republic .3
+default esp_lerida: catalan 62 spanish 26 moroccan_arab 2.5 romanian 1.8 english 1.2 mestizo_colombia .8 mestizo_ecuador .6 mestizo_peru .3 han .4 romani .8 italian .3 german .5 argentine .4 mestizo_bolivia .3 mestizo_venezuela .4 dominican_republic .3
+default esp_tarragona: catalan 62 spanish 26 moroccan_arab 2.5 romanian 1.8 english 1.2 mestizo_colombia .8 mestizo_ecuador .6 mestizo_peru .3 han .4 romani .8 italian .3 german .5 argentine .4 mestizo_bolivia .3 mestizo_venezuela .4 dominican_republic .3
+default esp_castellon: valencian 62 spanish 26 moroccan_arab 2.5 romanian 1.8 english 1.2 mestizo_colombia .8 mestizo_ecuador .6 mestizo_peru .3 han .4 romani .8 italian .3 german .5 argentine .4 mestizo_bolivia .3 mestizo_venezuela .4 dominican_republic .3
+default esp_valencia: valencian 62 spanish 26 moroccan_arab 2.5 romanian 1.8 english 1.2 mestizo_colombia .8 mestizo_ecuador .6 mestizo_peru .3 han .4 romani .8 italian .3 german .5 argentine .4 mestizo_bolivia .3 mestizo_venezuela .4 dominican_republic .3
+default esp_alicante: valencian 40 spanish 34 english 6 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+default esp_baleares: balearic 58 spanish 22 english 3 german 3 moroccan_arab 1.2 romanian 1 english .6 romani .8 mestizo_colombia .3 mestizo_ecuador .3 han .2 german .2
+place esp_madrid/Madrid: spanish 74 manchegan 4 andalusian 2 galician 1.5 catalan 1 romanian 3 moroccan_arab 2 mestizo_ecuador 1.8 mestizo_colombia 1.5 mestizo_peru 1.1 dominican_republic 1.2 han 1.4 mestizo_bolivia .8 mestizo_venezuela 1 argentine .6 romani 1 italian .6 english .5
+place esp_barcelona/Barcelona (Barcelona): catalan 56 spanish 24 andalusian 3 moroccan_arab 2 mestizo_colombia 1.2 mestizo_ecuador .8 mestizo_peru .8 han 1.2 romani .8 italian 1.2 romanian .8 mestizo_bolivia .5 argentine .6 dominican_republic .5
+place esp_valencia/Valencia (Valencia): valencian 54 spanish 26 romanian 2 moroccan_arab 2 mestizo_colombia 1 mestizo_ecuador 1 han .8 romani .8 mestizo_bolivia 1 english .5
+place esp_sevilla/Seville: andalusian 86 spanish 6 moroccan_arab .8 romani 1 romanian .8 han .5
+place esp_malaga/Málaga: andalusian 72 spanish 6 english 6 moroccan_arab 2.5 german 1.5 romanian 1 romani 1 mestizo_colombia .6 han .6
+place esp_bizkaia/Bilbao: basque 50 spanish 36 moroccan_arab 1.2 mestizo_colombia 1 romanian .8 mestizo_ecuador .6
+place esp_gipuzkoa/San Sebastián: basque 62 spanish 26 mestizo_colombia .8 romanian .5 moroccan_arab .6
+place esp_navarra/Pamplona: navarrese 50 basque 14 spanish 22 romanian 3 moroccan_arab 1.2 mestizo_ecuador 1.2 mestizo_colombia 1.2
+place esp_zaragoza/Zaragoza: aragonese 70 spanish 12 romanian 4 moroccan_arab 2.5 mestizo_colombia 1 han .8 romani 1 catalan 2
+place esp_murcia/Murcia: murcian 74 spanish 8 moroccan_arab 5 mestizo_ecuador 2 romani 1 mestizo_colombia .8 romanian .8 english 1
+place esp_la_coruna/La Coruña: galician 84 spanish 8 mestizo_venezuela .6 mestizo_colombia .6 romanian .3
+place esp_cadiz/Gibraltar: gibraltarian 76 english 6 spanish 8 moroccan_arab 4 andalusian 2
+zone!: basque -2.2 43.0 0.7 0.7 Euskal Herria
+zone!: galician -8.0 42.7 1.2 0.85 Galicia
+zone!: catalan 1.7 41.8 1.0 0.7 Catalonia
+zone!: catalan 0.6 41.7 0.3 0.1 The Catalan Strip of Aragon
+zone!: valencian -0.5 39.3 0.8 0.65 The Valencian country
+zone!: balearic 3.0 39.6 0.6 0.7 The Balearic Islands
+zone!: andalusian -4.5 37.4 1.5 0.75 Andalusia
+zone!: asturian -5.9 43.3 0.6 0.65 Asturias
+zone!: occitan 0.75 42.7 0.15 0.4 The Val dAran
+# =============================== PORTUGAL ===============================
+default PRT: portuguese 80 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_viana_do_castelo: minhoto 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_braga: minhoto 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_porto: minhoto 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_braganca: transmontano 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_vila_real: transmontano 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_guarda: beirao 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_castelo_branco: beirao 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_viseu: beirao 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_coimbra: beirao 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_aveiro: beirao 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_lisboa: estremenho 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_setubal: estremenho 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_santarem: estremenho 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_leiria: estremenho 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_portalegre: alentejano 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_vora: alentejano 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_beja: alentejano 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_faro: algarvian 88 portuguese 4 badiu .8 ukrainian .3 romanian .4 english 1 romani .5 han .2
+default prt_lisboa: estremenho 66 portuguese 10 badiu 3 romanian .8 ukrainian .6 english 1 han .6
+default prt_faro: algarvian 66 portuguese 10 english 6 romanian 1 ukrainian .8
+place prt_lisboa/Lisbon: estremenho 60 portuguese 12 badiu 3.5 alentejano 2 beirao 2 minhoto 1.5 romanian 1 ukrainian .6 english 1 han .8 romani .3
+place prt_porto/Porto: minhoto 78 portuguese 10 beirao 3 badiu .6 romanian .6 english .6 han .4
+place prt_coimbra/Coimbra: beirao 82 portuguese 8 badiu .5 english .5
+place prt_braga/Braga: minhoto 90 portuguese 4 romanian .3
+place prt_setubal/Setúbal: estremenho 56 alentejano 12 portuguese 14 badiu 4 english 1 ukrainian 1
+place prt_faro/Portimão: algarvian 62 portuguese 10 english 8 romanian 1 ukrainian 1 badiu 1
+zone!: mirandese -6.27 41.5 0.15 0.03 Miranda do Douro
+zone!: alentejano -7.9 38.3 0.8 0.55 The Alentejo plain
+zone!: transmontano -7.0 41.6 0.6 0.55 Trás-os-Montes
+zone!: algarvian -8.2 37.15 0.5 0.5 The Algarve
+# =============================== ANDORRA AND ÅLAND ===============================
+default AND: andorran 48 spanish 24 portuguese 15 french 7
+default ALD: alander 88 finland_swede 3 finnish 5 swedish 3
+place ald_mariehamn/Mariehamn: alander 78 finland_swede 5 finnish 8 swedish 5
+zone!: andorran 1.52 42.5 0.15 0.45 Andorra
