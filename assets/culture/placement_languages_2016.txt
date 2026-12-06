@@ -423,6 +423,48 @@ rule mongol @ country CHN : mongolian 60 chinese 40
 rule tibetan @ country CHN : tibetan 85 chinese 15
 rule uyghur @ country CHN : uyghur 90 chinese 10
 
+# ============================== AUSTRALIA AND THE PACIFIC ==============================
+# The settler communities of Australia and New Zealand have mostly turned to English; the islands keep their own languages.
+rule greek_australian @ else : english 70 greek 30
+rule italian_australian @ else : english 80 italian 20
+rule chinese_australian @ else : english 55 chinese 45
+rule lebanese_australian @ else : english 55 arabic 45
+rule vietnamese_australian @ else : english 50 vietnamese 50
+rule indian_australian @ else : english 55 hindi 45
+rule german_australian @ else : english 95 german 5
+rule maltese_australian @ else : english 85 maltese 15
+rule croatian_australian @ else : english 70 croatian 30
+rule filipino_australian @ else : english 50 tagalog 50
+rule maori @ country NZL : maori 10 english 90
+rule maori @ country AUS : english 98 maori 2
+rule samoan @ country NZL,AUS : english 60 samoan 40
+rule tongan @ country NZL,AUS : english 60 tongan 40
+rule cook_islands_maori @ country NZL : english 70 cook_islands_maori 30
+rule niuean @ country NZL : english 70 niuean 30
+rule kanak @ else : kanak_languages 70 french 30
+rule caldoche @ else : french 100
+rule indo_fijian @ else : fiji_hindi 70 english 30
+rule itaukei @ else : fijian 80 english 20
+rule yolngu @ else : yolngu_matha 80 english 20
+rule anangu @ else : pitjantjatjara 85 english 15
+rule warlpiri @ else : warlpiri 70 english 30
+rule arrernte @ else : arrernte 50 english 50
+rule murri @ else : english 100
+rule koori @ else : english 100
+rule nunga @ else : english 100
+rule wiradjuri @ else : english 95 wiradjuri 5
+rule palawa @ else : english 100
+rule noongar @ else : english 95 noongar 5
+rule chimbu @ else : chimbu 60 tok_pisin 40
+rule melpa @ else : melpa 55 tok_pisin 45
+rule enga @ else : enga 60 tok_pisin 40
+rule tolai @ else : tolai 50 tok_pisin 50
+rule sepik_peoples @ else : tok_pisin 100
+rule highland_peoples @ else : tok_pisin 100
+rule north_coast_peoples @ else : tok_pisin 100
+rule south_coast_papuans @ else : tok_pisin 70 hiri_motu 30
+rule island_melanesians @ else : tok_pisin 100
+
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

@@ -721,3 +721,39 @@ European centre of Russia, and Shaanxi, Shanxi, Hebei and the rest of the Han he
 to come. The coordinates of the smallest peoples (the Enets, the Tofalars, the Negidals, the Orok)
 are placed to within the nearest province. Province populations in `population.csv` are stale in
 places. The Hui of the Chinese north and the Dungans of Kyrgyzstan are written as separate peoples.
+
+=== AUSTRALIA, NEW ZEALAND AND THE PACIFIC ===
+
+`placement_pacific_2016.txt` writes 1,279 provinces: Australia and its territories, New Zealand,
+Papua New Guinea, Fiji, the Solomon Islands, Vanuatu and New Caledonia; Micronesia (the Federated
+States, Palau, the Marshall Islands, Kiribati, Nauru, Guam and the Northern Marianas); and Polynesia
+(Samoa, American Samoa, Tonga, the Cook Islands, Niue, Wallis and Futuna, French Polynesia, Pitcairn
+and Norfolk Island). Indonesian New Guinea, the Philippines, Japan and the rest of Asia are not part
+of this pass, and Hawaii was written with the United States. The uninhabited sub-Antarctic and
+Southern Ocean islands (Heard and McDonald, Kerguelen, Clipperton, Macquarie and New Zealand's
+subantarctic groups) are left unwritten; Tuvalu and Tokelau have no provinces on the map.
+
+Like the rest of the world it is written as homelands that ignore borders: the Anangu of the
+Western Desert are one people across South Australia, the Northern Territory and Western Australia;
+the Polynesian outliers live in the Solomons, Vanuatu and Micronesia; the Wallisians in Wallis and
+in Nouméa; the Banabans in Kiribati and on Rabi in Fiji; the Māori in New Zealand and Australia.
+
+NEW PEOPLES (67). Australia and New Zealand's settler and immigrant peoples (Australians, Pākehā,
+and the Greek, Italian, Chinese, Lebanese, Vietnamese, Indian, German, Maltese, Croatian and Filipino
+communities); sixteen Aboriginal nations or regional peoples (Yolngu, Anangu, Arrernte, Warlpiri,
+Noongar, Yamatji, Martu, the Kimberley peoples, Tiwi, Murri, Koori, Nunga, Palawa, Wiradjuri and
+the Cape York peoples) beside Torres Strait Islanders; the great peoples of Papua New Guinea (Chimbu,
+Melpa, Wahgi, Kewa, Mendi, Duna, Gimi, Fore, Kamano, Tolai, Baining, Nakanai, Manus, New Ireland,
+Motu, Toaripi, Kiwai, Gogodala, Orokaiva, Mekeo, Trobrianders, Dobu, Iatmul, Abelam, Arapesh and Sawos)
+and five regional groupings for the rest of its eight hundred languages (Sepik, Highland, North
+coast, South coast Papuans and Island Melanesians); and the Banabans, Caldoches, Moriori, Norfolk
+and Pitcairn Islanders, Tuamotuans, Demis, Malaitans and Christmas Islanders. 39 catalogue peoples
+were given real descriptions and 42 languages were added.
+
+WHAT IS APPROXIMATE. Province populations in `population.csv` are stale in places. Australia's
+outback provinces are huge and nearly empty, so the Aboriginal homelands read as blocks on the
+culture map where a province's few people are Aboriginal; the cities, where nine in ten Australians
+live, are written one by one. New Guinea's lowlands hold many small peoples written only as regional
+groups, and the coordinates of its peoples are placed to within the nearest province. The Pacific's
+smallest peoples (Banabans, Kioa's Tuvaluans, the Polynesian outliers) are placed with a small
+share in the nearest province.

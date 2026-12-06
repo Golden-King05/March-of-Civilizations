@@ -1653,7 +1653,7 @@ mod tests {
             ((tile_bounds(tiles[0])[0] + tile_bounds(tiles[0])[2]) / 2.0) as f32,
             ((tile_bounds(tiles[0])[1] + tile_bounds(tiles[0])[3]) / 2.0) as f32,
         );
-        let mut run = |layer: &mut PeoplesLayer, hover: &mut Option<String>| {
+        let run = |layer: &mut PeoplesLayer, hover: &mut Option<String>| {
             let input = egui::RawInput {
                 screen_rect: Some(view.canvas),
                 ..Default::default()

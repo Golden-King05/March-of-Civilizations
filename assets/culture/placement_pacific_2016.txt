@@ -1,0 +1,226 @@
+# 2016 PEOPLES OF AUSTRALIA, NEW ZEALAND AND THE PACIFIC, in the format of placement_central_asia_2016.txt: a people is a homeland,
+# a zone that does not stop at a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: Australia and its territories, New Zealand, Papua New Guinea, Fiji, the Solomon Islands, Vanuatu and New Caledonia,
+# Micronesia (the Federated States, Palau, the Marshall Islands, Kiribati, Nauru, Guam and the Northern Marianas), and Polynesia
+# (Samoa, American Samoa, Tonga, the Cook Islands, Niue, Wallis and Futuna, French Polynesia, Pitcairn and Norfolk Island). Indonesian
+# New Guinea, the Philippines, Japan and the rest of Asia are not part of this pass, and Hawaii was written with the United States.
+# Australia's Aboriginal nations and New Guinea's peoples are written as homelands, not borders: the Western Desert people are one
+# across South Australia, the Northern Territory and Western Australia, the Banabans live in Fiji, the Wallisians in New Caledonia.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== AUSTRALIA ===============================
+default AUS: australian 62 english 4 irish 1 scottish 1 chinese_australian 3 indian_australian 2 italian_australian 1.5 greek_australian .8 german_australian 1 vietnamese_australian 1 lebanese_australian .7 filipino_australian 1 aboriginal_australian 1 koori .5 murri .4 maori .6 samoan .3 croatian_australian .4 maltese_australian .4
+default aus_new_south_wales: australian 60 english 4.5 irish 1 scottish 1 chinese_australian 4 indian_australian 2.5 italian_australian 1.5 greek_australian 1 lebanese_australian 1.5 vietnamese_australian 1.5 filipino_australian 1 koori 2 german_australian .8 croatian_australian .5 maltese_australian .5 aboriginal_australian .3 maori .6 samoan .4 wiradjuri .5
+default aus_victoria: australian 58 english 4 irish 1 scottish 1 chinese_australian 4 indian_australian 3.5 italian_australian 3 greek_australian 3 vietnamese_australian 2 maltese_australian 1.2 lebanese_australian .8 german_australian .5 croatian_australian .6 koori 1 filipino_australian 1 aboriginal_australian .2 maori .5
+default aus_queensland: australian 68 english 4.5 irish 1 scottish 1 chinese_australian 2 indian_australian 2 italian_australian 1 german_australian 1.5 murri 3.5 maori 2 samoan .5 filipino_australian 1 vietnamese_australian 1 australian_south_sea_islander .8 torres_strait_islander .8 greek_australian .3 aboriginal_australian .4 cape_york_aboriginal .2
+default aus_western_australia: australian 55 english 8 irish 1 scottish 1.5 chinese_australian 2.5 indian_australian 3 italian_australian 2 greek_australian .6 noongar 1.5 yamatji .5 martu .2 kimberley_aboriginal .5 maori 1 filipino_australian 1 vietnamese_australian .8 croatian_australian .7 aboriginal_australian .5
+default aus_south_australia: australian 64 english 6 irish 1 scottish 1.5 italian_australian 2.5 greek_australian 2 german_australian 2 chinese_australian 2.5 indian_australian 2.5 vietnamese_australian 1.5 nunga 1.3 anangu .3 maltese_australian .2 aboriginal_australian .3
+default aus_northern_territory: australian 44 english 4 aboriginal_australian 4 yolngu 5 anangu 2 arrernte 3 warlpiri 3 tiwi 1 kimberley_aboriginal .5 chinese_australian 2 filipino_australian 3 greek_australian 1.3 indian_australian 1.5 italian_australian .8
+default aus_tasmania: australian 80 english 5 irish 1 scottish 2 palawa 1.8 chinese_australian 1 indian_australian .8 dutch .5 german_australian .5
+default aus_australian_capital_territory: australian 60 english 5 chinese_australian 4 indian_australian 4 italian_australian 1.5 greek_australian 1 koori .5 vietnamese_australian 1 filipino_australian .8 german_australian .8
+default aus_macquarie_island: australian 100
+place aus_new_south_wales/Sydney: australian 42 english 4.5 irish .8 scottish .8 chinese_australian 10 indian_australian 4.5 lebanese_australian 3 vietnamese_australian 3 italian_australian 2 greek_australian 1.5 filipino_australian 2.5 koori 1.3 maori 1 samoan .8 german_australian .6 croatian_australian .7 maltese_australian .7 korean 1.5
+place aus_victoria/Melbourne: australian 40 english 4 irish .7 scottish .8 chinese_australian 8 indian_australian 6 italian_australian 4 greek_australian 4 vietnamese_australian 3.5 maltese_australian 2 lebanese_australian 1.2 filipino_australian 1.5 croatian_australian .8 koori .6 maori .6 german_australian .4
+place aus_queensland/Brisbane: australian 58 english 6 irish 1 scottish 1.2 chinese_australian 4 indian_australian 3 maori 3 samoan 1 vietnamese_australian 2.5 filipino_australian 1.5 italian_australian 1 german_australian 1 murri 1.7
+place aus_western_australia/Perth: australian 42 english 12 irish 1 scottish 2.2 chinese_australian 4 indian_australian 6 italian_australian 2.5 maori 1.5 filipino_australian 1.5 vietnamese_australian 1 croatian_australian 1 greek_australian .6 noongar 1.2
+place aus_south_australia/Adelaide: australian 56 english 8 irish .8 scottish 1.5 chinese_australian 4 indian_australian 4 italian_australian 3.3 greek_australian 2.5 german_australian 1.5 vietnamese_australian 2.5 nunga .8
+place aus_northern_territory/Darwin: australian 50 english 4 filipino_australian 6 aboriginal_australian 4 tiwi 1 yolngu 1.5 chinese_australian 3 greek_australian 2 indian_australian 2 italian_australian 1.5 maori 1 
+place aus_tasmania/Hobart: australian 80 english 5 scottish 2 irish 1 palawa 1.6 chinese_australian 1.5 indian_australian 1 dutch .5 german_australian .6
+zone!: yolngu 135.5 -13.0 2.2 .85 The Yolngu of Arnhem Land
+zone!: anangu 131.0 -26.5 2.5 .60 The Anangu of the Anangu Pitjantjatjara lands
+zone!: anangu 127.5 -25.5 2.5 .55 The Anangu of the Ngaanyatjarra lands
+zone!: warlpiri 131.0 -20.8 2.0 .60 The Warlpiri of the Tanami
+zone!: arrernte 134.0 -24.0 1.6 .50 The Arrernte of Alice Springs
+zone!: martu 123.5 -22.5 2.5 .55 The Martu of the Western Desert
+zone!: martu 118.5 -22.0 1.5 .20 The peoples of the Pilbara
+zone!: kimberley_aboriginal 126.0 -17.0 2.5 .55 The peoples of the Kimberley
+zone!: cape_york_aboriginal 142.5 -14.0 2.0 .55 The peoples of Cape York
+zone!: torres_strait_islander 142.2 -10.5 .6 .92 The Torres Strait Islanders
+zone!: tiwi 130.8 -11.6 .5 .92 The Tiwi of Bathurst and Melville Islands
+zone!: noongar 117.5 -33.5 2.0 .10 The Noongar of the south-west
+zone!: yamatji 115.5 -26.5 2.5 .20 The Yamatji of the Mid West
+zone!: wiradjuri 147.5 -34.0 1.5 .12 The Wiradjuri of central New South Wales
+zone!: murri 145.0 -23.0 4.0 .04 The Murri of Queensland
+zone!: koori 151.0 -30.0 4.0 .03 The Koori of the New South Wales coast
+zone!: nunga 138.5 -33.5 2.0 .03 The Nunga of South Australia
+zone!: palawa 146.5 -41.8 1.0 .04 The Palawa of Tasmania
+zone!: aboriginal_australian 133.0 -19.0 6.0 .04 Aboriginal people of the centre and north
+zone!: australian_south_sea_islander 149.0 -21.0 1.5 .03 The South Sea Islanders of Mackay
+zone!: christmas_islander 105.7 -10.5 .3 .90 The Christmas Islanders
+
+# =============================== NEW ZEALAND ===============================
+default NZL: new_zealander 66 maori 14 chinese_australian 4.5 indian_australian 4.5 samoan 3.5 tongan 1.7 cook_islands_maori 1.5 niuean .9 filipino_australian 1.4 english 3 scottish 1.4 irish 1 dutch .8 korean 1 itaukei .5 indo_fijian .8 tokelauan .2
+default nzl_auckland: new_zealander 50 maori 10 chinese_australian 10 indian_australian 10 samoan 8 tongan 3.5 cook_islands_maori 2.2 niuean 2 filipino_australian 2.3 korean 1.5 itaukei .6 indo_fijian 1.5 english 2 dutch .5 tokelauan .3
+place nzl_auckland/Auckland: new_zealander 47 maori 9 chinese_australian 11 indian_australian 10 samoan 9 tongan 4 cook_islands_maori 2.3 niuean 2.3 filipino_australian 2.5 korean 1.7 itaukei .7 indo_fijian 1.6 english 1.5 tokelauan .3
+default nzl_northland: new_zealander 58 maori 33 english 2 dutch 1 chinese_australian 1 indian_australian 1 samoan .5
+default nzl_gisborne_district: maori 50 new_zealander 45 english 1 samoan .5 indian_australian .5
+default nzl_bay_of_plenty: new_zealander 58 maori 30 english 2 indian_australian 1.5 chinese_australian 1.2 samoan .8 dutch .8
+default nzl_waikato: new_zealander 66 maori 24 indian_australian 2 chinese_australian 1.5 samoan 1 english 1.5 dutch 1
+default nzl_hawke_s_bay: new_zealander 63 maori 25 samoan 1.5 indian_australian 2 chinese_australian 1 english 2 dutch 1
+default nzl_taranaki: new_zealander 78 maori 17 english 2 indian_australian 1 dutch 1
+default nzl_manawatu_wanganui: new_zealander 70 maori 18 indian_australian 2.5 chinese_australian 2 samoan 1 english 2 dutch 1
+default nzl_wellington: new_zealander 66 maori 9 tokelauan 1 samoan 3.5 chinese_australian 4 indian_australian 5 filipino_australian 1.5 english 3 cook_islands_maori .8 tongan .6 itaukei .5 dutch .5
+default nzl_canterbury: new_zealander 80 maori 8 chinese_australian 3.5 indian_australian 2.5 english 2 samoan .8 filipino_australian 1 korean .5
+default nzl_otago: new_zealander 82 maori 6 chinese_australian 3 indian_australian 1.5 english 2 scottish 1.5
+default nzl_southland: new_zealander 84 maori 9 english 2 scottish 1.5 chinese_australian 1 dutch .5
+default nzl_west_coast: new_zealander 84 maori 8 english 2 irish 1
+default nzl_tasman_district: new_zealander 86 maori 7 english 2 dutch .5
+default nzl_marlborough_district: new_zealander 84 maori 9 english 2 dutch .5 samoan .5
+default nzl_chatham_islands_territory: moriori 38 maori 38 new_zealander 24
+default nzl_auckland_islands: new_zealander 100
+default nzl_campbell_islands: new_zealander 100
+default nzl_antipodes_islands: new_zealander 100
+default nzl_kermadec_islands: new_zealander 100
+default nzl_the_snares: new_zealander 100
+zone!: maori 177.5 -38.3 1.2 .55 The Māori of the East Cape
+zone!: maori 173.5 -35.5 1.0 .32 The Māori of the Far North
+zone!: maori 176.5 -38.0 .8 .35 The Māori of the Bay of Plenty
+zone!: maori 175.2 -37.7 .8 .25 The Māori of Waikato
+zone!: moriori 176.5 -43.9 .3 .35 The Moriori of the Chatham Islands
+
+# =============================== PAPUA NEW GUINEA ===============================
+# Eight hundred languages: the great peoples of each region are written, and the rest are grouped by where they live.
+default PNG: highland_peoples 28 sepik_peoples 10 north_coast_peoples 8 south_coast_papuans 12 island_melanesians 6 chimbu 5 enga 4 melpa 2 tolai 2 motu 1 bougainvillean 3 kewa 2 huli 2 mendi 1.5 orokaiva 1.5
+default png_chimbu: chimbu 90 highland_peoples 6 melpa 2 wahgi 2
+default png_western_highlands: melpa 50 wahgi 30 highland_peoples 10 enga 8 chimbu 2
+default png_enga: enga 92 highland_peoples 4 melpa 2 huli 1
+default png_southern_highlands: kewa 28 mendi 28 huli 17 duna 8 highland_peoples 16 enga 3
+default png_eastern_highlands: kamano 40 highland_peoples 35 fore 5 gimi 6 chimbu 6 wahgi 3 melpa 2
+default png_morobe: north_coast_peoples 50 highland_peoples 18 chimbu 6 enga 4 melpa 2 wahgi 2 sepik_peoples 4 south_coast_papuans 3 tolai 1
+default png_madang: north_coast_peoples 55 sepik_peoples 12 highland_peoples 18 chimbu 6 enga 3 island_melanesians 2
+default png_east_sepik: iatmul 12 abelam 14 arapesh 6 sawos 10 sepik_peoples 55 highland_peoples 3
+default png_sandaun: sepik_peoples 85 arapesh 6 highland_peoples 4
+default png_northern: orokaiva 60 south_coast_papuans 28 highland_peoples 6 motu 1
+default png_central: south_coast_papuans 25 motu 18 mekeo 12 highland_peoples 10 enga 6 chimbu 5 toaripi 4 sepik_peoples 4 kewa 3 tolai 2
+default png_gulf: toaripi 20 south_coast_papuans 68 kiwai 6 highland_peoples 3
+default png_western: kiwai 18 gogodala 12 south_coast_papuans 62 highland_peoples 5
+default png_milne_bay: dobu 30 trobriander 22 south_coast_papuans 40 island_melanesians 3
+default png_east_new_britain: tolai 55 baining 20 island_melanesians 14 highland_peoples 5 sepik_peoples 2
+default png_west_new_britain: nakanai 22 island_melanesians 38 highland_peoples 15 sepik_peoples 6 north_coast_peoples 6 tolai 4
+default png_new_ireland: lavongai 50 island_melanesians 34 highland_peoples 5 tolai 4
+default png_manus: manus 90 island_melanesians 6 sepik_peoples 2
+default png_north_solomons: bougainvillean 98
+place png_central/Port Moresby: motu 14 south_coast_papuans 20 highland_peoples 14 enga 8 chimbu 7 melpa 4 kewa 4 mendi 3 huli 4 toaripi 5 sepik_peoples 8 mekeo 4 tolai 3 bougainvillean 1 australian 1 chinese_australian .6 
+place png_morobe/Lae: north_coast_peoples 35 highland_peoples 18 chimbu 8 enga 5 melpa 3 wahgi 3 sepik_peoples 6 tolai 3 kamano 4 south_coast_papuans 4 island_melanesians 3 orokaiva 2
+zone!: chimbu 145.0 -6.1 .5 .90 The Chimbu
+zone!: melpa 144.3 -5.9 .4 .60 The Melpa of Mount Hagen
+zone!: wahgi 144.7 -5.9 .3 .40 The Wahgi
+zone!: enga 143.3 -5.6 .6 .90 The Enga
+zone!: huli 142.9 -6.1 .4 .80 The Huli of Tari
+zone!: kewa 143.7 -6.3 .4 .60 The Kewa
+zone!: mendi 143.7 -6.2 .3 .50 The Mendi
+zone!: duna 142.5 -5.8 .4 .80 The Duna
+zone!: gimi 145.9 -6.5 .3 .60 The Gimi
+zone!: fore 145.6 -6.3 .3 .55 The Fore
+zone!: kamano 145.4 -6.0 .4 .55 The Kamano of Goroka
+zone!: tolai 152.1 -4.3 .4 .90 The Tolai of the Gazelle Peninsula
+zone!: baining 151.9 -4.5 .4 .80 The Baining
+zone!: nakanai 150.8 -5.4 .6 .60 The Nakanai
+zone!: manus 147.0 -2.1 .6 .90 The people of Manus
+zone!: lavongai 151.8 -3.0 .8 .50 The people of New Ireland and Tabar
+zone!: lavongai 153.5 -3.2 .3 .50 The people of Lihir
+zone!: motu 147.15 -9.45 .25 .60 The Motu and Koita of Port Moresby
+zone!: mekeo 146.5 -8.4 .4 .60 The Mekeo
+zone!: toaripi 145.8 -7.9 .4 .60 The Toaripi
+zone!: kiwai 143.4 -9.0 .5 .70 The Kiwai of the Fly delta
+zone!: gogodala 142.8 -8.0 .5 .70 The Gogodala
+zone!: orokaiva 148.2 -8.8 .5 .60 The Orokaiva
+zone!: trobriander 151.1 -8.6 .3 .90 The Trobrianders
+zone!: dobu 150.9 -9.7 .5 .60 The Dobu and the Massim
+zone!: iatmul 143.5 -4.5 .5 .60 The Iatmul of the Sepik
+zone!: abelam 143.3 -3.9 .4 .55 The Abelam
+zone!: arapesh 142.7 -3.5 .6 .45 The Arapesh
+zone!: sawos 143.9 -4.3 .5 .40 The Sawos
+zone!: bougainvillean 155.5 -6.2 1.2 .90 The people of Bougainville
+zone!: polynesian_outlier_peoples 159.4 -5.3 .3 .85 The people of Ontong Java
+
+# =============================== FIJI, THE SOLOMONS, VANUATU AND NEW CALEDONIA ===============================
+default FJI: itaukei 58 indo_fijian 36 rotuman 1.2 chinese_australian .6 banaban .2
+default fji_central: itaukei 50 indo_fijian 40 rotuman 2 chinese_australian 1.5 english 1
+default fji_western: indo_fijian 47 itaukei 48 chinese_australian .5
+default fji_northern: itaukei 55 indo_fijian 42 banaban 1
+default fji_eastern: itaukei 96 rotuman 1 indo_fijian 1
+default fji_rotuma: rotuman 90 itaukei 8 indo_fijian 1
+place fji_central/Suva: itaukei 55 indo_fijian 32 rotuman 3 chinese_australian 2 english 1.5 samoan 1 tongan .8
+zone!: banaban 179.95 -16.5 .2 .08 The Banabans of Rabi
+zone!: tuvaluan 179.05 -16.7 .12 .05 The Tuvaluans of Kioa
+default SLB: solomon_islander 70 malaitan 20 polynesian_outlier_peoples 4 i_kiribati 2 chinese_australian .5
+default slb_malaita: malaitan 92 solomon_islander 5 polynesian_outlier_peoples 2
+default slb_guadalcanal: malaitan 32 solomon_islander 48 polynesian_outlier_peoples 4 i_kiribati 3 chinese_australian 1
+default slb_rennell_and_bellona: polynesian_outlier_peoples 92 solomon_islander 6
+default slb_temotu: solomon_islander 65 polynesian_outlier_peoples 30
+default slb_western: solomon_islander 82 i_kiribati 6 malaitan 8 polynesian_outlier_peoples 2
+default slb_central: solomon_islander 80 malaitan 12 polynesian_outlier_peoples 5
+default slb_isabel: solomon_islander 85 malaitan 8 polynesian_outlier_peoples 2
+default slb_makira: solomon_islander 90 malaitan 5 polynesian_outlier_peoples 4
+default slb_choiseul: solomon_islander 92 malaitan 3
+place slb_guadalcanal/Honiara: malaitan 38 solomon_islander 42 polynesian_outlier_peoples 4 i_kiribati 2 chinese_australian 1.5 australian 1
+zone!: malaitan 160.9 -8.7 .6 .90 The Malaitans
+zone!: polynesian_outlier_peoples 162.0 -11.2 .3 .85 The Polynesians of Rennell and Bellona
+zone!: polynesian_outlier_peoples 164.0 -10.8 .5 .50 The Polynesians of Tikopia and Anuta
+zone!: polynesian_outlier_peoples 160.1 -8.4 .15 .85 The Polynesians of Sikaiana
+default VUT: ni_vanuatu 96 polynesian_outlier_peoples .8 french 1 chinese_australian .4 australian .5 kanak .1
+default vut_tafea: ni_vanuatu 94 polynesian_outlier_peoples 4 french .3
+default vut_shefa: ni_vanuatu 90 polynesian_outlier_peoples 2 french 1.5 chinese_australian .8 australian 1
+default vut_malampa: ni_vanuatu 97 french .6 polynesian_outlier_peoples .3
+default vut_sanma: ni_vanuatu 94 french 2 chinese_australian .8
+default vut_penama: ni_vanuatu 98 polynesian_outlier_peoples .5
+default vut_torba: ni_vanuatu 98
+place vut_shefa/Port Vila: ni_vanuatu 82 polynesian_outlier_peoples 3 french 3 chinese_australian 1.5 australian 3 itaukei 1.5 english 2
+place vut_sanma/Luganville: ni_vanuatu 84 french 4 chinese_australian 1.5 polynesian_outlier_peoples 2 australian 2
+zone!: polynesian_outlier_peoples 170.2 -19.5 .3 .90 The Polynesians of Futuna and Aniwa
+zone!: polynesian_outlier_peoples 168.6 -17.7 .2 .80 The Polynesians of Mele and Fila
+default NCL: kanak 40 caldoche 25 french 8 wallisian 8 tahitian 2 ni_vanuatu 1 javanese 1.4 chinese_australian 1.2
+default ncl_nord: kanak 78 caldoche 14 french 3 wallisian 1.5 javanese .4
+default ncl_les_loyaute: kanak 96 caldoche 1 french 1
+default ncl_sud: kanak 22 caldoche 32 french 14 wallisian 14 tahitian 3 javanese 2 chinese_australian 2 ni_vanuatu 1.5
+place ncl_sud/Nouméa: caldoche 33 kanak 20 french 12 wallisian 11 tahitian 3 javanese 3 ni_vanuatu 1 chinese_australian 2 
+zone!: wallisian 166.5 -22.0 .3 .20 The Wallisians of Nouméa
+
+# =============================== MICRONESIA ===============================
+default FSM: pohnpeian 25 chuukese 45 mortlockese 5 yapese 8 yap_outer_islander 4 kosraean 6 polynesian_outlier_peoples 2 tagalog .5
+default fsm_pohnpei: pohnpeian 83 polynesian_outlier_peoples 7 chuukese 5 kosraean 2 tagalog .5
+default fsm_chuuk: chuukese 88 mortlockese 8 pohnpeian 1 tagalog .3
+default fsm_yap: yapese 58 yap_outer_islander 32 chuukese 4 tagalog 1.5
+default fsm_kosrae: kosraean 95 pohnpeian 2 chuukese 1 tagalog .5
+zone!: polynesian_outlier_peoples 154.8 1.1 .2 .15 The people of Kapingamarangi
+zone!: polynesian_outlier_peoples 154.9 3.8 .2 .15 The people of Nukuoro
+zone!: yap_outer_islander 145.5 9.5 1.5 .70 The Outer Islanders of Ulithi and Woleai
+zone!: mortlockese 153.5 5.5 .8 .75 The Mortlockese
+default MHL: marshallese 95 i_kiribati 1 tagalog .6 chinese_australian .4 west_coaster 1
+default PLW: palauan 74 tagalog 17 chinese_australian 3 yapese .5 west_coaster 1 pohnpeian .5
+default KIR: i_kiribati 96 tuvaluan 1 banaban .3 chinese_australian .3
+default NRU: nauruan 58 i_kiribati 14 tuvaluan 3 chinese_australian 9 tagalog 5 australian 1.5
+place kir_kiribati/Tarawa: i_kiribati 95 tuvaluan .5 chinese_australian .6 australian .4
+zone!: banaban 169.54 -0.85 .15 .05 The Banabans of Banaba
+default GUM: chamoru 33 tagalog 28 west_coaster 8 chuukese 7 korean 2 japanese 1.5 han 1.5 pohnpeian 1.5 palauan 1.5 english 3 yankee 2 dixie 2
+default MNP: chamoru 25 carolinian 6 tagalog 33 han 8 chuukese 5 korean 3 west_coaster 2 japanese 1.5 palauan 1
+place mnp_saipan/Capitol Hill: chamoru 24 carolinian 5 tagalog 35 han 8 chuukese 4 korean 3 west_coaster 2 japanese 1.5 
+default mnp_northern_islands: chamoru 40 carolinian 20 tagalog 20 chuukese 10
+zone!: carolinian 145.75 15.2 .15 .06 The Carolinians of Saipan
+
+# =============================== POLYNESIA ===============================
+default WSM: samoan 95 chinese_australian .8 tongan .5 itaukei .3 new_zealander .5 
+default ASM: samoan 85 tongan 4 tagalog 2.5 west_coaster 4 yankee 1 niuean .3
+default TON: tongan 97 chinese_australian .8 samoan .3 itaukei .3 new_zealander .4
+default COK: cook_islands_maori 87 new_zealander 6 tagalog 1 chinese_australian .5 niuean .5
+place cok_rarotonga/Avarua: cook_islands_maori 84 new_zealander 8 tagalog 1.5 chinese_australian .8 niuean .8
+default NIU: niuean 92 new_zealander 4 tongan .5 tuvaluan .3
+default WLF: wallisian 62 futunan 35 french 2
+default wlf_alo: futunan 90 wallisian 6 french 2
+default wlf_sigave: futunan 92 wallisian 4 french 2
+default wlf_uvea: wallisian 94 futunan 2 french 3
+default PYF: tahitian 62 demi 14 french 9 han 5 marquesan 3 tuamotuan 5 
+default pyf_windward_islands: tahitian 60 demi 18 french 11 han 6 marquesan 2 tuamotuan 3
+default pyf_leeward_islands: tahitian 75 demi 12 french 8 han 3 tuamotuan 1
+default pyf_marquesas_islands: marquesan 90 tahitian 4 french 4 demi 2
+default pyf_austral_islands: tahitian 94 demi 3 french 2
+default pyf_tuamotu_gambier: tuamotuan 82 tahitian 9 demi 4 french 3 han 1
+place pyf_windward_islands/Papeete: tahitian 58 demi 18 french 11 han 8 marquesan 2 tuamotuan 3
+zone!: marquesan -140.0 -9.0 1.0 .88 The Marquesans
+zone!: tuamotuan -145.0 -17.0 3.0 .80 The Tuamotuans
+default PCN: pitcairn_islander 85 new_zealander 12 english 2
+default NFK: norfolk_islander 38 australian 36 new_zealander 12 english 8 scottish 2 irish 1 maori 1
+default IOA: christmas_islander 52 chinese_australian 20 australian 20 english 2 

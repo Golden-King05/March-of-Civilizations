@@ -4899,3 +4899,338 @@ fn inner_asia_speaks_what_it_should() {
     assert!(speaks("Bishkek", "russian") > 0.2);
     assert!(speaks("Harbin", "chinese") > 0.9);
 }
+
+const PACIFIC: &[&str] = &[
+    "AUS", "NZL", "PNG", "FJI", "SLB", "VUT", "NCL", "WSM", "ASM", "TON", "KIR", "NRU", "MHL",
+    "FSM", "PLW", "GUM", "MNP", "PYF", "COK", "NIU", "WLF", "PCN", "NFK", "IOA",
+];
+const PACIFIC_NEW_PEOPLES: &[&str] = &[
+    "australian",
+    "new_zealander",
+    "greek_australian",
+    "italian_australian",
+    "chinese_australian",
+    "lebanese_australian",
+    "vietnamese_australian",
+    "indian_australian",
+    "german_australian",
+    "maltese_australian",
+    "croatian_australian",
+    "filipino_australian",
+    "yolngu",
+    "anangu",
+    "arrernte",
+    "warlpiri",
+    "noongar",
+    "yamatji",
+    "martu",
+    "kimberley_aboriginal",
+    "tiwi",
+    "murri",
+    "koori",
+    "nunga",
+    "palawa",
+    "wiradjuri",
+    "cape_york_aboriginal",
+    "chimbu",
+    "melpa",
+    "wahgi",
+    "kewa",
+    "mendi",
+    "duna",
+    "gimi",
+    "fore",
+    "kamano",
+    "tolai",
+    "baining",
+    "nakanai",
+    "manus",
+    "lavongai",
+    "motu",
+    "toaripi",
+    "kiwai",
+    "gogodala",
+    "orokaiva",
+    "mekeo",
+    "trobriander",
+    "dobu",
+    "iatmul",
+    "abelam",
+    "arapesh",
+    "sawos",
+    "banaban",
+    "caldoche",
+    "moriori",
+    "norfolk_islander",
+    "pitcairn_islander",
+    "tuamotuan",
+    "demi",
+    "malaitan",
+    "christmas_islander",
+    "sepik_peoples",
+    "highland_peoples",
+    "north_coast_peoples",
+    "south_coast_papuans",
+    "island_melanesians",
+];
+const PACIFIC_PEOPLES: &[&str] = &[
+    "aboriginal_australian",
+    "australian_south_sea_islander",
+    "bougainvillean",
+    "kanak",
+    "ni_vanuatu",
+    "solomon_islander",
+    "itaukei",
+    "torres_strait_islander",
+    "indo_fijian",
+    "enga",
+    "huli",
+    "chamoru",
+    "carolinian",
+    "chuukese",
+    "i_kiribati",
+    "kosraean",
+    "marshallese",
+    "mortlockese",
+    "nauruan",
+    "palauan",
+    "pohnpeian",
+    "yap_outer_islander",
+    "yapese",
+    "cook_islands_maori",
+    "futunan",
+    "marquesan",
+    "maori",
+    "niuean",
+    "polynesian_outlier_peoples",
+    "rotuman",
+    "samoan",
+    "tahitian",
+    "tokelauan",
+    "tongan",
+    "tuvaluan",
+    "wallisian",
+];
+
+#[test]
+fn australia_and_the_pacific_have_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, PACIFIC)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 1,279 provinces of Australia, New Zealand and the islands are written.
+    assert!(provinces.len() > 1_200, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in PACIFIC_NEW_PEOPLES.iter().chain(PACIFIC_PEOPLES) {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in PACIFIC_NEW_PEOPLES.iter().chain(PACIFIC_PEOPLES) {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_the_pacific_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("aus_northern_territory", "yolngu", 0.14),
+        ("aus_northern_territory", "anangu", 0.03),
+        ("aus_northern_territory", "warlpiri", 0.04),
+        ("aus_northern_territory", "arrernte", 0.03),
+        ("aus_western_australia", "martu", 0.02),
+        ("aus_western_australia", "kimberley_aboriginal", 0.03),
+        ("aus_western_australia", "noongar", 0.01),
+        ("aus_queensland", "cape_york_aboriginal", 0.02),
+        ("aus_queensland", "murri", 0.02),
+        ("aus_queensland", "torres_strait_islander", 0.02),
+        ("aus_tasmania", "palawa", 0.01),
+        ("aus_south_australia", "anangu", 0.06),
+        ("aus_new_south_wales", "australian", 0.49),
+        ("aus_victoria", "greek_australian", 0.02),
+        ("aus_victoria", "italian_australian", 0.02),
+        ("nzl_northland", "maori", 0.23),
+        ("nzl_auckland", "samoan", 0.05),
+        ("nzl_canterbury", "new_zealander", 0.57),
+        ("nzl_chatham_islands_territory", "moriori", 0.26),
+        ("png_chimbu", "chimbu", 0.25),
+        ("png_enga", "enga", 0.58),
+        ("png_western_highlands", "melpa", 0.40),
+        ("png_southern_highlands", "huli", 0.22),
+        ("png_southern_highlands", "kewa", 0.12),
+        ("png_east_new_britain", "tolai", 0.31),
+        ("png_manus", "manus", 0.64),
+        ("png_north_solomons", "bougainvillean", 0.67),
+        ("png_milne_bay", "trobriander", 0.19),
+        ("png_milne_bay", "dobu", 0.23),
+        ("png_east_sepik", "iatmul", 0.14),
+        ("png_east_sepik", "abelam", 0.10),
+        ("png_gulf", "toaripi", 0.13),
+        ("png_western", "kiwai", 0.13),
+        ("png_central", "motu", 0.09),
+        ("png_northern", "orokaiva", 0.40),
+        ("png_sandaun", "sepik_peoples", 0.55),
+        ("png_morobe", "north_coast_peoples", 0.31),
+        ("png_eastern_highlands", "kamano", 0.05),
+        ("png_new_ireland", "lavongai", 0.37),
+        ("png_west_new_britain", "nakanai", 0.20),
+        ("fji_central", "itaukei", 0.39),
+        ("fji_western", "indo_fijian", 0.33),
+        ("fji_rotuma", "rotuman", 0.63),
+        ("slb_malaita", "malaitan", 0.59),
+        (
+            "slb_rennell_and_bellona",
+            "polynesian_outlier_peoples",
+            0.65,
+        ),
+        ("vut_penama", "ni_vanuatu", 0.69),
+        ("ncl_nord", "kanak", 0.56),
+        ("ncl_les_loyaute", "kanak", 0.67),
+        ("ncl_sud", "caldoche", 0.25),
+        ("wsm_atua", "samoan", 0.68),
+        ("ton_tongatapu", "tongan", 0.69),
+        ("fsm_pohnpei", "pohnpeian", 0.58),
+        ("fsm_chuuk", "chuukese", 0.63),
+        ("fsm_yap", "yapese", 0.42),
+        ("fsm_kosrae", "kosraean", 0.67),
+        ("mhl_ratak_chain", "marshallese", 0.68),
+        ("plw_koror", "palauan", 0.53),
+        ("kir_kiribati", "i_kiribati", 0.69),
+        ("nru_yaren", "nauruan", 0.44),
+        ("gum_guam", "chamoru", 0.25),
+        ("mnp_saipan", "tagalog", 0.29),
+        ("pyf_windward_islands", "tahitian", 0.41),
+        ("pyf_marquesas_islands", "marquesan", 0.63),
+        ("pyf_tuamotu_gambier", "tuamotuan", 0.57),
+        ("cok_rarotonga", "cook_islands_maori", 0.61),
+        ("niu_niue", "niuean", 0.66),
+        ("wlf_uvea", "wallisian", 0.53),
+        ("wlf_alo", "futunan", 0.64),
+        ("asm_eastern", "samoan", 0.61),
+        ("pcn_pitcairn_islands", "pitcairn_islander", 0.60),
+        ("nfk_norfolk_island", "norfolk_islander", 0.27),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Western Desert people are one across three states and territories, the Polynesian
+    // outliers live in four countries, the Wallisians in two, the Māori in two, the Banabans in
+    // Kiribati and Fiji, and the Kiribati in Nauru.
+    for (state, culture) in [
+        ("aus_south_australia", "anangu"),
+        ("aus_northern_territory", "anangu"),
+        ("aus_western_australia", "anangu"),
+        ("slb_rennell_and_bellona", "polynesian_outlier_peoples"),
+        ("vut_tafea", "polynesian_outlier_peoples"),
+        ("fsm_pohnpei", "polynesian_outlier_peoples"),
+        ("wlf_uvea", "wallisian"),
+        ("ncl_sud", "wallisian"),
+        ("nzl_northland", "maori"),
+        ("aus_queensland", "maori"),
+        ("fji_northern", "banaban"),
+        ("nru_yaren", "i_kiribati"),
+        ("png_north_solomons", "bougainvillean"),
+        ("slb_western", "i_kiribati"),
+    ] {
+        assert!(mean(state, culture) > 0.003, "{culture} in {state}");
+    }
+    // Australia is not one people: its cities are as mixed as any.
+    assert!(mean("aus_victoria", "australian") < 0.7);
+    assert!(mean("nzl_auckland", "new_zealander") < 0.6);
+}
+
+#[test]
+fn the_cities_of_the_pacific_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Sydney (New South Wales)", "australian", 0.3),
+        ("Sydney (New South Wales)", "chinese_australian", 0.07),
+        ("Melbourne (Victoria)", "greek_australian", 0.03),
+        ("Melbourne (Victoria)", "italian_australian", 0.03),
+        ("Brisbane", "maori", 0.02),
+        ("Perth (Western Australia)", "english", 0.08),
+        ("Perth (Western Australia)", "indian_australian", 0.04),
+        ("Adelaide", "german_australian", 0.01),
+        ("Darwin", "filipino_australian", 0.04),
+        ("Auckland", "samoan", 0.06),
+        ("Auckland", "indian_australian", 0.07),
+        ("Auckland", "chinese_australian", 0.08),
+        ("Wellington", "new_zealander", 0.5),
+        ("Port Moresby", "motu", 0.1),
+        ("Port Moresby", "highland_peoples", 0.1),
+        ("Lae", "north_coast_peoples", 0.25),
+        ("Suva", "itaukei", 0.4),
+        ("Suva", "indo_fijian", 0.25),
+        ("Honiara", "malaitan", 0.3),
+        ("Nouméa", "caldoche", 0.25),
+        ("Nouméa", "kanak", 0.15),
+        ("Nouméa", "wallisian", 0.08),
+        ("Papeete", "tahitian", 0.45),
+        ("Papeete", "demi", 0.12),
+        ("Port Vila", "ni_vanuatu", 0.7),
+        ("Nuku'alofa", "tongan", 0.9),
+        ("Pago Pago", "samoan", 0.8),
+        ("Agana", "chamoru", 0.28),
+        ("Agana", "tagalog", 0.2),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn australia_and_the_pacific_speak_what_they_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Sydney (New South Wales)"), "english");
+    assert_eq!(leader("Auckland"), "english");
+    assert_eq!(leader("Port Moresby"), "tok_pisin");
+    assert_eq!(leader("Nouméa"), "french");
+    assert_eq!(leader("Nuku'alofa"), "tongan");
+    assert!(speaks("Sydney (New South Wales)", "chinese") > 0.02);
+    assert!(speaks("Auckland", "samoan") > 0.02);
+    assert!(speaks("Suva", "fiji_hindi") > 0.1);
+    assert!(speaks("Suva", "fijian") > 0.2);
+    assert!(speaks("Papeete", "french") > 0.05);
+}
