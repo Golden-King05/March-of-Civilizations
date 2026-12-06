@@ -4224,3 +4224,376 @@ fn every_people_the_catalogue_had_named_and_not_placed_is_now_on_the_map() {
         );
     }
 }
+
+const MIDDLE_EAST: &[&str] = &[
+    "TUR", "GEO", "ARM", "AZE", "IRN", "IRQ", "SYR", "LBN", "ISR", "PSX", "JOR", "CYP", "CYN",
+    "SAU", "YEM", "OMN", "ARE", "QAT", "BHR", "KWT", "AFG",
+];
+const MIDDLE_EAST_NEW_PEOPLES: &[&str] = &[
+    "alevi_turk",
+    "alawite",
+    "maronite",
+    "lebanese_shia",
+    "iraqi_shia_arab",
+    "marsh_arab",
+    "kakai",
+    "bakhtiari",
+    "samaritan",
+    "turkish_cypriot",
+    "najdi",
+    "hijazi",
+    "asiri",
+    "saudi_shia",
+    "hadrami",
+    "tihami",
+    "adeni",
+    "shihuh",
+    "jibbali",
+    "zanzibari_omani",
+    "lawatiya",
+    "baharna",
+    "gulf_ajam",
+    "mingrelian",
+    "svan",
+];
+const MIDDLE_EAST_PEOPLES: &[&str] = &[
+    "turkish",
+    "kurd",
+    "zaza",
+    "laz",
+    "hemshin",
+    "arab_turkey",
+    "circassian",
+    "georgian",
+    "armenian",
+    "azerbaijani",
+    "lezgin",
+    "talysh",
+    "tat",
+    "persian",
+    "lur",
+    "gilaki",
+    "mazandarani",
+    "baloch",
+    "qashqai",
+    "khorasani_turk",
+    "iraqi_and_syrian_turkmen",
+    "turkmen",
+    "assyrian",
+    "yazidi",
+    "shabak",
+    "mandaean",
+    "afro_iraqi",
+    "arab_iran",
+    "iraqi_arab",
+    "syrian",
+    "lebanese",
+    "palestinian",
+    "jordanian",
+    "druze",
+    "bedouin",
+    "ashkenazi_jewish",
+    "mizrahi_jewish",
+    "sephardi_jewish",
+    "beta_israel",
+    "bukharan_jewish",
+    "georgian_jewish",
+    "mountain_jewish",
+    "greek_cypriot",
+    "saudi",
+    "yemeni",
+    "omani",
+    "emirati",
+    "qatari",
+    "bahraini",
+    "kuwaiti",
+    "mahri",
+    "soqotri",
+    "muhamasheen",
+    "pashtun",
+    "tajik",
+    "hazara",
+    "uzbek",
+    "aimaq",
+    "nuristani",
+    "pashai",
+    "pamiri",
+    "qizilbash",
+    "brahui",
+    "central_asian_arab",
+    "kyrgyz",
+    "chechen",
+    "abkhaz",
+    "ossetian",
+    "avar",
+    "tsakhur",
+    "udi",
+];
+
+#[test]
+fn every_province_of_the_middle_east_is_written_and_its_peoples_are_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces = provinces_of_countries(&hierarchy, MIDDLE_EAST);
+    assert!(provinces.len() > 1_000, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        assert!(
+            !shares.is_empty(),
+            "{} is unwritten",
+            hierarchy.province(id).unwrap().name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in MIDDLE_EAST_NEW_PEOPLES.iter().chain(MIDDLE_EAST_PEOPLES) {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in MIDDLE_EAST_NEW_PEOPLES.iter().chain(MIDDLE_EAST_PEOPLES) {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_middle_easts_peoples_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("tur_diyarbakir", "kurd", 0.49),
+        ("tur_hakkari", "kurd", 0.63),
+        ("tur_konya", "turkish", 0.61),
+        ("tur_rize", "laz", 0.15),
+        ("tur_tunceli", "zaza", 0.28),
+        ("tur_hatay", "arab_turkey", 0.11),
+        ("tur_sivas", "alevi_turk", 0.23),
+        ("tur_igdir", "azerbaijani", 0.24),
+        ("tur_kars", "azerbaijani", 0.09),
+        ("tur_artvin", "georgian", 0.08),
+        ("tur_van", "kurd", 0.51),
+        ("tur_mardin", "arab_turkey", 0.08),
+        ("tur_sanliurfa", "syrian", 0.07),
+        ("tur_gaziantep", "syrian", 0.12),
+        ("tur_istanbul", "turkish", 0.44),
+        ("irq_dihok", "kurd", 0.59),
+        ("irq_arbil", "kurd", 0.56),
+        ("irq_as_sulaymaniyah", "kurd", 0.63),
+        ("irq_an_najaf", "iraqi_shia_arab", 0.56),
+        ("irq_al_anbar", "iraqi_arab", 0.57),
+        ("irq_maysan", "marsh_arab", 0.20),
+        ("irq_ninawa", "yazidi", 0.15),
+        ("irq_dihok", "assyrian", 0.06),
+        ("irq_at_ta_mim", "iraqi_and_syrian_turkmen", 0.16),
+        ("irq_dhi_qar", "iraqi_shia_arab", 0.51),
+        ("irn_kordestan", "kurd", 0.52),
+        ("irn_kermanshah", "kurd", 0.50),
+        ("irn_west_azarbaijan", "kurd", 0.30),
+        ("irn_west_azarbaijan", "azerbaijani", 0.36),
+        ("irn_east_azarbaijan", "azerbaijani", 0.57),
+        ("irn_zanjan", "azerbaijani", 0.55),
+        ("irn_lorestan", "lur", 0.46),
+        ("irn_chahar_mahall_and_bakhtiari", "bakhtiari", 0.47),
+        ("irn_gilan", "gilaki", 0.52),
+        ("irn_mazandaran", "mazandarani", 0.45),
+        ("irn_golestan", "turkmen", 0.23),
+        ("irn_khuzestan", "arab_iran", 0.22),
+        ("irn_sistan_and_baluchestan", "baloch", 0.46),
+        ("irn_fars", "qashqai", 0.08),
+        ("irn_esfahan", "persian", 0.55),
+        ("irn_north_khorasan", "kurd", 0.21),
+        ("irn_ardebil", "talysh", 0.17),
+        ("irn_kohgiluyeh_and_buyer_ahmad", "lur", 0.49),
+        ("syr_hasaka_al_haksa", "kurd", 0.34),
+        ("syr_lattakia", "alawite", 0.46),
+        ("syr_as_suwayda", "druze", 0.61),
+        ("syr_aleppo", "kurd", 0.09),
+        ("syr_dayr_az_zawr", "iraqi_arab", 0.31),
+        ("syr_homs_hims", "alawite", 0.13),
+        ("lbn_an_nabatiyah", "lebanese_shia", 0.57),
+        ("lbn_north_lebanon", "maronite", 0.18),
+        ("lbn_beqaa", "lebanese_shia", 0.26),
+        ("isr_hamerkaz", "ashkenazi_jewish", 0.31),
+        ("isr_hadarom", "bedouin", 0.16),
+        ("psx_west_bank", "palestinian", 0.65),
+        ("jor_amman", "palestinian", 0.20),
+        ("jor_ma_an", "bedouin", 0.25),
+        ("jor_zarqa", "palestinian", 0.25),
+        ("cyp_limassol", "greek_cypriot", 0.52),
+        ("cyn_northern_cyprus", "turkish_cypriot", 0.37),
+        ("cyn_northern_cyprus", "turkish", 0.26),
+        ("geo_samegrelo_zemo_svaneti", "mingrelian", 0.40),
+        ("geo_abkhazia", "abkhaz", 0.34),
+        ("geo_shida_kartli", "ossetian", 0.39),
+        ("geo_samtskhe_javakheti", "armenian", 0.37),
+        ("arm_aragatsotn", "yazidi", 0.11),
+        ("arm_lori", "armenian", 0.56),
+        ("sau_ar_riyad", "najdi", 0.33),
+        ("sau_makkah", "hijazi", 0.26),
+        ("sau_asir", "asiri", 0.47),
+        ("sau_ash_sharqiyah", "saudi_shia", 0.16),
+        ("sau_jizan", "tihami", 0.26),
+        ("sau_al_hudud_ash_shamaliyah", "bedouin", 0.32),
+        ("yem_hadramawt", "hadrami", 0.56),
+        ("yem_al_mahrah", "mahri", 0.46),
+        ("yem_al_hudaydah", "tihami", 0.25),
+        ("omn_dhofar", "jibbali", 0.19),
+        ("omn_musandam", "shihuh", 0.29),
+        ("omn_ad_dakhliyah", "omani", 0.54),
+        ("qat_ar_rayyan", "nepali", 0.09),
+        ("bhr_al_manamah", "baharna", 0.24),
+        ("are_ras_al_khaymah", "emirati", 0.19),
+        ("afg_kandahar", "pashtun", 0.44),
+        ("afg_bamyan", "hazara", 0.52),
+        ("afg_badakhshan", "tajik", 0.39),
+        ("afg_jawzjan", "uzbek", 0.42),
+        ("afg_nuristan", "nuristani", 0.52),
+        ("afg_nimroz", "baloch", 0.11),
+        ("afg_hirat", "tajik", 0.26),
+        ("afg_badghis", "aimaq", 0.30),
+        ("afg_paktya", "pashtun", 0.60),
+        ("afg_badakhshan", "pamiri", 0.10),
+        ("afg_ghor", "aimaq", 0.16),
+        ("afg_kabul", "tajik", 0.27),
+        ("afg_balkh", "uzbek", 0.17),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Kurds are one people in four states, the Azerbaijanis in two, the Baloch in three,
+    // the Arab tribes of the Euphrates in two, and the Armenians and Ossetians on both sides of
+    // the Caucasus.
+    for (state, culture) in [
+        ("tur_diyarbakir", "kurd"),
+        ("irq_arbil", "kurd"),
+        ("irn_kordestan", "kurd"),
+        ("syr_hasaka_al_haksa", "kurd"),
+        ("irn_east_azarbaijan", "azerbaijani"),
+        ("tur_igdir", "azerbaijani"),
+        ("irn_sistan_and_baluchestan", "baloch"),
+        ("afg_nimroz", "baloch"),
+        ("irq_al_anbar", "iraqi_arab"),
+        ("syr_dayr_az_zawr", "iraqi_arab"),
+        ("afg_kandahar", "pashtun"),
+        ("afg_paktya", "pashtun"),
+    ] {
+        assert!(mean(state, culture) > 0.1, "{culture} in {state}");
+    }
+    // No state is the whole of its people: the cities of the Gulf are mostly foreign.
+    assert!(mean("qat_ar_rayyan", "qatari") < 0.2);
+    assert!(mean("are_dubay", "emirati") < 0.2);
+}
+
+#[test]
+fn the_middle_easts_cities_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Istanbul", "turkish", 0.5),
+        ("Istanbul", "kurd", 0.08),
+        ("Istanbul", "alevi_turk", 0.05),
+        ("Ankara", "turkish", 0.55),
+        ("Tehran", "persian", 0.45),
+        ("Tehran", "azerbaijani", 0.15),
+        ("Tabriz", "azerbaijani", 0.8),
+        ("Baghdad", "iraqi_shia_arab", 0.4),
+        ("Baghdad", "iraqi_arab", 0.25),
+        ("Basra", "iraqi_shia_arab", 0.6),
+        ("Mosul", "iraqi_arab", 0.5),
+        ("Kirkuk", "kurd", 0.25),
+        ("Kirkuk", "iraqi_and_syrian_turkmen", 0.15),
+        ("Damascus", "syrian", 0.6),
+        ("Aleppo", "kurd", 0.08),
+        ("Beirut", "maronite", 0.15),
+        ("Beirut", "lebanese_shia", 0.15),
+        ("Beirut", "druze", 0.04),
+        ("Tel Aviv", "ashkenazi_jewish", 0.35),
+        ("Tel Aviv", "mizrahi_jewish", 0.15),
+        ("Haifa", "palestinian", 0.15),
+        ("Nazareth", "palestinian", 0.3),
+        ("Nazareth", "druze", 0.08),
+        ("Beer Sheva", "bedouin", 0.15),
+        ("Amman", "palestinian", 0.2),
+        ("Riyadh", "najdi", 0.3),
+        ("Riyadh", "bengali", 0.04),
+        ("Jeddah", "hijazi", 0.2),
+        ("Jeddah", "yemeni", 0.04),
+        ("Makkah", "javanese", 0.01),
+        ("Dammam", "saudi_shia", 0.08),
+        ("Dubai", "emirati", 0.04),
+        ("Dubai", "hindi", 0.08),
+        ("Doha", "malayali", 0.1),
+        ("Doha", "nepali", 0.1),
+        ("Kuwait City", "kuwaiti", 0.2),
+        ("Muscat", "omani", 0.3),
+        ("Muscat", "lawatiya", 0.03),
+        ("Kabul", "tajik", 0.3),
+        ("Kabul", "pashtun", 0.25),
+        ("Kabul", "hazara", 0.1),
+        ("Mazar-i-Sharif", "uzbek", 0.18),
+        ("Tbilisi", "georgian", 0.7),
+        ("Tbilisi", "armenian", 0.05),
+        ("Yerevan", "armenian", 0.9),
+        ("Baku", "azerbaijani", 0.8),
+        ("Nicosia", "greek_cypriot", 0.6),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn the_middle_east_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Istanbul"), "turkish");
+    assert_eq!(leader("Tehran"), "persian");
+    assert_eq!(leader("Tabriz"), "azerbaijani");
+    assert_eq!(leader("Tbilisi"), "georgian");
+    assert_eq!(leader("Yerevan"), "armenian");
+    assert_eq!(leader("Baku"), "azerbaijani");
+    assert_eq!(leader("Riyadh"), "arabic");
+    assert_eq!(leader("Damascus"), "arabic");
+    assert_eq!(leader("Baghdad"), "arabic");
+    assert_eq!(leader("Beirut"), "arabic");
+    assert_eq!(leader("Nicosia"), "greek");
+    assert_eq!(leader("Kabul"), "dari");
+    assert!(speaks("Tel Aviv", "hebrew") > 0.5);
+    assert!(speaks("Kirkuk", "kurdish") > 0.2);
+    assert!(speaks("Kirkuk", "turkmen") > 0.1);
+    assert!(speaks("Dubai", "arabic") > 0.05);
+    assert!(speaks("Kabul", "pashto") > 0.2);
+    assert!(speaks("Mosul", "assyrian") > 0.02);
+}

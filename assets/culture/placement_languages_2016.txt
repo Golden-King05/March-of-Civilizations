@@ -354,6 +354,14 @@ rule gogo @ else : gogo 88 swahili 12
 rule banyankole @ else : runyankole 90 english 10
 rule maa_speaking @ else : maa 88 swahili 12
 rule zaramo @ else : zaramo 60 swahili 40
+# ============================== THE MIDDLE EAST ==============================
+# Most peoples here speak their own language; where the state's language is the daily one, it is written in.
+rule tajik @ country AFG : dari 100
+rule persian @ country AFG : dari 100
+rule hazara @ country IRN : persian 70 hazaragi 30
+rule qizilbash @ else : dari 100
+rule pashtun @ country IRN : persian 60 pashto 40
+
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

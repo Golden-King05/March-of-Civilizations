@@ -1,0 +1,494 @@
+# 2016 PEOPLES OF THE MIDDLE EAST, in the format of placement_east_africa_2016.txt: a people is a homeland, a zone that does not
+# stop at a border, and a province takes its peoples from the homelands that cover it, whichever country it lies in.
+#
+# Turkey, Georgia, Armenia, Azerbaijan, Iran, Iraq, Syria, Lebanon, Israel and Palestine, Jordan, Cyprus, the Arabian peninsula
+# (Saudi Arabia, Yemen, Oman, the Emirates, Qatar, Bahrain and Kuwait) and Afghanistan. The borders here cut across peoples as much as
+# Africa's do: the Kurds live in four states, the Azerbaijanis in two, the Baloch in three, the Arab tribes in half a dozen, the
+# Pashtuns on both sides of the Durand Line, the Armenians, Georgians and Ossetians on both sides of the Caucasus. The Gulf's
+# citizens are a minority in their own countries (nine in ten residents of Dubai and Doha are foreigners), and the South Asian,
+# Egyptian and Filipino workers who run them are written in. The country `default` lines are only the fallback for a province no
+# homeland covers.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== TURKEY ===============================
+default TUR: turkish 80 kurd 8 alevi_turk 4 zaza 1 arab_turkey 1.5 syrian 2 circassian .6 romani .8 bosniak_and_muslim 1 laz .4 georgian .2 albanian .3 crimean_tatar .2 azerbaijani .3
+default tur_van: kurd 70 turkish 26 azerbaijani 2 zaza 1
+default tur_hakkari: kurd 93 turkish 6 arab_turkey 1
+default tur_sirnak: kurd 90 arab_turkey 5 turkish 4 assyrian .5
+default tur_agri: kurd 72 turkish 24 azerbaijani 2 zaza 1
+default tur_mus: kurd 78 turkish 14 zaza 6 alevi_turk 1
+default tur_bitlis: kurd 74 turkish 20 zaza 3 arab_turkey 2
+default tur_diyarbakir: kurd 78 zaza 6 turkish 10 arab_turkey 4 syrian 2
+default tur_batman: kurd 80 arab_turkey 6 zaza 4 turkish 8 syrian 2
+default tur_siirt: kurd 68 arab_turkey 22 turkish 8 syrian 1
+default tur_mardin: kurd 56 arab_turkey 24 turkish 12 assyrian 3 syrian 4 yazidi .4
+default tur_sanliurfa: kurd 48 turkish 22 arab_turkey 16 syrian 12 zaza 2
+default tur_igdir: azerbaijani 44 kurd 38 turkish 15 armenian .1 yazidi .5
+default tur_kars: turkish 50 kurd 28 azerbaijani 14 alevi_turk 4 georgian 2
+default tur_ardahan: turkish 62 kurd 20 georgian 6 azerbaijani 8 alevi_turk 3
+default tur_tunceli: zaza 44 kurd 28 alevi_turk 25 turkish 3
+default tur_bingol: kurd 52 zaza 28 turkish 15 alevi_turk 3
+default tur_elazig: turkish 50 kurd 28 zaza 8 alevi_turk 12
+default tur_erzincan: turkish 52 alevi_turk 28 kurd 14 zaza 5
+default tur_erzurum: turkish 72 kurd 20 zaza 3 alevi_turk 3 azerbaijani 1.5
+default tur_bayburt: turkish 94 kurd 4 alevi_turk 1
+default tur_sivas: turkish 54 alevi_turk 34 kurd 8 zaza 2
+default tur_tokat: turkish 62 alevi_turk 30 kurd 3 circassian 2
+default tur_orum: turkish 70 alevi_turk 22 kurd 4 circassian 1
+default tur_yozgat: turkish 66 alevi_turk 24 kurd 6 circassian .8
+default tur_malatya: turkish 54 alevi_turk 14 kurd 26 zaza 2 arab_turkey 1 syrian 1.5
+default tur_adiyaman: kurd 46 turkish 38 alevi_turk 8 arab_turkey 4 zaza 2
+default tur_k_maras: turkish 56 alevi_turk 18 kurd 16 arab_turkey 4 syrian 4 circassian .6
+default tur_gaziantep: turkish 58 kurd 14 arab_turkey 6 syrian 18 alevi_turk 2 circassian .3
+default tur_kilis: turkish 46 arab_turkey 14 syrian 36 kurd 3
+default tur_hatay: arab_turkey 32 turkish 34 alawite 16 syrian 14 kurd 2 armenian .3 alevi_turk 1
+default tur_osmaniye: turkish 70 kurd 10 alevi_turk 8 arab_turkey 3 syrian 4 circassian 1
+default tur_adana: turkish 58 kurd 16 arab_turkey 10 syrian 6 alawite 5 alevi_turk 3 romani 1
+default tur_mersin: turkish 60 kurd 12 arab_turkey 12 syrian 7 alawite 5 alevi_turk 2 romani 1
+default tur_rize: turkish 62 laz 18 hemshin 14 georgian 1 alevi_turk 1
+default tur_artvin: turkish 58 laz 16 georgian 14 hemshin 8 kurd 1
+default tur_trabzon: turkish 93 laz 3 hemshin 1 pontic_greek .5
+default tur_giresun: turkish 97 laz .5 alevi_turk 1
+default tur_ordu: turkish 93 alevi_turk 3 georgian .6 laz .5
+default tur_samsun: turkish 86 circassian 4 alevi_turk 4 kurd 2 laz 1 georgian 1
+default tur_sinop: turkish 96 kurd 1.5 georgian 1
+default tur_kastamonu: turkish 97 alevi_turk 1 circassian .6
+default tur_duzce: turkish 70 laz 8 circassian 7 georgian 4 bosniak_and_muslim 3 kurd 4 abkhaz 1 romani 1
+default tur_sakarya: turkish 78 laz 5 circassian 6 georgian 2 bosniak_and_muslim 3 kurd 2 abkhaz 2 romani 1
+default tur_kocaeli: turkish 76 kurd 6 bosniak_and_muslim 4 laz 3 circassian 2 alevi_turk 3 georgian 1 romani 1 arab_turkey .5
+default tur_bursa: turkish 78 bosniak_and_muslim 6 kurd 4 alevi_turk 4 circassian 1 romani 1.5 albanian 1 crimean_tatar .5 syrian 2
+default tur_balikesir: turkish 88 bosniak_and_muslim 3 romani 1.5 circassian 1 alevi_turk 1 albanian .5 laz .5 kurd 1 syrian .6
+default tur_izmir: turkish 76 alevi_turk 8 kurd 8 bosniak_and_muslim 2 romani 1.5 albanian .5 syrian 1.5 zaza .5
+default tur_aydin: turkish 90 romani 1.5 alevi_turk 3 kurd 2 bosniak_and_muslim 1.5 circassian .5
+default tur_mugla: turkish 90 alevi_turk 2 kurd 1.5 romani 1 bosniak_and_muslim 1 english 1.5 syrian .5
+default tur_antalya: turkish 80 kurd 6 alevi_turk 4 romani 1 syrian 1 russian 2 german 1 circassian .5
+default tur_istanbul: turkish 66 kurd 10 alevi_turk 8 zaza 1 arab_turkey 1 alawite 1 syrian 4 circassian 1 bosniak_and_muslim 3 armenian .6 romani 1.5 laz 1.5 albanian 1 georgian .5 azerbaijani .8 crimean_tatar .5
+default tur_ankara: turkish 70 alevi_turk 9 kurd 9 circassian 1.5 crimean_tatar 1 syrian 2 zaza 1 arab_turkey .6 bosniak_and_muslim 1 laz .5 georgian .4 azerbaijani .6
+default tur_konya: turkish 88 kurd 6 circassian 1 arab_turkey .5 syrian 1.5 romani 1 alevi_turk 1 tatar .5
+default tur_kayseri: turkish 84 alevi_turk 6 circassian 3 kurd 3 syrian 1.5 romani 1 georgian .5
+default tur_eskisehir: turkish 80 tatar 4 crimean_tatar 3 circassian 3 bosniak_and_muslim 3 alevi_turk 4 kurd 2 romani 1
+default tur_aksaray: turkish 80 kurd 14 alevi_turk 2 syrian 1.5 arab_turkey 1
+default tur_nigde: turkish 90 kurd 4 alevi_turk 2 syrian 1.5 romani 1
+default tur_edirne: turkish 86 bosniak_and_muslim 5 romani 4 albanian 1 syrian .5 kurd 1 alevi_turk 1
+default tur_kirklareli: turkish 88 bosniak_and_muslim 5 romani 3 albanian 1 kurd 1
+default tur_tekirdag: turkish 82 bosniak_and_muslim 4 kurd 4 romani 3 alevi_turk 3 albanian 1 syrian 1
+default tur_anakkale: turkish 90 bosniak_and_muslim 3 romani 2 alevi_turk 1.5 circassian .6 kurd 1
+default tur_manisa: turkish 85 alevi_turk 4 kurd 4 romani 2 bosniak_and_muslim 1 circassian .5
+default tur_denizli: turkish 90 kurd 2 alevi_turk 3 romani 1.5 syrian .6 bosniak_and_muslim .5
+default tur_kutahya: turkish 92 alevi_turk 2 circassian 1 bosniak_and_muslim 1 romani 1 kurd 1
+default tur_afyonkarahisar: turkish 90 alevi_turk 3 kurd 2 circassian 1 romani 1.5 bosniak_and_muslim .5
+default tur_isparta: turkish 92 alevi_turk 2 kurd 1.5 romani 1 circassian .5
+default tur_burdur: turkish 92 alevi_turk 2 kurd 1.5 romani 1
+default tur_karaman: turkish 90 kurd 4 syrian 1.5 alevi_turk 1 romani 1
+default tur_bolu: turkish 92 alevi_turk 2 circassian 1 kurd 1.5 georgian 1 bosniak_and_muslim 1
+default tur_zinguldak: turkish 96 alevi_turk 1 circassian .5 bosniak_and_muslim 1 georgian .6
+default tur_bart_n: turkish 96 circassian .5 georgian 1 alevi_turk .5
+default tur_karabuk: turkish 96 circassian .6 alevi_turk 1
+default tur_ankiri: turkish 90 kurd 4 alevi_turk 2 circassian 1
+default tur_bilecik: turkish 85 bosniak_and_muslim 5 circassian 2 romani 1 alevi_turk 2 kurd 1
+default tur_amasya: turkish 84 alevi_turk 10 kurd 2 circassian 1.5 georgian .5
+default tur_kirsehir: turkish 80 alevi_turk 6 kurd 10 circassian 1
+default tur_nevsehir: turkish 86 alevi_turk 7 kurd 3 syrian 1
+default tur_kinkkale: turkish 82 kurd 8 alevi_turk 5 circassian .5
+default tur_usak: turkish 90 alevi_turk 3 romani 1.5 kurd 1.5 bosniak_and_muslim 1
+default tur_gumushane: turkish 94 alevi_turk 2 kurd 2 laz .3
+
+# Turkey's homelands
+zone!: kurd 33.4 38.6 1.0 .12 The Kurds of the Haymana and Tuz Gölü plain
+zone!: circassian 36.5 38.6 .5 .10 The Circassians of Uzunyayla in Kayseri
+zone!: circassian 30.8 40.8 .6 .08 The Circassians of Düzce and Sakarya
+zone!: alawite 36.1 36.2 .5 .28 The Alawites of Antakya and Samandağ
+zone!: georgian 41.7 41.2 .5 .12 The Georgians of Şavşat and Borçka
+zone!: laz 41.0 41.0 .9 .22 The Laz of Rize and Artvin
+zone!: hemshin 40.9 40.9 .4 .25 The Hemshin of Çamlıhemşin
+zone!: zaza 40.3 39.0 1.0 .55 The Zazas of Dersim and Bingöl
+zone!: zaza 39.3 37.8 .4 .22 The Zazas of Siverek
+zone!: assyrian 41.4 37.3 .35 .08 The Assyrians of Tur Abdin
+zone!: iraqi_and_syrian_turkmen 37.0 36.6 .6 .06 The Turkmen of the Syrian border
+place tur_istanbul/Istanbul: turkish 62 kurd 11 alevi_turk 8 zaza 1.5 arab_turkey 1 alawite 1 syrian 4.5 circassian 1 bosniak_and_muslim 3 armenian .7 romani 1.5 laz 1.5 albanian 1 georgian .5 azerbaijani .8 crimean_tatar .5 assyrian .2 greek .2
+place tur_ankara/Ankara: turkish 69 alevi_turk 9 kurd 10 circassian 1.5 crimean_tatar 1 syrian 2 zaza 1 arab_turkey .6 bosniak_and_muslim 1 laz .5 georgian .4 azerbaijani .6 romani .6
+
+# =============================== THE CAUCASUS ===============================
+default GEO: georgian 82 azerbaijani 6 armenian 5 mingrelian 3 ossetian .6 russian 1 yazidi .5 abkhaz .2 svan .5 chechen .3 avar .4 pontic_greek .3 mountain_jewish .1 georgian_jewish .1 assyrian .1 udi .02
+default geo_abkhazia: abkhaz 48 georgian 20 armenian 18 russian 8 mingrelian 3 pontic_greek 1.5 abaza .5 circassian .5
+default geo_samegrelo_zemo_svaneti: mingrelian 66 georgian 22 svan 10 abkhaz .4 russian .5
+default geo_shida_kartli: georgian 68 ossetian 28 russian .6 armenian .5
+default geo_racha_lechkhumi_kvemo_svaneti: georgian 96 svan 3 ossetian .5
+default geo_mtskheta_mtianeti: georgian 88 ossetian 6 chechen 2 armenian 1.5 azerbaijani 1 russian .5
+default geo_kakheti: georgian 78 azerbaijani 8 avar 4 chechen 2 armenian 1.5 udi .1 russian .6 ossetian .5 kurd .4
+default geo_samtskhe_javakheti: armenian 54 georgian 40 azerbaijani 1 russian 1 pontic_greek .6 yazidi .3
+default geo_ajaria: georgian 91 armenian 2 russian .8 laz .5 azerbaijani 1 pontic_greek .5 abkhaz .5
+default geo_kvemo_kartli: azerbaijani 44 georgian 38 armenian 7 ossetian 2 pontic_greek 2 russian 1.5 kurd .6 yazidi .6 mountain_jewish .1 assyrian .2
+default geo_guria: georgian 97 armenian .6 mingrelian 1
+default geo_imereti: georgian 94 mingrelian 2 armenian 1 abkhaz .5 ossetian .8 russian 1 georgian_jewish .1
+place geo_kvemo_kartli/Tbilisi: georgian 78 armenian 8 azerbaijani 6 russian 3 ossetian 1 yazidi 1 kurd .5 assyrian .5 pontic_greek .5 mountain_jewish .1 georgian_jewish .2 mingrelian 2 chechen .2 abkhaz .3 svan .3
+zone!: svan 42.8 43.0 .5 .88 The Svans of Svaneti
+zone!: mingrelian 41.9 42.45 .55 .72 The Mingrelians of Samegrelo
+zone!: abkhaz 41.0 43.0 .6 .50 The Abkhaz of the Black Sea coast
+zone!: armenian 43.6 41.4 .5 .60 The Armenians of Javakheti
+zone!: azerbaijani 44.9 41.3 .45 .45 The Azerbaijanis of Kvemo Kartli
+zone!: ossetian 44.0 42.3 .4 .62 The Ossetians of South Ossetia
+zone!: chechen 45.3 42.05 .25 .35 The Kists of the Pankisi gorge
+zone!: yazidi 44.2 40.4 .3 .16 The Yazidis of Aragatsotn
+zone!: avar 46.6 41.7 .35 .46 The Avars of Zaqatala and Balakən
+zone!: tsakhur 46.9 41.45 .3 .34 The Tsakhurs of Zaqatala and Qax
+zone!: lezgin 47.9 41.4 .6 .62 The Lezgins of Qusar and Quba
+zone!: talysh 48.8 38.8 .75 .66 The Talysh of Lankaran, Lerik and Astara
+zone!: tat 48.9 41.1 .45 .40 The Tats of Quba and Xızı
+zone!: mountain_jewish 48.5 41.3 .12 .35 The Mountain Jews of Qırmızı Qəsəbə
+zone!: udi 47.4 41.1 .1 .30 The Udis of Nic
+zone!: rutul 47.5 41.6 .15 .22 The Rutuls of Ismayilli and Sheki
+zone!: armenian 46.9 39.9 .55 .90 The Armenians of Karabakh
+default ARM: armenian 96 yazidi 1.5 russian .5 kurd .3 assyrian .1 greek .1
+default arm_aragatsotn: armenian 80 yazidi 17 russian .5
+default arm_armavir: armenian 86 yazidi 13 assyrian .2
+default arm_lori: armenian 96 russian 1 pontic_greek 1 yazidi .5 assyrian .1
+default arm_shirak: armenian 96 yazidi 1.5 russian 1 pontic_greek 1
+place arm_kotayk/Yerevan: armenian 96 yazidi 1 russian .8 assyrian .3 kurd .3 georgian .1 persian .2
+default AZE: azerbaijani 91 lezgin 1.5 russian 1 talysh .6 armenian .2 avar .5 tat .5 kurd .3 georgian .3 ukrainian .2 tsakhur .1 mountain_jewish .05
+place aze_bak/Baku: azerbaijani 83 russian 4 lezgin 3 talysh 2.5 tat 1.5 armenian .8 avar 1 persian .2 kurd .5 georgian .3 mountain_jewish .5 ukrainian .5
+
+# =============================== IRAN ===============================
+default IRN: persian 62 azerbaijani 14 kurd 6 lur 4 gilaki 3 mazandarani 3 baloch 2 arab_iran 2 turkmen .8 qashqai 1 bakhtiari 1 khorasani_turk .6 talysh .2 tat .3 armenian .2 assyrian .1 hazara .6 pashtun .2 tajik .3 georgian .05
+default irn_east_azarbaijan: azerbaijani 92 persian 4 kurd 2 talysh .3 armenian .2
+default irn_west_azarbaijan: azerbaijani 50 kurd 42 assyrian 1 armenian 1 persian 3 yazidi .1
+default irn_ardebil: azerbaijani 85 talysh 6 persian 4 kurd 1 tat .5
+default irn_zanjan: azerbaijani 84 persian 8 tat 3 kurd 2 gilaki 1
+default irn_qazvin: azerbaijani 28 persian 50 tat 14 gilaki 4 kurd 1 lur .5
+default irn_kordestan: kurd 86 persian 8 azerbaijani 4 kakai .5 lur .2
+default irn_kermanshah: kurd 78 lur 6 persian 7 azerbaijani 3 kakai 4 arab_iran .3
+default irn_ilam: kurd 55 lur 33 persian 6 arab_iran 3 azerbaijani 1
+default irn_lorestan: lur 85 persian 6 kurd 5 bakhtiari 2 azerbaijani 1
+default irn_khuzestan: persian 28 arab_iran 38 lur 14 bakhtiari 10 azerbaijani 3 mandaean .1
+default irn_chahar_mahall_and_bakhtiari: bakhtiari 62 lur 8 persian 22 azerbaijani 3 armenian 1
+default irn_kohgiluyeh_and_buyer_ahmad: lur 78 bakhtiari 8 persian 10 qashqai 2
+default irn_fars: persian 66 qashqai 12 lur 6 arab_iran 2 azerbaijani 2 baloch .4 bakhtiari .6
+default irn_bushehr: persian 66 arab_iran 12 lur 8 qashqai 3 baloch 1
+default irn_hormozgan: persian 56 baloch 14 arab_iran 14 lur 4 gilaki .4
+default irn_sistan_and_baluchestan: baloch 66 persian 30 pashtun .5 brahui .5 hazara .5
+default irn_south_khorasan: persian 76 baloch 6 azerbaijani 2 hazara 3 tajik 2 khorasani_turk 2 kurd 2
+default irn_razavi_khorasan: persian 72 khorasani_turk 5 kurd 5 hazara 3 tajik 3 baloch 1 azerbaijani 3 turkmen 2 pashtun 1 lur 1
+default irn_north_khorasan: kurd 28 khorasani_turk 28 persian 26 turkmen 10 azerbaijani 2 tat 1
+default irn_golestan: persian 30 turkmen 36 mazandarani 18 baloch 4 azerbaijani 3 gilaki 2 kurd 2 khorasani_turk 2
+default irn_mazandaran: mazandarani 80 persian 10 gilaki 3 azerbaijani 3 kurd 1 tat .5
+default irn_gilan: gilaki 80 talysh 6 persian 6 azerbaijani 4 mazandarani 1 kurd .5 armenian .2
+default irn_semnan: persian 80 mazandarani 6 azerbaijani 3 khorasani_turk 2 kurd 2 lur 2
+default irn_markazi: persian 64 azerbaijani 14 lur 8 kurd 4 gilaki 2 armenian 1 tat 1
+default irn_hamadan: persian 38 azerbaijani 36 kurd 12 lur 8 tat 2
+default irn_esfahan: persian 90 bakhtiari 3 lur 2 azerbaijani 2 armenian 1 qashqai 1 kurd .4
+default irn_kerman: persian 82 baloch 6 lur 2 azerbaijani 1 qashqai 1 arab_iran .5
+default irn_yazd: persian 96 baloch .3 azerbaijani 1
+default irn_qom: persian 74 azerbaijani 14 lur 4 kurd 2 gilaki 1 hazara 1
+default irn_alborz: persian 56 azerbaijani 20 kurd 6 lur 6 gilaki 4 mazandarani 4 tat 1
+place irn_tehran/Tehran: persian 55 azerbaijani 22 kurd 5 lur 4 gilaki 3 mazandarani 4 baloch .5 arab_iran .4 armenian .6 assyrian .3 hazara 2 tajik 1 pashtun .4 qashqai .3 georgian .1
+place irn_esfahan/Isfahan: persian 88 bakhtiari 3 lur 2 azerbaijani 3 armenian 1 qashqai 1 kurd .5
+place irn_razavi_khorasan/Mashhad: persian 78 khorasani_turk 4 kurd 5 hazara 4 tajik 3 pashtun 1 azerbaijani 3 turkmen .5 baloch .5
+place irn_east_azarbaijan/Tabriz: azerbaijani 93 persian 4 kurd 1 armenian .3
+place irn_khuzestan/Ahvaz: arab_iran 42 persian 28 lur 14 bakhtiari 10 azerbaijani 2 mandaean .5
+place irn_fars/Shiraz: persian 74 qashqai 10 lur 5 arab_iran 1 azerbaijani 2 bakhtiari 1
+zone!: azerbaijani 46.3 38.1 .8 .93 The Azerbaijanis of Tabriz and Urmia
+zone!: azerbaijani 48.3 38.2 .7 .92 The Azerbaijanis of Ardabil
+zone!: azerbaijani 47.5 37.2 .6 .90 The Azerbaijanis of Mianeh
+zone!: azerbaijani 48.6 36.7 .8 .82 The Azerbaijanis of Zanjan
+zone!: azerbaijani 49.0 36.2 .6 .30 The Azerbaijanis of Qazvin
+zone!: azerbaijani 49.2 34.0 .6 .25 The Azerbaijanis of Hamadan and Arak
+zone!: azerbaijani 50.9 35.8 .5 .25 The Azerbaijanis of Karaj and Tehran
+zone!: azerbaijani 51.0 34.3 .6 .20 The Azerbaijanis of Qom and Saveh
+zone!: kurd 45.2 37.2 1.0 .46 The Kurds of Urmia, Mahabad and Piranshahr
+zone!: kurd 46.8 35.5 1.2 .88 The Kurds of Sanandaj and Saqqez
+zone!: kurd 46.5 34.3 1.0 .72 The Kurds of Kermanshah
+zone!: kurd 57.5 37.4 .9 .32 The Kurds of Bojnord, Quchan and Shirvan
+zone!: kurd 44.0 36.0 1.5 .90 The Kurds of Iraq
+zone!: kurd 43.1 37.1 .8 .88 The Kurds of Duhok and Hakkari
+zone!: kurd 41.0 37.2 1.2 .60 The Kurds of Cizre and Hasakah
+zone!: kurd 40.2 37.9 1.6 .80 The Kurds of Diyarbakır
+zone!: kurd 42.5 38.7 1.0 .72 The Kurds of Van, Bitlis and Muş
+zone!: kurd 43.5 39.7 .8 .55 The Kurds of Ağrı
+zone!: kurd 38.5 37.0 .7 .30 The Kurds of Antep and Kobani
+zone!: kurd 36.9 36.5 .4 .85 The Kurds of Afrin
+zone!: kurd 38.4 36.9 .4 .75 The Kurds of Kobani
+zone!: kakai 46.5 34.5 .5 .12 The Kakai of Sahneh
+zone!: kakai 45.9 35.2 .35 .10 The Kakai of Halabja
+zone!: lur 48.4 33.5 1.0 .85 The Lurs of Lorestan
+zone!: lur 47.6 33.3 .6 .45 The Lurs of Ilam
+zone!: lur 50.7 30.8 .8 .70 The Lurs of Kohgiluyeh
+zone!: lur 51.6 30.0 .6 .25 The Lurs of Mamasani
+zone!: bakhtiari 50.8 32.2 .9 .70 The Bakhtiari
+zone!: bakhtiari 49.5 32.2 .6 .40 The Bakhtiari of Masjed Soleyman
+zone!: qashqai 52.7 29.5 1.2 .25 The Qashqai of Fars
+zone!: gilaki 49.6 37.2 .8 .86 The Gilaks of Rasht and Lahijan
+zone!: talysh 48.9 37.6 .4 .40 The Talysh of Masal and Talesh
+zone!: mazandarani 52.6 36.4 1.0 .84 The Mazandaranis of Sari and Babol
+zone!: mazandarani 54.4 36.9 .6 .30 The Mazandaranis of Gorgan
+zone!: turkmen 54.5 37.2 .8 .40 The Turkmen of Gonbad-e Kavus
+zone!: khorasani_turk 58.4 37.3 1.1 .28 The Khorasani Turks of Quchan and Bojnord
+zone!: arab_iran 48.5 31.3 1.3 .40 The Arabs of Ahvaz and Khorramshahr
+zone!: arab_iran 50.8 28.9 .6 .12 The Arabs of the Bushehr coast
+zone!: arab_iran 56.0 27.0 .6 .12 The Arabs of Hormozgan
+zone!: baloch 60.8 26.5 1.8 .72 The Baloch of Iran
+zone!: baloch 57.5 26.2 .6 .22 The Baloch of Minab
+zone!: baloch 58.0 28.0 .8 .12 The Baloch of southern Kerman
+zone!: baloch 62.5 30.5 1.0 .30 The Baloch of Nimroz and Helmand
+zone!: tat 49.9 36.2 .5 .22 The Tats of Takestan
+zone!: armenian 44.9 38.5 .4 .05 The Armenians of Khoy and Salmas
+zone!: assyrian 45.1 37.6 .3 .04 The Assyrians of Urmia
+
+# =============================== IRAQ ===============================
+default IRQ: iraqi_shia_arab 50 iraqi_arab 20 kurd 20 iraqi_and_syrian_turkmen 3 assyrian 1 yazidi .8 shabak .5 mandaean .1 kakai .3 afro_iraqi .3 persian .3 marsh_arab 1 armenian .1 bedouin .5
+default irq_dihok: kurd 78 assyrian 6 yazidi 9 iraqi_arab 5 iraqi_and_syrian_turkmen .5
+default irq_arbil: kurd 82 iraqi_and_syrian_turkmen 6 assyrian 4 iraqi_arab 5 yazidi .5 kakai .5
+default irq_as_sulaymaniyah: kurd 93 kakai 2 iraqi_arab 3 iraqi_and_syrian_turkmen .5 assyrian .3
+default irq_ninawa: iraqi_arab 52 kurd 14 yazidi 6 iraqi_and_syrian_turkmen 8 shabak 5 assyrian 6 iraqi_shia_arab 4
+default irq_at_ta_mim: iraqi_arab 38 kurd 28 iraqi_and_syrian_turkmen 22 assyrian 2 iraqi_shia_arab 6 kakai 3
+default irq_sala_ad_din: iraqi_arab 78 iraqi_shia_arab 8 kurd 6 iraqi_and_syrian_turkmen 5 assyrian .3
+default irq_diyala: iraqi_arab 42 iraqi_shia_arab 28 kurd 24 iraqi_and_syrian_turkmen 3 afro_iraqi .3 persian .5
+default irq_al_anbar: iraqi_arab 95 iraqi_shia_arab 2 bedouin 2 kurd .5
+default irq_babil: iraqi_shia_arab 82 iraqi_arab 12 kurd 1 persian .6 afro_iraqi .3
+default irq_karbala: iraqi_shia_arab 88 iraqi_arab 6 persian 2
+default irq_an_najaf: iraqi_shia_arab 92 persian 3 iraqi_arab 3
+default irq_wasit: iraqi_shia_arab 80 kurd 10 iraqi_arab 6 marsh_arab 2 persian .8
+default irq_al_qadisiyyah: iraqi_shia_arab 92 iraqi_arab 3 marsh_arab 3
+default irq_maysan: iraqi_shia_arab 55 marsh_arab 34 mandaean 1 persian 1
+default irq_dhi_qar: iraqi_shia_arab 62 marsh_arab 28 mandaean .5 afro_iraqi .5
+default irq_al_muthannia: iraqi_shia_arab 80 iraqi_arab 8 bedouin 8 marsh_arab 1
+default irq_al_basrah: iraqi_shia_arab 74 iraqi_arab 7 marsh_arab 8 afro_iraqi 2 persian 2 arab_iran .5 mandaean .5 gulf_ajam .2
+place irq_diyala/Baghdad: iraqi_shia_arab 50 iraqi_arab 34 kurd 7 assyrian 1.5 iraqi_and_syrian_turkmen 2 mandaean .4 afro_iraqi .3 persian .6 armenian .3 kakai .3 yazidi .1
+place irq_al_basrah/Basra: iraqi_shia_arab 74 marsh_arab 6 iraqi_arab 8 afro_iraqi 3 persian 2 arab_iran .6 mandaean .5 gulf_ajam .3
+place irq_ninawa/Mosul: iraqi_arab 66 kurd 12 iraqi_and_syrian_turkmen 6 assyrian 6 yazidi 3 shabak 3 iraqi_shia_arab 2
+place irq_at_ta_mim/Kirkuk: kurd 33 iraqi_arab 32 iraqi_and_syrian_turkmen 24 assyrian 3 iraqi_shia_arab 5 kakai 2 armenian .2
+zone!: iraqi_shia_arab 44.4 32.1 1.0 .88 The Shia Arabs of Najaf, Karbala and Hilla
+zone!: iraqi_shia_arab 46.6 31.1 1.0 .88 The Shia Arabs of Basra and Nasiriyah
+zone!: iraqi_shia_arab 46.3 32.4 .8 .85 The Shia Arabs of Kut and Amarah
+zone!: iraqi_arab 41.5 33.5 1.8 .95 The Sunni Arabs of Anbar
+zone!: iraqi_arab 43.8 34.4 1.0 .85 The Sunni Arabs of Tikrit and Samarra
+zone!: iraqi_arab 40.5 34.9 1.2 .40 The Euphrates tribes of Deir ez-Zor and Anbar
+zone!: marsh_arab 47.1 31.0 .7 .60 The Marsh Arabs
+zone!: yazidi 41.9 36.3 .5 .80 The Yazidis of Sinjar
+zone!: yazidi 43.5 36.7 .3 .60 The Yazidis of Sheikhan
+zone!: shabak 43.4 36.35 .3 .45 The Shabaks of the Nineveh Plains
+zone!: assyrian 43.35 36.5 .35 .35 The Assyrians of the Nineveh Plains
+zone!: assyrian 43.0 37.0 .5 .10 The Assyrians of Duhok
+zone!: assyrian 40.7 36.5 .5 .12 The Assyrians of the Khabur
+zone!: iraqi_and_syrian_turkmen 42.4 36.4 .4 .60 The Turkmen of Tal Afar
+zone!: iraqi_and_syrian_turkmen 44.4 35.45 .5 .22 The Turkmen of Kirkuk
+zone!: iraqi_and_syrian_turkmen 44.65 34.88 .3 .45 The Turkmen of Tuz Khurmatu
+zone!: iraqi_and_syrian_turkmen 36.9 36.5 .6 .08 The Turkmen of Aleppo
+zone!: mandaean 47.0 31.7 .4 .03 The Mandaeans of Amarah
+zone!: kakai 44.3 35.5 .3 .08 The Kakai of Kirkuk
+zone!: afro_iraqi 47.7 30.2 .5 .08 The Afro-Iraqis of Zubayr
+
+# =============================== SYRIA ===============================
+default SYR: syrian 62 kurd 6 alawite 7 druze 3 assyrian 1.5 armenian 1 iraqi_and_syrian_turkmen 3 circassian .5 palestinian 3 iraqi_arab 8 bedouin 2 dom .3
+default syr_lattakia: alawite 68 syrian 24 armenian 1 palestinian 1 kurd .5
+default syr_tartus: alawite 66 syrian 28 palestinian 1.5
+default syr_hamah: syrian 62 alawite 14 iraqi_arab 3 druze 1 armenian .3
+default syr_homs_hims: syrian 62 alawite 18 iraqi_arab 8 druze .5 armenian 1 palestinian 1 iraqi_and_syrian_turkmen 2 bedouin 3
+default syr_idlib: syrian 80 iraqi_and_syrian_turkmen 6 alawite 3 druze 3 kurd 2 palestinian .6
+default syr_aleppo: syrian 62 kurd 14 iraqi_and_syrian_turkmen 8 armenian 2 assyrian 1 alawite 2 palestinian .6 circassian .1
+default syr_ar_raqqah: syrian 56 iraqi_arab 22 kurd 8 iraqi_and_syrian_turkmen 6 bedouin 4 armenian .5
+default syr_dayr_az_zawr: syrian 50 iraqi_arab 40 bedouin 6 kurd 1 assyrian .5
+default syr_hasaka_al_haksa: kurd 40 syrian 24 iraqi_arab 20 assyrian 8 armenian 3 yazidi 1.5 bedouin 2
+default syr_rif_dimashq: syrian 82 palestinian 5 druze 3 kurd 1.5 circassian .6 alawite 2 assyrian .4 armenian .3 iraqi_arab 1.5 dom .3
+default syr_dar_a: syrian 90 druze 2 palestinian 2 bedouin 3 circassian 1
+default syr_as_suwayda: druze 88 syrian 8 bedouin 3
+place syr_rif_dimashq/Damascus: syrian 74 palestinian 6 kurd 4 alawite 4 druze 2 armenian 1 assyrian 1 circassian .6 iraqi_arab 2 dom .3
+place syr_aleppo/Aleppo: syrian 62 kurd 12 iraqi_and_syrian_turkmen 8 armenian 3 alawite 2 assyrian 2 palestinian .6
+zone!: alawite 36.0 35.2 .8 .70 The Alawites of Latakia and Tartus
+zone!: alawite 36.4 34.9 .5 .30 The Alawites of the Homs and Hama hills
+zone!: druze 36.7 32.7 .5 .88 The Druze of Jabal al-Druze
+zone!: druze 36.4 35.8 .2 .08 The Druze of Jabal Summaq
+zone!: druze 35.8 33.0 .3 .15 The Druze of the Golan
+zone!: armenian 37.15 36.2 .3 .06 The Armenians of Aleppo
+zone!: palestinian 36.3 33.45 .3 .06 The Palestinians of Yarmouk
+
+# =============================== LEBANON ===============================
+default LBN: lebanese 28 maronite 22 lebanese_shia 28 druze 5 palestinian 5 syrian 9 armenian 2 kurd .5 dom .2
+place lbn_mount_lebanon/Beirut: lebanese 29 maronite 22 lebanese_shia 22 druze 6 armenian 4 palestinian 4 syrian 7 kurd .5 persian .1 egyptian 1 tagalog 1
+place lbn_beqaa/Zahlé: lebanese_shia 38 lebanese 22 maronite 9 syrian 20 palestinian 2 druze 3 armenian 3 dom .3
+place lbn_north_lebanon/Ṭarābulus: lebanese 52 maronite 28 alawite 3 palestinian 6 syrian 10 armenian .5 lebanese_shia 1
+place lbn_south_lebanon/South Lebanon 1: lebanese_shia 60 lebanese 16 maronite 6 palestinian 13 druze 1.5 syrian 3
+place lbn_an_nabatiyah/Nabatiye et Tahta: lebanese_shia 84 maronite 4 druze 2 lebanese 4 palestinian 3 syrian 2
+zone!: druze 35.65 33.7 .3 .38 The Druze of the Chouf
+zone!: druze 35.45 33.3 .2 .12 The Druze of Hasbaya
+zone!: maronite 35.8 34.2 .5 .60 The Maronites of Mount Lebanon and Bsharri
+zone!: maronite 35.65 33.95 .25 .40 The Maronites of Keserwan and the Metn
+zone!: lebanese_shia 35.4 33.25 .3 .86 The Shia of Jabal Amil
+zone!: lebanese_shia 36.2 34.0 .4 .52 The Shia of the Beqaa and Baalbek
+zone!: palestinian 35.4 33.55 .2 .20 The Palestinians of the Lebanese camps
+zone!: armenian 35.55 33.9 .15 .12 The Armenians of Bourj Hammoud
+
+# =============================== ISRAEL AND PALESTINE ===============================
+default ISR: ashkenazi_jewish 34 mizrahi_jewish 22 sephardi_jewish 13 palestinian 18 druze 2 bedouin 4 beta_israel 2 circassian .3 bukharan_jewish .8 georgian_jewish .6 bene_israel .3 mountain_jewish .2 samaritan .05 armenian .2
+place isr_hamerkaz/Tel Aviv: ashkenazi_jewish 40 mizrahi_jewish 22 sephardi_jewish 13 palestinian 6 beta_israel 2 bukharan_jewish 1 georgian_jewish .8 mountain_jewish .3 bene_israel .3 samaritan .05 armenian .3 dom .1 tagalog .5 druze .3
+place isr_hadarom/Beer Sheva: mizrahi_jewish 22 sephardi_jewish 16 ashkenazi_jewish 22 bedouin 22 beta_israel 4 palestinian 3 bene_israel 2 bukharan_jewish .8 georgian_jewish .8
+place isr_haifa/Haifa: ashkenazi_jewish 36 mizrahi_jewish 18 sephardi_jewish 8 palestinian 22 druze 7 circassian .5 georgian_jewish .5 bukharan_jewish .5 beta_israel 1
+place isr_hazafon/Nazareth: palestinian 42 ashkenazi_jewish 14 mizrahi_jewish 14 sephardi_jewish 6 druze 14 bedouin 5 circassian 1 beta_israel .8 georgian_jewish .5
+default PSX: palestinian 92 ashkenazi_jewish 3 mizrahi_jewish 1.5 sephardi_jewish 1 bedouin 2 samaritan .2 dom .2
+place psx_west_bank/Gaza City: palestinian 86 ashkenazi_jewish 5 mizrahi_jewish 3 sephardi_jewish 2 bedouin 2.5 samaritan .3 dom .2 druze .1
+place psx_west_bank/Gaza: palestinian 99 bedouin .5 dom .1
+zone!: samaritan 35.27 32.2 .1 .25 The Samaritans of Mount Gerizim
+zone!: druze 35.2 32.9 .3 .24 The Druze of the Galilee
+zone!: druze 35.8 32.9 .3 .10 The Druze of Majdal Shams
+zone!: bedouin 34.9 30.9 .45 .30 The Bedouin of the Negev
+zone!: circassian 35.3 32.9 .1 .06 The Circassians of Kfar Kama and Rehaniya
+
+# =============================== JORDAN ===============================
+default JOR: jordanian 52 palestinian 26 syrian 9 iraqi_arab 3 circassian 1.5 chechen .5 armenian .3 bedouin 4 dom .5 egyptian 3
+default jor_amman: jordanian 44 palestinian 34 syrian 8 iraqi_arab 5 circassian 2.5 chechen 1 armenian .6 egyptian 3 dom .3
+default jor_zarqa: palestinian 42 jordanian 28 syrian 10 iraqi_arab 4 circassian 3 chechen 1 egyptian 2 dom .4
+default jor_irbid: jordanian 56 palestinian 22 syrian 14 iraqi_arab 2 egyptian 3
+default jor_mafraq: jordanian 50 syrian 30 bedouin 14 palestinian 2 egyptian 2
+default jor_ma_an: jordanian 60 bedouin 36 palestinian 2
+default jor_aqaba: jordanian 66 bedouin 8 egyptian 14 palestinian 5 syrian 3 tagalog .5 bengali 1
+default jor_karak: jordanian 92 bedouin 3 palestinian 2 syrian 1.5 egyptian 1
+default jor_tafilah: jordanian 94 bedouin 3 palestinian 1 syrian 1
+default jor_balqa: jordanian 56 palestinian 30 syrian 6 circassian 2 egyptian 2
+default jor_madaba: jordanian 66 palestinian 16 syrian 6 bedouin 4 egyptian 2 iraqi_arab 3
+zone!: bedouin 37.8 31.0 1.2 .20 The Bedouin of the eastern desert
+zone!: circassian 36.0 31.97 .15 .06 The Circassians of Amman
+zone!: chechen 36.1 32.0 .15 .04 The Chechens of Zarqa
+
+# =============================== CYPRUS ===============================
+default CYP: greek_cypriot 80 english 4 greek 3 russian 4 armenian .8 maronite .6 tagalog 1.3 sinhalese .8 turkish_cypriot .3 bengali .5 georgian .5
+place cyp_limassol/Lemosos: greek_cypriot 68 english 7 greek 3 russian 8 armenian .5 tagalog 2 sinhalese 1 georgian 1
+place cyp_paphos/Paphos: greek_cypriot 72 english 12 greek 4 russian 3 tagalog 1 bengali .5
+place cyp_larnaca/Larnaka: greek_cypriot 80 english 4 greek 3 russian 3 armenian 1 tagalog 1.5 sinhalese 1 bengali .8
+place cyp_nicosia/Nicosia: greek_cypriot 78 english 3 greek 3 armenian 1.6 maronite .6 russian 2 tagalog 1.5 sinhalese 1.5 turkish_cypriot .8 bengali .6 georgian .6
+default CYN: turkish_cypriot 54 turkish 38 english 2 greek_cypriot .6 maronite .6 russian 1 bengali .4 persian .4
+place cyn_northern_cyprus/Famagusta: turkish_cypriot 54 turkish 38 english 2 greek_cypriot .6 maronite .6 russian 1 bengali .4 persian .4
+zone!: maronite 33.2 35.35 .15 .08 The Maronites of Kormakitis
+
+# =============================== SAUDI ARABIA ===============================
+# A third of the kingdom's residents are foreign workers: Egyptians, Yemenis, Bangladeshis, Pakistanis, Indians, Filipinos, Syrians, Sudanese.
+default SAU: saudi 24 najdi 14 hijazi 10 asiri 5 saudi_shia 4 bedouin 3 egyptian 4 yemeni 4 bengali 6 punjabi 3 urdu_speaking 3 pashtun .6 malayali 2 hindi 2 tagalog 2 syrian 2 sudanese_arab 2 oromo 1 nepali .5 javanese .5 palestinian 1 lebanese .3
+default sau_ar_riyad: najdi 40 saudi 14 hijazi 3 asiri 2 bedouin 4 egyptian 4 yemeni 3 bengali 6 punjabi 3 urdu_speaking 3 pashtun .6 malayali 2 hindi 2 tagalog 3 syrian 2 sudanese_arab 2 nepali .5
+default sau_al_quassim: najdi 68 saudi 8 bedouin 6 egyptian 3 yemeni 2 bengali 4 punjabi 2 urdu_speaking 2 malayali 1 sudanese_arab 1.5 syrian 1
+default sau_ha_il: najdi 58 bedouin 22 saudi 6 egyptian 2 bengali 3 yemeni 2 sudanese_arab 1 urdu_speaking 1 syrian 1
+default sau_makkah: hijazi 33 saudi 8 najdi 6 asiri 5 yemeni 6 egyptian 4 bengali 8 urdu_speaking 5 punjabi 3 pashtun 1 malayali 2 hindi 2 javanese 1.5 sudanese_arab 3 somali 1 oromo 1 tagalog 2 syrian 2
+default sau_al_madinah: hijazi 42 saudi 8 najdi 5 bedouin 8 asiri 2 egyptian 4 yemeni 3 bengali 7 urdu_speaking 4 punjabi 3 pashtun 1 malayali 1.5 javanese 1 sudanese_arab 3 syrian 2 tagalog 2
+default sau_tabuk: hijazi 22 bedouin 34 najdi 10 saudi 8 egyptian 8 jordanian 2 syrian 3 bengali 4 urdu_speaking 2 yemeni 2 sudanese_arab 2 tagalog 2
+default sau_al_hudud_ash_shamaliyah: bedouin 48 najdi 22 saudi 6 iraqi_arab 3 egyptian 4 syrian 3 bengali 3 sudanese_arab 2 yemeni 2 tagalog 2
+default sau_al_jawf: najdi 38 bedouin 32 saudi 6 egyptian 4 jordanian 3 syrian 4 bengali 3 yemeni 3 sudanese_arab 2 tagalog 1.5
+default sau_ash_sharqiyah: saudi 20 najdi 10 saudi_shia 24 bedouin 3 egyptian 4 yemeni 2 bengali 8 punjabi 4 urdu_speaking 4 malayali 3 hindi 3 tagalog 3 pashtun .6 syrian 2 sudanese_arab 1.5 nepali .5 javanese .5
+default sau_asir: asiri 66 saudi 6 yemeni 8 egyptian 2 bengali 4 urdu_speaking 2 sudanese_arab 2 hijazi 2 tihami 2 punjabi 1
+default sau_al_bahah: asiri 76 hijazi 8 saudi 4 yemeni 4 bengali 3 sudanese_arab 2 egyptian 1 urdu_speaking 1
+default sau_najran: asiri 40 yemeni 20 saudi 6 bedouin 16 najdi 4 egyptian 3 bengali 4 urdu_speaking 2 sudanese_arab 2
+default sau_jizan: tihami 48 asiri 28 yemeni 8 saudi 4 sudanese_arab 2 somali 2 bengali 3 egyptian 2 urdu_speaking 1 oromo 1
+place sau_ar_riyad/Riyadh: najdi 36 saudi 8 hijazi 3 asiri 2 bedouin 2 saudi_shia 1 egyptian 5 yemeni 4 bengali 8 punjabi 4 urdu_speaking 4 pashtun 1 malayali 3 hindi 3 tagalog 3 syrian 3 sudanese_arab 2 oromo 1 nepali 1 javanese .4 lebanese .3 palestinian 1 jordanian 1
+place sau_makkah/Jeddah: hijazi 28 saudi 8 najdi 6 asiri 4 yemeni 7 egyptian 4 bengali 8 urdu_speaking 5 punjabi 4 pashtun 1 malayali 3 hindi 3 tagalog 2 sudanese_arab 3 somali 1 oromo 1 javanese 1 syrian 2 lebanese .3 palestinian 1
+place sau_makkah/Makkah: hijazi 32 saudi 6 najdi 3 asiri 3 yemeni 5 egyptian 4 bengali 11 urdu_speaking 6 punjabi 3 pashtun 1 malayali 2 hindi 2 javanese 2.5 sudanese_arab 3 somali 1 oromo 1 syrian 1 tagalog 1
+place sau_al_madinah/Medina: hijazi 40 saudi 6 najdi 4 bedouin 6 asiri 1 egyptian 4 yemeni 3 bengali 8 urdu_speaking 4 punjabi 3 pashtun 1 malayali 1.5 javanese 1 sudanese_arab 3 syrian 2 tagalog 1.5
+place sau_ash_sharqiyah/Dammam: saudi 18 najdi 8 saudi_shia 14 hijazi 2 egyptian 5 yemeni 2 bengali 10 punjabi 5 urdu_speaking 5 malayali 4 hindi 4 tagalog 4 pashtun 1 syrian 2 sudanese_arab 1.5 nepali .6 javanese .5
+zone!: najdi 46.5 25.0 2.6 .74 The Najdis of the central plateau
+zone!: najdi 43.8 26.3 1.2 .78 The Najdis of Qassim
+zone!: najdi 41.7 27.5 1.0 .62 The Najdis of Hail
+zone!: hijazi 39.8 21.8 2.0 .60 The Hijazis of the Red Sea coast
+zone!: hijazi 39.6 24.5 .8 .52 The Hijazis of Medina
+zone!: bedouin 36.8 28.4 1.3 .30 The Bedouin of Tabuk
+zone!: bedouin 40.5 30.5 3.0 .26 The Bedouin of the northern desert
+zone!: asiri 43.0 18.8 1.6 .82 The people of Asir
+zone!: tihami 42.8 17.0 .5 .55 The people of the Tihama
+zone!: yemeni 44.2 17.5 .5 .26 The Yemenis of Najran
+zone!: saudi_shia 49.7 26.5 .55 .62 The Shia of Qatif and al-Hasa
+zone!: saudi_shia 49.6 25.5 .45 .55 The Shia of al-Hasa
+
+# =============================== YEMEN ===============================
+default YEM: yemeni 84 muhamasheen 3 tihami 4 hadrami 3 adeni .6 somali 1.5 mahri .6 soqotri .05 egyptian .1
+default yem_hadramawt: hadrami 84 yemeni 8 mahri 2 soqotri 3 muhamasheen 1 somali .5
+default yem_al_mahrah: mahri 76 hadrami 10 yemeni 10 muhamasheen 1 somali 1
+default yem_al_hudaydah: tihami 62 yemeni 26 muhamasheen 6 somali 2
+default yem_hajjah: yemeni 84 tihami 10 muhamasheen 3
+default yem_lahij: yemeni 58 adeni 22 muhamasheen 4 somali 2
+default yem_abyan: yemeni 86 muhamasheen 3 adeni 3 somali 1
+default yem_shabwah: yemeni 70 hadrami 18 muhamasheen 2
+default yem_sa_dah: yemeni 94 muhamasheen 2 asiri 2
+default yem_ta_izz: yemeni 90 muhamasheen 5 tihami 2
+default yem_sana_a: yemeni 92 muhamasheen 4 somali 1
+place yem_sana_a/Sanaa: yemeni 90 muhamasheen 3 somali 1.5 egyptian .3 hadrami 2 tihami 2
+zone!: yemeni 44.0 15.0 2.5 .86 The Yemenis of the highlands
+zone!: tihami 43.0 14.8 1.0 .60 The people of the Tihama
+zone!: adeni 45.0 12.8 .4 .40 The people of Aden
+zone!: hadrami 49.0 16.0 1.7 .85 The Hadramis of the Wadi
+zone!: mahri 52.0 16.5 1.0 .80 The Mahra
+zone!: soqotri 54.0 12.5 .5 .95 The Soqotri of Socotra
+zone!: muhamasheen 44.0 14.5 3.0 .04 The Muhamasheen
+zone!: somali 45.0 12.8 .4 .04 The Somalis of Aden
+
+# =============================== OMAN ===============================
+default OMN: omani 62 baloch 5 zanzibari_omani 2 lawatiya 1 jibbali 2 mahri .5 shihuh .4 bengali 8 malayali 3 hindi 5 punjabi 4 pashtun .4 egyptian 2 tagalog 1 urdu_speaking 2 sinhalese .5
+default omn_muscat: omani 44 baloch 6 zanzibari_omani 4 lawatiya 4 bengali 12 malayali 5 hindi 8 punjabi 5 urdu_speaking 3 pashtun .6 egyptian 2.5 tagalog 2 sinhalese 1 nepali 1
+default omn_musandam: shihuh 34 omani 34 emirati 4 baloch 4 bengali 8 hindi 4 malayali 2 punjabi 3 egyptian 2 urdu_speaking 2
+default omn_dhofar: jibbali 24 omani 28 mahri 6 bengali 8 malayali 4 hindi 6 punjabi 4 egyptian 2 urdu_speaking 2 yemeni 2 somali 1 tagalog 1
+default omn_al_wusta: omani 66 jibbali 4 mahri 4 baloch 3 bengali 8 hindi 4 malayali 2 punjabi 3 egyptian 2
+default omn_ad_dakhliyah: omani 78 baloch 2 bengali 6 hindi 3 malayali 2 punjabi 3 egyptian 1.5 urdu_speaking 1.5
+default omn_al_dhahira: omani 70 baloch 4 bengali 8 hindi 4 malayali 2 punjabi 4 egyptian 2 pashtun .6 urdu_speaking 2
+default omn_al_buraymi: omani 40 emirati 8 baloch 4 bengali 12 hindi 8 malayali 4 punjabi 5 pashtun 1 egyptian 3 urdu_speaking 3 tagalog 1
+default omn_al_batnah_north: omani 56 baloch 10 zanzibari_omani 2 bengali 10 malayali 4 hindi 5 punjabi 4 egyptian 2 urdu_speaking 2
+default omn_al_batnah_south: omani 58 baloch 10 zanzibari_omani 2 bengali 9 malayali 4 hindi 4 punjabi 4 egyptian 2 urdu_speaking 2
+default omn_ash_sharqiyah_north: omani 66 baloch 4 bengali 8 hindi 4 malayali 3 punjabi 3 egyptian 2 urdu_speaking 2
+default omn_ash_sharqiyah_south: omani 66 baloch 4 bengali 8 hindi 4 malayali 3 punjabi 3 egyptian 2 urdu_speaking 2
+place omn_muscat/Muscat: omani 40 baloch 6 zanzibari_omani 5 lawatiya 5 bengali 10 malayali 5 hindi 8 punjabi 6 pashtun .6 egyptian 2.5 tagalog 2 sinhalese 1 nepali 1 urdu_speaking 3 persian .3
+zone!: jibbali 54.2 17.2 .6 .65 The Jibbalis of Dhofar
+zone!: mahri 52.0 16.7 1.0 .20 The Mahra of Dhofar and al-Mahrah
+zone!: shihuh 56.3 26.2 .4 .50 The Shihuh of Musandam
+zone!: baloch 57.5 24.0 1.3 .12 The Baloch of the Batinah
+zone!: zanzibari_omani 58.4 23.6 .5 .06 The Zanzibari Omanis of Muscat
+
+# =============================== THE EMIRATES, QATAR, BAHRAIN AND KUWAIT ===============================
+# The citizens are a minority: foreign workers make up about nine in ten of the UAE and Qatar, two thirds of Kuwait and half of Bahrain.
+default ARE: emirati 11 gulf_ajam 1 baloch 3 shihuh .3 malayali 10 hindi 12 telugu 3 tamil 4 gujarati 3 punjabi 4 pashtun 3 bengali 7 sindhi 2 urdu_speaking 8 egyptian 5 tagalog 6 nepali 3 sinhalese 2 persian 3 syrian 2 lebanese 1 palestinian 1.5 jordanian 1 yemeni 1 sudanese_arab 1 english 1.5 russian .5
+default are_dubay: emirati 7 gulf_ajam 2 baloch 3 malayali 10 hindi 12 telugu 3 tamil 4 gujarati 3 punjabi 4 pashtun 3 bengali 8 sindhi 3 urdu_speaking 8 egyptian 4 tagalog 6 nepali 3 sinhalese 2 persian 4 syrian 1.5 lebanese 1 palestinian 1 jordanian .8 english 2 russian .8
+default are_abu_dhabi: emirati 14 gulf_ajam 1 baloch 3 malayali 10 hindi 12 telugu 3 tamil 4 punjabi 4 pashtun 4 bengali 6 urdu_speaking 8 egyptian 6 tagalog 6 nepali 3 sinhalese 2 persian 1 syrian 2 jordanian 1.5 palestinian 1 yemeni 1 sudanese_arab 1
+default are_sharjah: emirati 13 gulf_ajam 1 baloch 4 malayali 10 hindi 10 punjabi 5 pashtun 5 bengali 9 sindhi 3 urdu_speaking 10 egyptian 6 tagalog 4 nepali 2 persian 2 syrian 2 sudanese_arab 2 palestinian 1.5 yemeni 1
+default are_ras_al_khaymah: emirati 26 shihuh 4 baloch 5 malayali 6 hindi 6 punjabi 4 pashtun 6 bengali 8 urdu_speaking 10 egyptian 6 tagalog 3 nepali 2 persian 1 syrian 1 sudanese_arab 1
+default are_fujayrah: emirati 30 baloch 4 malayali 8 hindi 6 punjabi 4 pashtun 5 bengali 8 urdu_speaking 9 egyptian 5 tagalog 3 nepali 2 syrian 1 sudanese_arab 1
+default QAT: qatari 12 gulf_ajam 1 malayali 14 hindi 8 tamil 4 telugu 1 punjabi 3 pashtun 1 bengali 9 urdu_speaking 6 nepali 14 sinhalese 4 egyptian 8 tagalog 8 syrian 2 jordanian 2 palestinian 2 lebanese 1 yemeni 1 sudanese_arab 1.5 persian 1 english 1.5
+place qat_ar_rayyan/Doha: qatari 11 gulf_ajam 1 malayali 14 hindi 8 tamil 4 telugu 1 punjabi 3 pashtun 1 bengali 9 urdu_speaking 6 nepali 14 sinhalese 4 egyptian 8 tagalog 8 syrian 2 jordanian 2 palestinian 2 lebanese 1 yemeni 1 sudanese_arab 1.5 persian 1 english 2
+default KWT: kuwaiti 30 gulf_ajam 3 bedouin 3 egyptian 12 malayali 6 hindi 6 telugu 2 tamil 2 bengali 5 punjabi 3 pashtun .6 urdu_speaking 5 nepali 1 sinhalese 3 tagalog 5 syrian 3 palestinian 2 lebanese .6 jordanian 1 iraqi_arab 1 persian 1 sudanese_arab 1 english 1
+default BHR: bahraini 15 baharna 28 gulf_ajam 4 baloch 2 bedouin 1 malayali 7 hindi 7 punjabi 3 pashtun 1 bengali 8 urdu_speaking 3 tagalog 4 nepali 1 sinhalese 1 egyptian 3 syrian 1 jordanian 1 persian 1 english 1
+zone!: baharna 50.55 26.15 .3 .35 The Baharna of the villages of Bahrain
+
+# =============================== AFGHANISTAN ===============================
+# No census has been taken since 1979; these are the usual estimates: Pashtun 40 to 42, Tajik 27, Hazara 9, Uzbek 9, Aimaq 4, Turkmen 3, Baloch 2.
+default AFG: pashtun 40 tajik 26 hazara 9 uzbek 9 turkmen 3 aimaq 3 baloch 2 pashai 1.2 nuristani .7 qizilbash .5 central_asian_arab .5 brahui .3 pamiri .6 kyrgyz .05 kho .1
+place afg_kabul/Kabul: tajik 38 pashtun 32 hazara 14 qizilbash 3 uzbek 3 pashai 3 aimaq .6 turkmen .5 nuristani .5 kho .1
+place afg_balkh/Mazar-i-Sharif: tajik 38 uzbek 24 pashtun 14 hazara 12 turkmen 4 central_asian_arab 3 aimaq 1 baloch .5
+place afg_nangarhar/Jalalabad: pashtun 82 pashai 7 tajik 5 nuristani 2 hazara .5 kho .2
+zone!: pashtun 67.5 32.0 2.5 .93 The Pashtuns of Kandahar, Helmand and Zabul
+zone!: pashtun 69.5 33.2 1.2 .90 The Pashtuns of Paktia, Khost and Paktika
+zone!: pashtun 70.0 34.3 1.0 .84 The Pashtuns of Nangarhar and Kunar
+zone!: pashtun 68.8 32.7 .7 .58 The Pashtuns of Ghazni
+zone!: pashtun 69.0 34.0 .6 .38 The Pashtuns of Logar and Wardak
+zone!: pashtun 62.2 33.8 .9 .28 The Pashtuns of Farah and Herat
+zone!: pashtun 69.7 36.7 .8 .18 The Pashtuns of Kunduz and Baghlan
+zone!: tajik 69.7 35.3 .6 .96 The Tajiks of Panjshir
+zone!: tajik 70.8 37.0 1.3 .86 The Tajiks of Badakhshan
+zone!: tajik 69.5 36.0 .8 .60 The Tajiks of Parwan, Takhar and Baghlan
+zone!: tajik 62.2 34.4 1.2 .62 The Tajiks of Herat
+zone!: tajik 67.0 36.7 .6 .38 The Tajiks of Balkh
+zone!: tajik 68.8 35.0 .5 .45 The Tajiks of Kapisa
+zone!: hazara 66.5 34.4 1.4 .90 The Hazaras of Bamyan and Daykundi
+zone!: hazara 67.8 33.4 .6 .46 The Hazaras of Ghazni
+zone!: hazara 66.0 33.7 .7 .50 The Hazaras of Uruzgan
+zone!: hazara 68.6 34.5 .5 .30 The Hazaras of Wardak
+zone!: uzbek 64.7 36.5 .9 .46 The Uzbeks of Faryab
+zone!: uzbek 65.8 36.9 .7 .60 The Uzbeks of Jawzjan
+zone!: uzbek 66.0 36.2 .6 .40 The Uzbeks of Sar-e Pol and Samangan
+zone!: uzbek 68.7 36.9 .6 .22 The Uzbeks of Kunduz
+zone!: turkmen 65.0 37.2 .8 .22 The Turkmen of Jawzjan
+zone!: turkmen 62.8 35.9 .6 .22 The Turkmen of Badghis
+zone!: aimaq 63.5 35.2 .8 .44 The Aimaq of Badghis
+zone!: aimaq 64.0 34.2 1.5 .42 The Aimaq of Ghor
+zone!: aimaq 63.0 34.0 .6 .18 The Aimaq of Herat
+zone!: baloch 62.5 30.5 1.0 .30 The Baloch of Nimroz
+zone!: brahui 63.2 30.4 .6 .10 The Brahui of Chagai and Nimroz
+zone!: nuristani 70.8 35.3 .6 .90 The Nuristanis
+zone!: pashai 70.0 34.8 .6 .36 The Pashai of Laghman and Kapisa
+zone!: pamiri 72.5 36.9 .7 .90 The Pamiris of the Wakhan
+zone!: pamiri 71.5 37.4 .5 .45 The Pamiris of Ishkashim
+zone!: kyrgyz 73.5 37.0 .3 .25 The Kyrgyz of the Little Pamir
+zone!: qizilbash 69.2 34.5 .3 .10 The Qizilbash of Kabul
+zone!: qizilbash 68.4 33.55 .3 .10 The Qizilbash of Ghazni
+zone!: central_asian_arab 66.8 36.7 .6 .06 The Arabs of Balkh
+zone!: kho 71.5 36.0 .5 .06 The Kho of Chitral and the Kunar

@@ -647,3 +647,40 @@ them now take their share.
 STILL TO DO. The Hutu and Tutsi stay merged as the Barundi, Banyarwanda and Twa. The Caribbean
 Netherlands (Bonaire, Sint Eustatius and Saba) have no provinces on the map. Asia, Europe and
 Oceania remain Unwritten.
+
+=== THE MIDDLE EAST: TURKEY, THE CAUCASUS, IRAN, IRAQ, THE LEVANT, CYPRUS, ARABIA AND AFGHANISTAN ===
+
+`placement_middle_east_2016.txt` writes Turkey, Georgia, Armenia, Azerbaijan, Iran, Iraq, Syria,
+Lebanon, Israel and Palestine, Jordan, Cyprus (the Republic and the north), Saudi Arabia, Yemen, Oman,
+the Emirates, Qatar, Bahrain, Kuwait and Afghanistan: 1,068 provinces. Like Africa it is written as
+homelands that ignore borders: the Kurds across Turkey, Iraq, Iran and Syria, the Azerbaijanis across
+Iran and Azerbaijan, the Baloch across Iran, Afghanistan and Oman, the Euphrates tribes across Iraq and
+Syria, the Pashtuns on both sides of the Durand Line, the Armenians, Georgians and Ossetians on both
+sides of the Caucasus. Where a country is small and one province is a whole community, as in Lebanon,
+Israel, Palestine and Cyprus, the provinces are written one by one so the homelands around cannot
+smear them: Kabul, Baku and Tbilisi are written the same way.
+
+NEW PEOPLES (25). Alevi Turks, Alawites, Maronites, Lebanese Shia, Iraqi Shia Arabs, Marsh Arabs,
+Kakai, Bakhtiari, Samaritans, Turkish Cypriots, Najdis, Hijazis, Asiris, Saudi Shia, Hadramis,
+Tihamis, Adenis, Shihuh, Jibbalis, Zanzibari Omanis, Lawatiya, Baharna, the Gulf Ajam, Mingrelians
+and Svans. The catalogue held a single Saudi, a single Iraqi Arab and a single Lebanese; these are
+the regional and sectarian peoples a map of these countries needs. 80 catalogue peoples (Turks,
+Kurds, Persians, Pashtuns, Tajiks, Hazaras and so on) were given real descriptions, the largest
+were recoloured so that neighbours can be told apart, and 48 languages had their placeholder
+descriptions rewritten (Arabic, Hebrew, Persian and Georgian had been given the wrong family or a
+description of their American communities).
+
+THE GULF. The citizens of the Emirates and Qatar are about one resident in ten, those of Kuwait a
+third and of Bahrain and Saudi Arabia about half and two thirds: the workers are written in, the
+Malayali, Hindi, Urdu-speaking, Bengali and Nepali workers, the Egyptians, Filipinos and Yemenis, in
+the proportions of the cities they work in. So Doha reads Malayali and Nepali before Qatari.
+
+WHAT IS APPROXIMATE. Province populations in `population.csv` are stale here too (Tel Aviv, Gaza
+City and Beirut are each one huge province), so country means weighted by them are off; the written
+peoples come from the homelands, not the head counts. Jerusalem is not a province of its own: it
+falls in Tel Aviv's and the West Bank's. Nagorno-Karabakh is written as Armenian, as it was held in
+2016. Religious communities (Alevis, Alawites, Maronites, the Lebanese Shia, the Saudi Shia, the
+Baharna) are written as peoples where they are as distinct as the groups beside them. The Jewish
+peoples of Israel are written as Ashkenazi, Mizrahi and Sephardi, with the smaller communities.
+Pakistan, Turkmenistan, Uzbekistan and Tajikistan, which border these lands, are not written yet, so
+the Pashtun, Baloch, Turkmen and Uzbek homelands stop at the edge of this map.
