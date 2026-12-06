@@ -757,3 +757,34 @@ live, are written one by one. New Guinea's lowlands hold many small peoples writ
 groups, and the coordinates of its peoples are placed to within the nearest province. The Pacific's
 smallest peoples (Banabans, Kioa's Tuvaluans, the Polynesian outliers) are placed with a small
 share in the nearest province.
+
+=== ISLAND SOUTHEAST ASIA: INDONESIA, THE PHILIPPINES, MALAYSIA, SINGAPORE, BRUNEI AND EAST TIMOR ===
+
+`placement_island_southeast_asia_2016.txt` writes 777 provinces: the whole of Indonesia (Java, Sumatra,
+Borneo, Sulawesi, the Lesser Sundas, Maluku and Papua), the Philippines, Malaysia, Singapore, Brunei and
+East Timor. As elsewhere it is written as homelands that ignore borders: the Malays live in Sumatra, the
+peninsula, Borneo and Singapore; the Iban in Sarawak and West Kalimantan; the Kenyah, Kayan, Murut and
+Penan on both sides of Borneo's borders; the Tausug and Sama between Sulu and Sabah; the Tetum and Bunak
+on both halves of Timor; the Dani, Mee and Ngalum on the New Guinea highlands. The migrants of the
+transmigration programmes, Javanese into Lampung, Kalimantan and Papua, and Bugis and Butonese into
+eastern Indonesia, are written in, as are the Chinese, Indian and Arab merchant communities and the
+Filipino and Indonesian workers abroad.
+
+NEW PEOPLES (12). The Chinese of Indonesia, of Malaysia and Brunei, of Singapore and of the
+Philippines (Tsinoys); the Indians of Malaysia and Singapore; the Peranakans and the Kristang
+Eurasians of Malacca; the Hadrami Arabs of Indonesia; and four Visayan peoples the catalogue lumped
+into one (the Cebuano, Hiligaynon, Waray and Karay-a), with the old Visayan entry left for the
+smaller islands. 178 catalogue peoples were given real descriptions, 5 languages were added
+(Indonesian, Hokkien, Baba Malay, Kristang and Kinaray-a) and the largest peoples were recoloured.
+
+LANGUAGES. Indonesians speak their own language and Indonesian, in the proportions the language rules
+give them (the Javanese and Sundanese most of all in their own); Filipinos speak theirs and Tagalog;
+Malaysians and Bruneians their own and Malay; the peoples of East Timor theirs and Tetum.
+
+WHAT IS APPROXIMATE. Province populations in `population.csv` are stale in places (Jakarta, Bandung,
+Manila and Quezon are enormous single provinces, Papua's are tiny). The Philippines' hundred
+ethnolinguistic groups are written as homelands that follow the provinces closely; the smallest
+Indonesian peoples, whose homelands lie between province centres, are placed to within the nearest
+province. The peoples of the New Guinea lowlands of Papua that the catalogue does not name, and
+Indonesia's many small Sumatran and Bornean peoples, are not all written. Mainland Southeast Asia
+and Taiwan are not part of this pass.

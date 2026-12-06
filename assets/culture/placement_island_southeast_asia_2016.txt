@@ -1,0 +1,340 @@
+# 2016 PEOPLES OF ISLAND SOUTHEAST ASIA, in the format of placement_pacific_2016.txt: a people is a homeland, a zone that does not stop
+# at a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: Indonesia (the whole archipelago, Papua included), the Philippines, Malaysia, Singapore, Brunei and East Timor. The
+# borders here cut across peoples as much as anywhere: the Malays live in Sumatra, the peninsula, Borneo and Singapore; the Iban in
+# Sarawak and West Kalimantan; the Dayak peoples, Murut and Penan on both sides of Borneo's borders; the Tausug and Sama between the
+# Philippines, Sabah and Indonesia; the Tetum and Bunak on both halves of Timor; the Dani, Ngalum and Mee of the New Guinea highlands.
+# Java, Sumatra, Sulawesi and the islands each have a great people and a hundred small ones; the Chinese, Indian and Arab merchant
+# communities and the migrants of the transmigration programmes, Javanese into Lampung, Kalimantan and Papua, are written in. The country
+# `default` lines are only the fallback for a province no homeland covers.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== INDONESIA: JAVA, BALI AND SUMATRA ===============================
+default IDN: javanese 40 sundanese 15 malay 3.7 batak_peoples 3.6 madurese 3 betawi 2.9 minangkabau 2.7 bugis 2.7 banjar 1.7 balinese 1.7 acehnese 1.4 sasak 1.3 chinese_indonesian 1.2 makassarese .8
+default idn_jawa_barat: sundanese 74 javanese 10 betawi 5 cirebonese 6 chinese_indonesian 1 minangkabau .5 batak_peoples .4 arab_indonesian .2
+default idn_banten: bantenese 38 sundanese 28 javanese 22 betawi 6 chinese_indonesian 2 minangkabau .8 batak_peoples .6
+default idn_jawa_tengah: javanese 97 sundanese 1.5 chinese_indonesian .6 arab_indonesian .2
+default idn_yogyakarta: javanese 96 sundanese .6 chinese_indonesian 1 batak_peoples .3
+default idn_jawa_timur: javanese 78 madurese 17 chinese_indonesian 1 arab_indonesian .4 balinese .3
+default idn_bali: balinese 85 javanese 7 sasak 1.5 chinese_indonesian 1 madurese 1
+default idn_nusa_tenggara_barat: sasak 66 bimanese 14 sumbawan 12 balinese 2 javanese .8 chinese_indonesian .3
+default idn_sumatera_utara: batak_peoples 44 javanese 33 nias 4 malay 5 minangkabau 3 chinese_indonesian 5 acehnese .7
+default idn_aceh: acehnese 70 gayo 7 javanese 9 aneuk_jamee 5 batak_peoples 2 alas 3 singkil 1.5 simeulue 1 daya 1.5
+default idn_sumatera_barat: minangkabau 88 javanese 4 mentawai 1.5 batak_peoples 2 chinese_indonesian 1
+default idn_riau: malay 33 javanese 25 minangkabau 8 batak_peoples 7 banjar 3 chinese_indonesian 4 bugis 4
+default idn_kepulauan_riau: malay 37 javanese 20 chinese_indonesian 10 minangkabau 8 batak_peoples 10 bugis 3
+default idn_jambi: malay 37 javanese 25 minangkabau 8 kerinci 5 batak_peoples 3 banjar 3 sundanese 3 palembang 3
+default idn_sumatera_selatan: palembang 30 ogan 7 komering 8 enim 5 rawas 2 rambang 1 javanese 27 minangkabau 2 sundanese 2 chinese_indonesian 2
+default idn_bengkulu: rejang 22 lembak 5 javanese 18 malay 8 minangkabau 6 sundanese 4 palembang 2
+default idn_lampung: javanese 62 lampung 13 sundanese 10 palembang 2 minangkabau 1.5 batak_peoples 1 chinese_indonesian 1
+default idn_bangka_belitung: malay 80 chinese_indonesian 8 javanese 3 bugis 2 palembang 1
+place idn_jawa_barat/Jakarta: javanese 36 betawi 28 sundanese 15 chinese_indonesian 7 minangkabau 3 batak_peoples 3 malay 1.5 arab_indonesian 1 bugis 1 palembang .8 acehnese .5
+place idn_jawa_barat/Bandung: sundanese 85 javanese 7 chinese_indonesian 2 minangkabau 1 batak_peoples 1 betawi .8
+place idn_jawa_timur/Surabaya: javanese 70 madurese 18 chinese_indonesian 5 arab_indonesian 1.5 balinese .5 bugis .5
+place idn_jawa_tengah/Semarang: javanese 91 chinese_indonesian 4 arab_indonesian .8 sundanese .5
+place idn_sumatera_utara/Medan: javanese 33 batak_peoples 22 chinese_indonesian 10 minangkabau 8 malay 6 acehnese 2 tamil 1.5 nias 1
+place idn_sumatera_selatan/Palembang: palembang 45 javanese 20 komering 6 ogan 5 chinese_indonesian 6 arab_indonesian 1 minangkabau 1.5
+place idn_bali/Denpasar: balinese 74 javanese 13 chinese_indonesian 2 sasak 2 madurese 2 batak_peoples 1
+place idn_sumatera_barat/Padang: minangkabau 85 javanese 4 batak_peoples 3 chinese_indonesian 2 mentawai .5
+place idn_aceh/Banda Aceh: acehnese 80 javanese 6 aneuk_jamee 3 batak_peoples 2 gayo 1 chinese_indonesian 1
+place idn_nusa_tenggara_barat/Mataram: sasak 70 balinese 12 javanese 4 chinese_indonesian 1 sumbawan 3 bimanese 3
+place idn_yogyakarta/Yogyakarta: javanese 92 sundanese 1 chinese_indonesian 1.5 batak_peoples .6 minangkabau .5
+zone!: sundanese 107.6 -7.0 1.3 .92 The Sundanese of the Preanger
+zone!: cirebonese 108.55 -6.75 .4 .5 The Cirebonese
+zone!: bantenese 106.1 -6.3 .5 .55 The Bantenese
+zone!: betawi 106.85 -6.25 .3 .30 The Betawi of Jakarta
+zone!: javanese 110.5 -7.4 1.8 .95 The Javanese of Central Java
+zone!: javanese 112.5 -7.7 1.4 .85 The Javanese of East Java
+zone!: madurese 113.3 -7.0 .6 .92 The Madurese
+zone!: madurese 113.8 -7.9 .5 .35 The Madurese of Tapal Kuda
+zone!: bawean 112.65 -5.75 .2 .85 The people of Bawean
+zone!: balinese 115.2 -8.4 .4 .92 The Balinese
+zone!: balinese 116.3 -8.6 .4 .12 The Balinese of Lombok
+zone!: sasak 116.3 -8.6 .4 .88 The Sasak of Lombok
+zone!: sumbawan 117.2 -8.6 .5 .75 The Sumbawans
+zone!: bimanese 118.7 -8.5 .5 .8 The Bimanese
+zone!: acehnese 96.4 5.2 1.2 .85 The Acehnese
+zone!: gayo 96.9 4.6 .3 .75 The Gayo
+zone!: alas 97.8 3.5 .3 .75 The Alas
+zone!: aneuk_jamee 96.8 3.5 .4 .5 The Aneuk Jamee
+zone!: singkil 97.9 2.4 .3 .55 The Singkil
+zone!: simeulue 96.1 2.6 .3 .85 The Simeulue
+zone!: daya 95.6 4.5 .3 .4 The Daya
+zone!: batak_peoples 98.8 2.0 1.0 .85 The Batak of Toba, Karo and Simalungun
+zone!: batak_peoples 99.2 1.0 .6 .6 The Mandailing and Angkola
+zone!: nias 97.6 1.0 .5 .88 The Nias
+zone!: mentawai 99.2 -2.0 .6 .85 The Mentawai
+zone!: minangkabau 100.5 -0.7 1.0 .92 The Minangkabau
+zone!: kerinci 101.4 -2.2 .4 .75 The Kerinci
+zone!: malay 102.0 1.0 2.0 .55 The Malays of the Riau coast
+zone!: malay 104.2 0.9 1.2 .60 The Malays of the Riau islands
+zone!: malay 103.5 -1.5 1.0 .45 The Malays of Jambi
+zone!: palembang 104.8 -3.0 .7 .55 The Palembang
+zone!: ogan 104.0 -3.7 .4 .5 The Ogan
+zone!: komering 104.6 -4.3 .4 .6 The Komering
+zone!: enim 103.8 -3.7 .3 .5 The Enim
+zone!: rawas 102.9 -2.8 .3 .5 The Rawas
+zone!: rambang 104.4 -3.4 .25 .4 The Rambang
+zone!: rejang 102.3 -3.5 .5 .6 The Rejang
+zone!: lembak 102.2 -3.8 .25 .45 The Lembak
+zone!: lampung 105.2 -5.0 .7 .5 The Lampung
+zone!: malay 106.0 -2.2 1.0 .8 The Malays of Bangka and Belitung
+
+# =============================== INDONESIA: BORNEO, SULAWESI, THE ISLANDS TO THE EAST, PAPUA ===============================
+default idn_kalimantan_barat: malay 33 kanayatn 9 iban 2 chinese_indonesian 10 madurese 6 javanese 9 bugis 3 bidayuh 3 ot_danum 3 banjar 1.5 batak_peoples 1 minangkabau .8
+default idn_kalimantan_tengah: ngaju 18 bakumpai 5 ma_anyan 5 ot_danum 3 banjar 24 javanese 18 madurese 3 malay 3 kenyah 1 chinese_indonesian 1.5 bugis 1
+default idn_kalimantan_selatan: banjar 75 javanese 10 bugis 2 madurese 2 ma_anyan 1 bakumpai 1 chinese_indonesian .8 batak_peoples .3
+default idn_kalimantan_timur: javanese 30 bugis 14 banjar 12 kutai 9 paser 2 kenyah 2 benuaq 2 kayan 1 tidung 2 toraja 2 madurese 2 chinese_indonesian 2 murut .5 malay 3
+place idn_kalimantan_barat/Pontianak: malay 30 chinese_indonesian 25 madurese 8 javanese 8 bugis 5 kanayatn 4 batak_peoples 1.5 minangkabau 1.5 banjar 1
+place idn_kalimantan_timur/Samarinda: javanese 28 banjar 20 bugis 14 kutai 12 toraja 3 chinese_indonesian 3 madurese 3
+place idn_kalimantan_timur/Balikpapan: javanese 32 bugis 14 banjar 12 toraja 5 batak_peoples 3 chinese_indonesian 3 minangkabau 2 madurese 3 kutai 3
+zone!: kanayatn 110.0 0.5 .7 .6 The Kanayatn
+zone!: bidayuh 110.2 1.0 .5 .5 The Bidayuh
+zone!: iban 112.0 1.0 1.2 .55 The Iban of the Kapuas lakes
+zone!: ot_danum 112.7 -0.6 1.0 .45 The Ot Danum of the upper rivers
+zone!: ngaju 113.6 -2.2 .8 .75 The Ngaju
+zone!: bakumpai 114.6 -2.7 .4 .55 The Bakumpai
+zone!: ma_anyan 115.0 -2.1 .4 .7 The Ma'anyan
+zone!: banjar 115.0 -3.0 .9 .88 The Banjar
+zone!: kutai 116.6 -0.3 .6 .4 The Kutai of the Mahakam
+zone!: paser 116.2 -1.8 .5 .45 The Paser
+zone!: benuaq 115.8 -0.6 .5 .4 The Benuaq
+zone!: kayan 116.2 1.5 .8 .35 The Kayan of the upper rivers
+zone!: kenyah 115.5 2.5 .8 .35 The Kenyah of the Apo Kayan
+zone!: tidung 117.3 3.5 .6 .35 The Tidung
+zone!: murut 116.3 4.0 .6 .15 The Murut
+zone!: punan_and_penan 115.0 2.8 1.0 .08 The Punan of the interior
+zone!: bakumpai 114.5 -3.0 .3 .3 The Bakumpai
+zone!: bugis 119.8 -4.2 1.0 .85 The Bugis of Bone, Wajo and Soppeng
+zone!: makassarese 119.6 -5.4 .5 .8 The Makassarese
+zone!: selayar 120.5 -6.2 .3 .85 The Selayar
+zone!: toraja 119.8 -3.0 .5 .85 The Toraja
+zone!: luwu 120.2 -2.9 .5 .6 The Luwu
+zone!: massenrempulu 119.8 -3.4 .3 .6 The Massenrempulu
+zone!: mandar 119.1 -3.4 .5 .6 The Mandar
+zone!: mamasa 119.3 -3.1 .3 .5 The Mamasa
+zone!: mamuju 119.0 -2.5 .5 .5 The Mamuju
+zone!: kaili 119.9 -0.9 .6 .55 The Kaili of the Palu valley
+zone!: pamona 120.7 -1.9 .5 .55 The Pamona of Poso
+zone!: saluan 122.3 -1.0 .5 .5 The Saluan
+zone!: banggai 123.4 -1.5 .4 .5 The Banggai
+zone!: buol 121.4 1.2 .4 .45 The Buol
+zone!: tomini 120.6 -0.4 .4 .35 The Tomini
+zone!: tolaki 122.0 -3.9 .7 .6 The Tolaki
+zone!: moronene 121.8 -4.9 .3 .5 The Moronene
+zone!: muna 122.6 -4.9 .4 .6 The Muna
+zone!: butonese 122.8 -5.2 .5 .7 The Butonese
+zone!: minahasa 124.8 1.2 .5 .8 The Minahasa
+zone!: mongondow 124.3 0.7 .5 .6 The Mongondow
+zone!: gorontalo 122.9 0.6 .5 .8 The Gorontalo
+zone!: sangirese 125.5 3.5 .5 .85 The Sangirese
+zone!: talaud 126.8 4.0 .4 .85 The Talaud
+default idn_sulawesi_selatan: bugis 41 makassarese 25 toraja 9 luwu 5 massenrempulu 5 selayar 1 mandar 3 javanese 2 chinese_indonesian 1
+default idn_sulawesi_barat: mandar 49 mamasa 8 toraja 13 mamuju 10 bugis 5 javanese 5
+default idn_sulawesi_tengah: kaili 22 pamona 13 saluan 6 banggai 5 buol 4 tomini 5 bugis 6 javanese 8 balinese 3 toraja 3 gorontalo 3 minahasa 2 tolaki .5
+default idn_sulawesi_tenggara: tolaki 28 muna 17 butonese 26 moronene 4 bugis 8 javanese 5 balinese 1
+default idn_sulawesi_utara: minahasa 42 sangirese 12 mongondow 12 gorontalo 4 talaud 6 javanese 2 chinese_indonesian 2
+default idn_gorontalo: gorontalo 80 mongondow 5 javanese 3 bugis 2
+place idn_sulawesi_selatan/Makassar: makassarese 40 bugis 25 toraja 6 chinese_indonesian 6 javanese 4 mandar 3 luwu 2 butonese 2
+place idn_sulawesi_utara/Manado: minahasa 45 sangirese 10 gorontalo 5 mongondow 6 chinese_indonesian 5 javanese 3 talaud 4 bugis 3
+place idn_sulawesi_tengah/Palu: kaili 40 bugis 12 javanese 10 pamona 5 toraja 6 gorontalo 3 balinese 2 chinese_indonesian 2 arab_indonesian 2
+default idn_nusa_tenggara_timur: atoni 17 manggarai 12 lamaholot 8 sumbanese 11 lio 5 ngada 4 rotenese 3 savunese 2 tetum 4 alor 3 bunak 1 chinese_indonesian .5 bugis .5
+place idn_nusa_tenggara_timur/Kupang: atoni 30 rotenese 12 savunese 8 manggarai 6 tetum 4 sumbanese 4 lamaholot 3 chinese_indonesian 3 javanese 3 bugis 3 batak_peoples 2 minangkabau 1
+zone!: atoni 124.2 -9.8 1.0 .8 The Atoni of West Timor
+zone!: tetum 124.9 -9.4 .5 .6 The Tetum of Belu
+zone!: bunak 125.2 -9.2 .4 .5 The Bunak of Timor
+zone!: rotenese 123.1 -10.7 .4 .9 The Rotenese
+zone!: savunese 121.8 -10.5 .3 .9 The Savunese
+zone!: sumbanese 119.8 -9.7 .8 .9 The Sumbanese
+zone!: manggarai 120.2 -8.6 .6 .85 The Manggarai
+zone!: ngada 121.0 -8.8 .3 .8 The Ngada
+zone!: lio 121.8 -8.8 .3 .8 The Lio
+zone!: lamaholot 123.0 -8.3 .6 .8 The Lamaholot
+zone!: alor 124.7 -8.3 .4 .8 The Alorese
+default idn_maluku: ambonese 12 seram_islanders 20 kei 10 tanimbarese 10 buru 8 saparua 3 aru_islanders 4 butonese 8 bugis 5 makassarese 3 javanese 3 minangkabau 1 chinese_indonesian 1
+default idn_maluku_utara: ternatean 8 tidorese 5 tobelo 12 galela 12 makian 4 sula 5 javanese 3 butonese 4 minahasa 1 bugis 2
+place idn_maluku/Ambon: ambonese 40 butonese 12 bugis 8 makassarese 5 javanese 5 saparua 3 kei 3 chinese_indonesian 2 minangkabau 2 seram_islanders 5
+zone!: ambonese 128.2 -3.6 .3 .8 The Ambonese
+zone!: saparua 128.65 -3.55 .2 .85 The Saparua
+zone!: seram_islanders 129.5 -3.1 .9 .75 The Seram Islanders
+zone!: buru 126.7 -3.4 .4 .85 The Buru
+zone!: kei 132.7 -5.6 .4 .85 The Kei
+zone!: aru_islanders 134.5 -6.0 .5 .85 The Aru Islanders
+zone!: tanimbarese 131.6 -7.5 .6 .85 The Tanimbarese
+zone!: ternatean 127.4 0.8 .2 .6 The Ternateans
+zone!: tidorese 127.4 0.7 .2 .6 The Tidorese
+zone!: tobelo 128.0 1.7 .4 .6 The Tobelo
+zone!: galela 127.9 2.0 .3 .6 The Galela
+zone!: makian 127.4 0.3 .3 .5 The Makian
+zone!: sula 125.8 -1.9 .4 .75 The Sula
+default idn_papua: dani 18 mee 12 amungme 2 asmat 4 marind 3 yali 3 biak 4 sentani 2 kamoro 2 muyu 2 ngalum 2 javanese 12 bugis 3 butonese 3 makassarese 2 minangkabau .5 chinese_indonesian .3
+default idn_papua_barat: arfak 8 maybrat 5 moi 4 tehit 3 wandamen 2 biak 3 yapen 4 waropen 1 javanese 15 bugis 4 butonese 4 ambonese 2 makassarese 2
+zone!: dani 138.9 -4.0 .6 .85 The Dani of the Baliem valley
+zone!: mee 136.2 -3.9 .7 .85 The Mee of the Paniai lakes
+zone!: amungme 137.1 -4.1 .3 .6 The Amungme
+zone!: asmat 138.5 -5.5 .7 .85 The Asmat
+zone!: marind 140.5 -8.0 .8 .85 The Marind
+zone!: yali 139.8 -4.1 .4 .75 The Yali
+zone!: biak 136.1 -1.0 .4 .85 The Biak
+zone!: yapen 136.2 -1.8 .4 .7 The Yapen
+zone!: sentani 140.5 -2.6 .3 .8 The Sentani
+zone!: kamoro 136.9 -4.7 .5 .8 The Kamoro
+zone!: muyu 140.3 -6.2 .5 .75 The Muyu
+zone!: ngalum 140.5 -4.7 .5 .8 The Ngalum
+zone!: moni 136.7 -3.4 .4 .6 The Moni
+zone!: arfak 133.9 -1.0 .5 .6 The Arfak
+zone!: maybrat 132.3 -1.3 .5 .6 The Maybrat
+zone!: moi 131.5 -0.9 .4 .6 The Moi
+zone!: tehit 132.0 -1.6 .4 .55 The Tehit
+zone!: wandamen 134.5 -2.7 .3 .5 The Wandamen
+zone!: waropen 136.9 -2.5 .3 .5 The Waropen
+place idn_papua/Jayapura: javanese 22 sentani 8 dani 8 bugis 8 butonese 6 makassarese 5 biak 5 ambonese 2 minangkabau 2 batak_peoples 3 chinese_indonesian 1
+place idn_papua_barat/Sorong: javanese 28 moi 8 bugis 8 butonese 6 ambonese 4 makassarese 4 tehit 4 biak 3 chinese_indonesian 1 minangkabau 2 batak_peoples 3
+
+# =============================== THE PHILIPPINES ===============================
+default PHL: tagalog 24 cebuano 20 ilocano 9 hiligaynon 8 bikol 6 waray 4 kapampangan 3 pangasinan 2 visayan 4 maguindanao 2 maranao 1.5 tausug 1 chinese_filipino 1.5 manobo 1
+place phl_manila/Manila: tagalog 36 cebuano 8 ilocano 6 bikol 6 waray 3 hiligaynon 3 kapampangan 4 chinese_filipino 3 visayan 3 pangasinan 2 maguindanao 1 maranao .8 tausug .5 kankanaey .5
+place phl_quezon/Quezon 1: tagalog 40 bikol 7 ilocano 7 cebuano 6 kapampangan 4 waray 4 hiligaynon 3 visayan 3 chinese_filipino 3 pangasinan 2 maranao .8 maguindanao .8
+place phl_cebu/Cebu: cebuano 84 visayan 3 waray 3 hiligaynon 2 tagalog 3 chinese_filipino 2 ilocano 1
+place phl_benguet/Baguio: kankanaey 20 ibaloi 8 ilocano 28 tagalog 12 kapampangan 4 pangasinan 5 ifugao 4 bontoc 2 cebuano 3 chinese_filipino 1
+place phl_bukidnon/Cagayan de Oro: cebuano 72 bukidnon 3 higaonon 1 visayan 3 waray 3 tagalog 4 maranao 3 maguindanao 1 ilocano 3 chinese_filipino 2 hiligaynon 2
+place phl_davao_del_sur/Davao del Sur 1: cebuano 55 visayan 8 bagobo 3 manobo 3 tagalog 4 ilocano 5 hiligaynon 4 maguindanao 3 maranao 2 tausug 1.5 mandaya 2 kalagan 2 chinese_filipino 2
+place phl_leyte/Tacloban: waray 78 cebuano 8 visayan 4 tagalog 4 chinese_filipino 1.5
+place phl_iloilo/Iloilo: hiligaynon 77 kinaray_a 10 visayan 5 cebuano 1 tagalog 2 chinese_filipino 1.5
+place phl_negros_occidental/Bacolod: hiligaynon 78 cebuano 8 visayan 3 tagalog 2 chinese_filipino 2 kinaray_a 2
+place phl_camarines_sur/Naga: bikol 86 tagalog 4 visayan 2 cebuano 1 chinese_filipino 2
+place phl_pampanga/Angeles: kapampangan 72 tagalog 8 ilocano 5 pangasinan 3 aeta 1 cebuano 2 waray 1 visayan 1 chinese_filipino 1.5
+place phl_cagayan/Tuguegarao: ibanag 28 ilocano 36 cagayanen 12 itawes 4 tagalog 5 gaddang 2 chinese_filipino 1
+place phl_maguindanao/Cotabato: maguindanao 52 cebuano 15 ilocano 4 maranao 3 hiligaynon 4 tausug 2 visayan 3 manobo 3 teduray 1 chinese_filipino 3
+place phl_puerto_princesa/Puerto Princesa: visayan 12 cebuano 12 tagalog 22 ilocano 12 hiligaynon 10 palaw_an 3 tagbanwa 3 chinese_filipino 1.5
+zone!: tagalog 121.0 14.3 1.2 .75 The Tagalogs of Southern Luzon
+zone!: tagalog 122.0 13.9 .8 .78 The Tagalogs of Quezon and Marinduque
+zone!: tagalog 120.9 15.3 .6 .55 The Tagalogs of Bulacan and Nueva Ecija
+zone!: tagalog 121.0 13.0 .8 .45 The Tagalogs of Mindoro
+zone!: mangyan 121.2 12.8 .6 .35 The Mangyan of Mindoro
+zone!: kapampangan 120.6 15.1 .5 .8 The Kapampangans
+zone!: pangasinan 120.3 16.0 .5 .85 The Pangasinan
+zone!: ilocano 120.5 17.5 1.0 .9 The Ilocanos
+zone!: ilocano 121.8 16.8 1.0 .55 The Ilocanos of the Cagayan valley
+zone!: ibanag 121.7 17.6 .5 .55 The Ibanag
+zone!: itawes 121.8 17.7 .3 .35 The Itawes
+zone!: cagayanen 121.9 17.3 .4 .4 The Cagayanen
+zone!: ivatan 121.9 20.5 .4 .95 The Ivatan
+zone!: isnag 121.0 18.2 .5 .6 The Isnag
+zone!: itneg 120.8 17.6 .4 .6 The Itneg
+zone!: kalinga 121.2 17.5 .5 .75 The Kalinga
+zone!: bontoc 121.0 17.1 .3 .75 The Bontoc
+zone!: ifugao 121.1 16.8 .4 .85 The Ifugao
+zone!: kankanaey 120.8 16.9 .5 .7 The Kankanaey
+zone!: ibaloi 120.6 16.5 .4 .6 The Ibaloi
+zone!: kalanguya 120.9 16.3 .3 .5 The Kalanguya
+zone!: gaddang 121.3 16.7 .3 .4 The Gaddang
+zone!: bugkalot 121.6 16.2 .4 .5 The Bugkalot
+zone!: aeta 120.2 15.3 .6 .15 The Aeta of Zambales
+zone!: sambal 119.9 15.5 .5 .6 The Sambal
+zone!: bikol 123.5 13.3 1.4 .92 The Bikolanos
+zone!: visayan 123.3 12.0 .8 .6 The Visayans of Masbate
+zone!: waray 125.0 11.5 1.3 .88 The Waray of Samar and Leyte
+zone!: cebuano 123.9 10.3 1.0 .92 The Cebuanos of Cebu and Bohol
+zone!: cebuano 125.5 8.3 1.6 .75 The Cebuanos of north-eastern Mindanao
+zone!: cebuano 125.5 7.2 1.0 .65 The Cebuanos of Davao
+zone!: hiligaynon 122.5 10.7 .9 .88 The Hiligaynon
+zone!: kinaray_a 122.1 10.9 .5 .9 The Karay-a of Antique
+zone!: visayan 122.3 11.6 .4 .85 The Aklanon of Aklan
+zone!: visayan 122.3 12.5 .4 .85 The people of Romblon
+zone!: panay_bukidnon 122.2 11.2 .4 .5 The Panay Bukidnon
+zone!: ati 122.1 11.5 .3 .05 The Ati
+zone!: palaw_an 117.5 9.0 1.0 .15 The Palaw'an
+zone!: tagbanwa 118.8 10.0 .5 .3 The Tagbanwa
+zone!: maranao 124.2 7.9 .6 .95 The Maranao of Lake Lanao
+zone!: maguindanao 124.4 7.0 .7 .75 The Maguindanao
+zone!: iranun 124.0 7.7 .4 .10 The Iranun
+zone!: tausug 121.0 6.0 .5 .95 The Tausug of Sulu
+zone!: sama_bajau 120.0 5.2 .8 .9 The Sama of Tawi-Tawi
+zone!: yakan 122.0 6.5 .4 .8 The Yakan of Basilan
+zone!: zamboangueno 122.1 7.0 .3 .85 The Zamboangueños
+zone!: subanen 123.0 8.0 .6 .45 The Subanen
+zone!: manobo 125.6 8.5 1.0 .4 The Manobo of Agusan
+zone!: manobo 124.8 7.0 .6 .25 The Manobo of Cotabato
+zone!: bagobo 125.3 6.9 .4 .4 The Bagobo
+zone!: b_laan 125.0 6.0 .5 .5 The B'laan
+zone!: t_boli 124.8 6.3 .3 .7 The T'boli of Lake Sebu
+zone!: teduray 124.2 6.7 .4 .35 The Teduray
+zone!: bukidnon 125.0 8.0 .6 .5 The Bukidnon
+zone!: higaonon 124.7 8.5 .4 .5 The Higaonon
+zone!: talaandig 124.9 7.9 .3 .45 The Talaandig
+zone!: mandaya 126.3 7.3 .6 .5 The Mandaya
+zone!: mansaka 126.0 7.6 .4 .5 The Mansaka
+zone!: kalagan 125.7 7.2 .4 .4 The Kalagan
+zone!: mamanwa 125.6 9.2 .4 .15 The Mamanwa
+zone!: sama_bajau 119.5 4.3 .8 .2 The Sama of Semporna
+zone!: tausug 118.0 5.0 .5 .08 The Tausug of Sabah
+zone!: bago 120.9 17.0 .2 .05 The Bago
+
+# =============================== MALAYSIA, SINGAPORE AND BRUNEI ===============================
+default MYS: malay 55 chinese_malaysian 22 indian_malaysian 6.7 iban 3 kadazan_dusun 2.5 bidayuh 1 melanau .8 orang_asli .7 javanese 1.5 bugis 1 minangkabau .8 sama_bajau 2 murut .5 peranakan .2 banjar .5
+default mys_johor: malay 56 chinese_malaysian 32 indian_malaysian 7 javanese 2 bugis 1 orang_asli .3
+default mys_selangor: malay 57 chinese_malaysian 27 indian_malaysian 11 javanese 2 orang_asli .3
+default mys_perak: malay 55 chinese_malaysian 30 indian_malaysian 10 orang_asli 1.5
+default mys_pulau_pinang: malay 41 chinese_malaysian 38 indian_malaysian 12 peranakan 1
+default mys_kedah: malay 78 chinese_malaysian 13 indian_malaysian 7
+default mys_kelantan: malay 95 chinese_malaysian 3 orang_asli 1
+default mys_terengganu: malay 95 chinese_malaysian 2 indian_malaysian .6
+default mys_pahang: malay 78 chinese_malaysian 14 indian_malaysian 4 orang_asli 3
+default mys_negeri_sembilan: malay 56 chinese_malaysian 25 indian_malaysian 15 minangkabau 8 orang_asli 1
+default mys_melaka: malay 66 chinese_malaysian 25 indian_malaysian 7 peranakan 2 kristang .6
+default mys_sabah: kadazan_dusun 25 sama_bajau 15 malay 15 murut 3 chinese_malaysian 9 kedayan 1 bugis 6 javanese 3 banjar 1 tausug 2
+default mys_sarawak: iban 29 malay 23 chinese_malaysian 24 bidayuh 8 melanau 5 kenyah 1.3 kayan 1 punan_and_penan 1
+default mys_labuan: malay 60 chinese_malaysian 14 kadazan_dusun 10 sama_bajau 3 murut 3
+place mys_selangor/Kuala Lumpur: malay 45 chinese_malaysian 36 indian_malaysian 12 minangkabau 2 javanese 2 bugis .5 peranakan .3
+place mys_pulau_pinang/George Town: chinese_malaysian 44 malay 36 indian_malaysian 14 peranakan 2
+place mys_sarawak/Kuching: malay 34 chinese_malaysian 36 iban 12 bidayuh 8 melanau 4 indian_malaysian .5
+place mys_sabah/Kota Kinabalu: kadazan_dusun 22 chinese_malaysian 20 malay 14 sama_bajau 14 bugis 8 murut 3 tausug 4 javanese 2 indian_malaysian 1
+place mys_melaka/Malacca: malay 60 chinese_malaysian 28 indian_malaysian 7 peranakan 3 kristang 1.5
+zone!: iban 111.5 2.0 1.3 .55 The Iban of Sarawak
+zone!: iban 113.0 1.7 .8 .35 The Iban of Sibu and Kapit
+zone!: bidayuh 110.6 1.3 .5 .6 The Bidayuh of Serian and Bau
+zone!: melanau 112.2 2.5 .5 .45 The Melanau of Mukah
+zone!: kenyah 114.5 3.5 .8 .25 The Kenyah of the Baram
+zone!: kayan 114.2 2.7 .6 .2 The Kayan of the Baram
+zone!: murut 115.5 4.2 .5 .25 The Murut of the interior
+zone!: kadazan_dusun 116.5 5.9 .8 .5 The Kadazan-Dusun of Kota Kinabalu and Ranau
+zone!: kadazan_dusun 116.3 5.2 .6 .4 The Dusun of Tambunan and Keningau
+zone!: sama_bajau 116.1 6.6 .5 .35 The Bajau of Kota Belud
+zone!: orang_asli 102.8 3.8 1.2 .08 The Orang Asli of the interior
+zone!: orang_asli 101.5 4.8 .8 .06 The Orang Asli of Perak and Kelantan
+zone!: peranakan 102.25 2.2 .2 .2 The Peranakan of Malacca
+zone!: kristang 102.25 2.19 .08 .12 The Kristang of the Portuguese Settlement
+zone!: minangkabau 102.2 2.7 .4 .12 The Minangkabau of Negeri Sembilan
+zone!: banjar 100.5 4.5 .5 .04 The Banjar of Perak
+default SGP: chinese_singaporean 74 malay 13 indian_malaysian 9 peranakan 1 kristang .4 english 1 javanese .6 minangkabau .3
+default BRN: malay 65 kedayan 5 chinese_malaysian 10 murut 3 iban 2 tagalog 3 javanese 2 indian_malaysian 1.5
+default brn_belait: malay 55 kedayan 8 iban 5 chinese_malaysian 10 murut 2 tagalog 3
+default brn_temburong: malay 50 murut 15 iban 5 chinese_malaysian 6 kedayan 2
+place brn_temburong/Bandar Seri Begawan: malay 66 chinese_malaysian 10 kedayan 6 tagalog 3 murut 2 indian_malaysian 2 iban 2 javanese 2
+zone!: kedayan 114.9 4.7 .4 .25 The Kedayan
+zone!: iban 114.0 4.2 .5 .12 The Iban of Brunei
+
+# =============================== EAST TIMOR ===============================
+default TLS: tetum 36 mambai 13 makasae 11 fataluku 5 bunak 6 kemak 6 tokodede 3 galoli 3 idalaka 3 naueti 3 midiki 2 waima_a 2 makalero 1 chinese_malaysian .6
+default tls_bobonaro: kemak 30 bunak 28 tokodede 10 mambai 8 tetum 15
+default tls_cova_lima: tetum 40 bunak 30 mambai 10 kemak 5
+default tls_manufahi: mambai 30 tetum 30 idalaka 15 galoli 5
+default tls_manatuto: galoli 25 idalaka 20 tetum 30 mambai 8 midiki 3
+default tls_viqueque: naueti 15 makasae 30 tetum 40 makalero 4 midiki 1
+default tls_lautem: fataluku 55 makalero 8 makasae 20 tetum 8
+default tls_baucau: makasae 50 midiki 8 waima_a 8 tetum 20 naueti 3
+place tls_manatuto/Dili: tetum 45 mambai 15 makasae 10 fataluku 5 kemak 8 galoli 3 idalaka 3 tokodede 2 naueti 1 chinese_malaysian 1 bunak 3
+zone!: mambai 125.5 -8.8 .5 .75 The Mambai of Ainaro and Aileu
+zone!: makasae 126.6 -8.6 .6 .65 The Makasae
+zone!: fataluku 127.0 -8.5 .3 .85 The Fataluku
+zone!: kemak 125.2 -8.9 .3 .5 The Kemak
+zone!: tokodede 125.3 -8.6 .2 .4 The Tokodede
+zone!: galoli 125.9 -8.7 .3 .45 The Galoli
+zone!: idalaka 125.8 -8.9 .3 .4 The Idalaka
+zone!: naueti 126.4 -8.9 .2 .4 The Naueti
+zone!: midiki 126.3 -8.5 .2 .35 The Midiki
+zone!: waima_a 126.4 -8.55 .2 .35 The Waima'a
+zone!: makalero 127.0 -8.8 .3 .35 The Makalero

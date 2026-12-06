@@ -5234,3 +5234,420 @@ fn australia_and_the_pacific_speak_what_they_should() {
     assert!(speaks("Suva", "fijian") > 0.2);
     assert!(speaks("Papeete", "french") > 0.05);
 }
+
+const ISLAND_SOUTHEAST_ASIA: &[&str] = &["IDN", "PHL", "MYS", "SGP", "BRN", "TLS"];
+const SEA_NEW_PEOPLES: &[&str] = &[
+    "chinese_indonesian",
+    "chinese_malaysian",
+    "chinese_singaporean",
+    "chinese_filipino",
+    "indian_malaysian",
+    "peranakan",
+    "kristang",
+    "arab_indonesian",
+    "cebuano",
+    "hiligaynon",
+    "waray",
+    "kinaray_a",
+];
+const SEA_PEOPLES: &[&str] = &[
+    "acehnese",
+    "aeta",
+    "alas",
+    "alor",
+    "ambonese",
+    "amungme",
+    "aneuk_jamee",
+    "arfak",
+    "aru_islanders",
+    "asmat",
+    "ati",
+    "atoni",
+    "b_laan",
+    "bago",
+    "bagobo",
+    "bakumpai",
+    "balinese",
+    "banggai",
+    "banjar",
+    "bantenese",
+    "batak_peoples",
+    "bawean",
+    "benuaq",
+    "betawi",
+    "biak",
+    "bidayuh",
+    "bikol",
+    "bimanese",
+    "bontoc",
+    "bugis",
+    "bugkalot",
+    "bukidnon",
+    "bunak",
+    "buol",
+    "buru",
+    "butonese",
+    "cagayanen",
+    "cirebonese",
+    "dani",
+    "daya",
+    "enim",
+    "fataluku",
+    "gaddang",
+    "galela",
+    "galoli",
+    "gayo",
+    "gorontalo",
+    "higaonon",
+    "ibaloi",
+    "iban",
+    "ibanag",
+    "idalaka",
+    "ifugao",
+    "ilocano",
+    "iranun",
+    "isnag",
+    "itawes",
+    "itneg",
+    "ivatan",
+    "kadazan_dusun",
+    "kaili",
+    "kalagan",
+    "kalanguya",
+    "kalinga",
+    "kamoro",
+    "kanayatn",
+    "kankanaey",
+    "kapampangan",
+    "kayan",
+    "kedayan",
+    "kei",
+    "kemak",
+    "kenyah",
+    "kerinci",
+    "komering",
+    "kutai",
+    "lamaholot",
+    "lampung",
+    "lembak",
+    "lio",
+    "luwu",
+    "ma_anyan",
+    "madurese",
+    "maguindanao",
+    "makalero",
+    "makasae",
+    "makassarese",
+    "makian",
+    "malay",
+    "mamanwa",
+    "mamasa",
+    "mambai",
+    "mamuju",
+    "mandar",
+    "mandaya",
+    "manggarai",
+    "mangyan",
+    "manobo",
+    "mansaka",
+    "maranao",
+    "marind",
+    "massenrempulu",
+    "maybrat",
+    "mee",
+    "melanau",
+    "mentawai",
+    "midiki",
+    "minahasa",
+    "minangkabau",
+    "moi",
+    "mongondow",
+    "moni",
+    "moronene",
+    "muna",
+    "murut",
+    "muyu",
+    "naueti",
+    "ngada",
+    "ngaju",
+    "ngalum",
+    "nias",
+    "ogan",
+    "orang_asli",
+    "ot_danum",
+    "palaw_an",
+    "palembang",
+    "pamona",
+    "panay_bukidnon",
+    "pangasinan",
+    "paser",
+    "punan_and_penan",
+    "rambang",
+    "rawas",
+    "rejang",
+    "rotenese",
+    "saluan",
+    "sama_bajau",
+    "sambal",
+    "sangirese",
+    "saparua",
+    "sasak",
+    "savunese",
+    "selayar",
+    "sentani",
+    "seram_islanders",
+    "simeulue",
+    "singkil",
+    "subanen",
+    "sula",
+    "sumbanese",
+    "sumbawan",
+    "sundanese",
+    "t_boli",
+    "tagalog",
+    "tagbanwa",
+    "talaandig",
+    "talaud",
+    "tanimbarese",
+    "tausug",
+    "teduray",
+    "tehit",
+    "ternatean",
+    "tetum",
+    "tidorese",
+    "tidung",
+    "tobelo",
+    "tokodede",
+    "tolaki",
+    "tomini",
+    "toraja",
+    "visayan",
+    "waima_a",
+    "wandamen",
+    "waropen",
+    "yakan",
+    "yali",
+    "yapen",
+    "zamboangueno",
+];
+
+#[test]
+fn island_southeast_asia_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, ISLAND_SOUTHEAST_ASIA)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 777 provinces of Indonesia, the Philippines, Malaysia, Singapore, Brunei and East Timor.
+    assert!(provinces.len() > 770, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in SEA_NEW_PEOPLES.iter().chain(SEA_PEOPLES) {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in SEA_NEW_PEOPLES.iter().chain(SEA_PEOPLES) {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_island_southeast_asia_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("idn_jawa_barat", "sundanese", 0.48),
+        ("idn_jawa_tengah", "javanese", 0.57),
+        ("idn_jawa_timur", "madurese", 0.14),
+        ("idn_banten", "bantenese", 0.30),
+        ("idn_bali", "balinese", 0.56),
+        ("idn_nusa_tenggara_barat", "sasak", 0.36),
+        ("idn_aceh", "acehnese", 0.43),
+        ("idn_sumatera_barat", "minangkabau", 0.48),
+        ("idn_sumatera_utara", "batak_peoples", 0.31),
+        ("idn_sumatera_selatan", "palembang", 0.17),
+        ("idn_lampung", "javanese", 0.35),
+        ("idn_riau", "malay", 0.31),
+        ("idn_kalimantan_selatan", "banjar", 0.50),
+        ("idn_kalimantan_tengah", "ngaju", 0.15),
+        ("idn_kalimantan_barat", "malay", 0.22),
+        ("idn_kalimantan_barat", "chinese_indonesian", 0.07),
+        ("idn_sulawesi_selatan", "bugis", 0.25),
+        ("idn_sulawesi_selatan", "toraja", 0.07),
+        ("idn_sulawesi_utara", "minahasa", 0.25),
+        ("idn_sulawesi_tengah", "kaili", 0.16),
+        ("idn_gorontalo", "gorontalo", 0.54),
+        ("idn_sulawesi_tenggara", "butonese", 0.20),
+        ("idn_maluku_utara", "tobelo", 0.13),
+        ("idn_nusa_tenggara_timur", "atoni", 0.10),
+        ("idn_nusa_tenggara_timur", "sumbanese", 0.08),
+        ("idn_papua", "dani", 0.12),
+        ("idn_papua", "asmat", 0.04),
+        ("idn_papua_barat", "arfak", 0.10),
+        ("idn_papua", "mee", 0.09),
+        ("phl_cebu", "cebuano", 0.43),
+        ("phl_ilocos_norte", "ilocano", 0.35),
+        ("phl_pampanga", "kapampangan", 0.52),
+        ("phl_pangasinan", "pangasinan", 0.55),
+        ("phl_iloilo", "hiligaynon", 0.55),
+        ("phl_antique", "kinaray_a", 0.07),
+        ("phl_albay", "bikol", 0.63),
+        ("phl_leyte", "waray", 0.36),
+        ("phl_samar", "waray", 0.55),
+        ("phl_lanao_del_sur", "maranao", 0.29),
+        ("phl_maguindanao", "maguindanao", 0.39),
+        ("phl_sulu", "tausug", 0.36),
+        ("phl_tawi_tawi", "sama_bajau", 0.55),
+        ("phl_basilan", "yakan", 0.29),
+        ("phl_ifugao", "ifugao", 0.24),
+        ("phl_batanes", "ivatan", 0.61),
+        ("phl_kalinga", "kalinga", 0.25),
+        ("phl_batangas", "tagalog", 0.45),
+        ("phl_bohol", "cebuano", 0.50),
+        ("mys_kelantan", "malay", 0.64),
+        ("mys_sarawak", "iban", 0.20),
+        ("mys_sabah", "kadazan_dusun", 0.21),
+        ("mys_pulau_pinang", "chinese_malaysian", 0.29),
+        ("mys_negeri_sembilan", "minangkabau", 0.07),
+        ("mys_melaka", "peranakan", 0.02),
+        ("mys_johor", "chinese_malaysian", 0.21),
+        ("brn_belait", "kedayan", 0.06),
+        ("tls_lautem", "fataluku", 0.35),
+        ("tls_baucau", "makasae", 0.34),
+        ("tls_bobonaro", "kemak", 0.17),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Malays live in five countries, the Iban in three, the Tausug and the Sama between the
+    // Philippines and Sabah, the Tetum and Bunak on both halves of Timor, the Kenyah and Kayan on both
+    // sides of Borneo's borders, and the Javanese across the whole archipelago.
+    for (state, culture) in [
+        ("idn_riau", "malay"),
+        ("mys_johor", "malay"),
+        ("brn_belait", "malay"),
+        ("sgp_central_singapore", "malay"),
+        ("mys_sarawak", "iban"),
+        ("idn_kalimantan_barat", "iban"),
+        ("phl_sulu", "tausug"),
+        ("mys_sabah", "tausug"),
+        ("phl_tawi_tawi", "sama_bajau"),
+        ("mys_sabah", "sama_bajau"),
+        ("tls_cova_lima", "tetum"),
+        ("idn_nusa_tenggara_timur", "tetum"),
+        ("tls_bobonaro", "bunak"),
+        ("idn_nusa_tenggara_timur", "bunak"),
+        ("idn_kalimantan_timur", "kenyah"),
+        ("mys_sarawak", "kenyah"),
+        ("idn_lampung", "javanese"),
+        ("idn_kalimantan_timur", "javanese"),
+        ("idn_papua", "javanese"),
+        ("mys_selangor", "javanese"),
+        ("mys_selangor", "minangkabau"),
+        ("idn_sumatera_barat", "minangkabau"),
+    ] {
+        assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+    }
+    // The Chinese of the region are the merchants of its cities.
+    assert!(
+        mean("mys_pulau_pinang", "chinese_malaysian") > mean("mys_kelantan", "chinese_malaysian")
+    );
+    assert!(
+        mean("idn_kepulauan_riau", "chinese_indonesian")
+            > mean("idn_jawa_tengah", "chinese_indonesian")
+    );
+}
+
+#[test]
+fn the_cities_of_island_southeast_asia_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Jakarta", "betawi", 0.2),
+        ("Jakarta", "javanese", 0.25),
+        ("Jakarta", "sundanese", 0.1),
+        ("Jakarta", "chinese_indonesian", 0.05),
+        ("Surabaya", "madurese", 0.1),
+        ("Medan", "batak_peoples", 0.18),
+        ("Medan", "chinese_indonesian", 0.08),
+        ("Makassar", "makassarese", 0.3),
+        ("Manado", "minahasa", 0.3),
+        ("Denpasar", "balinese", 0.6),
+        ("Palembang", "palembang", 0.3),
+        ("Jayapura", "sentani", 0.05),
+        ("Manila", "tagalog", 0.3),
+        ("Manila", "cebuano", 0.06),
+        ("Manila", "ilocano", 0.04),
+        ("Cebu", "cebuano", 0.7),
+        ("Baguio", "kankanaey", 0.15),
+        ("Baguio", "ilocano", 0.2),
+        ("Iloilo", "hiligaynon", 0.6),
+        ("Cotabato", "maguindanao", 0.4),
+        ("Kuala Lumpur", "chinese_malaysian", 0.25),
+        ("Kuala Lumpur", "indian_malaysian", 0.08),
+        ("George Town (Pulau Pinang)", "chinese_malaysian", 0.35),
+        ("Kuching", "iban", 0.08),
+        ("Kota Kinabalu", "kadazan_dusun", 0.15),
+        ("Singapore", "chinese_singaporean", 0.6),
+        ("Singapore", "indian_malaysian", 0.06),
+        ("Bandar Seri Begawan", "malay", 0.5),
+        ("Dili", "tetum", 0.3),
+        ("Dili", "mambai", 0.08),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn island_southeast_asia_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Manila"), "tagalog");
+    assert_eq!(leader("Cebu"), "cebuano");
+    assert_eq!(leader("Singapore"), "english");
+    assert_eq!(leader("Dili"), "tetum");
+    assert!(speaks("Jakarta", "indonesian") > 0.15);
+    assert!(speaks("Surabaya", "javanese") > 0.3);
+    assert!(speaks("Manila", "tagalog") > 0.3);
+    assert!(speaks("Kuala Lumpur", "malay") > 0.3);
+    assert!(speaks("Kuala Lumpur", "tamil") > 0.04);
+    assert!(speaks("Medan", "indonesian") > 0.2);
+}
