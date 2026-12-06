@@ -6617,3 +6617,301 @@ fn mainland_southeast_asia_speaks_what_it_should() {
     assert!(speaks("Taunggyi", "shan") > 0.2);
     assert!(speaks("Taunggyi", "burmese") > 0.15);
 }
+
+// ---------------------------------------------------------------- East Asia
+
+const EAST_ASIA: &[&str] = &["CHN", "HKG", "TWN", "KOR", "PRK", "JPN"];
+const EAST_ASIA_NEW_PEOPLES: &[&str] = &[
+    "cantonese",
+    "hakka",
+    "hoklo",
+    "teochew",
+    "wu",
+    "xiang",
+    "gan",
+    "jin",
+    "hainanese",
+    "fuzhounese",
+    "hongkonger",
+    "taiwanese_mainlander",
+    "honam_korean",
+    "yeongnam_korean",
+    "hoseo_korean",
+    "yeongdong_korean",
+    "jeju_people",
+    "seobuk_korean",
+    "hamgyong_korean",
+    "zainichi_korean",
+    "tohoku_japanese",
+    "chubu_japanese",
+    "kansai_japanese",
+    "chugoku_shikoku_japanese",
+    "kyushu_japanese",
+    "hokkaido_japanese",
+    "chinese_japanese",
+];
+const EAST_ASIA_PEOPLES: &[&str] = &[
+    "achang", "ainu", "amis", "atayal", "bai", "bouyei", "bunun", "dai", "derung", "dong", "gelao",
+    "japanese", "jino", "kavalan", "li", "maonan", "mulam", "naxi", "nu", "paiwan", "phunoy",
+    "pumi", "puyuma", "qiang", "rukai", "ryukyuan", "saisiyat", "sakizaya", "seediq", "sui", "tao",
+    "truku", "tsou", "tujia", "yi", "zhuang",
+];
+
+#[test]
+fn east_asia_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, EAST_ASIA)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 802 provinces of the rest of China, Hong Kong, Taiwan, Korea and Japan.
+    assert!(provinces.len() > 790, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in EAST_ASIA_NEW_PEOPLES.iter().chain(EAST_ASIA_PEOPLES) {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in EAST_ASIA_NEW_PEOPLES.iter().chain(EAST_ASIA_PEOPLES) {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_east_asia_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("chn_guangdong", "cantonese", 0.28),
+        ("chn_guangdong", "hakka", 0.13),
+        ("chn_guangdong", "teochew", 0.10),
+        ("chn_fujian", "hoklo", 0.28),
+        ("chn_fujian", "fuzhounese", 0.12),
+        ("chn_fujian", "hakka", 0.12),
+        ("chn_zhejiang", "wu", 0.62),
+        ("chn_jiangsu", "wu", 0.24),
+        ("chn_shanghai", "wu", 0.48),
+        ("chn_jiangxi", "gan", 0.52),
+        ("chn_hunan", "xiang", 0.48),
+        ("chn_shanxi", "jin", 0.41),
+        ("chn_hainan", "hainanese", 0.42),
+        ("chn_hainan", "li", 0.07),
+        ("chn_guangxi", "zhuang", 0.26),
+        ("chn_guangxi", "cantonese", 0.10),
+        ("chn_guizhou", "hmong_and_miao", 0.09),
+        ("chn_guizhou", "bouyei", 0.05),
+        ("chn_guizhou", "dong", 0.04),
+        ("chn_yunnan", "yi", 0.07),
+        ("chn_yunnan", "bai", 0.02),
+        ("chn_yunnan", "dai", 0.02),
+        ("chn_yunnan", "hani", 0.02),
+        ("chn_sichuan", "yi", 0.03),
+        ("chn_hunan", "tujia", 0.03),
+        ("chn_hubei", "tujia", 0.04),
+        ("chn_chongqing", "tujia", 0.04),
+        ("chn_hebei", "manchu", 0.02),
+        ("twn_taitung", "amis", 0.08),
+        ("twn_hsinchu", "hakka", 0.36),
+        ("twn_miaoli", "hakka", 0.32),
+        ("twn_tainan_city", "hoklo", 0.62),
+        ("twn_hualien", "amis", 0.22),
+        ("twn_pingtung", "paiwan", 0.26),
+        ("kor_south_jeolla", "honam_korean", 0.66),
+        ("kor_south_gyeongsang", "yeongnam_korean", 0.53),
+        ("kor_jeju", "jeju_people", 0.59),
+        ("kor_gangwon", "yeongdong_korean", 0.53),
+        ("kor_north_chungcheong", "hoseo_korean", 0.43),
+        ("prk_hamgy_ng_namdo", "hamgyong_korean", 0.43),
+        ("prk_p_y_ngan_namdo", "seobuk_korean", 0.63),
+        ("jpn_aomori", "tohoku_japanese", 0.64),
+        ("jpn_kyoto", "kansai_japanese", 0.64),
+        ("jpn_aichi", "chubu_japanese", 0.62),
+        ("jpn_fukuoka", "kyushu_japanese", 0.65),
+        ("jpn_hiroshima", "chugoku_shikoku_japanese", 0.66),
+        ("jpn_hokkaido", "hokkaido_japanese", 0.62),
+        ("jpn_okinawa", "ryukyuan", 0.63),
+        ("jpn_tokyo", "japanese", 0.63),
+        ("hkg_kwai_tsing", "hongkonger", 0.56),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Hakka live in six provinces and Taiwan; the Hoklo in Fujian, Guangdong, Hainan and Taiwan; the Cantonese in Guangdong, Guangxi and
+    // Hong Kong; the Zhuang, Yi, Miao, Dong, Tujia and Yao across the borders of the provinces of the south-west.
+    for (state, culture) in [
+        ("chn_guangdong", "hakka"),
+        ("chn_jiangxi", "hakka"),
+        ("chn_fujian", "hakka"),
+        ("twn_hsinchu", "hakka"),
+        ("hkg_kwai_tsing", "hakka"),
+        ("chn_fujian", "hoklo"),
+        ("twn_tainan_city", "hoklo"),
+        ("chn_guangdong", "hoklo"),
+        ("chn_guangdong", "cantonese"),
+        ("chn_guangxi", "cantonese"),
+        ("hkg_kwai_tsing", "cantonese"),
+        ("chn_guangxi", "zhuang"),
+        ("chn_yunnan", "zhuang"),
+        ("chn_guizhou", "zhuang"),
+        ("chn_hunan", "tujia"),
+        ("chn_hubei", "tujia"),
+        ("chn_guizhou", "tujia"),
+        ("chn_chongqing", "tujia"),
+        ("chn_yunnan", "yi"),
+        ("chn_sichuan", "yi"),
+        ("chn_guizhou", "yi"),
+        ("chn_guizhou", "hmong_and_miao"),
+        ("chn_hunan", "hmong_and_miao"),
+        ("chn_yunnan", "hmong_and_miao"),
+        ("chn_guangxi", "hmong_and_miao"),
+        ("chn_guizhou", "dong"),
+        ("chn_hunan", "dong"),
+        ("chn_guangxi", "dong"),
+        ("chn_guangxi", "yao_mien"),
+        ("chn_hunan", "yao_mien"),
+        ("chn_sichuan", "khampa"),
+        ("chn_yunnan", "khampa"),
+        ("jpn_saka", "zainichi_korean"),
+        ("chn_fujian", "she"),
+        ("chn_zhejiang", "she"),
+        ("chn_guangdong", "teochew"),
+        ("hkg_kwai_tsing", "teochew"),
+        ("chn_zhejiang", "wu"),
+        ("chn_jiangsu", "wu"),
+        ("chn_shanghai", "wu"),
+        ("chn_hebei", "manchu"),
+        ("chn_beijing", "manchu"),
+        ("chn_henan", "hui"),
+        ("chn_shaanxi", "hui"),
+        ("chn_yunnan", "hui"),
+        ("kor_gyeonggi", "korean"),
+        ("prk_hwanghae_bukto", "korean"),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+        }
+    }
+    // The Yangtze delta is Wu and the Pearl River delta Cantonese; Taiwan's Hakka are the Hakka of Hsinchu, not of Tainan.
+    assert!(mean("chn_zhejiang", "wu") > mean("chn_guangdong", "wu"));
+    assert!(mean("chn_guangdong", "cantonese") > mean("chn_zhejiang", "cantonese"));
+    assert!(mean("twn_hsinchu", "hakka") > mean("twn_tainan_city", "hakka"));
+}
+
+#[test]
+fn the_cities_of_east_asia_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Beijing", "han", 0.66),
+        ("Shanghai", "wu", 0.42),
+        ("Shanghai", "han", 0.26),
+        ("Guangzhou", "cantonese", 0.42),
+        ("Shenzhen", "han", 0.39),
+        ("Shenzhen", "hakka", 0.10),
+        ("Hangzhou", "wu", 0.55),
+        ("Nanjing", "han", 0.48),
+        ("Wuhan", "han", 0.69),
+        ("Chengdu", "han", 0.67),
+        ("Chongqing", "han", 0.67),
+        ("Xian", "hui", 0.02),
+        ("Taiyuan", "jin", 0.49),
+        ("Changsha", "xiang", 0.59),
+        ("Fuzhou", "fuzhounese", 0.47),
+        ("Xiamen", "hoklo", 0.49),
+        ("Nanning", "zhuang", 0.27),
+        ("Kunming", "han", 0.57),
+        ("Kunming", "yi", 0.04),
+        ("Guiyang", "hmong_and_miao", 0.05),
+        ("Haikou", "hainanese", 0.45),
+        ("Sanya", "li", 0.05),
+        ("Hong Kong", "hongkonger", 0.56),
+        ("Taipei", "hoklo", 0.38),
+        ("Taipei", "taiwanese_mainlander", 0.21),
+        ("Kaohsiung", "hoklo", 0.49),
+        ("Taichung", "hakka", 0.07),
+        ("Seoul", "korean", 0.49),
+        ("Busan", "yeongnam_korean", 0.61),
+        ("Daegu", "yeongnam_korean", 0.63),
+        ("Gwangju", "honam_korean", 0.64),
+        ("Daejeon", "hoseo_korean", 0.44),
+        ("Jeju", "jeju_people", 0.59),
+        ("Pyongyang", "seobuk_korean", 0.52),
+        ("Hamhung", "hamgyong_korean", 0.61),
+        ("Tokyo", "japanese", 0.58),
+        ("Tokyo", "chinese_japanese", 0.01),
+        ("Yokohama", "japanese", 0.60),
+        ("Ōsaka", "kansai_japanese", 0.60),
+        ("Ōsaka", "zainichi_korean", 0.02),
+        ("Kyoto", "kansai_japanese", 0.64),
+        ("Nagoya", "chubu_japanese", 0.62),
+        ("Fukuoka", "kyushu_japanese", 0.65),
+        ("Sendai", "tohoku_japanese", 0.62),
+        ("Sapporo", "hokkaido_japanese", 0.60),
+        ("Naha", "ryukyuan", 0.62),
+        ("Kōbe", "kansai_japanese", 0.63),
+        ("Hiroshima", "chugoku_shikoku_japanese", 0.66),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn east_asia_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Beijing"), "chinese");
+    assert_eq!(leader("Hong Kong"), "cantonese");
+    assert_eq!(leader("Seoul"), "korean");
+    assert_eq!(leader("Pyongyang"), "korean");
+    assert_eq!(leader("Tokyo"), "japanese");
+    assert_eq!(leader("Naha"), "japanese");
+    assert!(speaks("Shanghai", "wu") > 0.3);
+    assert!(speaks("Guangzhou", "cantonese") > 0.3);
+    assert!(speaks("Shenzhen", "hakka") > 0.05);
+    assert!(speaks("Fuzhou", "min_dong") > 0.3);
+    assert!(speaks("Xiamen", "hokkien") > 0.3);
+    assert!(speaks("Taipei", "hokkien") > 0.2);
+    assert!(speaks("Taichung", "hakka") > 0.03);
+    assert!(speaks("Nanning", "zhuang") > 0.15);
+    assert!(speaks("Naha", "ryukyuan_languages") > 0.1);
+    assert!(speaks("Ōsaka", "korean") > 0.002);
+    assert!(speaks("Jeju", "jejueo") > 0.05);
+}

@@ -717,6 +717,42 @@ rule dhivehi @ else : dhivehi 98 english 2
 rule ngalop @ else : dzongkha 90 english 10
 rule sharchop @ else : sharchop 65 dzongkha 20 english 15
 
+# ============================== EAST ASIA ==============================
+# Mandarin is the language of school, television and the state; the Han of the south and east keep their own Chinese languages at home,
+# the minorities of the south-west theirs beside it, and Taiwan's indigenous peoples speak mostly Mandarin and Hokkien.
+rule hmong_and_miao @ country CHN : hmong 58 chinese 42
+rule wu @ else : wu 65 chinese 35
+rule cantonese @ country CHN : cantonese 72 chinese 28
+rule cantonese @ else : cantonese 80 chinese 20
+rule hakka @ country TWN : hakka 40 chinese 40 hokkien 20
+rule hakka @ else : hakka 58 chinese 42
+rule hoklo @ else : hokkien 68 chinese 32
+rule teochew @ else : teochew 68 chinese 32
+rule xiang @ else : xiang 66 chinese 34
+rule gan @ else : gan 66 chinese 34
+rule jin @ else : jin 66 chinese 34
+rule hainanese @ else : hainanese 62 chinese 38
+rule fuzhounese @ else : min_dong 62 chinese 38
+rule hongkonger @ else : cantonese 85 english 10 chinese 5
+rule taiwanese_mainlander @ else : chinese 85 hokkien 15
+rule zhuang @ else : zhuang 62 chinese 38
+rule yi @ else : yi 64 chinese 36
+rule dong @ else : dong 68 chinese 32
+rule bouyei @ else : bouyei 60 chinese 40
+rule tujia @ else : chinese 90 tujia 10
+rule bai @ else : bai 52 chinese 48
+rule li @ else : li 55 chinese 45
+rule dai @ else : dai 70 chinese 30
+rule amis @ else : amis 40 chinese 50 hokkien 10
+rule atayal @ else : atayal 35 chinese 55 hokkien 10
+rule paiwan @ else : paiwan 35 chinese 55 hokkien 10
+rule bunun @ else : bunun 38 chinese 52 hokkien 10
+rule jeju_people @ else : jejueo 12 korean 88
+rule zainichi_korean @ else : japanese 90 korean 10
+rule chinese_japanese @ else : japanese 70 chinese 30
+rule ainu @ else : japanese 94 ainu 6
+rule ryukyuan @ else : japanese 80 ryukyuan_languages 20
+
 # ============================== MAINLAND SOUTHEAST ASIA ==============================
 # Each nation's language is the lingua franca of its minorities, who keep their own at home: the hill peoples of Vietnam speak Vietnamese
 # at school, the Shan and Karen of Myanmar Burmese, the Isan and Pattani Malays of Thailand Thai.

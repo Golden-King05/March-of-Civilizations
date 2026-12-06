@@ -1921,3 +1921,12 @@ akha,Akha,tibeto_burman,"The Loloish language of the Akha of the Shan State, Lao
 tai_lue,Tai Lue,tai_kadai,"The Tai language of the Lue of Xishuangbanna and the Lao-Burmese-Thai borderlands, with about a million speakers, written in a form of the old Tai Tham script."
 teochew,Teochew,sinitic,"The Min Nan Chinese of the Chaoshan region of Guangdong, spoken by the Chinese of Thailand, Cambodia, Vietnam and Singapore."
 cantonese,Cantonese,sinitic,"The Yue Chinese of Guangdong and Hong Kong, spoken by the Hoa of Cholon in Ho Chi Minh City and by Chinese communities across the world."
+# --- Languages: East Asia ---
+wu,Wu,sinitic,"The Chinese languages of Shanghai, Suzhou, Hangzhou, Ningbo and Wenzhou, with about 80 million speakers, quite different from Mandarin."
+hakka,Hakka,sinitic,"The Chinese language of the Hakka of Meizhou, southern Jiangxi, western Fujian and Taiwan, with about 45 million speakers."
+xiang,Xiang,sinitic,"The Chinese language of Hunan, spoken by about 40 million people."
+gan,Gan,sinitic,"The Chinese language of Jiangxi and neighbouring provinces, spoken by about 30 million people."
+jin,Jin,sinitic,"The Chinese language of Shanxi and neighbouring Inner Mongolia, spoken by about 50 million people, sometimes counted as a dialect of Mandarin."
+hainanese,Hainanese,sinitic,"The Min language of Hainan island, spoken by about six million people and by the Hainanese of Southeast Asia."
+min_dong,Eastern Min (Fuzhounese),sinitic,"The Min language of Fuzhou and eastern Fujian, spoken by about 10 million people and the Fuzhounese of New York and Japan."
+jejueo,Jejueo,koreanic,"The language of Jeju island, related to Korean but not intelligible to it, spoken by a few thousand older people and taught again in a revival."

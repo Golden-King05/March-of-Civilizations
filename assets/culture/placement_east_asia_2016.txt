@@ -1,0 +1,310 @@
+# 2016 PEOPLES OF CHINA (THE EAST AND SOUTH), HONG KONG, TAIWAN, KOREA AND JAPAN, in the format of placement_south_asia_2016.txt: a people is a
+# homeland, a zone that does not stop at a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: the Chinese provinces not written with the north and west (Beijing and Tianjin, Hebei, Shanxi, Shandong, Henan, Shaanxi, Hubei,
+# Hunan, Anhui, Jiangsu, Zhejiang, Shanghai, Jiangxi, Fujian, Guangdong, Guangxi, Hainan, Sichuan, Chongqing, Guizhou and Yunnan), Hong Kong,
+# Taiwan, South and North Korea, and Japan with the Ryukyu islands. Hawaii was written with the United States. The Han are not one people: the
+# Mandarin north is `han`, and the Wu of the lower Yangtze, the Cantonese, Hakka, Hoklo, Teochew, Fuzhounese, Hainanese, Hunanese, Gan and Jin
+# are each a homeland with its own language, running across provincial and national lines (the Hakka in six provinces and Taiwan; the Hoklo in
+# Fujian, Guangdong, Hainan and Taiwan; the Cantonese in Guangdong, Guangxi and Hong Kong). The minorities of the south-west, the Zhuang, Yi,
+# Miao, Dong, Tujia, Bai and Dai among them, are written as homelands that cross provinces and borders. Korea is written by region, as is
+# Japan; the Ainu and Ryukyuans keep their own islands.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== CHINA: THE NORTH CHINA PLAIN AND THE LOESS ===============================
+default CHN: han 95 hui .8 manchu .5 zhuang .5
+default chn_beijing: han 92 manchu 2.3 hui 1.8 mongol .6 korean .4 zhuang .1
+default chn_tianjin: han 96 hui 2 manchu .5 mongol .2 korean .2
+default chn_hebei: han 94 manchu 3.5 hui 1.5 mongol .6 korean .1
+default chn_shanxi: jin 62 han 36 hui .3 mongol .1
+default chn_shandong: han 99 hui .6 manchu .2 korean .1
+default chn_henan: han 98 hui 1.3 manchu .1
+default chn_shaanxi: han 97 hui 1.2 mongol .1 tibetan .1
+default chn_hubei: han 95 tujia 3.5 hui .2 hmong_and_miao .5
+default chn_hunan: xiang 80 han 8 tujia 4 hmong_and_miao 4.5 dong 1.5 yao_mien 1.2 bai .4
+default chn_anhui: han 96 wu 2 hui .6 she .1
+default chn_jiangsu: han 66 wu 32 hui .3
+default chn_zhejiang: wu 88 han 7 she .6 hoklo 1 hakka .3
+default chn_shanghai: wu 70 han 28 hui .3
+default chn_jiangxi: gan 82 hakka 12 han 4 she .4
+default chn_fujian: hoklo 52 han 14 hakka 14 fuzhounese 14 she 1.5
+default chn_guangdong: cantonese 42 hakka 18 teochew 10 hoklo 3 han 24 yao_mien .5 zhuang .3 she .2
+default chn_guangxi: zhuang 28 han 30 cantonese 12 yao_mien 3 hmong_and_miao 1 dong .8 maonan .2 mulam .1 hakka 3
+default chn_hainan: hainanese 60 han 28 li 7 hmong_and_miao 1 hui .3
+default chn_sichuan: han 88 yi 3 khampa 2 amdowa 1 qiang .5 tujia .5 hui .2 hmong_and_miao .4
+default chn_chongqing: han 94 tujia 3.5 hmong_and_miao 1.5
+default chn_guizhou: han 60 hmong_and_miao 13 bouyei 7 dong 5 tujia 4 yi 2.5 sui 1 gelao 1 hui .5 yao_mien .5 zhuang .3
+default chn_yunnan: han 60 yi 11 bai 3 hani 3 zhuang 2.5 dai 1.5 hmong_and_miao 4 lahu 1 wa .6 lisu 2 naxi .7 khampa 1 hui 1
+place chn_beijing/Beijing: han 92 manchu 2.3 hui 1.8 mongol .6 korean .5 zhuang .1 tujia .1 yi .1 hmong_and_miao .1
+place chn_tianjin/Tianjin: han 96 hui 2 manchu .5 mongol .2 korean .2
+place chn_shanghai/Shanghai: wu 58 han 36 hui .3 fuzhounese .8 hoklo .6 cantonese .3 korean .2 manchu .1 tujia .1 yi .1
+place chn_guangdong/Guangzhou: cantonese 54 han 26 hakka 6 teochew 3 hoklo 1 yao_mien .2 zhuang .2 hmong_and_miao .2
+place chn_guangdong/Shenzhen: han 52 cantonese 14 hakka 14 teochew 6 hoklo 3 tujia .8 zhuang .6 hmong_and_miao .6 yi .4 hui .3 korean .2
+place chn_guangdong/Zhuhai: cantonese 42 han 38 hakka 6 teochew 4 hoklo 2
+place chn_zhejiang/Hangzhou: wu 76 han 20 hui .5 she .1
+place chn_zhejiang/Ningbo: wu 86 han 11 hui .2
+place chn_zhejiang/Wenzhou: wu 90 han 7 hoklo 2 she .1
+place chn_jiangsu/Nanjing: han 68 wu 28 hui 1.2
+place chn_jiangsu/Wuxi: wu 76 han 22 hui .1
+place chn_jiangsu/Changzhou: wu 70 han 28
+place chn_jiangsu/Xuzhou: han 98 hui .6
+place chn_hubei/Wuhan: han 97 tujia .8 hui .3 hmong_and_miao .2
+place chn_hunan/Changsha: xiang 82 han 12 tujia 1.5 hmong_and_miao 1.5 dong .4 yao_mien .2
+place chn_sichuan/Chengdu: han 92 yi 1.5 khampa 1.2 amdowa .6 qiang .4 tujia .3 hui .6 hmong_and_miao .3
+place chn_chongqing/Chongqing: han 94 tujia 2.5 hmong_and_miao 1.2
+place chn_shaanxi/Xian: han 95 hui 3 mongol .1 tibetan .1
+place chn_shanxi/Taiyuan: jin 70 han 28 hui .6
+place chn_fujian/Fuzhou: fuzhounese 66 han 24 hakka 3 hoklo 2 she 1.5
+place chn_fujian/Xiamen: hoklo 68 han 24 hakka 3 fuzhounese 1.5 she .2
+place chn_guangxi/Nanning: zhuang 35 han 30 cantonese 22 yao_mien 1 hmong_and_miao .6 hakka 2
+place chn_guangxi/Guilin: han 55 zhuang 14 yao_mien 6 dong 2 hmong_and_miao 2 cantonese 6 hui 1
+place chn_guizhou/Guiyang: han 74 hmong_and_miao 7 bouyei 6 dong 2 hui 1.5 yi 1 tujia .6 sui .5
+place chn_yunnan/Kunming: han 78 yi 6 bai 3 hui 3 hani 1.5 dai .8 zhuang .6 hmong_and_miao .6 lisu .5
+place chn_hainan/Haikou: hainanese 62 han 32 li 1.5 hui .3
+place chn_hainan/Sanya: hainanese 56 han 28 li 8 hui 2 hmong_and_miao .8
+# --- the zones of China
+zone!: han 114.0 34.5 3.0 .70 The Central Plains
+zone!: jin 112.5 37.5 1.8 .75 Shanxi
+zone!: xiang 112.2 28.0 1.4 .75 Hunan
+zone!: gan 115.8 27.6 1.4 .80 Jiangxi
+zone!: wu 120.3 30.5 1.8 .88 Jiangnan
+zone!: wu 120.0 28.0 .8 .60 The Wenzhou Wu
+zone!: cantonese 113.3 23.0 1.2 .78 The Pearl River delta
+zone!: cantonese 110.9 23.1 .9 .45 Wuzhou and Yulin
+zone!: cantonese 108.3 22.8 .8 .25 The Nanning Cantonese
+zone!: cantonese 111.8 22.4 .6 .60 Yangjiang and Maoming
+zone!: hakka 116.0 24.5 1.0 .80 Meizhou and Heyuan
+zone!: hakka 115.0 25.8 .7 .45 Ganzhou
+zone!: hakka 116.8 25.5 .7 .65 Longyan and Tingzhou
+zone!: hakka 110.5 22.5 .5 .12 The Hakka of Guangxi
+zone!: teochew 116.6 23.5 .6 .90 Chaoshan
+zone!: hoklo 118.0 24.7 .9 .90 Minnan
+zone!: hoklo 110.2 21.2 .6 .40 The Leizhou peninsula
+zone!: hoklo 120.5 27.4 .4 .12 The Min of southern Zhejiang
+zone!: fuzhounese 119.3 26.1 .7 .85 Fuzhou and Ningde
+zone!: hainanese 110.0 19.7 .9 .75 Hainan
+zone!: li 109.5 18.8 .5 .40 Wuzhishan
+zone!: hmong_and_miao 109.4 19.0 .3 .04 The Miao of Hainan
+zone!: she 119.5 26.9 .4 .15 The She of Ningde
+zone!: she 119.4 27.8 .4 .08 The She of Lishui
+zone!: she 117.8 28.3 .3 .03 The She of Jiangxi
+zone!: she 115.0 23.5 .3 .02 The She of Chaozhou
+zone!: manchu 118.0 41.0 .6 .22 Chengde
+zone!: mongol 117.5 41.8 .3 .05 The Mongols of Hebei
+zone!: hui 115.5 38.0 .5 .04 The Hui of Hebei
+zone!: hui 113.6 34.8 .5 .03 The Hui of Henan
+zone!: hui 116.5 36.5 .4 .02 The Hui of Shandong
+zone!: hui 108.9 34.3 .4 .05 The Hui of Xian
+zone!: tujia 109.8 28.8 .6 .35 Xiangxi
+zone!: tujia 109.5 30.3 .5 .40 Enshi
+zone!: tujia 108.8 29.1 .5 .22 The Tujia of Chongqing
+zone!: tujia 108.4 28.6 .4 .20 The Tujia of Tongren
+zone!: hmong_and_miao 109.5 27.9 .5 .28 The Miao of western Hunan
+zone!: hmong_and_miao 108.5 26.5 1.0 .30 Qiandongnan
+zone!: hmong_and_miao 106.0 26.7 .8 .12 The Miao of central Guizhou
+zone!: hmong_and_miao 109.2 25.4 .5 .12 The Miao of Rongshui
+zone!: hmong_and_miao 104.0 23.5 .8 .18 The Miao of Wenshan
+zone!: hmong_and_miao 108.7 28.9 .5 .10 The Miao of Chongqing
+zone!: dong 109.7 26.3 .35 .28 The Dong of Tongdao
+zone!: dong 108.8 26.2 .5 .40 The Dong of Liping
+zone!: dong 109.2 25.8 .5 .12 The Dong of Sanjiang
+zone!: bouyei 106.5 25.8 .8 .35 The Bouyei
+zone!: sui 107.8 25.9 .3 .12 The Sui
+zone!: gelao 105.8 26.5 .5 .05 The Gelao of Guizhou
+zone!: gelao 105.8 24.8 .3 .01 The Gelao of Guangxi
+zone!: yi 104.2 26.8 .7 .10 The Yi of Bijie
+zone!: yi 102.8 28.0 1.0 .60 Liangshan
+zone!: yi 102.5 25.5 1.5 .25 The Yi of Chuxiong
+zone!: yi 103.5 24.0 .6 .15 The Yi of Honghe
+zone!: zhuang 107.5 23.5 1.8 .70 The Zhuang country
+zone!: zhuang 105.0 23.5 .8 .35 The Zhuang of Wenshan
+zone!: zhuang 104.5 25.2 .5 .03 The Zhuang of Guizhou
+zone!: zhuang 111.5 24.0 .4 .03 The Zhuang of Guangdong
+zone!: yao_mien 108.5 24.3 .7 .20 Du'an and Dahua
+zone!: yao_mien 111.9 24.6 .4 .10 Liannan
+zone!: yao_mien 111.2 25.5 .7 .10 Jianghua
+zone!: yao_mien 104.0 22.9 .4 .06 The Dao of Wenshan
+zone!: yao_mien 107.9 25.7 .3 .02 The Yao of Guizhou
+zone!: maonan 107.8 25.0 .3 .10 The Maonan
+zone!: mulam 108.8 24.7 .3 .04 The Mulao
+zone!: bai 100.2 25.8 .6 .55 Dali
+zone!: bai 110.0 29.0 .3 .03 The Bai of Hunan
+zone!: naxi 100.2 27.0 .5 .45 Lijiang
+zone!: naxi 101.5 27.8 .3 .03 The Naxi of Sichuan
+zone!: pumi 100.2 27.0 .3 .06 The Pumi
+zone!: dai 100.8 22.0 .8 .40 Xishuangbanna
+zone!: dai 98.5 24.3 .5 .30 Dehong
+zone!: hani 101.8 23.0 .9 .35 The Hani terraces
+zone!: lahu 99.8 22.7 .6 .15 The Lahu of Lancang
+zone!: wa 99.2 23.2 .4 .40 The Wa of Cangyuan
+zone!: lisu 98.9 26.0 .6 .35 The Lisu of Nujiang
+zone!: kachin 98.2 24.5 .4 .12 The Jingpo of Dehong
+zone!: achang 98.3 24.5 .2 .04 The Achang
+zone!: derung 98.3 27.8 .25 .20 The Derung
+zone!: nu 98.9 27.3 .3 .12 The Nu
+zone!: jino 101.0 22.0 .2 .02 The Jino
+zone!: phunoy 101.2 22.7 .2 .02 The Phunoy
+zone!: blang 100.5 21.8 .3 .08 The Blang
+zone!: khampa 99.5 28.0 .6 .65 Diqing
+zone!: khampa 100.0 31.2 1.2 .75 Ganzi
+zone!: amdowa 101.8 32.8 1.0 .60 Aba
+zone!: qiang 103.5 31.8 .5 .40 The Qiang
+zone!: hui 102.5 25.0 1.5 .05 The Hui of Yunnan
+zone!: hui 105.0 26.7 .7 .04 The Hui of Guizhou
+zone!: hui 104.0 30.5 .8 .02 The Hui of Sichuan
+zone!: hui 109.5 18.3 .1 .01 The Utsul of Sanya
+zone!: hui 112.5 37.9 .3 .01 The Hui of Shanxi
+zone!: han 112.0 31.0 2.0 .45 Hubei and the middle Yangtze
+zone!: han 104.5 30.5 1.5 .60 The Sichuan basin
+zone!: han 117.0 32.0 1.5 .70 Anhui and the Huai
+zone!: han 117.0 36.5 1.5 .80 Shandong
+zone!: han 109.0 34.5 1.0 .65 The Wei valley
+zone!: han 116.5 39.0 1.2 .75 The Hebei plain
+# =============================== HONG KONG ===============================
+default HKG: hongkonger 84 han 5 teochew 3 hakka 3 tagalog 2 javanese 1 hoklo 1
+place hkg_kwai_tsing/Hong Kong: hongkonger 82 han 6 teochew 3 hakka 2 tagalog 3 javanese 1.2 hoklo 1 cantonese 1
+# =============================== TAIWAN ===============================
+default TWN: hoklo 70 hakka 12 taiwanese_mainlander 13 amis .5 atayal .3 paiwan .3
+default twn_new_taipei_city: hoklo 52 taiwanese_mainlander 30 hakka 12 atayal .6 amis .4
+default twn_taoyuan: hoklo 42 hakka 30 taiwanese_mainlander 24 atayal 2 amis 1
+default twn_hsinchu: hakka 62 hoklo 22 taiwanese_mainlander 12 atayal 1.5 saisiyat .5
+default twn_miaoli: hakka 66 hoklo 24 taiwanese_mainlander 6 atayal 1 saisiyat 1
+default twn_taichung_city: hoklo 70 taiwanese_mainlander 16 hakka 10 atayal .6
+default twn_changhua: hoklo 92 taiwanese_mainlander 5 hakka 2
+default twn_nantou: hoklo 66 taiwanese_mainlander 12 hakka 6 bunun 4 atayal 2 seediq 2
+default twn_yunlin: hoklo 94 taiwanese_mainlander 3 hakka 1.5
+default twn_chiayi: hoklo 92 taiwanese_mainlander 4 tsou .6 hakka 1
+default twn_tainan_city: hoklo 88 taiwanese_mainlander 8 hakka 2
+default twn_kaohsiung_city: hoklo 70 taiwanese_mainlander 20 hakka 6 rukai .5 bunun .5 paiwan .5
+default twn_pingtung: hoklo 60 hakka 20 taiwanese_mainlander 8 paiwan 6 rukai 2 amis .5
+default twn_taitung: amis 30 paiwan 18 hoklo 24 taiwanese_mainlander 8 puyuma 5 bunun 8 tao 1.5 hakka 4
+default twn_hualien: hoklo 30 amis 26 hakka 14 taiwanese_mainlander 14 truku 6 atayal 3 sakizaya 2 bunun 1.5
+default twn_yilan: hoklo 82 taiwanese_mainlander 12 atayal 3 kavalan 1.2 hakka 1
+default twn_penghu: hoklo 94 taiwanese_mainlander 5
+default twn_kinmen: hoklo 90 taiwanese_mainlander 8
+place twn_new_taipei_city/Taipei: hoklo 52 taiwanese_mainlander 30 hakka 12 amis .8 atayal .5 paiwan .4 viet .3
+place twn_kaohsiung_city/Kaohsiung: hoklo 70 taiwanese_mainlander 20 hakka 6 paiwan .8 amis .6 rukai .5 bunun .5
+place twn_taichung_city/Taichung: hoklo 70 taiwanese_mainlander 16 hakka 10 atayal .6 amis .5
+zone!: hoklo 120.5 23.5 1.2 .80 The Hoklo plain
+zone!: hakka 121.0 24.6 .4 .55 The Hakka of Hsinchu and Miaoli
+zone!: hakka 120.5 22.7 .3 .20 The Hakka of Pingtung
+zone!: amis 121.4 23.6 .5 .38 The Amis coast
+zone!: atayal 121.3 24.6 .5 .12 The Atayal mountains
+zone!: paiwan 120.8 22.5 .4 .40 The Paiwan
+zone!: bunun 121.0 23.5 .4 .20 The Bunun
+zone!: puyuma 121.1 22.8 .2 .25 The Puyuma
+zone!: rukai 120.7 22.8 .2 .30 The Rukai
+zone!: tsou 120.8 23.5 .2 .20 The Tsou
+zone!: saisiyat 121.0 24.6 .15 .12 The Saisiyat
+zone!: tao 121.5 22.05 .12 .70 Orchid Island
+zone!: kavalan 121.7 24.7 .2 .10 The Kavalan
+zone!: truku 121.5 24.2 .25 .20 Taroko
+zone!: sakizaya 121.6 23.9 .15 .10 The Sakizaya
+zone!: seediq 121.1 24.0 .3 .15 The Seediq
+# =============================== SOUTH KOREA ===============================
+default KOR: korean 20 yeongnam_korean 25 honam_korean 17 hoseo_korean 10 yeongdong_korean 3
+default kor_gyeonggi: korean 86 hoseo_korean 4 honam_korean 4 yeongnam_korean 3 yeongdong_korean 1 han 1.3 seobuk_korean 1
+default kor_gangwon: yeongdong_korean 82 korean 8 hoseo_korean 4 yeongnam_korean 3 honam_korean 1
+default kor_north_chungcheong: hoseo_korean 82 korean 8 yeongnam_korean 3 honam_korean 3 yeongdong_korean 1
+default kor_south_chungcheong: hoseo_korean 80 korean 8 honam_korean 5 yeongnam_korean 3
+default kor_north_jeolla: honam_korean 92 hoseo_korean 3 korean 3
+default kor_south_jeolla: honam_korean 94 yeongnam_korean 2 korean 2
+default kor_north_gyeongsang: yeongnam_korean 92 korean 3 yeongdong_korean 2
+default kor_south_gyeongsang: yeongnam_korean 92 honam_korean 3 korean 3 viet .8
+default kor_ulsan: yeongnam_korean 82 honam_korean 6 hoseo_korean 4 korean 4
+default kor_jeju: jeju_people 80 korean 10 yeongnam_korean 4 honam_korean 3
+place kor_gyeonggi/Seoul: korean 70 honam_korean 9 yeongnam_korean 8 hoseo_korean 6 yeongdong_korean 2 seobuk_korean 2 han 1.5 hamgyong_korean .5 viet .3
+place kor_south_gyeongsang/Busan: yeongnam_korean 86 honam_korean 4 korean 5 hoseo_korean 2 viet .3 han .3
+place kor_north_gyeongsang/Daegu: yeongnam_korean 90 korean 4 honam_korean 2 hoseo_korean 2
+place kor_south_chungcheong/Daejeon: hoseo_korean 62 honam_korean 12 yeongnam_korean 8 korean 12 yeongdong_korean 2
+place kor_south_jeolla/Gwangju: honam_korean 90 korean 4 yeongnam_korean 2 hoseo_korean 2
+zone!: honam_korean 127.0 35.0 1.0 .85 Jeolla
+zone!: yeongnam_korean 128.8 35.8 1.0 .85 Gyeongsang
+zone!: hoseo_korean 127.2 36.5 .7 .75 Chungcheong
+zone!: yeongdong_korean 128.2 37.7 .8 .75 Gangwon
+zone!: jeju_people 126.55 33.4 .3 .85 Jeju
+zone!: korean 127.0 37.5 .5 .55 The capital region
+# =============================== NORTH KOREA ===============================
+default PRK: seobuk_korean 38 hamgyong_korean 22 korean 20 yeongdong_korean 8
+default prk_p_y_ngyang: seobuk_korean 66 korean 12 hamgyong_korean 10 yeongdong_korean 4 hoseo_korean 2
+default prk_p_y_ngan_namdo: seobuk_korean 92 korean 4 hamgyong_korean 2
+default prk_p_y_ngan_bukto: seobuk_korean 94 korean 2 hamgyong_korean 2
+default prk_hwanghae_namdo: seobuk_korean 62 korean 28 hamgyong_korean 3
+default prk_hwanghae_bukto: korean 50 seobuk_korean 42 hamgyong_korean 3
+default prk_kangw_n_do: yeongdong_korean 82 korean 8 hamgyong_korean 6 seobuk_korean 2
+default prk_hamgy_ng_namdo: hamgyong_korean 90 yeongdong_korean 4 seobuk_korean 2
+default prk_hamgy_ng_bukto: hamgyong_korean 94 seobuk_korean 2
+default prk_ryanggang: hamgyong_korean 76 seobuk_korean 12 han .5
+default prk_chagang_do: seobuk_korean 62 hamgyong_korean 28 han .5
+default prk_ras_n: hamgyong_korean 90 han 2
+zone!: seobuk_korean 125.8 39.5 1.0 .85 P'yŏngan
+zone!: hamgyong_korean 128.2 40.5 1.0 .85 Hamgyong
+zone!: yeongdong_korean 127.5 39.2 .5 .55 Kangwon of the north
+zone!: korean 126.5 38.0 .6 .45 Kaesong and Hwanghae
+# =============================== JAPAN ===============================
+default JPN: japanese 28 kansai_japanese 17 chubu_japanese 17 kyushu_japanese 10 tohoku_japanese 7 hokkaido_japanese 4 chugoku_shikoku_japanese 9 ryukyuan 1 zainichi_korean .4
+default jpn_aomori: tohoku_japanese 92 japanese 3 hokkaido_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_iwate: tohoku_japanese 92 japanese 3 hokkaido_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_miyagi: tohoku_japanese 92 japanese 3 hokkaido_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_akita: tohoku_japanese 92 japanese 3 hokkaido_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_yamagata: tohoku_japanese 92 japanese 3 hokkaido_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_fukushima: tohoku_japanese 92 japanese 3 hokkaido_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_ibaraki: japanese 92 tohoku_japanese 3 chubu_japanese 4 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_tochigi: japanese 92 tohoku_japanese 3 chubu_japanese 4 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_gunma: japanese 92 tohoku_japanese 3 chubu_japanese 4 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_saitama: japanese 92 tohoku_japanese 3 chubu_japanese 4 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_chiba: japanese 92 tohoku_japanese 3 chubu_japanese 4 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_tokyo: japanese 92 tohoku_japanese 3 chubu_japanese 4 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_kanagawa: japanese 92 tohoku_japanese 3 chubu_japanese 4 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_niigata: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_toyama: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_ishikawa: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_fukui: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_yamanashi: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_nagano: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_gifu: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_shizuoka: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_aichi: chubu_japanese 92 japanese 6 kansai_japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_mie: kansai_japanese 92 chugoku_shikoku_japanese 2 chubu_japanese 2 japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_shiga: kansai_japanese 92 chugoku_shikoku_japanese 2 chubu_japanese 2 japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_kyoto: kansai_japanese 92 chugoku_shikoku_japanese 2 chubu_japanese 2 japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_saka: kansai_japanese 92 chugoku_shikoku_japanese 2 chubu_japanese 2 japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_hyogo: kansai_japanese 92 chugoku_shikoku_japanese 2 chubu_japanese 2 japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_nara: kansai_japanese 92 chugoku_shikoku_japanese 2 chubu_japanese 2 japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_wakayama: kansai_japanese 92 chugoku_shikoku_japanese 2 chubu_japanese 2 japanese 2 zainichi_korean .5 chinese_japanese .2
+default jpn_tottori: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_shimane: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_okayama: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_hiroshima: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_yamaguchi: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_tokushima: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_kagawa: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_ehime: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_kochi: chugoku_shikoku_japanese 92 kansai_japanese 3 kyushu_japanese 1 zainichi_korean .5 chinese_japanese .2
+default jpn_fukuoka: kyushu_japanese 92 chugoku_shikoku_japanese 1.5 japanese 1.5 ryukyuan .5 zainichi_korean .5 chinese_japanese .2
+default jpn_saga: kyushu_japanese 92 chugoku_shikoku_japanese 1.5 japanese 1.5 ryukyuan .5 zainichi_korean .5 chinese_japanese .2
+default jpn_nagasaki: kyushu_japanese 92 chugoku_shikoku_japanese 1.5 japanese 1.5 ryukyuan .5 zainichi_korean .5 chinese_japanese .2
+default jpn_kumamoto: kyushu_japanese 92 chugoku_shikoku_japanese 1.5 japanese 1.5 ryukyuan .5 zainichi_korean .5 chinese_japanese .2
+default jpn_ita: kyushu_japanese 92 chugoku_shikoku_japanese 1.5 japanese 1.5 ryukyuan .5 zainichi_korean .5 chinese_japanese .2
+default jpn_miyazaki: kyushu_japanese 92 chugoku_shikoku_japanese 1.5 japanese 1.5 ryukyuan .5 zainichi_korean .5 chinese_japanese .2
+default jpn_kagoshima: kyushu_japanese 92 chugoku_shikoku_japanese 1.5 japanese 1.5 ryukyuan .5 zainichi_korean .5 chinese_japanese .2
+default jpn_hokkaido: hokkaido_japanese 88 tohoku_japanese 6 japanese 3 ainu .4 zainichi_korean .2
+default jpn_okinawa: ryukyuan 90 japanese 5 kyushu_japanese 2 kansai_japanese 1 zainichi_korean .2
+place jpn_tokyo/Tokyo: japanese 80 tohoku_japanese 4 chubu_japanese 4 kansai_japanese 2 kyushu_japanese 1.5 hokkaido_japanese .8 chugoku_shikoku_japanese 1.5 zainichi_korean .6 chinese_japanese 1.8 ryukyuan .3 korean .3 han .3
+place jpn_kanagawa/Yokohama: japanese 84 chubu_japanese 4 tohoku_japanese 3 kansai_japanese 2 zainichi_korean 1.3 chinese_japanese 1.8
+place jpn_saka/Ōsaka: kansai_japanese 82 zainichi_korean 3.6 chinese_japanese .8 chugoku_shikoku_japanese 3 kyushu_japanese 2 ryukyuan 1.2 japanese 2.5
+place jpn_kyoto/Kyoto: kansai_japanese 90 zainichi_korean 2 chinese_japanese .6 chugoku_shikoku_japanese 1.5 japanese 2
+place jpn_hyogo/Kōbe: kansai_japanese 88 zainichi_korean 2 chinese_japanese 1.2 chugoku_shikoku_japanese 3 japanese 2
+place jpn_aichi/Nagoya: chubu_japanese 84 kansai_japanese 3 zainichi_korean 1.3 chinese_japanese .6 japanese 3 viet .3
+place jpn_fukuoka/Fukuoka: kyushu_japanese 90 zainichi_korean 1 chinese_japanese .5 chugoku_shikoku_japanese 2 japanese 2
+place jpn_miyagi/Sendai: tohoku_japanese 82 japanese 8 hokkaido_japanese 1.5 chinese_japanese .5 zainichi_korean .3
+place jpn_hokkaido/Sapporo: hokkaido_japanese 82 tohoku_japanese 8 japanese 5 zainichi_korean .2 ainu .3
+place jpn_okinawa/Naha: ryukyuan 86 japanese 6 kyushu_japanese 3 kansai_japanese 2
+zone!: ainu 142.2 42.6 .5 .10 The Ainu of Hidaka
+zone!: ainu 144.4 43.0 .6 .04 The Ainu of Kushiro and Akan
+zone!: ryukyuan 127.8 26.4 .7 .92 Okinawa
+zone!: ryukyuan 125.3 24.7 .6 .85 Miyako and Yaeyama
+zone!: ryukyuan 129.5 28.3 .6 .85 Amami
+zone!: japanese 139.7 35.7 1.0 .55 The Kanto plain
+zone!: zainichi_korean 135.5 34.65 .15 .06 Ikuno

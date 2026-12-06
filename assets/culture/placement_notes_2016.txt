@@ -863,3 +863,39 @@ the map than of the country. The Hmong-Mien and Austroasiatic peoples of the Chi
 in northern Rakhine, as a people the state does not recognise; the Karen and the Shan are each written as
 one people although each is many. The Vietnamese and Lao diaspora and Thailand's migrant workers from
 Myanmar are written only as small shares.
+
+=== EAST ASIA: THE REST OF CHINA, HONG KONG, TAIWAN, KOREA AND JAPAN ===
+
+`placement_east_asia_2016.txt` writes 802 provinces: the Chinese provinces not written with the north and west
+(Beijing, Tianjin, Hebei, Shanxi, Shandong, Henan, Shaanxi, Hubei, Hunan, Anhui, Jiangsu, Zhejiang, Shanghai,
+Jiangxi, Fujian, Guangdong, Guangxi, Hainan, Sichuan, Chongqing, Guizhou and Yunnan), Hong Kong, Taiwan, South
+and North Korea, and Japan with the Ryukyu islands. Hawaii was written with the United States.
+
+The Han are not one people. The Mandarin north is `han`; the Wu of Shanghai and the lower Yangtze, the
+Cantonese, Hakka, Hoklo (Minnan), Teochew, Fuzhounese, Hainanese, Hunanese (Xiang), Gan and Jin are each a
+homeland with its own language, running across provincial and national lines: the Hakka in six provinces and
+Taiwan, the Hoklo in Fujian, Guangdong, Hainan and Taiwan, the Cantonese in Guangdong, Guangxi and Hong Kong.
+Hongkongers and the Waishengren of Taiwan are written as peoples of their own. The minorities of the
+south-west are homelands that cross provinces and borders: the Zhuang, Yi, Miao, Dong, Tujia, Bai, Dai, Hani,
+Bouyei, Li, Naxi and a score of smaller ones. Taiwan's thirteen indigenous nations are written one by one.
+Korea is written by region (Honam, Yeongnam, Hoseo, Gangwon, Jeju, and in the north P'yongan and Hamgyong) with
+the capital region as `korean`, and Japan by region (Tohoku, Kanto, Chubu, Kansai, Chugoku and Shikoku,
+Kyushu, Hokkaido), with the Ainu, the Ryukyuans, the Zainichi Koreans and the Chinese of Japan.
+
+NEW PEOPLES (27). The ten Han peoples above and the Hongkongers and Waishengren; the seven regional
+peoples of Korea and the Zainichi Koreans; the six regional peoples of Japan and the Chinese of Japan.
+36 catalogue peoples were given real descriptions (the Tai-Kadai, Yunnan and Qiangic peoples, Taiwan's
+indigenous nations, and the Japanese, Ainu and Ryukyuans) and eight languages were added (Wu, Hakka, Xiang,
+Gan, Jin, Hainanese, Eastern Min and Jejueo).
+
+LANGUAGES. Mandarin is the language of school and the state; the Han of the south and east speak their own
+Chinese language beside it in proportions the rules give, Hongkongers Cantonese and English, the minorities
+of the south-west theirs and Chinese, Taiwan's indigenous peoples mostly Mandarin and Hokkien.
+
+WHAT IS APPROXIMATE. China's census counts the Han as one nationality and its 'dialects' as one language, so
+the subdivisions of the Han are written from the languages and the regional identities and not from official
+figures. The Korean and Japanese regions are regional identities and not ethnic divisions; they are written
+at the prefecture or province level, so the border between two is as sharp as the line on the map. Taiwan,
+Korea and Japan have one large province for each metropolis (Seoul, Taipei, Tokyo, Osaka) so cities carry a
+mix. North Korea's population is written from the same regional structure as the South's. Migrants and
+foreign workers (Filipinos and Indonesians in Hong Kong, Vietnamese in Korea and Taiwan) are small shares.
