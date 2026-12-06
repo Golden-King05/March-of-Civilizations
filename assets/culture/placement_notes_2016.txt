@@ -616,3 +616,34 @@ The Hutu, Tutsi and Twa distinctions, the Fulani as a dispersed people (a thin z
 whole Sahel), and the many small peoples of Nigeria's Middle Belt, the Omo valley and the Ugandan
 and Tanzanian Bantu clans were not all written: a few hundred of the catalogue's African peoples
 remain catalogue-only.
+
+=== THE GAPS: THE PEOPLES STILL CATALOGUE-ONLY IN AFRICA AND THE AMERICAS ===
+
+`placement_gaps_2016.txt` places the 217 peoples of Africa and the Americas that the catalogue
+named but no pass had put on the map: 165 African peoples (the small peoples of Nigeria's Middle
+Belt and Niger delta, of the Omo valley and southern Ethiopia, of the Togo hills, northern
+Cameroon, the Ugandan and Tanzanian lakes and the Sudanese borderlands) and 52 American ones
+(the First Nations of the Northwest Coast, the Great Lakes and the East, the Plains and Southwest
+nations, the small indigenous peoples of Mexico, Central America, Colombia and the Chaco, and the
+Taíno, the Afro-Guatemalans and the Afro-Salvadorans). Each has a real description in the
+catalogue.
+
+THE METHOD. These are small peoples, so each is a small homeland, a centre, a reach and a share,
+laid over the 2016 map that was already written rather than reseeding it. The share is scaled down
+in populous provinces, the nearest small province to the centre always holds at least 80% of it
+(and never less than 1.2%), and no province gives more than 40% of itself to these peoples
+together, so every one of them is on the map, and none of them takes a city or a region from the
+peoples that were already there. Seven of them overlap an already written people, and are counted
+beside it instead of over it: the Diné beside the Navajo, the Apsáalooke beside the Crow, the
+Unangan beside the Aleut, the Tlingit and Haida beside Tlingit and Haida, the Anishinaabe beside
+the Ojibwe and the Haudenosaunee beside the Mohawk; each takes a share of its neighbour's province.
+
+WHAT IS APPROXIMATE. The coordinates of the smallest groups, the Ik, the Nyangatom, the Gawwada,
+the Kusume, the Kaixana and others a few thousand strong, are placed to within the nearest
+province, which for some is thirty to seventy kilometres. The test thresholds for the Kabye in
+Kara, the Ijaw in Rivers and the Amhara in Amhara were lowered a little because the peoples around
+them now take their share.
+
+STILL TO DO. The Hutu and Tutsi stay merged as the Barundi, Banyarwanda and Twa. The Caribbean
+Netherlands (Bonaire, Sint Eustatius and Saba) have no provinces on the map. Asia, Europe and
+Oceania remain Unwritten.

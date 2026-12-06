@@ -1,0 +1,666 @@
+# The peoples that were still catalogue-only after the rest of Africa and the Americas were written,
+# placed as small homelands laid over the 2016 map. Peoples are not determined by borders, so a
+# homeland is a centre, a reach in degrees and a share, and covers whichever provinces fall in it.
+#
+#   zone: LON LAT RADIUS SHARE     the share at the centre (full to 60% of the reach, then fading to half)
+#
+# A homeland's share is scaled down in crowded, populous provinces; the nearest small province to the
+# centre is always given at least 80% of the share (and never less than 1.2%) so that even the smallest
+# people is somewhere on the map. No province gives more than 40% of itself to these peoples together.
+# A people marked `splits` is counted beside one already placed: it takes part of that people's share.
+# Coordinates of the smallest groups are approximate.
+
+# === AFRICA ===
+
+people kutin: Kutin (Peere)
+zone: 11.3 7.3 0.4 0.45
+
+people lala_roba: Lala-Roba
+zone: 12.2 8.5 0.4 0.4
+
+people longuda: Longuda
+zone: 11.8 9.4 0.4 0.5
+
+people mumuye: Mumuye
+zone: 11.7 8.7 0.5 0.6
+
+people tula: Tula
+zone: 11.3 9.8 0.3 0.5
+
+people waja: Waja
+zone: 11.2 9.9 0.3 0.45
+
+people yendang: Yendang
+zone: 11.8 8.3 0.3 0.4
+
+people yungur: Yungur
+zone: 12 9.5 0.3 0.4
+
+people bachama: Bachama
+zone: 12 9.45 0.4 0.6
+
+people boghom: Boghom
+zone: 9.9 9.9 0.3 0.4
+
+people bole: Bole
+zone: 10.9 10.8 0.5 0.5
+
+people chip: Chip
+zone: 9.2 9.2 0.3 0.5
+
+people daba: Daba
+zone: 13.9 10.2 0.3 0.4
+
+people goemai: Goemai
+zone: 9.5 8.9 0.4 0.6
+
+people gude: Gude
+zone: 13.4 10.4 0.3 0.5
+
+people guidar: Guidar
+zone: 13.95 9.9 0.3 0.5
+
+people kamwe: Kamwe
+zone: 13.4 10.6 0.4 0.6
+
+people kera: Kera
+zone: 15.3 9.7 0.4 0.5
+
+people kilba: Kilba
+zone: 12.9 10.3 0.4 0.5
+
+people kofyar: Kofyar
+zone: 9.3 9.1 0.3 0.5
+
+people marba_lele_and_mesme: Marba, Lélé and Mesmé
+zone: 15.7 9.4 0.5 0.5
+
+people mushere: Mushere
+zone: 9.45 9.3 0.3 0.3
+
+people mwaghavul: Mwaghavul
+zone: 9.1 9.5 0.3 0.6
+
+people ngamo: Ngamo
+zone: 11.5 11.2 0.4 0.5
+
+people ron: Ron (Challa)
+zone: 9.1 9.3 0.3 0.5
+
+people tangale: Tangale
+zone: 11.3 9.8 0.3 0.6
+
+people zaar: Zaar (Sayawa)
+zone: 9.9 10.3 0.3 0.5
+
+people zime_karo_and_peve: Zimé, Karo and Pévé
+zone: 14.9 9.4 0.4 0.4
+
+people gwandara: Gwandara
+zone: 7.2 9 0.5 0.6
+
+people adara: Adara
+zone: 7.95 9.8 0.3 0.5
+
+people afizere: Afizere
+zone: 9 9.8 0.2 0.4
+
+people amo: Amo
+zone: 9 9.6 0.2 0.3
+
+people atyap: Atyap
+zone: 8.4 9.8 0.3 0.6
+
+people bajju: Bajju
+zone: 8.3 9.5 0.3 0.6
+
+people basa: Basa (Nigeria)
+zone: 7 8.2 0.4 0.5
+
+people eggon: Eggon
+zone: 8.7 8.7 0.4 0.6
+
+people ham: Ham
+zone: 8.3 9.6 0.3 0.5
+
+people hun_saare: Hun-Saare (Dukawa)
+zone: 9.8 10.4 0.3 0.3
+
+people ichen: Ichen (Etkywan)
+zone: 9.9 7.8 0.3 0.4
+
+people irigwe: Irigwe
+zone: 8.7 10 0.3 0.5
+
+people koro: Koro
+zone: 8 9.5 0.3 0.5
+
+people kurama: Kurama (Akurmi)
+zone: 8.2 10 0.3 0.5
+
+people kuteb: Kuteb
+zone: 9.9 7.3 0.4 0.6
+
+people lela: Lela
+zone: 4.2 11.5 0.4 0.5
+
+people mada: Mada
+zone: 8.4 8.8 0.4 0.5
+
+people ninzo: Ninzo (Ninzam)
+zone: 8.2 9.4 0.3 0.4
+
+people numana: Numana
+zone: 8 9.2 0.3 0.4
+
+people nungu: Nungu (Rindre)
+zone: 8.5 8.4 0.3 0.3
+
+people pyem: Pyem (Fyam)
+zone: 9.2 9.9 0.3 0.4
+
+people abua: Abua
+zone: 6.7 4.8 0.3 0.5
+
+people afemai: Afemai
+zone: 6.2 7 0.4 0.5
+
+people alago: Alago
+zone: 8.3 8.2 0.3 0.5
+
+people bekwarra: Bekwarra
+zone: 8.9 6.6 0.3 0.5
+
+people ekpeye: Ekpeye
+zone: 6.7 5.1 0.3 0.5
+
+people eloyi: Eloyi (Afo)
+zone: 8.2 8 0.3 0.4
+
+people etulo: Etulo
+zone: 8.8 7 0.3 0.4
+
+people igede: Igede
+zone: 8.5 6.8 0.3 0.5
+
+people obolo: Obolo (Andoni)
+zone: 7.4 4.5 0.3 0.5
+
+people odual: Odual
+zone: 6.5 5 0.3 0.4
+
+people ogba: Ogba
+zone: 6.7 5.4 0.3 0.4
+
+people ukwuani: Ukwuani
+zone: 6.3 5.7 0.3 0.5
+
+people yakurr: Yakurr
+zone: 8.1 5.8 0.3 0.5
+
+people krim: Krim
+zone: -11.8 7 0.3 0.4
+
+people mansoanca: Mansoanca
+zone: -15.5 12.1 0.3 0.3
+
+people bassar: Bassar
+zone: 0.8 9.6 0.3 0.18
+
+people lamba_togo: Lamba (Togo)
+zone: 1.1 9.9 0.25 0.15
+
+people nawdm: Nawdm
+zone: 0.9 9.5 0.25 0.08
+
+people ngam_gam: Ngam-gam
+zone: 0.7 10.2 0.25 0.1
+
+people tchamba: Tchamba
+zone: 1.4 8.8 0.3 0.5
+
+people belle: Belle
+zone: -10 7.2 0.4 0.4
+
+people dey: Dey
+zone: -10.8 6.4 0.3 0.4
+
+people gbandi: Gbandi
+zone: -10 8 0.4 0.5
+
+people loko: Loko
+zone: -11.9 8.7 0.4 0.5
+
+people yalunka: Yalunka
+zone: -11.4 9.8 0.4 0.5
+
+people nso: Nso
+zone: 10.7 6.2 0.3 0.7
+
+people koonzime: Koonzime (Nzime)
+zone: 14 3.5 0.4 0.5
+
+people tuki: Tuki (Sanaga)
+zone: 11 4.4 0.3 0.4
+
+people yambassa: Yambassa (Nugunu)
+zone: 11.2 4.8 0.3 0.5
+
+people boa: Boa
+zone: 25 2.5 0.5 0.4
+
+people kuyu: Kuyu
+zone: 15.7 0.3 0.4 0.5
+
+people kunda: Kunda
+zone: 31.8 -12.5 0.4 0.4
+
+people ndali: Ndali
+zone: 33.4 -9.3 0.3 0.5
+
+people ndendeule: Ndendeule
+zone: 36 -10.9 0.3 0.5
+
+people ndengereko: Ndengereko
+zone: 38.9 -7.8 0.4 0.5
+
+people ngindo: Ngindo
+zone: 38 -9.5 0.5 0.5
+
+people nsenga: Nsenga
+zone: 31.5 -14.3 0.5 0.6
+
+people senga: Senga
+zone: 33 -11.8 0.4 0.5
+
+people sukwa: Sukwa
+zone: 32.9 -9 0.3 0.5
+
+people bwile: Bwile
+zone: 28.8 -10.3 0.3 0.5
+
+people nyambo: Nyambo
+zone: 31 -2 0.3 0.5
+
+people rangi: Rangi
+zone: 35.8 -4.3 0.4 0.6
+
+people ilwana: Ilwana
+zone: 40.2 -1.8 0.3 0.4
+
+people babwisi: Babwisi
+zone: 29.9 0.3 0.3 0.4
+
+people bagungu: Bagungu
+zone: 31.4 2 0.2 0.4
+
+people bagwe: Bagwe
+zone: 34 0.4 0.2 0.4
+
+people bagwere: Bagwere
+zone: 33.8 1.1 0.3 0.6
+
+people bahororo: Bahororo
+zone: 30.4 -0.9 0.2 0.5
+
+people bakenyi: Bakenyi
+zone: 32.3 -0.2 0.2 0.4
+
+people bamba: Bamba
+zone: 30 0.7 0.3 0.5
+
+people banyara: Banyara
+zone: 29.9 -0.4 0.3 0.3
+
+people banyaruguru: Banyaruguru
+zone: 30.2 -0.4 0.3 0.5
+
+people banyole: Banyole
+zone: 33.9 0.9 0.3 0.5
+
+people baruuli: Baruuli
+zone: 32.2 1.2 0.3 0.5
+
+people batagwenda: Batagwenda
+zone: 30 -0.3 0.2 0.4
+
+people kebu: Kebu
+zone: 0.5 7.8 0.2 0.5
+
+people kuku: Kuku
+zone: 31 3.8 0.3 0.5
+
+people nyangatom: Nyangatom
+zone: 35.5 5 0.4 0.5
+
+people fadashi: Fadashi
+zone: 30.8 11 0.4 0.3
+
+people gaam: Gaam
+zone: 34.2 11.2 0.3 0.6
+
+people ik: Ik
+zone: 34.2 3.9 0.15 0.5
+
+people komo_ethiopia_sudan: Komo (Ethiopia–Sudan)
+zone: 33.9 8.3 0.3 0.4
+
+people kwegu: Kwegu
+zone: 35.9 5.2 0.2 0.3
+
+people me_en_and_bodi: Me'en and Bodi
+zone: 35.4 6 0.4 0.5
+
+people mesmedje_massalat_and_kadjakse: Mesmedjé, Massalat and Kadjaksé
+zone: 19.5 12.6 0.4 0.4
+
+people napore: Napore
+zone: 34.3 3 0.2 0.5
+
+people nara: Nara
+zone: 37.5 14.9 0.3 0.4
+
+people nyangia: Nyangia
+zone: 34.2 3.5 0.2 0.4
+
+people opo: Opo
+zone: 34.5 7 0.2 0.3
+
+people suri: Suri
+zone: 35.3 6 0.3 0.5
+
+people uduk: Uduk
+zone: 34.3 10.5 0.3 0.4
+
+people zilmamu: Zilmamu
+zone: 34.7 9.5 0.3 0.3
+
+people chope: Chope
+zone: 32.3 3.2 0.4 0.3
+
+people ethur: Ethur
+zone: 31.2 2.4 0.3 0.3
+
+people jonam: Jonam
+zone: 31.4 2.5 0.3 0.5
+
+people ari: Ari
+zone: 36.5 5.8 0.4 0.6
+
+people banna: Banna
+zone: 36.8 5.3 0.3 0.5
+
+people basketo: Basketo
+zone: 36.5 6.4 0.2 0.5
+
+people chara: Chara
+zone: 36.4 6.7 0.2 0.4
+
+people dawro: Dawro
+zone: 37.2 6.9 0.4 0.7
+
+people dime: Dime
+zone: 36.2 5.5 0.2 0.4
+
+people dizi: Dizi
+zone: 35.4 6.5 0.3 0.5
+
+people gidicho: Gidicho (Haro)
+zone: 37.5 6 0.2 0.3
+
+people gofa: Gofa
+zone: 36.9 6.3 0.4 0.6
+
+people kachama_ganjule: Kachama-Ganjule
+zone: 37.7 6 0.2 0.5
+
+people karo: Karo (Ethiopia)
+zone: 36.2 5.2 0.2 0.5
+
+people konta: Konta
+zone: 36.6 7 0.2 0.5
+
+people koore: Koore
+zone: 37.7 5.6 0.2 0.6
+
+people male: Male
+zone: 36.8 5.8 0.2 0.5
+
+people mao: Mao (Ethiopia)
+zone: 34.9 9.5 0.3 0.4
+
+people nao: Nao
+zone: 35.5 7 0.2 0.4
+
+people oyda: Oyda
+zone: 37.1 6.4 0.2 0.5
+
+people shekacho: Shekacho
+zone: 35.4 7 0.3 0.6
+
+people sheko: Sheko
+zone: 35.3 7.1 0.2 0.4
+
+people yem: Yem
+zone: 37.3 7.9 0.3 0.6
+
+people zeyse: Zeyse
+zone: 37.6 5.8 0.2 0.5
+
+people sakuye: Sakuye
+zone: 38 2.5 0.4 0.4
+
+people wardei: Wardei
+zone: 41.5 2 0.3 0.3
+
+people arbore: Arbore
+zone: 36.8 4.8 0.2 0.5
+
+people awi: Awi
+zone: 36.7 11.2 0.5 0.6
+
+people burji: Burji
+zone: 37.8 5.3 0.3 0.6
+
+people dirashe: Dirashe
+zone: 37.4 5.5 0.2 0.5
+
+people donga: Donga
+zone: 35.3 7.4 0.2 0.2
+
+people gawwada: Gawwada
+zone: 37.4 5.3 0.2 0.4
+
+people gorowa: Gorowa
+zone: 35.5 -4.2 0.3 0.5
+
+people halaba: Halaba
+zone: 38.1 7.3 0.2 0.6
+
+people kebena: Kebena
+zone: 38.4 8 0.2 0.5
+
+people kusume: Kusume
+zone: 37.4 5.9 0.2 0.2
+
+people libido: Libido
+zone: 38 7.5 0.2 0.3
+
+people mashola: Mashola (Mashile)
+zone: 37.6 5.5 0.2 0.3
+
+people qimant: Qimant
+zone: 37.2 12.5 0.4 0.5
+
+people tembaro: Tembaro
+zone: 37.7 7.4 0.2 0.5
+
+people tsamai: Tsamai
+zone: 37 5.3 0.3 0.5
+
+people xamir: Xamir
+zone: 38 12 0.4 0.4
+
+people efe: Efe
+zone: 29 2 1 0.06
+
+people sandawe: Sandawe
+zone: 35.5 -5 0.5 0.7
+
+# === THE AMERICAS ===
+
+people sugpiaq: Sugpiaq
+zone: -153 57.5 1.5 0.4
+
+people unangan: Unangan
+zone: -165 54 2.5 0.5  splits aleut
+
+people tlingit: Tlingit
+zone: -134.5 58 1.2 0.4  splits tlingit_haida
+
+people tsimshian: Tsimshian
+zone: -130.3 54.3 0.5 0.5
+
+people gitxsan: Gitxsan
+zone: -127.5 55.2 0.5 0.5
+
+people nisga_a: Nisga'a
+zone: -129 55.1 0.4 0.6
+
+people haida: Haida
+zone: -132.1 53.3 0.5 0.7  splits tlingit_haida
+
+people kwakwaka_wakw: Kwakwaka'wakw
+zone: -127 50.6 0.6 0.4
+
+people nuu_chah_nulth: Nuu-chah-nulth
+zone: -126 49.3 0.6 0.4
+
+people colville: Colville
+zone: -118.9 48.3 0.6 0.4
+
+people yakama: Yakama
+zone: -120.7 46.2 0.6 0.4
+
+people apsaalooke: Apsáalooke
+zone: -107.5 45.6 0.6 0.5  splits crow
+
+people blackfoot: Blackfoot
+zone: -112.5 50 1 0.3
+
+people nakoda: Nakoda
+zone: -114.9 51.1 0.6 0.25
+
+people menominee: Menominee
+zone: -88.7 44.9 0.4 0.6
+
+people ho_chunk: Ho-Chunk
+zone: -89.5 44 0.8 0.15
+
+people anishinaabe: Anishinaabe
+zone: -85 46.5 3 0.08  splits ojibwe
+
+people haudenosaunee: Haudenosaunee
+zone: -76.5 43 1.2 0.08  splits mohawk
+
+people wendat: Wendat
+zone: -71.4 47.1 0.2 0.08
+
+people abenaki: Abenaki
+zone: -72.5 44.5 1 0.05
+
+people wolastoqiyik: Wolastoqiyik
+zone: -67.5 46.5 0.6 0.3
+
+people mi_kmaq: Mi'kmaq
+zone: -63 45.5 1.5 0.15
+
+people atikamekw: Atikamekw
+zone: -73.5 47.8 0.8 0.4
+
+people lenape: Lenape
+zone: -75 40.5 1 0.04
+
+people shawnee: Shawnee
+zone: -96.9 35.4 0.6 0.1
+
+people houma: Houma
+zone: -90.8 29.4 0.5 0.3
+
+people kickapoo: Kickapoo
+zone: -95.7 39.7 0.5 0.3
+
+people kiowa: Kiowa
+zone: -98.5 35 0.8 0.2
+
+people o_odham: O'odham
+zone: -112 32 1.2 0.4
+
+people yuman_peoples: Yuman peoples
+zone: -114.6 32.7 1.5 0.15
+
+people dine: Diné
+zone: -109.5 36 1.7 0.08  splits navajo
+
+people makurawe: Makurawe
+zone: -108.7 27.3 0.4 0.4
+
+people tepehua: Tepehua
+zone: -97.9 20.5 0.3 0.5
+
+people uza: Úza
+zone: -100.5 21 0.4 0.3
+
+people matlatzinca: Matlatzinca
+zone: -99.6 19.2 0.3 0.15
+
+people cuicatec: Cuicatec
+zone: -96.9 17.7 0.2 0.4
+
+people cacaopera_matagalpa: Cacaopera-Matagalpa
+zone: -88.1 13.8 0.3 0.3
+
+people xiu_sutiava: Xiu-Sutiava
+zone: -86.9 12.4 0.2 0.4
+
+people taino: Taíno
+zone: -66.5 18.3 1 0.03
+
+people huetar: Huetar
+zone: -84 9.9 0.3 0.03
+
+people afro_guatemalan: Afro-Guatemalan
+zone: -88.8 15.7 0.5 0.3
+
+people afro_salvadoran: Afro-Salvadoran
+zone: -89.2 13.7 0.5 0.02
+
+people totoro: Totoró
+zone: -76.4 2.5 0.2 0.3
+
+people kokonuko: Kokonuko
+zone: -76.4 2.3 0.2 0.4
+
+people quillacinga: Quillacinga
+zone: -77.3 1.2 0.3 0.3
+
+people kaixana: Kaixana
+zone: -68.5 -3 0.4 0.2
+
+people angaite: Angaité
+zone: -58.3 -23.3 0.5 0.4
+
+people iyojwa_ja: Iyojwa'ja
+zone: -62.5 -23.5 0.5 0.3
+
+people laklano: Laklãnõ
+zone: -49.8 -26.9 0.3 0.3
+
+people aonikenk: Aónikenk
+zone: -70 -50.5 1 0.1
+
+people rankulche: Rankülche
+zone: -65 -37 1 0.15
+
+people maka_chaco_and_southern_cone: Maká
+zone: -57.6 -25.3 0.3 0.03

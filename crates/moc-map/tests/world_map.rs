@@ -4074,7 +4074,7 @@ fn west_and_east_africa_read_as_their_own_peoples() {
         ("lbr_nimba", "dan", 0.3),
         ("gha_ashanti", "akan", 0.7),
         ("gha_northern", "dagomba", 0.15),
-        ("tgo_kara", "kabye", 0.4),
+        ("tgo_kara", "kabye", 0.35),
         ("ben_atakora", "betammaribe", 0.2),
         ("bfa_kadiogo", "mossi", 0.6),
         ("mli_mopti", "dogon", 0.1),
@@ -4082,9 +4082,9 @@ fn west_and_east_africa_read_as_their_own_peoples() {
         ("ner_dosso", "zarma", 0.4),
         ("nga_enugu", "igbo", 0.7),
         ("nga_lagos", "yoruba", 0.5),
-        ("nga_rivers", "ijaw", 0.15),
+        ("nga_rivers", "ijaw", 0.1),
         ("nga_benue", "tiv", 0.4),
-        ("eth_amhara", "amhara", 0.6),
+        ("eth_amhara", "amhara", 0.55),
         ("eth_tigray", "tigrayan_and_tigrinya", 0.55),
         ("eth_afar", "afar", 0.3),
         ("som_bari", "somali", 0.8),
@@ -4172,5 +4172,55 @@ fn west_and_east_africa_speak_what_they_should() {
                 .sum();
             assert!(unknown < 0.01, "{}", hierarchy.province(id).unwrap().name);
         }
+    }
+}
+
+#[test]
+fn every_people_the_catalogue_had_named_and_not_placed_is_now_on_the_map() {
+    // `placement_gaps_2016.txt` lists, as `people KEY: Name`, the 217 peoples of Africa and the
+    // Americas that were catalogue-only until every region was written. Each is somewhere on the
+    // 2016 map, and none lives in more than a few percent of the world's provinces: they are small.
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let spec = std::fs::read_to_string(assets.join("culture/placement_gaps_2016.txt")).unwrap();
+    let keys: Vec<&str> = spec
+        .lines()
+        .filter_map(|line| line.strip_prefix("people "))
+        .filter_map(|rest| rest.split(':').next())
+        .collect();
+    assert_eq!(keys.len(), 217);
+
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    let mut present = std::collections::HashMap::<&str, usize>::new();
+    for province in hierarchy.provinces().iter().filter(|p| !p.is_water) {
+        for share in table.of(province.id, 2016) {
+            if let Some(key) = keys.iter().find(|key| **key == share.culture) {
+                let slot = best.entry(*key).or_insert(0.0);
+                *slot = slot.max(share.share);
+                if share.share > 0.005 {
+                    *present.entry(*key).or_default() += 1;
+                }
+            }
+        }
+    }
+    let total = hierarchy.provinces().iter().filter(|p| !p.is_water).count();
+    for key in &keys {
+        let found = best.get(key).copied().unwrap_or(0.0);
+        assert!(found > 0.01, "{key} is nowhere on the map: {found}");
+        assert!(
+            present.get(key).copied().unwrap_or(0) * 20 < total,
+            "{key} covers too much of the world"
+        );
+    }
+
+    // The homelands that run beside peoples already written are counted with them, not instead of
+    // them: the Diné stand beside the Navajo, and the Tlingit and Haida beside Tlingit and Haida.
+    for key in ["dine", "tlingit", "haida", "anishinaabe", "haudenosaunee"] {
+        assert!(
+            best[key] > 0.03,
+            "{key} is a real share somewhere: {}",
+            best[key]
+        );
     }
 }
