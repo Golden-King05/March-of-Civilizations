@@ -1,0 +1,314 @@
+# 2016 PEOPLES OF CENTRAL ASIA, MONGOLIA, SIBERIA AND THE CHINESE NORTH AND WEST, in the format of placement_middle_east_2016.txt: a
+# people is a homeland, a zone that does not stop at a border, and a province takes its peoples from the homelands that cover it,
+# whichever country it lies in.
+#
+# Written here: Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan, Tajikistan and Mongolia; in China, Xinjiang, Tibet, Qinghai, Gansu,
+# Ningxia, Inner Mongolia and the three provinces of the northeast; and in Russia, the northern republics, the Volga and the Urals and
+# everything east of them to the Pacific (the republics and regions of Karelia, Murmansk, Arkhangelsk, Komi, Vologda, Kirov, Perm,
+# Udmurtia, Bashkortostan, Tatarstan, Chuvashia, Mari El, Orenburg, and the Ural, Siberian and Far Eastern districts). The Kazakhs
+# live in four countries, the Uyghurs in three, the Mongols in three, the Tibetans in five Chinese provinces, the Kyrgyz and the
+# Uzbeks in five states; Russians are a majority of the whole of Siberia and a plurality in much of northern Kazakhstan. The country
+# `default` lines are only the fallback for a province no homeland covers.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== RUSSIA ===============================
+default RUS: russian 80 ukrainian 3 tatar 3 bashkir 1 belarusian 1 german .5
+default rus_murmansk: russian 85 ukrainian 4 belarusian 1.5 tatar .6 komi .3 sami .3
+default rus_karelia: russian 76 karelian 7 belarusian 3.5 ukrainian 2.5 finnish .6 veps .5 pomor 1
+default rus_arkhangel_sk: russian 91 pomor 2 ukrainian 2 belarusian .6 nenets .6 komi .3
+default rus_nenets: russian 66 nenets 18 komi 8 ukrainian 3 belarusian .8
+default rus_komi: russian 65 komi 24 ukrainian 4 belarusian 1.2 tatar .8 chuvash .5
+default rus_vologda: russian 96 ukrainian .6 belarusian .4 veps .2 komi .2
+default rus_kirov: russian 89 mari 3 udmurt 1.7 tatar 1.7 komi 1 ukrainian .6 chuvash .4
+default rus_perm: russian 83 tatar 4 komi 3 bashkir 1.5 udmurt .8 ukrainian .8 mari .4 mordvin .3
+default rus_udmurt: russian 62 udmurt 28 tatar 7 mari .5 ukrainian .7 bashkir .6
+default rus_bashkortostan: russian 36 bashkir 30 tatar 25 chuvash 2.7 mari 2.7 ukrainian 1 udmurt 1 mordvin .8
+default rus_tatarstan: tatar 53 russian 40 chuvash 2.5 udmurt .6 mari .6 bashkir .6 ukrainian .5 mordvin .3
+default rus_chuvash: chuvash 68 russian 27 tatar 2.7 mordvin .9 mari .5 ukrainian .3
+default rus_mariy_el: russian 47 mari 43 tatar 5.5 chuvash 1.4 udmurt .7 ukrainian .5
+default rus_orenburg: russian 75 kazakh 6 tatar 6 bashkir 2.5 mordvin 2 ukrainian 1.5 chuvash .5 german .4
+default rus_chelyabinsk: russian 82 tatar 5 bashkir 5 ukrainian 1.5 kazakh 1 german .2
+default rus_sverdlovsk: russian 90 tatar 3 bashkir 1.2 ukrainian 1 mari .5
+default rus_kurgan: russian 91 kazakh 2.7 tatar 1.4 bashkir 1 ukrainian .9
+default rus_tyumen: russian 78 tatar 8 siberian_tatar 2 ukrainian 3 kazakh 1 azerbaijani 1 bashkir 1
+default rus_khanty_mansiy: russian 67 ukrainian 5 tatar 7 bashkir 2 azerbaijani 1.2 khanty 1.3 mansi .6 komi .8
+default rus_yamal_nenets: russian 59 ukrainian 7 nenets 6 tatar 3 komi 3 azerbaijani 2 khanty 1.5 selkup .4
+default rus_omsk: russian 80 kazakh 6 german 3 ukrainian 2.5 tatar 2 belarusian 1
+default rus_novosibirsk: russian 92 ukrainian 1 german 1 kazakh .8 tatar .6 belarusian .4
+default rus_tomsk: russian 91 tatar 1.6 siberian_tatar .5 ukrainian 1 belarusian .3 selkup .1
+default rus_kemerovo: russian 91 shor 1 tatar 1.5 ukrainian .8 german .5 teleut .2
+default rus_altay: russian 91 german 1.5 ukrainian 1 kazakh .6 kumandin .1
+default rus_gorno_altay: russian 56 altai 34 kazakh 6 tubalar .4 kumandin .6 tuvan .2
+default rus_khakass: russian 80 khakas 12 german .5 ukrainian .5 tatar .5
+default rus_tuva: tuvan 82 russian 16 khakas .1
+default rus_krasnoyarsk: russian 88 ukrainian 1.3 tatar .8 german .5 belarusian .4 evenk .1 dolgan .2
+default rus_irkutsk: russian 88 buryat 3 ukrainian 1 tatar .6 tofalar .05
+default rus_buryat: russian 66 buryat 30 soyot .1 tatar .3
+default rus_chita: russian 90 buryat 3 evenk .2 ukrainian 1 tatar .2
+default rus_amur: russian 92 ukrainian 2 belarusian .4 korean .1 evenk .1
+default rus_yevrey: russian 90 ukrainian 2 korean .4 ashkenazi_jewish 1
+default rus_khabarovsk: russian 90 nanai 1 ukrainian 1.5 korean .6 ulch .1 evenk .2 negidal .02
+default rus_primor_ye: russian 92 ukrainian 1 korean 1 udege .1 nanai .05
+default rus_sakhalin: russian 83 korean 5 ukrainian 1.5 tatar .5 nivkh .2 orok .1
+default rus_kamchatka: russian 83 koryak 2.5 itelmen .7 ukrainian 1.5 even .6 kamchadal 2
+default rus_maga_buryatdan: russian 85 ukrainian 3 even 1.5 evenk .3 chukchi .3
+default rus_chukchi_autonomous_okrug: russian 50 chukchi 23 ukrainian 7 siberian_yupik 2 even 2 tatar .5 koryak .5
+default rus_sakha_yakutia: sakha 49 russian 37 ukrainian 2 evenk 2.2 even 1.7 yukaghir .3 dolgan .2 tatar .5
+place rus_sverdlovsk/Yekaterinburg: russian 88 tatar 4 bashkir 1.5 ukrainian 1 azerbaijani 1
+place rus_tatarstan/Kazan: tatar 48 russian 48 chuvash 1 ukrainian .5 bashkir .3 mari .3 udmurt .2
+place rus_bashkortostan/Ufa: russian 54 tatar 22 bashkir 16 chuvash 1.5 mari 1.5 ukrainian .8
+place rus_chuvash/Cheboksary: chuvash 62 russian 33 tatar 2.5 mordvin .5 ukrainian .5
+place rus_udmurt/Izhevsk: russian 71 udmurt 17 tatar 8 ukrainian .8 mari .3
+place rus_komi/Syktyvkar: russian 73 komi 18 ukrainian 2.5 belarusian 1 tatar .8
+place rus_karelia/Petrozavodsk: russian 86 karelian 3 belarusian 4 ukrainian 3 finnish .3 veps .3
+place rus_buryat/Ulan-Ude: russian 64 buryat 30 soyot .1 tatar .5 ukrainian .8
+place rus_tuva/Kyzyl: tuvan 77 russian 20 khakas .2
+place rus_sakha_yakutia/Yakutsk: sakha 49 russian 41 ukrainian 1.5 evenk 1.5 even 1.3 tatar .5
+place rus_primor_ye/Vladivostok: russian 93 ukrainian 1.2 korean 1.2 tatar .3 nanai .02
+place rus_yamal_nenets/Salekhard: russian 62 nenets 4 komi 5 ukrainian 7 khanty 2 azerbaijani 2 tatar 3
+zone!: nenets 53.0 68.0 3.0 .35 The Nenets of the Nenets Okrug
+zone!: nenets 70.0 68.0 3.0 .22 The Nenets of Yamal
+zone!: nenets 83.0 70.5 2.0 .08 The Nenets of Taymyr
+zone!: dolgan 97.0 72.0 3.0 .30 The Dolgans of Taymyr
+zone!: nganasan 91.0 72.5 1.5 .25 The Nganasan of Taymyr
+zone!: enets 86.5 69.5 .6 .15 The Enets of the lower Yenisei
+zone!: khanty 68.0 61.5 3.0 .12 The Khanty of the Ob
+zone!: mansi 62.0 62.0 2.0 .08 The Mansi of the northern Urals
+zone!: selkup 82.0 64.0 2.0 .08 The Selkups of the Taz and Ket
+zone!: ket 86.0 62.0 1.2 .10 The Kets of the Yenisei
+zone!: komi 53.0 63.0 4.0 .28 The Komi of the Pechora and Vychegda
+zone!: komi 55.5 59.2 1.0 .45 The Komi-Permyaks of Kudymkar
+zone!: evenk 101.0 64.0 4.0 .16 The Evenks of Krasnoyarsk
+zone!: evenk 115.0 62.0 4.0 .06 The Evenks of Yakutia
+zone!: even 140.0 66.0 4.0 .12 The Evens of Verkhoyansk
+zone!: yukaghir 153.0 68.0 2.0 .12 The Yukaghirs of the Kolyma
+zone!: chukchi 175.0 66.5 6.0 .35 The Chukchi of Chukotka
+zone!: siberian_yupik -170.5 65.6 .6 .22 The Yupik of Chukotka
+zone!: koryak 165.0 62.0 3.0 .25 The Koryaks
+zone!: itelmen 158.0 56.5 1.5 .06 The Itelmens
+zone!: kamchadal 160.0 55.0 2.0 .08 The Kamchadals
+zone!: nivkh 142.0 53.0 1.5 .08 The Nivkhs of the lower Amur and Sakhalin
+zone!: nanai 136.0 48.0 2.0 .06 The Nanai of the Amur
+zone!: ulch 140.5 52.8 1.0 .06 The Ulchi of the lower Amur
+zone!: udege 135.5 46.5 2.0 .05 The Udege of Sikhote-Alin
+zone!: negidal 136.0 52.5 .6 .08 The Negidals
+zone!: orok 143.0 50.5 .6 .15 The Oroks of Sakhalin
+zone!: sakha 130.0 64.0 8.0 .72 The Sakha of Yakutia
+zone!: tuvan 94.0 51.5 2.0 .85 The Tuvans of Tuva
+zone!: khakas 90.0 53.5 1.5 .55 The Khakas of the Minusinsk basin
+zone!: altai 87.5 50.8 1.5 .55 The Altaians of the Altai mountains
+zone!: tubalar 87.0 51.5 .5 .10 The Tubalars
+zone!: kumandin 86.0 52.0 .7 .08 The Kumandins
+zone!: teleut 86.0 54.0 .6 .10 The Teleuts
+zone!: shor 88.0 53.0 .8 .15 The Shors of Mountain Shoria
+zone!: soyot 100.0 52.0 .6 .20 The Soyots of Oka
+zone!: tofalar 98.5 53.5 .6 .35 The Tofalars of the Sayan
+zone!: buryat 109.0 52.5 3.0 .55 The Buryats of Lake Baikal
+zone!: buryat 104.0 53.0 1.2 .35 The Buryats of Ust-Orda
+zone!: buryat 114.0 51.0 1.5 .45 The Buryats of Aga
+zone!: siberian_tatar 66.0 57.0 2.5 .15 The Siberian Tatars of Tobolsk and Tyumen
+zone!: kazakh 73.0 56.0 2.0 .08 The Kazakhs of Omsk
+zone!: ukrainian 130.0 50.0 2.5 .10 The Ukrainians of the Green Wedge
+zone!: korean 143.0 47.0 1.0 .05 The Koreans of Sakhalin
+zone!: pomor 40.0 65.0 2.0 .35 The Pomors of the White Sea coast
+zone!: karelian 33.0 64.5 2.0 .10 The Karelians
+zone!: veps 35.0 61.5 .6 .15 The Veps of Onega
+zone!: sami 35.5 67.8 1.5 .03 The Sámi of Lovozero
+zone!: chuvash 47.5 55.5 1.0 .68 The Chuvash of the Volga
+zone!: mari 48.5 56.5 1.0 .45 The Mari of the Volga
+zone!: udmurt 52.7 57.2 1.0 .30 The Udmurts of the Kama
+zone!: tatar 50.0 55.5 1.5 .53 The Tatars of Tatarstan
+zone!: tatar 54.0 55.0 1.5 .25 The Tatars of Bashkortostan
+zone!: bashkir 57.0 54.2 2.0 .30 The Bashkirs of the southern Urals
+zone!: mordvin 54.0 52.0 2.0 .03 The Mordvins of Orenburg
+zone!: kazakh 60.0 51.5 1.2 .12 The Kazakhs of Orenburg
+
+# =============================== CHINA: THE NORTHWEST, TIBET AND THE NORTHEAST ===============================
+default CHN: han 85 hui 2 mongol 3 manchu 3 tibetan 2 uyghur 2 korean .4 kazakh .3
+default chn_xinjiang: han 40 uyghur 46 kazakh 6.5 hui 4.5 kyrgyz .9 mongol .8 xibe .2 pamiri .2 uzbek .1 russian .1 tatar .05
+default chn_xizang: tibetan 90 han 8 hui .3 monpa .3 lhoba .1
+default chn_qinghai: han 54 tibetan 24 hui 15 tu 4 salar 1.8 mongol 1.8
+default chn_gansu: han 90 hui 5 tibetan 1.6 dongxiang 1.8 salar .2 tu .2 yugur .1 bonan .1 kazakh .1 mongol .1
+default chn_ningxia: han 64 hui 36
+default chn_inner_mongol: han 79 mongol 17 manchu 2 hui .9 daur .3 evenk .1 korean .2 oroqen .06
+default chn_heilongjiang: han 95 manchu 2.6 korean .8 mongol .5 hui .4 daur .1 nanai .05 oroqen .02 russian .02
+default chn_jilin: han 90 korean 4 manchu 4 mongol 1.1 hui .6 xibe .02
+default chn_liaoning: han 84 manchu 13 mongol 2 hui .8 korean .5 xibe .2
+place chn_xinjiang/Ürümqi: han 74 uyghur 12 hui 9 kazakh 2.5 mongol .6 xibe .3 kyrgyz .2 russian .1 uzbek .1
+place chn_xizang/Lhasa: tibetan 78 han 20 hui 1.5 monpa .1
+place chn_qinghai/Xining: han 54 hui 25 tibetan 12 tu 4 salar 2 mongol 1.5
+place chn_gansu/Lanzhou: han 91 hui 7 tibetan .8 dongxiang .5 salar .1
+place chn_ningxia/Yinchuan: han 74 hui 25 manchu .3
+place chn_inner_mongol/Hohhot: han 87 mongol 10 hui 2 manchu .6
+place chn_inner_mongol/Baotou: han 94 mongol 4 hui 1 manchu .4
+place chn_heilongjiang/Harbin: han 95 manchu 2 korean 1.2 hui 1 mongol .4
+place chn_jilin/Changchun: han 91 manchu 3 korean 3 hui 1 mongol 1
+place chn_liaoning/Shenyeng: han 84 manchu 10 hui 2.5 korean 2 mongol .8 xibe .6
+zone!: uyghur 76.0 39.5 1.3 .90 The Uyghurs of Kashgar
+zone!: uyghur 77.2 38.5 1.0 .90 The Uyghurs of Yarkand
+zone!: uyghur 80.0 37.0 2.5 .96 The Uyghurs of Hotan
+zone!: uyghur 80.0 41.2 2.0 .75 The Uyghurs of Aksu
+zone!: uyghur 89.0 42.9 1.5 .72 The Uyghurs of Turpan
+zone!: uyghur 93.5 42.8 1.5 .30 The Uyghurs of Kumul
+zone!: uyghur 83.0 41.8 1.0 .30 The Uyghurs of Kucha
+zone!: kazakh 82.0 43.5 2.5 .30 The Kazakhs of Ili
+zone!: kazakh 88.0 47.5 2.0 .45 The Kazakhs of Altay
+zone!: kazakh 83.0 46.7 1.5 .40 The Kazakhs of Tacheng
+zone!: kazakh 94.3 39.5 .5 .35 The Kazakhs of Aksay
+zone!: kyrgyz 74.0 39.5 1.2 .55 The Kyrgyz of Kizilsu
+zone!: pamiri 75.2 37.7 .8 .80 The Tajiks of Taxkorgan
+zone!: mongol 86.0 41.5 2.0 .15 The Mongols of Bayingolin
+zone!: mongol 82.0 44.9 .8 .35 The Mongols of Bortala
+zone!: xibe 81.1 43.8 .4 .50 The Xibe of Qapqal
+zone!: hui 87.3 44.0 .8 .25 The Hui of Changji
+zone!: tibetan 88.0 30.0 4.0 .92 The Tibetans of Tibet
+zone!: khampa 97.0 31.0 1.5 .85 The Khampas of Chamdo
+zone!: khampa 96.0 33.0 2.0 .85 The Khampas of Yushu
+zone!: khampa 101.5 31.0 1.5 .70 The Khampas of Garze
+zone!: monpa 93.0 27.5 .6 .50 The Monpa of Tawang and Medog
+zone!: lhoba 94.5 28.8 .5 .35 The Lhoba of Nyingchi
+zone!: amdowa 101.0 34.0 3.0 .75 The Amdowa of Golog and Gannan
+zone!: amdowa 100.5 36.0 1.5 .55 The Amdowa of Hainan and Huangnan
+zone!: amdowa 102.5 34.5 1.2 .55 The Amdowa of Gannan
+zone!: hui 101.8 36.6 1.0 .25 The Hui of Haidong and Xining
+zone!: salar 102.5 35.8 .5 .50 The Salars of Xunhua
+zone!: tu 102.5 36.8 .5 .35 The Tu of Huzhu
+zone!: mongol 95.0 37.0 1.5 .10 The Mongols of Haixi
+zone!: hui 103.2 35.6 .8 .55 The Hui of Linxia
+zone!: dongxiang 103.5 35.5 .5 .45 The Dongxiang of Linxia
+zone!: bonan 102.9 35.7 .6 .25 The Bonan of Jishishan
+zone!: yugur 99.6 38.8 .5 .12 The Yugurs of Sunan
+zone!: tu 103.0 37.2 .5 .22 The Tu of Tianzhu
+zone!: hui 106.0 36.0 1.2 .55 The Hui of southern Ningxia
+zone!: mongol 116.0 44.0 3.0 .55 The Mongols of Xilingol
+zone!: mongol 119.5 48.5 3.0 .20 The Mongols of Hulunbuir
+zone!: mongol 104.0 39.5 3.0 .30 The Mongols of Alxa
+zone!: mongol 109.5 39.0 2.0 .30 The Mongols of Ordos
+zone!: mongol 122.5 43.5 1.5 .45 The Mongols of Horqin
+zone!: daur 124.5 48.5 .6 .35 The Daur of Morin Dawa
+zone!: evenk 119.7 48.7 .6 .35 The Evenki of Hulunbuir
+zone!: oroqen 123.5 50.0 .8 .15 The Oroqen of the Khingan
+zone!: manchu 118.0 42.0 1.5 .08 The Manchus of Chengde and Chifeng
+zone!: nanai 133.5 47.5 1.0 .25 The Hezhe of Tongjiang
+zone!: korean 129.0 44.5 1.5 .08 The Koreans of Mudanjiang
+zone!: manchu 126.0 46.0 2.0 .10 The Manchus of Heilongjiang
+zone!: daur 123.9 47.4 .6 .15 The Daur of Qiqihar
+zone!: mongol 124.4 46.5 .5 .25 The Mongols of Dorbod
+zone!: korean 129.5 43.0 1.2 .40 The Koreans of Yanbian
+zone!: manchu 125.0 43.0 1.5 .08 The Manchus of Jilin
+zone!: mongol 124.5 45.0 .8 .22 The Mongols of Qian Gorlos
+zone!: manchu 124.5 41.3 1.5 .30 The Manchus of Xiuyan and Xinbin
+zone!: mongol 121.7 42.0 .8 .20 The Mongols of Fuxin
+zone!: xibe 123.0 41.8 .5 .04 The Xibe of Shenyang
+zone!: korean 124.4 40.1 .5 .05 The Koreans of Dandong
+
+# =============================== MONGOLIA ===============================
+default MNG: mongol 83 oirat 5 kazakh 4 buryat 1.7 tuvan .7 russian .5 han .3
+default mng_bayan_lgiy: kazakh 88 oirat 3 mongol 6 tuvan 2
+default mng_hovd: oirat 40 mongol 28 kazakh 14 tuvan 4
+default mng_uvs: oirat 55 mongol 25 kazakh 6 tuvan 4
+default mng_govi_altay: oirat 20 mongol 74 kazakh 4
+default mng_dzavhan: oirat 25 mongol 70 kazakh .4
+default mng_dornod: mongol 88 buryat 3 han .6 russian .4
+default mng_hentiy: mongol 90 buryat 4 russian .4
+default mng_suhbaatar: mongol 92 russian .4 han .3
+default mng_selenge: mongol 84 buryat 3 russian 2.2 kazakh .5
+default mng_hovsgol: mongol 74 buryat 6 tuvan 4 oirat .3 russian .3
+default mng_bulgan: mongol 88 buryat 3 kazakh 2 russian 1
+default mng_tov: mongol 95 kazakh .3 russian .3
+place mng_ulaanbaatar/Ulaanbaatar: mongol 93 oirat 2 kazakh 1.3 buryat .8 russian .8 han .5 tuvan .1
+zone!: kazakh 90.0 48.0 1.2 .90 The Kazakhs of Bayan-Ölgii
+zone!: oirat 92.0 48.0 2.0 .45 The Oirats of Hovd
+zone!: oirat 92.5 49.5 1.5 .55 The Oirats of Uvs
+zone!: tuvan 90.5 49.8 .8 .06 The Tuvans of Uvs
+zone!: buryat 112.0 49.5 1.5 .08 The Buryats of the eastern steppe
+zone!: oirat 95.0 45.5 2.5 .20 The Oirats of the Govi-Altay
+zone!: oirat 84.0 46.0 1.5 .22 The Oirats of Xinjiang
+
+# =============================== KAZAKHSTAN ===============================
+default KAZ: kazakh 66 russian 20 uzbek 3.1 ukrainian 1.7 uyghur 1.5 tatar 1.1 german 1.1 korean .6 azerbaijani 1.3 meskhetian_turk .4 chechen .3 belarusian .5 dungan .15 greek .1 kurd .2 tajik .3
+default kaz_north_kazakhstan: russian 50 kazakh 33 ukrainian 5 german 2.5 belarusian 1.5 tatar 1.7
+default kaz_qostanay: russian 41 kazakh 42 ukrainian 6 german 1.5 belarusian 1.5 tatar 1.5 bashkir 1
+default kaz_pavlodar: russian 40 kazakh 51 ukrainian 3.5 german 2.5 tatar 1.5
+default kaz_aqmola: russian 36 kazakh 47 ukrainian 5 german 3 belarusian 1.5 tatar 1.3 chechen 1
+default kaz_astana: kazakh 55 russian 33 ukrainian 3 tatar 2 german 1.5 korean .5 uzbek .7 uyghur .3 azerbaijani .8
+default kaz_qaraghandy: russian 40 kazakh 50 ukrainian 3 german 2.5 tatar 1.5 korean .7 azerbaijani 1 belarusian .7
+default kaz_east_kazakhstan: kazakh 63 russian 33 ukrainian .8 tatar 1 german .8 uyghur .1
+default kaz_almaty: kazakh 62 russian 14 uyghur 8 uzbek .5 meskhetian_turk 1 korean .7 tatar 1 kurd 1 german .5 dungan 1.2 azerbaijani 1 ukrainian .8
+default kaz_zhambyl: kazakh 73 russian 9 meskhetian_turk 1.5 chechen 1 kurd 1.5 dungan 2 azerbaijani 1 uzbek 1.5 korean .5 german .5 tatar .5
+default kaz_south_kazakhstan: kazakh 70 uzbek 17 russian 4 meskhetian_turk 1 tajik 2 azerbaijani 1 korean .5 tatar .5 uyghur .3 kurd .5
+default kaz_qyzylorda: kazakh 95 russian 2 korean 1 tatar .4
+default kaz_mangghystau: kazakh 83 russian 7 turkmen 2.5 azerbaijani 2 chechen 1 tatar 1
+default kaz_atyrau: kazakh 90 russian 7 tatar 1 azerbaijani .8
+default kaz_aqtobe: kazakh 79 russian 12 ukrainian 2 tatar 1 german .3
+default kaz_west_kazakhstan: kazakh 77 russian 18 tatar 1.5 ukrainian 1
+place kaz_south_kazakhstan/Shymkent: kazakh 61 uzbek 15 russian 12 tajik 2 azerbaijani 2 korean 1 tatar 1.5 meskhetian_turk 1 kurd .6 uyghur .5
+place kaz_zhambyl/Taraz: kazakh 62 russian 18 meskhetian_turk 2 kurd 2 dungan 2 chechen 1 azerbaijani 1.5 uzbek 1.5 tatar 1 korean 1
+place kaz_qostanay/Oostanay: russian 48 kazakh 36 ukrainian 6 tatar 2 german 1 belarusian 1.5 bashkir 1
+place kaz_west_kazakhstan/Oral: kazakh 62 russian 31 tatar 2.5 ukrainian 1
+zone!: uyghur 79.5 43.8 1.0 .15 The Uyghurs of the Charyn
+zone!: uzbek 68.5 41.8 1.2 .30 The Uzbeks of Turkestan and Saryagash
+zone!: kazakh 66.0 45.0 3.5 .84 The Kazakhs of the steppe
+zone!: meskhetian_turk 71.0 43.0 1.5 .02 The Meskhetian Turks of Zhambyl
+
+# =============================== UZBEKISTAN ===============================
+default UZB: uzbek 84 tajik 4.8 kazakh 2.3 russian 1.5 karakalpak 2 tatar .6 kyrgyz .9 korean .7 turkmen .5 meskhetian_turk .1
+default uzb_karakalpakstan: karakalpak 38 uzbek 33 kazakh 26 russian 1 turkmen 1 korean .5
+default uzb_samarkand: uzbek 70 tajik 25 russian 1 tatar .4
+default uzb_bukhoro: uzbek 74 tajik 20 turkmen 1.5 russian 1 bukharan_jewish .05
+default uzb_surkhandarya: uzbek 85 tajik 7 russian .6 turkmen .5
+default uzb_kashkadarya: uzbek 86 tajik 8 turkmen 1 russian .5
+default uzb_ferghana: uzbek 85 tajik 4 kyrgyz 1.5 russian 2 tatar 1 meskhetian_turk .3
+default uzb_namangan: uzbek 92 tajik 2 kyrgyz 1 russian 1 tatar .4
+default uzb_andijon: uzbek 92 kyrgyz 3 tajik 1 russian 1 tatar .4
+default uzb_tashkent: uzbek 78 russian 6 tatar 2 korean 1.6 kazakh 3 tajik 1.5 uyghur .6
+default uzb_khorezm: uzbek 94 turkmen 2 kazakh .5 russian .6
+default uzb_navoi: uzbek 84 tajik 7 kazakh 3 russian 2
+default uzb_jizzakh: uzbek 88 tajik 4 kazakh 4 russian 1
+default uzb_sirdaryo: uzbek 88 kazakh 3 tajik 2 russian 2 tatar .5
+place uzb_tashkent/Tashkent: uzbek 63 russian 12 tatar 4 korean 3 tajik 2 kazakh 1 uyghur 1 meskhetian_turk .5 ashkenazi_jewish .2
+zone!: karakalpak 59.0 43.0 1.6 .55 The Karakalpaks of the Amu Darya
+zone!: tajik 66.5 39.8 1.0 .35 The Tajiks of Samarkand
+zone!: tajik 64.4 39.8 .8 .25 The Tajiks of Bukhara
+
+# =============================== TURKMENISTAN ===============================
+default TKM: turkmen 85 uzbek 5 russian 3 kazakh .8 azerbaijani .8 baloch .3 armenian .3 tatar .5 kurd .3
+default tkm_tashauz: turkmen 78 uzbek 18 russian 1 kazakh 1
+default tkm_chardzhou: turkmen 78 uzbek 14 russian 3 baloch .6
+default tkm_mary: turkmen 90 russian 3 baloch 1.5 uzbek 1.5 azerbaijani 1 kurd .3
+default tkm_balkan: turkmen 85 russian 4 kazakh 3 azerbaijani 2
+default tkm_ahal: turkmen 92 russian 3 azerbaijani 1 armenian .6 kurd 1
+place tkm_ahal/Ashgabat: turkmen 80 russian 8 azerbaijani 2 armenian 1 tatar 1 kurd .6
+zone!: baloch 62.5 37.0 .6 .06 The Baloch of Mary
+zone!: uzbek 59.5 41.8 1.0 .15 The Uzbeks of Dashoguz
+
+# =============================== KYRGYZSTAN ===============================
+default KGZ: kyrgyz 73 uzbek 15 russian 5.5 dungan 1.1 uyghur .9 tajik 1.1 meskhetian_turk .3 kazakh .6 tatar .3 korean .3 ukrainian .5
+default kgz_osh: kyrgyz 55 uzbek 40 tajik .5 russian 1
+default kgz_jalal_abad: kyrgyz 65 uzbek 27 russian 1.5 tajik 1
+default kgz_batken: kyrgyz 78 tajik 12 uzbek 9
+default kgz_chuy: kyrgyz 66 russian 18 dungan 2 uyghur .5 ukrainian 1 meskhetian_turk .6 kazakh 1.5 korean .5
+default kgz_naryn: kyrgyz 97 russian .5 uzbek .2
+default kgz_ysyk_kol: kyrgyz 90 russian 5 uyghur .8 dungan 1.5 kazakh .5
+default kgz_talas: kyrgyz 95 russian 1 uzbek .6
+place kgz_chuy/Bishkek: kyrgyz 66 russian 20 uzbek 1 dungan 1.5 uyghur 1 korean 1 ukrainian 1 tatar .6 kazakh 1
+zone!: dungan 74.0 42.8 .6 .12 The Dungans of Karakol and Tokmok
+zone!: uzbek 73.5 41.0 1.2 .30 The Uzbeks of Osh and Jalal-Abad
+
+# =============================== TAJIKISTAN ===============================
+default TJK: tajik 84 uzbek 13 kyrgyz 1 russian .5 pamiri .5
+default tjk_leninabad: tajik 70 uzbek 25 russian 1 kyrgyz .3
+default tjk_gorno_badakhshan: pamiri 85 kyrgyz 7 tajik 5
+default tjk_khatlon: tajik 77 uzbek 20 russian .3
+default tjk_tadzhikistan_territories: tajik 90 uzbek 6 russian .5 kyrgyz 1
+place tjk_tadzhikistan_territories/Dushanbe: tajik 83 uzbek 8 russian 3 tatar 1 pamiri 2 kyrgyz .5 korean .3 bukharan_jewish .1
+zone!: yagnobi 70.7 39.1 .4 .50 The Yagnobis of the Yagnob valley
+zone!: pamiri 71.7 37.5 .9 .85 The Pamiris of Shughnan and Rushan
+zone!: pamiri 73.5 38.3 .8 .75 The Pamiris of Murghab and Bartang
+zone!: kyrgyz 73.6 39.0 .6 .35 The Kyrgyz of the Alay and Murghab
+
+# The Koryo-saram, deported from the Far East in 1937
+zone!: koryo_saram 65.5 44.8 .8 .05 The Koryo-saram of Kyzylorda
+zone!: koryo_saram 77.0 43.2 .5 .03 The Koryo-saram of Almaty
+zone!: koryo_saram 69.3 41.3 .6 .03 The Koryo-saram of Tashkent

@@ -362,6 +362,67 @@ rule hazara @ country IRN : persian 70 hazaragi 30
 rule qizilbash @ else : dari 100
 rule pashtun @ country IRN : persian 60 pashto 40
 
+# ============================== CENTRAL ASIA, SIBERIA AND THE CHINESE NORTH ==============================
+# Under Russian rule the peoples of Siberia, the Volga and Kazakhstan turned to Russian; in China the minorities learned Chinese.
+rule kazakh @ country KAZ : kazakh 65 russian 35
+rule kazakh @ country RUS : russian 70 kazakh 30
+rule kyrgyz @ country KGZ : kyrgyz 80 russian 20
+rule uzbek @ country KAZ,KGZ,TJK : uzbek 80 russian 20
+rule tatar @ country RUS : tatar 55 russian 45
+rule bashkir @ country RUS : bashkir 50 russian 50
+rule chuvash @ country RUS : chuvash 45 russian 55
+rule komi @ country RUS : komi 35 russian 65
+rule mari @ country RUS : mari 40 russian 60
+rule udmurt @ country RUS : udmurt 40 russian 60
+rule mordvin @ country RUS : mordvin 25 russian 75
+rule karelian @ country RUS : karelian 15 russian 85
+rule veps @ country RUS : veps 15 russian 85
+rule sami @ country RUS : russian 90 sami 10
+rule pomor @ country RUS : russian 100
+rule ukrainian @ country RUS,KAZ,KGZ,UZB : russian 85 ukrainian 15
+rule german @ country RUS,KAZ : russian 85 german 15
+rule belarusian @ country RUS,KAZ : russian 90 belarusian 10
+rule koryo_saram @ else : russian 80 korean 20
+rule korean @ country KAZ,UZB,KGZ,RUS : russian 70 korean 30
+rule korean @ country CHN : korean 80 chinese 20
+rule sakha @ country RUS : sakha 65 russian 35
+rule buryat @ country RUS : buryat 40 russian 60
+rule tuvan @ country RUS : tuvan 85 russian 15
+rule khakas @ country RUS : khakas 25 russian 75
+rule altai @ country RUS : altai 55 russian 45
+rule nenets @ country RUS : nenets 60 russian 40
+rule siberian_tatar @ country RUS : russian 70 siberian_tatar 30
+rule evenk @ country RUS : evenki 30 russian 70
+rule even @ country RUS : even 30 russian 70
+rule dolgan @ country RUS : dolgan 30 russian 70
+rule khanty @ country RUS : khanty 30 russian 70
+rule mansi @ country RUS : mansi 30 russian 70
+rule selkup @ country RUS : selkup 30 russian 70
+rule ket @ country RUS : ket 30 russian 70
+rule chukchi @ country RUS : chukchi 30 russian 70
+rule koryak @ country RUS : koryak 30 russian 70
+rule itelmen @ country RUS : itelmen 30 russian 70
+rule yukaghir @ country RUS : yukaghir 30 russian 70
+rule nivkh @ country RUS : nivkh 30 russian 70
+rule nanai @ country RUS : nanai 30 russian 70
+rule ulch @ country RUS : ulch 30 russian 70
+rule udege @ country RUS : udihe 30 russian 70
+rule negidal @ country RUS : negidal 30 russian 70
+rule orok @ country RUS : orok 30 russian 70
+rule nganasan @ country RUS : nganasan 30 russian 70
+rule enets @ country RUS : enets 30 russian 70
+rule tofalar @ country RUS : tofalar 30 russian 70
+rule shor @ country RUS : shor 30 russian 70
+rule teleut @ country RUS : teleut 30 russian 70
+rule tubalar @ country RUS : tubalar 30 russian 70
+rule kumandin @ country RUS : kumandin 30 russian 70
+rule soyot @ country RUS : soyot 30 russian 70
+rule siberian_yupik @ country RUS : siberian_yupik 30 russian 70
+rule kamchadal @ country RUS : russian 100
+rule mongol @ country CHN : mongolian 60 chinese 40
+rule tibetan @ country CHN : tibetan 85 chinese 15
+rule uyghur @ country CHN : uyghur 90 chinese 10
+
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

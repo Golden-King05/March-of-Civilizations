@@ -70,8 +70,8 @@ louisiana_creole,Louisiana Creole,creole,"French-lexified and its own language, 
 # Nobody speaks these as an everyday language in 1836. They are here for 2016, where
 # they are what a grandparent speaks and a grandchild half-understands.
 italian,Italian,romance,"Brought to the Eastern seaboard by the great migration from southern Italy and Sicily, and by the third generation mostly a language of food, church and swearing."
-chinese,Chinese,sinitic,"Written Chinese is one script over several mutually unintelligible speech forms: Cantonese for the first Chinese Americans, Mandarin for most who came after. Kept as one entry here because the game cares who a family is, not which dialect it ordered in."
-korean,Korean,koreanic,"The language of a community built almost entirely since 1965 — large enough in Los Angeles to run its own newspapers, churches and banks, and young enough that its children are still being brought up bilingual."
+chinese,Chinese,sinitic,"The Sinitic languages: Mandarin, spoken by some 900 million people and the national standard, and Cantonese, Wu, Min, Hakka and others; written in one script across the whole of China, which is read the same in all of them."
+korean,Korean,koreanic,"The language of the two Koreas and of Koreans in China, Japan, Russia and the United States, with about 80 million speakers and its own alphabet, hangul, made in 1443."
 japanese,Japanese,japonic,"The oldest of the East Asian languages in America, carried to Hawaii and the West Coast around 1900. By now spoken mostly by grandparents, and by recent arrivals who never became part of the Nikkei communities that were here before them."
 
 # --- Languages of 2016's other Americas ---------------------------------------------
@@ -86,7 +86,7 @@ polish,Polish,slavic,"Brought to the Great Lakes mills and stockyards by the mil
 portuguese,Portuguese,romance,"The language of the Azorean whalers of New England and the Azorean and mainland dairy farmers who followed them to California and Hawaii."
 arabic,Arabic,semitic,"The Semitic language of the Arab world, spoken from Morocco to Oman and Iraq by some 300 million people in a family of dialects that differ more than the Romance languages do, and in the written Modern Standard form of the Quran and the news. The language of the Prophet, of Baghdad's golden age and of the Gulf's workers' cities."
 hebrew,Hebrew,semitic,"The language of the Hebrew Bible, kept alive for prayer and revived as an everyday tongue by Eliezer Ben-Yehuda in the 1880s, the national language of Israel and spoken by about nine million people."
-russian,Russian,slavic,"Brought by Old Believers to Oregon and by Soviet Jews and, later, Evangelical Slavs to Brighton Beach, Sacramento and the Pacific Northwest."
+russian,Russian,slavic,"The East Slavic language of Russia, spoken by some 150 million people, the first or second language of nearly everyone from the Baltic to the Pacific, and written in Cyrillic; in Central Asia, Siberia and the Far East it is the language of the cities."
 armenian,Armenian,armenian,"The language of the Armenians, an Indo-European language of its own written in the alphabet Mesrop Mashtots devised in 405, with eastern and western forms spoken by some six million people."
 basque,Basque,isolate,"A language unrelated to any other in Europe, spoken by the sheepherders who came to Idaho and Nevada's high desert from the Pyrenees after 1880."
 czech,Czech,slavic,"The language of the Czech farmers of Texas and Nebraska, who still hold polka festivals in it."
@@ -139,7 +139,7 @@ haida,Haida,isolate,"The language of Haida Gwaii, related to no other, and now s
 tsimshian,Tsimshian,isolate,"The Tsimshianic languages of the Skeena and Nass rivers and the northern BC coast: Sm'algyax, Nisga'a and Gitxsan."
 halkomelem,Halkomelem,salishan,"The Coast Salish language of the Fraser Valley and south-east Vancouver Island, one of a dozen Salishan languages of the Pacific coast."
 secwepemctsin,Secwepemctsín,salishan,"The Interior Salish language of the Shuswap, with its Okanagan, Lillooet and Thompson cousins on the BC plateau."
-ukrainian,Ukrainian,slavic,"Carried to the prairies by the settlers of 1891 to 1914 and kept in church, school and kitchen, with its own Canadian dialect."
+ukrainian,Ukrainian,slavic,"The East Slavic language of Ukraine, spoken by about 40 million people and by communities from the Kuban to the Far East, close to Russian and Belarusian but distinct."
 low_german,Low German,germanic,"Plautdietsch, the language of the Mennonites who left Prussia for Russia and then for Manitoba, Mexico and Paraguay."
 punjabi,Punjabi,indo_aryan,"The language of the Punjab, spoken by the Sikh and Hindu communities of Surrey, Brampton, Abbotsford and Calgary's north-east."
 tamil,Tamil,dravidian,"The Dravidian language of Tamil Nadu and Sri Lanka, brought to Toronto by Sri Lankan Tamil refugees from the 1980s."
@@ -296,7 +296,7 @@ bari_eastern_nilotic,Bari (Eastern Nilotic),nilotic,The language of the Bari (Ea
 bari_isthmo_colombian_and_caribbean,Barí (Isthmo-Colombian and Caribbean),isthmo_colombian,The language of the Barí (Isthmo-Colombian and Caribbean).
 basa,Basa,niger_congo,The language of the Basa.
 basaa,Basaa,bantu,The language of the Basaa.
-bashkir,Bashkir,turkic,The language of the Bashkir.
+bashkir,Bashkir,turkic,"The Turkic language of the Bashkirs of the southern Urals, close to Tatar, with about a million speakers."
 basketo,Basketo,omotic,The language of the Basketo.
 bassa,Bassa,niger_congo,The language of the Bassa.
 bata,Bata,chadic,The language of the Bata.
@@ -400,7 +400,7 @@ burji,Burji,cushitic,The language of the Burji.
 burmese,Burmese,tibeto_burman,The language of the Burmese.
 buru,Buru,austronesian,The language of the Buru.
 burushaski,Burushaski,isolate,The language of the Burushaski.
-buryat,Buryat,mongolic,The language of the Buryat.
+buryat,Buryat,mongolic,"The Mongolic language of the Buryats of Lake Baikal, with about 300,000 speakers."
 busa,Busa,mande,The language of the Busa.
 butonese,Butonese,austronesian,The language of the Butonese.
 bwa,Bwa,gur,The language of the Bwa.
@@ -756,7 +756,7 @@ kaonde,Kaonde,bantu,The language of the Kaonde.
 kapampangan,Kapampangan,austronesian,The language of the Kapampangan.
 kapon,Kapon,amazonian,The language of the Kapon.
 karachay_balkar,Karachay-Balkar,caucasian,The language of the Karachay-Balkar.
-karakalpak,Karakalpak,turkic,The language of the Karakalpak.
+karakalpak,Karakalpak,turkic,"The Turkic language of the Karakalpaks of the Aral Sea, close to Kazakh, with about 500,000 speakers."
 karbi,Karbi,tibeto_burman,The language of the Karbi.
 karekare,Karekare,chadic,The language of the Karekare.
 karelian,Karelian,uralic,The language of the Karelian.
@@ -776,7 +776,7 @@ kawar,Kawar,adivasi,The language of the Kawar.
 kawesqar,Kawésqar,southern_cone,The language of the Kawésqar.
 kayah_li,Kayah Li,tibeto_burman,The language of the Kayah Li.
 kayan,Kayan,austronesian,The language of the Kayan.
-kazakh,Kazakh,turkic,The language of the Kazakh.
+kazakh,Kazakh,turkic,"The Turkic language of the Kazakhs of Kazakhstan, Xinjiang, Mongolia and Uzbekistan, with about 13 million speakers."
 kebena,Kebena,cushitic,The language of the Kebena.
 kebu,Kebu,central_sudanic,The language of the Kebu.
 kedayan,Kedayan,austronesian,The language of the Kedayan.
@@ -1123,7 +1123,7 @@ moksha,Moksha,uralic,The language of the Moksha.
 mon,Mon,austroasiatic,The language of the Mon.
 monegasque,Monégasque,romance,The language of the Monégasque.
 mongo,Mongo,bantu,The language of the Mongo.
-mongolian,Mongolian,mongolic,The language of the Mongolian.
+mongolian,Mongolian,mongolic,"The language of the Mongols, Khalkha in Mongolia and the Inner Mongolian dialects in China, with about six million speakers, written in Cyrillic in Mongolia and in the old vertical script in Inner Mongolia."
 mongondow,Mongondow,austronesian,The language of the Mongondow.
 monguor,Monguor,mongolic,The language of the Monguor.
 moni,Moni,papuan,The language of the Moni.
@@ -1378,7 +1378,7 @@ saho,Saho,cushitic,The language of the Saho.
 saint_lucian_creole,Saint Lucian Creole,creole,The language of the Saint Lucian Creole.
 saisiyat,Saisiyat,austronesian,The language of the Saisiyat.
 sakata,Sakata,bantu,The language of the Sakata.
-sakha,Sakha,turkic,The language of the Sakha.
+sakha,Sakha,turkic,"The Turkic language of the Sakha or Yakuts of north-eastern Siberia, with about 450,000 speakers, the language of the coldest inhabited region on earth."
 sakizaya,Sakizaya,austronesian,The language of the Sakizaya.
 sakuye,Sakuye,cushitic,The language of the Sakuye.
 salar,Salar,turkic,The language of the Salar.
@@ -1523,7 +1523,7 @@ tarifit,Tarifit,berber,The language of the Tarifit.
 tarok,Tarok,niger_congo,The language of the Tarok.
 tashelhit,Tashelhit,berber,The language of the Tashelhit.
 tat,Tat,iranian,The Persian dialect of the Tats of Azerbaijan and Iran.
-tatar,Tatar,turkic,The language of the Tatar.
+tatar,Tatar,turkic,"The Turkic language of the Tatars of the Volga and the Urals, with about five million speakers."
 tausug,Tausug,austronesian,The language of the Tausug.
 taveta,Taveta,bantu,The language of the Taveta.
 tay,Tày,tai_kadai,The language of the Tày.
@@ -1552,7 +1552,7 @@ thami,Thami,tibeto_burman,The language of the Thami.
 tharaka,Tharaka,bantu,The language of the Tharaka.
 tharu,Tharu,adivasi,The language of the Tharu.
 tho,Thổ,vietic,The language of the Thổ.
-tibetan,Tibetan,tibeto_burman,The language of the Tibetan.
+tibetan,Tibetan,tibeto_burman,"The language of the Tibetan plateau, with Lhasa, Amdo and Kham dialects spoken by some six million people and written in a script of the seventh century."
 tidorese,Tidorese,papuan,The language of the Tidorese.
 tidung,Tidung,austronesian,The language of the Tidung.
 tigre,Tigre,semitic,The language of the Tigre.
@@ -1618,7 +1618,7 @@ ulster_scots,Ulster Scots,germanic,The language of the Ulster Scots.
 urdu,Urdu,indo_aryan,"The Indo-Aryan language of Pakistan and the Muslims of India, close to Hindi in speech and written in the Persian script, spoken by some 70 million people and used among the South Asian workers of the Gulf."
 urhobo,Urhobo,niger_congo,The language of the Urhobo.
 uwottuja,Uwottüja,amazonian,The language of the Uwottüja.
-uyghur,Uyghur,turkic,The language of the Uyghur.
+uyghur,Uyghur,turkic,"The Turkic language of the Uyghurs of Xinjiang, written in the Arabic script, with about ten million speakers."
 uza,Úza,mesoamerican,The language of the Úza.
 uzbek,Uzbek,turkic,"The Turkic language of Uzbekistan and of the Uzbeks of northern Afghanistan, with some 30 million speakers, the heir of Chagatai, the literary language of Timur's empire."
 vai,Vai,mande,The language of the Vai.
@@ -1850,3 +1850,17 @@ siwi,Siwi,berber,"The Berber language of the Siwa oasis of western Egypt, the ea
 jibbali,Jibbali (Shehri),semitic,"The Modern South Arabian language of the Dhofar mountains of Oman, spoken by about fifty thousand people, older than Arabic and unwritten."
 mingrelian,Mingrelian,kartvelian,"The Kartvelian language of Samegrelo in western Georgia, close to Laz, not understood by Georgian speakers, and spoken by several hundred thousand people."
 svan,Svan,kartvelian,"The Kartvelian language of Svaneti in the high Caucasus of Georgia, spoken by perhaps 30,000 people in its several dialects."
+# --- Languages: Central Asia, Mongolia, Siberia and the Chinese north and west ---
+nganasan,Nganasan,siberian,"The Samoyedic language of the Nganasan of Taymyr, spoken by a few dozen people."
+enets,Enets,siberian,"The Samoyedic language of the Enets of the lower Yenisei, spoken by a few dozen people."
+tofalar,Tofalar,turkic,"The Turkic language of the Tofalars of the Sayan, with a few dozen speakers."
+siberian_yupik,Siberian Yupik,eskimo_aleut,"The Eskimo language of Chukotka, closely related to the Yupik of Alaska, with about a thousand speakers."
+negidal,Negidal,tungusic,"The Tungusic language of the Negidals of the lower Amur, with a handful of speakers."
+orok,Orok (Uilta),tungusic,"The Tungusic language of the Oroks of Sakhalin, with about fifty speakers."
+teleut,Teleut,turkic,"The Turkic language of the Teleuts of Kemerovo, with a few dozen speakers."
+tubalar,Tubalar,turkic,"The Northern Altai language of the Tubalars, with a few dozen speakers."
+kumandin,Kumandin,turkic,"The Northern Altai language of the Kumandins, with a few hundred speakers."
+siberian_tatar,Siberian Tatar,turkic,"The Turkic language of the Siberian Tatars of the Irtysh and Tobol, with about 100,000 speakers."
+dungan,Dungan,sinitic,"The Chinese dialect of the Dungans of Kyrgyzstan and Kazakhstan, written in Cyrillic, with about 50,000 speakers."
+yagnobi,Yagnobi,iranian,"The Iranian language of the Yagnob valley in Tajikistan, the last descendant of Sogdian."
+oirat,Oirat,mongolic,"The western Mongolic language of the Oirats of Mongolia, Kalmykia and Xinjiang, with several dialects."

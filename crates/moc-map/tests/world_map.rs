@@ -2566,7 +2566,7 @@ fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
                 .collect::<Vec<_>>()
         })
         .collect();
-    for key in ["viet", "han", "tibetan"] {
+    for key in ["viet"] {
         if cultures.culture_by_key(key).is_some() {
             assert!(
                 !placed.contains(key),
@@ -4596,4 +4596,306 @@ fn the_middle_east_speaks_what_it_should() {
     assert!(speaks("Dubai", "arabic") > 0.05);
     assert!(speaks("Kabul", "pashto") > 0.2);
     assert!(speaks("Mosul", "assyrian") > 0.02);
+}
+
+const CENTRAL_ASIA: &[&str] = &["KAZ", "UZB", "TKM", "KGZ", "TJK", "MNG", "CHN", "RUS"];
+const CENTRAL_ASIA_NEW_PEOPLES: &[&str] = &[
+    "nganasan",
+    "enets",
+    "tofalar",
+    "siberian_yupik",
+    "negidal",
+    "orok",
+    "teleut",
+    "tubalar",
+    "kumandin",
+    "siberian_tatar",
+    "pomor",
+    "meskhetian_turk",
+    "dungan",
+    "koryo_saram",
+    "yagnobi",
+    "oirat",
+    "khampa",
+    "amdowa",
+];
+const CENTRAL_ASIA_PEOPLES: &[&str] = &[
+    "russian",
+    "ukrainian",
+    "belarusian",
+    "tatar",
+    "bashkir",
+    "chuvash",
+    "komi",
+    "mari",
+    "mordvin",
+    "udmurt",
+    "karelian",
+    "veps",
+    "sami",
+    "buryat",
+    "sakha",
+    "even",
+    "evenk",
+    "dolgan",
+    "nenets",
+    "khanty",
+    "mansi",
+    "selkup",
+    "ket",
+    "chukchi",
+    "koryak",
+    "itelmen",
+    "kamchadal",
+    "yukaghir",
+    "nivkh",
+    "nanai",
+    "ulch",
+    "udege",
+    "altai",
+    "khakas",
+    "shor",
+    "soyot",
+    "tuvan",
+    "kazakh",
+    "karakalpak",
+    "uyghur",
+    "mongol",
+    "daur",
+    "manchu",
+    "xibe",
+    "oroqen",
+    "salar",
+    "yugur",
+    "bonan",
+    "dongxiang",
+    "tu",
+    "han",
+    "hui",
+    "tibetan",
+    "korean",
+    "uzbek",
+    "kyrgyz",
+    "tajik",
+    "turkmen",
+    "pamiri",
+];
+
+#[test]
+fn the_written_part_of_central_asia_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, CENTRAL_ASIA)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 4,982 provinces of Russia, China, Mongolia and the five republics are written.
+    assert!(provinces.len() > 4_900, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in CENTRAL_ASIA_NEW_PEOPLES.iter().chain(CENTRAL_ASIA_PEOPLES) {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in CENTRAL_ASIA_NEW_PEOPLES.iter().chain(CENTRAL_ASIA_PEOPLES) {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_inner_asia_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("rus_tatarstan", "tatar", 0.31),
+        ("rus_bashkortostan", "bashkir", 0.18),
+        ("rus_chuvash", "chuvash", 0.37),
+        ("rus_mariy_el", "mari", 0.26),
+        ("rus_udmurt", "udmurt", 0.15),
+        ("rus_komi", "komi", 0.15),
+        ("rus_nenets", "nenets", 0.17),
+        ("rus_tuva", "tuvan", 0.49),
+        ("rus_sakha_yakutia", "sakha", 0.37),
+        ("rus_buryat", "buryat", 0.23),
+        ("rus_khakass", "khakas", 0.22),
+        ("rus_gorno_altay", "altai", 0.25),
+        ("rus_chukchi_autonomous_okrug", "chukchi", 0.20),
+        ("rus_kamchatka", "koryak", 0.06),
+        ("rus_yamal_nenets", "nenets", 0.07),
+        ("rus_khanty_mansiy", "khanty", 0.03),
+        ("rus_novosibirsk", "russian", 0.66),
+        ("rus_krasnoyarsk", "russian", 0.61),
+        ("rus_sverdlovsk", "russian", 0.58),
+        ("rus_karelia", "karelian", 0.05),
+        ("rus_arkhangel_sk", "pomor", 0.04),
+        ("rus_orenburg", "kazakh", 0.08),
+        ("rus_sakhalin", "korean", 0.03),
+        ("rus_tyumen", "siberian_tatar", 0.05),
+        ("rus_chita", "buryat", 0.10),
+        ("chn_xinjiang", "uyghur", 0.30),
+        ("chn_xinjiang", "kazakh", 0.08),
+        ("chn_xinjiang", "han", 0.20),
+        ("chn_xizang", "tibetan", 0.55),
+        ("chn_qinghai", "amdowa", 0.09),
+        ("chn_qinghai", "khampa", 0.07),
+        ("chn_qinghai", "hui", 0.07),
+        ("chn_gansu", "hui", 0.06),
+        ("chn_gansu", "dongxiang", 0.01),
+        ("chn_ningxia", "hui", 0.21),
+        ("chn_inner_mongol", "mongol", 0.18),
+        ("chn_inner_mongol", "han", 0.48),
+        ("chn_heilongjiang", "han", 0.60),
+        ("chn_jilin", "korean", 0.06),
+        ("chn_liaoning", "manchu", 0.09),
+        ("mng_bayan_lgiy", "kazakh", 0.45),
+        ("mng_uvs", "oirat", 0.31),
+        ("mng_hovd", "oirat", 0.30),
+        ("mng_ulaanbaatar", "mongol", 0.66),
+        ("mng_hentiy", "mongol", 0.64),
+        ("kaz_north_kazakhstan", "russian", 0.35),
+        ("kaz_qostanay", "russian", 0.29),
+        ("kaz_south_kazakhstan", "uzbek", 0.12),
+        ("kaz_almaty", "uyghur", 0.07),
+        ("kaz_mangghystau", "kazakh", 0.57),
+        ("kaz_qyzylorda", "kazakh", 0.65),
+        ("kaz_pavlodar", "russian", 0.28),
+        ("uzb_karakalpakstan", "karakalpak", 0.25),
+        ("uzb_samarkand", "tajik", 0.24),
+        ("uzb_bukhoro", "tajik", 0.12),
+        ("tkm_tashauz", "uzbek", 0.10),
+        ("tkm_mary", "turkmen", 0.64),
+        ("kgz_osh", "uzbek", 0.26),
+        ("kgz_chuy", "russian", 0.14),
+        ("kgz_naryn", "kyrgyz", 0.57),
+        ("tjk_gorno_badakhshan", "pamiri", 0.47),
+        ("tjk_leninabad", "uzbek", 0.20),
+        ("tjk_khatlon", "tajik", 0.53),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Kazakhs are one people in four countries, the Uyghurs in three, the Mongols in two,
+    // the Kyrgyz in three, the Tajiks and Uzbeks on both sides of the Amu Darya.
+    for (state, culture) in [
+        ("kaz_south_kazakhstan", "kazakh"),
+        ("chn_xinjiang", "kazakh"),
+        ("mng_bayan_lgiy", "kazakh"),
+        ("rus_orenburg", "kazakh"),
+        ("chn_xinjiang", "uyghur"),
+        ("kaz_almaty", "uyghur"),
+        ("chn_inner_mongol", "mongol"),
+        ("mng_ulaanbaatar", "mongol"),
+        ("rus_buryat", "buryat"),
+        ("kgz_naryn", "kyrgyz"),
+        ("uzb_samarkand", "tajik"),
+        ("tjk_khatlon", "tajik"),
+        ("kaz_south_kazakhstan", "uzbek"),
+        ("tjk_leninabad", "uzbek"),
+    ] {
+        assert!(mean(state, culture) > 0.04, "{culture} in {state}");
+    }
+    assert!(mean("chn_xinjiang", "kyrgyz") > 0.005);
+    assert!(mean("tjk_gorno_badakhshan", "kyrgyz") > 0.03);
+    // Russians are the majority of the whole of Siberia and the north of Kazakhstan.
+    assert!(mean("rus_novosibirsk", "russian") > 0.8);
+    assert!(mean("kaz_north_kazakhstan", "russian") > 0.35);
+}
+
+#[test]
+fn the_cities_of_inner_asia_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Ürümqi", "han", 0.6),
+        ("Ürümqi", "uyghur", 0.08),
+        ("Kashgar", "uyghur", 0.8),
+        ("Lhasa", "tibetan", 0.65),
+        ("Lhasa", "han", 0.12),
+        ("Xining", "hui", 0.15),
+        ("Lanzhou", "han", 0.8),
+        ("Hohhot", "mongol", 0.06),
+        ("Harbin", "han", 0.9),
+        ("Changchun", "korean", 0.02),
+        ("Shenyeng", "manchu", 0.05),
+        ("Almaty", "kazakh", 0.5),
+        ("Almaty", "russian", 0.1),
+        ("Shymkent", "uzbek", 0.1),
+        ("Tashkent", "uzbek", 0.55),
+        ("Tashkent", "russian", 0.08),
+        ("Samarkand", "tajik", 0.25),
+        ("Bishkek", "russian", 0.12),
+        ("Osh", "uzbek", 0.3),
+        ("Dushanbe", "tajik", 0.75),
+        ("Ashgabat", "russian", 0.05),
+        ("Ulaanbaatar", "mongol", 0.9),
+        ("Kazan", "tatar", 0.4),
+        ("Ufa", "bashkir", 0.1),
+        ("Ufa", "tatar", 0.15),
+        ("Cheboksary", "chuvash", 0.5),
+        ("Yekaterinburg", "russian", 0.85),
+        ("Yakutsk", "sakha", 0.4),
+        ("Ulan-Ude", "buryat", 0.25),
+        ("Kyzyl", "tuvan", 0.65),
+        ("Vladivostok", "russian", 0.9),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn inner_asia_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Ulaanbaatar"), "mongolian");
+    assert_eq!(leader("Ürümqi"), "chinese");
+    assert_eq!(leader("Kashgar"), "uyghur");
+    assert_eq!(leader("Lhasa"), "tibetan");
+    assert_eq!(leader("Tashkent"), "uzbek");
+    assert_eq!(leader("Ashgabat"), "turkmen");
+    assert_eq!(leader("Kazan"), "russian");
+    assert_eq!(leader("Yekaterinburg"), "russian");
+    assert_eq!(leader("Kyzyl"), "tuvan");
+    assert!(speaks("Almaty", "russian") > 0.2);
+    assert!(speaks("Almaty", "kazakh") > 0.3);
+    assert!(speaks("Kazan", "tatar") > 0.2);
+    assert!(speaks("Yakutsk", "sakha") > 0.25);
+    assert!(speaks("Bishkek", "russian") > 0.2);
+    assert!(speaks("Harbin", "chinese") > 0.9);
 }

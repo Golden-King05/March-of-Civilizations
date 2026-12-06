@@ -684,3 +684,40 @@ Baharna) are written as peoples where they are as distinct as the groups beside 
 peoples of Israel are written as Ashkenazi, Mizrahi and Sephardi, with the smaller communities.
 Pakistan, Turkmenistan, Uzbekistan and Tajikistan, which border these lands, are not written yet, so
 the Pashtun, Baloch, Turkmen and Uzbek homelands stop at the edge of this map.
+
+=== CENTRAL ASIA, MONGOLIA, SIBERIA AND THE CHINESE NORTH AND WEST ===
+
+`placement_central_asia_2016.txt` writes 4,982 provinces: Kazakhstan, Uzbekistan, Turkmenistan,
+Kyrgyzstan, Tajikistan and Mongolia; in China, Xinjiang, Tibet, Qinghai, Gansu, Ningxia, Inner
+Mongolia and the northeast (Heilongjiang, Jilin and Liaoning); and in Russia the northern republics
+(Karelia, Murmansk, Arkhangelsk, the Nenets Okrug, Komi, Vologda), the Volga and the Urals (Kirov,
+Perm, Udmurtia, Bashkortostan, Tatarstan, Chuvashia, Mari El, Orenburg) and everything east of them
+to the Pacific, which is the Ural, Siberian and Far Eastern federal districts. These are the parts of
+Russia and China that were marked for this pass; the rest of European Russia and of China is
+Unwritten.
+
+It is written the way Africa and the Middle East are, as homelands that ignore borders: the Kazakhs
+are one people in Kazakhstan, Xinjiang, Mongolia's Bayan-Ölgii and Orenburg; the Uyghurs in
+Xinjiang and Almaty; the Mongols in Mongolia and Inner Mongolia; the Kyrgyz in Kyrgyzstan, the
+Pamir and Xinjiang; the Tibetans in five provinces as Ü-Tsang, Khampa and Amdowa. Russians are the
+great majority of Siberia and the north of Kazakhstan, Han Chinese of the northeast, and the
+indigenous peoples of Siberia, a few hundred or a few thousand each, are written as small homelands
+in the tundra and the taiga: Nenets, Dolgan, Nganasan, Enets, Ket, Selkup, Khanty, Mansi, Evenk,
+Even, Yukaghir, Chukchi, Yupik, Koryak, Itelmen, Nivkh, Nanai, Ulchi, Udege and the Altai peoples.
+
+NEW PEOPLES (18). Nganasan, Enets, Tofalar, Siberian Yupik, Negidal, Orok, Teleut, Tubalar, Kumandin,
+Siberian Tatars, Pomors, Meskhetian Turks, Dungans, Koryo-saram, Yagnobis, Oirats (the western
+Mongols), Khampas and Amdowa. 55 catalogue peoples were given real descriptions and 13 languages
+had their placeholder descriptions rewritten (Russian, Chinese and Korean had been given the text of
+their American communities); the largest peoples were recoloured.
+
+LANGUAGES. The Volga, Siberian and Kazakh peoples speak Russian at home in the proportions the
+language rules give them (Kazakhs in Kazakhstan two thirds Kazakh, Tatars about half, the Komi,
+Mari and Udmurt a third), the Mongols and Koreans of China Chinese beside their own.
+
+WHAT IS APPROXIMATE. The line between written and unwritten Russia and China was drawn from a
+screenshot of the world map, so Samara, Ulyanovsk, Mordovia, Kalmykia, the north Caucasus and the
+European centre of Russia, and Shaanxi, Shanxi, Hebei and the rest of the Han heartland, are still
+to come. The coordinates of the smallest peoples (the Enets, the Tofalars, the Negidals, the Orok)
+are placed to within the nearest province. Province populations in `population.csv` are stale in
+places. The Hui of the Chinese north and the Dungans of Kyrgyzstan are written as separate peoples.

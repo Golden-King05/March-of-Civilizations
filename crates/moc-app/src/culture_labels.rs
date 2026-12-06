@@ -802,7 +802,7 @@ mod tests {
         assert!(blocks.iter().all(|block| block.area >= MIN_BLOCK_AREA));
         assert!(blocks.iter().all(|block| block.culture != "other"));
         assert!(
-            (8..=150).contains(&blocks.len()),
+            (8..=300).contains(&blocks.len()),
             "{} labelled blocks is the wrong order of magnitude",
             blocks.len()
         );
