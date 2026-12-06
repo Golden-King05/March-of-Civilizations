@@ -717,6 +717,58 @@ rule dhivehi @ else : dhivehi 98 english 2
 rule ngalop @ else : dzongkha 90 english 10
 rule sharchop @ else : sharchop 65 dzongkha 20 english 15
 
+# ============================== THE BALKANS, ITALY, ROMANIA AND MOLDOVA ==============================
+# Italy's regional peoples speak Italian first and their own language in the home, most of all in the north-east and the south and islands; the
+# Alpine minorities speak their own; the peoples of the Balkans speak their own languages, with Roma and the smaller minorities bilingual in the
+# language of the country.
+rule piedmontese @ else : piedmontese 25 italian 75
+rule lombard @ else : lombard 25 italian 75
+rule ligurian @ else : ligurian 22 italian 78
+rule emilian @ else : emilian 28 italian 72
+rule venetian @ else : venetian 40 italian 60
+rule friulian @ else : friulian 42 italian 58
+rule sardinian @ else : sardinian 38 italian 62
+rule neapolitan @ else : neapolitan 45 italian 55
+rule apulian @ else : neapolitan 28 italian 72
+rule abruzzese @ else : neapolitan 28 italian 72
+rule lucanian @ else : neapolitan 28 italian 72
+rule sicilian @ else : sicilian 45 italian 55
+rule calabrian @ else : sicilian 35 italian 65
+rule tuscan @ else : italian 100
+rule roman @ else : italian 100
+rule central_italian @ else : italian 100
+rule trentino @ else : italian 100
+rule south_tyrolean @ else : german 85 italian 15
+rule ladin @ else : ladin 70 italian 30
+rule valdotain @ else : italian 70 french 30
+rule arbereshe @ else : arberesh 40 italian 60
+rule sammarinese @ else : italian 100
+rule maltese @ else : maltese 85 english 15
+rule romanian @ country ITA : romanian 70 italian 30
+rule albanian @ country ITA : albanian 60 italian 40
+rule han @ country ITA : chinese 70 italian 30
+rule gheg @ else : gheg 60 albanian 40
+rule tosk @ else : tosk 60 albanian 40
+rule arvanite @ else : arvanitika 25 greek 75
+rule aromanian @ country GRC : aromanian 25 greek 75
+rule turkish @ country GRC : turkish 80 greek 20
+rule turkish @ country BGR : turkish 80 bulgarian 20
+rule albanian @ country GRC : albanian 55 greek 45
+rule pomak @ else : pomak 60 bulgarian 40
+rule romani @ country BGR : romani 60 bulgarian 40
+rule romani @ country ROU : romani 60 romanian 40
+rule szekler @ else : hungarian 85 romanian 15
+rule hungarian @ country ROU : hungarian 85 romanian 15
+rule hungarian @ country SRB : hungarian 85 serbian 15
+rule csango @ else : csango 40 romanian 60
+rule transylvanian_saxon @ else : german 50 romanian 40 transylvanian_saxon 10
+rule lipovan @ else : russian 80 romanian 20
+rule moldovan @ country MDA : romanian 80 russian 20
+rule ukrainian @ country MDA : ukrainian 50 russian 50
+rule russian @ country MDA : russian 100
+rule gagauz @ country MDA : gagauz 70 russian 25 romanian 5
+rule bulgarian @ country MDA : bulgarian 60 russian 30 romanian 10
+
 # ============================== NORTHERN AND EASTERN EUROPE ==============================
 # The Nordic peoples speak their own language and English; the Sámi, Kven, Tornedalians, Setos and Võros speak a minority language beside the
 # national one; the Russians of the Baltic states keep Russian; Ukrainians and Belarusians speak Russian a great deal, more in the east and

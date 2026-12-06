@@ -2565,7 +2565,7 @@ fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
                 .collect::<Vec<_>>()
         })
         .collect();
-    for key in ["italian"] {
+    for key in ["austrian"] {
         if cultures.culture_by_key(key).is_some() {
             assert!(
                 !placed.contains(key),
@@ -7283,4 +7283,392 @@ fn northern_eastern_europe_speaks_what_it_should() {
     assert!(speaks("Minsk", "belarusian") > 0.2);
     assert!(speaks("Makhachkala", "avar") > 0.1);
     assert!(speaks("Vadsø", "sami") > 0.05);
+}
+
+// ---------------------------------------------------------------- The Balkans, Italy, Romania and Moldova
+
+const BALKANS_ITALY_ROMANIA: &[&str] = &[
+    "ITA", "MLT", "SVN", "HRV", "BIH", "SRB", "KOS", "MNE", "MKD", "ALB", "BGR", "GRC", "ROU",
+    "MDA",
+];
+const BALKANS_ITALY_ROMANIA_NEW_PEOPLES: &[&str] = &[
+    "piedmontese",
+    "lombard",
+    "ligurian",
+    "emilian",
+    "tuscan",
+    "central_italian",
+    "roman",
+    "abruzzese",
+    "neapolitan",
+    "apulian",
+    "lucanian",
+    "calabrian",
+    "sicilian",
+    "trentino",
+    "wallachian",
+    "moldavian_romanian",
+    "transylvanian",
+    "banatian",
+    "szekler",
+    "csango",
+    "transylvanian_saxon",
+    "lipovan",
+    "bosniak",
+    "dalmatian",
+    "istrian",
+    "slavonian",
+    "gheg",
+    "tosk",
+    "torbesh",
+    "arvanite",
+    "cretan",
+    "greek_macedonian",
+    "epirote",
+    "ionian_islander",
+    "aegean_islander",
+    "peloponnesian",
+];
+const BALKANS_ITALY_ROMANIA_PEOPLES: &[&str] = &[
+    "albanian",
+    "arbereshe",
+    "aromanian",
+    "ashkali",
+    "balkan_egyptian",
+    "bulgarian",
+    "bunjevac",
+    "croat",
+    "friulian",
+    "gagauz",
+    "gorani",
+    "greek",
+    "hungarian",
+    "italian",
+    "ladin",
+    "macedonian",
+    "maltese",
+    "moldovan",
+    "montenegrin",
+    "pomak",
+    "romanian",
+    "sammarinese",
+    "sardinian",
+    "serb",
+    "slovene",
+    "south_tyrolean",
+    "venetian",
+    "vlach",
+    "yugoslav",
+];
+
+#[test]
+fn balkans_italy_romania_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, BALKANS_ITALY_ROMANIA)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 733 provinces of Italy, Malta, Slovenia, Croatia, Bosnia, Serbia, Kosovo, Montenegro, North Macedonia, Albania, Bulgaria, Greece, Romania and Moldova.
+    assert!(provinces.len() > 700, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in BALKANS_ITALY_ROMANIA_NEW_PEOPLES
+            .iter()
+            .chain(BALKANS_ITALY_ROMANIA_PEOPLES)
+        {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in BALKANS_ITALY_ROMANIA_NEW_PEOPLES
+        .iter()
+        .chain(BALKANS_ITALY_ROMANIA_PEOPLES)
+    {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_balkans_italy_romania_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("ita_turin", "piedmontese", 0.36),
+        ("ita_milano", "lombard", 0.26),
+        ("ita_genova", "ligurian", 0.48),
+        ("ita_venezia", "venetian", 0.58),
+        ("ita_bologna", "emilian", 0.49),
+        ("ita_firenze", "tuscan", 0.47),
+        ("ita_roma", "roman", 0.35),
+        ("ita_napoli", "neapolitan", 0.59),
+        ("ita_bari", "apulian", 0.63),
+        ("ita_cosenza", "calabrian", 0.52),
+        ("ita_palermo", "sicilian", 0.62),
+        ("ita_cagliari", "sardinian", 0.64),
+        ("ita_bozen", "south_tyrolean", 0.20),
+        ("ita_trento", "trentino", 0.50),
+        ("ita_udine", "friulian", 0.58),
+        ("ita_aoste", "valdotain", 0.37),
+        ("ita_perugia", "central_italian", 0.55),
+        ("ita_potenza", "lucanian", 0.57),
+        ("ita_pescara", "abruzzese", 0.57),
+        ("svn_ljubljana", "slovene", 0.59),
+        ("hrv_istarska", "istrian", 0.44),
+        ("hrv_splitsko_dalmatinska", "dalmatian", 0.58),
+        ("hrv_osjecko_baranjska", "slavonian", 0.48),
+        ("hrv_grad_zagreb", "croat", 0.65),
+        ("bih_sarajevo_romanija", "bosniak", 0.39),
+        ("bih_banja_luka", "serb", 0.57),
+        ("bih_west_herzegovina", "croat", 0.61),
+        ("srb_grad_beograd", "serb", 0.64),
+        ("srb_severno_backi", "hungarian", 0.38),
+        ("srb_raski", "bosniak", 0.42),
+        ("kos_suva_reka", "albanian", 0.46),
+        ("kos_trpce", "serb", 0.38),
+        ("mne_cetinje", "montenegrin", 0.50),
+        ("mne_podgorica", "montenegrin", 0.42),
+        ("mkd_tetovo", "albanian", 0.41),
+        ("mkd_prilep", "macedonian", 0.44),
+        ("alb_shkoder", "gheg", 0.58),
+        ("alb_korce", "tosk", 0.61),
+        ("alb_gjirokaster", "greek", 0.17),
+        ("bgr_kardzhali", "turkish", 0.36),
+        ("bgr_smolyan", "pomak", 0.24),
+        ("bgr_plovdiv", "bulgarian", 0.60),
+        ("grc_attiki", "greek", 0.48),
+        ("grc_kriti", "cretan", 0.62),
+        ("grc_kentriki_makedonia", "greek_macedonian", 0.46),
+        ("grc_ipeiros", "epirote", 0.46),
+        ("grc_notio_aigaio", "aegean_islander", 0.62),
+        ("grc_ionioi_nisoi", "ionian_islander", 0.58),
+        ("grc_peloponnisos", "peloponnesian", 0.55),
+        ("grc_anatoliki_makedonia_kai_thraki", "turkish", 0.13),
+        ("rou_dolj", "wallachian", 0.62),
+        ("rou_iasi", "moldavian_romanian", 0.62),
+        ("rou_cluj", "transylvanian", 0.48),
+        ("rou_timis", "banatian", 0.50),
+        ("rou_harghita", "szekler", 0.50),
+        ("rou_covasna", "szekler", 0.47),
+        ("rou_satu_mare", "hungarian", 0.21),
+        ("rou_bihor", "hungarian", 0.17),
+        ("rou_tulcea", "lipovan", 0.04),
+        ("rou_constanta", "turkish", 0.02),
+        ("rou_bacau", "csango", 0.02),
+        ("mda_comrat", "gagauz", 0.53),
+        ("mda_taraclia", "bulgarian", 0.33),
+        ("mda_bender", "russian", 0.24),
+        ("mda_edinet", "moldovan", 0.54),
+        ("mlt_pembroke", "maltese", 0.66),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Albanians live in five countries, the Serbs and Croats in Bosnia, Croatia and Serbia, the Hungarians in Transylvania and the Banat, the
+    // Romanians in Romania and Moldova, the Aromanians in four countries, the Slovenes in Trieste and the Italians in Istria and Slovenia.
+    for (state, culture) in [
+        ("kos_trpce", "albanian"),
+        ("srb_pcinjski", "albanian"),
+        ("mkd_tetovo", "albanian"),
+        ("mne_podgorica", "albanian"),
+        ("alb_korce", "albanian"),
+        ("bih_trebinje", "serb"),
+        ("hrv_zadarska", "serb"),
+        ("srb_grad_beograd", "serb"),
+        ("mne_podgorica", "serb"),
+        ("kos_kosovska_mitrovica", "serb"),
+        ("bih_west_herzegovina", "croat"),
+        ("srb_severno_backi", "croat"),
+        ("svn_ljubljana", "croat"),
+        ("hrv_zadarska", "croat"),
+        ("svn_ljubljana", "bosniak"),
+        ("hrv_primorsko_goranska", "bosniak"),
+        ("srb_raski", "bosniak"),
+        ("kos_suva_reka", "bosniak"),
+        ("mne_bijelo_polje", "bosniak"),
+        ("rou_satu_mare", "hungarian"),
+        ("rou_harghita", "hungarian"),
+        ("srb_severno_backi", "hungarian"),
+        ("rou_timis", "serb"),
+        ("alb_gjirokaster", "greek"),
+        ("grc_ipeiros", "albanian"),
+        ("grc_attiki", "albanian"),
+        ("alb_korce", "aromanian"),
+        ("grc_thessalia", "aromanian"),
+        ("srb_borski", "vlach"),
+        ("ita_trieste", "slovene"),
+        ("hrv_istarska", "italian"),
+        ("ita_trieste", "serb"),
+        ("ita_trieste", "croat"),
+        ("ita_roma", "romanian"),
+        ("grc_attiki", "arvanite"),
+        ("grc_peloponnisos", "arvanite"),
+        ("bgr_smolyan", "pomak"),
+        ("grc_anatoliki_makedonia_kai_thraki", "pomak"),
+        ("bgr_kardzhali", "turkish"),
+        ("grc_anatoliki_makedonia_kai_thraki", "turkish"),
+        ("mkd_tetovo", "turkish"),
+        ("rou_constanta", "turkish"),
+        ("mda_comrat", "gagauz"),
+        ("mda_straseni", "gagauz"),
+        ("mda_taraclia", "bulgarian"),
+        ("rou_timis", "bulgarian"),
+        ("mda_edinet", "ukrainian"),
+        ("mda_bender", "ukrainian"),
+        ("mda_straseni", "russian"),
+        ("alb_korce", "macedonian"),
+        ("rou_tulcea", "lipovan"),
+        ("rou_tulcea", "ukrainian"),
+        ("rou_maramures", "ukrainian"),
+        ("rou_suceava", "ukrainian"),
+        ("bgr_plovdiv", "armenian"),
+        ("bgr_plovdiv", "romani"),
+        ("rou_dolj", "romani"),
+        ("mkd_prilep", "romani"),
+        ("srb_grad_beograd", "romani"),
+        ("kos_klina", "balkan_egyptian"),
+        ("kos_obilic", "ashkali"),
+        ("bih_sarajevo", "yugoslav"),
+        ("hrv_grad_zagreb", "yugoslav"),
+        ("mne_podgorica", "yugoslav"),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+        }
+    }
+    // Italy is its regions: the Lombards are not the Sicilians, the Transylvanians not the Wallachians.
+    assert!(mean("ita_milano", "lombard") > mean("ita_palermo", "lombard"));
+    assert!(mean("ita_palermo", "sicilian") > mean("ita_milano", "sicilian"));
+    assert!(mean("rou_cluj", "transylvanian") > mean("rou_dolj", "transylvanian"));
+}
+
+#[test]
+fn the_cities_of_balkans_italy_romania_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Rome", "roman", 0.35),
+        ("Rome", "italian", 0.20),
+        ("Milan", "lombard", 0.26),
+        ("Milan", "italian", 0.21),
+        ("Naples (Napoli)", "neapolitan", 0.60),
+        ("Turin", "piedmontese", 0.36),
+        ("Genoa", "ligurian", 0.48),
+        ("Florence (Firenze)", "tuscan", 0.47),
+        ("Venice", "venetian", 0.59),
+        ("Bologna", "emilian", 0.45),
+        ("Palermo", "sicilian", 0.65),
+        ("Bari", "apulian", 0.63),
+        ("Trieste", "italian", 0.49),
+        ("Trieste", "slovene", 0.05),
+        ("Bolzano", "south_tyrolean", 0.20),
+        ("Bolzano", "italian", 0.45),
+        ("Cagliari", "sardinian", 0.64),
+        ("San Marino", "sammarinese", 0.53),
+        ("Aosta", "valdotain", 0.37),
+        ("Athens", "greek", 0.50),
+        ("Thessaloniki", "greek_macedonian", 0.49),
+        ("Iraklio", "cretan", 0.66),
+        ("Bucharest", "romanian", 0.42),
+        ("Bucharest", "wallachian", 0.19),
+        ("Cluj-Napoca", "transylvanian", 0.48),
+        ("Cluj-Napoca", "hungarian", 0.12),
+        ("Timișoara", "banatian", 0.50),
+        ("Iași", "moldavian_romanian", 0.64),
+        ("Tirgu Mures", "hungarian", 0.19),
+        ("Sfintu-Gheorghe", "szekler", 0.47),
+        ("Constanța", "wallachian", 0.53),
+        ("Sofia", "bulgarian", 0.66),
+        ("Belgrade", "serb", 0.67),
+        ("Novi Sad", "hungarian", 0.03),
+        ("Sarajevo", "bosniak", 0.54),
+        ("Mostar", "croat", 0.35),
+        ("Mostar", "bosniak", 0.31),
+        ("Banja Luka", "serb", 0.61),
+        ("Zagreb", "croat", 0.65),
+        ("Split", "dalmatian", 0.59),
+        ("Rijeka", "croat", 0.59),
+        ("Pula", "istrian", 0.44),
+        ("Podgorica", "montenegrin", 0.42),
+        ("Skopje", "macedonian", 0.48),
+        ("Skopje", "albanian", 0.15),
+        ("Tetovo", "albanian", 0.41),
+        ("Tirana", "gheg", 0.49),
+        ("Pristina", "albanian", 0.63),
+        ("Prizren", "bosniak", 0.08),
+        ("Chișinău", "moldovan", 0.48),
+        ("Chișinău", "russian", 0.10),
+        ("Bălți", "russian", 0.20),
+        ("Tiraspol", "russian", 0.24),
+        ("Valletta", "maltese", 0.66),
+        ("Ljubljana", "slovene", 0.59),
+        ("Maribor", "slovene", 0.60),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn balkans_italy_romania_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Rome"), "italian");
+    assert_eq!(leader("Milan"), "italian");
+    assert_eq!(leader("Athens"), "greek");
+    assert_eq!(leader("Bucharest"), "romanian");
+    assert_eq!(leader("Chișinău"), "romanian");
+    assert_eq!(leader("Tiraspol"), "russian");
+    assert_eq!(leader("Belgrade"), "serbian");
+    assert_eq!(leader("Zagreb"), "croatian");
+    assert_eq!(leader("Sarajevo"), "bosnian");
+    assert_eq!(leader("Sofia"), "bulgarian");
+    assert_eq!(leader("Skopje"), "macedonian");
+    assert_eq!(leader("Pristina"), "albanian");
+    assert_eq!(leader("Valletta"), "maltese");
+    assert_eq!(leader("Ljubljana"), "slovene");
+    assert!(speaks("Naples (Napoli)", "neapolitan") > 0.3);
+    assert!(speaks("Venice", "venetian") > 0.25);
+    assert!(speaks("Cagliari", "sardinian") > 0.25);
+    assert!(speaks("Bolzano", "german") > 0.2);
+    assert!(speaks("Cluj-Napoca", "hungarian") > 0.1);
+    assert!(speaks("Sfintu-Gheorghe", "hungarian") > 0.5);
+    assert!(speaks("Tetovo", "albanian") > 0.15);
+    assert!(speaks("Chișinău", "russian") > 0.1);
+    assert!(speaks("Tirana", "gheg") > 0.3);
 }

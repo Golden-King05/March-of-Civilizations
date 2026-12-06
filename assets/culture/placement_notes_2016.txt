@@ -942,3 +942,42 @@ Belarus's cities are single large provinces, so each carries a mix. The war in U
 reflected: the table is of 2016. Svalbard's 70 provinces are almost empty; Longyearbyen and Barentsburg
 hold its Norwegians, Russians, Ukrainians and Thais. Moldova, Poland and the rest of Europe are not part
 of this pass.
+
+=== THE BALKANS, ITALY, ROMANIA AND MOLDOVA ===
+
+`placement_balkans_italy_romania_2016.txt` writes 733 provinces: Italy (with San Marino) and Malta;
+Slovenia, Croatia, Bosnia and Herzegovina, Serbia, Kosovo, Montenegro, North Macedonia and Albania; Bulgaria
+and Greece; Romania; and Moldova with Transnistria and Gagauzia. Cyprus was written with the Middle East.
+
+The borders were drawn across peoples here more than anywhere in Europe, and the map is written as
+homelands that cross them: the Albanians of five countries, the Serbs and Croats of Bosnia, Croatia and
+Serbia, the Hungarians and Szeklers of Transylvania and the Banat, the Romanians of Romania and Moldova,
+the Aromanians over four states, the Slovenes of Trieste and the Italians of Istria, the Pomaks and Turks
+of Bulgaria and Greek Thrace, the Roma everywhere. Italy is written as its regional peoples (Piedmontese,
+Lombards, Venetians, Ligurians, Emilians, Tuscans, Romans, Neapolitans, Apulians, Calabrians, Sicilians,
+Sardinians, the Alpine minorities), Romania as Wallachia, Moldavia, Transylvania and the Banat, Greece as
+its Cretans, Macedonians, Epirotes, Ionian and Aegean Islanders and Peloponnesians, and Croatia as its
+Dalmatians, Istrians and Slavonians. The Albanians are written as Gheg and Tosk in Albania and as one
+people in Kosovo and Macedonia.
+
+NEW PEOPLES (36). The 14 regional peoples of Italy; the Wallachians, Moldavian and Transylvanian Romanians,
+Banat Romanians, Szeklers, Csángós, Transylvanian Saxons and Lipovans; the Bosniaks, Dalmatians, Istrians
+and Slavonians; the Gheg and Tosk; the Torbeshi; and the Arvanites, Cretans, Greek Macedonians, Epirotes,
+Ionian and Aegean Islanders and Peloponnesians. 29 catalogue peoples were given real descriptions, 11
+languages were added (Piedmontese, Lombard, Ligurian, Emilian-Romagnol, Neapolitan, Sicilian, Gheg, Tosk,
+Arvanitika, Csángó and Transylvanian Saxon). The descriptions of the Romanians, Moldovans, Bulgarians,
+Greeks and Hungarians, written earlier from their Ukrainian minorities, were replaced by descriptions of
+the peoples as a whole.
+
+LANGUAGES. Italy's regional peoples speak Italian first and their own language at home, more in the
+north-east and the south; the Alpine minorities speak their own; the Balkan peoples speak theirs, with the
+Roma and smaller minorities bilingual; Moldova's Russians, Ukrainians, Gagauz and Bulgarians keep Russian
+alongside.
+
+WHAT IS APPROXIMATE. Italy's regions are regional identities and languages, written at the provincial
+level, so their borders are sharper than the real ones; Italy's big cities are single provinces with
+the national mix, and the Italian immigrants' own regional peoples are small shares. The Roma are
+written as a share, not as a homeland, and are undercounted as in every census. Kosovo's and Bosnia's
+ethnic proportions are written from the 2010 estimates and the 2013 census where one exists. Population
+figures in `population.csv` are stale in places. Poland, Czechia, Slovakia, Hungary, Austria and the rest of
+Europe are not part of this pass.

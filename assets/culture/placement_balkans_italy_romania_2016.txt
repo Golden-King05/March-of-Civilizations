@@ -1,0 +1,441 @@
+# 2016 PEOPLES OF THE BALKANS, ITALY, ROMANIA AND MOLDOVA, in the format of placement_south_asia_2016.txt: a people is a homeland, a zone that does
+# not stop at a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: Italy (with San Marino and Malta), Slovenia, Croatia, Bosnia and Herzegovina, Serbia, Kosovo, Montenegro, North Macedonia, Albania,
+# Bulgaria, Greece, Romania and Moldova (with Transnistria and Gagauzia). The borders were drawn across peoples here more than anywhere in Europe:
+# the Albanians of Albania, Kosovo, Macedonia and Montenegro; the Serbs and Croats of Bosnia, Croatia and Serbia; the Hungarians of Transylvania and
+# the Banat; the Romanians of Moldova and Romania; the Aromanians over four countries; the Slovenes of Trieste and the Italians of Istria. Italy,
+# Romania, Greece and Croatia are written by region. Italy's regions are peoples with their own languages (Piedmontese, Lombard, Venetian,
+# Neapolitan, Sicilian, Sardinian); Romania's historical provinces are Wallachia, Moldavia, Transylvania and the Banat.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== ITALY ===============================
+default ITA: italian 55 lombard 10 venetian 8 neapolitan 8 sicilian 8 romanian 1.5 albanian 1 moroccan_arab 1
+default ita_verbano_cusio_ossola: piedmontese 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_cuneo: piedmontese 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_turin: piedmontese 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_asti: piedmontese 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_vercelli: piedmontese 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_novara: piedmontese 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_alessandria: piedmontese 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_biella: piedmontese 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_varese: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_como: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_sondrio: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_bergamo: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_brescia: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_cremona: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_mantova: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_milano: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_lecco: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_lodi: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_pavia: lombard 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_imperia: ligurian 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_genova: ligurian 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_savona: ligurian 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_la_spezia: ligurian 84 italian 10 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_belluno: venetian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_venezia: venetian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_padova: venetian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_rovigo: venetian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_treviso: venetian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_verona: venetian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_vicenza: venetian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_udine: friulian 84 italian 8 slovene 1 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_pordenone: friulian 84 italian 8 slovene 1 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_piacenza: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_parma: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_reggio_emilia: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_modena: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_bologna: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_ferrara: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_ravenna: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_forli_cesena: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_rimini: emilian 84 italian 9 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_massa_carrara: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_lucca: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_pistoia: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_firenze: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_livorno: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_pisa: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_arezzo: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_siena: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_grosseto: tuscan 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 han 1
+default ita_perugia: central_italian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_terni: central_italian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_pesaro_e_urbino: central_italian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_ancona: central_italian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_macerata: central_italian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_fermo: central_italian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_ascoli_piceno: central_italian 84 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_roma: roman 84 italian 12 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_viterbo: roman 84 italian 12 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_rieti: roman 84 italian 12 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_latina: roman 84 italian 12 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_frosinone: roman 84 italian 12 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_teramo: abruzzese 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_pescara: abruzzese 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_chieti: abruzzese 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_l_aquila: abruzzese 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_campobasso: abruzzese 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_isernia: abruzzese 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_napoli: neapolitan 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_caserta: neapolitan 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_benevento: neapolitan 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_avellino: neapolitan 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_salerno: neapolitan 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_foggia: apulian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_barletta_andria_trani: apulian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_bari: apulian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_brindisi: apulian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_lecce: apulian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_taranto: apulian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_potenza: lucanian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_matera: lucanian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_cosenza: calabrian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_crotene: calabrian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_catanzaro: calabrian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_reggio_calabria: calabrian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_vibo_valentia: calabrian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_trapani: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_messina: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_palermo: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_agrigento: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_caltanissetta: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_ragusa: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_siracusa: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_catania: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_enna: sicilian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_carbonia_iglesias: sardinian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_sassari: sardinian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_nuoro: sardinian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_olbia_tempio: sardinian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_oristrano: sardinian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_medio_campidano: sardinian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_cagliari: sardinian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_ogliastra: sardinian 84 italian 8 romanian 1.2 albanian .8 moroccan_arab .6 han .4 ukrainian .8 tagalog .2 bengali .2 romani .3 sikh_punjabi .2
+default ita_aoste: valdotain 54 italian 36 piedmontese 3 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_trento: trentino 78 italian 8 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 ladin 1
+default ita_bozen: south_tyrolean 62 italian 26 ladin 4 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3
+default ita_trieste: italian 62 friulian 8 slovene 7 romanian 2.2 albanian 1.3 moroccan_arab 1 han .7 ukrainian .7 tagalog .4 bengali .3 romani .2 sikh_punjabi .3 egyptian .3 serb 2 croat 2
+place ita_roma/Rome: roman 44 italian 26 neapolitan 3 sicilian 3 abruzzese 3 romanian 4 tagalog 1 bengali 1 han .6 albanian .6 ukrainian .5 moroccan_arab .4 egyptian .3 romani .4 ashkenazi_jewish .2
+place ita_milano/Milan: lombard 36 italian 30 sicilian 3 neapolitan 3 apulian 3 calabrian 2 venetian 2 piedmontese 2 han 3 egyptian 2 tagalog 3 romanian 2.5 moroccan_arab 1.5 albanian 1 ukrainian .8 bengali .6 sikh_punjabi .4 romani .2
+place ita_napoli/Naples: neapolitan 84 italian 8 sicilian 1 calabrian 1 ukrainian 1 han .8 bengali .5 romanian .6 moroccan_arab .4
+place ita_turin/Turin: piedmontese 50 italian 30 sicilian 3 apulian 3 calabrian 2 romanian 4 moroccan_arab 2 albanian 1 han .8
+place ita_genova/Genoa: ligurian 66 italian 20 sicilian 2 romanian 2 albanian 1.2 moroccan_arab 1 han .6 ukrainian .8
+place ita_firenze/Florence: tuscan 66 italian 20 romanian 3 han 3 albanian 1.5 moroccan_arab 1 tagalog 1 sicilian 1 ukrainian .5
+place ita_venezia/Venice: venetian 82 italian 8 han 1.5 romanian 2 bengali 1 albanian .8 moroccan_arab .6
+place ita_bologna/Bologna: emilian 62 italian 22 romanian 2 moroccan_arab 2 han 1.5 albanian 1 ukrainian 1 bengali 1 apulian 1 sicilian 1 tagalog .6
+place ita_palermo/Palermo: sicilian 92 italian 4 bengali 1 tagalog .6 han .3
+place ita_catania/Catania: sicilian 92 italian 4 romanian 1 tagalog .6
+place ita_bari/Bari: apulian 88 italian 6 albanian 1.2 romanian .8 moroccan_arab .4
+place ita_verona/Verona: venetian 80 italian 8 romanian 3 moroccan_arab 1.5 albanian .8
+place ita_trieste/Trieste: italian 64 friulian 8 slovene 7 serb 3 croat 3 romanian 1.5 albanian .8 venetian 4
+place ita_bozen/Bolzano: south_tyrolean 28 italian 62 ladin 2 albanian 1.2 romanian .6 han .5
+place ita_cagliari/Cagliari: sardinian 88 italian 6 romanian .8 han .5
+place ita_rimini/San Marino: sammarinese 78 italian 14 emilian 5 romanian .8 ukrainian .8
+place ita_aoste/Aosta: valdotain 52 italian 36 piedmontese 4 romanian 2 moroccan_arab 1
+zone!: arbereshe 16.2 39.5 0.4 0.08 The Arbëreshë of Calabria
+zone!: arbereshe 15.9 40.0 0.3 0.04 The Arbëreshë of Basilicata
+zone!: arbereshe 13.3 37.9 0.2 0.04 The Arbëreshë of Sicily
+zone!: arbereshe 15.4 41.6 0.2 0.01 The Arbëreshë of Apulia
+zone!: slovene 13.75 45.65 0.2 0.05 The Slovenes of Trieste
+zone!: ladin 11.8 46.55 0.25 0.05 The Ladin valleys
+# =============================== MALTA ===============================
+default MLT: maltese 90 english 3 italian 2
+# =============================== SLOVENIA ===============================
+default SVN: slovene 90 croat 2 serb 1.8 bosniak 1.6 albanian .4 hungarian .3 italian .2 yugoslav .3 romani .3 macedonian .5
+place svn_ljubljana/Ljubljana: slovene 78 croat 4 serb 4 bosniak 4 macedonian 1.2 albanian 1 yugoslav .5 romani .3 hungarian .2
+place svn_maribor/Maribor: slovene 80 croat 3.5 serb 4 bosniak 3.5 macedonian 1 albanian .6
+zone!: italian 13.65 45.55 0.2 0.1 The Italians of the Slovenian coast
+zone!: hungarian 16.4 46.55 0.2 0.1 The Hungarians of Prekmurje
+zone!: romani 16.0 46.6 0.3 0.03 The Roma of Prekmurje
+# =============================== CROATIA ===============================
+default HRV: croat 84 serb 4 bosniak 1 italian .4 romani .5 hungarian .3 yugoslav .4
+default hrv_istarska: istrian 62 croat 18 italian 6 serb 3 bosniak 2
+default hrv_primorsko_goranska: croat 78 serb 5 bosniak 1.5 italian 1.2
+default hrv_splitsko_dalmatinska: dalmatian 76 croat 12 serb 2 bosniak 1
+default hrv_dubrovacko_neretvanska: dalmatian 76 croat 12 serb 2 bosniak 1.5
+default hrv_zadarska: dalmatian 68 croat 10 serb 9
+default hrv_ibensko_kninska: dalmatian 58 croat 12 serb 18
+default hrv_licko_senjska: croat 66 serb 18
+default hrv_sisacko_moslavacka: croat 62 serb 14 romani 1.5
+default hrv_karlovacka: croat 72 serb 12
+default hrv_osjecko_baranjska: slavonian 62 croat 14 serb 8 hungarian 1.5 romani 1.2
+default hrv_brodsko_posavska: slavonian 78 croat 14 serb 2
+default hrv_brodsko_posavska_2: slavonian 78 croat 14 serb 2
+default hrv_vukovarsko_srijemska: slavonian 52 croat 12 serb 24 rusyn_and_lemko .4
+default hrv_viroviticko_podravska: slavonian 64 croat 18 serb 8 romani 1.5
+default hrv_bjelovarsko_bilogorska: croat 72 serb 9 romani 1.5 czech 1
+default hrv_varazdinska: croat 92 romani 1
+default hrv_koprivnicko_krizevacka: croat 90 romani 1
+default hrv_medimurska: croat 88 romani 4 hungarian .3
+default hrv_krapinsko_zagorska: croat 96
+default hrv_zagrebacka: croat 92 serb 1.5
+default hrv_grad_zagreb: croat 88 serb 2 bosniak 1.5 albanian .5 romani .4 yugoslav .5
+place hrv_grad_zagreb/Zagreb: croat 86 serb 2.2 bosniak 1.8 albanian .8 romani .4 slovene .5 yugoslav .5 macedonian .4
+place hrv_splitsko_dalmatinska/Split: dalmatian 78 croat 10 serb 2 bosniak 1.2 albanian .5
+place hrv_primorsko_goranska/Rijeka: croat 76 serb 5 bosniak 3 italian 1.2 albanian .5 istrian 3
+place hrv_osjecko_baranjska/Osijek: slavonian 60 croat 16 serb 8 hungarian 1.5 romani 1
+place hrv_istarska/Pula: istrian 56 croat 18 italian 6 serb 4 bosniak 3
+zone!: dalmatian 16.3 43.6 0.7 0.6 Dalmatia
+zone!: istrian 13.9 45.2 0.4 0.55 Istria
+zone!: slavonian 18.3 45.4 0.6 0.55 Slavonia
+zone!: serb 16.1 44.2 0.6 0.14 The Serbs of Krajina
+zone!: serb 19.0 45.2 0.3 0.12 The Serbs of Eastern Slavonia
+zone!: italian 13.7 45.1 0.3 0.06 The Italians of Istria
+zone!: hungarian 18.7 45.65 0.3 0.04 The Hungarians of Baranja
+# =============================== BOSNIA AND HERZEGOVINA ===============================
+default BIH: bosniak 46 serb 29 croat 16 yugoslav .5 romani .3
+default bih_sarajevo: bosniak 80 croat 6 serb 6 yugoslav .5
+default bih_sarajevo_romanija: serb 62 bosniak 32 croat 2 yugoslav .5
+default bih_tuzla: bosniak 78 croat 9 serb 6 yugoslav .5
+default bih_zenica_doboj: bosniak 80 croat 14 serb 2 yugoslav .5
+default bih_una_sana: bosniak 90 serb 4 croat 3 yugoslav .5
+default bih_west_bosnia: croat 38 bosniak 50 serb 8 yugoslav .5
+default bih_central_bosnia: bosniak 45 croat 46 serb 2 yugoslav .5
+default bih_herzegovina_neretva: croat 50 bosniak 44 serb 4 yugoslav .5
+default bih_west_herzegovina: croat 97 yugoslav .5
+default bih_banja_luka: serb 84 bosniak 6 croat 5 yugoslav .5
+default bih_doboj: serb 78 bosniak 10 croat 6 yugoslav .5
+default bih_bijeljina: serb 66 bosniak 28 yugoslav .5
+default bih_vlasenica: serb 50 bosniak 46 yugoslav .5
+default bih_foca: serb 68 bosniak 28 yugoslav .5
+default bih_trebinje: serb 88 bosniak 5 croat 4 yugoslav .5
+place bih_sarajevo_romanija/Sarajevo: bosniak 72 serb 12 croat 7 yugoslav .8 romani .3 albanian .3
+place bih_herzegovina_neretva/Mostar: croat 50 bosniak 44 serb 4 romani .2
+place bih_banja_luka/Banja Luka: serb 84 bosniak 6 croat 5 ukrainian .4 yugoslav .5
+# =============================== SERBIA ===============================
+default SRB: serb 82 hungarian 2.5 bosniak 1.8 romani 2 vlach .5 slovak .6 croat .8 yugoslav .4 albanian .8
+place srb_grad_beograd/Belgrade: serb 88 romani 1.2 yugoslav .5 croat .6 hungarian .4 bosniak .5 macedonian .4 albanian .4 vlach .4
+place srb_juzno_backi/Novi Sad: serb 78 hungarian 4 slovak 2 croat 2 romani 1.5 rusyn_and_lemko 1 yugoslav 1 montenegrin 1.2
+place srb_nisavski/Niš: serb 90 romani 3.4 bulgarian .5 macedonian .3
+place srb_umadijski/Kragujevac: serb 93 romani 2
+default srb_severno_backi: serb 40 hungarian 38 bunjevac 6 croat 5 yugoslav 1.5 romani 1.5
+default srb_zapadno_backi: serb 55 hungarian 13 croat 8 bunjevac 4 montenegrin 4 romani 1
+default srb_severno_banatski: serb 56 hungarian 26 romani 3 romanian 1
+default srb_srednje_banatski: serb 70 hungarian 8 romani 4 slovak 1.2 romanian 2.5
+default srb_juzno_banatski: serb 72 romanian 6 hungarian 3 romani 3 slovak 2 macedonian 1.5
+default srb_sremski: serb 74 croat 6 slovak 2 rusyn_and_lemko 1.5 hungarian 1.4 romani 1
+default srb_pcinjski: serb 55 albanian 28 romani 5 bulgarian .4
+default srb_raski: serb 40 bosniak 52
+default srb_borski: serb 76 vlach 10 romani 3
+default srb_zajecarski: serb 82 vlach 5 romani 3
+default srb_branicevski: serb 78 vlach 10 romani 3
+default srb_pirotski: serb 85 bulgarian 2.5 romani 3
+default srb_jablanicki: serb 88 romani 5 albanian .5
+default srb_zlatiborski: serb 80 bosniak 13
+default srb_toplicki: serb 90 romani 3
+zone!: hungarian 19.8 45.95 0.5 0.55 North Backa and Banat
+zone!: slovak 19.6 45.35 0.3 0.07 The Slovaks of Backa
+zone!: bunjevac 19.7 46.0 0.4 0.16 The Bunjevci
+zone!: romanian 21.2 45.2 0.4 0.08 The Romanians of the Banat
+zone!: rusyn_and_lemko 19.4 45.6 0.2 0.04 The Rusyns of Backa
+zone!: bosniak 20.5 43.15 0.4 0.6 The Sandžak
+zone!: albanian 21.7 42.4 0.3 0.45 Preševo and Bujanovac
+zone!: bulgarian 22.75 43.0 0.2 0.4 Dimitrovgrad
+zone!: vlach 21.8 44.1 0.6 0.2 The Timok Vlachs
+# =============================== KOSOVO ===============================
+default KOS: albanian 90 serb 3.5 bosniak 1.6 turkish 1 ashkali 1 balkan_egyptian .8 gorani .6 romani .5
+default kos_kosovska_mitrovica: albanian 48 serb 44 bosniak 3 romani 1.5
+default kos_srbica: albanian 92 serb 2 ashkali 2
+default kos_trpce: serb 70 albanian 28 romani 1
+default kos_novo_brdo: serb 52 albanian 44 romani 1
+default kos_suva_reka: albanian 70 bosniak 8 turkish 5 gorani 6 ashkali 2
+default kos_klina: albanian 90 serb 2 balkan_egyptian 3 ashkali 1.5 bosniak 1.2
+default kos_obilic: albanian 88 serb 3 ashkali 3 romani 1.5 bosniak 1 turkish .6
+place kos_obilic/Pristina: albanian 90 serb 2 ashkali 2 turkish 1.2 bosniak 1 romani 1 gorani .5 balkan_egyptian .8
+place kos_suva_reka/Prizren: albanian 62 bosniak 12 turkish 8 gorani 7 ashkali 2 romani 1 serb 1
+place kos_klina/Pec: albanian 88 serb 2 balkan_egyptian 4 ashkali 2 bosniak 1.5 montenegrin 1
+zone!: gorani 20.65 42.0 0.2 0.4 Gora
+zone!: serb 20.8 42.9 0.3 0.14 The Serbs of northern Kosovo
+zone!: turkish 20.7 42.2 0.3 0.04 The Turks of Prizren
+zone!: serb 21.2 42.4 0.3 0.04 The Serbian enclaves
+# =============================== MONTENEGRO ===============================
+default MNE: montenegrin 45 serb 29 bosniak 9 albanian 5 croat 1 romani 1
+default mne_berane: serb 45 montenegrin 25 bosniak 22
+default mne_pljevlja: serb 49 montenegrin 24 bosniak 18
+default mne_bijelo_polje: bosniak 38 serb 28 montenegrin 22
+default mne_pluzine: montenegrin 60 serb 36
+default mne_niksic: montenegrin 60 serb 30
+default mne_podgorica: montenegrin 56 serb 28 albanian 3.6 romani 1.5 bosniak 3
+default mne_tivat: montenegrin 40 serb 30 croat 12 albanian 3
+default mne_cetinje: montenegrin 82 serb 10 albanian 1
+default mne_kolasin: montenegrin 50 serb 40 bosniak 4
+place mne_podgorica/Podgorica: montenegrin 58 serb 28 albanian 4 romani 1.5 bosniak 3 yugoslav .5
+zone!: albanian 19.2 41.95 0.25 0.55 Ulcinj
+zone!: albanian 19.85 42.55 0.2 0.45 Plav and Gusinje
+zone!: croat 18.75 42.45 0.2 0.08 The Croats of Boka
+# =============================== NORTH MACEDONIA ===============================
+default MKD: macedonian 62 albanian 24 turkish 3.5 romani 2.5 serb 1.7 aromanian .5 bosniak .8 torbesh .5
+place mkd_karpos/Skopje: macedonian 66 albanian 20 romani 4 serb 2 turkish 2 bosniak 1 aromanian .4
+zone!: albanian 20.9 41.8 0.5 0.65 Tetovo and Gostivar
+zone!: albanian 20.7 41.2 0.2 0.45 Struga
+zone!: albanian 20.55 41.5 0.2 0.55 Debar
+zone!: turkish 22.6 41.4 0.3 0.2 Vasilevo and Centar Župa
+zone!: torbesh 20.9 41.65 0.3 0.12 Mavrovo
+zone!: aromanian 21.2 41.4 0.2 0.1 Kruševo
+zone!: serb 21.7 42.2 0.3 0.1 The Serbs of Kumanovo
+zone!: romani 21.45 42.0 0.1 0.3 Šuto Orizari
+# =============================== ALBANIA ===============================
+default ALB: gheg 40 tosk 40 greek .9 aromanian .4 romani .3 balkan_egyptian .2 macedonian .2
+default alb_shkoder: gheg 92 montenegrin 1 romani .4
+default alb_lezhe: gheg 94
+default alb_kukes: gheg 97
+default alb_diber: gheg 92 macedonian .4 romani .4
+default alb_tirane: gheg 70 tosk 22 romani 1
+default alb_durres: gheg 58 tosk 38 romani .5
+default alb_elbasan: gheg 36 tosk 56 romani 2 aromanian .4
+default alb_fier: tosk 80 gheg 8 romani 2 aromanian 2 balkan_egyptian .8
+default alb_berat: tosk 90 romani 1.5 aromanian .8
+default alb_vlore: tosk 90 greek 1.5 romani .8 aromanian .6
+default alb_gjirokaster: tosk 76 greek 14 aromanian 1 romani 1
+default alb_korce: tosk 86 macedonian 2 aromanian 3 romani 1.5 greek .5
+place alb_tirane/Tirana: gheg 66 tosk 26 romani 1 greek .4 aromanian .2 balkan_egyptian .2
+zone!: greek 20.2 39.9 0.4 0.2 The Greek minority of Dropull
+zone!: greek 19.75 40.1 0.15 0.35 Himara
+zone!: aromanian 20.9 40.7 0.4 0.05 The Aromanians of Albania
+zone!: macedonian 20.9 40.9 0.15 0.15 Prespa
+zone!: gheg 19.7 41.9 0.5 0.8 The Gheg north
+zone!: tosk 20.0 40.4 0.8 0.8 The Tosk south
+# =============================== BULGARIA ===============================
+default BGR: bulgarian 83 turkish 6 romani 4 pomak 1 armenian .1 aromanian .1 russian .2
+place bgr_grad_sofiya/Sofia: bulgarian 90 romani 2.6 turkish 1 armenian .4 russian .6 macedonian .3 aromanian .1
+place bgr_plovdiv/Plovdiv: bulgarian 80 turkish 5 romani 5 armenian .6 pomak 1
+place bgr_varna/Varna: bulgarian 86 turkish 5 romani 2 armenian .4 russian .4 greek .2
+place bgr_burgas/Burgas: bulgarian 78 turkish 7 romani 6 armenian .3
+zone!: turkish 25.4 41.7 0.5 0.55 Kardzhali
+zone!: turkish 26.4 43.7 0.6 0.28 Razgrad, Shumen and Silistra
+zone!: turkish 27.5 43.0 0.5 0.15 Targovishte
+zone!: turkish 26.5 41.9 0.4 0.12 Haskovo and Svilengrad
+zone!: pomak 24.7 41.6 0.5 0.35 The Rhodope Pomaks
+zone!: pomak 23.7 41.6 0.3 0.2 The Pomaks of the Pirin
+zone!: romani 23.3 43.6 0.4 0.12 The Roma of the north-west
+zone!: romani 26.5 42.4 0.4 0.1 The Roma of Sliven and Yambol
+zone!: armenian 24.75 42.15 0.2 0.02 The Armenians of Plovdiv
+# =============================== GREECE ===============================
+default GRC: greek 82 albanian 4.5 bulgarian .8 romanian .6 punjabi .5 georgian .4 ukrainian .3 romani 1
+default grc_attiki: greek 74 peloponnesian 5 cretan 3 aegean_islander 3 greek_macedonian 3 pontic_greek 2 epirote 2 arvanite 2 albanian 4.5 bulgarian .8 romanian .6 punjabi .5 georgian .4 ukrainian .3 romani 1
+default grc_peloponnisos: peloponnesian 84 greek 5 arvanite 3 albanian 3 bulgarian .8 romanian .6
+default grc_dytiki_ellada: peloponnesian 42 greek 44 arvanite 2 albanian 3 bulgarian .8 romanian .6
+default grc_sterea_ellada: greek 78 arvanite 8 peloponnesian 2 albanian 3 bulgarian .8 romanian .6
+default grc_thessalia: greek 78 aromanian 3 pontic_greek 4 epirote 2 albanian 3 bulgarian .8 romanian .6
+default grc_ipeiros: epirote 80 aromanian 4 greek 4 albanian 3 bulgarian .8 romanian .6
+default grc_dytiki_makedonia: greek_macedonian 72 pontic_greek 10 macedonian 1.5 greek 6 albanian 3 bulgarian .8 romanian .6
+default grc_kentriki_makedonia: greek_macedonian 66 pontic_greek 14 greek 10 turkish .5 albanian 3 bulgarian .8 romanian .6
+default grc_anatoliki_makedonia_kai_thraki: greek_macedonian 40 pontic_greek 14 turkish 14 pomak 8 romani 3 greek 10 albanian 3 bulgarian .8 romanian .6
+default grc_kriti: cretan 92 greek 3 albanian 1.5 albanian 3 bulgarian .8 romanian .6
+default grc_notio_aigaio: aegean_islander 86 greek 5 albanian 2 albanian 3 bulgarian .8 romanian .6
+default grc_voreio_aigaio: aegean_islander 88 greek 4 albanian 1.5 albanian 3 bulgarian .8 romanian .6
+default grc_ionioi_nisoi: ionian_islander 84 greek 6 albanian 2.5 albanian 3 bulgarian .8 romanian .6
+place grc_attiki/Athens: greek 72 peloponnesian 5 cretan 3 aegean_islander 3 greek_macedonian 3 pontic_greek 2 epirote 2 arvanite 2 albanian 4 romani 1 punjabi .8 bulgarian .6 georgian .4 ukrainian .4
+place grc_kentriki_makedonia/Thessaloniki: greek_macedonian 66 pontic_greek 10 greek 10 turkish .5 albanian 3 romani 1 bulgarian .8 georgian .5
+place grc_kriti/Iraklio: cretan 92 greek 3 albanian 1.5 turkish .1
+zone!: arvanite 23.7 37.6 0.7 0.05 The Arvanites of Attica
+zone!: arvanite 22.8 37.7 0.5 0.06 The Arvanites of the Argolid
+zone!: aromanian 21.2 39.6 0.6 0.03 The Vlachs of the Pindus
+zone!: turkish 25.5 41.1 0.5 0.25 The Muslims of Western Thrace
+zone!: pomak 25.1 41.2 0.3 0.1 The Pomaks of Thrace
+zone!: macedonian 21.4 40.8 0.4 0.05 The Slavic Macedonians of Florina
+zone!: cretan 24.9 35.2 0.6 0.8 Crete
+# =============================== ROMANIA ===============================
+default ROU: romanian 70 wallachian 8 moldavian_romanian 6 transylvanian 5 hungarian 2 romani 3 german .2 ukrainian .2 turkish .3
+default rou_dolj: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_olt: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_mehedinti: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_gorj: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_valcea: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_arges: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_dambovita: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_prahova: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_teleorman: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_giurgiu: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_calarasi: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_ilfov: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_buzau: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_braila: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_ialomita: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_constanta: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_tulcea: wallachian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_botosani: moldavian_romanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_iasi: moldavian_romanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_vaslui: moldavian_romanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_galati: moldavian_romanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_suceava: moldavian_romanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_neamt: moldavian_romanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_bacau: moldavian_romanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_vrancea: moldavian_romanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_cluj: transylvanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_bistrita_nasaud: transylvanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_salaj: transylvanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_alba: transylvanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_sibiu: transylvanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_brasov: transylvanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_hunedoara: transylvanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_maramures: transylvanian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_timis: banatian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_arad: banatian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_caras_severin: banatian 84 romanian 6 romani 3 hungarian .8 german .2 ukrainian .4 serb .2
+default rou_satu_mare: transylvanian 52 hungarian 33 romani 6 romanian 5 german .6 ukrainian .5
+default rou_bihor: transylvanian 56 hungarian 24 romani 7 romanian 8 slovak .8 ukrainian .3
+default rou_covasna: szekler 74 romanian 18 romani 4 hungarian 2
+default rou_harghita: szekler 80 romanian 12 romani 4 hungarian 2
+default rou_mures: transylvanian 40 szekler 22 hungarian 6 romani 8 romanian 20 german .6
+default rou_cluj: transylvanian 70 hungarian 14 romani 3 romanian 8 german .3
+default rou_constanta: wallachian 74 romanian 12 turkish 3 tatar 1.8 romani 3 lipovan .4 aromanian .6
+default rou_tulcea: wallachian 62 romanian 12 lipovan 6 ukrainian 1.5 turkish 1.8 tatar 1 romani 3
+default rou_bacau: moldavian_romanian 80 romanian 8 csango 3 romani 3
+default rou_suceava: moldavian_romanian 78 romanian 8 ukrainian 3 romani 3 polish .6 german .1
+default rou_maramures: transylvanian 78 romanian 6 ukrainian 3 hungarian 3 romani 2
+default rou_timis: banatian 78 romanian 8 hungarian 3 serb 2 german 1 romani 2 bulgarian .6 ukrainian .5
+default rou_caras_severin: banatian 82 romanian 8 serb 1 romani 2 croat .4 ukrainian .8
+default rou_arad: banatian 70 romanian 8 hungarian 7 romani 5 german .8 slovak .8 ukrainian .5
+default rou_sibiu: transylvanian 78 romanian 6 romani 6 hungarian .8 german .8 transylvanian_saxon .3
+default rou_brasov: transylvanian 66 romanian 14 hungarian 6 romani 4 german .6 transylvanian_saxon .2 szekler 2
+place rou_ilfov/Bucharest: romanian 56 wallachian 24 moldavian_romanian 4 transylvanian 3 romani 3 turkish .3 hungarian .2 ashkenazi_jewish .1 greek .1 han .3
+place rou_cluj/Cluj-Napoca: transylvanian 64 hungarian 16 romanian 10 romani 2 german .4
+place rou_timis/Timișoara: banatian 66 romanian 14 hungarian 4 serb 2.5 german 1.4 romani 2 bulgarian .6
+place rou_iasi/Iași: moldavian_romanian 88 romanian 6 romani 2
+place rou_constanta/Constanța: wallachian 72 romanian 14 turkish 3 tatar 2 romani 3 lipovan .3 aromanian 1 greek .3
+place rou_brasov/Brașov: transylvanian 66 romanian 14 hungarian 6 szekler 2 romani 3 german .6 transylvanian_saxon .2
+place rou_sibiu/Sibiu: transylvanian 80 romanian 8 romani 3 hungarian .6 german .8 transylvanian_saxon .3
+place rou_bihor/Oradea: transylvanian 56 hungarian 24 romanian 10 romani 3 slovak .6
+place rou_mures/Tirgu Mures: transylvanian 46 hungarian 28 szekler 8 romanian 8 romani 6 german .3
+zone!: szekler 25.7 46.2 0.6 0.7 Székelyland
+zone!: hungarian 22.5 47.5 0.5 0.28 The Hungarians of Crișana
+zone!: hungarian 23.6 46.75 0.4 0.14 The Hungarians of Cluj
+zone!: csango 26.9 46.5 0.4 0.04 The Csángós
+zone!: transylvanian_saxon 24.1 45.8 0.4 0.015 The Saxons of Sibiu and Brașov
+zone!: lipovan 28.8 45.1 0.3 0.08 The Lipovans of the Danube delta
+zone!: serb 21.3 45.6 0.4 0.03 The Serbs of the Banat
+zone!: turkish 28.6 44.2 0.3 0.03 The Turks of Dobruja
+zone!: ukrainian 24.0 47.9 0.5 0.04 The Ukrainians of Maramureș
+zone!: bulgarian 21.0 45.7 0.3 0.01 The Banat Bulgarians
+zone!: german 21.2 45.7 0.3 0.01 The Banat Swabians
+# =============================== MOLDOVA ===============================
+default MDA: moldovan 74 romanian 2 russian 8 ukrainian 7 gagauz 4 bulgarian 1.8 romani .6
+place mda_straseni/Chișinău: moldovan 64 romanian 3 russian 14 ukrainian 7 gagauz 2.5 bulgarian 1.8 romani .8 ashkenazi_jewish .3
+place mda_singerei/Bălți: moldovan 38 russian 28 ukrainian 22 romanian 2 gagauz 1.5 bulgarian 1 romani 1
+place mda_bender/Tiraspol: moldovan 32 russian 34 ukrainian 28 bulgarian 2 gagauz 1 romani .3
+default mda_grigoriopol: moldovan 40 russian 20 ukrainian 36 bulgarian 1.5
+default mda_camenca: moldovan 36 russian 20 ukrainian 40 bulgarian 1
+default mda_criuleni: moldovan 62 russian 15 ukrainian 15 bulgarian 1
+default mda_comrat: gagauz 82 bulgarian 5 moldovan 4 russian 3 ukrainian 3
+default mda_taraclia: bulgarian 64 gagauz 12 moldovan 8 russian 5 ukrainian 7
+default mda_cahul: moldovan 84 bulgarian 4 ukrainian 3 russian 3 gagauz 2
+default mda_briceni: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_edinet: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_riscani: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_ocnita: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_donduseni: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_drochia: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_soroca: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_falesti: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_glodeni: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+default mda_floresti: moldovan 76 ukrainian 12 russian 5 romani 1.5 romanian 2
+zone!: gagauz 28.6 46.3 0.3 0.6 Gagauzia
+zone!: bulgarian 28.65 45.9 0.2 0.6 Taraclia
+zone!: ukrainian 28.0 48.0 1.0 0.1 The Ukrainians of northern Moldova
+zone!: russian 29.6 47.1 0.5 0.2 Transnistria
+zone!: romani 28.8 47.0 0.2 0.02 The Roma of Moldova
