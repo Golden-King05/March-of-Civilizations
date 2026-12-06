@@ -5651,3 +5651,605 @@ fn island_southeast_asia_speaks_what_it_should() {
     assert!(speaks("Kuala Lumpur", "tamil") > 0.04);
     assert!(speaks("Medan", "indonesian") > 0.2);
 }
+
+// ---------------------------------------------------------------- South Asia
+
+const SOUTH_ASIA: &[&str] = &["IND", "PAK", "BGD", "NPL", "BTN", "LKA", "MDV"];
+const SOUTH_ASIA_NEW_PEOPLES: &[&str] = &[
+    "sikh_punjabi",
+    "sylheti",
+    "chittagonian",
+    "anglo_indian",
+    "sri_lankan_tamil",
+    "hill_country_tamil",
+    "burgher",
+    "kandyan_sinhalese",
+];
+const SOUTH_ASIA_PEOPLES: &[&str] = &[
+    "adi",
+    "agariya",
+    "andamanese",
+    "andh",
+    "angika",
+    "apatani",
+    "assamese",
+    "asur",
+    "awadhi",
+    "badaga",
+    "bagata",
+    "bagheli",
+    "baiga",
+    "bajjika",
+    "balti",
+    "banjara",
+    "baram",
+    "bathudi",
+    "bedia",
+    "bengali",
+    "bhaina",
+    "bharatha",
+    "bharia",
+    "bhatra",
+    "bhil",
+    "bhojpuri",
+    "bhot",
+    "bhuiyan",
+    "bhujel",
+    "bhumia",
+    "bhumij",
+    "bhutia",
+    "binjhwar",
+    "birhor",
+    "bishnupriya_manipuri",
+    "bodo",
+    "bonda",
+    "bote",
+    "braj",
+    "bru_reang",
+    "buksa",
+    "bumthap",
+    "bundeli",
+    "burusho",
+    "byasi",
+    "chakma",
+    "chaudhri",
+    "chenchu",
+    "chepang",
+    "chero",
+    "chhantyal",
+    "chhattisgarhi",
+    "chik_baraik",
+    "dal",
+    "damor",
+    "danuwar",
+    "darai",
+    "deori",
+    "dhanka",
+    "dhanwar",
+    "dhimal",
+    "dhivehi",
+    "dhodia",
+    "dimasa",
+    "dogra",
+    "dura",
+    "gadaba",
+    "gaddi",
+    "galo",
+    "gamit",
+    "gangai",
+    "gangte",
+    "garhwali",
+    "garo",
+    "gawda",
+    "gond",
+    "gujarati",
+    "gujjar",
+    "gurung",
+    "hajong",
+    "halba",
+    "halpati",
+    "haryanvi",
+    "hasalaru",
+    "himachali",
+    "hindi",
+    "hindko",
+    "hmar",
+    "ho",
+    "holva",
+    "hyolmo",
+    "irula",
+    "jamatia",
+    "jatapu",
+    "jaunsari",
+    "jirel",
+    "juang",
+    "kalasha",
+    "kamar",
+    "kammara",
+    "kanikkar",
+    "kannadiga",
+    "karbi",
+    "karmali",
+    "kashmiri",
+    "katkari",
+    "kattunayakan",
+    "kawar",
+    "khandeshi",
+    "kharia",
+    "kharwar",
+    "khasi",
+    "kheng",
+    "kho",
+    "khortha",
+    "kinnaura",
+    "kisan",
+    "koch",
+    "koda",
+    "kodava",
+    "kohistani",
+    "kokna",
+    "kol",
+    "kolam",
+    "kolhi",
+    "koli_dhor",
+    "konda_dora",
+    "konda_reddi",
+    "kondh",
+    "konkani",
+    "korku",
+    "korwa",
+    "kotia",
+    "kotwalia",
+    "koya",
+    "kuki",
+    "kumal",
+    "kumaoni",
+    "kunbi",
+    "kurichiya",
+    "kurmali",
+    "kurukh",
+    "kurumba_nilgiris",
+    "kutchi",
+    "ladakhi",
+    "lahauli",
+    "lepcha",
+    "lhoba",
+    "lodha",
+    "lodhi",
+    "lohra",
+    "magahi",
+    "magar",
+    "mahadev_koli",
+    "mahali",
+    "maithili",
+    "majhi_central_india",
+    "majhi_nepal_and_bihar",
+    "majhwar",
+    "mal_paharia",
+    "malai_arayan",
+    "malayali",
+    "malayali_gounder",
+    "malvi",
+    "mara",
+    "marathi",
+    "matya",
+    "mavilan",
+    "meda",
+    "meena",
+    "meitei",
+    "mewati",
+    "mishmi",
+    "mising",
+    "mizo",
+    "monpa",
+    "mru",
+    "mukha_dhora",
+    "munda",
+    "muthuvan",
+    "naga",
+    "nagpuri",
+    "naikda",
+    "nepali",
+    "newar",
+    "ngalop",
+    "nicobarese",
+    "nimadi",
+    "nocte",
+    "nyishi",
+    "odia",
+    "omanatya",
+    "padhar",
+    "pahari_pothwari",
+    "paite",
+    "panchpargania",
+    "panika",
+    "paniya",
+    "pao",
+    "pardhan",
+    "pardhi",
+    "parhaiya",
+    "paroja",
+    "powari",
+    "punjabi",
+    "purigpa",
+    "rabha",
+    "rai",
+    "rajasthani",
+    "rajbanshi",
+    "raji",
+    "rakhine_and_marma",
+    "rathwa",
+    "rohingya",
+    "sahariya",
+    "santal",
+    "saraiki",
+    "saur",
+    "saurashtra",
+    "sauria_paharia",
+    "sharchop",
+    "sherpa",
+    "shina",
+    "sindhi",
+    "sinhalese",
+    "soliga",
+    "sonowal_kachari",
+    "sora",
+    "sounti",
+    "sri_lankan_chetty",
+    "sri_lankan_moor",
+    "sunuwar",
+    "surgujia",
+    "surjapuri",
+    "tagin",
+    "tajpuriya",
+    "tamang",
+    "tamil",
+    "tanchangya",
+    "tangsa",
+    "telugu",
+    "thadou",
+    "thakali",
+    "thakar",
+    "thami",
+    "tharu",
+    "tiwa",
+    "toda",
+    "tripuri",
+    "tulu",
+    "turi",
+    "urdu_speaking",
+    "vaiphei",
+    "valmiki",
+    "vedda",
+    "velip",
+    "wancho",
+    "warli",
+    "yakkha",
+    "yakthung",
+    "yanadi",
+    "yerava",
+    "yerukula",
+    "zou",
+];
+
+#[test]
+fn south_asia_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, SOUTH_ASIA)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 692 provinces of India, Pakistan, Bangladesh, Nepal, Bhutan, Sri Lanka and the Maldives.
+    assert!(provinces.len() > 680, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in SOUTH_ASIA_NEW_PEOPLES.iter().chain(SOUTH_ASIA_PEOPLES) {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in SOUTH_ASIA_NEW_PEOPLES.iter().chain(SOUTH_ASIA_PEOPLES) {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_south_asia_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("pak_punjab", "punjabi", 0.30),
+        ("pak_punjab", "saraiki", 0.19),
+        ("pak_sind", "sindhi", 0.39),
+        ("pak_baluchistan", "baloch", 0.29),
+        ("pak_baluchistan", "brahui", 0.08),
+        ("pak_baluchistan", "pashtun", 0.25),
+        ("pak_k_p", "pashtun", 0.35),
+        ("pak_northern_areas", "shina", 0.20),
+        ("pak_northern_areas", "balti", 0.21),
+        ("pak_azad_kashmir", "pahari_pothwari", 0.16),
+        ("ind_jammu_and_kashmir", "kashmiri", 0.36),
+        ("ind_jammu_and_kashmir", "dogra", 0.13),
+        ("ind_ladakh", "ladakhi", 0.27),
+        ("ind_himachal_pradesh", "himachali", 0.35),
+        ("ind_punjab", "sikh_punjabi", 0.34),
+        ("ind_haryana", "haryanvi", 0.32),
+        ("ind_uttarakhand", "garhwali", 0.19),
+        ("ind_uttarakhand", "kumaoni", 0.15),
+        ("ind_uttar_pradesh", "hindi", 0.12),
+        ("ind_uttar_pradesh", "awadhi", 0.08),
+        ("ind_uttar_pradesh", "bhojpuri", 0.11),
+        ("ind_bihar", "maithili", 0.07),
+        ("ind_bihar", "magahi", 0.07),
+        ("ind_bihar", "bhojpuri", 0.13),
+        ("ind_jharkhand", "santal", 0.07),
+        ("ind_jharkhand", "ho", 0.03),
+        ("ind_chhattisgarh", "chhattisgarhi", 0.33),
+        ("ind_chhattisgarh", "gond", 0.07),
+        ("ind_madhya_pradesh", "malvi", 0.08),
+        ("ind_madhya_pradesh", "bundeli", 0.10),
+        ("ind_madhya_pradesh", "bagheli", 0.06),
+        ("ind_rajasthan", "rajasthani", 0.42),
+        ("ind_rajasthan", "meena", 0.03),
+        ("ind_rajasthan", "bhil", 0.03),
+        ("ind_gujarat", "gujarati", 0.46),
+        ("ind_gujarat", "kutchi", 0.06),
+        ("ind_maharashtra", "marathi", 0.37),
+        ("ind_maharashtra", "warli", 0.01),
+        ("ind_goa", "konkani", 0.44),
+        ("ind_karnataka", "kannadiga", 0.39),
+        ("ind_karnataka", "tulu", 0.03),
+        ("ind_kerala", "malayali", 0.51),
+        ("ind_tamil_nadu", "tamil", 0.47),
+        ("ind_andhra_pradesh", "telugu", 0.46),
+        ("ind_telangana", "telugu", 0.49),
+        ("ind_odisha", "odia", 0.43),
+        ("ind_odisha", "kondh", 0.02),
+        ("ind_west_bengal", "bengali", 0.38),
+        ("ind_west_bengal", "santal", 0.04),
+        ("ind_assam", "assamese", 0.24),
+        ("ind_assam", "bodo", 0.03),
+        ("ind_assam", "mising", 0.02),
+        ("ind_arunachal_pradesh", "nyishi", 0.11),
+        ("ind_arunachal_pradesh", "adi", 0.10),
+        ("ind_nagaland", "naga", 0.57),
+        ("ind_manipur", "meitei", 0.36),
+        ("ind_mizoram", "mizo", 0.49),
+        ("ind_meghalaya", "khasi", 0.26),
+        ("ind_meghalaya", "garo", 0.04),
+        ("ind_tripura", "tripuri", 0.06),
+        ("ind_sikkim", "bhutia", 0.08),
+        ("ind_sikkim", "lepcha", 0.05),
+        ("ind_lakshadweep", "dhivehi", 0.08),
+        ("ind_andaman_and_nicobar", "nicobarese", 0.15),
+        ("bgd_dhaka", "bengali", 0.61),
+        ("bgd_chittagong", "chittagonian", 0.33),
+        ("bgd_chittagong", "chakma", 0.06),
+        ("bgd_sylhet", "sylheti", 0.40),
+        ("bgd_rangpur", "rajbanshi", 0.28),
+        ("npl_bagmati", "newar", 0.24),
+        ("npl_bagmati", "tamang", 0.09),
+        ("npl_gandaki", "gurung", 0.15),
+        ("npl_dhawalagiri", "magar", 0.21),
+        ("npl_sagarmatha", "sherpa", 0.02),
+        ("npl_sagarmatha", "rai", 0.12),
+        ("npl_mechi", "yakthung", 0.13),
+        ("npl_janakpur", "maithili", 0.21),
+        ("npl_lumbini", "tharu", 0.10),
+        ("npl_karnali", "nepali", 0.64),
+        ("btn_thimphu", "ngalop", 0.47),
+        ("btn_tashigang", "sharchop", 0.61),
+        ("btn_bumthang", "bumthap", 0.38),
+        ("btn_shemgang", "kheng", 0.25),
+        ("lka_kilin_chchi", "sri_lankan_tamil", 0.54),
+        ("lka_mahanuvara", "kandyan_sinhalese", 0.44),
+        ("lka_nuvara_liya", "hill_country_tamil", 0.16),
+        ("lka_ampara", "sri_lankan_moor", 0.20),
+        ("lka_galla", "sinhalese", 0.62),
+        ("mdv_male", "dhivehi", 0.68),
+        ("lka_ma_akalapuva", "sri_lankan_tamil", 0.30),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Punjabis live in two countries and the Sindhis in two; the Bengalis, Kashmiris, Nepalis, Maithils, Bhojpuris, Tharu,
+    // Rajbanshi, Chakma, Khasi and Sylhetis are all cut by borders, and the Santal by three.
+    for (state, culture) in [
+        ("pak_punjab", "punjabi"),
+        ("ind_punjab", "punjabi"),
+        ("ind_haryana", "punjabi"),
+        ("pak_sind", "sindhi"),
+        ("ind_gujarat", "sindhi"),
+        ("pak_azad_kashmir", "kashmiri"),
+        ("ind_jammu_and_kashmir", "kashmiri"),
+        ("pak_sind", "pashtun"),
+        ("pak_punjab", "pashtun"),
+        ("ind_sikkim", "nepali"),
+        ("btn_samchi", "nepali"),
+        ("npl_karnali", "nepali"),
+        ("ind_west_bengal", "nepali"),
+        ("ind_bihar", "maithili"),
+        ("npl_janakpur", "maithili"),
+        ("ind_bihar", "bhojpuri"),
+        ("npl_lumbini", "bhojpuri"),
+        ("ind_uttar_pradesh", "tharu"),
+        ("npl_lumbini", "tharu"),
+        ("ind_west_bengal", "rajbanshi"),
+        ("bgd_rangpur", "rajbanshi"),
+        ("npl_mechi", "rajbanshi"),
+        ("ind_tripura", "chakma"),
+        ("ind_mizoram", "chakma"),
+        ("bgd_chittagong", "chakma"),
+        ("bgd_sylhet", "khasi"),
+        ("ind_meghalaya", "khasi"),
+        ("ind_assam", "sylheti"),
+        ("bgd_sylhet", "sylheti"),
+        ("ind_west_bengal", "bengali"),
+        ("bgd_khulna", "bengali"),
+        ("ind_tripura", "bengali"),
+        ("pak_baluchistan", "hazara"),
+        ("ind_ladakh", "balti"),
+        ("pak_northern_areas", "balti"),
+        ("ind_uttar_pradesh", "urdu_speaking"),
+        ("pak_sind", "urdu_speaking"),
+        ("ind_assam", "nepali"),
+        ("ind_assam", "bengali"),
+        ("ind_jharkhand", "santal"),
+        ("bgd_rajshahi", "santal"),
+        ("ind_odisha", "santal"),
+        ("ind_arunachal_pradesh", "monpa"),
+        ("btn_tashi_yangtse", "monpa"),
+        ("npl_sagarmatha", "tharu"),
+        ("ind_uttarakhand", "tharu"),
+        ("ind_bihar", "tharu"),
+        ("ind_bihar", "santal"),
+        ("ind_rajasthan", "sindhi"),
+        ("ind_himachal_pradesh", "gaddi"),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+        }
+    }
+    // The Indus is Punjabi and Sindhi, the Ganges Hindi and Bengali.
+    assert!(mean("pak_punjab", "punjabi") > mean("pak_sind", "punjabi"));
+    assert!(mean("ind_punjab", "sikh_punjabi") > mean("pak_punjab", "sikh_punjabi"));
+    assert!(mean("ind_bihar", "maithili") > mean("ind_uttar_pradesh", "maithili"));
+}
+
+#[test]
+fn the_cities_of_south_asia_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Delhi", "hindi", 0.22),
+        ("Delhi", "bhojpuri", 0.08),
+        ("Delhi", "punjabi", 0.07),
+        ("Mumbai", "marathi", 0.24),
+        ("Mumbai", "gujarati", 0.10),
+        ("Mumbai", "urdu_speaking", 0.08),
+        ("Kolkata", "bengali", 0.45),
+        ("Kolkata", "hindi", 0.11),
+        ("Chennai", "tamil", 0.48),
+        ("Chennai", "telugu", 0.09),
+        ("Bengaluru", "kannadiga", 0.31),
+        ("Bengaluru", "tamil", 0.09),
+        ("Bengaluru", "telugu", 0.08),
+        ("Hyderabad (Telangana)", "urdu_speaking", 0.22),
+        ("Karachi", "urdu_speaking", 0.31),
+        ("Karachi", "pashtun", 0.09),
+        ("Karachi", "sindhi", 0.06),
+        ("Lahore", "punjabi", 0.58),
+        ("Islamabad", "pahari_pothwari", 0.13),
+        ("Peshawar", "hindko", 0.15),
+        ("Quetta", "hazara", 0.08),
+        ("Quetta", "brahui", 0.13),
+        ("Dhaka", "bengali", 0.64),
+        ("Chattogram", "chittagonian", 0.44),
+        ("Sylhet", "sylheti", 0.57),
+        ("Kathmandu", "newar", 0.24),
+        ("Kathmandu", "tamang", 0.09),
+        ("Pokhara", "gurung", 0.19),
+        ("Colombo", "sri_lankan_tamil", 0.15),
+        ("Colombo", "sinhalese", 0.38),
+        ("Colombo", "sri_lankan_moor", 0.10),
+        ("Kandy", "kandyan_sinhalese", 0.44),
+        ("Jaffna", "sri_lankan_tamil", 0.67),
+        ("Srinagar", "kashmiri", 0.62),
+        ("Jammu", "dogra", 0.41),
+        ("Leh", "ladakhi", 0.41),
+        ("Amritsar", "sikh_punjabi", 0.49),
+        ("Imphal", "meitei", 0.36),
+        ("Aizawl", "mizo", 0.49),
+        ("Kohima", "naga", 0.57),
+        ("Shillong", "khasi", 0.30),
+        ("Gangtok", "nepali", 0.42),
+        ("Itanagar", "nyishi", 0.25),
+        ("Thimphu", "ngalop", 0.47),
+        ("Panaji", "konkani", 0.44),
+        ("Lucknow", "awadhi", 0.28),
+        ("Lucknow", "urdu_speaking", 0.19),
+        ("Varanasi", "bhojpuri", 0.44),
+        ("Patna", "magahi", 0.22),
+        ("Jaipur", "rajasthani", 0.51),
+        ("Ahmedabad", "gujarati", 0.57),
+        ("Pune", "marathi", 0.45),
+        ("Kochi", "malayali", 0.63),
+        ("Madurai", "tamil", 0.57),
+        ("Ludhiana", "sikh_punjabi", 0.36),
+        ("Guwahati", "assamese", 0.42),
+        ("Ranchi", "nagpuri", 0.23),
+        ("Agartala", "bengali", 0.55),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn south_asia_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Delhi"), "hindi");
+    assert_eq!(leader("Mumbai"), "marathi");
+    assert_eq!(leader("Kolkata"), "bengali");
+    assert_eq!(leader("Chennai"), "tamil");
+    assert_eq!(leader("Karachi"), "urdu");
+    assert_eq!(leader("Lahore"), "punjabi");
+    assert_eq!(leader("Dhaka"), "bengali");
+    assert_eq!(leader("Kathmandu"), "newar");
+    assert_eq!(leader("Colombo"), "sinhala");
+    assert_eq!(leader("Jaffna"), "tamil");
+    assert_eq!(leader("Peshawar"), "pashto");
+    assert_eq!(leader("Srinagar"), "kashmiri");
+    assert!(speaks("Delhi", "punjabi") > 0.05);
+    assert!(speaks("Mumbai", "gujarati") > 0.08);
+    assert!(speaks("Mumbai", "urdu") > 0.03);
+    assert!(speaks("Kolkata", "hindi") > 0.1);
+    assert!(speaks("Karachi", "pashto") > 0.08);
+    assert!(speaks("Karachi", "sindhi") > 0.05);
+    assert!(speaks("Hyderabad (Telangana)", "urdu") > 0.15);
+    assert!(speaks("Hyderabad (Telangana)", "telugu") > 0.3);
+    assert!(speaks("Bengaluru", "kannada") > 0.3);
+    assert!(speaks("Bengaluru", "tamil") > 0.08);
+    assert!(speaks("Colombo", "tamil") > 0.2);
+    assert!(speaks("Gangtok", "nepali") > 0.5);
+    assert!(speaks("Thimphu", "dzongkha") > 0.4);
+    assert!(speaks("Quetta", "pashto") > 0.25);
+    assert!(speaks("Lucknow", "urdu") > 0.15);
+}

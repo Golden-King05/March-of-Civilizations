@@ -652,6 +652,71 @@ rule tokodede @ country TLS : tokodede 70 tetum 30
 rule waima_a @ country TLS : waima_a 70 tetum 30
 rule makalero @ country TLS : makalero 70 tetum 30
 
+# ============================== SOUTH ASIA ==============================
+# Hindi and Urdu are the lingua francas of the north, English of the educated everywhere; the great regional languages are the mother
+# tongue of their peoples, and the small Adivasi and hill peoples keep theirs beside the state's language.
+rule hindi @ else : hindi 92 english 4 urdu 4
+rule haryanvi @ else : haryanvi 70 hindi 30
+rule braj @ else : braj 45 hindi 55
+rule awadhi @ else : awadhi 55 hindi 45
+rule bhojpuri @ country NPL : bhojpuri 65 nepali 25 hindi 10
+rule bhojpuri @ else : bhojpuri 62 hindi 38
+rule magahi @ else : magahi 55 hindi 45
+rule maithili @ country NPL : maithili 72 nepali 25 hindi 3
+rule maithili @ else : maithili 62 hindi 38
+rule bajjika @ else : bajjika 50 hindi 45 maithili 5
+rule angika @ else : angika 50 hindi 50
+rule bundeli @ else : bundeli 50 hindi 50
+rule bagheli @ else : bagheli 50 hindi 50
+rule malvi @ else : malvi 50 hindi 50
+rule chhattisgarhi @ else : chhattisgarhi 65 hindi 35
+rule rajasthani @ else : rajasthani 72 hindi 28
+rule urdu_speaking @ country PAK : urdu 92 english 4 punjabi 2 sindhi 2
+rule urdu_speaking @ state ind_telangana,ind_andhra_pradesh,ind_karnataka,ind_maharashtra : urdu 75 hindi 15 telugu 5 kannada 3 marathi 2
+rule urdu_speaking @ else : urdu 66 hindi 32 english 2
+rule punjabi @ country PAK : punjabi 75 urdu 23 english 2
+rule punjabi @ else : punjabi 66 hindi 32 english 2
+rule sikh_punjabi @ else : punjabi 90 hindi 8 english 2
+rule saraiki @ else : saraiki 72 punjabi 14 urdu 14
+rule sindhi @ country PAK : sindhi 86 urdu 11 english 3
+rule sindhi @ else : sindhi 52 hindi 26 gujarati 14 english 8
+rule hindko @ else : hindko 78 pashto 10 urdu 12
+rule pahari_pothwari @ else : pahari_pothwari 82 urdu 14 punjabi 4
+rule kashmiri @ country PAK : kashmiri 62 urdu 30 pahari_pothwari 8
+rule kashmiri @ else : kashmiri 78 urdu 12 hindi 10
+rule dogra @ else : dogri 60 hindi 30 urdu 10
+rule himachali @ else : hindi 85 punjabi 8 english 7
+rule pashtun @ country PAK : pashto 82 urdu 14 hindko 2 english 2
+rule baloch @ else : balochi 78 urdu 18 sindhi 4
+rule brahui @ else : brahui 62 balochi 15 urdu 23
+rule nepali @ country IND : nepali 88 hindi 10 english 2
+rule nepali @ country NPL : nepali 96 maithili 2 english 2
+rule bengali @ country IND : bengali 92 hindi 5 english 3
+rule bengali @ else : bengali 100
+rule sylheti @ else : sylheti 90 bengali 8 english 2
+rule chittagonian @ else : chittagonian 90 bengali 10
+rule assamese @ else : assamese 90 hindi 6 english 4
+rule odia @ else : odia 92 hindi 5 english 3
+rule marathi @ else : marathi 90 hindi 7 english 3
+rule gujarati @ else : gujarati 88 hindi 8 english 4
+rule kutchi @ else : kutchi 66 gujarati 28 hindi 6
+rule konkani @ else : konkani 80 marathi 8 kannada 6 english 6
+rule tamil @ else : tamil 94 english 6
+rule telugu @ else : telugu 92 english 5 hindi 3
+rule kannadiga @ else : kannada 92 english 5 hindi 3
+rule malayali @ else : malayalam 94 english 5 hindi 1
+rule tulu @ else : tulu 66 kannada 30 english 4
+rule sinhalese @ else : sinhala 94 english 6
+rule kandyan_sinhalese @ else : sinhala 94 english 6
+rule sri_lankan_tamil @ else : tamil 95 english 5
+rule hill_country_tamil @ else : tamil 97 sinhala 2 english 1
+rule sri_lankan_moor @ else : tamil 88 sinhala 8 english 4
+rule burgher @ else : english 70 sinhala 30
+rule anglo_indian @ else : english 92 hindi 8
+rule dhivehi @ else : dhivehi 98 english 2
+rule ngalop @ else : dzongkha 90 english 10
+rule sharchop @ else : sharchop 65 dzongkha 20 english 15
+
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

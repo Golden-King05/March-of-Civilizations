@@ -1,0 +1,619 @@
+# =============================== PAKISTAN ===============================
+default PAK: punjabi 40 pashtun 15 sindhi 14 saraiki 11 urdu_speaking 7 baloch 3.5 hindko 2 brahui 1 pahari_pothwari 1.5
+default pak_punjab: punjabi 66 saraiki 17 pahari_pothwari 3.5 urdu_speaking 4 pashtun 3 baloch 2 hindko .4 sindhi .3 gujjar 1
+default pak_k_p: pashtun 76 hindko 9 kohistani 2.3 kho 1.5 gujjar 3 saraiki 1.5 punjabi 1.5 shina 1 kalasha .1 urdu_speaking .4
+default pak_f_a_t_a: pashtun 97 punjabi .8 hindko .3
+default pak_baluchistan: baloch 52 pashtun 28 brahui 14 sindhi 2 hazara 1.2 punjabi 1 saraiki 1.5 urdu_speaking .5
+default pak_sind: sindhi 60 urdu_speaking 20 punjabi 4 pashtun 3.5 baloch 4 saraiki 2 brahui .8 rajasthani 2
+default pak_northern_areas: shina 36 balti 20 burusho 8 kho 5 kohistani 4 pashtun 1 punjabi 3 urdu_speaking 1.5
+default pak_azad_kashmir: pahari_pothwari 55 kashmiri 17 punjabi 9 gujjar 12 dogra 1 shina 1
+default pak_f_c_t: punjabi 36 pahari_pothwari 18 pashtun 17 urdu_speaking 10 hindko 3 kashmiri 3 saraiki 2 sindhi 1 gujjar 2
+place pak_punjab/Lahore: punjabi 80 urdu_speaking 7 pashtun 3 kashmiri 3 saraiki 1.5 pahari_pothwari .8 sindhi .3 gujarati .8
+place pak_punjab/Rawalpindi: pahari_pothwari 40 punjabi 28 pashtun 12 hindko 4 urdu_speaking 8 kashmiri 3 saraiki 1.5 gujjar 2
+place pak_punjab/Faisalabad: punjabi 85 saraiki 4 urdu_speaking 6 pashtun .8 kashmiri 1
+place pak_punjab/Multan: saraiki 64 punjabi 18 urdu_speaking 8 pashtun 2 baloch 2 kashmiri 1
+place pak_punjab/Bahawalpur: saraiki 62 punjabi 22 urdu_speaking 6 baloch 3 sindhi 1 rajasthani 1
+place pak_punjab/Gujranwala: punjabi 88 kashmiri 4 urdu_speaking 4 pashtun 1
+place pak_punjab/Dera Ghazi Khan: saraiki 58 baloch 22 punjabi 8 pashtun 3
+place pak_punjab/Rahim Yar Khan: saraiki 52 punjabi 22 urdu_speaking 8 sindhi 4 rajasthani 3 baloch 3
+place pak_k_p/Peshawar: pashtun 66 hindko 22 punjabi 4 urdu_speaking 2 saraiki 1 gujjar 2 kashmiri .5
+place pak_k_p/Mardan: pashtun 92 hindko 3 gujjar 2 punjabi 1
+place pak_k_p/Saidu: pashtun 76 kohistani 8 gujjar 7 shina 2 kho 1
+place pak_k_p/Dera Ismail Khan: saraiki 42 pashtun 38 punjabi 8 baloch 4 hindko 2 urdu_speaking 2
+place pak_k_p/Bannu: pashtun 94 saraiki 2 punjabi 1.5
+place pak_f_c_t/Islamabad: punjabi 38 pahari_pothwari 18 pashtun 17 urdu_speaking 10 hindko 3 kashmiri 3 saraiki 2 sindhi 1 gujjar 2 shina .8 balti .5
+place pak_baluchistan/Quetta: pashtun 36 baloch 12 brahui 18 hazara 12 punjabi 6 urdu_speaking 3 sindhi 2 saraiki 3
+place pak_baluchistan/Gwadar: baloch 90 sindhi 3 brahui 2 urdu_speaking 2 punjabi 1
+place pak_baluchistan/Turbat: baloch 90 brahui 3 sindhi 3 urdu_speaking 1
+place pak_baluchistan/Zhob: pashtun 92 baloch 3 brahui 2
+place pak_baluchistan/Chaman: pashtun 96 baloch 1.5 brahui .8
+place pak_sind/Karachi: urdu_speaking 42 pashtun 13 sindhi 8 punjabi 10 baloch 5 saraiki 3 hazara .6 kutchi 2 gujarati 3 brahui 1 bengali 3 rajasthani 1 sylheti .5
+place pak_sind/Hyderabad: sindhi 50 urdu_speaking 36 punjabi 3 pashtun 2 baloch 2 saraiki 1.5 rajasthani 2
+place pak_sind/Sukkur: sindhi 78 urdu_speaking 12 punjabi 3 baloch 2 saraiki 2
+place pak_sind/Larkana: sindhi 85 baloch 5 brahui 2 saraiki 3 urdu_speaking 2
+place pak_sind/Mirpur Khas: sindhi 62 rajasthani 12 urdu_speaking 12 punjabi 4 baloch 3
+zone!: saraiki 71.0 30.3 1.5 .70 The Saraiki heartland
+zone!: saraiki 70.9 31.9 .4 .50 Dera Ismail Khan
+zone!: pahari_pothwari 73.2 33.2 .7 .60 The Pothwar plateau
+zone!: pashtun 71.4 32.6 .5 .35 The Pashtuns of Mianwali
+zone!: baloch 70.3 29.9 .5 .20 The Baloch of Dera Ghazi Khan
+zone!: hindko 72.8 34.2 .5 .60 Abbottabad and Haripur
+zone!: kho 71.8 35.8 .7 .80 Chitral
+zone!: kalasha 71.7 35.7 .12 .12 The Kalash valleys
+zone!: kohistani 73.1 35.0 .6 .65 The Indus Kohistan
+zone!: gujjar 72.6 34.6 .4 .12 Gujjars of Hazara
+zone!: pashtun 68.3 31.3 2.0 .90 The Pashtun belt of Baluchistan
+zone!: brahui 66.8 28.5 1.0 .75 Kalat and Khuzdar
+zone!: baloch 63.5 26.0 1.8 .92 Makran
+zone!: baloch 68.5 29.4 .8 .80 Marri and Bugti
+zone!: hazara 66.95 30.2 .15 .18 The Hazaras of Quetta
+zone!: sindhi 68.2 28.4 .5 .30 Jaffarabad and Nasirabad
+zone!: sindhi 68.5 26.0 1.0 .85 The Sindhi Indus
+zone!: rajasthani 69.8 24.9 1.0 .25 Tharparkar
+zone!: baloch 67.0 25.4 .5 .12 The Baloch of Lyari
+zone!: shina 74.3 35.6 .8 .70 Gilgit and Diamer
+zone!: balti 75.7 35.3 .8 .90 Baltistan
+zone!: burusho 74.7 36.3 .4 .80 Hunza
+zone!: kho 73.5 36.6 .5 .60 Ghizer
+zone!: kashmiri 73.9 34.0 .5 .25 The Kashmiris of Azad Kashmir
+# =============================== INDIA: THE NORTH ===============================
+default IND: hindi 40 bengali 8 marathi 7 telugu 7 tamil 5 gujarati 4.5 urdu_speaking 4 kannadiga 4 odia 3.4 malayali 2.9 punjabi 2.5
+default ind_jammu_and_kashmir: kashmiri 38 dogra 22 gujjar 9 pahari_pothwari 5 punjabi 5 hindi 6 gaddi 2 sikh_punjabi 2 shina .8 purigpa .5 ladakhi .5
+default ind_ladakh: ladakhi 50 purigpa 22 balti 6 tibetan 5 kashmiri 4 hindi 7 punjabi 3 gaddi 1
+default ind_himachal_pradesh: himachali 70 hindi 6 punjabi 8 gaddi 4 kinnaura 1.5 lahauli .8 dogra 2 sikh_punjabi 2 tibetan 1 nepali 2
+default ind_punjab: sikh_punjabi 58 punjabi 28 hindi 5 bhojpuri 3.5 haryanvi 2 rajasthani 1.5 urdu_speaking 1
+default ind_haryana: haryanvi 66 hindi 8 punjabi 8 sikh_punjabi 3 bhojpuri 2.5 rajasthani 4 mewati 3 urdu_speaking 2 gujjar 1.5
+default ind_delhi: hindi 30 punjabi 10 bhojpuri 12 haryanvi 6 urdu_speaking 11 rajasthani 4 bengali 3 maithili 3 gujjar 2.5 sikh_punjabi 3 malayali 1 tamil 1 nepali 1 garhwali 1.2 kumaoni 1 marathi 1 gujarati 1
+default ind_uttarakhand: garhwali 32 kumaoni 28 hindi 12 haryanvi 4 punjabi 3.5 bhojpuri 3 urdu_speaking 8 nepali 2 tharu 1.5 jaunsari 1 sikh_punjabi 2 bhot .5
+default ind_uttar_pradesh: hindi 22 awadhi 14 bhojpuri 14 braj 8 bundeli 5 urdu_speaking 19 haryanvi 2 punjabi 1.5 tharu .4 lodhi 1 kol .3 kharwar .2 gujjar .8
+default ind_rajasthan: rajasthani 72 meena 6 bhil 4 hindi 3 gujjar 3 haryanvi 1.5 urdu_speaking 4.5 punjabi 1 sindhi 1.5 banjara 1 mewati 1.5 sahariya .5
+default ind_bihar: hindi 16 bhojpuri 18 magahi 12 maithili 19 bajjika 6 angika 6 urdu_speaking 11 surjapuri 3 bengali 1 santal 1 tharu .5 kurmali .5
+default ind_jharkhand: hindi 10 khortha 15 nagpuri 12 santal 11 bhojpuri 5 magahi 4 maithili 2 bengali 5 urdu_speaking 5 munda 6 ho 7 kurukh 5 kurmali 5 kharia 1 bhumij 1
+default ind_madhya_pradesh: hindi 28 malvi 14 bundeli 10 bagheli 7 nimadi 3 bhil 5 gond 7 rajasthani 3 marathi 3 korku 1.5 baiga .8 kol .6 lodhi 2 urdu_speaking 6 sahariya 1 powari 1 banjara 1 meena .5
+default ind_chhattisgarh: chhattisgarhi 55 gond 10 halba 3 kawar 3 kurukh 3 hindi 7 odia 2 bhatra 1 surgujia 3 baiga .8 kol .3 kamar .2 binjhwar .8 urdu_speaking 1 telugu 1 bengali 1.
+default ind_gujarat: gujarati 82 kutchi 2 hindi 3 bhil 3 sindhi 1.5 marathi 1.5 rajasthani 2 urdu_speaking 3 odia .3 tamil .3
+default ind_maharashtra: marathi 66 kunbi 5 hindi 5 urdu_speaking 8 gujarati 2 bhil 1.5 gond 1.5 telugu 1.5 kannadiga 1.5 khandeshi 2 banjara 1 warli .8 konkani 1 mahadev_koli 2 korku .2 kolam .1
+default ind_goa: konkani 55 marathi 8 kannadiga 6 hindi 6 urdu_speaking 4 malayali 1 gujarati 1 velip 1.5
+place ind_delhi/Delhi: hindi 30 punjabi 10 bhojpuri 12 haryanvi 6 urdu_speaking 11 rajasthani 4 bengali 3 maithili 3 gujjar 2.5 sikh_punjabi 3 malayali 1 tamil 1 nepali 1 garhwali 1.2 kumaoni 1 marathi 1 gujarati 1 magahi 1 telugu .6 tibetan .3 anglo_indian .2
+place ind_jammu_and_kashmir/Srinagar: kashmiri 88 gujjar 3 hindi 3 punjabi 2 pahari_pothwari 1 dogra .5
+place ind_jammu_and_kashmir/Jammu: dogra 58 punjabi 12 hindi 9 kashmiri 4 gujjar 6 sikh_punjabi 4 pahari_pothwari 2 gaddi 2
+place ind_jammu_and_kashmir/Baramula: kashmiri 84 gujjar 8 pahari_pothwari 3 shina 1 hindi 1
+place ind_ladakh/Leh: ladakhi 56 purigpa 10 tibetan 5 hindi 8 punjabi 3 kashmiri 4 balti 4 gaddi 1 nepali 3
+place ind_himachal_pradesh/Simla: himachali 76 hindi 8 punjabi 6 sikh_punjabi 2 tibetan .8 nepali 2 garhwali .5 kinnaura 2
+place ind_himachal_pradesh/Pathankot: punjabi 34 himachali 25 dogra 12 gaddi 10 hindi 5 sikh_punjabi 10 kashmiri 1 gujjar 3
+place ind_punjab/Amritsar: sikh_punjabi 70 punjabi 20 hindi 4 bhojpuri 2 urdu_speaking .5 kashmiri .8
+place ind_punjab/Ludhiana: sikh_punjabi 52 punjabi 26 bhojpuri 9 hindi 8 haryanvi 1.5 maithili 1.5 rajasthani .8
+place ind_punjab/Hoshiarpur: sikh_punjabi 52 punjabi 38 himachali 3 hindi 3 dogra 1.5
+place ind_uttarakhand/Dehra Dun: garhwali 36 hindi 18 punjabi 8 urdu_speaking 9 nepali 5 kumaoni 5 haryanvi 3 bhojpuri 2 sikh_punjabi 3 jaunsari 2.5 tibetan 1.2
+place ind_uttar_pradesh/Lucknow: awadhi 38 urdu_speaking 26 hindi 14 bhojpuri 6 punjabi 3.5 bengali 1.5 sindhi 1 maithili 1 gujarati .6 marathi .3 anglo_indian .3
+place ind_uttar_pradesh/Kanpur: awadhi 26 hindi 28 braj 8 bhojpuri 9 urdu_speaking 15 punjabi 6 bundeli 3 sindhi 1.5 bengali .8 gujarati .5
+place ind_uttar_pradesh/Varanasi: bhojpuri 62 hindi 14 urdu_speaking 14 bengali 2.5 maithili 1 rajasthani 1 gujarati 1 telugu .6 punjabi .8
+place ind_uttar_pradesh/Agra: braj 52 hindi 16 urdu_speaking 14 punjabi 4 haryanvi 1 rajasthani 2 sindhi 2 bundeli 1.5
+place ind_uttar_pradesh/Meerut: hindi 52 urdu_speaking 28 haryanvi 7 punjabi 6 braj 1 rajasthani .5 gujjar 3
+place ind_uttar_pradesh/Allahabad: awadhi 34 bhojpuri 18 hindi 20 urdu_speaking 14 bundeli 3 punjabi 2 bengali 1 maithili .6
+place ind_uttar_pradesh/Faizabad: awadhi 66 urdu_speaking 18 hindi 10 bhojpuri 3
+place ind_uttar_pradesh/Gorakhpur: bhojpuri 76 hindi 8 urdu_speaking 11 tharu 1.5 maithili .5
+place ind_uttar_pradesh/Jhansi: bundeli 66 hindi 12 urdu_speaking 10 braj 3 punjabi 1.5
+place ind_uttar_pradesh/Aligarh: braj 46 hindi 18 urdu_speaking 23 haryanvi 4 punjabi 2 lodhi 3
+place ind_uttar_pradesh/Bareilly: hindi 44 braj 6 urdu_speaking 32 awadhi 8 punjabi 3 lodhi 3 kumaoni 1
+place ind_uttar_pradesh/Moradabad: hindi 32 urdu_speaking 48 braj 6 haryanvi 2 punjabi 2 kumaoni 1
+place ind_uttar_pradesh/Saharanpur: hindi 38 urdu_speaking 42 haryanvi 6 punjabi 3 gujjar 4 garhwali 1
+place ind_uttar_pradesh/Mathura: braj 64 hindi 10 urdu_speaking 8 haryanvi 4 punjabi 1.5 rajasthani 2 bengali .6
+place ind_bihar/Patna: magahi 30 bhojpuri 24 hindi 18 urdu_speaking 11 maithili 6 bajjika 3 bengali .8 punjabi .6 sindhi .3
+place ind_bihar/Gaya: magahi 62 bhojpuri 10 hindi 14 urdu_speaking 11 bengali 1 punjabi .5
+place ind_bihar/Muzaffarpur: bajjika 56 maithili 18 hindi 10 urdu_speaking 11 bhojpuri 2
+place ind_bihar/Purnia: surjapuri 22 maithili 18 urdu_speaking 20 hindi 12 angika 12 bengali 4 santal 3 rajbanshi 2 bajjika 1
+place ind_bihar/Bhagalpur: angika 62 hindi 14 urdu_speaking 11 maithili 6 santal 2 magahi 1 bengali 1
+place ind_jharkhand/Ranchi: nagpuri 30 hindi 14 kurukh 8 munda 8 urdu_speaking 7 bhojpuri 5 magahi 3 panchpargania 3 bengali 4 khortha 4 santal 1 punjabi 1 sindhi .3
+place ind_jharkhand/Dhanbad: khortha 28 hindi 20 bengali 17 bhojpuri 10 magahi 7 urdu_speaking 8 maithili 3 santal 3 punjabi 2
+place ind_jharkhand/Jamshedpur: hindi 24 bengali 16 ho 10 santal 8 bhojpuri 8 odia 7 urdu_speaking 8 bhumij 3 telugu 2 punjabi 2 tamil 1 malayali .6 magahi 2 maithili 1
+place ind_rajasthan/Jaipur: rajasthani 72 hindi 8 urdu_speaking 7 punjabi 2 sindhi 2 meena 3 bengali .5 gujarati .5 haryanvi 1 gujjar 1
+place ind_rajasthan/Jodhpur: rajasthani 84 hindi 5 urdu_speaking 6 sindhi 2 punjabi 1 gujarati .6 meena 1
+place ind_rajasthan/Udaipur: rajasthani 58 bhil 18 hindi 5 urdu_speaking 7 meena 4 gujarati 2 sindhi 1
+place ind_rajasthan/Kota: rajasthani 62 hindi 12 urdu_speaking 7 meena 8 punjabi 1.5 sindhi 1 haryanvi 1 bhil 2 sahariya 1 gujarati .8
+place ind_rajasthan/Ajmer: rajasthani 70 hindi 6 urdu_speaking 11 sindhi 4 gujarati 1 meena 1 punjabi 1
+place ind_rajasthan/Bikaner: rajasthani 72 hindi 4 urdu_speaking 7 punjabi 6 sikh_punjabi 2 haryanvi 3 sindhi 1
+place ind_madhya_pradesh/Bhopal: hindi 48 urdu_speaking 22 malvi 8 bundeli 4 marathi 4 sindhi 3 bagheli 1 punjabi 1.5 gond 1 gujarati .8 bengali .5
+place ind_madhya_pradesh/Indore: malvi 28 hindi 38 marathi 7 rajasthani 4 sindhi 4 gujarati 4 urdu_speaking 7 nimadi 3 punjabi 1.5 bhil 1.5
+place ind_madhya_pradesh/Gwalior: hindi 58 bundeli 12 braj 8 urdu_speaking 8 rajasthani 3 punjabi 3 sindhi 2 marathi 3
+place ind_madhya_pradesh/Jabalpur: hindi 54 bagheli 8 bundeli 8 gond 8 urdu_speaking 8 marathi 4 chhattisgarhi 3 baiga 1 bengali 1.5 sindhi 2
+place ind_madhya_pradesh/Ujjain: malvi 56 hindi 20 urdu_speaking 7 rajasthani 4 marathi 4 gujarati 2 sindhi 1
+place ind_madhya_pradesh/Sagar: bundeli 52 hindi 28 urdu_speaking 7 gond 4 lodhi 4 bagheli 1 marathi 2 kol 1
+place ind_madhya_pradesh/Burhanpur: nimadi 28 hindi 22 marathi 14 urdu_speaking 12 korku 8 bhil 4 banjara 2 khandeshi 6
+place ind_chhattisgarh/Bhilai: chhattisgarhi 44 hindi 20 odia 3 bengali 3 telugu 3 marathi 3 bhojpuri 6 punjabi 2 maithili 2 urdu_speaking 3 gond 5 sindhi 1 magahi 2
+place ind_chhattisgarh/Bilaspur: chhattisgarhi 62 hindi 12 gond 6 kawar 4 urdu_speaking 3 odia 1 bengali 1.5 baiga 1 surgujia 3 telugu 1 bhojpuri 2
+place ind_gujarat/Ahmedabad: gujarati 80 hindi 4 urdu_speaking 4 sindhi 3.5 marathi 2 rajasthani 3 odia .5 tamil .5 punjabi .4 kutchi .6 bengali .3 telugu .3
+place ind_gujarat/Surat: gujarati 60 marathi 6 odia 8 hindi 6 bhojpuri 5 rajasthani 4 urdu_speaking 3 telugu 2 tamil .7 kokna 1.5 chaudhri 1 dhodia 1.5 bengali .5 sindhi .8
+place ind_gujarat/Vadodara: gujarati 74 marathi 7 hindi 5 urdu_speaking 4 sindhi 2 rathwa 2 rajasthani 2 odia .6 bhil 1 tamil .5 bengali .4
+place ind_gujarat/Rajkot: gujarati 90 hindi 2 urdu_speaking 3 sindhi 2 rajasthani 1 marathi .8
+place ind_gujarat/Bhavnagar: gujarati 92 urdu_speaking 3 sindhi 1.5 marathi .8 hindi 1 rajasthani .7
+place ind_gujarat/Gandhinagar: gujarati 84 hindi 3 urdu_speaking 3 rajasthani 3 sindhi 2 marathi 1.5 bhil .8
+place ind_gujarat/Bhuj: kutchi 56 gujarati 28 sindhi 4 urdu_speaking 5 rajasthani 3 hindi 2
+place ind_gujarat/Daman: gujarati 40 marathi 14 hindi 10 bhojpuri 6 odia 3 dhodia 6 kokna 3 rajasthani 3 urdu_speaking 4 bengali 3 warli 3 kunbi 2 tamil .6
+place ind_maharashtra/Mumbai: marathi 34 gujarati 15 hindi 14 urdu_speaking 12 konkani 3 tamil 3 telugu 2 kannadiga 2 malayali 1.5 sindhi 2 bhojpuri 4 rajasthani 3 punjabi 1.5 parsi .3 sikh_punjabi .3 bene_israel .1 kunbi 1 anglo_indian .3 katkari .2
+place ind_maharashtra/Pune: marathi 64 hindi 8 urdu_speaking 8 gujarati 2 kannadiga 2.5 telugu 1.5 tamil 1.5 rajasthani 2.5 sindhi 1.5 bhojpuri 1.5 malayali 1 konkani 1.5 punjabi 1 kunbi 2 parsi .3 mahadev_koli .5
+place ind_maharashtra/Nagpur: marathi 52 hindi 15 urdu_speaking 9 gond 3.5 telugu 3 bhojpuri 2 punjabi 1.5 gujarati 2 chhattisgarhi 1.5 sindhi 1.5 kunbi 4 bengali 1 tamil .8 odia 1 powari 1
+place ind_maharashtra/Nasik: marathi 70 hindi 4 urdu_speaking 7 gujarati 2 kokna 3 bhil 3 kunbi 3 mahadev_koli 3 rajasthani 1.5 khandeshi 2 warli .8
+place ind_maharashtra/Aurangabad: marathi 62 urdu_speaking 20 hindi 6 gujarati 1.5 rajasthani 2 banjara 3 kunbi 1.5 telugu .5
+place ind_maharashtra/Kolhapur: marathi 80 kannadiga 6 urdu_speaking 7 kunbi 2.5 hindi 2 gujarati 1.5 konkani .8
+place ind_maharashtra/Sholapur: marathi 66 kannadiga 12 telugu 6 urdu_speaking 8 hindi 2 banjara 2 kunbi 2 rajasthani 1
+place ind_maharashtra/Dhule: marathi 36 khandeshi 38 bhil 8 gujarati 3 urdu_speaking 7 hindi 3 kokna 1.5 rajasthani 1.5
+place ind_goa/Panaji: konkani 56 marathi 8 kannadiga 7 hindi 6 urdu_speaking 4 malayali 1 gujarati 1.5 velip 1 tamil .8 anglo_indian .3
+zone!: kashmiri 74.8 34.1 .9 .88 The Valley of Kashmir
+zone!: kashmiri 75.5 34.0 .3 .20 Anantnag
+zone!: dogra 75.2 32.8 .9 .85 The Dogra country
+zone!: gujjar 74.4 33.4 .6 .30 The Gujjars of the Pir Panjal
+zone!: shina 75.6 34.4 .25 .50 Dras
+zone!: purigpa 76.2 34.6 .5 .80 Kargil
+zone!: ladakhi 77.6 34.2 .8 .85 Ladakh
+zone!: ladakhi 76.9 33.5 .5 .5 Zanskar
+zone!: balti 77.4 34.95 .3 .65 Nubra
+zone!: gaddi 76.5 32.3 .5 .4 The Gaddi of Dhauladhar
+zone!: kinnaura 78.3 31.5 .4 .8 Kinnaur
+zone!: lahauli 77.0 32.6 .4 .6 Lahaul and Spiti
+zone!: himachali 77.2 31.6 1.0 .85 The Himachal hills
+zone!: sikh_punjabi 75.3 31.0 1.2 .62 The Sikh Punjab
+zone!: sikh_punjabi 74.8 29.9 .5 .18 The Sikhs of Sirsa
+zone!: punjabi 76.9 30.3 .5 .40 The Punjabi Hindus of Ambala
+zone!: mewati 77.0 28.0 .5 .70 Mewat
+zone!: haryanvi 76.3 29.3 1.0 .85 The Haryanvi plains
+zone!: haryanvi 75.2 28.7 .5 .30 Shekhawati
+zone!: garhwali 78.8 30.5 .6 .85 Garhwal
+zone!: kumaoni 79.6 29.7 .5 .85 Kumaon
+zone!: jaunsari 77.9 30.9 .25 .65 Jaunsar-Bawar
+zone!: tharu 79.8 28.9 .4 .45 The Tharu Terai
+zone!: tharu 82.4 27.9 .7 .30 The western Tharu Terai
+zone!: urdu_speaking 78.1 29.9 .3 .25 Haridwar
+zone!: braj 77.7 27.4 .8 .70 The Braj country
+zone!: awadhi 81.5 27.0 1.1 .80 Awadh
+zone!: bhojpuri 83.2 26.0 1.3 .85 Purvanchal
+zone!: bundeli 79.2 25.4 1.0 .80 Bundelkhand
+zone!: hindi 77.8 28.9 .8 .50 The Khariboli plain
+zone!: urdu_speaking 78.8 28.7 .9 .38 Rohilkhand
+zone!: lodhi 78.5 27.5 .8 .10 The Lodh of Etah
+zone!: kol 82.0 25.0 .5 .08 The Kol of Chitrakoot
+zone!: kharwar 83.2 24.5 .4 .12 The Kharwar of Sonbhadra
+zone!: bhojpuri 84.2 25.9 .9 .80 Western Bihar
+zone!: magahi 85.2 25.2 .8 .75 Magadha
+zone!: maithili 86.0 26.2 .8 .80 Mithila
+zone!: bajjika 85.4 26.3 .4 .60 Muzaffarpur
+zone!: angika 87.0 25.2 .6 .75 Anga
+zone!: surjapuri 87.5 26.1 .5 .70 Seemanchal
+zone!: urdu_speaking 87.2 26.2 .5 .30 The Muslims of Seemanchal
+zone!: santal 87.1 24.9 .4 .12 The Santals of Bihar
+zone!: tharu 84.1 27.0 .3 .30 The Tharu of Valmiki Nagar
+zone!: santal 87.2 24.0 .8 .45 The Santal Parganas
+zone!: ho 85.7 22.5 .5 .60 Kolhan
+zone!: munda 85.2 23.1 .5 .45 The Munda country
+zone!: kurukh 84.7 23.2 .5 .40 The Oraon country
+zone!: nagpuri 84.8 23.4 .6 .42 The Nagpuri plateau
+zone!: khortha 86.0 24.0 .7 .55 The Khortha country
+zone!: kurmali 85.8 23.3 .6 .22 The Kurmali
+zone!: panchpargania 85.5 23.0 .3 .22 The five parganas
+zone!: kharia 84.5 22.8 .3 .20 The Kharia hills
+zone!: bhumij 86.4 22.8 .3 .20 The Bhumij
+zone!: chhattisgarhi 82.0 21.6 1.1 .75 The rice bowl of Chhattisgarh
+zone!: gond 81.8 19.5 .9 .45 Bastar
+zone!: gond 80.0 22.4 1.0 .30 The Gond plateau
+zone!: kurukh 84.0 22.7 .4 .45 Jashpur
+zone!: surgujia 83.2 23.1 .5 .55 Surguja
+zone!: halba 81.5 20.2 .6 .20 The Halba of Bastar
+zone!: bhatra 81.9 19.5 .35 .12 The Bhatra of Bastar
+zone!: kawar 82.6 22.1 .5 .15 The Kawar
+zone!: malvi 75.8 23.3 1.0 .75 Malwa
+zone!: nimadi 76.0 22.0 .6 .65 Nimar
+zone!: bundeli 79.0 24.8 1.0 .75 Bundelkhand
+zone!: bagheli 81.3 24.2 .9 .70 Baghelkhand
+zone!: bhil 74.6 22.5 .7 .50 The Bhil of Jhabua and Alirajpur
+zone!: bhil 74.0 24.0 .8 .45 The Bhil hills of Mewar
+zone!: bhil 74.4 23.6 .5 .55 Dungarpur and Banswara
+zone!: damor 73.7 24.0 .3 .15 The Damor
+zone!: korku 77.0 21.8 .5 .40 The Korku of the Satpura
+zone!: baiga 81.0 22.7 .4 .18 The Baiga Chak
+zone!: sahariya 77.5 25.5 .5 .20 The Sahariya
+zone!: rajasthani 75.0 24.3 .6 .45 Neemuch
+zone!: meena 76.3 26.8 .8 .40 The Meena country
+zone!: gujjar 76.7 26.5 .6 .15 The Gujjars of Rajasthan
+zone!: sindhi 70.5 25.9 .5 .20 Barmer
+zone!: mewati 77.0 27.5 .4 .30 Alwar
+zone!: sikh_punjabi 73.8 29.5 .6 .25 The Ganganagar Sikhs
+zone!: rajasthani 73.5 26.5 1.7 .85 The Rajasthani heartland
+zone!: kutchi 69.8 23.5 .9 .70 Kutch
+zone!: rathwa 74.0 22.3 .4 .25 The Rathwa
+zone!: chaudhri 73.2 21.0 .4 .30 The Chaudhri
+zone!: gamit 73.4 21.1 .3 .30 The Gamit
+zone!: dhodia 73.1 20.8 .25 .30 The Dhodia
+zone!: dhanka 74.3 21.5 .4 .20 The Dhanka
+zone!: naikda 73.3 21.3 .3 .20 The Naikda
+zone!: halpati 73.0 21.2 .3 .15 The Halpati
+zone!: kokna 73.3 20.7 .25 .15 The Kokna
+zone!: sindhi 70.0 23.2 .3 .10 The Sindhi of Kutch
+zone!: khandeshi 75.0 21.0 .8 .50 Khandesh
+zone!: warli 73.0 19.8 .4 .35 The Warli country
+zone!: mahadev_koli 74.0 19.5 .5 .30 The Mahadev Koli
+zone!: katkari 73.3 18.8 .3 .12 The Katkari
+zone!: gond 79.5 20.0 .7 .25 Vidarbha's Gond country
+zone!: kolam 78.6 19.6 .4 .25 The Kolam
+zone!: pardhan 79.0 20.0 .4 .08 The Pardhan
+zone!: banjara 77.5 19.7 .8 .15 The Banjara of Yavatmal
+zone!: korku 77.5 21.4 .4 .35 Melghat
+zone!: andh 78.5 19.5 .3 .10 The Andh
+zone!: powari 79.8 21.5 .4 .15 The Powar
+zone!: kokna 73.5 20.4 .3 .30 The Kokna of Nashik
+zone!: thakar 73.3 19.0 .3 .20 The Thakar
+zone!: urdu_speaking 76.5 19.5 .8 .15 The Deccan Muslims of Marathwada
+zone!: konkani 73.4 17.0 .5 .35 Sindhudurg
+zone!: marathi 75.0 18.5 1.8 .80 The Marathi country
+zone!: kunbi 76.5 20.7 1.0 .12 The Kunbi
+zone!: pardhi 75.5 20.5 .7 .04 The Pardhi
+# =============================== INDIA: THE SOUTH ===============================
+default ind_karnataka: kannadiga 66 telugu 6 urdu_speaking 11 marathi 3.5 tamil 3 tulu 3 konkani 1.2 malayali 1 kodava .3 banjara 2 hindi 2
+default ind_kerala: malayali 94 tamil 3 tulu .8 kannadiga .8 hindi .8 konkani .5 gujarati .2
+default ind_tamil_nadu: tamil 84 telugu 7 kannadiga 2 malayali 1.5 urdu_speaking 4 saurashtra .8 hindi .4
+default ind_andhra_pradesh: telugu 88 urdu_speaking 7 tamil 1 kannadiga 1 yerukula .6 yanadi .5 banjara .8 hindi .3
+default ind_telangana: telugu 80 urdu_speaking 11 banjara 4 gond .8 koya .5 marathi 1 kannadiga .6 hindi .6
+default ind_odisha: odia 84 santal 3 kondh 3 hindi 1 bengali 1.5 telugu 1.5 gond .8 sora .8 bhuiyan 1 kharia .4 munda .6
+default ind_lakshadweep: malayali 88 dhivehi 12
+place ind_andaman_and_nicobar/Port Blair: bengali 30 tamil 23 telugu 13 hindi 13 malayali 5 nicobarese 4 bhojpuri 3 kurukh 3 andamanese .8 punjabi 2 odia 1
+default ind_andaman_and_nicobar: bengali 28 tamil 24 telugu 12 hindi 14 malayali 5 nicobarese 5 bhojpuri 3 andamanese .3 kurukh 2
+place ind_karnataka/Bengaluru: kannadiga 44 tamil 13 telugu 12 urdu_speaking 10 malayali 6 hindi 5 marathi 3 konkani 1 tulu 1.5 gujarati .8 rajasthani 1 bengali .5 anglo_indian .3 odia .4
+place ind_karnataka/Mysuru: kannadiga 80 urdu_speaking 7 tamil 4 telugu 2 kodava .8 malayali 1 hindi 1.5
+place ind_karnataka/Hubballi: kannadiga 72 urdu_speaking 12 marathi 7 telugu 2 hindi 2 konkani 1 banjara 1.5
+place ind_karnataka/Mangaluru: tulu 42 konkani 14 kannadiga 14 malayali 8 urdu_speaking 12 hindi 2 kodava 1 tamil 1
+place ind_karnataka/Kalaburagi: kannadiga 56 urdu_speaking 22 telugu 6 marathi 7 banjara 4 hindi 2
+place ind_karnataka/Belagavi: kannadiga 56 marathi 22 urdu_speaking 12 konkani 4 hindi 2 telugu 1
+place ind_karnataka/Ballari: kannadiga 64 telugu 14 urdu_speaking 10 banjara 5 hindi 2 tamil 1
+place ind_kerala/Kochi: malayali 90 tamil 3 konkani 2 hindi 1.5 gujarati .8 kannadiga .5 anglo_indian 1
+place ind_kerala/Thiruvananthapuram: malayali 92 tamil 6 hindi 1 konkani .3
+place ind_kerala/Kozhikode: malayali 96 tamil 1.5 konkani .6 gujarati .4 hindi .8
+place ind_tamil_nadu/Chennai: tamil 68 telugu 12 urdu_speaking 5 hindi 3.5 malayali 3 kannadiga 1.5 gujarati 1.5 rajasthani 1.5 odia .5 anglo_indian 1.2 bengali .5 marathi .5 sikh_punjabi .2
+place ind_tamil_nadu/Coimbatore: tamil 70 telugu 8 kannadiga 5 malayali 8 urdu_speaking 4 hindi 2 gujarati 1 badaga .8
+place ind_tamil_nadu/Madurai: tamil 82 telugu 7 saurashtra 4 urdu_speaking 4 malayali 1.5 hindi .5
+place ind_tamil_nadu/Tiruchirappalli: tamil 90 telugu 4 urdu_speaking 4 hindi .5 malayali .5
+place ind_tamil_nadu/Puducherry: tamil 88 telugu 4 malayali 3 urdu_speaking 3 hindi .8 anglo_indian .2
+place ind_tamil_nadu/Vellore: tamil 70 telugu 15 urdu_speaking 10 kannadiga 1 hindi 1.5
+place ind_andhra_pradesh/Vishakhapatnam: telugu 80 odia 3 urdu_speaking 4 hindi 3 tamil 2 bengali 1 kondh .5 konda_dora 1 jatapu 1 bagata 1
+place ind_andhra_pradesh/Amaravati: telugu 88 urdu_speaking 5 hindi 2 tamil 1 yerukula 1 yanadi .5 banjara 1
+place ind_andhra_pradesh/Nellore: telugu 88 urdu_speaking 4 tamil 3 yanadi 2 yerukula 1 hindi .5
+place ind_andhra_pradesh/Tirupati: telugu 80 tamil 10 urdu_speaking 4 yanadi 1 hindi 1 kannadiga 1
+place ind_telangana/Hyderabad: telugu 52 urdu_speaking 32 marathi 2 hindi 3 kannadiga 1.5 tamil .8 gujarati 1 rajasthani 1 banjara 2 malayali .5 bengali .3 anglo_indian .2
+place ind_telangana/Warangal: telugu 84 urdu_speaking 7 banjara 4 koya 1 gond .6 hindi .6
+place ind_odisha/Bhubaneswar: odia 80 hindi 5 bengali 3 telugu 4 urdu_speaking 3 gujarati .5 rajasthani .8 tamil .5 kondh .5
+place ind_odisha/Brahmapur: odia 62 telugu 30 urdu_speaking 2 hindi 1 sora .5
+place ind_odisha/Raurkela: odia 52 hindi 12 bengali 4 kharia 3 munda 5 kurukh 3 santal 2 telugu 3 urdu_speaking 3 bhuiyan 1
+place ind_odisha/Sambalpur: odia 82 hindi 5 kondh 1 gond 2 bhuiyan 1 telugu 1
+# =============================== INDIA: THE EAST AND NORTH-EAST ===============================
+default ind_west_bengal: bengali 82 hindi 5 urdu_speaking 4 santal 2.5 rajbanshi 1.2 nepali .8 bhojpuri 1.5 odia .5 munda .5 kurukh .6
+default ind_sikkim: nepali 60 bhutia 12 lepcha 8 bengali 3 hindi 4 rai 4 tamang 3 yakthung 2 sherpa 1 gurung 1 magar 1
+default ind_assam: assamese 50 bengali 22 bodo 5 hindi 2 bhojpuri 3 nepali 3 mising 3 karbi 2 dimasa .5 rabha 1 tiwa 1 koch 1 sonowal_kachari 1 urdu_speaking 1 santal .8
+default ind_arunachal_pradesh: nyishi 22 adi 14 galo 6 tagin 4 apatani 2 monpa 5 mishmi 6 nocte 2 wancho 1.5 tangsa 3 assamese 6 nepali 4 hindi 4 bengali 3 chakma 2
+default ind_nagaland: naga 86 assamese 3 hindi 4 nepali 2 bengali 3 kuki 1
+default ind_manipur: meitei 50 naga 20 kuki 14 thadou 4 paite 3 zou 1.5 gangte 1 vaiphei 1 hmar 1 bishnupriya_manipuri 1 hindi 1.5 bengali 1 nepali 1
+default ind_mizoram: mizo 56 bengali 8 chakma 9 hmar 4 mara 3 bru_reang 4 kuki 2 paite 1.5 tripuri 1 rakhine_and_marma 1 hindi 1 tanchangya 1
+default ind_tripura: bengali 62 tripuri 14 chakma 2 jamatia 2 bru_reang 3 mizo 1 hindi 2 koch 1 kuki 1 rakhine_and_marma .5 hajong .3 tanchangya .6
+default ind_meghalaya: bengali 40 khasi 25 garo 17 hajong 2 koch 2 rabha 1 assamese 2 nepali 2 hindi 2 tiwa .5
+place ind_west_bengal/Kolkata: bengali 62 hindi 16 urdu_speaking 9 rajasthani 3 bhojpuri 3 odia 1 punjabi .8 tamil .8 gujarati .5 nepali 1 anglo_indian 1.2 telugu .4 malayali .3 santal .2 parsi .1 sikh_punjabi .3
+place ind_west_bengal/Asansol: bengali 52 hindi 22 urdu_speaking 11 bhojpuri 7 santal 3 khortha 2 odia .5 magahi 1
+place ind_west_bengal/Barddhaman: bengali 80 santal 6 hindi 4 urdu_speaking 4 bhojpuri 1.5 khortha .6
+place ind_west_bengal/Medinipur: bengali 80 santal 5 lodha 1 bhumij 2 odia 3 urdu_speaking 3 hindi 2 munda .5
+place ind_west_bengal/Siliguri: bengali 44 nepali 22 hindi 10 rajbanshi 8 urdu_speaking 3 bhojpuri 3 bhutia 1 lepcha .8 santal 1 rajasthani 3
+place ind_west_bengal/Alipur Duar: bengali 40 rajbanshi 30 nepali 8 santal 5 koch 3 munda 2 kurukh 3 hindi 3 bhutia 1 urdu_speaking 2
+place ind_assam/Guwahati: assamese 58 bengali 14 hindi 6 nepali 4 bodo 3 bhojpuri 3 rabha 1.5 karbi .8 urdu_speaking 2 rajasthani 3 tiwa .6
+place ind_assam/Dibrugarh: assamese 60 bhojpuri 8 bengali 8 hindi 5 nepali 3 sonowal_kachari 3 mising 2 santal 2 rajasthani 2 deori 1
+place ind_assam/Silchar: bengali 74 bishnupriya_manipuri 4 hindi 5 meitei 2 dimasa 2 urdu_speaking 3 khasi 1 assamese 2 sylheti 4
+place ind_assam/Jorhat: assamese 72 bengali 4 sonowal_kachari 3 mising 4 hindi 3 nepali 2 bhojpuri 3 santal 3 karbi 1
+place ind_assam/Tezpur: assamese 68 bodo 6 bengali 3 nepali 4 hindi 3 santal 4 mising 1.5 bhojpuri 2 rabha 1
+place ind_sikkim/Gangtok: nepali 62 bhutia 12 lepcha 8 bengali 3 hindi 4 rai 4 tamang 3 yakthung 2 sherpa 1 gurung 1 magar 1 tibetan 1
+place ind_arunachal_pradesh/Itanagar: nyishi 34 adi 8 galo 5 tagin 4 apatani 6 assamese 10 hindi 8 bengali 5 nepali 6 mishmi 2 monpa 2 chakma 1.5 tangsa 1
+place ind_nagaland/Kohima: naga 82 hindi 5 assamese 3 nepali 3 bengali 3 kuki 1 punjabi 1 rajasthani 1
+place ind_manipur/Imphal: meitei 52 naga 18 kuki 14 thadou 4 paite 3 zou 1.5 gangte 1 vaiphei 1 hmar 1 bishnupriya_manipuri .8 hindi 1.5 nepali 1 bengali .5
+place ind_mizoram/Aizawl: mizo 66 bengali 6 chakma 6 hmar 3 mara 2 bru_reang 3 kuki 1.5 paite 1 hindi 1.5 rakhine_and_marma 1 tripuri .5
+place ind_tripura/Agartala: bengali 74 tripuri 9 hindi 3 chakma 1.5 bru_reang 1.5 jamatia 1 mizo .5 bishnupriya_manipuri .5 urdu_speaking 2
+place ind_meghalaya/Shillong: khasi 40 bengali 24 garo 10 nepali 4 hindi 4 assamese 3 urdu_speaking 2 hajong 1 koch 1 punjabi .6
+zone!: santal 87.0 23.2 .6 .15 The Santals of West Bengal
+zone!: rajbanshi 89.0 26.3 .5 .40 The Rajbanshi of north Bengal
+zone!: nepali 88.3 27.0 .4 .70 The Gorkhas of Darjeeling
+zone!: lepcha 88.5 27.4 .3 .20 The Lepcha of Kalimpong
+zone!: lepcha 88.5 27.4 .3 .15 The Lepcha of Sikkim
+zone!: bhutia 88.6 27.5 .3 .15 The Bhutia of Sikkim
+zone!: assamese 93.9 26.4 1.0 .75 The Brahmaputra valley
+zone!: bengali 92.7 24.8 .5 .75 The Barak valley
+zone!: bengali 89.9 26.0 .5 .55 Lower Assam
+zone!: bodo 91.2 26.5 .5 .45 Bodoland
+zone!: mising 94.5 27.0 .6 .35 The Mising
+zone!: karbi 93.4 25.9 .4 .55 Karbi Anglong
+zone!: dimasa 93.0 25.5 .3 .40 Dima Hasao
+zone!: rabha 90.5 26.0 .3 .25 The Rabha
+zone!: tiwa 92.2 26.2 .25 .30 The Tiwa
+zone!: sonowal_kachari 95.0 27.5 .4 .30 The Sonowal Kachari
+zone!: deori 94.3 27.3 .2 .20 The Deori
+zone!: bishnupriya_manipuri 92.8 24.6 .3 .10 The Bishnupriya Manipuri
+zone!: nyishi 93.5 27.3 .6 .60 The Nyishi
+zone!: adi 94.8 28.3 .5 .70 The Adi
+zone!: apatani 93.8 27.6 .15 .65 The Apatani
+zone!: galo 94.2 28.0 .3 .60 The Galo
+zone!: tagin 93.5 28.1 .3 .60 The Tagin
+zone!: mishmi 96.0 28.5 .5 .50 The Mishmi
+zone!: monpa 92.3 27.4 .4 .70 The Monpa
+zone!: wancho 95.7 27.0 .3 .50 The Wancho
+zone!: nocte 95.5 27.2 .3 .40 The Nocte
+zone!: tangsa 96.0 27.3 .3 .40 The Tangsa
+zone!: naga 94.5 26.0 .8 .88 The Naga hills
+zone!: naga 94.3 25.0 .6 .30 The Naga of Manipur
+zone!: meitei 93.95 24.8 .5 .70 The Imphal valley
+zone!: kuki 93.5 24.2 .7 .35 The Kuki hills
+zone!: thadou 93.7 24.7 .4 .12 The Thadou
+zone!: paite 93.65 24.1 .3 .12 The Paite
+zone!: zou 93.4 24.0 .25 .08 The Zou
+zone!: gangte 93.6 24.3 .25 .06 The Gangte
+zone!: vaiphei 93.5 24.2 .25 .06 The Vaiphei
+zone!: hmar 93.0 24.2 .4 .12 The Hmar
+zone!: mizo 92.8 23.4 .8 .75 The Lushai hills
+zone!: mara 92.7 22.5 .3 .30 The Mara
+zone!: chakma 92.3 22.9 .5 .30 The Chakma of Mizoram
+zone!: bru_reang 92.5 23.9 .4 .15 The Bru of Mizoram
+zone!: tripuri 91.8 23.7 .6 .35 The Tripuri
+zone!: jamatia 91.5 23.5 .4 .12 The Jamatia
+zone!: bru_reang 92.0 24.0 .3 .10 The Bru of Tripura
+zone!: khasi 91.8 25.5 .5 .85 The Khasi hills
+zone!: garo 90.5 25.6 .5 .85 The Garo hills
+zone!: hajong 90.6 25.4 .3 .08 The Hajong
+zone!: koch 90.8 25.5 .3 .06 The Koch of Meghalaya
+zone!: odia 85.5 20.8 1.5 .85 Odisha's coastal plain
+zone!: kondh 84.0 20.0 .8 .35 The Kondh hills
+zone!: santal 86.5 21.9 .6 .30 The Santals of Mayurbhanj
+zone!: sora 84.0 19.3 .4 .20 The Sora
+zone!: bonda 82.1 18.1 .2 .05 The Bonda
+zone!: bhuiyan 85.3 21.5 .5 .20 The Bhuiyan
+zone!: juang 85.5 21.2 .2 .04 The Juang
+zone!: paroja 82.5 18.7 .4 .12 The Paroja
+zone!: gadaba 82.7 18.8 .3 .10 The Gadaba
+zone!: ho 85.0 22.0 .3 .06 The Ho of Sundargarh
+zone!: munda 84.5 22.0 .4 .12 The Munda of Sundargarh
+zone!: gond 84.0 21.0 .5 .10 The Gond of western Odisha
+zone!: kisan 84.0 22.2 .2 .10 The Kisan
+zone!: kharia 84.5 22.4 .3 .10 The Kharia of Sundargarh
+zone!: bathudi 86.3 22.0 .3 .10 The Bathudi
+zone!: matya 83.5 19.2 .3 .06 The Matya
+zone!: kotia 83.0 18.8 .3 .05 The Kotia
+zone!: omanatya 82.8 19.0 .2 .04 The Omanatya
+zone!: sounti 86.0 22.0 .3 .03 The Sounti
+zone!: telugu 79.5 16.5 1.8 .85 Andhra and Telangana
+zone!: yanadi 79.7 14.0 .6 .06 The Yanadi
+zone!: chenchu 79.0 16.0 .5 .05 The Chenchu
+zone!: yerukula 79.0 15.0 .8 .05 The Yerukula
+zone!: konda_dora 82.3 18.0 .5 .10 The Konda Dora
+zone!: jatapu 83.5 18.5 .4 .10 The Jatapu
+zone!: bagata 83.0 18.2 .3 .06 The Bagata
+zone!: konda_reddi 81.5 17.5 .4 .06 The Konda Reddi
+zone!: mukha_dhora 83.2 18.3 .2 .02 The Mukha Dora
+zone!: koya 80.8 18.0 .5 .12 The Koya
+zone!: banjara 79.0 18.0 1.0 .05 The Banjara of Telangana
+zone!: kannadiga 76.5 14.8 1.8 .80 Karnataka
+zone!: tulu 75.0 13.3 .5 .85 Tulu Nadu
+zone!: kodava 75.8 12.4 .3 .50 Kodagu
+zone!: konkani 74.4 14.8 .3 .30 Karwar
+zone!: urdu_speaking 76.5 17.3 .8 .25 Gulbarga and Bijapur
+zone!: telugu 77.3 15.0 .7 .30 Ballari and Raichur
+zone!: soliga 77.1 11.9 .3 .04 The Soliga
+zone!: hasalaru 75.5 13.3 .3 .04 The Hasalaru
+zone!: yerava 75.9 12.2 .2 .05 The Yerava
+zone!: marathi 74.6 15.9 .5 .35 Belagavi
+zone!: kunbi 74.0 16.0 .5 .05 The Kunbi of Karnataka
+zone!: malayali 76.5 10.5 1.2 .88 Kerala
+zone!: kanikkar 77.2 8.7 .3 .05 The Kanikkar
+zone!: paniya 76.1 11.7 .3 .06 The Paniya of Wayanad
+zone!: kurichiya 76.1 11.8 .25 .04 The Kurichiya
+zone!: kattunayakan 76.4 11.5 .3 .04 The Kattunayakan
+zone!: malai_arayan 76.9 9.7 .3 .04 The Malai Arayan
+zone!: muthuvan 77.1 10.1 .3 .04 The Muthuvan
+zone!: mavilan 75.2 12.4 .3 .04 The Mavilan
+zone!: kurumba_nilgiris 76.6 11.4 .25 .02 The Kurumba
+zone!: tamil 78.5 10.8 1.8 .85 Tamil Nadu
+zone!: telugu 79.2 13.2 .7 .30 The Telugu north of Tamil Nadu
+zone!: kannadiga 77.9 12.3 .4 .20 Hosur
+zone!: malayali 77.3 8.4 .3 .15 Kanyakumari
+zone!: badaga 76.7 11.4 .25 .30 The Nilgiri Badaga
+zone!: toda 76.7 11.45 .15 .06 The Toda
+zone!: irula 76.9 11.4 .3 .06 The Irula
+zone!: saurashtra 78.1 9.9 .3 .10 The Saurashtra of Madurai
+zone!: malayali_gounder 78.3 11.6 .3 .06 The Malayali Gounder
+zone!: bharatha 79.9 9.3 .3 .01 The Bharatha
+zone!: dhivehi 73.0 8.3 .1 .70 Minicoy
+zone!: nicobarese 93.7 8.0 .6 .65 The Nicobar Islands
+zone!: andamanese 92.7 12.5 .3 .20 The Andamanese
+zone!: bengali 88.6 23.4 1.4 .85 The Bengal delta
+zone!: bhutia 88.6 27.2 .3 .06 The Bhutia of Darjeeling
+# =============================== BANGLADESH ===============================
+default BGD: bengali 88 chittagonian 5 sylheti 4 urdu_speaking .6 santal .5 rajbanshi .5 chakma .3
+default bgd_dhaka: bengali 96 garo .6 hajong .3 koch .3 urdu_speaking 1 rajbanshi .3 santal .2 chakma .1
+default bgd_barisal: bengali 99 urdu_speaking .2
+default bgd_khulna: bengali 97 santal .3 urdu_speaking .6 munda .2
+default bgd_rajshahi: bengali 91 santal 3 kurukh .8 munda .4 urdu_speaking .5 mahali .4
+default bgd_rangpur: bengali 86 rajbanshi 5 santal 3 kurukh .8 urdu_speaking 1.5 koch .6
+default bgd_sylhet: sylheti 74 bengali 18 khasi 1.5 garo .3 bishnupriya_manipuri 1 tripuri .6 santal 1 urdu_speaking .5
+default bgd_chittagong: chittagonian 58 bengali 28 rohingya 2 chakma 3 rakhine_and_marma 2 tripuri 1.5 mru 1 tanchangya .6 bru_reang .3 urdu_speaking 1
+place bgd_dhaka/Dhaka: bengali 90 sylheti 2 chittagonian 1.5 urdu_speaking 3 chakma .4 rohingya .2 garo .2 santal .1 hindi .5
+place bgd_dhaka/Mymensingh: bengali 94 garo 1.5 hajong 1 koch .8 rajbanshi .5 santal .3
+place bgd_dhaka/Jamalpur: bengali 96 garo .6 koch .5 hajong .4 rajbanshi .6
+place bgd_chittagong/Chattogram: chittagonian 62 bengali 24 rohingya 3 urdu_speaking 2 chakma 1 rakhine_and_marma 1 tripuri .5 sylheti 1 hindi .5
+place bgd_sylhet/Sylhet: sylheti 80 bengali 13 khasi 1 bishnupriya_manipuri .6 tripuri .5 santal .5 garo .2
+place bgd_rajshahi/Rajshahi: bengali 94 santal 2.5 kurukh .5 munda .2 mahali .3 urdu_speaking 1
+place bgd_khulna/Khulna: bengali 97 santal .3 urdu_speaking .8 munda .3
+zone!: chittagonian 91.9 22.2 .7 .85 The Chittagonian coast
+zone!: rohingya 92.1 21.2 .3 .30 The Rohingya camps of Cox's Bazar
+zone!: chakma 92.2 22.8 .4 .45 The Chakma of the Hill Tracts
+zone!: rakhine_and_marma 92.2 21.9 .4 .25 The Marma
+zone!: tripuri 91.9 23.4 .4 .05 The Tripuri of Bangladesh
+zone!: mru 92.3 22.0 .2 .10 The Mru
+zone!: tanchangya 92.3 22.4 .2 .10 The Tanchangya
+zone!: sylheti 91.9 24.6 .8 .85 Sylhet
+zone!: sylheti 92.4 24.7 .6 .30 The Sylheti of Karimganj
+zone!: khasi 91.9 25.0 .4 .15 The Khasi of Sylhet
+zone!: garo 90.3 25.2 .4 .12 The Garo of Mymensingh
+zone!: hajong 90.3 25.2 .25 .06 The Hajong of Mymensingh
+zone!: koch 90.4 25.2 .3 .05 The Koch of Mymensingh
+zone!: rajbanshi 89.0 25.9 .5 .40 The Rajbanshi of Rangpur
+zone!: santal 88.9 25.0 .5 .06 The Santals of Rajshahi
+zone!: kurukh 88.9 25.2 .4 .03 The Oraon of Rajshahi
+zone!: munda 89.0 22.5 .4 .02 The Munda of Khulna
+# =============================== NEPAL ===============================
+default NPL: nepali 45 maithili 11 bhojpuri 6 tharu 7 magar 6 tamang 5 newar 4 rai 2.5 yakthung 1.5 gurung 2 awadhi 2
+default npl_karnali: nepali 88 magar 3 bhot 2 thakali .3 tamang .5
+default npl_mahakali: nepali 86 tharu 4 magar 2 bhot 1.5
+default npl_seti: nepali 68 tharu 16 magar 3 awadhi 4 bhot 1
+default npl_dhawalagiri: nepali 46 magar 30 gurung 4 thakali 2 newar 2 tamang 1 chhantyal .5 baram 1
+default npl_gandaki: nepali 38 gurung 26 magar 12 newar 5 tamang 3 chhantyal .3 thakali 1 bhujel 1.5 dura .3 kumal .8
+default npl_bagmati: tamang 20 newar 18 nepali 34 magar 3 chepang 1 sunuwar .5 thami .8 hyolmo 1 sherpa 1 gurung 2 rai 1 yakthung .5
+default npl_janakpur: maithili 30 nepali 22 tamang 10 sunuwar 3 tharu 5 magar 3 newar 3 rai 3 jirel .5 thami 1.5 danuwar 2 bhojpuri 2
+default npl_sagarmatha: maithili 24 nepali 24 rai 14 tharu 6 sherpa 3 tamang 3 yakthung 3 magar 2 danuwar 2 sunuwar 1 tajpuriya 1
+default npl_bhojpur: nepali 26 rai 18 yakthung 8 maithili 14 tharu 6 tamang 4 magar 2 sherpa 1 dhimal 1 tajpuriya 1 rajbanshi 2 santal 2 bhojpuri 2
+default npl_mechi: nepali 32 yakthung 14 rai 12 tamang 6 magar 4 rajbanshi 4 dhimal 3 tajpuriya 2 gurung 1 sherpa 1 maithili 2 lepcha .5 santal 2
+default npl_narayani: nepali 28 tamang 14 tharu 8 magar 6 chepang 2 newar 4 bhojpuri 8 maithili 6 gurung 2 danuwar 1 darai .5 bote .3
+default npl_lumbini: nepali 34 magar 14 tharu 14 bhojpuri 8 awadhi 6 urdu_speaking 4 newar 2 gurung 2 darai .3 kumal .5
+default npl_rapti: nepali 52 magar 22 tharu 8 awadhi 1 kumal .5
+default npl_bheri: nepali 42 tharu 14 magar 4 awadhi 6 urdu_speaking 6 bhojpuri 3
+place npl_bagmati/Kathmandu: newar 32 nepali 28 tamang 12 maithili 2 magar 4 rai 3 gurung 3 sherpa 1 thakali .5 yakthung 1.5 hindi 1 bhojpuri 1 sunuwar .5 tibetan .3
+place npl_gandaki/Pokhara: nepali 36 gurung 24 magar 12 newar 6 tamang 3 thakali 1.5 bhujel 1 kumal 1 tibetan .5 hindi 1
+zone!: newar 85.3 27.65 .25 .55 The Newar of the Kathmandu valley
+zone!: tamang 85.5 27.9 .5 .50 The Tamang hills
+zone!: tamang 85.5 27.6 .5 .20 The Tamang of the eastern hills
+zone!: sherpa 86.7 27.7 .4 0.07 The Sherpa of Khumbu
+zone!: rai 87.0 27.2 .5 0.22 The Kirat Rai
+zone!: yakthung 87.6 27.1 .5 0.2 Limbuwan
+zone!: tharu 82.4 28.0 .7 .22 The Tharu of the western Terai
+zone!: tharu 84.5 27.5 .5 .12 The Tharu of Chitwan
+zone!: magar 83.0 28.2 .6 .38 The Magar hills
+zone!: gurung 84.2 28.4 .4 0.25 The Gurung of Annapurna
+zone!: thakali 83.65 28.7 .2 0.03 Thak Khola
+zone!: chhantyal 83.4 28.5 .15 0.015 The Chhantyal
+zone!: maithili 86.0 26.8 .5 .55 Mithila of Nepal
+zone!: bhojpuri 84.3 27.2 .4 .20 The Bhojpuri Terai of Nepal
+zone!: awadhi 82.3 27.9 .4 .15 The Awadhi Terai of Nepal
+zone!: danuwar 85.9 27.3 .2 0.04 The Danuwar
+zone!: darai 84.2 27.7 .2 0.01 The Darai
+zone!: kumal 83.8 28.0 .3 0.03 The Kumal
+zone!: chepang 84.7 27.6 .2 0.02 The Chepang
+zone!: sunuwar 86.1 27.3 .2 0.03 The Sunuwar
+zone!: dura 84.4 28.2 .2 0.01 The Dura
+zone!: bote 84.2 27.7 .2 0.008 The Bote
+zone!: thami 86.0 27.6 .2 0.02 The Thami
+zone!: jirel 86.2 27.6 .15 0.008 The Jirel
+zone!: hyolmo 85.4 28.1 .2 0.02 The Hyolmo
+zone!: bhujel 84.3 28.1 .3 0.03 The Bhujel
+zone!: baram 83.2 28.4 .3 0.008 The Baram
+zone!: dhimal 87.8 26.6 .3 0.03 The Dhimal
+zone!: tajpuriya 88.0 26.7 .3 0.02 The Tajpuriya
+zone!: rajbanshi 88.0 26.6 .5 .12 The Rajbanshi of Jhapa
+zone!: bhot 81.5 29.8 .3 0.05 The Bhot of Humla
+zone!: byasi 80.8 30.0 .25 0.02 The Byasi
+zone!: yakkha 87.2 27.2 .2 0.015 The Yakkha
+zone!: nepali 82.0 28.8 1.8 .85 The Khas hills of western Nepal
+zone!: nepali 84.8 27.9 1.5 .40 The Khas hills of central Nepal
+zone!: nepali 88.0 26.9 1.5 .30 The Khas hills of the east
+# =============================== BHUTAN ===============================
+default BTN: ngalop 45 sharchop 30 nepali 10 bumthap 5 kheng 3 bhutia 2
+default btn_thimphu: ngalop 66 sharchop 10 nepali 8 bumthap 3 hindi 3 bhutia 1
+default btn_paro: ngalop 86 sharchop 4 nepali 3 bumthap 1
+default btn_punakha: ngalop 82 sharchop 6 nepali 5 bumthap 1
+default btn_wangdi_phodrang: ngalop 70 sharchop 12 nepali 6 bumthap 2 kheng 1
+default btn_gasa: ngalop 90 sharchop 2 nepali 1
+default btn_ha: ngalop 84 nepali 6 sharchop 2
+default btn_chhukha: ngalop 55 nepali 22 sharchop 12 hindi 4
+default btn_samchi: nepali 55 ngalop 24 sharchop 6 hindi 4
+default btn_geylegphug: nepali 48 ngalop 22 sharchop 10 kheng 6
+default btn_daga: ngalop 46 nepali 30 sharchop 8 kheng 3
+default btn_shemgang: kheng 54 nepali 14 sharchop 14 bumthap 6 ngalop 4
+default btn_tongsa: bumthap 30 ngalop 28 sharchop 18 kheng 8 nepali 6
+default btn_bumthang: bumthap 82 ngalop 5 sharchop 5 nepali 2
+default btn_mongar: sharchop 84 bumthap 5 ngalop 2 nepali 3
+default btn_lhuntshi: sharchop 74 bumthap 6 nepali 2 kheng 2
+default btn_tashigang: sharchop 90 ngalop 1 nepali 1
+default btn_tashi_yangtse: sharchop 78 monpa 8 bhutia 2
+default btn_samdrup_jongkhar: sharchop 70 nepali 14 hindi 3 ngalop 3 assamese 2 monpa 1
+zone!: ngalop 89.5 27.5 .8 .65 Western Bhutan
+zone!: sharchop 91.4 27.2 .8 .85 Eastern Bhutan
+zone!: bumthap 90.7 27.6 .3 .55 Bumthang
+zone!: kheng 90.9 27.1 .3 .45 The Kheng
+zone!: nepali 89.0 26.8 .6 .30 The Lhotshampa of the south
+# =============================== SRI LANKA AND THE MALDIVES ===============================
+default LKA: sinhalese 72 sri_lankan_moor 9 sri_lankan_tamil 11 hill_country_tamil 3 kandyan_sinhalese 3 burgher .2 vedda .1
+default lka_triku_amalaya: sri_lankan_tamil 34 sinhalese 28 sri_lankan_moor 33 hill_country_tamil 1.5 vedda .3
+default lka_mulativ: sri_lankan_tamil 72 sinhalese 20 sri_lankan_moor 3 hill_country_tamil 3
+default lka_kilin_chchi: sri_lankan_tamil 92 sri_lankan_moor 3 sinhalese 3 hill_country_tamil 1.5
+default lka_mannarama: sri_lankan_tamil 52 sri_lankan_moor 22 sinhalese 8 bharatha 3 hill_country_tamil 5
+default lka_puttalama: sinhalese 68 sri_lankan_moor 16 sri_lankan_tamil 8 bharatha 1 kandyan_sinhalese 1
+default lka_gampaha: sinhalese 70 sri_lankan_moor 9 sri_lankan_tamil 13 burgher 1 hill_country_tamil 2 sri_lankan_chetty .3
+default lka_ka_utara: sinhalese 86 sri_lankan_moor 7 sri_lankan_tamil 3 hill_country_tamil 1.5
+default lka_galla: sinhalese 92 sri_lankan_moor 5 sri_lankan_tamil .8 burgher .2
+default lka_matara: sinhalese 95 sri_lankan_moor 3 sri_lankan_tamil .8
+default lka_hambant_a: sinhalese 94 sri_lankan_moor 4 sri_lankan_tamil 1
+default lka_ampara: sri_lankan_moor 40 sinhalese 38 sri_lankan_tamil 19 hill_country_tamil .5 vedda 1
+default lka_ma_akalapuva: sri_lankan_tamil 70 sri_lankan_moor 25 sinhalese 3 burgher .4 vedda .3
+default lka_ratnapura: sinhalese 82 hill_country_tamil 9 sri_lankan_tamil 2 sri_lankan_moor 4 kandyan_sinhalese 2
+default lka_m_aragala: sinhalese 92 sri_lankan_tamil 2 sri_lankan_moor 2 vedda 1.5 hill_country_tamil 2
+default lka_k_galla: kandyan_sinhalese 56 sinhalese 28 sri_lankan_moor 7 hill_country_tamil 3 sri_lankan_tamil 2
+default lka_badulla: kandyan_sinhalese 44 sinhalese 24 hill_country_tamil 20 sri_lankan_tamil 3 sri_lankan_moor 4 vedda 1
+default lka_matale: kandyan_sinhalese 62 sinhalese 12 sri_lankan_moor 8 sri_lankan_tamil 6 hill_country_tamil 8
+default lka_p_nnaruva: sinhalese 90 sri_lankan_moor 4 sri_lankan_tamil 3 vedda 1
+default lka_kuru_gala: sinhalese 82 sri_lankan_moor 8 kandyan_sinhalese 5 sri_lankan_tamil 1.5
+default lka_anuradhapura: sinhalese 90 sri_lankan_moor 6 sri_lankan_tamil 2
+default lka_nuvara_liya: hill_country_tamil 52 kandyan_sinhalese 20 sinhalese 12 sri_lankan_tamil 7 sri_lankan_moor 3
+default lka_vavuniyava: sri_lankan_tamil 58 sinhalese 22 sri_lankan_moor 10 hill_country_tamil 5
+default lka_mahanuvara: kandyan_sinhalese 60 sinhalese 8 sri_lankan_moor 12 hill_country_tamil 8 sri_lankan_tamil 4
+place lka_gampaha/Colombo: sinhalese 52 sri_lankan_moor 15 sri_lankan_tamil 22 hill_country_tamil 3 burgher 1.5 sri_lankan_chetty 1.2 bharatha 1
+place lka_mahanuvara/Kandy: kandyan_sinhalese 62 sinhalese 6 sri_lankan_moor 14 hill_country_tamil 8 sri_lankan_tamil 5
+place lka_galla/Galle: sinhalese 86 sri_lankan_moor 9 sri_lankan_tamil 1 burgher .6
+place lka_triku_amalaya/Trincomalee: sri_lankan_tamil 32 sinhalese 30 sri_lankan_moor 34 hill_country_tamil 1
+place lka_kilin_chchi/Jaffna: sri_lankan_tamil 96 sri_lankan_moor 2 sinhalese 1
+zone!: sri_lankan_tamil 80.0 9.7 .7 .90 The Jaffna peninsula
+zone!: sri_lankan_tamil 81.2 8.0 .9 .55 Batticaloa and Trincomalee
+zone!: sri_lankan_moor 81.4 7.5 .4 .45 The Moors of the east coast
+zone!: hill_country_tamil 80.7 7.0 .4 .45 The Hill Country Tamils
+zone!: kandyan_sinhalese 80.65 7.3 .5 .70 The Kandyan highlands
+zone!: burgher 79.9 6.9 .3 .02 The Burghers of Colombo
+zone!: vedda 81.0 7.5 .3 .015 The Vedda of Dambana
+zone!: bharatha 79.9 9.3 .3 .02 The Bharatha of Mannar
+zone!: sinhalese 80.3 7.0 1.5 .80 The Sinhalese lowlands
+default MDV: dhivehi 98 bengali 2
+# =============================== THE SMALL PEOPLES OF THE FOREST BELT AND THE HILLS ===============================
+zone!: agariya 81.0 22.0 .8 .04 The Agariya
+zone!: asur 84.5 23.5 .2 .03 The Asur of Netarhat
+zone!: bedia 86.0 23.6 .5 .03 The Bedia
+zone!: bhaina 82.0 21.7 .4 .03 The Bhaina
+zone!: bharia 78.8 22.3 .3 .06 The Bharia of Patalkot
+zone!: bhumia 81.3 22.3 .4 .03 The Bhumia
+zone!: buksa 80.0 29.3 .25 .10 The Buksa
+zone!: chero 84.0 24.0 .4 .08 The Chero
+zone!: chik_baraik 85.0 22.8 .5 .04 The Chik Baraik
+zone!: dal 84.8 26.9 .3 .02 The Dal
+zone!: dhanwar 82.3 22.1 .4 .03 The Dhanwar
+zone!: gangai 85.0 25.0 .5 .02 The Gangai
+zone!: gawda 84.0 20.0 .8 .04 The Gawda
+zone!: holva 81.5 20.5 .3 .03 The Holva
+zone!: kammara 77.0 13.5 .8 .02 The Kammara
+zone!: karmali 85.8 23.5 .4 .02 The Karmali
+zone!: koda 87.0 23.5 .4 .02 The Koda
+zone!: kolhi 75.0 18.5 .4 .02 The Kolhi
+zone!: koli_dhor 74.0 19.5 .5 .02 The Koli Dhor
+zone!: korwa 83.5 23.0 .3 .06 The Korwa
+zone!: kotwalia 73.4 21.0 .2 .03 The Kotwalia
+zone!: lohra 86.0 23.3 .5 .04 The Lohra
+zone!: majhi_central_india 82.0 21.0 .5 .02 The Majhi of the Mahanadi
+zone!: majhi_nepal_and_bihar 86.5 26.7 .5 .02 The Majhi of the Koshi
+zone!: majhwar 83.4 23.5 .3 .05 The Majhwar
+zone!: mal_paharia 87.6 24.9 .3 .08 The Mal Paharia
+zone!: meda 73.0 22.0 .5 .02 The Meda
+zone!: padhar 72.0 22.7 .3 .01 The Padhar
+zone!: panika 85.0 23.0 .6 .03 The Panika
+zone!: pao 84.5 21.5 .5 .01 The Pao
+zone!: parhaiya 84.0 23.8 .4 .03 The Parhaiya
+zone!: raji 80.2 29.5 .15 .02 The Raji
+zone!: saur 87.4 24.9 .3 .02 The Saur
+zone!: sauria_paharia 87.5 24.9 .3 .04 The Sauria Paharia
+zone!: turi 85.5 23.4 .4 .03 The Turi
+zone!: valmiki 77.0 29.0 2.5 .035 The Valmiki of north India
+zone!: lhoba 95.0 28.4 .4 .03 The Lhoba
+zone!: kamar 82.0 20.3 .3 .03 The Kamar
+zone!: mahali 87.2 23.6 .4 .03 The Mahali
+zone!: birhor 85.3 23.6 .2 .03 The Birhor

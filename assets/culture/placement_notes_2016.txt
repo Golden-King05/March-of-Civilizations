@@ -788,3 +788,45 @@ Indonesian peoples, whose homelands lie between province centres, are placed to 
 province. The peoples of the New Guinea lowlands of Papua that the catalogue does not name, and
 Indonesia's many small Sumatran and Bornean peoples, are not all written. Mainland Southeast Asia
 and Taiwan are not part of this pass.
+
+=== SOUTH ASIA: INDIA, PAKISTAN, BANGLADESH, NEPAL, BHUTAN, SRI LANKA AND THE MALDIVES ===
+
+`placement_south_asia_2016.txt` writes 692 provinces. As elsewhere it is written as homelands that ignore
+borders: the Punjabis of Pakistan and the Hindu and Sikh Punjabis of India; the Sindhis of the Indus and
+of Gujarat; the Kashmiris, Gujjars and Pahari speakers on both sides of the Line of Control; the Bengalis
+of Bangladesh and West Bengal, with the Sylhetis, Chittagonians and Rajbanshi; the Nepalis of the hills,
+the Gorkhas of Darjeeling and Sikkim and the Lhotshampa of Bhutan; the Maithils and Bhojpuris of Bihar and
+the Nepali Terai; the Tharu on both sides of the Terai; the Chakma and Khasi across the Bangladesh border;
+the Santal across three states and a country. India's Hindi belt is not one people but a score: Hindi,
+Haryanvi, Braj, Awadhi, Bhojpuri, Magahi, Maithili, Bajjika, Angika, Bundeli, Bagheli, Malvi and
+Chhattisgarhi, each with its own country, and Urdu-speaking Muslims written where they are strong.
+
+The Adivasi belt of the Chota Nagpur plateau, the Vindhyas and the Eastern Ghats is written people by
+people (Santal, Gond, Bhil, Kurukh, Munda, Ho, Kondh, Sora, Bhuiyan and some eighty smaller ones), the
+Nilgiri and Western Ghats hill peoples (Toda, Irula, Badaga, Kurumba, Paniya, Soliga), the Himalayan
+peoples of Nepal (Newar, Tamang, Gurung, Magar, Rai, Limbu, Sherpa, Thakali and the rest), the Tibetan
+Buddhist peoples of Ladakh, Sikkim, Bhutan and Arunachal, and the peoples of the north-east (Naga, Meitei,
+Mizo, Kuki, Garo, Khasi, Bodo, Karbi and the Arunachal tribes). Sri Lanka is the Sinhalese, Kandyan
+Sinhalese, Sri Lankan Tamils, Hill Country Tamils, Moors, Burghers and Vedda; the Maldives are Dhivehi.
+
+NEW PEOPLES (8). The Sikh Punjabis; the Sylhetis and the Chittagonians, whom the catalogue folded into
+the Bengalis; the Anglo-Indians; the Sri Lankan Tamils and the Hill Country Tamils; the Burghers; and the
+Kandyan Sinhalese. 265 catalogue peoples were given real descriptions, two languages were added (Sylheti
+and Chittagonian) and the largest peoples were recoloured.
+
+LANGUAGES. Hindi and Urdu are the lingua francas of the north and English of the educated everywhere; the
+great regional languages are the mother tongue of their peoples (Marathi, Gujarati, Bengali, Tamil, Telugu,
+Kannada, Malayalam, Odia, Assamese, Punjabi, Sindhi, Pashto, Nepali, Sinhala); the Hindi-belt peoples
+speak their own language and Hindi in roughly equal measure; the small Adivasi and hill peoples keep their
+own.
+
+WHAT IS APPROXIMATE. Provinces here are large, often a whole metropolitan region (Kolkata, Mumbai,
+Delhi, Lahore, Dhaka are each one province of many millions), so cities carry a mix and not a
+neighbourhood; Nepal and Bhutan are a handful of provinces each, and a small people there (Sherpa,
+Thakali, the Bhutanese Kheng) is written as a share of the nearest. Population figures in
+`population.csv` are stale in places. The smallest Adivasi peoples, whose homelands lie between province
+centres, are placed to within the nearest province. The Dalits and the many castes within the Hindu
+peoples are not written as peoples, and neither are India's religious communities as such: the Sikhs of
+the Punjab are a people here only because the catalogue lacked them. The Tibetan exile communities of
+Dharamsala and Bylakuppe and the Rohingya of Cox's Bazar are written as small shares. The Chin, Kachin
+and Karen of Myanmar are part of the mainland Southeast Asia pass.
