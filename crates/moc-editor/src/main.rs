@@ -17,6 +17,7 @@ mod app;
 mod basemap;
 mod content;
 mod guides;
+mod peoples;
 mod states_view;
 mod tiles;
 

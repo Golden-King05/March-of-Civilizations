@@ -28,6 +28,8 @@ rfd = "0.17"
 # client built for exactly this (egui/eframe apps loading images over the
 # network), so it needs no async runtime of its own.
 ehttp = "0.5"
+# The Peoples layer reads gzip-compressed PMTiles directories and vector tiles.
+flate2 = "1"
 csv = { workspace = true }
 serde_json = { workspace = true }
 anyhow = { workspace = true }

@@ -9,6 +9,7 @@ use eframe::egui;
 use crate::basemap::{BaseMapKind, BaseMaps};
 use crate::content::{self, ColorStatus, Content};
 use crate::guides::{self, Guides};
+use crate::peoples::{self, PeoplesLayer};
 use crate::states_view::{StateView, ViewMode};
 use crate::tiles::{self, TileSource};
 
@@ -83,6 +84,8 @@ pub struct EditorApp {
     base_maps: BaseMaps,
     /// GeoJSON outlines to work from, drawn over the canvas.
     guides: Guides,
+    /// The World Ancestry Dots map, read live, to draw provinces against.
+    peoples: PeoplesLayer,
     /// Provinces coloured by state, and the tool to change a province's state.
     state_view: StateView,
     /// The provinces the state tool has changed since the pointer went down.
@@ -135,6 +138,7 @@ impl EditorApp {
             texture: None,
             base_maps: BaseMaps::default(),
             guides: Guides::default(),
+            peoples: PeoplesLayer::default(),
             state_view: StateView::default(),
             state_batch: Vec::new(),
             pan: egui::Vec2::ZERO,
@@ -1181,6 +1185,7 @@ impl EditorApp {
         }
 
         self.states_panel(ui);
+        self.peoples.panel(ui);
         self.guides_panel(ui);
 
         ui.separator();
@@ -2099,8 +2104,23 @@ impl EditorApp {
                 );
             }
         }
+        // The peoples dots sit under the guides, over everything else.
+        let dot = self.peoples.paint(
+            &ctx,
+            &painter,
+            &peoples::View {
+                canvas: canvas_rect,
+                screen_origin,
+                image_size,
+                zoom: self.zoom,
+            },
+            response.hover_pos(),
+        );
         let over_guide =
             self.draw_guides(&painter, &response, canvas_rect, screen_origin, image_size);
+        if !over_guide && let Some(description) = dot {
+            response.clone().on_hover_text(description);
+        }
         if self.state_view.enabled
             && !over_guide
             && let Some(pointer) = response.hover_pos()
@@ -2410,6 +2430,7 @@ mod tests {
             texture: None,
             base_maps: BaseMaps::default(),
             guides: Guides::default(),
+            peoples: PeoplesLayer::default(),
             state_view: StateView::default(),
             state_batch: Vec::new(),
             pan: egui::Vec2::ZERO,

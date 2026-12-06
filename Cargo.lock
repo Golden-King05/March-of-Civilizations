@@ -2341,6 +2341,7 @@ dependencies = [
  "eframe",
  "ehttp",
  "env_logger",
+ "flate2",
  "image",
  "log",
  "moc-geo",

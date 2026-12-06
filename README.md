@@ -1131,6 +1131,25 @@ hierarchy this tool covers:
   `cargo run --release --bin generate-split-guide -- --map assets/map`. The
   criteria, with their thresholds and the curated notes, are in
   `crates/moc-tools/src/split_guide.rs` and are unit tested.
+- **Peoples** is the [World Ancestry Dots](https://peoples.theojaffee.net/) map
+  as a layer to draw provinces against: one dot for about two thousand people,
+  where people actually live, drawn over the canvas under the guides. Switch it
+  on in the side panel and the dots appear, coloured by **family**, **group** or
+  **people** (the tree runs from broad families such as Turkic, Mongolic and
+  Siberian down through groups to peoples and sub-peoples). The picker narrows
+  them: tick a family to see all its peoples, open it and tick a single group or
+  people, or search by name; pick several, and the **Show the rest faintly**
+  option keeps everything else as a pale grey ghost so the picked peoples read
+  against where everyone else is. Hover a dot to read its family, group and
+  people. **Detail** is *Automatic* (a thin sample far out, every dot once the
+  view is small enough, about a degree across) or *Every dot* (as deep as the
+  tile limit allows). Nothing is bundled: the data comes from licences of its
+  own, so the layer reads the site live (`meta.json` for the tree and its
+  colours, and PMTiles archives of vector tiles, fetched one tile at a time with
+  HTTP range requests and kept in memory), needs the network, and writes
+  nothing. `MOC_PEOPLES_SITE` points it at a mirror. The reader is
+  `crates/moc-editor/src/peoples.rs`; its parsers are unit tested, and
+  `cargo test -p moc-editor -- --ignored live` checks it against the real site.
 - **Details**: name, state key (search-as-you-type suggestions against
   `states.csv` when the key isn't recognised, plus a jump straight to that
   state's tab once it is), water flag, population for both scenarios, its
