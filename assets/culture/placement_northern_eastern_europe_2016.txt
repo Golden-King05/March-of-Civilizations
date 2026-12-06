@@ -1,0 +1,370 @@
+# 2016 PEOPLES OF NORTHERN AND EASTERN EUROPE, in the format of placement_south_asia_2016.txt: a people is a homeland, a zone that does not stop
+# at a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: Norway, Sweden, Denmark, Finland, Estonia, Latvia, Lithuania, Belarus, Ukraine and the rest of Russia, from the Gulf of Finland
+# through the Central Russian Upland and the Volga to the Caucasus. Iceland, the Faroes and Greenland were written with the Atlantic islands, and
+# the Volga, Urals, Siberia and the Far East of Russia with Central Asia. The borders cut across peoples here too: the Sámi live in four countries
+# and the Kven and Tornedalians are the Finns left on the wrong side of the Arctic borders; the Finns of Karelia and the Setos of Estonia and Pskov
+# were cut by the war and the Iron Curtain; the Poles of Vilnius and Hrodna, the Hungarians of Transcarpathia and the Romanians of Bukovina
+# are minorities beside a mother country; the Polesians live in Belarus and Ukraine; the Cossacks, Circassians, Ossetians and the peoples of
+# Dagestan are written one by one. Russian-speaking Russians are a large share of Estonia, Latvia, Ukraine and Belarus, and Ukrainian and
+# Russian are mixed along the line from Kharkiv to Odessa.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== DENMARK ===============================
+default DNK: danish 88 turkish 1.2 polish 1.2 iraqi_arab .8 somali .5 german .5 kurd .5
+default dnk_syddanmark: danish 55 jutlander 36 german 1.8 polish 1.5 turkish 1 iraqi_arab .6
+default dnk_midtjylland: jutlander 82 danish 6 turkish 1.5 polish 1.5 somali .7
+default dnk_nordjylland: jutlander 88 danish 3 polish 1.2 turkish .6
+default dnk_sja_lland: danish 92 polish 1.5 turkish .6
+default dnk_hovedstaden: danish 88 turkish 1.5 polish 1.5 iraqi_arab 1
+place dnk_hovedstaden/København: danish 78 turkish 2.5 polish 2.2 iraqi_arab 1.8 somali 1.2 punjabi 1.2 kurd 1.2 faroese 1 swedish 1 german .8 han .8 romanian .8 kalaallit .5
+place dnk_midtjylland/Århus: jutlander 66 danish 18 turkish 2 somali 1.8 polish 1.5 iraqi_arab 1.2 kurd .8
+place dnk_nordjylland/Aalborg: jutlander 82 danish 6 polish 1.2 turkish 1
+place dnk_syddanmark/Odense: danish 74 jutlander 14 turkish 1.8 polish 1.8 iraqi_arab 1
+zone!: jutlander 9.3 56.2 1.3 0.75 Jutland
+zone!: danish 11.8 55.4 1.0 0.8 Funen and Zealand
+zone!: german 9.0 54.95 0.3 0.06 The Germans of South Jutland
+# =============================== SWEDEN ===============================
+default SWE: swedish 85 finnish 1.2 iraqi_arab 1.2 syrian .8 somali .6 polish .8 kurd .6 turkish .5
+default swe_norrbotten: norrlander 62 swedish 8 tornedalian 10 sami 3 finnish 2.5
+default swe_vasterbotten: norrlander 76 swedish 8 sami 1.5 finnish 1
+default swe_jamtland: norrlander 72 swedish 14 sami 3
+default swe_vasternorrland: norrlander 78 swedish 12 finnish .8
+default swe_gavleborg: norrlander 40 swedish 52 finnish 1
+default swe_dalarna: swedish 90 finnish 1 norrlander 3
+default swe_varmland: swedish 90 finnish 1.5
+default swe_vastra_gotaland: swedish 82 iraqi_arab 2 syrian 1.2 somali 1 polish 1 kurd .8
+default swe_uppsala: swedish 82 finnish 1.5 iraqi_arab 1.5
+default swe_stockholm: swedish 76 finnish 2.5 iraqi_arab 2 syrian 1.5 finland_swede .5
+default swe_sodermanland: swedish 84 finnish 2 iraqi_arab 1.5
+default swe_stergotland: swedish 86 iraqi_arab 1.2 somali .8
+default swe_kalmar: swedish 92 polish .8
+default swe_blekinge: scanian 40 swedish 52 iraqi_arab 1
+default swe_skane: scanian 78 swedish 8 danish 2 iraqi_arab 2.5 syrian 1.5 polish 1.5
+default swe_halland: scanian 20 swedish 74 iraqi_arab 1
+default swe_gotland: gotlander 74 swedish 22
+default swe_vastmanland: swedish 88 finnish 2 iraqi_arab 1.5
+default swe_jonkoping: swedish 90 somali .8 iraqi_arab .8
+default swe_orebro: swedish 88 iraqi_arab 1.5 finnish 1.5
+default swe_kronoberg: swedish 88 iraqi_arab 1 polish .8
+place swe_stockholm/Stockholm: swedish 70 finnish 2.8 iraqi_arab 2.2 syrian 1.8 somali 1 turkish 1.2 kurd 1.2 polish 1.2 finland_swede .6 han .6 norwegian .6 danish .5 german .5
+place swe_vastra_gotaland/Göteborg: swedish 74 iraqi_arab 3 syrian 1.8 somali 1.8 polish 1.2 kurd 1.2 turkish .8 finnish .8 norwegian .6
+place swe_skane/Malmö: scanian 52 swedish 12 iraqi_arab 6 syrian 3 danish 3 polish 3 somali 2 kurd 2 turkish 1.2 romani .5
+place swe_uppsala/Uppsala: swedish 80 finnish 1.8 iraqi_arab 2 syrian 1.2 somali 1 han .6 kurd .8
+place swe_norrbotten/Luleå: norrlander 70 swedish 10 tornedalian 6 finnish 2 sami .6
+place swe_norrbotten/Kiruna: norrlander 58 swedish 12 sami 6 finnish 4 tornedalian 3
+place swe_vasterbotten/Umeå: norrlander 74 swedish 12 finnish 1 iraqi_arab 1 sami .6
+zone!: scanian 13.4 55.9 0.5 0.55 Skåne
+zone!: gotlander 18.5 57.5 0.3 0.6 Gotland
+zone!: norrlander 17.5 64.5 2.2 0.55 Norrland
+zone!: tornedalian 23.0 66.8 0.5 0.4 The Torne valley
+zone!: sami 19.0 67.8 0.9 0.05 Sápmi in Sweden
+zone!: sami 14.5 64.5 0.9 0.025 The southern Sámi
+zone!: finnish 16.5 59.5 0.5 0.03 The Finns of Mälardalen
+# =============================== NORWAY ===============================
+default NOR: norwegian 86 polish 1.5 swedish 1 lithuanian .6 somali .6 punjabi .5 iraqi_arab .5 kurd .4
+default nor_finnmark: north_norwegian 56 sami 18 kven 6 norwegian 12 russian 1
+default nor_troms: north_norwegian 78 norwegian 8 sami 4 kven 3
+default nor_nordland: north_norwegian 86 norwegian 6 sami 2
+default nor_nord_trondelag: norwegian 88 sami 1.5 north_norwegian 4
+default nor_sor_trondelag: norwegian 88 north_norwegian 2 sami .6 polish 1
+default nor_hedmark: norwegian 92 swedish 1.5 polish 1
+default nor_oppland: norwegian 94 polish 1
+default nor_akershus: norwegian 88 polish 1.8 swedish 1
+default nor_buskerud: norwegian 90 polish 1.5 swedish 1
+default nor_vestfold: norwegian 90 polish 1.5
+default nor_telemark: norwegian 92 polish 1.2
+default nor_aust_agder: norwegian 92 polish 1
+default nor_vest_agder: norwegian 90 polish 1.2 somali .8
+default nor_stfold: norwegian 88 swedish 3 polish 2
+default nor_rogaland: west_norwegian 70 norwegian 14 polish 2.5 lithuanian .8
+default nor_hordaland: west_norwegian 82 norwegian 8 polish 1.5
+default nor_sogn_og_fjordane: west_norwegian 90 norwegian 4 polish 1
+default nor_more_og_romsdal: west_norwegian 82 norwegian 10 polish 1.5 lithuanian .8
+default nor_svalbard: norwegian 55 russian 20 ukrainian 6 thai 6 swedish 4
+default nor_bouvet_island: norwegian 100
+place nor_oslo/Oslo: norwegian 76 polish 3 somali 1.8 punjabi 1.5 swedish 1.5 iraqi_arab 1 kurd 1 lithuanian 1 turkish .9 han .5 west_norwegian 2 north_norwegian 1.2
+place nor_hordaland/Bergen: west_norwegian 76 norwegian 10 polish 1.8 lithuanian .6 north_norwegian .8 somali .5
+place nor_rogaland/Stavanger: west_norwegian 64 norwegian 14 polish 3 lithuanian 1 north_norwegian 1 iraqi_arab .8 somali .6
+place nor_sor_trondelag/Trondheim: norwegian 84 north_norwegian 3 west_norwegian 2 polish 1.2 somali .8 iraqi_arab .6 sami .4
+place nor_troms/Tromsø: north_norwegian 72 norwegian 12 sami 2 kven 2 polish 1 russian .6 somali .4
+place nor_nordland/Bodø: north_norwegian 80 norwegian 8 sami 1.5 polish 1.2
+place nor_svalbard/Longyearbyen: norwegian 56 russian 14 ukrainian 6 thai 8 swedish 5 polish 1
+zone!: north_norwegian 15.0 68.5 2.5 0.65 Northern Norway
+zone!: west_norwegian 6.5 61.0 1.5 0.7 The fjords of western Norway
+zone!: sami 24.5 69.5 0.8 0.6 Karasjok and Kautokeino
+zone!: sami 18.0 68.5 0.8 0.06 The Sámi of Troms and Nordland
+zone!: kven 29.0 70.0 0.5 0.12 The Kven of Varanger
+zone!: kven 21.0 69.8 0.3 0.1 The Kven of Nordreisa
+zone!: russian 30.0 69.7 0.2 0.08 Kirkenes
+# =============================== FINLAND ===============================
+default FIN: finnish 88 finland_swede 5 sami .1 russian 1.2 estonian .5
+default fin_uusimaa: finnish 78 finland_swede 8 russian 2 estonian 1.5 somali 1 iraqi_arab 1
+default fin_finland_proper: finnish 78 finland_swede 6 russian .8 estonian .5
+default fin_satakunta: finnish 96 finland_swede .6
+default fin_ostrobothnia: ostrobothnian 40 finland_swede 40 finnish 15
+default fin_central_ostrobothnia: ostrobothnian 70 finland_swede 12 finnish 14
+default fin_southern_ostrobothnia: ostrobothnian 92 finnish 4
+default fin_northern_ostrobothnia: ostrobothnian 40 lapland_finn 40 finnish 15 sami .1
+default fin_kainuu: lapland_finn 82 finnish 10
+default fin_lapland: lapland_finn 76 sami 3 finnish 12 russian .6
+default fin_north_karelia: finnish_karelian 82 finnish 12 russian 1
+default fin_south_karelia: finnish_karelian 56 finnish 32 russian 3
+default fin_kymenlaakso: finnish 60 finnish_karelian 28 finland_swede 3 russian 2
+default fin_northern_savonia: savonian 88 finnish 8
+default fin_southern_savonia: savonian 78 finnish_karelian 8 finnish 10
+default fin_central_finland: finnish 40 savonian 22 tavastian 14 ostrobothnian 14
+default fin_pirkanmaa: tavastian 66 finnish 28 russian .6
+default fin_tavastia_proper: tavastian 88 finnish 8
+default fin_paijat_hame: tavastian 80 finnish 16 russian .6
+place fin_uusimaa/Helsinki: finnish 72 finland_swede 5.7 russian 2.5 estonian 1.6 somali 1.4 iraqi_arab 1.2 savonian 3 ostrobothnian 3 tavastian 3 finnish_karelian 2 lapland_finn 1.5 han .5
+place fin_finland_proper/Turku: finnish 80 finland_swede 5 russian 1 estonian .6 tavastian 3 ostrobothnian 2
+place fin_pirkanmaa/Tampere: tavastian 62 finnish 28 savonian 3 ostrobothnian 2 russian .8
+place fin_northern_ostrobothnia/Oulu: lapland_finn 44 ostrobothnian 22 finnish 26 sami .3 russian .8
+place fin_lapland/Rovaniemi: lapland_finn 78 finnish 12 sami 1.5 russian .6
+zone!: savonian 28.0 62.5 1.0 0.6 Savo
+zone!: ostrobothnian 23.0 63.0 0.9 0.65 Ostrobothnia
+zone!: tavastian 24.5 61.2 0.8 0.6 Häme
+zone!: finnish_karelian 30.0 62.3 0.8 0.55 North Karelia
+zone!: finnish_karelian 28.5 61.0 0.5 0.45 South Karelia
+zone!: lapland_finn 27.0 66.5 1.8 0.5 Lapland
+zone!: finland_swede 21.6 63.1 0.5 0.45 The Swedish coast of Ostrobothnia
+zone!: finland_swede 24.9 60.1 0.5 0.25 The Swedish coast of Uusimaa
+zone!: finland_swede 21.5 60.2 0.4 0.3 The Turku archipelago
+zone!: sami 27.0 69.0 0.6 0.35 Inari
+zone!: sami 27.0 69.9 0.3 0.5 Utsjoki
+# =============================== ESTONIA ===============================
+default EST: estonian 72 russian 23 ukrainian 1.4 belarusian .8 finnish .3
+default est_ida_viru: estonian 20 russian 72 ukrainian 3 belarusian 1.5
+default est_harju: estonian 62 russian 33 ukrainian 1.5
+default est_tartu: estonian 86 russian 10 ukrainian .8
+default est_polva: estonian 62 seto 22 voro 12 russian 2
+default est_voru: voro 64 estonian 14 seto 14 russian 5
+default est_valga: estonian 55 voro 20 russian 16 latvian 5
+default est_laane_viru: estonian 88 russian 8
+default est_laane: estonian 92 russian 3
+default est_saare: estonian 96 russian 2
+default est_hiiu: estonian 96 russian 2
+default est_parnu: estonian 90 russian 7
+default est_viljandi: estonian 96 russian 2
+default est_jogeva: estonian 94 russian 4
+default est_rapla: estonian 96 russian 2
+default est_jarva: estonian 94 russian 4
+place est_ida_viru/Narva: russian 92 estonian 4 ukrainian 1.5 belarusian .8
+place est_harju/Tallinn: estonian 56 russian 36 ukrainian 3 belarusian 1.3 finnish .4
+zone!: seto 27.4 57.8 0.3 0.5 Setomaa
+zone!: voro 26.9 57.8 0.5 0.55 Võromaa
+# =============================== LATVIA ===============================
+default LVA: latvian 64 russian 24 belarusian 3 ukrainian 2 polish 2 lithuanian 1.2
+default lva_ludzas: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_vilakas: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_karsavas: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_kraslavas: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_dagdas: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_balvu: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_rezeknes: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_riebinu: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_livanu: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_daugavpils: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_ilukstes: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_rugaju: latgalian 42 latvian 12 russian 36 polish 4 belarusian 3
+default lva_jekabpils: latvian 62 latgalian 6 russian 24 belarusian 2
+default lva_krustpils: latvian 62 latgalian 6 russian 24 belarusian 2
+default lva_aluksne: latvian 62 latgalian 6 russian 24 belarusian 2
+default lva_riga: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_carnikavas: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_garkalnes: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_kekavas: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_marupes: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_salaspils: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_stopinu: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_incukalna: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_dazi: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+default lva_ogre: latvian 62 russian 28 belarusian 3 ukrainian 2.5 polish 1.5
+place lva_riga/Riga: latvian 43 russian 38 belarusian 4 ukrainian 3.5 polish 2 lithuanian 1 latgalian 3
+place lva_daugavpils/Daugavpils: russian 52 latvian 14 latgalian 8 polish 14 belarusian 3.5 ukrainian 1.5 lithuanian 1
+place lva_liepaja/Liepaga: latvian 55 russian 33 ukrainian 3 belarusian 2.5 lithuanian 1.5 polish 1
+place lva_ventspils/Ventspils: latvian 58 russian 30 ukrainian 3 belarusian 2.5 lithuanian 1.5
+place lva_jelgava/Jelgava: latvian 66 russian 24 ukrainian 2 belarusian 2 lithuanian 1.5
+place lva_rezeknes/Rēzekne: latgalian 30 latvian 14 russian 42 belarusian 3 polish 2
+zone!: latgalian 27.0 56.4 0.9 0.7 Latgale
+zone!: livonian 22.0 57.6 0.25 0.03 The Livonian coast
+# =============================== LITHUANIA ===============================
+default LTU: lithuanian 85 polish 6 russian 5 belarusian 1
+default ltu_vilniaus: lithuanian 60 polish 22 russian 8 belarusian 4
+default ltu_telsiai: samogitian 80 lithuanian 16 russian 1
+default ltu_klaipedos: samogitian 40 lithuanian 42 russian 12 ukrainian 1
+default ltu_iauliai: samogitian 20 lithuanian 72 russian 4
+default ltu_utenos: lithuanian 88 russian 6 polish 2 belarusian .8
+default ltu_alytaus: lithuanian 90 polish 4 russian 2
+default ltu_panevezio: lithuanian 96 russian 1.5
+default ltu_marijampoles: lithuanian 96 polish 1 russian 1
+default ltu_taurages: samogitian 30 lithuanian 66 russian 2
+default ltu_kauno: lithuanian 92 samogitian 2 russian 3 polish 1
+place ltu_vilniaus/Vilnius: lithuanian 56 polish 17 russian 12 belarusian 4 ukrainian 1
+place ltu_kauno/Kaunas: lithuanian 91 russian 4 polish 1 samogitian 1
+place ltu_klaipedos/Klaipėda: lithuanian 66 samogitian 8 russian 17 ukrainian 2 belarusian 1.5
+zone!: samogitian 22.3 55.8 0.7 0.6 Samogitia
+zone!: polish 25.3 54.6 0.5 0.35 The Poles of Vilnius
+# =============================== BELARUS ===============================
+default BLR: belarusian 84 russian 8 polish 3 ukrainian 1.7
+default blr_brest: belarusian 70 polesian 12 ukrainian 4 polish 6 russian 5
+default blr_grodno: belarusian 62 polish 24 russian 6 lithuanian 1
+default blr_gomel: belarusian 72 polesian 8 russian 10 ukrainian 3
+default blr_vitebsk: belarusian 82 russian 12 polish 1
+default blr_mogilev: belarusian 84 russian 10 ukrainian 1
+default blr_minsk: belarusian 82 russian 8 polish 3 ukrainian 1.5
+default blr_city_of_minsk: belarusian 80 russian 14 ukrainian 2 polish 1.8
+place blr_city_of_minsk/Minsk: belarusian 80 russian 14 ukrainian 2 polish 1.8 ashkenazi_jewish .4 lithuanian .3
+zone!: polesian 27.5 52.2 0.9 0.4 Polesia
+zone!: polish 24.0 53.7 0.6 0.3 The Poles of Hrodna
+zone!: ukrainian 26.0 51.8 0.3 0.06 The Ukrainians of Brest
+# =============================== UKRAINE ===============================
+default UKR: ukrainian 77 russian 17 belarusian .6 polish .3
+default ukr_chernihiv: ukrainian 90 russian 6
+default ukr_volyn: ukrainian 88 polesian 6 russian 3 polish 1
+default ukr_rivne: ukrainian 80 polesian 14 russian 3
+default ukr_zhytomyr: ukrainian 82 polesian 6 polish 3 russian 6
+default ukr_kiev: ukrainian 88 russian 8
+default ukr_transcarpathia: ukrainian 56 rusyn_and_lemko 18 hungarian 12 romanian 3 romani 1.5 russian 3
+default ukr_chernivtsi: ukrainian 66 romanian 10 moldovan 7 hutsul 6 russian 4 polish .5
+default ukr_ivano_frankivs_k: galician_ukrainian 70 hutsul 14 boyko 8 ukrainian 4 russian 1.5
+default ukr_odessa: ukrainian 54 russian 22 bulgarian 6 moldovan 5 gagauz 1.2
+default ukr_vinnytsya: ukrainian 90 russian 5 polish .6
+default ukr_l_viv: galician_ukrainian 80 boyko 6 ukrainian 6 russian 3 polish 1
+default ukr_sumy: ukrainian 86 russian 9
+default ukr_kharkiv: ukrainian 66 russian 27 armenian .5
+default ukr_luhans_k: ukrainian 55 russian 39
+default ukr_donets_k: ukrainian 55 russian 38 greek .6
+default ukr_kherson: ukrainian 80 russian 14 crimean_tatar .4
+default ukr_zaporizhzhya: ukrainian 68 russian 25 bulgarian 1 greek .3
+default ukr_mykolayiv: ukrainian 80 russian 14 moldovan .7
+default ukr_poltava: ukrainian 90 russian 7
+default ukr_khmel_nyts_kyy: ukrainian 92 polish 1.5 russian 4
+default ukr_ternopil: galician_ukrainian 84 ukrainian 10 russian 1
+default ukr_dnipropetrovs_k: ukrainian 76 russian 18
+default ukr_cherkasy: ukrainian 92 russian 5
+default ukr_kirovohrad: ukrainian 88 russian 8
+default ukr_kiev_city: ukrainian 82 russian 13 belarusian .8 polish .6 ashkenazi_jewish .5
+place ukr_kiev_city/Kyiv: ukrainian 82 russian 13 belarusian .8 polish .6 ashkenazi_jewish .5 armenian .5 azerbaijani .4 romani .1 galician_ukrainian 1.5
+place ukr_l_viv/Lviv: galician_ukrainian 74 ukrainian 10 russian 6 polish 1.5 boyko 2 ashkenazi_jewish .2
+place ukr_odessa/Odessa: ukrainian 54 russian 32 bulgarian 3 moldovan 2 ashkenazi_jewish .8 gagauz .5 greek .4 armenian .4
+place ukr_kharkiv/Kharkiv: ukrainian 60 russian 33 armenian .6 ashkenazi_jewish .5 azerbaijani .4
+place ukr_donets_k/Donetsk: russian 46 ukrainian 48 greek .6 belarusian .6 romani .3
+place ukr_donets_k/Mariupol: ukrainian 45 russian 44 greek 5 belarusian .8
+place ukr_dnipropetrovs_k/Dnipro: ukrainian 70 russian 24 ashkenazi_jewish .8 armenian .5
+place ukr_zaporizhzhya/Zaporizhzhya: ukrainian 64 russian 29 bulgarian 1 belarusian .8
+zone!: galician_ukrainian 24.5 49.5 0.8 0.7 Halychyna
+zone!: hutsul 24.8 48.4 0.35 0.5 The Hutsul Carpathians
+zone!: boyko 23.4 49.1 0.3 0.45 The Boyko Carpathians
+zone!: rusyn_and_lemko 23.0 48.4 0.5 0.5 Transcarpathia
+zone!: hungarian 22.5 48.2 0.2 0.45 Berehove
+zone!: romanian 25.9 48.1 0.3 0.2 Northern Bukovina
+zone!: polesian 27.0 51.2 1.2 0.45 Polesia of Rivne and Zhytomyr
+zone!: polesian 31.0 51.6 0.8 0.25 Polesia of Chernihiv
+zone!: greek 37.5 47.1 0.4 0.07 The Azov Greeks
+zone!: bulgarian 29.5 45.7 0.5 0.14 The Bulgarians of Budjak
+zone!: moldovan 29.6 46.0 0.5 0.06 The Moldovans of Budjak
+zone!: gagauz 29.0 45.9 0.2 0.03 The Gagauz of Budjak
+# =============================== RUSSIA: THE WEST, THE CENTRE, THE SOUTH AND THE CAUCASUS ===============================
+default RUS: russian 92 ukrainian 1.5 tatar .8 armenian .6 belarusian .5 azerbaijani .4
+default rus_moskva: russian 89 ukrainian 1.6 tatar 1.4 armenian 1 azerbaijani 1 tajik .9 uzbek .9 ashkenazi_jewish .6
+default rus_moskovskaya: russian 91 ukrainian 1.8 tatar .8 armenian .8 tajik .5 uzbek .5 azerbaijani .6 moldovan .3 belarusian .6
+default rus_city_of_st_petersburg: russian 85 ukrainian 1.8 belarusian 1.1 tatar 1.2 armenian .8 azerbaijani .7 uzbek .7 tajik .6 ashkenazi_jewish .5
+default rus_leningrad: russian 90 ukrainian 2 belarusian 1 ingrian_finn .3 veps .4 finnish .3 tatar .5
+default rus_novgorod: russian 94 ukrainian 1.4 belarusian .8
+default rus_pskov: russian 93 ukrainian 1.4 belarusian 1 seto .1
+default rus_tver: russian 91 karelian 1.5 ukrainian 1.2 azerbaijani 1 armenian .8
+default rus_smolensk: russian 94 ukrainian 1.5 belarusian 1.2
+default rus_bryansk: russian 94 ukrainian 2.5 belarusian .8
+default rus_kursk: russian 95 ukrainian 2 armenian .5
+default rus_belgorod: russian 92 ukrainian 3.5 armenian 1
+default rus_voronezh: russian 93 ukrainian 2.5 armenian .8
+default rus_lipetsk: russian 95 ukrainian 1.2
+default rus_tambov: russian 95 ukrainian 1 romani .2
+default rus_orel: russian 95 ukrainian 1.4
+default rus_tula: russian 94 ukrainian 1.3 armenian .8 azerbaijani .5
+default rus_kaluga: russian 93 ukrainian 1.4 armenian .8 tajik .5
+default rus_ryazan: russian 94 ukrainian 1 tatar .6
+default rus_vladimir: russian 93 ukrainian 1.2 azerbaijani .8 armenian .6 tajik .5
+default rus_ivanovo: russian 94 ukrainian 1 azerbaijani .6 armenian .5
+default rus_yaroslavl: russian 93 ukrainian 1.2 azerbaijani .8 armenian .6 tajik .4
+default rus_kostroma: russian 95 ukrainian .8 azerbaijani .4
+default rus_nizhegorod: russian 93 tatar 1.5 mordvin 1 ukrainian 1 azerbaijani .6 chuvash .4
+default rus_penza: russian 86 mordvin 5 tatar 6 ukrainian .8
+default rus_mordovia: russian 54 mordvin 40 tatar 5
+default rus_ul_yanovsk: russian 70 tatar 13 chuvash 9 mordvin 3 ukrainian 1
+default rus_samara: russian 82 tatar 3 chuvash 3 mordvin 2.5 ukrainian 1.5 kazakh 1 armenian .6
+default rus_saratov: russian 86 kazakh 3 ukrainian 1.8 tatar 2 german 1 armenian .8 azerbaijani .5
+default rus_volgograd: russian 90 kazakh 1.8 ukrainian 1.4 armenian .8 tatar .8 azerbaijani .5
+default rus_astrakhan: russian 68 kazakh 15 tatar 6 nogai 2 azerbaijani 1.5 armenian 1
+default rus_kalmyk: kalmyk 57 russian 30 dargin 3 chechen 1 kazakh 1
+default rus_krasnodar: russian 88 armenian 5 ukrainian 1.5 adyghe .8 greek .4 georgian .3
+default rus_rostov: russian 90 ukrainian 1.8 armenian 2.3 greek .3 azerbaijani .4
+default rus_stavropol: russian 80 armenian 5 nogai 1 dargin 1.5 greek .4 azerbaijani .5 karachay_balkar .6 chechen .6
+default rus_adygey: russian 64 adyghe 25 armenian 3 ukrainian 1
+default rus_karachay_cherkess: karachay_balkar 40 russian 30 circassian 12 abaza 8 nogai 3 ossetian 1
+default rus_kabardin_balkar: kabardian 57 russian 22 karachay_balkar 13 ossetian 2 ukrainian .5
+default rus_north_ossetia: ossetian 65 russian 20 ingush 2 armenian 1.5 kabardian .5
+default rus_ingush: ingush 95 chechen 3 russian .8
+default rus_chechnya: chechen 95 russian 2 ingush .3
+default rus_dagestan: avar 24 dargin 15 kumyk 14 lezgin 12 lak 5 russian 4 nogai 2 tabasaran 4 azerbaijani 4 chechen 2 agul .8 rutul .8 tsakhur .6 andi 1.2 tsez .5 tat .8
+default rus_kaliningrad: russian 86 ukrainian 3 belarusian 3 lithuanian 1.8 armenian 1 german .7 azerbaijani .4
+default rus_crimea: russian 65 ukrainian 15 crimean_tatar 12 belarusian 1.5 armenian .6
+default rus_sevastopol: russian 70 ukrainian 20 crimean_tatar 2 belarusian 1.5
+place rus_moskva/Moscow: russian 89 ukrainian 1.6 tatar 1.4 armenian 1 azerbaijani 1 tajik .9 uzbek .9 ashkenazi_jewish .6 georgian .4 kyrgyz .5 moldovan .4 belarusian .8 han .2 korean .2
+place rus_city_of_st_petersburg/St. Petersburg: russian 85 ukrainian 1.8 belarusian 1.1 tatar 1.2 armenian .8 azerbaijani .7 uzbek .7 tajik .6 ashkenazi_jewish .5 finnish .1
+place rus_kaliningrad/Kaliningrad: russian 84 ukrainian 3 belarusian 3 lithuanian 1.8 armenian 1.4 azerbaijani .6 german .6
+place rus_krasnodar/Krasnodar: russian 85 armenian 5 ukrainian 2 adyghe .8 greek .4 georgian .4 cossack 3
+place rus_rostov/Rostov: russian 88 ukrainian 2 armenian 3 greek .3 azerbaijani .5 cossack 2
+place rus_dagestan/Makhachkala: kumyk 28 avar 22 dargin 16 lak 9 russian 8 lezgin 4 nogai 1.2 chechen 1.5 azerbaijani 1.5
+place rus_dagestan/Derbent: lezgin 34 azerbaijani 30 tabasaran 14 tat 6 russian 6 avar 3 dargin 2 agul 1
+place rus_chechnya/Grozny: chechen 94 russian 3 ingush .4 kumyk .4
+place rus_north_ossetia/Vladikavkaz: ossetian 66 russian 22 armenian 2.5 ingush 1.5 kabardian .6 georgian .5
+place rus_kabardin_balkar/Nalchik: kabardian 56 russian 24 karachay_balkar 14 ossetian 2 ukrainian .6
+place rus_stavropol/Stavropol: russian 86 armenian 4 ukrainian 1.4 greek .4 azerbaijani .4 dargin .5
+place rus_crimea/Simferopol: russian 62 ukrainian 15 crimean_tatar 15 belarusian 1.5 armenian .8
+place rus_nizhegorod/Nizhny Novgorod: russian 94 tatar 1.4 ukrainian 1 azerbaijani .8 mordvin .6 armenian .5
+place rus_samara/Samara: russian 87 tatar 3 chuvash 1.5 mordvin 1.2 ukrainian 1.5 armenian .8 azerbaijani .5
+zone!: russian 37.5 55.0 3.0 0.5 Central Russia
+zone!: cossack 40.5 47.3 1.5 0.2 The Don Cossacks
+zone!: cossack 39.5 45.2 1.3 0.25 The Kuban Cossacks
+zone!: cossack 44.0 44.2 0.7 0.12 The Terek Cossacks
+zone!: cossack 44.5 49.2 1.2 0.1 The Cossacks of the lower Volga
+zone!: kalmyk 45.5 46.3 1.5 0.7 Kalmykia
+zone!: mordvin 44.0 54.2 0.9 0.55 Mordovia
+zone!: tatar 48.0 54.3 1.5 0.12 The Tatars of the middle Volga
+zone!: chuvash 47.0 54.5 1.0 0.12 The Chuvash of Ulyanovsk
+zone!: karelian 34.0 57.5 0.5 0.03 The Tver Karelians
+zone!: seto 27.8 57.8 0.2 0.02 The Setos of Pechory
+zone!: ingrian_finn 30.0 59.7 0.5 0.03 Ingria
+zone!: veps 34.5 60.4 0.3 0.03 The Veps of Leningrad Oblast
+zone!: avar 46.5 42.5 0.8 0.4 Avaria
+zone!: dargin 47.2 42.2 0.5 0.3 Dargwa
+zone!: kumyk 47.3 43.0 0.5 0.25 The Kumyk plain
+zone!: lezgin 47.9 41.7 0.5 0.3 Lezgistan
+zone!: lak 47.1 42.5 0.3 0.12 The Lak
+zone!: tabasaran 48.0 41.9 0.3 0.1 Tabasaran
+zone!: agul 47.5 41.7 0.2 0.03 The Aguls
+zone!: rutul 47.4 41.5 0.2 0.02 The Rutuls
+zone!: tsakhur 46.3 41.7 0.2 0.02 The Tsakhurs
+zone!: andi 46.1 42.7 0.3 0.08 The Andi peoples
+zone!: tsez 45.9 42.1 0.2 0.03 The Tsez
+zone!: nogai 46.0 44.0 0.6 0.15 The Nogai steppe
+zone!: nogai 44.0 44.5 0.4 0.04 The Nogai of Stavropol
+zone!: azerbaijani 48.3 41.9 0.3 0.05 The Azerbaijanis of Derbent
+zone!: tat 48.2 41.9 0.15 0.03 The Mountain Tats
+zone!: chechen 46.8 43.0 0.2 0.07 The Aukh Chechens
+zone!: chechen 45.7 43.3 0.5 0.6 Chechnya
+zone!: ingush 44.9 43.2 0.2 0.5 Ingushetia
+zone!: ossetian 44.3 43.0 0.4 0.55 North Ossetia
+zone!: kabardian 43.6 43.5 0.5 0.4 Kabarda
+zone!: karachay_balkar 42.2 43.7 0.6 0.35 Karachay and Balkaria
+zone!: circassian 41.9 44.2 0.3 0.08 The Cherkess
+zone!: abaza 41.6 43.9 0.25 0.06 The Abaza
+zone!: adyghe 40.1 44.6 0.4 0.22 Adygea
+zone!: adyghe 39.5 44.0 0.4 0.05 The Shapsug coast
+zone!: crimean_tatar 34.0 45.0 0.7 0.15 The Crimean Tatars
+zone!: crimean_tatar 33.9 44.8 0.2 0.4 Bakhchisaray

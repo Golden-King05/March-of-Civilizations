@@ -6915,3 +6915,372 @@ fn east_asia_speaks_what_it_should() {
     assert!(speaks("Ōsaka", "korean") > 0.002);
     assert!(speaks("Jeju", "jejueo") > 0.05);
 }
+
+// ---------------------------------------------------------------- Northern and Eastern Europe
+
+const NORTHERN_EASTERN_EUROPE: &[&str] = &[
+    "NOR", "SWE", "DNK", "FIN", "EST", "LVA", "LTU", "BLR", "UKR", "RUS",
+];
+const NORTHERN_EASTERN_EUROPE_NEW_PEOPLES: &[&str] = &[
+    "kven",
+    "tornedalian",
+    "scanian",
+    "norrlander",
+    "gotlander",
+    "north_norwegian",
+    "west_norwegian",
+    "jutlander",
+    "savonian",
+    "ostrobothnian",
+    "tavastian",
+    "finnish_karelian",
+    "lapland_finn",
+    "ingrian_finn",
+    "seto",
+    "voro",
+    "livonian",
+    "samogitian",
+    "polesian",
+    "galician_ukrainian",
+    "hutsul",
+    "boyko",
+    "cossack",
+    "kabardian",
+    "adyghe",
+    "andi",
+    "tsez",
+];
+const NORTHERN_EASTERN_EUROPE_PEOPLES: &[&str] = &[
+    "abaza",
+    "agul",
+    "bulgarian",
+    "dargin",
+    "estonian",
+    "finland_swede",
+    "finnish",
+    "gagauz",
+    "greek",
+    "hungarian",
+    "ingush",
+    "karachay_balkar",
+    "kumyk",
+    "latgalian",
+    "latvian",
+    "lithuanian",
+    "moldovan",
+    "norwegian",
+    "romanian",
+    "rusyn_and_lemko",
+    "swedish",
+    "tabasaran",
+];
+
+#[test]
+fn northern_eastern_europe_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, NORTHERN_EASTERN_EUROPE)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 1,371 provinces of Norway, Sweden, Denmark, Finland, the Baltic states, Belarus, Ukraine and the rest of Russia.
+    assert!(provinces.len() > 1_300, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in NORTHERN_EASTERN_EUROPE_NEW_PEOPLES
+            .iter()
+            .chain(NORTHERN_EASTERN_EUROPE_PEOPLES)
+        {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in NORTHERN_EASTERN_EUROPE_NEW_PEOPLES
+        .iter()
+        .chain(NORTHERN_EASTERN_EUROPE_PEOPLES)
+    {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_northern_eastern_europe_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("nor_finnmark", "sami", 0.16),
+        ("nor_finnmark", "north_norwegian", 0.39),
+        ("nor_troms", "north_norwegian", 0.57),
+        ("nor_hordaland", "west_norwegian", 0.62),
+        ("nor_rogaland", "west_norwegian", 0.55),
+        ("nor_oslo", "norwegian", 0.58),
+        ("nor_akershus", "norwegian", 0.67),
+        ("swe_skane", "scanian", 0.34),
+        ("swe_gotland", "gotlander", 0.47),
+        ("swe_norrbotten", "norrlander", 0.35),
+        ("swe_norrbotten", "tornedalian", 0.05),
+        ("swe_vasterbotten", "norrlander", 0.55),
+        ("swe_stockholm", "swedish", 0.64),
+        ("swe_jamtland", "norrlander", 0.55),
+        ("dnk_midtjylland", "jutlander", 0.51),
+        ("dnk_nordjylland", "jutlander", 0.65),
+        ("dnk_sja_lland", "danish", 0.53),
+        ("fin_northern_savonia", "savonian", 0.58),
+        ("fin_ostrobothnia", "finland_swede", 0.25),
+        ("fin_southern_ostrobothnia", "ostrobothnian", 0.57),
+        ("fin_north_karelia", "finnish_karelian", 0.46),
+        ("fin_lapland", "lapland_finn", 0.49),
+        ("fin_kainuu", "lapland_finn", 0.59),
+        ("fin_pirkanmaa", "tavastian", 0.44),
+        ("fin_uusimaa", "finland_swede", 0.07),
+        ("est_ida_viru", "russian", 0.58),
+        ("est_voru", "voro", 0.38),
+        ("est_polva", "seto", 0.15),
+        ("est_harju", "estonian", 0.41),
+        ("lva_ludzas", "latgalian", 0.42),
+        ("lva_daugavpils", "russian", 0.38),
+        ("lva_riga", "latvian", 0.32),
+        ("ltu_telsiai", "samogitian", 0.53),
+        ("ltu_vilniaus", "polish", 0.13),
+        ("ltu_kauno", "lithuanian", 0.65),
+        ("blr_brest", "polesian", 0.10),
+        ("blr_grodno", "polish", 0.17),
+        ("blr_minsk", "belarusian", 0.57),
+        ("blr_gomel", "belarusian", 0.46),
+        ("ukr_l_viv", "galician_ukrainian", 0.51),
+        ("ukr_ivano_frankivs_k", "hutsul", 0.16),
+        ("ukr_transcarpathia", "hungarian", 0.25),
+        ("ukr_transcarpathia", "rusyn_and_lemko", 0.33),
+        ("ukr_chernivtsi", "romanian", 0.11),
+        ("ukr_odessa", "bulgarian", 0.05),
+        ("ukr_rivne", "polesian", 0.30),
+        ("ukr_donets_k", "russian", 0.29),
+        ("ukr_kharkiv", "russian", 0.21),
+        ("ukr_poltava", "ukrainian", 0.64),
+        ("rus_dagestan", "avar", 0.16),
+        ("rus_dagestan", "dargin", 0.09),
+        ("rus_dagestan", "kumyk", 0.08),
+        ("rus_dagestan", "lezgin", 0.08),
+        ("rus_chechnya", "chechen", 0.66),
+        ("rus_ingush", "ingush", 0.32),
+        ("rus_north_ossetia", "ossetian", 0.48),
+        ("rus_kabardin_balkar", "kabardian", 0.36),
+        ("rus_karachay_cherkess", "karachay_balkar", 0.25),
+        ("rus_adygey", "adyghe", 0.15),
+        ("rus_kalmyk", "kalmyk", 0.40),
+        ("rus_mordovia", "mordvin", 0.27),
+        ("rus_crimea", "crimean_tatar", 0.10),
+        ("rus_krasnodar", "cossack", 0.06),
+        ("rus_moskva", "russian", 0.64),
+        ("rus_astrakhan", "kazakh", 0.09),
+        ("rus_ul_yanovsk", "tatar", 0.08),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Sámi live in four countries, the Kven and Tornedalians are Finns beyond the Arctic borders, the Setos and the Finns of Karelia were cut
+    // by the war and the Iron Curtain, the Poles of Vilnius and Hrodna, the Hungarians of Transcarpathia and the Romanians of Bukovina are minorities
+    // beside a mother country, and the Polesians, Cossacks and the peoples of the Caucasus cross provinces and borders.
+    for (state, culture) in [
+        ("nor_finnmark", "sami"),
+        ("swe_norrbotten", "sami"),
+        ("fin_lapland", "sami"),
+        ("nor_finnmark", "kven"),
+        ("nor_troms", "kven"),
+        ("swe_norrbotten", "tornedalian"),
+        ("fin_lapland", "lapland_finn"),
+        ("fin_north_karelia", "finnish_karelian"),
+        ("fin_south_karelia", "finnish_karelian"),
+        ("est_polva", "seto"),
+        ("rus_pskov", "seto"),
+        ("est_voru", "voro"),
+        ("blr_brest", "polesian"),
+        ("ukr_rivne", "polesian"),
+        ("ukr_zhytomyr", "polesian"),
+        ("ukr_chernihiv", "polesian"),
+        ("ltu_vilniaus", "polish"),
+        ("blr_grodno", "polish"),
+        ("lva_daugavpils", "polish"),
+        ("ukr_transcarpathia", "hungarian"),
+        ("ukr_chernivtsi", "romanian"),
+        ("ukr_odessa", "moldovan"),
+        ("ukr_odessa", "bulgarian"),
+        ("ukr_odessa", "gagauz"),
+        ("ukr_donets_k", "greek"),
+        ("rus_krasnodar", "adyghe"),
+        ("rus_adygey", "adyghe"),
+        ("rus_kabardin_balkar", "karachay_balkar"),
+        ("rus_karachay_cherkess", "karachay_balkar"),
+        ("rus_dagestan", "chechen"),
+        ("rus_dagestan", "azerbaijani"),
+        ("rus_dagestan", "nogai"),
+        ("rus_stavropol", "nogai"),
+        ("rus_astrakhan", "nogai"),
+        ("rus_krasnodar", "cossack"),
+        ("rus_rostov", "cossack"),
+        ("rus_stavropol", "cossack"),
+        ("rus_volgograd", "cossack"),
+        ("ukr_l_viv", "boyko"),
+        ("ukr_ivano_frankivs_k", "boyko"),
+        ("rus_tver", "karelian"),
+        ("rus_crimea", "crimean_tatar"),
+        ("ukr_kherson", "crimean_tatar"),
+        ("fin_uusimaa", "estonian"),
+        ("fin_uusimaa", "russian"),
+        ("swe_stockholm", "finnish"),
+        ("swe_norrbotten", "finnish"),
+        ("swe_skane", "danish"),
+        ("dnk_syddanmark", "german"),
+        ("rus_samara", "chuvash"),
+        ("rus_ul_yanovsk", "chuvash"),
+        ("rus_penza", "tatar"),
+        ("rus_saratov", "german"),
+        ("rus_krasnodar", "armenian"),
+        ("rus_stavropol", "armenian"),
+        ("lva_riga", "lithuanian"),
+        ("lva_dagdas", "belarusian"),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+        }
+    }
+    // Russians are a large share of the Baltic states and the east of Ukraine, and almost none of Galicia.
+    assert!(mean("est_ida_viru", "russian") > mean("est_tartu", "russian"));
+    assert!(mean("ukr_donets_k", "russian") > mean("ukr_l_viv", "russian"));
+    assert!(mean("lva_ludzas", "latgalian") > mean("lva_ventspils", "latgalian"));
+}
+
+#[test]
+fn the_cities_of_northern_eastern_europe_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Stockholm", "swedish", 0.58),
+        ("Stockholm", "finnish", 0.02),
+        ("Göteborg", "swedish", 0.60),
+        ("Malmö", "scanian", 0.42),
+        ("Malmö", "iraqi_arab", 0.04),
+        ("Uppsala", "swedish", 0.64),
+        ("Oslo", "norwegian", 0.58),
+        ("Oslo", "polish", 0.02),
+        ("Bergen", "west_norwegian", 0.59),
+        ("Stavanger", "west_norwegian", 0.53),
+        ("Tromsø", "north_norwegian", 0.56),
+        ("Trondheim", "norwegian", 0.63),
+        ("København", "danish", 0.58),
+        ("København", "turkish", 0.01),
+        ("Århus", "jutlander", 0.50),
+        ("Aalborg", "jutlander", 0.63),
+        ("Helsinki", "finnish", 0.51),
+        ("Helsinki", "finland_swede", 0.04),
+        ("Turku", "finnish", 0.60),
+        ("Tampere", "tavastian", 0.44),
+        ("Oulu", "lapland_finn", 0.33),
+        ("Rovaniemi", "lapland_finn", 0.59),
+        ("Tallinn", "estonian", 0.41),
+        ("Tallinn", "russian", 0.25),
+        ("Narva", "russian", 0.65),
+        ("Riga", "latvian", 0.32),
+        ("Riga", "russian", 0.27),
+        ("Daugavpils", "russian", 0.38),
+        ("Daugavpils", "polish", 0.10),
+        ("Vilnius", "lithuanian", 0.43),
+        ("Vilnius", "polish", 0.13),
+        ("Kaunas", "lithuanian", 0.65),
+        ("Klaipėda", "russian", 0.13),
+        ("Minsk", "belarusian", 0.57),
+        ("Minsk", "russian", 0.09),
+        ("Kyiv", "ukrainian", 0.58),
+        ("Kyiv", "russian", 0.09),
+        ("Lviv", "galician_ukrainian", 0.55),
+        ("Odessa (Odessa)", "russian", 0.23),
+        ("Kharkiv", "russian", 0.24),
+        ("Donetsk", "russian", 0.34),
+        ("Mariupol", "greek", 0.03),
+        ("Uzhgorod", "hungarian", 0.25),
+        ("Chernivtsi", "romanian", 0.11),
+        ("Moscow", "russian", 0.64),
+        ("Moscow", "tatar", 0.01),
+        ("St.  Petersburg", "russian", 0.64),
+        ("Krasnodar", "russian", 0.61),
+        ("Rostov", "russian", 0.64),
+        ("Makhachkala", "kumyk", 0.21),
+        ("Makhachkala", "avar", 0.16),
+        ("Derbent", "lezgin", 0.24),
+        ("Grozny", "chechen", 0.66),
+        ("Vladikavkaz", "ossetian", 0.48),
+        ("Nalchik", "kabardian", 0.39),
+        ("Elista", "kalmyk", 0.42),
+        ("Saransk", "mordvin", 0.24),
+        ("Simferopol", "crimean_tatar", 0.11),
+        ("Simferopol", "russian", 0.45),
+        ("Nizhny Novgorod", "russian", 0.67),
+        ("Samara", "russian", 0.63),
+        ("Volgograd", "russian", 0.58),
+        ("Kaliningrad", "russian", 0.62),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn northern_eastern_europe_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Stockholm"), "swedish");
+    assert_eq!(leader("Oslo"), "norwegian");
+    assert_eq!(leader("København"), "danish");
+    assert_eq!(leader("Helsinki"), "finnish");
+    assert_eq!(leader("Tallinn"), "estonian");
+    assert!(speaks("Riga", "latvian") > 0.3);
+    assert_eq!(leader("Vilnius"), "lithuanian");
+    assert_eq!(leader("Minsk"), "russian");
+    assert_eq!(leader("Kyiv"), "ukrainian");
+    assert_eq!(leader("Moscow"), "russian");
+    assert_eq!(leader("Grozny"), "chechen");
+    assert!(speaks("Narva", "russian") > 0.8);
+    assert!(speaks("Riga", "russian") > 0.3);
+    assert!(speaks("Donetsk", "russian") > 0.4);
+    assert!(speaks("Lviv", "ukrainian") > 0.8);
+    assert!(speaks("Helsinki", "swedish") > 0.05);
+    assert!(speaks("Vilnius", "polish") > 0.1);
+    assert!(speaks("Minsk", "belarusian") > 0.2);
+    assert!(speaks("Makhachkala", "avar") > 0.1);
+    assert!(speaks("Vadsø", "sami") > 0.05);
+}

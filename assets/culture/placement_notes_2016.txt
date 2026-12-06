@@ -899,3 +899,46 @@ at the prefecture or province level, so the border between two is as sharp as th
 Korea and Japan have one large province for each metropolis (Seoul, Taipei, Tokyo, Osaka) so cities carry a
 mix. North Korea's population is written from the same regional structure as the South's. Migrants and
 foreign workers (Filipinos and Indonesians in Hong Kong, Vietnamese in Korea and Taiwan) are small shares.
+
+=== NORTHERN AND EASTERN EUROPE: SCANDINAVIA, FINLAND, THE BALTICS, BELARUS, UKRAINE AND THE REST OF RUSSIA ===
+
+`placement_northern_eastern_europe_2016.txt` writes 1,371 provinces: Norway, Sweden, Denmark, Finland,
+Estonia, Latvia, Lithuania, Belarus, Ukraine and the 44 Russian regions not written with Central Asia,
+from the Gulf of Finland through the Central Russian Upland and the lower Volga to the Caucasus. Iceland,
+the Faroes and Greenland were written with the Atlantic islands; Russia from the Volga and Urals to the
+Pacific with Central Asia.
+
+The Nordic countries are written by region as well as by nation: Scanians, Gotlanders and Norrlanders in
+Sweden; the North and West Norwegians; the Jutlanders of Denmark; and the Savonians, Ostrobothnians,
+Tavastians, Karelian Finns and Lapland Finns of Finland, with the Finland Swedes on the coasts. The Sámi are
+written in four countries, with the Kven and Tornedalians, the Finns left on the wrong side of the Arctic
+borders. The Baltic states keep their regional peoples (Latgalians, Samogitians, Setos, Võros, Livonians)
+and their large Russian-speaking populations, with the Poles of Vilnius and Daugavpils. Belarus is
+Belarusian, Russian, Polish and Polesian. Ukraine is written as its regions (the Galicians, Hutsuls,
+Boykos, Rusyns, Polesians, the Hungarians of Transcarpathia, the Romanians, Moldovans, Bulgarians and
+Gagauz of Bukovina and Budjak, the Azov Greeks) with Russians strongest in the east and south and in the
+cities. Central Russia is Russian with its immigrant communities, and the Cossacks of the Don, Kuban and
+Terek; the lower Volga has the Kalmyks, Mordvins and Tatars; the North Caucasus is written one people at a
+time (the Chechens, Ingush, Ossetians, Kabardians, Adyghe, Karachay-Balkars, and the Avars, Dargins, Kumyks,
+Lezgins, Laks, Tabasarans, Andis, Tsez and Nogai of Dagestan). Crimea carries its Russians, Ukrainians and
+Crimean Tatars as it did in 2016, without taking a view on its status.
+
+NEW PEOPLES (27). The Kven and Tornedalians; the Scanians, Norrlanders, Gotlanders, North and West
+Norwegians and Jutlanders; the Savonians, Ostrobothnians, Tavastians, Karelian Finns, Lapland Finns and
+Ingrian Finns; the Setos, Võros, Livonians and Samogitians; the Polesians, Galicians, Hutsuls and Boykos;
+the Cossacks; the Kabardians, Adyghe, Andis and Tsez. 22 catalogue peoples were given real descriptions
+and ten languages were added (Kven, Meänkieli, Seto, Võro, Livonian, Samogitian, Polesian, Kabardian,
+Andi and Tsez).
+
+LANGUAGES. The Nordic peoples speak their own language and English; the minorities of the north and the
+Baltic their minority language beside the national one; Ukrainians and Belarusians speak Russian a great
+deal, most in the east and the cities, and Ukrainian most in the west; the Russians of the Baltic states
+keep Russian; the peoples of the Caucasus speak their language and Russian.
+
+WHAT IS APPROXIMATE. The regional peoples of the Nordic countries and Ukraine are regional identities and
+not separate nations, written at the county or oblast level; the borders between them are sharper than
+the real ones. Province populations in `population.csv` are stale in places, and Russia's, Ukraine's and
+Belarus's cities are single large provinces, so each carries a mix. The war in Ukraine from 2014 is not
+reflected: the table is of 2016. Svalbard's 70 provinces are almost empty; Longyearbyen and Barentsburg
+hold its Norwegians, Russians, Ukrainians and Thais. Moldova, Poland and the rest of Europe are not part
+of this pass.

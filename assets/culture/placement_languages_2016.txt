@@ -717,6 +717,61 @@ rule dhivehi @ else : dhivehi 98 english 2
 rule ngalop @ else : dzongkha 90 english 10
 rule sharchop @ else : sharchop 65 dzongkha 20 english 15
 
+# ============================== NORTHERN AND EASTERN EUROPE ==============================
+# The Nordic peoples speak their own language and English; the Sámi, Kven, Tornedalians, Setos and Võros speak a minority language beside the
+# national one; the Russians of the Baltic states keep Russian; Ukrainians and Belarusians speak Russian a great deal, more in the east and
+# the cities, and Ukrainian most in the west; the peoples of the Caucasus speak their language and Russian.
+rule swedish @ else : swedish 97 english 3
+rule finland_swede @ else : swedish 92 finnish 8
+rule norwegian @ else : norwegian 97 english 3
+rule danish @ else : danish 97 english 3
+rule finnish @ else : finnish 96 swedish 2 english 2
+rule sami @ country NOR : sami 45 norwegian 55
+rule sami @ country SWE : sami 40 swedish 60
+rule sami @ else : sami 45 finnish 55
+rule kven @ else : kven 10 norwegian 90
+rule tornedalian @ else : meankieli 25 swedish 75
+rule seto @ else : seto 20 estonian 80
+rule voro @ else : voro 25 estonian 75
+rule estonian @ else : estonian 94 russian 4 english 2
+rule livonian @ else : latvian 98 livonian 2
+rule latvian @ else : latvian 90 russian 10
+rule latgalian @ else : latgalian 40 latvian 50 russian 10
+rule lithuanian @ else : lithuanian 94 russian 4 english 2
+rule samogitian @ else : samogitian 30 lithuanian 70
+rule polesian @ else : polesian 30 belarusian 40 russian 30
+rule belarusian @ country BLR : russian 70 belarusian 30
+rule belarusian @ else : russian 60 belarusian 40
+rule polish @ country LTU : polish 80 lithuanian 10 russian 10
+rule polish @ country BLR : polish 40 belarusian 30 russian 30
+rule ukrainian @ state ukr_kharkiv,ukr_luhans_k,ukr_donets_k,ukr_zaporizhzhya,ukr_kherson,ukr_mykolayiv,ukr_odessa,ukr_dnipropetrovs_k : ukrainian 45 russian 55
+rule ukrainian @ country UKR : ukrainian 85 russian 15
+rule galician_ukrainian @ else : ukrainian 98 russian 2
+rule hutsul @ else : ukrainian 98 russian 2
+rule boyko @ else : ukrainian 98 russian 2
+rule rusyn_and_lemko @ else : rusyn 40 ukrainian 60
+rule hungarian @ country UKR : hungarian 92 ukrainian 8
+rule romanian @ country UKR : romanian 88 ukrainian 12
+rule moldovan @ country UKR : romanian 70 russian 20 ukrainian 10
+rule cossack @ else : russian 100
+rule avar @ else : avar 70 russian 30
+rule dargin @ else : dargin 70 russian 30
+rule kumyk @ else : kumyk 70 russian 30
+rule lezgin @ else : lezgin 68 russian 32
+rule lak @ else : lak 70 russian 30
+rule tabasaran @ else : tabasaran 70 russian 30
+rule andi @ else : andi 55 avar 25 russian 20
+rule tsez @ else : tsez 55 avar 25 russian 20
+rule chechen @ else : chechen 90 russian 10
+rule ingush @ else : ingush 88 russian 12
+rule ossetian @ else : ossetian 60 russian 40
+rule kabardian @ else : kabardian 70 russian 30
+rule adyghe @ else : adyghe 55 russian 45
+rule karachay_balkar @ else : karachay_balkar 75 russian 25
+rule kalmyk @ else : kalmyk 45 russian 55
+rule armenian @ country RUS : armenian 50 russian 50
+rule azerbaijani @ country RUS : azerbaijani 60 russian 40
+
 # ============================== EAST ASIA ==============================
 # Mandarin is the language of school, television and the state; the Han of the south and east keep their own Chinese languages at home,
 # the minorities of the south-west theirs beside it, and Taiwan's indigenous peoples speak mostly Mandarin and Hokkien.
