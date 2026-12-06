@@ -2138,8 +2138,7 @@ fn what_grows_is_a_fact_about_the_province_not_its_state() {
 #[test]
 fn the_ruc_of_quang_binh_are_a_few_hundred_people_in_one_province() {
     // The Rục of Minh Hóa district are written down at their true size inside
-    // Quảng Bình, which is one province on the map, with the rest of Vietnam
-    // still the placeholder.
+    // Quảng Bình, which is one province on the map.
     let hierarchy = hierarchy();
     let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
     let population = moc_map::PopulationTable::load(&map_directory(), &hierarchy)
@@ -2165,8 +2164,8 @@ fn the_ruc_of_quang_binh_are_a_few_hundred_people_in_one_province() {
         "a few hundred Rục, not {ruc}: that is the size of the people"
     );
     assert_eq!(
-        people[0].0, "other",
-        "the rest of Vietnam is not written yet, so it stays the placeholder"
+        people[0].0, "viet",
+        "the Vietnamese are the rest of Quảng Bình"
     );
 
     // Nowhere else, and not in 1836, where nothing in Vietnam is written.
@@ -2566,7 +2565,7 @@ fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
                 .collect::<Vec<_>>()
         })
         .collect();
-    for key in ["viet"] {
+    for key in ["italian"] {
         if cultures.culture_by_key(key).is_some() {
             assert!(
                 !placed.contains(key),
@@ -6252,4 +6251,369 @@ fn south_asia_speaks_what_it_should() {
     assert!(speaks("Thimphu", "dzongkha") > 0.4);
     assert!(speaks("Quetta", "pashto") > 0.25);
     assert!(speaks("Lucknow", "urdu") > 0.15);
+}
+
+// ---------------------------------------------------------------- Mainland Southeast Asia
+
+const MAINLAND_SOUTHEAST_ASIA: &[&str] = &["VNM", "LAO", "KHM", "THA", "MMR"];
+const MAINLAND_SOUTHEAST_ASIA_NEW_PEOPLES: &[&str] = &[
+    "chinese_thai",
+    "chinese_vietnamese",
+    "chinese_cambodian",
+    "chinese_burmese",
+    "indian_burmese",
+    "akha",
+    "tai_lue",
+    "kokang",
+];
+const MAINLAND_SOUTHEAST_ASIA_PEOPLES: &[&str] = &[
+    "alak",
+    "bahnar",
+    "bamar",
+    "brao",
+    "bru",
+    "cham",
+    "chin",
+    "cho_ro",
+    "chut",
+    "co",
+    "co_ho",
+    "cong",
+    "giay",
+    "gie_trieng",
+    "hani",
+    "hmong_and_miao",
+    "hre",
+    "jarai",
+    "kachin",
+    "karen",
+    "katang",
+    "katu",
+    "kayah",
+    "khang",
+    "khmer",
+    "khmu",
+    "kreung",
+    "kriang",
+    "kuy",
+    "la_chi",
+    "la_ha",
+    "lahu",
+    "lamet",
+    "lao_and_isan",
+    "laven",
+    "lawa",
+    "lisu",
+    "ma",
+    "mang",
+    "mnong",
+    "moken",
+    "mon",
+    "muong",
+    "northern_thai",
+    "nung",
+    "oy",
+    "pa_o",
+    "pa_then",
+    "pacoh",
+    "phong",
+    "phu_la",
+    "phu_tai",
+    "prai",
+    "rade",
+    "raglai",
+    "san_chay",
+    "san_diu",
+    "shan",
+    "sila",
+    "southern_thai",
+    "stieng",
+    "ta_ang",
+    "ta_oi",
+    "tai_dam_tai_don_and_tai_daeng",
+    "tai_khamti",
+    "tai_khun",
+    "tampuan",
+    "tay",
+    "thai",
+    "tho",
+    "viet",
+    "wa",
+    "xinh_mun",
+    "xo_ang",
+    "yao_mien",
+];
+
+#[test]
+fn mainland_southeast_asia_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, MAINLAND_SOUTHEAST_ASIA)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 385 provinces of Vietnam, Laos, Cambodia, Thailand and Myanmar.
+    assert!(provinces.len() > 380, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in MAINLAND_SOUTHEAST_ASIA_NEW_PEOPLES
+            .iter()
+            .chain(MAINLAND_SOUTHEAST_ASIA_PEOPLES)
+        {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in MAINLAND_SOUTHEAST_ASIA_NEW_PEOPLES
+        .iter()
+        .chain(MAINLAND_SOUTHEAST_ASIA_PEOPLES)
+    {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_mainland_southeast_asia_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("vnm_cao_b_ng", "tay", 0.32),
+        ("vnm_l_ng_s_n", "nung", 0.15),
+        ("vnm_ha_giang", "hmong_and_miao", 0.24),
+        ("vnm_son_la", "tai_dam_tai_don_and_tai_daeng", 0.33),
+        ("vnm_hoa_binh", "muong", 0.29),
+        ("vnm_lao_cai", "yao_mien", 0.08),
+        ("vnm_kon_tum", "bahnar", 0.14),
+        ("vnm_gia_lai", "jarai", 0.17),
+        ("vnm_k_l_k", "rade", 0.12),
+        ("vnm_lam_ng", "co_ho", 0.09),
+        ("vnm_ninh_thu_n", "cham", 0.16),
+        ("vnm_ninh_thu_n", "raglai", 0.14),
+        ("vnm_soc_trang", "khmer", 0.18),
+        ("vnm_tra_vinh", "khmer", 0.18),
+        ("vnm_binh_ph_c", "stieng", 0.14),
+        ("vnm_quang_nam", "katu", 0.004),
+        ("vnm_qu_ng_ngai", "hre", 0.19),
+        ("vnm_qu_ng_tr", "bru", 0.14),
+        ("lao_xiangkhoang", "hmong_and_miao", 0.22),
+        ("lao_louangphrabang", "khmu", 0.20),
+        ("lao_savannakhet", "phu_tai", 0.06),
+        ("lao_champasak", "lao_and_isan", 0.60),
+        ("lao_saravan", "katang", 0.14),
+        ("lao_phongsali", "akha", 0.12),
+        ("khm_siemreab", "khmer", 0.64),
+        ("khm_kampong_cham", "cham", 0.05),
+        ("khm_mondol_kiri", "mnong", 0.32),
+        ("khm_rotanokiri", "tampuan", 0.14),
+        ("khm_preah_vihear", "kuy", 0.10),
+        ("tha_chiang_mai", "northern_thai", 0.48),
+        ("tha_khon_kaen", "lao_and_isan", 0.66),
+        ("tha_nakhon_si_thammarat", "southern_thai", 0.61),
+        ("tha_pattani", "malay", 0.56),
+        ("tha_surin", "khmer", 0.24),
+        ("tha_mae_hong_son", "karen", 0.19),
+        ("tha_mae_hong_son", "shan", 0.02),
+        ("tha_bangkok_metropolis", "chinese_thai", 0.09),
+        ("tha_ubon_ratchathani", "lao_and_isan", 0.60),
+        ("mmr_yangon", "bamar", 0.51),
+        ("mmr_mandalay", "bamar", 0.50),
+        ("mmr_shan", "shan", 0.29),
+        ("mmr_kayin", "karen", 0.49),
+        ("mmr_mon", "mon", 0.24),
+        ("mmr_kachin", "kachin", 0.29),
+        ("mmr_chin", "chin", 0.49),
+        ("mmr_rakhine", "rakhine_and_marma", 0.38),
+        ("mmr_rakhine", "rohingya", 0.13),
+        ("mmr_kayah", "kayah", 0.37),
+        ("mmr_shan", "pa_o", 0.04),
+        ("mmr_shan", "wa", 0.03),
+        ("mmr_shan", "ta_ang", 0.02),
+        ("mmr_ayeyarwady", "karen", 0.12),
+        ("mmr_sagaing", "naga", 0.07),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Lao of Laos are the Isan of Thailand; the Khmer of Cambodia are the Khmer Krom of the Mekong delta and the northern Khmer of
+    // Surin; the Hmong, Mien, Akha, Lahu and Lisu live in five countries; the Shan, Karen, Mon and Kayah are cut by the Thai-Burmese
+    // border, and the highland Jarai, Brao, Bru, Mnong and Stieng by the borders of the three Indochinese states.
+    for (state, culture) in [
+        ("tha_udon_thani", "lao_and_isan"),
+        ("lao_vientiane", "lao_and_isan"),
+        ("khm_st_ng_treng", "lao_and_isan"),
+        ("vnm_soc_trang", "khmer"),
+        ("tha_surin", "khmer"),
+        ("khm_kandal", "khmer"),
+        ("vnm_ha_giang", "hmong_and_miao"),
+        ("lao_xiangkhoang", "hmong_and_miao"),
+        ("tha_phetchabun", "hmong_and_miao"),
+        ("vnm_son_la", "tai_dam_tai_don_and_tai_daeng"),
+        ("lao_houaphan", "tai_dam_tai_don_and_tai_daeng"),
+        ("mmr_shan", "shan"),
+        ("tha_mae_hong_son", "shan"),
+        ("mmr_kayin", "karen"),
+        ("tha_tak", "karen"),
+        ("tha_kanchanaburi", "karen"),
+        ("mmr_mon", "mon"),
+        ("tha_ratchaburi", "mon"),
+        ("mmr_kayah", "kayah"),
+        ("tha_mae_hong_son", "kayah"),
+        ("vnm_gia_lai", "jarai"),
+        ("khm_rotanokiri", "jarai"),
+        ("lao_attapu", "brao"),
+        ("khm_rotanokiri", "brao"),
+        ("vnm_qu_ng_tr", "bru"),
+        ("lao_savannakhet", "bru"),
+        ("vnm_th_a_thien_hu", "ta_oi"),
+        ("lao_saravan", "ta_oi"),
+        ("vnm_k_nong", "mnong"),
+        ("khm_mondol_kiri", "mnong"),
+        ("vnm_binh_ph_c", "stieng"),
+        ("khm_mondol_kiri", "stieng"),
+        ("vnm_ninh_thu_n", "cham"),
+        ("khm_kampong_cham", "cham"),
+        ("lao_phongsali", "akha"),
+        ("mmr_shan", "akha"),
+        ("tha_chiang_rai", "akha"),
+        ("mmr_shan", "lahu"),
+        ("tha_chiang_rai", "lahu"),
+        ("lao_louang_namtha", "lahu"),
+        ("mmr_kachin", "lisu"),
+        ("tha_chiang_mai", "lisu"),
+        ("lao_louang_namtha", "tai_lue"),
+        ("mmr_shan", "tai_lue"),
+        ("tha_nan", "tai_lue"),
+        ("tha_surin", "kuy"),
+        ("khm_preah_vihear", "kuy"),
+        ("lao_oudomxai", "khmu"),
+        ("tha_nan", "khmu"),
+        ("mmr_sagaing", "naga"),
+        ("vnm_ha_giang", "yao_mien"),
+        ("lao_louang_namtha", "yao_mien"),
+        ("tha_chiang_rai", "yao_mien"),
+        ("lao_phongsali", "hani"),
+        ("vnm_lai_chau", "hani"),
+        ("mmr_rakhine", "bamar"),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+        }
+    }
+    // The Mekong is Lao on its left bank and Isan on its right; the Red River is Vietnamese.
+    assert!(mean("tha_udon_thani", "lao_and_isan") > mean("tha_chiang_mai", "lao_and_isan"));
+    assert!(
+        mean("vnm_son_la", "tai_dam_tai_don_and_tai_daeng")
+            > mean("vnm_ha_noi", "tai_dam_tai_don_and_tai_daeng")
+    );
+}
+
+#[test]
+fn the_cities_of_mainland_southeast_asia_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Hanoi", "viet", 0.68),
+        ("Ho Chi Minh City", "viet", 0.63),
+        ("Ho Chi Minh City", "chinese_vietnamese", 0.04),
+        ("Haiphong", "viet", 0.69),
+        ("Da Nang", "viet", 0.68),
+        ("Hue", "viet", 0.69),
+        ("Can Tho", "khmer", 0.03),
+        ("Da Lat", "co_ho", 0.09),
+        ("Buon Me Thuot", "rade", 0.12),
+        ("Kon Tum", "bahnar", 0.14),
+        ("Vientiane", "lao_and_isan", 0.60),
+        ("Louangphrabang", "khmu", 0.18),
+        ("Pakxe", "lao_and_isan", 0.60),
+        ("Phnom Penh", "khmer", 0.58),
+        ("Phnom Penh", "chinese_cambodian", 0.05),
+        ("Phnom Penh", "viet", 0.03),
+        ("Siem Reap", "khmer", 0.64),
+        ("Bangkok", "thai", 0.44),
+        ("Bangkok", "chinese_thai", 0.09),
+        ("Bangkok", "lao_and_isan", 0.08),
+        ("Chiang Mai", "northern_thai", 0.48),
+        ("Chiang Mai", "shan", 0.04),
+        ("Chiang Rai", "northern_thai", 0.41),
+        ("Hat Yai", "chinese_thai", 0.15),
+        ("Hat Yai", "malay", 0.11),
+        ("Nakhon Ratchasima", "lao_and_isan", 0.49),
+        ("Pattani", "malay", 0.56),
+        ("Yangon", "bamar", 0.51),
+        ("Yangon", "indian_burmese", 0.05),
+        ("Yangon", "chinese_burmese", 0.02),
+        ("Mandalay", "bamar", 0.57),
+        ("Mandalay", "chinese_burmese", 0.04),
+        ("Taunggyi", "shan", 0.34),
+        ("Taunggyi", "pa_o", 0.16),
+        ("Sittwe", "rakhine_and_marma", 0.39),
+        ("Sittwe", "rohingya", 0.22),
+        ("Hakha", "chin", 0.64),
+        ("Myitkyina", "kachin", 0.25),
+        ("Mawlamyine", "mon", 0.33),
+        ("Pa-an", "karen", 0.49),
+        ("Loikaw", "kayah", 0.37),
+        ("Naypyidaw", "bamar", 0.57),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn mainland_southeast_asia_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Hanoi"), "vietnamese");
+    assert_eq!(leader("Ho Chi Minh City"), "vietnamese");
+    assert_eq!(leader("Phnom Penh"), "khmer");
+    assert_eq!(leader("Vientiane"), "lao");
+    assert_eq!(leader("Bangkok"), "thai");
+    assert_eq!(leader("Yangon"), "burmese");
+    assert_eq!(leader("Hakha"), "chin_languages");
+    assert_eq!(leader("Pattani"), "malay");
+    assert!(speaks("Ho Chi Minh City", "cantonese") > 0.01);
+    assert!(speaks("Bangkok", "teochew") > 0.01);
+    assert!(speaks("Bangkok", "lao") > 0.05);
+    assert!(speaks("Chiang Mai", "northern_thai") > 0.3);
+    assert!(speaks("Chiang Mai", "thai") > 0.2);
+    assert!(speaks("Pattani", "thai") > 0.1);
+    assert!(speaks("Yangon", "tamil") > 0.02);
+    assert!(speaks("Taunggyi", "shan") > 0.2);
+    assert!(speaks("Taunggyi", "burmese") > 0.15);
 }

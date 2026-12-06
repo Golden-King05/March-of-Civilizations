@@ -717,6 +717,42 @@ rule dhivehi @ else : dhivehi 98 english 2
 rule ngalop @ else : dzongkha 90 english 10
 rule sharchop @ else : sharchop 65 dzongkha 20 english 15
 
+# ============================== MAINLAND SOUTHEAST ASIA ==============================
+# Each nation's language is the lingua franca of its minorities, who keep their own at home: the hill peoples of Vietnam speak Vietnamese
+# at school, the Shan and Karen of Myanmar Burmese, the Isan and Pattani Malays of Thailand Thai.
+rule northern_thai @ else : northern_thai 70 thai 30
+rule southern_thai @ else : southern_thai 70 thai 30
+rule lao_and_isan @ country THA : lao 72 thai 28
+rule lao_and_isan @ else : lao 100
+rule khmer @ country VNM : khmer 80 vietnamese 20
+rule khmer @ country THA : khmer 42 thai 58
+rule khmer @ else : khmer 100
+rule malay @ country THA : malay 80 thai 20
+rule chinese_thai @ else : thai 80 teochew 20
+rule chinese_vietnamese @ else : vietnamese 70 cantonese 30
+rule chinese_cambodian @ else : khmer 70 teochew 30
+rule chinese_burmese @ else : burmese 70 hokkien 30
+rule indian_burmese @ else : burmese 60 tamil 40
+rule shan @ else : shan 80 burmese 20
+rule karen @ else : karen 75 burmese 25
+rule mon @ else : mon 50 burmese 50
+rule chin @ else : chin_languages 78 burmese 22
+rule kachin @ else : kachin 80 burmese 20
+rule bamar @ else : burmese 100
+rule tay @ else : tay 78 vietnamese 22
+rule nung @ else : nung 78 vietnamese 22
+rule muong @ else : muong 68 vietnamese 32
+rule hmong_and_miao @ country VNM : hmong 78 vietnamese 22
+rule hmong_and_miao @ country THA : hmong 78 thai 22
+rule hmong_and_miao @ else : hmong 100
+rule yao_mien @ country VNM : mien 78 vietnamese 22
+rule tai_dam_tai_don_and_tai_daeng @ country VNM : tai_dam 72 vietnamese 28
+rule cham @ country VNM : cham 70 vietnamese 30
+rule cham @ else : cham 100
+rule jarai @ country VNM : jarai 72 vietnamese 28
+rule rade @ else : rade 72 vietnamese 28
+rule bahnar @ else : bahnar 72 vietnamese 28
+
 # ============================== THE UNITED STATES ==============================
 # --- Native nations
 rule cherokee @ state usa_oklahoma : english 90 cherokee 10

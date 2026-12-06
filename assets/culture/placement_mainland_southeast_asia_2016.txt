@@ -1,0 +1,353 @@
+# 2016 PEOPLES OF MAINLAND SOUTHEAST ASIA, in the format of placement_south_asia_2016.txt: a people is a homeland, a zone that does not
+# stop at a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: Vietnam, Laos, Cambodia, Thailand and Myanmar. The borders cut across peoples as much as anywhere: the Lao of Laos are the Isan
+# of Thailand; the Khmer of Cambodia are the Khmer Krom of the Mekong delta and the northern Khmer of Surin and Buriram; the Hmong, Mien, Akha,
+# Lahu and Lisu live in five countries and Yunnan; the Shan are the Tai Yai of Thailand; the Tai peoples of the Red and Black rivers are
+# Vietnamese and Lao and Chinese; the Mon, Karen and Kayah live on both sides of the Thai-Burmese border; the Jarai, Brao and Kreung live in
+# Vietnam, Laos and Cambodia. Vietnam's Central Highlands, Laos's Annamite range and Myanmar's hill states each hold dozens of small peoples.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== VIETNAM ===============================
+default VNM: viet 94 chinese_vietnamese 1 khmer .6 tay .5 muong .5 tai_dam_tai_don_and_tai_daeng .5 nung .3
+default vnm_ha_giang: tay 24 hmong_and_miao 32 yao_mien 14 viet 12 nung 8 giay 3 la_chi .5 pa_then 1 phu_la 1
+default vnm_cao_b_ng: tay 42 nung 30 hmong_and_miao 8 yao_mien 8 viet 6 san_chay 2
+default vnm_l_ng_s_n: nung 43 tay 35 viet 14 yao_mien 4 san_chay 2 hmong_and_miao .8
+default vnm_ong_b_c: tay 55 viet 16 yao_mien 11 hmong_and_miao 6 nung 8 san_chay 3
+default vnm_tuyen_quang: tay 26 viet 38 san_chay 9 yao_mien 11 hmong_and_miao 6 san_diu 3 nung 2 pa_then 1
+default vnm_lao_cai: viet 28 hmong_and_miao 22 tay 14 yao_mien 13 giay 6 hani 1 phu_la 1.5 nung 3 tai_dam_tai_don_and_tai_daeng 5
+default vnm_yen_bai: viet 52 tay 15 yao_mien 8 hmong_and_miao 8 tai_dam_tai_don_and_tai_daeng 5 san_chay 3 muong 3 giay 1
+default vnm_lai_chau: tai_dam_tai_don_and_tai_daeng 30 hmong_and_miao 24 viet 12 yao_mien 8 hani 2 la_ha 2 khang 1 cong .2 phu_la 1.5 sila .1 xinh_mun 1
+default vnm_i_n_bien: tai_dam_tai_don_and_tai_daeng 38 hmong_and_miao 32 viet 20 khmu 3 xinh_mun 1 khang 1 muong 2
+default vnm_son_la: tai_dam_tai_don_and_tai_daeng 53 viet 17 hmong_and_miao 15 muong 6 xinh_mun 1.5 khang 1.5 la_ha .5 yao_mien 1
+default vnm_hoa_binh: muong 62 viet 17 tai_dam_tai_don_and_tai_daeng 7 tay 4 yao_mien 5 hmong_and_miao 1
+default vnm_thanh_hoa: viet 83 muong 8 tai_dam_tai_don_and_tai_daeng 6 tho 1 hmong_and_miao .8 khmu .4
+default vnm_ngh_an: viet 80 tai_dam_tai_don_and_tai_daeng 11 tho 4 khmu 1.5 hmong_and_miao 2 chut .3 phong .3
+default vnm_ha_tinh: viet 98 chut .4
+default vnm_qu_ng_binh: viet 92 bru 3 chut 1.2 muong .5
+default vnm_qu_ng_tr: viet 88 bru 6 pacoh 2 ta_oi 3
+default vnm_th_a_thien_hu: viet 94 ta_oi 2 katu 1.5 pacoh 1 bru .5
+default vnm_quang_nam: viet 88 katu 4 co 2 gie_trieng 1 xo_ang 1.5 hre .5
+default vnm_qu_ng_ngai: viet 85 hre 10 co 2 xo_ang .5
+default vnm_binh_nh: viet 90 bahnar 3 hre 3 cham .5
+default vnm_phu_yen: viet 90 rade 3 cham 1 raglai .5
+default vnm_khanh_hoa: viet 92 raglai 4 cham .5 chinese_vietnamese .8
+default vnm_ninh_thu_n: viet 66 cham 14 raglai 15
+default vnm_binh_thu_n: viet 90 cham 3 raglai 1 chinese_vietnamese 1
+default vnm_kon_tum: viet 40 bahnar 20 jarai 10 xo_ang 12 gie_trieng 8 hre 2 brao 1
+default vnm_gia_lai: viet 52 jarai 28 bahnar 12 xo_ang 1.5 hre .5
+default vnm_k_l_k: viet 66 rade 17 jarai 2 mnong 2 tay 3 nung 3
+default vnm_k_nong: viet 62 mnong 12 tay 6 nung 6 rade 3 hmong_and_miao 4 stieng 1
+default vnm_lam_ng: viet 76 co_ho 13 ma 3 raglai 1 chinese_vietnamese 1
+default vnm_binh_ph_c: viet 80 stieng 8 tay 3 nung 3 khmer 1
+default vnm_tay_ninh: viet 94 khmer 1 cham .5 chinese_vietnamese 1
+default vnm_ong_nam_b: viet 88 cho_ro 1 chinese_vietnamese 4 stieng .5 ma .5
+default vnm_binh_d_ng: viet 94 chinese_vietnamese 2 khmer .4
+default vnm_soc_trang: viet 64 khmer 28 chinese_vietnamese 7
+default vnm_tra_vinh: viet 62 khmer 33 chinese_vietnamese 4
+default vnm_ca_mau: viet 90 khmer 4 chinese_vietnamese 2
+default vnm_b_c_lieu: viet 86 khmer 7 chinese_vietnamese 6
+default vnm_hau_giang: viet 88 khmer 7 chinese_vietnamese 3
+default vnm_kien_giang: viet 80 khmer 13 chinese_vietnamese 5 cham .5
+default vnm_an_giang: viet 88 khmer 4 cham 1.5 chinese_vietnamese 1.5
+default vnm_ong_thap: viet 96 khmer 1 chinese_vietnamese .5
+default vnm_qu_ng_ninh: viet 88 san_diu 3 san_chay 1 tay 1 yao_mien 3 chinese_vietnamese 2 nung .8 hmong_and_miao .3
+default vnm_thai_nguyen: viet 76 tay 10 san_diu 5 nung 3 san_chay 4
+default vnm_b_c_giang: viet 88 nung 3 san_chay 2 tay 2 san_diu 1.5
+default vnm_phu_th: viet 87 muong 10
+default vnm_v_nh_phuc: viet 94 san_diu 2.5 tay .5
+place vnm_ha_noi/Hanoi: viet 96 muong 1 tay .7 chinese_vietnamese .5 tai_dam_tai_don_and_tai_daeng .4 nung .3 yao_mien .1
+place vnm_h_chi_minh_city/Ho Chi Minh City: viet 88 chinese_vietnamese 7 khmer 1.2 cham .5 tay .3 nung .2 muong .2 hmong_and_miao .1
+place vnm_h_i_phong/Haiphong: viet 98 chinese_vietnamese .6 tay .1 muong .1
+place vnm_quang_nam/Da Nang: viet 95 katu .6 co .5 chinese_vietnamese .5 hre .2
+place vnm_th_a_thien_hu/Hue: viet 96 ta_oi .5 katu .4 chinese_vietnamese .3 pacoh .3
+place vnm_hau_giang/Can Tho: viet 90 khmer 5 chinese_vietnamese 3 cham .2
+place vnm_ngh_an/Vinh: viet 92 tai_dam_tai_don_and_tai_daeng 3 tho 1 khmu .3 chut .1
+place vnm_khanh_hoa/Nha Trang: viet 93 raglai 2.5 chinese_vietnamese .8 cham .4
+place vnm_lam_ng/Da Lat: viet 74 co_ho 13 ma 3 raglai 1 chinese_vietnamese 1 tay 2 nung 1.5
+place vnm_k_l_k/Buon Me Thuot: viet 66 rade 17 tay 3 nung 3 mnong 2 jarai 2 hmong_and_miao 1
+place vnm_gia_lai/Play Ku: viet 56 jarai 24 bahnar 11 tay 1 nung 1
+place vnm_kon_tum/Kon Tum: viet 40 bahnar 20 jarai 10 xo_ang 12 gie_trieng 8 hre 2 brao 1
+zone!: viet 105.8 21.0 1.4 .75 The Red River delta
+zone!: viet 106.2 18.2 .6 .60 The Annamite coast
+zone!: viet 106.7 10.3 1.2 .80 The Mekong delta
+zone!: tay 106.2 22.3 1.0 .50 The Tay country
+zone!: nung 106.5 22.1 .6 .30 The Nung of Lang Son
+zone!: giay 104.2 22.5 .4 .30 The Giay of the upper Red River
+zone!: san_chay 105.8 21.9 .4 .15 The San Chay
+zone!: san_diu 106.5 21.4 .5 .12 The San Diu
+zone!: san_diu 107.3 21.3 .4 .08 The San Diu of Quang Ninh
+zone!: hmong_and_miao 104.6 22.9 .6 .45 The Hmong of Ha Giang
+zone!: hmong_and_miao 103.9 22.4 .5 .30 The Hmong of Lao Cai
+zone!: yao_mien 104.8 22.4 .8 .15 The Dao of the north
+zone!: pa_then 104.9 22.8 .3 .04 The Pa Then
+zone!: la_chi 104.8 22.7 .25 .02 The La Chi
+zone!: la_ha 104.2 21.4 .3 .04 The La Ha
+zone!: cong 102.7 22.2 .25 .02 The Cong
+zone!: phu_la 103.5 22.3 .3 .04 The Phu La
+zone!: sila 102.7 22.2 .2 .01 The Si La
+zone!: hani 102.6 22.5 .3 .03 The Ha Nhi
+zone!: tai_dam_tai_don_and_tai_daeng 103.9 21.4 .9 .45 The Tai of the north-west
+zone!: tai_dam_tai_don_and_tai_daeng 105.0 20.0 .5 .08 The Tai of Thanh Hoa
+zone!: muong 105.2 20.6 .7 .55 The Muong country
+zone!: tho 105.3 19.4 .4 .30 The Tho
+zone!: khmu 104.2 19.5 .3 .12 The Khmu of Nghe An
+zone!: xinh_mun 103.9 21.1 .2 .04 The Xinh Mun
+zone!: khang 103.5 21.4 .2 .03 The Khang
+zone!: mang 102.8 22.3 .2 .01 The Mang
+zone!: chut 106.0 17.9 .3 .05 The Chut
+zone!: phong 104.6 19.3 .2 .02 The Phong
+zone!: bru 106.9 16.7 .5 .20 The Bru of Quang Tri
+zone!: pacoh 107.1 16.3 .3 .10 The Pacoh
+zone!: ta_oi 107.2 16.2 .3 .10 The Ta Oi
+zone!: katu 107.4 15.8 .4 .15 The Katu
+zone!: co 108.5 15.2 .3 .20 The Cor
+zone!: hre 108.8 14.9 .4 .30 The Hre
+zone!: gie_trieng 107.7 15.0 .4 .18 The Gie Trieng
+zone!: xo_ang 108.0 14.7 .4 .15 The Xo Dang
+zone!: bahnar 108.5 14.0 .5 .25 The Bahnar
+zone!: jarai 108.0 13.6 .6 .35 The Jarai
+zone!: rade 108.1 12.8 .5 .30 The Rade
+zone!: mnong 107.9 12.2 .5 .20 The Mnong
+zone!: co_ho 108.0 11.7 .5 .25 The Co Ho
+zone!: stieng 106.9 11.8 .4 .20 The Stieng
+zone!: cho_ro 107.2 11.1 .3 .05 The Cho Ro
+zone!: ma 107.6 11.6 .3 .04 The Ma
+zone!: raglai 108.9 12.0 .4 .30 The Raglai
+zone!: cham 109.0 11.6 .4 .25 The Cham of Ninh Thuan
+zone!: cham 105.2 10.8 .3 .04 The Cham of the Mekong
+zone!: khmer 105.8 9.7 .7 .16 The Khmer Krom
+zone!: khmer 105.2 10.2 .5 .06 The Khmer of An Giang
+# =============================== LAOS ===============================
+default LAO: lao_and_isan 62 khmu 11 hmong_and_miao 8 phu_tai 3 tai_dam_tai_don_and_tai_daeng 2.5 viet .3
+default lao_phongsali: khmu 22 tai_lue 22 akha 18 hani 6 phu_la 6 lao_and_isan 6 hmong_and_miao 5 lahu 3 yao_mien 2 la_ha 1
+default lao_louang_namtha: khmu 26 tai_lue 18 akha 15 lao_and_isan 10 hmong_and_miao 8 yao_mien 6 lamet 4 lahu 4 phu_la 2
+default lao_oudomxai: khmu 40 lao_and_isan 22 hmong_and_miao 14 tai_lue 6 akha 5 yao_mien 3
+default lao_bokeo: khmu 24 lao_and_isan 22 akha 14 tai_lue 8 lamet 5 hmong_and_miao 6 yao_mien 5 lahu 4
+default lao_louangphrabang: lao_and_isan 36 khmu 30 hmong_and_miao 14 phu_tai 3 tai_dam_tai_don_and_tai_daeng 3 yao_mien 2
+default lao_xaignabouri: lao_and_isan 62 khmu 14 hmong_and_miao 6 prai 3
+default lao_houaphan: tai_dam_tai_don_and_tai_daeng 28 lao_and_isan 20 hmong_and_miao 14 khmu 12 phu_tai 6 viet .5
+default lao_xiangkhoang: hmong_and_miao 38 lao_and_isan 22 khmu 22 phu_tai 4 viet .5
+default lao_vientiane: lao_and_isan 62 hmong_and_miao 18 khmu 10 viet .5
+default lao_bolikhamxai: lao_and_isan 62 hmong_and_miao 8 khmu 6 phong 3 viet 1
+default lao_khammouan: lao_and_isan 60 phu_tai 8 bru 6 viet 1 katang 2
+default lao_savannakhet: lao_and_isan 55 phu_tai 14 bru 9 katang 5 ta_oi 2 viet .8
+default lao_saravan: lao_and_isan 28 katang 20 alak 12 ta_oi 12 laven 8 brao 3 bru 4 kuy 4
+default lao_xekong: katang 18 lao_and_isan 12 kriang 12 ta_oi 14 alak 12 brao 4 oy 4 laven 6
+default lao_attapu: oy 16 lao_and_isan 24 brao 12 laven 6 alak 4 kuy 6
+default lao_champasak: lao_and_isan 76 laven 8 kuy 5 khmer 3 oy 1
+place lao_vientiane_prefecture/Vientiane: lao_and_isan 82 khmu 6 hmong_and_miao 5 viet 1.5 phu_tai 1
+place lao_louangphrabang/Louangphrabang: lao_and_isan 52 khmu 24 hmong_and_miao 12 phu_tai 2 tai_dam_tai_don_and_tai_daeng 2 yao_mien 2
+place lao_champasak/Pakxe: lao_and_isan 82 laven 4 kuy 3 viet 3 khmer 2
+place lao_savannakhet/Savannakhet: lao_and_isan 76 phu_tai 8 viet 3 bru 4
+zone!: lao_and_isan 102.7 18.0 2.0 .72 The Lao Mekong
+zone!: khmu 101.9 20.1 .8 .40 The Khmu of Luang Prabang
+zone!: hmong_and_miao 103.2 19.8 .6 .30 The Hmong of Xiangkhoang
+zone!: phu_tai 104.8 16.7 .5 .40 The Phu Tai
+zone!: tai_dam_tai_don_and_tai_daeng 104.3 20.4 .4 .25 The Tai Dam of Houaphan
+zone!: tai_lue 101.2 21.5 .5 .40 The Tai Lue of Louang Namtha
+zone!: akha 101.9 21.4 .4 .20 The Akha of Phongsali
+zone!: lahu 101.3 21.5 .3 .05 The Lahu of Laos
+zone!: yao_mien 101.3 20.8 .5 .06 The Mien of Laos
+zone!: lamet 101.4 20.8 .2 .04 The Lamet
+zone!: prai 101.5 19.3 .2 .02 The Prai
+zone!: katang 106.2 16.2 .4 .20 The Katang
+zone!: alak 106.6 15.3 .3 .15 The Alak
+zone!: laven 106.1 15.1 .3 .20 The Laven of the Bolaven
+zone!: oy 106.9 14.9 .3 .10 The Oy
+zone!: brao 107.0 14.7 .3 .10 The Brao
+zone!: kriang 106.8 15.7 .2 .05 The Kriang
+zone!: bru 105.7 16.6 .3 .15 The Bru of Laos
+zone!: ta_oi 106.4 16.0 .3 .15 The Ta Oi of Laos
+zone!: kuy 105.8 15.5 .3 .05 The Kuy of Laos
+zone!: phu_la 101.9 21.8 .3 .04 The Phu La of Laos
+zone!: hani 102.4 22.0 .3 .04 The Hani of Phongsali
+zone!: la_ha 101.5 20.5 .2 .02 The La Ha of Laos
+# =============================== CAMBODIA ===============================
+default KHM: khmer 90 viet 3 cham 1.5 chinese_cambodian 1.2 kuy .6
+default khm_kandal: khmer 90 viet 3 cham 1 chinese_cambodian 4
+default khm_kampong_cham: khmer 86 cham 8 viet 2 chinese_cambodian 2
+default khm_svay_rieng: khmer 88 viet 8 chinese_cambodian 1
+default khm_prey_veng: khmer 92 viet 4 chinese_cambodian 1
+default khm_takev: khmer 90 viet 4 chinese_cambodian 2
+default khm_kampot: khmer 90 cham 2 viet 2 chinese_cambodian 3
+default khm_batdambang: khmer 90 chinese_cambodian 2.5 viet 2 thai .5
+default khm_siemreab: khmer 92 chinese_cambodian 2 viet 1 kuy .5
+default khm_preah_vihear: khmer 74 kuy 14 viet .5
+default khm_rotanokiri: tampuan 22 jarai 12 kreung 14 brao 10 khmer 22 viet 6
+default khm_mondol_kiri: mnong 38 khmer 24 stieng 8 viet 4 jarai 2 chinese_cambodian 1
+default khm_kracheh: khmer 70 viet 8 cham 2 mnong 3
+default khm_st_ng_treng: khmer 68 lao_and_isan 8 brao 4 kreung 2 viet 2 jarai 1
+default khm_kaoh_kong: khmer 82 thai 3 viet 3 chinese_cambodian 2
+default khm_krong_preah_sihanouk: khmer 82 viet 4 chinese_cambodian 3
+place khm_kandal/Phnom Penh: khmer 78 viet 5 chinese_cambodian 8 cham 3 thai .3 lao_and_isan .3
+zone!: khmer 104.9 12.0 1.5 .85 The Khmer heartland
+zone!: cham 105.2 12.0 .5 .10 The Cham of Kampong Cham
+zone!: kuy 104.8 13.8 .5 .12 The Kuy of Preah Vihear
+zone!: tampuan 107.1 13.7 .4 .30 The Tampuan
+zone!: kreung 107.0 13.9 .3 .20 The Kreung
+zone!: brao 106.9 14.0 .3 .15 The Brao of Cambodia
+zone!: jarai 107.5 13.9 .3 .10 The Jarai of Cambodia
+zone!: mnong 107.0 12.4 .5 .40 The Phnong
+zone!: stieng 106.6 12.6 .3 .10 The Stieng of Cambodia
+zone!: viet 104.8 11.2 .8 .05 The Vietnamese of the Mekong in Cambodia
+zone!: thai 103.0 11.6 .4 .04 The Thai of Koh Kong
+zone!: moken 98.0 11.5 .8 .01 The Moken
+# =============================== THAILAND ===============================
+default THA: thai 40 lao_and_isan 28 northern_thai 8 southern_thai 8 chinese_thai 6 khmer 2.5 malay 2.5 karen .7 kuy 1 shan .4 mon .5
+default tha_bangkok_metropolis: thai 70 chinese_thai 12 lao_and_isan 8 mon 1.5 malay 1.5 khmer 1.5 southern_thai 2 northern_thai 1.5
+default tha_samut_prakan: thai 70 chinese_thai 8 lao_and_isan 10 mon 4 khmer 2 northern_thai 1
+default tha_chachoengsao: thai 76 chinese_thai 6 lao_and_isan 8 khmer 2
+default tha_chon_buri: thai 66 chinese_thai 8 lao_and_isan 14 khmer 3 southern_thai 1
+default tha_rayong: thai 78 chinese_thai 6 lao_and_isan 6 khmer 3
+default tha_chanthaburi: thai 76 chinese_thai 6 khmer 6 viet 1
+default tha_trat: thai 78 chinese_thai 5 khmer 5 lao_and_isan 3
+default tha_sa_kaeo: thai 40 lao_and_isan 25 khmer 24 kuy 3 chinese_thai 3
+default tha_prachin_buri: thai 60 lao_and_isan 24 khmer 6 chinese_thai 4
+default tha_nakhon_nayok: thai 70 lao_and_isan 14 chinese_thai 3
+default tha_pathum_thani: thai 68 chinese_thai 10 lao_and_isan 12 mon 4
+default tha_phra_nakhon_si_ayutthaya: thai 78 chinese_thai 6 lao_and_isan 6 mon 1
+default tha_ang_thong: thai 84 chinese_thai 5 lao_and_isan 3
+default tha_saraburi: thai 70 lao_and_isan 14 chinese_thai 5
+default tha_lop_buri: thai 70 lao_and_isan 14 chinese_thai 5 khmer 1.5
+default tha_chai_nat: thai 82 chinese_thai 6 lao_and_isan 3
+default tha_suphan_buri: thai 82 chinese_thai 6 lao_and_isan 3 karen .5
+default tha_nakhon_pathom: thai 76 chinese_thai 8 lao_and_isan 6 mon 1
+default tha_ratchaburi: thai 70 chinese_thai 6 mon 5 karen 5 lao_and_isan 4
+default tha_kanchanaburi: thai 60 karen 10 mon 5 chinese_thai 5 lao_and_isan 8
+default tha_phetchaburi: thai 82 chinese_thai 5 karen 2 lao_and_isan 2
+default tha_prachuap_khiri_khan: thai 76 chinese_thai 6 southern_thai 6 karen 3 lao_and_isan 3
+default tha_nakhon_sawan: thai 76 chinese_thai 8 lao_and_isan 6
+default tha_uthai_thani: thai 76 chinese_thai 5 lao_and_isan 6 karen 2
+default tha_kamphaeng_phet: thai 76 chinese_thai 5 lao_and_isan 6 northern_thai 5
+default tha_tak: thai 40 karen 25 northern_thai 12 hmong_and_miao 3 lahu .3 lao_and_isan 6 shan 2 chinese_thai 3
+default tha_sukhothai: thai 86 northern_thai 4 chinese_thai 3
+default tha_phitsanulok: thai 78 chinese_thai 5 lao_and_isan 5 northern_thai 5 hmong_and_miao 1
+default tha_phichit: thai 84 chinese_thai 5 lao_and_isan 3
+default tha_phetchabun: thai 48 lao_and_isan 26 hmong_and_miao 8 chinese_thai 3
+default tha_uttaradit: thai 52 northern_thai 24 lao_and_isan 14 chinese_thai 2
+default tha_lampang: northern_thai 78 thai 8 chinese_thai 3 karen 1 hmong_and_miao 1
+default tha_lamphun: northern_thai 90 karen 1.5 lawa .3 chinese_thai 2
+default tha_chiang_mai: northern_thai 74 shan 4 karen 5 hmong_and_miao 4 lawa 1 chinese_thai 3 thai 3 akha .8 lahu 1 lisu .7
+default tha_chiang_rai: northern_thai 56 tai_lue 6 shan 4 akha 5 hmong_and_miao 3 yao_mien 3 lahu 4 lisu 1 chinese_thai 3 thai 4 tai_khun 2 lawa .5
+default tha_mae_hong_son: shan 28 karen 38 northern_thai 14 hmong_and_miao 4 lisu 3 lawa 3 lahu 1 kayah 2 thai 3
+default tha_phayao: northern_thai 80 tai_lue 6 hmong_and_miao 2 thai 4
+default tha_phrae: northern_thai 88 thai 3 chinese_thai 2 hmong_and_miao .8
+default tha_nan: northern_thai 72 thai 5 tai_lue 8 hmong_and_miao 4 khmu 1.5
+default tha_loei: lao_and_isan 76 thai 5 hmong_and_miao 3 chinese_thai 2
+default tha_nong_khai: lao_and_isan 90 chinese_thai 2 viet 1
+default tha_bueng_kan: lao_and_isan 94 viet 1
+default tha_nong_bua_lam_phu: lao_and_isan 94 thai 2
+default tha_udon_thani: lao_and_isan 88 chinese_thai 3 viet 1.5 thai 2
+default tha_sakon_nakhon: lao_and_isan 70 phu_tai 14 viet 1 thai 1
+default tha_nakhon_phanom: lao_and_isan 70 phu_tai 10 viet 3 thai 2
+default tha_mukdahan: lao_and_isan 70 phu_tai 12 thai 2
+default tha_kalasin: lao_and_isan 74 phu_tai 14 thai 2
+default tha_khon_kaen: lao_and_isan 90 chinese_thai 3 thai 2
+default tha_maha_sarakham: lao_and_isan 94 thai 1
+default tha_roi_et: lao_and_isan 94 khmer 1 thai 1
+default tha_yasothon: lao_and_isan 92 phu_tai 1
+default tha_amnat_charoen: lao_and_isan 90 phu_tai 3 kuy 1
+default tha_chaiyaphum: lao_and_isan 82 thai 4 kuy 2 khmer 2 chinese_thai 2
+default tha_nakhon_ratchasima: lao_and_isan 70 thai 12 khmer 8 chinese_thai 4 kuy 1
+default tha_buri_ram: lao_and_isan 36 khmer 28 kuy 4 thai 6 chinese_thai 3
+default tha_surin: khmer 40 kuy 16 lao_and_isan 36 chinese_thai 2
+default tha_si_sa_ket: lao_and_isan 36 khmer 24 kuy 20 chinese_thai 1
+default tha_ubon_ratchathani: lao_and_isan 80 khmer 3 kuy 6 chinese_thai 1 phu_tai 1
+default tha_chumphon: southern_thai 80 thai 6 chinese_thai 5 malay .5
+default tha_ranong: southern_thai 60 thai 8 chinese_thai 5 karen 3 moken 1 bamar 1
+default tha_surat_thani: southern_thai 78 chinese_thai 6 thai 3 malay 2
+default tha_phangnga: southern_thai 70 chinese_thai 5 malay 4 moken 1 thai 4
+default tha_phuket: southern_thai 66 chinese_thai 10 thai 5 malay 3 moken 1
+default tha_krabi: southern_thai 72 chinese_thai 4 malay 5 moken .5 thai 3
+default tha_trang: southern_thai 72 chinese_thai 7 malay 4 thai 2
+default tha_nakhon_si_thammarat: southern_thai 82 malay 4 chinese_thai 4 thai 2
+default tha_phatthalung: southern_thai 74 malay 7 chinese_thai 3
+default tha_satun: malay 54 southern_thai 36 chinese_thai 2 moken 1
+default tha_songkhla: southern_thai 54 malay 28 chinese_thai 8 thai 2
+default tha_pattani: malay 78 southern_thai 10 chinese_thai 5
+default tha_yala: malay 62 southern_thai 22 chinese_thai 6 thai 3
+default tha_narathiwat: malay 82 southern_thai 10 chinese_thai 3 thai 2
+place tha_bangkok_metropolis/Bangkok: thai 62 chinese_thai 14 lao_and_isan 12 northern_thai 2 southern_thai 3 mon 1.5 khmer 1.5 malay 1.5 hmong_and_miao .2 karen .3
+place tha_chiang_mai/Chiang Mai: northern_thai 66 thai 6 chinese_thai 6 shan 6 karen 4 hmong_and_miao 3 lawa .6 akha .8 lahu .8 lisu .7 lao_and_isan 2
+place tha_chiang_rai/Chiang Rai: northern_thai 56 akha 6 lahu 4 tai_lue 6 shan 4 hmong_and_miao 3 yao_mien 3 chinese_thai 4 thai 5 tai_khun 2 lisu 1.5 lawa .5
+place tha_songkhla/Hat Yai: southern_thai 50 malay 14 chinese_thai 20 thai 5 lao_and_isan 1
+place tha_nakhon_ratchasima/Nakhon Ratchasima: lao_and_isan 68 thai 12 khmer 8 chinese_thai 6 kuy 1
+place tha_phuket/Phuket: southern_thai 56 chinese_thai 14 thai 6 malay 3 moken 1
+zone!: thai 100.5 14.5 1.2 .60 The Chao Phraya plain
+zone!: northern_thai 99.0 18.8 1.2 .88 Lan Na
+zone!: southern_thai 99.8 8.5 1.2 .75 The Southern Thai
+zone!: lao_and_isan 103.0 16.5 2.0 .90 Isan
+zone!: khmer 103.7 14.5 .6 .30 The northern Khmer
+zone!: kuy 103.9 14.7 .5 .20 The Kuy of Surin
+zone!: phu_tai 104.2 16.8 .5 .30 The Phu Tai of Thailand
+zone!: shan 98.1 19.6 .4 .50 The Shan of Mae Hong Son
+zone!: karen 98.6 18.0 1.2 .35 The Karen hills
+zone!: karen 99.0 14.5 .8 .08 The Karen of Kanchanaburi
+zone!: hmong_and_miao 101.0 17.0 .8 .10 The Hmong of Phetchabun
+zone!: hmong_and_miao 99.0 19.0 .8 .04 The Hmong of the north
+zone!: lahu 99.2 20.0 .6 .06 The Lahu of Thailand
+zone!: lisu 99.0 19.8 .6 .06 The Lisu of Thailand
+zone!: akha 99.9 20.2 .6 .06 The Akha of Thailand
+zone!: lawa 98.3 18.5 .3 .06 The Lawa
+zone!: yao_mien 100.5 19.6 .4 .04 The Mien of Thailand
+zone!: mon 100.5 14.0 .4 .06 The Mon of the plain
+zone!: tai_khun 99.8 19.8 .4 .06 The Tai Khun of Chiang Rai
+zone!: tai_lue 100.4 19.2 .4 .12 The Tai Lue of Nan
+zone!: malay 101.5 6.8 1.0 .80 The Malays of Pattani
+zone!: moken 98.4 9.5 .4 .02 The Moken of the Andaman coast
+zone!: viet 104.1 17.7 .4 .03 The Vietnamese of Nakhon Phanom
+zone!: khmu 100.8 19.4 .4 .02 The Khmu of Nan
+# =============================== MYANMAR ===============================
+default MMR: bamar 68 shan 9 karen 7 rakhine_and_marma 4 mon 2 chin 2.2 kachin 1.5 indian_burmese 2 chinese_burmese 1.3 kayah .4
+default mmr_yangon: bamar 76 karen 4 mon 3 indian_burmese 6 chinese_burmese 3 rakhine_and_marma 2 shan 1 chin .8
+default mmr_ayeyarwady: bamar 72 karen 18 rakhine_and_marma 3 indian_burmese 2 mon 1 chinese_burmese 1
+default mmr_bago: bamar 80 karen 12 mon 3 indian_burmese 2 chinese_burmese 1 shan .5
+default mmr_magway: bamar 90 chin 4 shan .5 indian_burmese 1 rakhine_and_marma .8
+default mmr_mandalay: bamar 86 shan 4 chinese_burmese 2 indian_burmese 2 kachin .5 karen .5
+default mmr_sagaing: bamar 76 shan 4 chin 2 naga 6 kachin 3 kadu 2 indian_burmese 1 chinese_burmese .5
+default mmr_kachin: kachin 38 bamar 22 shan 14 lisu 4 chinese_burmese 3 naga 3 indian_burmese 1.5
+default mmr_shan: shan 54 bamar 9 pa_o 9 wa 6 ta_ang 5 kokang 1.5 lahu 2 akha 2 tai_khun 3 tai_lue 1 lisu 1 chinese_burmese 2 karen .5 kayah .3
+default mmr_chin: chin 82 bamar 8 kuki 1 rakhine_and_marma 1 naga 1
+default mmr_rakhine: rakhine_and_marma 58 rohingya 22 bamar 8 chin 3 indian_burmese 1
+default mmr_kayah: kayah 52 bamar 16 shan 10 pa_o 8 karen 8
+default mmr_kayin: karen 62 bamar 12 mon 10 pa_o 3 indian_burmese 1
+default mmr_mon: mon 56 bamar 22 karen 12 rakhine_and_marma 1 indian_burmese 2 pa_o .5
+default mmr_tanintharyi: bamar 54 mon 12 karen 12 rakhine_and_marma 2 moken 1 indian_burmese 1 chinese_burmese 1
+place mmr_yangon/Yangon: bamar 70 karen 4 mon 3 indian_burmese 8 chinese_burmese 4 rakhine_and_marma 2 shan 2 chin 2 kachin .5 rohingya .3
+place mmr_mandalay/Mandalay: bamar 78 shan 5 chinese_burmese 6 indian_burmese 3 kachin 1.5 chin 1 karen .5
+place mmr_mandalay/Naypyidaw: bamar 78 karen 6 shan 3 chin 3 pa_o 2 kachin 1.5 indian_burmese 1
+place mmr_shan/Taunggyi: shan 40 pa_o 20 bamar 12 chinese_burmese 3 indian_burmese 1 kayah 2 ta_ang 2 karen 1
+place mmr_rakhine/Sittwe: rakhine_and_marma 54 rohingya 30 bamar 6 indian_burmese 2 chin 2
+place mmr_chin/Hakha: chin 90 bamar 6 kuki 1
+place mmr_kachin/Myitkyina: kachin 34 bamar 36 shan 14 chinese_burmese 3 indian_burmese 2 lisu 2 naga 1
+place mmr_mon/Mawlamyine: mon 44 bamar 30 karen 10 indian_burmese 3 chinese_burmese 3 pa_o 1
+place mmr_kayin/Pa-an: karen 62 mon 8 bamar 14 pa_o 3 indian_burmese 1
+place mmr_kayah/Loikaw: kayah 50 bamar 16 shan 12 pa_o 6 karen 8
+zone!: bamar 95.8 21.0 2.5 .85 The Burman heartland
+zone!: shan 97.5 21.5 1.8 .70 The Shan plateau
+zone!: karen 97.8 17.6 1.2 .75 The Karen hills
+zone!: karen 95.3 17.0 .8 .15 The Karen of the Irrawaddy delta
+zone!: mon 97.5 16.2 .7 .55 The Mon country
+zone!: rakhine_and_marma 93.8 20.2 1.0 .78 Rakhine
+zone!: chin 93.5 22.5 .9 .85 The Chin hills
+zone!: kachin 97.4 25.7 1.3 .55 The Kachin hills
+zone!: kayah 97.2 19.2 .4 .55 Kayah
+zone!: pa_o 96.9 20.6 .5 .25 The Pa-O
+zone!: ta_ang 97.2 23.2 .4 .20 The Ta'ang
+zone!: wa 99.0 22.6 .5 .70 The Wa hills
+zone!: lahu 99.8 21.8 .5 .12 The Lahu
+zone!: lisu 98.2 26.0 .5 .12 The Lisu of Kachin
+zone!: akha 100.2 21.8 .4 .10 The Akha of Kengtung
+zone!: kokang 98.7 23.8 .3 .40 Kokang
+zone!: tai_lue 100.2 21.4 .4 .15 The Tai Lue of Kengtung
+zone!: tai_khun 99.6 21.3 .5 .30 The Tai Khun of Kengtung
+zone!: kadu 95.3 24.0 .5 .40 The Kadu
+zone!: naga 95.1 26.0 .6 .45 The Naga hills of Myanmar
+zone!: rohingya 92.4 20.7 .4 .50 Maungdaw and Buthidaung
+zone!: moken 98.0 11.5 .8 .01 The Mergui archipelago
+zone!: tai_khamti 96.0 26.8 .5 .15 The Khamti
+zone!: kuki 93.8 23.5 .4 .03 The Kuki of the Chin hills
+zone!: hani 100.0 21.9 .3 .02 The Hani of the Shan State
+zone!: yao_mien 99.7 21.6 .3 .01 The Mien of the Shan State

@@ -830,3 +830,36 @@ peoples are not written as peoples, and neither are India's religious communitie
 the Punjab are a people here only because the catalogue lacked them. The Tibetan exile communities of
 Dharamsala and Bylakuppe and the Rohingya of Cox's Bazar are written as small shares. The Chin, Kachin
 and Karen of Myanmar are part of the mainland Southeast Asia pass.
+
+=== MAINLAND SOUTHEAST ASIA: VIETNAM, LAOS, CAMBODIA, THAILAND AND MYANMAR ===
+
+`placement_mainland_southeast_asia_2016.txt` writes 385 provinces. As elsewhere it is written as homelands
+that ignore borders: the Lao of Laos are the Isan of Thailand; the Khmer of Cambodia are the Khmer Krom of
+the Mekong delta and the northern Khmer of Surin and Buriram; the Hmong, Mien, Akha, Lahu and Lisu live in
+five countries; the Shan, Karen, Mon and Kayah are cut by the Thai-Burmese border; the Tai Dam of the
+Black River are Vietnamese, Lao and Chinese; the Jarai, Brao, Bru, Mnong and Stieng of the Central
+Highlands and the Annamite range are Vietnamese, Lao and Cambodian at once. Vietnam is the Red River
+delta, the central coast and the Mekong delta as Viet, with some forty highland peoples (the Tay, Nung,
+Muong, Tai Dam, Hmong, Dao, Jarai, Rade, Bahnar, Co Ho, Cham, Raglai, Katu and the rest); Laos is the Lao
+Mekong with the Khmu, Hmong, Phu Tai and thirty hill peoples; Cambodia the Khmer with the Cham, the
+Kuy and the highlanders of Ratanakiri and Mondulkiri; Thailand the Central Thai, the Northern Thai of Lan
+Na, the Isan, the Southern Thai and the Pattani Malays with the hill tribes of the north; Myanmar the
+Bamar of the Irrawaddy and the great ring of the Shan, Kachin, Chin, Rakhine, Mon, Karen and Kayah.
+
+NEW PEOPLES (8). The Chinese of Thailand, Vietnam (Hoa), Cambodia and Myanmar; the Indians of Myanmar;
+the Akha; the Tai Lue; and the Kokang of the northern Shan State. 77 catalogue peoples were given real
+descriptions (the Moken among them), four languages were added (Akha, Tai Lue, Teochew and Cantonese) and
+the largest peoples were recoloured.
+
+LANGUAGES. Each nation's language is the lingua franca of its minorities, who keep their own at home: the
+hill peoples of Vietnam speak Vietnamese at school, the Shan and Karen of Myanmar Burmese, the Isan and
+Pattani Malays of Thailand Thai; the Chinese of the region speak the language of their country and
+Teochew, Cantonese or Hokkien.
+
+WHAT IS APPROXIMATE. Province populations in `population.csv` are stale in places (Chin State and
+Ratanakiri carry far more people than the real ones), so a small hill people may be a larger share of
+the map than of the country. The Hmong-Mien and Austroasiatic peoples of the Chinese side of the border
+(the Blang, the She) are part of the rest-of-China pass. Myanmar's Rohingya are written where they live
+in northern Rakhine, as a people the state does not recognise; the Karen and the Shan are each written as
+one people although each is many. The Vietnamese and Lao diaspora and Thailand's migrant workers from
+Myanmar are written only as small shares.

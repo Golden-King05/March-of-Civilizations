@@ -1916,3 +1916,8 @@ kinaray_a,Kinaray-a,austronesian,"The Visayan language of Antique and western Pa
 # --- Languages: South Asia ---
 sylheti,Sylheti,indo_aryan,"The eastern Indo-Aryan language of Sylhet in Bangladesh and the Barak valley, with about 11 million speakers, related to Bengali but with its own tones and script, the Sylheti Nagri."
 chittagonian,Chittagonian,indo_aryan,"The Indo-Aryan language of the Chittagong region of Bangladesh, with about 13 million speakers, close to Bengali but not mutually understood."
+# --- Languages: Mainland Southeast Asia ---
+akha,Akha,tibeto_burman,"The Loloish language of the Akha of the Shan State, Laos and Thailand, with about 600,000 speakers, close to the Hani of Yunnan."
+tai_lue,Tai Lue,tai_kadai,"The Tai language of the Lue of Xishuangbanna and the Lao-Burmese-Thai borderlands, with about a million speakers, written in a form of the old Tai Tham script."
+teochew,Teochew,sinitic,"The Min Nan Chinese of the Chaoshan region of Guangdong, spoken by the Chinese of Thailand, Cambodia, Vietnam and Singapore."
+cantonese,Cantonese,sinitic,"The Yue Chinese of Guangdong and Hong Kong, spoken by the Hoa of Cholon in Ho Chi Minh City and by Chinese communities across the world."
