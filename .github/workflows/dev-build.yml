@@ -1,0 +1,50 @@
+name: Dev build
+
+# Every push to `main` is published as the rolling dev build: ONE fixed release
+# tagged `dev`, deleted and recreated each time (that is what moves the tag to the
+# new commit, so there is only ever one dev build). Alongside the archives goes
+# `dev-manifest.json` = {"commit": "<full sha>"}: a release's name or date can't
+# reliably say "same commit as what's on disk", the sha can.
+#
+# The launcher shows it only to people who turned on "Enable dev builds", and
+# re-checks it every minute while open. This workflow does not build the launcher
+# or the installer.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-game.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish the dev release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          printf '{"commit": "%s"}\n' "$GITHUB_SHA" > dev-manifest.json
+          files=$(find artifacts -type f)
+          gh release delete dev --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create dev $files dev-manifest.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Dev build" \
+            --notes "The newest, untested build, made from commit $GITHUB_SHA. Replaced on every push to main."

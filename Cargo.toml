@@ -8,6 +8,7 @@ members = [
     "crates/moc-app",
     "crates/moc-tools",
     "crates/moc-editor",
+    "crates/moc-launcher",
 ]
 
 [workspace.package]

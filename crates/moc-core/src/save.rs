@@ -40,8 +40,22 @@ use crate::state::GameState;
 /// Identifies our files and rejects anything else before parsing begins.
 const MAGIC: &[u8; 8] = b"MOCSAVE\x1a";
 
-/// Current save format version. Bump on any incompatible layout change.
+/// Current save format version. Bump on any incompatible layout change, and when
+/// the change is one an older save can be carried across, add a migration.
 pub const FORMAT_VERSION: u32 = 2;
+
+/// The oldest format this build can still carry forward. Anything older is
+/// refused, and everything from here up to [`FORMAT_VERSION`] is migrated.
+pub const OLDEST_READABLE_FORMAT: u32 = 2;
+
+/// One step of carrying a save forward: it rewrites the body of a save written
+/// at format `n` into the body of format `n + 1`. Most bumps need none, because
+/// every new field has a default; they exist for the changes that do not.
+pub type Migration = fn(&mut serde_json::Value);
+
+/// `MIGRATIONS[i]` brings a body at format `OLDEST_READABLE_FORMAT + i` up to the
+/// next one. Empty while the format has only ever had one version.
+const MIGRATIONS: &[Migration] = &[];
 
 /// Extension used for save files on disk.
 pub const SAVE_EXTENSION: &str = "mocsave";
@@ -122,16 +136,48 @@ impl SaveMetadata {
     }
 }
 
+/// How a save's format compares with the build reading it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SaveCompat {
+    /// Written by this build's format.
+    Current,
+    /// Written by an older format; it is carried forward on load and rewritten
+    /// at once, so the file on disk never claims to be older than it is.
+    Older,
+    /// Written by a newer game. Loading it here would save it back in the older
+    /// format and silently drop what the newer game stored, so it is refused;
+    /// the list still shows it, greyed out, so it never looks like it vanished.
+    Newer,
+}
+
+impl SaveCompat {
+    fn of(format: u32, current: u32) -> Self {
+        match format.cmp(&current) {
+            std::cmp::Ordering::Equal => Self::Current,
+            std::cmp::Ordering::Less => Self::Older,
+            std::cmp::Ordering::Greater => Self::Newer,
+        }
+    }
+}
+
 /// A save file on disk, as shown in the load game list.
 #[derive(Debug, Clone)]
 pub struct SaveSlot {
     pub path: PathBuf,
     pub metadata: SaveMetadata,
+    /// The format the file was written in.
+    pub format: u32,
+    pub compat: SaveCompat,
 }
 
 /// Encodes a full save — header and compressed body — into a byte buffer.
 pub fn encode(name: &str, state: &GameState) -> Result<Vec<u8>> {
-    let metadata = SaveMetadata::describe(name, state);
+    encode_parts(FORMAT_VERSION, &SaveMetadata::describe(name, state), state)
+}
+
+/// Encodes a save from an already-built header, at a given format number.
+fn encode_parts(format: u32, metadata: &SaveMetadata, state: &GameState) -> Result<Vec<u8>> {
+    let name = metadata.name.as_str();
     let metadata_json = serde_json::to_vec(&metadata).map_err(SaveError::Encode)?;
     let state_json = serde_json::to_vec(state).map_err(SaveError::Encode)?;
 
@@ -142,7 +188,7 @@ pub fn encode(name: &str, state: &GameState) -> Result<Vec<u8>> {
         .map(|compressed| {
             let mut out = Vec::with_capacity(16 + metadata_json.len() + compressed.len());
             out.extend_from_slice(MAGIC);
-            out.extend_from_slice(&FORMAT_VERSION.to_le_bytes());
+            out.extend_from_slice(&format.to_le_bytes());
             out.extend_from_slice(&(metadata_json.len() as u32).to_le_bytes());
             out.extend_from_slice(&metadata_json);
             out.extend_from_slice(&compressed);
@@ -156,13 +202,48 @@ pub fn encode(name: &str, state: &GameState) -> Result<Vec<u8>> {
 
 /// Reads just the metadata header, without inflating the game state.
 pub fn decode_metadata(bytes: &[u8], path: &Path) -> Result<SaveMetadata> {
-    let (metadata, _) = split_header(bytes, path)?;
+    let (_, metadata, _) = split_header(bytes, path)?;
     Ok(metadata)
 }
 
-/// Decodes a full save into its metadata and game state.
+/// A decoded save, and whether it had to be carried forward from an older format.
+#[derive(Debug)]
+struct Decoded {
+    metadata: SaveMetadata,
+    state: GameState,
+    migrated: bool,
+}
+
+/// Decodes a full save into its metadata and game state, carrying an older
+/// save forward and refusing a newer one.
 pub fn decode(bytes: &[u8], path: &Path) -> Result<(SaveMetadata, GameState)> {
-    let (metadata, body) = split_header(bytes, path)?;
+    let decoded = decode_with(
+        bytes,
+        path,
+        FORMAT_VERSION,
+        OLDEST_READABLE_FORMAT,
+        MIGRATIONS,
+    )?;
+    Ok((decoded.metadata, decoded.state))
+}
+
+/// [`decode`] with the format rules passed in, so migration can be tested
+/// without waiting for the real format to change.
+fn decode_with(
+    bytes: &[u8],
+    path: &Path,
+    current: u32,
+    oldest: u32,
+    migrations: &[Migration],
+) -> Result<Decoded> {
+    let (format, metadata, body) = split_header(bytes, path)?;
+    if format > current || format < oldest {
+        return Err(SaveError::UnsupportedVersion {
+            path: path.to_owned(),
+            found: format,
+            expected: current,
+        });
+    }
 
     let mut state_json = Vec::new();
     GzDecoder::new(body)
@@ -171,15 +252,39 @@ pub fn decode(bytes: &[u8], path: &Path) -> Result<(SaveMetadata, GameState)> {
             path: path.to_owned(),
         })?;
 
-    let state = serde_json::from_slice(&state_json).map_err(|source| SaveError::Decode {
+    let decode_error = |source| SaveError::Decode {
         path: path.to_owned(),
         source,
-    })?;
-    Ok((metadata, state))
+    };
+    if format == current {
+        let state = serde_json::from_slice(&state_json).map_err(decode_error)?;
+        return Ok(Decoded {
+            metadata,
+            state,
+            migrated: false,
+        });
+    }
+
+    // One step per format number, in order, so each migration only ever has to
+    // know about the format just before it.
+    let mut value: serde_json::Value = serde_json::from_slice(&state_json).map_err(decode_error)?;
+    for step in (format - oldest)..(current - oldest) {
+        if let Some(migrate) = migrations.get(step as usize) {
+            migrate(&mut value);
+        }
+    }
+    let state = serde_json::from_value(value).map_err(decode_error)?;
+    Ok(Decoded {
+        metadata,
+        state,
+        migrated: true,
+    })
 }
 
-/// Validates the fixed header and splits metadata from the compressed body.
-fn split_header<'a>(bytes: &'a [u8], path: &Path) -> Result<(SaveMetadata, &'a [u8])> {
+/// Validates the fixed header and splits metadata from the compressed body. The
+/// format number is returned for the caller to judge: whether a version can be
+/// read is a different question from whether the header can be.
+fn split_header<'a>(bytes: &'a [u8], path: &Path) -> Result<(u32, SaveMetadata, &'a [u8])> {
     if bytes.len() < 16 {
         return Err(SaveError::Corrupt {
             path: path.to_owned(),
@@ -190,13 +295,6 @@ fn split_header<'a>(bytes: &'a [u8], path: &Path) -> Result<(SaveMetadata, &'a [
     }
 
     let version = u32::from_le_bytes(bytes[8..12].try_into().expect("4 bytes"));
-    if version != FORMAT_VERSION {
-        return Err(SaveError::UnsupportedVersion {
-            path: path.to_owned(),
-            found: version,
-            expected: FORMAT_VERSION,
-        });
-    }
 
     let metadata_len = u32::from_le_bytes(bytes[12..16].try_into().expect("4 bytes"));
     // Check the claimed length before slicing, so a corrupt file is an error
@@ -213,7 +311,7 @@ fn split_header<'a>(bytes: &'a [u8], path: &Path) -> Result<(SaveMetadata, &'a [
             path: path.to_owned(),
             source,
         })?;
-    Ok((metadata, &bytes[split..]))
+    Ok((version, metadata, &bytes[split..]))
 }
 
 /// Turns a player-supplied save name into a safe file stem.
@@ -237,6 +335,20 @@ pub fn sanitize_name(name: &str) -> Result<String> {
     Ok(trimmed.to_owned())
 }
 
+/// The one per-user directory everything the game keeps lives under: `saves/`
+/// (every world, shared by every version and instance), and, when the launcher
+/// is used, `versions/`, `instances/` and `launcher/` beside it. On Windows that
+/// is `%APPDATA%\MarchOfCivilizations\data`, on Linux `$XDG_DATA_HOME` or
+/// `~/.local/share/MarchOfCivilizations`.
+///
+/// The launcher computes the same path on its own (it must not depend on the
+/// game crates), and a test there holds the two together, so adopting the
+/// launcher never strands an existing world.
+pub fn data_root() -> Option<PathBuf> {
+    directories::ProjectDirs::from("", "", "MarchOfCivilizations")
+        .map(|dirs| dirs.data_dir().to_owned())
+}
+
 /// Owns the save directory and the operations the UI performs on it.
 #[derive(Debug, Clone)]
 pub struct SaveManager {
@@ -244,14 +356,11 @@ pub struct SaveManager {
 }
 
 impl SaveManager {
-    /// Uses the platform's standard per-user data directory.
-    ///
-    /// On Windows that is `%APPDATA%\MarchOfCivilizations\saves`; on Linux it
-    /// follows the XDG base directory spec.
+    /// Uses the platform's standard per-user data directory: `saves` inside
+    /// [`data_root`].
     pub fn with_platform_directory() -> Result<Self> {
-        let dirs = directories::ProjectDirs::from("", "", "MarchOfCivilizations")
-            .ok_or(SaveError::NoSaveDirectory)?;
-        Ok(Self::new(dirs.data_dir().join("saves")))
+        let root = data_root().ok_or(SaveError::NoSaveDirectory)?;
+        Ok(Self::new(root.join("saves")))
     }
 
     /// Uses an explicit directory. Useful for portable installs and tests.
@@ -300,11 +409,41 @@ impl SaveManager {
     }
 
     pub fn load(&self, path: &Path) -> Result<(SaveMetadata, GameState)> {
+        self.load_with(path, FORMAT_VERSION, OLDEST_READABLE_FORMAT, MIGRATIONS)
+    }
+
+    /// [`load`](Self::load) with the format rules passed in.
+    ///
+    /// A save carried forward from an older format is written back to disk
+    /// straight away, not at the next save: otherwise it could be played for an
+    /// hour, crash, and still be an old-format file the next build must migrate
+    /// again.
+    fn load_with(
+        &self,
+        path: &Path,
+        current: u32,
+        oldest: u32,
+        migrations: &[Migration],
+    ) -> Result<(SaveMetadata, GameState)> {
         let bytes = fs::read(path).map_err(|source| SaveError::Io {
             path: path.to_owned(),
             source,
         })?;
-        decode(&bytes, path)
+        let decoded = decode_with(&bytes, path, current, oldest, migrations)?;
+        if decoded.migrated {
+            let mut metadata = decoded.metadata.clone();
+            metadata.game_version = env!("CARGO_PKG_VERSION").to_owned();
+            let rewritten = encode_parts(current, &metadata, &decoded.state)?;
+            let temporary = path.with_extension(format!("{SAVE_EXTENSION}.tmp"));
+            fs::write(&temporary, &rewritten)
+                .and_then(|()| fs::rename(&temporary, path))
+                .map_err(|source| SaveError::Io {
+                    path: path.to_owned(),
+                    source,
+                })?;
+            log::info!("migrated `{}` to save format {current}", path.display());
+        }
+        Ok((decoded.metadata, decoded.state))
     }
 
     pub fn delete(&self, path: &Path) -> Result<()> {
@@ -329,7 +468,12 @@ impl SaveManager {
             .map(|entry| entry.path())
             .filter(|path| path.extension().is_some_and(|ext| ext == SAVE_EXTENSION))
             .filter_map(|path| match self.read_metadata(&path) {
-                Ok(metadata) => Some(SaveSlot { path, metadata }),
+                Ok((format, metadata)) => Some(SaveSlot {
+                    path,
+                    metadata,
+                    format,
+                    compat: SaveCompat::of(format, FORMAT_VERSION),
+                }),
                 Err(error) => {
                     log::warn!("skipping unreadable save: {error}");
                     None
@@ -341,8 +485,8 @@ impl SaveManager {
         slots
     }
 
-    /// Reads a save's metadata without inflating its game state.
-    fn read_metadata(&self, path: &Path) -> Result<SaveMetadata> {
+    /// Reads a save's format number and metadata without inflating its game state.
+    fn read_metadata(&self, path: &Path) -> Result<(u32, SaveMetadata)> {
         let mut file = fs::File::open(path).map_err(|source| SaveError::Io {
             path: path.to_owned(),
             source,
@@ -355,7 +499,8 @@ impl SaveManager {
             source,
         })?;
         head.truncate(read);
-        decode_metadata(&head, path)
+        let (format, metadata, _) = split_header(&head, path)?;
+        Ok((format, metadata))
     }
 }
 
@@ -446,6 +591,101 @@ mod tests {
         let error = decode(&bytes, Path::new("x")).unwrap_err();
         assert!(
             matches!(error, SaveError::UnsupportedVersion { found, .. } if found == FORMAT_VERSION + 1),
+            "got {error:?}"
+        );
+    }
+
+    #[test]
+    fn a_save_from_a_newer_game_is_listed_but_refused() {
+        let directory = temp_dir("newer");
+        let manager = SaveManager::new(&directory);
+        let path = manager.save("From The Future", &sample_state()).unwrap();
+        manager.save("Fine", &sample_state()).unwrap();
+
+        let mut bytes = fs::read(&path).unwrap();
+        bytes[8..12].copy_from_slice(&(FORMAT_VERSION + 1).to_le_bytes());
+        fs::write(&path, &bytes).unwrap();
+
+        let slots = manager.list();
+        assert_eq!(
+            slots.len(),
+            2,
+            "the newer save must not vanish from the list"
+        );
+        let newer = slots
+            .iter()
+            .find(|s| s.metadata.name == "From The Future")
+            .unwrap();
+        assert_eq!(newer.compat, SaveCompat::Newer);
+        assert_eq!(newer.format, FORMAT_VERSION + 1);
+        let fine = slots.iter().find(|s| s.metadata.name == "Fine").unwrap();
+        assert_eq!(fine.compat, SaveCompat::Current);
+
+        assert!(matches!(
+            manager.load(&path).unwrap_err(),
+            SaveError::UnsupportedVersion { .. }
+        ));
+        // Refusing must not touch the file.
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        let _ = fs::remove_dir_all(&directory);
+    }
+
+    fn set_days_to_999(value: &mut serde_json::Value) {
+        value["days_elapsed"] = serde_json::json!(999);
+    }
+
+    #[test]
+    fn an_older_save_is_carried_forward_and_rewritten_at_once() {
+        let directory = temp_dir("older");
+        let manager = SaveManager::new(&directory);
+        let path = manager.save("Old Campaign", &sample_state()).unwrap();
+        assert_eq!(manager.list()[0].compat, SaveCompat::Current);
+
+        // Pretend the game has since moved to format 3, with one migration.
+        let migrations: &[Migration] = &[set_days_to_999];
+        let (metadata, state) = manager
+            .load_with(&path, FORMAT_VERSION + 1, FORMAT_VERSION, migrations)
+            .unwrap();
+        assert_eq!(state.days_elapsed, 999, "the migration ran");
+        assert_eq!(metadata.name, "Old Campaign");
+
+        // The file on disk is now in the new format, with no temporary left behind.
+        let bytes = fs::read(&path).unwrap();
+        assert_eq!(
+            u32::from_le_bytes(bytes[8..12].try_into().unwrap()),
+            FORMAT_VERSION + 1
+        );
+        assert!(
+            !path
+                .with_extension(format!("{SAVE_EXTENSION}.tmp"))
+                .exists()
+        );
+        let again = decode_with(
+            &bytes,
+            &path,
+            FORMAT_VERSION + 1,
+            FORMAT_VERSION,
+            migrations,
+        )
+        .unwrap();
+        assert!(!again.migrated, "already current, so not migrated twice");
+        assert_eq!(again.state.days_elapsed, 999);
+        let _ = fs::remove_dir_all(&directory);
+    }
+
+    #[test]
+    fn a_format_older_than_the_oldest_readable_is_refused() {
+        let bytes = encode("Ancient", &sample_state()).unwrap();
+        let error = decode_with(
+            &bytes,
+            Path::new("x"),
+            FORMAT_VERSION + 2,
+            FORMAT_VERSION + 1,
+            &[],
+        )
+        .unwrap_err();
+        assert!(
+            matches!(error, SaveError::UnsupportedVersion { .. }),
             "got {error:?}"
         );
     }

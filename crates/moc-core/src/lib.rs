@@ -32,7 +32,7 @@ pub use economy::{
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools};
 pub use market::{Idled, Market, Operation, Quote};
 pub use money::Money;
-pub use save::{SaveError, SaveManager, SaveMetadata, SaveSlot};
+pub use save::{SaveCompat, SaveError, SaveManager, SaveMetadata, SaveSlot, data_root};
 pub use scenario::{ScenarioDef, ScenarioId};
 pub use state::GameState;
 pub use tech::{

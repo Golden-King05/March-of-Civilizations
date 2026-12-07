@@ -1,0 +1,82 @@
+name: Release
+
+# Push a tag `vX.Y.Z` (by hand, or "Draft a new release" on GitHub) to publish a
+# game version. The tag must match the version in Cargo.toml. The release carries
+# one archive per platform and the Windows installer, which installs the
+# *launcher*; the launcher then downloads this and any other version itself.
+#
+# Players are never updated automatically: they press Refresh in the launcher's
+# Versions tab and download it, and instances keep running the version they are
+# pinned to until changed.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-version:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag matches Cargo.toml
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          crate_version=$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')
+          tag_version="${GITHUB_REF_NAME#v}"
+          echo "Cargo.toml says $crate_version, the tag says $tag_version"
+          test "$crate_version" = "$tag_version"
+
+  build:
+    needs: check-version
+    uses: ./.github/workflows/build-game.yml
+
+  installer:
+    # The Windows installer installs the launcher, not the game.
+    needs: check-version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: launcher-windows
+      - name: Build the launcher
+        run: cargo build --release -p moc-launcher
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DLAUNCHER_EXE="$PWD\target\release\moc-launcher.exe" installer\march-of-civilizations.nsi
+          Move-Item installer\MarchOfCivilizationsSetup.exe .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: MarchOfCivilizationsSetup.exe
+          if-no-files-found: error
+
+  publish:
+    # Uploads whatever platforms did build, even if one leg failed.
+    needs: [build, installer]
+    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || needs.build.result == 'failure') }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          files=$(find artifacts -type f)
+          test -n "$files"
+          gh release create "$GITHUB_REF_NAME" $files \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "March of Civilizations ${GITHUB_REF_NAME#v}" \
+            --generate-notes

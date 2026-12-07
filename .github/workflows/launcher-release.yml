@@ -1,0 +1,120 @@
+name: Launcher release
+
+# Pushing to the `launcher` branch publishes a new launcher. Bump `version` in
+# crates/moc-launcher/Cargo.toml first. The launcher is versioned apart from the
+# game: a launcher fix never needs a game release and a game release never needs a
+# launcher update. Each running launcher reads `launcher/manifest.json` from this
+# branch at startup and swaps itself in place if it names a newer version.
+#
+# The manifest is written back only AFTER the release exists, and lists only the
+# platforms that actually built, so it can never point at a download that isn't
+# there yet. Pushes that touch only the manifest are ignored, or this workflow
+# would retrigger itself forever.
+
+on:
+  push:
+    branches:
+      - launcher
+    paths-ignore:
+      - launcher/manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: |
+          version=$(grep -m1 '^version' crates/moc-launcher/Cargo.toml | sed 's/.*"\(.*\)".*/\1/')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: zip
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            ext: tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: launcher-${{ matrix.target }}
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev pkg-config
+      # The launcher's tests run on every platform before anything is packaged.
+      - name: Test
+        run: cargo test -p moc-launcher
+      - name: Build
+        run: cargo build --release -p moc-launcher
+      - name: Package (the executable alone, flat at the archive root)
+        shell: bash
+        run: |
+          ext=""; if [ "$RUNNER_OS" = "Windows" ]; then ext=".exe"; fi
+          name="moc-launcher-${{ matrix.target }}.${{ matrix.ext }}"
+          mkdir dist && cp "target/release/moc-launcher$ext" dist/
+          if [ "${{ matrix.ext }}" = "zip" ]; then (cd dist && 7z a -tzip "../$name" . > /dev/null); else tar -czf "$name" -C dist .; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-${{ matrix.target }}
+          path: moc-launcher-${{ matrix.target }}.${{ matrix.ext }}
+          if-no-files-found: error
+
+  publish:
+    needs: [version, build]
+    if: ${{ always() && !cancelled() && needs.version.result == 'success' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -e
+          files=$(find artifacts -type f)
+          test -n "$files"
+          gh release create "launcher-v$VERSION" $files \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Launcher $VERSION" \
+            --notes "March of Civilizations launcher $VERSION."
+      - name: Write the manifest, only now that the release exists
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, pathlib
+          repo = os.environ["GITHUB_REPOSITORY"]; version = os.environ["VERSION"]
+          assets = {}
+          for path in pathlib.Path("artifacts").rglob("moc-launcher-*"):
+              name = path.name
+              target = name[len("moc-launcher-"):].rsplit(".tar.gz", 1)[0] if name.endswith(".tar.gz") else name[len("moc-launcher-"):].rsplit(".zip", 1)[0]
+              assets[target] = f"https://github.com/{repo}/releases/download/launcher-v{version}/{name}"
+          pathlib.Path("launcher").mkdir(exist_ok=True)
+          pathlib.Path("launcher/manifest.json").write_text(json.dumps({"version": version, "assets": assets}, indent=2) + "\n")
+          PY
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add launcher/manifest.json
+          git commit -m "Launcher manifest for $VERSION [skip ci]" || exit 0
+          git push

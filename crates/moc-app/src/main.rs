@@ -14,6 +14,7 @@ mod assets;
 mod culture_labels;
 mod errorlog;
 mod input;
+mod launch;
 mod session;
 mod ui;
 mod water;
@@ -24,6 +25,16 @@ use moc_core::SaveManager;
 use winit::event_loop::{ControlFlow, EventLoop};
 
 fn main() -> Result<()> {
+    let options = launch::LaunchOptions::parse(std::env::args().skip(1));
+    if options.print_version {
+        // Before the logger, the window or the assets: the launcher and a person
+        // at a terminal can both ask a build what it is without starting it.
+        // On Windows a release build has no console, so this prints where there
+        // is one and is otherwise harmless.
+        println!("march-of-civilizations {}", moc_core::VERSION);
+        return Ok(());
+    }
+
     // Info by default; `RUST_LOG=debug` for more. wgpu and naga are noisy below
     // warn and would drown out the game's own messages.
     let logger = env_logger::Builder::from_env(
@@ -42,6 +53,12 @@ fn main() -> Result<()> {
     log::set_max_level(max_level);
 
     log::info!("March of Civilizations {}", moc_core::VERSION);
+    if let Some(instance) = &options.instance {
+        log::info!("started from launcher instance `{instance}`");
+    }
+    for argument in &options.unrecognised {
+        log::warn!("ignoring unrecognised argument `{argument}`");
+    }
 
     let assets = assets::find_assets_directory().context(
         "could not find the `assets` directory next to the executable or in a parent \

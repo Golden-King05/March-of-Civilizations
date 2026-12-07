@@ -1,0 +1,72 @@
+name: Build game archives
+
+# Reusable: builds the game (and the map editor beside it) for each platform and
+# uploads one archive per platform as a workflow artifact. release.yml and
+# dev-build.yml call it, so a release and a dev build are packaged identically
+# and the launcher installs both the same way.
+#
+# Each archive is a complete, self-contained game: the executables plus the
+# `assets/` directory the game looks for beside its own executable. The Windows
+# zip holds the folder's *contents* (not a wrapping folder), so the executable
+# and `assets/` land side by side. There is no Intel-Mac build, and the game's
+# renderer speaks Vulkan and DX12, so macOS is not built.
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: zip
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            ext: tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: game-${{ matrix.target }}
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev pkg-config
+
+      - name: Build
+        run: cargo build --release --bin march-of-civilizations --bin map-editor
+
+      - name: Stage
+        shell: bash
+        run: |
+          mkdir dist
+          ext=""; if [ "$RUNNER_OS" = "Windows" ]; then ext=".exe"; fi
+          cp "target/release/march-of-civilizations$ext" dist/
+          cp "target/release/map-editor$ext" dist/
+          cp -r assets dist/assets
+
+      - name: Package
+        shell: bash
+        run: |
+          name="march-of-civilizations-${{ matrix.target }}.${{ matrix.ext }}"
+          if [ "${{ matrix.ext }}" = "zip" ]; then
+            (cd dist && 7z a -tzip "../$name" . > /dev/null)
+          else
+            tar -czf "$name" -C dist .
+          fi
+          ls -l "$name"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-${{ matrix.target }}
+          path: march-of-civilizations-${{ matrix.target }}.${{ matrix.ext }}
+          if-no-files-found: error

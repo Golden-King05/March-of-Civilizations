@@ -12,7 +12,8 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      # `main` is built by dev-build.yml, which publishes it; this one is for
+      # working branches, where a downloadable artifact is all that's wanted.
       - "claude/**"
 
 jobs:

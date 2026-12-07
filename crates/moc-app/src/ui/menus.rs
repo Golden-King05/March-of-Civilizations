@@ -468,6 +468,10 @@ fn save_row(
 ) {
     let metadata = &slot.metadata;
     let is_confirming = confirming == Some(slot.path.as_path());
+    // A save from a newer game stays in the list, greyed out and not loadable:
+    // opening it here would write it back in the older format and silently drop
+    // what the newer game stored.
+    let newer = slot.compat == moc_core::SaveCompat::Newer;
 
     egui::Frame::new()
         .fill(theme::PANEL_RAISED)
@@ -486,6 +490,17 @@ fn save_row(
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
                     ui.label(egui::RichText::new(&metadata.name).size(19.0).strong());
+                    if newer {
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "Made by a newer version of the game (save format {}). It cannot be \
+                                 opened here; your world is untouched.",
+                                slot.format
+                            ))
+                            .color(theme::DANGER)
+                            .size(13.0),
+                        );
+                    }
                     ui.label(
                         egui::RichText::new(format!(
                             "{} — {}",
@@ -520,7 +535,11 @@ fn save_row(
                         *requested_delete = Some(slot.path.clone());
                     }
                     if ui
-                        .add_sized([100.0, 32.0], egui::Button::new("Load"))
+                        .add_enabled(
+                            !newer,
+                            egui::Button::new("Load").min_size(egui::vec2(100.0, 32.0)),
+                        )
+                        .on_disabled_hover_text("Made by a newer version of the game")
                         .clicked()
                     {
                         actions.push(Action::LoadSave(slot.path.clone()));

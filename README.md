@@ -31,13 +31,25 @@ The simulation itself is not written yet.
 - **Provinces named after their largest city**, dynamically per scenario — the
   province at the mouth of the Bosphorus is Constantinople in 1836 and Istanbul
   in 2016.
-- **Save and load.** A versioned, compressed save format with a readable header.
+- **Save and load.** A versioned, compressed save format with a readable header. A world from an
+  older version is carried forward and rewritten at once; one from a newer game stays in the list,
+  greyed out, and is never silently downgraded.
+- **A launcher and versioned releases.** `moc-launcher` installs and starts game versions side by
+  side, with instances, an optional dev build and self-update (see below).
 
 ## Installing and running
 
-There is no packaged installer or prebuilt binary yet — the game is built from
-source with Cargo, which is the normal way to run a Rust project during
-development.
+**With the launcher (Windows and Linux).** Download `MarchOfCivilizationsSetup.exe` from the
+[latest release](https://github.com/Golden-King05/March-of-Civilizations/releases) on Windows (it
+installs the launcher, with Start Menu and Desktop shortcuts, per user and with no administrator
+rights), or the `moc-launcher-<platform>` archive from a `launcher-v…` release on Linux. The launcher
+downloads game versions from GitHub, keeps as many as you like side by side, starts any of them,
+offers an optional rolling dev build, and updates itself. Your worlds are shared by every version and
+never touched when you install, switch or remove one. How it all works is in
+[docs/launcher-and-versions.md](docs/launcher-and-versions.md).
+
+**From source.** The game can also be built with Cargo, which is the normal way to run a Rust
+project during development.
 
 **1. Install Rust**, if you don't already have it. The one-line installer from
 [rustup.rs](https://rustup.rs) works on Linux, macOS and Windows and gives you
