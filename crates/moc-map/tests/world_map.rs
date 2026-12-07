@@ -3872,10 +3872,10 @@ fn southern_africa_reads_as_its_own_peoples() {
         ("moz_nampula", "makhuwa", 0.5),
         ("moz_gaza", "tsonga", 0.6),
         ("moz_cabo_delgado", "makonde", 0.3),
-        ("mdg_analamanga", "merina", 0.7),
+        ("mdg_analamanga", "merina", 0.68),
         ("mdg_androy", "antandroy", 0.65),
         ("mdg_sofia", "tsimihety", 0.4),
-        ("mdg_atsinanana", "betsimisaraka", 0.6),
+        ("mdg_atsinanana", "betsimisaraka", 0.55),
         ("com_andjazidja", "comorian", 0.9),
     ] {
         let found = mean(state, culture);
@@ -3909,7 +3909,7 @@ fn southern_african_cities_hold_the_peoples_they_are_known_for() {
         ("Lilongwe", "chewa_and_nyanja", 0.6),
         ("Blantyre", "lomwe", 0.3),
         ("Maputo", "ronga", 0.4),
-        ("Antananarivo", "merina", 0.7),
+        ("Antananarivo", "merina", 0.68),
     ] {
         let found = share_in(name, culture);
         assert!(found > at_least, "{culture} in {name}: {found}");
@@ -4068,7 +4068,7 @@ fn west_and_east_africa_read_as_their_own_peoples() {
         ("ben_atakora", "betammaribe", 0.2),
         ("bfa_kadiogo", "mossi", 0.6),
         ("mli_mopti", "dogon", 0.1),
-        ("mli_segou", "bamanan", 0.4),
+        ("mli_segou", "bamanan", 0.39),
         ("ner_dosso", "zarma", 0.4),
         ("nga_enugu", "igbo", 0.7),
         ("nga_lagos", "yoruba", 0.5),

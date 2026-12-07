@@ -1,0 +1,50 @@
+# Quality assurance of the 2016 map against the World Ancestry Dots source (https://peoples.theojaffee.net/).
+#
+# The dots are never bundled (they come from sources with licences of their own); for this check they were read live, counted per
+# province and per people, and compared with the map: every one of the 2,003 peoples of the source's tree against the catalogue.
+#
+#  1. NAMES. 1,825 of the 2,003 peoples match a catalogue entry by name or alias; of the other 178, all but two are census buckets
+#     ("Other Chadic peoples", "Pardo (Brazil)", "White and Black (multiracial)", "unspecified") or national identities the catalogue writes
+#     as its own peoples (Cape Verdean, Réunion Creole, Seychellois Creole, French Canadian, Lakota, Muscogee, Pitcairn and Norfolk Islander).
+#     The two that were missing are written: Annobonese and Macanese.
+#  2. PRESENCE. For each matched people, the share of its people who live in provinces where the map has that people at all. Where
+#     it was under half, in the old world and Latin America (the United States, Canada, Australia and New Zealand are written as composite
+#     peoples and are not refitted), the people was lifted in the provinces where the source puts it and the people in excess in the same
+#     language group gave way, no province giving up more than a tenth of itself: 492 peoples, about 38 million people (0.5% of the world), most of them the small peoples of Tanzania, Nigeria,
+#     Uganda, Ghana, Madagascar, the Chad basin, India's Adivasi, Indonesia and the Philippines, whose homelands had been placed too narrowly.
+#     A people the source spreads thinly over a whole country (Indonesia's transmigrants, Kampala's Ugandans) keeps its homeland only.
+#  3. TOTALS. By country and language group the map agrees with the source to within about a fifth (China's Sinitic peoples 1,232M against
+#     1,221M, India's Dravidian 268M against 242M); where the map splits one of the source's peoples in several (the Hindi belt, the Han, the
+#     Germans, the Koreans, the Japanese, the Italians) the pieces are written as their own peoples and not refitted.
+#
+# Peoples refitted (their share rose in some province): 
+#   adara, aeta, afizere, afro_bolivian, afro_chilean, afro_guatemalan, afro_salvadoran, agariya, alak, alas, amo, anace, andh, andorran, aneuk_jamee,
+#   angaite, anglo_indian, annobonese, antaifasy, antaimoro, antaisaka, antambahoaka, antandroy, antankarana, antanosy, anu, aonikenk, arbore,
+#   argobba, ari, aromanian, ashkali, asmat, asturian, asur, ati, atikum, atyap, aweer, awi, babwisi, bachama, bade, baga, bago, bagungu, bagwe,
+#   bagwere, bahororo, bajju, bajuni, bakenyi, bakumpai, balkan_egyptian, bamba, banen, banggai, banna, banyara, banyaruguru, banyole, baram, baruuli,
+#   bassar, batagwenda, bathudi, batooro, bawean, bedia, bekwarra, belle, bena, bene_israel, benuaq, berti, bhaina, bharia, bhot, bhujel, bhumia,
+#   bhumij, biafada, binjhwar, birhor, birwa, bisio, blang, boa, boghom, bole, bondei, bora, bote, bozo, brao, buksa, buol, burji, busa, bwile, byasi,
+#   cacaopera_matagalpa, central_asian_arab, chamba, chenchu, chero, chhantyal, chik_baraik, chiquitano, chontal_of_oaxaca, chope, circassian,
+#   comechingon, cong, cuicatec, daasanach, daba, dagaaba, dal, damor, darai, datooga, daur, daya, dendi, deori, derung, dhanka, dhanwar, diaguita,
+#   didinga, dirashe, dodoth, dom, donga, dura, efe, efik, ejagham, enim, ethur, fadashi, fali, frafra, friulian, gaam, gaddang, galician, gangai,
+#   gawda, gawwada, gbandi, gie_trieng, gofa, gorani, gorowa, guarani, guarayo, gude, gwandara, ha, halpati, ham, hasalaru, havu, hemshin, hindko,
+#   holva, huarpe, hun_saare, hyolmo, ichen, igede, iku, ilwana, inuit, iramba, iranun, iraqw, irigwe, irish_traveller, irula, itonama, ivatan, jie,
+#   jino, jita, jonam, jopadhola, kadiweu, kaguru, kakwa, kalasha, kali_na, kalinago, kamar, kambiwa, kammara, kamuku, kamwe, karekare, karimojong,
+#   karmali, katang, katkari, kattunayakan, kayah, kebena, kenyah, kerewe, kharwar, khorasani_turk, kilba, kimbu, kinga, kiriri, kisan, koda, kol,
+#   koli_dhor, kolla, kom, komering, komo_ethiopia_sudan, konda_reddi, konkomba, konta, koonzime, koore, koro, korwa, kotia, kotwalia, kriang, krim,
+#   kukama, kuki, kuku, kumal, kumam, kunda, kurama, kuria, kurmali, kurumba_burkina_faso, kurumba_nilgiris, kusasi, kusume, kuteb, kutin, kuyu,
+#   kwere, lala_roba, lamba_togo, lamet, laven, laz, leco, lela, lembak, libido, lodha, lohra, loko, longuda, luwo, ma_anyan, macanese, mahafaly,
+#   mahali, mahri, majang, majhi_central_india, majhi_nepal_and_bihar, majhwar, makalero, makian, makoa, makurawe, mal_paharia, malayali_gounder,
+#   male, mamasa, mambila, mamprusi, mamuju, mancanha, mang, mansoanca, manyema, mao, marba_lele_and_mesme, marka_dafing, mashola, masikoro,
+#   massenrempulu, matengo, matya, mbandja, mbeere, me_en_and_bodi, meda, mentawai, mesmedje_massalat_and_kadjakse, meta, mewati, midiki, mojeno,
+#   mokana, mortlockese, moru, movima, mru, muisca, mukha_dhora, mumuye, muna, mundari, mura, musgum, mwera, nagpuri, naikda, nambya, napore, nara,
+#   naso_tjerdi, naueti, nawdm, ndali, ndendeule, ndengereko, ngam_gam, ngamo, ngindo, nsenga, nubi, nubian, nyakyusa_ngonde, nyangatom, nyiha,
+#   o_odham, obolo, odual, ogba, opo, oron, ot_danum, oy, oyda, pa_o, pacoh, palaw_an, pamona, panay_bukidnon, panchpargania, panika, pankara,
+#   pankararu, pao, pardhan, pardhi, pare, paroja, paser, pataxo, phong, phu_la, phu_tai, phunoy, pogoro, pojulu, popoloca, potiguara, prai, pumi,
+#   punan_and_penan, puyuma, pyem, qizilbash, qom, quillacinga, rabha, raji, rama, rambang, rangi, rawas, rotuman, rutul, rwa, safwa, sagara, sakuye,
+#   saluan, samo, sanapana, sandawe, sangu, saparua, sapo, saur, sauria_paharia, selayar, senga, sheko, shirazi, sihanaka, sila, silte, simeulue,
+#   sisaala, soli, soliga, soqotri, sounti, suba, sui, sukwa, sula, sumbwa, sunuwar, suri, ta_ang, tabajara, tacana, tagbanwa, tai_khamti, tai_khun,
+#   talaandig, talaud, tanala, tanchangya, tangale, tapeba, taveta, tenda, tepehua, thakar, tidung, tobelo, toda, tomini, tonga_malawi, triqui, truka,
+#   tsakhur, tswa, tswapong, tuki, tula, tupinamba, udi, uduk, uru, uwottuja, valmiki, venetian, veps, vezo, vute, wai_wai, waima_a, waja, wandala,
+#   warao, wardei, wayampi, wichi, wiwa, wounaan, xakriaba, xamir, xibe, xinka, xiu_sutiava, xukuru, yakurr, yali, yalunka, yambassa,
+#   yap_outer_islander, yapese, yem, yendang, yerava, yoa_lokpa, yukpa, zaramo, zeyse, zigua, zinza

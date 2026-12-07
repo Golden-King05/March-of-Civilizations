@@ -1184,3 +1184,14 @@ Roma differ by a factor of two); where the census and the estimate differ the lo
 spread across the country by population and then concentrated in the named cities, so a small community in a very large
 province is a fraction of a per cent; below one per cent of a province it speaks the people's default language and not
 the rule written for its country.
+
+=== QUALITY ASSURANCE AGAINST THE SOURCE MAP ===
+
+See `placement_source_qa_2016.txt`. Every people of the World Ancestry Dots tree was compared with the catalogue by name, by where its people
+live (read live, never bundled) and by country and group totals. Two peoples were missing and are written (Annobonese, Macanese); 492 peoples
+that the map had placed too narrowly or in the wrong province were lifted into their source footprints (about 38 million people moved, most from
+the large neighbours in the same group, no province giving up more than a tenth of itself); and the big splits (Hindi belt, Han, German, Korean, Japanese, Italian) were confirmed to agree in total.
+
+WHAT IS APPROXIMATE. The source counts one dot for about a hundred people at full zoom and assigns people by a model of its own: where it spreads
+a people thinly across a country the map keeps the homeland only, and where the source and the map disagree by a few tens of per cent inside
+a language group (Pakistan's Punjabi against Kashmiri, Indonesia's Javanese against Malay, Nigeria's Fulani) the map was left as authored.
