@@ -1,1101 +1,159 @@
-# ======================= TEXAS =======================
-# South Texas and the border: Tejano country, older than the state
-texas/Laredo: tejano .88
-texas/McAllen: tejano .84
-texas/Eagle Pass: tejano .82
-texas/Del Rio: tejano .66 mexican_american .10
-texas/Kingsville: tejano .66
-texas/Corpus Christi: tejano .46 mexican_american .08
-texas/Victoria: tejano .34 czech_american .05
-texas/San Antonio: tejano .36 mexican_american .12 central_american .02 jewish_american .01
-texas/San Marcos: tejano .26 mexican_american .12
-texas/El Paso: mexican_american .76 tejano .04
-texas/Pecos: mexican_american .52 tejano .08
-texas/Fort Stockton: mexican_american .48 tejano .06
-texas/Van Horn: mexican_american .55
-texas/Odessa: mexican_american .46
-texas/Big Spring: mexican_american .38
-texas/San Angelo: mexican_american .32
-texas/Lubbock: mexican_american .30
-texas/Amarillo: mexican_american .22 vietnamese_american .01
-texas/Dumas: mexican_american .40
-texas/Childress: mexican_american .24
-texas/Vernon: mexican_american .22
-texas/Abilene: mexican_american .22
-texas/Wichita Falls: mexican_american .14
-texas/Brownwood: mexican_american .24
-texas/Waco: mexican_american .20 czech_american .06
-texas/Bryan: mexican_american .24 czech_american .04
-texas/Conroe: mexican_american .20 central_american .03
-texas/Tyler: mexican_american .13
-texas/Longview: mexican_american .09
-texas/Lufkin: mexican_american .14
-texas/Galveston: mexican_american .22 central_american .02 vietnamese_american .02
-texas/Beaumont: mexican_american .08 vietnamese_american .03
-texas/Houston: mexican_american .26 central_american .09 vietnamese_american .05 indian_american .04 jewish_american .02 haitian_american .005
-texas/Dallas: mexican_american .24 central_american .04 indian_american .04 vietnamese_american .03 jewish_american .02
-texas/Ft. Worth: mexican_american .26 central_american .03 vietnamese_american .03 indian_american .02
-texas/Austin: mexican_american .24 indian_american .05 vietnamese_american .02 jewish_american .01
-zone: tejano -98.2 26.5 1.1 .86 Lower Rio Grande Valley
-zone: tejano -99.0 28.2 1.5 .60 South Texas brush country
-zone: tejano -100.4 29.0 1.2 .55 Winter Garden and the border
-zone: mexican_american -104.6 30.8 1.6 .50 Trans-Pecos
-zone: mexican_american -102.0 35.2 1.5 .20 Panhandle meatpacking towns
-zone: czech_american -97.1 31.8 .5 .18 Czech Texas around West
-zone: czech_american -96.9 29.7 .8 .12 Czech belt of the Brazos and Colorado
-zone: vietnamese_american -94.9 29.4 .5 .04 Gulf shrimpers
-# ======================= NEW MEXICO =======================
-new_mexico/Albuquerque: hispano .24 mexican_american .12 pueblo .04 navajo .03
-new_mexico/Santa Fe: hispano .46 pueblo .05 mexican_american .08
-new_mexico/Las Cruces: mexican_american .58 hispano .10
-new_mexico/Roswell: mexican_american .34 hispano .06
-new_mexico/Alamogordo: mexican_american .26 apache .04 hispano .06
-new_mexico/Clovis: mexican_american .28 hispano .04
-new_mexico/Hobbs: mexican_american .44 hispano .03
-new_mexico/Farmington: navajo .40 hispano .08 ute .02
-new_mexico/Gallup: navajo .44 pueblo .08 hispano .12
-new_mexico/Las Vegas: hispano .76
-new_mexico/Raton: hispano .42
-new_mexico/Socorro: hispano .50 pueblo .03
-new_mexico/Tucumcari: hispano .36
-new_mexico/Deming: mexican_american .62 hispano .05
-new_mexico/Los Alamos: hispano .22 pueblo .04
-zone: navajo -109.5 36.2 1.3 .72 The Navajo Nation
-zone: hispano -105.8 36.2 .8 .62 Northern New Mexico villages
-zone: pueblo -106.2 35.4 .5 .32 Rio Grande Pueblos
-zone: pueblo -108.3 35.0 .5 .52 Acoma, Zuni and Laguna
-zone: apache -105.7 33.2 .4 .45 Mescalero
-zone: apache -107.0 36.8 .4 .45 Jicarilla
-zone: mexican_american -107.0 32.3 1.0 .55 Southern New Mexico
-# ======================= ARIZONA =======================
-arizona/Phoenix: mexican_american .31 central_american .01 indian_american .02 apache .01
-arizona/Mesa: mexican_american .24
-arizona/Tucson: mexican_american .36 tohono_oodham .02 pueblo .01
-arizona/Yuma: mexican_american .62
-arizona/Douglas: mexican_american .76
-arizona/Casa Grande: mexican_american .38 tohono_oodham .06
-arizona/Gila Bend: mexican_american .30 tohono_oodham .12
-arizona/Safford: mexican_american .30
-arizona/Willcox: mexican_american .30
-arizona/Kingman: mexican_american .16
-arizona/Lake Havasu City: mexican_american .15
-arizona/Flagstaff: navajo .12 mexican_american .15
-arizona/Winslow: navajo .30 pueblo .10 mexican_american .08
-arizona/Prescott: mexican_american .13
-arizona/Grand Canyon: navajo .20 pueblo .06
-zone: pueblo -110.5 35.8 .4 .78 Hopi mesas
-zone: apache -110.0 33.7 .6 .62 White Mountain Apache
-zone: apache -110.4 33.3 .4 .55 San Carlos Apache
-zone: tohono_oodham -112.0 32.0 1.1 .58 Tohono O'odham Nation
-zone: mexican_american -113.5 32.6 1.0 .45 Yuma and the Gila valley
-# ======================= CALIFORNIA =======================
-california/Los Angeles: mexican_american .32 central_american .06 filipino_american .03 japanese_american .03 jewish_american .03 armenian_american .03 vietnamese_american .02 samoan_american .01
-california/San Diego: mexican_american .28 filipino_american .07 vietnamese_american .02 samoan_american .01
-california/Oceanside: mexican_american .30 filipino_american .03
-california/San Bernardino: mexican_american .42 filipino_american .02
-california/Palm Springs: mexican_american .46
-california/El Centro: mexican_american .80
-california/Barstow: mexican_american .30
-california/Lancaster: mexican_american .32
-california/Bakersfield: mexican_american .38 basque_american .01
-california/Fresno: mexican_american .46 armenian_american .05 hmong_american .03 japanese_american .02 portuguese_american .02
-california/Modesto: mexican_american .36 portuguese_american .05 filipino_american .02
-california/Sacramento: mexican_american .18 russian_american .03 hmong_american .02 filipino_american .03 japanese_american .02
-california/Yuba City: mexican_american .22 hmong_american .01
-california/Salinas: mexican_american .56 filipino_american .03
-california/Santa Maria: mexican_american .52 japanese_american .02
-california/Monterey: mexican_american .24 portuguese_american .03
-california/San Luis Obispo: mexican_american .18
-california/San Jose: mexican_american .22 vietnamese_american .08 indian_american .08 filipino_american .03
-california/San Francisco: mexican_american .12 filipino_american .04 jewish_american .02 irish_american .03 russian_american .02
-california/Santa Rosa: mexican_american .20 portuguese_american .02
-california/Redding: mexican_american .10
-california/Eureka: mexican_american .08
-california/Ukiah: mexican_american .20
-zone: portuguese_american -120.4 36.9 .8 .05 Central Valley dairy Portuguese
-zone: basque_american -119.0 35.3 .5 .03 Kern County Basques
-zone: mexican_american -120.2 36.3 .9 .50 Central Valley farm towns
-# ======================= NEVADA, IDAHO, UTAH =======================
-nevada/Las Vegas: mexican_american .26 filipino_american .06 jewish_american .02
-nevada/Reno: mexican_american .24 basque_american .02 filipino_american .03
-nevada/Elko: basque_american .05 mexican_american .15 shoshone .05
-nevada/Winnemucca: basque_american .06 mexican_american .20 shoshone .04
-nevada/Ely: basque_american .02 shoshone .05
-nevada/Tonopah: mexican_american .15 shoshone .04
-zone: basque_american -115.8 40.8 .6 .05 Nevada Basque ranching towns
-zone: shoshone -116.3 41.8 .5 .10 Duck Valley
-idaho/Boise: basque_american .06 mexican_american .10 irish_american .01
-idaho/Caldwell: mexican_american .28 basque_american .02
-idaho/Twin Falls: mexican_american .20
-idaho/Burley: mexican_american .30
-idaho/Idaho Falls: mexican_american .08 shoshone .04
-idaho/Lewiston: nez_perce .10
-idaho/Coeur d'Alene: nez_perce .01 norwegian_american .03
-idaho/Salmon: shoshone .04
-zone: nez_perce -116.5 46.3 .5 .35 Nez Perce reservation
-zone: shoshone -112.5 43.0 .5 .35 Fort Hall
-utah/Salt Lake City: mexican_american .13 samoan_american .04 jewish_american .01
-utah/Provo: mexican_american .08
-utah/Logan: mexican_american .06
-utah/Moab: navajo .03 ute .03
-utah/Vernal: ute .14
-utah/Monticello: navajo .22 ute .06
-zone: navajo -109.6 37.2 .6 .25 San Juan County
-zone: ute -109.9 40.3 .6 .32 Uintah and Ouray
-# ======================= COLORADO AND WYOMING =======================
-colorado/Denver: mexican_american .24 hispano .06 vietnamese_american .02 jewish_american .02 irish_american .02 central_american .01
-colorado/Colorado Springs: mexican_american .14 hispano .06
-colorado/Trinidad: hispano .46
-colorado/Lamar: mexican_american .32
-colorado/Fort Collins: mexican_american .12
-colorado/Grand Junction: mexican_american .12
-colorado/Montrose: mexican_american .15
-colorado/Durango: ute .05 navajo .03 hispano .05
-colorado/Glenwood Springs: mexican_american .14
-colorado/Boulder: mexican_american .10
-colorado/Gunnison: hispano .06
-colorado/Craig: mexican_american .08
-zone: hispano -105.8 37.5 .7 .60 San Luis Valley
-zone: hispano -104.6 38.25 .4 .22 Pueblo
-zone: mexican_american -104.7 40.4 .4 .30 Greeley meatpacking
-zone: ute -107.6 37.1 .4 .35 Southern Ute
-zone: ute -108.7 37.2 .3 .40 Ute Mountain
-wyoming/Cheyenne: mexican_american .16
-wyoming/Casper: mexican_american .08
-wyoming/Riverton: shoshone .22 arapaho .22
-wyoming/Lander: shoshone .10 arapaho .08
-wyoming/Rawlins: mexican_american .12
-wyoming/Powell: mexican_american .10
-zone: shoshone -108.9 43.1 .45 .42 Wind River
-zone: arapaho -108.9 43.1 .45 .30 Wind River
-# ======================= MONTANA =======================
-montana/Billings: crow .06 cheyenne .02 mexican_american .03
-montana/Helena: salish .01
-montana/Missoula: salish .03
-montana/Kalispell: salish .05 blackfeet .01
-montana/Polson: salish .50
-montana/Havre: blackfeet .08
-montana/Glasgow: lakota .14
-montana/Miles City: cheyenne .10 crow .02
-montana/Great Falls: blackfeet .06
-zone: crow -107.5 45.6 .6 .62 Crow reservation
-zone: cheyenne -106.7 45.6 .3 .66 Northern Cheyenne
-zone: blackfeet -113.0 48.6 .5 .72 Blackfeet reservation
-zone: salish -114.1 47.6 .4 .55 Flathead reservation
-zone: lakota -105.5 48.1 .5 .42 Fort Peck
-# ======================= DAKOTAS =======================
-south_dakota/Rapid City: lakota .12
-south_dakota/Pierre: lakota .12
-south_dakota/Mobridge: lakota .22
-south_dakota/Lead: lakota .04
-south_dakota/Aberdeen: lakota .04 norwegian_american .10
-south_dakota/Sioux Falls: norwegian_american .10 mexican_american .04
-south_dakota/Brookings: norwegian_american .22
-south_dakota/Mitchell: norwegian_american .12 lakota .04
-north_dakota/Fargo: norwegian_american .30 mexican_american .02
-north_dakota/Grand Forks: norwegian_american .34
-north_dakota/Minot: norwegian_american .28
-north_dakota/Bismarck: norwegian_american .24 lakota .03
-north_dakota/Dickinson: norwegian_american .10
-north_dakota/Williston: norwegian_american .20
-north_dakota/Jamestown: norwegian_american .24
-north_dakota/Devils Lake: norwegian_american .22 lakota .12
-zone: lakota -102.5 43.3 .5 .85 Pine Ridge
-zone: lakota -100.8 43.3 .4 .85 Rosebud
-zone: lakota -100.9 45.7 .5 .75 Standing Rock
-zone: lakota -101.2 44.8 .5 .78 Cheyenne River
-zone: lakota -99.5 44.2 .3 .60 Lower Brule and Crow Creek
-zone: lakota -97.1 45.5 .3 .55 Sisseton-Wahpeton
-zone: ojibwe -99.8 48.8 .25 .75 Turtle Mountain
-zone: norwegian_american -97.0 44.5 1.2 .16 Eastern South Dakota
-zone: norwegian_american -97.0 47.5 1.5 .30 Red River Valley
-# ======================= NEBRASKA AND KANSAS =======================
-nebraska/Omaha: mexican_american .14 czech_american .06 irish_american .03
-nebraska/Grand Island: mexican_american .28
-nebraska/Scottsbluff: mexican_american .28
-nebraska/Norfolk: mexican_american .22
-nebraska/North Platte: mexican_american .14
-nebraska/Chadron: lakota .06
-nebraska/Yankton: lakota .06
-zone: czech_american -97.6 41.4 1.2 .09 Czech Nebraska
-zone: mexican_american -100.0 40.7 1.0 .15 Packing-plant towns
-kansas/Kansas City: mexican_american .22
-kansas/Wichita: mexican_american .14 vietnamese_american .03
-kansas/Topeka: mexican_american .12
-kansas/Garden City: mexican_american .52
-kansas/Dodge City: mexican_american .55
-kansas/Goodland: mexican_american .15
-kansas/Salina: mexican_american .12
-kansas/Emporia: mexican_american .30
-kansas/Manhattan: mexican_american .06
-zone: mexican_american -100.5 37.8 .7 .45 Southwest Kansas
-# ======================= OKLAHOMA =======================
-oklahoma/Tulsa: cherokee .06 creek .04 osage .02 mexican_american .10
-oklahoma/Oklahoma City: mexican_american .12 cherokee .03 choctaw .02 chickasaw .02 comanche .01 vietnamese_american .03
-oklahoma/Lawton: comanche .10 mexican_american .08 apache .02
-oklahoma/McAlester: choctaw .22
-oklahoma/Shawnee: potawatomi .08 creek .04
-oklahoma/Ardmore: chickasaw .18 choctaw .06
-oklahoma/Bartlesville: osage .06 cherokee .12
-oklahoma/Stillwater: osage .03 creek .03
-oklahoma/Enid: mexican_american .12
-oklahoma/Guymon: mexican_american .45
-oklahoma/Woodward: mexican_american .12 cheyenne .04
-zone: cherokee -95.0 35.9 .8 .45 Cherokee Nation
-zone: choctaw -95.6 34.3 .8 .40 Choctaw Nation
-zone: chickasaw -96.7 34.4 .6 .30 Chickasaw Nation
-zone: creek -96.0 35.6 .6 .35 Muscogee Nation
-zone: osage -96.4 36.6 .5 .35 Osage Nation
-zone: comanche -98.3 34.7 .4 .15 Comanche Nation
-zone: cheyenne -98.6 35.6 .5 .06 Southern Cheyenne
-# ======================= MINNESOTA =======================
-minnesota/Minneapolis: norwegian_american .20 hmong_american .06 irish_american .03 mexican_american .06 jewish_american .01
-minnesota/Duluth: norwegian_american .24 finnish_american .08 ojibwe .03
-minnesota/Lakeville: norwegian_american .15
-minnesota/St. Cloud: norwegian_american .15 mexican_american .03
-minnesota/Rochester: norwegian_american .15
-minnesota/Mankato: norwegian_american .15
-minnesota/Willmar: norwegian_american .22 mexican_american .15
-minnesota/Bemidji: ojibwe .22 norwegian_american .20
-minnesota/Brainerd: norwegian_american .20
-minnesota/Crookston: norwegian_american .30
-minnesota/International Falls: norwegian_american .15 ojibwe .05 finnish_american .08
-minnesota/Moorhead: norwegian_american .38
-zone: finnish_american -92.5 47.5 .6 .12 Iron Range
-zone: ojibwe -95.0 48.0 .3 .70 Red Lake
-zone: ojibwe -95.8 47.0 .4 .55 White Earth
-zone: ojibwe -94.4 47.2 .3 .55 Leech Lake
-zone: ojibwe -93.7 46.2 .2 .50 Mille Lacs
-# ======================= WISCONSIN =======================
-wisconsin/Milwaukee: polish_american .09 mexican_american .14 puerto_rican .03 hmong_american .02 irish_american .02 jewish_american .02
-wisconsin/Madison: hmong_american .03 mexican_american .06 norwegian_american .09
-wisconsin/Appleton: hmong_american .04 oneida .08
-wisconsin/Waukesha: polish_american .04
-wisconsin/La Crosse: hmong_american .04 norwegian_american .15
-wisconsin/Eau Claire: hmong_american .05 norwegian_american .20
-wisconsin/Wausau: hmong_american .06 polish_american .08
-wisconsin/Sheboygan: hmong_american .05 dutch_american .05
-wisconsin/Superior: finnish_american .06 ojibwe .04 norwegian_american .12
-wisconsin/Marinette: finnish_american .02 norwegian_american .06
-zone: ojibwe -90.5 46.1 .7 .30 Wisconsin Ojibwe
-zone: dutch_american -87.9 43.8 .3 .10 Sheboygan County Dutch
-zone: polish_american -89.6 44.5 .3 .15 Portage County
-zone: oneida -88.2 44.5 .2 .45 Oneida Nation of Wisconsin
-# ======================= MICHIGAN =======================
-michigan/Detroit: arab_american .04 polish_american .05 mexican_american .06 irish_american .02 jewish_american .02
-michigan/Flint: mexican_american .04
-michigan/Grand Rapids: dutch_american .30 mexican_american .08
-michigan/Muskegon: dutch_american .12
-michigan/Kalamazoo: dutch_american .05
-michigan/Traverse City: odawa .04
-michigan/Petoskey: odawa .08
-michigan/Sault Ste. Marie: ojibwe .18
-michigan/Escanaba: finnish_american .10
-michigan/Marquette: finnish_american .18
-michigan/Iron Mountain: finnish_american .10
-michigan/Hancock: finnish_american .30
-michigan/Ironwood: finnish_american .12
-michigan/Alpena: polish_american .10
-zone: dutch_american -86.1 42.8 .4 .45 Holland and West Michigan
-zone: finnish_american -88.5 46.9 .6 .25 Copper Country
-zone: odawa -84.9 45.4 .2 .30 Little Traverse Bay
-# ======================= ILLINOIS, INDIANA, OHIO =======================
-illinois/Chicago: mexican_american .26 puerto_rican .03 polish_american .09 irish_american .06 jewish_american .02 indian_american .03 central_american .02 arab_american .01
-illinois/Elgin: mexican_american .30 polish_american .03
-illinois/Joliet: mexican_american .22 irish_american .04 polish_american .06
-illinois/Peoria: mexican_american .05
-illinois/Galesburg: mexican_american .06
-indiana/Gary: mexican_american .15 polish_american .06
-indiana/South Bend: mexican_american .08 polish_american .10
-indiana/Fort Wayne: mexican_american .05
-indiana/Indianapolis: mexican_american .07
-indiana/North Wabash: miami .08
-zone: amish -85.9 41.65 .4 .22 Elkhart Amish
-ohio/Cleveland: polish_american .08 irish_american .05 puerto_rican .04 jewish_american .03
-ohio/Toledo: polish_american .08 arab_american .03 mexican_american .05
-ohio/Cincinnati: irish_american .04
-zone: amish -81.9 40.6 .4 .55 Holmes County Amish
-zone: amish -81.1 41.5 .25 .25 Geauga Amish
-# ======================= IOWA, MISSOURI =======================
-iowa/Des Moines: mexican_american .08 dutch_american .03
-iowa/Sioux City: mexican_american .22
-iowa/Council Bluffs: mexican_american .10
-iowa/Davenport: mexican_american .10
-iowa/Cedar Rapids: czech_american .08
-iowa/Dubuque: irish_american .15
-iowa/Mason City: mexican_american .06
-iowa/Ft. Dodge: norwegian_american .12
-iowa/Iowa City: mexican_american .06 czech_american .06
-zone: dutch_american -92.9 41.4 .2 .45 Pella
-zone: dutch_american -96.2 43.1 .25 .55 Sioux County
-missouri/St. Louis: irish_american .06
-missouri/Kansas City: irish_american .05 mexican_american .07
-# ======================= PACIFIC NORTHWEST =======================
-washington/Seattle: filipino_american .02 vietnamese_american .03 japanese_american .02 samoan_american .01 norwegian_american .05
-washington/Tacoma: samoan_american .02 vietnamese_american .03 russian_american .02
-washington/Spokane: russian_american .03
-washington/Yakima: mexican_american .40
-washington/Wenatchee: mexican_american .30
-washington/Kennewick: mexican_american .24
-washington/Walla Walla: mexican_american .20
-washington/Bellingham: mexican_american .08 norwegian_american .05 dutch_american .04
-washington/Bremerton: filipino_american .03
-washington/Aberdeen: mexican_american .06 norwegian_american .08
-zone: dutch_american -122.4 48.9 .3 .10 Lynden
-oregon/Portland: russian_american .03 mexican_american .12 vietnamese_american .02
-oregon/Salem: mexican_american .20 russian_american .03
-oregon/Medford: mexican_american .12
-oregon/Eugene: mexican_american .06
-oregon/Bend: mexican_american .08
-oregon/Ontario: basque_american .08 mexican_american .20
-oregon/Pendleton: mexican_american .15
-oregon/Klamath Falls: mexican_american .12
-zone: mexican_american -123.0 45.0 .5 .20 Willamette Valley fields
-zone: basque_american -117.0 43.9 .4 .06 Treasure Valley Basques
-zone: basque_american -117.0 42.9 .3 .08 Jordan Valley
-# ======================= THE SOUTH =======================
-louisiana/New Orleans: vietnamese_american .04 central_american .03 irish_american .02 jewish_american .01
-louisiana/Baton Rouge: vietnamese_american .01
-louisiana/Lafayette: vietnamese_american .01
-mississippi/Gulfport: vietnamese_american .05
-mississippi/Meridian: choctaw .06
-zone: choctaw -89.1 32.8 .4 .45 Mississippi Band of Choctaw
-alabama/Mobile: vietnamese_american .02 creek .02
-alabama/Huntsville: indian_american .03
-georgia/Atlanta: indian_american .04 vietnamese_american .02 mexican_american .08 central_american .02 jewish_american .02
-georgia/Dalton: mexican_american .30
-georgia/Douglas: mexican_american .15
-georgia/Marietta: mexican_american .10
-zone: mexican_american -83.8 34.3 .4 .22 North Georgia poultry towns
-florida/Miami: cuban_american .34 central_american .03 haitian_american .05 mexican_american .02 jewish_american .04
-florida/Miami Beach: cuban_american .20 jewish_american .20
-florida/West Palm Beach: jewish_american .18 haitian_american .04 mexican_american .08 cuban_american .06 irish_american .03
-florida/Ft. Myers: mexican_american .08 haitian_american .02
-florida/Naples: mexican_american .12 jewish_american .06
-florida/Sarasota: jewish_american .04
-florida/Tampa: cuban_american .10 puerto_rican .06 jewish_american .02
-florida/Orlando: puerto_rican .26 cuban_american .08 haitian_american .02 mexican_american .05
-florida/Daytona Beach: puerto_rican .06
-florida/Melbourne: puerto_rican .05
-florida/Key West: cuban_american .15
-zone: seminole -80.8 26.8 .5 .30 Seminole reservations
-zone: mexican_american -81.4 26.4 .3 .45 Immokalee
-zone: mexican_american -80.5 25.5 .3 .40 Homestead and Redland
-zone: cuban_american -80.3 25.8 .5 .30 Miami-Dade
-zone: puerto_rican -81.3 28.45 .4 .22 Kissimmee and Orlando
-north_carolina/Charlotte: indian_american .02 mexican_american .08
-north_carolina/Raleigh: indian_american .05 mexican_american .08
-north_carolina/Hickory: hmong_american .04
-north_carolina/Lumberton: lumbee .45
-zone: lumbee -79.1 34.65 .5 .42 Robeson County
-zone: cherokee -83.3 35.5 .3 .45 Qualla Boundary
-tennessee/Nashville: mexican_american .08
-tennessee/Memphis: mexican_american .06
-virginia/Alexandria: central_american .08 indian_american .05 vietnamese_american .04 mexican_american .05
-virginia/Richmond: mexican_american .04
-virginia/Harrisonburg: amish .10
-kentucky/Louisville: mexican_american .04
-arkansas/Fayetteville: mexican_american .20
-arkansas/Little Rock: mexican_american .08
-arkansas/Fort Smith: mexican_american .10
-# ======================= THE NORTHEAST =======================
-new_york/Manhattan: puerto_rican .09 dominican_american .08 jewish_american .12 irish_american .05 polish_american .02 haitian_american .01 mexican_american .04 central_american .02
-new_york/Brooklyn & Queens: puerto_rican .05 dominican_american .06 jewish_american .12 haitian_american .05 russian_american .05 mexican_american .04 central_american .03 irish_american .03 polish_american .03 indian_american .06 arab_american .02
-new_york/Staten Island: irish_american .08 russian_american .03 jewish_american .04
-new_york/Yonkers: dominican_american .08 puerto_rican .05 irish_american .08 mexican_american .03
-new_york/Stony Point: jewish_american .20
-new_york/Poughkeepsie: jewish_american .05 puerto_rican .04
-new_york/Albany: irish_american .12
-new_york/Syracuse: onondaga .02 irish_american .12 puerto_rican .03
-new_york/Rochester: puerto_rican .06 irish_american .06
-new_york/Buffalo: polish_american .15 irish_american .08 puerto_rican .03 seneca .02
-new_york/Jamestown: puerto_rican .08 swedish_american .10
-new_york/Plattsburgh: franco_american .15 mohawk .02
-new_york/Binghamton: polish_american .05
-zone: mohawk -74.6 45.0 .25 .60 Akwesasne
-zone: seneca -79.0 42.4 .3 .55 Seneca Nation
-zone: jewish_american -74.6 41.7 .4 .12 The Catskills
-new_jersey/Trenton: jewish_american .08 puerto_rican .05 dominican_american .06 indian_american .07 portuguese_american .04 mexican_american .04 cuban_american .03 polish_american .03 irish_american .06 central_american .03 haitian_american .01
-connecticut/Bridgeport: puerto_rican .09 jewish_american .03 polish_american .05 irish_american .12 franco_american .05 portuguese_american .03
-rhode_island/Providence: portuguese_american .12 dominican_american .06 irish_american .10 franco_american .08 puerto_rican .03 central_american .04
-rhode_island/Newport: portuguese_american .08 irish_american .12
-massachusetts/Boston: irish_american .20 portuguese_american .05 haitian_american .04 dominican_american .03 puerto_rican .03 jewish_american .03 franco_american .04 polish_american .02 armenian_american .02
-zone: portuguese_american -71.0 41.7 .3 .30 Fall River and New Bedford
-zone: portuguese_american -70.3 41.7 .3 .12 Cape Cod
-zone: dominican_american -71.2 42.7 .25 .15 Lawrence
-zone: puerto_rican -72.6 42.15 .3 .30 Springfield and Holyoke
-new_hampshire/Manchester: franco_american .25 irish_american .10
-vermont/Burlington: franco_american .10
-vermont/Montpelier: franco_american .10
-maine/Portland: franco_american .15 irish_american .06
-maine/Bangor: franco_american .12 wabanaki .02
-maine/Presque Isle: acadian .35 franco_american .12
-maine/Calais: wabanaki .10
-zone: franco_american -70.1 44.3 .6 .30 Lewiston-Auburn
-zone: franco_american -71.5 43.0 .5 .20 New Hampshire mill towns
-zone: franco_american -72.8 44.5 .6 .15 Northeast Kingdom
-zone: acadian -68.3 47.3 .4 .45 Madawaska
-zone: wabanaki -67.8 45.0 .4 .30 Passamaquoddy
-zone: wabanaki -68.6 45.0 .3 .12 Penobscot
-pennsylvania/Philadelphia: puerto_rican .09 irish_american .12 polish_american .03 jewish_american .05 vietnamese_american .02 indian_american .03 dominican_american .02
-pennsylvania/Pittsburgh: polish_american .10 irish_american .08
-pennsylvania/Erie: polish_american .10 puerto_rican .02
-pennsylvania/Harrisburg: amish .22 puerto_rican .05
-pennsylvania/Wilkes-Barre: polish_american .12 irish_american .10 puerto_rican .04
-pennsylvania/Williamsport: amish .15
-pennsylvania/Altoona: amish .10
-zone: amish -76.3 40.05 .5 .72 Lancaster County
-zone: amish -75.9 40.4 .45 .60 Berks County
-zone: amish -75.45 40.6 .4 .45 Lehigh Valley
-zone: amish -76.7 40.1 .4 .45 York and Lebanon
-zone: amish -77.6 40.65 .25 .35 Big Valley Amish
-zone: puerto_rican -75.5 40.55 .4 .20 Allentown and Reading
-maryland/Washington; D.C.: central_american .07 indian_american .04 jewish_american .03 irish_american .04 vietnamese_american .02 mexican_american .02
-zone: polish_american -76.6 39.3 .4 .05 Baltimore
-delaware/Wilmington: indian_american .03 puerto_rican .03 irish_american .08 polish_american .03
-# ======================= ALASKA =======================
-alaska/Anchorage: filipino_american .03 samoan_american .03 yupik .03 athabaskan .02 inupiat .02 hmong_american .02
-alaska/Fairbanks: athabaskan .06 inupiat .02
-alaska/Juneau: tlingit_haida .12 filipino_american .05
-alaska/Kenai: athabaskan .04
-alaska/Sitka: tlingit_haida .22
-alaska/Ketchikan: tlingit_haida .15
-alaska/Kodiak: aleut .10 filipino_american .12
-alaska/Cordova: aleut .10
-zone: inupiat -153.0 69.0 4.0 .88 North Slope
-zone: inupiat -162.0 66.8 2.5 .88 Kotzebue Sound
-zone: inupiat -165.0 65.0 2.0 .80 Seward Peninsula
-zone: yupik -163.5 61.0 3.0 .88 Yukon-Kuskokwim Delta
-zone: yupik -157.0 59.0 2.5 .55 Bristol Bay
-zone: yupik -171.7 63.7 1.0 .95 St. Lawrence Island
-zone: athabaskan -148.0 65.0 3.4 .65 Interior Alaska
-zone: athabaskan -145.0 62.5 2.0 .55 Copper River
-zone: tlingit_haida -134.5 57.5 3.5 .45 Southeast Alaska
-zone: aleut -165.0 54.3 5.0 .75 Aleutian Islands
-# ======================= HAWAII =======================
-hawaii/Honolulu: japanese_american .17 filipino_american .14 native_hawaiian .09 samoan_american .03
-hawaii/Hilo: japanese_american .20 filipino_american .14 native_hawaiian .14 portuguese_american .03
-hawaii/Lihue: filipino_american .28 japanese_american .14 native_hawaiian .10 portuguese_american .03
-hawaii/Wailuku: filipino_american .20 japanese_american .15 native_hawaiian .12 portuguese_american .03
-# ======================= MONTANA'S IRISH =======================
-zone: irish_american -112.5 46.0 .4 .10 Butte
-# New York is where Italian America lives; keep it a headline even among everyone else who lives there
-new_york/Manhattan: italian_american .19 african_american .18
-new_york/Brooklyn & Queens: italian_american .19 african_american .18
-new_york/Staten Island: italian_american .38
-# Alaska: the rest of the Aleutian chain, the Alutiiq coasts, the Dena'ina of Cook Inlet and Yakutat
-zone: aleut -174.0 52.2 4.0 .78 Western Aleutians
-zone: aleut -153.5 57.5 1.5 .50 Kodiak Alutiiq
-zone: aleut -146.5 60.8 1.5 .40 Chugach Alutiiq
-zone: athabaskan -151.0 60.5 1.5 .15 Dena'ina
-alaska/Atka: aleut .85
-alaska/Yakutat: tlingit_haida .65
-alaska/Seward: aleut .10 athabaskan .04
-# Slavic communities: Brighton Beach, Sacramento's Slavic Evangelicals, Spokane, Woodburn's Old Believers
-new_york/Brooklyn & Queens: russian_american .07
-california/Sacramento: russian_american .06
-washington/Spokane: russian_american .06
-oregon/Salem: russian_american .06
-california/Fresno: armenian_american .07
-# a few communities that are real but small enough to need a nudge to show as a tenth of anywhere
-michigan/Detroit: arab_american .08
-utah/Salt Lake City: samoan_american .06
-oklahoma/Tulsa: creek .08
-florida/Miami: haitian_american .07
-# ======================= BLACK HUBS =======================
-# Cities that are now African American centres, whatever their history: the share a
-# traveller would call "a Black city". Provinces here lump a core city with its
-# suburbs, so the figures sit below the city proper but well above the state around.
-# --- the Great Lakes and Midwest
-michigan/Detroit: african_american .60
-michigan/Flint: african_american .52
-michigan/Benton Harbor: african_american .70
-michigan/Muskegon: african_american .30
-michigan/Kalamazoo: african_american .16
-indiana/Gary: african_american .72
-indiana/Indianapolis: african_american .32
-illinois/Chicago: african_american .38
-illinois/Belleville: african_american .48
-illinois/Joliet: african_american .15
-illinois/Peoria: african_american .16
-missouri/St. Louis: african_american .38
-missouri/Kansas City: african_american .30
-kansas/Kansas City: african_american .34
-ohio/Cleveland: african_american .38
-ohio/Cincinnati: african_american .30
-ohio/Dayton: african_american .30
-ohio/Youngstown: african_american .28
-ohio/Toledo: african_american .24
-ohio/Columbus: african_american .22
-wisconsin/Milwaukee: african_american .36
-nebraska/Omaha: african_american .18
-# --- the Northeast and Mid-Atlantic
-pennsylvania/Philadelphia: african_american .42
-pennsylvania/Pittsburgh: african_american .20
-new_york/Buffalo: african_american .30
-new_york/Rochester: african_american .24
-new_york/Yonkers: african_american .26
-new_jersey/Trenton: african_american .26
-delaware/Wilmington: african_american .30
-maryland/Washington; D.C.: african_american .42
-connecticut/Bridgeport: african_american .15
-massachusetts/Boston: african_american .14
-# --- the West
-california/Los Angeles: african_american .14
-california/San Francisco: african_american .15
-california/Sacramento: african_american .12
-california/San Bernardino: african_american .12
-california/Lancaster: african_american .17
-nevada/Las Vegas: african_american .14
-# --- the South: where the hubs are the cities themselves
-mississippi/Jackson: african_american .70
-mississippi/Vicksburg: african_american .58
-mississippi/Natchez: african_american .56
-alabama/Birmingham: african_american .62
-alabama/Montgomery: african_american .62
-alabama/Selma: african_american .62
-alabama/Tuscaloosa: african_american .52
-alabama/Mobile: african_american .50
-georgia/Atlanta: african_american .52
-georgia/Macon: african_american .62
-georgia/Albany: african_american .60
-georgia/Savannah: african_american .55
-georgia/Augusta: african_american .54
-georgia/Columbus: african_american .50
-tennessee/Memphis: african_american .64
-tennessee/Jackson: african_american .42
-tennessee/Barlett: african_american .45
-louisiana/New Orleans: african_american .56
-louisiana/Baton Rouge: african_american .52
-louisiana/Shreveport: african_american .48
-louisiana/Monroe: african_american .56
-louisiana/Alexandria: african_american .46
-south_carolina/Charleston: african_american .54
-south_carolina/Columbia: african_american .50
-south_carolina/Aiken: african_american .54
-north_carolina/Durham: african_american .42
-north_carolina/Greensboro: african_american .38
-north_carolina/Charlotte: african_american .36
-north_carolina/Raleigh: african_american .32
-north_carolina/Greenville: african_american .50
-virginia/Richmond: african_american .46
-virginia/Hampton: african_american .40
-virginia/Virginia Beach: african_american .30
-arkansas/Pine Bluff: african_american .52
-arkansas/Little Rock: african_american .40
-texas/Houston: african_american .30
-texas/Dallas: african_american .28
-florida/Jacksonville: african_american .32
-florida/Miami: african_american .15
-# Korean America stays distinct where the hub floors would otherwise squeeze it
-california/Los Angeles: korean_american .12
-illinois/Chicago: korean_american .04
-texas/Dallas: korean_american .04
-georgia/Atlanta: korean_american .045
-texas/Houston: korean_american .035
-michigan/Ann Arbor: korean_american .04
-colorado/Denver: korean_american .035
-hawaii/Honolulu: korean_american .04
-# ======================= REGIONAL IDENTITIES =======================
-# The big blocks (one West Coaster West, one Midwesterner Plains, one Southerner South)
-# broken up into the regional peoples who actually live inside them.
-# ---------- California: the native-born Californian, strongest on the coast and in the old valleys
-zone: californian -121.0 37.2 4.3 .38 Californians
-california/San Francisco: californian .22
-california/San Jose: californian .16
-california/Sacramento: californian .22
-california/Santa Rosa: californian .34
-california/Monterey: californian .28
-california/San Luis Obispo: californian .32
-california/Santa Maria: californian .22
-california/Salinas: californian .16
-california/Modesto: californian .20
-california/Fresno: californian .14
-california/Bakersfield: californian .12
-california/Redding: californian .34
-california/Eureka: californian .40
-california/Arcata: californian .40
-california/Ukiah: californian .38
-california/Mendocino: californian .40
-california/Crescent City: californian .34
-california/Yuba City: californian .34
-california/Bishop: californian .24
-california/Los Angeles: californian .12
-california/San Diego: californian .22
-california/Oceanside: californian .22
-california/San Bernardino: californian .14
-california/Palm Springs: californian .12
-california/Lancaster: californian .10
-california/Barstow: californian .12
-california/El Centro: californian .08
-california/Needles: californian .10
-# ---------- Oregon and Washington: Cascadians
-zone: cascadian -122.3 46.5 3.2 .42 Cascadia west of the mountains
-zone: cascadian -120.5 45.8 2.2 .22 Cascadia east of the mountains
-washington/Seattle: cascadian .26
-washington/Tacoma: cascadian .26
-washington/Bellingham: cascadian .32
-washington/Aberdeen: cascadian .36
-washington/Bremerton: cascadian .32
-washington/Spokane: cascadian .10
-washington/Wenatchee: cascadian .14
-washington/Yakima: cascadian .08
-washington/Kennewick: cascadian .08
-washington/Walla Walla: cascadian .12
-oregon/Portland: cascadian .24
-oregon/Salem: cascadian .26
-oregon/Eugene: cascadian .32
-oregon/Coos Bay: cascadian .36
-oregon/Tillamook: cascadian .40
-oregon/Longview: cascadian .32
-oregon/Medford: cascadian .22
-oregon/Bend: cascadian .22
-oregon/Klamath Falls: cascadian .14
-oregon/Pendleton: cascadian .10
-oregon/La Grande: cascadian .12
-# ---------- Texas: Texans
-zone: texan -96.6 32.3 2.7 .42 East and North Texas
-texas/Dallas: texan .24
-texas/Houston: texan .22
-texas/Ft. Worth: texan .32
-texas/Austin: texan .26
-texas/San Antonio: texan .12
-texas/Waco: texan 0.38
-texas/Tyler: texan .40
-texas/Longview: texan .42
-texas/Lufkin: texan .42
-texas/Lubbock: texan 0.28
-texas/Amarillo: texan 0.30
-texas/Abilene: texan 0.30
-texas/Wichita Falls: texan 0.38
-texas/San Angelo: texan 0.26
-texas/Odessa: texan 0.16
-texas/Bryan: texan .40
-texas/Conroe: texan .36
-texas/Victoria: texan 0.16
-texas/Beaumont: texan .30
-texas/Galveston: texan 0.18
-texas/Corpus Christi: texan 0.08
-texas/Brownwood: texan 0.34
-texas/Childress: texan 0.34
-texas/Vernon: texan 0.34
-texas/Dumas: texan 0.24
-texas/Big Spring: texan 0.24
-texas/San Marcos: texan 0.14
-# ---------- Gullah Geechee and Louisiana Creole
-zone: gullah_geechee -80.8 32.2 .8 .30 South Carolina Sea Islands
-zone: gullah_geechee -81.2 31.3 .6 .25 Georgia coast
-south_carolina/Beaufort: gullah_geechee .36
-south_carolina/Charleston: gullah_geechee .16
-georgia/Savannah: gullah_geechee .12
-florida/Jacksonville: gullah_geechee .04
-louisiana/New Orleans: louisiana_creole .09
-louisiana/Lafayette: louisiana_creole .11
-louisiana/Baton Rouge: louisiana_creole .05
-louisiana/Lake Charles: louisiana_creole .07
-louisiana/Alexandria: louisiana_creole .08
-zone: louisiana_creole -92.9 31.5 .5 .12 Cane River
-# ---------- German America
-zone: german_american -88.0 43.3 1.2 .38 Wisconsin's Germans
-zone: german_american -91.2 38.6 1.3 .30 Missouri Rhineland
-zone: german_american -99.0 41.0 1.8 .24 Nebraska Germans
-zone: german_american -98.6 38.8 1.2 .28 Kansas Volga Germans
-zone: german_american -101.0 46.0 2.2 .40 Germans from Russia in the Dakotas
-zone: german_american -94.8 44.3 1.2 .30 New Ulm and Minnesota's Germans
-zone: german_american -83.7 43.4 .6 .30 Frankenmuth and Saginaw
-zone: german_american -84.5 39.3 1.0 .22 Cincinnati's Over-the-Rhine
-zone: german_american -86.0 38.1 .8 .30 Southern Indiana
-zone: german_american -91.0 42.5 1.2 .28 Dubuque and Davenport
-zone: german_american -104.8 40.4 .8 .28 Greeley Volga Germans
-zone: german_american -107.0 46.5 2.5 .14 Montana Germans
-zone: german_american -117.0 46.5 1.0 .20 The Palouse
-zone: german_american -122.8 45.1 .5 .20 Mount Angel
-zone: german_american -98.9 30.1 .8 .46 Texas Hill Country
-zone: german_american -82.9 40.8 1.3 .15 Ohio Germans
-zone: german_american -119.8 36.7 .5 .10 Fresno's Volga Germans
-wisconsin/Milwaukee: german_american .24
-wisconsin/Sheboygan: german_american .46
-wisconsin/Appleton: german_american .32
-wisconsin/Waukesha: german_american .38
-wisconsin/Madison: german_american .22
-wisconsin/La Crosse: german_american .22
-wisconsin/Eau Claire: german_american .20
-wisconsin/Wausau: german_american .30
-wisconsin/Marinette: german_american .20
-missouri/St. Louis: german_american .20
-missouri/Cape Girardeau: german_american .30
-missouri/Columbia: german_american .12
-missouri/Springfield: german_american .08
-illinois/Belleville: german_american .20
-illinois/Chicago: german_american .08
-illinois/Peoria: german_american .18
-indiana/Evansville: german_american .26
-indiana/Fort Wayne: german_american .22
-indiana/New Albany: german_american .20
-ohio/Cincinnati: german_american .20
-ohio/Toledo: german_american .15
-ohio/Dayton: german_american .12
-ohio/Columbus: german_american .10
-ohio/Lima: german_american .20
-kentucky/Covington: german_american .22
-kentucky/Louisville: german_american .18
-iowa/Davenport: german_american .24
-iowa/Dubuque: german_american .30
-iowa/Des Moines: german_american .12
-iowa/Sioux City: german_american .14
-iowa/Cedar Rapids: german_american .14
-minnesota/Mankato: german_american .32
-minnesota/St. Cloud: german_american .30
-minnesota/Rochester: german_american .12
-minnesota/Minneapolis: german_american .12
-nebraska/Grand Island: german_american .30
-nebraska/Norfolk: german_american .36
-nebraska/North Platte: german_american .20
-nebraska/Scottsbluff: german_american .30
-nebraska/Omaha: german_american .14
-south_dakota/Sioux Falls: german_american .20
-south_dakota/Aberdeen: german_american .30
-south_dakota/Mitchell: german_american .36
-nebraska/Yankton: german_american .30
-south_dakota/Pierre: german_american .24
-north_dakota/Bismarck: german_american .38
-north_dakota/Dickinson: german_american .40
-north_dakota/Minot: german_american .20
-north_dakota/Jamestown: german_american .32
-north_dakota/Fargo: german_american .12
-kansas/Hays: german_american .42
-kansas/Salina: german_american .30
-kansas/Wichita: german_american .18
-kansas/Topeka: german_american .15
-kansas/Manhattan: german_american .14
-michigan/Flint: german_american .16
-michigan/Grand Rapids: german_american .12
-colorado/Fort Collins: german_american .24
-colorado/Denver: german_american .10
-montana/Billings: german_american .12
-montana/Glendive: german_american .24
-montana/Miles City: german_american .18
-montana/Great Falls: german_american .14
-idaho/Lewiston: german_american .22
-idaho/Coeur d'Alene: german_american .12
-washington/Spokane: german_american .12
-oregon/Salem: german_american .12
-oregon/Pendleton: german_american .20
-texas/San Antonio: german_american .14
-texas/San Marcos: german_american .24
-texas/Austin: german_american .08
-texas/Victoria: german_american .16
-new_york/Buffalo: german_american .12
-new_york/Rochester: german_american .08
-maryland/Washington; D.C.: german_american .06
-# ---------- The Yankee settlement belts that run through the Midwest
-zone: yankee -89.5 42.0 1.3 .30 Rock River Yankees
-zone: yankee -93.5 42.0 1.5 .22 Iowa Yankee belt
-zone: yankee -96.5 39.0 1.0 .24 Free-State Kansas
-zone: yankee -86.0 42.3 1.0 .32 Southwest Michigan Yankees
-zone: yankee -88.8 43.2 1.2 .24 Southern Wisconsin Yankees
-zone: yankee -82.5 40.2 1.2 .18 Central Ohio Yankees
-zone: yankee -122.7 45.4 1.0 .16 Oregon Trail Yankees
-# ---------- Swedes and Norwegians beyond the Dakotas
-zone: swedish_american -89.3 42.3 .8 .14 Rockford's Swedes
-zone: norwegian_american -93.6 42.4 1.2 .10 Iowa's Norwegians
-zone: norwegian_american -89.0 43.9 1.2 .10 Wisconsin Norwegians
-zone: norwegian_american -122.3 48.0 1.2 .10 Puget Sound Scandinavians
-zone: swedish_american -99.5 41.5 2.0 .08 Nebraska Swedes
-# ---------- Great Basin Paiute
-zone: paiute -118.5 40.0 2.0 .12 Northern Paiute
-zone: paiute -119.6 40.0 .35 .50 Pyramid Lake
-zone: paiute -113.5 37.0 1.0 .10 Southern Paiute
-nevada/Winnemucca: paiute .12
-nevada/Reno: paiute .03
-nevada/Tonopah: paiute .08
-oregon/Ontario: paiute .06
-# ======================= IRISH AMERICA =======================
-# One of the largest ancestry groups in the country, and one of the most concentrated:
-# the Massachusetts South Shore, Rhode Island's coast, Scranton and the Pennsylvania
-# coalfields, Delaware County, the Hudson Valley and Long Island, Chicago's South Side,
-# Butte, Dubuque, and the old Irish colonies of the Texas coast.
-massachusetts/Boston: irish_american .26
-massachusetts/Massachusetts 3: irish_american .40
-massachusetts/Massachusetts 2: irish_american .24
-massachusetts/Martha's Vineyard: irish_american .14
-massachusetts/Nantucket: irish_american .14
-rhode_island/Newport: irish_american .36
-rhode_island/Providence: irish_american .14
-connecticut/Bridgeport: irish_american .18
-new_hampshire/Manchester: irish_american .18
-vermont/Burlington: irish_american .14
-vermont/Montpelier: irish_american .12
-maine/Portland: irish_american .14
-new_york/Staten Island: irish_american .22
-new_york/Yonkers: irish_american .20
-new_york/Brooklyn & Queens: irish_american .08
-new_york/Manhattan: irish_american .07
-new_york/Albany: irish_american .24
-new_york/Syracuse: irish_american .22
-new_york/Buffalo: irish_american .16
-new_york/Rochester: irish_american .12
-new_york/Poughkeepsie: irish_american .20
-new_york/Stony Point: irish_american .22
-new_york/Binghamton: irish_american .16
-new_york/Utica: irish_american .14
-new_york/Watertown: irish_american .16
-zone: irish_american -70.8 42.0 .7 .28 Massachusetts South Shore
-zone: irish_american -71.3 41.7 .4 .22 Rhode Island and Fall River
-zone: irish_american -73.1 40.8 .7 .22 Long Island
-zone: irish_american -73.9 41.5 .5 .18 Hudson Valley
-zone: irish_american -75.7 41.4 .4 .34 Scranton and the coalfields
-zone: irish_american -75.4 39.95 .3 .32 Delaware County
-zone: irish_american -90.7 42.5 .4 .28 Dubuque
-zone: irish_american -112.5 46.0 .4 .26 Butte
-zone: irish_american -97.2 28.3 .4 .16 Refugio and San Patricio, Texas
-new_jersey/Trenton: irish_american .15
-pennsylvania/Philadelphia: irish_american .20
-pennsylvania/Wilkes-Barre: irish_american .30
-pennsylvania/Pittsburgh: irish_american .14
-pennsylvania/Harrisburg: irish_american .08
-pennsylvania/Erie: irish_american .12
-delaware/Wilmington: irish_american .20
-maryland/Washington; D.C.: irish_american .06
-illinois/Chicago: irish_american .10
-illinois/Joliet: irish_american .10
-illinois/Peoria: irish_american .08
-iowa/Dubuque: irish_american .30
-iowa/Davenport: irish_american .10
-iowa/Des Moines: irish_american .08
-missouri/St. Louis: irish_american .10
-missouri/Kansas City: irish_american .08
-ohio/Cleveland: irish_american .10
-ohio/Cincinnati: irish_american .06
-michigan/Detroit: irish_american .04
-wisconsin/Milwaukee: irish_american .05
-minnesota/Minneapolis: irish_american .06
-montana/Dillon: irish_american .10
-montana/Helena: irish_american .10
-california/San Francisco: irish_american .10
-georgia/Savannah: irish_american .08
-louisiana/New Orleans: irish_american .05
-texas/Victoria: irish_american .06
-texas/Corpus Christi: irish_american .05
-# ======================= THE ANCESTRY MAP PASS =======================
-# From a county map of the most common ethnicity of white North Americans. It shows
-# German as the plurality across nearly the whole Midwest, the Plains, Montana, the
-# Idaho panhandle and Alaska; Spanish across all of New Mexico and the border; Norwegian
-# across the Red River Valley; French in northern New England and the St. Lawrence corner
-# of New York; Portuguese on the Hawaiian islands; Scotch-Irish in the Appalachians; and
-# Irish and Italian along the Northeast corridor.
-# ---------- German America, as the plurality across the middle of the country
-zone: german_american -82.8 40.6 2.4 0.51 Ohio
-zone: german_american -86.2 40.3 2.0 0.49 Indiana
-zone: german_american -89.0 40.8 2.6 0.47 Illinois
-zone: german_american -93.5 42.0 2.8 0.55 Iowa
-zone: german_american -92.5 38.6 2.4 0.47 Missouri
-zone: german_american -98.5 38.8 3.2 0.55 Kansas
-zone: german_american -98.5 41.3 3.4 0.55 Nebraska
-zone: german_american -94.5 45.0 2.4 0.51 Southern Minnesota
-zone: german_american -84.5 43.4 2.2 0.47 Michigan
-zone: german_american -89.0 44.2 2.6 0.60 Wisconsin
-zone: german_american -101.2 45.6 3.1 0.60 The Dakotas
-zone: german_american -108.5 47.0 4.5 0.55 Montana
-zone: german_american -106.0 43.2 3.2 0.47 Wyoming
-zone: german_american -103.8 39.8 2.4 0.51 Colorado plains
-zone: german_american -116.5 47.2 1.2 0.51 Idaho panhandle
-zone: german_american -79.0 41.5 1.5 0.43 Northwest Pennsylvania and western New York
-zone: german_american -77.5 43.0 1.0 0.43 Rochester
-zone: german_american -85.6 38.3 .8 0.47 The Ohio River in Kentucky
-zone: german_american -149.0 62.0 3.5 0.25 Alaska
-alaska/Anchorage: german_american 0.30
-alaska/Fairbanks: german_american 0.30
-alaska/Kenai: german_american 0.30
-alaska/Juneau: german_american 0.26
-alaska/Ketchikan: german_american 0.26
-wyoming/Casper: german_american 0.40
-wyoming/Cheyenne: german_american 0.38
-wyoming/Gillette: german_american 0.40
-wyoming/Laramie: german_american 0.34
-colorado/Fort Collins: german_american 0.44
-colorado/Lamar: german_american 0.34
-montana/Havre: german_american 0.44
-montana/Great Falls: german_american 0.44
-montana/Billings: german_american 0.42
-montana/Miles City: german_american 0.46
-montana/Glasgow: german_american 0.44
-montana/Helena: german_american 0.38
-idaho/Wallace: german_american 0.40
-idaho/Coeur d'Alene: german_american 0.42
-idaho/Lewiston: german_american 0.44
-oregon/Pendleton: german_american 0.40
-ohio/Lima: german_american 0.48
-ohio/Mansfield: german_american 0.44
-ohio/Toledo: german_american 0.38
-ohio/Akron: german_american 0.36
-michigan/Flint: german_american 0.38
-michigan/Grand Rapids: german_american 0.34
-indiana/Fort Wayne: german_american 0.44
-indiana/Kokomo: german_american 0.36
-indiana/Richmond: german_american 0.40
-illinois/Peoria: german_american 0.40
-illinois/Galesburg: german_american 0.42
-illinois/Elgin: german_american 0.38
-illinois/Joliet: german_american 0.34
-iowa/Cedar Rapids: german_american 0.44
-iowa/Iowa City: german_american 0.42
-iowa/Ames: german_american 0.46
-iowa/Mason City: german_american 0.44
-iowa/Ft. Dodge: german_american 0.44
-iowa/Sioux City: german_american 0.38
-iowa/Council Bluffs: german_american 0.42
-missouri/Independence: german_american 0.34
-missouri/Joplin: german_american 0.28
-missouri/St. Joseph: german_american 0.42
-kansas/Emporia: german_american 0.44
-kansas/Garden City: german_american 0.32
-kansas/Dodge City: german_american 0.32
-kansas/Goodland: german_american 0.48
-nebraska/Chadron: german_american 0.40
-pennsylvania/Erie: german_american 0.40
-pennsylvania/Beaver Falls: german_american 0.36
-pennsylvania/Johnstown: german_american 0.38
-new_york/Jamestown: german_american 0.38
-new_york/Rochester: german_american 0.34
-# ---------- Spanish: all of New Mexico, the border and southern Colorado
-new_mexico/Albuquerque: hispano .38 mexican_american .12
-new_mexico/Roswell: mexican_american .40 hispano .06
-new_mexico/Clovis: mexican_american .36
-new_mexico/Hobbs: mexican_american .46
-new_mexico/Alamogordo: mexican_american .36 hispano .08
-new_mexico/Farmington: hispano .12
-zone: hispano -106.0 34.8 1.4 .40 Central New Mexico
-zone: mexican_american -104.2 33.8 1.0 .36 East and southeast New Mexico
-zone: mexican_american -110.5 31.7 .8 .50 Santa Cruz and Cochise counties
-zone: hispano -104.6 38.25 .4 .30 Pueblo
-# ---------- Norwegian: the Red River Valley and western Wisconsin
-zone: norwegian_american -97.0 47.5 1.5 .46 Red River Valley
-zone: norwegian_american -91.3 44.2 .8 .28 Trempealeau and Vernon counties
-north_dakota/Fargo: norwegian_american .42
-north_dakota/Grand Forks: norwegian_american .44
-minnesota/Moorhead: norwegian_american .46
-minnesota/Crookston: norwegian_american .42
-minnesota/Bemidji: norwegian_american .24
-# ---------- French: northern New England and the St. Lawrence corner of New York
-maine/Presque Isle: acadian .45 franco_american .20
-zone: franco_american -71.3 44.8 .7 .34 Coos and Essex counties
-zone: franco_american -69.5 45.7 1.0 .32 Northern Maine
-zone: franco_american -74.5 44.8 .5 .22 Franklin and Clinton counties, New York
-new_york/Plattsburgh: franco_american .28
-vermont/Burlington: franco_american .20
-# ---------- Portuguese: the Hawaiian islands and the California valley
-hawaii/Honolulu: portuguese_american .05
-hawaii/Hilo: portuguese_american .06
-hawaii/Lihue: portuguese_american .07
-hawaii/Wailuku: portuguese_american .07
-zone: portuguese_american -120.4 36.9 .8 .10 Central Valley dairy Portuguese
-# the hubs must stay hubs when the German belt is widened
-michigan/Detroit: african_american .68
-michigan/Flint: african_american .56
+# Communities of the peoples that live in many countries, as the 2016 map holds them: Roma, Sinti, Calé and Romanichal, Kurds and Yazidis, the
+# Ashkenazi, Sephardi and Mizrahi Jews, Romansh, Occitans and Basques. A line brings one people in one country to a size in thousands (2016
+# estimates), in the named provinces and states, the rest spread over the country by population; `top` only adds where the map holds fewer, `set`
+# also reduces, `rename` turns one people into another (the Gitanos of Spain and France were written as Romani and are Calé). No community is more
+# than a quarter of a province outside its homeland.
 
-# ---------- Norwegian, Swedish and Danish America, each in its own country
-zone: norwegian_american -97.0 47.5 2.2 .60 Red River Valley
-zone: norwegian_american -99.5 47.8 2.6 .40 North Dakota
-zone: norwegian_american -95.5 46.0 1.8 .44 Western Minnesota
-zone: norwegian_american -91.3 44.2 .8 .34 Western Wisconsin
-zone: norwegian_american -122.4 47.7 .5 .12 Ballard
-zone: swedish_american -92.9 45.5 .5 .32 Chisago County
-zone: swedish_american -97.7 38.6 .4 .30 Lindsborg and McPherson
-zone: swedish_american -89.3 42.3 .8 .16 Rockford
-zone: swedish_american -97.5 41.2 1.0 .10 Nebraska Swedes
-zone: swedish_american -93.2 44.9 .4 .14 The Twin Cities
-zone: danish_american -95.1 41.4 .35 .30 Elk Horn and Audubon
-zone: danish_american -98.5 41.1 .3 .20 Dannebrog
-zone: danish_american -111.6 39.4 .4 .25 Sanpete County
-zone: danish_american -120.1 34.6 .3 .15 Solvang
-zone: danish_american -87.8 42.7 .3 .12 Racine
-minnesota/Minneapolis: scandinavian_american .10 swedish_american .06
-minnesota/Duluth: scandinavian_american .08
-wisconsin/Superior: scandinavian_american .08
-illinois/Chicago: swedish_american .03
-washington/Seattle: norwegian_american .06
-iowa/Dubuque: norwegian_american .06
-utah/Provo: danish_american .05
-utah/Salt Lake City: danish_american .04
-california/Fresno: danish_american .03
-nebraska/Omaha: danish_american .05 swedish_american .05
-# the German-Midwest conversion and the wider floors must not squeeze the smallest communities out
-california/Fresno: armenian_american .12
-# ======================= THE ALL-RESIDENTS ANCESTRY MAP =======================
-# A second reference map (largest ancestry or ethnicity of everyone in each county, not
-# only white residents) shows Mexican as the largest group across most of California,
-# southern and central Arizona and most of Texas; the Navajo as a large block of the
-# Southwest; Filipino as the largest group on most Hawaiian islands with the Native
-# Hawaiians leading the Big Island; Chinese leading San Francisco; and the white plurality
-# of south-central Alaska as German (Midwesterner here).
-# ---------- California
-zone: mexican_american -119.0 35.4 4.2 .64 Central and Southern California
-california/Los Angeles: mexican_american .44
-california/San Diego: mexican_american .38
-california/Oceanside: mexican_american .40
-california/San Bernardino: mexican_american .50
-california/Palm Springs: mexican_american .56
-california/Lancaster: mexican_american .44
-california/Barstow: mexican_american .40
-california/El Centro: mexican_american .84
-california/Bakersfield: mexican_american .52
-california/Fresno: mexican_american .56
-california/Modesto: mexican_american .46
-california/Sacramento: mexican_american .28
-california/San Jose: mexican_american .28
-california/Salinas: mexican_american .62
-california/Santa Maria: mexican_american .58
-california/Monterey: mexican_american .36
-california/San Luis Obispo: mexican_american .26
-california/Yuba City: mexican_american .30
-california/San Francisco: chinese_american .34 mexican_american .14
-# ---------- Arizona and the Southwest
-arizona/Phoenix: mexican_american .42
-arizona/Mesa: mexican_american .34
-arizona/Tucson: mexican_american .50
-arizona/Yuma: mexican_american .68
-arizona/Casa Grande: mexican_american .48
-arizona/Gila Bend: mexican_american .44
-zone: navajo -109.4 36.0 2.1 .76 The Navajo Nation, in full
-# ---------- Texas: the south, west and centre are Mexican American and Tejano
-zone: mexican_american -100.0 30.8 5.0 .66 West, Central and South Texas
-texas/Houston: mexican_american .34
-texas/Dallas: mexican_american .30
-texas/Ft. Worth: mexican_american .30
-texas/Austin: mexican_american .30
-texas/San Antonio: tejano .46
-texas/Lubbock: mexican_american .38
-texas/Amarillo: mexican_american .30
-texas/Odessa: mexican_american .54
-texas/Abilene: mexican_american .28
-texas/San Angelo: mexican_american .40
-texas/Big Spring: mexican_american .44
-texas/Corpus Christi: tejano .58
-texas/Waco: mexican_american .26
-texas/Brownwood: mexican_american .28
-texas/Galveston: mexican_american .28
-# ---------- Washington, Idaho, Colorado
-washington/Yakima: mexican_american .54
-washington/Wenatchee: mexican_american .38
-idaho/Burley: mexican_american .44
-idaho/Caldwell: mexican_american .34
-colorado/Lamar: mexican_american .36
-# ---------- Hawaii: Filipino and Native Hawaiian lead the islands
-hawaii/Honolulu: filipino_american .24 japanese_american .20 native_hawaiian .10
-hawaii/Hilo: native_hawaiian .30 filipino_american .20 japanese_american .20
-hawaii/Lihue: filipino_american .42 japanese_american .14 native_hawaiian .10
-hawaii/Wailuku: filipino_american .36 japanese_american .14 native_hawaiian .12
-# ---------- South-central Alaska: the white plurality is German, the Midwesterner
-alaska/Anchorage: german_american .30
-alaska/Fairbanks: german_american .30
-alaska/Kenai: german_american .32
-alaska/Juneau: german_american .22
-zone: german_american -149.0 62.0 2.6 .26 Matanuska-Susitna and Kenai
-# ---------- The Amish: the province that holds Lancaster, Holmes County and Elkhart
-pennsylvania/Harrisburg: amish .32
-pennsylvania/Williamsport: amish .16
-ohio/Mansfield: amish .26
-ohio/Akron: amish .14
-indiana/South Bend: amish .12
-indiana/Kokomo: amish .04
+#   mode people country thousands [place:fraction ...]
+
+set ashkenazi_jewish FRA 150 Paris:0.62 Marseille:0.08 Nice:0.05 Lyon:0.05 Strasbourg:0.04
+top sephardi_jewish FRA 310 Paris:0.55 Marseille:0.13 Nice:0.06 Lyon:0.06 Toulouse:0.05
+top mizrahi_jewish FRA 8 Paris:0.7
+top ashkenazi_jewish GBR 250 gbr_hackney:0.1 gbr_haringey:0.08 gbr_brent:0.06 gbr_camden:0.05 Salford:0.1 Manchester:0.06 Leeds:0.04
+top sephardi_jewish GBR 25 gbr_westminster:0.2 gbr_camden:0.2
+top mizrahi_jewish GBR 10 gbr_brent:0.3 gbr_camden:0.3
+top ashkenazi_jewish ARG 150 Buenos Aires:0.8
+top sephardi_jewish ARG 25 Buenos Aires:0.8
+top mizrahi_jewish ARG 5 Buenos Aires:0.8
+top ashkenazi_jewish RUS 170 Moscow:0.5 St.  Petersburg:0.15
+top ashkenazi_jewish DEU 105 Berlin:0.3 Frankfurt:0.16 Munich:0.12 Hamburg:0.08 Cologne:0.06
+top sephardi_jewish DEU 6 Berlin:0.3 Frankfurt:0.2
+top mizrahi_jewish DEU 6 Berlin:0.3 Frankfurt:0.2
+top ashkenazi_jewish AUS 95 aus_victoria:0.5 aus_new_south_wales:0.4
+top sephardi_jewish AUS 10 aus_new_south_wales:0.6 aus_victoria:0.3
+top mizrahi_jewish AUS 8 aus_new_south_wales:0.6 aus_victoria:0.3
+top ashkenazi_jewish BRA 70 bra_sao_paulo:0.55 bra_rio_de_janeiro:0.3
+top sephardi_jewish BRA 20 bra_sao_paulo:0.5 bra_rio_de_janeiro:0.4
+top ashkenazi_jewish ZAF 65 Johannesburg:0.55 Cape Town:0.3
+top ashkenazi_jewish UKR 58 ukr_kiev:0.35 ukr_odessa:0.17 ukr_kharkiv:0.12 ukr_dnipropetrovs_k:0.12
+top ashkenazi_jewish HUN 50 Budapest:0.85
+top ashkenazi_jewish MEX 25 mex_distrito_federal:0.8
+top sephardi_jewish MEX 8 mex_distrito_federal:0.8
+top mizrahi_jewish MEX 7 mex_distrito_federal:0.8
+top ashkenazi_jewish NLD 28 Amsterdam:0.6
+top sephardi_jewish NLD 2 Amsterdam:0.6
+top ashkenazi_jewish BEL 30 Antwerpen:0.5 Brussels:0.35
+top sephardi_jewish ITA 18 ita_roma:0.55 ita_milano:0.35
+top ashkenazi_jewish ITA 10 ita_roma:0.45 ita_milano:0.35
+top ashkenazi_jewish CHE 14 Zürich:0.6
+top sephardi_jewish CHE 4 Geneva:0.6
+top ashkenazi_jewish CHL 15 chl_region_metropolitana_de_santiago:0.9
+top sephardi_jewish CHL 3 chl_region_metropolitana_de_santiago:0.9
+top ashkenazi_jewish URY 14 Montevideo:0.9
+top sephardi_jewish URY 3 Montevideo:0.9
+top sephardi_jewish TUR 14 Istanbul:0.85 tur_izmir:0.12
+top ashkenazi_jewish SWE 14 Stockholm:0.6 Göteborg:0.15
+top sephardi_jewish ESP 8 Madrid:0.35 Barcelona (Barcelona):0.3
+top ashkenazi_jewish ESP 5 Madrid:0.35 Barcelona (Barcelona):0.3
+top sephardi_jewish PAN 8 Panama City:0.9
+top ashkenazi_jewish PAN 7 Panama City:0.9
+set ashkenazi_jewish AUT 10 Vienna:0.85
+top ashkenazi_jewish BLR 13 Minsk:0.6
+top mizrahi_jewish IRN 9 Tehran:0.55 Shiraz:0.15 Isfahan:0.12
+top ashkenazi_jewish POL 7 Warsaw:0.5
+top ashkenazi_jewish ROU 8 rou_ilfov:0.6
+top ashkenazi_jewish CZE 4 Prague:0.7
+top ashkenazi_jewish LVA 5 Riga:0.8
+top ashkenazi_jewish MDA 4 Chișinău:0.7
+top sephardi_jewish GRC 5 Thessaloniki:0.4 Athens:0.4
+top sephardi_jewish MAR 2 Casablanca:0.7
+top sephardi_jewish COL 3 Bogota:0.7
+top ashkenazi_jewish VEN 5 Caracas:0.8
+top ashkenazi_jewish NZL 6 Auckland:0.6
+top sephardi_jewish USA 150 usa_new_york:0.5 usa_florida:0.2 usa_california:0.15
+top mizrahi_jewish USA 100 usa_california:0.6 usa_new_york:0.3
+top sephardi_jewish CAN 30 Montréal:0.8
+top mizrahi_jewish CAN 10 Toronto:0.8
+set kurd ARM 3 
+set yazidi ARM 35 
+set yazidi TUR 2 
+top yazidi IRQ 450 irq_ninawa:0.8
+top yazidi DEU 120 Hanover:0.45 Bielefeld:0.3 Essen:0.1
+top yazidi SWE 6 
+top yazidi NLD 4 
+top yazidi RUS 35 rus_krasnodar:0.5
+top yazidi GEO 15 
+top kurd DEU 900 deu_nordrhein_westfalen:0.25 Berlin:0.08 Hamburg:0.05
+top kurd FRA 120 Paris:0.35 Strasbourg:0.1
+top kurd SWE 85 Stockholm:0.4
+top kurd NLD 70 
+top kurd GBR 100 gbr_haringey:0.15 gbr_hackney:0.1
+top kurd BEL 50 Brussels:0.4
+top kurd AUT 50 Vienna:0.5
+top kurd CHE 30 
+top kurd NOR 20 nor_oslo:0.5
+top kurd USA 20 
+top kurd CAN 12 
+top kurd AUS 10 
+top kurd LBN 100 lbn_mount_lebanon:0.6
+top kurd RUS 60 rus_krasnodar:0.3
+top kurd JOR 20 jor_amman:0.6
+rename romani -> calo in ESP
+rename romani -> calo in FRA
+top calo ESP 700 Madrid:0.1 Barcelona (Barcelona):0.07 esp_sevilla:0.07
+top calo PRT 55 
+top calo FRA 40 fra_pyrenees_orientales:0.3 fra_herault:0.15 fra_gard:0.1
+top calo FIN 10 fin_uusimaa:0.5
+top calo BRA 450 bra_sao_paulo:0.15 bra_minas_gerais:0.1
+top romani ESP 70 Madrid:0.3 Barcelona (Barcelona):0.1
+top romani FRA 25 Paris:0.3
+top sinti_manouche DEU 70 Cologne:0.1 Mannheim:0.1 Munich:0.1 Hamburg:0.06 Freiburg:0.06
+top sinti_manouche FRA 130 Strasbourg:0.12 Paris:0.1 fra_haute_garonne:0.08 fra_gard:0.06
+top sinti_manouche ITA 30 ita_roma:0.12 Turin:0.1 ita_milano:0.1
+top sinti_manouche AUT 5 
+top sinti_manouche NLD 25 
+top sinti_manouche BEL 15 
+top sinti_manouche CHE 5 
+top romanichal GBR 100 gbr_kent:0.12 gbr_cambridgeshire:0.1 gbr_lincolnshire:0.1 gbr_cumbria:0.06 gbr_essex:0.08
+top romani ROU 1000 
+top romani BGR 600 
+top romani SRB 400 
+top romani TUR 1100 Istanbul:0.15
+top romani GRC 200 
+top romani MKD 100 
+top romani ALB 90 
+top romani UKR 250 ukr_kiev:0.05
+top romani RUS 205 Moscow:0.1
+top romani BLR 30 
+top romani MDA 25 
+top romani POL 20 
+top romani BIH 50 
+top romani HRV 30 
+top romani SVN 10 
+top romani MNE 15 
+top romani CZE 200 
+top romani SVK 400 
+top romani HUN 800 
+top romani DEU 60 
+top romani AUT 25 
+top romani NLD 15 
+top romani BEL 25 
+top romani CHE 8 
+top romani GBR 150 gbr_brent:0.04
+top romani IRL 5 
+top romani ITA 110 
+top romani SWE 40 
+top romani NOR 8 
+top romani DNK 5 
+top romani LVA 10 
+top romani LTU 3 
+top romani USA 1000 usa_new_york:0.1 usa_california:0.1
+top romani ARG 300 Buenos Aires:0.3
+top romani CAN 80 Toronto:0.3
+top romani MEX 15 
+top romani COL 8 Bogota:0.5
+top romani CHL 5 
+top romani AUS 15 
+set romansh CHE 55 che_graubunden:0.75 Zürich:0.08
+set romansh AUT 0 
+set romansh DEU 0 
+top occitan ITA 60 ita_cuneo:0.6 Turin:0.3
+top occitan ESP 12 esp_lleida:0.8
+top basque FRA 240 fra_pyrenees_atlantiques:0.9
+top basque ARG 80 arg_buenos_aires:0.5
+top basque URY 30 
+top basque CHL 30 chl_region_metropolitana_de_santiago:0.5
+top basque MEX 15 mex_distrito_federal:0.5
+top basque VEN 15 Caracas:0.4
+top basque COL 10 Bogota:0.4
+top basque CUB 5 

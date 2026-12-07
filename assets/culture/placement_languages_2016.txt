@@ -16,6 +16,57 @@
 # the culture's own. Weights are relative. A culture with no rule here speaks its own languages.
 # Written to province_languages.csv, for the provinces where the culture is at least 1% of the people.
 
+# ============================== PEOPLES THAT LIVE IN MANY COUNTRIES ==============================
+# The Kurds speak Kurmanji in Turkey, Syria, Dohuk, Sinjar, the Caucasus and Khorasan, Sorani in Erbil, Sulaymaniyah, Kirkuk and Iranian Kurdistan and Southern
+# Kurdish around Kermanshah and Ilam, and the language of the country beside it; the Yazidis speak Kurmanji; the Romani peoples speak their own languages
+# beside the country's, the Sinti Sinte Romani, the Calé Spanish or Portuguese with a Caló vocabulary and the Romanichal English with Angloromani; the Jewish peoples
+# speak the language of the country they live in beside Hebrew and Yiddish, Ladino or Judeo-Arabic.
+rule kurd @ country SYR : kurmanji 85 arabic 15
+rule kurd @ country TUR : kurmanji 60 turkish 40
+rule kurd @ country ARM,GEO,AZE,KAZ,TKM,RUS : kurmanji 85 russian 15
+rule kurd @ state irq_dihok,irq_ninawa : kurmanji 85 arabic 15
+rule kurd @ country IRQ : sorani 75 arabic 25
+rule kurd @ state irn_kermanshah,irn_ilam,irn_lorestan : southern_kurdish 70 persian 30
+rule kurd @ state irn_north_khorasan,irn_razavi_khorasan,irn_golestan : kurmanji 70 persian 30
+rule kurd @ state irn_west_azarbaijan : kurmanji 45 sorani 30 persian 25
+rule kurd @ country IRN : sorani 70 persian 30
+rule kurd @ country LBN : kurmanji 55 arabic 45
+rule kurd @ country FRA : kurdish 50 french 50
+rule kurd @ country SWE : kurdish 55 swedish 45
+rule kurd @ country BEL : kurdish 55 dutch 45
+rule kurd @ country NOR : kurdish 55 norwegian 45
+rule kurd @ country GBR,USA,CAN,AUS : kurdish 50 english 50
+rule yazidi @ country DEU : kurmanji 70 german 30
+rule yazidi @ country ARM,GEO,RUS : kurmanji 80 russian 20
+rule yazidi @ else : kurmanji 85 arabic 15
+rule kakai @ else : southern_kurdish 60 sorani 40
+rule calo @ country ESP : spanish 92 calo 8
+rule calo @ country FRA : french 60 catalan 25 calo 15
+rule sinti_manouche @ country FRA : french 60 sinte_romani 40
+rule romanichal @ else : english 92 angloromani 8
+rule romani @ country USA,CAN,AUS,GBR,IRL : english 70 romani 30
+rule romani @ country ROU : romani 60 romanian 40
+rule romani @ country BGR : romani 60 bulgarian 40
+rule romani @ country SRB : romani 60 serbian 40
+rule romani @ country TUR : romani 55 turkish 45
+rule romani @ country GRC : romani 55 greek 45
+rule romani @ country MKD : romani 70 macedonian 30
+rule romani @ country ALB : romani 55 albanian 45
+rule romani @ country UKR : romani 50 ukrainian 30 russian 20
+rule romani @ country MDA : romani 50 romanian 50
+rule romani @ country BIH,HRV,MNE : romani 55 serbian 45
+rule romani @ country SVN : romani 55 slovene 45
+rule romani @ country ARG,MEX,COL,CHL : spanish 70 romani 30
+rule ashkenazi_jewish @ country FRA : french 70 hebrew 15 yiddish 15
+rule ashkenazi_jewish @ country GBR,AUS,ZAF,NZL : english 80 hebrew 12 yiddish 8
+rule ashkenazi_jewish @ country ARG,MEX,CHL,URY,COL,VEN,PAN,ESP : spanish 80 hebrew 12 yiddish 8
+rule ashkenazi_jewish @ country RUS,BLR : russian 80 hebrew 12 yiddish 8
+rule ashkenazi_jewish @ country UKR : russian 50 ukrainian 35 hebrew 10 yiddish 5
+rule ashkenazi_jewish @ country NLD,BEL : dutch 80 hebrew 12 yiddish 8
+rule sephardi_jewish @ country FRA : french 75 hebrew 15 arabic 10
+rule sephardi_jewish @ country GBR,AUS,CAN,USA : english 75 hebrew 15 ladino 10
+rule mizrahi_jewish @ country GBR,AUS,CAN,USA : english 70 hebrew 15 persian 15
+
 # ============================== THE LAST PROVINCES ==============================
 # Mauritius speaks Creole beside French and English, the Indo-Mauritians keep Bhojpuri, the Muslims Urdu and the Sino-Mauritians Chinese; the Seychellois
 # speak Seselwa Creole beside English and French; the research community of Antarctica speaks English first and the languages of the larger national stations.

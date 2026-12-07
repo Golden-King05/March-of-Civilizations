@@ -1148,3 +1148,39 @@ catalogue has them; the distinction between them is one of the catalogue, not of
 stations are written one nation at a time and their population on the map is a season's, not a year's.
 Population figures in `population.csv` are stale in places, and Mauritius and the Seychelles have uneven
 province populations on this map.
+
+=== THE PEOPLES THAT LIVE IN MANY COUNTRIES: ROMA, KURDS, YAZIDIS, JEWS, ROMANSH, OCCITANS AND BASQUES ===
+
+WHY. These peoples were written where their homeland is, and everywhere else they were missing or wrong, so an audit of
+where each one lives against its real numbers produced `placement_communities_2016.txt`: a list that brings one people
+in one country to a size, in named cities and states, with the rest spread by population, and never more than a quarter of
+any province outside the homeland.
+
+WHAT WAS WRONG AND WHAT WAS DONE.
+ - Romani were 3.7 million, nearly all in the Balkans, and absent from France, Italy, Germany, Russia, Ukraine, Britain,
+   the United States and all of Latin America; they are now about 7.5 million across Europe, Turkey and the Americas, with
+   the Romanian, Bulgarian, Hungarian, Slovak and Serbian Roma brought up to their estimated numbers. The Gitanos of Spain
+   and France had been written as Romani and are now the Calé (700,000 in Spain, Portugal, Roussillon, Finland and the
+   Calon of Brazil); the Sinti and Manouche of Germany, France and Italy and the Romanichal of Britain are new peoples,
+   with their own languages (Sinte Romani, Caló and Angloromani).
+ - The Kurds were right in the homeland (30 million) and missing in Lebanon, Russia, Jordan and most of Europe; the
+   Kurds of Armenia (101,000) were really the Yazidis, who are 35,000 there. The Yazidis were missing in Germany, which has
+   the largest diaspora (120,000 around Hanover and Bielefeld) and were in Turkey (35,000 against about 2,000). Kurdish is
+   now Kurmanji, Sorani and Southern Kurdish by province (Erbil and Sanandaj Sorani, Dohuk and Diyarbakır Kurmanji,
+   Kermanshah Southern), with the umbrella Kurdish language in the diaspora.
+ - The three Jewish peoples were written for Israel (where the map is right: about 45% Ashkenazi) and the United States,
+   and were missing in the rest of the world except a few cities; they are now in France (mostly Sephardi), Britain
+   (mostly Ashkenazi), Argentina, Russia, Germany, Australia, Brazil, South Africa, Ukraine, Hungary, Mexico, the Low
+   Countries, Italy, Switzerland, Chile, Uruguay, Turkey, Iran, Morocco and the rest, with the Syrian and Persian Jews
+   of the United States and the Moroccan Jews of Montréal.
+ - The Romansh were 224,000 on the map (a third of Graubünden) against about 55,000 and had leaked into Austria and
+   Germany; they are now 55,000 and Swiss. The Occitans gained the Occitan valleys of Piedmont and the Val d'Aran, and the
+   Basques the French Basque country (240,000) and the diasporas of Argentina, Uruguay, Chile, Mexico and Venezuela.
+ - Six languages were added (Sinte Romani, Caló, Angloromani, Kurmanji, Sorani, Southern Kurdish); eight catalogue
+   descriptions were rewritten to describe the whole people rather than its Israeli or Spanish part.
+
+WHAT IS APPROXIMATE. Numbers for the Roma, Calé and Kurds are estimates with wide ranges (the census and the estimates of
+Roma differ by a factor of two); where the census and the estimate differ the lower-middle figure is used. A community is
+spread across the country by population and then concentrated in the named cities, so a small community in a very large
+province is a fraction of a per cent; below one per cent of a province it speaks the people's default language and not
+the rule written for its country.
