@@ -1019,3 +1019,43 @@ province and carries the whole mix. Monaco and Gibraltar are not provinces of th
 a small province inside Cádiz and is written as such). Population figures in `population.csv` are stale in
 places. Britain, Ireland, the Low Countries, the German-speaking countries and Central Europe are not part
 of this pass.
+
+=== THE BRITISH ISLES AND THE BENELUX ===
+
+`placement_british_isles_benelux_2016.txt` writes 271 provinces: the United Kingdom (England, Scotland,
+Wales and Northern Ireland), the Republic of Ireland, the Isle of Man, Jersey and Guernsey, Belgium, the
+Netherlands with Bonaire and Sint Eustatius, and Luxembourg. The overseas territories of the United Kingdom,
+the Netherlands and France were written with the Atlantic islands.
+
+England is written as its regional peoples, because the dialects and identities are old: the Yorkshiremen,
+Lancastrians, Scousers, Northumbrians, Cumbrians, East Anglians, West Countrymen, West Midlanders (Brummies),
+East Midlanders and Londoners, with the Cornish as a people of their own and `english` as the south-east.
+Scotland has its Lowland Scots, Highland and Island Gaels, Orcadians and Shetlanders; Wales its Welsh,
+strongest in the north and west; Northern Ireland its Irish and Ulster Scots. The Republic of Ireland is
+the Dubliners and the Munster, Connacht and Ulster Irish, with the Irish-speaking Gaeltacht in six
+places and the Travellers. The Netherlands is its Hollanders, Brabanders, Limburgers, Zeelanders, Frisians and
+Low Saxons, with the Indo-Dutch and the Surinamese; Belgium is the Flemings, Walloons and Brusselers with the
+German-speaking cantons; Luxembourg the Luxembourgers with a third of its people Portuguese, French and
+Italian. The immigrant communities of the cities, the Pakistanis of Birmingham, the Bangladeshis of Tower
+Hamlets, the Gujaratis of Leicester, the Jamaicans and Nigerians of south London, the Poles, the Moroccans and
+Turks of Amsterdam, Rotterdam and Brussels, are written into them.
+
+NEW PEOPLES (25). The ten English regional peoples and the Londoners; the Highland Scots, Orcadians and
+Shetlanders; the Dubliners, the Munster, Connacht and Ulster Irish and the Gaeltacht Irish; the Hollanders,
+Brabanders, Limburgers, Zeelanders, Low Saxons and Indo-Dutch; and the Brusselers. 11 catalogue peoples
+were given real descriptions and two languages were added (Low Saxon and Limburgish).
+
+LANGUAGES. English is the language of Britain and of most of Ireland; Welsh is spoken by about a fifth of the
+Welsh, most in the north and west, Scottish Gaelic by a few thousand, Irish by a few per cent of the Irish and
+most in the Gaeltacht; the Dutch and Flemings speak Dutch with Frisian, Low Saxon and Limburgish at home beside
+it; the Walloons and Brusselers speak French; the immigrant communities keep their own language beside the
+country's.
+
+WHAT IS APPROXIMATE. England's regional peoples are regional identities and not nations; the counties are
+the provinces on this map, so the borders between Yorkshire and Lancashire are as sharp as the lines drawn.
+The English counties on the map are an odd set (London is a handful of boroughs, Birmingham sits in
+Worcestershire, Manchester in Cheshire East), so the regions follow the provinces as they are. Immigrant
+communities are written as shares of the cities and the 'white British' as the rest. The Channel Islands and
+the Isle of Man are one or two provinces each. Population figures in `population.csv` are stale in places.
+Germany, Austria, Switzerland, Liechtenstein, Poland, Czechia, Slovakia and Hungary are not part of this
+pass.

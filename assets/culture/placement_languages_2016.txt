@@ -210,6 +210,62 @@ rule maroon @ country FRA : maroon_creole_languages 70 french 30
 rule haitian @ country FRA : haitian_creole 70 french 30
 rule hmong_and_miao @ country FRA : hmong 70 french 30
 
+# ============================== THE BRITISH ISLES AND THE BENELUX ==============================
+# English is the language of Britain and, with Irish, of Ireland; Welsh is spoken by a fifth of the Welsh, most in the north and west, Scottish Gaelic
+# by a few thousand in the Hebrides, Irish by a few per cent of the Irish and most in the Gaeltacht; the Dutch, Flemings and Luxembourgers speak their
+# languages, with Frisian, Low Saxon and Limburgish at home beside Dutch; the Walloons and Brusselers speak French; the immigrant communities of the
+# cities keep their own languages beside the country's.
+rule welsh @ state gbr_gwynedd,gbr_anglesey,gbr_ceredigion,gbr_carmarthenshire : welsh 60 english 40
+rule welsh @ else : welsh 16 english 84
+rule scottish @ else : english 88 scots 10 scottish_gaelic 2
+rule highland_scot @ state gbr_eilean_siar : scottish_gaelic 60 english 40
+rule highland_scot @ else : english 72 scottish_gaelic 28
+rule orcadian @ else : english 85 scots 15
+rule shetlander @ else : english 85 scots 15
+rule irish @ country IRL : english 90 irish 10
+rule irish @ else : english 92 irish 8
+rule gaeltacht_irish @ else : irish 70 english 30
+rule dubliner @ else : english 95 irish 5
+rule munster_irish @ else : english 90 irish 10
+rule connacht_irish @ else : english 90 irish 10
+rule ulster_irish @ else : english 90 irish 10
+rule ulster_scots @ else : english 92 ulster_scots 8
+rule manx @ else : english 97 manx 3
+rule guernsey_people @ else : english 96 guernesiais 4
+rule jersey_people @ else : english 94 jerriais 6
+rule cornish @ else : english 99 cornish 1
+rule irish_traveller @ else : english 90 shelta 10
+rule frisian @ else : frisian 70 dutch 30
+rule low_saxon @ else : low_saxon 40 dutch 60
+rule limburger @ country NLD : limburgish 55 dutch 45
+rule limburger @ else : limburgish 40 dutch 60
+rule hollander @ else : dutch 100
+rule brabander @ else : dutch 100
+rule zeelander @ else : dutch 100
+rule flemish @ else : dutch 100
+rule indo_dutch @ else : dutch 85 indonesian 15
+rule walloon @ else : french 90 walloon 10
+rule brusseler @ else : french 70 dutch 30
+rule luxembourger @ else : luxembourgish 70 french 15 german 15
+rule portuguese @ country LUX : portuguese 70 french 30
+rule german @ country BEL : german 90 french 10
+rule moroccan_arab @ country NLD : arabic 40 dutch 60
+rule moroccan_arab @ country BEL : arabic 40 french 60
+rule riffian @ country NLD : tarifit 40 dutch 60
+rule turkish @ country NLD : turkish 55 dutch 45
+rule italian @ country BEL : italian 40 french 60
+rule pahari_pothwari @ country GBR : pahari_pothwari 50 english 50
+rule punjabi @ country GBR : punjabi 50 english 50
+rule gujarati @ country GBR : gujarati 50 english 50
+rule polish @ country GBR : polish 70 english 30
+rule polish @ country IRL : polish 70 english 30
+rule han @ country GBR : chinese 55 english 45
+rule yoruba @ country GBR : yoruba 30 english 70
+rule igbo @ country GBR : igbo 30 english 70
+rule akan @ country GBR : akan 30 english 70
+rule somali @ country GBR : somali 55 english 45
+rule sylheti @ country GBR : sylheti 40 english 60
+
 # ============================== FRANCE, SPAIN AND PORTUGAL ==============================
 # French, Spanish and Portuguese are the languages of school and the state; the regional languages, Breton, Alsatian, Occitan, Corsican, Basque,
 # Catalan, Galician, are spoken at home by a minority in France and by a large part of the people in Spain, where they are official languages,

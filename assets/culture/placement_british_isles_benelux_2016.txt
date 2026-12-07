@@ -1,0 +1,283 @@
+# 2016 PEOPLES OF THE BRITISH ISLES AND THE BENELUX, in the format of placement_south_asia_2016.txt: a people is a homeland, a zone that does not stop at
+# a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: the United Kingdom (England, Scotland, Wales and Northern Ireland), the Republic of Ireland, the Isle of Man, Jersey and Guernsey,
+# Belgium, the Netherlands (with Bonaire and Sint Eustatius) and Luxembourg. The overseas territories of the United Kingdom, the Netherlands and
+# France were written with the Atlantic islands. England's regional peoples, the Yorkshiremen, Lancastrians, Geordies, West Countrymen, East
+# Anglians, Midlanders and Londoners, are written as peoples because their dialects and identities are old; Scotland has its Highlanders and
+# Islanders, Wales its Welsh-speaking north and west, Ireland its provinces and Gaeltachtaí. The Irish and the Ulster Scots are divided by a
+# border that does not follow their homelands, as the Limburgers are divided between two countries and the Low Saxons by the German border.
+# The immigrant communities of the cities, the Pakistanis of Birmingham and Bradford, the Bangladeshis of Tower Hamlets, the Jamaicans and Nigerians of
+# south London, the Poles everywhere, the Moroccans and Turks of Amsterdam, Brussels and Rotterdam, are written into them.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== THE UNITED KINGDOM ===============================
+default GBR: english 60 scottish 8 welsh 5 londoner 12 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_norfolk: east_anglian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_suffolk: east_anglian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_cambridgeshire: east_anglian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_devon: west_country 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_somerset: west_country 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_dorset: west_country 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_gloucestershire: west_country 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_wiltshire: west_country 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_bristol: west_country 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_cornwall: cornish 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_worcestershire: west_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_warwickshire: west_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_staffordshire: west_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_shropshire: west_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_herefordshire: west_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_sandwell: west_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_leicestershire: east_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_nottinghamshire: east_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_derbyshire: east_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_northamptonshire: east_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_lincolnshire: east_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_north_lincolnshire: east_midlander 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_north_yorkshire: yorkshire 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_east_riding_of_yorkshire: yorkshire 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_doncaster: yorkshire 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_lancashire: lancastrian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_cheshire_east: lancastrian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_cheshire_west_and_chester: lancastrian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_salford: lancastrian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_liverpool: scouse 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_northumberland: northumbrian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_durham: northumbrian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_south_tyneside: northumbrian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_cumbria: cumbrian 78 english 10 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_kent: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_essex: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_hertfordshire: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_surrey: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_buckinghamshire: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_west_sussex: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_east_sussex: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_hampshire: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_central_bedfordshire: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_oxfordshire: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_west_berkshire: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_isle_of_wight: english 88 londoner 3 polish 1.2 irish .8 romanian .3 pahari_pothwari .6 punjabi .3 bengali .3 jamaican .5 yoruba .3 gujarati .4 han .3 italian .3 german .3 ashkenazi_jewish .2 romani .2
+default gbr_wandsworth: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_merton: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_westminster: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_kensington_and_chelsea: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_ealing: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_hammersmith_and_fulham: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_tower_hamlets: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_brent: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_camden: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_islington: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_lambeth: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_southwark: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_lewisham: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_haringey: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_newham: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_greenwich: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_hackney: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_barking_and_dagenham: londoner 40 english 16 jamaican 4 yoruba 2 igbo 1.2 akan 1.2 somali 1 gujarati 3 punjabi 2 sikh_punjabi 1.5 pahari_pothwari 2 bengali 2 sylheti 4 tamil 1.2 polish 3 romanian 1 turkish 1.2 iraqi_arab .8 han 1.2 ashkenazi_jewish 1.2 irish 2.5 italian 1 portuguese 1.5 mestizo_colombia .8 albanian .8
+default gbr_tower_hamlets: londoner 30 english 10 sylheti 24 bengali 6 somali 2.5 han 2 polish 1.5 jamaican 2 irish 1 ashkenazi_jewish .6 turkish .4
+default gbr_newham: londoner 26 english 8 sylheti 8 pahari_pothwari 8 punjabi 4 gujarati 6 jamaican 5 yoruba 3 polish 4 romanian 3 tamil 3 igbo 2 akan 2 lithuanian 2
+default gbr_brent: gujarati 18 londoner 28 english 8 somali 4 jamaican 5 irish 4 tamil 4 polish 3 yoruba 3 akan 3 romanian 2
+default gbr_ealing: londoner 30 english 10 punjabi 6 sikh_punjabi 8 gujarati 3 polish 6 pahari_pothwari 4 somali 3 tamil 4 iraqi_arab 3 irish 3 romanian 2
+default gbr_hackney: londoner 38 english 12 jamaican 8 yoruba 4 ashkenazi_jewish 7 turkish 4 akan 3 igbo 2 sylheti 2 polish 2 irish 2 han 1
+default gbr_haringey: londoner 38 english 12 jamaican 7 turkish 5 polish 3 irish 3 yoruba 3 akan 2 italian 1.5 gujarati 2
+default gbr_lambeth: londoner 42 english 14 jamaican 8 yoruba 4 akan 3 igbo 2 portuguese 5 mestizo_colombia 2 polish 2 irish 2 somali 1
+default gbr_southwark: londoner 42 english 12 yoruba 5 jamaican 6 akan 3 igbo 3 han 1.2 mestizo_colombia 1.2 polish 2 irish 2
+default gbr_lewisham: londoner 42 english 15 jamaican 8 yoruba 5 akan 2 polish 2 irish 2 han 1
+default gbr_greenwich: londoner 45 english 18 jamaican 4 yoruba 3 polish 3 han 1.5 tamil 1
+default gbr_barking_and_dagenham: londoner 40 english 20 pahari_pothwari 4 punjabi 3 yoruba 3 igbo 2 lithuanian 3 polish 4 romanian 3 jamaican 2
+default gbr_wandsworth: londoner 46 english 22 polish 3 tamil 2 irish 2 italian 1.5 jamaican 2 yoruba 1.5
+default gbr_merton: londoner 46 english 22 polish 3 tamil 2 irish 2 italian 1.5 jamaican 2 yoruba 1.5
+default gbr_cardiff: welsh 56 english 36 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_vale_of_glamorgan: welsh 56 english 40 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_bridgend: welsh 56 english 40 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_monmouthshire: welsh 42 english 54 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_carmarthenshire: welsh 62 english 34 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_pembrokeshire: welsh 36 english 60 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_ceredigion: welsh 62 english 34 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_gwynedd: welsh 74 english 22 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_conwy: welsh 44 english 52 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_denbighshire: welsh 40 english 56 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_anglesey: welsh 66 english 30 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_wrexham: welsh 22 english 72 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_powys: welsh 36 english 60 polish 1 pahari_pothwari .3 bengali .2 irish .3
+default gbr_scottish_borders: scottish 90 english 5 polish .8 pahari_pothwari .2 han .2
+default gbr_stirling: scottish 92 english 3 polish .8 pahari_pothwari .2 han .2
+default gbr_east_lothian: scottish 92 english 4 polish .8 pahari_pothwari .2 han .2
+default gbr_dumfries_and_galloway: scottish 90 english 6 irish 1 polish .8 pahari_pothwari .2 han .2
+default gbr_south_ayrshire: scottish 92 english 3 polish .8 pahari_pothwari .2 han .2
+default gbr_east_ayrshire: scottish 94 english 2 polish .8 pahari_pothwari .2 han .2
+default gbr_south_lanarkshire: scottish 86 english 4 irish 3 polish .8 pahari_pothwari .2 han .2
+default gbr_argyll_and_bute: highland_scot 28 scottish 60 english 6 polish .8 pahari_pothwari .2 han .2
+default gbr_highland: highland_scot 50 scottish 38 english 7 polish .8 pahari_pothwari .2 han .2
+default gbr_moray: scottish 88 english 6 polish 1 polish .8 pahari_pothwari .2 han .2
+default gbr_aberdeenshire: scottish 86 english 5 polish 1.5 polish .8 pahari_pothwari .2 han .2
+default gbr_angus: scottish 92 english 3 polish .8 pahari_pothwari .2 han .2
+default gbr_perthshire_and_kinross: scottish 88 english 6 highland_scot 2 polish .8 pahari_pothwari .2 han .2
+default gbr_fife: scottish 92 english 3 polish 1 polish .8 pahari_pothwari .2 han .2
+default gbr_eilean_siar: highland_scot 86 scottish 8 english 3 polish .8 pahari_pothwari .2 han .2
+default gbr_orkney: orcadian 78 scottish 10 english 8 polish .8 pahari_pothwari .2 han .2
+default gbr_shetland_islands: shetlander 78 scottish 8 english 8 polish .8 pahari_pothwari .2 han .2
+default gbr_strabane: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_fermanagh: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_dungannon: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_armagh: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_newry_and_mourne: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_omagh: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_magherafelt: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_mid_ulster: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_limavady: irish 56 ulster_scots 38 polish 2 lithuanian .6
+default gbr_carrickfergus: ulster_scots 58 irish 34 polish 2 pahari_pothwari .3 han .3
+default gbr_north_down: ulster_scots 58 irish 34 polish 2 pahari_pothwari .3 han .3
+default gbr_down: ulster_scots 58 irish 34 polish 2 pahari_pothwari .3 han .3
+default gbr_antrim: ulster_scots 58 irish 34 polish 2 pahari_pothwari .3 han .3
+default gbr_ballymena: ulster_scots 58 irish 34 polish 2 pahari_pothwari .3 han .3
+place gbr_antrim/Belfast: ulster_scots 48 irish 42 polish 2.5 pahari_pothwari .5 han .6 lithuanian .5 english 3
+place gbr_strabane/Londonderry/Derry: irish 66 ulster_scots 28 polish 2 english 2
+place gbr_omagh/Omagh: irish 62 ulster_scots 32 polish 2.5 lithuanian 1
+place gbr_worcestershire/Birmingham: west_midlander 40 english 12 pahari_pothwari 11 punjabi 3 sikh_punjabi 3 bengali 3 sylheti 1 jamaican 5 gujarati 1.5 somali 1.2 polish 2 irish 2 romanian .8 yoruba .8 han .6 albanian .3
+place gbr_cheshire_east/Manchester: lancastrian 50 english 12 pahari_pothwari 6 punjabi 3 jamaican 3 han 2.5 irish 2.5 polish 2 somali 2 igbo 1 yoruba 1 gujarati 1 bengali 1.5 ashkenazi_jewish 1 romanian .8 iraqi_arab .8
+place gbr_north_yorkshire/Leeds: yorkshire 66 english 12 punjabi 3 pahari_pothwari 3 jamaican 2.5 polish 2.5 sikh_punjabi 1 han 1.5 irish 1.5 bengali .8 ashkenazi_jewish .7 romanian .6 somali .4
+place gbr_derbyshire/Sheffield: east_midlander 20 yorkshire 48 english 10 pahari_pothwari 4 jamaican 1.5 polish 2 han 1.8 somali 1.2 bengali .8 irish 1 romani .5
+place gbr_liverpool/Liverpool: scouse 74 english 8 irish 3 han 2 polish 1.2 pahari_pothwari .6 welsh 1.5 somali .3 yoruba .4
+place gbr_bristol/Bristol: west_country 66 english 12 somali 2 jamaican 3 polish 2.5 pahari_pothwari 1.5 han 1 bengali 1 irish 1 yoruba .5
+place gbr_northumberland/Newcastle: northumbrian 76 english 10 polish 1.5 han 2 pahari_pothwari 1.2 irish 1 bengali .8 romanian .5
+place gbr_nottinghamshire/Nottingham: east_midlander 58 english 12 jamaican 4 pahari_pothwari 4 punjabi 2 sikh_punjabi 1 polish 3 han 1.5 irish 1.5 somali .8
+place gbr_leicestershire/Leicester: east_midlander 36 english 10 gujarati 18 punjabi 4 sikh_punjabi 3 somali 1.2 polish 2.5 jamaican 2 pahari_pothwari 2 irish .8 romanian 1 han 1
+place gbr_warwickshire/Coventry: west_midlander 50 english 12 punjabi 4 sikh_punjabi 4 pahari_pothwari 2 polish 3 jamaican 2 romanian 1.5 han 1 gujarati 2 irish 1.5
+place gbr_oxfordshire/Reading: english 62 londoner 4 pahari_pothwari 4 punjabi 1 sikh_punjabi 1 polish 4 han 1.5 jamaican 2 romanian 1 bengali .8 irish 1.5 yoruba 1 akan .6
+place gbr_hertfordshire/Luton: english 40 pahari_pothwari 14 bengali 8 gujarati 4 romanian 3 polish 3 jamaican 3 londoner 6 punjabi 2 irish 1 yoruba 1 romani .8
+place gbr_cambridgeshire/Peterborough: east_anglian 52 english 8 polish 6 lithuanian 3 pahari_pothwari 6 romanian 2 portuguese 1.5 punjabi 1 bengali .8 jamaican .5 romani 1
+place gbr_east_riding_of_yorkshire/Kingston upon Hull: yorkshire 82 english 6 polish 2.5 han .8 pahari_pothwari .5 irish .8 iraqi_arab .6
+place gbr_east_sussex/Brighton: english 78 londoner 4 han 1.2 polish 1.8 irish 1 pahari_pothwari .4 bengali .3 german .6 italian .5
+place gbr_hampshire/Portsmouth: english 82 londoner 2 polish 2 han 1 bengali 1.2 pahari_pothwari .6 irish 1 jamaican .6
+place gbr_devon/Plymouth: west_country 82 english 6 polish 1.5 han .8 irish .8
+place gbr_durham/Sunderland: northumbrian 86 english 6 polish .8 han .6 bengali .4
+place gbr_staffordshire/Stoke: west_midlander 78 english 8 pahari_pothwari 2.5 polish 2.5 jamaican .5 han .5
+place gbr_lancashire/Blackpool: lancastrian 84 english 6 polish 1.5 irish 1 han .4
+place gbr_cheshire_west_and_chester/Chester: lancastrian 66 english 14 welsh 3 polish 1.5 han 1 pahari_pothwari .4
+place gbr_cumbria/Carlisle: cumbrian 82 english 6 scottish 3 polish 1.5
+place gbr_norfolk/Norwich: east_anglian 82 english 6 polish 2.5 portuguese 1.2 han .8 lithuanian 1
+place gbr_suffolk/Ipswich: east_anglian 74 english 8 polish 3 portuguese 2 lithuanian 1.5 pahari_pothwari .8 han .6
+place gbr_essex/Southend-on-Sea: english 82 londoner 6 polish 1.5 romanian .8 pahari_pothwari .6 irish .8
+place gbr_kent/Dover: english 88 polish 1.5 londoner 2 romanian .5
+place gbr_dorset/Bournemouth: west_country 70 english 14 polish 2 han 1 german .8 italian .8 romanian .5
+place gbr_somerset/Bath: west_country 72 english 12 polish 1.2 han 1.2 german .8 italian .5
+place gbr_cornwall/Penzance: cornish 66 english 22 west_country 6 polish 1
+place gbr_isle_of_wight/Cowes: english 90 polish 1
+place gbr_cardiff/Cardiff: welsh 56 english 28 pahari_pothwari 2 somali 2 bengali 2 polish 1.5 han 1 jamaican .6 irish .8 yoruba .5
+place gbr_carmarthenshire/Swansea: welsh 60 english 32 polish 1 han .6 bengali .5 irish .5
+place gbr_scottish_borders/Edinburgh: scottish 80 english 6 polish 3.5 han 1.5 irish 1.5 italian .8 pahari_pothwari 1 german .5 romanian .5 punjabi .3
+place gbr_south_lanarkshire/Glasgow: scottish 80 irish 4 english 3 pahari_pothwari 3.5 punjabi 1.2 sikh_punjabi 1 polish 2.2 han 1.2 italian .8 somali .3 romanian .5
+place gbr_aberdeenshire/Aberdeen: scottish 78 english 6 polish 3 han 1 irish 1 yoruba .6 akan .6 romanian 1 pahari_pothwari .5
+place gbr_angus/Dundee: scottish 86 english 3 polish 2 han 1.5 pahari_pothwari 1.2 bengali .4 irish .8
+place gbr_perthshire_and_kinross/Perth: scottish 86 english 5 polish 2 highland_scot 2
+zone!: highland_scot -5.3 57.5 1.5 0.55 The Highlands
+zone!: highland_scot -6.5 56.6 0.8 0.35 The Hebrides and Argyll
+zone!: orcadian -3.0 59.0 0.35 0.85 Orkney
+zone!: shetlander -1.3 60.3 0.35 0.85 Shetland
+zone!: welsh -4.0 52.7 1.0 0.55 Welsh Wales
+zone!: cornish -4.9 50.3 0.6 0.7 Cornwall
+zone!: londoner -0.1 51.5 0.35 0.4 Greater London
+# =============================== THE CROWN DEPENDENCIES ===============================
+default IMN: manx 52 english 38 irish 2 polish 2 scottish 2
+default JEY: jersey_people 32 english 52 portuguese 8 polish 1.5 irish 1
+default GGY: guernsey_people 50 english 38 portuguese 5 polish 1
+# =============================== IRELAND ===============================
+default IRL: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_wicklow: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_wexford: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_kilkenny: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_waterford: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_carlow: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_laoighis: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_offaly: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_westmeath: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_longford: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_kildare: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_louth: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_meath: irish 82 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_cork: munster_irish 80 irish 8 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_kerry: munster_irish 80 irish 8 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_limerick: munster_irish 80 irish 8 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_clare: munster_irish 80 irish 8 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_north_tipperary: munster_irish 80 irish 8 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_south_tipperary: munster_irish 80 irish 8 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_galway: connacht_irish 80 irish 7 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_mayo: connacht_irish 80 irish 7 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_sligo: connacht_irish 80 irish 7 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_leitrim: connacht_irish 80 irish 7 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_roscommon: connacht_irish 80 irish 7 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_donegal: ulster_irish 80 irish 6 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_cavan: ulster_irish 80 irish 6 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_monaghan: ulster_irish 80 irish 6 polish 2.5 lithuanian 1 romanian .8 latvian .5 yoruba .6 igbo .4 han .4 tagalog .4 malayali .4 irish_traveller .8 english 1.5
+default irl_dublin: dubliner 62 irish 20 polish 3 romanian 1 lithuanian 1 yoruba .8 igbo .6 han 1 tagalog .6 malayali .6 irish_traveller .8 english 2
+place irl_dublin/Dublin: dubliner 60 irish 20 polish 3.2 romanian 1.2 lithuanian 1.2 yoruba .9 igbo .7 han 1.2 tagalog .7 malayali .7 irish_traveller .8 english 2.5
+place irl_cork/Cork: munster_irish 78 irish 8 polish 2.5 lithuanian .8 romanian .6 han .5 english 1.5 irish_traveller .6
+place irl_galway/Galway: connacht_irish 70 irish 8 gaeltacht_irish 3 polish 2 romanian .5 han .6 english 2 irish_traveller 1.5 yoruba .4
+place irl_clare/Limerick: munster_irish 76 irish 8 polish 3 lithuanian 1 romanian .6 english 1.5 irish_traveller 1.2
+place irl_kilkenny/Waterford: irish 70 munster_irish 10 polish 3 lithuanian 1.5 romanian .6 english 1.5 irish_traveller .8
+place irl_louth/Dundalk: irish 76 ulster_irish 4 polish 3.5 lithuanian 1.5 romanian 1 english 1.5 irish_traveller .8
+zone!: gaeltacht_irish -9.6 53.4 0.4 0.45 Connemara
+zone!: gaeltacht_irish -8.2 55.0 0.3 0.35 The Donegal Gaeltacht
+zone!: gaeltacht_irish -10.2 52.1 0.3 0.45 The Kerry Gaeltacht
+zone!: gaeltacht_irish -9.9 54.2 0.3 0.3 The Mayo Gaeltacht
+zone!: gaeltacht_irish -7.6 52.05 0.15 0.25 Ring in Waterford
+zone!: gaeltacht_irish -9.2 51.9 0.2 0.2 The Cork Gaeltacht
+# =============================== THE NETHERLANDS ===============================
+default NLD: dutch 40 hollander 20 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_noord_holland: hollander 62 dutch 14 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_zuid_holland: hollander 62 dutch 14 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_utrecht: hollander 48 dutch 34 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_flevoland: hollander 38 dutch 44 low_saxon 6 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_gelderland: dutch 58 low_saxon 16 hollander 8 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_overijssel: low_saxon 56 dutch 28 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_drenthe: low_saxon 72 dutch 16 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_groningen: low_saxon 74 dutch 14 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_friesland: frisian 62 dutch 22 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_noord_brabant: brabander 72 dutch 14 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_limburg: limburger 76 dutch 12 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_zeeland: zeelander 74 dutch 16 moroccan_arab 2.4 turkish 2.2 surinamese_creole 1.4 hindustani_surinamese .7 indo_dutch 1.8 german 1.2 polish 1 han .4 riffian 1 afro_curacaoan .6
+default nld_bonaire: afro_curacaoan 56 dutch 22 mestizo_colombia 4 aruban 3
+default nld_st_eustatius: afro_curacaoan 44 dutch 16 virgin_islander 20 sint_maartener_and_saint_martinois 10
+place nld_noord_holland/Amsterdam: hollander 40 dutch 12 moroccan_arab 7 turkish 4.5 surinamese_creole 4 hindustani_surinamese 2 indo_dutch 1.8 german 2.2 han 1.2 afro_curacaoan 1.2 riffian 2.5 polish 1.2 english 2 italian .8 ashkenazi_jewish .3
+place nld_zuid_holland/The Hague: hollander 42 dutch 10 moroccan_arab 4.5 turkish 7 surinamese_creole 5 hindustani_surinamese 5 indo_dutch 4 riffian 2 german 1.5 han 1 polish 1.2 afro_curacaoan 1.2
+place nld_utrecht/Utrecht: hollander 54 dutch 24 moroccan_arab 4 turkish 3 surinamese_creole 1.2 hindustani_surinamese .8 indo_dutch 1.5 riffian 1.2 german 1.2 han .6 polish 1
+place nld_noord_brabant/Eindhoven: brabander 66 dutch 14 moroccan_arab 1.2 turkish 2.4 indo_dutch 1.5 han 1.2 polish 1.8 german 1 surinamese_creole .8
+place nld_groningen/Groningen: low_saxon 62 dutch 18 german 2 han 1.5 turkish 1 moroccan_arab 1 polish 1.5 indo_dutch 1
+place nld_gelderland/Arnhem: dutch 56 low_saxon 10 hollander 8 moroccan_arab 3 turkish 4 surinamese_creole 1.5 indo_dutch 2 german 1.5 polish 1.5
+place nld_overijssel/Zwolle: low_saxon 56 dutch 28 turkish 2 polish 1.5 moroccan_arab 1 german 1 indo_dutch 1
+place nld_limburg/Maastricht: limburger 68 dutch 12 moroccan_arab 1 turkish 1 german 4 han 1 polish 1.5 flemish 1.5 indo_dutch 1
+place nld_friesland/Leeuwarden: frisian 58 dutch 24 polish 1.5 turkish .5 german 1 moroccan_arab .5
+place nld_zeeland/Middelburg: zeelander 74 dutch 14 polish 1.5 flemish 1 turkish .8 german .8
+zone!: frisian 5.8 53.1 0.4 0.45 Friesland
+zone!: limburger 5.8 51.2 0.4 0.4 Limburg
+# =============================== BELGIUM ===============================
+default BEL: flemish 55 walloon 30 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_west_flanders: flemish 88 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_east_flanders: flemish 88 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_antwerp: flemish 88 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_limburg: flemish 82 limburger 6 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_hainaut: walloon 84 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_namur: walloon 84 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_liege: walloon 84 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_luxembourg: walloon 84 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_walloon_brabant: walloon 84 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+default bel_flemish_brabant: flemish 60 brusseler 20 walloon 6 moroccan_arab 3 turkish 2 italian 3 french 2 dutch 1.5 polish 1 romanian .8 riffian .8 portuguese .8 spanish .6
+place bel_flemish_brabant/Brussels: brusseler 30 walloon 18 flemish 12 moroccan_arab 12 turkish 4 italian 4 french 5 romanian 2 spanish 2 portuguese 2 polish 1.5 riffian 2 bulgarian .8 german .6
+place bel_antwerp/Antwerpen: flemish 66 moroccan_arab 7 turkish 3 riffian 2 dutch 3 polish 2 romanian 1 italian 1 ashkenazi_jewish 1 han .6 bulgarian .8
+place bel_east_flanders/Gent: flemish 78 moroccan_arab 2.5 turkish 4 dutch 2 polish 1.5 romanian 1 bulgarian 1 italian 1 han .6
+place bel_west_flanders/Brugge: flemish 90 polish 1.5 dutch 1.5 turkish .8 moroccan_arab .6
+place bel_liege/Liège: walloon 68 moroccan_arab 4 turkish 3.5 italian 6 flemish 2 german 2 french 3 romanian 1 spanish 1
+place bel_hainaut/Charleroi: walloon 70 italian 10 moroccan_arab 3 flemish 1.5 french 2 polish 1 romanian 1 turkish 1
+place bel_namur/Namur: walloon 84 french 2.5 italian 3 moroccan_arab 1.2 flemish 2
+place bel_limburg/Hasselt: flemish 82 limburger 5 turkish 2.5 italian 2 moroccan_arab 1 dutch 2 polish 1
+zone!: german 6.1 50.4 0.3 0.5 The German-speaking cantons of eastern Belgium
+zone!: limburger 5.4 50.9 0.3 0.2 Belgian Limburg
+# =============================== LUXEMBOURG ===============================
+default LUX: luxembourger 50 portuguese 15 french 7 italian 3.5 german 2.2 badiu 1 serb 1 walloon 1.5 flemish .8 han .3
+default lux_diekirch: luxembourger 70 portuguese 10 french 4 german 3 italian 1 walloon 2
+place lux_luxembourg/Luxembourg: luxembourger 38 portuguese 17 french 12 italian 4.5 german 3 badiu 1.3 serb 1.2 walloon 2 flemish 1 han .4 english 2 spanish 1

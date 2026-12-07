@@ -7978,3 +7978,331 @@ fn france_spain_portugal_speaks_what_it_should() {
     assert!(speaks("Andorra", "catalan") > 0.25);
     assert!(speaks("Mariehamn", "swedish") > 0.8);
 }
+
+// ---------------------------------------------------------------- The British Isles and the Benelux
+
+const BRITISH_ISLES_BENELUX: &[&str] = &["GBR", "IRL", "IMN", "JEY", "GGY", "BEL", "NLD", "LUX"];
+const BRITISH_ISLES_BENELUX_NEW_PEOPLES: &[&str] = &[
+    "londoner",
+    "east_anglian",
+    "west_country",
+    "west_midlander",
+    "east_midlander",
+    "yorkshire",
+    "lancastrian",
+    "scouse",
+    "northumbrian",
+    "cumbrian",
+    "highland_scot",
+    "orcadian",
+    "shetlander",
+    "dubliner",
+    "munster_irish",
+    "connacht_irish",
+    "ulster_irish",
+    "gaeltacht_irish",
+    "hollander",
+    "brabander",
+    "limburger",
+    "zeelander",
+    "low_saxon",
+    "indo_dutch",
+    "brusseler",
+];
+const BRITISH_ISLES_BENELUX_PEOPLES: &[&str] = &[
+    "cornish",
+    "dutch",
+    "flemish",
+    "frisian",
+    "guernsey_people",
+    "irish_traveller",
+    "jersey_people",
+    "luxembourger",
+    "manx",
+    "ulster_scots",
+    "walloon",
+];
+
+#[test]
+fn british_isles_benelux_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, BRITISH_ISLES_BENELUX)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 271 provinces of the United Kingdom, Ireland, the Crown dependencies, Belgium, the Netherlands and Luxembourg.
+    assert!(provinces.len() > 260, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in BRITISH_ISLES_BENELUX_NEW_PEOPLES
+            .iter()
+            .chain(BRITISH_ISLES_BENELUX_PEOPLES)
+        {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in BRITISH_ISLES_BENELUX_NEW_PEOPLES
+        .iter()
+        .chain(BRITISH_ISLES_BENELUX_PEOPLES)
+    {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_british_isles_benelux_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("gbr_gwynedd", "welsh", 0.51),
+        ("gbr_anglesey", "welsh", 0.46),
+        ("gbr_ceredigion", "welsh", 0.43),
+        ("gbr_cornwall", "cornish", 0.47),
+        ("gbr_orkney", "orcadian", 0.54),
+        ("gbr_shetland_islands", "shetlander", 0.56),
+        ("gbr_eilean_siar", "highland_scot", 0.60),
+        ("gbr_highland", "highland_scot", 0.37),
+        ("gbr_aberdeenshire", "scottish", 0.59),
+        ("gbr_north_yorkshire", "yorkshire", 0.48),
+        ("gbr_lancashire", "lancastrian", 0.63),
+        ("gbr_liverpool", "scouse", 0.55),
+        ("gbr_northumberland", "northumbrian", 0.56),
+        ("gbr_cumbria", "cumbrian", 0.60),
+        ("gbr_devon", "west_country", 0.62),
+        ("gbr_norfolk", "east_anglian", 0.61),
+        ("gbr_worcestershire", "west_midlander", 0.32),
+        ("gbr_derbyshire", "east_midlander", 0.15),
+        ("gbr_kent", "english", 0.66),
+        ("gbr_tower_hamlets", "sylheti", 0.17),
+        ("gbr_lambeth", "londoner", 0.34),
+        ("gbr_antrim", "ulster_scots", 0.34),
+        ("gbr_strabane", "irish", 0.46),
+        ("gbr_down", "ulster_scots", 0.41),
+        ("irl_dublin", "dubliner", 0.43),
+        ("irl_cork", "munster_irish", 0.55),
+        ("irl_galway", "connacht_irish", 0.41),
+        ("irl_donegal", "ulster_irish", 0.39),
+        ("irl_wicklow", "irish", 0.61),
+        ("imn_isle_of_man", "manx", 0.36),
+        ("jey_jersey", "jersey_people", 0.23),
+        ("ggy_sark", "guernsey_people", 0.36),
+        ("nld_friesland", "frisian", 0.43),
+        ("nld_groningen", "low_saxon", 0.46),
+        ("nld_noord_brabant", "brabander", 0.50),
+        ("nld_limburg", "limburger", 0.50),
+        ("nld_zeeland", "zeelander", 0.51),
+        ("nld_noord_holland", "hollander", 0.37),
+        ("nld_gelderland", "dutch", 0.44),
+        ("bel_west_flanders", "flemish", 0.65),
+        ("bel_antwerp", "flemish", 0.52),
+        ("bel_hainaut", "walloon", 0.54),
+        ("bel_liege", "walloon", 0.51),
+        ("bel_flemish_brabant", "brusseler", 0.21),
+        ("lux_diekirch", "luxembourger", 0.52),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Irish of the Republic and of Northern Ireland are one people across a border, the Limburgers and Flemings live in two countries, the
+    // Low Saxons beside Germany, and the Pakistanis, Bangladeshis, Jamaicans, Poles, Moroccans and Turks of the cities are written into them.
+    for (state, culture) in [
+        ("gbr_strabane", "irish"),
+        ("irl_donegal", "irish"),
+        ("gbr_antrim", "irish"),
+        ("nld_limburg", "limburger"),
+        ("bel_limburg", "limburger"),
+        ("nld_overijssel", "low_saxon"),
+        ("nld_drenthe", "low_saxon"),
+        ("nld_gelderland", "low_saxon"),
+        ("bel_east_flanders", "flemish"),
+        ("lux_luxembourg", "walloon"),
+        ("bel_liege", "german"),
+        ("gbr_cardiff", "welsh"),
+        ("gbr_wrexham", "welsh"),
+        ("gbr_powys", "welsh"),
+        ("gbr_monmouthshire", "welsh"),
+        ("gbr_cumbria", "scottish"),
+        ("gbr_northumberland", "scottish"),
+        ("irl_dublin", "irish_traveller"),
+        ("irl_galway", "irish_traveller"),
+        ("gbr_worcestershire", "polish"),
+        ("irl_dublin", "polish"),
+        ("nld_noord_holland", "polish"),
+        ("lux_luxembourg", "portuguese"),
+        ("jey_jersey", "portuguese"),
+        ("ggy_sark", "portuguese"),
+        ("nld_noord_holland", "indo_dutch"),
+        ("nld_noord_holland", "moroccan_arab"),
+        ("bel_flemish_brabant", "moroccan_arab"),
+        ("nld_zuid_holland", "turkish"),
+        ("bel_antwerp", "turkish"),
+        ("nld_noord_holland", "riffian"),
+        ("bel_antwerp", "riffian"),
+        ("bel_hainaut", "italian"),
+        ("lux_luxembourg", "italian"),
+        ("gbr_newham", "sylheti"),
+        ("gbr_tower_hamlets", "sylheti"),
+        ("gbr_worcestershire", "pahari_pothwari"),
+        ("gbr_cheshire_east", "pahari_pothwari"),
+        ("gbr_hertfordshire", "pahari_pothwari"),
+        ("gbr_leicestershire", "gujarati"),
+        ("gbr_brent", "gujarati"),
+        ("gbr_lambeth", "jamaican"),
+        ("gbr_lewisham", "jamaican"),
+        ("gbr_hackney", "ashkenazi_jewish"),
+        ("gbr_south_lanarkshire", "han"),
+        ("gbr_worcestershire", "han"),
+        ("gbr_ealing", "sikh_punjabi"),
+        ("gbr_lambeth", "yoruba"),
+        ("irl_dublin", "yoruba"),
+        ("gbr_somerset", "west_country"),
+        ("gbr_wrexham", "english"),
+        ("gbr_dungannon", "ulster_scots"),
+        ("gbr_strabane", "ulster_scots"),
+        ("imn_isle_of_man", "irish"),
+        ("gbr_south_lanarkshire", "irish"),
+        ("gbr_bristol", "somali"),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+        }
+    }
+    // England is its regions and the Low Countries are theirs: the Yorkshiremen are not the Cornish, the Frisians not the Zeelanders.
+    assert!(mean("gbr_north_yorkshire", "yorkshire") > mean("gbr_cornwall", "yorkshire"));
+    assert!(mean("gbr_cornwall", "cornish") > mean("gbr_north_yorkshire", "cornish"));
+    assert!(mean("nld_friesland", "frisian") > mean("nld_zeeland", "frisian"));
+    assert!(mean("bel_hainaut", "walloon") > mean("bel_antwerp", "walloon"));
+}
+
+#[test]
+fn the_cities_of_british_isles_benelux_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("London (Lambeth)", "londoner", 0.34),
+        ("Birmingham (Worcestershire)", "west_midlander", 0.32),
+        ("Birmingham (Worcestershire)", "pahari_pothwari", 0.08),
+        ("Manchester (Cheshire East)", "lancastrian", 0.38),
+        ("Leeds", "yorkshire", 0.48),
+        ("Sheffield", "yorkshire", 0.36),
+        ("Liverpool", "scouse", 0.55),
+        ("Bristol (Bristol)", "west_country", 0.50),
+        ("Newcastle", "northumbrian", 0.56),
+        ("Nottingham", "east_midlander", 0.45),
+        ("Leicester", "gujarati", 0.15),
+        ("Leicester", "east_midlander", 0.30),
+        ("Coventry", "west_midlander", 0.41),
+        ("Reading", "english", 0.51),
+        ("Luton", "pahari_pothwari", 0.11),
+        ("Peterborough (Cambridgeshire)", "east_anglian", 0.44),
+        ("Kingston upon Hull", "yorkshire", 0.60),
+        ("Brighton", "english", 0.61),
+        ("Plymouth", "west_country", 0.62),
+        ("Norwich", "east_anglian", 0.61),
+        ("Penzance", "cornish", 0.47),
+        ("Carlisle", "cumbrian", 0.60),
+        ("Edinburgh", "scottish", 0.58),
+        ("Glasgow (South Lanarkshire)", "scottish", 0.57),
+        ("Aberdeen (Aberdeenshire)", "scottish", 0.59),
+        ("Dundee", "scottish", 0.63),
+        ("Kirkwall", "orcadian", 0.59),
+        ("Lerwick", "shetlander", 0.59),
+        ("Cardiff", "welsh", 0.41),
+        ("Swansea", "welsh", 0.44),
+        ("Belfast", "ulster_scots", 0.34),
+        ("Belfast", "irish", 0.30),
+        ("Londonderry/Derry", "irish", 0.46),
+        ("Dublin (Dublin)", "dubliner", 0.43),
+        ("Cork", "munster_irish", 0.58),
+        ("Galway", "connacht_irish", 0.55),
+        ("Limerick", "munster_irish", 0.57),
+        ("Dundalk", "irish", 0.60),
+        ("Amsterdam", "hollander", 0.33),
+        ("Amsterdam", "moroccan_arab", 0.05),
+        ("The Hague", "hollander", 0.34),
+        ("The Hague", "turkish", 0.05),
+        ("Utrecht", "hollander", 0.40),
+        ("Eindhoven", "brabander", 0.50),
+        ("Groningen (Groningen)", "low_saxon", 0.48),
+        ("Arnhem", "dutch", 0.44),
+        ("Zwolle", "low_saxon", 0.42),
+        ("Maastricht", "limburger", 0.52),
+        ("Leeuwarden", "frisian", 0.47),
+        ("Middelburg (Zeeland)", "zeelander", 0.56),
+        ("Brussels", "brusseler", 0.21),
+        ("Brussels", "moroccan_arab", 0.08),
+        ("Antwerpen", "flemish", 0.52),
+        ("Gent", "flemish", 0.59),
+        ("Brugge", "flemish", 0.65),
+        ("Liège", "walloon", 0.51),
+        ("Charleroi", "walloon", 0.54),
+        ("Namur", "walloon", 0.63),
+        ("Hasselt", "flemish", 0.59),
+        ("Luxembourg", "luxembourger", 0.32),
+        ("Luxembourg", "portuguese", 0.14),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn british_isles_benelux_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("London (Lambeth)"), "english");
+    assert_eq!(leader("Birmingham (Worcestershire)"), "english");
+    assert_eq!(leader("Edinburgh"), "english");
+    assert_eq!(leader("Dublin (Dublin)"), "english");
+    assert_eq!(leader("Amsterdam"), "dutch");
+    assert_eq!(leader("Antwerpen"), "dutch");
+    assert_eq!(leader("Liège"), "french");
+    assert_eq!(leader("Luxembourg"), "luxembourgish");
+    assert!(speaks("Cardiff", "welsh") > 0.05);
+    assert!(speaks("Birmingham (Worcestershire)", "pahari_pothwari") > 0.03);
+    assert!(speaks("Leicester", "gujarati") > 0.05);
+    assert!(speaks("Galway", "irish") > 0.05);
+    assert!(speaks("Leeuwarden", "frisian") > 0.3);
+    assert!(speaks("Maastricht", "limburgish") > 0.3);
+    assert!(speaks("Brussels", "dutch") > 0.1);
+    assert!(speaks("Brussels", "french") > 0.4);
+    assert!(speaks("Luxembourg", "french") > 0.15);
+    assert!(speaks("Amsterdam", "arabic") > 0.02);
+}
