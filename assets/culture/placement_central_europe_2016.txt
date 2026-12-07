@@ -1,0 +1,224 @@
+# 2016 PEOPLES OF GERMANY, AUSTRIA, SWITZERLAND, POLAND, CZECHIA, SLOVAKIA AND HUNGARY, in the format of placement_south_asia_2016.txt: a people is a
+# homeland, a zone that does not stop at a border, and a province takes its peoples from the homelands that cover it.
+#
+# Written here: the last countries of Europe. Germany, Austria and German-speaking Switzerland are written as the regional peoples they are
+# (the Bavarians and Franconians, the Swabians and Badeners, the Rhinelanders and Palatines, the Hessians and Westphalians, the Saxons and Thuringians,
+# the Brandenburgers and Berliners, the North Germans of the plain and the coast), with the Sorbs, Danes and Frisians of the borders; Austria with
+# its Viennese, Tyroleans, Vorarlbergers, Carinthians, Styrians and Burgenlanders and its Slovene and Croat minorities; Switzerland as its cantonal
+# peoples, Romands, Ticinesi and Romansh. Poland is its Masovians, Greater Poles, Lesser Poles, Górale, Mazurians, Pomeranians, Kashubians and
+# Silesians; Czechia its Bohemians, Moravians and Silesians; Slovakia its Slovaks with Hungarians, Roma and Rusyns; Hungary its Palóc,
+# Transdanubians, Alföld Hungarians and Budapesters. The borders cut across the German-speakers (Alsace, South Tyrol, Luxembourg and Liechtenstein
+# are written elsewhere), the Poles, the Silesians, the Hungarians of Slovakia and the Slovaks of Hungary. The immigrant communities, Turks,
+# Russian Germans, Poles and Syrians in Germany, Serbs and Bosniaks in Austria, Italians and Portuguese in Switzerland, are written into the cities.
+#
+#   zone!: culture lon lat radius share label
+
+# =============================== GERMANY ===============================
+default DEU: german 40 north_german 20 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_bayern: bavarian 56 franconian 22 swabian 6 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_baden_wurttemberg: swabian 52 badener 26 franconian 4 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_rheinland_pfalz: palatine 40 rhinelander 36 hessian 3 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_saarland: palatine 56 rhinelander 14 german 8 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_hessen: hessian 72 rhinelander 4 german 6 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_nordrhein_westfalen: rhinelander 44 westphalian 34 german 6 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_niedersachsen: north_german 74 westphalian 6 hessian 2 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_schleswig_holstein: north_german 80 danish 3 frisian 1.2 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_hamburg: north_german 66 german 8 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_mecklenburg_vorpommern: north_german 86 polish 1.8 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_brandenburg: brandenburger 80 sorbian 1 polish 1.8 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_berlin: berliner 52 german 12 brandenburger 4 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_sachsen: saxon 84 sorbian 2 german 2 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_sachsen_anhalt: saxon 78 north_german 6 brandenburger 3 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_thuringen: thuringian 86 franconian 3 saxon 2 turkish 3.5 kurd .8 polish 1.8 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+default deu_nordrhein_westfalen: rhinelander 44 westphalian 34 german 6 turkish 6.5 kurd .8 polish 3.5 russian_german 2 syrian 1 iraqi_arab .5 italian .9 greek .5 croat .5 serb .5 bosniak .4 albanian .3 romanian .6 bulgarian .3 viet .3 han .3 ukrainian .5 pashtun .2 kazakh .3 romani .2 ashkenazi_jewish .2 portuguese .2 spanish .3
+place deu_bayern/Munich: bavarian 62 german 12 franconian 3 swabian 3 turkish 3.5 serb 1.5 croat 1.5 italian 1.5 greek 1 romanian 1.2 syrian 1 polish 1.2 russian_german .8 han .6 albanian .6 bosniak 1 iraqi_arab .6
+place deu_bayern/Nürnberg: franconian 62 bavarian 10 german 8 turkish 4.5 russian_german 3 polish 1.5 greek 1.5 romanian 1.2 italian 1.2 syrian 1
+place deu_bayern/Würzburg: franconian 82 bavarian 3 turkish 2.5 russian_german 2 polish 1 syrian .8
+place deu_bayern/Regensburg: bavarian 72 franconian 6 german 6 turkish 2 polish 1.5 romanian 1.5 syrian .8 russian_german 1.2
+place deu_baden_wurttemberg/Stuttgart: swabian 62 badener 6 german 8 turkish 4.5 italian 2.5 greek 1.5 croat 1.5 serb 1.2 polish 1.5 romanian 1.2 russian_german 2 syrian .8 albanian .8
+place deu_baden_wurttemberg/Mannheim: badener 38 palatine 12 swabian 14 german 8 turkish 5 italian 3 russian_german 3 polish 2 greek 1.2 croat 1.5 romanian 1.5 syrian .8
+place deu_baden_wurttemberg/Freiburg: badener 68 swabian 6 german 6 turkish 2 italian 2 polish 1.5 syrian .6 romanian 1
+place deu_baden_wurttemberg/Ulm: swabian 66 badener 3 german 6 turkish 4.5 italian 2 russian_german 2.5 croat 1 polish 1.2
+place deu_rheinland_pfalz/Koblenz: rhinelander 40 palatine 38 hessian 3 german 4 turkish 2.5 polish 1.2 russian_german 2 italian 1 syrian .6
+place deu_saarland/Saarbrücken: palatine 54 rhinelander 12 german 8 italian 3 turkish 2.2 french 2 polish 1.2 syrian .8
+place deu_schleswig_holstein/Kiel: north_german 82 danish 2.5 turkish 2 polish 1.5 russian_german 1.5 syrian .8 frisian 1
+place deu_niedersachsen/Bremen: north_german 66 german 8 turkish 5 polish 2.5 russian_german 2.5 syrian 1.2 kurd 1.2 romanian .8
+place deu_niedersachsen/Hanover: north_german 70 german 8 turkish 3.5 polish 2 russian_german 3 syrian 1 italian 1 kurd .8
+place deu_niedersachsen/Braunschweig: north_german 76 german 6 turkish 2.5 polish 1.8 russian_german 2.2 syrian .8
+place deu_niedersachsen/Emden: north_german 78 german 5 frisian 2 turkish 2 polish 1.2 russian_german 2
+place deu_nordrhein_westfalen/Essen: westphalian 30 rhinelander 22 german 8 turkish 8 polish 4.5 syrian 1.8 italian 1.5 greek 1 croat .8 kurd 1.5 russian_german 2.2 iraqi_arab .8 romanian 1.2 bulgarian .8
+place deu_nordrhein_westfalen/Dortmund: westphalian 40 rhinelander 14 german 8 turkish 8 polish 4.5 syrian 1.5 italian 1.2 romanian 1.5 bulgarian 1.2 russian_german 2 kurd 1.2
+place deu_nordrhein_westfalen/Bielefeld: westphalian 66 rhinelander 3 german 8 turkish 4.5 russian_german 4 polish 2 syrian 1 kurd 1 italian 1
+place deu_nordrhein_westfalen/Cologne: rhinelander 62 german 8 turkish 7 polish 2 italian 2.5 greek 1.2 syrian 1.5 kurd 1.2 russian_german 1.5 serb 1 croat .8 iraqi_arab .8
+place deu_brandenburg/Potsdam: brandenburger 82 german 6 polish 2 russian_german 1 turkish .8
+place deu_brandenburg/Cottbus: brandenburger 76 sorbian 4 german 4 polish 2 syrian 1 viet .8
+place deu_mecklenburg_vorpommern/Rostock: north_german 84 polish 2 german 4 russian_german 1.5 syrian .8
+place deu_mecklenburg_vorpommern/Stralsund: north_german 86 polish 2.2 german 3
+place deu_hamburg/Hamburg: north_german 62 german 10 turkish 4.5 polish 2.5 pashtun 1 syrian 1.2 russian_german 1.5 kurd .8 iraqi_arab .8 portuguese 1.2 greek .8 italian .8 serb .6 han .6 ashkenazi_jewish .3 danish 1
+place deu_hessen/Frankfurt: hessian 52 german 14 turkish 5 polish 2.2 italian 2 croat 2 serb 1.5 syrian 1.5 greek 1.2 romanian 1.5 portuguese 1.2 han 1 russian_german 1.5 iraqi_arab .8 pashtun .8 kurd .8 spanish 1 albanian .8 ashkenazi_jewish .5 bosniak 1
+place deu_thuringen/Erfurt: thuringian 84 german 4 polish 1.2 syrian 1 viet .8 russian_german 1
+place deu_sachsen_anhalt/Magdeburg: saxon 82 german 3 north_german 3 polish 1 syrian 1 viet .8 russian_german 1.2
+place deu_berlin/Berlin: berliner 48 german 14 brandenburger 4 saxon 3 turkish 4.8 polish 2.8 syrian 1.5 russian_german 1.8 serb 1 iraqi_arab 1.2 kurd 1.2 han 1 viet 1.4 romanian 1 bulgarian .8 ukrainian 1 italian .8 greek .4 pashtun .6 ashkenazi_jewish .8 romani .3 bosniak .6 lebanese .8
+place deu_sachsen/Dresden: saxon 86 german 3 sorbian 1.2 polish .8 syrian 1 viet 1 russian_german .8
+zone!: franconian 10.5 49.6 0.8 0.65 Franconia
+zone!: swabian 10.3 48.2 0.6 0.45 Bavarian Swabia
+zone!: bavarian 12.0 48.3 1.0 0.65 Old Bavaria
+zone!: sorbian 14.4 51.2 0.4 0.45 Upper Lusatia
+zone!: sorbian 14.3 51.75 0.35 0.3 Lower Lusatia
+zone!: danish 9.4 54.7 0.25 0.12 The Danes of South Schleswig
+zone!: frisian 8.8 54.5 0.25 0.1 North Frisia
+zone!: frisian 7.5 53.2 0.3 0.05 East Frisia
+zone!: rhinelander 7.2 50.6 0.8 0.55 The Rhineland
+zone!: palatine 8.1 49.3 0.5 0.55 The Palatinate
+zone!: hessian 9.0 50.6 0.6 0.6 Hesse
+zone!: badener 8.0 48.3 0.6 0.5 Baden
+zone!: swabian 9.3 48.6 0.6 0.6 Württemberg
+# =============================== AUSTRIA ===============================
+default AUT: austrian 78 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+default aut_niederosterreich: austrian 86 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+default aut_oberosterreich: austrian 86 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+default aut_burgenland: burgenlander 66 croat 4 hungarian 2.5 austrian 14 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+default aut_vorarlberg: vorarlberger 72 austrian 8 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+default aut_tirol: tyrolean 78 austrian 8 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+default aut_salzburg: austrian 78 bavarian 4 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+default aut_karnten: carinthian 76 slovene 3.5 austrian 8 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+default aut_steiermark: styrian 78 austrian 8 slovene .8 serb 3.5 turkish 3 german 3 bosniak 2 croat 1 romanian 1 polish 1 hungarian 1 syrian .8 pashtun .6 albanian .5
+place aut_niederosterreich/Vienna: viennese 54 austrian 14 serb 5 turkish 4.5 german 3.2 bosniak 2 polish 2 croat 1 romanian 1.8 hungarian 1.2 syrian 1.2 pashtun .9 han .5 albanian .8 romani .5 ashkenazi_jewish .5 bulgarian .5 czech .8
+place aut_oberosterreich/Linz: austrian 78 serb 3.5 turkish 3.5 german 2.5 bosniak 2.2 croat 1.5 romanian 1.5 syrian 1 polish 1
+place aut_steiermark/Graz: styrian 66 austrian 10 serb 2.5 bosniak 2.5 turkish 2 german 3.5 croat 1.5 romanian 1.5 syrian 1 slovene 1
+place aut_tirol/Innsbruck: tyrolean 68 austrian 8 german 5 turkish 3 serb 2 bosniak 1.5 italian 1.2 croat 1 romanian 1 syrian .8
+place aut_salzburg/Salzburg: austrian 72 bavarian 3 german 7 turkish 3 serb 2.5 bosniak 2 croat 1.5 romanian 1.2 syrian .8
+place aut_karnten/Klagenfurt: carinthian 72 austrian 8 slovene 4 serb 2 turkish 1.5 german 2.5 bosniak 1.2 croat 1.5 romanian 1
+zone!: slovene 14.4 46.6 0.4 0.12 The Carinthian Slovenes
+zone!: croat 16.6 47.6 0.3 0.1 The Burgenland Croats
+zone!: hungarian 16.5 47.3 0.3 0.04 The Hungarians of Burgenland
+zone!: tyrolean 11.5 47.2 0.5 0.65 Tyrol
+zone!: vorarlberger 9.8 47.2 0.2 0.65 Vorarlberg
+# =============================== SWITZERLAND ===============================
+default CHE: swiss_german 60 romand 15 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_valais: valaisan 66 romand 12 swiss_german 6 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_ticino: italian_swiss 70 swiss_german 6 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_graubunden: east_swiss 56 romansh 14 italian_swiss 6 swiss_german 14 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_thurgau: east_swiss 74 swiss_german 8 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_sankt_gallen: east_swiss 74 swiss_german 8 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_zurich: zuricher 66 swiss_german 14 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_aargau: swiss_german 80 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_solothurn: basler 40 swiss_german 36 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_jura: romand 78 swiss_german 4 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_vaud: romand 72 french 4 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_neuchatel: romand 76 swiss_german 4 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_bern: bernese 68 swiss_german 10 romand 6 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_lucerne: central_swiss 74 swiss_german 8 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_uri: central_swiss 78 swiss_german 8 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_schwyz: central_swiss 78 swiss_german 8 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_glarus: central_swiss 76 swiss_german 10 east_swiss 4 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+default che_fribourg: romand 50 swiss_german 28 italian 5.5 german 4 portuguese 3 serb 1.5 albanian 2 turkish 1 spanish 1.5 bosniak 1 french 2 tamil .4
+place che_zurich/Zürich: zuricher 56 swiss_german 14 german 7 italian 4 portuguese 3 serb 2 albanian 2 turkish 1.2 spanish 1.5 tamil .6 bosniak 1 french 2 han .6
+place che_vaud/Geneva: romand 56 french 8 portuguese 6 italian 5 spanish 2.5 swiss_german 6 german 2.5 serb 1.2 albanian 1.5 han .8 bosniak .6
+place che_solothurn/Basel: basler 46 swiss_german 20 german 6 italian 5 turkish 3.5 serb 3 albanian 2.5 portuguese 2.5 spanish 1.5 bosniak 1.2
+place che_bern/Bern: bernese 62 swiss_german 10 romand 6 german 3 italian 4 portuguese 2.5 serb 2 albanian 1.5 turkish 1.5 spanish 1.5 tamil 1
+zone!: romansh 9.6 46.7 0.4 0.3 The Romansh valleys
+zone!: romansh 9.0 46.7 0.2 0.12 The Surselva
+zone!: italian_swiss 8.9 46.2 0.5 0.7 Ticino
+# =============================== CZECHIA ===============================
+default CZE: czech 62 moravian 24 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_stecky: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_liberecky: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_karlovarsky: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_plzensky: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_jihocesky: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_kralovehradecky: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_pardubicky: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_vysocina: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_stredocesky: czech 92 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_karlovarsky: czech 88 german 2.2 viet 1.8 slovak 1.2 ukrainian 1.2 russian 1.5 romani 1.5
+default cze_stecky: czech 88 german .8 viet 1 slovak 1.5 ukrainian 1 romani 3 polish .3
+default cze_olomoucky: moravian 84 czech 10 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_jihomoravsky: moravian 84 czech 10 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_zlinsky: moravian 84 czech 10 slovak 1.2 ukrainian 1.2 viet .8 german .4 russian .5 romani 1.5 polish .4
+default cze_moravskoslezsky: moravian 54 czech 22 silesian 6 slovak 3 polish 2.5 romani 1 ukrainian 1.2 viet .8
+place cze_stredocesky/Prague: czech 82 moravian 3 slovak 1.8 ukrainian 2.5 russian 1.2 viet 1.4 romani .5 german .6 polish .5 ashkenazi_jewish .1
+place cze_jihomoravsky/Brno: moravian 74 czech 12 slovak 2.5 ukrainian 1.5 russian 1 viet .8 romani 1
+place cze_moravskoslezsky/Ostrava: moravian 46 czech 24 silesian 6 slovak 4 polish 3 romani 1.5 ukrainian 1.5 viet .8
+zone!: polish 18.6 49.75 0.2 0.15 The Poles of Cieszyn Silesia
+# =============================== SLOVAKIA ===============================
+default SVK: slovak 80 hungarian 8 romani 9
+default svk_bratislavsky: slovak 84 hungarian 5 czech 2 german 1.5 croat .8 romani 1
+default svk_trnavsky: slovak 78 hungarian 14 romani 2
+default svk_trenciansky: slovak 94 czech 1.5 romani 1
+default svk_nitriansky: slovak 62 hungarian 24 romani 6 czech 1
+default svk_ilinsky: slovak 92 romani 1.5 czech 1
+default svk_banskobystricky: slovak 74 hungarian 9 romani 12
+default svk_presov: slovak 62 romani 14 rusyn_and_lemko 8 ukrainian 3 polish .6
+default svk_kosicky: slovak 62 hungarian 11 romani 14 rusyn_and_lemko 3 ukrainian 1.5
+place svk_bratislavsky/Bratislava: slovak 80 hungarian 4 czech 2.5 german 1.8 croat 1 romani 1 serb .5 ukrainian .8 viet .3 romanian .4
+place svk_kosicky/Košice: slovak 70 hungarian 4 romani 5 rusyn_and_lemko 2 ukrainian 1.5 czech 1
+zone!: hungarian 18.0 47.9 0.7 0.3 The Hungarians of the Danube
+zone!: hungarian 20.1 48.4 0.5 0.2 The Hungarians of Gemer
+zone!: rusyn_and_lemko 21.5 49.0 0.4 0.18 The Rusyns of Prešov
+# =============================== HUNGARY ===============================
+default HUN: hungarian 85 romani 8 german 1.3 slovak .5 romanian .4 croat .3 serb .2
+default hun_nograd: palocz 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_heves: palocz 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_borsod_abauj_zemplen: palocz 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_gyor_moson_sopron: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_vas: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_zala: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_somogy: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_baranya: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_komarom_esztergom: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_fejer: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_veszprem: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_tolna: transdanubian 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_bekes: alfoldi 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_hajdu_bihar: alfoldi 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_csongrad: alfoldi 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_bacs_kiskun: alfoldi 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_jasz_nagykun_szolnok: alfoldi 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_szabolcs_szatmar_bereg: alfoldi 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_hodmezovasarhely: alfoldi 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_debrecen: alfoldi 78 hungarian 6 romani 7 german 1 slovak .5 romanian .4
+default hun_borsod_abauj_zemplen: palocz 66 hungarian 6 romani 13 slovak 1
+default hun_szabolcs_szatmar_bereg: alfoldi 72 hungarian 6 romani 10 romanian .8 ukrainian .6
+default hun_baranya: transdanubian 68 hungarian 6 romani 8 german 4 croat 1.5 serb .6
+default hun_bekes: alfoldi 74 hungarian 6 romani 4 slovak 3 romanian 3
+default hun_komarom_esztergom: transdanubian 74 hungarian 6 romani 3 german 4 slovak 1.5
+default hun_nograd: palocz 72 hungarian 6 romani 10 slovak 2
+default hun_pest: budapester 60 hungarian 14 romani 4 german 2 slovak 1 romanian 1 ukrainian .6
+place hun_pest/Budapest: budapester 58 hungarian 22 romani 3 ashkenazi_jewish 2 german 2 han 1 slovak .8 romanian 1.2 ukrainian .6 szekler 1
+zone!: german 18.4 46.05 0.3 0.04 The Danube Swabians of Baranya
+zone!: slovak 20.7 46.7 0.3 0.04 The Slovaks of Békés
+zone!: romanian 21.1 46.7 0.2 0.03 The Romanians of Békés
+zone!: croat 18.1 45.9 0.25 0.02 The Croats of Baranya
+# =============================== POLAND ===============================
+default POL: polish 80 masovian 5 greater_pole 4 lesser_pole 4 silesian 2 kashubian .6 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_silesian: silesian 28 polish 62 german 2 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_lesser_poland: lesser_pole 72 goral 6 polish 12 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_subcarpathian: lesser_pole 60 polish 24 rusyn_and_lemko .8 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_lower_silesian: polish 90 lesser_pole 4 german .8 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_opole: polish 62 silesian 12 german 10 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_podlachian: polish 74 belarusian 10 lithuanian 1 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_warmian_masurian: mazurian 46 polish 38 german 1 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_lubusz: polish 92 greater_pole 3 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_west_pomeranian: polish 88 pomeranian 3 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_lublin: polish 92 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_pomeranian: pomeranian 48 kashubian 12 polish 32 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_masovian: masovian 80 polish 10 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_odz: masovian 30 greater_pole 6 polish 56 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_kuyavian_pomeranian: greater_pole 50 pomeranian 14 polish 28 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_greater_poland: greater_pole 84 polish 8 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+default pol_wietokrzyskie: lesser_pole 40 polish 52 ukrainian 1.5 belarusian .3 viet .1 ashkenazi_jewish .1 romani .1 german .2
+place pol_masovian/Warsaw: masovian 66 polish 22 ukrainian 3 belarusian .6 viet .6 ashkenazi_jewish .2 han .3 romani .1
+place pol_lesser_poland/Kraków: lesser_pole 66 polish 18 goral 6 ukrainian 1.5 ashkenazi_jewish .1
+place pol_silesian/Katowice: silesian 34 polish 56 german 2 ukrainian 1.2 romani .1
+place pol_pomeranian/Gdańsk: pomeranian 50 kashubian 8 polish 34 ukrainian 1.5 german .3
+place pol_greater_poland/Poznań: greater_pole 80 polish 10 ukrainian 3 german .3
+place pol_lower_silesian/Wrocław: polish 88 lesser_pole 4 ukrainian 3 german .6 viet .3
+place pol_odz/Łódź: masovian 28 greater_pole 6 polish 56 ukrainian 2 viet .3 ashkenazi_jewish .1
+zone!: kashubian 17.9 54.3 0.5 0.4 Kashubia
+zone!: silesian 18.7 50.3 0.3 0.3 Upper Silesia
+zone!: german 17.9 50.6 0.4 0.1 The Germans of Opole
+zone!: belarusian 23.2 52.9 0.4 0.15 The Belarusians of Podlasie
+zone!: lithuanian 23.3 54.1 0.2 0.06 The Lithuanians of Sejny
+zone!: rusyn_and_lemko 21.2 49.5 0.4 0.03 The Lemkos
+zone!: ukrainian 22.8 49.9 0.4 0.05 The Ukrainians of the south-east

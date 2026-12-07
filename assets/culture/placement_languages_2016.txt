@@ -210,6 +210,97 @@ rule maroon @ country FRA : maroon_creole_languages 70 french 30
 rule haitian @ country FRA : haitian_creole 70 french 30
 rule hmong_and_miao @ country FRA : hmong 70 french 30
 
+# ============================== CENTRAL EUROPE ==============================
+# The Germans speak German at school and at work and their regional dialects at home: the Bavarians, Austrians, Tyroleans, Carinthians and Styrians
+# the Bavarian group, the Swabians, Badeners and Vorarlbergers the Alemannic group, the Swiss their Swiss German, the northerners some Low German;
+# the Poles, Czechs, Slovaks and Hungarians speak theirs, the Silesians and Kashubians their own tongues beside Polish, and the Sorbs Sorbian beside
+# German. The immigrant communities speak the language they came with beside the country's.
+rule bavarian @ else : bavarian 55 german 45
+rule swabian @ else : alemannic 45 german 55
+rule badener @ else : alemannic 40 german 60
+rule vorarlberger @ else : alemannic 75 german 25
+rule tyrolean @ else : bavarian 70 german 30
+rule carinthian @ else : bavarian 55 german 45
+rule styrian @ else : bavarian 55 german 45
+rule viennese @ else : bavarian 40 german 60
+rule austrian @ else : bavarian 50 german 50
+rule burgenlander @ else : german 70 bavarian 30
+rule north_german @ else : german 85 low_saxon 15
+rule westphalian @ else : german 90 low_saxon 10
+rule russian_german @ else : german 35 russian 65
+rule swiss_german @ else : swiss_german 90 german 10
+rule zuricher @ else : swiss_german 90 german 10
+rule bernese @ else : swiss_german 90 german 10
+rule basler @ else : swiss_german 90 german 10
+rule central_swiss @ else : swiss_german 90 german 10
+rule east_swiss @ else : swiss_german 90 german 10
+rule valaisan @ else : french 55 swiss_german 45
+rule romansh @ else : romansh 55 swiss_german 45
+rule italian_swiss @ else : italian 85 swiss_german 15
+rule silesian @ country CZE : silesian 40 czech 60
+rule silesian @ else : silesian 45 polish 55
+rule kashubian @ else : kashubian 35 polish 65
+rule sorbian @ else : sorbian 60 german 40
+rule slovak @ country CZE : slovak 60 czech 40
+rule slovak @ country HUN : slovak 60 hungarian 40
+rule turkish @ country DEU,AUT,CHE : turkish 55 german 45
+rule kurd @ country DEU,AUT,CHE : kurdish 55 german 45
+rule syrian @ country DEU,AUT,CHE : arabic 70 german 30
+rule iraqi_arab @ country DEU,AUT,CHE : arabic 70 german 30
+rule pashtun @ country DEU,AUT,CHE : pashto 60 german 40
+rule italian @ country CHE : italian 55 swiss_german 20 german 25
+rule italian @ country DEU,AUT : italian 45 german 55
+rule greek @ country DEU,AUT,CHE : greek 50 german 50
+rule croat @ country DEU,AUT,CHE : croatian 55 german 45
+rule serb @ country DEU,AUT,CHE : serbian 55 german 45
+rule bosniak @ country DEU,AUT,CHE : bosnian 55 german 45
+rule albanian @ country DEU,AUT,CHE : albanian 55 german 45
+rule romanian @ country DEU,AUT : romanian 55 german 45
+rule bulgarian @ country DEU,AUT : bulgarian 55 german 45
+rule viet @ country DEU,AUT : vietnamese 50 german 50
+rule han @ country DEU,AUT,CHE : chinese 55 german 45
+rule ukrainian @ country DEU,AUT : ukrainian 55 german 45
+rule kazakh @ country DEU : russian 70 german 30
+rule portuguese @ country DEU,AUT,CHE : portuguese 60 german 40
+rule spanish @ country DEU,AUT,CHE : spanish 60 german 40
+rule french @ country CHE : french 90 swiss_german 10
+rule tamil @ country CHE : tamil 55 swiss_german 45
+rule romani @ country DEU,AUT : romani 45 german 55
+rule polish @ country DEU,AUT,CHE : polish 55 german 45
+rule polish @ country CZE : polish 55 czech 45
+rule polish @ country SVK : polish 55 slovak 45
+rule danish @ country DEU : danish 60 german 40
+rule frisian @ country DEU : frisian 35 german 65
+rule hungarian @ country AUT : hungarian 70 german 30
+rule hungarian @ country SVK : hungarian 85 slovak 15
+rule hungarian @ country POL : hungarian 70 polish 30
+rule slovene @ country AUT : slovene 60 german 40
+rule croat @ country HUN : croatian 60 hungarian 40
+rule romanian @ country HUN : romanian 55 hungarian 45
+rule german @ country POL : german 70 polish 30
+rule german @ country CZE : german 70 czech 30
+rule german @ country SVK : german 60 slovak 40
+rule german @ country HUN : german 60 hungarian 40
+rule ukrainian @ country POL : ukrainian 55 polish 45
+rule ukrainian @ country CZE : ukrainian 55 czech 45
+rule ukrainian @ country SVK : ukrainian 55 slovak 45
+rule viet @ country CZE : vietnamese 50 czech 50
+rule russian @ country POL : russian 60 polish 40
+rule russian @ country CZE : russian 60 czech 40
+rule belarusian @ country POL : belarusian 55 polish 45
+rule lithuanian @ country POL : lithuanian 60 polish 40
+rule rusyn_and_lemko @ country SVK : rusyn 55 slovak 45
+rule rusyn_and_lemko @ country POL : rusyn 55 polish 45
+rule romani @ country CZE : romani 50 czech 50
+rule romani @ country SVK : romani 50 slovak 50
+rule romani @ country HUN : romani 30 hungarian 70
+rule ashkenazi_jewish @ country DEU,AUT,CHE : german 60 hebrew 20 russian 20
+rule ashkenazi_jewish @ country POL : polish 80 hebrew 20
+rule ashkenazi_jewish @ country CZE : czech 80 hebrew 20
+rule ashkenazi_jewish @ country HUN : hungarian 80 hebrew 20
+rule czech @ else : czech 100
+rule moravian @ else : czech 100
+
 # ============================== THE BRITISH ISLES AND THE BENELUX ==============================
 # English is the language of Britain and, with Irish, of Ireland; Welsh is spoken by a fifth of the Welsh, most in the north and west, Scottish Gaelic
 # by a few thousand in the Hebrides, Irish by a few per cent of the Irish and most in the Gaeltacht; the Dutch, Flemings and Luxembourgers speak their

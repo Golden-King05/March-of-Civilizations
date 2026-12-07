@@ -2565,7 +2565,7 @@ fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
                 .collect::<Vec<_>>()
         })
         .collect();
-    for key in ["austrian"] {
+    for key in ["czechoslovak"] {
         if cultures.culture_by_key(key).is_some() {
             assert!(
                 !placed.contains(key),
@@ -2750,8 +2750,8 @@ fn a_provinces_languages_come_from_its_people_not_just_its_culture() {
 
     // The default is still the culture's own home languages: the Rục province is placeholder,
     // and an unwritten province is entirely unknown.
-    let paris = province_named(&hierarchy, "Berlin");
-    let mix = language_mix(&hierarchy, paris.id);
+    let station = province_named(&hierarchy, "Palmer Station");
+    let mix = language_mix(&hierarchy, station.id);
     assert_eq!(
         mix[0].0, "other",
         "an unwritten province speaks nothing known"
@@ -8305,4 +8305,378 @@ fn british_isles_benelux_speaks_what_it_should() {
     assert!(speaks("Brussels", "french") > 0.4);
     assert!(speaks("Luxembourg", "french") > 0.15);
     assert!(speaks("Amsterdam", "arabic") > 0.02);
+}
+
+// ---------------------------------------------------------------- Central Europe
+
+const CENTRAL_EUROPE: &[&str] = &["DEU", "AUT", "CHE", "POL", "CZE", "SVK", "HUN"];
+const CENTRAL_EUROPE_NEW_PEOPLES: &[&str] = &[
+    "bavarian",
+    "swabian",
+    "badener",
+    "franconian",
+    "palatine",
+    "rhinelander",
+    "hessian",
+    "westphalian",
+    "north_german",
+    "brandenburger",
+    "berliner",
+    "saxon",
+    "thuringian",
+    "russian_german",
+    "viennese",
+    "tyrolean",
+    "vorarlberger",
+    "carinthian",
+    "styrian",
+    "burgenlander",
+    "zuricher",
+    "bernese",
+    "basler",
+    "central_swiss",
+    "east_swiss",
+    "valaisan",
+    "palocz",
+    "transdanubian",
+    "alfoldi",
+    "budapester",
+    "masovian",
+    "greater_pole",
+    "lesser_pole",
+    "goral",
+    "mazurian",
+    "pomeranian",
+];
+const CENTRAL_EUROPE_PEOPLES: &[&str] = &[
+    "austrian",
+    "czech",
+    "italian_swiss",
+    "kashubian",
+    "moravian",
+    "romand",
+    "romansh",
+    "silesian",
+    "slovak",
+    "sorbian",
+    "swiss_german",
+];
+
+#[test]
+fn central_europe_has_every_people_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let provinces: Vec<_> = provinces_of_countries(&hierarchy, CENTRAL_EUROPE)
+        .into_iter()
+        .filter(|&id| !table.of(id, 2016).is_empty())
+        .collect();
+    // 245 provinces of Germany, Austria, Switzerland, Poland, Czechia, Slovakia and Hungary.
+    assert!(provinces.len() > 240, "{} provinces", provinces.len());
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    for &id in &provinces {
+        let shares = table.of(id, 2016);
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!(
+            (total - 1.0).abs() < 0.01,
+            "{}: {total}",
+            hierarchy.province(id).unwrap().name
+        );
+        for people in CENTRAL_EUROPE_NEW_PEOPLES
+            .iter()
+            .chain(CENTRAL_EUROPE_PEOPLES)
+        {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    for people in CENTRAL_EUROPE_NEW_PEOPLES
+        .iter()
+        .chain(CENTRAL_EUROPE_PEOPLES)
+    {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_peoples_of_central_europe_are_homelands_and_not_borders() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("deu_bayern", "bavarian", 0.31),
+        ("deu_bayern", "franconian", 0.21),
+        ("deu_baden_wurttemberg", "swabian", 0.26),
+        ("deu_baden_wurttemberg", "badener", 0.18),
+        ("deu_rheinland_pfalz", "palatine", 0.28),
+        ("deu_nordrhein_westfalen", "rhinelander", 0.26),
+        ("deu_nordrhein_westfalen", "westphalian", 0.24),
+        ("deu_hessen", "hessian", 0.38),
+        ("deu_niedersachsen", "north_german", 0.52),
+        ("deu_brandenburg", "brandenburger", 0.57),
+        ("deu_berlin", "berliner", 0.35),
+        ("deu_sachsen", "saxon", 0.53),
+        ("deu_thuringen", "thuringian", 0.62),
+        ("deu_brandenburg", "sorbian", 0.009),
+        ("deu_sachsen", "sorbian", 0.11),
+        ("deu_schleswig_holstein", "danish", 0.02),
+        ("deu_schleswig_holstein", "frisian", 0.01),
+        ("aut_niederosterreich", "austrian", 0.10),
+        ("aut_tirol", "tyrolean", 0.44),
+        ("aut_vorarlberg", "vorarlberger", 0.39),
+        ("aut_karnten", "carinthian", 0.52),
+        ("aut_karnten", "slovene", 0.02),
+        ("aut_steiermark", "styrian", 0.48),
+        ("aut_burgenland", "burgenlander", 0.40),
+        ("aut_burgenland", "croat", 0.06),
+        ("che_zurich", "zuricher", 0.40),
+        ("che_bern", "bernese", 0.36),
+        ("che_solothurn", "basler", 0.34),
+        ("che_lucerne", "central_swiss", 0.44),
+        ("che_sankt_gallen", "east_swiss", 0.45),
+        ("che_valais", "valaisan", 0.32),
+        ("che_ticino", "italian_swiss", 0.48),
+        ("che_graubunden", "romansh", 0.21),
+        ("che_vaud", "romand", 0.46),
+        ("che_jura", "romand", 0.48),
+        ("cze_stredocesky", "czech", 0.61),
+        ("cze_olomoucky", "moravian", 0.55),
+        ("cze_jihomoravsky", "moravian", 0.55),
+        ("cze_moravskoslezsky", "silesian", 0.04),
+        ("svk_presov", "rusyn_and_lemko", 0.10),
+        ("svk_nitriansky", "hungarian", 0.18),
+        ("svk_kosicky", "hungarian", 0.03),
+        ("hun_pest", "budapester", 0.43),
+        ("hun_borsod_abauj_zemplen", "palocz", 0.50),
+        ("hun_baranya", "transdanubian", 0.53),
+        ("hun_bekes", "alfoldi", 0.56),
+        ("hun_hajdu_bihar", "alfoldi", 0.56),
+        ("hun_gyor_moson_sopron", "transdanubian", 0.51),
+        ("pol_masovian", "masovian", 0.56),
+        ("pol_greater_poland", "greater_pole", 0.59),
+        ("pol_lesser_poland", "lesser_pole", 0.50),
+        ("pol_silesian", "silesian", 0.25),
+        ("pol_pomeranian", "pomeranian", 0.34),
+        ("pol_pomeranian", "kashubian", 0.10),
+        ("pol_warmian_masurian", "mazurian", 0.35),
+        ("pol_podlachian", "belarusian", 0.01),
+        ("pol_odz", "masovian", 0.21),
+        ("pol_opole", "silesian", 0.16),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            let found = mean(state, culture);
+            assert!(found > at_least, "{culture} in {state}: {found}");
+        }
+    }
+    // The Hungarians of Slovakia, the Slovenes of Carinthia, the Germans of Opole and the Hungarian counties, the Sorbs of Lusatia, the Poles of
+    // Cieszyn Silesia are peoples across a border, and the Turks, Serbs, Italians and Ukrainians of the cities are written into them.
+    for (state, culture) in [
+        ("svk_banskobystricky", "hungarian"),
+        ("svk_kosicky", "hungarian"),
+        ("cze_moravskoslezsky", "polish"),
+        ("pol_opole", "german"),
+        ("aut_karnten", "slovene"),
+        ("aut_burgenland", "hungarian"),
+        ("hun_baranya", "german"),
+        ("hun_bekes", "slovak"),
+        ("hun_bekes", "romanian"),
+        ("deu_brandenburg", "polish"),
+        ("deu_berlin", "turkish"),
+        ("deu_nordrhein_westfalen", "turkish"),
+        ("deu_hessen", "turkish"),
+        ("aut_niederosterreich", "serb"),
+        ("che_zurich", "italian"),
+        ("che_vaud", "portuguese"),
+        ("cze_karlovarsky", "german"),
+        ("cze_stecky", "romani"),
+        ("svk_presov", "ukrainian"),
+        ("pol_lublin", "ukrainian"),
+        ("pol_subcarpathian", "rusyn_and_lemko"),
+        ("pol_subcarpathian", "ukrainian"),
+        ("svk_presov", "polish"),
+        ("aut_niederosterreich", "polish"),
+        ("deu_sachsen", "polish"),
+        ("svk_kosicky", "romani"),
+        ("hun_borsod_abauj_zemplen", "romani"),
+        ("svk_kosicky", "rusyn_and_lemko"),
+        ("deu_hessen", "croat"),
+        ("deu_baden_wurttemberg", "italian"),
+        ("deu_nordrhein_westfalen", "syrian"),
+        ("deu_bayern", "turkish"),
+        ("deu_niedersachsen", "russian_german"),
+        ("aut_tirol", "italian"),
+        ("aut_vorarlberg", "turkish"),
+    ] {
+        if hierarchy.states().iter().any(|s| s.key == state) {
+            assert!(mean(state, culture) > 0.004, "{culture} in {state}");
+        }
+    }
+    // Germany is its regions and so is the rest of Central Europe: the Bavarians are not the Hanoverians, the Tyroleans not the Styrians.
+    assert!(mean("deu_bayern", "bavarian") > mean("deu_niedersachsen", "bavarian"));
+    assert!(mean("deu_niedersachsen", "north_german") > mean("deu_bayern", "north_german"));
+    assert!(mean("aut_tirol", "tyrolean") > mean("aut_steiermark", "tyrolean"));
+    assert!(mean("cze_olomoucky", "moravian") > mean("cze_plzensky", "moravian"));
+    assert!(mean("pol_pomeranian", "kashubian") > mean("pol_lublin", "kashubian"));
+    assert!(mean("svk_nitriansky", "hungarian") > mean("svk_trenciansky", "hungarian"));
+}
+
+#[test]
+fn the_cities_of_central_europe_hold_the_peoples_they_are_known_for() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("Munich", "bavarian", 0.44),
+        ("Munich", "turkish", 0.02),
+        ("Nürnberg", "franconian", 0.46),
+        ("Würzburg", "franconian", 0.62),
+        ("Stuttgart", "swabian", 0.46),
+        ("Stuttgart", "turkish", 0.03),
+        ("Mannheim", "badener", 0.29),
+        ("Freiburg", "badener", 0.54),
+        ("Ulm", "swabian", 0.53),
+        ("Koblenz", "palatine", 0.28),
+        ("Saarbrücken", "palatine", 0.45),
+        ("Frankfurt", "hessian", 0.38),
+        ("Frankfurt", "turkish", 0.03),
+        ("Cologne", "rhinelander", 0.47),
+        ("Essen", "westphalian", 0.24),
+        ("Essen", "turkish", 0.06),
+        ("Dortmund", "westphalian", 0.33),
+        ("Bielefeld", "westphalian", 0.50),
+        ("Hanover", "north_german", 0.54),
+        ("Bremen", "north_german", 0.53),
+        ("Kiel", "north_german", 0.62),
+        ("Hamburg", "north_german", 0.48),
+        ("Berlin", "berliner", 0.35),
+        ("Berlin", "turkish", 0.03),
+        ("Berlin", "syrian", 0.01),
+        ("Potsdam", "brandenburger", 0.61),
+        ("Cottbus", "sorbian", 0.03),
+        ("Rostock", "north_german", 0.63),
+        ("Dresden", "saxon", 0.63),
+        ("Magdeburg", "saxon", 0.61),
+        ("Erfurt", "thuringian", 0.62),
+        ("Vienna", "viennese", 0.39),
+        ("Vienna", "serb", 0.03),
+        ("Linz", "austrian", 0.57),
+        ("Salzburg", "austrian", 0.53),
+        ("Innsbruck", "tyrolean", 0.51),
+        ("Klagenfurt", "carinthian", 0.52),
+        ("Klagenfurt", "slovene", 0.02),
+        ("Graz", "styrian", 0.49),
+        ("Bregenz", "vorarlberger", 0.49),
+        ("Eisenstadt", "burgenlander", 0.40),
+        ("Zürich", "zuricher", 0.40),
+        ("Basel", "basler", 0.34),
+        ("Geneva", "romand", 0.43),
+        ("Geneva", "portuguese", 0.04),
+        ("Bern", "bernese", 0.44),
+        ("Chur", "romansh", 0.21),
+        ("Sion", "valaisan", 0.37),
+        ("Lugano", "italian_swiss", 0.48),
+        ("Luzern", "central_swiss", 0.45),
+        ("Saint Gallen", "east_swiss", 0.45),
+        ("Prague", "czech", 0.61),
+        ("Prague", "ukrainian", 0.01),
+        ("Brno", "moravian", 0.55),
+        ("Ostrava", "silesian", 0.04),
+        ("Ostrava", "polish", 0.02),
+        ("Bratislava", "slovak", 0.60),
+        ("Bratislava", "hungarian", 0.03),
+        ("Košice", "slovak", 0.58),
+        ("Košice", "romani", 0.04),
+        ("Prešov", "rusyn_and_lemko", 0.10),
+        ("Budapest", "budapester", 0.43),
+        ("Budapest", "ashkenazi_jewish", 0.01),
+        ("Debrecen", "alfoldi", 0.57),
+        ("Szeged", "alfoldi", 0.57),
+        ("Miskolc", "palocz", 0.50),
+        ("Győr", "transdanubian", 0.51),
+        ("Pécs", "transdanubian", 0.53),
+        ("Warsaw", "masovian", 0.50),
+        ("Warsaw", "ukrainian", 0.02),
+        ("Kraków", "lesser_pole", 0.50),
+        ("Kraków", "goral", 0.04),
+        ("Łódź", "masovian", 0.21),
+        ("Wrocław", "polish", 0.64),
+        ("Poznań", "greater_pole", 0.60),
+        ("Gdańsk", "pomeranian", 0.36),
+        ("Gdańsk", "kashubian", 0.06),
+        ("Szczecin", "polish", 0.66),
+        ("Katowice", "silesian", 0.25),
+        ("Lublin", "polish", 0.67),
+        ("Białystok", "belarusian", 0.09),
+        ("Olsztyn", "mazurian", 0.35),
+        ("Opole", "german", 0.07),
+        ("Bydgoszcz", "greater_pole", 0.36),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn central_europe_speaks_what_it_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Munich"), "german");
+    assert_eq!(leader("Stuttgart"), "german");
+    assert_eq!(leader("Berlin"), "german");
+    assert_eq!(leader("Vienna"), "german");
+    assert_eq!(leader("Zürich"), "swiss_german");
+    assert_eq!(leader("Bern"), "swiss_german");
+    assert_eq!(leader("Geneva"), "french");
+    assert_eq!(leader("Sion"), "french");
+    assert_eq!(leader("Lugano"), "italian");
+    assert_eq!(leader("Prague"), "czech");
+    assert_eq!(leader("Bratislava"), "slovak");
+    assert_eq!(leader("Prešov"), "slovak");
+    assert_eq!(leader("Budapest"), "hungarian");
+    assert_eq!(leader("Warsaw"), "polish");
+    assert_eq!(leader("Katowice"), "polish");
+    assert!(speaks("Munich", "bavarian") > 0.2);
+    assert!(speaks("Stuttgart", "alemannic") > 0.2);
+    assert!(speaks("Bregenz", "alemannic") > 0.4);
+    assert!(speaks("Innsbruck", "bavarian") > 0.4);
+    assert!(speaks("Graz", "bavarian") > 0.3);
+    assert!(speaks("Chur", "romansh") > 0.1);
+    assert!(speaks("Lugano", "italian") > 0.5);
+    assert!(speaks("Katowice", "silesian") > 0.1);
+    assert!(speaks("Gdańsk", "kashubian") > 0.02);
+    assert!(speaks("Prešov", "rusyn") > 0.05);
+    assert!(speaks("Cottbus", "sorbian") > 0.02);
+    assert!(speaks("Białystok", "belarusian") > 0.04);
+    assert!(speaks("Klagenfurt", "slovene") > 0.02);
+    assert!(speaks("Hamburg", "low_saxon") > 0.05);
+    assert!(speaks("Berlin", "turkish") > 0.02);
+    assert!(speaks("Berlin", "arabic") > 0.02);
+    assert!(speaks("Vienna", "serbian") > 0.02);
+    assert!(speaks("Bratislava", "hungarian") > 0.03);
+    assert!(speaks("Eisenstadt", "croatian") > 0.03);
+    assert!(speaks("Opole", "german") > 0.04);
+    assert!(speaks("Geneva", "portuguese") > 0.02);
 }

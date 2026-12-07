@@ -1059,3 +1059,52 @@ communities are written as shares of the cities and the 'white British' as the r
 the Isle of Man are one or two provinces each. Population figures in `population.csv` are stale in places.
 Germany, Austria, Switzerland, Liechtenstein, Poland, Czechia, Slovakia and Hungary are not part of this
 pass.
+
+=== CENTRAL EUROPE: GERMANY, AUSTRIA, SWITZERLAND, POLAND, CZECHIA, SLOVAKIA AND HUNGARY ===
+
+SCOPE. 245 provinces: Germany 93, Poland 63, Switzerland 28, Hungary 23, Czechia 15, Austria 15 and Slovakia 8.
+Liechtenstein, Monaco and the Vatican have no province on the map, so the Liechtensteiners, the Monégasques and
+the Czechoslovaks are described but left unplaced. Written as homelands that ignore borders, in the format of
+the earlier passes (`placement_central_europe_2016.txt`); the peoples are seeded across borders except the
+national and regional peoples, which stop at their frontier.
+
+GERMANY. The Germans are written as the regional peoples they are: Bavarians and Franconians, Swabians and
+Badeners, Palatines and Rhinelanders, Hessians and Westphalians, the Saxons and Thuringians, the Brandenburgers
+and Berliners, and the North Germans of the plain and the coast, with the Sorbs of Lusatia and the Danes and
+Frisians of Schleswig. The cities carry their immigrant communities: the Turks (about 4 per cent of Germany and
+more in the Ruhr, Berlin, Stuttgart and Frankfurt), the Poles, the Russian Germans, the Syrians, Iraqis and
+Afghans of the 2015 arrivals, Italians, Greeks, Croats and Serbs, Romanians and Bulgarians, Vietnamese in the
+east. AUSTRIA is its Viennese, Tyroleans, Vorarlbergers, Carinthians, Styrians and Burgenlanders with the
+Carinthian Slovenes and the Burgenland Croats and Hungarians, and the Serbs, Bosniaks and Turks of Vienna.
+SWITZERLAND is its cantonal peoples (Zürcher, Bernese, Basler, Central Swiss, East Swiss, Valaisans), the Romands
+of the west, the Ticinesi and the Romansh of Graubünden, with the Italians, Portuguese, Albanians and Serbs.
+POLAND is its Masovians, Greater Poles, Lesser Poles, Górale, Mazurians, Pomeranians, Kashubians and Silesians,
+with the Ukrainians who arrived after 2014, and the Germans of Opole, the Belarusians of Podlasie, the
+Lithuanians of Sejny and the Lemkos. CZECHIA is its Bohemians and Moravians with the Silesians and Poles of the
+Ostrava corner, Slovaks, Ukrainians and Vietnamese; SLOVAKIA its Slovaks with the Hungarians of the south, the
+Roma of the east and the Rusyns of Prešov; HUNGARY its Palóc, Transdanubians, Alföld Hungarians and Budapesters,
+with the Roma, Germans, Slovaks, Romanians and Croats of the border counties.
+
+NEW PEOPLES (36). Bavarian, Swabian, Badener, Franconian, Palatine, Rhinelander, Hessian, Westphalian, North
+German, Brandenburger, Berliner, Saxon, Thuringian and Russian German; Viennese, Tyrolean, Vorarlberger,
+Carinthian, Styrian and Burgenlander; Zürcher, Bernese, Basler, Central Swiss, East Swiss and Valaisan; Palóc,
+Transdanubian, Alföld Hungarian and Budapester; Masovian, Greater Pole, Lesser Pole, Górale, Mazurian and
+Pomeranian. 11 catalogue peoples were given real descriptions (Austrian, Swiss German, Romand, Italian Swiss,
+Romansh, Sorbian, Silesian, Kashubian, Moravian, Czech and Slovak) and two languages were added (Bavarian and
+Alemannic).
+
+LANGUAGES. German is the language of work and school and the regional tongues are written beside it: Bavarian
+for the Bavarians, Austrians, Tyroleans, Carinthians and Styrians, Alemannic for the Swabians, Badeners and
+Vorarlbergers, Swiss German for the Swiss, Low Saxon for the northerners; the Sorbs speak Sorbian beside German,
+the Silesians and Kashubians their own tongues beside Polish, the Romansh Romansh beside Swiss German, the
+Ticinesi Italian; the immigrant communities keep their own language beside the country's.
+
+WHAT IS APPROXIMATE. The regional peoples of Germany are regional identities and not nations: the Länder are the
+provinces on this map, and in several cases a province is a very large piece of country (Koblenz and Saarbrücken
+stand for whole states), so the lines between Rhinelanders and Palatines, Franconians and Bavarians are as sharp
+as the lines drawn. The Górale have no province of their own and are written into Kraków as a share. The
+Slovaks of Hungary and the Hungarians of Slovakia are written from the border provinces. Immigrant communities
+are written as shares of the cities and the 'ethnic' majority as the rest. Population figures in
+`population.csv` are stale in places. Of the written world only Antarctica, Mauritius, the Seychelles, Socotra,
+Kashmir, the French southern territories, Heard Island, Clipperton, the Spratly Islands and the Baikonur lease
+remain unwritten.

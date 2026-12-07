@@ -1964,3 +1964,6 @@ mirandese,Mirandese,romance,"The Leonese language of Miranda do Douro in Portuga
 # --- Languages: The British Isles and the Benelux ---
 low_saxon,Low Saxon,germanic,"The Low German language of northern Germany and the north-east of the Netherlands, spoken by several million people, as Gronings, Drents and Twents in the Netherlands."
 limburgish,Limburgish,germanic,"The West Germanic language of Limburg in the Netherlands, Belgium and Germany, with about 1.3 million speakers, recognised as a regional language in the Netherlands."
+# --- Languages: Central Europe ---
+bavarian,Bavarian,germanic,"The Austro-Bavarian language group of Bavaria and Austria, with about 12 million speakers, spoken in Munich, Vienna, Salzburg and Innsbruck."
+alemannic,Alemannic,germanic,"The Alemannic German dialects of Swabia, Baden, Alsace, Vorarlberg and Switzerland, with about 10 million speakers."
