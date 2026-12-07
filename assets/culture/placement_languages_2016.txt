@@ -16,6 +16,22 @@
 # the culture's own. Weights are relative. A culture with no rule here speaks its own languages.
 # Written to province_languages.csv, for the provinces where the culture is at least 1% of the people.
 
+# ============================== THE LAST PROVINCES ==============================
+# Mauritius speaks Creole beside French and English, the Indo-Mauritians keep Bhojpuri, the Muslims Urdu and the Sino-Mauritians Chinese; the Seychellois
+# speak Seselwa Creole beside English and French; the research community of Antarctica speaks English first and the languages of the larger national stations.
+rule mauritian_creole @ else : mauritian_creole 90 french 6 english 4
+rule mauritian_muslim @ else : mauritian_creole 55 bhojpuri 15 urdu 15 french 10 english 5
+rule indo_mauritian @ else : mauritian_creole 55 bhojpuri 30 french 5 english 5 tamil 5
+rule franco_mauritian @ else : french 45 mauritian_creole 45 english 10
+rule sino_mauritian @ else : mauritian_creole 70 chinese 20 french 5 english 5
+rule rodriguan @ else : mauritian_creole 90 french 10
+rule seychellois @ else : seychellois_creole 90 english 5 french 5
+rule antarctic_researcher @ else : english 62 russian 12 spanish 12 french 8 chinese 6
+rule kazakh @ country KAB : kazakh 60 russian 40
+rule gujarati @ country SYC : gujarati 50 english 50
+rule tamil @ country SYC : tamil 50 english 50
+rule han @ country SYC : chinese 40 english 60
+
 # ============================== CENTRAL AMERICA AND THE CARIBBEAN ==============================
 # These come before the United States and Canada so a people found in both (Puerto Ricans, Mennonites)
 # speak what is right in each. The Maya peoples are the Guatemalan highlands' own: most still speak their
@@ -260,7 +276,6 @@ rule bulgarian @ country DEU,AUT : bulgarian 55 german 45
 rule viet @ country DEU,AUT : vietnamese 50 german 50
 rule han @ country DEU,AUT,CHE : chinese 55 german 45
 rule ukrainian @ country DEU,AUT : ukrainian 55 german 45
-rule kazakh @ country DEU : russian 70 german 30
 rule portuguese @ country DEU,AUT,CHE : portuguese 60 german 40
 rule spanish @ country DEU,AUT,CHE : spanish 60 german 40
 rule french @ country CHE : french 90 swiss_german 10
@@ -273,7 +288,6 @@ rule danish @ country DEU : danish 60 german 40
 rule frisian @ country DEU : frisian 35 german 65
 rule hungarian @ country AUT : hungarian 70 german 30
 rule hungarian @ country SVK : hungarian 85 slovak 15
-rule hungarian @ country POL : hungarian 70 polish 30
 rule slovene @ country AUT : slovene 60 german 40
 rule croat @ country HUN : croatian 60 hungarian 40
 rule romanian @ country HUN : romanian 55 hungarian 45
@@ -285,7 +299,6 @@ rule ukrainian @ country POL : ukrainian 55 polish 45
 rule ukrainian @ country CZE : ukrainian 55 czech 45
 rule ukrainian @ country SVK : ukrainian 55 slovak 45
 rule viet @ country CZE : vietnamese 50 czech 50
-rule russian @ country POL : russian 60 polish 40
 rule russian @ country CZE : russian 60 czech 40
 rule belarusian @ country POL : belarusian 55 polish 45
 rule lithuanian @ country POL : lithuanian 60 polish 40
@@ -294,9 +307,6 @@ rule rusyn_and_lemko @ country POL : rusyn 55 polish 45
 rule romani @ country CZE : romani 50 czech 50
 rule romani @ country SVK : romani 50 slovak 50
 rule romani @ country HUN : romani 30 hungarian 70
-rule ashkenazi_jewish @ country DEU,AUT,CHE : german 60 hebrew 20 russian 20
-rule ashkenazi_jewish @ country POL : polish 80 hebrew 20
-rule ashkenazi_jewish @ country CZE : czech 80 hebrew 20
 rule ashkenazi_jewish @ country HUN : hungarian 80 hebrew 20
 rule czech @ else : czech 100
 rule moravian @ else : czech 100

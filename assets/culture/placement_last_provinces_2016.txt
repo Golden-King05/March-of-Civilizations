@@ -1,0 +1,74 @@
+# The last provinces of the 2016 map, written one by one (they are too few and too unlike each other for a seeder): Mauritius, the Seychelles,
+# Socotra, the Kashmir border, the Baikonur lease, the French southern lands, Heard Island, Clipperton, the Spratly Islands and Antarctica.
+# A line is a state key (every province of that state) and the mix it is given; a station of Antarctica is a province of its own, named for the
+# station, written as the people of the country that runs it and the international research community beside them; every other province of
+# Antarctica, where nobody lives, is the research community alone.
+
+state mus_port_louis_city: mauritian_creole 36 mauritian_muslim 22 indo_mauritian 24 sino_mauritian 8 franco_mauritian 3 english 1
+state mus_port_louis: mauritian_creole 36 mauritian_muslim 22 indo_mauritian 24 sino_mauritian 8 franco_mauritian 3 english 1
+state mus_curepipe: indo_mauritian 42 mauritian_creole 24 mauritian_muslim 8 franco_mauritian 9 sino_mauritian 8
+state mus_plaines_wilhems: indo_mauritian 46 mauritian_creole 26 mauritian_muslim 12 franco_mauritian 5 sino_mauritian 4
+state mus_beau_bassin_rose_hill: indo_mauritian 40 mauritian_creole 28 mauritian_muslim 14 franco_mauritian 3 sino_mauritian 5
+state mus_vacoas_phoenix: indo_mauritian 46 mauritian_creole 24 mauritian_muslim 10 franco_mauritian 6 sino_mauritian 4
+state mus_pamplemousses: indo_mauritian 64 mauritian_creole 15 mauritian_muslim 12 franco_mauritian 2 sino_mauritian 2
+state mus_riviere_du_rempart: indo_mauritian 68 mauritian_creole 16 mauritian_muslim 8 sino_mauritian 2 franco_mauritian 1
+state mus_flacq: indo_mauritian 74 mauritian_creole 16 mauritian_muslim 5 sino_mauritian 1 franco_mauritian 1
+state mus_grand_port: indo_mauritian 56 mauritian_creole 32 mauritian_muslim 6 sino_mauritian 1 franco_mauritian 1
+state mus_savanne: indo_mauritian 50 mauritian_creole 38 mauritian_muslim 4 sino_mauritian 1 franco_mauritian 1
+state mus_riviere_noire: mauritian_creole 50 indo_mauritian 26 franco_mauritian 8 mauritian_muslim 5 sino_mauritian 3
+state mus_moka: indo_mauritian 55 mauritian_creole 22 mauritian_muslim 8 franco_mauritian 4 sino_mauritian 3
+state mus_rodrigues: rodriguan 94 mauritian_creole 2 indo_mauritian 2 sino_mauritian 1
+state mus_agalega: mauritian_creole 85 indo_mauritian 10 sino_mauritian 2
+state syc_port_glaud: seychellois 86 english 3 french 3 gujarati 3 tamil 2 han 2
+state syc_grand_anse: seychellois 91 english 2 french 2 gujarati 2 han 1 tamil 1
+state syc_au_cap: seychellois 91 english 2 french 2 gujarati 2 han 1 tamil 1
+state syc_anse_aux_pins: seychellois 91 english 2 french 2 gujarati 2 han 1 tamil 1
+state syc_beau_vallon: seychellois 91 english 2 french 2 gujarati 2 han 1 tamil 1
+state syc_baie_sainte_anne: seychellois 91 english 2 french 2 gujarati 2 han 1 tamil 1
+state syc_la_digue_and_inner_islands: seychellois 92 english 2 french 3 gujarati 1 han 1 tamil 1
+state syc_outer_islands: seychellois 85 english 5 french 5 tamil 3 han 2
+state socotra: soqotri 88 yemeni 8 mahri 2 tihami 2
+state kas_kashmir: ladakhi 40 balti 20 punjabi 15 kashmiri 10 hindi 10 sikh_punjabi 5
+state kab_baykonur_lease_in_qyzylorda: russian 72 kazakh 20 ukrainian 4 tatar 2 belarusian 2
+state atf_archipel_des_kerguelen: french 55 reunionnais 25 antarctic_researcher 20
+state atf_archipel_des_crozet: french 55 reunionnais 25 antarctic_researcher 20
+state atf_iles_saint_paul_et_nouvelle_amsterdam: french 55 reunionnais 25 antarctic_researcher 20
+state hmd_heard_island_and_mcdonald_islands: antarctic_researcher 80 australian 20
+state clp_clipperton_island: french 80 antarctic_researcher 20
+state pga_spratly_islands: viet 38 han 22 tagalog 14 malay 12 hoklo 14
+
+place kas_kashmir/Kashmir 2: ladakhi 55 tibetan 30 balti 15
+
+station Signy Research Station: english 70 antarctic_researcher 30
+station Rothera Station: english 70 antarctic_researcher 30
+station Halley Station: english 70 antarctic_researcher 30
+station Orcadas Station: argentine 85 antarctic_researcher 15
+station Esperanza Base: argentine 92 antarctic_researcher 8
+station San Martín Base: argentine 85 antarctic_researcher 15
+station Belgrano II Base: argentine 85 antarctic_researcher 15
+station Sobral Base: argentine 85 antarctic_researcher 15
+station Marambio Base: argentine 85 antarctic_researcher 15
+station Base Presidente Montalva: mestizo_chile 75 chilote 15 antarctic_researcher 10
+station Gen. O'Higgins Base: mestizo_chile 85 antarctic_researcher 15
+station Capitan Arturo Prat Station: mestizo_chile 85 antarctic_researcher 15
+station Palmer Station: yankee 25 midwesterner 25 californian 15 dixie 15 antarctic_researcher 20
+station McMurdo Station: yankee 25 midwesterner 25 californian 15 dixie 15 new_zealander 8 antarctic_researcher 12
+station Amundsen–Scott South Pole Station: yankee 25 midwesterner 25 californian 15 dixie 15 antarctic_researcher 20
+station Casey Station: australian 80 antarctic_researcher 20
+station Mawson Station: australian 80 antarctic_researcher 20
+station Davis Station: australian 80 antarctic_researcher 20
+station Mirny Station: russian 85 antarctic_researcher 15
+station Novolazarevskaya Station: russian 85 antarctic_researcher 15
+station Vostok Station: russian 85 antarctic_researcher 15
+station Dumont d'Urville Station: french 85 antarctic_researcher 15
+station Concordia Research Station: french 45 italian 40 antarctic_researcher 15
+station Showa Station: japanese 85 antarctic_researcher 15
+station Zhongshan Station: han 85 antarctic_researcher 15
+station Maitri Station: hindi 80 antarctic_researcher 20
+station Neumayer Station III: german 80 antarctic_researcher 20
+station Troll Station: norwegian 80 antarctic_researcher 20
+station Wasa Station: swedish 80 antarctic_researcher 20
+station Svea Station: swedish 80 antarctic_researcher 20
+station Aboa Station: finnish 80 antarctic_researcher 20
+station Zucchelli Station: italian 85 antarctic_researcher 15
+station *: antarctic_researcher 100

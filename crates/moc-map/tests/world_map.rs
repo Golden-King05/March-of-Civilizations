@@ -2492,7 +2492,7 @@ fn a_provincial_border_in_canada_is_not_a_wall() {
 }
 
 #[test]
-fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
+fn every_people_in_the_catalogue_is_on_the_2016_map() {
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
     let cultures = moc_core::Cultures::load(&assets).expect("catalogue");
     assert!(
@@ -2551,28 +2551,28 @@ fn the_rest_of_the_worlds_peoples_are_defined_but_not_yet_placed() {
         "the Chứt, whose Rục are already written"
     );
 
-    // They exist to be placed: none is on a province yet except the ones written by hand.
+    // Every people the catalogue names is on the 2016 map somewhere: the one that is not is the
+    // placeholder that stands for an unwritten province.
     let hierarchy = hierarchy();
     let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
     let placed: std::collections::HashSet<String> = hierarchy
         .provinces()
         .iter()
         .flat_map(|province| {
-            [1836, 2016]
+            table
+                .of(province.id, 2016)
                 .into_iter()
-                .flat_map(|year| table.of(province.id, year))
                 .map(|share| share.culture)
                 .collect::<Vec<_>>()
         })
         .collect();
-    for key in ["czechoslovak"] {
-        if cultures.culture_by_key(key).is_some() {
-            assert!(
-                !placed.contains(key),
-                "`{key}` is placed but was meant to be unwritten"
-            );
-        }
-    }
+    let missing: Vec<&str> = cultures
+        .cultures()
+        .iter()
+        .map(|culture| culture.key.as_str())
+        .filter(|key| *key != moc_map::cultures::FALLBACK && !placed.contains(*key))
+        .collect();
+    assert!(missing.is_empty(), "peoples that are nowhere: {missing:?}");
 }
 
 #[test]
@@ -2748,15 +2748,6 @@ fn a_provinces_languages_come_from_its_people_not_just_its_culture() {
         "there are provinces where the Cherokee are most of the people"
     );
 
-    // The default is still the culture's own home languages: the Rục province is placeholder,
-    // and an unwritten province is entirely unknown.
-    let station = province_named(&hierarchy, "Palmer Station");
-    let mix = language_mix(&hierarchy, station.id);
-    assert_eq!(
-        mix[0].0, "other",
-        "an unwritten province speaks nothing known"
-    );
-    assert!((mix[0].1 - 1.0).abs() < 1e-4);
     let _ = catalogue;
 }
 
@@ -8679,4 +8670,174 @@ fn central_europe_speaks_what_it_should() {
     assert!(speaks("Eisenstadt", "croatian") > 0.03);
     assert!(speaks("Opole", "german") > 0.04);
     assert!(speaks("Geneva", "portuguese") > 0.02);
+}
+
+// ---------------------------------------------------------------- The last provinces
+
+const LAST_PEOPLES: &[&str] = &[
+    "mauritian_creole",
+    "mauritian_muslim",
+    "indo_mauritian",
+    "franco_mauritian",
+    "sino_mauritian",
+    "rodriguan",
+    "seychellois",
+    "antarctic_researcher",
+    "parsi",
+    "dom",
+    "besermyan",
+    "chu_ru",
+    "anu",
+    "caldoche_and_other_european",
+    "czechoslovak",
+    "cayuga",
+    "tuscarora",
+    "bonairean_statian_and_saban",
+    "monegasque",
+    "liechtensteiner",
+];
+
+#[test]
+fn every_land_province_on_earth_has_2016_peoples_and_every_last_people_is_on_the_map() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mut best = std::collections::HashMap::<&str, f32>::new();
+    let mut land = 0;
+    for province in hierarchy.provinces().iter().filter(|p| !p.is_water) {
+        land += 1;
+        let shares = table.of(province.id, 2016);
+        assert!(
+            shares
+                .iter()
+                .any(|share| share.culture != moc_map::cultures::FALLBACK),
+            "{} is unwritten",
+            province.name
+        );
+        let total: f32 = shares.iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.01, "{}: {total}", province.name);
+        for people in LAST_PEOPLES {
+            let share = shares
+                .iter()
+                .find(|share| share.culture == *people)
+                .map_or(0.0, |share| share.share);
+            let slot = best.entry(*people).or_insert(0.0);
+            *slot = slot.max(share);
+        }
+    }
+    assert!(land > 10_000, "{land} land provinces");
+    for people in LAST_PEOPLES {
+        assert!(
+            best[people] > 0.005,
+            "{people} is nowhere on the map: {}",
+            best[people]
+        );
+    }
+}
+
+#[test]
+fn the_last_small_countries_are_their_own_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let mean = |state: &str, culture: &str| mean_share(&hierarchy, &table, state, 2016, culture);
+    for (state, culture, at_least) in [
+        ("mus_flacq", "indo_mauritian", 0.60),
+        ("mus_riviere_du_rempart", "indo_mauritian", 0.60),
+        ("mus_riviere_noire", "mauritian_creole", 0.45),
+        ("mus_grand_port", "mauritian_creole", 0.28),
+        ("mus_port_louis_city", "mauritian_muslim", 0.18),
+        ("mus_curepipe", "franco_mauritian", 0.07),
+        ("mus_plaines_wilhems", "sino_mauritian", 0.03),
+        ("mus_rodrigues", "rodriguan", 0.90),
+        ("syc_port_glaud", "seychellois", 0.80),
+        ("syc_la_digue_and_inner_islands", "seychellois", 0.85),
+        ("socotra", "soqotri", 0.85),
+        ("kas_kashmir", "ladakhi", 0.40),
+        ("kab_baykonur_lease_in_qyzylorda", "russian", 0.65),
+        ("atf_archipel_des_kerguelen", "french", 0.50),
+        ("clp_clipperton_island", "french", 0.75),
+        ("pga_spratly_islands", "viet", 0.35),
+    ] {
+        let found = mean(state, culture);
+        assert!(found > at_least, "{culture} in {state}: {found}");
+    }
+    // The creoles of Mauritius are not the Indo-Mauritians of the north, and the Seychellois are not
+    // the Mauritians.
+    assert!(mean("mus_riviere_noire", "mauritian_creole") > mean("mus_flacq", "mauritian_creole"));
+    assert!(mean("mus_flacq", "indo_mauritian") > mean("mus_riviere_noire", "indo_mauritian"));
+    assert!(mean("mus_flacq", "seychellois") < 0.001);
+}
+
+#[test]
+fn antarctica_is_its_stations_and_the_research_community() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let share_in = |name: &str, culture: &str| {
+        table
+            .of(province_named(&hierarchy, name).id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    for (name, culture, at_least) in [
+        ("McMurdo Station", "yankee", 0.2),
+        ("McMurdo Station", "new_zealander", 0.05),
+        ("Amundsen–Scott South Pole Station", "midwesterner", 0.2),
+        ("Vostok Station", "russian", 0.8),
+        ("Mirny Station", "russian", 0.8),
+        ("Rothera Station", "english", 0.65),
+        ("Casey Station", "australian", 0.75),
+        ("Dumont d'Urville Station", "french", 0.8),
+        ("Concordia Research Station", "italian", 0.35),
+        ("Concordia Research Station", "french", 0.4),
+        ("Zhongshan Station", "han", 0.8),
+        ("Maitri Station", "hindi", 0.75),
+        ("Showa Station", "japanese", 0.8),
+        ("Esperanza Base", "argentine", 0.9),
+        ("Base Presidente Montalva", "chilote", 0.1),
+        ("Neumayer Station III", "german", 0.75),
+        ("Troll Station", "norwegian", 0.75),
+        ("Antarctica 1", "antarctic_researcher", 0.99),
+        ("Peter I Island", "antarctic_researcher", 0.99),
+        (
+            "Heard Island and McDonald Islands 1",
+            "antarctic_researcher",
+            0.75,
+        ),
+    ] {
+        let found = share_in(name, culture);
+        assert!(found > at_least, "{culture} in {name}: {found}");
+    }
+}
+
+#[test]
+fn the_last_provinces_speak_what_they_should() {
+    let hierarchy = hierarchy();
+    let leader = |name: &str| -> String {
+        language_mix(&hierarchy, province_named(&hierarchy, name).id)[0]
+            .0
+            .clone()
+    };
+    let speaks = |name: &str, language: &str| -> f32 {
+        language_share(
+            &language_mix(&hierarchy, province_named(&hierarchy, name).id),
+            language,
+        )
+    };
+    assert_eq!(leader("Port Louis"), "mauritian_creole");
+    assert_eq!(leader("Flacq 1"), "mauritian_creole");
+    assert_eq!(leader("Rodrigues 1"), "mauritian_creole");
+    assert_eq!(leader("Victoria (Port Glaud)"), "seychellois_creole");
+    assert_eq!(leader("Socotra"), "soqotri");
+    assert_eq!(leader("Baykonur lease in Qyzylorda 1"), "russian");
+    assert_eq!(leader("McMurdo Station"), "english");
+    assert_eq!(leader("Vostok Station"), "russian");
+    assert_eq!(leader("Mirny Station"), "russian");
+    assert_eq!(leader("Zhongshan Station"), "chinese");
+    assert!(speaks("Flacq 1", "bhojpuri") > 0.15);
+    assert!(speaks("Port Louis", "urdu") > 0.02);
+    assert!(speaks("Curepipe", "french") > 0.04);
+    assert!(speaks("Victoria (Port Glaud)", "english") > 0.03);
+    assert!(speaks("Baykonur lease in Qyzylorda 1", "kazakh") > 0.1);
+    assert!(speaks("Antarctica 1", "english") > 0.5);
+    assert!(speaks("Concordia Research Station", "italian") > 0.3);
 }

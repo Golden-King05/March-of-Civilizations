@@ -1108,3 +1108,43 @@ are written as shares of the cities and the 'ethnic' majority as the rest. Popul
 `population.csv` are stale in places. Of the written world only Antarctica, Mauritius, the Seychelles, Socotra,
 Kashmir, the French southern territories, Heard Island, Clipperton, the Spratly Islands and the Baikonur lease
 remain unwritten.
+
+=== THE LAST PROVINCES: MAURITIUS, THE SEYCHELLES, ANTARCTICA AND THE REST ===
+
+SCOPE. The 5,042 land provinces that no pass had written: Mauritius (27, with Rodrigues and Agalega), the
+Seychelles (13), Socotra, the two provinces of the Kashmir border, the Baikonur lease, the French southern lands
+(Kerguelen, Crozet, Saint-Paul and Amsterdam, 16), Heard Island, Clipperton, the Spratly Islands, and
+Antarctica (4,990, of which about thirty are named stations). They are too few and too unlike each other for a
+seeder, so each is written directly in `placement_last_provinces_2016.txt`; with them every land province of the
+2016 map has people, and nothing on the 2016 map is Unwritten any more.
+
+MAURITIUS AND THE SEYCHELLES. Mauritius is five peoples by district: the Indo-Mauritian Hindus (about 48 per
+cent, most of the north and east), the Creoles (27, most of Port Louis, the south and Rivière Noire), the
+Muslims (17, Port Louis and Plaines Wilhems), the Sino-Mauritians (3) and the Franco-Mauritians (2, Curepipe,
+Moka and Rivière Noire); Rodrigues is Rodriguan. The Seychelles is one people, the Seychellois, with small
+Indian, Chinese, British and French communities. Six peoples are new (Mauritian Creole, Mauritian Muslim,
+Sino-Mauritian, Rodriguan, Seychellois and the Antarctic researchers), the Franco-Mauritians and
+Indo-Mauritians were given real descriptions, and Seselwa Creole was added as a language.
+
+ANTARCTICA. Nobody lives in Antarctica, so no people is written there as native: a station is a province
+named for it and is the people of the country that runs it (the Americans of McMurdo and the Pole, the
+Russians of Vostok and Mirny, the Argentines of Esperanza, the Chileans of Villa Las Estrellas, the Italians
+and French of Concordia) beside the international research community, and every other province of the
+continent is the research community alone. The Chilean town beside Base Presidente Montalva has families.
+
+THE LEFTOVER PEOPLES. Twelve peoples were left in the catalogue without a province: Parsi, Dom, Besermyan,
+Chu Ru, Añu, Bonairean/Statian/Saban, the Européens of New Caledonia, Czechoslovak, Monégasque, Liechtensteiner,
+and the 2016 Cayuga and Tuscarora (placed in 1836 but not in 2016). Each was given a real description where it
+had a placeholder, and placed from `overlay_last` the way `placement_gaps_2016.txt` placed the others: a
+small homeland laid over the finished map (Parsis from Mumbai to Udvada, Dom across the Levant, Besermyan in
+Glazov, Añu on the Sinamaica lagoon) or, for the three that have a single province of their own (the
+Bonaireans, the Liechtensteiners, the Monégasques), a direct share of it. Monaco and Liechtenstein have no
+province: the Monégasques are written into Nice and the Liechtensteiners into the sliver of Vorarlberg
+that is Liechtenstein on the map. Every people in the catalogue now has a place on the 2016 map, except the
+placeholder that stands for an unwritten province.
+
+WHAT IS APPROXIMATE. The Hutu and Tutsi are one people on this map, the Banyarwanda and the Barundi, as the
+catalogue has them; the distinction between them is one of the catalogue, not of the provinces. The Antarctic
+stations are written one nation at a time and their population on the map is a season's, not a year's.
+Population figures in `population.csv` are stale in places, and Mauritius and the Seychelles have uneven
+province populations on this map.
