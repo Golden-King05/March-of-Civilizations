@@ -58,6 +58,10 @@ pub const DIET_FILE: &str = "diet.csv";
 /// How people move up the levels of schooling. Optional: a catalogue without it
 /// has no education.
 pub const EDUCATION_FILE: &str = "education.csv";
+/// What education each building's ordinary jobs ask for.
+pub const JOBS_FILE: &str = "jobs.csv";
+/// How fast people move between provinces. Optional: without it nobody moves.
+pub const MIGRATION_FILE: &str = "migration.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -352,8 +356,11 @@ impl Good {
 }
 
 /// How far through school a person is. Four levels in order; everyone is at one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize,
+)]
 pub enum Level {
+    #[default]
     Uneducated,
     HighSchool,
     College,
@@ -441,6 +448,40 @@ impl Education {
     }
 }
 
+/// How fast people move between provinces.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Migration {
+    /// The share of the stranded jobless who set out each week.
+    pub jobs: f32,
+    /// The share of those with no school for what they want who set out each week.
+    pub schools: f32,
+    /// The most of a province's people who may leave it in a week, for any reason.
+    pub max_departure: f32,
+}
+
+/// What schooling one kind of job asks of its workers.
+#[derive(Debug, Clone, PartialEq)]
+pub struct JobLevel {
+    pub building: Building,
+    /// The good the building is set to, or any.
+    pub good: Option<GoodId>,
+    /// A technology the country must have, or none.
+    pub tech: Option<String>,
+    pub level: Level,
+}
+
+impl Level {
+    /// The level a workplace's managers should be: one above its workers, and
+    /// university's own for university.
+    pub fn managed_by(self) -> Level {
+        match self {
+            Level::Uneducated => Level::HighSchool,
+            Level::HighSchool => Level::College,
+            Level::College | Level::University => Level::University,
+        }
+    }
+}
+
 /// One rung of the income ladder.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IncomeTier {
@@ -477,6 +518,13 @@ pub struct Income {
     /// How much a teacher who is not of the level above counts for, against one
     /// who is: 0.5 means two of them teach as well as one.
     pub unqualified_teaching: f32,
+    /// What a manager is paid, as a multiple of subsistence.
+    pub manager_pay: f32,
+    /// How much a manager from the workers' own level counts for, against one a
+    /// level above.
+    pub unqualified_managing: f32,
+    /// The share of its output a building still makes with no manager at all.
+    pub unmanaged_output: f32,
     /// Lowest first. The middle one is the tier at the median.
     pub tiers: Vec<IncomeTier>,
 }
@@ -615,6 +663,12 @@ pub struct Catalogue {
     education: Option<Education>,
     /// People one building of each kind employs.
     jobs: HashMap<Building, u32>,
+    /// Managers one building of each kind needs.
+    managers: HashMap<Building, u32>,
+    /// What schooling each kind of job asks of its workers, in file order.
+    job_levels: Vec<JobLevel>,
+    /// How fast people move between provinces, if the catalogue says.
+    migration: Option<Migration>,
 }
 
 impl Catalogue {
@@ -689,6 +743,35 @@ impl Catalogue {
         self.education.as_ref()
     }
 
+    /// How fast people move between provinces, if this catalogue lets them.
+    pub fn migration(&self) -> Option<&Migration> {
+        self.migration.as_ref()
+    }
+
+    /// Managers one of this building needs.
+    pub fn managers(&self, building: Building) -> u32 {
+        self.managers.get(&building).copied().unwrap_or(0)
+    }
+
+    /// The schooling a building's ordinary jobs ask of their workers, given what
+    /// it is set to and what the country knows. Uneducated where nothing says.
+    pub fn job_level(
+        &self,
+        building: Building,
+        product: GoodId,
+        has_technology: &dyn Fn(&str) -> bool,
+    ) -> Level {
+        self.job_levels
+            .iter()
+            .rev()
+            .find(|row| {
+                row.building == building
+                    && row.good.is_none_or(|good| good == product)
+                    && row.tech.as_deref().is_none_or(has_technology)
+            })
+            .map_or(Level::Uneducated, |row| row.level)
+    }
+
     /// People one of this building employs.
     pub fn jobs(&self, building: Building) -> u32 {
         self.jobs.get(&building).copied().unwrap_or(0)
@@ -744,6 +827,8 @@ impl Catalogue {
         catalogue.read_nutrition(&directory.join(NUTRITION_FILE))?;
         catalogue.read_diet(&directory.join(DIET_FILE))?;
         catalogue.read_education(&directory.join(EDUCATION_FILE))?;
+        catalogue.read_jobs(&directory.join(JOBS_FILE))?;
+        catalogue.read_migration(&directory.join(MIGRATION_FILE))?;
         catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
@@ -785,6 +870,15 @@ impl Catalogue {
             let requires = field(&record, 3);
             if !requires.is_empty() {
                 self.requires.insert(building, requires.to_owned());
+            }
+            let managers = field(&record, 5);
+            if !managers.is_empty() {
+                let managers = managers.parse().map_err(|_| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{managers}` is not a whole number of managers"),
+                })?;
+                self.managers.insert(building, managers);
             }
             let jobs = field(&record, 4);
             if !jobs.is_empty() {
@@ -1088,6 +1182,106 @@ impl Catalogue {
     }
 
     /// Reads what a body asks of what it eats.
+    /// Reads how fast people move between provinces.
+    fn read_migration(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let (mut jobs, mut schools, mut max_departure) = (None, None, None);
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let raw = field(&record, 1);
+            let value: f32 = raw
+                .parse()
+                .map_err(|_| bad(line, format!("`{raw}` is not a number")))?;
+            if !(0.0..=1.0).contains(&value) {
+                return Err(bad(line, format!("{key} is a share between 0 and 1")));
+            }
+            match key {
+                "job_migration" => jobs = Some(value),
+                "school_migration" => schools = Some(value),
+                "max_departure" => max_departure = Some(value),
+                other => return Err(bad(line, format!("`{other}` is not a setting"))),
+            }
+        }
+        let (Some(jobs), Some(schools), Some(max_departure)) = (jobs, schools, max_departure)
+        else {
+            return Err(bad(
+                0,
+                "`job_migration`, `school_migration` and `max_departure` are all needed".to_owned(),
+            ));
+        };
+        self.migration = Some(Migration {
+            jobs,
+            schools,
+            max_departure,
+        });
+        Ok(())
+    }
+
+    /// Reads what education each kind of job asks for.
+    fn read_jobs(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let building = Building::parse(key)
+                .ok_or_else(|| bad(line, format!("`{key}` is not a building")))?;
+            let good = match field(&record, 1) {
+                "" => None,
+                good_key => Some(
+                    self.id_of(good_key)
+                        .ok_or_else(|| bad(line, format!("`{good_key}` is not a good")))?,
+                ),
+            };
+            let tech = match field(&record, 2) {
+                "" => None,
+                tech => Some(tech.to_owned()),
+            };
+            let level_key = field(&record, 3);
+            let level = Level::ALL
+                .into_iter()
+                .find(|level| level.key() == level_key)
+                .ok_or_else(|| bad(line, format!("`{level_key}` is not a level of schooling")))?;
+            self.job_levels.push(JobLevel {
+                building,
+                good,
+                tech,
+                level,
+            });
+        }
+        Ok(())
+    }
+
     /// Reads the ladder of schooling.
     fn read_education(&mut self, path: &Path) -> Result<()> {
         if !path.exists() {
@@ -1184,6 +1378,9 @@ impl Catalogue {
         let mut max_quit = 0.5;
         let mut teacher_pay = 2.0;
         let mut unqualified_teaching = 0.5;
+        let mut manager_pay = 3.0;
+        let mut unqualified_managing = 0.5;
+        let mut unmanaged_output = 0.25;
         let mut reader = csv_reader(path)?;
         for (index, record) in reader.records().enumerate() {
             let line = index as u64 + 2;
@@ -1214,12 +1411,20 @@ impl Catalogue {
                 "unqualified_teaching" if value > 0.0 && value <= 1.0 => {
                     unqualified_teaching = value;
                 }
+                "manager_pay" if value > 0.0 => manager_pay = value,
+                "unqualified_managing" if value > 0.0 && value <= 1.0 => {
+                    unqualified_managing = value;
+                }
+                "unmanaged_output" if (0.0..1.0).contains(&value) => unmanaged_output = value,
                 "hiring_rate"
                 | "firing_rate"
                 | "mobility"
                 | "max_quit"
                 | "teacher_pay"
-                | "unqualified_teaching" => {
+                | "unqualified_teaching"
+                | "manager_pay"
+                | "unqualified_managing"
+                | "unmanaged_output" => {
                     return Err(bad(path, line, format!("{key} must be above 0")));
                 }
                 other => return Err(bad(path, line, format!("`{other}` is not a setting"))),
@@ -1296,6 +1501,9 @@ impl Catalogue {
             max_quit,
             teacher_pay,
             unqualified_teaching,
+            manager_pay,
+            unqualified_managing,
+            unmanaged_output,
             tiers,
         });
         Ok(())
@@ -1468,6 +1676,9 @@ impl Catalogue {
             income: None,
             education: None,
             jobs: HashMap::new(),
+            managers: HashMap::new(),
+            job_levels: Vec::new(),
+            migration: None,
         })
     }
 }

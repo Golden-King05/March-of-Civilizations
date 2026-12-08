@@ -1,0 +1,49 @@
+# What education the ordinary jobs in a building ask for, and so who manages it.
+#
+# Every kind of job has a base level of schooling it asks of its workers, from
+# uneducated up to university. Anyone at that level or above can do it, and it is
+# the *managers* who sit one rung above: a job for the uneducated is managed by
+# high school graduates, a high school job by college graduates, a college job by
+# university graduates. A university job has nothing above it, so its managers are
+# university graduates too.
+#
+# A workplace with no manager of the right level makes less, and the building
+# hires a manager as soon as it has a worker. A manager from the workers' own level
+# will do, at a discount, until someone of the right level turns up.
+#
+# The level can depend on the good a building is set to, and on what the country
+# knows: a mine dug with picks asks little, a mine run by automated machine tools
+# asks a good deal more. Rows are read in file order and the last row that
+# matches wins, so put the plain row first and the exceptions after it.
+#
+# Columns
+#   building  which building (see `buildings.csv`).
+#   good      the good it is set to, or blank for any.
+#   tech      a technology from `technologies.csv` the country must have, or blank.
+#   level     uneducated | high_school | college | university.
+#
+# A building with no row asks for the uneducated. Schools are not here: their
+# jobs are teachers, and are set in `education.csv`.
+
+building,good,tech,level
+field,,,uneducated
+field,,green_revolution,high_school
+pasture,,,uneducated
+hunting_post,,,uneducated
+fishery,,,uneducated
+fishery,,container_shipping,high_school
+quarry,,,uneducated
+quarry,,automated_machine_tools,high_school
+surface_mine,,,uneducated
+surface_mine,,automated_machine_tools,high_school
+mineshaft,,,uneducated
+mineshaft,,alternating_current,high_school
+mineshaft,,automated_machine_tools,college
+bore_well,,,uneducated
+bore_well,,rotary_drilling,high_school
+oil_well,,,high_school
+oil_well,,offshore_drilling,college
+oil_press,,,uneducated
+oil_press,,petrochemicals,high_school
+public_works,,,uneducated
+public_works,,motorway_networks,high_school

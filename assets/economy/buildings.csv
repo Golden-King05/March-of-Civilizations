@@ -23,6 +23,9 @@
 #   jobs      people one building employs. Pay comes out of what the building
 #             earns, so the same building pays more where it earns more and where
 #             it has fewer people to share it with.
+#   managers  managers one building needs. Every workplace needs them: a building
+#             with none loses output, and they must be a level above its workers
+#             (see `jobs.csv`). A school has teachers instead.
 #   requires  key from `technologies.csv`, or blank for a building anyone can
 #             put up. A country without the technology cannot build one and is
 #             not shown one: it appears in the tech tree, where it can be
@@ -30,43 +33,43 @@
 #             1836, and offering the option would be the sort of anachronism
 #             the whole tree exists to prevent.
 
-building,cost,upkeep,requires,jobs
+building,cost,upkeep,requires,jobs,managers
 
 # Agriculture. Cheap: it is mostly labour and land, and the land is already
 # accounted for by the pool.
-field,100,4,,5000
-pasture,80,3,,3000
+field,100,4,,5000,100
+pasture,80,3,,3000,60
 
 # The cheapest building in the game, because it improves nothing. A field is
 # broken and sown and a pasture is fenced and stocked; a hunting post is a hut,
 # a track and people who know the ground. What it lives on was already there —
 # which is also why it is the one building capable of destroying its own supply.
-hunting_post,50,2,,800
+hunting_post,50,2,,800,16
 
 # Boats and harbour works cost more than a ploughed field.
-fishery,180,8,,3000
+fishery,180,8,,3000,60
 
 # The first building here that makes something rather than gathering it, and
 # priced accordingly: a stone wheel, a screw and a shed. What is expensive about
 # an oil press is not the press, it is having enough olives arriving to keep it
 # turning — and that is a supply problem the map cannot charge for.
-oil_press,240,12,,2000
+oil_press,240,12,,2000,40
 
 # The building that builds the others, and the only one whose absence stops
 # everything. Priced high enough that the first one is a real commitment out of
 # a capital's slow trickle of labour, and low enough that the second and third
 # come quickly once the first is standing.
-public_works,300,15,,4000
+public_works,300,15,,4000,80
 
 # Stone is dug from the surface with hand tools and carts. Cheap to open,
 # expensive to move, and the moving is a later problem.
-quarry,220,10,,3000
+quarry,220,10,,3000,60
 
 # Mines. The step from surface working to a sunk shaft is the largest jump in
 # this table, and it is the real one: an open cast is men with picks, and a
 # shaft is winding gear, pumps, ventilation and timber.
-surface_mine,280,14,,3000
-mineshaft,750,35,,4000
+surface_mine,280,14,,3000,60
+mineshaft,750,35,,4000,80
 
 # Wells. Two of them, because "drilling a hole" covers two industries that have
 # almost nothing else in common.
@@ -78,14 +81,14 @@ mineshaft,750,35,,4000
 # campaign. It is more than an open cast and less than a sunk shaft, and it
 # stays shallow: the deeper and more valuable things a well can reach are
 # gated one by one in `extraction.csv` rather than handed over with the hut.
-bore_well,480,22,,600
+bore_well,480,22,,600,12
 
 # An oil derrick is the modern one, and the most capital-intensive thing a
 # country can build here. Drake's well is 1859, so for the first twenty-three
 # years of the Grand Campaign this row is something to research towards rather
 # than something to buy — and everything downstream of it, refining and
 # cracking and petrochemicals, hangs off the same technology.
-oil_well,1100,50,petroleum_drilling,800
+oil_well,1100,50,petroleum_drilling,800,16
 
 # Teaching. A school is built once and set to a level, like a field to a crop:
 # high school, college or university. It draws on nothing the map has, only on

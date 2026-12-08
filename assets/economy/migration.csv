@@ -1,0 +1,37 @@
+# Why people move within a country, and how fast.
+#
+# Two reasons, both economic, and both inside one country: out-of-country
+# migration, and the social reasons for any of it, are not here yet.
+#
+# Jobs. A person with no job, who is not in school, and for whom the province has
+# no job at their level of schooling, may move to a province that has jobs for
+# their schooling and not enough people to fill them. Someone qualifies for a job
+# that asks their level or any below it, and takes a job at their own level before
+# one below it.
+#
+# Schools. A person looking for the next level of schooling in a province with no
+# school for it may move to a province that has a school with places free. This is
+# why not every province needs a university: someone from North Dakota may go to
+# New York for one, and may come back, if there are jobs at home for a graduate,
+# for the same reason as above.
+#
+# The rule is gradualism. A place with few opportunities loses people steadily, not
+# all at once: West Virginia has been losing population for decades and is nowhere
+# near empty. So the rates are small, and a province can lose only a small share
+# of its people in any week however bad things are there.
+#
+# Columns
+#   key    what is being set.
+#   value  its value.
+#
+# job_migration     the share of those with no job at their level of schooling, in
+#                   a province with none for them, who set out each week.
+# school_migration  the share of those looking for a level of schooling, in a
+#                   province with no school for it, who set out each week.
+# max_departure     the most of a province's people who may leave it in a week, for
+#                   any reason. At 0.0005 that is about two and a half per cent a year.
+
+key,value
+job_migration,0.002
+school_migration,0.002
+max_departure,0.0005

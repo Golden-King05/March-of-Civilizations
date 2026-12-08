@@ -14,6 +14,7 @@ pub mod date;
 pub mod economy;
 pub mod industry;
 pub mod market;
+pub mod migration;
 pub mod money;
 pub mod save;
 pub mod scenario;
@@ -31,7 +32,9 @@ pub use economy::{
     Resource, Schooling,
 };
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools};
-pub use market::{Class, Earnings, Idled, Market, Nutrition, Operation, Quote, Staffing, Tier};
+pub use market::{
+    Class, Earnings, Idled, Market, Nutrition, Operation, ProvinceLabour, Quote, Staffing, Tier,
+};
 pub use money::Money;
 pub use save::{SaveCompat, SaveError, SaveManager, SaveMetadata, SaveSlot, data_root};
 pub use scenario::{ScenarioDef, ScenarioId};

@@ -284,6 +284,10 @@ pub struct Market {
     /// How each school fared last week.
     #[serde(default)]
     schools: Vec<SchoolReport>,
+    /// Where the jobs, the jobless and the school places were at the end of last
+    /// week, province by province. What people move on.
+    #[serde(default)]
+    labour: Vec<ProvinceLabour>,
     /// How many people moved up into each level last week.
     #[serde(default)]
     learning: [f64; 4],
@@ -370,6 +374,26 @@ fn teacher_source(level: crate::economy::Level) -> crate::economy::Level {
     }
 }
 
+/// What one province offers and lacks, by schooling, at the end of a week.
+///
+/// This is what people read when they decide whether to stay: who is without work
+/// here, which jobs are standing open, and where there is room in a school.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+pub struct ProvinceLabour {
+    pub province: u32,
+    /// Everyone who lives there.
+    pub people: f64,
+    /// People with no job who are not in school, by their schooling.
+    pub free: [f64; 4],
+    /// Jobs standing open in workplaces that are hiring, by the schooling they
+    /// ask. Managers' and teachers' jobs count at the level they ask for.
+    pub openings: [f64; 4],
+    /// School places standing empty, by the level taught (the first is unused).
+    pub vacant_seats: [f64; 4],
+    /// Whether the province has a school for each level.
+    pub has_school: [bool; 4],
+}
+
 /// One province's people, by level of schooling.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 struct Cohort {
@@ -416,6 +440,15 @@ pub struct Staffing {
     /// teaches, as the job asks. The rest are drawn from below.
     #[serde(default)]
     pub qualified: f64,
+    /// For an ordinary workplace: its workers, by schooling.
+    #[serde(default)]
+    pub by_level: [f64; 4],
+    /// Its managers, by schooling.
+    #[serde(default)]
+    pub managers: [f64; 4],
+    /// The schooling its ordinary jobs asked of workers when it was last staffed.
+    #[serde(default)]
+    pub needs: crate::economy::Level,
 }
 
 fn national() -> u32 {
@@ -430,6 +463,92 @@ fn capacity(operation: &Operation, catalogue: &Catalogue) -> f64 {
         return f64::from(schooling.teachers) * f64::from(operation.count);
     }
     f64::from(catalogue.jobs(operation.building)) * f64::from(operation.count)
+}
+
+/// Managers a workplace has when every building in it is fully managed.
+fn managers_required(operation: &Operation, catalogue: &Catalogue) -> f64 {
+    f64::from(catalogue.managers(operation.building)) * f64::from(operation.count)
+}
+
+/// How much of its output a workplace keeps, given who manages it.
+///
+/// Managers a level above the workers count in full; managers of the workers' own
+/// level count for a discount (`unqualified_managing`). `required` is how many a
+/// workplace needs for the people it has now. Output rises from
+/// `unmanaged_output` with none at all to the whole of it when management is
+/// complete.
+fn managed_factor(
+    needs: crate::economy::Level,
+    managers: &[f64; 4],
+    required: f64,
+    income: &Income,
+) -> f64 {
+    if required <= 0.0 {
+        return 1.0;
+    }
+    let right = needs.managed_by().index();
+    let qualified: f64 = managers[right..].iter().sum();
+    let unqualified: f64 = managers[..right].iter().sum();
+    let share =
+        ((qualified + unqualified * f64::from(income.unqualified_managing)) / required).min(1.0);
+    let floor = f64::from(income.unmanaged_output);
+    floor + (1.0 - floor) * share
+}
+
+/// A request for people of a range of schooling.
+struct Ask {
+    /// The lowest level that will do, and the highest.
+    lo: usize,
+    hi: usize,
+    /// How many are wanted.
+    want: f64,
+}
+
+/// Draws people from the pools of those free at each level of schooling.
+///
+/// Requests asking for a higher minimum are served first, since fewer people
+/// qualify for them. Requests with the same range share what there is in
+/// proportion to what they asked, and take from the lowest level in that range
+/// first, so that the educated are not spent on jobs the less educated can do.
+/// Returns, for each request, how many it got at each level.
+fn allocate(free: &mut [f64; 4], asks: &[Ask]) -> Vec<[f64; 4]> {
+    let mut grants = vec![[0.0_f64; 4]; asks.len()];
+    let mut ranges: Vec<(usize, usize)> = asks.iter().map(|ask| (ask.lo, ask.hi)).collect();
+    ranges.sort_by(|a, b| b.cmp(a));
+    ranges.dedup();
+    for (lo, hi) in ranges {
+        let members: Vec<usize> = (0..asks.len())
+            .filter(|&i| asks[i].lo == lo && asks[i].hi == hi && asks[i].want > 0.0)
+            .collect();
+        let total: f64 = members.iter().map(|&i| asks[i].want).sum();
+        if total <= 0.0 {
+            continue;
+        }
+        let pool: f64 = (lo..=hi).map(|level| free[level]).sum();
+        let scale = if total > pool { pool / total } else { 1.0 };
+        let mut remaining = total * scale;
+        let mut take = [0.0_f64; 4];
+        for level in lo..=hi {
+            let part = remaining.min(free[level]);
+            take[level] = part;
+            free[level] -= part;
+            remaining -= part;
+            if remaining <= 1e-12 {
+                break;
+            }
+        }
+        let given: f64 = take.iter().sum();
+        if given <= 0.0 {
+            continue;
+        }
+        for &i in &members {
+            let fraction = asks[i].want * scale / given;
+            for level in lo..=hi {
+                grants[i][level] += take[level] * fraction;
+            }
+        }
+    }
+    grants
 }
 
 /// How a school is set up, if this is one and it is set to a level of teaching.
@@ -686,7 +805,7 @@ impl Market {
         // Hiring and firing happen at the prices everyone could see on Monday,
         // for the same reason everything else does: the loop between profit,
         // staffing, output and price has to be cut somewhere.
-        self.adjust_staffing(&operations, &population, catalogue);
+        self.adjust_staffing(&operations, &population, catalogue, has_technology);
         let mut running: Vec<Operation> = Vec::with_capacity(operations.len());
         for operation in &operations {
             match self.staffed(operation, catalogue) {
@@ -839,6 +958,11 @@ impl Market {
         self.learning
     }
 
+    /// What each province offered and lacked at the end of last week.
+    pub fn labour(&self) -> &[ProvinceLabour] {
+        &self.labour
+    }
+
     /// How each school fared last week.
     pub fn schools(&self) -> &[SchoolReport] {
         &self.schools
@@ -979,6 +1103,23 @@ impl Market {
             self.education_total = headcount.map(|count| count / people);
         }
         self.education = updated;
+        // Tell the migrants where there is room: a school with nobody teaching in
+        // it takes no students, so it has no places to offer.
+        for entry in &mut self.labour {
+            entry.vacant_seats = [0.0; 4];
+            entry.has_school = [false; 4];
+            for school in self
+                .schools
+                .iter()
+                .filter(|school| school.province == entry.province)
+            {
+                entry.has_school[school.level.index()] = true;
+                if school.teachers > 0.0 {
+                    entry.vacant_seats[school.level.index()] =
+                        (school.seats - school.students).max(0.0);
+                }
+            }
+        }
     }
 
     /// The staffing record for a workplace, if it has one.
@@ -1027,7 +1168,20 @@ impl Market {
             if workers <= 0.0 {
                 continue;
             }
-            let share = (workers / capacity) as f32;
+            let staff = self.staff_record(&operation);
+            let managers = staff.map_or([0.0; 4], |staff| staff.managers);
+            let needs = staff.map_or(crate::economy::Level::Uneducated, |staff| staff.needs);
+            let managed = if school_level(&operation, catalogue).is_some() {
+                1.0
+            } else {
+                managed_factor(
+                    needs,
+                    &managers,
+                    managers_required(&operation, catalogue) * (workers / capacity),
+                    income,
+                )
+            };
+            let share = (workers / capacity * managed) as f32;
             let added = self.added_by(&operation, share);
             let pay = if school_level(&operation, catalogue).is_some() {
                 income.subsistence * income.teacher_pay
@@ -1041,6 +1195,15 @@ impl Market {
                 headcount: workers,
                 income: pay,
             });
+            // Its managers are paid more.
+            let bosses: f64 = managers.iter().sum();
+            if bosses > 0.0 {
+                *employed.entry(operation.province).or_insert(0.0) += bosses;
+                earnings.push(Earnings {
+                    headcount: bosses,
+                    income: income.subsistence * income.manager_pay,
+                });
+            }
         }
         let idle: f64 = population
             .iter()
@@ -1085,18 +1248,26 @@ impl Market {
         (sold - bought) * share - operation.overhead
     }
 
-    /// What one worker at this workplace is paid, with `workers` of them.
+    /// What one worker at this workplace is paid, with `workers` of them and
+    /// `managed` of its output kept by management (see [`managed_factor`]).
     ///
     /// A share of what the workers add, divided among them, and never below
     /// subsistence. Zero if nobody works there.
-    fn pay_at(&self, operation: &Operation, workers: f64, capacity: f64, income: &Income) -> f64 {
+    fn pay_at(
+        &self,
+        operation: &Operation,
+        workers: f64,
+        capacity: f64,
+        managed: f64,
+        income: &Income,
+    ) -> f64 {
         if workers <= 0.0 || capacity <= 0.0 {
             return 0.0;
         }
         if operation.building == Building::School {
             return f64::from(income.subsistence) * f64::from(income.teacher_pay);
         }
-        let added = self.added_by(operation, (workers / capacity) as f32);
+        let added = self.added_by(operation, (workers / capacity * managed) as f32);
         if added <= 0.0 {
             return f64::from(income.subsistence);
         }
@@ -1108,40 +1279,41 @@ impl Market {
     ///
     /// Jobs belong to buildings and buildings belong to provinces, so a workplace
     /// is staffed from the people who live in its own province, and moves people
-    /// only between workplaces in that province. Nobody commutes and nobody
-    /// migrates yet.
+    /// only between workplaces in that province.
     ///
     /// A workplace is productive when what it adds in a week at full staffing
     /// covers what it costs to staff: its workers' pay (never below subsistence)
-    /// out of the money it makes after the bill for its inputs and its upkeep.
-    /// Pay is a share of what the workers add, so it cannot run away from what
-    /// they produce; and a workplace that cannot cover even subsistence for all
-    /// its jobs is not productive at all.
+    /// and its managers' out of the money it makes after the bill for its inputs
+    /// and its upkeep. Pay is a share of what the workers add, so it cannot run
+    /// away from what they produce; and a workplace that cannot cover even
+    /// subsistence for all its jobs is not productive at all.
     ///
     /// In order, each week, in each province:
     ///
     /// 1. An unproductive workplace lets a fixed fraction of its jobs go, until
-    ///    it is productive again or has no one left, and then waits, with its
-    ///    buildings standing, until its product would pay for staff again.
-    /// 2. Workers move towards better pay. A productive workplace with openings
-    ///    draws from every workplace in the province that pays less, and the share
-    ///    of those workers who leave is proportional to how much better the pay
-    ///    is: a job paying 1% more draws a trickle, a job paying double draws a
-    ///    rush, up to a ceiling. Someone whose work has collapsed to subsistence
-    ///    is therefore among the first out of the door.
-    /// 3. What openings are left are filled from the province's people with no
-    ///    job, a fixed fraction of the jobs a week. So a workplace that pays a
-    ///    little less but still pays does not go short of people: it is staffed
-    ///    from the general population, and only loses its people to a better job
-    ///    when the gap is wide and the better job has room. Where several
-    ///    workplaces want more people than there are, each gets the same share of
-    ///    what it asked for.
+    ///    it is productive again or has no one left, and then waits until its
+    ///    product would pay for staff again.
+    /// 2. Workers move towards better pay, between workplaces that ask the same
+    ///    schooling of their workers, a trickle for a small gap and a rush for a
+    ///    large one.
+    /// 3. Schools hire teachers from the level above (see `education.rs`).
+    /// 4. Every workplace with workers hires **managers**, a level above what its
+    ///    workers need. A manager of the workers' own level will do until someone
+    ///    of the right level is free, at a discount, and is replaced by them.
+    /// 5. What jobs remain are filled from the province's people who have no work
+    ///    and are not in school, and who have at least the schooling the job
+    ///    asks: the least educated of those who qualify first, so that the
+    ///    educated are left for the jobs that need them. Jobs that ask for more
+    ///    schooling are filled first, since fewer people qualify for them.
+    ///    Where more are wanted than there are, each gets the same share.
     fn adjust_staffing(
         &mut self,
         operations: &[Operation],
         population: &Population,
         catalogue: &Catalogue,
+        has_technology: &dyn Fn(&str) -> bool,
     ) {
+        use crate::economy::Level;
         let Some(income) = catalogue.income() else {
             return;
         };
@@ -1150,14 +1322,34 @@ impl Market {
             building: Building,
             product: GoodId,
             capacity: f64,
-            workers: f64,
             productive: bool,
-            /// Pay for a worker if the place were full.
+            /// Pay for a worker if the place were full and fully managed.
             pay_full: f64,
             /// The level a school teaches, for a school.
-            school: Option<crate::economy::Level>,
+            school: Option<Level>,
+            /// The schooling its ordinary workers need.
+            needs: Level,
+            /// Managers a full workplace has.
+            managers: f64,
+            /// People working there: teachers, for a school.
+            workers: f64,
             /// For a school, teachers who are of the level above.
             qualified: f64,
+            /// Workers by schooling, and managers by schooling.
+            by_level: [f64; 4],
+            mgr: [f64; 4],
+        }
+        impl Place {
+            fn staff(&self) -> f64 {
+                self.workers + self.mgr.iter().sum::<f64>()
+            }
+            fn scale(&mut self, keep: f64) {
+                self.workers *= keep;
+                self.qualified *= keep;
+                for part in self.by_level.iter_mut().chain(self.mgr.iter_mut()) {
+                    *part *= keep;
+                }
+            }
         }
         let mut places: Vec<Place> = Vec::with_capacity(operations.len());
         let mut kept: Vec<usize> = Vec::with_capacity(operations.len());
@@ -1166,10 +1358,35 @@ impl Market {
             if operation.count == 0 || capacity <= 0.0 {
                 continue;
             }
-            let workers = self.workers_of(operation).min(capacity);
+            let school = school_level(operation, catalogue);
+            let needs = if school.is_some() {
+                Level::Uneducated
+            } else {
+                catalogue.job_level(operation.building, operation.product, has_technology)
+            };
+            let managers = if school.is_some() {
+                0.0
+            } else {
+                managers_required(operation, catalogue)
+            };
+            let record = self.staff_record(operation);
+            let workers = record.map_or(0.0, |staff| staff.workers).min(capacity);
+            let mut by_level = record.map_or([0.0; 4], |staff| staff.by_level);
+            if school.is_none() && workers > 0.0 {
+                // A record from before workers had schooling: call them all the
+                // level the job asks.
+                let known: f64 = by_level.iter().sum();
+                if known <= 0.0 {
+                    by_level[needs.index()] = workers;
+                } else if (known - workers).abs() > 1e-6 {
+                    let fix = workers / known;
+                    by_level = by_level.map(|part| part * fix);
+                }
+            }
             let at_full = self.added_by(operation, 1.0);
-            let pay = (f64::from(income.wage_share) * f64::from(at_full))
+            let wages = (f64::from(income.wage_share) * f64::from(at_full))
                 .max(f64::from(income.subsistence) * capacity);
+            let bosses = managers * f64::from(income.subsistence) * f64::from(income.manager_pay);
             // Nothing has a price until it is traded, so demanding a profit before
             // the first week would deadlock the economy: no price, so no profit,
             // so nobody is hired, so no price. A workplace whose product has never
@@ -1182,21 +1399,21 @@ impl Market {
             // A school is public: it sells nothing, so what it earns says nothing
             // about whether it should run, and it is never let go for want of a
             // profit.
-            let school = school_level(operation, catalogue);
-            let productive = school.is_some() || untried || f64::from(at_full) > pay;
-            let qualified = self
-                .staff_record(operation)
-                .map_or(0.0, |staff| staff.qualified.min(workers));
+            let productive = school.is_some() || untried || f64::from(at_full) > wages + bosses;
             places.push(Place {
                 province: operation.province,
                 building: operation.building,
                 product: operation.product,
                 capacity,
-                workers,
                 productive,
-                pay_full: self.pay_at(operation, capacity, capacity, income),
+                pay_full: self.pay_at(operation, capacity, capacity, 1.0, income),
                 school,
-                qualified,
+                needs,
+                managers,
+                workers,
+                qualified: record.map_or(0.0, |staff| staff.qualified.min(workers)),
+                by_level,
+                mgr: record.map_or([0.0; 4], |staff| staff.managers),
             });
             kept.push(index);
         }
@@ -1204,10 +1421,15 @@ impl Market {
         // 1. The unproductive let people go.
         for place in &mut places {
             if !place.productive {
-                place.workers =
-                    (place.workers - place.capacity * f64::from(income.firing_rate)).max(0.0);
-                if place.workers < 0.5 {
-                    place.workers = 0.0;
+                let before = place.workers;
+                let after = (before - place.capacity * f64::from(income.firing_rate)).max(0.0);
+                let after = if after < 0.5 { 0.0 } else { after };
+                if before > 0.0 {
+                    let keep = after / before;
+                    place.scale(keep);
+                } else {
+                    // Nobody left to manage.
+                    place.mgr = [0.0; 4];
                 }
             }
         }
@@ -1218,16 +1440,16 @@ impl Market {
         for (at, place) in places.iter().enumerate() {
             by_province.entry(place.province).or_default().push(at);
         }
+        let mut labour: Vec<ProvinceLabour> = Vec::new();
         for (province, members) in by_province {
             let people = population.in_province(province) as f64;
             // If the province shrank below what is employed in it, everyone is let
             // go in proportion.
-            let employed: f64 = members.iter().map(|&at| places[at].workers).sum();
+            let employed: f64 = members.iter().map(|&at| places[at].staff()).sum();
             if employed > people && employed > 0.0 {
                 let keep = people / employed;
                 for &at in &members {
-                    places[at].workers *= keep;
-                    places[at].qualified *= keep;
+                    places[at].scale(keep);
                 }
             }
 
@@ -1235,10 +1457,18 @@ impl Market {
             let pay_now: Vec<f64> = members
                 .iter()
                 .map(|&at| {
+                    let place = &places[at];
+                    let managed = managed_factor(
+                        place.needs,
+                        &place.mgr,
+                        place.managers * (place.workers / place.capacity),
+                        income,
+                    );
                     self.pay_at(
                         &operations[kept[at]],
-                        places[at].workers,
-                        places[at].capacity,
+                        place.workers,
+                        place.capacity,
+                        managed,
                         income,
                     )
                 })
@@ -1254,7 +1484,8 @@ impl Market {
                 })
                 .collect();
 
-            // 2. Movers go to the best-paid openings first.
+            // 2. Movers go to the best-paid openings first, between workplaces that
+            // ask the same schooling.
             let mut order: Vec<usize> = (0..members.len())
                 .filter(|&i| places[members[i]].productive && places[members[i]].school.is_none())
                 .collect();
@@ -1274,6 +1505,7 @@ impl Market {
                     let from_at = members[from];
                     if from == to
                         || places[from_at].school.is_some()
+                        || places[from_at].needs != places[to_at].needs
                         || places[from_at].workers <= 0.0
                         || pay_now[from] <= 0.0
                     {
@@ -1293,15 +1525,22 @@ impl Market {
                 let share = (open / total).min(1.0);
                 for (from, count) in leaving {
                     let moved = count * share;
-                    places[members[from]].workers -= moved;
+                    let from_at = members[from];
+                    let fraction = moved / places[from_at].workers;
+                    let carried = places[from_at].by_level.map(|part| part * fraction);
+                    for level in 0..4 {
+                        places[from_at].by_level[level] -= carried[level];
+                        places[to_at].by_level[level] += carried[level];
+                    }
+                    places[from_at].workers -= moved;
                     places[to_at].workers += moved;
                     intake[to] -= moved;
                 }
             }
 
-            // Teachers come first. A school hires people of the level above the one
-            // it teaches, and graduates of a level the province has not had before
-            // are drawn into teaching ahead of other work.
+            // 3. Teachers come first. A school hires people of the level above the
+            // one it teaches, and graduates of a level the province has not had
+            // before are drawn into teaching ahead of other work.
             let cohort = self.cohort_in(province, catalogue);
             let heads = cohort.share.map(|share| share * people);
             let studying: f64 = cohort.students.iter().sum();
@@ -1315,10 +1554,7 @@ impl Market {
             for &at in &teaching {
                 let level = places[at].school.expect("filtered to schools");
                 taken[teacher_source(level).index()] += places[at].qualified;
-                if let Some(below) = level
-                    .below()
-                    .filter(|_| level != crate::economy::Level::HighSchool)
-                {
+                if let Some(below) = level.below().filter(|_| level != Level::HighSchool) {
                     taken[below.index()] += places[at].workers - places[at].qualified;
                 }
             }
@@ -1353,10 +1589,7 @@ impl Market {
                 if swapped > 0.0 {
                     places[at].qualified += swapped;
                     taken[source.index()] += swapped;
-                    if let Some(below) = level
-                        .below()
-                        .filter(|_| level != crate::economy::Level::HighSchool)
-                    {
+                    if let Some(below) = level.below().filter(|_| level != Level::HighSchool) {
                         taken[below.index()] -= swapped;
                     }
                 }
@@ -1364,32 +1597,55 @@ impl Market {
                 // do, at a discount.
                 if room > 0.0 {
                     let from_below = match level.below() {
-                        Some(below) if level != crate::economy::Level::HighSchool => {
+                        Some(below) if level != Level::HighSchool => {
                             let studying_for_this = cohort.students[level.index()];
                             (heads[below.index()] - studying_for_this - taken[below.index()])
                                 .max(0.0)
                         }
                         _ => {
                             // High school: anyone with nothing else to do.
-                            let employed: f64 = members.iter().map(|&m| places[m].workers).sum();
+                            let employed: f64 = members.iter().map(|&m| places[m].staff()).sum();
                             (people - employed - studying).max(0.0)
                         }
                     };
                     let hired = room.min(from_below);
                     places[at].workers += hired;
-                    if let Some(below) = level
-                        .below()
-                        .filter(|_| level != crate::economy::Level::HighSchool)
-                    {
+                    if let Some(below) = level.below().filter(|_| level != Level::HighSchool) {
                         taken[below.index()] += hired;
                     }
                 }
             }
 
-            // 3. The openings that remain are filled from people with no job, who
-            // are not in school.
-            let employed: f64 = members.iter().map(|&at| places[at].workers).sum();
-            let free = (people - employed - studying).max(0.0);
+            // Who is free to be hired, by schooling: not working, and not in school.
+            let mut employed = [0.0_f64; 4];
+            for &at in &members {
+                let place = &places[at];
+                if let Some(level) = place.school {
+                    employed[teacher_source(level).index()] += place.qualified;
+                    let rest = (place.workers - place.qualified).max(0.0);
+                    let below = match level.below() {
+                        Some(below) if level != Level::HighSchool => below,
+                        _ => Level::Uneducated,
+                    };
+                    employed[below.index()] += rest;
+                } else {
+                    for level in 0..4 {
+                        employed[level] += place.by_level[level] + place.mgr[level];
+                    }
+                }
+            }
+            let studying_from = [
+                cohort.students[1],
+                cohort.students[2],
+                cohort.students[3],
+                0.0,
+            ];
+            let mut free = [0.0_f64; 4];
+            for level in 0..4 {
+                free[level] = (heads[level] - studying_from[level] - employed[level]).max(0.0);
+            }
+
+            // What each ordinary workplace would like to hire this week.
             let wanted: Vec<f64> = members
                 .iter()
                 .zip(&intake)
@@ -1403,16 +1659,196 @@ impl Market {
                     }
                 })
                 .collect();
-            let asked: f64 = wanted.iter().sum();
-            let granted = if asked > free && asked > 0.0 {
-                free / asked
+
+            // 4. Managers. As soon as there is a worker, a workplace goes looking
+            // for a manager of the level above its workers.
+            let managing: Vec<(usize, usize)> = members
+                .iter()
+                .enumerate()
+                .filter(|(i, at)| {
+                    let place = &places[**at];
+                    place.productive
+                        && place.school.is_none()
+                        && place.managers > 0.0
+                        && (place.workers > 0.0 || wanted[*i] > 0.0)
+                })
+                .map(|(i, &at)| (i, at))
+                .collect();
+            // A workplace needs managers in proportion to the people it has to
+            // manage, so a half-staffed one needs half as many. Where there are
+            // not enough people to fill every job, the workers it will actually
+            // get are what it is managing, and each worker comes with the share of
+            // a manager that goes with them: otherwise the managers would be
+            // hired first and take everybody.
+            let supply: f64 = free.iter().sum();
+            let demand: f64 = members
+                .iter()
+                .zip(&wanted)
+                .map(|(&at, &want)| want * (1.0 + places[at].managers / places[at].capacity))
+                .sum();
+            let reach = if demand > supply && demand > 0.0 {
+                supply / demand
             } else {
                 1.0
             };
-            for (&at, want) in members.iter().zip(wanted) {
-                places[at].workers += want * granted;
+            let room: Vec<f64> = managing
+                .iter()
+                .map(|&(i, at)| {
+                    let place = &places[at];
+                    let have: f64 = place.mgr.iter().sum();
+                    let staffed = (place.workers + wanted[i] * reach) / place.capacity;
+                    (place.managers * staffed - have)
+                        .max(0.0)
+                        .min(place.managers * f64::from(income.hiring_rate))
+                })
+                .collect();
+            // Of the right level first.
+            let asks: Vec<Ask> = managing
+                .iter()
+                .zip(&room)
+                .map(|(&(_, at), &room)| Ask {
+                    lo: places[at].needs.managed_by().index(),
+                    hi: 3,
+                    want: room,
+                })
+                .collect();
+            let grants = allocate(&mut free, &asks);
+            let mut left: Vec<f64> = Vec::with_capacity(managing.len());
+            for ((&(_, at), grant), room) in managing.iter().zip(&grants).zip(&room) {
+                for level in 0..4 {
+                    places[at].mgr[level] += grant[level];
+                }
+                left.push(room - grant.iter().sum::<f64>());
             }
+            // Then of the workers' own level, where that is a rung below.
+            let asks: Vec<Ask> = managing
+                .iter()
+                .zip(&left)
+                .map(|(&(_, at), &want)| {
+                    let needs = places[at].needs;
+                    let own = if needs.managed_by() == needs {
+                        // Nobody is below the top rung.
+                        0.0
+                    } else {
+                        want
+                    };
+                    Ask {
+                        lo: needs.index(),
+                        hi: needs.index(),
+                        want: own,
+                    }
+                })
+                .collect();
+            let grants = allocate(&mut free, &asks);
+            for (&(_, at), grant) in managing.iter().zip(&grants) {
+                for level in 0..4 {
+                    places[at].mgr[level] += grant[level];
+                }
+            }
+            // And managers of the wrong level are replaced by the right one as one
+            // comes free.
+            let asks: Vec<Ask> = managing
+                .iter()
+                .zip(room.iter().zip(&left))
+                .map(|(&(_, at), (&room, &left))| {
+                    let place = &places[at];
+                    let right = place.needs.managed_by().index();
+                    let wrong: f64 = place.mgr[..right].iter().sum();
+                    // As many as this week's hiring allows, less the managers just
+                    // taken on.
+                    let budget =
+                        (place.managers * f64::from(income.hiring_rate) - (room - left)).max(0.0);
+                    Ask {
+                        lo: right,
+                        hi: 3,
+                        want: wrong.min(budget),
+                    }
+                })
+                .collect();
+            let grants = allocate(&mut free, &asks);
+            for (&(_, at), grant) in managing.iter().zip(&grants) {
+                let swapped: f64 = grant.iter().sum();
+                if swapped <= 0.0 {
+                    continue;
+                }
+                // Let go the wrong-level managers, the highest first, and take on
+                // the new ones.
+                let right = places[at].needs.managed_by().index();
+                let mut owed = swapped;
+                for level in (0..right).rev() {
+                    let out = owed.min(places[at].mgr[level]);
+                    places[at].mgr[level] -= out;
+                    owed -= out;
+                }
+                for level in 0..4 {
+                    places[at].mgr[level] += grant[level];
+                }
+            }
+
+            // 5. The jobs that remain are filled from those who qualify.
+            let asks: Vec<Ask> = members
+                .iter()
+                .zip(&wanted)
+                .map(|(&at, &want)| Ask {
+                    lo: places[at].needs.index(),
+                    hi: 3,
+                    want,
+                })
+                .collect();
+            let grants = allocate(&mut free, &asks);
+            for (&at, grant) in members.iter().zip(&grants) {
+                for level in 0..4 {
+                    places[at].by_level[level] += grant[level];
+                }
+                places[at].workers += grant.iter().sum::<f64>();
+            }
+
+            // What this province is left needing, for people to read.
+            let mut openings = [0.0_f64; 4];
+            for &at in &members {
+                let place = &places[at];
+                if let Some(level) = place.school {
+                    openings[teacher_source(level).index()] +=
+                        (place.capacity - place.workers).max(0.0);
+                } else if place.productive {
+                    openings[place.needs.index()] += (place.capacity - place.workers).max(0.0);
+                    let wanted = place.managers * (place.workers / place.capacity);
+                    let have: f64 = place.mgr.iter().sum();
+                    openings[place.needs.managed_by().index()] += (wanted - have).max(0.0);
+                }
+            }
+            labour.push(ProvinceLabour {
+                province,
+                people,
+                free,
+                openings,
+                ..ProvinceLabour::default()
+            });
         }
+        // Provinces with no workplaces have no jobs, and everyone not in school is
+        // free.
+        for (province, people) in population.iter() {
+            if labour.iter().any(|entry| entry.province == province) {
+                continue;
+            }
+            let cohort = self.cohort_in(province, catalogue);
+            let mut free = [0.0_f64; 4];
+            for level in 0..4 {
+                let studying = if level + 1 < 4 {
+                    cohort.students[level + 1]
+                } else {
+                    0.0
+                };
+                free[level] = (cohort.share[level] * people as f64 - studying).max(0.0);
+            }
+            labour.push(ProvinceLabour {
+                province,
+                people: people as f64,
+                free,
+                ..ProvinceLabour::default()
+            });
+        }
+        self.labour = labour;
         self.staff = places
             .into_iter()
             .map(|place| Staffing {
@@ -1421,6 +1857,9 @@ impl Market {
                 product: place.product,
                 workers: place.workers,
                 qualified: place.qualified,
+                by_level: place.by_level,
+                managers: place.mgr,
+                needs: place.needs,
             })
             .collect();
     }
@@ -1451,7 +1890,20 @@ impl Market {
             // before there were wages.
             return self.pays_its_way(operation).then(|| operation.clone());
         }
-        let share = (self.workers_of(operation) / capacity(operation, catalogue)).min(1.0) as f32;
+        let staff = self.staff_record(operation);
+        let managed = match (catalogue.income(), staff) {
+            (Some(income), Some(staff)) => managed_factor(
+                staff.needs,
+                &staff.managers,
+                managers_required(operation, catalogue)
+                    * (staff.workers / capacity(operation, catalogue)).min(1.0),
+                income,
+            ),
+            (Some(income), None) => f64::from(income.unmanaged_output),
+            _ => 1.0,
+        };
+        let share = (self.workers_of(operation) / capacity(operation, catalogue)).min(1.0) as f32
+            * managed as f32;
         if share <= 0.0 {
             return None;
         }

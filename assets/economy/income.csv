@@ -29,6 +29,12 @@
 #              public and sell nothing, so they are not paid out of what they make.
 # unqualified_teaching  how much a teacher who is not of the level above counts
 #              for, against one who is. At 0.5 two of them teach as well as one.
+# manager_pay  what a manager is paid, as a multiple of subsistence.
+# unqualified_managing  how much a manager from the workers' own level counts for,
+#              against one a level above, as the job asks. At 0.5 two of them
+#              manage as well as one.
+# unmanaged_output  the share of its output a building still makes with no manager
+#              at all. Management fills the rest in proportion.
 # subsistence  GSC per week for a person with no job: what a household gets from
 #              a plot, a share of the harvest, odd work. Set so that at ordinary
 #              prices it only just pays for what people need to live, so a
@@ -43,3 +49,6 @@ mobility,0.5
 max_quit,0.5
 teacher_pay,2.0
 unqualified_teaching,0.5
+manager_pay,3.0
+unqualified_managing,0.5
+unmanaged_output,0.25

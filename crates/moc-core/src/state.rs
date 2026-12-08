@@ -397,6 +397,70 @@ impl GameState {
                 .market
                 .resolve(&operations, population, catalogue, &has, world);
         }
+        self.migrate(catalogue);
+    }
+
+    /// Moves people between the provinces of each country, by what each country's
+    /// market found this week: who is without work, where there are jobs, where
+    /// there is room in a school.
+    ///
+    /// The province populations are the truth, so the move is made to them; each
+    /// province's schooling goes with its people. Moves are of whole people, so a
+    /// trickle too small to be one person is not made. Nobody leaves a province
+    /// empty.
+    fn migrate(&mut self, catalogue: &crate::economy::Catalogue) {
+        let Some(rates) = catalogue.migration().copied() else {
+            return;
+        };
+        // Without province owners there are no provinces to move between.
+        if self.province_owners.is_empty() {
+            return;
+        }
+        let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
+        for tag in tags {
+            let moves = match self.countries.get(&tag) {
+                Some(country) => {
+                    crate::migration::plan(country.market.labour(), catalogue.education(), &rates)
+                }
+                None => continue,
+            };
+            for step in moves {
+                let count = step.count.round() as u32;
+                let (from, to) = (step.from, step.to);
+                let from_people = self.province_population(from);
+                if count == 0 || from_people <= count {
+                    continue;
+                }
+                let to_people = self.province_population(to);
+                let Some(country) = self.countries.get_mut(&tag) else {
+                    continue;
+                };
+                // The people who go take their schooling with them.
+                let level = step.level.index();
+                let mut leaving = country
+                    .market
+                    .education_in(from, catalogue)
+                    .map(|share| share * f64::from(from_people));
+                leaving[level] = (leaving[level] - f64::from(count)).max(0.0);
+                let remaining = f64::from(from_people - count);
+                country.market.set_education(
+                    from,
+                    leaving.map(|heads| heads / remaining),
+                    catalogue,
+                );
+                let mut arriving = country
+                    .market
+                    .education_in(to, catalogue)
+                    .map(|share| share * f64::from(to_people));
+                arriving[level] += f64::from(count);
+                let total = f64::from(to_people + count);
+                country
+                    .market
+                    .set_education(to, arriving.map(|heads| heads / total), catalogue);
+                self.set_province_population(from, from_people - count);
+                self.set_province_population(to, to_people + count);
+            }
+        }
     }
 
     /// Advances every nation's research by one day.

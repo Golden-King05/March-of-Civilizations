@@ -3,6 +3,7 @@
 //! A building is not productive because it stands: it needs people, and it gets
 //! them only while it earns more than it spends.
 
+use moc_core::market::NATIONAL;
 use moc_core::{Building, Catalogue, Market, Operation};
 
 fn catalogue() -> Catalogue {
@@ -37,6 +38,20 @@ fn workers(market: &Market, building: Building) -> f64 {
         .sum()
 }
 
+/// The people in a workplace of `building`: its workers, and its managers.
+fn staff(market: &Market, building: Building) -> (f64, f64) {
+    market
+        .staffing()
+        .iter()
+        .filter(|record| record.building == building)
+        .fold((0.0, 0.0), |(workers, managers), record| {
+            (
+                workers + record.workers,
+                managers + record.managers.iter().sum::<f64>(),
+            )
+        })
+}
+
 #[test]
 fn a_productive_building_hires_a_little_at_a_time_up_to_its_jobs() {
     let catalogue = catalogue();
@@ -46,14 +61,26 @@ fn a_productive_building_hires_a_little_at_a_time_up_to_its_jobs() {
     let rate = f64::from(catalogue.income().unwrap().hiring_rate);
 
     let mut market = Market::default();
+    // A fifth of the people have been through high school, so there are managers
+    // of the right level to hire.
+    market.set_education(NATIONAL, [0.8, 0.2, 0.0, 0.0], &catalogue);
     run(&mut market, &catalogue, &ops, 1_000_000, 1);
-    let first = workers(&market, Building::Field);
+    let (first, bosses) = staff(&market, Building::Field);
     assert!((first - jobs * rate).abs() < 1.0, "first week {first}");
-    // Output is that share of full output, not all of it.
-    assert!((market.quote(wheat).supply - 10.0 * rate as f32).abs() < 0.01);
+    let wanted = f64::from(catalogue.managers(Building::Field)) * 2.0;
+    assert!((bosses - wanted * rate).abs() < 1.0, "managers {bosses}");
+    // Output is that share of full output, not all of it: a quarter staffed, and
+    // managed in full, since the managers it has are the managers a quarter-staffed
+    // workplace needs.
+    let expected = 10.0 * rate;
+    assert!(
+        (f64::from(market.quote(wheat).supply) - expected).abs() < 0.01,
+        "{} vs {expected}",
+        market.quote(wheat).supply
+    );
 
     run(&mut market, &catalogue, &ops, 1_000_000, 10);
-    assert_eq!(workers(&market, Building::Field), jobs);
+    assert_eq!(staff(&market, Building::Field), (jobs, wanted));
     assert!((market.quote(wheat).supply - 10.0).abs() < 0.01);
 }
 
@@ -61,13 +88,16 @@ fn a_productive_building_hires_a_little_at_a_time_up_to_its_jobs() {
 fn a_building_short_of_people_makes_only_what_its_people_can() {
     let catalogue = catalogue();
     let wheat = catalogue.id_of("wheat").unwrap();
-    // Ten thousand jobs and two thousand people to fill them.
+    // Ten thousand jobs and two thousand people to fill them, managers and all.
     let ops = [fields(&catalogue, "wheat", 2, 10.0)];
     let mut market = Market::default();
+    market.set_education(NATIONAL, [0.8, 0.2, 0.0, 0.0], &catalogue);
     run(&mut market, &catalogue, &ops, 2_000, 20);
-    assert_eq!(workers(&market, Building::Field), 2_000.0);
-    // A fifth of the jobs filled, a fifth of the wheat.
-    assert!((market.quote(wheat).supply - 2.0).abs() < 0.01);
+    let (workers, managers) = staff(&market, Building::Field);
+    assert_eq!(workers + managers, 2_000.0);
+    // Staffed to under a fifth of its jobs, so it makes under a fifth of its wheat.
+    let made = market.quote(wheat).supply;
+    assert!(made > 0.0 && made < 2.0, "{made}");
 }
 
 #[test]
