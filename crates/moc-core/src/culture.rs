@@ -94,13 +94,20 @@ pub struct Culture {
 }
 
 /// The tag for a people nobody outside has made contact with. Every person of
-/// such a culture is permanently self-sufficient: they feed themselves, have no
-/// jobs, buy and sell nothing, and do not move.
+/// such a culture is permanently self-sufficient: they feed themselves and have
+/// children, and that is all. They make nothing for the market, hold no job, buy
+/// nothing and do not move.
 pub const UNCONTACTED: &str = "uncontacted";
+
+/// The tag for a tribal people in some contact with the outside. Every person of
+/// such a culture is permanently self-sufficient, like the uncontacted, but they
+/// trade: they work their land and sell what it yields to the market, and buy a
+/// little back. They hold no job and do not move.
+pub const SEMICONTACTED: &str = "semicontacted";
 
 /// Every tag a culture may carry. A tag not on this list is a typo and is refused,
 /// because a misspelt one would quietly do nothing.
-pub const KNOWN_TAGS: &[&str] = &[UNCONTACTED];
+pub const KNOWN_TAGS: &[&str] = &[UNCONTACTED, SEMICONTACTED];
 
 impl Culture {
     /// Whether this culture carries a tag.
@@ -111,6 +118,11 @@ impl Culture {
     /// Whether this is a people nobody has made contact with.
     pub fn is_uncontacted(&self) -> bool {
         self.has_tag(UNCONTACTED)
+    }
+
+    /// Whether this is a tribal people in some contact with the outside.
+    pub fn is_semicontacted(&self) -> bool {
+        self.has_tag(SEMICONTACTED)
     }
 
     /// What this culture speaks at home, and in what proportions, as the default
@@ -192,6 +204,13 @@ impl Cultures {
     pub fn is_uncontacted(&self, key: &str) -> bool {
         self.culture_by_key(key)
             .is_some_and(|culture| culture.is_uncontacted())
+    }
+
+    /// Whether the culture with this key is a tribal people in some contact with
+    /// the outside.
+    pub fn is_semicontacted(&self, key: &str) -> bool {
+        self.culture_by_key(key)
+            .is_some_and(|culture| culture.is_semicontacted())
     }
 
     pub fn language(&self, id: LanguageId) -> Option<&Language> {
@@ -364,6 +383,16 @@ impl Cultures {
                 if !tags.iter().any(|have| have == tag) {
                     tags.push(tag.to_owned());
                 }
+            }
+            // Nobody is both reached and not.
+            if tags.iter().any(|tag| tag == UNCONTACTED)
+                && tags.iter().any(|tag| tag == SEMICONTACTED)
+            {
+                return Err(CultureError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{key}` cannot be both uncontacted and semicontacted"),
+                });
             }
 
             let id = CultureId(self.cultures.len() as u16);
@@ -721,5 +750,32 @@ mod tests {
         let error = Cultures::read(&l, &c).unwrap_err().to_string();
         assert!(error.contains("uncontaced"), "{error}");
         assert!(error.contains("uncontacted"), "{error}");
+    }
+
+    #[test]
+    fn a_culture_cannot_be_both_uncontacted_and_semicontacted() {
+        let directory = temp_dir("bothtags");
+        let (l, c) = write(
+            &directory,
+            LANGUAGES,
+            "key,name,primary,secondary,description,color,tags\n\
+             both,Both,cherokee,,Confused,00AA00,uncontacted semicontacted\n",
+        );
+        let error = Cultures::read(&l, &c).unwrap_err().to_string();
+        assert!(error.contains("both"), "{error}");
+    }
+
+    #[test]
+    fn a_culture_can_be_semicontacted() {
+        let directory = temp_dir("semi");
+        let (l, c) = write(
+            &directory,
+            LANGUAGES,
+            "key,name,primary,secondary,description,color,tags\n\
+             trading,Trading,cherokee,,Trades,00AA00,semicontacted\n",
+        );
+        let cultures = Cultures::read(&l, &c).unwrap();
+        assert!(cultures.is_semicontacted("trading"));
+        assert!(!cultures.is_uncontacted("trading"));
     }
 }

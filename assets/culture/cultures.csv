@@ -34,13 +34,19 @@
 #               of it.
 #   description one line on who they are.
 #   tags        space separated, usually blank. Something true of the people as a
-#               whole. There is one tag so far, `uncontacted`: a people nobody
-#               outside has made contact with. Every person of such a culture is
-#               permanently self-sufficient: they feed themselves, hold no job, buy
-#               and sell nothing, and do not move, whatever happens around them. Tag
-#               a culture only if the whole of it is uncontacted; a people some of
-#               whom have been contacted is two peoples, and the contacted ones are
-#               a different row.
+#               whole. There are two, both for tribal peoples who live apart:
+#                 uncontacted     nobody outside has made contact. Every person is
+#                                 permanently self-sufficient: they feed themselves
+#                                 and have children, and that is all. They make nothing
+#                                 for the market, hold no job, buy nothing and do not
+#                                 move, whatever happens around them.
+#                 semicontacted   in some contact. Every person is permanently
+#                                 self-sufficient too, but they trade: they work their
+#                                 land and sell what it yields to the market, and buy a
+#                                 little back. They hold no job and do not move.
+#               Tag a culture only if the whole of it is so. A people some of whom
+#               are contacted and some not is two peoples, and each is a row of its
+#               own.
 #
 # Both language lists are fixed here for now. Making them movable — a culture
 # picking up a language, or losing one — is the whole of a later assimilation
@@ -1173,7 +1179,8 @@ kutchi,Kutchi,kutchi,,"The Kutchis of Kutch, the salt desert in the west of Guja
 marathi,Marathi,marathi,,"The Marathis, about 90 million people of Maharashtra, the region of Mumbai and Pune, a warrior and farming people who built the Maratha empire under Shivaji in the seventeenth century, speak Marathi, are mostly Hindu and have a vigorous tradition of theatre, cinema and social reform; Mumbai is their capital and India's financial centre.",E05F2F
 saurashtra,Saurashtra,saurashtra,,"The Saurashtra people of Madurai, Salem and Thanjavur in Tamil Nadu, about 1 million Hindu silk-weavers who migrated from Gujarat after Somnath was sacked in 1024, and who still speak Saurashtra, an Indo-Aryan language, in the south.",8CA439
 agariya,Agariya,agariya,,"The Agariya of Chhattisgarh, Madhya Pradesh and Jharkhand, about 400,000 iron-smelting Adivasis who smelt ore in clay furnaces and speak Agariya, a Munda language, alongside Hindi.",A6EE3C
-andamanese,Andamanese,andamanese,,"The Andamanese of the Andaman Islands, the Great Andamanese, Jarawa, Onge and Sentinelese, a few hundred people, the descendants of the earliest settlers of South Asia, living by hunting and fishing; the Sentinelese on North Sentinel Island remain uncontacted.",7EB128
+andamanese,Andamanese,andamanese,,"The Andamanese of the Andaman Islands, the Great Andamanese, Jarawa and Onge, a few hundred people, the descendants of the earliest settlers of South Asia, who live by hunting and fishing and trade a little with the settlers around them: fish, honey and forest goods for rice, cloth and metal. Semi-contacted, they feed themselves and sell a surplus, and stay on the land.",7EB128,semicontacted
+sentinelese,Sentinelese,sentinelese,,"The Sentinelese of North Sentinel Island, perhaps a hundred and fifty people who have refused every approach for centuries and live by hunting, fishing and gathering inside their reef. They are the best known uncontacted people on earth, and India forbids anyone to go within five nautical miles.",A8D14B,uncontacted
 andh,Andh,andh,,"The Andh of the Godavari valley in Maharashtra and Telangana, about 600,000 farmers and labourers of Yavatmal and Adilabad, who speak Marathi and Telugu.",79A12F
 bagata,Bagata,bagata,,"The Bagata of the Visakhapatnam hills of Andhra Pradesh and the Koraput region of Odisha, about 300,000 tribal farmers who speak Odia and Telugu.",6FA61F
 baiga,Baiga,baiga,,"The Baiga of the Baiga Chak, the forests of Mandla, Dindori and Balaghat in Madhya Pradesh and Chhattisgarh, about 500,000 Adivasis of the Maikal range, once shifting cultivators, priests of the Gond villages, famed for their tattoos and for dancing.",A8DE61

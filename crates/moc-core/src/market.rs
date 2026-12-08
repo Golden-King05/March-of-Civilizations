@@ -308,6 +308,10 @@ pub const NATIONAL: u32 = u32::MAX;
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Population {
     provinces: Vec<(u32, u64)>,
+    /// Semi-contacted people, by province: permanently self-sufficient homesteaders
+    /// who sell what they grow. They are not among `provinces`, whose people can
+    /// be hired, taught and moved; they are in the economy only as that.
+    semicontacted: Vec<(u32, u64)>,
 }
 
 impl Population {
@@ -320,6 +324,7 @@ impl Population {
         }
         Self {
             provinces: merged.into_iter().collect(),
+            semicontacted: Vec::new(),
         }
     }
 
@@ -327,12 +332,44 @@ impl Population {
     pub fn national(people: u64) -> Self {
         Self {
             provinces: vec![(NATIONAL, people)],
+            semicontacted: Vec::new(),
         }
     }
 
-    /// Everyone.
+    /// Adds semi-contacted people to a province. These are permanent homesteaders
+    /// outside the labour market: see [`Population::semicontacted_in`].
+    pub fn with_semicontacted(mut self, province: u32, people: u64) -> Self {
+        if people == 0 {
+            return self;
+        }
+        match self
+            .semicontacted
+            .iter_mut()
+            .find(|(id, _)| *id == province)
+        {
+            Some(entry) => entry.1 += people,
+            None => self.semicontacted.push((province, people)),
+        }
+        self
+    }
+
+    /// The people who can be hired, taught and moved: everyone but the
+    /// semi-contacted.
     pub fn total(&self) -> u64 {
         self.provinces.iter().map(|(_, people)| people).sum()
+    }
+
+    /// Every semi-contacted person.
+    pub fn semicontacted_total(&self) -> u64 {
+        self.semicontacted.iter().map(|(_, people)| people).sum()
+    }
+
+    /// The semi-contacted people in one province.
+    pub fn semicontacted_in(&self, province: u32) -> u64 {
+        self.semicontacted
+            .iter()
+            .find(|(id, _)| *id == province)
+            .map_or(0, |(_, people)| *people)
     }
 
     /// The people in one province.
@@ -385,6 +422,8 @@ pub struct ProvinceLabour {
     pub people: f64,
     /// The share of them who are self-sufficient.
     pub self_sufficient: f64,
+    /// Semi-contacted people here, who are not among `people`.
+    pub semicontacted: f64,
     /// People with no job who are not in school, by their schooling.
     pub free: [f64; 4],
     /// Jobs standing open in workplaces that are hiring, by the schooling they
@@ -970,7 +1009,7 @@ impl Market {
             .iter()
             .find(|entry| entry.province == province)
             .map_or(0.0, |entry| {
-                entry.free.iter().sum::<f64>() * entry.self_sufficient
+                entry.free.iter().sum::<f64>() * entry.self_sufficient + entry.semicontacted
             })
     }
 
@@ -1315,7 +1354,7 @@ impl Market {
             return Vec::new();
         };
         let population: Population = population.into();
-        if population.total() == 0 {
+        if population.total() + population.semicontacted_total() == 0 {
             return Vec::new();
         }
         let mut earnings = Vec::new();
@@ -1419,6 +1458,8 @@ impl Market {
         catalogue: &Catalogue,
     ) -> (f64, f64) {
         let (mut reliant, mut homesteaders) = (0.0, 0.0);
+        // The semi-contacted are homesteaders whatever the jobs: they hold none.
+        homesteaders += population.semicontacted_total() as f64;
         for (province, people) in population.iter() {
             let idle = (people as f64 - employed.get(&province).copied().unwrap_or(0.0)).max(0.0);
             let share = self.self_sufficient_in(province, catalogue).clamp(0.0, 1.0);
@@ -2043,6 +2084,7 @@ impl Market {
                 province,
                 people,
                 self_sufficient: cohort.self_sufficient,
+                semicontacted: population.semicontacted_in(province) as f64,
                 free,
                 openings,
                 ..ProvinceLabour::default()
@@ -2068,6 +2110,7 @@ impl Market {
                 province,
                 people: people as f64,
                 self_sufficient: cohort.self_sufficient,
+                semicontacted: population.semicontacted_in(province) as f64,
                 free,
                 ..ProvinceLabour::default()
             });

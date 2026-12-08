@@ -682,6 +682,17 @@ fn population(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         }
     }
 
+    if details.work.semicontacted > 0 {
+        ui.add_space(6.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "Semi-contacted: {} people, self-sufficient, selling what they grow",
+                format_population(u64::from(details.work.semicontacted))
+            ))
+            .size(12.0)
+            .color(theme::TEXT_DIM),
+        );
+    }
     if details.work.uncontacted > 0 {
         ui.add_space(6.0);
         ui.label(

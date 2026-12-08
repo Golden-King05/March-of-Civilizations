@@ -53,30 +53,42 @@ Population now changes, weekly, province by province.
 - Province populations only change by births, deaths, exits and internal migration
   now, and the weekly figures are whole people with the remainder carried over.
 
-## Uncontacted peoples
+## Tribal peoples
 
-A culture can carry the `uncontacted` tag (the `tags` column of
-`assets/culture/cultures.csv`): a people nobody outside has made contact with. Every
-person of such a culture is **permanently self-sufficient** and outside the economy
-altogether:
+A culture can carry one of two tags (the `tags` column of
+`assets/culture/cultures.csv`). In both, every person is **permanently
+self-sufficient**: nothing that happens around them makes them reliant, and their
+children are the same. Their number holds steady, an isolated people sitting at what
+its land supports. They do not move and hold no job. They are part of the province's
+population and of its country's head-count, and they differ in whether they touch the
+economy.
 
-- They feed themselves and are never hungry; they hold no job, buy and sell nothing,
-  and are not schooled.
-- They never move, and nothing that happens to the reliant around them changes what
-  they are. Their children are uncontacted too, so their number holds steady: an
-  isolated people sits at what its land supports.
-- They are part of the province's population and of its country's head-count, but the
-  economy never sees them. A province wholly uncontacted stays exactly as it is
-  however long the game runs.
+**`uncontacted`**: nobody outside has made contact. They feed themselves and have
+children, and that is all. They make nothing for the market, buy nothing, and are not
+schooled. The economy never sees them: a province wholly uncontacted stays exactly as
+it is, however long the game runs, and has no class in the market and no supply.
 
-Which people are in a province comes from the culture placement and is read once, when
-a game starts, into `province_uncontacted` in the game state, like ownership: it is
-saved with the game and is the record from then on.
+**`semicontacted`**: some contact. They work their land and **sell what it yields**:
+the market sees them as homesteaders, with the cash a homestead brings in and a small
+surplus of wheat, potatoes, milk and eggs sold at the going prices, and they buy a
+little back (fuel, clothing). They are fed. They hold no job, even where there are
+jobs, and they do not move.
 
-Only a culture whole of which is uncontacted is tagged. Mashco-Piro is the one so far.
-Guajá, Korubo, Uru-Eu-Wau-Wau and the Andamanese each have some members who have been
-contacted and some who have not, so they are not tagged; to give the uncontacted ones
-the tag they need their own culture, separate from the contacted ones.
+Where each people lives comes from the culture placement and is read once, when a game
+starts, into `province_uncontacted` and `province_semicontacted` in the game state,
+like ownership: saved with the game, and the record from then on.
+
+Only a culture the whole of which is so is tagged. A people some of whom are reached and
+some not is two peoples, each a row of its own. So far:
+
+- **Sentinelese** (`uncontacted`): split off from the Andamanese. About a hundred
+  people, placed as a sliver of the Port Blair province, since North Sentinel Island is
+  too small to be a province of its own at this scale. Their language is their own.
+- **Mashco-Piro** (`uncontacted`).
+- **Andamanese** (`semicontacted`): the Great Andamanese, Jarawa and Onge.
+
+Guajá, Korubo and Uru-Eu-Wau-Wau each have some members contacted and some not, and
+are untagged until they are split the same way.
 
 ## Not yet
 

@@ -101,6 +101,15 @@ pub struct GameState {
     /// number does not change: an isolated people sits at what its land supports.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub province_uncontacted: BTreeMap<u32, u32>,
+    /// How many of a province's people belong to a semi-contacted culture, for the
+    /// provinces that have any.
+    ///
+    /// Seeded alongside the uncontacted. These people are permanently
+    /// self-sufficient too, but they trade: the economy sees them as homesteaders,
+    /// who sell what they grow and buy a little back. They hold no job and do not
+    /// move, and their number does not change.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub province_semicontacted: BTreeMap<u32, u32>,
     /// Everything under construction, keyed on the holding paying for it.
     #[serde(default)]
     pub construction: crate::construction::ConstructionLedger,
@@ -136,6 +145,7 @@ impl GameState {
             province_names: BTreeMap::new(),
             province_owners: Vec::new(),
             province_uncontacted: BTreeMap::new(),
+            province_semicontacted: BTreeMap::new(),
             province_population: Vec::new(),
             construction: crate::construction::ConstructionLedger::default(),
             state_capitals: std::collections::BTreeMap::new(),
@@ -220,10 +230,46 @@ impl GameState {
             .unwrap_or(0)
     }
 
+    /// How many of a province's people are semi-contacted.
+    pub fn semicontacted_in(&self, province: u32) -> u32 {
+        self.province_semicontacted
+            .get(&province)
+            .copied()
+            .unwrap_or(0)
+    }
+
+    /// The people of a province who are in neither tribal group, and so are the
+    /// ones who hold jobs, go to school, move and have the reliant and
+    /// self-sufficient among them.
+    pub fn contacted_in(&self, province: u32) -> u32 {
+        self.province_population(province)
+            .saturating_sub(self.uncontacted_in(province))
+            .saturating_sub(self.semicontacted_in(province))
+    }
+
+    /// Sets how many of a province's people are semi-contacted. Zero removes the
+    /// entry. Together with the uncontacted they cannot be more than the province
+    /// holds.
+    pub fn set_semicontacted(&mut self, province: u32, people: u32) {
+        let room = self
+            .province_population(province)
+            .saturating_sub(self.uncontacted_in(province));
+        let people = people.min(room);
+        if people == 0 {
+            self.province_semicontacted.remove(&province);
+        } else {
+            self.province_semicontacted.insert(province, people);
+        }
+    }
+
     /// Sets how many of a province's people are uncontacted. Zero removes the
-    /// entry. It cannot be more than the province holds.
+    /// entry. Together with the semi-contacted they cannot be more than the
+    /// province holds.
     pub fn set_uncontacted(&mut self, province: u32, people: u32) {
-        let people = people.min(self.province_population(province));
+        let people = people.min(
+            self.province_population(province)
+                .saturating_sub(self.semicontacted_in(province)),
+        );
         if people == 0 {
             self.province_uncontacted.remove(&province);
         } else {
@@ -263,22 +309,36 @@ impl GameState {
                 .collect();
         }
         let mut by_country: BTreeMap<CountryTag, Vec<(u32, u64)>> = BTreeMap::new();
+        let mut semi_by_country: BTreeMap<CountryTag, Vec<(u32, u64)>> = BTreeMap::new();
         for (province, owner) in self.province_owners.iter().enumerate() {
             if let Some(owner) = owner {
-                // The economy sees the contacted: an uncontacted people holds no
-                // job and buys and sells nothing.
-                let contacted = self
-                    .province_population(province as u32)
-                    .saturating_sub(self.uncontacted_in(province as u32));
+                // The economy sees the contacted, who hold jobs; and the
+                // semi-contacted, who work homesteads and sell what they grow. An
+                // uncontacted people takes no part: it makes nothing, holds no job
+                // and buys nothing.
+                let province = province as u32;
                 by_country
                     .entry(*owner)
                     .or_default()
-                    .push((province as u32, u64::from(contacted)));
+                    .push((province, u64::from(self.contacted_in(province))));
+                let semi = self.semicontacted_in(province);
+                if semi > 0 {
+                    semi_by_country
+                        .entry(*owner)
+                        .or_default()
+                        .push((province, u64::from(semi)));
+                }
             }
         }
         by_country
             .into_iter()
-            .map(|(tag, provinces)| (tag, crate::market::Population::new(provinces)))
+            .map(|(tag, provinces)| {
+                let mut population = crate::market::Population::new(provinces);
+                for (province, people) in semi_by_country.remove(&tag).unwrap_or_default() {
+                    population = population.with_semicontacted(province, people);
+                }
+                (tag, population)
+            })
             .collect()
     }
 
@@ -453,7 +513,8 @@ impl GameState {
                 let now = i64::from(self.province_population(province));
                 // Births and deaths among the contacted cannot take a province below
                 // its uncontacted people, who are not part of them.
-                let floor = i64::from(self.uncontacted_in(province));
+                let floor = i64::from(self.uncontacted_in(province))
+                    + i64::from(self.semicontacted_in(province));
                 let after = (now + net).clamp(floor, i64::from(u32::MAX));
                 self.set_province_population(province, after as u32);
             }
@@ -511,14 +572,14 @@ impl GameState {
                 let count = step.count.round() as u32;
                 let (from, to) = (step.from, step.to);
                 let from_people = self.province_population(from);
-                // The shares a market keeps are of the contacted: an uncontacted
-                // people takes no part.
-                let from_contacted = from_people.saturating_sub(self.uncontacted_in(from));
+                // The shares a market keeps are of the contacted: the tribal peoples
+                // take no part.
+                let from_contacted = self.contacted_in(from);
                 if count == 0 || from_contacted <= count {
                     continue;
                 }
                 let to_people = self.province_population(to);
-                let to_contacted = to_people.saturating_sub(self.uncontacted_in(to));
+                let to_contacted = self.contacted_in(to);
                 let Some(country) = self.countries.get_mut(&tag) else {
                     continue;
                 };

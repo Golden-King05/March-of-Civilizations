@@ -35,10 +35,34 @@ fn weeks(state: &mut GameState, catalogue: &Catalogue, weeks: u32) {
 fn the_uncontacted_tag_is_on_the_peoples_nobody_has_reached() {
     let cultures = Cultures::load(std::path::Path::new("../../assets")).unwrap();
     assert!(cultures.is_uncontacted("mashco_piro"));
+    // The Sentinelese are a people of their own, apart from the rest of the
+    // Andamanese, since nobody has reached them.
+    assert!(cultures.is_uncontacted("sentinelese"));
+    assert!(cultures.culture_by_key("sentinelese").is_some());
     // Peoples some of whom have been contacted are not, as a whole, uncontacted.
     for key in ["guaja", "korubo", "uru_eu_wau_wau", "andamanese", "yankee"] {
         assert!(!cultures.is_uncontacted(key), "{key}");
     }
+}
+
+#[test]
+fn the_rest_of_the_andamanese_are_semicontacted() {
+    let cultures = Cultures::load(std::path::Path::new("../../assets")).unwrap();
+    assert!(cultures.is_semicontacted("andamanese"));
+    // Nobody is both: a people is reached or it is not.
+    for culture in cultures.cultures() {
+        assert!(
+            !(culture.is_uncontacted() && culture.is_semicontacted()),
+            "{}",
+            culture.key
+        );
+    }
+    // The Sentinelese have a language of their own, which nobody else speaks.
+    let sentinelese = cultures.culture_by_key("sentinelese").unwrap();
+    assert_eq!(sentinelese.primary.len(), 1);
+    let language = cultures.language(sentinelese.primary[0]).unwrap();
+    assert_eq!(language.key, "sentinelese");
+    assert!(cultures.culture_by_key("andamanese").unwrap().primary != sentinelese.primary);
 }
 
 #[test]
@@ -141,4 +165,119 @@ fn the_uncontacted_survive_a_save() {
     // A game with none writes none.
     let json = serde_json::to_string(&country(&[10])).unwrap();
     assert!(!json.contains("province_uncontacted"));
+}
+
+#[test]
+fn an_uncontacted_people_makes_nothing_for_the_market() {
+    let catalogue = catalogue();
+    // A province wholly uncontacted, on its own in the country.
+    let mut state = country(&[5_000]);
+    state.set_uncontacted(0, 5_000);
+    weeks(&mut state, &catalogue, 30);
+    let market = &state.country(usa()).unwrap().market;
+    let wheat = catalogue.id_of("wheat").unwrap();
+    // They feed themselves and have children, and that is all: nothing supplied,
+    // nothing wanted, nobody in any class.
+    assert_eq!(market.quote(wheat).supply, 0.0);
+    assert_eq!(market.quote(wheat).demand, 0.0);
+    assert!(market.classes().is_empty());
+    assert_eq!(market.homesteaders_in(0), 0.0);
+}
+
+#[test]
+fn a_semicontacted_people_sells_what_it_grows_but_holds_no_job() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    // 3,000 semi-contacted people alone in a province with a field that has jobs
+    // enough for all of them and more.
+    let mut state = country(&[3_000, 1]);
+    state.set_semicontacted(0, 3_000);
+    let plot = Plot {
+        state: 1,
+        province: 0,
+        owner: usa(),
+    };
+    let pools = Pools {
+        productive_land: 50,
+        ..Pools::default()
+    };
+    state
+        .industry
+        .build(plot, Building::Field, 5, pools)
+        .unwrap();
+    state.industry.assign(plot, Building::Field, wheat, 5);
+
+    weeks(&mut state, &catalogue, 20);
+
+    let market = &state.country(usa()).unwrap().market;
+    // They work homesteads: three thousand of them, selling a little wheat.
+    assert!((market.homesteaders_in(0) - 3_000.0).abs() < 1.0);
+    assert!(market.quote(wheat).supply > 0.0);
+    // They are a class of their own, fed, and with an income from what they sell.
+    let class = market
+        .classes()
+        .iter()
+        .find(|class| class.self_sufficient)
+        .expect("a class of homesteaders");
+    assert_eq!(class.headcount, 3_000);
+    assert_eq!(class.nutrition.energy, 1.0);
+    assert!(class.income > 0.0);
+    // But nobody took a job: the field has none of them, though it has openings.
+    let staffed: f64 = market.staffing().iter().map(|staff| staff.workers).sum();
+    assert_eq!(staffed, 0.0);
+    // And they are all still there, and still semi-contacted.
+    assert_eq!(state.province_population(0), 3_000);
+    assert_eq!(state.semicontacted_in(0), 3_000);
+}
+
+#[test]
+fn a_semicontacted_people_does_not_move_and_does_not_change() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    // Semi-contacted people beside a province with jobs they could move to.
+    let mut state = country(&[4_000, 1_000_000]);
+    state.set_semicontacted(0, 4_000);
+    let plot = Plot {
+        state: 1,
+        province: 1,
+        owner: usa(),
+    };
+    let pools = Pools {
+        productive_land: 50,
+        ..Pools::default()
+    };
+    state
+        .industry
+        .build(plot, Building::Field, 40, pools)
+        .unwrap();
+    state.industry.assign(plot, Building::Field, wheat, 40);
+    weeks(&mut state, &catalogue, 52 * 30);
+    assert_eq!(state.province_population(0), 4_000);
+    assert_eq!(state.semicontacted_in(0), 4_000);
+}
+
+#[test]
+fn the_two_tribal_peoples_share_a_province_without_outnumbering_it() {
+    let mut state = country(&[1_000]);
+    state.set_uncontacted(0, 600);
+    state.set_semicontacted(0, 900);
+    // Only the 400 left after the uncontacted can be semi-contacted.
+    assert_eq!(state.semicontacted_in(0), 400);
+    assert_eq!(state.contacted_in(0), 0);
+    // And the uncontacted cannot take what the semi-contacted hold: asked for the
+    // whole province, they get what the semi-contacted leave.
+    state.set_uncontacted(0, 1_000);
+    assert_eq!(state.uncontacted_in(0), 600);
+    assert_eq!(state.contacted_in(0), 0);
+}
+
+#[test]
+fn the_semicontacted_survive_a_save() {
+    let mut state = country(&[1_000, 5_000]);
+    state.set_semicontacted(1, 700);
+    let bytes = moc_core::save::encode("Trading", &state).unwrap();
+    let (_, restored) = moc_core::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+    assert_eq!(restored.semicontacted_in(1), 700);
+    let json = serde_json::to_string(&country(&[10])).unwrap();
+    assert!(!json.contains("province_semicontacted"));
 }

@@ -154,7 +154,7 @@ impl GameSession {
         // campaign wants them.
         state.disputed_countries_enabled = enable_disputed_countries;
         world.seed(&mut state);
-        world.seed_uncontacted(&mut state, &cultures);
+        world.seed_tribes(&mut state, &cultures);
         state.seed_technology(&tech, levels);
         state.player = player;
         state.end_date_disabled = disable_end_date;
@@ -186,10 +186,10 @@ impl GameSession {
         if state.province_owners.is_empty() {
             world.seed_ownership(&mut state);
         }
-        // Likewise for a save that predates the uncontacted: if none are recorded,
-        // read them from the culture placement as a new game does.
-        if state.province_uncontacted.is_empty() {
-            world.seed_uncontacted(&mut state, &cultures);
+        // Likewise for a save that predates the tribal peoples: if none are
+        // recorded, read them from the culture placement as a new game does.
+        if state.province_uncontacted.is_empty() && state.province_semicontacted.is_empty() {
+            world.seed_tribes(&mut state, &cultures);
         }
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
@@ -475,6 +475,7 @@ impl GameSession {
             workers,
             homesteaders: market.map_or(0.0, |market| market.homesteaders_in(id.0)),
             uncontacted: self.state.uncontacted_in(id.0),
+            semicontacted: self.state.semicontacted_in(id.0),
             self_sufficient: market
                 .map_or(0.0, |market| market.self_sufficient_in(id.0, catalogue)),
         }
@@ -1628,6 +1629,8 @@ pub struct WorkSummary {
     pub homesteaders: f64,
     /// People of an uncontacted culture, outside the economy altogether.
     pub uncontacted: u32,
+    /// People of a semi-contacted culture: permanent homesteaders who sell.
+    pub semicontacted: u32,
     /// The share of the province's people who are self-sufficient.
     pub self_sufficient: f64,
 }

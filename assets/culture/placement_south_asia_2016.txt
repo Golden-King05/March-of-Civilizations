@@ -254,7 +254,11 @@ default ind_andhra_pradesh: telugu 88 urdu_speaking 7 tamil 1 kannadiga 1 yeruku
 default ind_telangana: telugu 80 urdu_speaking 11 banjara 4 gond .8 koya .5 marathi 1 kannadiga .6 hindi .6
 default ind_odisha: odia 84 santal 3 kondh 3 hindi 1 bengali 1.5 telugu 1.5 gond .8 sora .8 bhuiyan 1 kharia .4 munda .6
 default ind_lakshadweep: malayali 88 dhivehi 12
-place ind_andaman_and_nicobar/Port Blair: bengali 30 tamil 23 telugu 13 hindi 13 malayali 5 nicobarese 4 bhojpuri 3 kurukh 3 andamanese .8 punjabi 2 odia 1
+# North Sentinel Island is too small to be a province of its own at this scale, so
+# the Sentinelese (about a hundred) are a sliver of the province that holds the
+# Andamans' main islands: seven thousandths of a per cent of a hundred and forty-five
+# thousand people.
+place ind_andaman_and_nicobar/Port Blair: bengali 30 tamil 23 telugu 13 hindi 13 malayali 5 nicobarese 4 bhojpuri 3 kurukh 3 andamanese .8 sentinelese .07 punjabi 2 odia 1
 default ind_andaman_and_nicobar: bengali 28 tamil 24 telugu 12 hindi 14 malayali 5 nicobarese 5 bhojpuri 3 andamanese .3 kurukh 2
 place ind_karnataka/Bengaluru: kannadiga 44 tamil 13 telugu 12 urdu_speaking 10 malayali 6 hindi 5 marathi 3 konkani 1 tulu 1.5 gujarati .8 rajasthani 1 bengali .5 anglo_indian .3 odia .4
 place ind_karnataka/Mysuru: kannadiga 80 urdu_speaking 7 tamil 4 telugu 2 kodava .8 malayali 1 hindi 1.5
