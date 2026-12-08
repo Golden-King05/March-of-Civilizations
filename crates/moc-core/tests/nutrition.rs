@@ -33,7 +33,7 @@ fn market_of(catalogue: &Catalogue, supplies: &[(&str, f32)]) -> Market {
     let mut market = Market::default();
     // Prices are discovered over several weeks, not set; give them time.
     for _ in 0..30 {
-        market.resolve(&operations, 1_000_000, catalogue, &|_| false);
+        market.resolve(&operations, 1_000_000, catalogue, &|_| false, None);
     }
     market
 }
@@ -106,11 +106,15 @@ fn electric_light_takes_the_lamp_oils_out_of_the_fuel_need() {
     let catalogue = catalogue();
     let tallow = catalogue.id_of("tallow").unwrap();
     let mut before = Market::default();
-    before.resolve(&[], 1_000_000, &catalogue, &|_| false);
+    before.resolve(&[], 1_000_000, &catalogue, &|_| false, None);
     let mut after = Market::default();
-    after.resolve(&[], 1_000_000, &catalogue, &|key| {
-        key == "incandescent_lighting"
-    });
+    after.resolve(
+        &[],
+        1_000_000,
+        &catalogue,
+        &|key| key == "incandescent_lighting",
+        None,
+    );
     // Tallow is still a fat people eat, so it keeps some demand; what goes is
     // the lamp's share of it.
     assert!(before.quote(tallow).demand > after.quote(tallow).demand);

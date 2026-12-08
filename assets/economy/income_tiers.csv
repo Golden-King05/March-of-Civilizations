@@ -1,0 +1,33 @@
+# The nine income tiers.
+#
+# A person's tier is their weekly income divided by a median, and the tier is
+# the last row here whose `min_ratio` it reaches. It is worked out twice: against
+# the median of the person's own country, which says where they stand among their
+# neighbours (this is what decides saving and comfort), and against the median of
+# the whole world, which says what they can actually afford next to everyone else
+# (this is what decides luxuries). A rich man in a poor country can be tier 9 at
+# home and tier 4 in the world.
+#
+# Tier 5 is the middle: about the median income. The steps are geometric, so each
+# tier up is a similar *proportion* better off, not a similar amount.
+#
+# Columns
+#   tier       1 to 9, in order.
+#   name       what the tier is called.
+#   min_ratio  income divided by the median at which this tier begins.
+#   savings    the share of income set aside before anything is spent. For now
+#              savings go nowhere: they are taken out of the economy.
+#   comfort    how much of the demand for comfort foods this tier has, 0 to 1.
+#   luxury     how much of the demand for luxury goods and luxury foods this tier
+#              has, 0 to 1. Read from the world tier rather than the home one.
+
+tier,name,min_ratio,savings,comfort,luxury
+1,Destitute,0,0.00,0.00,0.00
+2,Poor,0.35,0.00,0.15,0.00
+3,Struggling,0.50,0.00,0.35,0.00
+4,Working,0.70,0.02,0.60,0.05
+5,Middle,0.85,0.05,0.80,0.15
+6,Comfortable,1.20,0.10,1.00,0.35
+7,Well off,1.70,0.17,1.00,0.60
+8,Rich,2.50,0.25,1.00,0.85
+9,Wealthy,4.00,0.35,1.00,1.00

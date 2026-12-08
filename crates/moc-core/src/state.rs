@@ -338,8 +338,26 @@ impl GameState {
             return;
         }
         let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
+        // Everyone's earnings first, at the prices they already had, so that each
+        // country can be placed against the middle income of the whole world.
+        // That middle is a fact about all of them at once, so it cannot be
+        // found one country at a time.
+        let mut all_operations = Vec::with_capacity(tags.len());
+        let mut earnings = Vec::new();
         for tag in tags {
             let operations = crate::market::operations(&self.industry, tag, catalogue);
+            if let Some(country) = self.countries.get(&tag) {
+                earnings.extend(country.market.earnings(
+                    &operations,
+                    country.population,
+                    catalogue,
+                ));
+            }
+            all_operations.push((tag, operations));
+        }
+        let world = crate::market::median(&earnings);
+        let world = (world > 0.0).then_some(world);
+        for (tag, operations) in all_operations {
             let Some(country) = self.countries.get_mut(&tag) else {
                 continue;
             };
@@ -349,7 +367,7 @@ impl GameState {
             let has = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));
             country
                 .market
-                .resolve(&operations, population, catalogue, &has);
+                .resolve(&operations, population, catalogue, &has, world);
         }
     }
 

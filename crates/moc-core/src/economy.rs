@@ -48,6 +48,11 @@ pub const RECIPES_FILE: &str = "recipes.csv";
 pub const NEEDS_FILE: &str = "needs.csv";
 /// What each eaten good delivers. Optional: a catalogue without it has no diet.
 pub const NUTRITION_FILE: &str = "nutrition.csv";
+/// How people are paid. Optional: a catalogue without it has no income, and
+/// everybody can afford everything.
+pub const INCOME_FILE: &str = "income.csv";
+/// The income tiers. Needed whenever `income.csv` is present.
+pub const TIERS_FILE: &str = "income_tiers.csv";
 /// What a body asks of the sum of what it eats. Optional, with the file above.
 pub const DIET_FILE: &str = "diet.csv";
 
@@ -336,6 +341,59 @@ impl Good {
     }
 }
 
+/// One rung of the income ladder.
+#[derive(Debug, Clone, PartialEq)]
+pub struct IncomeTier {
+    pub name: String,
+    /// Income divided by the median at which this tier begins.
+    pub min_ratio: f32,
+    /// The share of income set aside before anything is spent.
+    pub savings: f32,
+    /// How much of the demand for comfort foods this tier has.
+    pub comfort: f32,
+    /// How much of the demand for luxuries this tier has.
+    pub luxury: f32,
+}
+
+/// How people are paid, and how that places them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Income {
+    /// The fraction of a building's value added that goes to its workers.
+    pub wage_share: f32,
+    /// What a person with no job lives on, GSC per week.
+    pub subsistence: f32,
+    /// Lowest first. The middle one is the tier at the median.
+    pub tiers: Vec<IncomeTier>,
+}
+
+impl Income {
+    /// The tier, counting from one, that an income reaches against a median.
+    pub fn tier_of(&self, income: f32, median: f32) -> u8 {
+        if median <= 0.0 {
+            return self.middle();
+        }
+        let ratio = income / median;
+        let mut tier = 1;
+        for (index, step) in self.tiers.iter().enumerate() {
+            if ratio >= step.min_ratio {
+                tier = index as u8 + 1;
+            }
+        }
+        tier
+    }
+
+    /// The tier at the median.
+    pub fn middle(&self) -> u8 {
+        (self.tiers.len() / 2) as u8 + 1
+    }
+
+    /// A tier by its number, counting from one.
+    pub fn tier(&self, tier: u8) -> &IncomeTier {
+        let index = usize::from(tier.max(1) - 1).min(self.tiers.len() - 1);
+        &self.tiers[index]
+    }
+}
+
 /// One thing a population wants, and everything that will satisfy it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Need {
@@ -428,6 +486,11 @@ pub struct Catalogue {
     /// What a body needs of what it eats, if the catalogue says. Without it the
     /// population eats from its `food` need, if it has one, like any other need.
     diet: Option<Diet>,
+    /// How people are paid, if the catalogue says. Without it nobody has a
+    /// budget and everybody buys everything they want.
+    income: Option<Income>,
+    /// People one building of each kind employs.
+    jobs: HashMap<Building, u32>,
 }
 
 impl Catalogue {
@@ -492,6 +555,16 @@ impl Catalogue {
         self.diet.as_ref()
     }
 
+    /// How people are paid and placed, if this catalogue has an income.
+    pub fn income(&self) -> Option<&Income> {
+        self.income.as_ref()
+    }
+
+    /// People one of this building employs.
+    pub fn jobs(&self, building: Building) -> u32 {
+        self.jobs.get(&building).copied().unwrap_or(0)
+    }
+
     /// Everything made from something else.
     pub fn recipes(&self) -> &[Recipe] {
         &self.recipes
@@ -541,6 +614,7 @@ impl Catalogue {
         catalogue.read_needs(&directory.join(NEEDS_FILE))?;
         catalogue.read_nutrition(&directory.join(NUTRITION_FILE))?;
         catalogue.read_diet(&directory.join(DIET_FILE))?;
+        catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
     }
@@ -581,6 +655,15 @@ impl Catalogue {
             let requires = field(&record, 3);
             if !requires.is_empty() {
                 self.requires.insert(building, requires.to_owned());
+            }
+            let jobs = field(&record, 4);
+            if !jobs.is_empty() {
+                let jobs = jobs.parse().map_err(|_| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{jobs}` is not a whole number of jobs"),
+                })?;
+                self.jobs.insert(building, jobs);
             }
         }
 
@@ -875,6 +958,118 @@ impl Catalogue {
     }
 
     /// Reads what a body asks of what it eats.
+    /// Reads how people are paid and the tiers that places them in.
+    fn read_income(&mut self, path: &Path, tiers_path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |path: &Path, line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut wage_share = None;
+        let mut subsistence = None;
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let raw = field(&record, 1);
+            let value: f32 = raw
+                .parse()
+                .map_err(|_| bad(path, line, format!("`{raw}` is not a number")))?;
+            match key {
+                "wage_share" if (0.0..=1.0).contains(&value) => wage_share = Some(value),
+                "wage_share" => return Err(bad(path, line, "wage_share is a fraction".to_owned())),
+                "subsistence" if value > 0.0 => subsistence = Some(value),
+                "subsistence" => {
+                    return Err(bad(path, line, "subsistence must be above zero".to_owned()));
+                }
+                other => return Err(bad(path, line, format!("`{other}` is not a setting"))),
+            }
+        }
+        let (Some(wage_share), Some(subsistence)) = (wage_share, subsistence) else {
+            return Err(bad(
+                path,
+                0,
+                "both `wage_share` and `subsistence` are needed".to_owned(),
+            ));
+        };
+
+        let mut tiers: Vec<IncomeTier> = Vec::new();
+        let mut reader = csv_reader(tiers_path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: tiers_path.to_owned(),
+                source,
+            })?;
+            if field(&record, 0).is_empty() {
+                continue;
+            }
+            let number = |column: usize| -> Result<f32> {
+                let raw = field(&record, column);
+                raw.parse()
+                    .map_err(|_| bad(tiers_path, line, format!("`{raw}` is not a number")))
+            };
+            let tier = IncomeTier {
+                name: field(&record, 1).to_owned(),
+                min_ratio: number(2)?,
+                savings: number(3)?,
+                comfort: number(4)?,
+                luxury: number(5)?,
+            };
+            if field(&record, 0) != (tiers.len() + 1).to_string() {
+                return Err(bad(
+                    tiers_path,
+                    line,
+                    "tiers must be numbered 1, 2, 3…".to_owned(),
+                ));
+            }
+            if let Some(last) = tiers.last()
+                && tier.min_ratio <= last.min_ratio
+            {
+                return Err(bad(
+                    tiers_path,
+                    line,
+                    "min_ratio must rise with the tier".to_owned(),
+                ));
+            }
+            if [tier.savings, tier.comfort, tier.luxury]
+                .iter()
+                .any(|share| !(0.0..=1.0).contains(share))
+            {
+                return Err(bad(
+                    tiers_path,
+                    line,
+                    "shares are between 0 and 1".to_owned(),
+                ));
+            }
+            tiers.push(tier);
+        }
+        if tiers.len() % 2 == 0 || tiers.first().is_none_or(|first| first.min_ratio != 0.0) {
+            return Err(bad(
+                tiers_path,
+                0,
+                "an odd number of tiers is needed, the first starting at 0, so there is a middle"
+                    .to_owned(),
+            ));
+        }
+        self.income = Some(Income {
+            wage_share,
+            subsistence,
+            tiers,
+        });
+        Ok(())
+    }
+
     fn read_diet(&mut self, path: &Path) -> Result<()> {
         if !path.exists() {
             return Ok(());
@@ -1039,6 +1234,8 @@ impl Catalogue {
             recipes: Vec::new(),
             needs: Vec::new(),
             diet: None,
+            income: None,
+            jobs: HashMap::new(),
         })
     }
 }

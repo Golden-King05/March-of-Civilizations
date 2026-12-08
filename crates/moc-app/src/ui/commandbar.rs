@@ -695,6 +695,55 @@ fn diet_summary(ui: &mut egui::Ui, market: &moc_core::Market) {
                 .color(theme::DANGER),
         );
     }
+    income_classes(ui, market);
+}
+
+/// The country's people by income tier, poorest first.
+///
+/// Each row is one tier: where it stands at home and in the world (1 to 9, 5
+/// the middle), how many people, what a head earns in a week, and how well that
+/// tier ate.
+fn income_classes(ui: &mut egui::Ui, market: &moc_core::Market) {
+    let classes = market.classes();
+    if classes.is_empty() {
+        return;
+    }
+    let people: u64 = classes.iter().map(|class| class.headcount).sum();
+    ui.add_space(4.0);
+    ui.label(
+        egui::RichText::new("Income — home tier / world tier")
+            .size(11.0)
+            .color(theme::TEXT_DIM),
+    );
+    for class in classes {
+        let share = if people == 0 {
+            0.0
+        } else {
+            class.headcount as f64 / people as f64 * 100.0
+        };
+        let hungry = class.nutrition.hungry();
+        let colour = if hungry >= 0.02 {
+            theme::DANGER
+        } else {
+            theme::TEXT
+        };
+        ui.label(
+            egui::RichText::new(format!(
+                "{} / {}  {:.0}% of people  {:.5} GSC/wk{}",
+                class.tier,
+                class.global_tier,
+                share,
+                class.income,
+                if hungry >= 0.02 {
+                    format!("  {:.0}% hungry", hungry * 100.0)
+                } else {
+                    String::new()
+                }
+            ))
+            .size(11.0)
+            .color(colour),
+        );
+    }
 }
 
 /// One good: what the week did to it, or where it would come from.

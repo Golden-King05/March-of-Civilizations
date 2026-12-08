@@ -30,7 +30,7 @@ pub use economy::{
     Building, Catalogue, EconomyError, Good, GoodId, Method, Output, Recipe, Resource,
 };
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools};
-pub use market::{Idled, Market, Nutrition, Operation, Quote, Tier};
+pub use market::{Class, Earnings, Idled, Market, Nutrition, Operation, Quote, Tier};
 pub use money::Money;
 pub use save::{SaveCompat, SaveError, SaveManager, SaveMetadata, SaveSlot, data_root};
 pub use scenario::{ScenarioDef, ScenarioId};

@@ -1,0 +1,25 @@
+# How people are paid, and what a person with no job lives on.
+#
+# Income is the number everything else hangs off. A person's weekly income is
+# what they are paid for work; it is compared with the middle income of their own
+# country (see `income_tiers.csv`) and with the middle income of the whole world,
+# and those two comparisons decide what they save, what they buy and who goes
+# hungry first when there is not enough to go round.
+#
+# Columns
+#   key    what is being set.
+#   value  its value.
+#
+# wage_share   the fraction of a building's weekly value added (what it sells,
+#              less what it consumes and what it costs to keep up) that is paid
+#              to the people who work in it. The rest is the owner's, and goes
+#              nowhere yet. Where there are more jobs than people, the same pay
+#              is shared by fewer workers, so a labour shortage raises wages.
+# subsistence  GSC per week for a person with no job: what a household gets from
+#              a plot, a share of the harvest, odd work. Set so that at ordinary
+#              prices it only just pays for what people need to live, so a
+#              country with no industry is one price rise away from hunger.
+
+key,value
+wage_share,0.6
+subsistence,0.0004

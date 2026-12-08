@@ -655,3 +655,67 @@ fn deposits_give_room_to_exactly_the_buildings_that_can_work_them() {
         "deposits are not farmland, and an unknown good adds nothing"
     );
 }
+
+#[test]
+fn the_income_ladder_has_nine_tiers_with_the_median_in_the_middle() {
+    let catalogue = catalogue();
+    let income = catalogue.income().expect("people are paid");
+    assert_eq!(income.tiers.len(), 9);
+    assert_eq!(income.middle(), 5);
+    // An income exactly at the median is the middle tier, and the ends are ends.
+    assert_eq!(income.tier_of(1.0, 1.0), 5);
+    assert_eq!(income.tier_of(0.0, 1.0), 1);
+    assert_eq!(income.tier_of(100.0, 1.0), 9);
+    // The better off save more, and have more of the comforts and luxuries.
+    for pair in income.tiers.windows(2) {
+        assert!(pair[1].savings >= pair[0].savings);
+        assert!(pair[1].comfort >= pair[0].comfort);
+        assert!(pair[1].luxury >= pair[0].luxury);
+    }
+}
+
+#[test]
+fn every_building_employs_people() {
+    let catalogue = catalogue();
+    for building in moc_core::Building::ALL {
+        assert!(
+            catalogue.jobs(building) > 0,
+            "{} employs nobody",
+            building.key()
+        );
+    }
+}
+
+#[test]
+fn subsistence_just_covers_what_people_need_at_ordinary_prices() {
+    // The line the whole income design leans on: a person with no job can
+    // afford to live at the going price, and not much better. A country with
+    // no industry is one price rise from hunger; it does not start hungry.
+    let catalogue = catalogue();
+    let income = catalogue.income().unwrap();
+    let diet = catalogue.diet().unwrap();
+    let price = moc_core::market::EQUILIBRIUM_PRICE;
+    let wheat = catalogue
+        .get(catalogue.id_of("wheat").unwrap())
+        .unwrap()
+        .food
+        .unwrap();
+    let food = diet.calories_per_capita / wheat.calories * price;
+    let basics: f32 = catalogue
+        .needs()
+        .iter()
+        .filter(|need| need.key != "luxuries" && need.key != "food")
+        .map(|need| need.per_capita * price)
+        .sum();
+    let needs = food + basics;
+    assert!(
+        income.subsistence >= needs,
+        "{} < {needs}",
+        income.subsistence
+    );
+    assert!(
+        income.subsistence <= needs * 2.0,
+        "{} > 2x {needs}",
+        income.subsistence
+    );
+}
