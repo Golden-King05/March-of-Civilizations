@@ -60,8 +60,12 @@ pub enum Action {
     /// Start placing a substation in a province: the next click on a neighbouring
     /// province says which way its wire runs.
     PlaceSubstation(ProvinceId),
-    /// Give up placing a substation.
+    /// Give up placing a substation, or redirecting a line.
     CancelPlacing,
+    /// Take out the line between a substation's province and a neighbour.
+    RemoveLink(ProvinceId, ProvinceId),
+    /// Start redirecting a line: the province it runs from and the one it ran to.
+    RedirectLink(ProvinceId, ProvinceId),
     Quit,
 }
 

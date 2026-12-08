@@ -1077,14 +1077,21 @@ fn building_card(
                     }
                     // A building that has gone up and been set to nothing is a
                     // shed: the market skips it entirely. This is the control
-                    // that makes it a wheat field.
-                    let idle = session.idle_count(province, building);
+                    // that makes it a wheat field. A substation is never set to
+                    // anything: it has only the one thing to do.
+                    let idle = if building == Building::Substation {
+                        0
+                    } else {
+                        session.idle_count(province, building)
+                    };
                     let label = if idle > 0 {
                         format!("Set {idle}")
                     } else {
                         "Set".to_owned()
                     };
-                    if ui.add_enabled(idle > 0, egui::Button::new(label)).clicked() {
+                    if building != Building::Substation
+                        && ui.add_enabled(idle > 0, egui::Button::new(label)).clicked()
+                    {
                         bar.expanded = if bar.expanded == Some(building) {
                             None
                         } else {
@@ -1092,6 +1099,48 @@ fn building_card(
                         };
                     }
                 });
+
+                // The lines out of this province, each of which can be taken out or
+                // pointed somewhere else.
+                if building == Building::Substation {
+                    let redirecting = session.redirecting_link;
+                    for other in session.power_neighbours(province) {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "→ {}",
+                                    session.province_name(other).unwrap_or("?")
+                                ))
+                                .size(12.0),
+                            );
+                            if redirecting == Some((province, other)) {
+                                ui.label(
+                                    egui::RichText::new("click a province")
+                                        .size(11.0)
+                                        .color(theme::ACCENT),
+                                );
+                                if ui.small_button("Cancel").clicked() {
+                                    actions.push(Action::CancelPlacing);
+                                }
+                            } else {
+                                if ui
+                                    .small_button("Redirect")
+                                    .on_hover_text("Run this line to another neighbouring province")
+                                    .clicked()
+                                {
+                                    actions.push(Action::RedirectLink(province, other));
+                                }
+                                if ui
+                                    .small_button("Remove")
+                                    .on_hover_text("Take this line out of the grid")
+                                    .clicked()
+                                {
+                                    actions.push(Action::RemoveLink(province, other));
+                                }
+                            }
+                        });
+                    }
+                }
 
                 if bar.expanded == Some(building) {
                     ui.add_space(4.0);

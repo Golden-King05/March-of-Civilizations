@@ -105,6 +105,13 @@ makes nothing and sells nothing. What it does is let electricity cross a border.
   the two (Escape cancels). Both provinces must be yours and next to each other.
   *+ level* adds capacity on the lines a province already has without choosing a
   direction again.
+- **Lines can be removed or redirected.** The substation card lists each line out
+  of the province with *Redirect* and *Remove*. Removing takes the line out of the
+  grid (no refund; the substations stay). Redirecting moves the far end: click it,
+  then click the neighbouring province the line should run to instead (Escape
+  cancels). It costs nothing, and the new province must be next door, in the same
+  country, and not already wired to this one. A line left across a border by a
+  conquest can still be removed.
 - **Each level lets 100 units a week through its province, in and out together**
   (`power_grid.csv`). A province that sends 100 away can take nothing in. A
   province in the middle of a chain pays twice for what it passes on, since it
@@ -135,4 +142,3 @@ The routing is a pure function in `grid.rs`, and the links are saved with the ga
 - Nothing yet says where a river runs or the wind blows.
 - Nothing is lost on the way: a unit sent is a unit received. A little loss per
   province passed would be an easy addition.
-- Links can only be added from the interface; there is no way to take one away yet.

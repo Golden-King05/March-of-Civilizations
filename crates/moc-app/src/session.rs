@@ -112,6 +112,10 @@ pub struct GameSession {
     /// A substation is being placed in this province, and the next click on a
     /// neighbouring province says which way its wire runs.
     pub placing_substation: Option<ProvinceId>,
+    /// A line is being redirected: the substation's province, and the province
+    /// the line ran to. The next click on a neighbouring province is where it goes
+    /// instead.
+    pub redirecting_link: Option<(ProvinceId, ProvinceId)>,
     /// Set when the base map's colours no longer match the state.
     colors_dirty: bool,
     /// The same, for the province overlay. Kept separate because the two are
@@ -221,6 +225,7 @@ impl GameSession {
             save_name,
             selected: None,
             placing_substation: None,
+            redirecting_link: None,
             colors_dirty: true,
             province_colors_dirty: true,
             borders_dirty: true,
@@ -1026,6 +1031,7 @@ impl GameSession {
         if self.holding_at(province).is_none() {
             return Err("That province belongs to no country.".to_owned());
         }
+        self.redirecting_link = None;
         self.placing_substation = Some(province);
         Ok(format!(
             "Click a province next to {} to run the wire to, or press Escape.",
@@ -1105,6 +1111,94 @@ impl GameSession {
             .map(|other| self.province_name(other).unwrap_or("?").to_owned())
             .collect();
         summary
+    }
+
+    /// Takes a line out of the grid. Nothing is refunded, and the substations at its
+    /// ends stay where they are.
+    pub fn remove_link(&mut self, from: ProvinceId, to: ProvinceId) -> Result<String, String> {
+        // Any line may be cut, including one left across a border by a conquest:
+        // it carries nothing, and nobody should be stuck with it.
+        if !self.state.unlink_power(from.0, to.0) {
+            return Err("There is no line there.".to_owned());
+        }
+        self.redirecting_link = None;
+        Ok(format!(
+            "The line between {} and {} is gone.",
+            self.province_name(from).unwrap_or("?"),
+            self.province_name(to).unwrap_or("?")
+        ))
+    }
+
+    /// Starts redirecting a line: the next click on a neighbouring province is
+    /// where the end that ran to `old` goes instead.
+    pub fn begin_redirect(&mut self, from: ProvinceId, old: ProvinceId) -> Result<String, String> {
+        if !self.state.power_neighbours(from.0).contains(&old.0) {
+            return Err("There is no line there.".to_owned());
+        }
+        self.placing_substation = None;
+        self.redirecting_link = Some((from, old));
+        Ok(format!(
+            "Click the province to run {}'s line to instead of {}, or press Escape.",
+            self.province_name(from).unwrap_or("this province"),
+            self.province_name(old).unwrap_or("the old one")
+        ))
+    }
+
+    /// Moves the end of a line that ran from `from` to `old` so that it runs to
+    /// `new` instead. The substation at `from` stays where it is; only where its
+    /// wire goes changes. Free.
+    pub fn redirect_link(
+        &mut self,
+        from: ProvinceId,
+        old: ProvinceId,
+        new: ProvinceId,
+    ) -> Result<String, String> {
+        if new == from {
+            return Err("The wire has to go to a different province.".to_owned());
+        }
+        if new == old {
+            self.redirecting_link = None;
+            return Ok("The line stays where it is.".to_owned());
+        }
+        if !self.state.power_neighbours(from.0).contains(&old.0) {
+            self.redirecting_link = None;
+            return Err("There is no line there any more.".to_owned());
+        }
+        if !self.adjacent_provinces(from).contains(&new) {
+            return Err(format!(
+                "{} is not next to {}.",
+                self.province_name(new).unwrap_or("That province"),
+                self.province_name(from).unwrap_or("this one")
+            ));
+        }
+        if !self.owns_both(from, new)? {
+            return Err("A grid cannot cross into another country.".to_owned());
+        }
+        if self.state.power_neighbours(from.0).contains(&new.0) {
+            return Err(format!(
+                "{} is already wired to {}.",
+                self.province_name(from).unwrap_or("This province"),
+                self.province_name(new).unwrap_or("it")
+            ));
+        }
+        self.state.unlink_power(from.0, old.0);
+        self.state.link_power(from.0, new.0);
+        self.redirecting_link = None;
+        Ok(format!(
+            "{}'s line now runs to {} instead of {}.",
+            self.province_name(from).unwrap_or("The line"),
+            self.province_name(new).unwrap_or("the new province"),
+            self.province_name(old).unwrap_or("the old one")
+        ))
+    }
+
+    /// Whether the same country holds both provinces, or an error if either is
+    /// held by nobody.
+    fn owns_both(&self, a: ProvinceId, b: ProvinceId) -> Result<bool, String> {
+        match (self.holding_at(a), self.holding_at(b)) {
+            (Some((_, a)), Some((_, b))) => Ok(a.owner == b.owner),
+            _ => Err("Both provinces have to belong to a country.".to_owned()),
+        }
     }
 
     /// The provinces this one is joined to in a power grid.
@@ -2746,6 +2840,56 @@ mod tests {
             assert!(error.contains("another country"), "got `{error}`");
         }
         assert_eq!(session.power_here(alpha).links, vec!["Beta".to_owned()]);
+    }
+
+    #[test]
+    fn a_line_can_be_removed_or_pointed_somewhere_else() {
+        let mut session = mine_fixture();
+        let (alpha, beta, gamma) = (ProvinceId(0), ProvinceId(1), ProvinceId(2));
+        // All three held by one country, so every line is allowed.
+        session.state.set_province_owner(2, tag("USA"));
+        session.place_substation(beta, alpha).unwrap();
+        assert_eq!(session.state.power_neighbours(1), vec![0]);
+
+        // Redirecting: Beta's line to Alpha goes to Gamma instead.
+        session.begin_redirect(beta, alpha).unwrap();
+        assert_eq!(session.redirecting_link, Some((beta, alpha)));
+        // Not itself, and not somewhere that is not next door.
+        assert!(session.redirect_link(beta, alpha, beta).is_err());
+        let error = session.redirect_link(alpha, beta, gamma).unwrap_err();
+        assert!(error.contains("not next to"), "got `{error}`");
+        // Still waiting for a good answer.
+        assert_eq!(session.redirecting_link, Some((beta, alpha)));
+        let message = session.redirect_link(beta, alpha, gamma).unwrap();
+        assert!(message.contains("now runs to"), "got `{message}`");
+        assert_eq!(session.redirecting_link, None);
+        assert_eq!(session.state.power_neighbours(1), vec![2]);
+        assert!(session.state.power_neighbours(0).is_empty());
+        // Redirecting costs nothing: the one substation is the only thing bought.
+        assert_eq!(session.state.power_links.len(), 1);
+
+        // Not to a province it is already wired to.
+        session.state.link_power(1, 0);
+        let error = session.redirect_link(beta, gamma, alpha).unwrap_err();
+        assert!(error.contains("already wired"), "got `{error}`");
+        // And a line that is not there cannot be redirected or removed.
+        session.state.unlink_power(1, 0);
+        assert!(session.begin_redirect(beta, alpha).is_err());
+        assert!(session.remove_link(beta, alpha).is_err());
+
+        // Removing takes the line out and leaves the rest.
+        session.state.link_power(0, 1);
+        let message = session.remove_link(beta, gamma).unwrap();
+        assert!(message.contains("is gone"), "got `{message}`");
+        assert_eq!(session.state.power_neighbours(1), vec![0]);
+
+        // A line left across a border by a conquest can still be cut, but cannot be
+        // moved to a province of another country.
+        session.state.set_province_owner(2, tag("FRA"));
+        session.state.power_links.insert((1, 2));
+        assert!(session.redirect_link(beta, alpha, gamma).is_err());
+        assert!(session.remove_link(beta, gamma).is_ok());
+        assert!(!session.state.power_links.contains(&(1, 2)));
     }
 
     #[test]

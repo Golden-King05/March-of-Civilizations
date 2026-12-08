@@ -343,6 +343,19 @@ impl App {
             Action::CancelPlacing => {
                 if let Some(session) = &mut self.session {
                     session.placing_substation = None;
+                    session.redirecting_link = None;
+                }
+            }
+            Action::RemoveLink(from, to) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.remove_link(from, to);
+                    self.console.log_result(result);
+                }
+            }
+            Action::RedirectLink(from, old) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.begin_redirect(from, old);
+                    self.console.log_result(result);
                 }
             }
             Action::Specialise(province, building, good, count) => {
@@ -405,6 +418,12 @@ impl App {
                     if let Some(id) = session.province_at(world) {
                         self.console.toggle_province(id);
                         session.mark_province_colors_dirty();
+                    }
+                } else if let Some((from, old)) = session.redirecting_link {
+                    // Redirecting a line: the click names where it goes instead.
+                    if let Some(to) = session.province_at(world) {
+                        let result = session.redirect_link(from, old, to);
+                        self.console.log_result(result);
                     }
                 } else if let Some(from) = session.placing_substation {
                     // Placing a substation: the click names the province its wire
@@ -581,8 +600,11 @@ impl App {
         };
 
         match code {
-            KeyCode::Escape if session.placing_substation.is_some() => {
+            KeyCode::Escape
+                if session.placing_substation.is_some() || session.redirecting_link.is_some() =>
+            {
                 session.placing_substation = None;
+                session.redirecting_link = None;
             }
             KeyCode::Escape => {
                 self.dialog = match self.dialog {
