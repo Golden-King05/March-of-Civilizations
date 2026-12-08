@@ -259,8 +259,11 @@ fn children_of_working_parents_are_mostly_reliant_so_a_collapse_drives_people_ou
         .unwrap()
         .market
         .self_sufficient_in(0, &catalogue);
-    // Born to people with jobs, new generations are only a quarter self-sufficient.
-    assert!(share_with_jobs < 0.4, "{share_with_jobs}");
+    // Born to people with jobs, new generations are only 15% self-sufficient, so a
+    // province with work stays far from the all-self-sufficient state of one without.
+    // It sits a little above 15% rather than at it, because the few who have no job
+    // at any time have self-sufficient children.
+    assert!(share_with_jobs < 0.35, "{share_with_jobs}");
 
     // The jobs go. Everybody reliant is now without work, and the province loses
     // them over the years, while the self-sufficient and their children stay.

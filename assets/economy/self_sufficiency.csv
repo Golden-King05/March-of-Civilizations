@@ -19,9 +19,11 @@
 #   value  its value.
 #
 # start_share         the share of a province's people who are self-sufficient when a
-#                     campaign begins and times are good: about a seventh.
+#                     campaign begins and times are good: 15%.
 # child_share         the share of children born to parents who have jobs who are
-#                     self-sufficient. Children born to parents with none always are.
+#                     self-sufficient: 15% as well, so a province that is doing well
+#                     stays at about the share it began with. Children born to parents
+#                     with none always are.
 # cash                what a homestead brings in besides the food it grows, as a
 #                     multiple of subsistence. Add to that whatever surplus is sold,
 #                     which is at the prices of the day (see `homestead_goods.csv`).
@@ -44,7 +46,7 @@
 
 key,value
 start_share,0.15
-child_share,0.25
+child_share,0.15
 cash,0.5
 leave_factor,0.25
 birth_rate,0.012

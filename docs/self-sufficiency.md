@@ -32,7 +32,8 @@ Population now changes, weekly, province by province.
   self-sufficient. A reliant person with no job has fewer (`reliant_idle_birth`).
   The self-sufficient birth rate never falls with the jobs.
 - **Whose children are self-sufficient:** the children of people with jobs are
-  self-sufficient at `child_share` (a quarter), and the rest reliant. The children
+  self-sufficient at `child_share` (15%, the same share as at the start, so a
+  province that is doing well holds at about 15% self-sufficient), and the rest reliant. The children
   of people with no jobs are always self-sufficient.
 - Births slow as a province nears `growth_ceiling` times the population it first
   had, so it does not grow without end.
