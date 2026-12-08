@@ -165,6 +165,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "tag" => run_tag(&args, session),
         "observer" => run_observer(&args, session),
         "build" => run_build(&args, session),
+        "place" => run_place(&args, session),
         "capital" => run_capital(&args, session),
         "error" => run_error(&args),
         "copyerrorlog" => run_copyerrorlog(console, &args),
@@ -177,6 +178,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              tag <tag> — switch control to a different country\n\
              observer — give up control of any country\n\
              build <building> <n> — lay out sites in the selected province\n\
+             place <building> <n> — put up finished buildings in the selected province, free\n\
              capital state|country [province] — move a seat of government\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
@@ -412,6 +414,27 @@ fn run_build(args: &[&str], session: &mut GameSession) -> Result<String, String>
         return Err("Select a province first — buildings go up in the selected one.".to_owned());
     };
     session.build(province, building, count)
+}
+
+/// Puts up finished buildings in the selected province at no cost, for trying things out.
+fn run_place(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    let [kind, count] = args else {
+        return Err("Usage: place <building> <count>, e.g. place lumber_camp 4".to_owned());
+    };
+    let kind = kind.to_ascii_lowercase();
+    let Some(building) = moc_core::Building::ALL
+        .into_iter()
+        .find(|building| building.key() == kind)
+    else {
+        return Err(format!("`{kind}` is not a building."));
+    };
+    let count: u32 = count
+        .parse()
+        .map_err(|_| format!("`{count}` is not a number."))?;
+    let Some(province) = session.selected else {
+        return Err("Select a province first — buildings go up in the selected one.".to_owned());
+    };
+    session.place_finished(province, building, count)
 }
 
 fn run_error(args: &[&str]) -> Result<String, String> {

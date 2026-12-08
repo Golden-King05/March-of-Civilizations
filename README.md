@@ -21,8 +21,14 @@ The simulation itself is not written yet.
   regions and 11 continents, with map modes for each tier and one for the culture of each province.
 - **Province sidebar.** Clicking a province opens a panel on the left taking
   three eighths of the window, showing its name — renameable for the campaign —
-  its population, and everything it belongs to, from its state up to its
-  continent.
+  with three tabs under it. **Overview** is the quick look: population, culture,
+  language and schooling, and the state it belongs to. **Buildings** lists every
+  kind of building (built here, can build, no room); clicking one opens that
+  building's own page in place of the tabs, with what is standing (set, groups,
+  ways of working, split) and how to build more, and a back bar to return. **Stats** has everything
+  known in full and a lookup for any other province. The Building button on the bottom
+  bar opens the Buildings tab. The console's `place <building> <n>` puts buildings up
+  without cost, for testing.
 - **Population, on provinces.** Every province carries a head-count for each
   scenario, and every total above it is summed from those.
 - **A technology tree of 328 technologies**, one tree spanning 1836 to 2040,

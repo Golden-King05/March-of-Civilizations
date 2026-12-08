@@ -3,16 +3,17 @@
 use moc_core::{Speed, save};
 use moc_map::ProvinceId;
 
-use super::{Action, format_population, theme};
+use super::buildings::{self, BuildingState};
+use super::{Action, format_population, theme, widgets};
 use crate::session::{GameSession, SelectionDetails};
 
 /// Share of the window width the province sidebar takes.
-const SIDEBAR_FRACTION: f32 = 3.0 / 8.0;
+const SIDEBAR_FRACTION: f32 = 0.26;
 
 /// Bounds on that width, so the sidebar stays usable on a small window and
 /// does not swallow an ultrawide one.
 const SIDEBAR_MIN: f32 = 320.0;
-const SIDEBAR_MAX: f32 = 900.0;
+const SIDEBAR_MAX: f32 = 480.0;
 
 /// Transient state of the province sidebar.
 ///
@@ -25,6 +26,40 @@ pub struct Sidebar {
     /// means selecting a different province while renaming abandons the edit
     /// rather than silently applying it to the wrong province.
     editing: Option<(ProvinceId, String)>,
+    /// Which tab the panel is showing.
+    pub tab: SidebarTab,
+    /// What the Buildings tab remembers.
+    buildings: BuildingState,
+    /// What has been typed into the lookup on the Stats tab.
+    lookup: String,
+}
+
+/// The three tabs of the province panel.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SidebarTab {
+    /// The quick view of the province and its state.
+    #[default]
+    Overview,
+    /// What can be built here, and what is.
+    Buildings,
+    /// Everything known, in full, and a lookup for any other province.
+    Stats,
+}
+
+impl SidebarTab {
+    pub const ALL: [SidebarTab; 3] = [
+        SidebarTab::Overview,
+        SidebarTab::Buildings,
+        SidebarTab::Stats,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            SidebarTab::Overview => "Overview",
+            SidebarTab::Buildings => "Buildings",
+            SidebarTab::Stats => "Stats",
+        }
+    }
 }
 
 impl Sidebar {
@@ -78,13 +113,19 @@ pub fn draw(
     // Before the sidebar: the bar and anything it has open are bottom panels,
     // and a side panel added first would run the full height of the window and
     // sit over them.
-    super::commandbar::draw(ui, session, bar, actions);
+    super::commandbar::draw(
+        ui,
+        session,
+        bar,
+        sidebar.tab == SidebarTab::Buildings && session.selected_province().is_some(),
+        actions,
+    );
     // Before the sidebar and the tech screen: both of those are side panels
     // or a central panel too, and a `CentralPanel` — which the tech screen
     // is — must always be the last one added.
     super::console::draw(ui, console, actions);
     if let Some(details) = session.selection_details() {
-        province_sidebar(ui, sidebar, &details, actions);
+        province_sidebar(ui, sidebar, session, &details, actions);
     } else {
         // Nothing selected: drop any half-finished rename rather than having it
         // reappear against the next province clicked.
@@ -241,6 +282,7 @@ fn speed_controls(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Ac
 fn province_sidebar(
     ui: &mut egui::Ui,
     sidebar: &mut Sidebar,
+    session: &GameSession,
     details: &SelectionDetails<'_>,
     actions: &mut Vec<Action>,
 ) {
@@ -253,20 +295,48 @@ fn province_sidebar(
         .frame(
             egui::Frame::new()
                 .fill(theme::PANEL)
-                .inner_margin(egui::Margin::symmetric(18, 16))
+                .inner_margin(egui::Margin::symmetric(16, 14))
                 .stroke(egui::Stroke::new(1.0, theme::BORDER)),
         )
         .show(ui, |ui| {
-            sidebar_header(ui, sidebar, details, actions);
-            ui.add_space(6.0);
-            ui.separator();
-            ui.add_space(8.0);
+            // A building's page takes the place of the header and tabs: it is one level
+            // down, and the back bar is the way up.
+            let page = (sidebar.tab == SidebarTab::Buildings)
+                .then(|| sidebar.buildings.open())
+                .flatten();
+            if page.is_some() {
+                match buildings::back_bar(ui, &mut sidebar.buildings, details.name) {
+                    buildings::BackTo::Overview => sidebar.tab = SidebarTab::Overview,
+                    buildings::BackTo::List | buildings::BackTo::Stay => {}
+                }
+                ui.add_space(4.0);
+            } else {
+                sidebar_header(ui, sidebar, details, actions);
+                ui.add_space(2.0);
+                tab_row(ui, sidebar);
+                ui.add_space(2.0);
+            }
 
+            // The scrollbar takes a gutter of its own, so the figures at the right
+            // edge are never underneath it.
+            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
             egui::ScrollArea::vertical()
                 .auto_shrink([false, false])
+                .id_salt(("sidebar", sidebar.tab.label(), page.is_some()))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    sidebar_body(ui, details);
+                    match sidebar.tab {
+                        SidebarTab::Overview => overview_tab(ui, details),
+                        SidebarTab::Buildings if page.is_some() => {
+                            buildings::page(ui, session, &mut sidebar.buildings, actions, details);
+                        }
+                        SidebarTab::Buildings => {
+                            buildings::tab(ui, session, &mut sidebar.buildings, details);
+                        }
+                        SidebarTab::Stats => {
+                            stats_tab(ui, &mut sidebar.lookup, session, details, actions);
+                        }
+                    }
                 });
         });
 }
@@ -276,7 +346,7 @@ fn sidebar_width(window_width: f32) -> f32 {
     (window_width * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX)
 }
 
-/// The name, the rename control, and the close button.
+/// The name, where it is, what it is, and the close button.
 fn sidebar_header(
     ui: &mut egui::Ui,
     sidebar: &mut Sidebar,
@@ -284,17 +354,20 @@ fn sidebar_header(
     actions: &mut Vec<Action>,
 ) {
     ui.horizontal(|ui| {
-        ui.label(
-            egui::RichText::new("Province")
-                .size(12.0)
-                .color(theme::TEXT_DIM),
+        widgets::caption(
+            ui,
+            if details.is_water {
+                "WATER"
+            } else {
+                "PROVINCE"
+            },
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             // Plain words rather than symbols: egui's bundled fonts do not
             // cover most of the icon glyphs, and a missing one renders as an
             // empty box.
             if ui
-                .add_sized([64.0, 24.0], egui::Button::new("Close"))
+                .add_sized([60.0, 24.0], egui::Button::new("Close"))
                 .on_hover_text("Close the province panel")
                 .clicked()
             {
@@ -308,15 +381,15 @@ fn sidebar_header(
         return;
     }
 
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(
             egui::RichText::new(details.name)
-                .size(26.0)
+                .size(25.0)
                 .color(theme::TEXT)
                 .strong(),
         );
         if ui
-            .add_sized([80.0, 28.0], egui::Button::new("Rename"))
+            .add_sized([64.0, 24.0], egui::Button::new("Rename"))
             .on_hover_text("Give this province a name for this campaign")
             .clicked()
         {
@@ -335,6 +408,44 @@ fn sidebar_header(
             .italics(),
         );
     }
+
+    // Where it is: the country in its own colour, then the state it is in.
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        if let Some(color) = details.country_color {
+            widgets::dot(ui, widgets::rgb(color));
+        }
+        let place = match details.country {
+            Some(country) => format!("{country}  ·  {}  ·  {}", details.state, details.region),
+            None => format!("{}  ·  {}", details.state, details.region),
+        };
+        widgets::caption(ui, place);
+    });
+
+    // What kind of place it is, at a glance.
+    ui.horizontal_wrapped(|ui| {
+        let industry = &details.industry;
+        match (industry.country_capital, industry.state_capital) {
+            (true, _) => widgets::chip(ui, "National capital", theme::ACCENT),
+            (false, true) => widgets::chip(ui, "State capital", theme::ACCENT),
+            _ => {}
+        }
+        if !details.is_water {
+            if industry.pools.marine_space > 0 {
+                widgets::chip(ui, "Coastal", theme::INFO);
+            }
+            if !industry.climate.is_empty() {
+                widgets::chip(
+                    ui,
+                    &format!("Climate {}", industry.climate.replace(' ', " \u{b7} ")),
+                    theme::TEXT_DIM,
+                );
+            }
+        }
+        if details.work.uncontacted > 0 {
+            widgets::chip(ui, "Uncontacted people", theme::WARN);
+        }
+    });
 }
 
 /// The name field shown while renaming.
@@ -391,199 +502,624 @@ fn rename_editor(
     }
 }
 
-/// Everything below the name. The place per-province simulation data will go.
-fn sidebar_body(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
-    population(ui, details);
-    ui.add_space(14.0);
-
-    fact(ui, "State", details.state);
-    fact(ui, "Region", details.region);
-    fact(ui, "Continent", details.continent);
-    if let Some(country) = details.country {
-        fact(ui, "Country", country);
-    }
-    fact(
-        ui,
-        "Terrain",
-        if details.is_water { "Water" } else { "Land" },
-    );
-    fact(
-        ui,
-        "Position",
-        &format!("{:.2}°, {:.2}°", details.center[1], details.center[0]),
-    );
-    fact(ui, "Borders", &details.neighbours.to_string());
-    // A capital is not decoration: it is one Public Works that nobody built,
-    // and the only reason a holding with nothing standing can build anything.
-    let seat = match (
-        details.industry.country_capital,
-        details.industry.state_capital,
-    ) {
-        (true, true) => Some("National and state"),
-        (true, false) => Some("National"),
-        (false, true) => Some("State"),
-        (false, false) => None,
-    };
-    if let Some(seat) = seat {
-        fact(ui, "Capital", seat);
-    }
-
-    cultures(ui, details);
-    languages(ui, details);
-    industry(ui, details);
+/// The three tab buttons under the name.
+fn tab_row(ui: &mut egui::Ui, sidebar: &mut Sidebar) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        let each = (ui.available_width() - 8.0) / 3.0;
+        for tab in SidebarTab::ALL {
+            let active = sidebar.tab == tab;
+            let button = egui::Button::new(egui::RichText::new(tab.label()).size(14.0).color(
+                if active {
+                    theme::BACKGROUND
+                } else {
+                    theme::TEXT
+                },
+            ))
+            .fill(if active {
+                theme::ACCENT
+            } else {
+                theme::PANEL_RAISED
+            })
+            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+            .min_size(egui::vec2(each, 30.0));
+            if ui.add(button).clicked() {
+                sidebar.tab = tab;
+            }
+        }
+    });
 }
 
-/// What they speak.
-///
-/// Its own list, because a language belongs to the people in a place and not to their culture: the
-/// province's Cherokee may be mostly English-speaking, and the Mexican Americans of one county
-/// speak more Spanish than those of the next.
-fn languages(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
-    if details.languages.is_empty() {
+/// The quick view: the headline figure, then a short section for each kind of fact.
+fn overview_tab(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    population_card(ui, details);
+
+    // The state this province is part of: where it stands among its neighbours.
+    widgets::section(ui, "state", "State", true, |ui| {
+        widgets::stat(ui, "State", details.state);
+        if details.population.state > 0 {
+            widgets::stat(
+                ui,
+                "People in the state",
+                format_population(details.population.state),
+            );
+        }
+        if let Some(country) = details.country {
+            widgets::stat(ui, "Country", country);
+        }
+        widgets::stat(ui, "Region", details.region);
+    });
+
+    if details.population.province > 0 {
+        widgets::section(ui, "people", "People", true, |ui| cultures(ui, details, 5));
+        widgets::section(ui, "schooling", "Schooling", true, |ui| {
+            schooling(ui, details, false);
+        });
+        widgets::section(ui, "work", "Work", true, |ui| work(ui, details));
+    }
+    widgets::section(ui, "land", "Land and resources", true, |ui| {
+        land(ui, details);
+    });
+}
+
+/// The deep view: every figure in full, and a lookup for any other province at the end.
+fn stats_tab(
+    ui: &mut egui::Ui,
+    lookup_text: &mut String,
+    session: &GameSession,
+    details: &SelectionDetails<'_>,
+    actions: &mut Vec<Action>,
+) {
+    let people = details.population;
+    widgets::section(ui, "s-pop", "Population in context", true, |ui| {
+        widgets::stat(ui, "This province", format_population(people.province));
+        for (name, whole) in [
+            (details.state, Some(people.state)),
+            (details.country.unwrap_or("its country"), people.country),
+            (details.region, Some(people.region)),
+            (details.continent, Some(people.continent)),
+            ("the world", Some(people.world)),
+        ] {
+            if let Some(whole) = whole.filter(|whole| *whole > 0) {
+                widgets::stat(
+                    ui,
+                    &format!(
+                        "{} of {name}",
+                        percentage(people.province as f64 / whole as f64 * 100.0)
+                    ),
+                    format_population(whole),
+                );
+            }
+        }
+    });
+    if people.province > 0 {
+        widgets::section(ui, "s-people", "Every people", true, |ui| {
+            cultures(ui, details, usize::MAX);
+        });
+        widgets::section(ui, "s-lang", "Every language", true, |ui| {
+            let total = people.province.max(1) as f64;
+            for share in &details.languages {
+                ui.horizontal(|ui| {
+                    widgets::dot(
+                        ui,
+                        if share.placeholder {
+                            theme::TEXT_DIM
+                        } else {
+                            widgets::rgb(share.color)
+                        },
+                    );
+                    ui.label(egui::RichText::new(&share.name).size(13.5));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.label(
+                            egui::RichText::new(percentage(share.people as f64 / total * 100.0))
+                                .size(13.5)
+                                .strong(),
+                        );
+                        ui.label(
+                            egui::RichText::new(format_population(share.people))
+                                .size(12.0)
+                                .color(theme::TEXT_DIM),
+                        );
+                    });
+                });
+            }
+        });
+        widgets::section(ui, "s-school", "Schooling in detail", true, |ui| {
+            schooling(ui, details, true);
+        });
+        widgets::section(ui, "s-work", "Work in detail", true, |ui| work(ui, details));
+    }
+    widgets::section(ui, "s-land", "Land and resources", true, |ui| {
+        land(ui, details);
+    });
+    widgets::section(ui, "s-place", "Geography", true, |ui| place(ui, details));
+    widgets::section(ui, "s-lookup", "Look up a province", true, |ui| {
+        lookup(ui, lookup_text, session, actions);
+    });
+}
+
+/// A box to type a province's name into, and the provinces that match: pick one to go there.
+fn lookup(ui: &mut egui::Ui, text: &mut String, session: &GameSession, actions: &mut Vec<Action>) {
+    ui.add(
+        egui::TextEdit::singleline(text)
+            .desired_width(f32::INFINITY)
+            .hint_text("Type a province's name"),
+    );
+    let query = text.trim();
+    if query.chars().count() < 2 {
+        widgets::caption(ui, "Two letters or more.");
         return;
     }
-    ui.add_space(14.0);
-    ui.label(
-        egui::RichText::new("LANGUAGES")
-            .size(11.0)
-            .color(theme::ACCENT)
-            .strong(),
-    );
-    ui.add_space(4.0);
-    for share in &details.languages {
+    let hits = session.search_provinces(query, 10);
+    if hits.is_empty() {
+        widgets::caption(ui, "No province by that name.");
+        return;
+    }
+    for hit in hits {
+        let response = ui
+            .add(
+                egui::Button::new(egui::RichText::new(&hit.name).size(14.0))
+                    .fill(theme::PANEL_RAISED)
+                    .min_size(egui::vec2(ui.available_width(), 28.0)),
+            )
+            .on_hover_text("Select it and go there");
+        let detail = match &hit.country {
+            Some(country) => format!("{} \u{b7} {country}", hit.state),
+            None => hit.state.clone(),
+        };
         ui.horizontal(|ui| {
-            ui.label(
-                egui::RichText::new(&share.name)
-                    .size(13.0)
-                    .color(if share.placeholder {
-                        theme::TEXT_DIM
-                    } else {
-                        theme::TEXT
-                    })
-                    .italics(),
+            ui.add_space(6.0);
+            widgets::caption(
+                ui,
+                format!(
+                    "{detail} \u{b7} {} people",
+                    format_population(hit.population)
+                ),
             );
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(
-                    egui::RichText::new(format_population(share.people))
-                        .size(13.0)
-                        .color(theme::TEXT_DIM),
+        });
+        if response.clicked() {
+            actions.push(Action::SelectProvince(hit.id));
+        }
+    }
+}
+
+/// The headline: how many people, and how much of the state and the country they are.
+///
+/// A bare head-count says little; shown as a share of its state and country it tells a
+/// player whether they have clicked on a backwater or on the province the whole country
+/// hangs off. The rest of the ladder (region, continent, world) is in the tooltip.
+fn population_card(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    let people = details.population;
+    let response = egui::Frame::new()
+        .fill(theme::PANEL_RAISED)
+        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .corner_radius(6.0)
+        .inner_margin(egui::Margin::symmetric(14, 10))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            widgets::caption(ui, "POPULATION");
+            ui.label(
+                egui::RichText::new(format_population(people.province))
+                    .size(32.0)
+                    .color(theme::TEXT)
+                    .strong(),
+            );
+            if people.province == 0 {
+                widgets::caption(
+                    ui,
+                    if details.is_water {
+                        "Nobody lives at sea."
+                    } else {
+                        "Uninhabited on this map."
+                    },
                 );
-            });
+                return;
+            }
+            let mut shares = Vec::new();
+            if people.state > 0 {
+                shares.push(format!(
+                    "{} of {}",
+                    percentage(people.province as f64 / people.state as f64 * 100.0),
+                    details.state
+                ));
+            }
+            if let Some(total) = people.country.filter(|total| *total > 0) {
+                shares.push(format!(
+                    "{} of {}",
+                    percentage(people.province as f64 / total as f64 * 100.0),
+                    details.country.unwrap_or("its country")
+                ));
+            }
+            if !shares.is_empty() {
+                widgets::caption(ui, shares.join("  ·  "));
+            }
+        })
+        .response;
+    if people.province > 0 {
+        response.on_hover_ui(|ui| {
+            ui.label(
+                egui::RichText::new("Share of")
+                    .size(13.0)
+                    .color(theme::ACCENT),
+            );
+            for (name, whole) in [
+                (details.state, Some(people.state)),
+                (details.country.unwrap_or("its country"), people.country),
+                (details.region, Some(people.region)),
+                (details.continent, Some(people.continent)),
+                ("the world", Some(people.world)),
+            ] {
+                if let Some(whole) = whole.filter(|whole| *whole > 0) {
+                    widgets::stat(
+                        ui,
+                        &format!(
+                            "{} of {name}",
+                            percentage(people.province as f64 / whole as f64 * 100.0)
+                        ),
+                        format_population(whole),
+                    );
+                }
+            }
         });
     }
 }
 
-/// Who lives here.
+/// Who lives here: a bar of the peoples in their map colours, then each, then what they speak.
 ///
-/// At the state's grain, because that is where the distribution is authored: a
-/// hundred Miami in Indiana are a fact about Indiana, and putting them in one
-/// township would be inventing detail the file does not have.
-fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
-    if details.cultures.is_empty() {
-        return;
-    }
-    ui.add_space(14.0);
-    ui.label(
-        egui::RichText::new("PEOPLE")
-            .size(11.0)
-            .color(theme::ACCENT)
-            .strong(),
-    );
+/// At the state's grain, because that is where the distribution is authored: a hundred
+/// Miami in Indiana are a fact about Indiana, and putting them in one township would be
+/// inventing detail the file does not have.
+fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>, shown: usize) {
+    let total = details.population.province.max(1) as f32;
+    let color_of = |placeholder: bool, color: moc_core::Color| {
+        if placeholder {
+            theme::TEXT_DIM
+        } else {
+            widgets::rgb(color)
+        }
+    };
+    let parts: Vec<(f32, egui::Color32)> = details
+        .cultures
+        .iter()
+        .map(|share| {
+            (
+                share.people as f32,
+                color_of(share.placeholder, share.color),
+            )
+        })
+        .collect();
+    widgets::split_bar(ui, &parts);
     ui.add_space(4.0);
-    for share in &details.cultures {
+
+    for share in details.cultures.iter().take(shown) {
         ui.horizontal(|ui| {
+            widgets::dot(ui, color_of(share.placeholder, share.color));
             ui.label(
                 egui::RichText::new(&share.name)
-                    .size(13.0)
+                    .size(13.5)
                     // The placeholder is dimmed and named for what it is, so
                     // nobody mistakes "Unwritten" for a people.
                     .color(if share.placeholder {
                         theme::TEXT_DIM
                     } else {
                         theme::TEXT
-                    })
-                    .italics(),
+                    }),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
+                    egui::RichText::new(percentage(share.people as f64 / total as f64 * 100.0))
+                        .size(13.5)
+                        .strong(),
+                );
+                ui.label(
                     egui::RichText::new(format_population(share.people))
+                        .size(12.0)
+                        .color(theme::TEXT_DIM),
+                );
+            });
+        });
+    }
+    if details.cultures.len() > shown {
+        let rest: u64 = details.cultures[shown..]
+            .iter()
+            .map(|share| share.people)
+            .sum();
+        widgets::caption(
+            ui,
+            format!(
+                "and {} smaller peoples, {} people (all of them under Stats)",
+                details.cultures.len() - shown,
+                format_population(rest)
+            ),
+        );
+    }
+
+    // What they speak is not the same list as who they are: the province's Cherokee may be
+    // mostly English-speaking, and the Mexican Americans of one county speak more Spanish
+    // than those of the next.
+    if !details.languages.is_empty() {
+        ui.add_space(6.0);
+        widgets::caption(ui, "SPEAKING");
+        ui.horizontal_wrapped(|ui| {
+            for share in details.languages.iter().take(6) {
+                let color = if share.placeholder {
+                    theme::TEXT_DIM
+                } else {
+                    widgets::rgb(share.color)
+                };
+                widgets::chip(
+                    ui,
+                    &format!(
+                        "{} {}",
+                        share.name,
+                        percentage(share.people as f64 / total as f64 * 100.0)
+                    ),
+                    color,
+                );
+            }
+        });
+    }
+}
+
+/// How far through school the people are, in the same colours as the schooling maps.
+fn schooling(ui: &mut egui::Ui, details: &SelectionDetails<'_>, detailed: bool) {
+    let Some(schooling) = &details.schooling else {
+        widgets::caption(ui, "Nobody here has been counted yet.");
+        return;
+    };
+    let level_color =
+        |level: moc_core::Level| widgets::rgb(crate::session::schooling_color(level, 1.0));
+    let parts: Vec<(f32, egui::Color32)> = moc_core::Level::ALL
+        .iter()
+        .map(|level| (schooling.share[level.index()] as f32, level_color(*level)))
+        .collect();
+    widgets::split_bar(ui, &parts);
+    ui.add_space(4.0);
+    for level in moc_core::Level::ALL {
+        let share = schooling.share[level.index()];
+        ui.horizontal(|ui| {
+            widgets::dot(ui, level_color(level));
+            ui.label(egui::RichText::new(level.name()).size(13.5));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(percentage(share * 100.0))
+                        .size(13.5)
+                        .strong(),
+                );
+                if detailed {
+                    ui.label(
+                        egui::RichText::new(format_population(
+                            (share * details.population.province as f64).round() as u64,
+                        ))
+                        .size(12.0)
+                        .color(theme::TEXT_DIM),
+                    );
+                }
+            });
+        });
+    }
+    for school in &schooling.schools {
+        ui.add_space(2.0);
+        widgets::caption(
+            ui,
+            format!(
+                "{} school: {} students, {} of {} teachers, {:.0}% efficient",
+                school.level.name(),
+                format_population(school.students.round() as u64),
+                format_population(school.teachers.round() as u64),
+                format_population(school.required.round() as u64),
+                school.efficiency * 100.0
+            ),
+        );
+    }
+}
+
+/// Jobs, and the people who are outside them.
+fn work(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    let work = &details.work;
+    let mut said = false;
+    if work.jobs > 0.0 {
+        said = true;
+        let filled = (work.workers / work.jobs) as f32;
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new("Jobs filled").size(13.5));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(format!(
+                        "{} of {}",
+                        format_population(work.workers.round() as u64),
+                        format_population(work.jobs.round() as u64)
+                    ))
+                    .size(13.5)
+                    .strong(),
+                );
+            });
+        });
+        widgets::meter(
+            ui,
+            filled,
+            if filled < 0.5 {
+                theme::WARN
+            } else {
+                theme::GOOD
+            },
+        );
+        ui.add_space(4.0);
+    }
+    // Homesteads are not built or pulled down; they are where self-sufficient people
+    // with no job are working their own land.
+    if work.self_sufficient > 0.0005 {
+        said = true;
+        let on_homesteads = work.homesteaders.round() as u64;
+        widgets::stat(
+            ui,
+            "Self-sufficient",
+            if on_homesteads > 0 {
+                format!(
+                    "{:.0}% of people, {} on homesteads",
+                    work.self_sufficient * 100.0,
+                    format_population(on_homesteads)
+                )
+            } else {
+                format!("{:.0}% of people", work.self_sufficient * 100.0)
+            },
+        );
+    }
+    if work.semicontacted > 0 {
+        said = true;
+        widgets::stat(
+            ui,
+            "Semi-contacted",
+            format_population(u64::from(work.semicontacted)),
+        );
+        widgets::caption(ui, "Self-sufficient, and they sell what they grow.");
+    }
+    if work.uncontacted > 0 {
+        said = true;
+        widgets::stat(
+            ui,
+            "Uncontacted",
+            format_population(u64::from(work.uncontacted)),
+        );
+        widgets::caption(ui, "Self-sufficient and outside the economy.");
+    }
+    if !said {
+        widgets::caption(ui, "No jobs here yet. Build something.");
+    }
+}
+
+/// What the ground gives and how much of it is in use.
+///
+/// The pools shown are the *holding's* — this province's state as held by whoever holds
+/// this province — rather than the state's whole endowment. In an undivided state the two
+/// are the same; in a divided one, showing the state's total would be showing a player
+/// capacity that belongs to somebody else.
+fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    let industry = &details.industry;
+    let pool = |ui: &mut egui::Ui, label: &str, used: u32, total: u32, empty: &str| {
+        if total == 0 {
+            widgets::stat(ui, label, empty);
+            return;
+        }
+        let fraction = used as f32 / total as f32;
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new(label).size(13.5));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(format!("{used} of {total} used"))
                         .size(13.0)
                         .color(theme::TEXT_DIM),
                 );
             });
         });
-        if !share.languages.is_empty() {
+        widgets::meter(ui, fraction, widgets::fill_color(fraction));
+        ui.add_space(3.0);
+    };
+    pool(
+        ui,
+        "Farmland",
+        industry.land_used,
+        industry.pools.productive_land,
+        "none",
+    );
+    pool(
+        ui,
+        "Coast",
+        industry.marine_used,
+        industry.pools.marine_space,
+        "landlocked",
+    );
+    pool(
+        ui,
+        "Wild country",
+        industry.wilderness_used,
+        industry.pools.wilderness,
+        "none",
+    );
+    let camps = industry
+        .standing
+        .iter()
+        .find(|(kind, _)| *kind == moc_core::Building::LumberCamp)
+        .map_or(0, |(_, count)| *count);
+    pool(ui, "Forest", camps, industry.pools.forest, "none");
+
+    // What has been used up.
+    for (name, level) in &industry.stocks {
+        let color = if *level < 0.25 {
+            theme::DANGER
+        } else {
+            theme::WARN
+        };
+        ui.horizontal(|ui| {
             ui.label(
-                egui::RichText::new(format!("    {}", share.languages.join(", ")))
-                    .size(11.0)
-                    .color(theme::TEXT_DIM),
+                egui::RichText::new(format!("{name} left"))
+                    .size(13.5)
+                    .color(color),
             );
-        }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    egui::RichText::new(percentage(f64::from(*level) * 100.0))
+                        .size(13.5)
+                        .color(color)
+                        .strong(),
+                );
+            });
+        });
+        widgets::meter(ui, *level, color);
+        ui.add_space(3.0);
+    }
+
+    if industry.crops > 0 || industry.pastures > 0 {
+        widgets::caption(
+            ui,
+            format!(
+                "Can grow {} crops and keep {} kinds of herd.",
+                industry.crops, industry.pastures
+            ),
+        );
+    }
+
+    ui.add_space(6.0);
+    widgets::caption(ui, "UNDER THE GROUND");
+    if industry.deposits.is_empty() {
+        widgets::caption(ui, "Nothing worth digging.");
+    }
+    for (good, size, access) in &industry.deposits {
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new(pretty(good)).size(13.5));
+            // How it lies decides which mine can work it, so it is worth saying.
+            match access.as_str() {
+                "surface" => widgets::chip(ui, "surface", theme::INFO),
+                "underground" => widgets::chip(ui, "underground", theme::INFO),
+                _ => {}
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // A pip for each unit of size: how many mines it can feed.
+                widgets::pips(ui, usize::from(*size).min(10), theme::ACCENT);
+            });
+        });
     }
 }
 
-/// What can be built here, and how much of it already is.
-///
-/// The pools shown are the *holding's* — this province's state as held by
-/// whoever holds this province — rather than the state's whole endowment. In
-/// an undivided state the two are the same; in a divided one, showing the
-/// state's total would be showing a player capacity that belongs to somebody
-/// else.
-fn industry(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
-    let industry = &details.industry;
-    ui.add_space(16.0);
-    ui.label(
-        egui::RichText::new("Industry")
-            .size(13.0)
-            .color(theme::TEXT_DIM),
-    );
-    ui.add_space(4.0);
-
-    if !industry.climate.is_empty() {
-        fact(ui, "Climate", &industry.climate);
+/// The facts that are rarely wanted, folded away by default.
+fn place(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
+    widgets::stat(ui, "State", details.state);
+    widgets::stat(ui, "Region", details.region);
+    widgets::stat(ui, "Continent", details.continent);
+    if let Some(country) = details.country {
+        widgets::stat(ui, "Country", country);
     }
-    fact(
+    widgets::stat(
         ui,
-        "Productive land",
-        &format!(
-            "{} / {}",
-            industry.land_used, industry.pools.productive_land
-        ),
+        "Terrain",
+        if details.is_water { "Water" } else { "Land" },
     );
-    fact(
+    widgets::stat(
         ui,
-        "Marine space",
-        &if industry.pools.marine_space == 0 {
-            "landlocked".to_owned()
-        } else {
-            format!("{} / {}", industry.marine_used, industry.pools.marine_space)
-        },
+        "Position",
+        format!("{:.2}°, {:.2}°", details.center[1], details.center[0]),
     );
-    fact(
-        ui,
-        "Can farm",
-        &format!("{} crops, {} herds", industry.crops, industry.pastures),
-    );
-
-    ui.add_space(8.0);
-    if industry.deposits.is_empty() {
-        ui.label(
-            egui::RichText::new("Nothing under this province.")
-                .size(13.0)
-                .color(theme::TEXT_DIM)
-                .italics(),
-        );
-    } else {
-        for (good, size, access) in &industry.deposits {
-            // How it lies decides which mine can work it, so it is worth saying.
-            let how = match access.as_str() {
-                "surface" => ", surface only",
-                "underground" => ", underground only",
-                _ => "",
-            };
-            fact(ui, &pretty(good), &format!("size {size}{how}"));
-        }
-    }
+    widgets::stat(ui, "Borders", details.neighbours.to_string());
 }
 
 /// Turns a good's key into something readable, for a panel that has no
@@ -603,164 +1139,6 @@ fn pretty(key: &str) -> String {
     out
 }
 
-/// The province's population, and its share of everything it belongs to.
-///
-/// The shares are the point. A bare head-count says little; the same number
-/// shown as a fraction of its state, its country and its continent is what
-/// tells a player whether they have just clicked on a backwater or on the
-/// province the whole country hangs off.
-fn population(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
-    let people = details.population;
-
-    ui.label(
-        egui::RichText::new("Population")
-            .size(13.0)
-            .color(theme::TEXT_DIM),
-    );
-    ui.label(
-        egui::RichText::new(format_population(people.province))
-            .size(30.0)
-            .color(theme::TEXT)
-            .strong(),
-    );
-
-    if people.province == 0 {
-        ui.label(
-            egui::RichText::new(if details.is_water {
-                "Nobody lives at sea."
-            } else {
-                "Uninhabited on this map."
-            })
-            .size(12.0)
-            .color(theme::TEXT_DIM)
-            .italics(),
-        );
-        return;
-    }
-
-    ui.add_space(6.0);
-    share(ui, "of", details.state, people.province, people.state);
-    if let Some(total) = people.country {
-        let name = details.country.unwrap_or("its country");
-        share(ui, "of", name, people.province, total);
-    }
-    share(ui, "of", details.region, people.province, people.region);
-    share(
-        ui,
-        "of",
-        details.continent,
-        people.province,
-        people.continent,
-    );
-    share(ui, "of", "the world", people.province, people.world);
-
-    if let Some(schooling) = &details.schooling {
-        ui.add_space(6.0);
-        let shares: Vec<String> = moc_core::Level::ALL
-            .iter()
-            .filter(|level| schooling.share[level.index()] >= 0.0005)
-            .map(|level| {
-                format!(
-                    "{} {:.1}%",
-                    level.name(),
-                    schooling.share[level.index()] * 100.0
-                )
-            })
-            .collect();
-        ui.label(
-            egui::RichText::new(format!("Schooling — {}", shares.join(", ")))
-                .size(12.0)
-                .color(theme::TEXT_DIM),
-        );
-        for school in &schooling.schools {
-            ui.label(
-                egui::RichText::new(format!(
-                    "{}: {} students, {} of {} teachers, {:.0}% efficient",
-                    school.level.name(),
-                    format_population(school.students.round() as u64),
-                    format_population(school.teachers.round() as u64),
-                    format_population(school.required.round() as u64),
-                    school.efficiency * 100.0
-                ))
-                .size(11.0)
-                .color(theme::TEXT_DIM),
-            );
-        }
-    }
-
-    if details.work.semicontacted > 0 {
-        ui.add_space(6.0);
-        ui.label(
-            egui::RichText::new(format!(
-                "Semi-contacted: {} people, self-sufficient, selling what they grow",
-                format_population(u64::from(details.work.semicontacted))
-            ))
-            .size(12.0)
-            .color(theme::TEXT_DIM),
-        );
-    }
-    if details.work.uncontacted > 0 {
-        ui.add_space(6.0);
-        ui.label(
-            egui::RichText::new(format!(
-                "Uncontacted: {} people, self-sufficient and outside the economy",
-                format_population(u64::from(details.work.uncontacted))
-            ))
-            .size(12.0)
-            .color(theme::TEXT_DIM),
-        );
-    }
-    // Homesteads are not built or pulled down; they are where self-sufficient people
-    // with no job are working their own land.
-    if details.work.self_sufficient > 0.0005 {
-        ui.add_space(6.0);
-        ui.label(
-            egui::RichText::new(format!(
-                "Homesteads: {} people ({:.0}% of the province is self-sufficient)",
-                format_population(details.work.homesteaders.round() as u64),
-                details.work.self_sufficient * 100.0
-            ))
-            .size(12.0)
-            .color(theme::TEXT_DIM),
-        );
-    }
-    // Jobs are this province's: its buildings hire from the people who live here.
-    if details.work.jobs > 0.0 {
-        ui.add_space(6.0);
-        ui.label(
-            egui::RichText::new(format!(
-                "Jobs: {} filled of {}",
-                format_population(details.work.workers.round() as u64),
-                format_population(details.work.jobs.round() as u64)
-            ))
-            .size(12.0)
-            .color(theme::TEXT_DIM),
-        );
-    }
-}
-
-/// One `1.4% of Illinois — 12,700,000` row.
-fn share(ui: &mut egui::Ui, joiner: &str, name: &str, part: u64, whole: u64) {
-    if whole == 0 {
-        return;
-    }
-    let percent = part as f64 / whole as f64 * 100.0;
-    ui.horizontal(|ui| {
-        ui.label(
-            egui::RichText::new(format!("{} {joiner} {name}", percentage(percent)))
-                .size(13.0)
-                .color(theme::TEXT_DIM),
-        );
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(
-                egui::RichText::new(format_population(whole))
-                    .size(13.0)
-                    .color(theme::TEXT_DIM),
-            );
-        });
-    });
-}
-
 /// Formats a percentage with enough digits to stay meaningful.
 ///
 /// A province is often a thousandth of its continent, so a fixed one decimal
@@ -773,16 +1151,6 @@ fn percentage(value: f64) -> String {
         value if value > 0.0 => "<0.01%".to_owned(),
         _ => "0%".to_owned(),
     }
-}
-
-/// One labelled row of the sidebar.
-fn fact(ui: &mut egui::Ui, label: &str, value: &str) {
-    ui.horizontal(|ui| {
-        ui.label(egui::RichText::new(label).size(13.0).color(theme::TEXT_DIM));
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(egui::RichText::new(value).size(15.0).color(theme::TEXT));
-        });
-    });
 }
 
 fn status_toast(ctx: &egui::Context, message: &str) {
@@ -940,9 +1308,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_sidebar_takes_three_eighths_of_a_normal_window() {
-        assert_eq!(sidebar_width(1600.0), 600.0);
-        assert_eq!(sidebar_width(1920.0), 720.0);
+    fn the_sidebar_takes_about_a_quarter_of_a_normal_window() {
+        assert_eq!(sidebar_width(1600.0), 416.0);
+        assert_eq!(sidebar_width(1920.0), 480.0);
     }
 
     #[test]
@@ -961,11 +1329,19 @@ mod tests {
     }
 
     #[test]
+    fn the_province_panel_has_three_tabs_and_starts_on_the_overview() {
+        assert_eq!(Sidebar::default().tab, SidebarTab::Overview);
+        let labels: Vec<_> = SidebarTab::ALL.iter().map(|tab| tab.label()).collect();
+        assert_eq!(labels, ["Overview", "Buildings", "Stats"]);
+    }
+
+    #[test]
     fn renaming_is_tied_to_the_province_it_started_on() {
         // Selecting a different province mid-rename must not apply the typed
         // name to the new one.
         let mut sidebar = Sidebar {
             editing: Some((ProvinceId(7), "Königsberg".to_owned())),
+            ..Sidebar::default()
         };
 
         assert!(sidebar.is_editing(ProvinceId(7)));

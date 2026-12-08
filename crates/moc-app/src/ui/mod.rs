@@ -5,11 +5,13 @@
 //! carries out. That keeps state transitions in one place instead of scattered
 //! through button handlers, and lets the screens be reasoned about on their own.
 
+pub mod buildings;
 pub mod commandbar;
 pub mod console;
 pub mod hud;
 pub mod menus;
 pub mod tech;
+pub mod widgets;
 
 use std::path::PathBuf;
 
@@ -68,6 +70,10 @@ pub enum Action {
         crate::session::GroupRef,
         u32,
     ),
+    /// Show a tab of the province panel (the Building button opens its Buildings tab).
+    ShowSidebarTab(hud::SidebarTab),
+    /// Make a province the selection and bring it into view: what the lookup does.
+    SelectProvince(ProvinceId),
     /// Start placing a substation in a province: the next click on a neighbouring
     /// province says which way its wire runs.
     PlaceSubstation(ProvinceId),
@@ -95,6 +101,12 @@ pub mod theme {
     pub const TEXT_DIM: Color32 = Color32::from_rgb(146, 148, 152);
     pub const ACCENT: Color32 = Color32::from_rgb(198, 158, 88);
     pub const DANGER: Color32 = Color32::from_rgb(178, 82, 74);
+    /// A warning short of danger: nearly full, or running short.
+    pub const WARN: Color32 = Color32::from_rgb(214, 150, 70);
+    /// Something going well.
+    pub const GOOD: Color32 = Color32::from_rgb(112, 168, 120);
+    /// A fact about the place rather than a state of play.
+    pub const INFO: Color32 = Color32::from_rgb(110, 150, 204);
 
     /// Background the menu screens clear the frame to, matched to [`BACKGROUND`]
     /// so the GPU clear and the egui panel are the same colour.

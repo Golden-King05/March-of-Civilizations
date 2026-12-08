@@ -376,6 +376,22 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::ShowSidebarTab(tab) => {
+                self.sidebar.tab = tab;
+                // The tab is shown in the province panel, which needs a province.
+                if self
+                    .session
+                    .as_ref()
+                    .is_some_and(|session| session.selected_province().is_none())
+                {
+                    self.set_status("Select a province on the map first.");
+                }
+            }
+            Action::SelectProvince(province) => {
+                if let Some(session) = &mut self.session {
+                    session.select_province(province);
+                }
+            }
             Action::ClearSelection => {
                 if let Some(session) = &mut self.session {
                     session.clear_selection();

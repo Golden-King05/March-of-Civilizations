@@ -362,6 +362,71 @@ impl GameSession {
         picked
     }
 
+    /// Makes a province the selection and brings it into view.
+    pub fn select_province(&mut self, id: ProvinceId) {
+        if self.selected != Some(id) {
+            self.selected = Some(id);
+            self.province_colors_dirty = true;
+        }
+        let Some(center) = self
+            .world
+            .provinces
+            .as_ref()
+            .and_then(|provinces| provinces.raster.shape(id))
+            .map(|shape| shape.center)
+        else {
+            return;
+        };
+        self.camera.focus_on(moc_geo::Bounds {
+            min: [center[0] - 1.5, center[1] - 1.0],
+            max: [center[0] + 1.5, center[1] + 1.0],
+        });
+    }
+
+    /// The provinces with `query` in their name, those it begins first and then the more
+    /// populous, for the lookup. Water has nobody to look up.
+    pub fn search_provinces(&self, query: &str, limit: usize) -> Vec<ProvinceHit> {
+        let query = query.trim().to_lowercase();
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return Vec::new();
+        };
+        if query.is_empty() {
+            return Vec::new();
+        }
+        let mut hits: Vec<(bool, u64, ProvinceId)> = provinces
+            .hierarchy
+            .provinces()
+            .iter()
+            .filter(|province| !province.is_water)
+            .filter_map(|province| {
+                let name = self.province_name(province.id)?.to_lowercase();
+                let at = name.find(&query)?;
+                Some((
+                    at > 0,
+                    u64::from(self.state.province_population(province.id.0)),
+                    province.id,
+                ))
+            })
+            .collect();
+        hits.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1)));
+        hits.into_iter()
+            .take(limit)
+            .filter_map(|(_, population, id)| {
+                let province = provinces.hierarchy.province(id)?;
+                Some(ProvinceHit {
+                    id,
+                    name: self.province_name(id)?.to_owned(),
+                    state: provinces.hierarchy.state(province.state)?.name.clone(),
+                    country: self
+                        .effective_owner(id)
+                        .and_then(|tag| self.state.country(tag))
+                        .map(|country| country.name.clone()),
+                    population,
+                })
+            })
+            .collect()
+    }
+
     /// Marks the province overlay for recolouring on the next frame.
     ///
     /// For a caller that changes what should be highlighted without going
@@ -428,6 +493,10 @@ impl GameSession {
             .effective_owner(id)
             .and_then(|tag| self.state.country(tag))
             .map(|country| country.tag.as_str());
+        let country_color = self
+            .effective_owner(id)
+            .and_then(|tag| self.state.country(tag))
+            .map(|country| country.color);
         Some(SelectionDetails {
             province: id,
             name: self.province_name(id)?,
@@ -435,6 +504,7 @@ impl GameSession {
             renamed: self.is_renamed(id),
             state: &state.name,
             country,
+            country_color,
             region: &region.name,
             continent: region.continent.name(),
             is_water: province.is_water,
@@ -919,6 +989,7 @@ impl GameSession {
                         .unwrap_or_default(),
                     people,
                     placeholder: key == moc_map::cultures::FALLBACK,
+                    color: culture.map_or(UNKNOWN_CULTURE, |culture| culture.color),
                 }
             })
             .filter(|share| share.people > 0)
@@ -944,6 +1015,7 @@ impl GameSession {
                 name: self.language_name(&key),
                 people,
                 placeholder: key == moc_map::languages::UNKNOWN,
+                color: self.language_color(&key),
             })
             .collect()
     }
@@ -1541,6 +1613,7 @@ impl GameSession {
                         .any(|deposit| building.reaches(moc_core::Access::parse(&deposit.access)))
                 }
                 moc_core::Resource::Inputs => true,
+                moc_core::Resource::Forest => provinces.resources.forest(province) > 0,
                 _ => provinces
                     .resources
                     .farming(province)
@@ -1590,6 +1663,23 @@ impl GameSession {
             "Set {moved} {} to {}.",
             building.name().to_lowercase(),
             entry.name
+        ))
+    }
+
+    /// Puts up finished buildings, idle, at no cost: for the debug console.
+    pub fn place_finished(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        count: u32,
+    ) -> Result<String, String> {
+        let Some(plot) = self.plot_at(province) else {
+            return Err("That province belongs to nobody.".to_owned());
+        };
+        self.state.industry.place(plot, building, count);
+        Ok(format!(
+            "Put up {count} {} here, finished and idle.",
+            building.name().to_lowercase()
         ))
     }
 
@@ -1857,6 +1947,9 @@ impl GameSession {
                                 && building.reaches(moc_core::Access::parse(&deposit.access))
                         }),
                     moc_core::Resource::Inputs => true,
+                    // Wood comes off standing forest, which is a count on the province, not
+                    // a crop or an animal on its farming list.
+                    moc_core::Resource::Forest => provinces.resources.forest(province) > 0,
                     _ => provinces
                         .resources
                         .farming(province)
@@ -2410,6 +2503,8 @@ pub struct SelectionDetails<'a> {
     pub renamed: bool,
     pub state: &'a str,
     pub country: Option<&'a str>,
+    /// The colour the country is drawn in on the political map.
+    pub country_color: Option<moc_core::Color>,
     pub region: &'a str,
     pub continent: &'a str,
     pub is_water: bool,
@@ -2507,6 +2602,16 @@ pub struct IndustrySummary {
     pub sites: usize,
 }
 
+/// One province found by the lookup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProvinceHit {
+    pub id: ProvinceId,
+    pub name: String,
+    pub state: String,
+    pub country: Option<String>,
+    pub population: u64,
+}
+
 /// Some of one kind of building in a province that are set to the same thing and worked the
 /// same way.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2600,6 +2705,8 @@ pub struct CultureShare {
     /// Whether this is the stand-in for a people nobody has written yet, which
     /// the sidebar says out loud rather than dressing up as a culture.
     pub placeholder: bool,
+    /// The colour the culture is drawn in on the culture map.
+    pub color: Color,
 }
 
 /// One language's speakers in a province, for the sidebar.
@@ -2607,6 +2714,8 @@ pub struct CultureShare {
 pub struct LanguageShare {
     pub name: String,
     pub people: u64,
+    /// The colour the language is drawn in on the language map.
+    pub color: Color,
     /// Whether this is the stand-in for people nobody has written yet.
     pub placeholder: bool,
 }
@@ -3700,6 +3809,48 @@ mod tests {
         // And the room is counted the same way.
         let pools = session.pools(alpha);
         assert!(pools.mineshaft >= 3 && pools.surface_mine >= 2);
+    }
+
+    #[test]
+    fn a_lumber_camp_can_be_set_to_wood_only_where_there_is_forest() {
+        let mut session = mine_fixture();
+        let directory = std::env::temp_dir().join(format!("moc-forest-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        std::fs::write(
+            directory.join("province_resources.csv"),
+            "hex,land,coast_km,marine,wilderness,forest\n010000,5,0,0,0,6\n",
+        )
+        .unwrap();
+        let world = Arc::get_mut(&mut session.world).expect("the fixture owns its world");
+        let provinces = world.provinces.as_mut().unwrap();
+        provinces.resources = moc_map::ResourceTable::load(&directory, &provinces.hierarchy);
+        std::fs::remove_dir_all(&directory).ok();
+
+        let camp = moc_core::Building::LumberCamp;
+        let wooded = ProvinceId(0);
+        let bare = ProvinceId(1);
+        let offers = |session: &GameSession, province| -> Vec<String> {
+            session
+                .options_for(province, camp)
+                .into_iter()
+                .map(|(key, _)| key)
+                .collect()
+        };
+        assert!(session.pools(wooded).forest > 0);
+        assert!(offers(&session, wooded).contains(&"wood".to_owned()));
+        assert!(offers(&session, bare).is_empty());
+
+        // And the camps can actually be set to it, where the offer is made.
+        session
+            .state
+            .industry
+            .place(session.plot_at(wooded).unwrap(), camp, 2);
+        assert!(session.specialise(wooded, camp, "wood", 2).is_ok());
+        session
+            .state
+            .industry
+            .place(session.plot_at(bare).unwrap(), camp, 1);
+        assert!(session.specialise(bare, camp, "wood", 1).is_err());
     }
 
     #[test]

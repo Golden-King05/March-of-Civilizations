@@ -33,10 +33,8 @@
 //! has to show every kind of building, what room is left, and eventually what
 //! each one costs.
 
-use moc_core::Building;
-
 use super::{Action, theme};
-use crate::session::{GameSession, GroupRef, MapMode};
+use crate::session::{GameSession, MapMode};
 
 /// How far the row of controls floats above the bottom of the screen.
 const BAR_MARGIN: f32 = 10.0;
@@ -46,7 +44,6 @@ const CIRCLE_DIAMETER: f32 = 76.0;
 const BUTTON_WIDTH: f32 = 132.0;
 /// Heights of the panels that open along the bottom. The floating row is
 /// lifted clear of whichever is showing.
-const BUILDING_PANEL_HEIGHT: f32 = 330.0;
 const PLACEHOLDER_PANEL_HEIGHT: f32 = 120.0;
 const MARKET_PANEL_WIDTH: f32 = 460.0;
 const BUTTON_HEIGHT: f32 = 38.0;
@@ -63,7 +60,6 @@ pub enum Panel {
     Population,
     Budget,
     Production,
-    Building,
     /// What the country produces. Opens down the left rather than along the
     /// bottom, because it is a list and a list wants height.
     Market,
@@ -73,44 +69,6 @@ pub enum Panel {
 #[derive(Debug, Clone, Default)]
 pub struct CommandBar {
     pub open: Panel,
-    /// Which building card has its specialisation list open, if any. One at a
-    /// time: the panel is a row of cards and two open lists would not fit.
-    expanded: Option<Building>,
-    /// Which building card has its ways of working open, if any.
-    modes_open: Option<Building>,
-    /// Which building card has its groups open, if any.
-    groups_open: Option<Building>,
-    /// A split being set up: some of a group moving to another thing.
-    split: Option<SplitDraft>,
-}
-
-/// Part of a group of buildings on its way to being set to something else, or worked another
-/// way: how many, and where they go.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct SplitDraft {
-    building: Building,
-    /// The group they come out of.
-    from: GroupRef,
-    /// How many.
-    count: u32,
-    /// The good key of what they go to, or `None` for idle.
-    to: Option<String>,
-    /// The ways of working they go to, as mode keys. The plain way of a choice is not here.
-    ways: Vec<String>,
-}
-
-impl SplitDraft {
-    /// The group the buildings would join as things stand.
-    fn target(&self) -> GroupRef {
-        GroupRef {
-            good: self.to.clone(),
-            modes: if self.to.is_some() {
-                moc_core::industry::normalize_modes(&self.ways.join(","))
-            } else {
-                String::new()
-            },
-        }
-    }
 }
 
 impl CommandBar {
@@ -120,7 +78,6 @@ impl CommandBar {
         CIRCLE_DIAMETER
             + BAR_MARGIN * 2.0
             + match self.open {
-                Panel::Building => BUILDING_PANEL_HEIGHT,
                 Panel::Population | Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
                 Panel::MapModes | Panel::None | Panel::Market => 0.0,
             }
@@ -141,10 +98,14 @@ impl CommandBar {
 }
 
 /// Draws the bar and whatever it has open.
+///
+/// `buildings_active` is whether the province panel is showing its Buildings tab, which is
+/// what the Building button opens.
 pub fn draw(
     ui: &mut egui::Ui,
     session: &GameSession,
     bar: &mut CommandBar,
+    buildings_active: bool,
     actions: &mut Vec<Action>,
 ) {
     // The opened panel is added first so it takes the very bottom of the
@@ -156,14 +117,13 @@ pub fn draw(
         market_panel(ui, session, bar);
     }
     match bar.open {
-        Panel::Building => building_panel(ui, session, bar, actions),
         // Map modes open above the circle rather than stacking below.
         Panel::MapModes | Panel::None | Panel::Market => {}
         other => placeholder_panel(ui, bar, other),
     }
 
     side_column(ui, bar);
-    bar_row(ui, session, bar);
+    bar_row(ui, session, bar, buildings_active, actions);
     if bar.open == Panel::MapModes {
         map_mode_panel(ui, session, bar, actions);
     }
@@ -243,7 +203,13 @@ fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) 
 ///
 /// The panel is tall enough to hold the circle whole, which is what lets the
 /// circle stand proud of the row without being clipped.
-fn bar_row(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
+fn bar_row(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    bar: &mut CommandBar,
+    buildings_active: bool,
+    actions: &mut Vec<Action>,
+) {
     egui::Panel::bottom("command bar")
         .exact_size(CIRCLE_DIAMETER + BAR_MARGIN * 2.0)
         .frame(egui::Frame::NONE)
@@ -251,16 +217,64 @@ fn bar_row(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
             ui.horizontal_centered(|ui| {
                 let full = ui.available_width();
                 let sides = BUTTON_WIDTH * 2.0 + ui.spacing().item_spacing.x * 2.0;
-                let margin = ((full - sides * 2.0 - CIRCLE_DIAMETER) * 0.5).max(0.0);
+                let margin = ((full - sides * 2.0 - CIRCLE_DIAMETER) * 0.5 - DOCK_MARGIN).max(0.0);
                 ui.add_space(margin);
 
-                slot(ui, bar, Panel::Population, "Population");
-                slot(ui, bar, Panel::Budget, "Budget");
-                map_mode_button(ui, session, bar);
-                slot(ui, bar, Panel::Production, "Production");
-                slot(ui, bar, Panel::Building, "Building");
+                // The controls sit on a dock of their own, so they read against any map
+                // behind them rather than floating over it.
+                dock().show(ui, |ui| {
+                    ui.horizontal_centered(|ui| {
+                        slot(ui, bar, Panel::Population, "Population");
+                        slot(ui, bar, Panel::Budget, "Budget");
+                        map_mode_button(ui, session, bar);
+                        slot(ui, bar, Panel::Production, "Production");
+                        building_button(ui, buildings_active, actions);
+                    });
+                });
             });
         });
+}
+
+/// The backing behind a group of floating controls: a raised, rounded panel.
+fn dock() -> egui::Frame {
+    egui::Frame::new()
+        .fill(theme::PANEL.gamma_multiply(0.96))
+        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .corner_radius(10.0)
+        .shadow(egui::epaint::Shadow {
+            offset: [0, 3],
+            blur: 12,
+            spread: 0,
+            color: egui::Color32::from_black_alpha(90),
+        })
+        .inner_margin(egui::Margin::same(DOCK_MARGIN as i8))
+}
+
+/// How far the controls sit in from the edge of their dock.
+const DOCK_MARGIN: f32 = 8.0;
+
+/// The Building control: it opens the Buildings tab of the province panel, so it is not a
+/// panel of the bar's own.
+fn building_button(ui: &mut egui::Ui, active: bool, actions: &mut Vec<Action>) {
+    let button = egui::Button::new(egui::RichText::new("Building").size(14.0).color(if active {
+        theme::BACKGROUND
+    } else {
+        theme::TEXT
+    }))
+    .fill(if active {
+        theme::ACCENT
+    } else {
+        theme::PANEL_RAISED
+    })
+    .stroke(egui::Stroke::new(1.0, theme::BORDER))
+    .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT));
+    if ui
+        .add(button)
+        .on_hover_text("Build in the selected province")
+        .clicked()
+    {
+        actions.push(Action::ShowSidebarTab(super::hud::SidebarTab::Buildings));
+    }
 }
 
 /// The column of controls down the left edge.
@@ -270,14 +284,16 @@ fn bar_row(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
 /// on the map behind it and deselect whatever the player had just chosen.
 fn side_column(ui: &mut egui::Ui, bar: &mut CommandBar) {
     egui::Panel::left("side column")
-        .exact_size(SIDE_BUTTON_WIDTH + SIDE_MARGIN * 2.0)
+        .exact_size(SIDE_BUTTON_WIDTH + SIDE_MARGIN * 2.0 + DOCK_MARGIN * 2.0)
         .frame(egui::Frame::NONE)
         .show(ui, |ui| {
             ui.add_space(SIDE_MARGIN);
             ui.horizontal(|ui| {
                 ui.add_space(SIDE_MARGIN);
-                ui.vertical(|ui| {
-                    side_slot(ui, bar, Panel::Market, "Market");
+                dock().show(ui, |ui| {
+                    ui.vertical(|ui| {
+                        side_slot(ui, bar, Panel::Market, "Market");
+                    });
                 });
             });
         });
@@ -418,310 +434,6 @@ fn map_mode_panel(
                         }
                     });
                 });
-        });
-}
-
-/// The building panel, opened across the full width of the screen.
-fn building_panel(
-    ui: &mut egui::Ui,
-    session: &GameSession,
-    bar: &mut CommandBar,
-    actions: &mut Vec<Action>,
-) {
-    egui::Panel::bottom("building panel")
-        .exact_size(BUILDING_PANEL_HEIGHT)
-        .frame(
-            egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
-                .inner_margin(egui::Margin::symmetric(20, 14)),
-        )
-        .show(ui, |ui| {
-            let details = session.selection_details();
-            ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new("Building")
-                        .size(15.0)
-                        .color(theme::TEXT)
-                        .strong(),
-                );
-                if let Some(details) = &details {
-                    ui.label(
-                        egui::RichText::new(format!("— {}", details.state))
-                            .size(14.0)
-                            .color(theme::TEXT_DIM),
-                    );
-                    // The number that decides everything else on this panel.
-                    // Labour does not travel, so this is what *this state* can
-                    // build with — in any of its provinces — and the site count
-                    // is what it is split by.
-                    let labour = details.industry.labour;
-                    ui.label(
-                        egui::RichText::new(if labour <= 0.0 {
-                            "· no construction — no capital, no public works".to_owned()
-                        } else if details.industry.sites > 0 {
-                            format!(
-                                "· {labour:.0} labour across {} sites",
-                                details.industry.sites
-                            )
-                        } else {
-                            format!("· {labour:.0} labour, nothing under way")
-                        })
-                        .size(12.0)
-                        .color(if labour <= 0.0 {
-                            theme::DANGER
-                        } else {
-                            theme::TEXT_DIM
-                        }),
-                    );
-                }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button("Close").clicked() {
-                        bar.close();
-                    }
-                    if let Some(details) = &details {
-                        ui.label(
-                            egui::RichText::new(details.industry.treasury.to_string())
-                                .size(15.0)
-                                .color(if details.industry.treasury.is_negative() {
-                                    theme::DANGER
-                                } else {
-                                    theme::ACCENT
-                                })
-                                .strong(),
-                        );
-                        ui.label(
-                            egui::RichText::new("Treasury")
-                                .size(13.0)
-                                .color(theme::TEXT_DIM),
-                        );
-                    }
-                });
-            });
-            ui.add_space(10.0);
-
-            let Some(details) = details else {
-                ui.label(
-                    egui::RichText::new(
-                        "Select a province. Buildings are built against that \
-                             province's own land, coast and wild country.",
-                    )
-                    .size(14.0)
-                    .color(theme::TEXT_DIM)
-                    .italics(),
-                );
-                return;
-            };
-
-            egui::ScrollArea::horizontal().show(ui, |ui| {
-                ui.horizontal_top(|ui| {
-                    let industry = &details.industry;
-                    // Fields and pastures share one pool, so both cards show the
-                    // same remaining figure — which is the point of a shared
-                    // pool, and worth showing plainly rather than hiding.
-                    let land_free = industry
-                        .pools
-                        .productive_land
-                        .saturating_sub(industry.land_used);
-                    let marine_free = industry
-                        .pools
-                        .marine_space
-                        .saturating_sub(industry.marine_used);
-                    let wild_free = industry
-                        .pools
-                        .wilderness
-                        .saturating_sub(industry.wilderness_used);
-
-                    // How far past the safe figure each kind can still be
-                    // pushed. Only hunting has any: every other pool is a wall.
-                    let beyond = |building: Building| match building {
-                        Building::HuntingPost if industry.game > 0 => {
-                            moc_core::IndustryLedger::capacity(building, industry.pools)
-                                .saturating_sub(industry.wilderness_used)
-                                .saturating_sub(wild_free)
-                        }
-                        _ => 0,
-                    };
-
-                    for building in Building::ALL {
-                        // Not merely disabled — absent. A drill in 1836 is not
-                        // a thing the player cannot afford, it is a thing that
-                        // has not been invented, and the tech tree is where it
-                        // belongs until it has.
-                        if !industry.available.contains(&building) {
-                            continue;
-                        }
-                        let standing = industry
-                            .standing
-                            .iter()
-                            .find(|(kind, _)| *kind == building)
-                            .map_or(0, |(_, count)| *count);
-                        let (room, note) = match building {
-                            Building::Field | Building::Pasture => (
-                                land_free,
-                                format!(
-                                    "{} of {} land used",
-                                    industry.land_used, industry.pools.productive_land
-                                ),
-                            ),
-                            Building::Fishery => (
-                                marine_free,
-                                format!(
-                                    "{} of {} sea used",
-                                    industry.marine_used, industry.pools.marine_space
-                                ),
-                            ),
-                            // Wilderness is its own pool, and the only one that
-                            // is a threshold rather than a wall. The figure
-                            // shown is what the land will bear; a player may
-                            // build past it, and the note says so plainly
-                            // rather than hiding it behind a refusal.
-                            Building::HuntingPost => (
-                                // Empty country is not huntable country. A post
-                                // with nothing in range would be buildable and
-                                // impossible to specialise to anything.
-                                if industry.game == 0 { 0 } else { wild_free },
-                                if industry.game == 0 {
-                                    "nothing worth hunting here".to_owned()
-                                } else if industry.stocks.iter().any(|(name, level)| name != "Wood" && *level < 0.6) {
-                                    let worst = industry
-                                        .stocks
-                                        .iter()
-                                        .find(|(name, _)| name != "Wood")
-                                        .map(|(name, level)| format!("{name} down to {:.0}%", level * 100.0))
-                                        .unwrap_or_default();
-                                    format!(
-                                        "{} of {} sustainable \u{b7} {worst}",
-                                        industry.wilderness_used, industry.pools.wilderness
-                                    )
-                                } else if industry.over_hunting > 0 {
-                                    format!(
-                                        "{} posts over what the land bears · \
-                                         the game here is being hunted out",
-                                        industry.over_hunting
-                                    )
-                                } else {
-                                    format!(
-                                        "{} of {} sustainable · {} species",
-                                        industry.wilderness_used,
-                                        industry.pools.wilderness,
-                                        industry.game
-                                    )
-                                },
-                            ),
-                            // A lumber camp lives on standing forest, which is
-                            // there only where the climate grows trees, and which
-                            // the camps can use up.
-                            Building::LumberCamp => {
-                                let forest = industry.pools.forest;
-                                let used = standing;
-                                let left = industry
-                                    .stocks
-                                    .iter()
-                                    .find(|(name, _)| name == "Wood")
-                                    .map(|(_, level)| *level);
-                                (
-                                    forest.saturating_sub(used),
-                                    if forest == 0 {
-                                        "no forest here".to_owned()
-                                    } else if let Some(level) = left {
-                                        format!(
-                                            "{used} of {forest} forest used \u{b7} {:.0}% of the trees left",
-                                            level * 100.0
-                                        )
-                                    } else {
-                                        format!("{used} of {forest} forest used")
-                                    },
-                                )
-                            }
-                            // Mines and quarries are limited by what is under
-                            // the province: the combined size of the deposits
-                            // this kind of building can actually work.
-                            Building::SurfaceMine
-                            | Building::Mineshaft
-                            | Building::BoreWell
-                            | Building::OilWell
-                            | Building::Quarry => {
-                                let capacity = industry.pools.for_building(building);
-                                (
-                                    capacity.saturating_sub(standing),
-                                    if capacity == 0 {
-                                        "nothing here this can work".to_owned()
-                                    } else {
-                                        format!("{standing} of {capacity} deposit slots used")
-                                    },
-                                )
-                            }
-                            // These run on what is brought to them, not on
-                            // anything the map has, so there is no ceiling to
-                            // show. What stops a thousandth is the price.
-                            Building::OilPress
-                            | Building::PublicWorks
-                            | Building::School
-                            | Building::Smelter
-                            | Building::FossilPowerPlant
-                            | Building::RenewablePowerPlant
-                            | Building::NuclearPowerPlant
-                            | Building::Substation => (
-                                u32::MAX,
-                                if building == Building::PublicWorks {
-                                    "adds labour to the whole state".to_owned()
-                                } else if building == Building::School {
-                                    "teaches whoever is a level below".to_owned()
-                                } else if building == Building::Substation {
-                                    let power = session.power_here(details.province);
-                                    format!(
-                                        "{} levels pass {:.0} a week; wired to {}",
-                                        power.levels,
-                                        power.capacity,
-                                        if power.links.is_empty() {
-                                            "nothing yet".to_owned()
-                                        } else {
-                                            power.links.join(", ")
-                                        }
-                                    )
-                                } else if matches!(
-                                    building,
-                                    Building::FossilPowerPlant
-                                        | Building::RenewablePowerPlant
-                                        | Building::NuclearPowerPlant
-                                ) {
-                                    let power = session.power_here(details.province);
-                                    if power.price > 0.0 {
-                                        format!(
-                                            "electricity here {:.1} a unit; {:.0} wanted, {:.0} to use",
-                                            power.price, power.wanted, power.made
-                                        )
-                                    } else {
-                                        "limited by its inputs, not the map".to_owned()
-                                    }
-                                } else {
-                                    "limited by its inputs, not the map".to_owned()
-                                },
-                            ),
-                        };
-                        let price = industry
-                            .prices
-                            .iter()
-                            .find(|(kind, _)| *kind == building)
-                            .map(|(_, price)| *price)
-                            .unwrap_or(moc_core::Money::ZERO);
-                        building_card(
-                            ui,
-                            building,
-                            standing,
-                            room,
-                            beyond(building),
-                            &note,
-                            price,
-                            industry.treasury,
-                            session,
-                            bar,
-                            actions,
-                        );
-                    }
-                });
-            });
         });
 }
 
@@ -1054,618 +766,6 @@ fn sources_of<'a>(catalogue: &'a moc_core::Catalogue, good: &moc_core::Good) -> 
     sources
 }
 
-/// One building's card in the panel.
-#[allow(clippy::too_many_arguments)]
-fn building_card(
-    ui: &mut egui::Ui,
-    building: Building,
-    standing: u32,
-    room: u32,
-    // How many more can be built past the safe figure, at a cost. Hunting
-    // only — saying "no room" for a hunting post at exactly the sustainable
-    // level would be a plain lie, since one more can always go up.
-    beyond: u32,
-    note: &str,
-    price: moc_core::Money,
-    treasury: moc_core::Money,
-    session: &GameSession,
-    bar: &mut CommandBar,
-    actions: &mut Vec<Action>,
-) {
-    egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
-        .inner_margin(egui::Margin::symmetric(14, 12))
-        .corner_radius(4.0)
-        .show(ui, |ui| {
-            ui.set_width(168.0);
-            ui.vertical(|ui| {
-                ui.label(
-                    egui::RichText::new(building.name())
-                        .size(14.0)
-                        .color(theme::TEXT)
-                        .strong(),
-                );
-                ui.add_space(6.0);
-                ui.label(
-                    egui::RichText::new(format!("{standing} built"))
-                        .size(20.0)
-                        .color(theme::TEXT),
-                );
-                ui.label(
-                    egui::RichText::new(if room == u32::MAX {
-                        "no limit".to_owned()
-                    } else if room > 0 {
-                        format!("room for {room} more")
-                    } else if beyond > 0 {
-                        "at the safe limit".to_owned()
-                    } else {
-                        "no room".to_owned()
-                    })
-                    .size(13.0)
-                    .color(if room > 0 {
-                        theme::ACCENT
-                    } else {
-                        theme::TEXT_DIM
-                    }),
-                );
-                if beyond > 0 {
-                    // Worded so it reads correctly either side of the line: the
-                    // extra posts come *after* the safe ones while any remain,
-                    // and are the only ones on offer once none do.
-                    ui.label(
-                        egui::RichText::new(if room > 0 {
-                            format!("then {beyond} more, against the herd")
-                        } else {
-                            format!("{beyond} more, against the herd")
-                        })
-                        .size(12.0)
-                        .color(theme::DANGER),
-                    );
-                }
-                ui.add_space(4.0);
-                // Priced in red when the treasury will not cover one, so the
-                // reason a building cannot go up is visible without trying.
-                let affordable = treasury.covers(price);
-                ui.label(
-                    egui::RichText::new(format!("{price} each"))
-                        .size(13.0)
-                        .color(if affordable {
-                            theme::TEXT_DIM
-                        } else {
-                            theme::DANGER
-                        }),
-                );
-                ui.label(
-                    egui::RichText::new(note)
-                        .size(12.0)
-                        .color(theme::TEXT_DIM)
-                        .italics(),
-                );
-
-                // What is already on the way, which is the difference between
-                // "nothing here" and "three of them arriving in a month".
-                let Some(province) = session.selected_province() else {
-                    return;
-                };
-                if let Some(plot) = session.plot_at(province) {
-                    let under_way: Vec<f32> = session
-                        .under_construction(plot, building)
-                        .into_iter()
-                        .collect();
-                    if !under_way.is_empty() {
-                        let best = under_way.iter().cloned().fold(0.0f32, f32::max);
-                        ui.label(
-                            egui::RichText::new(format!(
-                                "{} building, nearest {:.0}%",
-                                under_way.len(),
-                                best * 100.0
-                            ))
-                            .size(12.0)
-                            .color(theme::ACCENT),
-                        );
-                    }
-                }
-                // How the buildings of this kind stand divided among what they make: three
-                // presses on olive oil, two on sunflower, one not set to anything yet.
-                let groups = session.building_groups(province, building);
-                if !groups.is_empty() {
-                    let line: Vec<String> = groups
-                        .iter()
-                        .map(|group| {
-                            if group.good.is_none() {
-                                format!("{} idle", group.count)
-                            } else if group.ways.is_empty() {
-                                format!("{} \u{d7} {}", group.count, group.name)
-                            } else {
-                                format!("{} \u{d7} {} ({})", group.count, group.name, group.ways)
-                            }
-                        })
-                        .collect();
-                    ui.label(
-                        egui::RichText::new(line.join(" \u{b7} "))
-                            .size(12.0)
-                            .color(theme::TEXT),
-                    );
-                }
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    // Room is the sustainable figure; `beyond` is what a
-                    // hunting post can take past it. Either one means the
-                    // button does something.
-                    let buildable = (room > 0 || beyond > 0) && affordable;
-                    if building == Building::Substation {
-                        // A substation is built toward a neighbour: the click on the
-                        // map says which.
-                        if session.placing_substation == Some(province) {
-                            ui.label(
-                                egui::RichText::new("Click a neighbouring province")
-                                    .size(12.0)
-                                    .color(theme::ACCENT),
-                            );
-                            if ui.button("Cancel").clicked() {
-                                actions.push(Action::CancelPlacing);
-                            }
-                        } else {
-                            if ui
-                                .add_enabled(buildable, egui::Button::new("Build…"))
-                                .on_hover_text("Choose the neighbouring province to wire it to")
-                                .clicked()
-                            {
-                                actions.push(Action::PlaceSubstation(province));
-                            }
-                            // Capacity on a line that is already there needs no new
-                            // direction.
-                            if !session.power_neighbours(province).is_empty()
-                                && ui
-                                    .add_enabled(buildable, egui::Button::new("+ level"))
-                                    .on_hover_text("Another level on the lines already here")
-                                    .clicked()
-                            {
-                                actions.push(Action::Build(province, building, 1));
-                            }
-                        }
-                    } else if ui
-                        .add_enabled(buildable, egui::Button::new("Build"))
-                        .clicked()
-                    {
-                        actions.push(Action::Build(province, building, 1));
-                    }
-                    // A building that has gone up and been set to nothing is a
-                    // shed: the market skips it entirely. This is the control
-                    // that makes it a wheat field. A substation is never set to
-                    // anything: it has only the one thing to do.
-                    let idle = if building == Building::Substation {
-                        0
-                    } else {
-                        session.idle_count(province, building)
-                    };
-                    let label = if idle > 0 {
-                        format!("Set {idle}")
-                    } else {
-                        "Set".to_owned()
-                    };
-                    if building != Building::Substation
-                        && ui.add_enabled(idle > 0, egui::Button::new(label)).clicked()
-                    {
-                        bar.expanded = if bar.expanded == Some(building) {
-                            None
-                        } else {
-                            Some(building)
-                        };
-                    }
-                    // Splitting what they make between several things, and putting it
-                    // back together.
-                    if building != Building::Substation
-                        && !groups.is_empty()
-                        && ui
-                            .button("Groups")
-                            .on_hover_text(
-                                "Split these buildings between things, adjust them or merge them",
-                            )
-                            .clicked()
-                    {
-                        bar.groups_open = if bar.groups_open == Some(building) {
-                            None
-                        } else {
-                            Some(building)
-                        };
-                        bar.split = None;
-                    }
-                    // How the buildings are worked, for the kinds that have more
-                    // than one way.
-                    let groups = session.mode_groups(province, building);
-                    if !groups.is_empty()
-                        && ui
-                            .button("Modes")
-                            .on_hover_text("How these buildings are worked")
-                            .clicked()
-                    {
-                        bar.modes_open = if bar.modes_open == Some(building) {
-                            None
-                        } else {
-                            Some(building)
-                        };
-                    }
-                });
-
-                if bar.groups_open == Some(building) {
-                    ui.add_space(4.0);
-                    groups_panel(ui, session, bar, actions, province, building);
-                }
-
-                if bar.modes_open == Some(building) {
-                    ui.add_space(4.0);
-                    egui::ScrollArea::vertical()
-                        .max_height(120.0)
-                        .id_salt(("modes", building.key()))
-                        .show(ui, |ui| {
-                            for group in session.mode_groups(province, building) {
-                                ui.label(
-                                    egui::RichText::new({
-                                        let base = if group.axis.is_empty() {
-                                            format!("{} × {}", group.count, group.good_name)
-                                        } else {
-                                            format!(
-                                                "{} × {} \u{b7} {}",
-                                                group.count, group.good_name, group.axis
-                                            )
-                                        };
-                                        if group.mixed {
-                                            format!("{base} (worked differently: pick one to make them alike)")
-                                        } else {
-                                            base
-                                        }
-                                    })
-                                    .size(12.0)
-                                    .strong(),
-                                );
-                                for option in &group.options {
-                                    let label = if option.current {
-                                        format!("● {}", option.name)
-                                    } else {
-                                        option.name.clone()
-                                    };
-                                    let button = ui.add_enabled(
-                                        option.needs.is_none() && !option.current,
-                                        egui::Button::new(label).small(),
-                                    );
-                                    let hover = match &option.needs {
-                                        Some(tech) => format!(
-                                            "{}\n{}\nNeeds {tech}",
-                                            option.description, option.summary
-                                        ),
-                                        None => {
-                                            format!("{}\n{}", option.description, option.summary)
-                                        }
-                                    };
-                                    if button.on_hover_text(hover).clicked() {
-                                        actions.push(Action::SetMode(
-                                            province,
-                                            building,
-                                            group.good.clone(),
-                                            option.key.clone(),
-                                        ));
-                                    }
-                                }
-                            }
-                        });
-                }
-
-                // The lines out of this province, each of which can be taken out or
-                // pointed somewhere else.
-                if building == Building::Substation {
-                    let redirecting = session.redirecting_link;
-                    for other in session.power_neighbours(province) {
-                        ui.horizontal(|ui| {
-                            ui.label(
-                                egui::RichText::new(format!(
-                                    "→ {}",
-                                    session.province_name(other).unwrap_or("?")
-                                ))
-                                .size(12.0),
-                            );
-                            if redirecting == Some((province, other)) {
-                                ui.label(
-                                    egui::RichText::new("click a province")
-                                        .size(11.0)
-                                        .color(theme::ACCENT),
-                                );
-                                if ui.small_button("Cancel").clicked() {
-                                    actions.push(Action::CancelPlacing);
-                                }
-                            } else {
-                                if ui
-                                    .small_button("Redirect")
-                                    .on_hover_text("Run this line to another neighbouring province")
-                                    .clicked()
-                                {
-                                    actions.push(Action::RedirectLink(province, other));
-                                }
-                                if ui
-                                    .small_button("Remove")
-                                    .on_hover_text("Take this line out of the grid")
-                                    .clicked()
-                                {
-                                    actions.push(Action::RemoveLink(province, other));
-                                }
-                            }
-                        });
-                    }
-                }
-
-                if bar.expanded == Some(building) {
-                    ui.add_space(4.0);
-                    egui::ScrollArea::vertical()
-                        .max_height(60.0)
-                        .id_salt(building.key())
-                        .show(ui, |ui| {
-                            let options = session.options_for(province, building);
-                            if options.is_empty() {
-                                ui.label(
-                                    egui::RichText::new("nothing this ground will give")
-                                        .size(11.0)
-                                        .color(theme::TEXT_DIM)
-                                        .italics(),
-                                );
-                            }
-                            for (key, name) in options {
-                                if ui.small_button(&name).clicked() {
-                                    actions.push(Action::Specialise(province, building, key, 1));
-                                }
-                            }
-                        });
-                }
-            });
-        });
-}
-
-/// The groups one kind of building is divided into, with what can be done to each: take one
-/// out or put one in, split some of it off to another thing or another way of working, or
-/// merge it into another group.
-///
-/// A group is the buildings set to one thing *and* worked one way, so three logging camps on
-/// coal and one on oil are two groups of wood, and the second is made by splitting one camp
-/// off to the same thing with another tool.
-fn groups_panel(
-    ui: &mut egui::Ui,
-    session: &GameSession,
-    bar: &mut CommandBar,
-    actions: &mut Vec<Action>,
-    province: moc_map::ProvinceId,
-    building: Building,
-) {
-    let groups = session.building_groups(province, building);
-    let options = session.options_for(province, building);
-    let idle = groups
-        .iter()
-        .find(|group| group.good.is_none())
-        .map_or(0, |group| group.count);
-    let label_of = |group: &crate::session::BuildingGroup| {
-        if group.ways.is_empty() {
-            format!("{} \u{d7} {}", group.count, group.name)
-        } else {
-            format!(
-                "{} \u{d7} {} \u{b7} {}",
-                group.count, group.name, group.ways
-            )
-        }
-    };
-    let mut close_split = false;
-    egui::ScrollArea::vertical()
-        .max_height(190.0)
-        .id_salt(("groups", building.key()))
-        .show(ui, |ui| {
-            for group in &groups {
-                let here = group.at();
-                ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new(label_of(group)).size(12.0).strong());
-                    if group.good.is_some() {
-                        if ui
-                            .small_button("\u{2212}")
-                            .on_hover_text("Take one out of this group, to idle")
-                            .clicked()
-                        {
-                            actions.push(Action::MoveBuildings(
-                                province,
-                                building,
-                                here.clone(),
-                                GroupRef::default(),
-                                1,
-                            ));
-                        }
-                        if ui
-                            .add_enabled(idle > 0, egui::Button::new("+").small())
-                            .on_hover_text("Put one idle building into this group")
-                            .clicked()
-                        {
-                            actions.push(Action::MoveBuildings(
-                                province,
-                                building,
-                                GroupRef::default(),
-                                here.clone(),
-                                1,
-                            ));
-                        }
-                    }
-                    let splitting = bar
-                        .split
-                        .as_ref()
-                        .is_some_and(|draft| draft.building == building && draft.from == here);
-                    let label = if splitting { "Cancel" } else { "Split\u{2026}" };
-                    if ui
-                        .small_button(label)
-                        .on_hover_text(
-                            "Move some of these to something else, or work them another way",
-                        )
-                        .clicked()
-                    {
-                        bar.split = (!splitting).then(|| SplitDraft {
-                            building,
-                            from: here.clone(),
-                            count: 1,
-                            to: group.good.clone(),
-                            ways: here
-                                .modes
-                                .split(',')
-                                .filter(|key| !key.is_empty())
-                                .map(str::to_owned)
-                                .collect(),
-                        });
-                    }
-                    let others: Vec<_> = groups
-                        .iter()
-                        .filter(|other| other.good.is_some() && other.at() != here)
-                        .collect();
-                    if group.good.is_some() && !others.is_empty() {
-                        egui::ComboBox::from_id_salt((
-                            "merge",
-                            building.key(),
-                            &here.good,
-                            &here.modes,
-                        ))
-                        .selected_text("Merge into\u{2026}")
-                        .show_ui(ui, |ui| {
-                            for other in others {
-                                if ui
-                                    .selectable_label(false, label_of(other))
-                                    .on_hover_text(
-                                        "Move every building of this group there, to be worked \
-                                             as that group is",
-                                    )
-                                    .clicked()
-                                {
-                                    actions.push(Action::MoveBuildings(
-                                        province,
-                                        building,
-                                        here.clone(),
-                                        other.at(),
-                                        group.count,
-                                    ));
-                                }
-                            }
-                        });
-                    }
-                });
-                // The split being set up for this group: how many, to what, and how worked.
-                if let Some(draft) = bar
-                    .split
-                    .as_mut()
-                    .filter(|draft| draft.building == building && draft.from == here)
-                {
-                    draft.count = draft.count.clamp(1, group.count);
-                    ui.horizontal_wrapped(|ui| {
-                        ui.add_space(14.0);
-                        ui.label("Move");
-                        ui.add(egui::DragValue::new(&mut draft.count).range(1..=group.count));
-                        ui.label("to");
-                        let chosen = match &draft.to {
-                            Some(key) => options
-                                .iter()
-                                .find(|(candidate, _)| candidate == key)
-                                .map_or_else(|| key.clone(), |(_, name)| name.clone()),
-                            None => "Idle".to_owned(),
-                        };
-                        let before = draft.to.clone();
-                        egui::ComboBox::from_id_salt(("split to", building.key()))
-                            .selected_text(chosen)
-                            .show_ui(ui, |ui| {
-                                if group.good.is_some() {
-                                    ui.selectable_value(&mut draft.to, None, "Idle");
-                                }
-                                for (key, name) in &options {
-                                    ui.selectable_value(&mut draft.to, Some(key.clone()), name);
-                                }
-                            });
-                        // A different thing starts worked the plain way.
-                        if draft.to != before {
-                            draft.ways.clear();
-                        }
-                        // How they are worked there: one choice for each way the building has.
-                        if let Some(good) = draft.to.clone() {
-                            for axis in session.ways_for(province, building, &good) {
-                                if axis.options.len() < 2 {
-                                    continue;
-                                }
-                                let keys: Vec<&str> =
-                                    axis.options.iter().map(|o| o.key.as_str()).collect();
-                                let in_use = axis
-                                    .options
-                                    .iter()
-                                    .find(|option| draft.ways.contains(&option.key))
-                                    .unwrap_or(&axis.options[0]);
-                                ui.label(if axis.axis.is_empty() {
-                                    "worked by"
-                                } else {
-                                    &axis.axis
-                                });
-                                egui::ComboBox::from_id_salt((
-                                    "split ways",
-                                    building.key(),
-                                    &axis.axis,
-                                ))
-                                .selected_text(in_use.name.clone())
-                                .show_ui(ui, |ui| {
-                                    for (index, option) in axis.options.iter().enumerate() {
-                                        let picked = option.key == in_use.key;
-                                        let hover = match &option.needs {
-                                            Some(tech) => format!(
-                                                "{}\n{}\nNeeds {tech}",
-                                                option.description, option.summary
-                                            ),
-                                            None => {
-                                                format!(
-                                                    "{}\n{}",
-                                                    option.description, option.summary
-                                                )
-                                            }
-                                        };
-                                        let response = ui
-                                            .add_enabled(
-                                                option.needs.is_none(),
-                                                egui::Button::selectable(
-                                                    picked,
-                                                    option.name.clone(),
-                                                ),
-                                            )
-                                            .on_hover_text(hover)
-                                            .on_disabled_hover_text(format!(
-                                                "Needs {}",
-                                                option.needs.clone().unwrap_or_default()
-                                            ));
-                                        if response.clicked() {
-                                            draft.ways.retain(|key| !keys.contains(&key.as_str()));
-                                            if index > 0 {
-                                                draft.ways.push(option.key.clone());
-                                            }
-                                        }
-                                    }
-                                });
-                            }
-                        }
-                        // Moving a group to exactly where it already is, or idle ones to
-                        // idle, is nothing at all.
-                        let target = draft.target();
-                        let ready = target != here && !(group.good.is_none() && draft.to.is_none());
-                        if ui.add_enabled(ready, egui::Button::new("Move")).clicked() {
-                            actions.push(Action::MoveBuildings(
-                                province,
-                                building,
-                                here.clone(),
-                                target,
-                                draft.count,
-                            ));
-                            close_split = true;
-                        }
-                    });
-                }
-            }
-        });
-    if close_split {
-        bar.split = None;
-    }
-}
-
 /// A panel that is only a label so far.
 ///
 /// Shown rather than left out so the bar's proportions can be judged with all
@@ -1740,9 +840,9 @@ mod tests {
     #[test]
     fn clicking_the_open_panel_again_closes_it() {
         let mut bar = CommandBar::default();
-        bar.toggle(Panel::Building);
-        assert_eq!(bar.open, Panel::Building);
-        bar.toggle(Panel::Building);
+        bar.toggle(Panel::Budget);
+        assert_eq!(bar.open, Panel::Budget);
+        bar.toggle(Panel::Budget);
         assert_eq!(bar.open, Panel::None);
     }
 
@@ -1751,7 +851,7 @@ mod tests {
         // Only one can be open: they all occupy the same strip above the bar,
         // so two at once would stack and push the bar off the screen.
         let mut bar = CommandBar::default();
-        bar.toggle(Panel::Building);
+        bar.toggle(Panel::Budget);
         bar.toggle(Panel::MapModes);
         assert_eq!(bar.open, Panel::MapModes);
     }
