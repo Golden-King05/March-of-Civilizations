@@ -207,6 +207,40 @@ impl WorldMap {
         hidden
     }
 
+    /// Gives every province to the country the map places it in.
+    ///
+    /// This is the one place the map's borders are read as ownership: a new game
+    /// starts here, and from then on the table in the game state is the record of
+    /// who owns what and the map's own country data is not consulted for it again.
+    /// A disputed country's provinces start as its claimant's when disputed
+    /// countries are off, so that nobody holds a province for a country that does
+    /// not exist in this game.
+    pub fn seed_ownership(&self, state: &mut GameState) {
+        let Some(provinces) = self.provinces.as_ref() else {
+            return;
+        };
+        let mut owners: Vec<Option<CountryTag>> = Vec::new();
+        for province in provinces.hierarchy.provinces() {
+            let index = province.id.0 as usize;
+            if owners.len() <= index {
+                owners.resize(index + 1, None);
+            }
+            let tag = provinces
+                .hierarchy
+                .state(province.state)
+                .and_then(|state| state.country.as_deref())
+                .and_then(|code| CountryTag::new(code).ok());
+            owners[index] = tag.map(|tag| {
+                if state.disputed_countries_enabled {
+                    tag
+                } else {
+                    claimant_of(tag).unwrap_or(tag)
+                }
+            });
+        }
+        state.set_province_owners(owners);
+    }
+
     /// Populates a fresh game state with this map's countries and population.
     ///
     /// Which population depends on the scenario: the map carries a column per
@@ -220,6 +254,7 @@ impl WorldMap {
     /// the country's is derived again whenever it is asked for.
     pub fn seed(&self, state: &mut GameState) {
         let year = state.scenario.start_date().year();
+        self.seed_ownership(state);
         let column = self
             .provinces
             .as_ref()
@@ -227,19 +262,6 @@ impl WorldMap {
 
         if let (Some(column), Some(provinces)) = (column, self.provinces.as_ref()) {
             state.set_province_populations(column.to_vec());
-            let mut owners: Vec<Option<CountryTag>> = Vec::new();
-            for province in provinces.hierarchy.provinces() {
-                let index = province.id.0 as usize;
-                if owners.len() <= index {
-                    owners.resize(index + 1, None);
-                }
-                owners[index] = provinces
-                    .hierarchy
-                    .state(province.state)
-                    .and_then(|state| state.country.as_deref())
-                    .and_then(|code| CountryTag::new(code).ok());
-            }
-            state.set_province_base_owners(owners);
             seed_capitals(state, provinces, column, year);
             let mut totals = moc_map::population::country_totals(&provinces.hierarchy, column);
             if !state.disputed_countries_enabled {

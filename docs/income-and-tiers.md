@@ -14,10 +14,13 @@ between provinces yet, so a province with buildings and no people cannot staff
 them, and a crowded province with no buildings sits on subsistence. Goods and
 prices are still national.
 
-Which provinces a country holds comes from the map's owners, seeded into the game
-state when the world loads, with a campaign's annexes laid over them. A state with
-no seeded owners (a unit test, an old save) has one undivided head-count per
-country, which behaves as one big province.
+Which provinces a country holds is the game's own record, `province_owners` in the
+game state: one table, indexed by province, saved with the game. A new game seeds
+it from the map's borders once and every new game starts the same; from then on it
+is the only thing that says who owns what, and annexing or conquering a province is
+just a change to it. There is no overlay on the map's borders. A state with an empty
+table (a unit test, a save from before the table existed) has one undivided
+head-count per country, which behaves as one big province.
 
 ## Productivity and staffing
 

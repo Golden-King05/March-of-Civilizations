@@ -182,8 +182,8 @@ fn a_campaign_gives_each_province_its_own_people_from_the_map() {
     state.countries.insert(owner, country);
     // Provinces 0 and 1 are American, 2 is not. The map says who owns what.
     state.set_province_populations(vec![900, 1_000_000, 5_000_000]);
-    state.set_province_base_owners(vec![Some(owner), Some(owner), Some(tag("MEX"))]);
-    assert_eq!(state.province_country(1), Some(owner));
+    state.set_province_owners(vec![Some(owner), Some(owner), Some(tag("MEX"))]);
+    assert_eq!(state.province_owner(1), Some(owner));
     // A field in the 900-person province.
     let plot = Plot {
         state: 1,

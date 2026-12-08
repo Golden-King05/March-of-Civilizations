@@ -179,6 +179,12 @@ impl GameSession {
         cultures: Arc<moc_core::Cultures>,
         viewport: (u32, u32),
     ) -> Self {
+        let mut state = state;
+        // A save from before ownership was kept in the game has no table. It is
+        // seeded from the map's borders, as a new game is.
+        if state.province_owners.is_empty() {
+            world.seed_ownership(&mut state);
+        }
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
 
@@ -598,22 +604,10 @@ impl GameSession {
         }
     }
 
-    /// The country that currently holds a province: an explicit annex
-    /// override if this campaign set one, or otherwise the map's own
-    /// owner — redirected through [`GameState::annexed_into`] if that owner
-    /// has since been annexed away wholesale.
+    /// The country that holds a province, from the game's own record of who owns
+    /// what.
     fn effective_owner(&self, id: ProvinceId) -> Option<CountryTag> {
-        let provinces = self.world.provinces.as_ref()?;
-        let base = match self.state.province_owner(id.0) {
-            Some(tag) => tag,
-            None => {
-                let state = provinces
-                    .hierarchy
-                    .state(provinces.hierarchy.province(id)?.state)?;
-                CountryTag::new(state.country.as_deref()?).ok()?
-            }
-        };
-        Some(self.state.annexed_into(base).unwrap_or(base))
+        self.state.province_owner(id.0)
     }
 
     /// The player's own market, or the market of whoever holds the selected
@@ -1105,15 +1099,10 @@ impl GameSession {
             .collect()
     }
 
-    /// Removes a country entirely, handing every province it currently holds
-    /// to another.
+    /// Removes a country entirely, handing every province it holds to another.
     ///
-    /// Recorded as a single entry in [`GameState::country_owner`] rather than
-    /// an override on every one of its provinces — a country can hold
-    /// thousands of them, and [`Self::effective_owner`] already follows this
-    /// redirect for any province whose base owner resolves to `target`,
-    /// whether that base came from the map itself or from an earlier partial
-    /// annex.
+    /// Ownership is one table, so this is just a change to it: each of the
+    /// country's provinces is given to `to`, and the country is deleted.
     pub fn annex_country(&mut self, target: CountryTag, to: CountryTag) -> Result<String, String> {
         if target == to {
             return Err(format!("{to} cannot annex itself."));
@@ -1122,13 +1111,17 @@ impl GameSession {
             return Err(format!("`{target}` is not a country on this map."));
         };
         let name = country.name.clone();
+        let held: Vec<u32> = self.state.provinces_of(target).collect();
+        for province in held {
+            self.state.set_province_owner(province, to);
+        }
         self.state.countries.remove(&target);
-        self.state.country_owner.insert(target, to);
         // Industry changes hands rather than being destroyed: annexing a
         // country takes its mines and fields along with its provinces.
         self.state.industry.transfer(target, to);
         self.recompute_populations();
         self.colors_dirty = true;
+        self.province_colors_dirty = true;
         // The annexed country's own feature may now share an owner with a
         // neighbour it never shared a border-hiding decision with before.
         self.borders_dirty = true;
@@ -1170,8 +1163,7 @@ impl GameSession {
         Ok(format!("Annexed {count} province{plural} into {to_name}."))
     }
 
-    /// Recomputes every country's stored population from scratch, honouring
-    /// annex overrides.
+    /// Recomputes every country's stored population from the provinces it holds.
     ///
     /// `Country.population` is a snapshot seeded once at the start of a
     /// campaign, not something re-derived every tick, so moving territory
@@ -1179,19 +1171,14 @@ impl GameSession {
     /// explicitly. Walking every province is something a rare, deliberate
     /// console command can afford in a way a per-frame system could not.
     fn recompute_populations(&mut self) {
-        let Some(provinces) = self.world.provinces.as_ref() else {
-            return;
-        };
-        let hierarchy = &provinces.hierarchy;
-
         let mut totals: std::collections::HashMap<CountryTag, u64> =
             std::collections::HashMap::new();
-        for province in hierarchy.provinces() {
-            let Some(owner) = self.effective_owner(province.id) else {
+        for (province, owner) in self.state.province_owners.iter().enumerate() {
+            let Some(owner) = owner else {
                 continue;
             };
-            let population = u64::from(self.state.province_population(province.id.0));
-            *totals.entry(owner).or_insert(0) += population;
+            let population = u64::from(self.state.province_population(province as u32));
+            *totals.entry(*owner).or_insert(0) += population;
         }
 
         for (tag, country) in self.state.countries.iter_mut() {
@@ -1439,7 +1426,10 @@ impl GameSession {
         }
         self.borders_dirty = false;
 
-        let hidden = self.world.hidden_borders(|tag| self.feature_owner(tag));
+        let successors = self.feature_successors();
+        let hidden = self
+            .world
+            .hidden_borders(|tag| self.feature_owner_in(&successors, tag));
         if hidden.is_empty() {
             return;
         }
@@ -1455,23 +1445,67 @@ impl GameSession {
         map.set_borders(gpu, &filtered);
     }
 
-    /// The country a base-map feature's tag currently resolves to: itself,
-    /// unless disputed-country merging or a whole-country annex has
-    /// redirected it to someone else.
+    /// Where each base-map feature whose country no longer exists now belongs.
     ///
-    /// This is the feature-level counterpart to [`Self::effective_owner`],
-    /// which does the same job per province; kept separate because a
-    /// feature's tag and a province's owner are resolved from different
-    /// data (`world.feature_tags` against the base map, a province against
-    /// the hierarchy) even though the redirect chain applied afterwards —
-    /// claimant, then annexer — is identical.
-    fn feature_owner(&self, tag: CountryTag) -> CountryTag {
+    /// The base map draws every country's shape for good, so a country that has
+    /// been annexed away (or a disputed one folded into its claimant) is still a
+    /// polygon. Its colour is that of whoever holds most of the provinces the map
+    /// originally put in it, which is worked out from the live ownership table
+    /// rather than remembered. Computed once for all of them, because borders and
+    /// colours ask about every feature at once.
+    fn feature_successors(&self) -> std::collections::HashMap<CountryTag, CountryTag> {
+        let mut held: std::collections::HashMap<
+            CountryTag,
+            std::collections::HashMap<CountryTag, u32>,
+        > = std::collections::HashMap::new();
+        if let Some(provinces) = self.world.provinces.as_ref() {
+            for province in provinces.hierarchy.provinces() {
+                let Some(original) = provinces
+                    .hierarchy
+                    .state(province.state)
+                    .and_then(|state| state.country.as_deref())
+                    .and_then(|code| CountryTag::new(code).ok())
+                else {
+                    continue;
+                };
+                if self.state.countries.contains_key(&original) {
+                    continue;
+                }
+                if let Some(owner) = self.state.province_owner(province.id.0) {
+                    *held.entry(original).or_default().entry(owner).or_insert(0) += 1;
+                }
+            }
+        }
+        held.into_iter()
+            .filter_map(|(original, owners)| {
+                owners
+                    .into_iter()
+                    .max_by_key(|(tag, count)| (*count, std::cmp::Reverse(tag.as_str().to_owned())))
+                    .map(|(owner, _)| (original, owner))
+            })
+            .collect()
+    }
+
+    /// The country a base-map feature's tag currently resolves to: itself while
+    /// the country exists, and otherwise whoever holds most of its land now (see
+    /// [`Self::feature_successors`]).
+    fn feature_owner_in(
+        &self,
+        successors: &std::collections::HashMap<CountryTag, CountryTag>,
+        tag: CountryTag,
+    ) -> CountryTag {
         let base = if self.state.disputed_countries_enabled {
             tag
         } else {
             crate::world::claimant_of(tag).unwrap_or(tag)
         };
-        self.state.annexed_into(base).unwrap_or(base)
+        successors.get(&base).copied().unwrap_or(base)
+    }
+
+    /// [`Self::feature_owner_in`] for one tag.
+    #[cfg(test)]
+    fn feature_owner(&self, tag: CountryTag) -> CountryTag {
+        self.feature_owner_in(&self.feature_successors(), tag)
     }
 
     /// Pushes the current map colours to the renderer if anything changed.
@@ -1493,13 +1527,14 @@ impl GameSession {
             MapMode::Political => {
                 let land = map.style().land;
                 let player_country = self.state.player_country();
+                let successors = self.feature_successors();
                 for (index, tag) in self.world.feature_tags.iter().enumerate() {
                     // A disputed country folded into its claimant at seeding,
                     // or a country a whole-country annex has since
                     // eliminated, is not present in `state.countries` under
                     // its own tag any more; `feature_owner` is what follows
                     // either redirect to whoever actually holds it now.
-                    let country = self.state.country(self.feature_owner(*tag));
+                    let country = self.state.country(self.feature_owner_in(&successors, *tag));
                     // Every feature resolving to the player's country is
                     // lightened, not just the one matching their tag exactly
                     // — otherwise a disputed territory folded into the
@@ -2412,7 +2447,9 @@ mod tests {
         assert!(message.contains("England"));
 
         assert!(session.state.country(tag("FRA")).is_none());
-        assert_eq!(session.state.annexed_into(tag("FRA")), Some(tag("ENG")));
+        // Its province is England's now, in the one table that says who owns what.
+        assert_eq!(session.state.province_owner(2), Some(tag("ENG")));
+        assert_eq!(session.state.provinces_of(tag("FRA")).count(), 0);
         // FRA's only province (Gamma, 300 people) is now England's.
         assert_eq!(session.state.country(tag("ENG")).unwrap().population, 300);
         assert_eq!(session.state.country(tag("USA")).unwrap().population, 300);
@@ -2478,7 +2515,7 @@ mod tests {
             .unwrap_err();
         assert!(error.contains("ZZZ"));
         // Nothing should have moved.
-        assert_eq!(session.state.province_owner(0), None);
+        assert_eq!(session.state.province_owner(0), Some(tag("USA")));
     }
 
     #[test]
@@ -2605,5 +2642,63 @@ mod tests {
         assert_eq!(session.feature_owner(fra), eng);
         // A country nobody annexed is unaffected by another's elimination.
         assert_eq!(session.feature_owner(usa), usa);
+    }
+
+    #[test]
+    fn a_new_game_starts_with_the_maps_borders_as_its_own_table() {
+        // Every new game is seeded from the map once and starts the same.
+        let session = annex_fixture();
+        assert_eq!(session.state.province_owner(0), Some(tag("USA")));
+        assert_eq!(session.state.province_owner(1), Some(tag("USA")));
+        assert_eq!(session.state.province_owner(2), Some(tag("FRA")));
+    }
+
+    #[test]
+    fn after_an_annex_the_map_is_not_consulted_for_who_owns_what() {
+        // Ownership is the table in the game. Giving a province away and then
+        // reading the owner back goes through nothing else.
+        let mut session = annex_fixture();
+        session
+            .annex_provinces(&[ProvinceId(2)], tag("USA"))
+            .unwrap();
+        assert_eq!(session.state.province_owner(2), Some(tag("USA")));
+        assert_eq!(session.effective_owner(ProvinceId(2)), Some(tag("USA")));
+        // And it can change hands again, and again.
+        session
+            .annex_provinces(&[ProvinceId(2)], tag("ENG"))
+            .unwrap();
+        assert_eq!(session.state.province_owner(2), Some(tag("ENG")));
+        assert_eq!(session.state.provinces_of(tag("FRA")).count(), 0);
+    }
+
+    #[test]
+    fn an_eliminated_countrys_map_shape_takes_the_colour_of_whoever_holds_its_land() {
+        let mut session = annex_fixture();
+        let (fra, eng, usa) = (tag("FRA"), tag("ENG"), tag("USA"));
+        // France's land is given away province by province, to two countries.
+        session.annex_provinces(&[ProvinceId(2)], usa).unwrap();
+        session.state.countries.remove(&fra);
+        assert_eq!(session.feature_owner(fra), usa);
+        session.annex_provinces(&[ProvinceId(2)], eng).unwrap();
+        assert_eq!(session.feature_owner(fra), eng);
+    }
+
+    #[test]
+    fn a_resumed_game_keeps_the_ownership_it_was_saved_with() {
+        let mut session = annex_fixture();
+        session
+            .annex_provinces(&[ProvinceId(0)], tag("ENG"))
+            .unwrap();
+        let state = session.state.clone();
+        let resumed = GameSession::resume(
+            state,
+            session.world.clone(),
+            Arc::new(TechTree::default()),
+            Arc::new(moc_core::Catalogue::default()),
+            Arc::new(moc_core::Cultures::default()),
+            (100, 100),
+        );
+        // Not reseeded from the map: Alpha is still England's.
+        assert_eq!(resumed.state.province_owner(0), Some(tag("ENG")));
     }
 }

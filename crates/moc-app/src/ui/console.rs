@@ -867,7 +867,6 @@ mod tests {
         assert_eq!(last_kind(&console), LineKind::Info);
         assert!(last_line(&console).contains("Somalia"));
         assert!(session.state.country(tag("SOM")).is_none());
-        assert_eq!(session.state.annexed_into(tag("SOM")), Some(tag("ENG")));
     }
 
     #[test]

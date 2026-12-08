@@ -42,7 +42,7 @@ const MAGIC: &[u8; 8] = b"MOCSAVE\x1a";
 
 /// Current save format version. Bump on any incompatible layout change, and when
 /// the change is one an older save can be carried across, add a migration.
-pub const FORMAT_VERSION: u32 = 2;
+pub const FORMAT_VERSION: u32 = 3;
 
 /// The oldest format this build can still carry forward. Anything older is
 /// refused, and everything from here up to [`FORMAT_VERSION`] is migrated.
@@ -54,8 +54,23 @@ pub const OLDEST_READABLE_FORMAT: u32 = 2;
 pub type Migration = fn(&mut serde_json::Value);
 
 /// `MIGRATIONS[i]` brings a body at format `OLDEST_READABLE_FORMAT + i` up to the
-/// next one. Empty while the format has only ever had one version.
-const MIGRATIONS: &[Migration] = &[];
+/// next one.
+const MIGRATIONS: &[Migration] = &[drop_overlay_ownership];
+
+/// Format 2 to 3: province ownership became one dynamic table in the game.
+///
+/// Format 2 recorded who owned what as a sparse overlay on the map's own borders
+/// (`province_owners` as an object, plus `country_owner` redirects). An overlay
+/// means nothing without the map it sat on, and a save file has no map, so it
+/// cannot be carried across here: both are dropped, and the game seeds the table
+/// from the map's borders when it finds it empty. A format-2 save therefore
+/// resumes with the map's original borders, and loses any annexes it had made.
+fn drop_overlay_ownership(body: &mut serde_json::Value) {
+    if let Some(object) = body.as_object_mut() {
+        object.remove("province_owners");
+        object.remove("country_owner");
+    }
+}
 
 /// Extension used for save files on disk.
 pub const SAVE_EXTENSION: &str = "mocsave";
@@ -875,5 +890,23 @@ mod tests {
         let raw = serde_json::to_vec(&state).unwrap().len();
         let encoded = encode("Big", &state).unwrap().len();
         assert!(encoded < raw, "encoded {encoded} should be under raw {raw}");
+    }
+
+    #[test]
+    fn a_format_2_ownership_overlay_is_dropped_and_the_save_still_loads() {
+        // A format-2 body, with ownership as a sparse overlay on the map.
+        let state = GameState::new(ScenarioId::ModernDay2016);
+        let mut body = serde_json::to_value(&state).unwrap();
+        body["province_owners"] = serde_json::json!({ "7": "USA" });
+        body["country_owner"] = serde_json::json!({ "SOM": "USA" });
+        // Unmigrated, the overlay is not a table and cannot be read as one.
+        assert!(serde_json::from_value::<GameState>(body.clone()).is_err());
+
+        drop_overlay_ownership(&mut body);
+        let restored: GameState = serde_json::from_value(body).unwrap();
+        // Nothing carried across: the game seeds the table from the map when it
+        // finds it empty.
+        assert!(restored.province_owners.is_empty());
+        assert_eq!(restored.scenario, state.scenario);
     }
 }
