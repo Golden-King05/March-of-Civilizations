@@ -1,30 +1,54 @@
-# How people move up the ladder of schooling.
+# How people are taught, and who teaches them.
 #
 # Four levels, in order: uneducated, high school, college, university. Everyone is
-# at one of them. A level above uneducated is reached by being taught it, and only
-# people at the level directly below can be: nobody goes from the street to a
-# university in one step.
+# at one of them. "High school" stands for the whole of schooling to eighteen —
+# elementary, middle and high school together, twelve years — and the levels above
+# it are what come after.
 #
-# A school (see `buildings.csv`) is set to one of the three upper levels and
-# delivers units of that level's education good each week. Each unit moves a
-# number of people up a level, and how many units are wanted depends on how many
-# people are waiting at the level below and how many of them seek the next one.
-# Nothing here says what education is for. That is for the rest of the game to use.
+# A school (see `buildings.csv`) is one building that is *set* to a level, the way
+# a mine is set to an ore. A new school is a high school until it is set to
+# something else. Its specification is the good named here; nothing is ever sold,
+# the good just names the variant.
+#
+# Students. A school has seats. They fill from the people one level below who are
+# looking for the next level, and refill the moment a seat empties: there is no
+# empty year between one class and the next. Every year a share of its students
+# equal to one over `years` graduate and move up a level, so a twelve-year school
+# graduates a twelfth of its students a year.
+#
+# Teachers. A school needs `teachers` people to teach every one of its seats, and
+# they must be a level *above* what it teaches: college graduates teach high
+# school, university graduates teach college, and university graduates teach
+# university too, since there is nothing above it. Where a province has none, a
+# school draws its teachers from the people one level below its own instead, and
+# they count for less (`unqualified_teaching` in `income.csv`). That is how a
+# province with no college graduates still has a high school, and how the first
+# graduates of a level come to exist at all. Graduates of a level a province did
+# not have before are drawn into teaching first.
+#
+# Efficiency. A school with fewer teachers per student than it needs is less
+# efficient, in proportion, and graduates fewer of its students each year.
 #
 # Columns
-#   level              uneducated | high_school | college | university
-#   name               what it is called.
-#   good               the education good a school delivers to reach this level.
-#                      Blank for uneducated.
-#   learners_per_unit  people one unit of the good moves up a level.
-#   appetite           the share of the people at the level below who seek this
-#                      one each week. It is the pace of the whole system: at 0.004
-#                      about a third of them are through in two years.
-#   start_share        the share of the population at this level when a campaign
-#                      begins. The shares add to one. A scenario can say otherwise.
+#   level         uneducated | high_school | college | university
+#   name          what it is called.
+#   good          the specification a school is set to to teach this level.
+#                 Blank for uneducated.
+#   years         years a student spends at this level.
+#   seats         students one school of this kind has places for.
+#   teachers      teachers one school needs to teach all of its seats. This is the
+#                 school's jobs.
+#   seeking       the share of the people at the level below who always try for this
+#                 one. High school is everyone. The rest is the pace of ambition,
+#                 and is meant to follow the jobs that want it, once there are some.
+#   prerequisite  the share of a province's people who must already be at the level
+#                 below before a province with no graduates of this level may open a
+#                 school for it. High school has none to ask for.
+#   start_share   the share of the population at this level when a campaign begins.
+#                 The shares add to one. A scenario can say otherwise.
 
-level,name,good,learners_per_unit,appetite,start_share
-uneducated,Uneducated,,,,1.0
-high_school,High School,high_school_education,2000,0.004,0.0
-college,College,college_education,2000,0.002,0.0
-university,University,university_education,2000,0.001,0.0
+level,name,good,years,seats,teachers,seeking,prerequisite,start_share
+uneducated,Uneducated,,,,,,,1.0
+high_school,High School,high_school_education,12,24000,1000,1.0,0.0,0.0
+college,College,college_education,4,12000,800,0.20,0.25,0.0
+university,University,university_education,4,6000,600,0.10,0.25,0.0

@@ -637,6 +637,10 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                 ui.set_max_width(ui.available_width() - 12.0);
                 let mut category = "";
                 for good in catalogue.goods() {
+                    // Education is not sold: it names what a school is set to.
+                    if good.category == "education" {
+                        continue;
+                    }
                     if good.category != category {
                         category = &good.category;
                         ui.add_space(8.0);

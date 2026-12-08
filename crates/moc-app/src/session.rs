@@ -394,6 +394,7 @@ impl GameSession {
                 .count(),
             population: self.population_of(id),
             work: self.work_of(id),
+            schooling: self.schooling_of(id),
             cultures: self.cultures_of(id),
             languages: self.languages_of(id),
             industry: {
@@ -407,6 +408,25 @@ impl GameSession {
                 }
                 industry
             },
+        })
+    }
+
+    /// Schooling in a province, if the game has any.
+    fn schooling_of(&self, id: ProvinceId) -> Option<SchoolingSummary> {
+        let catalogue = &self.catalogue;
+        catalogue.education()?;
+        let market = &self
+            .effective_owner(id)
+            .and_then(|tag| self.state.country(tag))?
+            .market;
+        Some(SchoolingSummary {
+            share: market.education_in(id.0, catalogue),
+            schools: market
+                .schools()
+                .iter()
+                .filter(|school| school.province == id.0)
+                .copied()
+                .collect(),
         })
     }
 
@@ -974,6 +994,19 @@ impl GameSession {
         let Some(plot) = self.plot_at(province) else {
             return Err("That province belongs to nobody.".to_owned());
         };
+        // A school may be set to a college or a university only where there are
+        // people to fill one.
+        if building == moc_core::Building::School
+            && let Some(level) = self
+                .catalogue
+                .education()
+                .and_then(|education| education.level_of(product))
+            && let Some(country) = self.state.country(plot.owner)
+        {
+            country
+                .market
+                .can_teach(level, province.0, &self.catalogue)?;
+        }
         // What the ground allows. A field can only grow what this province's
         // climate permits, and a mine only what is actually buried there.
         if let Some(provinces) = self.world.provinces.as_ref() {
@@ -1515,6 +1548,8 @@ pub struct SelectionDetails<'a> {
     pub population: Population,
     /// Jobs in this province's buildings, and how many are filled.
     pub work: WorkSummary,
+    /// How far through school this province's people are, and how its schools do.
+    pub schooling: Option<SchoolingSummary>,
     /// What this province's state can support for whoever holds this province,
     /// and how much of it is already taken.
     pub industry: IndustrySummary,
@@ -1522,6 +1557,14 @@ pub struct SelectionDetails<'a> {
     pub cultures: Vec<CultureShare>,
     /// What the people of this province speak, largest first.
     pub languages: Vec<LanguageShare>,
+}
+
+/// How far through school a province's people are, and how its schools are doing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SchoolingSummary {
+    /// The share of the people at each level, in `Level::ALL` order.
+    pub share: [f64; 4],
+    pub schools: Vec<moc_core::market::SchoolReport>,
 }
 
 /// Work in one province: jobs its buildings offer and jobs its people hold.

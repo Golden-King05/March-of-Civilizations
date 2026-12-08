@@ -648,6 +648,40 @@ fn population(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     );
     share(ui, "of", "the world", people.province, people.world);
 
+    if let Some(schooling) = &details.schooling {
+        ui.add_space(6.0);
+        let shares: Vec<String> = moc_core::Level::ALL
+            .iter()
+            .filter(|level| schooling.share[level.index()] >= 0.0005)
+            .map(|level| {
+                format!(
+                    "{} {:.1}%",
+                    level.name(),
+                    schooling.share[level.index()] * 100.0
+                )
+            })
+            .collect();
+        ui.label(
+            egui::RichText::new(format!("Schooling — {}", shares.join(", ")))
+                .size(12.0)
+                .color(theme::TEXT_DIM),
+        );
+        for school in &schooling.schools {
+            ui.label(
+                egui::RichText::new(format!(
+                    "{}: {} students, {} of {} teachers, {:.0}% efficient",
+                    school.level.name(),
+                    format_population(school.students.round() as u64),
+                    format_population(school.teachers.round() as u64),
+                    format_population(school.required.round() as u64),
+                    school.efficiency * 100.0
+                ))
+                .size(11.0)
+                .color(theme::TEXT_DIM),
+            );
+        }
+    }
+
     // Jobs are this province's: its buildings hire from the people who live here.
     if details.work.jobs > 0.0 {
         ui.add_space(6.0);

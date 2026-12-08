@@ -1,38 +1,64 @@
 # Education
 
 Everyone is at one of four levels of schooling: **uneducated**, **high school**,
-**college**, **university**. Everyone starts uneducated unless a scenario says
-otherwise (`start_share` in `assets/economy/education.csv`).
+**college**, **university**. "High school" stands for all of schooling to eighteen
+(elementary, middle and high school, twelve years). Everyone starts uneducated
+unless a scenario says otherwise (`start_share` in `assets/economy/education.csv`).
+Education is tracked per province.
 
 ## Schools
 
-There is one building, the **School**, and it has a variant for each of the three
-upper levels, the way a field has a variant for each crop. A school is set to
-high school, college or university education. Each of those is a service good
-(`high_school_education`, `college_education`, `university_education`) that the
-school delivers into the market, so a school hires teachers and fires them by the
-same productivity rules as any other workplace (see `income-and-tiers.md`).
+One building, the **School**, set to a level the way a mine is set to an ore. A
+new school is a **high school** until it is set to something else. Setting it to a
+college or a university needs a province to have graduates of that level already,
+or a quarter of its people at the level below (`prerequisite`); high school has no
+such rule. A school sells nothing: its specification is a good that only names the
+variant.
 
-## Moving up
+## Students
 
-- Only people one level below can be taught a level. Nobody skips a rung, and a
-  university with nobody at college to teach teaches no one.
-- The demand for a level's education is the people at the level below, times
-  `appetite` (the share of them seeking it each week), divided by
-  `learners_per_unit`.
-- Each unit delivered, up to the units wanted, moves `learners_per_unit` people up
-  a level. Nobody moves more than one level in a week.
-- Schooling is a public service for now: it does not draw on a class's budget.
+- A school has **seats** (`seats` per school) and teaches whoever is a level below
+  and looking for the next level (`seeking`: everyone for high school, some for
+  the rest).
+- Every year a share of its students equal to one over its **years** graduate and
+  move up a level: a twelfth of a twelve-year school's students a year (a
+  fifty-second of that each week).
+- A vacated seat is refilled at once, so a school never has an empty year between
+  classes.
+- Students are not available for other work while they study.
+
+## Teachers
+
+A school's jobs are its teachers (`teachers` per school), drawn from its own
+province.
+
+- They must be a level **above** the school: college graduates teach high school,
+  university graduates teach college, and university graduates teach university
+  (there is nothing above it).
+- Where a province has none, the school hires from the level **below** its own
+  instead (uneducated people for a high school), and they count for less
+  (`unqualified_teaching` in `income.csv`, 0.5 by default). As qualified teachers
+  appear they replace the others. This also lets the first graduates of a level
+  exist at all. *This is wider than your spec, which gave only high school this
+  fallback; it is there so that a college or university can ever get started.*
+- Graduates of a level a province did not have before are drawn into teaching
+  ahead of other work: schools hire before everyone else.
+- A teacher is paid a multiple of subsistence (`teacher_pay`). Schools are public
+  and are never let go for want of a profit.
+
+## Efficiency
+
+Efficiency is teachers per student against what a full school needs, to a ceiling
+of one, with unqualified teachers counted at a discount. An inefficient school
+graduates fewer of its students each year in proportion. A school with no
+teachers takes no new students and graduates none.
 
 ## What education does
 
-Nothing yet. The levels are tracked and shown in the Market panel, and the rest of
-the game does not read them. What a level is worth in wages, jobs and productivity
-is still to be decided.
+Nothing yet beyond this. Jobs that need a level of schooling come next.
 
 ## Not yet
 
-- Education is tracked per province (a school teaches the people of its own
-  province); the country's figure is the provinces' summed by population.
-- Teachers are ordinary workers, drawn from the school's province, with no
-  education requirement of their own.
+- Seeking for college and university is a fixed share, not yet driven by the jobs
+  that want it.
+- No migration: a province's teachers and students are its own people.

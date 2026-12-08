@@ -140,20 +140,28 @@ fn workers_move_between_jobs_in_a_province_but_never_between_provinces() {
 #[test]
 fn a_school_teaches_the_people_of_its_own_province() {
     let catalogue = catalogue();
-    let people = Population::new([(1, 1_000_000), (2, 1_000_000)]);
-    let ops = [make(
-        &catalogue,
-        1,
-        Building::School,
-        "high_school_education",
-        3.0,
-    )];
+    let people = Population::new([(1, 500_000), (2, 500_000)]);
+    let spec = catalogue.education().unwrap().levels[Level::HighSchool.index()].unwrap();
+    let ops = [Operation {
+        province: 1,
+        building: Building::School,
+        product: spec.good,
+        count: 1,
+        outputs: Vec::new(),
+        inputs: Vec::new(),
+        overhead: 0.0,
+    }];
     let mut market = Market::default();
-    run(&mut market, &catalogue, &ops, &people, 30);
+    run(&mut market, &catalogue, &ops, &people, 40);
     let taught = market.education_in(1, &catalogue)[Level::HighSchool.index()];
     let untouched = market.education_in(2, &catalogue)[Level::HighSchool.index()];
     assert!(taught > 0.0, "province 1 has a school");
     assert_eq!(untouched, 0.0, "province 2 does not");
+    assert!(market.students_in(1, &catalogue)[Level::HighSchool.index()] > 0.0);
+    assert_eq!(
+        market.students_in(2, &catalogue)[Level::HighSchool.index()],
+        0.0
+    );
     // The country's figure is the two together.
     let whole = market.education(&catalogue)[Level::HighSchool.index()];
     assert!((whole - taught / 2.0).abs() < 1e-9, "{whole} vs {taught}");

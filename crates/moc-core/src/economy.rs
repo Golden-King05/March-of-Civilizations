@@ -401,15 +401,25 @@ impl Level {
     }
 }
 
-/// How one level above uneducated is reached.
+/// How one level above uneducated is taught.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Schooling {
-    /// The good a school delivers to teach it.
+    /// The good a school is set to to teach it. A school's specification is a
+    /// good, the way a mine's is; nothing is ever sold, but the good is what
+    /// names the variant.
     pub good: GoodId,
-    /// People one unit of the good moves up a level.
-    pub learners_per_unit: f32,
-    /// The share of the people at the level below who seek this one each week.
-    pub appetite: f32,
+    /// Years a student spends in it. A twelfth of a twelve-year school's students
+    /// graduate each year.
+    pub years: f32,
+    /// Students one school of this kind has places for.
+    pub seats: f32,
+    /// Teachers one school of this kind needs to teach every one of its seats.
+    pub teachers: f32,
+    /// The share of the people at the level below who always try for this one.
+    pub seeking: f32,
+    /// The share of a province's people that must be at the level below before a
+    /// province with no graduates of this level may open a school for it.
+    pub prerequisite: f32,
 }
 
 /// The ladder of schooling.
@@ -420,6 +430,15 @@ pub struct Education {
     pub levels: [Option<Schooling>; 4],
     /// Share of the population at each level when a campaign starts.
     pub start_share: [f32; 4],
+}
+
+impl Education {
+    /// The level a school set to this good teaches.
+    pub fn level_of(&self, good: GoodId) -> Option<Level> {
+        Level::ALL
+            .into_iter()
+            .find(|level| self.levels[level.index()].is_some_and(|school| school.good == good))
+    }
 }
 
 /// One rung of the income ladder.
@@ -452,6 +471,12 @@ pub struct Income {
     pub mobility: f32,
     /// The most of a workplace's workers who leave it for better jobs in a week.
     pub max_quit: f32,
+    /// What a teacher is paid, as a multiple of subsistence. Schools are public:
+    /// they are not paid out of what they sell.
+    pub teacher_pay: f32,
+    /// How much a teacher who is not of the level above counts for, against one
+    /// who is: 0.5 means two of them teach as well as one.
+    pub unqualified_teaching: f32,
     /// Lowest first. The middle one is the tier at the median.
     pub tiers: Vec<IncomeTier>,
 }
@@ -1096,7 +1121,7 @@ impl Catalogue {
                 raw.parse()
                     .map_err(|_| bad(line, format!("`{raw}` is not a number")))
             };
-            start_share[level.index()] = number(5)?;
+            start_share[level.index()] = number(8)?;
             seen[level.index()] = true;
             if level == Level::Uneducated {
                 continue;
@@ -1105,17 +1130,27 @@ impl Catalogue {
             let good = self
                 .id_of(good_key)
                 .ok_or_else(|| bad(line, format!("`{good_key}` is not a good")))?;
-            let (learners, appetite) = (number(3)?, number(4)?);
-            if learners <= 0.0 || !(0.0..=1.0).contains(&appetite) || appetite == 0.0 {
+            let (years, seats, teachers) = (number(3)?, number(4)?, number(5)?);
+            let (seeking, prerequisite) = (number(6)?, number(7)?);
+            if years <= 0.0 || seats <= 0.0 || teachers <= 0.0 {
                 return Err(bad(
                     line,
-                    "learners_per_unit must be above 0 and appetite a share above 0".to_owned(),
+                    "years, seats and teachers must all be above 0".to_owned(),
+                ));
+            }
+            if !(0.0..=1.0).contains(&seeking) || !(0.0..=1.0).contains(&prerequisite) {
+                return Err(bad(
+                    line,
+                    "seeking and prerequisite are shares between 0 and 1".to_owned(),
                 ));
             }
             levels[level.index()] = Some(Schooling {
                 good,
-                learners_per_unit: learners,
-                appetite,
+                years,
+                seats,
+                teachers,
+                seeking,
+                prerequisite,
             });
         }
         if seen.iter().any(|seen| !seen) || (start_share.iter().sum::<f32>() - 1.0).abs() > 0.001 {
@@ -1147,6 +1182,8 @@ impl Catalogue {
         let mut firing_rate = 0.25;
         let mut mobility = 0.5;
         let mut max_quit = 0.5;
+        let mut teacher_pay = 2.0;
+        let mut unqualified_teaching = 0.5;
         let mut reader = csv_reader(path)?;
         for (index, record) in reader.records().enumerate() {
             let line = index as u64 + 2;
@@ -1173,7 +1210,16 @@ impl Catalogue {
                 "firing_rate" if value > 0.0 && value <= 1.0 => firing_rate = value,
                 "mobility" if value > 0.0 => mobility = value,
                 "max_quit" if value > 0.0 && value <= 1.0 => max_quit = value,
-                "hiring_rate" | "firing_rate" | "mobility" | "max_quit" => {
+                "teacher_pay" if value > 0.0 => teacher_pay = value,
+                "unqualified_teaching" if value > 0.0 && value <= 1.0 => {
+                    unqualified_teaching = value;
+                }
+                "hiring_rate"
+                | "firing_rate"
+                | "mobility"
+                | "max_quit"
+                | "teacher_pay"
+                | "unqualified_teaching" => {
                     return Err(bad(path, line, format!("{key} must be above 0")));
                 }
                 other => return Err(bad(path, line, format!("`{other}` is not a setting"))),
@@ -1248,6 +1294,8 @@ impl Catalogue {
             firing_rate,
             mobility,
             max_quit,
+            teacher_pay,
+            unqualified_teaching,
             tiers,
         });
         Ok(())

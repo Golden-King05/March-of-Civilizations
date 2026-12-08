@@ -259,6 +259,16 @@ impl IndustryLedger {
         })
     }
 
+    /// Buildings that stand built but have not been set to anything, by plot and
+    /// kind. A school among them counts as a high school: see
+    /// [`crate::market::operations`].
+    pub fn idle(&self) -> impl Iterator<Item = (Plot, Building, u32)> + '_ {
+        self.built
+            .iter()
+            .filter(|(_, industry)| industry.unassigned > 0)
+            .map(|((plot, building), industry)| (*plot, *building, industry.unassigned))
+    }
+
     /// What one country has built of one kind on one plot.
     pub fn get(&self, plot: Plot, building: Building) -> Option<&Industry> {
         self.built.get(&(plot, building))

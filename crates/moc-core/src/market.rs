@@ -280,7 +280,10 @@ pub struct Market {
     /// The same, province by province, for the provinces that have been taught
     /// anything; one that has not follows the starting split.
     #[serde(default)]
-    education: Vec<(u32, [f64; 4])>,
+    education: Vec<Cohort>,
+    /// How each school fared last week.
+    #[serde(default)]
+    schools: Vec<SchoolReport>,
     /// How many people moved up into each level last week.
     #[serde(default)]
     learning: [f64; 4],
@@ -357,6 +360,49 @@ impl From<&Population> for Population {
     }
 }
 
+/// The level whose graduates a school of this level hires as teachers: the one
+/// above, and university's own for university, since there is nothing above it.
+fn teacher_source(level: crate::economy::Level) -> crate::economy::Level {
+    use crate::economy::Level;
+    match level {
+        Level::Uneducated | Level::HighSchool => Level::College,
+        Level::College | Level::University => Level::University,
+    }
+}
+
+/// One province's people, by level of schooling.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+struct Cohort {
+    province: u32,
+    /// The share of the province's people at each level, in
+    /// [`crate::economy::Level::ALL`] order.
+    share: [f64; 4],
+    /// People studying for each level (the first entry is never used), who are
+    /// counted in the level below until they graduate.
+    students: [f64; 4],
+}
+
+/// How the schools of one level in one province fared in a week.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct SchoolReport {
+    pub province: u32,
+    pub level: crate::economy::Level,
+    /// Places for students.
+    pub seats: f64,
+    /// Students enrolled after the week's graduations and refilling.
+    pub students: f64,
+    /// Teachers working there.
+    pub teachers: f64,
+    /// Teachers it needs to teach every seat.
+    pub required: f64,
+    /// How many of the teachers are of the level above.
+    pub qualified: f64,
+    /// Teachers per student against what a full school needs, at most one.
+    pub efficiency: f64,
+    /// Students who graduated this week.
+    pub graduated: f64,
+}
+
 /// The people working in one kind of building making one thing in one province.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Staffing {
@@ -366,6 +412,10 @@ pub struct Staffing {
     pub building: Building,
     pub product: GoodId,
     pub workers: f64,
+    /// For a school: how many of its teachers are of the level above the one it
+    /// teaches, as the job asks. The rest are drawn from below.
+    #[serde(default)]
+    pub qualified: f64,
 }
 
 fn national() -> u32 {
@@ -373,8 +423,31 @@ fn national() -> u32 {
 }
 
 /// Jobs a workplace has when every building in it is fully staffed.
+///
+/// A school's jobs are its teachers, which depend on the level it is set to.
 fn capacity(operation: &Operation, catalogue: &Catalogue) -> f64 {
+    if let Some(schooling) = school_spec(operation, catalogue) {
+        return f64::from(schooling.teachers) * f64::from(operation.count);
+    }
     f64::from(catalogue.jobs(operation.building)) * f64::from(operation.count)
+}
+
+/// How a school is set up, if this is one and it is set to a level of teaching.
+fn school_spec(operation: &Operation, catalogue: &Catalogue) -> Option<crate::economy::Schooling> {
+    if operation.building != Building::School {
+        return None;
+    }
+    let education = catalogue.education()?;
+    let level = education.level_of(operation.product)?;
+    education.levels[level.index()]
+}
+
+/// The level of schooling a school is set to teach.
+fn school_level(operation: &Operation, catalogue: &Catalogue) -> Option<crate::economy::Level> {
+    if operation.building != Building::School {
+        return None;
+    }
+    catalogue.education()?.level_of(operation.product)
 }
 
 /// Joins operations that are the same building making the same thing in the same
@@ -644,13 +717,12 @@ impl Market {
                 }
             }
         }
-        let schooling = self.add_education_demand(&population, catalogue);
         let earnings = self.earnings(&operations, &population, catalogue);
         let (mut plans, median_income) =
             self.plan_classes(&earnings, total, catalogue, world_median);
         self.add_population_demand(&mut plans, catalogue, has_technology);
         let nutrition = self.measure_nutrition(&plans, catalogue);
-        self.advance_education(&population, catalogue, &running, schooling);
+        self.advance_education(&population, catalogue, &operations);
         self.median_income = median_income;
         self.world_median = world_median.unwrap_or(median_income);
         self.classes = if catalogue.income().is_some() {
@@ -723,126 +795,202 @@ impl Market {
         }
     }
 
-    /// The share of one province's people at each level of schooling.
-    pub fn education_in(&self, province: u32, catalogue: &Catalogue) -> [f64; 4] {
+    /// One province's people by level of schooling, and who is in school.
+    fn cohort_in(&self, province: u32, catalogue: &Catalogue) -> Cohort {
         self.education
             .iter()
-            .find(|(id, _)| *id == province)
-            .map_or_else(|| self.start_education(catalogue), |(_, share)| *share)
+            .find(|cohort| cohort.province == province)
+            .copied()
+            .unwrap_or_else(|| Cohort {
+                province,
+                share: self.start_education(catalogue),
+                students: [0.0; 4],
+            })
     }
 
-    /// How many people were taught their way up into each level last week.
+    /// The share of one province's people at each level of schooling.
+    pub fn education_in(&self, province: u32, catalogue: &Catalogue) -> [f64; 4] {
+        self.cohort_in(province, catalogue).share
+    }
+
+    /// How many people are studying for each level in one province.
+    pub fn students_in(&self, province: u32, catalogue: &Catalogue) -> [f64; 4] {
+        self.cohort_in(province, catalogue).students
+    }
+
+    /// Sets how far through school one province's people are, as a share at each
+    /// level. For a scenario that begins with some of them educated, and for tests.
+    /// The shares are normalised to add to one.
+    pub fn set_education(&mut self, province: u32, share: [f64; 4], catalogue: &Catalogue) {
+        let total: f64 = share.iter().sum();
+        if total <= 0.0 {
+            return;
+        }
+        let mut cohort = self.cohort_in(province, catalogue);
+        cohort.share = share.map(|part| part / total);
+        match self.education.iter_mut().find(|c| c.province == province) {
+            Some(existing) => *existing = cohort,
+            None => self.education.push(cohort),
+        }
+    }
+
+    /// How many people graduated into each level last week.
     pub fn learning(&self) -> [f64; 4] {
         self.learning
     }
 
-    /// What each province asks of its schools, in units of each level's education
-    /// good, added to demand.
-    ///
-    /// Only people one level below can be taught a level, so the demand for it is
-    /// those people times how many of them are looking. Schooling is a public
-    /// service for now: nobody pays for it out of their own pocket, so it does
-    /// not draw on a class's budget. What it costs the school to run is real,
-    /// and the school hires and fires on it like any other workplace.
-    fn add_education_demand(
-        &mut self,
-        population: &Population,
-        catalogue: &Catalogue,
-    ) -> Vec<(u32, [f64; 4])> {
-        let mut wanted = Vec::new();
-        let Some(education) = catalogue.education() else {
-            return wanted;
-        };
-        for (province, people) in population.iter() {
-            let mut units = [0.0_f64; 4];
-            if people > 0 {
-                let share = self.education_in(province, catalogue);
-                for level in crate::economy::Level::ALL {
-                    let (Some(schooling), Some(below)) =
-                        (education.levels[level.index()], level.below())
-                    else {
-                        continue;
-                    };
-                    let eligible = share[below.index()] * people as f64;
-                    let asked = eligible * f64::from(schooling.appetite)
-                        / f64::from(schooling.learners_per_unit);
-                    units[level.index()] = asked;
-                    if let Some(quote) = self.quotes.get_mut(schooling.good.index()) {
-                        quote.demand += asked as f32;
-                    }
-                }
-            }
-            wanted.push((province, units));
-        }
-        wanted
+    /// How each school fared last week.
+    pub fn schools(&self) -> &[SchoolReport] {
+        &self.schools
     }
 
-    /// Moves people up a level by what each province's schools delivered.
+    /// Whether a province may open a school of this level.
     ///
-    /// Each unit delivered, up to the units wanted, moves its learners one level,
-    /// and nobody moves more than one level in a week. A school teaches the people
-    /// of the province it stands in.
+    /// High school is open to anyone. A province may open a college or a
+    /// university only if it already has graduates of that level, or if enough of
+    /// its people are at the level below to fill one: a quarter, by default. That
+    /// is a rule of the game rather than of the world, and it exists to keep a
+    /// province from opening a university with nobody to teach or be taught.
+    pub fn can_teach(
+        &self,
+        level: crate::economy::Level,
+        province: u32,
+        catalogue: &Catalogue,
+    ) -> Result<(), String> {
+        let Some(education) = catalogue.education() else {
+            return Ok(());
+        };
+        let (Some(schooling), Some(below)) = (education.levels[level.index()], level.below())
+        else {
+            return Ok(());
+        };
+        let share = self.education_in(province, catalogue);
+        if share[level.index()] > 0.0 || share[below.index()] >= f64::from(schooling.prerequisite) {
+            return Ok(());
+        }
+        Err(format!(
+            "A province needs {:.0}% of its people to be {} graduates before it can \\
+             open its first {} school; this one has {:.1}%.",
+            schooling.prerequisite * 100.0,
+            below.name().to_lowercase(),
+            level.name().to_lowercase(),
+            share[below.index()] * 100.0
+        ))
+    }
+
+    /// Runs the schools for a week: graduates, then refills.
+    ///
+    /// Each school's students graduate at one over its years a year, scaled by how
+    /// well taught they are, and the seats they leave are refilled at once from
+    /// the people one level below who are looking for this level. A school with no
+    /// teachers takes no new students and graduates none.
+    ///
+    /// Efficiency is the teachers a school has per student against the teachers it
+    /// needs per student, to a ceiling of one. Teachers who are not of the level
+    /// above count for less (`unqualified_teaching`).
     fn advance_education(
         &mut self,
         population: &Population,
         catalogue: &Catalogue,
-        running: &[Operation],
-        wanted: Vec<(u32, [f64; 4])>,
+        operations: &[Operation],
     ) {
+        const WEEKS_PER_YEAR: f64 = 52.0;
         self.learning = [0.0; 4];
-        let Some(education) = catalogue.education() else {
+        self.schools.clear();
+        let (Some(education), Some(income)) = (catalogue.education(), catalogue.income()) else {
             return;
         };
-        let mut updated: Vec<(u32, [f64; 4])> = Vec::with_capacity(wanted.len());
+        let mut updated: Vec<Cohort> = Vec::with_capacity(population.iter().count());
         let mut headcount = [0.0_f64; 4];
-        for (province, units) in wanted {
-            let people = population.in_province(province) as f64;
-            let mut share = self.education_in(province, catalogue);
+        for (province, people) in population.iter() {
+            let mut cohort = self.cohort_in(province, catalogue);
+            let people = people as f64;
             if people > 0.0 {
-                let mut moved = [0.0_f64; 4];
+                let mut heads = cohort.share.map(|share| share * people);
                 for level in crate::economy::Level::ALL {
                     let (Some(schooling), Some(below)) =
                         (education.levels[level.index()], level.below())
                     else {
                         continue;
                     };
-                    let delivered: f64 = running
-                        .iter()
-                        .filter(|operation| operation.province == province)
-                        .flat_map(|operation| &operation.outputs)
-                        .filter(|(good, _)| *good == schooling.good)
-                        .map(|(_, amount)| f64::from(*amount))
-                        .sum::<f64>()
-                        .min(units[level.index()]);
-                    let eligible = share[below.index()] * people;
-                    moved[level.index()] =
-                        (delivered * f64::from(schooling.learners_per_unit)).min(eligible);
-                }
-                for level in crate::economy::Level::ALL {
-                    let count = moved[level.index()];
-                    if count <= 0.0 {
+                    let Some(operation) = operations.iter().find(|operation| {
+                        operation.province == province
+                            && operation.building == Building::School
+                            && operation.product == schooling.good
+                    }) else {
                         continue;
+                    };
+                    let staff = self.staff_record(operation);
+                    let teachers = staff.map_or(0.0, |staff| staff.workers);
+                    let qualified = staff.map_or(0.0, |staff| staff.qualified.min(staff.workers));
+                    let effective =
+                        qualified + (teachers - qualified) * f64::from(income.unqualified_teaching);
+                    let count = f64::from(operation.count);
+                    let seats = f64::from(schooling.seats) * count;
+                    let needed = f64::from(schooling.teachers) * count;
+                    let students = cohort.students[level.index()].min(seats);
+                    // Teachers per student, against what a full school needs.
+                    let efficiency = if students <= 0.0 {
+                        1.0
+                    } else if needed <= 0.0 {
+                        0.0
+                    } else {
+                        ((effective / students) / (needed / seats)).min(1.0)
+                    };
+                    let graduating = (students * efficiency
+                        / (f64::from(schooling.years) * WEEKS_PER_YEAR))
+                        .min(students);
+                    let mut now = students - graduating;
+                    heads[below.index()] -= graduating;
+                    heads[level.index()] += graduating;
+                    self.learning[level.index()] += graduating;
+                    // Refilled at once, from those looking for this level, so long
+                    // as there is somebody to teach them.
+                    if effective > 0.0 {
+                        let looking =
+                            (heads[below.index()] * f64::from(schooling.seeking) - now).max(0.0);
+                        now += (seats - now).max(0.0).min(looking);
                     }
-                    if let Some(below) = level.below() {
-                        share[below.index()] -= count / people;
-                    }
-                    share[level.index()] += count / people;
-                    self.learning[level.index()] += count;
+                    cohort.students[level.index()] = now;
+                    self.schools.push(SchoolReport {
+                        province,
+                        level,
+                        seats,
+                        students: now,
+                        teachers: teachers,
+                        required: needed,
+                        qualified,
+                        efficiency,
+                        graduated: graduating,
+                    });
                 }
-                for value in &mut share {
-                    *value = value.max(0.0);
+                for heads in &mut heads {
+                    *heads = heads.max(0.0);
                 }
+                cohort.share = heads.map(|count| count / people);
             }
-            for (total, part) in headcount.iter_mut().zip(share) {
-                *total += part * people;
+            for (total, share) in headcount.iter_mut().zip(cohort.share) {
+                *total += share * people;
             }
-            updated.push((province, share));
+            updated.push(cohort);
         }
         let people = population.total() as f64;
         if people > 0.0 {
             self.education_total = headcount.map(|count| count / people);
         }
         self.education = updated;
+    }
+
+    /// The staffing record for a workplace, if it has one.
+    fn staff_record(&self, operation: &Operation) -> Option<Staffing> {
+        self.staff
+            .iter()
+            .find(|staff| {
+                staff.province == operation.province
+                    && staff.building == operation.building
+                    && staff.product == operation.product
+            })
+            .copied()
     }
 
     /// What people earn this week, as groups who earn alike.
@@ -881,7 +1029,9 @@ impl Market {
             }
             let share = (workers / capacity) as f32;
             let added = self.added_by(&operation, share);
-            let pay = if added > 0.0 {
+            let pay = if school_level(&operation, catalogue).is_some() {
+                income.subsistence * income.teacher_pay
+            } else if added > 0.0 {
                 (income.wage_share * added / workers as f32).max(income.subsistence)
             } else {
                 income.subsistence
@@ -943,6 +1093,9 @@ impl Market {
         if workers <= 0.0 || capacity <= 0.0 {
             return 0.0;
         }
+        if operation.building == Building::School {
+            return f64::from(income.subsistence) * f64::from(income.teacher_pay);
+        }
         let added = self.added_by(operation, (workers / capacity) as f32);
         if added <= 0.0 {
             return f64::from(income.subsistence);
@@ -1001,6 +1154,10 @@ impl Market {
             productive: bool,
             /// Pay for a worker if the place were full.
             pay_full: f64,
+            /// The level a school teaches, for a school.
+            school: Option<crate::economy::Level>,
+            /// For a school, teachers who are of the level above.
+            qualified: f64,
         }
         let mut places: Vec<Place> = Vec::with_capacity(operations.len());
         let mut kept: Vec<usize> = Vec::with_capacity(operations.len());
@@ -1022,7 +1179,14 @@ impl Market {
                     .get(good.index())
                     .is_some_and(|quote| quote.price <= 0.0)
             });
-            let productive = untried || f64::from(at_full) > pay;
+            // A school is public: it sells nothing, so what it earns says nothing
+            // about whether it should run, and it is never let go for want of a
+            // profit.
+            let school = school_level(operation, catalogue);
+            let productive = school.is_some() || untried || f64::from(at_full) > pay;
+            let qualified = self
+                .staff_record(operation)
+                .map_or(0.0, |staff| staff.qualified.min(workers));
             places.push(Place {
                 province: operation.province,
                 building: operation.building,
@@ -1031,6 +1195,8 @@ impl Market {
                 workers,
                 productive,
                 pay_full: self.pay_at(operation, capacity, capacity, income),
+                school,
+                qualified,
             });
             kept.push(index);
         }
@@ -1061,6 +1227,7 @@ impl Market {
                 let keep = people / employed;
                 for &at in &members {
                     places[at].workers *= keep;
+                    places[at].qualified *= keep;
                 }
             }
 
@@ -1089,7 +1256,7 @@ impl Market {
 
             // 2. Movers go to the best-paid openings first.
             let mut order: Vec<usize> = (0..members.len())
-                .filter(|&i| places[members[i]].productive)
+                .filter(|&i| places[members[i]].productive && places[members[i]].school.is_none())
                 .collect();
             order.sort_by(|&a, &b| {
                 places[members[b]]
@@ -1105,7 +1272,11 @@ impl Market {
                 let mut leaving: Vec<(usize, f64)> = Vec::new();
                 for from in 0..members.len() {
                     let from_at = members[from];
-                    if from == to || places[from_at].workers <= 0.0 || pay_now[from] <= 0.0 {
+                    if from == to
+                        || places[from_at].school.is_some()
+                        || places[from_at].workers <= 0.0
+                        || pay_now[from] <= 0.0
+                    {
                         continue;
                     }
                     let gap = (places[to_at].pay_full - pay_now[from]) / pay_now[from];
@@ -1128,14 +1299,102 @@ impl Market {
                 }
             }
 
-            // 3. The openings that remain are filled from people with no job.
+            // Teachers come first. A school hires people of the level above the one
+            // it teaches, and graduates of a level the province has not had before
+            // are drawn into teaching ahead of other work.
+            let cohort = self.cohort_in(province, catalogue);
+            let heads = cohort.share.map(|share| share * people);
+            let studying: f64 = cohort.students.iter().sum();
+            let mut taken = [0.0_f64; 4];
+            let mut teaching: Vec<usize> = members
+                .iter()
+                .copied()
+                .filter(|&at| places[at].school.is_some())
+                .collect();
+            teaching.sort_by_key(|&at| places[at].school);
+            for &at in &teaching {
+                let level = places[at].school.expect("filtered to schools");
+                taken[teacher_source(level).index()] += places[at].qualified;
+                if let Some(below) = level
+                    .below()
+                    .filter(|_| level != crate::economy::Level::HighSchool)
+                {
+                    taken[below.index()] += places[at].workers - places[at].qualified;
+                }
+            }
+            for &at in &teaching {
+                let level = places[at].school.expect("filtered to schools");
+                let source = teacher_source(level);
+                let budget = places[at].capacity * f64::from(income.hiring_rate);
+                let mut room = (places[at].capacity - places[at].workers)
+                    .max(0.0)
+                    .min(budget);
+                // Of the level above, who are not already teaching and not studying
+                // for something higher.
+                let studying_above = if source == level {
+                    0.0
+                } else {
+                    cohort.students[source.index() + 1..].iter().sum::<f64>()
+                };
+                let mut qualified_free =
+                    (heads[source.index()] - studying_above - taken[source.index()]).max(0.0);
+                let hired = room.min(qualified_free);
+                places[at].workers += hired;
+                places[at].qualified += hired;
+                taken[source.index()] += hired;
+                qualified_free -= hired;
+                room -= hired;
+                // Teachers from further down are replaced by qualified ones as they
+                // come available.
+                let unqualified = places[at].workers - places[at].qualified;
+                let swapped = unqualified
+                    .min(qualified_free)
+                    .min((budget - hired).max(0.0));
+                if swapped > 0.0 {
+                    places[at].qualified += swapped;
+                    taken[source.index()] += swapped;
+                    if let Some(below) = level
+                        .below()
+                        .filter(|_| level != crate::economy::Level::HighSchool)
+                    {
+                        taken[below.index()] -= swapped;
+                    }
+                }
+                // Where there are none of the right level, the next one down will
+                // do, at a discount.
+                if room > 0.0 {
+                    let from_below = match level.below() {
+                        Some(below) if level != crate::economy::Level::HighSchool => {
+                            let studying_for_this = cohort.students[level.index()];
+                            (heads[below.index()] - studying_for_this - taken[below.index()])
+                                .max(0.0)
+                        }
+                        _ => {
+                            // High school: anyone with nothing else to do.
+                            let employed: f64 = members.iter().map(|&m| places[m].workers).sum();
+                            (people - employed - studying).max(0.0)
+                        }
+                    };
+                    let hired = room.min(from_below);
+                    places[at].workers += hired;
+                    if let Some(below) = level
+                        .below()
+                        .filter(|_| level != crate::economy::Level::HighSchool)
+                    {
+                        taken[below.index()] += hired;
+                    }
+                }
+            }
+
+            // 3. The openings that remain are filled from people with no job, who
+            // are not in school.
             let employed: f64 = members.iter().map(|&at| places[at].workers).sum();
-            let free = (people - employed).max(0.0);
+            let free = (people - employed - studying).max(0.0);
             let wanted: Vec<f64> = members
                 .iter()
                 .zip(&intake)
                 .map(|(&at, intake)| {
-                    if places[at].productive {
+                    if places[at].productive && places[at].school.is_none() {
                         intake
                             .min(places[at].capacity - places[at].workers)
                             .max(0.0)
@@ -1161,6 +1420,7 @@ impl Market {
                 building: place.building,
                 product: place.product,
                 workers: place.workers,
+                qualified: place.qualified,
             })
             .collect();
     }
@@ -1175,6 +1435,15 @@ impl Market {
     fn staffed(&self, operation: &Operation, catalogue: &Catalogue) -> Option<Operation> {
         if operation.count == 0 {
             return None;
+        }
+        if operation.building == Building::School {
+            // A school makes no goods. It is running if there is anybody teaching,
+            // and what it does is for the education flow to say.
+            return (self.workers_of(operation) > 0.0).then(|| Operation {
+                outputs: Vec::new(),
+                inputs: Vec::new(),
+                ..operation.clone()
+            });
         }
         if catalogue.income().is_none() || capacity(operation, catalogue) <= 0.0 {
             // No jobs are defined here, so staffing cannot be the limit: the
@@ -1764,7 +2033,16 @@ pub fn operations(
     const WEEKS_PER_YEAR: f32 = 52.0;
 
     let mut operations = Vec::new();
-    for (plot, building, product, count) in industry.specialised() {
+    // A school nobody has set to a level is a high school until they do.
+    let default_school = catalogue
+        .education()
+        .and_then(|education| education.levels[crate::economy::Level::HighSchool.index()])
+        .map(|schooling| schooling.good);
+    let unset = industry
+        .idle()
+        .filter(|(_, building, _)| *building == Building::School)
+        .filter_map(|(plot, building, count)| Some((plot, building, default_school?, count)));
+    for (plot, building, product, count) in industry.specialised().chain(unset) {
         if plot.owner != owner || count == 0 {
             continue;
         }
@@ -1776,11 +2054,17 @@ pub fn operations(
         };
         let scale = PER_BUILDING * yield_fraction * count as f32;
 
-        let outputs = catalogue
-            .outputs_of(product, building)
-            .into_iter()
-            .map(|output| (output.good, output.amount * scale))
-            .collect();
+        // A school teaches rather than makes: it has jobs and students, and sells
+        // nothing.
+        let outputs = if building == Building::School {
+            Vec::new()
+        } else {
+            catalogue
+                .outputs_of(product, building)
+                .into_iter()
+                .map(|output| (output.good, output.amount * scale))
+                .collect()
+        };
         let inputs = match catalogue.recipe_for(building, product) {
             // A recipe says how much output comes off a unit of input, so the
             // input needed for this much output is the other way up.
