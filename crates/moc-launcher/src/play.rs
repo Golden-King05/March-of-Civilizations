@@ -46,6 +46,34 @@ pub fn command_for(root: &Root, instance: &Instance) -> Result<PlayCommand, Stri
     })
 }
 
+/// Builds the command that opens a version's map editor, or says why it can't be.
+///
+/// The editor is shipped beside the game in every build, and finds the `assets/` folder
+/// beside it, so it is started in the version's own folder like the game is. It edits
+/// that version's own content, which is not shared with any other version.
+pub fn editor_command(root: &Root, version: &str) -> Result<PlayCommand, String> {
+    if !install::is_installed(root, version) {
+        return Err(format!(
+            "Version {} isn't downloaded yet - install it from the Versions tab.",
+            if version.is_empty() {
+                "(none)"
+            } else {
+                version
+            }
+        ));
+    }
+    if !root.editor_exe(version).is_file() {
+        return Err(format!(
+            "Version {version} has no map editor in it. Older builds were published without one."
+        ));
+    }
+    Ok(PlayCommand {
+        exe: root.editor_exe(version),
+        args: Vec::new(),
+        cwd: root.version_dir(version),
+    })
+}
+
 /// Starts the game and returns its handle. A crash never takes the launcher down:
 /// the caller only waits on the child.
 pub fn spawn(command: &PlayCommand) -> std::io::Result<Child> {
@@ -91,6 +119,32 @@ mod tests {
         assert_eq!(command.args, ["--instance", "abc123", "--foo", "bar"]);
         assert_eq!(command.cwd, root.version_dir("0.2.0"));
         assert_eq!(command.exe, root.game_exe("0.2.0"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_map_editor_opens_from_the_versions_own_folder() {
+        let dir = scratch("play-editor");
+        let root = Root::at(&dir);
+        let archive = dir.join("g.zip");
+        game_zip(&archive, true);
+        install::install_archive(&root, "0.2.0", &archive).unwrap();
+
+        // A build without an editor in it says so, and does not try.
+        let error = editor_command(&root, "0.2.0").unwrap_err();
+        assert!(error.contains("no map editor"), "{error}");
+
+        // Once there is one beside the game, it is started in the version's folder.
+        std::fs::write(root.editor_exe("0.2.0"), b"editor").unwrap();
+        let command = editor_command(&root, "0.2.0").unwrap();
+        assert_eq!(command.exe, root.editor_exe("0.2.0"));
+        assert_eq!(command.cwd, root.version_dir("0.2.0"));
+        assert!(command.args.is_empty());
+
+        // Nothing is started for a version that is not on disk.
+        let missing = editor_command(&root, "9.9.9").unwrap_err();
+        assert!(missing.contains("Versions tab"));
+        assert!(editor_command(&root, "").is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

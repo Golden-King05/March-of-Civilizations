@@ -34,6 +34,13 @@ pub const GAME_EXE: &str = if cfg!(windows) {
     "march-of-civilizations"
 };
 
+/// The map editor's executable inside a version folder, shipped beside the game.
+pub const EDITOR_EXE: &str = if cfg!(windows) {
+    "map-editor.exe"
+} else {
+    "map-editor"
+};
+
 /// The name of the rolling dev build's slot under `versions/`.
 pub const DEV_VERSION: &str = "dev";
 
@@ -84,6 +91,10 @@ impl Root {
         self.version_dir(version).join(GAME_EXE)
     }
 
+    pub fn editor_exe(&self, version: &str) -> PathBuf {
+        self.version_dir(version).join(EDITOR_EXE)
+    }
+
     /// Where the launcher records which commit the dev build was made from.
     pub fn dev_commit_file(&self) -> PathBuf {
         self.version_dir(DEV_VERSION).join(".dev-commit")
@@ -126,6 +137,7 @@ mod tests {
             root.versions(),
             root.version_dir("0.2.0"),
             root.game_exe("0.2.0"),
+            root.editor_exe("0.2.0"),
             root.dev_commit_file(),
             root.instances(),
             root.instance_dir("abc"),

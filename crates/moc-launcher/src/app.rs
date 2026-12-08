@@ -191,7 +191,7 @@ impl LauncherApp {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                     self.status = match result {
                         Ok(()) => "Welcome back.".to_owned(),
-                        Err(error) => format!("The game ended unexpectedly: {error}"),
+                        Err(error) => format!("It ended unexpectedly: {error}"),
                     };
                 }
             }
@@ -245,6 +245,23 @@ impl LauncherApp {
                     // process the whole time, with no second process left supervising.
                     self.game_running = true;
                     self.status = format!("Playing {}…", instance.name);
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+                    self.jobs.wait_for(child);
+                }
+            },
+        }
+    }
+
+    fn press_editor(&mut self, ctx: &egui::Context, version: &str) {
+        match play::editor_command(&self.root, version) {
+            Err(message) => self.status = message,
+            Ok(command) => match play::spawn(&command) {
+                Err(error) => self.status = format!("Couldn't start the map editor: {error}"),
+                Ok(child) => {
+                    // Like the game: the launcher steps aside while it is open, and returns
+                    // when it is closed.
+                    self.game_running = true;
+                    self.status = format!("Map editor ({version}) open…");
                     ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
                     self.jobs.wait_for(child);
                 }
@@ -349,6 +366,7 @@ impl LauncherApp {
 
     fn instances_tab(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let mut play_index = None;
+        let mut editor_version: Option<String> = None;
         let mut delete_id = None;
         let installed = self.installed.clone();
         for (index, instance) in self.settings.instances.iter_mut().enumerate() {
@@ -412,6 +430,28 @@ impl LauncherApp {
                     if play.clicked() {
                         play_index = Some(index);
                     }
+                    // The map editor that came in the same build, for the version this
+                    // instance uses.
+                    let has_editor = self.root.editor_exe(&instance.version).is_file()
+                        && install::is_installed(&self.root, &instance.version);
+                    let editor = ui.add_enabled(
+                        has_editor && !self.game_running,
+                        egui::Button::new("Map editor"),
+                    );
+                    let editor = if has_editor {
+                        editor.on_hover_text(
+                            "Opens this version's map editor. It edits this version's own \
+                             files, so changes are lost if the version is removed or \
+                             reinstalled.",
+                        )
+                    } else {
+                        editor.on_disabled_hover_text(
+                            "This version isn't installed, or has no map editor in it.",
+                        )
+                    };
+                    if editor.clicked() {
+                        editor_version = Some(instance.version.clone());
+                    }
                     if ui
                         .button("Delete")
                         .on_hover_text("Removes this instance only, never a version or a world.")
@@ -430,6 +470,9 @@ impl LauncherApp {
         }
         if let Some(index) = play_index {
             self.press_play(ctx, index);
+        }
+        if let Some(version) = editor_version {
+            self.press_editor(ctx, &version);
         }
         if ui.button("New instance").clicked() {
             let newest_installed = self.installed.iter().find(|v| *v != DEV_VERSION).cloned();

@@ -82,6 +82,12 @@ can never take a world with it. Both are tested.
   arguments), each with a permanent hidden id passed to the game as `--instance <id>`.
 - **Play:** runs `versions/<v>/march-of-civilizations` in its own folder, hides the launcher, and
   shows it again when the game exits: one process the whole time.
+- **Map editor:** every build ships `map-editor` beside the game, and each instance has a **Map
+  editor** button that opens the editor of the version the instance uses, the same way Play does
+  (own folder, launcher hidden until it is closed). The editor changes that version's own
+  `assets/`, so its edits are not shared between versions and are lost if the version is removed or
+  reinstalled; copy finished work back into the repository. A build published without an editor
+  has the button greyed with a reason.
 - **Self-update:** at startup the launcher reads `launcher/manifest.json` from the `launcher` branch
   (raw file URL). If it names a strictly newer version with a build for this platform, the banner
   offers it; the swap replaces the launcher in place and takes effect at the next start. Every
