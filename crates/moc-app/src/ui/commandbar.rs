@@ -521,7 +521,10 @@ fn building_panel(
                             // These run on what is brought to them, not on
                             // anything the map has, so there is no ceiling to
                             // show. What stops a thousandth is the price.
-                            Building::OilPress | Building::PublicWorks | Building::School => (
+                            Building::OilPress
+                            | Building::PublicWorks
+                            | Building::School
+                            | Building::Smelter => (
                                 u32::MAX,
                                 if building == Building::PublicWorks {
                                     "adds labour to the whole state".to_owned()

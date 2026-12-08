@@ -147,6 +147,11 @@ pub enum Building {
     /// Teaches. Set to one of the three upper levels of schooling the way a
     /// field is set to a crop, and moves people up a level a week at a time.
     School,
+    /// Reduces an ore to its metal. Nothing is gathered here: the ore comes in,
+    /// a great deal of fuel is burned against it, and the metal goes out. The
+    /// first specialisation is aluminium, which no furnace could make until
+    /// electricity was cheap enough to put through a bath of molten cryolite.
+    Smelter,
 }
 
 impl Building {
@@ -164,6 +169,7 @@ impl Building {
             Building::OilPress => "oil_press",
             Building::PublicWorks => "public_works",
             Building::School => "school",
+            Building::Smelter => "smelter",
         }
     }
 
@@ -181,6 +187,7 @@ impl Building {
             Building::OilPress => "Oil Press",
             Building::PublicWorks => "Public Works",
             Building::School => "School",
+            Building::Smelter => "Smelter",
         }
     }
 
@@ -198,6 +205,7 @@ impl Building {
             "oil_press" => Building::OilPress,
             "public_works" => Building::PublicWorks,
             "school" => Building::School,
+            "smelter" => Building::Smelter,
             _ => return None,
         })
     }
@@ -212,7 +220,9 @@ impl Building {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
             Building::HuntingPost => Resource::Wilderness,
-            Building::OilPress | Building::PublicWorks | Building::School => Resource::Inputs,
+            Building::OilPress | Building::PublicWorks | Building::School | Building::Smelter => {
+                Resource::Inputs
+            }
             Building::SurfaceMine
             | Building::Mineshaft
             | Building::BoreWell
@@ -222,7 +232,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 12] = [
+    pub const ALL: [Building; 13] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -235,6 +245,7 @@ impl Building {
         Building::OilPress,
         Building::PublicWorks,
         Building::School,
+        Building::Smelter,
     ];
 }
 
@@ -350,6 +361,15 @@ impl Good {
             .iter()
             .find(|method| method.building == building)
             .map(|method| method.yield_fraction)
+    }
+
+    /// The technology this building needs before it may be set to this good, if
+    /// it needs one.
+    pub fn method_requires(&self, building: Building) -> Option<&str> {
+        self.methods
+            .iter()
+            .find(|method| method.building == building)
+            .and_then(|method| method.requires.as_deref())
     }
 
     /// Whether this good comes from a deposit rather than from open space.
@@ -659,6 +679,10 @@ pub struct Recipe {
     /// Output per unit of input.
     pub per_unit: f32,
     pub requires: Option<String>,
+    /// Fuel burned to make it, on top of the input: how much of the good there
+    /// is for each unit of output. Aluminium eats more energy than it does ore,
+    /// which is why it is made where power is cheap and not where bauxite is.
+    pub energy: Option<(GoodId, f32)>,
 }
 
 /// One way of extracting one good.
@@ -1044,6 +1068,35 @@ impl Catalogue {
             }
             let requires = field(&record, 4);
             let requires = (!requires.is_empty()).then(|| requires.to_owned());
+            let energy = match field(&record, 5) {
+                "" => None,
+                _ => {
+                    let fuel = good(5)?;
+                    if fuel == output || fuel == input {
+                        return Err(EconomyError::Malformed {
+                            path: path.to_owned(),
+                            line,
+                            problem: "the energy a recipe burns must be a third good".to_owned(),
+                        });
+                    }
+                    let raw = field(&record, 6);
+                    let amount: f32 = raw.parse().map_err(|_| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{raw}` is not a number of energy per unit"),
+                    })?;
+                    if amount <= 0.0 {
+                        return Err(EconomyError::Malformed {
+                            path: path.to_owned(),
+                            line,
+                            problem: "energy per unit must be above zero; leave the column \
+                                      blank for a recipe that burns nothing"
+                                .to_owned(),
+                        });
+                    }
+                    Some((fuel, amount))
+                }
+            };
 
             // The specialisation, so a press lists like any other building.
             let methods = &mut self.goods[output.index()].methods;
@@ -1060,6 +1113,7 @@ impl Catalogue {
                 input,
                 per_unit,
                 requires,
+                energy,
             });
         }
         Ok(())

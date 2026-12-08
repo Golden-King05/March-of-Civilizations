@@ -47,3 +47,5 @@ oil_press,,,uneducated
 oil_press,,petrochemicals,high_school
 public_works,,,uneducated
 public_works,,motorway_networks,high_school
+smelter,,,high_school
+smelter,,automated_machine_tools,college

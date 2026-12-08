@@ -977,6 +977,15 @@ impl GameSession {
             .unwrap_or_else(|| "this state".to_owned())
     }
 
+    /// Whether whoever holds this province has the technology a key names.
+    /// Nobody holding it, or a key the tree does not know, is a no.
+    fn researched_at(&self, province: ProvinceId, key: &str) -> bool {
+        self.holding_at(province)
+            .and_then(|(_, holding)| self.state.country(holding.owner))
+            .zip(self.tech.by_key(key))
+            .is_some_and(|(country, tech)| country.has(tech))
+    }
+
     /// Points idle buildings of one kind at a product.
     ///
     /// A building goes up generic and does nothing at all until this is called:
@@ -1005,6 +1014,21 @@ impl GameSession {
         }
         if !entry.exists_in(self.state.date.year()) {
             return Err(format!("{} is not in the world any more.", entry.name));
+        }
+        // Some ways of making a thing wait on an invention: a smelter cannot be
+        // set to aluminium before the process exists.
+        if let Some(key) = entry.method_requires(building)
+            && !self.researched_at(province, key)
+        {
+            let name = self
+                .tech
+                .by_key(key)
+                .and_then(|id| self.tech.get(id))
+                .map_or(key, |technology| technology.name.as_str());
+            return Err(format!(
+                "{} needs {name}, which this country has not researched.",
+                entry.name
+            ));
         }
         let Some(plot) = self.plot_at(province) else {
             return Err("That province belongs to nobody.".to_owned());
@@ -1101,6 +1125,10 @@ impl GameSession {
         self.catalogue
             .extractable_by(building)
             .filter(|good| good.exists_in(year))
+            .filter(|good| {
+                good.method_requires(building)
+                    .is_none_or(|key| self.researched_at(province, key))
+            })
             .filter(|good| match provinces {
                 None => true,
                 Some(provinces) => match building.draws_on() {
@@ -2412,6 +2440,55 @@ mod tests {
                 .is_ok()
         );
         assert!(session.build(beta, moc_core::Building::OilPress, 1).is_ok());
+    }
+
+    #[test]
+    fn a_smelter_cannot_be_set_to_aluminium_until_the_process_is_researched() {
+        let mut session = mine_fixture();
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        session.tech = Arc::new(TechTree::load(&assets).expect("the shipped tree must load"));
+        let beta = ProvinceId(1);
+        // The smelter itself is anyone's to build.
+        session
+            .build(beta, moc_core::Building::Smelter, 1)
+            .expect("a smelter needs no technology");
+        let plot = session.plot_at(beta).unwrap();
+        session
+            .state
+            .industry
+            .place(plot, moc_core::Building::Smelter, 1);
+
+        // But not what it makes, and it is not offered either.
+        assert!(
+            session
+                .options_for(beta, moc_core::Building::Smelter)
+                .is_empty()
+        );
+        let error = session
+            .specialise(beta, moc_core::Building::Smelter, "aluminium", 1)
+            .unwrap_err();
+        assert!(error.contains("Hall-Héroult"), "got `{error}`");
+
+        // Researched, it is both.
+        let process = session.tech.by_key("hall_heroult_process").unwrap();
+        session
+            .state
+            .countries
+            .get_mut(&tag("USA"))
+            .unwrap()
+            .technologies
+            .insert(process);
+        assert_eq!(
+            session
+                .options_for(beta, moc_core::Building::Smelter)
+                .iter()
+                .map(|(key, _)| key.as_str())
+                .collect::<Vec<_>>(),
+            vec!["aluminium"]
+        );
+        session
+            .specialise(beta, moc_core::Building::Smelter, "aluminium", 1)
+            .expect("with the process, a smelter may make aluminium");
     }
 
     #[test]

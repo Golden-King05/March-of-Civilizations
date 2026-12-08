@@ -2893,7 +2893,14 @@ pub fn operations(
         let inputs = match catalogue.recipe_for(building, product) {
             // A recipe says how much output comes off a unit of input, so the
             // input needed for this much output is the other way up.
-            Some(recipe) => vec![(recipe.input, scale / recipe.per_unit.max(0.001))],
+            Some(recipe) => {
+                let mut inputs = vec![(recipe.input, scale / recipe.per_unit.max(0.001))];
+                // Fuel burned against it, per unit made.
+                if let Some((fuel, per_unit)) = recipe.energy {
+                    inputs.push((fuel, scale * per_unit));
+                }
+                inputs
+            }
             None => Vec::new(),
         };
         let overhead = catalogue.upkeep(building).0 as f32 * count as f32 / WEEKS_PER_YEAR;

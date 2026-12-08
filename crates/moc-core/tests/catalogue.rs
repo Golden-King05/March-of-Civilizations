@@ -717,3 +717,71 @@ fn subsistence_just_covers_what_people_need_at_ordinary_prices() {
         income.subsistence
     );
 }
+
+#[test]
+fn a_smelter_makes_aluminium_from_bauxite_and_a_great_deal_of_fuel() {
+    let catalogue = catalogue();
+    let aluminium = catalogue.id_of("aluminium").unwrap();
+    let bauxite = catalogue.id_of("bauxite").unwrap();
+    let coal = catalogue.id_of("coal").unwrap();
+    let recipe = catalogue
+        .recipe_for(Building::Smelter, aluminium)
+        .expect("the smelter's first specialisation is aluminium");
+    assert_eq!(recipe.input, bauxite);
+    // Real bauxite needed per tonne of metal is four or five.
+    let ore = 1.0 / recipe.per_unit;
+    assert!((4.0..6.0).contains(&ore), "{ore} bauxite per aluminium");
+    // And the fuel is more than the ore: that is the point of the metal.
+    let (fuel, amount) = recipe.energy.expect("smelting aluminium burns fuel");
+    assert_eq!(fuel, coal);
+    assert!(amount > ore, "{amount} coal against {ore} bauxite");
+    // The specialisation waits on a technology that is in the tree, while the
+    // building itself waits on nothing.
+    assert_eq!(recipe.requires.as_deref(), Some("hall_heroult_process"));
+    assert_eq!(catalogue.requires(Building::Smelter), None);
+    assert_eq!(
+        catalogue
+            .get(aluminium)
+            .unwrap()
+            .method_requires(Building::Smelter),
+        Some("hall_heroult_process")
+    );
+    let tree = moc_core::TechTree::load(std::path::Path::new("../../assets")).unwrap();
+    assert!(tree.by_key("hall_heroult_process").is_some());
+    // Smelters run on what is brought to them and so are not limited by the map.
+    assert_eq!(Building::Smelter.draws_on(), moc_core::Resource::Inputs);
+}
+
+#[test]
+fn a_working_smelter_asks_the_market_for_ore_and_for_fuel() {
+    use moc_core::{CountryTag, Plot, Pools};
+    let catalogue = catalogue();
+    let owner = CountryTag::new("USA").unwrap();
+    let plot = Plot {
+        state: 1,
+        province: 3,
+        owner,
+    };
+    let aluminium = catalogue.id_of("aluminium").unwrap();
+    let mut ledger = moc_core::IndustryLedger::default();
+    ledger
+        .build(plot, Building::Smelter, 2, Pools::default())
+        .unwrap();
+    ledger.assign(plot, Building::Smelter, aluminium, 2);
+    let operations = moc_core::market::operations(&ledger, owner, &catalogue);
+    assert_eq!(operations.len(), 1);
+    let wants = |key: &str| {
+        let good = catalogue.id_of(key).unwrap();
+        operations[0]
+            .inputs
+            .iter()
+            .find(|(input, _)| *input == good)
+            .map(|(_, amount)| *amount)
+    };
+    let recipe = catalogue.recipe_for(Building::Smelter, aluminium).unwrap();
+    // Two smelters, a unit each: that much aluminium, that much ore, that much coal.
+    let made = operations[0].outputs[0].1;
+    assert!((made - 2.0).abs() < 1e-3);
+    assert!((wants("bauxite").unwrap() - made / recipe.per_unit).abs() < 1e-3);
+    assert!((wants("coal").unwrap() - made * recipe.energy.unwrap().1).abs() < 1e-3);
+}

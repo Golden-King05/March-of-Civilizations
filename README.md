@@ -441,7 +441,7 @@ herd. Eight buildings do that, and what limits each one is the whole design:
 | Fishery | the province's **marine space** |
 | Hunting Post | the province's **wilderness** |
 | Surface Mine, Mineshaft, Bore Well, Oil Well, Quarry | the **deposits** in the province it can work |
-| Oil Press, Public Works | its **inputs** — nothing on the map at all |
+| Oil Press, Smelter, Public Works | its **inputs** — nothing on the map at all |
 
 A mine's room is the combined size (1 to 10) of every deposit under the province
 that its kind of building can reach: a size-4 iron seam and a size-2 coal seam
@@ -493,6 +493,18 @@ ocean and olives were pressed where they grew.
 
 The field grows the fruit and the press makes the oil, so those are two goods:
 `oil_palm` is a crop and `palm_oil` is not.
+
+The **Smelter** works the same way with one addition: a recipe may also burn a
+fuel. Its first specialisation is **aluminium**, made from bauxite (about four and
+a half units of ore to one of metal) and a great deal of coal (eight), because the
+cell that does it is one of the hungriest machines of its age. The fuel bill is
+larger than the ore bill, which is why a smelter goes beside coal and not beside
+bauxite, and why it stands idle in a country that has the ore and cannot afford
+the fuel. The smelter itself is anyone's to build, but it cannot be set to
+aluminium until the country has researched the **Hall-Héroult Process** (1886, on
+top of the Electric Power Grid). The `energy` and `energy_per_unit` columns of
+`recipes.csv` say what is burned; a power-plant building will replace the coal
+later. Households buy the metal as `metalware` in `needs.csv`, where it competes on price with iron, copper and zinc.
 
 ### Nothing may be unreachable
 

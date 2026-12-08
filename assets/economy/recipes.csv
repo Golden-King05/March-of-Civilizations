@@ -25,9 +25,17 @@
 #             worth shipping across an ocean and olives are not, because two
 #             thirds of a dried coconut is oil and four fifths of an olive is
 #             water.
-#   requires  key from `technologies.csv`, or blank.
+#   requires  key from `technologies.csv`, or blank. The building itself is not
+#             gated by this: a country may own a smelter long before it can set
+#             one to aluminium, and a specialisation is unavailable until its
+#             technology is researched.
+#   energy    key from `goods.csv`, or blank — a fuel burned against the input.
+#             Most conversions burn nothing worth counting; smelting is the
+#             other way round.
+#   energy_per_unit
+#             units of that fuel burned for each unit of output.
 
-building,output,input,per_unit,requires
+building,output,input,per_unit,requires,energy,energy_per_unit
 
 # --- Oil press ----------------------------------------------------------------
 # A stone wheel, a screw and a great deal of labour. The oldest machine in this
@@ -42,3 +50,14 @@ oil_press,linseed_oil,flax,0.3,
 # cake, which is why nobody in the West pressed it for oil until the chemistry
 # arrived to get the oil out properly. Gated accordingly, and dear even then.
 oil_press,soybean_oil,soybeans,0.18,organic_chemistry
+
+# --- Smelter ------------------------------------------------------------------
+# Aluminium: roughly four and a half tonnes of bauxite make a tonne of metal, and
+# the cell that does it draws something like fifteen thousand kilowatt-hours
+# doing so. Generated from coal at the efficiencies of the 1880s that is the
+# better part of ten tonnes of coal to the tonne of aluminium, so the fuel bill
+# is larger than the ore bill and is what decides where a smelter goes: beside a
+# coalfield or a waterfall, and a long way from most bauxite. A power-plant
+# building will eventually supply the energy instead; until then the smelter
+# burns coal itself.
+smelter,aluminium,bauxite,0.22,hall_heroult_process,coal,8

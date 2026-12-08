@@ -150,6 +150,7 @@ machine_gun,The Machine Gun,military,1884,6,interchangeable_parts smokeless_powd
 steel_frame_construction,Steel-Frame Construction,industry,1885,6,open_hearth_steel portland_cement,The wall stops holding the building up; cities begin to grow upward.
 automobile,The Automobile,industry,1886,6,internal_combustion,Personal mechanical transport; the road network's purpose changes.
 oil_tankers,Oil Tankers,industry,1886,6,petroleum_drilling steam_shipping_lines,Crude carried in the hull itself instead of in barrels; oil stops being a local product and becomes a world commodity.
+hall_heroult_process,Hall-Héroult Process,industry,1886,6,electric_power_grid,Alumina dissolved in molten cryolite and split by electric current; aluminium falls from a precious metal to a commodity within a decade.
 magazine_rifle,Magazine Rifle,military,1886,6,breechloading_rifle smokeless_powder,Repeating fire in every infantryman's hands.
 radio_waves,Radio Waves,science,1887,6,maxwells_equations,Maxwell's prediction confirmed — and a way to signal without a wire.
 alternating_current,Alternating Current,industry,1888,6,electric_power_grid,Power transmitted over distance; the generator need not sit beside the factory.

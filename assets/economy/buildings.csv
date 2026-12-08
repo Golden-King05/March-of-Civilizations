@@ -16,7 +16,7 @@
 # Columns
 #   building  field | pasture | fishery | hunting_post | oil_press |
 #             public_works | surface_mine | mineshaft | bore_well | oil_well |
-#             quarry
+#             quarry | school | smelter
 #   cost      GSC to build one.
 #   upkeep    GSC per year to keep one running. Not yet charged — the column is
 #             here so the file does not have to change shape when it is.
@@ -95,3 +95,4 @@ oil_well,1100,50,petroleum_drilling,800,16
 # teachers and on people who want to learn, and what stops a country building a
 # thousand is that nobody is left to teach.
 school,400,20,,1500
+smelter,1600,70,,2500,50
