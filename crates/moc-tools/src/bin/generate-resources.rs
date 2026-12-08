@@ -158,10 +158,17 @@ fn main() -> Result<()> {
 
     let named = read_named_deposits(&economy.join("named_deposits.csv"), &hierarchy, &catalogue)?;
     let rates = read_deposit_rates(&economy.join("deposit_rates.csv"), &catalogue)?;
+    let points = read_point_deposits(
+        &economy.join("point_deposits.csv"),
+        &hierarchy,
+        &raster,
+        &catalogue,
+    )?;
     write_province_deposits(
         &map.join("province_deposits.csv"),
         &hierarchy,
         &named,
+        &points,
         &rates,
     )?;
 
@@ -181,6 +188,9 @@ struct NamedDeposit {
     state: moc_map::StateId,
     good: String,
     size: u8,
+    /// The share of the state's provinces the field is spread over, chosen the same
+    /// way every time.
+    share: f64,
 }
 
 fn read_named_deposits(
@@ -225,10 +235,25 @@ fn read_named_deposits(
             unknown_states.insert(format!("{state_key} ({good})"));
             continue;
         };
+        // How much of the state the field covers. Blank is all of it, which suits a
+        // small state; a field in a huge one should say how big it really is.
+        let share: f64 = match field(&record, 3) {
+            "" => 1.0,
+            raw => raw.parse().with_context(|| {
+                format!("{} line {line}: share is not a number", path.display())
+            })?,
+        };
+        if !(share > 0.0 && share <= 1.0) {
+            bail!(
+                "{} line {line}: share {share} is outside 0 to 1",
+                path.display()
+            );
+        }
         deposits.push(NamedDeposit {
             state,
             good: good.to_owned(),
             size,
+            share,
         });
     }
 
@@ -303,40 +328,172 @@ fn roll(seed: u32, salt: u32) -> f64 {
     f64::from(x % 1_000_000) / 1_000_000.0
 }
 
+/// A deposit at one real place, resolved to the province that place is in.
+struct PointDeposit {
+    province: ProvinceId,
+    good: String,
+    size: u8,
+    /// `surface`, `underground`, or blank for either.
+    access: String,
+}
+
+/// Reads deposits that are a point on the earth rather than a district.
+///
+/// A point that falls in the sea or on a lake (a mine on a coast, a coordinate a
+/// little off) is given to the nearest province, searching outward a few pixels;
+/// one with nothing within reach is an error, since a deposit that silently goes
+/// missing is worse than a build that stops.
+fn read_point_deposits(
+    path: &Path,
+    hierarchy: &Hierarchy,
+    raster: &ProvinceRaster,
+    catalogue: &moc_core::Catalogue,
+) -> Result<Vec<PointDeposit>> {
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let mut reader = csv_reader(path)?;
+    let mut deposits = Vec::new();
+    for (index, record) in reader.records().enumerate() {
+        let line = index + 2;
+        let record = record?;
+        let good = field(&record, 0);
+        if good.is_empty() {
+            continue;
+        }
+        if catalogue.by_key(good).is_none() {
+            bail!("{} line {line}: `{good}` is not a good", path.display());
+        }
+        let number = |column: usize, what: &str| -> Result<f32> {
+            field(&record, column)
+                .parse()
+                .with_context(|| format!("{} line {line}: {what} is not a number", path.display()))
+        };
+        let (lat, lon) = (number(1, "latitude")?, number(2, "longitude")?);
+        let size: u8 = field(&record, 3)
+            .parse()
+            .with_context(|| format!("{} line {line}: size is not a number", path.display()))?;
+        if !(1..=10).contains(&size) {
+            bail!(
+                "{} line {line}: size {size} is outside 1 to 10",
+                path.display()
+            );
+        }
+        let access = field(&record, 4);
+        if !matches!(access, "" | "surface" | "underground") {
+            bail!(
+                "{} line {line}: access `{access}` should be `surface`, `underground` or blank",
+                path.display()
+            );
+        }
+        let Some((x, y)) = raster.world_to_pixel(lon, lat) else {
+            bail!(
+                "{} line {line}: {lat}, {lon} is off the map",
+                path.display()
+            );
+        };
+        let found = nearest_land_province(hierarchy, raster, x, y);
+        let Some(province) = found else {
+            bail!(
+                "{} line {line}: nothing near {lat}, {lon} to put a {good} deposit in",
+                path.display()
+            );
+        };
+        deposits.push(PointDeposit {
+            province,
+            good: good.to_owned(),
+            size,
+            access: access.to_owned(),
+        });
+    }
+    log::info!("placed {} deposits at real places", deposits.len());
+    Ok(deposits)
+}
+
+/// The land province at a pixel, or the closest one within a short way of it.
+fn nearest_land_province(
+    hierarchy: &Hierarchy,
+    raster: &ProvinceRaster,
+    x: u32,
+    y: u32,
+) -> Option<ProvinceId> {
+    let (width, height) = (raster.width() as i64, raster.height() as i64);
+    for radius in 0i64..=24 {
+        for dy in -radius..=radius {
+            for dx in -radius..=radius {
+                if dx.abs() != radius && dy.abs() != radius {
+                    continue;
+                }
+                let (px, py) = (i64::from(x) + dx, i64::from(y) + dy);
+                if !(0..width).contains(&px) || !(0..height).contains(&py) {
+                    continue;
+                }
+                if let Some(id) = raster.at_pixel(px as u32, py as u32)
+                    && hierarchy.province(id).is_some_and(|row| !row.is_water)
+                {
+                    return Some(id);
+                }
+            }
+        }
+    }
+    None
+}
+
 fn write_province_deposits(
     path: &Path,
     hierarchy: &Hierarchy,
     named: &[NamedDeposit],
+    points: &[PointDeposit],
     rates: &[(String, f64, u8)],
 ) -> Result<()> {
     // Hand-placed deposits spread across every province of their state: a real
     // orefield is a district, not a point, and putting the Ruhr in one province
     // would make it a lottery which one a player happened to own.
-    let mut by_province: HashMap<u32, Vec<(String, u8)>> = HashMap::new();
+    let mut by_province: HashMap<u32, Vec<(String, u8, String)>> = HashMap::new();
     let mut hand_placed = 0usize;
     for deposit in named {
+        // Which provinces a partial field falls on is a fair roll seeded from the
+        // province and the good, so it is the same every time the generator runs.
+        let salt = 7000 + deposit.good.bytes().map(u32::from).sum::<u32>();
         for &province in hierarchy.provinces_of_state(deposit.state) {
-            by_province
-                .entry(province.0)
-                .or_default()
-                .push((deposit.good.clone(), deposit.size));
+            if deposit.share < 1.0
+                && hierarchy
+                    .province(province)
+                    .is_none_or(|row| roll(row.color.key(), salt) >= deposit.share)
+            {
+                continue;
+            }
+            by_province.entry(province.0).or_default().push((
+                deposit.good.clone(),
+                deposit.size,
+                String::new(),
+            ));
             hand_placed += 1;
         }
     }
+    for deposit in points {
+        by_province.entry(deposit.province.0).or_default().push((
+            deposit.good.clone(),
+            deposit.size,
+            deposit.access.clone(),
+        ));
+        hand_placed += 1;
+    }
 
     let mut writer = csv::Writer::from_path(path)?;
-    writer.write_record(["hex", "good", "size"])?;
+    writer.write_record(["hex", "good", "size", "access"])?;
     let (mut rolled, mut rows, mut empty) = (0usize, 0usize, 0usize);
 
     for province in hierarchy.provinces() {
         if province.is_water {
             continue;
         }
-        let mut here: Vec<(String, u8)> = by_province.remove(&province.id.0).unwrap_or_default();
+        let mut here: Vec<(String, u8, String)> =
+            by_province.remove(&province.id.0).unwrap_or_default();
 
         for (salt, (good, frequency, size)) in rates.iter().enumerate() {
             // Hand placement wins: never roll something the state already has.
-            if here.iter().any(|(present, _)| present == good) {
+            if here.iter().any(|(present, _, _)| present == good) {
                 continue;
             }
             if roll(province.color.key(), salt as u32) >= *frequency {
@@ -348,7 +505,7 @@ fn write_province_deposits(
             let size = (f64::from(*size) * (0.6 + 0.8 * spread))
                 .round()
                 .clamp(1.0, 10.0) as u8;
-            here.push((good.clone(), size));
+            here.push((good.clone(), size, String::new()));
             rolled += 1;
         }
 
@@ -356,8 +513,8 @@ fn write_province_deposits(
             empty += 1;
         }
         here.sort();
-        for (good, size) in here {
-            writer.write_record([province.color.to_hex(), good, size.to_string()])?;
+        for (good, size, access) in here {
+            writer.write_record([province.color.to_hex(), good, size.to_string(), access])?;
             rows += 1;
         }
     }

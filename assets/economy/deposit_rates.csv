@@ -60,7 +60,10 @@ chromium,0.018,3
 tungsten,0.012,2
 mercury,0.008,2
 bauxite,0.030,4
-uranium,0.010,2
+# Uranium is never scattered: it is only where `point_deposits.csv` puts it. The row
+# stays at zero rather than going, because a row's place in this file seeds its rolls
+# and removing it would reshuffle every deposit listed below it.
+uranium,0.000,2
 
 # --- Industrial minerals -----------------------------------------------------
 sulphur,0.030,3
@@ -78,6 +81,7 @@ gemstones,0.006,2
 # --- Energy ---------------------------------------------------------------------
 # Heat close enough to the surface to run a turbine is rare and tied to the plates:
 # placed by hand wherever history knows of it (`named_deposits.csv`) and otherwise a
-# scatter of small fields. Thorium rides along with the other heavy-mineral sands.
+# scatter of small fields. Uranium and thorium are not scattered at all: they are
+# only where `point_deposits.csv` puts them.
 geothermal,0.004,3
-thorium,0.006,2
+thorium,0.000,2

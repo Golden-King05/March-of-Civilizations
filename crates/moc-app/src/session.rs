@@ -507,11 +507,11 @@ impl GameSession {
         }
 
         let farming = provinces.resources.farming(id);
-        let mut deposits: Vec<(String, u8)> = provinces
+        let mut deposits: Vec<(String, u8, String)> = provinces
             .resources
             .deposits(id)
             .iter()
-            .map(|deposit| (deposit.good.clone(), deposit.size))
+            .map(|deposit| (deposit.good.clone(), deposit.size, deposit.access.clone()))
             .collect();
         // Largest first: what a province is worth digging is the headline, and
         // the long tail of gravel is not.
@@ -690,13 +690,19 @@ impl GameSession {
             wilderness: provinces.resources.wilderness(province),
             ..moc_core::Pools::default()
         }
-        .with_deposits(
+        .with_deposits_by_access(
             &self.catalogue,
             provinces
                 .resources
                 .deposits(province)
                 .iter()
-                .map(|deposit| (deposit.good.as_str(), u32::from(deposit.size))),
+                .map(|deposit| {
+                    (
+                        deposit.good.as_str(),
+                        u32::from(deposit.size),
+                        moc_core::Access::parse(&deposit.access),
+                    )
+                }),
         )
     }
 
@@ -1281,11 +1287,32 @@ impl GameSession {
                 building.draws_on()
             };
             let allowed = match draws {
-                moc_core::Resource::Deposit => provinces
-                    .resources
-                    .deposits(province)
-                    .iter()
-                    .any(|deposit| deposit.good == good),
+                // Only a deposit that lies the way this building works it counts.
+                moc_core::Resource::Deposit => {
+                    let lies = provinces
+                        .resources
+                        .deposits(province)
+                        .iter()
+                        .filter(|deposit| deposit.good == good);
+                    if let Some(deposit) = lies.clone().next()
+                        && lies.clone().all(|deposit| {
+                            !building.reaches(moc_core::Access::parse(&deposit.access))
+                        })
+                    {
+                        let way = moc_core::Access::parse(&deposit.access);
+                        return Err(format!(
+                            "The {} here lies {}, which a {} cannot work.",
+                            entry.name.to_lowercase(),
+                            match way {
+                                moc_core::Access::Surface => "at the surface",
+                                _ => "deep underground",
+                            },
+                            building.name().to_lowercase()
+                        ));
+                    }
+                    lies.clone()
+                        .any(|deposit| building.reaches(moc_core::Access::parse(&deposit.access)))
+                }
                 moc_core::Resource::Inputs => true,
                 _ => provinces
                     .resources
@@ -1311,6 +1338,7 @@ impl GameSession {
                 .deposits(province)
                 .iter()
                 .filter(|deposit| deposit.good == good)
+                .filter(|deposit| building.reaches(moc_core::Access::parse(&deposit.access)))
                 .map(|deposit| u32::from(deposit.size))
                 .sum();
             let left = size.saturating_sub(self.state.industry.worked(plot, product));
@@ -1371,7 +1399,10 @@ impl GameSession {
                         .resources
                         .deposits(province)
                         .iter()
-                        .any(|deposit| deposit.good == good.key),
+                        .any(|deposit| {
+                            deposit.good == good.key
+                                && building.reaches(moc_core::Access::parse(&deposit.access))
+                        }),
                     moc_core::Resource::Inputs => true,
                     _ => provinces
                         .resources
@@ -1919,7 +1950,9 @@ pub struct IndustrySummary {
     /// than it breeds.
     pub over_hunting: u32,
     /// What the province has under it, largest first.
-    pub deposits: Vec<(String, u8)>,
+    /// The good, its size, and how it lies (`surface`, `underground` or blank for
+    /// either way).
+    pub deposits: Vec<(String, u8, String)>,
     /// How many of each kind are standing in this holding.
     pub standing: Vec<(moc_core::Building, u32)>,
     /// What the holding's owner has to spend.
@@ -2483,7 +2516,7 @@ mod tests {
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
             directory.join("province_deposits.csv"),
-            "hex,good,size\n010000,iron,4\n010000,coal,2\n010000,limestone,3\n010000,geothermal,2\n",
+            "hex,good,size\n010000,iron,4\n010000,coal,2\n010000,limestone,3\n010000,geothermal,2\n010000,uranium,3,underground\n010000,thorium,2,surface\n",
         )
         .unwrap();
         let world = Arc::get_mut(&mut session.world).expect("the fixture owns its world");
@@ -2661,16 +2694,17 @@ mod tests {
     fn a_mine_can_be_built_up_to_what_the_ground_holds() {
         let mut session = mine_fixture();
         let alpha = ProvinceId(0);
-        // Iron 4 and coal 2 can both be worked underground: room for six
-        // mineshafts, and the limestone, which only a quarry can reach, adds
-        // none of it.
-        assert_eq!(session.pools(alpha).mineshaft, 6);
+        // Iron 4 and coal 2 can both be worked underground, and so can the
+        // uranium that lies deep here (3): room for nine mineshafts. The thorium
+        // that lies at the surface adds none, and neither does the limestone,
+        // which only a quarry can reach.
+        assert_eq!(session.pools(alpha).mineshaft, 9);
         assert_eq!(session.pools(alpha).quarry, 3);
         assert_eq!(session.pools(alpha).bore_well, 0);
 
         session
-            .build(alpha, moc_core::Building::Mineshaft, 6)
-            .expect("six mineshafts fit");
+            .build(alpha, moc_core::Building::Mineshaft, 9)
+            .expect("nine mineshafts fit");
         let error = session
             .build(alpha, moc_core::Building::Mineshaft, 1)
             .unwrap_err();
@@ -2890,6 +2924,64 @@ mod tests {
         assert!(session.redirect_link(beta, alpha, gamma).is_err());
         assert!(session.remove_link(beta, gamma).is_ok());
         assert!(!session.state.power_links.contains(&(1, 2)));
+    }
+
+    #[test]
+    fn a_deposit_can_only_be_worked_the_way_it_lies() {
+        let mut session = mine_fixture();
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        session.tech = Arc::new(TechTree::load(&assets).expect("the shipped tree must load"));
+        let alpha = ProvinceId(0);
+        let plot = session.plot_at(alpha).unwrap();
+        session
+            .state
+            .industry
+            .place(plot, moc_core::Building::Mineshaft, 3);
+        session
+            .state
+            .industry
+            .place(plot, moc_core::Building::SurfaceMine, 3);
+        let shaft = moc_core::Building::Mineshaft;
+        let pit = moc_core::Building::SurfaceMine;
+
+        // Nothing is mined before the technology that makes it worth mining.
+        let error = session.specialise(alpha, shaft, "uranium", 1).unwrap_err();
+        assert!(error.contains("Nuclear Fission"), "got `{error}`");
+        for key in ["nuclear_fission", "civil_nuclear_scaling"] {
+            let id = session.tech.by_key(key).unwrap();
+            session
+                .state
+                .countries
+                .get_mut(&tag("USA"))
+                .unwrap()
+                .technologies
+                .insert(id);
+        }
+
+        // Uranium lies deep here: a shaft, and never a pit.
+        let error = session.specialise(alpha, pit, "uranium", 1).unwrap_err();
+        assert!(error.contains("deep underground"), "got `{error}`");
+        assert!(session.specialise(alpha, shaft, "uranium", 1).is_ok());
+        // Thorium lies at the surface: a pit, and never a shaft.
+        let error = session.specialise(alpha, shaft, "thorium", 1).unwrap_err();
+        assert!(error.contains("at the surface"), "got `{error}`");
+        assert!(session.specialise(alpha, pit, "thorium", 1).is_ok());
+
+        // What each building is offered follows.
+        let offers = |session: &GameSession, building| -> Vec<String> {
+            session
+                .options_for(alpha, building)
+                .into_iter()
+                .map(|(key, _)| key)
+                .collect()
+        };
+        assert!(offers(&session, shaft).contains(&"uranium".to_owned()));
+        assert!(!offers(&session, shaft).contains(&"thorium".to_owned()));
+        assert!(offers(&session, pit).contains(&"thorium".to_owned()));
+        assert!(!offers(&session, pit).contains(&"uranium".to_owned()));
+        // And the room is counted the same way.
+        let pools = session.pools(alpha);
+        assert!(pools.mineshaft >= 3 && pools.surface_mine >= 2);
     }
 
     #[test]

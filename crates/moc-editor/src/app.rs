@@ -1613,7 +1613,14 @@ impl EditorApp {
         let mut remove_deposit = None;
         for (deposit_index, deposit) in self.content.provinces[index].deposits.iter().enumerate() {
             ui.horizontal(|ui| {
-                ui.label(format!("{} × {}", deposit.size, deposit.good));
+                if deposit.access.is_empty() {
+                    ui.label(format!("{} × {}", deposit.size, deposit.good));
+                } else {
+                    ui.label(format!(
+                        "{} × {} ({})",
+                        deposit.size, deposit.good, deposit.access
+                    ));
+                }
                 if !self.content.is_known_good(&deposit.good) {
                     ui.colored_label(egui::Color32::from_rgb(220, 170, 60), "unknown good");
                 }
@@ -1643,6 +1650,7 @@ impl EditorApp {
                     .push(content::Deposit {
                         good,
                         size: self.new_deposit_size,
+                        access: String::new(),
                     });
                 self.new_deposit_good.clear();
             }

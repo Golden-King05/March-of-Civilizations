@@ -642,6 +642,38 @@ fn the_goods_added_for_early_oil_are_present() {
 }
 
 #[test]
+fn a_deposit_gives_room_only_to_the_mine_that_can_reach_it() {
+    use moc_core::Access;
+    let catalogue = catalogue();
+    // Iron can be mined either way; where it lies decides which.
+    let deep = moc_core::Pools::default().with_deposits_by_access(
+        &catalogue,
+        [
+            ("iron", 4, Access::Underground),
+            ("coal", 2, Access::Either),
+        ],
+    );
+    assert_eq!(
+        deep.mineshaft, 6,
+        "a shaft follows the seam and takes the coal too"
+    );
+    assert_eq!(deep.surface_mine, 2, "a surface mine reaches only the coal");
+    let shallow = moc_core::Pools::default()
+        .with_deposits_by_access(&catalogue, [("iron", 4, Access::Surface)]);
+    assert_eq!(shallow.surface_mine, 4);
+    assert_eq!(shallow.mineshaft, 0, "no shaft is sunk into an outcrop");
+    // Wells and quarries do not mind.
+    let wells = moc_core::Pools::default().with_deposits_by_access(
+        &catalogue,
+        [
+            ("oil", 2, Access::Underground),
+            ("limestone", 3, Access::Surface),
+        ],
+    );
+    assert_eq!((wells.oil_well, wells.quarry), (2, 3));
+}
+
+#[test]
 fn deposits_give_room_to_exactly_the_buildings_that_can_work_them() {
     // Against the shipped extraction table: iron can be mined at the surface
     // and underground but never quarried, limestone only quarried, and oil

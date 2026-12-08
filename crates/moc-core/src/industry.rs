@@ -101,16 +101,32 @@ impl Pools {
     /// doing so is the player's choice, and how much of the deposit is actually
     /// being worked is [`IndustryLedger::worked`]'s question, not this one's.
     pub fn with_deposits<'a>(
-        mut self,
+        self,
         catalogue: &Catalogue,
         deposits: impl IntoIterator<Item = (&'a str, u32)>,
     ) -> Self {
-        for (key, size) in deposits {
+        self.with_deposits_by_access(
+            catalogue,
+            deposits
+                .into_iter()
+                .map(|(key, size)| (key, size, crate::economy::Access::Either)),
+        )
+    }
+
+    /// The same, for deposits that say how they can be got at: a deposit counts
+    /// only towards the buildings that can reach it that way.
+    pub fn with_deposits_by_access<'a>(
+        mut self,
+        catalogue: &Catalogue,
+        deposits: impl IntoIterator<Item = (&'a str, u32, crate::economy::Access)>,
+    ) -> Self {
+        for (key, size, access) in deposits {
             let Some(good) = catalogue.by_key(key) else {
                 continue;
             };
             for building in Building::ALL {
                 if building.draws_on() == Resource::Deposit
+                    && building.reaches(access)
                     && good.yield_from(building).is_some()
                     && let Some(slot) = self.deposit_slot_mut(building)
                 {

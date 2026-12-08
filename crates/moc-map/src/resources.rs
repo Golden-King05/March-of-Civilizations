@@ -6,7 +6,7 @@
 //! ```text
 //! province_farming.csv   hex,climate,arable,crops,pastures,game
 //! province_resources.csv hex,land,coast_km,marine,wilderness
-//! province_deposits.csv  hex,good,size
+//! province_deposits.csv  hex,good,size,access
 //! ```
 //!
 //! All three are keyed on the province, because the province is the unit the
@@ -47,6 +47,9 @@ pub struct Deposit {
     pub good: String,
     /// 1 to 10. How much can be got out of the ground here.
     pub size: u8,
+    /// How it lies: `surface`, `underground`, or blank for either. The map layer
+    /// only carries the word; what it means is [`moc_core::economy::Access`]'s.
+    pub access: String,
 }
 
 /// What one province can grow and graze.
@@ -222,6 +225,7 @@ impl ResourceTable {
             self.deposits[province.index()].push(Deposit {
                 good: good.to_owned(),
                 size: field(&record, 2).parse().unwrap_or(1),
+                access: field(&record, 3).to_owned(),
             });
         }
         Ok(())

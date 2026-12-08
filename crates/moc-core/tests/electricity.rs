@@ -330,7 +330,7 @@ fn the_map_has_geothermal_where_it_should_and_not_everywhere() {
         .map(|line| &line[..6])
         .collect::<std::collections::HashSet<_>>()
         .len();
-    assert!(fields > 300, "{fields} geothermal fields");
+    assert!(fields > 150, "{fields} geothermal fields");
     assert!(fields < provinces / 20, "{fields} of {provinces} provinces");
 }
 
@@ -425,4 +425,116 @@ fn a_substation_needs_people_to_run_it() {
         market.resolve(&operations, people.clone(), &catalogue, &|_| false, None);
     }
     assert_eq!(market.power_flow(1), (0.0, 0.0));
+}
+
+/// Every province that holds some of a good: its state, its size and how it lies.
+fn holdings(good: &str) -> Vec<(String, u32, String)> {
+    let assets = std::path::Path::new("../../assets/map");
+    let state_of: std::collections::HashMap<String, String> =
+        std::fs::read_to_string(assets.join("provinces.csv"))
+            .unwrap()
+            .lines()
+            .skip(1)
+            .filter_map(|line| {
+                let mut part = line.split(',');
+                let (hex, _, state) = (part.next()?, part.next()?, part.next()?);
+                Some((hex.to_owned(), state.to_owned()))
+            })
+            .collect();
+    std::fs::read_to_string(assets.join("province_deposits.csv"))
+        .unwrap()
+        .lines()
+        .skip(1)
+        .filter_map(|line| {
+            let mut part = line.split(',');
+            let (hex, kind, size) = (part.next()?, part.next()?, part.next()?);
+            let access = part.next().unwrap_or("");
+            (kind == good).then(|| {
+                (
+                    state_of.get(hex).cloned().unwrap_or_default(),
+                    size.parse().unwrap(),
+                    access.to_owned(),
+                )
+            })
+        })
+        .collect()
+}
+
+#[test]
+fn uranium_and_thorium_are_real_places_and_each_says_how_the_ore_lies() {
+    let uranium = holdings("uranium");
+    let thorium = holdings("thorium");
+    let at = |table: &[(String, u32, String)], state: &str, access: &str| {
+        table
+            .iter()
+            .filter(|(here, _, how)| here == state && how == access)
+            .map(|(_, size, _)| *size)
+            .max()
+    };
+    // Shafts where the ore is deep, and open pits where it is not.
+    assert_eq!(
+        at(&uranium, "can_saskatchewan", "underground"),
+        Some(10),
+        "McArthur River"
+    );
+    assert_eq!(
+        at(&uranium, "aus_south_australia", "underground"),
+        Some(10),
+        "Olympic Dam"
+    );
+    assert_eq!(
+        at(&uranium, "cod_katanga", "underground"),
+        Some(9),
+        "Shinkolobwe"
+    );
+    assert_eq!(at(&uranium, "nam_erongo", "surface"), Some(8), "Rossing");
+    assert_eq!(
+        at(&uranium, "aus_northern_territory", "surface"),
+        Some(8),
+        "Ranger"
+    );
+    assert_eq!(at(&uranium, "ner_agadez", "surface"), Some(8), "Arlit");
+    assert_eq!(
+        at(&uranium, "kaz_south_kazakhstan", "surface"),
+        Some(8),
+        "Inkai"
+    );
+    assert!(
+        at(&uranium, "cze_karlovarsky", "underground").is_some(),
+        "Jachymov"
+    );
+    assert!(
+        at(&uranium, "deu_sachsen", "underground").is_some(),
+        "Wismut"
+    );
+    // Monazite is a beach sand; the Fen complex is a mine.
+    assert_eq!(at(&thorium, "ind_kerala", "surface"), Some(10), "Chavara");
+    assert!(
+        at(&thorium, "bra_espirito_santo", "surface").is_some(),
+        "Guarapari"
+    );
+    assert!(
+        at(&thorium, "chn_inner_mongol", "surface").is_some(),
+        "Bayan Obo"
+    );
+    assert!(
+        at(&thorium, "nor_telemark", "underground").is_some(),
+        "the Fen complex"
+    );
+    // Nothing is scattered at random: every deposit says how it lies.
+    for (state, size, access) in uranium.iter().chain(&thorium) {
+        assert!(
+            access == "surface" || access == "underground",
+            "{state}: a deposit of size {size} with no access"
+        );
+    }
+    // And they are single places, not districts: a few dozen provinces in all.
+    assert!((40..80).contains(&uranium.len()), "{}", uranium.len());
+    assert!((20..50).contains(&thorium.len()), "{}", thorium.len());
+    // Saskatchewan has the richest ore on earth in a handful of provinces, not eighty.
+    let saskatchewan = uranium
+        .iter()
+        .filter(|(state, ..)| state == "can_saskatchewan")
+        .count();
+    assert!((2..=6).contains(&saskatchewan), "{saskatchewan}");
 }

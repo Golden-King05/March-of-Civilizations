@@ -19,157 +19,166 @@
 #   good    key from `goods.csv`.
 #   size    1 to 10. Roughly: 1 is worth working, 5 is regionally important,
 #           8 or more is world-famous and shaped the place's history.
+#   share   the fraction of the state's provinces the field falls on, 0 to 1, or
+#           blank for all of them. Blank suits a state the size of a district;
+#           in a state of hundreds of provinces it would put the orefield under
+#           every one of them. Which provinces is a fair roll seeded from the
+#           province, so it is the same every time. The energy fields below are
+#           spread over about as many provinces as their size, and a field in a
+#           small state is simply all of it.
 #   note    what it is. Not read by anything — this is a record of why the
 #           line is here, so a later editor knows what they would be deleting.
 
-state,good,size,note
+state,good,size,share,note
 
 # --- Coal -------------------------------------------------------------------
-deu_nordrhein_westfalen,coal,9,The Ruhr. The coalfield that made Germany an industrial power.
-gbr_northumberland,coal,8,The Great Northern Coalfield; "carrying coals to Newcastle" is about this.
-gbr_durham,coal,8,The other half of the Durham coalfield.
-gbr_carmarthenshire,coal,8,South Wales steam coal — the Royal Navy's fuel of choice.
-usa_pennsylvania,coal,9,Anthracite in the east and bituminous in the west; the American coalfield.
-usa_west_virginia,coal,8,Appalachian bituminous coal.
-pol_silesian,coal,8,Upper Silesia, the coalfield that Prussia, Austria and Poland all wanted.
-ukr_donets_k,coal,8,The Donbas — the industrial heart of the Russian Empire and then the USSR.
-fra_nord,coal,6,The Nord-Pas-de-Calais field, and the reason the Western Front sat where it did.
-ind_jharkhand,coal,7,The Damodar valley fields; India's coal, then and now.
-chn_shanxi,coal,8,Shanxi. China has mined coal here for a thousand years.
-aus_new_south_wales,coal,7,The Hunter valley.
-jpn_fukuoka,coal,5,The Chikuho field that fuelled Japanese industrialisation.
+deu_nordrhein_westfalen,coal,9,,The Ruhr. The coalfield that made Germany an industrial power.
+gbr_northumberland,coal,8,,"The Great Northern Coalfield; ""carrying coals to Newcastle"" is about this."
+gbr_durham,coal,8,,The other half of the Durham coalfield.
+gbr_carmarthenshire,coal,8,,South Wales steam coal — the Royal Navy's fuel of choice.
+usa_pennsylvania,coal,9,,Anthracite in the east and bituminous in the west; the American coalfield.
+usa_west_virginia,coal,8,,Appalachian bituminous coal.
+pol_silesian,coal,8,,"Upper Silesia, the coalfield that Prussia, Austria and Poland all wanted."
+ukr_donets_k,coal,8,,The Donbas — the industrial heart of the Russian Empire and then the USSR.
+fra_nord,coal,6,,"The Nord-Pas-de-Calais field, and the reason the Western Front sat where it did."
+ind_jharkhand,coal,7,,"The Damodar valley fields; India's coal, then and now."
+chn_shanxi,coal,8,,Shanxi. China has mined coal here for a thousand years.
+aus_new_south_wales,coal,7,,The Hunter valley.
+jpn_fukuoka,coal,5,,The Chikuho field that fuelled Japanese industrialisation.
 
 # --- Iron -------------------------------------------------------------------
-usa_minnesota,iron,9,The Mesabi Range — the ore that built American steel.
-usa_michigan,iron,6,The Marquette and Menominee ranges.
-swe_norrbotten,iron,8,Kiruna and Malmberget; the richest iron in Europe.
-fra_meurthe_et_moselle,iron,7,The minette ore of Lorraine, fought over in three wars.
-gbr_north_yorkshire,iron,5,Cleveland ironstone, which made Middlesbrough.
-esp_bizkaia,iron,6,Biscay ore, shipped to South Wales for a century.
-rus_kursk,iron,7,The Kursk Magnetic Anomaly — a compass needle points at it.
-bra_minas_gerais,iron,8,The Iron Quadrangle. The state is named "General Mines".
-ukr_dnipropetrovs_k,iron,7,Kryvyi Rih, the ore that fed the Donbas coal.
+usa_minnesota,iron,9,,The Mesabi Range — the ore that built American steel.
+usa_michigan,iron,6,,The Marquette and Menominee ranges.
+swe_norrbotten,iron,8,,Kiruna and Malmberget; the richest iron in Europe.
+fra_meurthe_et_moselle,iron,7,,"The minette ore of Lorraine, fought over in three wars."
+gbr_north_yorkshire,iron,5,,"Cleveland ironstone, which made Middlesbrough."
+esp_bizkaia,iron,6,,"Biscay ore, shipped to South Wales for a century."
+rus_kursk,iron,7,,The Kursk Magnetic Anomaly — a compass needle points at it.
+bra_minas_gerais,iron,8,,"The Iron Quadrangle. The state is named ""General Mines""."
+ukr_dnipropetrovs_k,iron,7,,"Kryvyi Rih, the ore that fed the Donbas coal."
 
 # --- Precious metals ---------------------------------------------------------
-zaf_gauteng,gold,10,The Witwatersrand. Around forty per cent of all gold ever mined.
-zaf_north_west,gold,6,The western arm of the same reef.
-aus_western_australia,gold,8,Kalgoorlie and the Golden Mile.
-aus_victoria,gold,7,Ballarat and Bendigo; the rush of 1851.
-usa_california,gold,8,The Mother Lode, and 1849.
-usa_nevada,silver,8,The Comstock Lode, which paid for a good deal of the Union war effort.
-usa_alaska,gold,5,The Klondike rushes spilled over the border into the Yukon and Alaska both.
-bol_potosi,silver,9,Cerro Rico. Three centuries of Spanish silver came out of one mountain.
-mex_zacatecas,silver,8,Zacatecas and Guanajuato; Mexico is still the world's largest silver producer.
-mex_guanajuato,silver,7,The Veta Madre.
-per_pasco,silver,6,Cerro de Pasco, silver first and copper later.
-rus_sakha_yakutia,gold,5,The Lena goldfields.
+zaf_gauteng,gold,10,,The Witwatersrand. Around forty per cent of all gold ever mined.
+zaf_north_west,gold,6,,The western arm of the same reef.
+aus_western_australia,gold,8,,Kalgoorlie and the Golden Mile.
+aus_victoria,gold,7,,Ballarat and Bendigo; the rush of 1851.
+usa_california,gold,8,,"The Mother Lode, and 1849."
+usa_nevada,silver,8,,"The Comstock Lode, which paid for a good deal of the Union war effort."
+usa_alaska,gold,5,,The Klondike rushes spilled over the border into the Yukon and Alaska both.
+bol_potosi,silver,9,,Cerro Rico. Three centuries of Spanish silver came out of one mountain.
+mex_zacatecas,silver,8,,Zacatecas and Guanajuato; Mexico is still the world's largest silver producer.
+mex_guanajuato,silver,7,,The Veta Madre.
+per_pasco,silver,6,,"Cerro de Pasco, silver first and copper later."
+rus_sakha_yakutia,gold,5,,The Lena goldfields.
 
 # --- Copper, tin, lead and zinc ---------------------------------------------
-gbr_cornwall,tin,8,Cornish tin, mined since the Bronze Age and exhausted by the twentieth century.
-gbr_devon,tin,4,The Dartmoor stannaries.
-mys_perak,tin,8,The Kinta valley; Malaya supplied most of the world's tin.
-bol_oruro,tin,7,Bolivian tin, which replaced its silver.
-idn_bangka_belitung,tin,7,Bangka and Belitung, the other great tin islands.
-cod_katanga,copper,9,The Katanga copperbelt — the richest in the world.
-zmb_copperbelt,copper,8,The Zambian half of the same belt.
-chl_antofagasta,copper,9,Chuquicamata. Chile has led the world in copper for a century.
-usa_michigan,copper,6,Keweenaw native copper, mined by hand for five thousand years.
-usa_arizona,copper,7,The porphyry deposits that still supply most American copper.
-esp_huelva,copper,6,Rio Tinto — the mine so old the Romans worked it, and the company named for it.
-deu_sachsen,silver,5,The Erzgebirge, the Ore Mountains, mined since the twelfth century.
-aus_new_south_wales,lead,7,Broken Hill; lead, zinc and silver together, and the birth of BHP.
+gbr_cornwall,tin,8,,"Cornish tin, mined since the Bronze Age and exhausted by the twentieth century."
+gbr_devon,tin,4,,The Dartmoor stannaries.
+mys_perak,tin,8,,The Kinta valley; Malaya supplied most of the world's tin.
+bol_oruro,tin,7,,"Bolivian tin, which replaced its silver."
+idn_bangka_belitung,tin,7,,"Bangka and Belitung, the other great tin islands."
+cod_katanga,copper,9,,The Katanga copperbelt — the richest in the world.
+zmb_copperbelt,copper,8,,The Zambian half of the same belt.
+chl_antofagasta,copper,9,,Chuquicamata. Chile has led the world in copper for a century.
+usa_michigan,copper,6,,"Keweenaw native copper, mined by hand for five thousand years."
+usa_arizona,copper,7,,The porphyry deposits that still supply most American copper.
+esp_huelva,copper,6,,"Rio Tinto — the mine so old the Romans worked it, and the company named for it."
+deu_sachsen,silver,5,,"The Erzgebirge, the Ore Mountains, mined since the twelfth century."
+aus_new_south_wales,lead,7,,"Broken Hill; lead, zinc and silver together, and the birth of BHP."
 
 # --- Oil and gas -------------------------------------------------------------
-usa_pennsylvania,oil,7,Titusville 1859 — the first oil well, and the start of the industry.
-usa_texas,oil,9,Spindletop and the East Texas field.
-usa_california,oil,7,The Los Angeles and San Joaquin basins.
-rou_prahova,oil,6,Ploiesti. Europe's first oilfield, and a bombing target in both wars.
-rus_tatarstan,oil,6,The Volga-Urals, the "Second Baku".
-irn_khuzestan,oil,9,Masjed Soleyman 1908; the field that created Anglo-Persian and modern geopolitics.
-irq_al_basrah,oil,9,The southern Iraqi fields.
-sau_ash_sharqiyah,oil,10,Ghawar, the largest conventional oilfield ever found.
-ven_zulia,oil,8,Lake Maracaibo.
-mex_veracruz,oil,7,The Golden Lane.
-aze_bak,oil,8,Baku. Half the world's oil in 1900 came from here.
+usa_pennsylvania,oil,7,,"Titusville 1859 — the first oil well, and the start of the industry."
+usa_texas,oil,9,,Spindletop and the East Texas field.
+usa_california,oil,7,,The Los Angeles and San Joaquin basins.
+rou_prahova,oil,6,,"Ploiesti. Europe's first oilfield, and a bombing target in both wars."
+rus_tatarstan,oil,6,,"The Volga-Urals, the ""Second Baku""."
+irn_khuzestan,oil,9,,Masjed Soleyman 1908; the field that created Anglo-Persian and modern geopolitics.
+irq_al_basrah,oil,9,,The southern Iraqi fields.
+sau_ash_sharqiyah,oil,10,,"Ghawar, the largest conventional oilfield ever found."
+ven_zulia,oil,8,,Lake Maracaibo.
+mex_veracruz,oil,7,,The Golden Lane.
+aze_bak,oil,8,,Baku. Half the world's oil in 1900 came from here.
 
 # --- Stone -------------------------------------------------------------------
-usa_indiana,limestone,9,Salem limestone. The Empire State Building and the Pentagon are made of it.
-ita_massa_carrara,marble,10,Carrara. Michelangelo's marble, quarried continuously since Rome.
-grc_attiki,marble,8,Pentelic marble — the Parthenon.
-gbr_gwynedd,slate,9,The Welsh slate quarries roofed the nineteenth century.
-usa_vermont,marble,6,Vermont marble and granite.
-gbr_aberdeenshire,granite,7,Aberdeen, the Granite City.
-egy_aswan,granite,6,Aswan granite, quarried for the obelisks.
+usa_indiana,limestone,9,,Salem limestone. The Empire State Building and the Pentagon are made of it.
+ita_massa_carrara,marble,10,,"Carrara. Michelangelo's marble, quarried continuously since Rome."
+grc_attiki,marble,8,,Pentelic marble — the Parthenon.
+gbr_gwynedd,slate,9,,The Welsh slate quarries roofed the nineteenth century.
+usa_vermont,marble,6,,Vermont marble and granite.
+gbr_aberdeenshire,granite,7,,"Aberdeen, the Granite City."
+egy_aswan,granite,6,,"Aswan granite, quarried for the obelisks."
 
 # --- Salt and industrial minerals -------------------------------------------
-pol_lesser_poland,salt,8,Wieliczka. Nine hundred years of rock salt and the wealth of Kraków.
-gbr_cheshire_east,salt,7,Cheshire brine; the foundation of the British chemical industry.
-aut_salzburg,salt,6,Salzburg — the name means salt fortress, and the trade made the archbishops rich.
-usa_kansas,salt,5,The Hutchinson salt beds.
-chl_tarapaca,saltpetre,9,Atacama nitrate. Fertiliser and gunpowder, and the cause of a war.
-chl_antofagasta,saltpetre,8,The rest of the nitrate fields, taken from Bolivia in that war.
-per_lima,phosphates,7,The guano islands — an entire economy built on seabird droppings.
-mar_laayoune_boujdour_sakia_el_hamra,phosphates,8,Bou Craa; Morocco holds most of the world's phosphate.
-ita_caltanissetta,sulphur,8,Sicilian sulphur supplied almost all of Europe's before the Frasch process.
-usa_louisiana,sulphur,7,The salt domes the Frasch process was invented for.
-deu_niedersachsen,potash,7,The Stassfurt deposits; Germany had a world monopoly until 1914.
+pol_lesser_poland,salt,8,,Wieliczka. Nine hundred years of rock salt and the wealth of Kraków.
+gbr_cheshire_east,salt,7,,Cheshire brine; the foundation of the British chemical industry.
+aut_salzburg,salt,6,,"Salzburg — the name means salt fortress, and the trade made the archbishops rich."
+usa_kansas,salt,5,,The Hutchinson salt beds.
+chl_tarapaca,saltpetre,9,,"Atacama nitrate. Fertiliser and gunpowder, and the cause of a war."
+chl_antofagasta,saltpetre,8,,"The rest of the nitrate fields, taken from Bolivia in that war."
+per_lima,phosphates,7,,The guano islands — an entire economy built on seabird droppings.
+mar_laayoune_boujdour_sakia_el_hamra,phosphates,8,,Bou Craa; Morocco holds most of the world's phosphate.
+ita_caltanissetta,sulphur,8,,Sicilian sulphur supplied almost all of Europe's before the Frasch process.
+usa_louisiana,sulphur,7,,The salt domes the Frasch process was invented for.
+deu_niedersachsen,potash,7,,The Stassfurt deposits; Germany had a world monopoly until 1914.
 
 # --- Gemstones ---------------------------------------------------------------
-zaf_northern_cape,diamonds,10,Kimberley. The hole, De Beers, and the modern diamond trade.
-zaf_free_state,diamonds,6,The Jagersfontein and Koffiefontein pipes.
-bra_minas_gerais,diamonds,6,Brazilian diamonds, which supplied the world before Kimberley.
-ind_andhra_pradesh,diamonds,5,Golconda. The Koh-i-Noor came from here.
-mmr_kachin,gemstones,8,Mogok rubies and Kachin jade.
-lka_ratnapura,gemstones,7,Ratnapura — the name means city of gems.
-col_boyaca,gemstones,8,Muzo emeralds, the finest in the world.
+zaf_northern_cape,diamonds,10,,"Kimberley. The hole, De Beers, and the modern diamond trade."
+zaf_free_state,diamonds,6,,The Jagersfontein and Koffiefontein pipes.
+bra_minas_gerais,diamonds,6,,"Brazilian diamonds, which supplied the world before Kimberley."
+ind_andhra_pradesh,diamonds,5,,Golconda. The Koh-i-Noor came from here.
+mmr_kachin,gemstones,8,,Mogok rubies and Kachin jade.
+lka_ratnapura,gemstones,7,,Ratnapura — the name means city of gems.
+col_boyaca,gemstones,8,,"Muzo emeralds, the finest in the world."
 
 # --- Geothermal -------------------------------------------------------------------
 # Heat close enough to the surface to run a turbine. These are the fields that were
 # tapped first and the places that sit on the plate boundaries; everywhere else is
 # the odd small field the generator scatters.
-isl_su_urland,geothermal,10,Iceland's southern rift: Hengill and the hot springs that heat Reykjavik.
-isl_su_urnes,geothermal,9,Reykjanes. Iceland's peninsula on the ridge itself.
-isl_nor_urland_eystra,geothermal,8,Krafla and Namafjall.
-isl_hofu_borgarsv_i,geothermal,6,The Reykjavik district's own hot water.
-isl_austurland,geothermal,3,Small fields in the east.
-ita_pisa,geothermal,7,Larderello. The first geothermal power station in the world (1904).
-ita_grosseto,geothermal,6,Monte Amiata beside Larderello.
-ita_napoli,geothermal,3,Campi Flegrei.
-nzl_waikato,geothermal,9,Wairakei and Taupo: the second field ever developed.
-nzl_bay_of_plenty,geothermal,8,Rotorua and Kawerau.
-usa_california,geothermal,8,The Geysers. The largest geothermal field on earth.
-usa_nevada,geothermal,5,Basin and Range fields.
-usa_utah,geothermal,3,Roosevelt Hot Springs.
-usa_oregon,geothermal,3,Cascade fields.
-usa_idaho,geothermal,3,Snake River fields.
-rus_kamchatka,geothermal,6,Mutnovsky and Pauzhetka.
-jpn_ita,geothermal,6,Beppu and Hatchobaru.
-jpn_kagoshima,geothermal,5,Ohkawara, under Kyushu's volcanoes.
-jpn_iwate,geothermal,4,Matsukawa. The first commercial plant in Japan.
-jpn_akita,geothermal,4,Tohoku's hot spring country.
-jpn_fukushima,geothermal,3,Yanaizu-Nishiyama.
-jpn_hokkaido,geothermal,3,Mori.
-phl_leyte,geothermal,8,Tongonan. One of the largest in the world.
-phl_albay,geothermal,6,Tiwi.
-phl_laguna,geothermal,6,Makiling-Banahaw.
-phl_negros_oriental,geothermal,5,Palinpinon.
-idn_jawa_barat,geothermal,9,Kamojang, Darajat and Salak. Java sits on the ring of fire.
-idn_sumatera_utara,geothermal,5,Sarulla.
-idn_sulawesi_utara,geothermal,4,Lahendong.
-ken_rift_valley,geothermal,8,Olkaria and Menengai, in the Great Rift.
-eth_afar,geothermal,5,Tendaho and Aluto, on the Afar triple junction.
-slv_ahuachapan,geothermal,5,Ahuachapan.
-slv_usulutan,geothermal,4,Berlin.
-nic_chinandega,geothermal,4,Momotombo.
-cri_guanacaste,geothermal,5,Miravalles.
-mex_baja_california,geothermal,6,Cerro Prieto.
-mex_michoacan,geothermal,4,Los Azufres.
-mex_jalisco,geothermal,3,La Primavera.
-tur_aydin,geothermal,5,Germencik.
-tur_denizli,geothermal,4,Kizildere.
-tur_manisa,geothermal,3,Alasehir.
-prt_azores,geothermal,5,Ribeira Grande, on São Miguel.
-fra_guadeloupe,geothermal,4,Bouillante.
-chn_xizang,geothermal,5,Yangbajing. Tibet's field.
-chn_yunnan,geothermal,3,Tengchong.
-ecu_pichincha,geothermal,3,The volcanic valley around Quito.
+isl_su_urland,geothermal,10,0.833,Iceland's southern rift: Hengill and the hot springs that heat Reykjavik.
+isl_su_urnes,geothermal,9,,Reykjanes. Iceland's peninsula on the ridge itself.
+isl_nor_urland_eystra,geothermal,8,0.615,Krafla and Namafjall.
+isl_hofu_borgarsv_i,geothermal,6,,The Reykjavik district's own hot water.
+isl_austurland,geothermal,3,0.429,Small fields in the east.
+ita_pisa,geothermal,7,,Larderello. The first geothermal power station in the world (1904).
+ita_grosseto,geothermal,6,,Monte Amiata beside Larderello.
+ita_napoli,geothermal,3,,Campi Flegrei.
+nzl_waikato,geothermal,9,,Wairakei and Taupo: the second field ever developed.
+nzl_bay_of_plenty,geothermal,8,,Rotorua and Kawerau.
+usa_california,geothermal,8,0.136,The Geysers. The largest geothermal field on earth.
+usa_nevada,geothermal,5,0.161,Basin and Range fields.
+usa_utah,geothermal,3,0.100,Roosevelt Hot Springs.
+usa_oregon,geothermal,3,0.094,Cascade fields.
+usa_idaho,geothermal,3,0.107,Snake River fields.
+rus_kamchatka,geothermal,6,0.058,Mutnovsky and Pauzhetka.
+jpn_ita,geothermal,6,,Beppu and Hatchobaru.
+jpn_kagoshima,geothermal,5,0.357,"Ohkawara, under Kyushu's volcanoes."
+jpn_iwate,geothermal,4,,Matsukawa. The first commercial plant in Japan.
+jpn_akita,geothermal,4,,Tohoku's hot spring country.
+jpn_fukushima,geothermal,3,,Yanaizu-Nishiyama.
+jpn_hokkaido,geothermal,3,0.130,Mori.
+phl_leyte,geothermal,8,,Tongonan. One of the largest in the world.
+phl_albay,geothermal,6,,Tiwi.
+phl_laguna,geothermal,6,,Makiling-Banahaw.
+phl_negros_oriental,geothermal,5,,Palinpinon.
+idn_jawa_barat,geothermal,9,,"Kamojang, Darajat and Salak. Java sits on the ring of fire."
+idn_sumatera_utara,geothermal,5,0.278,Sarulla.
+idn_sulawesi_utara,geothermal,4,0.444,Lahendong.
+ken_rift_valley,geothermal,8,0.320,"Olkaria and Menengai, in the Great Rift."
+eth_afar,geothermal,5,0.385,"Tendaho and Aluto, on the Afar triple junction."
+slv_ahuachapan,geothermal,5,,Ahuachapan.
+slv_usulutan,geothermal,4,,Berlin.
+nic_chinandega,geothermal,4,,Momotombo.
+cri_guanacaste,geothermal,5,,Miravalles.
+mex_baja_california,geothermal,6,0.240,Cerro Prieto.
+mex_michoacan,geothermal,4,0.333,Los Azufres.
+mex_jalisco,geothermal,3,0.231,La Primavera.
+tur_aydin,geothermal,5,,Germencik.
+tur_denizli,geothermal,4,,Kizildere.
+tur_manisa,geothermal,3,,Alasehir.
+prt_azores,geothermal,5,0.455,"Ribeira Grande, on São Miguel."
+fra_guadeloupe,geothermal,4,,Bouillante.
+chn_xizang,geothermal,5,0.043,Yangbajing. Tibet's field.
+chn_yunnan,geothermal,3,0.064,Tengchong.
+ecu_pichincha,geothermal,3,,The volcanic valley around Quito.
+
+

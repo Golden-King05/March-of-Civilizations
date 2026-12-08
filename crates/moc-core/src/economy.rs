@@ -288,6 +288,17 @@ impl Building {
         Building::Substation,
     ];
 
+    /// Whether this building can get at a deposit that lies this way. Only the two
+    /// mines mind: a surface mine cannot follow a seam down and a shaft is not how
+    /// anyone works an outcrop. Wells and quarries work what they work.
+    pub fn reaches(self, access: Access) -> bool {
+        match self {
+            Building::SurfaceMine => access != Access::Underground,
+            Building::Mineshaft => access != Access::Surface,
+            _ => true,
+        }
+    }
+
     /// Whether this building works something fixed under the province: an
     /// orebody, a seam, or a heat source. Most of the kinds that do draw on
     /// deposits; a renewable power plant does so only when it is set to
@@ -295,6 +306,43 @@ impl Building {
     /// good together by [`Good::is_deposit`].
     pub fn works_deposits(self) -> bool {
         self.draws_on() == Resource::Deposit || self == Building::RenewablePowerPlant
+    }
+}
+
+/// How a deposit can be got at: from the surface, from underground, or either.
+///
+/// An orebody is not a quantity of ore alone. Rossing is an open pit and
+/// Shinkolobwe is a shaft, and nothing about the ore says which: it is where the
+/// ore lies. A deposit that can be reached only one way can only be worked by the
+/// building that works it that way.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum Access {
+    /// Either, which is what every deposit was before this was written down.
+    #[default]
+    Either,
+    /// Lies at or near the surface: an open pit, a placer, a bog.
+    Surface,
+    /// Lies deep: a seam or a vein to be followed down.
+    Underground,
+}
+
+impl Access {
+    /// Reads the word a data file uses. Blank, or anything unrecognised, is either.
+    pub fn parse(text: &str) -> Self {
+        match text.trim() {
+            "surface" => Access::Surface,
+            "underground" => Access::Underground,
+            _ => Access::Either,
+        }
+    }
+
+    /// The word a data file uses, blank for either.
+    pub fn key(self) -> &'static str {
+        match self {
+            Access::Either => "",
+            Access::Surface => "surface",
+            Access::Underground => "underground",
+        }
     }
 }
 

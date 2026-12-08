@@ -67,8 +67,28 @@ Makes **150** a week. What it is fuelled with is what it is set to:
 
 A reactor needs about a unit of uranium a week where a coal plant needs twelve of
 coal, and makes five times the power, so a country can run a grid on a mine that
-could not feed a single coal plant. Thorium is a new good, found in the same kind of
-ground as uranium and mined only once there are reactors to burn it.
+could not feed a single coal plant. Thorium is a new good, mined only once there are
+reactors to burn it.
+
+Both are **real places** (`point_deposits.csv`): each deposit is a latitude and a
+longitude, and it falls in the one province that point is in. Olympic Dam, McArthur
+River, Cigar Lake, Shinkolobwe, Rossing, Ranger, Arlit, the Chu-Sarysu basin,
+Jachymov and the Wismut shafts are among 54 uranium deposits; the monazite sands of
+Kerala, Guarapari and Eneabba, Bayan Obo, Beylikova and the Fen complex are among 29
+of thorium. Nothing is scattered at random, so a country with neither cannot fuel a
+reactor, and one that holds Olympic Dam holds the largest uranium deposit there is.
+
+**Each deposit says how the ore lies.** Rossing, Ranger, Arlit and the leached
+Kazakh fields are `surface`; McArthur River, Olympic Dam, Shinkolobwe and Jachymov
+are `underground`; the monazite sands are all surface and the Fen complex is a
+shaft. A surface deposit can only be worked by a surface mine and an underground one
+only by a mineshaft; a province's room for each kind of mine counts only the
+deposits that kind can reach, and the sidebar says "surface only" or "underground
+only". (A blank `access` is either, which is what every other deposit still is.)
+
+**Mining either waits on a technology.** Uranium needs Nuclear Fission (1938) and
+thorium Civil Nuclear Programmes (1970), and a mine cannot be set to them before
+then, so there is nothing to dig until there is something to do with it.
 
 ## What uses it
 

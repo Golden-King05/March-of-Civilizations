@@ -1,0 +1,112 @@
+# Deposits at real places.
+#
+# `named_deposits.csv` puts an orefield on a whole state, which is right for a coalfield
+# the size of a district and wrong for a uranium mine, which is a hole in the ground
+# in one particular place. Here each deposit is a point on the earth, and it falls
+# in the province that point is in (or the nearest one, if the point lies a little
+# offshore or on a lake).
+#
+# Because it is one place, it is one province's endowment: a country that holds
+# Olympic Dam has the largest uranium deposit there is, and one that does not has
+# nothing, however large its neighbour is.
+#
+# Columns
+#   good    key from `goods.csv`.
+#   lat     degrees north, negative for south.
+#   lon     degrees east, negative for west.
+#   size    1 to 10, as in `named_deposits.csv`.
+#   access  how the ore lies: `surface` for an open pit, a placer or beach sand, which
+#           only a surface mine can work; `underground` for a vein or seam that has to
+#           be followed down, which only a mineshaft can work; blank for either.
+#   note    what it is. Not read by anything.
+#
+# Mining uranium waits on Nuclear Fission and thorium on Civil Nuclear Programmes
+# (`extraction.csv`), so none of this can be dug before there is something to do
+# with it.
+
+good,lat,lon,size,access,note
+# --- Uranium ----------------------------------------------------------------------
+uranium,57.77,-105.05,10,underground,McArthur River. The Athabasca Basin's ore is the richest on earth.
+uranium,58.07,-104.53,10,underground,Cigar Lake in the same basin.
+uranium,57.22,-105.62,6,surface,Key Lake; an open pit.
+uranium,58.20,-103.70,5,surface,Rabbit Lake.
+uranium,46.40,-82.65,5,underground,Elliot Lake. The Canadian uranium rush of the 1950s.
+uranium,66.08,-118.04,4,underground,Port Radium on Great Bear Lake; the Eldorado mine fed the Manhattan Project.
+uranium,-30.44,136.88,10,underground,Olympic Dam. The largest known uranium resource.
+uranium,-30.18,139.20,5,surface,Beverley; leached in place.
+uranium,-12.68,132.91,8,surface,Ranger; an open pit in Kakadu.
+uranium,-12.49,132.90,6,underground,Jabiluka beside it.
+uranium,-27.20,120.10,5,surface,Yeelirrie.
+uranium,-22.48,15.05,8,surface,Rossing; one of the largest open pit uranium mines in the world.
+uranium,-22.60,14.95,6,surface,Husab.
+uranium,-22.78,15.30,4,surface,Langer Heinrich.
+uranium,18.74,7.39,8,surface,Arlit and the Somair open pit; the French mines that fed their reactors.
+uranium,18.78,7.30,6,underground,Akokan and the Cominak shafts.
+uranium,-11.03,26.58,9,underground,Shinkolobwe. The richest ore the Manhattan Project ever bought.
+uranium,50.10,118.03,8,underground,Krasnokamensk and the Priargunsky shafts.
+uranium,44.20,67.90,8,surface,The Chu-Sarysu basin; Inkai and its neighbours are leached in place.
+uranium,43.50,68.90,6,surface,Moinkum.
+uranium,45.40,66.60,6,surface,Budenovskoye.
+uranium,52.35,71.90,5,underground,Stepnogorsk and the northern fields.
+uranium,42.15,63.55,7,surface,Uchkuduk and the Kyzylkum fields.
+uranium,50.37,12.91,7,underground,Jachymov. The pitchblende that Marie Curie's radium came from.
+uranium,49.51,16.25,4,underground,Rozna.
+uranium,50.59,12.70,8,underground,Aue and the Erzgebirge shafts. Wismut was the third largest uranium producer in the world.
+uranium,50.85,12.17,7,surface,Ronneburg; Wismut's open pit at Lichtenberg.
+uranium,50.92,14.07,5,underground,Konigstein.
+uranium,38.36,-108.72,5,underground,"Uravan, where radium and then uranium were taken from the same rock."
+uranium,38.32,-109.25,6,underground,"La Sal, on the Colorado Plateau near Moab."
+uranium,35.40,-107.85,6,underground,"Ambrosia Lake, the heart of the Grants uranium belt."
+uranium,42.85,-107.70,5,surface,Gas Hills.
+uranium,42.20,-106.20,4,surface,Shirley Basin.
+uranium,28.67,-97.39,3,surface,The Texas Gulf coast; leached in place.
+uranium,36.10,-112.10,3,underground,The Orphan Mine breccia pipe at the Grand Canyon.
+uranium,-26.30,27.50,4,underground,Uranium taken from the Witwatersrand gold reefs.
+uranium,-26.90,26.70,3,underground,"Klerksdorp, on the same reefs."
+uranium,-1.55,13.15,5,surface,"Mounana and Oklo, where a reactor ran itself two billion years ago."
+uranium,48.35,33.50,6,underground,Zhovti Vody.
+uranium,48.32,32.30,5,underground,Novokostiantynivka.
+uranium,22.65,86.35,4,underground,"Jaduguda. India's own uranium, and very little of it."
+uranium,14.30,78.30,4,underground,Tummalapalle.
+uranium,-13.95,-42.50,5,surface,Caetite.
+uranium,-4.20,-39.40,4,surface,Itataia.
+uranium,49.00,114.30,5,surface,Dornod.
+uranium,27.60,116.40,5,underground,Xiangshan.
+uranium,43.90,81.30,4,surface,The Yining basin; leached in place.
+uranium,43.60,122.20,5,surface,"Tongliao, in the Ordos and Erlian basins."
+uranium,-10.20,36.70,5,surface,The Mkuju River project.
+uranium,-9.90,33.70,3,surface,Kayelekera.
+uranium,32.50,55.30,3,underground,Saghand.
+uranium,46.20,18.20,3,underground,The Mecsek mines.
+uranium,40.50,-7.90,3,underground,Urgeirica.
+uranium,40.60,-6.40,3,surface,Saelices.
+# --- Thorium ----------------------------------------------------------------------
+thorium,8.98,76.53,10,surface,Chavara. The monazite beach sands of Kerala; India has the largest thorium reserve on earth and a nuclear programme built around it.
+thorium,8.15,77.30,8,surface,Manavalakurichi.
+thorium,19.36,84.99,8,surface,Chatrapur.
+thorium,18.30,84.00,6,surface,The Srikakulam beach sands.
+thorium,-20.67,-40.50,7,surface,Guarapari. The monazite sands that Brazil exported for a century.
+thorium,-17.35,-39.20,6,surface,The beach sands of southern Bahia.
+thorium,-21.30,-41.00,5,surface,Itabapoana.
+thorium,-19.60,-46.95,5,surface,Araxa.
+thorium,-29.80,115.30,7,surface,Eneabba.
+thorium,-33.50,115.60,5,surface,Capel.
+thorium,-28.00,153.45,5,surface,The Gold Coast sands.
+thorium,-32.65,152.20,4,surface,Hawks Nest.
+thorium,44.70,-113.50,5,surface,Lemhi Pass.
+thorium,38.20,-105.10,4,surface,The Wet Mountains.
+thorium,29.98,-81.68,4,surface,"Green Cove Springs, in the heavy-mineral sands of Florida."
+thorium,35.50,-81.50,4,surface,"The Carolina monazite belt, once the world's source."
+thorium,34.90,-81.70,3,surface,The Carolina monazite belt.
+thorium,59.30,9.30,6,underground,The Fen complex in Telemark.
+thorium,39.70,31.20,7,surface,Beylikova.
+thorium,-25.00,47.00,5,surface,The beach sands at Tolagnaro.
+thorium,-30.95,18.40,4,underground,Steenkampskraal.
+thorium,-28.75,32.05,4,surface,Richards Bay.
+thorium,41.80,109.97,8,surface,"Bayan Obo. The world's largest rare earth mine, thorium and all."
+thorium,21.45,91.97,3,surface,The Cox's Bazar beach sands.
+thorium,4.60,101.10,4,surface,Tin tailings in Perak that carry monazite.
+thorium,-2.10,106.10,5,surface,Tin tailings on Bangka that carry monazite.
+thorium,60.97,-45.98,5,surface,Kvanefjeld.
+thorium,25.50,34.50,3,surface,The Red Sea sands.
+thorium,9.90,8.90,3,surface,The Jos tin tailings.

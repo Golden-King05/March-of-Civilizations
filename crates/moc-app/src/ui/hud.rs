@@ -574,8 +574,14 @@ fn industry(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
                 .italics(),
         );
     } else {
-        for (good, size) in &industry.deposits {
-            fact(ui, &pretty(good), &format!("size {size}"));
+        for (good, size, access) in &industry.deposits {
+            // How it lies decides which mine can work it, so it is worth saying.
+            let how = match access.as_str() {
+                "surface" => ", surface only",
+                "underground" => ", underground only",
+                _ => "",
+            };
+            fact(ui, &pretty(good), &format!("size {size}{how}"));
         }
     }
 }
