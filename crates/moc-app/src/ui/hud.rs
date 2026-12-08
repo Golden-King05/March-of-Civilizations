@@ -682,6 +682,20 @@ fn population(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         }
     }
 
+    // Homesteads are not built or pulled down; they are where self-sufficient people
+    // with no job are working their own land.
+    if details.work.self_sufficient > 0.0005 {
+        ui.add_space(6.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "Homesteads: {} people ({:.0}% of the province is self-sufficient)",
+                format_population(details.work.homesteaders.round() as u64),
+                details.work.self_sufficient * 100.0
+            ))
+            .size(12.0)
+            .color(theme::TEXT_DIM),
+        );
+    }
     // Jobs are this province's: its buildings hire from the people who live here.
     if details.work.jobs > 0.0 {
         ui.add_space(6.0);

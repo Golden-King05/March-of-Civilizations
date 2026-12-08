@@ -34,16 +34,38 @@ pub struct Move {
     pub level: Level,
     /// How many. Fractional until the game state rounds them to whole people.
     pub count: f64,
+    /// The share of them who are self-sufficient. They go on being so where they
+    /// arrive.
+    pub self_sufficient: f64,
 }
 
 /// Works out who moves this week.
 ///
 /// `labour` is one entry per province of one country.
+///
+/// `self_sufficient_leaving` is how readily a self-sufficient person leaves against
+/// a reliant one: they have a homestead to fall back on, so they are much less
+/// likely to go, and they make up a smaller share of those who do than of those
+/// who stay.
 pub fn plan(
     labour: &[ProvinceLabour],
     education: Option<&Education>,
     rates: &Migration,
+    self_sufficient_leaving: f64,
 ) -> Vec<Move> {
+    // How much of a province's would-be leavers go, and what share of them are
+    // self-sufficient: reliant people go at the full rate, self-sufficient ones at a
+    // fraction of it.
+    let readiness = |at: usize| -> (f64, f64) {
+        let selfs = labour[at].self_sufficient.clamp(0.0, 1.0);
+        let weight = (1.0 - selfs) + selfs * self_sufficient_leaving;
+        let among = if weight > 0.0 {
+            selfs * self_sufficient_leaving / weight
+        } else {
+            0.0
+        };
+        (weight, among)
+    };
     let mut moves = Vec::new();
     // The picture is updated as moves are planned, so that one group's move is not
     // counted twice: the people who have left are not stranded any more, and the
@@ -72,7 +94,10 @@ pub fn plan(
         let leaving: Vec<f64> = stranded
             .iter()
             .zip(&allowed)
-            .map(|(count, allowed)| (count * f64::from(rates.jobs)).min(*allowed))
+            .enumerate()
+            .map(|(at, (count, allowed))| {
+                (count * f64::from(rates.jobs) * readiness(at).0).min(*allowed)
+            })
             .collect();
         for (from, to, count) in send(&leaving, &room) {
             allowed[from] -= count;
@@ -91,6 +116,7 @@ pub fn plan(
                 to: labour[to].province,
                 level,
                 count,
+                self_sufficient: readiness(from).1,
             });
         }
     }
@@ -112,7 +138,8 @@ pub fn plan(
                     if labour[at].has_school[level.index()] {
                         0.0
                     } else {
-                        (looking[at] * f64::from(rates.schools)).min(allowed[at].max(0.0))
+                        (looking[at] * f64::from(rates.schools) * readiness(at).0)
+                            .min(allowed[at].max(0.0))
                     }
                 })
                 .collect();
@@ -129,6 +156,7 @@ pub fn plan(
                     to: labour[to].province,
                     level: below,
                     count,
+                    self_sufficient: readiness(from).1,
                 });
             }
         }
@@ -189,7 +217,7 @@ mod tests {
         here.free = [1_000.0, 0.0, 0.0, 0.0];
         let mut there = province(2);
         there.openings = [400.0, 0.0, 0.0, 0.0];
-        let moves = plan(&[here, there], None, &RATES);
+        let moves = plan(&[here, there], None, &RATES, 1.0);
         assert_eq!(moves.len(), 1);
         assert_eq!((moves[0].from, moves[0].to), (1, 2));
         assert_eq!(moves[0].level, Level::Uneducated);
@@ -203,7 +231,7 @@ mod tests {
         here.free = [1_000.0, 0.0, 0.0, 0.0];
         let mut there = province(2);
         there.openings = [100.0, 0.0, 0.0, 0.0];
-        let moves = plan(&[here, there], None, &RATES);
+        let moves = plan(&[here, there], None, &RATES, 1.0);
         let moving: f64 = moves.iter().map(|m| m.count).sum();
         assert!((moving - 100.0).abs() < 1e-9, "{moving}");
     }
@@ -215,7 +243,7 @@ mod tests {
         here.openings = [500.0, 0.0, 0.0, 0.0];
         let mut there = province(2);
         there.openings = [500.0, 0.0, 0.0, 0.0];
-        assert!(plan(&[here, there], None, &RATES).is_empty());
+        assert!(plan(&[here, there], None, &RATES, 1.0).is_empty());
     }
 
     #[test]
@@ -225,7 +253,7 @@ mod tests {
         let mut there = province(2);
         // The only jobs there ask for a college degree.
         there.openings = [0.0, 0.0, 500.0, 0.0];
-        assert!(plan(&[here, there], None, &RATES).is_empty());
+        assert!(plan(&[here, there], None, &RATES, 1.0).is_empty());
     }
 
     #[test]
@@ -234,7 +262,7 @@ mod tests {
         here.free = [0.0, 0.0, 1_000.0, 0.0];
         let mut there = province(2);
         there.openings = [0.0, 300.0, 0.0, 0.0];
-        let moves = plan(&[here, there], None, &RATES);
+        let moves = plan(&[here, there], None, &RATES, 1.0);
         assert_eq!(moves.len(), 1);
         assert_eq!(moves[0].level, Level::College);
     }
@@ -247,7 +275,7 @@ mod tests {
         other.free = [200.0, 0.0, 0.0, 0.0];
         let mut there = province(2);
         there.openings = [0.0, 0.0, 100.0, 0.0];
-        let moves = plan(&[here, other, there], None, &RATES);
+        let moves = plan(&[here, other, there], None, &RATES, 1.0);
         // The college jobs go to the college graduates; the uneducated cannot take
         // them at all.
         assert!(moves.iter().all(|m| m.level == Level::College));
@@ -268,7 +296,7 @@ mod tests {
         let mut york = province(2);
         york.has_school[Level::University.index()] = true;
         york.vacant_seats[Level::University.index()] = 5_000.0;
-        let moves = plan(&[dakota, york], Some(&education), &RATES);
+        let moves = plan(&[dakota, york], Some(&education), &RATES, 1.0);
         assert_eq!(moves.len(), 1);
         assert_eq!((moves[0].from, moves[0].to), (1, 2));
         // They go as college graduates, to become university ones.
@@ -285,7 +313,7 @@ mod tests {
         let mut there = province(2);
         there.has_school[Level::University.index()] = true;
         there.vacant_seats[Level::University.index()] = 5_000.0;
-        assert!(plan(&[here, there], Some(&education), &RATES).is_empty());
+        assert!(plan(&[here, there], Some(&education), &RATES, 1.0).is_empty());
     }
 
     #[test]
@@ -296,7 +324,7 @@ mod tests {
         let mut there = province(2);
         there.has_school[Level::University.index()] = true;
         there.vacant_seats[Level::University.index()] = 0.0;
-        assert!(plan(&[here, there], Some(&education), &RATES).is_empty());
+        assert!(plan(&[here, there], Some(&education), &RATES, 1.0).is_empty());
     }
 
     #[test]
@@ -311,7 +339,7 @@ mod tests {
         here.free = [100_000.0, 0.0, 0.0, 0.0];
         let mut there = province(2);
         there.openings = [90_000.0, 0.0, 0.0, 0.0];
-        let moving: f64 = plan(&[here, there], None, &strict)
+        let moving: f64 = plan(&[here, there], None, &strict, 1.0)
             .iter()
             .map(|m| m.count)
             .sum();
@@ -335,7 +363,7 @@ mod tests {
         there.openings = [50_000.0, 0.0, 0.0, 0.0];
         there.has_school[Level::College.index()] = true;
         there.vacant_seats[Level::College.index()] = 50_000.0;
-        let moving: f64 = plan(&[here, there], Some(&education), &strict)
+        let moving: f64 = plan(&[here, there], Some(&education), &strict, 1.0)
             .iter()
             .map(|m| m.count)
             .sum();

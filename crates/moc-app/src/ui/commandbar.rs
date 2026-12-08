@@ -766,6 +766,8 @@ fn income_classes(ui: &mut egui::Ui, market: &moc_core::Market) {
                 class.income,
                 if hungry >= 0.02 {
                     format!("  {:.0}% hungry", hungry * 100.0)
+                } else if class.self_sufficient {
+                    "  homesteads".to_owned()
                 } else {
                     String::new()
                 }

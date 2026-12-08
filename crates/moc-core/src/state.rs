@@ -397,7 +397,47 @@ impl GameState {
                 .market
                 .resolve(&operations, population, catalogue, &has, world);
         }
+        self.grow(catalogue);
         self.migrate(catalogue);
+        self.refresh_country_populations();
+    }
+
+    /// Runs a week of births and deaths in every province of every country, and
+    /// changes the province populations by what came of it.
+    fn grow(&mut self, catalogue: &crate::economy::Catalogue) {
+        if catalogue.homestead().is_none() || self.province_owners.is_empty() {
+            return;
+        }
+        let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
+        for tag in tags {
+            let changes = match self.countries.get_mut(&tag) {
+                Some(country) => country.market.grow(catalogue),
+                None => continue,
+            };
+            for (province, net) in changes {
+                let now = i64::from(self.province_population(province));
+                let after = (now + net).clamp(0, i64::from(u32::MAX));
+                self.set_province_population(province, after as u32);
+            }
+        }
+    }
+
+    /// Sets each country's head-count to the sum of its provinces', now that
+    /// provinces gain and lose people of their own accord.
+    fn refresh_country_populations(&mut self) {
+        if self.province_owners.is_empty() || self.province_population.is_empty() {
+            return;
+        }
+        let mut totals: BTreeMap<CountryTag, u64> = BTreeMap::new();
+        for (province, owner) in self.province_owners.iter().enumerate() {
+            if let Some(owner) = owner {
+                *totals.entry(*owner).or_insert(0) +=
+                    u64::from(self.province_population(province as u32));
+            }
+        }
+        for (tag, country) in self.countries.iter_mut() {
+            country.population = totals.get(tag).copied().unwrap_or(0);
+        }
     }
 
     /// Moves people between the provinces of each country, by what each country's
@@ -419,9 +459,14 @@ impl GameState {
         let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
         for tag in tags {
             let moves = match self.countries.get(&tag) {
-                Some(country) => {
-                    crate::migration::plan(country.market.labour(), catalogue.education(), &rates)
-                }
+                Some(country) => crate::migration::plan(
+                    country.market.labour(),
+                    catalogue.education(),
+                    &rates,
+                    catalogue
+                        .homestead()
+                        .map_or(1.0, |homestead| f64::from(homestead.leave_factor)),
+                ),
                 None => continue,
             };
             for step in moves {
@@ -435,6 +480,10 @@ impl GameState {
                 let Some(country) = self.countries.get_mut(&tag) else {
                     continue;
                 };
+                // Self-sufficient people stay so wherever they go.
+                let moved_self = f64::from(count) * step.self_sufficient;
+                let leaving_share = country.market.self_sufficient_in(from, catalogue);
+                let arriving_share = country.market.self_sufficient_in(to, catalogue);
                 // The people who go take their schooling with them.
                 let level = step.level.index();
                 let mut leaving = country
@@ -457,6 +506,16 @@ impl GameState {
                 country
                     .market
                     .set_education(to, arriving.map(|heads| heads / total), catalogue);
+                country.market.set_self_sufficient(
+                    from,
+                    (leaving_share * f64::from(from_people) - moved_self) / remaining,
+                    catalogue,
+                );
+                country.market.set_self_sufficient(
+                    to,
+                    (arriving_share * f64::from(to_people) + moved_self) / total,
+                    catalogue,
+                );
                 self.set_province_population(from, from_people - count);
                 self.set_province_population(to, to_people + count);
             }

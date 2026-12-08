@@ -62,6 +62,11 @@ pub const EDUCATION_FILE: &str = "education.csv";
 pub const JOBS_FILE: &str = "jobs.csv";
 /// How fast people move between provinces. Optional: without it nobody moves.
 pub const MIGRATION_FILE: &str = "migration.csv";
+/// Self-sufficient people and how a population grows. Optional: without it
+/// everyone is reliant and populations hold still.
+pub const SELF_SUFFICIENCY_FILE: &str = "self_sufficiency.csv";
+/// What a homestead sells.
+pub const HOMESTEAD_GOODS_FILE: &str = "homestead_goods.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -448,6 +453,31 @@ impl Education {
     }
 }
 
+/// Self-sufficient people, and the births and deaths that keep a province going.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Homestead {
+    /// The share of a province who are self-sufficient at the start, in good times.
+    pub start_share: f32,
+    /// The share of children born to parents with jobs who are self-sufficient.
+    pub child_share: f32,
+    /// What a homestead brings in besides its food, as a multiple of subsistence.
+    pub cash: f32,
+    /// How readily a jobless self-sufficient person leaves, against a reliant one.
+    pub leave_factor: f32,
+    /// Births a year as a share of the people who have jobs or are self-sufficient.
+    pub birth_rate: f32,
+    /// What share of that a reliant person with no job has.
+    pub reliant_idle_birth: f32,
+    /// The share of reliant people with no job who leave each year for work abroad.
+    pub reliant_exit: f32,
+    /// Deaths a year as a share of everybody.
+    pub death_rate: f32,
+    /// How far above its first population a province's may grow, as a multiple.
+    pub growth_ceiling: f32,
+    /// What a jobless self-sufficient person sells each week.
+    pub goods: Vec<(GoodId, f32)>,
+}
+
 /// How fast people move between provinces.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Migration {
@@ -669,6 +699,8 @@ pub struct Catalogue {
     job_levels: Vec<JobLevel>,
     /// How fast people move between provinces, if the catalogue says.
     migration: Option<Migration>,
+    /// Self-sufficient people and how a population grows, if the catalogue says.
+    homestead: Option<Homestead>,
 }
 
 impl Catalogue {
@@ -741,6 +773,12 @@ impl Catalogue {
     /// How people move up the levels of schooling, if this catalogue has any.
     pub fn education(&self) -> Option<&Education> {
         self.education.as_ref()
+    }
+
+    /// Self-sufficient people and how a population grows, if this catalogue has
+    /// them.
+    pub fn homestead(&self) -> Option<&Homestead> {
+        self.homestead.as_ref()
     }
 
     /// How fast people move between provinces, if this catalogue lets them.
@@ -829,6 +867,10 @@ impl Catalogue {
         catalogue.read_education(&directory.join(EDUCATION_FILE))?;
         catalogue.read_jobs(&directory.join(JOBS_FILE))?;
         catalogue.read_migration(&directory.join(MIGRATION_FILE))?;
+        catalogue.read_homestead(
+            &directory.join(SELF_SUFFICIENCY_FILE),
+            &directory.join(HOMESTEAD_GOODS_FILE),
+        )?;
         catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
@@ -1182,6 +1224,104 @@ impl Catalogue {
     }
 
     /// Reads what a body asks of what it eats.
+    /// Reads self-sufficiency, growth, and what a homestead sells.
+    fn read_homestead(&mut self, path: &Path, goods_path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |path: &Path, line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut values: HashMap<String, f32> = HashMap::new();
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let raw = field(&record, 1);
+            let value: f32 = raw
+                .parse()
+                .map_err(|_| bad(path, line, format!("`{raw}` is not a number")))?;
+            values.insert(key.to_owned(), value);
+        }
+        let mut get = |key: &str, share: bool| -> Result<f32> {
+            let value = values
+                .remove(key)
+                .ok_or_else(|| bad(path, 0, format!("`{key}` is needed")))?;
+            if value < 0.0 || (share && value > 1.0) {
+                return Err(bad(path, 0, format!("`{key}` is out of range")));
+            }
+            Ok(value)
+        };
+        let start_share = get("start_share", true)?;
+        let child_share = get("child_share", true)?;
+        let cash = get("cash", false)?;
+        let leave_factor = get("leave_factor", true)?;
+        let birth_rate = get("birth_rate", true)?;
+        let reliant_idle_birth = get("reliant_idle_birth", true)?;
+        let reliant_exit = get("reliant_exit", true)?;
+        let death_rate = get("death_rate", true)?;
+        let growth_ceiling = get("growth_ceiling", false)?;
+        if let Some(extra) = values.keys().next() {
+            return Err(bad(path, 0, format!("`{extra}` is not a setting")));
+        }
+        if growth_ceiling < 1.0 {
+            return Err(bad(path, 0, "growth_ceiling is at least 1".to_owned()));
+        }
+
+        let mut goods = Vec::new();
+        if goods_path.exists() {
+            let mut reader = csv_reader(goods_path)?;
+            for (index, record) in reader.records().enumerate() {
+                let line = index as u64 + 2;
+                let record = record.map_err(|source| EconomyError::Csv {
+                    path: goods_path.to_owned(),
+                    source,
+                })?;
+                let key = field(&record, 0);
+                if key.is_empty() {
+                    continue;
+                }
+                let good = self
+                    .id_of(key)
+                    .ok_or_else(|| bad(goods_path, line, format!("`{key}` is not a good")))?;
+                let raw = field(&record, 1);
+                let amount: f32 = raw
+                    .parse()
+                    .map_err(|_| bad(goods_path, line, format!("`{raw}` is not a number")))?;
+                if amount < 0.0 {
+                    return Err(bad(
+                        goods_path,
+                        line,
+                        "an amount cannot be negative".to_owned(),
+                    ));
+                }
+                goods.push((good, amount));
+            }
+        }
+        self.homestead = Some(Homestead {
+            start_share,
+            child_share,
+            cash,
+            leave_factor,
+            birth_rate,
+            reliant_idle_birth,
+            reliant_exit,
+            death_rate,
+            growth_ceiling,
+            goods,
+        });
+        Ok(())
+    }
+
     /// Reads how fast people move between provinces.
     fn read_migration(&mut self, path: &Path) -> Result<()> {
         if !path.exists() {
@@ -1679,6 +1819,7 @@ impl Catalogue {
             managers: HashMap::new(),
             job_levels: Vec::new(),
             migration: None,
+            homestead: None,
         })
     }
 }

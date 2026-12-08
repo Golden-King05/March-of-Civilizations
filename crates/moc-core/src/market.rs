@@ -383,6 +383,8 @@ pub struct ProvinceLabour {
     pub province: u32,
     /// Everyone who lives there.
     pub people: f64,
+    /// The share of them who are self-sufficient.
+    pub self_sufficient: f64,
     /// People with no job who are not in school, by their schooling.
     pub free: [f64; 4],
     /// Jobs standing open in workplaces that are hiring, by the schooling they
@@ -404,6 +406,17 @@ struct Cohort {
     /// People studying for each level (the first entry is never used), who are
     /// counted in the level below until they graduate.
     students: [f64; 4],
+    /// The share of the province's people who are self-sufficient: who grow their
+    /// own food and, with no job, work a homestead.
+    #[serde(default)]
+    self_sufficient: f64,
+    /// The most the province's population may grow to, set when it is first looked
+    /// at. Zero until then.
+    #[serde(default)]
+    ceiling: f64,
+    /// The part of a person that births and deaths have not yet added up to.
+    #[serde(default)]
+    carry: f64,
 }
 
 /// How the schools of one level in one province fared in a week.
@@ -634,6 +647,10 @@ pub struct Class {
     pub spent: f32,
     /// How well it ate.
     pub nutrition: Nutrition,
+    /// Whether these are self-sufficient people working homesteads, who grow their
+    /// own food and so do not buy it.
+    #[serde(default)]
+    pub self_sufficient: bool,
 }
 
 /// People who are paid alike.
@@ -642,6 +659,8 @@ pub struct Earnings {
     pub headcount: f64,
     /// GSC per head per week.
     pub income: f32,
+    /// Whether they feed themselves, and so buy no food.
+    pub self_fed: bool,
 }
 
 /// The income that half of the people are paid at or below.
@@ -673,6 +692,8 @@ struct Plan {
     savings: f32,
     tier: u8,
     global_tier: u8,
+    /// Whether it grows its own food and so buys none.
+    self_fed: bool,
     /// What it wants to eat, in units of each good, after what it can afford.
     food: Vec<f32>,
     set_aside: f32,
@@ -836,6 +857,16 @@ impl Market {
                 }
             }
         }
+        // Homesteads sell a little of what they grow.
+        if let Some(homestead) = catalogue.homestead() {
+            let employed = self.employed_by_province(&operations, catalogue);
+            let (_, homesteaders) = self.idle_split(&employed, &population, catalogue);
+            for (good, amount) in &homestead.goods {
+                if let Some(quote) = self.quotes.get_mut(good.index()) {
+                    quote.supply += (homesteaders * f64::from(*amount)) as f32;
+                }
+            }
+        }
         let earnings = self.earnings(&operations, &population, catalogue);
         let (mut plans, median_income) =
             self.plan_classes(&earnings, total, catalogue, world_median);
@@ -857,6 +888,7 @@ impl Market {
                     saved: plan.set_aside,
                     spent: plan.spent,
                     nutrition,
+                    self_sufficient: plan.self_fed,
                 })
                 .collect()
         } else {
@@ -914,6 +946,34 @@ impl Market {
         }
     }
 
+    /// The share of a province who are self-sufficient when nothing has been
+    /// recorded for it. An undivided head-count has none: the self-sufficient only
+    /// mean something where there is a province to hold a homestead.
+    fn start_self_sufficient(province: u32, catalogue: &Catalogue) -> f64 {
+        if province == NATIONAL {
+            return 0.0;
+        }
+        catalogue
+            .homestead()
+            .map_or(0.0, |homestead| f64::from(homestead.start_share))
+    }
+
+    /// The share of one province's people who are self-sufficient.
+    pub fn self_sufficient_in(&self, province: u32, catalogue: &Catalogue) -> f64 {
+        self.cohort_in(province, catalogue).self_sufficient
+    }
+
+    /// How many people are working homesteads in a province: the self-sufficient
+    /// ones with no job. Last week's figure.
+    pub fn homesteaders_in(&self, province: u32) -> f64 {
+        self.labour
+            .iter()
+            .find(|entry| entry.province == province)
+            .map_or(0.0, |entry| {
+                entry.free.iter().sum::<f64>() * entry.self_sufficient
+            })
+    }
+
     /// One province's people by level of schooling, and who is in school.
     fn cohort_in(&self, province: u32, catalogue: &Catalogue) -> Cohort {
         self.education
@@ -924,6 +984,9 @@ impl Market {
                 province,
                 share: self.start_education(catalogue),
                 students: [0.0; 4],
+                self_sufficient: Self::start_self_sufficient(province, catalogue),
+                ceiling: 0.0,
+                carry: 0.0,
             })
     }
 
@@ -935,6 +998,17 @@ impl Market {
     /// How many people are studying for each level in one province.
     pub fn students_in(&self, province: u32, catalogue: &Catalogue) -> [f64; 4] {
         self.cohort_in(province, catalogue).students
+    }
+
+    /// Sets the share of one province's people who are self-sufficient. For a
+    /// scenario that begins with some other split, for migration, and for tests.
+    pub fn set_self_sufficient(&mut self, province: u32, share: f64, catalogue: &Catalogue) {
+        let mut cohort = self.cohort_in(province, catalogue);
+        cohort.self_sufficient = share.clamp(0.0, 1.0);
+        match self.education.iter_mut().find(|c| c.province == province) {
+            Some(existing) => *existing = cohort,
+            None => self.education.push(cohort),
+        }
     }
 
     /// Sets how far through school one province's people are, as a share at each
@@ -956,6 +1030,90 @@ impl Market {
     /// How many people graduated into each level last week.
     pub fn learning(&self) -> [f64; 4] {
         self.learning
+    }
+
+    /// Runs a week of births and deaths, province by province, and returns each
+    /// province's net change in people for the caller to apply.
+    ///
+    /// Everybody dies at the same rate. Children are born to people who have jobs
+    /// or who are self-sufficient, at the birth rate; a reliant person with no job
+    /// has fewer. What the children are depends on their parents' lot: the children
+    /// of people with jobs are self-sufficient at `child_share`, and the children of
+    /// people with none are self-sufficient always, having grown up on the land with
+    /// nothing else to learn. So a province with no work for long enough ends up
+    /// self-sufficient throughout, and one given work fills up with reliant people
+    /// again. Births slow as a province nears its ceiling, so a province does not
+    /// grow without end, and the self-sufficient never stop having children while
+    /// there is room, whatever the jobs.
+    ///
+    /// Births go in as uneducated, deaths fall on every level alike, and a part of
+    /// a person is carried to the next week rather than lost.
+    ///
+    /// Reads what last week's market found (`labour`), so it follows a `resolve`.
+    pub fn grow(&mut self, catalogue: &Catalogue) -> Vec<(u32, i64)> {
+        const WEEKS_PER_YEAR: f64 = 52.0;
+        let Some(homestead) = catalogue.homestead() else {
+            return Vec::new();
+        };
+        let birth = f64::from(homestead.birth_rate) / WEEKS_PER_YEAR;
+        let death = f64::from(homestead.death_rate) / WEEKS_PER_YEAR;
+        let mut changes = Vec::new();
+        for entry in self.labour.clone() {
+            if entry.province == NATIONAL || entry.people < 1.0 {
+                continue;
+            }
+            let mut cohort = self.cohort_in(entry.province, catalogue);
+            let people = entry.people;
+            if cohort.ceiling <= 0.0 {
+                cohort.ceiling = people * f64::from(homestead.growth_ceiling);
+            }
+            let idle = entry.free.iter().sum::<f64>().min(people);
+            let employed = people - idle;
+            let selfs = cohort.self_sufficient.clamp(0.0, 1.0);
+            // Births slow to nothing as the province comes within a tenth of its
+            // ceiling.
+            let room = ((cohort.ceiling - people) / (0.1 * cohort.ceiling)).clamp(0.0, 1.0);
+            let from_work = employed * birth * room;
+            let from_self = idle * selfs * birth * room;
+            let from_reliant =
+                idle * (1.0 - selfs) * birth * f64::from(homestead.reliant_idle_birth) * room;
+            let births = from_work + from_self + from_reliant;
+            let new_self = from_work * f64::from(homestead.child_share) + from_self + from_reliant;
+            let deaths = people * death;
+            // Reliant people with nothing to do slowly leave for work abroad.
+            let exits = idle * (1.0 - selfs) * f64::from(homestead.reliant_exit) / WEEKS_PER_YEAR;
+
+            let exact = births - deaths - exits + cohort.carry;
+            let net = exact.trunc();
+            cohort.carry = exact - net;
+
+            let after = (people + births - deaths - exits).max(1.0);
+            cohort.self_sufficient =
+                ((selfs * people + new_self - selfs * deaths) / after).clamp(0.0, 1.0);
+            // The people by schooling: births in at the bottom, deaths and exits
+            // from all.
+            let mut heads = cohort.share.map(|share| share * people);
+            heads[0] += births;
+            for (head, share) in heads.iter_mut().zip(cohort.share) {
+                *head = (*head - (deaths + exits) * share).max(0.0);
+            }
+            let total: f64 = heads.iter().sum();
+            if total > 0.0 {
+                cohort.share = heads.map(|head| head / total);
+            }
+            match self
+                .education
+                .iter_mut()
+                .find(|existing| existing.province == entry.province)
+            {
+                Some(existing) => *existing = cohort,
+                None => self.education.push(cohort),
+            }
+            if net != 0.0 {
+                changes.push((entry.province, net as i64));
+            }
+        }
+        changes
     }
 
     /// What each province offered and lacked at the end of last week.
@@ -1161,63 +1319,127 @@ impl Market {
             return Vec::new();
         }
         let mut earnings = Vec::new();
-        let mut employed: std::collections::BTreeMap<u32, f64> = std::collections::BTreeMap::new();
-        for operation in merge(operations, population.is_national()) {
-            let capacity = capacity(&operation, catalogue);
+        let merged = merge(operations, population.is_national());
+        for operation in merged.iter() {
+            let capacity = capacity(operation, catalogue);
             let workers = self.workers_of(&operation).min(capacity);
             if workers <= 0.0 {
                 continue;
             }
-            let staff = self.staff_record(&operation);
+            let staff = self.staff_record(operation);
             let managers = staff.map_or([0.0; 4], |staff| staff.managers);
             let needs = staff.map_or(crate::economy::Level::Uneducated, |staff| staff.needs);
-            let managed = if school_level(&operation, catalogue).is_some() {
+            let managed = if school_level(operation, catalogue).is_some() {
                 1.0
             } else {
                 managed_factor(
                     needs,
                     &managers,
-                    managers_required(&operation, catalogue) * (workers / capacity),
+                    managers_required(operation, catalogue) * (workers / capacity),
                     income,
                 )
             };
             let share = (workers / capacity * managed) as f32;
-            let added = self.added_by(&operation, share);
-            let pay = if school_level(&operation, catalogue).is_some() {
+            let added = self.added_by(operation, share);
+            let pay = if school_level(operation, catalogue).is_some() {
                 income.subsistence * income.teacher_pay
             } else if added > 0.0 {
                 (income.wage_share * added / workers as f32).max(income.subsistence)
             } else {
                 income.subsistence
             };
-            *employed.entry(operation.province).or_insert(0.0) += workers;
             earnings.push(Earnings {
                 headcount: workers,
                 income: pay,
+                self_fed: false,
             });
             // Its managers are paid more.
             let bosses: f64 = managers.iter().sum();
             if bosses > 0.0 {
-                *employed.entry(operation.province).or_insert(0.0) += bosses;
                 earnings.push(Earnings {
                     headcount: bosses,
                     income: income.subsistence * income.manager_pay,
+                    self_fed: false,
                 });
             }
         }
-        let idle: f64 = population
-            .iter()
-            .map(|(province, people)| {
-                (people as f64 - employed.get(&province).copied().unwrap_or(0.0)).max(0.0)
-            })
-            .sum();
-        if idle > 0.5 {
+        // Everyone without a job is either reliant, and lives on subsistence and
+        // buys their food, or self-sufficient and works a homestead.
+        let employed = self.employed_by_province(&merged, catalogue);
+        let (reliant, homesteaders) = self.idle_split(&employed, &population, catalogue);
+        if reliant > 0.5 {
             earnings.push(Earnings {
-                headcount: idle,
+                headcount: reliant,
                 income: income.subsistence,
+                self_fed: false,
+            });
+        }
+        if homesteaders > 0.5 {
+            earnings.push(Earnings {
+                headcount: homesteaders,
+                income: self.homestead_income(catalogue),
+                self_fed: true,
             });
         }
         earnings
+    }
+
+    /// How many people hold a job in each province: workers, managers and
+    /// teachers, as last week's staffing has them.
+    fn employed_by_province(
+        &self,
+        operations: &[Operation],
+        catalogue: &Catalogue,
+    ) -> std::collections::BTreeMap<u32, f64> {
+        let mut employed = std::collections::BTreeMap::new();
+        for operation in operations {
+            let workers = self
+                .workers_of(operation)
+                .min(capacity(operation, catalogue));
+            let managers: f64 = self
+                .staff_record(operation)
+                .map_or(0.0, |staff| staff.managers.iter().sum());
+            if workers + managers > 0.0 {
+                *employed.entry(operation.province).or_insert(0.0) += workers + managers;
+            }
+        }
+        employed
+    }
+
+    /// The people with no job, as (reliant, self-sufficient).
+    ///
+    /// Of the people who have no job in a province, the share the province's
+    /// people have of being self-sufficient are, on average, self-sufficient: a
+    /// province whose self-sufficient people have found work has fewer of them left
+    /// idle, because jobs are taken without regard to which kind a person is.
+    fn idle_split(
+        &self,
+        employed: &std::collections::BTreeMap<u32, f64>,
+        population: &Population,
+        catalogue: &Catalogue,
+    ) -> (f64, f64) {
+        let (mut reliant, mut homesteaders) = (0.0, 0.0);
+        for (province, people) in population.iter() {
+            let idle = (people as f64 - employed.get(&province).copied().unwrap_or(0.0)).max(0.0);
+            let share = self.self_sufficient_in(province, catalogue).clamp(0.0, 1.0);
+            homesteaders += idle * share;
+            reliant += idle * (1.0 - share);
+        }
+        (reliant, homesteaders)
+    }
+
+    /// What a person working a homestead brings in a week: the cash it yields,
+    /// and what they sell of what they grow, at the going prices.
+    fn homestead_income(&self, catalogue: &Catalogue) -> f32 {
+        let (Some(income), Some(homestead)) = (catalogue.income(), catalogue.homestead()) else {
+            return catalogue.income().map_or(0.0, |income| income.subsistence);
+        };
+        let sold: f32 = homestead
+            .goods
+            .iter()
+            .map(|(good, amount)| amount * self.price_or_assumed(*good))
+            .sum();
+        income.subsistence * homestead.cash + sold
     }
 
     /// How many people work in this workplace now.
@@ -1820,6 +2042,7 @@ impl Market {
             labour.push(ProvinceLabour {
                 province,
                 people,
+                self_sufficient: cohort.self_sufficient,
                 free,
                 openings,
                 ..ProvinceLabour::default()
@@ -1844,6 +2067,7 @@ impl Market {
             labour.push(ProvinceLabour {
                 province,
                 people: people as f64,
+                self_sufficient: cohort.self_sufficient,
                 free,
                 ..ProvinceLabour::default()
             });
@@ -1981,6 +2205,7 @@ impl Market {
                     savings: 0.0,
                     tier: 0,
                     global_tier: 0,
+                    self_fed: false,
                     food: Vec::new(),
                     set_aside: 0.0,
                     spent: 0.0,
@@ -1991,26 +2216,32 @@ impl Market {
         let median = median(earnings);
         let world = world_median.filter(|value| *value > 0.0).unwrap_or(median);
         // Merge groups that land in the same domestic tier.
-        let mut merged: Vec<(u8, f64, f64)> = Vec::new(); // tier, heads, total income
+        // Groups who feed themselves are kept apart from those who buy their food,
+        // whatever tier they land in.
+        let mut merged: Vec<(u8, bool, f64, f64)> = Vec::new(); // tier, self-fed, heads, income
         for group in earnings {
             let tier = income.tier_of(group.income, median);
-            match merged.iter_mut().find(|(t, _, _)| *t == tier) {
+            match merged
+                .iter_mut()
+                .find(|(t, fed, _, _)| *t == tier && *fed == group.self_fed)
+            {
                 Some(entry) => {
-                    entry.1 += group.headcount;
-                    entry.2 += group.headcount * f64::from(group.income);
+                    entry.2 += group.headcount;
+                    entry.3 += group.headcount * f64::from(group.income);
                 }
                 None => merged.push((
                     tier,
+                    group.self_fed,
                     group.headcount,
                     group.headcount * f64::from(group.income),
                 )),
             }
         }
         // Richest first, which is the order the shortages are shared out in.
-        merged.sort_by(|a, b| b.0.cmp(&a.0));
+        merged.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
         let plans = merged
             .into_iter()
-            .map(|(tier, headcount, total)| {
+            .map(|(tier, self_fed, headcount, total)| {
                 let per_head = (total / headcount) as f32;
                 let global_tier = income.tier_of(per_head, world);
                 let home = income.tier(tier);
@@ -2021,6 +2252,7 @@ impl Market {
                     savings: home.savings,
                     tier,
                     global_tier,
+                    self_fed,
                     food: Vec::new(),
                     set_aside: 0.0,
                     spent: 0.0,
@@ -2066,7 +2298,10 @@ impl Market {
             // luxury foods if it can, otherwise comfort foods, otherwise staples
             // alone — and then, if even those cost more than it has, as much of
             // them as it can pay for. Nothing here looks at a tier.
-            let food = if has_diet {
+            let food = if plan.self_fed {
+                // They grow their own and buy none.
+                vec![0.0; goods]
+            } else if has_diet {
                 let for_food = (left - self.basket_cost(&basic)).max(0.0);
                 let mut chosen = None;
                 for reach in [Tier::Luxury, Tier::Comfort] {
@@ -2354,6 +2589,15 @@ impl Market {
             let energy = diet.calories_per_capita * plan.headcount as f32;
             if energy <= 0.0 {
                 results.push(Nutrition::default());
+                continue;
+            }
+            if plan.self_fed {
+                // They eat what they grow. Counted as fed, with a whole diet.
+                results.push(Nutrition {
+                    energy: 1.0,
+                    cover: [1.0; 4],
+                    measured: true,
+                });
                 continue;
             }
             let mut eaten = [0.0_f32; 4];

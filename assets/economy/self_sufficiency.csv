@@ -1,0 +1,54 @@
+# Self-sufficient people, and how a population grows.
+#
+# Every province's people are of two kinds. *Reliant* people are ordinary: they
+# need a job to earn, and buy what they eat. *Self-sufficient* people know how to
+# grow food at home. When they have no job they work a homestead instead, which
+# feeds them and brings in a little money, and they do not buy food. A homestead
+# is not a building anyone builds or pulls down: it exists wherever self-sufficient
+# people have nothing better to do. When there are jobs they take them like anyone.
+#
+# That makes self-sufficiency a floor under a province. A province with no work for
+# a long time loses its reliant people, slowly, and keeps its self-sufficient ones,
+# whose children, born with no jobs to go to, are self-sufficient too. Left alone
+# long enough everyone there can feed themselves. Give it jobs and it fills with
+# reliant people again, because the children of working parents mostly are; take
+# the jobs away again and those people leave, and are not replaced.
+#
+# Columns
+#   key    what is being set.
+#   value  its value.
+#
+# start_share         the share of a province's people who are self-sufficient when a
+#                     campaign begins and times are good: about a seventh.
+# child_share         the share of children born to parents who have jobs who are
+#                     self-sufficient. Children born to parents with none always are.
+# cash                what a homestead brings in besides the food it grows, as a
+#                     multiple of subsistence. Add to that whatever surplus is sold,
+#                     which is at the prices of the day (see `homestead_goods.csv`).
+# leave_factor        how readily a jobless self-sufficient person leaves for work
+#                     elsewhere, against a reliant one. At 0.25 a quarter as readily.
+# birth_rate          children born each year, as a share of the people who have jobs
+#                     or are self-sufficient.
+# reliant_idle_birth  what share of that a reliant person with no job has: those
+#                     without work have fewer children. Self-sufficient people never
+#                     do, whatever the jobs.
+# reliant_exit        the share of reliant people with no job who leave each year with
+#                     nowhere in the country to go: they have gone to look for work
+#                     abroad. Moving between countries is not modelled yet, so for now
+#                     they simply go. This is what empties a province of its reliant
+#                     people over generations while its self-sufficient ones stay.
+# death_rate          deaths each year, as a share of everybody.
+# growth_ceiling      how far above what it held when it was first looked at a
+#                     province's population may grow, as a multiple. It is the land
+#                     running out: births slow as a province nears it.
+
+key,value
+start_share,0.15
+child_share,0.25
+cash,0.5
+leave_factor,0.25
+birth_rate,0.012
+reliant_idle_birth,0.5
+reliant_exit,0.015
+death_rate,0.010
+growth_ceiling,1.5

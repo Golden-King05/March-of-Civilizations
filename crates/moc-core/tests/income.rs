@@ -210,14 +210,17 @@ fn the_median_is_the_income_half_the_people_are_paid_at_or_below() {
         Earnings {
             headcount: 10.0,
             income: 1.0,
+            self_fed: false,
         },
         Earnings {
             headcount: 80.0,
             income: 2.0,
+            self_fed: false,
         },
         Earnings {
             headcount: 10.0,
             income: 9.0,
+            self_fed: false,
         },
     ];
     assert_eq!(moc_core::market::median(&groups), 2.0);

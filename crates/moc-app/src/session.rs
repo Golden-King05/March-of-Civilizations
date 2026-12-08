@@ -460,7 +460,17 @@ impl GameSession {
                     .sum()
             })
             .unwrap_or(0.0);
-        WorkSummary { jobs, workers }
+        let market = self
+            .effective_owner(id)
+            .and_then(|tag| self.state.country(tag))
+            .map(|country| &country.market);
+        WorkSummary {
+            jobs,
+            workers,
+            homesteaders: market.map_or(0.0, |market| market.homesteaders_in(id.0)),
+            self_sufficient: market
+                .map_or(0.0, |market| market.self_sufficient_in(id.0, catalogue)),
+        }
     }
 
     /// The pools and endowment behind one province, for the sidebar.
@@ -1607,6 +1617,10 @@ pub struct SchoolingSummary {
 pub struct WorkSummary {
     pub jobs: f64,
     pub workers: f64,
+    /// People working homesteads here: self-sufficient and without a job.
+    pub homesteaders: f64,
+    /// The share of the province's people who are self-sufficient.
+    pub self_sufficient: f64,
 }
 
 /// The pools of the holding a province belongs to, and their use.

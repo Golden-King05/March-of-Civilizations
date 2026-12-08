@@ -1,0 +1,17 @@
+# What a homestead sells.
+#
+# A self-sufficient person with no job grows their own food and eats it, and a
+# little over, which is sold, so a homestead is a small supplier on the market and
+# not only a way of not starving. These are units per jobless self-sufficient
+# person per week, on the same scale as everything else, which is why they are
+# tiny: a person eats about two hundred-thousandths of a unit of wheat a week.
+#
+# Columns
+#   good             key from `goods.csv`.
+#   per_person_week  units a jobless self-sufficient person sells in a week.
+
+good,per_person_week
+wheat,0.000003
+potatoes,0.000002
+milk,0.000001
+eggs,0.0000005
