@@ -1551,6 +1551,147 @@ impl GameSession {
         ))
     }
 
+    /// The groups one kind of building in this province is divided into: each thing some
+    /// of them are set to and how many, in name order, and then the idle ones, which are set
+    /// to nothing yet.
+    pub fn building_groups(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+    ) -> Vec<BuildingGroup> {
+        let Some(industry) = self
+            .plot_at(province)
+            .and_then(|plot| self.state.industry.get(plot, building))
+        else {
+            return Vec::new();
+        };
+        let mut groups: Vec<BuildingGroup> = industry
+            .assigned
+            .iter()
+            .filter_map(|(&good, &count)| {
+                let entry = self.catalogue.get(good)?;
+                Some(BuildingGroup {
+                    good: Some(entry.key.clone()),
+                    name: entry.name.clone(),
+                    count,
+                })
+            })
+            .collect();
+        groups.sort_by(|a, b| a.name.cmp(&b.name));
+        if industry.unassigned > 0 {
+            groups.push(BuildingGroup {
+                good: None,
+                name: "Idle".to_owned(),
+                count: industry.unassigned,
+            });
+        }
+        groups
+    }
+
+    /// Moves up to `count` buildings of one kind in this province from one group to another:
+    /// out of the group set to `from` (the idle ones, for `None`) and into the group set to
+    /// `to` (idle, for `None`).
+    ///
+    /// This is how a group is split (two of five presses go to another oil, the other three
+    /// stay as they were), how two are merged back together, and how one is adjusted a
+    /// building at a time. The new group has to be something the ground and the country's
+    /// knowledge allow, as setting an idle building is; if it is not, nothing changes. If the
+    /// seam or the room can take only some of them, the rest stay where they were.
+    pub fn move_buildings(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        from: Option<&str>,
+        to: Option<&str>,
+        count: u32,
+    ) -> Result<String, String> {
+        let id_of = |key: &str| {
+            self.catalogue
+                .id_of(key)
+                .ok_or_else(|| format!("There is no good called `{key}`."))
+        };
+        let from_id = from.map(id_of).transpose()?;
+        let to_id = to.map(id_of).transpose()?;
+        if from_id == to_id {
+            return Err("They are already set to that.".to_owned());
+        }
+        let Some(plot) = self.plot_at(province) else {
+            return Err("That province belongs to nobody.".to_owned());
+        };
+        let kind = building.name().to_lowercase();
+        let name_of = |good: Option<moc_core::GoodId>| -> String {
+            good.and_then(|good| self.catalogue.get(good))
+                .map_or_else(|| "idle".to_owned(), |good| good.name.clone())
+        };
+        let (from_name, to_name) = (name_of(from_id), name_of(to_id));
+
+        let before = self.state.industry.snapshot(plot, building);
+        let available = before.as_ref().map_or(0, |industry| match from_id {
+            Some(good) => industry.assigned.get(&good).copied().unwrap_or(0),
+            None => industry.unassigned,
+        });
+        if available == 0 {
+            return Err(format!("No {kind} is set to {from_name} here."));
+        }
+        let count = count.clamp(1, available);
+
+        // Out of the old group, into the idle pile; then the new group takes what it can,
+        // by the same rules as setting an idle building.
+        let freed = match from_id {
+            Some(_) => self
+                .state
+                .industry
+                .move_buildings(plot, building, from_id, None, count),
+            // Already idle: nothing to take out of anything.
+            None => count,
+        };
+        let Some(target) = to else {
+            return Ok(format!("Released {freed} {kind} from {from_name} to idle."));
+        };
+        if let Err(error) = self.specialise(province, building, target, freed) {
+            self.state.industry.restore(plot, building, before);
+            return Err(error);
+        }
+        let placed = self
+            .state
+            .industry
+            .snapshot(plot, building)
+            .and_then(|industry| to_id.and_then(|good| industry.assigned.get(&good).copied()))
+            .unwrap_or(0)
+            - before
+                .as_ref()
+                .and_then(|industry| to_id.and_then(|good| industry.assigned.get(&good).copied()))
+                .unwrap_or(0);
+        let left_over = freed.saturating_sub(placed);
+        if left_over > 0
+            && let Some(good) = from_id
+        {
+            // Back where they came from, worked the way they were.
+            self.state.industry.assign(plot, building, good, left_over);
+            if let Some(mode) = before
+                .as_ref()
+                .and_then(|industry| industry.modes.get(&good))
+            {
+                self.state
+                    .industry
+                    .set_mode(plot, building, good, Some(mode));
+            }
+        }
+        Ok(if left_over > 0 {
+            format!(
+                "Moved {placed} of {freed} {kind} from {from_name} to {to_name}; the rest \
+                 stay {}.",
+                if from_id.is_some() {
+                    format!("set to {from_name}")
+                } else {
+                    "idle".to_owned()
+                }
+            )
+        } else {
+            format!("Moved {placed} {kind} from {from_name} to {to_name}.")
+        })
+    }
+
     /// Everything a building in this province could be set to produce.
     ///
     /// The same three questions the specialise path asks, in the same order:
@@ -2237,6 +2378,15 @@ pub struct IndustrySummary {
     /// are sharing it.
     pub labour: f32,
     pub sites: usize,
+}
+
+/// Some of one kind of building in a province that are set to the same thing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BuildingGroup {
+    /// Key of the good they are set to, or `None` for the idle ones.
+    pub good: Option<String>,
+    pub name: String,
+    pub count: u32,
 }
 
 /// One way of working a building, as the Building panel offers it.
@@ -3677,6 +3827,169 @@ mod tests {
             .specialise(alpha, moc_core::Building::Mineshaft, "iron", 9)
             .unwrap();
         assert!(message.contains("Set 4"), "got `{message}`");
+    }
+
+    /// The groups of one kind of building in a province, as (key, count) with idle as `""`.
+    fn shape(
+        session: &GameSession,
+        province: ProvinceId,
+        building: moc_core::Building,
+    ) -> Vec<(String, u32)> {
+        session
+            .building_groups(province, building)
+            .into_iter()
+            .map(|group| (group.good.unwrap_or_default(), group.count))
+            .collect()
+    }
+
+    #[test]
+    fn a_group_of_buildings_is_split_adjusted_and_merged_back() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        session.state.industry.place(plot, shaft, 6);
+        session.specialise(alpha, shaft, "iron", 4).unwrap();
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [("iron".to_owned(), 4), (String::new(), 2)]
+        );
+
+        // Adjusted a building at a time: one iron shaft is let go, one idle one put back.
+        session
+            .move_buildings(alpha, shaft, Some("iron"), None, 1)
+            .unwrap();
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [("iron".to_owned(), 3), (String::new(), 3)]
+        );
+        session
+            .move_buildings(alpha, shaft, None, Some("iron"), 1)
+            .unwrap();
+
+        // Two of the four iron shafts are split off to coal: the other two stay iron.
+        let message = session
+            .move_buildings(alpha, shaft, Some("iron"), Some("coal"), 2)
+            .unwrap();
+        assert!(message.contains("Moved 2"), "got `{message}`");
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [
+                ("coal".to_owned(), 2),
+                ("iron".to_owned(), 2),
+                (String::new(), 2)
+            ]
+        );
+
+        // Merged back: coal goes into iron, and the coal group is gone.
+        session
+            .move_buildings(alpha, shaft, Some("coal"), Some("iron"), 2)
+            .unwrap();
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [("iron".to_owned(), 4), (String::new(), 2)]
+        );
+        // Nothing was bought or lost along the way.
+        let industry = session.state.industry.get(plot, shaft).unwrap();
+        assert_eq!(industry.total(), 6);
+    }
+
+    #[test]
+    fn a_move_the_ground_will_not_allow_changes_nothing() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        session.state.industry.place(plot, shaft, 5);
+        session.specialise(alpha, shaft, "iron", 4).unwrap();
+        session.state.industry.set_mode(
+            plot,
+            shaft,
+            session.catalogue.id_of("iron").unwrap(),
+            Some("mine_carts"),
+        );
+        let before = session.state.industry.snapshot(plot, shaft);
+
+        // The country lacks the technology for thorium, and a shaft cannot make wheat.
+        let error = session
+            .move_buildings(alpha, shaft, Some("iron"), Some("thorium"), 2)
+            .unwrap_err();
+        assert!(error.contains("not researched"), "got `{error}`");
+        assert_eq!(session.state.industry.snapshot(plot, shaft), before);
+        let error = session
+            .move_buildings(alpha, shaft, Some("iron"), Some("wheat"), 2)
+            .unwrap_err();
+        assert!(error.contains("cannot produce"), "got `{error}`");
+        assert_eq!(session.state.industry.snapshot(plot, shaft), before);
+
+        // Nor can they be moved from a group that is not there, or to where they are.
+        assert!(
+            session
+                .move_buildings(alpha, shaft, Some("coal"), Some("iron"), 1)
+                .is_err()
+        );
+        assert!(
+            session
+                .move_buildings(alpha, shaft, Some("iron"), Some("iron"), 1)
+                .is_err()
+        );
+        assert!(
+            session
+                .move_buildings(alpha, shaft, Some("iron"), Some("no_such_good"), 1)
+                .is_err()
+        );
+        assert_eq!(session.state.industry.snapshot(plot, shaft), before);
+    }
+
+    #[test]
+    fn a_seam_that_can_take_only_some_leaves_the_rest_where_they_were() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        let iron = session.catalogue.id_of("iron").unwrap();
+        session.state.industry.place(plot, shaft, 4);
+        session.specialise(alpha, shaft, "iron", 4).unwrap();
+        session
+            .state
+            .industry
+            .set_mode(plot, shaft, iron, Some("mine_carts"));
+
+        // The coal seam is of size two. All four iron shafts are asked to go, and two do.
+        let message = session
+            .move_buildings(alpha, shaft, Some("iron"), Some("coal"), 4)
+            .unwrap();
+        assert!(message.contains("Moved 2 of 4"), "got `{message}`");
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [("coal".to_owned(), 2), ("iron".to_owned(), 2)]
+        );
+        // The two that stayed are still worked the way they were.
+        assert_eq!(
+            session.state.industry.mode(plot, shaft, iron),
+            Some("mine_carts")
+        );
+    }
+
+    #[test]
+    fn idle_buildings_can_be_set_from_the_groups_view_too() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        session.state.industry.place(plot, shaft, 3);
+        assert_eq!(shape(&session, alpha, shaft), [(String::new(), 3)]);
+        session
+            .move_buildings(alpha, shaft, None, Some("coal"), 2)
+            .unwrap();
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [("coal".to_owned(), 2), (String::new(), 1)]
+        );
+        // None idle is nothing to move.
+        session
+            .move_buildings(alpha, shaft, None, Some("coal"), 1)
+            .unwrap_err();
     }
 
     #[test]

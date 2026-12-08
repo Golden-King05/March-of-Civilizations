@@ -370,6 +370,18 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::MoveBuildings(province, building, from, to, count) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.move_buildings(
+                        province,
+                        building,
+                        from.as_deref(),
+                        to.as_deref(),
+                        count,
+                    );
+                    self.console.log_result(result);
+                }
+            }
             Action::ClearSelection => {
                 if let Some(session) = &mut self.session {
                     session.clear_selection();

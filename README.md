@@ -540,6 +540,14 @@ city runs ahead of its countryside), and it is calibrated so that a place's peop
 out at its real share of graduates. A map mode for each level (Uneducated, High School, College, University) shades the world by it, so country borders and city/countryside show up. See `docs/attainment.md` and the four
 `attainment_*.csv` files in `assets/culture/`.
 
+### Splitting buildings
+
+The buildings of one kind in a province are divided into groups by what they are set to, and a
+**Groups** view on each building card lets you split a group (two of five oil presses move to
+a different oil, leaving three on olive oil), adjust it a building at a time, release buildings
+to idle or merge groups back together. A move is free, and is refused, with nothing changed, if
+the new thing is not allowed there. See `docs/splitting-buildings.md`.
+
 ### Forests and game that can be used up
 
 Wood is felled from forest by **lumber camps**, not grown in a field, and the game a

@@ -551,6 +551,58 @@ impl IndustryLedger {
         moved
     }
 
+    /// Moves up to `count` buildings of one kind on a plot between groups: out of the group
+    /// set to `from` (or out of the idle pile, for `None`) and into the group set to `to`
+    /// (or into the idle pile). This is how one group is split in two, and how two are
+    /// merged back into one: nothing is bought or sold, the buildings only change what
+    /// they are set to. Returns how many moved.
+    ///
+    /// A group that is emptied loses how it was worked (they were one workplace), and a
+    /// group that is joined keeps its own way of working. It does not look at whether the
+    /// ground allows the move: that is the caller's to settle first, with
+    /// [`IndustryLedger::snapshot`] to go back to if it does not.
+    pub fn move_buildings(
+        &mut self,
+        plot: Plot,
+        building: Building,
+        from: Option<GoodId>,
+        to: Option<GoodId>,
+        count: u32,
+    ) -> u32 {
+        if from == to {
+            return 0;
+        }
+        let moved = match from {
+            Some(good) => self.unassign(plot, building, good, count),
+            None => self
+                .built
+                .get(&(plot, building))
+                .map_or(0, |industry| industry.unassigned.min(count)),
+        };
+        match to {
+            Some(good) => self.assign(plot, building, good, moved),
+            None => moved,
+        }
+    }
+
+    /// What one kind of building on a plot looks like now, to put back with
+    /// [`IndustryLedger::restore`] if a change to it has to be undone.
+    pub fn snapshot(&self, plot: Plot, building: Building) -> Option<Industry> {
+        self.built.get(&(plot, building)).cloned()
+    }
+
+    /// Puts back what [`IndustryLedger::snapshot`] took.
+    pub fn restore(&mut self, plot: Plot, building: Building, industry: Option<Industry>) {
+        match industry {
+            Some(industry) => {
+                self.built.insert((plot, building), industry);
+            }
+            None => {
+                self.built.remove(&(plot, building));
+            }
+        }
+    }
+
     /// Returns `count` buildings from a product to the idle pile.
     pub fn unassign(&mut self, plot: Plot, building: Building, good: GoodId, count: u32) -> u32 {
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
@@ -647,6 +699,103 @@ impl IndustryLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_group_is_split_in_two_and_merged_back() {
+        let owner = CountryTag::new("USA").unwrap();
+        let plot = Plot {
+            state: 1,
+            province: 2,
+            owner,
+        };
+        let (olive, sunflower) = (GoodId(3), GoodId(4));
+        let mut ledger = IndustryLedger::default();
+        ledger.place(plot, Building::OilPress, 5);
+        ledger.assign(plot, Building::OilPress, olive, 5);
+        assert!(ledger.set_mode(plot, Building::OilPress, olive, Some("steam")));
+
+        // Two of the five go to something else: three stay as they were, still worked the
+        // way they were.
+        let moved =
+            ledger.move_buildings(plot, Building::OilPress, Some(olive), Some(sunflower), 2);
+        assert_eq!(moved, 2);
+        let press = ledger.get(plot, Building::OilPress).unwrap();
+        assert_eq!(press.assigned.get(&olive), Some(&3));
+        assert_eq!(press.assigned.get(&sunflower), Some(&2));
+        assert_eq!(press.unassigned, 0);
+        assert_eq!(press.total(), 5, "nothing is bought or lost");
+        assert_eq!(ledger.mode(plot, Building::OilPress, olive), Some("steam"));
+        assert_eq!(ledger.mode(plot, Building::OilPress, sunflower), None);
+
+        // Merged back: everything is olive again, and the group that went keeps nothing.
+        let moved =
+            ledger.move_buildings(plot, Building::OilPress, Some(sunflower), Some(olive), 9);
+        assert_eq!(moved, 2, "only what was there");
+        let press = ledger.get(plot, Building::OilPress).unwrap();
+        assert_eq!(press.assigned.get(&olive), Some(&5));
+        assert!(!press.assigned.contains_key(&sunflower));
+        assert_eq!(ledger.mode(plot, Building::OilPress, olive), Some("steam"));
+    }
+
+    #[test]
+    fn buildings_move_to_and_from_the_idle_pile() {
+        let owner = CountryTag::new("USA").unwrap();
+        let plot = Plot {
+            state: 1,
+            province: 2,
+            owner,
+        };
+        let mut ledger = IndustryLedger::default();
+        ledger.place(plot, Building::Field, 4);
+        // From idle into a group, then back out.
+        assert_eq!(
+            ledger.move_buildings(plot, Building::Field, None, Some(GoodId(1)), 3),
+            3
+        );
+        assert_eq!(ledger.get(plot, Building::Field).unwrap().unassigned, 1);
+        assert_eq!(
+            ledger.move_buildings(plot, Building::Field, Some(GoodId(1)), None, 2),
+            2
+        );
+        let field = ledger.get(plot, Building::Field).unwrap();
+        assert_eq!(
+            (field.unassigned, field.assigned.get(&GoodId(1)).copied()),
+            (3, Some(1))
+        );
+        // Moving to where it already is, or from nothing, moves nothing.
+        assert_eq!(
+            ledger.move_buildings(plot, Building::Field, Some(GoodId(1)), Some(GoodId(1)), 1),
+            0
+        );
+        assert_eq!(
+            ledger.move_buildings(plot, Building::Field, Some(GoodId(9)), Some(GoodId(1)), 1),
+            0
+        );
+        assert_eq!(ledger.get(plot, Building::Field).unwrap().total(), 4);
+    }
+
+    #[test]
+    fn a_change_can_be_undone_from_a_snapshot() {
+        let owner = CountryTag::new("USA").unwrap();
+        let plot = Plot {
+            state: 1,
+            province: 2,
+            owner,
+        };
+        let mut ledger = IndustryLedger::default();
+        ledger.place(plot, Building::Mineshaft, 3);
+        ledger.assign(plot, Building::Mineshaft, GoodId(7), 3);
+        ledger.set_mode(plot, Building::Mineshaft, GoodId(7), Some("mine_carts"));
+        let before = ledger.snapshot(plot, Building::Mineshaft);
+        ledger.move_buildings(plot, Building::Mineshaft, Some(GoodId(7)), None, 3);
+        assert_eq!(ledger.mode(plot, Building::Mineshaft, GoodId(7)), None);
+        ledger.restore(plot, Building::Mineshaft, before.clone());
+        assert_eq!(ledger.snapshot(plot, Building::Mineshaft), before);
+        assert_eq!(
+            ledger.mode(plot, Building::Mineshaft, GoodId(7)),
+            Some("mine_carts")
+        );
+    }
 
     #[test]
     fn how_a_group_of_buildings_is_worked_survives_a_save_and_old_saves_have_none() {

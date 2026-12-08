@@ -78,6 +78,22 @@ pub struct CommandBar {
     expanded: Option<Building>,
     /// Which building card has its ways of working open, if any.
     modes_open: Option<Building>,
+    /// Which building card has its groups open, if any.
+    groups_open: Option<Building>,
+    /// A split being set up: some of a group moving to another thing.
+    split: Option<SplitDraft>,
+}
+
+/// Part of a group of buildings on its way to being set to something else.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct SplitDraft {
+    building: Building,
+    /// The good key of the group it comes out of, or `None` for the idle ones.
+    from: Option<String>,
+    /// How many.
+    count: u32,
+    /// The good key of where they go, or `None` for idle.
+    to: Option<String>,
 }
 
 impl CommandBar {
@@ -1133,6 +1149,26 @@ fn building_card(
                         );
                     }
                 }
+                // How the buildings of this kind stand divided among what they make: three
+                // presses on olive oil, two on sunflower, one not set to anything yet.
+                let groups = session.building_groups(province, building);
+                if !groups.is_empty() {
+                    let line: Vec<String> = groups
+                        .iter()
+                        .map(|group| {
+                            if group.good.is_some() {
+                                format!("{} \u{d7} {}", group.count, group.name)
+                            } else {
+                                format!("{} idle", group.count)
+                            }
+                        })
+                        .collect();
+                    ui.label(
+                        egui::RichText::new(line.join(" \u{b7} "))
+                            .size(12.0)
+                            .color(theme::TEXT),
+                    );
+                }
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     // Room is the sustainable figure; `beyond` is what a
@@ -1199,6 +1235,24 @@ fn building_card(
                             Some(building)
                         };
                     }
+                    // Splitting what they make between several things, and putting it
+                    // back together.
+                    if building != Building::Substation
+                        && !groups.is_empty()
+                        && ui
+                            .button("Groups")
+                            .on_hover_text(
+                                "Split these buildings between things, adjust them or merge them",
+                            )
+                            .clicked()
+                    {
+                        bar.groups_open = if bar.groups_open == Some(building) {
+                            None
+                        } else {
+                            Some(building)
+                        };
+                        bar.split = None;
+                    }
                     // How the buildings are worked, for the kinds that have more
                     // than one way.
                     let groups = session.mode_groups(province, building);
@@ -1215,6 +1269,11 @@ fn building_card(
                         };
                     }
                 });
+
+                if bar.groups_open == Some(building) {
+                    ui.add_space(4.0);
+                    groups_panel(ui, session, bar, actions, province, building);
+                }
 
                 if bar.modes_open == Some(building) {
                     ui.add_space(4.0);
@@ -1333,6 +1392,160 @@ fn building_card(
                 }
             });
         });
+}
+
+/// The groups one kind of building is divided into, with what can be done to each: take one
+/// out or put one in, split some of it off to another thing, or merge it into another group.
+fn groups_panel(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    bar: &mut CommandBar,
+    actions: &mut Vec<Action>,
+    province: moc_map::ProvinceId,
+    building: Building,
+) {
+    let groups = session.building_groups(province, building);
+    let options = session.options_for(province, building);
+    let idle = groups
+        .iter()
+        .find(|group| group.good.is_none())
+        .map_or(0, |group| group.count);
+    let mut close_split = false;
+    egui::ScrollArea::vertical()
+        .max_height(150.0)
+        .id_salt(("groups", building.key()))
+        .show(ui, |ui| {
+            for group in &groups {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        egui::RichText::new(format!("{} \u{d7} {}", group.count, group.name))
+                            .size(12.0)
+                            .strong(),
+                    );
+                    if group.good.is_some() {
+                        if ui
+                            .small_button("\u{2212}")
+                            .on_hover_text("Take one out of this group, to idle")
+                            .clicked()
+                        {
+                            actions.push(Action::MoveBuildings(
+                                province,
+                                building,
+                                group.good.clone(),
+                                None,
+                                1,
+                            ));
+                        }
+                        if ui
+                            .add_enabled(idle > 0, egui::Button::new("+").small())
+                            .on_hover_text("Put one idle building into this group")
+                            .clicked()
+                        {
+                            actions.push(Action::MoveBuildings(
+                                province,
+                                building,
+                                None,
+                                group.good.clone(),
+                                1,
+                            ));
+                        }
+                    }
+                    let splitting = bar.split.as_ref().is_some_and(|draft| {
+                        draft.building == building && draft.from == group.good
+                    });
+                    let label = if splitting { "Cancel" } else { "Split\u{2026}" };
+                    if ui
+                        .small_button(label)
+                        .on_hover_text("Move some of these to something else")
+                        .clicked()
+                    {
+                        bar.split = (!splitting).then(|| SplitDraft {
+                            building,
+                            from: group.good.clone(),
+                            count: 1,
+                            to: None,
+                        });
+                    }
+                    let others: Vec<_> = groups
+                        .iter()
+                        .filter(|other| other.good.is_some() && other.good != group.good)
+                        .collect();
+                    if group.good.is_some() && !others.is_empty() {
+                        egui::ComboBox::from_id_salt(("merge", building.key(), &group.good))
+                            .selected_text("Merge into\u{2026}")
+                            .show_ui(ui, |ui| {
+                                for other in others {
+                                    if ui
+                                        .selectable_label(
+                                            false,
+                                            format!("{} ({})", other.name, other.count),
+                                        )
+                                        .on_hover_text("Move every building of this group there")
+                                        .clicked()
+                                    {
+                                        actions.push(Action::MoveBuildings(
+                                            province,
+                                            building,
+                                            group.good.clone(),
+                                            other.good.clone(),
+                                            group.count,
+                                        ));
+                                    }
+                                }
+                            });
+                    }
+                });
+                // The split being set up for this group: how many, and to what.
+                if let Some(draft) = bar
+                    .split
+                    .as_mut()
+                    .filter(|draft| draft.building == building && draft.from == group.good)
+                {
+                    draft.count = draft.count.clamp(1, group.count);
+                    ui.horizontal(|ui| {
+                        ui.add_space(14.0);
+                        ui.label("Move");
+                        ui.add(egui::DragValue::new(&mut draft.count).range(1..=group.count));
+                        ui.label("to");
+                        let chosen = match &draft.to {
+                            Some(key) => options
+                                .iter()
+                                .find(|(candidate, _)| candidate == key)
+                                .map_or_else(|| key.clone(), |(_, name)| name.clone()),
+                            None if group.good.is_some() => "Idle".to_owned(),
+                            None => "choose\u{2026}".to_owned(),
+                        };
+                        egui::ComboBox::from_id_salt(("split to", building.key()))
+                            .selected_text(chosen)
+                            .show_ui(ui, |ui| {
+                                if group.good.is_some() {
+                                    ui.selectable_value(&mut draft.to, None, "Idle");
+                                }
+                                for (key, name) in &options {
+                                    if Some(key) != group.good.as_ref() {
+                                        ui.selectable_value(&mut draft.to, Some(key.clone()), name);
+                                    }
+                                }
+                            });
+                        // Moving idle ones to idle is nothing at all.
+                        let ready = draft.to.is_some() || group.good.is_some();
+                        if ui.add_enabled(ready, egui::Button::new("Move")).clicked() {
+                            actions.push(Action::MoveBuildings(
+                                province,
+                                building,
+                                draft.from.clone(),
+                                draft.to.clone(),
+                                draft.count,
+                            ));
+                            close_split = true;
+                        }
+                    });
+                }
+            }
+        });
+    if close_split {
+        bar.split = None;
+    }
 }
 
 /// A panel that is only a label so far.
