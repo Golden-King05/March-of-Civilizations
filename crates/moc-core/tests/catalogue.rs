@@ -561,16 +561,31 @@ fn every_need_can_be_met_and_has_a_substitute() {
             need.key
         );
     }
-    // Food is the one that has to be answerable by things a Victorian country
-    // can actually produce, or every campaign starts starving.
-    let food = catalogue
-        .needs()
-        .iter()
-        .find(|need| need.key == "food")
-        .expect("people eat");
-    for key in ["wheat", "rice", "potatoes", "meat", "fish"] {
+    // Eating is not a need with a list of goods; it is a diet, worked out from
+    // what the goods are made of. The catalogue must have one, and it must be
+    // answerable from each nutrient by more than one good, or a single failed
+    // harvest could leave a country short of that nutrient with nowhere to turn.
+    let diet = catalogue.diet().expect("people eat");
+    assert!(diet.calories_per_capita > 0.0);
+    // Fibre is never most of anything, so what counts as a source differs: a
+    // tenth of a food is plenty to count, a half of it is what carbohydrate needs.
+    let source_share = [0.5, 0.3, 0.4, 0.10];
+    for nutrient in moc_core::economy::Nutrient::ALL {
+        let sources = catalogue
+            .goods()
+            .iter()
+            .filter(|good| {
+                good.food.is_some_and(|food| {
+                    food.share[nutrient.index()] >= source_share[nutrient.index()]
+                })
+            })
+            .count();
+        assert!(sources > 1, "{nutrient:?} has {sources} source(s)");
+        assert!(diet.minimum[nutrient.index()] <= diet.target[nutrient.index()]);
+    }
+    for key in ["wheat", "rice", "potatoes", "meat", "fish", "olive_oil"] {
         let id = catalogue.id_of(key).unwrap();
-        assert!(food.goods.contains(&id), "`{key}` should be food");
+        assert!(catalogue.get(id).unwrap().food.is_some(), "`{key}` is food");
     }
 }
 

@@ -1,0 +1,29 @@
+# What a person needs to eat, and what happens when they do not get it.
+#
+# `nutrition.csv` says what each good delivers. This file says what a body asks of
+# the sum of them. There is one row for energy and one for each of the four
+# nutrients, and the rows mean different things:
+#
+#   energy      per_capita: food points each person needs every week. This is the
+#               old "food" need turned into calories — a million people need
+#               about two hundred points a week, which is twenty units of wheat.
+#               Fall short of it and people go hungry; the shortfall is how many.
+#   a nutrient  target: the share of that energy the population *tries* to buy as
+#               this nutrient, so demand spreads across the grains, the pulses,
+#               the meat and the oil rather than piling onto whichever is cheapest.
+#               minimum: the share of what was eaten that this nutrient must be,
+#               below which the diet is deficient: scurvy, rickets, a hungry
+#               winter in a country that is full of bread.
+#
+# Targets add to 1. Minimums are lower, because people live on a poorer diet than
+# the one they would choose. Fibre is counted as a share like the others.
+#
+# Nothing here makes a good a staple or a luxury. That is decided in each country,
+# each week, by what the good costs against the cheapest carbohydrate on sale there.
+
+nutrient,target,minimum,per_capita
+energy,,,0.0002
+carbs,0.50,0.35,
+protein,0.17,0.10,
+fats,0.23,0.12,
+fibre,0.10,0.05,

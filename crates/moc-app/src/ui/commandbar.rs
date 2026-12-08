@@ -621,6 +621,9 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                     );
                 }
             }
+            if let Some(market) = market.filter(|market| market.has_run()) {
+                diet_summary(ui, market);
+            }
             ui.add_space(10.0);
 
             let catalogue = session.catalogue();
@@ -646,6 +649,52 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                 }
             });
         });
+}
+
+/// How well the country ate this week: energy, and which nutrients ran short.
+///
+/// Hunger here is a measurement, not yet a death toll — the population is held
+/// still while the economy is being built — so it reads as how many people the
+/// week's food would have left hungry.
+fn diet_summary(ui: &mut egui::Ui, market: &moc_core::Market) {
+    let nutrition = market.nutrition();
+    if !nutrition.measured {
+        return;
+    }
+    ui.add_space(6.0);
+    let hunger = (1.0 - nutrition.energy).clamp(0.0, 1.0);
+    let (text, colour) = if hunger < 0.02 {
+        ("Fed".to_owned(), theme::ACCENT)
+    } else {
+        (
+            format!("{:.0}% of people go hungry", hunger * 100.0),
+            theme::DANGER,
+        )
+    };
+    ui.label(
+        egui::RichText::new(format!("Diet — {text}"))
+            .size(12.0)
+            .color(colour)
+            .strong(),
+    );
+    let short: Vec<String> = moc_core::economy::Nutrient::ALL
+        .iter()
+        .filter(|nutrient| nutrition.cover[nutrient.index()] < 0.999)
+        .map(|nutrient| {
+            format!(
+                "{} {:.0}%",
+                nutrient.name().to_lowercase(),
+                nutrition.cover[nutrient.index()] * 100.0
+            )
+        })
+        .collect();
+    if !short.is_empty() {
+        ui.label(
+            egui::RichText::new(format!("Short of: {}", short.join(", ")))
+                .size(11.0)
+                .color(theme::DANGER),
+        );
+    }
 }
 
 /// One good: what the week did to it, or where it would come from.

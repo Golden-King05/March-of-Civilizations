@@ -297,7 +297,7 @@ impl GameState {
             // Construction first: a building that finishes this week should
             // produce in this week's market rather than waiting for the next.
             self.tick_construction();
-            self.tick_market(catalogue);
+            self.tick_market(catalogue, tech);
         }
     }
 
@@ -333,20 +333,23 @@ impl GameState {
     /// settles the difference. Nothing crosses a border yet, so a country that
     /// grows no food starves next to one throwing grain away — which is wrong,
     /// and is what trade is for.
-    fn tick_market(&mut self, catalogue: &crate::economy::Catalogue) {
+    fn tick_market(&mut self, catalogue: &crate::economy::Catalogue, tech: &TechTree) {
         if catalogue.is_empty() {
             return;
         }
         let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
         for tag in tags {
             let operations = crate::market::operations(&self.industry, tag, catalogue);
-            let population = self
-                .countries
-                .get(&tag)
-                .map_or(0, |country| country.population);
-            if let Some(country) = self.countries.get_mut(&tag) {
-                country.market.resolve(&operations, population, catalogue);
-            }
+            let Some(country) = self.countries.get_mut(&tag) else {
+                continue;
+            };
+            let population = country.population;
+            // What a country has learned decides which goods still answer a need.
+            let researched = &country.technologies;
+            let has = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));
+            country
+                .market
+                .resolve(&operations, population, catalogue, &has);
         }
     }
 

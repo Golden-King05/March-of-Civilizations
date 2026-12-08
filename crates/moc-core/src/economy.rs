@@ -46,6 +46,10 @@ pub const BUILDINGS_FILE: &str = "buildings.csv";
 pub const OUTPUTS_FILE: &str = "outputs.csv";
 pub const RECIPES_FILE: &str = "recipes.csv";
 pub const NEEDS_FILE: &str = "needs.csv";
+/// What each eaten good delivers. Optional: a catalogue without it has no diet.
+pub const NUTRITION_FILE: &str = "nutrition.csv";
+/// What a body asks of the sum of what it eats. Optional, with the file above.
+pub const DIET_FILE: &str = "diet.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -234,6 +238,79 @@ pub struct Good {
     pub until_year: Option<i32>,
     /// Every way this good can be extracted, and how well each one does.
     pub methods: Vec<Method>,
+    /// What eating a unit of it delivers, for a good that is eaten at all.
+    pub food: Option<Food>,
+}
+
+/// One of the four things energy comes packaged in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Nutrient {
+    Carbs,
+    Protein,
+    Fats,
+    Fibre,
+}
+
+impl Nutrient {
+    /// In the order a diet is built: the bulk of it first, so that what the bulk
+    /// brings along counts towards what is still needed.
+    pub const ALL: [Nutrient; 4] = [
+        Nutrient::Carbs,
+        Nutrient::Protein,
+        Nutrient::Fats,
+        Nutrient::Fibre,
+    ];
+
+    pub fn index(self) -> usize {
+        self as usize
+    }
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Nutrient::Carbs => "carbs",
+            Nutrient::Protein => "protein",
+            Nutrient::Fats => "fats",
+            Nutrient::Fibre => "fibre",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Nutrient::Carbs => "Carbohydrate",
+            Nutrient::Protein => "Protein",
+            Nutrient::Fats => "Fat",
+            Nutrient::Fibre => "Fibre",
+        }
+    }
+}
+
+/// What a unit of a good delivers when it is eaten.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Food {
+    /// Food points per unit: energy on a plain scale, wheat being 10.
+    pub calories: f32,
+    /// What those points are made of, as fractions that add to one, indexed by
+    /// [`Nutrient::index`].
+    pub share: [f32; 4],
+}
+
+impl Food {
+    /// Food points of one nutrient in one unit of the good.
+    pub fn points(&self, nutrient: Nutrient) -> f32 {
+        self.calories * self.share[nutrient.index()]
+    }
+}
+
+/// What a population asks of what it eats.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Diet {
+    /// Food points each person needs per week.
+    pub calories_per_capita: f32,
+    /// The share of that energy a population tries to buy as each nutrient.
+    pub target: [f32; 4],
+    /// The share of what was eaten each nutrient must be, below which the diet is
+    /// deficient.
+    pub minimum: [f32; 4],
 }
 
 impl Good {
@@ -269,6 +346,9 @@ pub struct Need {
     /// proportion to price, which is the whole substitution mechanic: when
     /// venison doubles, the demand moves rather than paying double.
     pub goods: Vec<GoodId>,
+    /// Goods that stop answering this need once a country has the technology
+    /// named: the lamp goes out when the electric light comes in.
+    pub obsolete: Vec<(GoodId, String)>,
 }
 
 /// One thing a specialised building produces.
@@ -345,6 +425,9 @@ pub struct Catalogue {
     recipes: Vec<Recipe>,
     /// What people consume, in file order.
     needs: Vec<Need>,
+    /// What a body needs of what it eats, if the catalogue says. Without it the
+    /// population eats from its `food` need, if it has one, like any other need.
+    diet: Option<Diet>,
 }
 
 impl Catalogue {
@@ -404,6 +487,11 @@ impl Catalogue {
         &self.needs
     }
 
+    /// What a body asks of what it eats, if this catalogue has a diet.
+    pub fn diet(&self) -> Option<&Diet> {
+        self.diet.as_ref()
+    }
+
     /// Everything made from something else.
     pub fn recipes(&self) -> &[Recipe] {
         &self.recipes
@@ -451,6 +539,8 @@ impl Catalogue {
         catalogue.read_recipes(&directory.join(RECIPES_FILE))?;
         catalogue.read_outputs(&directory.join(OUTPUTS_FILE))?;
         catalogue.read_needs(&directory.join(NEEDS_FILE))?;
+        catalogue.read_nutrition(&directory.join(NUTRITION_FILE))?;
+        catalogue.read_diet(&directory.join(DIET_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
     }
@@ -695,12 +785,165 @@ impl Catalogue {
                     ),
                 });
             }
+            let mut obsolete = Vec::new();
+            for pair in field(&record, 3).split_whitespace() {
+                let Some((name, technology)) = pair.split_once('=') else {
+                    return Err(EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{pair}` should be `good=technology`"),
+                    });
+                };
+                let id = self
+                    .by_key
+                    .get(name)
+                    .copied()
+                    .filter(|id| goods.contains(id))
+                    .ok_or_else(|| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{name}` is not on this need, so it cannot leave it"),
+                    })?;
+                obsolete.push((id, technology.to_owned()));
+            }
             self.needs.push(Need {
                 key,
                 per_capita,
                 goods,
+                obsolete,
             });
         }
+        Ok(())
+    }
+
+    /// Reads what each eaten good delivers. A missing file is a catalogue with no
+    /// diet, which is what the older files and the small test catalogues are.
+    fn read_nutrition(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let id = self
+                .by_key
+                .get(key)
+                .copied()
+                .ok_or_else(|| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{key}` is not a good"),
+                })?;
+            let mut numbers = [0.0_f32; 5];
+            for (slot, column) in numbers.iter_mut().zip(1..) {
+                let raw = field(&record, column);
+                *slot = raw.parse().map_err(|_| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{raw}` is not a number"),
+                })?;
+            }
+            let [calories, protein, carbs, fats, fibre] = numbers;
+            if calories <= 0.0 {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{key}` feeds nobody: it has no calories"),
+                });
+            }
+            let total = protein + carbs + fats + fibre;
+            if (total - 100.0).abs() > 1.0 {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{key}`'s nutrients add to {total}, not 100"),
+                });
+            }
+            // Stored in the order of `Nutrient::ALL`.
+            let share = [carbs / total, protein / total, fats / total, fibre / total];
+            self.goods[id.index()].food = Some(Food { calories, share });
+        }
+        Ok(())
+    }
+
+    /// Reads what a body asks of what it eats.
+    fn read_diet(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let mut reader = csv_reader(path)?;
+        let mut calories = None;
+        let mut target = [0.0_f32; 4];
+        let mut minimum = [0.0_f32; 4];
+        let mut seen = [false; 4];
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let number = |column: usize| -> Result<f32> {
+                let raw = field(&record, column);
+                raw.parse().map_err(|_| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{raw}` is not a number"),
+                })
+            };
+            if key == "energy" {
+                calories = Some(number(3)?);
+                continue;
+            }
+            let Some(nutrient) = Nutrient::ALL.iter().find(|n| n.key() == key) else {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{key}` is neither `energy` nor a nutrient"),
+                });
+            };
+            target[nutrient.index()] = number(1)?;
+            minimum[nutrient.index()] = number(2)?;
+            seen[nutrient.index()] = true;
+            if minimum[nutrient.index()] > target[nutrient.index()] {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{key}` needs more than it aims for"),
+                });
+            }
+        }
+        let calories_per_capita =
+            calories
+                .filter(|c| *c > 0.0)
+                .ok_or_else(|| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line: 0,
+                    problem: "there is no `energy` row with a per_capita".to_owned(),
+                })?;
+        if seen.iter().any(|seen| !seen) || (target.iter().sum::<f32>() - 1.0).abs() > 0.01 {
+            return Err(EconomyError::Malformed {
+                path: path.to_owned(),
+                line: 0,
+                problem: "every nutrient needs a row, and the targets must add to 1".to_owned(),
+            });
+        }
+        self.diet = Some(Diet {
+            calories_per_capita,
+            target,
+            minimum,
+        });
         Ok(())
     }
 
@@ -795,6 +1038,7 @@ impl Catalogue {
             outputs: HashMap::new(),
             recipes: Vec::new(),
             needs: Vec::new(),
+            diet: None,
         })
     }
 }
@@ -904,6 +1148,7 @@ fn read_goods(path: &Path) -> Result<Vec<Good>> {
             from_year,
             until_year,
             methods: Vec::new(),
+            food: None,
         });
     }
     Ok(goods)

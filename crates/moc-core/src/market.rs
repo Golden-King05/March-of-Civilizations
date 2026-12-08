@@ -68,7 +68,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::economy::{Building, Catalogue, GoodId};
+use crate::economy::{Building, Catalogue, GoodId, Nutrient};
 
 /// Days between pulses.
 pub const PULSE_DAYS: u64 = 7;
@@ -147,6 +147,100 @@ pub struct Idled {
     pub count: u32,
 }
 
+/// How a country ate last week.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+pub struct Nutrition {
+    /// The fraction of the energy people needed that they actually got. One is
+    /// fed; the remainder is how hungry the country is.
+    pub energy: f32,
+    /// For each nutrient in [`Nutrient::ALL`] order, how much of its minimum the
+    /// diet met. Below one is a deficiency: a country full of bread and short of
+    /// fat, say.
+    pub cover: [f32; 4],
+    /// Whether the diet has been measured at all. A catalogue without a diet, or
+    /// a week with nobody in the country, measures nothing.
+    pub measured: bool,
+}
+
+impl Nutrition {
+    /// The fraction of the population that went short of energy this week.
+    pub fn hungry(&self) -> f32 {
+        if self.measured {
+            (1.0 - self.energy).clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    }
+
+    /// How many of `population` are short of energy.
+    pub fn starving(&self, population: u64) -> u64 {
+        (population as f64 * f64::from(self.hungry())).round() as u64
+    }
+
+    /// The nutrients the diet fell short of.
+    pub fn deficient(&self) -> Vec<Nutrient> {
+        if !self.measured {
+            return Vec::new();
+        }
+        Nutrient::ALL
+            .into_iter()
+            .filter(|nutrient| self.cover[nutrient.index()] < 0.999)
+            .collect()
+    }
+}
+
+/// How a food stands in the country that sells it.
+///
+/// Nothing in the game says rice is a staple or silver is a luxury. A food is a
+/// staple where it is among the cheapest ways to get energy, a comfort where it
+/// costs a good deal more, and a luxury where it costs several times that, so the
+/// same grain is bread in one country and a delicacy in another, and moves from
+/// one to the other as the harvest does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tier {
+    Staple,
+    Comfort,
+    Luxury,
+}
+
+/// A food costing up to this many times the cheapest staple per point of energy
+/// is a staple itself.
+pub const STAPLE_RATIO: f32 = 1.6;
+/// Up to this many times, a comfort; beyond it, a luxury.
+pub const COMFORT_RATIO: f32 = 4.0;
+
+impl Tier {
+    fn of(ratio: f32) -> Self {
+        if ratio <= STAPLE_RATIO {
+            Tier::Staple
+        } else if ratio <= COMFORT_RATIO {
+            Tier::Comfort
+        } else {
+            Tier::Luxury
+        }
+    }
+
+    /// How much of its share a food of this tier keeps when people choose between
+    /// foods. A dear food is bought by the few who can afford it, so it keeps a
+    /// small part of what its price alone would give it. (Who those few are is
+    /// for wealth to say, once the game has any.)
+    pub(crate) fn appetite(self) -> f32 {
+        match self {
+            Tier::Staple => 1.0,
+            Tier::Comfort => 0.6,
+            Tier::Luxury => 0.15,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Tier::Staple => "staple",
+            Tier::Comfort => "comfort",
+            Tier::Luxury => "luxury",
+        }
+    }
+}
+
 /// One country's market.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Market {
@@ -160,6 +254,13 @@ pub struct Market {
     /// Weeks resolved. Zero means the market has never run and every figure in
     /// it is a starting price rather than an observation.
     pulses: u64,
+    /// How the country ate last week.
+    #[serde(default)]
+    nutrition: Nutrition,
+    /// What the population asked of each good for its own table this week, so the
+    /// week's shortages can be turned back into what was actually eaten.
+    #[serde(skip)]
+    food_wanted: Vec<f32>,
 }
 
 /// What one specialised group of buildings would do in a week.
@@ -205,11 +306,58 @@ impl Market {
         &self.idle
     }
 
+    /// How the country ate last week.
+    pub fn nutrition(&self) -> Nutrition {
+        self.nutrition
+    }
+
+    /// Where a food stands in this country this week, or `None` for a good that
+    /// is not eaten or has never been priced here.
+    pub fn tier(&self, good: GoodId, catalogue: &Catalogue) -> Option<Tier> {
+        let food = catalogue.get(good)?.food?;
+        let price = self.quotes.get(good.index())?.price;
+        if price <= 0.0 {
+            return None;
+        }
+        let reference = self.cheapest_staple(catalogue)?;
+        Some(Tier::of(price / food.calories / reference))
+    }
+
+    /// What a point of energy costs in the cheapest carbohydrate on sale here: the
+    /// yardstick every other food is measured against.
+    fn cheapest_staple(&self, catalogue: &Catalogue) -> Option<f32> {
+        let cost = |only_carbs: bool| {
+            catalogue
+                .goods()
+                .iter()
+                .filter_map(|good| {
+                    let food = good.food?;
+                    if only_carbs && food.share[Nutrient::Carbs.index()] < 0.5 {
+                        return None;
+                    }
+                    let price = self.quotes.get(good.id.index())?.price;
+                    (price > 0.0).then_some(price / food.calories)
+                })
+                .fold(None, |least: Option<f32>, cost| {
+                    Some(least.map_or(cost, |least| least.min(cost)))
+                })
+        };
+        cost(true).or_else(|| cost(false))
+    }
+
     /// Runs one week.
     ///
     /// `population` is the country's people, who want things whether or not
-    /// anybody is producing them.
-    pub fn resolve(&mut self, operations: &[Operation], population: u64, catalogue: &Catalogue) {
+    /// anybody is producing them. `has_technology` says whether the country has
+    /// learned a technology, which is how a need drops a good that has been
+    /// superseded: the lamp goes out when the electric light comes in.
+    pub fn resolve(
+        &mut self,
+        operations: &[Operation],
+        population: u64,
+        catalogue: &Catalogue,
+        has_technology: &dyn Fn(&str) -> bool,
+    ) {
         self.fit(catalogue);
         self.idle.clear();
 
@@ -276,7 +424,8 @@ impl Market {
                 }
             }
         }
-        self.add_population_demand(population, catalogue);
+        self.add_population_demand(population, catalogue, has_technology);
+        self.measure_nutrition(population, catalogue);
 
         // --- 3. Prices --------------------------------------------------------
         // Scarcity, and nothing else. What a good is worth is how much of it
@@ -311,59 +460,283 @@ impl Market {
         self.pulses += 1;
     }
 
-    /// Adds what the population wants, spread across each need by price.
+    /// Adds what the population wants: what it eats, then everything else.
     ///
-    /// The substitution rule, and the only place it lives: within one need,
+    /// Eating is worked out from what the goods deliver (see
+    /// [`Market::add_food_demand`]). Everything else is a need with a list of
+    /// goods that will do, and the substitution rule lives here: within one need,
     /// demand splits in inverse proportion to price, so the cheapest acceptable
     /// good takes the largest share. When one good's price runs away the demand
     /// moves off it rather than following it up, which is what a household
     /// actually does — and a need with only one good in it has nowhere to go,
     /// which is what a monoculture actually suffers.
-    fn add_population_demand(&mut self, population: u64, catalogue: &Catalogue) {
+    fn add_population_demand(
+        &mut self,
+        population: u64,
+        catalogue: &Catalogue,
+        has_technology: &dyn Fn(&str) -> bool,
+    ) {
+        self.food_wanted.clear();
+        self.food_wanted.resize(catalogue.len(), 0.0);
         if population == 0 {
             return;
         }
+        let has_diet = catalogue.diet().is_some();
+        if has_diet {
+            self.add_food_demand(population, catalogue);
+        }
         for need in catalogue.needs() {
+            // A catalogue with a diet feeds people from nutrition, so a `food`
+            // need in it would count everyone's dinner twice.
+            if has_diet && need.key == "food" {
+                continue;
+            }
             let wanted = need.per_capita * population as f32;
             if wanted <= 0.0 {
                 continue;
             }
+            // A good the country has outgrown no longer answers the need.
+            let goods: Vec<GoodId> = need
+                .goods
+                .iter()
+                .copied()
+                .filter(|good| {
+                    !need
+                        .obsolete
+                        .iter()
+                        .any(|(gone, technology)| gone == good && has_technology(technology))
+                })
+                .collect();
             // Weight each good by the reciprocal of its price. Cheap things are
             // bought in quantity; dear things are bought when there is nothing
             // else. The floor keeps a near-zero price from taking the whole
             // need and dividing by almost nothing.
-            let weights: Vec<f32> = need
-                .goods
+            let weights: Vec<f32> = goods
                 .iter()
-                .map(|good| {
-                    let price = self
-                        .quotes
-                        .get(good.index())
-                        .map(|quote| quote.price)
-                        .unwrap_or(0.0);
-                    // A good with no price yet is not free, it is unknown, and
-                    // weighting it as free would pile the entire need onto
-                    // whatever nobody has traded — every good at once, in the
-                    // first week of every campaign. An unknown thing is assumed
-                    // to cost about what things cost.
-                    let price = if price > 0.0 {
-                        price
-                    } else {
-                        EQUILIBRIUM_PRICE
-                    };
-                    1.0 / price
-                })
+                .map(|good| 1.0 / self.price_or_assumed(*good))
                 .collect();
             let total: f32 = weights.iter().sum();
             if total <= 0.0 {
                 continue;
             }
-            for (good, weight) in need.goods.iter().zip(&weights) {
+            for (good, weight) in goods.iter().zip(&weights) {
                 if let Some(quote) = self.quotes.get_mut(good.index()) {
                     quote.demand += wanted * (weight / total);
                 }
             }
         }
+    }
+
+    /// A good's price, or what things cost where it has none.
+    ///
+    /// A good with no price yet is not free, it is unknown, and weighting it as
+    /// free would pile the entire need onto whatever nobody has traded — every
+    /// good at once, in the first week of every campaign. An unknown thing is
+    /// assumed to cost about what things cost.
+    fn price_or_assumed(&self, good: GoodId) -> f32 {
+        let price = self
+            .quotes
+            .get(good.index())
+            .map(|quote| quote.price)
+            .unwrap_or(0.0);
+        if price > 0.0 {
+            price
+        } else {
+            EQUILIBRIUM_PRICE
+        }
+    }
+
+    /// Adds what a population asks of the goods it eats.
+    ///
+    /// People do not want "food", they want energy, and the carbohydrate, protein,
+    /// fat and fibre it comes in. So each nutrient is bought on its own, in that
+    /// order, from the goods that are mostly made of it, and what a purchase brings
+    /// along counts towards the nutrients still to come: the grain that supplies the
+    /// carbohydrate also supplies some protein, and the protein bought afterwards is
+    /// only what was still missing.
+    ///
+    /// Within a nutrient, demand splits across its goods in proportion to what a
+    /// point of that nutrient costs, which is the substitution rule again, and then
+    /// by tier: a good that is dear next to the cheapest staple in this country
+    /// keeps only part of its share, because only some people buy it. Nothing here
+    /// says which goods are staples. Rice is bread in a country that grows it and a
+    /// luxury in one that does not, and the same code writes both.
+    ///
+    /// Oil is bought as fat and as nothing else, so a country can never live on it:
+    /// it answers the fat a body wants and none of the energy and protein the rest
+    /// is for.
+    fn add_food_demand(&mut self, population: u64, catalogue: &Catalogue) {
+        let Some(diet) = catalogue.diet().copied() else {
+            return;
+        };
+        let energy = diet.calories_per_capita * population as f32;
+        if energy <= 0.0 {
+            return;
+        }
+        let reference = self.cheapest_staple(catalogue);
+        // What a good must be made of, as a share, to be bought for a nutrient.
+        const THRESHOLD: [f32; 4] = [0.5, 0.3, 0.4, 0.10];
+
+        let mut wanted = vec![0.0_f32; catalogue.len()];
+        let mut brought = [0.0_f32; 4];
+        for nutrient in Nutrient::ALL {
+            let need =
+                (energy * diet.target[nutrient.index()] - brought[nutrient.index()]).max(0.0);
+            if need <= 0.0 {
+                continue;
+            }
+            let candidates: Vec<(GoodId, crate::economy::Food, f32)> = catalogue
+                .goods()
+                .iter()
+                .filter_map(|good| {
+                    let food = good.food?;
+                    if food.share[nutrient.index()] < THRESHOLD[nutrient.index()] {
+                        return None;
+                    }
+                    let price = self.price_or_assumed(good.id);
+                    let tier = reference.map_or(Tier::Staple, |reference| {
+                        Tier::of(price / food.calories / reference)
+                    });
+                    // The reciprocal of what a point of this nutrient costs here.
+                    let weight = tier.appetite() * food.points(nutrient) / price;
+                    Some((good.id, food, weight))
+                })
+                .collect();
+            let total: f32 = candidates.iter().map(|(_, _, weight)| weight).sum();
+            if total <= 0.0 {
+                continue;
+            }
+            for (good, food, weight) in candidates {
+                let points = need * weight / total;
+                let units = points / food.points(nutrient).max(0.0001);
+                wanted[good.index()] += units;
+                for other in Nutrient::ALL {
+                    brought[other.index()] += units * food.points(other);
+                }
+            }
+        }
+        // The purchases overlap, because grain brings fat and meat brings both;
+        // buying every nutrient in full would feed people more than once.
+        let eaten: f32 = catalogue
+            .goods()
+            .iter()
+            .filter_map(|good| {
+                good.food
+                    .map(|food| wanted[good.id.index()] * food.calories)
+            })
+            .sum();
+        let scale = if eaten > energy { energy / eaten } else { 1.0 };
+        for (index, units) in wanted.iter().enumerate() {
+            let units = units * scale;
+            if units <= 0.0 {
+                continue;
+            }
+            self.food_wanted[index] = units;
+            if let Some(quote) = self.quotes.get_mut(index) {
+                quote.demand += units;
+            }
+        }
+    }
+
+    /// Turns the week's shortages back into what people actually ate.
+    ///
+    /// A good that was wanted by more than there was is eaten in proportion, and
+    /// what that adds up to — the energy, and what it was made of — says how fed
+    /// the country was and what its diet lacked. This is the measurement; what a
+    /// country does about hunger is for the rest of the game.
+    fn measure_nutrition(&mut self, population: u64, catalogue: &Catalogue) {
+        let Some(diet) = catalogue.diet().copied() else {
+            self.nutrition = Nutrition::default();
+            return;
+        };
+        let energy = diet.calories_per_capita * population as f32;
+        if energy <= 0.0 {
+            self.nutrition = Nutrition::default();
+            return;
+        }
+        let mut eaten = [0.0_f32; 4];
+        for good in catalogue.goods() {
+            let Some(food) = good.food else {
+                continue;
+            };
+            let wanted = self
+                .food_wanted
+                .get(good.id.index())
+                .copied()
+                .unwrap_or(0.0);
+            if wanted <= 0.0 {
+                continue;
+            }
+            let quote = self
+                .quotes
+                .get(good.id.index())
+                .copied()
+                .unwrap_or_default();
+            // Whatever else wanted this good — a press, say — shares the shortage.
+            let filled = if quote.demand <= 0.0 {
+                1.0
+            } else {
+                (quote.supply / quote.demand).min(1.0)
+            };
+            for nutrient in Nutrient::ALL {
+                eaten[nutrient.index()] += wanted * filled * food.points(nutrient);
+            }
+        }
+        // A people short of energy do not sit hungry beside a full granary because
+        // they would rather have had meat. What the plan could not buy it makes
+        // up from anything real that is left over, cheapest energy first, and
+        // goes short of the nutrients that food lacks. Oil and the other
+        // additives do not count: nobody dines on lard.
+        let mut total: f32 = eaten.iter().sum();
+        if total < energy {
+            let mut spare: Vec<(f32, crate::economy::Food, f32)> = catalogue
+                .goods()
+                .iter()
+                .filter_map(|good| {
+                    let food = good.food?;
+                    let real = food.share[Nutrient::Carbs.index()] >= 0.3
+                        || food.share[Nutrient::Protein.index()] >= 0.3;
+                    if !real {
+                        return None;
+                    }
+                    let quote = self.quotes.get(good.id.index())?;
+                    let left = (quote.supply - quote.demand).max(0.0);
+                    (left > 0.0).then(|| {
+                        let per_calorie = self.price_or_assumed(good.id) / food.calories;
+                        (per_calorie, food, left)
+                    })
+                })
+                .collect();
+            spare.sort_by(|a, b| a.0.total_cmp(&b.0));
+            for (_, food, left) in spare {
+                let missing = energy - total;
+                if missing <= 0.0 {
+                    break;
+                }
+                let units = (missing / food.calories).min(left);
+                for nutrient in Nutrient::ALL {
+                    eaten[nutrient.index()] += units * food.points(nutrient);
+                }
+                total += units * food.calories;
+            }
+        }
+        let mut cover = [0.0_f32; 4];
+        if total > 0.0 {
+            for nutrient in Nutrient::ALL {
+                let share = eaten[nutrient.index()] / total;
+                let minimum = diet.minimum[nutrient.index()];
+                cover[nutrient.index()] = if minimum <= 0.0 {
+                    1.0
+                } else {
+                    (share / minimum).min(1.0)
+                };
+            }
+        }
+        self.nutrition = Nutrition {
+            energy: (total / energy).min(1.0),
+            cover,
+            measured: true,
+        };
     }
 
     /// Grows the table to the catalogue.
@@ -520,7 +893,7 @@ mod tests {
     fn what_is_produced_shows_up_as_supply() {
         let catalogue = catalogue();
         let mut market = Market::default();
-        market.resolve(&[grove(&catalogue, 3)], 0, &catalogue);
+        market.resolve(&[grove(&catalogue, 3)], 0, &catalogue, &|_| false);
         assert_eq!(market.quote(good(&catalogue, "olives")).supply, 3.0);
     }
 
@@ -530,9 +903,9 @@ mod tests {
         // in a certain amount and three put in more.
         let catalogue = catalogue();
         let mut two = Market::default();
-        two.resolve(&[grove(&catalogue, 2)], 0, &catalogue);
+        two.resolve(&[grove(&catalogue, 2)], 0, &catalogue, &|_| false);
         let mut three = Market::default();
-        three.resolve(&[grove(&catalogue, 3)], 0, &catalogue);
+        three.resolve(&[grove(&catalogue, 3)], 0, &catalogue, &|_| false);
         assert!(
             three.quote(good(&catalogue, "olives")).supply
                 > two.quote(good(&catalogue, "olives")).supply
@@ -547,6 +920,7 @@ mod tests {
             &[grove(&catalogue, 20), press(&catalogue, 1)],
             0,
             &catalogue,
+            &|_| false,
         );
         let olives = market.quote(good(&catalogue, "olives"));
         let oil = market.quote(good(&catalogue, "olive_oil"));
@@ -576,13 +950,13 @@ mod tests {
 
         let mut unwanted = Market::default();
         for _ in 0..12 {
-            unwanted.resolve(&[grove(&catalogue, 100)], 0, &catalogue);
+            unwanted.resolve(&[grove(&catalogue, 100)], 0, &catalogue, &|_| false);
         }
 
         let mut wanted = Market::default();
         for _ in 0..12 {
             // A hundred olives against a population that eats a great many.
-            wanted.resolve(&[grove(&catalogue, 100)], 4_000_000, &catalogue);
+            wanted.resolve(&[grove(&catalogue, 100)], 4_000_000, &catalogue, &|_| false);
         }
 
         let cheap = unwanted.quote(olives).price;
@@ -603,12 +977,12 @@ mod tests {
         // Wanted and unsupplied: the ceiling.
         let mut short = Market::default();
         for _ in 0..20 {
-            short.resolve(&[press(&catalogue, 1)], 0, &catalogue);
+            short.resolve(&[press(&catalogue, 1)], 0, &catalogue, &|_| false);
         }
         // Supplied and unwanted: the floor.
         let mut glut = Market::default();
         for _ in 0..20 {
-            glut.resolve(&[grove(&catalogue, 500)], 0, &catalogue);
+            glut.resolve(&[grove(&catalogue, 500)], 0, &catalogue, &|_| false);
         }
         assert!(short.quote(olives).price > glut.quote(olives).price * 10.0);
         assert!(glut.quote(olives).price >= EQUILIBRIUM_PRICE * MIN_SCARCITY - 0.001);
@@ -621,7 +995,7 @@ mod tests {
         let olives = good(&catalogue, "olives");
         let mut market = Market::default();
         for _ in 0..200 {
-            market.resolve(&[press(&catalogue, 40)], 0, &catalogue);
+            market.resolve(&[press(&catalogue, 40)], 0, &catalogue, &|_| false);
         }
         let price = market.quote(olives).price;
         assert!(
@@ -641,7 +1015,7 @@ mod tests {
         // five it takes to make one oil are worth more than the oil.
         let mut stopped = false;
         for _ in 0..40 {
-            market.resolve(&[press(&catalogue, 1)], 0, &catalogue);
+            market.resolve(&[press(&catalogue, 1)], 0, &catalogue, &|_| false);
             if !market.idle().is_empty() {
                 stopped = true;
                 break;
@@ -659,7 +1033,7 @@ mod tests {
     fn people_want_things_whether_or_not_anyone_makes_them() {
         let catalogue = catalogue();
         let mut market = Market::default();
-        market.resolve(&[], 1_000_000, &catalogue);
+        market.resolve(&[], 1_000_000, &catalogue, &|_| false);
         let food = market.quote(good(&catalogue, "meat"));
         assert!(food.demand > 0.0, "a million people have to eat");
         assert_eq!(food.supply, 0.0);
@@ -676,13 +1050,15 @@ mod tests {
 
         let mut market = Market::default();
         // One week with both at base, to see the even split.
-        market.resolve(&[], 1_000_000, &catalogue);
+        market.resolve(&[], 1_000_000, &catalogue, &|_| false);
         let even = market.quote(meat).demand;
 
         // Now flood the market with olives so they get cheap, and starve it of
         // meat so meat gets dear.
         for _ in 0..12 {
-            market.resolve(&[grove(&catalogue, 4_000)], 1_000_000, &catalogue);
+            market.resolve(&[grove(&catalogue, 4_000)], 1_000_000, &catalogue, &|_| {
+                false
+            });
         }
         let after = market.quote(meat).demand;
         assert!(
@@ -713,7 +1089,7 @@ mod tests {
         // olives to market.
         let catalogue = catalogue();
         let mut market = Market::default();
-        market.resolve(&[press(&catalogue, 1)], 0, &catalogue);
+        market.resolve(&[press(&catalogue, 1)], 0, &catalogue, &|_| false);
         assert!(market.idle().is_empty(), "it should have tried");
         assert!(market.quote(good(&catalogue, "olive_oil")).supply > 0.0);
     }

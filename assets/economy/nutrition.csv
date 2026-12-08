@@ -1,0 +1,79 @@
+# What a good is worth to a body, for every good that is eaten.
+#
+# A population does not need "food". It needs energy, and it needs the four things
+# that energy comes packaged in: carbohydrate, protein, fat and fibre. A country can
+# have plenty of grain and still be sick for want of fat, which is the whole reason
+# the olive grove and the whaling fleet matter to a table that already has bread.
+#
+# Columns
+#   good      key from `goods.csv`. A good with no row here feeds nobody: wool is
+#             not eaten and tea, whatever else it does, has no energy to count.
+#   calories  food points per unit of the good: the energy it carries, on a plain
+#             scale rather than a laboratory one. Wheat is 10 and everything else
+#             is its weight against that: a unit of potatoes is mostly water and
+#             carries 3, a unit of oil is nearly pure energy and carries 24.
+#   protein, carbs, fats, fibre
+#             what the good is made of, as whole-number percentages that add to
+#             100. These say what a unit of the good *delivers*: 100 food points of
+#             olive oil are 100 points of fat, and 100 points of wheat are mostly
+#             carbohydrate with a little of everything else.
+#
+# What a body needs of each is in `diet.csv`. Oils, tallow and honey are in this
+# file because they are real nutrition, but they cannot be lived on: eaten alone
+# they would answer the fat and none of the rest, which is exactly how a diet of
+# nothing but oil starves a person.
+
+good,calories,protein,carbs,fats,fibre
+
+# Grain: the carbohydrate base of nearly every table on earth.
+wheat,10,13,70,2,15
+rice,10,8,85,1,6
+rye,9,12,70,2,16
+barley,9,11,72,2,15
+millet,9,12,70,4,14
+corn,10,10,76,5,9
+oats,10,15,65,8,12
+
+# Roots, pulses, vegetables and fruit.
+potatoes,3,10,78,1,11
+cassava,4,3,92,1,4
+beans,9,25,58,2,15
+lentils,9,28,55,1,16
+soybeans,12,38,28,20,14
+beets,2,10,78,1,11
+sugar_beets,4,1,94,0,5
+sugarcane,3,0,95,0,5
+pumpkin,2,8,72,2,18
+watermelon,1,5,88,1,6
+bitter_melon,1,10,60,3,27
+grapes,3,3,91,1,5
+avocados,7,4,18,66,12
+
+# Oil crops eaten as they come: the fat in the diet of every country that grows them.
+olives,8,2,10,82,6
+sunflowers,12,20,15,58,7
+coconuts,7,4,15,72,9
+oil_palm,8,2,5,90,3
+
+# Rendered and pressed fats: all fat, and a great deal of energy in a small unit.
+olive_oil,24,0,0,100,0
+palm_oil,24,0,0,100,0
+coconut_oil,24,0,0,100,0
+sunflower_oil,24,0,0,100,0
+soybean_oil,24,0,0,100,0
+tallow,22,0,0,100,0
+
+# What animals give.
+meat,6,55,0,45,0
+milk,3,27,38,35,0
+eggs,4,50,2,48,0
+honey,8,0,100,0,0
+
+# From the water.
+fish,3,75,0,25,0
+eels,5,55,0,45,0
+crawfish,2,85,5,10,0
+lobster,2,85,5,10,0
+shrimp,2,85,5,10,0
+crabs,2,85,5,10,0
+shellfish,2,70,20,10,0

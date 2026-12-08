@@ -24,20 +24,30 @@
 #               no difference between a Lancashire millhand and a Bengali
 #               farmer. Strata belong on top of this, not instead of it.
 #   goods       every good that satisfies this need, space separated.
+#   obsolete    goods that drop out of this need once a country has a technology,
+#               written `good=technology`, space separated. This is how the lamp
+#               goes out: tallow, wax and the oils light a house until a country
+#               learns to light it with electricity, and from then on they are
+#               not wanted for light. They are still wanted for what else they
+#               are, which is why a good leaves a *need* and never the game.
 
-need,per_capita,goods
+need,per_capita,goods,obsolete
 
-# Everybody eats, and almost anything will do. This is by far the largest
-# demand in the game and the one whose failure is felt first.
-food,0.000020,wheat rice rye barley millet corn oats potatoes beans lentils soybeans beets sugarcane pumpkin watermelon bitter_melon cassava avocados grapes olives meat milk eggs honey fish crawfish lobster shrimp crabs shellfish eels
+# Food is not here. What people eat is worked out from what each good delivers
+# (see `nutrition.csv` and `diet.csv`): energy, and the carbohydrate, protein, fat
+# and fibre it comes in. This file is for what people want that is not sustenance.
+#
 # Cloth and boots. Wool and cotton do the work; leather and silk are the same
 # need answered at very different prices, which is what makes the inverse-price
 # split do something interesting here.
-clothing,0.000006,wool cotton flax hemp leather silk furs feathers
+clothing,0.000006,wool cotton flax hemp leather silk furs feathers,
 # Light and heat. Tallow and whale oil light the century until coal gas and
-# then petroleum take it over, and all three sit on the same row so the
-# transition is a price story rather than a scripted event.
-fuel,0.000008,coal peat tallow wax whale_oil olive_oil palm_oil coconut_oil sunflower_oil linseed_oil oil natural_gas
+# then petroleum take it over, and they all sit on the same row so the transition
+# is a price story rather than a scripted event. The lamp goods leave the row
+# when a country has electric light, and only the fuels that heat remain.
+fuel,0.000008,coal peat tallow wax whale_oil olive_oil palm_oil coconut_oil sunflower_oil linseed_oil oil natural_gas,tallow=incandescent_lighting wax=incandescent_lighting whale_oil=incandescent_lighting olive_oil=incandescent_lighting palm_oil=incandescent_lighting coconut_oil=incandescent_lighting sunflower_oil=incandescent_lighting linseed_oil=incandescent_lighting
 # What people buy when they have anything left. Small demand, high prices, and
-# the first thing to vanish when food gets dear.
-luxuries,0.000002,tea coffee cacao tobacco sugar_beets tulips musk ivory gemstones diamonds silver gold marble
+# the first thing to vanish when food gets dear. Only goods that are never
+# sustenance are listed: a food that is dear is a luxury in the country where it
+# is dear (see the tiers in `market.rs`), and is not written down here.
+luxuries,0.000002,tea coffee cacao tobacco tulips musk ivory gemstones diamonds silver gold marble,
