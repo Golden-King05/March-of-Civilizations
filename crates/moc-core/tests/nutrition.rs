@@ -22,6 +22,7 @@ fn farm(catalogue: &Catalogue, key: &str, amount: f32) -> Operation {
         outputs: vec![(good, amount)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     }
 }
 
@@ -123,6 +124,7 @@ fn a_country_whose_homes_are_wired_stops_buying_lamp_oil() {
         outputs: vec![(electricity, 10_000.0)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     };
     let mut lit = Market::default();
     // A plant hires high school leavers, so some of them have to exist.

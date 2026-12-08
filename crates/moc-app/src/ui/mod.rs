@@ -60,6 +60,9 @@ pub enum Action {
     /// Start placing a substation in a province: the next click on a neighbouring
     /// province says which way its wire runs.
     PlaceSubstation(ProvinceId),
+    /// Work the buildings of one kind in a province that are set to a good in a
+    /// different way: building, good key, mode key.
+    SetMode(ProvinceId, moc_core::Building, String, String),
     /// Give up placing a substation, or redirecting a line.
     CancelPlacing,
     /// Take out the line between a substation's province and a neighbour.

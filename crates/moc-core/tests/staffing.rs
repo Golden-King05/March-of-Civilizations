@@ -20,6 +20,7 @@ fn fields(catalogue: &Catalogue, key: &str, count: u32, amount: f32) -> Operatio
         outputs: vec![(good, amount)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     }
 }
 
@@ -114,6 +115,7 @@ fn a_building_that_cannot_turn_a_profit_lets_everyone_go_and_waits() {
         outputs: vec![(catalogue.id_of("rye").unwrap(), 1.0)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     };
     let rye = catalogue.id_of("rye").unwrap();
     let ops = [glut.clone(), thin.clone()];
@@ -129,6 +131,7 @@ fn a_building_that_cannot_turn_a_profit_lets_everyone_go_and_waits() {
         outputs: vec![(rye, 1_000_000.0)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     };
     let ops_flood = [glut, thin.clone(), flood];
     run(&mut market, &catalogue, &ops_flood, 10_000_000, 40);
@@ -212,6 +215,7 @@ fn workers_leave_a_collapsing_workplace_for_better_pay_and_fast() {
         outputs: vec![(rye, amount)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     };
     let fields = fields(&catalogue, "wheat", 2, 10.0);
     // More jobs than people, so everyone has work and the only way into the

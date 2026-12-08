@@ -23,6 +23,7 @@ fn work(
         outputs: vec![(good, amount)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     }
 }
 

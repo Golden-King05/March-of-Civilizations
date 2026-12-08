@@ -29,6 +29,7 @@ fn make(
         outputs: vec![(good, amount)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     }
 }
 
@@ -158,6 +159,7 @@ fn a_school_teaches_the_people_of_its_own_province() {
         outputs: Vec::new(),
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     }];
     let mut market = Market::default();
     run(&mut market, &catalogue, &ops, &people, 40);

@@ -22,6 +22,7 @@ fn wheat_fields(catalogue: &Catalogue, count: u32, amount: f32) -> Operation {
         outputs: vec![(wheat, amount)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     }
 }
 

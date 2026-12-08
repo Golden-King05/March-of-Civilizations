@@ -1001,6 +1001,126 @@ impl GameSession {
             .is_some_and(|(country, tech)| country.has(tech))
     }
 
+    /// The ways of working a building in this province, for each thing it is set to:
+    /// what is on offer, which is in use, and which this country has the technology for.
+    pub fn mode_groups(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+    ) -> Vec<ModeGroup> {
+        let Some(plot) = self.plot_at(province) else {
+            return Vec::new();
+        };
+        let Some(industry) = self.state.industry.get(plot, building) else {
+            return Vec::new();
+        };
+        let catalogue = &self.catalogue;
+        industry
+            .assigned
+            .iter()
+            .filter_map(|(&good, &count)| {
+                let entry = catalogue.get(good)?;
+                let modes = catalogue.modes_for(building, good);
+                if modes.is_empty() {
+                    return None;
+                }
+                let current = self
+                    .state
+                    .industry
+                    .mode(plot, building, good)
+                    .filter(|key| modes.iter().any(|mode| mode.key == *key))
+                    .or_else(|| modes.first().map(|mode| mode.key.as_str()))
+                    .unwrap_or_default()
+                    .to_owned();
+                Some(ModeGroup {
+                    good: entry.key.clone(),
+                    good_name: entry.name.clone(),
+                    count,
+                    options: modes
+                        .into_iter()
+                        .map(|mode| {
+                            let missing = mode
+                                .requires
+                                .as_deref()
+                                .filter(|key| !self.researched_at(province, key))
+                                .map(|key| {
+                                    self.tech
+                                        .by_key(key)
+                                        .and_then(|id| self.tech.get(id))
+                                        .map_or(key, |technology| technology.name.as_str())
+                                        .to_owned()
+                                });
+                            ModeOption {
+                                key: mode.key.clone(),
+                                name: mode.name.clone(),
+                                summary: mode.summary(catalogue),
+                                description: mode.description.clone(),
+                                current: mode.key == current,
+                                needs: missing,
+                            }
+                        })
+                        .collect(),
+                })
+            })
+            .collect()
+    }
+
+    /// Changes the way every building of one kind in this province that is set to
+    /// `good` is worked. Free and immediate, once the technology is in hand.
+    pub fn set_mode(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: &str,
+        mode: &str,
+    ) -> Result<String, String> {
+        let Some(product) = self.catalogue.id_of(good) else {
+            return Err(format!("There is no good called `{good}`."));
+        };
+        let Some(plot) = self.plot_at(province) else {
+            return Err("That province belongs to nobody.".to_owned());
+        };
+        let Some(chosen) = self.catalogue.mode(building, product, mode) else {
+            return Err(format!(
+                "A {} set to {good} has no way of working called `{mode}`.",
+                building.name().to_lowercase()
+            ));
+        };
+        let (name, requires) = (chosen.name.clone(), chosen.requires.clone());
+        if let Some(key) = requires.as_deref()
+            && !self.researched_at(province, key)
+        {
+            let tech = self
+                .tech
+                .by_key(key)
+                .and_then(|id| self.tech.get(id))
+                .map_or(key, |technology| technology.name.as_str());
+            return Err(format!(
+                "{name} needs {tech}, which this country has not researched."
+            ));
+        }
+        // The plain way is the same as no choice at all.
+        let plain = self
+            .catalogue
+            .default_mode(building, product)
+            .is_some_and(|plain| plain.key == mode);
+        if !self
+            .state
+            .industry
+            .set_mode(plot, building, product, (!plain).then_some(mode))
+        {
+            return Err(format!(
+                "No {} here is set to {good}.",
+                building.name().to_lowercase()
+            ));
+        }
+        Ok(format!(
+            "{} here set to {good} now work by {}.",
+            building.name().to_lowercase(),
+            name.to_lowercase()
+        ))
+    }
+
     /// The provinces that share a border with this one, land only.
     pub fn adjacent_provinces(&self, id: ProvinceId) -> Vec<ProvinceId> {
         let Some(provinces) = self.world.provinces.as_ref() else {
@@ -1976,6 +2096,31 @@ pub struct IndustrySummary {
     /// are sharing it.
     pub labour: f32,
     pub sites: usize,
+}
+
+/// One way of working a building, as the Building panel offers it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ModeOption {
+    pub key: String,
+    pub name: String,
+    /// What it changes, in a line.
+    pub summary: String,
+    pub description: String,
+    /// Whether this is how the buildings are worked now.
+    pub current: bool,
+    /// The technology this country lacks for it, if it lacks one.
+    pub needs: Option<String>,
+}
+
+/// The ways of working the buildings of one kind that are set to one thing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ModeGroup {
+    /// Key of the good they are set to.
+    pub good: String,
+    pub good_name: String,
+    /// How many of them there are.
+    pub count: u32,
+    pub options: Vec<ModeOption>,
 }
 
 /// How electricity stands in one province.
@@ -2982,6 +3127,91 @@ mod tests {
         // And the room is counted the same way.
         let pools = session.pools(alpha);
         assert!(pools.mineshaft >= 3 && pools.surface_mine >= 2);
+    }
+
+    #[test]
+    fn a_better_way_of_working_waits_on_its_technology_and_is_chosen_per_good() {
+        let mut session = mine_fixture();
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        session.tech = Arc::new(TechTree::load(&assets).expect("the shipped tree must load"));
+        let alpha = ProvinceId(0);
+        let plot = session.plot_at(alpha).unwrap();
+        session
+            .state
+            .industry
+            .place(plot, moc_core::Building::Mineshaft, 4);
+        session
+            .specialise(alpha, moc_core::Building::Mineshaft, "coal", 2)
+            .unwrap();
+        session
+            .specialise(alpha, moc_core::Building::Mineshaft, "iron", 2)
+            .unwrap();
+        let shaft = moc_core::Building::Mineshaft;
+        let current = |session: &GameSession, good: &str| -> String {
+            session
+                .mode_groups(alpha, shaft)
+                .into_iter()
+                .find(|group| group.good == good)
+                .and_then(|group| group.options.into_iter().find(|option| option.current))
+                .map(|option| option.key)
+                .unwrap_or_default()
+        };
+        // Everything starts the plain way.
+        assert_eq!(current(&session, "coal"), "hand_carrying");
+        assert_eq!(current(&session, "iron"), "hand_carrying");
+        // Carts wait on the iron and the rails for them.
+        let error = session
+            .set_mode(alpha, shaft, "coal", "mine_carts")
+            .unwrap_err();
+        assert!(error.contains("Puddling Furnace"), "got `{error}`");
+        let coal_group = session
+            .mode_groups(alpha, shaft)
+            .into_iter()
+            .find(|group| group.good == "coal")
+            .unwrap();
+        let carts = coal_group
+            .options
+            .iter()
+            .find(|o| o.key == "mine_carts")
+            .unwrap();
+        assert_eq!(carts.needs.as_deref(), Some("Puddling Furnace"));
+        assert!(coal_group.options.iter().any(|o| o.key == "gas_drainage"));
+        // Researched, they are the choice of whoever wants them, for one good alone.
+        let id = session.tech.by_key("puddling_furnace").unwrap();
+        session
+            .state
+            .countries
+            .get_mut(&tag("USA"))
+            .unwrap()
+            .technologies
+            .insert(id);
+        session
+            .set_mode(alpha, shaft, "coal", "mine_carts")
+            .unwrap();
+        assert_eq!(current(&session, "coal"), "mine_carts");
+        assert_eq!(current(&session, "iron"), "hand_carrying");
+        // Gas drainage is for coal and not for iron.
+        let error = session
+            .set_mode(alpha, shaft, "iron", "gas_drainage")
+            .unwrap_err();
+        assert!(error.contains("no way of working"), "got `{error}`");
+        // And the plain way is always there to go back to.
+        session
+            .set_mode(alpha, shaft, "coal", "hand_carrying")
+            .unwrap();
+        assert_eq!(current(&session, "coal"), "hand_carrying");
+        assert_eq!(
+            session
+                .state
+                .industry
+                .mode(plot, shaft, session.catalogue.id_of("coal").unwrap()),
+            None
+        );
+        // Nothing set to gold, nothing to work another way.
+        let error = session
+            .set_mode(alpha, shaft, "gold", "hand_carrying")
+            .unwrap_err();
+        assert!(error.contains("No mineshaft"), "got `{error}`");
     }
 
     #[test]

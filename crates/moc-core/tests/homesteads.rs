@@ -139,6 +139,7 @@ fn self_sufficient_people_take_jobs_when_there_are_jobs() {
         outputs: vec![(wheat, 200.0)],
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     };
     let people = Population::new([(1, 110_000)]);
     let mut idle = Market::default();

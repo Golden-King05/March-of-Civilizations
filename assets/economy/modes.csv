@@ -1,0 +1,68 @@
+# Ways of working a building.
+#
+# A building is put up, specialised to something (a mineshaft to coal, a field to
+# wheat), and then worked in some way. That is a *mode*, and it is not the same thing
+# as the specialisation: the coal is the same coal whether it is carried out in
+# baskets or hauled on rails. Modes are how a building improves over the centuries
+# without ever being replaced.
+#
+# Every building that has modes has a plain way of working first: the way it always
+# was, which needs no technology, costs nothing and changes nothing. It is the lowest
+# of the low denominators, and there is nothing good or bad about it. Everything
+# after it is an upgrade, waits on a technology, and does at least one of three things:
+#
+#   more   output goes up;
+#   new    something else comes out alongside what the building makes;
+#   fewer  the same work takes fewer people, so each is paid more and the workers
+#          are free for something else.
+#
+# Most also cost something to run: goods the building must be fed with for as long as
+# it is worked that way. Whether a better way pays is therefore a question about
+# prices, and a mode that costs more than it earns is one nobody should choose.
+#
+# A mode belongs to a building and applies to everything that building can be set to,
+# or to one thing alone. Choosing one is free and instant, and changes how every
+# building of that kind set to that thing in a province is worked.
+#
+# Columns
+#   building     key from `buildings.csv`.
+#   good         key from `goods.csv`: the one specialisation this mode is a way of
+#                working, or blank for every specialisation of the building.
+#   mode         key; unique within a building. The first row of each building is
+#                its plain way, for every good, and must change nothing.
+#   name         what it is called.
+#   requires     key from `technologies.csv`, or blank.
+#   output       multiple of the plain way's output. A building that makes things
+#                out of other things takes proportionally more of them.
+#   jobs         multiple of the plain way's workers and managers. Below one is a
+#                way that needs fewer hands.
+#   inputs       `good:amount` pairs, space separated: goods used each week by each
+#                building, whatever it makes.
+#   outputs      the same, for goods it makes each week besides its usual.
+#   description  one line on what it is.
+
+building,good,mode,name,requires,output,jobs,inputs,outputs,description
+
+# --- Mineshaft -------------------------------------------------------------------
+# What it takes to bring the ore up and out is most of what a shaft is. A man with a
+# basket is where every shaft began, and the rest of the ladder is the history of not
+# doing that.
+mineshaft,,hand_carrying,Hand carrying,,1.0,1.0,,,Baskets and sledges; the oldest way of getting it out.
+mineshaft,,mine_carts,Mine carts,puddling_furnace,1.4,1.0,iron:0.3,,Iron-shod tubs on iron rails: one man moves what four carried.
+mineshaft,,steam_winding,Steam winding,compound_steam_engine,1.8,0.9,coal:0.8 iron:0.3,,A winding engine at the pithead hoists the cages and pumps the water out.
+mineshaft,,electric_haulage,Electric haulage,alternating_current,1.6,0.6,electricity:2,,Electric locomotives underground and electric winding above; far fewer men for more ore.
+mineshaft,,continuous_mining,Continuous mining,automated_machine_tools,2.4,0.35,electricity:5 iron:0.3,,A cutting machine and a belt take the seam out without anyone swinging a pick.
+# Coal seams give off methane. Draining it was a safety measure before it was a trade,
+# and the gas is worth selling once there are pipelines to carry it.
+mineshaft,coal,gas_drainage,Gas drainage,natural_gas_pipelines,1.4,1.0,iron:0.5,natural_gas:0.25,Methane piped off the seam as it is worked: safer coal and a fuel besides.
+
+# --- Surface mine ----------------------------------------------------------------
+# An open pit is dug and carted. How much, and by how many, is the whole of it.
+surface_mine,,hand_digging,Hand digging,,1.0,1.0,,,"Picks, shovels and barrows."
+surface_mine,,horse_teams,Horse teams,canal_networks,1.3,1.0,oats:0.6,,"Scrapers and carts behind horses, which have to be fed."
+surface_mine,,steam_shovels,Steam shovels,railway_networks,1.8,0.7,coal:1.0 iron:0.3,,A railway-mounted shovel loads wagons faster than a gang can fill barrows.
+surface_mine,,diesel_shovels,Diesel shovels,diesel_engine,2.2,0.45,oil:0.6 iron:0.3,,Diesel excavators and haul trucks.
+surface_mine,,autonomous_haulage,Autonomous haulage,autonomous_vehicles,2.6,0.25,electricity:3 iron:0.2,,Driverless trucks and a handful of people watching screens.
+# Uranium lies in sandstone that will give it up to a weak acid, and the ore never has
+# to be dug: the acid is pumped down one well and up another.
+surface_mine,uranium,in_situ_leaching,In-situ leaching,solution_mining,1.5,0.5,sulphur:0.4,,Sulphuric acid pumped through the ore in place; a quarter of the people and nothing dug.

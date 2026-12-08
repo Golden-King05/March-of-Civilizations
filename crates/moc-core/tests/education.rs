@@ -17,6 +17,7 @@ fn school(catalogue: &Catalogue, level: Level, count: u32) -> Operation {
         outputs: Vec::new(),
         inputs: Vec::new(),
         overhead: 0.0,
+        jobs_scale: 1.0,
     }
 }
 

@@ -184,6 +184,10 @@ pub struct Industry {
     pub unassigned: u32,
     /// Set to a product, and how many of each.
     pub assigned: BTreeMap<GoodId, u32>,
+    /// How each product is worked, by mode key, for the ones that are not worked the
+    /// plain way. A product with no entry here is worked the plain way.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub modes: BTreeMap<GoodId, String>,
 }
 
 impl Industry {
@@ -290,6 +294,44 @@ impl IndustryLedger {
             .iter()
             .filter(|(_, industry)| industry.unassigned > 0)
             .map(|((plot, building), industry)| (*plot, *building, industry.unassigned))
+    }
+
+    /// The way the buildings of one kind on a plot are worked when they are set to
+    /// this good, if somebody chose a way other than the plain one. Every one of
+    /// them works the same way, because they are one workplace.
+    pub fn mode(&self, plot: Plot, building: Building, good: GoodId) -> Option<&str> {
+        self.built
+            .get(&(plot, building))?
+            .modes
+            .get(&good)
+            .map(String::as_str)
+    }
+
+    /// Sets the way the buildings of one kind on a plot are worked when set to this
+    /// good; `None` goes back to the plain way. Returns whether there were any
+    /// buildings set to that good to change.
+    pub fn set_mode(
+        &mut self,
+        plot: Plot,
+        building: Building,
+        good: GoodId,
+        mode: Option<&str>,
+    ) -> bool {
+        let Some(industry) = self.built.get_mut(&(plot, building)) else {
+            return false;
+        };
+        if !industry.assigned.contains_key(&good) {
+            return false;
+        }
+        match mode {
+            Some(key) => {
+                industry.modes.insert(good, key.to_owned());
+            }
+            None => {
+                industry.modes.remove(&good);
+            }
+        }
+        true
     }
 
     /// What one country has built of one kind on one plot.
@@ -464,6 +506,7 @@ impl IndustryLedger {
         *assigned -= moved;
         if *assigned == 0 {
             industry.assigned.remove(&good);
+            industry.modes.remove(&good);
         }
         industry.unassigned += moved;
         moved
@@ -492,6 +535,7 @@ impl IndustryLedger {
             let taken = left.min(have);
             if have == taken {
                 industry.assigned.remove(&good);
+                industry.modes.remove(&good);
             } else {
                 industry.assigned.insert(good, have - taken);
             }
@@ -535,6 +579,10 @@ impl IndustryLedger {
             for (good, count) in industry.assigned {
                 *destination.assigned.entry(good).or_insert(0) += count;
             }
+            // The new owner's own way of working, if it has one, is kept.
+            for (good, mode) in industry.modes {
+                destination.modes.entry(good).or_insert(mode);
+            }
         }
     }
 }
@@ -542,6 +590,36 @@ impl IndustryLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn how_a_group_of_buildings_is_worked_survives_a_save_and_old_saves_have_none() {
+        let owner = CountryTag::new("USA").unwrap();
+        let plot = Plot {
+            state: 1,
+            province: 2,
+            owner,
+        };
+        let mut ledger = IndustryLedger::default();
+        ledger.place(plot, Building::Mineshaft, 3);
+        ledger.assign(plot, Building::Mineshaft, GoodId(7), 3);
+        // Nothing chosen: nothing written.
+        let plain = serde_json::to_string(&ledger).unwrap();
+        assert!(!plain.contains("modes"), "{plain}");
+        assert!(ledger.set_mode(plot, Building::Mineshaft, GoodId(7), Some("mine_carts")));
+        let json = serde_json::to_string(&ledger).unwrap();
+        let restored: IndustryLedger = serde_json::from_str(&json).unwrap();
+        assert_eq!(
+            restored.mode(plot, Building::Mineshaft, GoodId(7)),
+            Some("mine_carts")
+        );
+        // A save from before there were modes loads, worked the plain way.
+        let old: IndustryLedger = serde_json::from_str(&plain).unwrap();
+        assert_eq!(old.mode(plot, Building::Mineshaft, GoodId(7)), None);
+        // Going back to the plain way takes the entry out.
+        let mut ledger = restored;
+        assert!(ledger.set_mode(plot, Building::Mineshaft, GoodId(7), None));
+        assert_eq!(ledger.mode(plot, Building::Mineshaft, GoodId(7)), None);
+    }
 
     fn tag(text: &str) -> CountryTag {
         CountryTag::new(text).unwrap()

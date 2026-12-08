@@ -590,12 +590,16 @@ fn capacity(operation: &Operation, catalogue: &Catalogue) -> f64 {
     if let Some(schooling) = school_spec(operation, catalogue) {
         return f64::from(schooling.teachers) * f64::from(operation.count);
     }
-    f64::from(catalogue.jobs(operation.building)) * f64::from(operation.count)
+    f64::from(catalogue.jobs(operation.building))
+        * f64::from(operation.count)
+        * f64::from(operation.jobs_scale)
 }
 
 /// Managers a workplace has when every building in it is fully managed.
 fn managers_required(operation: &Operation, catalogue: &Catalogue) -> f64 {
-    f64::from(catalogue.managers(operation.building)) * f64::from(operation.count)
+    f64::from(catalogue.managers(operation.building))
+        * f64::from(operation.count)
+        * f64::from(operation.jobs_scale)
 }
 
 /// How much of its output a workplace keeps, given who manages it.
@@ -866,6 +870,9 @@ pub struct Operation {
     pub inputs: Vec<(GoodId, f32)>,
     /// What running it costs in GSC per week, whatever the goods cost.
     pub overhead: f32,
+    /// How many people it takes compared with the building's usual jobs: one for
+    /// the way it is normally worked, less for a mode that needs fewer hands.
+    pub jobs_scale: f32,
 }
 
 impl Market {
@@ -2363,6 +2370,7 @@ impl Market {
             outputs: scale(&operation.outputs),
             inputs: scale(&operation.inputs),
             overhead: operation.overhead,
+            jobs_scale: operation.jobs_scale,
         })
     }
 
@@ -3100,30 +3108,52 @@ pub fn operations(
         };
         let scale = PER_BUILDING * yield_fraction * count as f32;
 
+        // The way this group of buildings is worked: the plain way unless somebody
+        // chose a better one.
+        let mode = industry
+            .mode(plot, building, product)
+            .and_then(|key| catalogue.mode(building, product, key))
+            .or_else(|| catalogue.default_mode(building, product));
+        let (throughput, jobs_scale) = mode.map_or((1.0, 1.0), |mode| (mode.output, mode.jobs));
+
         // A school teaches rather than makes: it has jobs and students, and sells
         // nothing.
-        let outputs = if matches!(building, Building::School | Building::Substation) {
-            Vec::new()
-        } else {
-            catalogue
-                .outputs_of(product, building)
-                .into_iter()
-                .map(|output| (output.good, output.amount * scale))
-                .collect()
-        };
+        let mut outputs: Vec<(GoodId, f32)> =
+            if matches!(building, Building::School | Building::Substation) {
+                Vec::new()
+            } else {
+                catalogue
+                    .outputs_of(product, building)
+                    .into_iter()
+                    .map(|output| (output.good, output.amount * scale * throughput))
+                    .collect()
+            };
         let inputs = match catalogue.recipe_for(building, product) {
             // A recipe says how much output comes off a unit of input, so the
             // input needed for this much output is the other way up.
             Some(recipe) => {
-                let mut inputs = vec![(recipe.input, scale / recipe.per_unit.max(0.001))];
+                // More made takes more of what it is made from.
+                let made = scale * throughput;
+                let mut inputs = vec![(recipe.input, made / recipe.per_unit.max(0.001))];
                 // Fuel burned against it, per unit made.
                 if let Some((fuel, per_unit)) = recipe.energy {
-                    inputs.push((fuel, scale * per_unit));
+                    inputs.push((fuel, made * per_unit));
                 }
                 inputs
             }
             None => Vec::new(),
         };
+        let mut inputs = inputs;
+        // What the way of working itself uses and gives besides: the carts' iron,
+        // the shovel's coal, the gas that comes up with the coal.
+        if let Some(mode) = mode {
+            for &(good, amount) in &mode.inputs {
+                inputs.push((good, amount * count as f32));
+            }
+            for &(good, amount) in &mode.outputs {
+                outputs.push((good, amount * count as f32));
+            }
+        }
         let overhead = catalogue.upkeep(building).0 as f32 * count as f32 / WEEKS_PER_YEAR;
 
         operations.push(Operation {
@@ -3134,6 +3164,7 @@ pub fn operations(
             outputs,
             inputs,
             overhead,
+            jobs_scale,
         });
     }
     operations
@@ -3207,6 +3238,7 @@ mod tests {
             outputs: vec![(good(catalogue, "olives"), count as f32)],
             inputs: Vec::new(),
             overhead: 0.0,
+            jobs_scale: 1.0,
         }
     }
 
@@ -3220,6 +3252,7 @@ mod tests {
             outputs: vec![(good(catalogue, "olive_oil"), count as f32)],
             inputs: vec![(good(catalogue, "olives"), count as f32 * 5.0)],
             overhead: 0.0,
+            jobs_scale: 1.0,
         }
     }
 

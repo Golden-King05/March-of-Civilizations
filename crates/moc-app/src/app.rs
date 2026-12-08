@@ -334,6 +334,12 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::SetMode(province, building, good, mode) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.set_mode(province, building, &good, &mode);
+                    self.console.log_result(result);
+                }
+            }
             Action::PlaceSubstation(province) => {
                 if let Some(session) = &mut self.session {
                     let result = session.begin_substation(province);

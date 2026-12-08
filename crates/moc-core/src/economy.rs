@@ -67,6 +67,9 @@ pub const MIGRATION_FILE: &str = "migration.csv";
 pub const SELF_SUFFICIENCY_FILE: &str = "self_sufficiency.csv";
 /// What a homestead sells.
 pub const HOMESTEAD_GOODS_FILE: &str = "homestead_goods.csv";
+/// Ways of working a building. Optional: without it every building is worked the
+/// plain way.
+pub const MODES_FILE: &str = "modes.csv";
 /// How much electricity a substation can move. Optional: without it no grid
 /// carries anything, and every province lives on its own power.
 pub const POWER_GRID_FILE: &str = "power_grid.csv";
@@ -887,6 +890,75 @@ pub struct Catalogue {
     homestead: Option<Homestead>,
     /// What a substation can move, if this catalogue has power grids.
     grid: Option<PowerGrid>,
+    /// Ways of working buildings, in file order.
+    modes: Vec<Mode>,
+}
+
+/// A way of working a building.
+///
+/// A mode is not a specialisation. A mineshaft set to coal is a coal mine whichever
+/// way it is worked; the mode says how: coal carried out in baskets, hauled in carts
+/// on rails, wound up by steam, brought out by electric trains. Every kind of
+/// building has a plain way of working it, which is the first listed and costs
+/// nothing and is no better or worse than the building ever was, and a ladder of
+/// better ways, each of which waits on a technology and does at least one of three
+/// things: **more** (output goes up), **new** (something else comes out alongside) or
+/// **fewer** (the same work takes fewer people). Most cost something to run, a good
+/// the building has to be fed with as long as it works that way.
+///
+/// A mode belongs to a building and applies to every specialisation of it, or only to
+/// one: gas drainage is a way of working a *coal* mineshaft, and in-situ leaching a way
+/// of working a *uranium* surface mine.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mode {
+    pub building: Building,
+    /// The one good this mode is a way of working, or `None` for all of them.
+    pub good: Option<GoodId>,
+    pub key: String,
+    pub name: String,
+    /// Key of the technology a country needs to work a building this way.
+    pub requires: Option<String>,
+    /// What the building makes, as a multiple of what it makes the plain way. A
+    /// processing building that makes more eats proportionally more of what it is
+    /// made from.
+    pub output: f32,
+    /// How many people it takes, as a multiple of the plain way: both its workers
+    /// and its managers.
+    pub jobs: f32,
+    /// Goods the building uses a week, for each building, however much it makes.
+    pub inputs: Vec<(GoodId, f32)>,
+    /// Goods it makes a week besides what it normally does, for each building.
+    pub outputs: Vec<(GoodId, f32)>,
+    pub description: String,
+}
+
+impl Mode {
+    /// What this mode does, in a line: the part of it that is a change.
+    pub fn summary(&self, catalogue: &Catalogue) -> String {
+        let name = |good: GoodId| {
+            catalogue
+                .get(good)
+                .map_or_else(|| "?".to_owned(), |good| good.name.to_lowercase())
+        };
+        let mut parts = Vec::new();
+        if (self.output - 1.0).abs() > 0.005 {
+            parts.push(format!("{:+.0}% output", (self.output - 1.0) * 100.0));
+        }
+        if (self.jobs - 1.0).abs() > 0.005 {
+            parts.push(format!("{:+.0}% workers", (self.jobs - 1.0) * 100.0));
+        }
+        for &(good, amount) in &self.outputs {
+            parts.push(format!("also makes {amount} {}", name(good)));
+        }
+        for &(good, amount) in &self.inputs {
+            parts.push(format!("uses {amount} {}", name(good)));
+        }
+        if parts.is_empty() {
+            "the plain way".to_owned()
+        } else {
+            parts.join(", ")
+        }
+    }
 }
 
 /// How much a power grid can carry.
@@ -975,6 +1047,33 @@ impl Catalogue {
     /// them.
     pub fn homestead(&self) -> Option<&Homestead> {
         self.homestead.as_ref()
+    }
+
+    /// Every way of working every building.
+    pub fn modes(&self) -> &[Mode] {
+        &self.modes
+    }
+
+    /// The ways a building set to this good can be worked, plain way first: those
+    /// that are for every good, and those that are for this one alone.
+    pub fn modes_for(&self, building: Building, good: GoodId) -> Vec<&Mode> {
+        self.modes
+            .iter()
+            .filter(|mode| mode.building == building && mode.good.is_none_or(|only| only == good))
+            .collect()
+    }
+
+    /// The plain way of working a building set to this good, if the building has
+    /// any ways of working listed at all.
+    pub fn default_mode(&self, building: Building, good: GoodId) -> Option<&Mode> {
+        self.modes_for(building, good).into_iter().next()
+    }
+
+    /// One way of working a building set to this good, by key.
+    pub fn mode(&self, building: Building, good: GoodId, key: &str) -> Option<&Mode> {
+        self.modes_for(building, good)
+            .into_iter()
+            .find(|mode| mode.key == key)
     }
 
     /// What a substation can move, if this catalogue has power grids.
@@ -1079,8 +1178,134 @@ impl Catalogue {
         )?;
         catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
         catalogue.read_power_grid(&directory.join(POWER_GRID_FILE))?;
+        catalogue.read_modes(&directory.join(MODES_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
+    }
+
+    /// Reads the ways of working buildings.
+    fn read_modes(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut reader = csv_reader(path)?;
+        let mut seen: std::collections::HashSet<(Building, String)> = Default::default();
+        let mut with_plain_way: std::collections::HashSet<Building> = Default::default();
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let building_key = field(&record, 0);
+            if building_key.is_empty() {
+                continue;
+            }
+            let building = Building::parse(building_key)
+                .ok_or_else(|| bad(line, format!("`{building_key}` is not a building")))?;
+            let good = match field(&record, 1) {
+                "" => None,
+                key => {
+                    let id = self
+                        .by_key
+                        .get(key)
+                        .copied()
+                        .ok_or_else(|| bad(line, format!("`{key}` is not a good")))?;
+                    if self.goods[id.index()].yield_from(building).is_none() {
+                        return Err(bad(
+                            line,
+                            format!("a {building_key} cannot be set to `{key}`"),
+                        ));
+                    }
+                    Some(id)
+                }
+            };
+            let key = field(&record, 2).to_owned();
+            if key.is_empty() {
+                return Err(bad(line, "a mode needs a key".to_owned()));
+            }
+            if !seen.insert((building, key.clone())) {
+                return Err(bad(
+                    line,
+                    format!("`{key}` is already a way of working a {building_key}"),
+                ));
+            }
+            let name = field(&record, 3).to_owned();
+            let requires = field(&record, 4);
+            let requires = (!requires.is_empty()).then(|| requires.to_owned());
+            let number = |column: usize, what: &str| -> Result<f32> {
+                let raw = field(&record, column);
+                let value: f32 = raw
+                    .parse()
+                    .map_err(|_| bad(line, format!("`{raw}` is not a number for {what}")))?;
+                if value <= 0.0 {
+                    return Err(bad(line, format!("{what} has to be above zero")));
+                }
+                Ok(value)
+            };
+            let output = number(5, "output")?;
+            let jobs = number(6, "jobs")?;
+            let amounts = |column: usize| -> Result<Vec<(GoodId, f32)>> {
+                let mut list = Vec::new();
+                for pair in field(&record, column).split_whitespace() {
+                    let Some((name, amount)) = pair.split_once(':') else {
+                        return Err(bad(line, format!("`{pair}` should be `good:amount`")));
+                    };
+                    let id = self
+                        .by_key
+                        .get(name)
+                        .copied()
+                        .ok_or_else(|| bad(line, format!("`{name}` is not a good")))?;
+                    let amount: f32 = amount
+                        .parse()
+                        .ok()
+                        .filter(|amount| *amount > 0.0)
+                        .ok_or_else(|| bad(line, format!("`{pair}` has no sensible amount")))?;
+                    list.push((id, amount));
+                }
+                Ok(list)
+            };
+            let inputs = amounts(7)?;
+            let outputs = amounts(8)?;
+            // The plain way comes first, for everything, and is what a building was
+            // before there were ways of working: it needs nothing, costs nothing and
+            // changes nothing.
+            if with_plain_way.insert(building) {
+                let plain = good.is_none()
+                    && requires.is_none()
+                    && (output - 1.0).abs() < f32::EPSILON
+                    && (jobs - 1.0).abs() < f32::EPSILON
+                    && inputs.is_empty()
+                    && outputs.is_empty();
+                if !plain {
+                    return Err(bad(
+                        line,
+                        format!(
+                            "the first way of working a {building_key} is the plain way: for \
+                             every good, needing no technology, and changing nothing"
+                        ),
+                    ));
+                }
+            }
+            self.modes.push(Mode {
+                building,
+                good,
+                key,
+                name,
+                requires,
+                output,
+                jobs,
+                inputs,
+                outputs,
+                description: field(&record, 9).to_owned(),
+            });
+        }
+        Ok(())
     }
 
     /// Reads how much a substation can move.
@@ -2241,6 +2466,7 @@ impl Catalogue {
             migration: None,
             homestead: None,
             grid: None,
+            modes: Vec::new(),
         })
     }
 }

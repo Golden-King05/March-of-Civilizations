@@ -76,6 +76,8 @@ pub struct CommandBar {
     /// Which building card has its specialisation list open, if any. One at a
     /// time: the panel is a row of cards and two open lists would not fit.
     expanded: Option<Building>,
+    /// Which building card has its ways of working open, if any.
+    modes_open: Option<Building>,
 }
 
 impl CommandBar {
@@ -1098,7 +1100,69 @@ fn building_card(
                             Some(building)
                         };
                     }
+                    // How the buildings are worked, for the kinds that have more
+                    // than one way.
+                    let groups = session.mode_groups(province, building);
+                    if !groups.is_empty()
+                        && ui
+                            .button("Modes")
+                            .on_hover_text("How these buildings are worked")
+                            .clicked()
+                    {
+                        bar.modes_open = if bar.modes_open == Some(building) {
+                            None
+                        } else {
+                            Some(building)
+                        };
+                    }
                 });
+
+                if bar.modes_open == Some(building) {
+                    ui.add_space(4.0);
+                    egui::ScrollArea::vertical()
+                        .max_height(120.0)
+                        .id_salt(("modes", building.key()))
+                        .show(ui, |ui| {
+                            for group in session.mode_groups(province, building) {
+                                ui.label(
+                                    egui::RichText::new(format!(
+                                        "{} × {}",
+                                        group.count, group.good_name
+                                    ))
+                                    .size(12.0)
+                                    .strong(),
+                                );
+                                for option in &group.options {
+                                    let label = if option.current {
+                                        format!("● {}", option.name)
+                                    } else {
+                                        option.name.clone()
+                                    };
+                                    let button = ui.add_enabled(
+                                        option.needs.is_none() && !option.current,
+                                        egui::Button::new(label).small(),
+                                    );
+                                    let hover = match &option.needs {
+                                        Some(tech) => format!(
+                                            "{}\n{}\nNeeds {tech}",
+                                            option.description, option.summary
+                                        ),
+                                        None => {
+                                            format!("{}\n{}", option.description, option.summary)
+                                        }
+                                    };
+                                    if button.on_hover_text(hover).clicked() {
+                                        actions.push(Action::SetMode(
+                                            province,
+                                            building,
+                                            group.good.clone(),
+                                            option.key.clone(),
+                                        ));
+                                    }
+                                }
+                            }
+                        });
+                }
 
                 // The lines out of this province, each of which can be taken out or
                 // pointed somewhere else.

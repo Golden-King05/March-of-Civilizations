@@ -518,6 +518,17 @@ level lets 100 units a week through its province in and out together, and a link
 needs a substation at both ends, so moving a dam's power across several provinces
 takes substations all the way and is limited by the narrowest.
 
+### Buildings are worked in ways
+
+A specialisation says *what* a building makes; a **production mode** says *how* it is
+worked. Every building with modes starts with a plain way that needs no technology and
+changes nothing, then climbs a ladder of upgrades, each of which waits on a technology
+and does more (output up), new (something else comes out alongside) or fewer (the same
+work takes fewer people). Most cost something to run, a good the building must be fed
+with. A mine's ladder runs from baskets to carts, steam winding, electric haulage and
+continuous mining; a coal mine can also drain its methane and sell the gas. See
+`docs/production-modes.md` and `modes.csv`.
+
 ### Nothing may be unreachable
 
 Two guards, both of which caught real bugs the day they were written.
