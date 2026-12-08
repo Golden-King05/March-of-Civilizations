@@ -6,6 +6,7 @@
 //! burns admin-1 boundaries into the province raster with it, and
 //! `generate-water` burns sea and lake outlines into a raster of their own.
 
+pub mod deposits;
 pub mod split_guide;
 
 use std::path::Path;

@@ -3214,6 +3214,173 @@ mod tests {
         assert!(error.contains("No mineshaft"), "got `{error}`");
     }
 
+    /// The whole of it, end to end, on the real map and the real catalogue: a 2016
+    /// campaign with a power grid, substations, a mine on an electric way of working
+    /// and a spec the player chose, run for a year. It asserts that nothing
+    /// panics and that nothing goes to nonsense, and that the new systems did what
+    /// they are for.
+    ///
+    /// A real campaign takes minutes to run in a debug build, so this is run on demand:
+    /// `cargo test -p moc-app a_real_campaign -- --ignored`.
+    #[test]
+    #[ignore = "runs a real campaign for a year; cargo test -- --ignored"]
+    fn a_real_campaign_runs_for_a_year_with_a_grid_and_ways_of_working() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = Arc::new(crate::world::WorldMap::load(&assets).expect("the map must load"));
+        let tech = Arc::new(TechTree::load(&assets).expect("the tech tree must load"));
+        let catalogue =
+            Arc::new(moc_core::Catalogue::load(&assets).expect("the catalogue must load"));
+        let cultures = Arc::new(moc_core::Cultures::load(&assets).expect("the cultures must load"));
+        let levels = StartingLevels::load(&assets).expect("the starting levels must load");
+        let usa = tag("USA");
+        let mut session = GameSession::start(
+            moc_core::ScenarioId::ModernDay2016,
+            Some(usa),
+            false,
+            true,
+            world,
+            tech,
+            catalogue,
+            cultures,
+            &levels,
+            (800, 600),
+        );
+
+        // Two neighbouring provinces of the country, the most populous that have one.
+        let mut owned: Vec<u32> = session.state.provinces_of(usa).collect();
+        owned.sort_by_key(|&province| {
+            std::cmp::Reverse(session.state.province_population(province))
+        });
+        let (dam, mine) = owned
+            .iter()
+            .find_map(|&a| {
+                session
+                    .adjacent_provinces(ProvinceId(a))
+                    .into_iter()
+                    .find(|other| session.state.province_owner(other.0) == Some(usa))
+                    .map(|b| (ProvinceId(a), b))
+            })
+            .expect("the country has two neighbouring provinces");
+        let (dam_plot, mine_plot) = (
+            session.plot_at(dam).unwrap(),
+            session.plot_at(mine).unwrap(),
+        );
+        let industry = &mut session.state.industry;
+        industry.place(dam_plot, moc_core::Building::RenewablePowerPlant, 4);
+        industry.place(dam_plot, moc_core::Building::Substation, 2);
+        industry.place(mine_plot, moc_core::Building::Substation, 2);
+        industry.place(mine_plot, moc_core::Building::Mineshaft, 3);
+        session.state.link_power(dam.0, mine.0);
+        session
+            .specialise(
+                dam,
+                moc_core::Building::RenewablePowerPlant,
+                "hydropower",
+                4,
+            )
+            .expect("hydropower can be set anywhere");
+        // The mine is not in a province with iron, so set it by hand to whatever it may
+        // be set to; electric haulage is for any ore.
+        let ore = session
+            .options_for(mine, moc_core::Building::Mineshaft)
+            .into_iter()
+            .next()
+            .map(|(key, _)| key);
+        let ore = match ore {
+            Some(ore) => ore,
+            None => {
+                // Nothing buried here: give it something to dig so the test is about
+                // the economy and not about geology.
+                "iron".to_owned()
+            }
+        };
+        let iron = session.catalogue.id_of(&ore).unwrap();
+        session
+            .state
+            .industry
+            .assign(mine_plot, moc_core::Building::Mineshaft, iron, 3);
+        session
+            .set_mode(
+                mine,
+                moc_core::Building::Mineshaft,
+                &ore,
+                "electric_haulage",
+            )
+            .expect("the country has the technology for electric haulage");
+
+        // Everyone starts a campaign uneducated, and a power plant or a substation hires
+        // high school leavers, so for the economy to have anyone to hire these two
+        // provinces are given a schooled population, as if their schools had been at
+        // work for years.
+        for province in [dam, mine] {
+            session
+                .state
+                .countries
+                .get_mut(&usa)
+                .unwrap()
+                .market
+                .set_education(province.0, [0.4, 0.4, 0.15, 0.05], &session.catalogue);
+        }
+
+        // A year.
+        session.state.clock.set_speed(moc_core::Speed::Speed5);
+        let mut guard = 0;
+        while session.state.days_elapsed < 400 && guard < 400_000 {
+            session.update(0.5);
+            guard += 1;
+        }
+        assert!(session.state.days_elapsed >= 400, "the clock ran");
+
+        // Nothing has gone to nonsense.
+        for country in session.state.countries.values() {
+            for good in session.catalogue.goods() {
+                let quote = country.market.quote(good.id);
+                assert!(
+                    quote.price.is_finite() && quote.supply.is_finite() && quote.demand.is_finite(),
+                    "{} {} {quote:?}",
+                    country.tag,
+                    good.key
+                );
+                assert!(quote.price >= 0.0 && quote.supply >= 0.0 && quote.demand >= 0.0);
+            }
+            assert!(
+                (0.0..=1.0).contains(&country.market.lit()),
+                "lit share out of range"
+            );
+        }
+        assert!(session.state.world_population() > 1_000_000_000);
+
+        // And the new systems did their work. The dam made power, its province used
+        // some, and the rest went along the line to the mine.
+        let market = &session.state.country(usa).unwrap().market;
+        let at_dam = market.power_quote(dam.0);
+        let at_mine = market.power_quote(mine.0);
+        assert!(
+            at_dam.supply > 0.0 || market.power_flow(dam.0).0 > 0.0,
+            "the dam made power"
+        );
+        assert!(
+            market.power_flow(dam.0).0 > 0.0,
+            "the dam is sending power along the line"
+        );
+        assert!(
+            market.power_flow(mine.0).1 > 0.0,
+            "the mine's province is taking it in"
+        );
+        assert!(at_mine.price.is_finite());
+        // The substations are staffed: the line carries real power, and the mine is
+        // worked by electric haulage still.
+        assert_eq!(
+            session
+                .mode_groups(mine, moc_core::Building::Mineshaft)
+                .iter()
+                .flat_map(|group| group.options.iter())
+                .find(|option| option.current)
+                .map(|option| option.key.as_str()),
+            Some("electric_haulage")
+        );
+    }
+
     #[test]
     fn a_seam_cannot_be_worked_by_more_buildings_than_its_size() {
         let mut session = mine_fixture();

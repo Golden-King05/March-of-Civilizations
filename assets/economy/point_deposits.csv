@@ -1,14 +1,23 @@
-# Deposits at real places.
+# Deposits at real places: the record of where each one came from.
 #
 # `named_deposits.csv` puts an orefield on a whole state, which is right for a coalfield
 # the size of a district and wrong for a uranium mine, which is a hole in the ground
-# in one particular place. Here each deposit is a point on the earth, and it falls
-# in the province that point is in (or the nearest one, if the point lies a little
+# in one particular place. Here each deposit is a point on the earth, and it belongs to
+# the province that point is in (or the nearest one, if the point lies a little
 # offshore or on a lake).
 #
 # Because it is one place, it is one province's endowment: a country that holds
 # Olympic Dam has the largest uranium deposit there is, and one that does not has
 # nothing, however large its neighbour is.
+#
+# This file is not what the game reads. `province_deposits.csv` is, and it is the
+# truth: the map editor edits it, and the generator leaves a deposit that has a note or
+# says how it lies exactly where it is. `place-deposits` is how a line here becomes a
+# row there, finding the province from the coordinates; it adds what is missing and
+# leaves everything else alone, so it can be run again after adding a line, and
+# `place-deposits --check` fails if any line here is not in the table where its
+# coordinates say. Once placed, a deposit can be moved, resized or removed in the
+# editor, and this file is only the record of where it began.
 #
 # Columns
 #   good    key from `goods.csv`.

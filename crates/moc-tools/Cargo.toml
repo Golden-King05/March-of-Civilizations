@@ -28,6 +28,10 @@ name = "generate-resources"
 path = "src/bin/generate-resources.rs"
 
 [[bin]]
+name = "place-deposits"
+path = "src/bin/place-deposits.rs"
+
+[[bin]]
 name = "generate-water"
 path = "src/bin/generate-water.rs"
 

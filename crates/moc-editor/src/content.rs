@@ -51,6 +51,8 @@ pub struct Deposit {
     pub size: u32,
     /// `surface`, `underground`, or blank for either way.
     pub access: String,
+    /// What it is, for a deposit somebody placed by hand: Olympic Dam, say.
+    pub note: String,
 }
 
 /// One people's share of one province's population.
@@ -290,6 +292,7 @@ impl Content {
                     good,
                     size: parse_or_default(record.get(2).unwrap_or_default()),
                     access: record.get(3).unwrap_or_default().trim().to_owned(),
+                    note: record.get(4).unwrap_or_default().trim().to_owned(),
                 });
             }
         }
@@ -446,7 +449,7 @@ impl Content {
         let mut resources_writer = csv::Writer::from_path(map_dir.join(PROVINCE_RESOURCES_FILE))?;
         resources_writer.write_record(["hex", "land", "coast_km", "marine", "wilderness"])?;
         let mut deposits_writer = csv::Writer::from_path(map_dir.join(PROVINCE_DEPOSITS_FILE))?;
-        deposits_writer.write_record(["hex", "good", "size", "access"])?;
+        deposits_writer.write_record(["hex", "good", "size", "access", "note"])?;
         let mut cultures_writer = csv::Writer::from_path(map_dir.join(PROVINCE_CULTURES_FILE))?;
         cultures_writer.write_record(["hex", "year", "culture", "share"])?;
         let mut farming_writer = csv::Writer::from_path(map_dir.join(PROVINCE_FARMING_FILE))?;
@@ -493,6 +496,7 @@ impl Content {
                     deposit.good.as_str(),
                     &deposit.size.to_string(),
                     deposit.access.as_str(),
+                    deposit.note.as_str(),
                 ])?;
             }
         }

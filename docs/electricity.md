@@ -70,8 +70,10 @@ coal, and makes five times the power, so a country can run a grid on a mine that
 could not feed a single coal plant. Thorium is a new good, mined only once there are
 reactors to burn it.
 
-Both are **real places** (`point_deposits.csv`): each deposit is a latitude and a
-longitude, and it falls in the one province that point is in. Olympic Dam, McArthur
+Both are **real places**: each deposit is a latitude and a longitude
+(`point_deposits.csv`), and `place-deposits` drops it into the one province that point
+is in. From then on the province table, `province_deposits.csv`, is the truth, which
+the map editor edits and the generator leaves alone. Olympic Dam, McArthur
 River, Cigar Lake, Shinkolobwe, Rossing, Ranger, Arlit, the Chu-Sarysu basin,
 Jachymov and the Wismut shafts are among 54 uranium deposits; the monazite sands of
 Kerala, Guarapari and Eneabba, Bayan Obo, Beylikova and the Fen complex are among 29

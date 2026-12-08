@@ -1,4 +1,4 @@
-hex,good,size,access
+hex,good,size,access,note
 9E3779,gravel,2
 9E3779,limestone,5
 9E3779,stone,3
@@ -768,7 +768,7 @@ C98142,lead,4
 A427AD,clay,2
 A427AD,natural_gas,4
 A427AD,stone,3
-A427AD,uranium,4,surface
+A427AD,uranium,4,surface,The Yining basin; leached in place.
 425F26,clay,3
 425F26,gravel,3
 425F26,stone,4
@@ -1245,7 +1245,7 @@ AC2CE2,stone,3
 E89BD4,gold,2
 E89BD4,gravel,3
 E89BD4,stone,4
-E89BD4,geothermal,5,
+E89BD4,geothermal,5
 86D34D,clay,2
 86D34D,coal,6
 86D34D,gravel,3
@@ -1295,7 +1295,7 @@ F16CF9,peat,2
 F16CF9,slate,2
 8FA472,gravel,4
 8FA472,limestone,3
-8FA472,geothermal,5,
+8FA472,geothermal,5
 2DDBEB,gravel,2
 2DDBEB,manganese,3
 2DDBEB,peat,2
@@ -1397,7 +1397,7 @@ A146BC,stone,3
 3F7E35,peat,2
 DDB5AE,coal,5
 DDB5AE,limestone,5
-DDB5AE,geothermal,5,
+DDB5AE,geothermal,5
 7BED27,clay,4
 7BED27,nickel,2
 7BED27,stone,3
@@ -1430,7 +1430,7 @@ CF7176,tin,3
 6DA8EF,iron,3
 6DA8EF,peat,3
 6DA8EF,stone,2
-6DA8EF,geothermal,5,
+6DA8EF,geothermal,5
 0BE068,clay,3
 0BE068,coal,5
 0BE068,granite,3
@@ -1442,7 +1442,7 @@ AA17E1,slate,4
 484F5A,gravel,4
 484F5A,limestone,6
 484F5A,stone,3
-484F5A,geothermal,5,
+484F5A,geothermal,5
 E686D3,gravel,3
 E686D3,slate,2
 84BE4C,gravel,4
@@ -1858,17 +1858,17 @@ DCE9BE,stone,3
 7B2137,lead,3
 7B2137,mercury,1
 7B2137,potash,4
-7B2137,geothermal,8,
+7B2137,geothermal,8
 1958B0,limestone,5
 B79029,clay,4
 B79029,limestone,5
 B79029,phosphates,3
 B79029,stone,4
 B79029,zinc,2
-B79029,geothermal,8,
+B79029,geothermal,8
 55C7A2,clay,2
 55C7A2,oil,6
-55C7A2,geothermal,8,
+55C7A2,geothermal,8
 923694,clay,2
 923694,gravel,4
 923694,limestone,4
@@ -1887,7 +1887,7 @@ CEA586,stone,3
 0B1478,zinc,4
 A94BF1,gravel,3
 A94BF1,zinc,4
-A94BF1,geothermal,8,
+A94BF1,geothermal,8
 47836A,stone,4
 E5BAE3,clay,3
 E5BAE3,coal,6
@@ -1904,14 +1904,14 @@ C0614E,gravel,4
 5E98C7,clay,2
 5E98C7,salt,3
 5E98C7,stone,2
-5E98C7,geothermal,8,
+5E98C7,geothermal,8
 FCD040,clay,3
 FCD040,gravel,3
 FCD040,lead,2
 FCD040,limestone,5
 FCD040,salt,4
 FCD040,sulphur,2
-FCD040,geothermal,8,
+FCD040,geothermal,8
 9B07B9,clay,2
 9B07B9,marble,2
 9B07B9,stone,2
@@ -1919,21 +1919,21 @@ FCD040,geothermal,8,
 393F32,clay,3
 393F32,gravel,4
 393F32,stone,3
-393F32,geothermal,8,
+393F32,geothermal,8
 D776AB,gold,2
 D776AB,tin,3
-D776AB,geothermal,8,
+D776AB,geothermal,8
 75AE24,clay,3
 75AE24,iron,5
 75AE24,stone,3
-75AE24,geothermal,8,
+75AE24,geothermal,8
 13E59D,clay,3
 13E59D,coal,7
 13E59D,gravel,4
 13E59D,slate,2
 13E59D,stone,2
 13E59D,zinc,4
-13E59D,geothermal,8,
+13E59D,geothermal,8
 B21D16,clay,4
 B21D16,gravel,4
 B21D16,stone,2
@@ -1942,7 +1942,7 @@ B21D16,stone,2
 50548F,gravel,3
 EE8C08,granite,4
 EE8C08,stone,2
-EE8C08,uranium,3,surface
+EE8C08,uranium,3,surface,Kayelekera.
 8CC381,clay,4
 8CC381,gravel,3
 8CC381,iron,4
@@ -1980,7 +1980,7 @@ F75D2D,stone,2
 9594A6,limestone,4
 9594A6,salt,3
 9594A6,stone,3
-9594A6,uranium,5,surface
+9594A6,uranium,5,surface,The Mkuju River project.
 33CC1F,chromium,3
 33CC1F,copper,4
 33CC1F,gravel,4
@@ -2051,7 +2051,7 @@ F1EA1A,stone,4
 2E590C,limestone,4
 2E590C,natural_gas,4
 2E590C,stone,3
-2E590C,geothermal,3,
+2E590C,geothermal,3
 CC9085,coal,4
 CC9085,copper,4
 CC9085,gravel,4
@@ -2325,7 +2325,7 @@ F3332B,gravel,2
 2FA21D,stone,3
 CDD996,gravel,4
 CDD996,limestone,4
-CDD996,geothermal,4,
+CDD996,geothermal,4
 6C110F,granite,4
 6C110F,gravel,2
 6C110F,peat,3
@@ -2369,7 +2369,7 @@ FC0450,stone,3
 9A3BC9,stone,4
 387342,gravel,4
 387342,limestone,3
-387342,geothermal,3,
+387342,geothermal,3
 D6AABB,granite,2
 74E234,granite,3
 74E234,gravel,4
@@ -3820,7 +3820,7 @@ DD1810,zinc,3
 7B4F89,clay,4
 7B4F89,gravel,2
 7B4F89,stone,3
-7B4F89,uranium,5,surface
+7B4F89,uranium,5,surface,Dornod.
 198702,gravel,3
 198702,limestone,4
 B7BE7B,salt,4
@@ -4104,7 +4104,7 @@ B9078C,stone,3
 573F05,stone,2
 573F05,zinc,3
 F5767E,gravel,4
-F5767E,uranium,5,surface
+F5767E,uranium,5,surface,"Tongliao, in the Ordos and Erlian basins."
 93ADF7,gravel,3
 93ADF7,potash,4
 93ADF7,salt,5
@@ -4162,7 +4162,7 @@ B39479,limestone,3
 51CBF2,peat,2
 F0036B,clay,4
 F0036B,gravel,4
-F0036B,thorium,8,surface
+F0036B,thorium,8,surface,"Bayan Obo. The world's largest rare earth mine, thorium and all."
 8E3AE4,clay,2
 8E3AE4,granite,4
 8E3AE4,gravel,3
@@ -4917,8 +4917,8 @@ EB0D79,oil,7
 EB0D79,silver,5
 EB0D79,slate,2
 EB0D79,stone,3
-EB0D79,uranium,5,underground
-EB0D79,uranium,8,underground
+EB0D79,uranium,5,underground,Konigstein.
+EB0D79,uranium,8,underground,Aue and the Erzgebirge shafts. Wismut was the third largest uranium producer in the world.
 8944F2,gravel,2
 8944F2,peat,1
 8944F2,silver,5
@@ -4929,7 +4929,7 @@ EB0D79,uranium,8,underground
 277C6B,stone,2
 C5B3E4,clay,3
 C5B3E4,gravel,4
-C5B3E4,uranium,7,underground
+C5B3E4,uranium,7,underground,Jachymov. The pitchblende that Marie Curie's radium came from.
 63EB5D,clay,2
 63EB5D,stone,2
 0222D6,copper,3
@@ -5146,7 +5146,7 @@ E38565,gravel,3
 81BCDE,clay,2
 81BCDE,limestone,4
 81BCDE,peat,2
-81BCDE,geothermal,3,
+81BCDE,geothermal,3
 1FF457,clay,3
 1FF457,coal,6
 1FF457,gravel,2
@@ -5728,7 +5728,7 @@ FD2CE4,clay,3
 FD2CE4,gravel,4
 FD2CE4,peat,2
 FD2CE4,stone,4
-FD2CE4,geothermal,3,
+FD2CE4,geothermal,3
 9B645D,iron,3
 9B645D,stone,3
 399BD6,gravel,3
@@ -6193,7 +6193,7 @@ BFF202,stone,3
 5E297B,manganese,2
 5E297B,stone,4
 5E297B,zinc,2
-5E297B,geothermal,2,
+5E297B,geothermal,2
 FC60F4,coal,4
 9A986D,gravel,2
 9A986D,iron,3
@@ -6377,7 +6377,7 @@ FA4BF3,slate,2
 D4F25E,clay,4
 7329D7,copper,4
 7329D7,sulphur,3
-7329D7,geothermal,3,
+7329D7,geothermal,3
 116150,peat,2
 AF98C9,clay,2
 4DD042,clay,3
@@ -6436,7 +6436,7 @@ F4D8E0,gravel,3
 CF7F4B,coal,5
 CF7F4B,granite,2
 CF7F4B,stone,3
-CF7F4B,geothermal,3,
+CF7F4B,geothermal,3
 6DB6C4,clay,3
 6DB6C4,granite,2
 0BEE3D,clay,4
@@ -6448,7 +6448,7 @@ AA25B6,limestone,3
 AA25B6,manganese,3
 AA25B6,stone,3
 485D2F,gravel,2
-485D2F,geothermal,3,
+485D2F,geothermal,3
 E694A8,silver,2
 E694A8,stone,2
 84CC21,slate,3
@@ -6668,7 +6668,7 @@ ED50CC,granite,2
 29BFBE,copper,3
 29BFBE,gravel,4
 29BFBE,salt,3
-29BFBE,uranium,8,surface
+29BFBE,uranium,8,surface,The Chu-Sarysu basin; Inkai and its neighbours are leached in place.
 C7F737,gravel,2
 C7F737,iron,5
 C7F737,stone,3
@@ -6678,7 +6678,7 @@ C7F737,stone,3
 046629,clay,2
 046629,gravel,2
 046629,natural_gas,4
-046629,uranium,6,surface
+046629,uranium,6,surface,Moinkum.
 A29DA2,clay,3
 A29DA2,slate,3
 A29DA2,stone,2
@@ -8271,14 +8271,14 @@ FA7A45,limestone,5
 D520B0,clay,4
 D520B0,coal,5
 D520B0,gravel,3
-D520B0,geothermal,5,
+D520B0,geothermal,5
 735829,granite,2
 735829,peat,2
 735829,stone,3
-735829,geothermal,5,
+735829,geothermal,5
 118FA2,clay,3
 118FA2,gold,1
-118FA2,geothermal,5,
+118FA2,geothermal,5
 AFC71B,limestone,3
 AFC71B,silver,3
 4DFE94,gravel,2
@@ -8288,7 +8288,7 @@ EC360D,gravel,3
 EC360D,limestone,4
 EC360D,stone,3
 8A6D86,gravel,3
-8A6D86,geothermal,5,
+8A6D86,geothermal,5
 28A4FF,clay,3
 28A4FF,coal,5
 28A4FF,limestone,3
@@ -8545,7 +8545,7 @@ B6833F,clay,3
 B6833F,copper,9
 B6833F,gravel,3
 B6833F,limestone,5
-B6833F,uranium,9,underground
+B6833F,uranium,9,underground,Shinkolobwe. The richest ore the Manhattan Project ever bought.
 54BAB8,clay,2
 54BAB8,copper,9
 54BAB8,gravel,4
@@ -9684,7 +9684,7 @@ EF4550,tungsten,1
 2BB442,stone,2
 C9EBBB,clay,3
 C9EBBB,gravel,2
-C9EBBB,geothermal,3,
+C9EBBB,geothermal,3
 682334,coal,6
 682334,diamonds,2
 682334,gravel,3
@@ -9872,7 +9872,7 @@ DEEC17,gravel,2
 B99282,stone,4
 57C9FB,limestone,4
 57C9FB,stone,3
-57C9FB,uranium,3,underground
+57C9FB,uranium,3,underground,The Mecsek mines.
 F60174,clay,2
 F60174,gravel,2
 F60174,zinc,4
@@ -10671,7 +10671,7 @@ DF6938,gravel,2
 DF6938,limestone,4
 DF6938,manganese,4
 DF6938,tin,8
-DF6938,thorium,4,surface
+DF6938,thorium,4,surface,Tin tailings in Perak that carry monazite.
 7DA0B1,clay,3
 7DA0B1,limestone,5
 1BD82A,clay,3
@@ -10795,7 +10795,7 @@ F9DCA7,gravel,3
 F9DCA7,stone,4
 981420,bauxite,5
 981420,stone,2
-981420,geothermal,5,
+981420,geothermal,5
 364B99,gravel,3
 364B99,manganese,4
 364B99,oil,4
@@ -11026,7 +11026,7 @@ B5E5A1,clay,2
 B5E5A1,salt,6
 541D1A,stone,3
 541D1A,tin,4
-541D1A,geothermal,3,
+541D1A,geothermal,3
 F25493,gravel,3
 908C0C,clay,3
 908C0C,gravel,4
@@ -11426,7 +11426,7 @@ F6FBB6,stone,3
 95332F,granite,3
 95332F,gravel,3
 95332F,nickel,4
-95332F,geothermal,4,
+95332F,geothermal,4
 336AA8,clay,2
 336AA8,gravel,3
 336AA8,stone,3
@@ -11468,7 +11468,7 @@ FFCCDB,iron,2
 3C3BCD,copper,2
 3C3BCD,lead,3
 3C3BCD,stone,2
-3C3BCD,thorium,3,surface
+3C3BCD,thorium,3,surface,The Cox's Bazar beach sands.
 DA7346,clay,4
 DA7346,granite,2
 DA7346,gravel,4
@@ -11488,7 +11488,7 @@ B519B1,stone,2
 53512A,lead,3
 53512A,potash,4
 53512A,stone,4
-53512A,geothermal,4,
+53512A,geothermal,4
 F188A3,clay,3
 F188A3,gravel,3
 F188A3,peat,3
@@ -11890,7 +11890,7 @@ E7EB8E,stone,2
 245A80,clay,3
 245A80,stone,3
 C291F9,copper,2
-C291F9,geothermal,4,
+C291F9,geothermal,4
 60C972,clay,3
 60C972,stone,4
 FF00EB,bauxite,4
@@ -13324,7 +13324,7 @@ B54803,stone,2
 537F7C,granite,4
 537F7C,lead,2
 537F7C,stone,4
-537F7C,geothermal,4,
+537F7C,geothermal,4
 F1B6F5,clay,3
 F1B6F5,coal,6
 F1B6F5,iron,5
@@ -14012,7 +14012,7 @@ D24D94,gravel,4
 D24D94,natural_gas,4
 D24D94,oil,5
 D24D94,stone,2
-D24D94,geothermal,3,
+D24D94,geothermal,3
 70850D,gravel,4
 70850D,stone,3
 70850D,tin,2
@@ -14126,7 +14126,7 @@ D5ABA6,slate,4
 73E31F,stone,4
 121A98,gravel,2
 121A98,stone,4
-121A98,geothermal,2,
+121A98,geothermal,2
 B05211,clay,3
 B05211,granite,4
 B05211,mercury,2
@@ -14343,7 +14343,7 @@ A8C9FD,stone,4
 470176,gravel,3
 E538EF,clay,3
 E538EF,stone,3
-E538EF,uranium,8,underground
+E538EF,uranium,8,underground,Krasnokamensk and the Priargunsky shafts.
 837068,gravel,3
 21A7E1,clay,4
 21A7E1,gravel,2
@@ -14730,7 +14730,7 @@ C4867D,stone,2
 3D6461,granite,4
 3D6461,oil,4
 3D6461,stone,3
-3D6461,geothermal,3,
+3D6461,geothermal,3
 DB9BDA,limestone,4
 DB9BDA,silver,3
 79D353,clay,4
@@ -16211,7 +16211,7 @@ E56741,gravel,2
 E56741,stone,2
 21D633,gravel,4
 21D633,stone,3
-21D633,geothermal,3,
+21D633,geothermal,3
 C00DAC,clay,3
 C00DAC,gravel,2
 C00DAC,stone,4
@@ -16467,7 +16467,7 @@ B88598,stone,3
 56BD11,iron,4
 56BD11,lead,2
 56BD11,stone,4
-56BD11,thorium,4,surface
+56BD11,thorium,4,surface,Richards Bay.
 F4F48A,coal,7
 F4F48A,copper,4
 F4F48A,lead,3
@@ -16762,7 +16762,7 @@ DF283E,zinc,3
 1B9730,gold,6
 1B9730,granite,2
 1B9730,stone,3
-1B9730,uranium,3,underground
+1B9730,uranium,3,underground,"Klerksdorp, on the same reefs."
 B9CEA9,gold,6
 B9CEA9,gravel,3
 B9CEA9,stone,3
@@ -17678,7 +17678,7 @@ E66183,limestone,3
 22D075,gravel,3
 C107EE,limestone,5
 C107EE,stone,4
-C107EE,uranium,5,surface
+C107EE,uranium,5,surface,"Mounana and Oklo, where a reactor ran itself two billion years ago."
 FD76E0,clay,3
 FD76E0,gravel,3
 FD76E0,iron,5
@@ -18973,7 +18973,7 @@ E3FDB3,salt,3
 206CA5,copper,3
 206CA5,limestone,3
 206CA5,stone,3
-206CA5,geothermal,3,
+206CA5,geothermal,3
 BEA41E,chromium,4
 BEA41E,coal,5
 BEA41E,gravel,4
@@ -19634,19 +19634,19 @@ D2D88A,stone,3
 D2D88A,zinc,3
 711003,lead,2
 711003,stone,4
-711003,geothermal,3,
+711003,geothermal,3
 0F477C,gravel,2
 0F477C,limestone,6
 0F477C,zinc,2
 AD7EF5,gravel,3
 AD7EF5,iron,5
 AD7EF5,stone,4
-AD7EF5,geothermal,3,
+AD7EF5,geothermal,3
 4BB66E,gravel,4
 4BB66E,nickel,3
 4BB66E,slate,2
 4BB66E,stone,3
-4BB66E,geothermal,3,
+4BB66E,geothermal,3
 E9EDE7,clay,2
 E9EDE7,coal,5
 E9EDE7,gold,2
@@ -19705,7 +19705,7 @@ CD6577,lead,4
 6B9CF0,clay,3
 6B9CF0,graphite,2
 6B9CF0,stone,3
-6B9CF0,geothermal,3,
+6B9CF0,geothermal,3
 09D469,clay,3
 09D469,coal,5
 A80BE2,gravel,3
@@ -20199,7 +20199,7 @@ A1CCDF,stone,4
 DE3BD1,gravel,3
 DE3BD1,lead,3
 DE3BD1,stone,3
-DE3BD1,uranium,10,underground
+DE3BD1,uranium,10,underground,McArthur River. The Athabasca Basin's ore is the richest on earth.
 DE3BD1,uranium,10,underground
 1AAAC3,clay,3
 1AAAC3,iron,3
@@ -20219,7 +20219,7 @@ F5512E,saltpetre,4
 31C020,gravel,2
 31C020,manganese,3
 31C020,stone,2
-31C020,uranium,6,surface
+31C020,uranium,6,surface,Key Lake; an open pit.
 CFF799,gravel,4
 CFF799,manganese,3
 CFF799,peat,1
@@ -20788,7 +20788,7 @@ AD3026,iron,9
 4B679F,iron,9
 4B679F,manganese,3
 4B679F,stone,3
-4B679F,geothermal,3,
+4B679F,geothermal,3
 E99F18,clay,3
 E99F18,coal,3
 E99F18,iron,9
@@ -21196,7 +21196,7 @@ EE463B,stone,4
 8C7DB4,gravel,2
 2AB52D,clay,2
 2AB52D,stone,4
-2AB52D,uranium,5,underground
+2AB52D,uranium,5,underground,Elliot Lake. The Canadian uranium rush of the 1950s.
 C8ECA6,clay,3
 C8ECA6,gravel,4
 C8ECA6,stone,4
@@ -21233,7 +21233,7 @@ F71760,iron,4
 F71760,limestone,3
 F71760,stone,2
 F71760,sulphur,2
-F71760,geothermal,3,
+F71760,geothermal,3
 954ED9,clay,3
 954ED9,gravel,2
 954ED9,stone,3
@@ -22600,7 +22600,7 @@ D4CD0E,silver,2
 113C00,copper,7
 113C00,stone,3
 113C00,zinc,4
-113C00,uranium,3,underground
+113C00,uranium,3,underground,The Orphan Mine breccia pipe at the Grand Canyon.
 AF7379,clay,2
 AF7379,coal,5
 AF7379,copper,7
@@ -22850,7 +22850,7 @@ C473D5,stone,2
 00E2C7,manganese,3
 9F1A40,chromium,3
 9F1A40,stone,3
-9F1A40,geothermal,6,
+9F1A40,geothermal,6
 3D51B9,clay,2
 3D51B9,gravel,2
 3D51B9,limestone,6
@@ -22862,10 +22862,10 @@ DB8932,gravel,4
 79C0AB,gravel,3
 79C0AB,peat,2
 79C0AB,tin,3
-79C0AB,geothermal,6,
+79C0AB,geothermal,6
 17F824,clay,4
 17F824,stone,2
-17F824,geothermal,6,
+17F824,geothermal,6
 B62F9D,clay,4
 B62F9D,gravel,3
 B62F9D,mercury,1
@@ -22894,7 +22894,7 @@ CD44FA,stone,2
 6B7C73,granite,4
 6B7C73,gravel,2
 6B7C73,stone,3
-6B7C73,geothermal,6,
+6B7C73,geothermal,6
 09B3EC,gravel,3
 09B3EC,phosphates,4
 09B3EC,stone,4
@@ -22948,7 +22948,7 @@ FB6FB4,stone,4
 37DEA6,limestone,4
 37DEA6,oil,7
 37DEA6,stone,3
-37DEA6,geothermal,8,
+37DEA6,geothermal,8
 D6161F,clay,3
 D6161F,gold,8
 D6161F,oil,7
@@ -22958,17 +22958,17 @@ D6161F,oil,7
 744D98,gravel,4
 744D98,iron,3
 744D98,oil,7
-744D98,geothermal,8,
+744D98,geothermal,8
 128511,gold,8
 128511,oil,7
 B0BC8A,gold,8
 B0BC8A,oil,7
-B0BC8A,geothermal,8,
+B0BC8A,geothermal,8
 4EF403,copper,3
 4EF403,gold,8
 4EF403,gravel,3
 4EF403,oil,7
-4EF403,geothermal,8,
+4EF403,geothermal,8
 ED2B7C,clay,3
 ED2B7C,gold,8
 ED2B7C,gravel,2
@@ -22986,7 +22986,7 @@ ED2B7C,stone,2
 299A6E,gravel,2
 299A6E,iron,3
 299A6E,oil,7
-299A6E,geothermal,8,
+299A6E,geothermal,8
 C7D1E7,gold,8
 C7D1E7,iron,5
 C7D1E7,oil,7
@@ -23003,7 +23003,7 @@ A27852,gravel,3
 A27852,lead,4
 A27852,oil,7
 A27852,stone,4
-A27852,geothermal,8,
+A27852,geothermal,8
 40AFCB,gold,8
 40AFCB,gravel,4
 40AFCB,oil,7
@@ -23068,7 +23068,7 @@ AB4977,gravel,3
 AB4977,iron,6
 AB4977,natural_gas,3
 AB4977,oil,7
-AB4977,geothermal,8,
+AB4977,geothermal,8
 4980F0,clay,3
 4980F0,coal,4
 4980F0,copper,3
@@ -23150,13 +23150,13 @@ F0898E,salt,5
 8EC107,oil,7
 8EC107,stone,2
 8EC107,sulphur,4
-8EC107,geothermal,8,
+8EC107,geothermal,8
 2CF880,clay,2
 2CF880,gold,8
 2CF880,gravel,2
 2CF880,oil,7
 2CF880,stone,3
-2CF880,geothermal,8,
+2CF880,geothermal,8
 CB2FF9,clay,4
 CB2FF9,gold,8
 CB2FF9,oil,7
@@ -23251,7 +23251,7 @@ C5BCE6,manganese,4
 C5BCE6,slate,2
 63F45F,clay,4
 63F45F,iron,3
-63F45F,uranium,6,underground
+63F45F,uranium,6,underground,"Ambrosia Lake, the heart of the Grants uranium belt."
 022BD8,clay,2
 022BD8,gravel,2
 022BD8,iron,3
@@ -23641,7 +23641,7 @@ C192E4,stone,3
 5FCA5D,clay,3
 5FCA5D,oil,9
 5FCA5D,stone,3
-5FCA5D,uranium,3,surface
+5FCA5D,uranium,3,surface,The Texas Gulf coast; leached in place.
 FE01D6,coal,5
 FE01D6,gravel,3
 FE01D6,marble,2
@@ -23776,7 +23776,7 @@ B6ACBE,peat,3
 54E437,granite,2
 54E437,saltpetre,2
 54E437,stone,2
-54E437,geothermal,2,
+54E437,geothermal,2
 915329,gravel,3
 915329,natural_gas,4
 915329,salt,5
@@ -24093,7 +24093,7 @@ A9B197,tin,2
 E62089,gravel,2
 E62089,peat,2
 E62089,stone,4
-E62089,geothermal,5,
+E62089,geothermal,5
 845802,granite,3
 845802,iron,3
 845802,limestone,5
@@ -24946,7 +24946,7 @@ C4A227,stone,3
 011119,iron,5
 011119,oil,5
 011119,stone,4
-011119,geothermal,3,
+011119,geothermal,3
 9F4892,clay,4
 9F4892,gravel,2
 9F4892,potash,2
@@ -25044,7 +25044,7 @@ C80039,limestone,3
 A2A6A4,potash,3
 A2A6A4,salt,3
 A2A6A4,saltpetre,2
-A2A6A4,geothermal,2,
+A2A6A4,geothermal,2
 40DE1D,gravel,3
 40DE1D,stone,2
 DF1596,clay,2
@@ -26399,7 +26399,7 @@ B75831,salt,5
 558FAA,clay,4
 F3C723,clay,2
 F3C723,gravel,4
-F3C723,geothermal,2,
+F3C723,geothermal,2
 91FE9C,clay,4
 91FE9C,salt,4
 303615,clay,3
@@ -27530,7 +27530,7 @@ C54D9A,stone,3
 01BC8C,clay,3
 01BC8C,limestone,2
 01BC8C,stone,2
-01BC8C,geothermal,2,
+01BC8C,geothermal,2
 9FF405,limestone,4
 9FF405,stone,2
 9FF405,sulphur,4
@@ -27680,7 +27680,7 @@ E8922E,gravel,4
 86C9A7,zinc,3
 250120,granite,3
 250120,iron,5
-250120,uranium,6,surface
+250120,uranium,6,surface,Budenovskoye.
 C33899,clay,3
 617012,clay,3
 617012,gravel,4
@@ -27797,7 +27797,7 @@ DDAC08,granite,4
 7BE381,clay,3
 7BE381,limestone,4
 7BE381,tin,3
-7BE381,geothermal,3,
+7BE381,geothermal,3
 1A1AFA,iron,3
 1A1AFA,zinc,3
 B85273,coal,3
@@ -27920,7 +27920,7 @@ D2C5E2,stone,4
 70FD5B,slate,3
 70FD5B,stone,2
 70FD5B,zinc,3
-70FD5B,geothermal,4,
+70FD5B,geothermal,4
 0F34D4,peat,2
 0F34D4,salt,4
 AD6C4D,coal,7
@@ -27945,7 +27945,7 @@ C481AA,oil,4
 62B923,stone,3
 62B923,sulphur,3
 62B923,tin,4
-62B923,uranium,7,surface
+62B923,uranium,7,surface,Uchkuduk and the Kyzylkum fields.
 00F09C,clay,2
 00F09C,gravel,4
 00F09C,stone,4
@@ -30819,8 +30819,8 @@ D4BA66,clay,4
 D4BA66,stone,4
 72F1DF,gravel,3
 112958,oil,5
-112958,uranium,6,underground
-112958,uranium,8,surface
+112958,uranium,6,underground,Akokan and the Cominak shafts.
+112958,uranium,8,surface,Arlit and the Somair open pit; the French mines that fed their reactors.
 AF60D1,gravel,4
 AF60D1,limestone,5
 4D984A,chromium,2
@@ -31022,7 +31022,7 @@ DB768A,potash,4
 DB768A,stone,4
 79AE03,gravel,2
 79AE03,limestone,4
-79AE03,geothermal,4,
+79AE03,geothermal,4
 17E57C,gravel,4
 17E57C,salt,3
 17E57C,stone,4
@@ -31445,7 +31445,7 @@ D1D975,limestone,6
 0E4867,gravel,2
 0E4867,limestone,3
 0E4867,stone,3
-0E4867,thorium,3,surface
+0E4867,thorium,3,surface,The Red Sea sands.
 AC7FE0,clay,3
 AC7FE0,granite,3
 AC7FE0,gravel,3
@@ -32133,7 +32133,7 @@ BB4139,zinc,2
 5978B2,manganese,3
 5978B2,salt,3
 5978B2,stone,4
-5978B2,geothermal,3,
+5978B2,geothermal,3
 F7B02B,clay,4
 F7B02B,limestone,4
 F7B02B,peat,2
@@ -33259,7 +33259,7 @@ EE9037,limestone,3
 8CC7B0,slate,2
 2AFF29,clay,4
 2AFF29,stone,3
-2AFF29,geothermal,4,
+2AFF29,geothermal,4
 C936A2,clay,3
 C936A2,gravel,2
 C936A2,nickel,4
@@ -34862,7 +34862,7 @@ FF17C2,gold,5
 FF17C2,gravel,4
 FF17C2,limestone,4
 FF17C2,tin,2
-FF17C2,geothermal,4,
+FF17C2,geothermal,4
 9D4F3B,clay,3
 9D4F3B,gold,5
 9D4F3B,stone,2
@@ -35266,7 +35266,7 @@ F21C9B,slate,4
 2E8B8D,gold,5
 2E8B8D,gravel,2
 2E8B8D,stone,3
-2E8B8D,geothermal,4,
+2E8B8D,geothermal,4
 CCC306,clay,3
 CCC306,gold,5
 CCC306,gravel,2
@@ -37965,7 +37965,7 @@ F6F210,stone,2
 952989,limestone,5
 952989,saltpetre,3
 952989,tungsten,1
-952989,uranium,3,surface
+952989,uranium,3,surface,Saelices.
 336102,clay,2
 336102,coal,6
 336102,stone,3
@@ -38189,7 +38189,7 @@ EF69FC,stone,2
 2BD8EE,clay,2
 2BD8EE,gravel,3
 2BD8EE,stone,3
-2BD8EE,geothermal,4,
+2BD8EE,geothermal,4
 CA1067,clay,2
 CA1067,copper,3
 CA1067,gravel,4
@@ -38855,7 +38855,7 @@ B8EB3E,gravel,3
 B8EB3E,stone,4
 5722B7,natural_gas,5
 5722B7,stone,2
-5722B7,geothermal,2,
+5722B7,geothermal,2
 F55A30,clay,3
 F55A30,slate,3
 9391A9,gravel,3
@@ -38879,7 +38879,7 @@ AAA706,stone,2
 48DE7F,gravel,4
 48DE7F,limestone,5
 48DE7F,oil,3
-48DE7F,geothermal,2,
+48DE7F,geothermal,2
 E715F8,coal,5
 E715F8,peat,2
 E715F8,silver,2
@@ -39003,7 +39003,7 @@ C51A75,slate,2
 9FC0E0,stone,2
 3DF859,oil,6
 3DF859,stone,4
-3DF859,geothermal,3,
+3DF859,geothermal,3
 DC2FD2,gravel,4
 DC2FD2,silver,2
 DC2FD2,stone,4
@@ -39200,7 +39200,7 @@ F1302E,iron,4
 8F67A7,manganese,4
 8F67A7,potash,4
 8F67A7,stone,2
-8F67A7,geothermal,2,
+8F67A7,geothermal,2
 2D9F20,gravel,3
 2D9F20,nickel,3
 CBD699,bauxite,5
@@ -39664,7 +39664,7 @@ A5B114,stone,2
 43E88D,gravel,3
 43E88D,iron,4
 43E88D,stone,3
-43E88D,geothermal,4,
+43E88D,geothermal,4
 E22006,clay,3
 E22006,graphite,2
 E22006,gravel,2
@@ -39980,7 +39980,7 @@ EC3A3C,phosphates,4
 EC3A3C,stone,2
 8A71B5,limestone,5
 8A71B5,peat,2
-8A71B5,geothermal,2,
+8A71B5,geothermal,2
 28A92E,gravel,3
 C6E0A7,clay,4
 C6E0A7,gravel,3
@@ -40283,7 +40283,7 @@ F65472,gravel,2
 948BEB,stone,3
 32C364,coal,5
 32C364,manganese,3
-32C364,geothermal,2,
+32C364,geothermal,2
 D0FADD,gravel,3
 6F3256,gold,1
 6F3256,gravel,2
@@ -40456,7 +40456,7 @@ F43F71,stone,3
 9276EA,bauxite,5
 9276EA,gravel,4
 9276EA,salt,3
-9276EA,geothermal,2,
+9276EA,geothermal,2
 30AE63,iron,5
 30AE63,natural_gas,3
 30AE63,stone,4
@@ -40624,7 +40624,7 @@ DB1513,stone,3
 B5BB7E,granite,3
 B5BB7E,gravel,4
 B5BB7E,iron,4
-B5BB7E,geothermal,2,
+B5BB7E,geothermal,2
 53F2F7,clay,4
 53F2F7,gold,2
 53F2F7,limestone,4
@@ -41006,7 +41006,7 @@ DFBC36,lead,4
 DFBC36,peat,2
 7DF3AF,natural_gas,4
 7DF3AF,stone,3
-7DF3AF,geothermal,4,
+7DF3AF,geothermal,4
 1C2B28,clay,3
 1C2B28,gravel,2
 1C2B28,limestone,3
@@ -41272,7 +41272,7 @@ A49655,clay,2
 A49655,granite,3
 A49655,peat,2
 A49655,stone,3
-A49655,geothermal,3,
+A49655,geothermal,3
 42CDCE,clay,3
 42CDCE,manganese,2
 42CDCE,nickel,2
@@ -41359,7 +41359,7 @@ DB9234,clay,2
 180126,limestone,4
 180126,stone,2
 180126,sulphur,3
-180126,geothermal,4,
+180126,geothermal,4
 B6389F,clay,3
 B6389F,gravel,2
 B6389F,limestone,3
@@ -43522,7 +43522,7 @@ F41EF4,stone,4
 92566D,clay,3
 92566D,tungsten,3
 92566D,zinc,2
-92566D,geothermal,4,
+92566D,geothermal,4
 308DE6,clay,2
 308DE6,gold,2
 308DE6,stone,3
@@ -43859,13 +43859,13 @@ D8DF95,sulphur,3
 B38600,clay,3
 B38600,gravel,2
 B38600,stone,3
-B38600,geothermal,2,
+B38600,geothermal,2
 51BD79,phosphates,3
 EFF4F2,clay,4
 8E2C6B,clay,3
 8E2C6B,gravel,3
 8E2C6B,tungsten,1
-8E2C6B,geothermal,4,
+8E2C6B,geothermal,4
 2C63E4,coal,4
 2C63E4,gravel,4
 2C63E4,phosphates,3
@@ -46743,7 +46743,7 @@ C71CCE,stone,2
 038BC0,clay,2
 038BC0,gold,2
 038BC0,gravel,4
-038BC0,geothermal,4,
+038BC0,geothermal,4
 A1C339,clay,3
 A1C339,diamonds,2
 A1C339,gravel,4
@@ -46996,7 +46996,7 @@ D6AA17,stone,2
 131909,clay,2
 131909,iron,3
 131909,silver,2
-131909,geothermal,4,
+131909,geothermal,4
 B15082,clay,2
 B15082,gravel,2
 4F87FB,gravel,3
@@ -47197,7 +47197,7 @@ DD663B,gravel,3
 19D52D,natural_gas,4
 19D52D,slate,3
 19D52D,stone,2
-19D52D,geothermal,2,
+19D52D,geothermal,2
 B80CA6,clay,4
 B80CA6,gravel,3
 B80CA6,iron,4
@@ -48927,7 +48927,7 @@ E87AB3,stone,4
 C3211E,clay,2
 C3211E,lead,2
 C3211E,limestone,5
-C3211E,geothermal,4,
+C3211E,geothermal,4
 615897,limestone,3
 615897,stone,3
 FF9010,stone,3
@@ -51298,7 +51298,7 @@ EB3B27,gravel,3
 27AA19,peat,1
 27AA19,slate,2
 27AA19,stone,2
-27AA19,geothermal,3,
+27AA19,geothermal,3
 C5E192,clay,3
 C5E192,gravel,4
 C5E192,iron,3
@@ -52567,7 +52567,7 @@ F71B8F,tin,4
 D1C1FA,clay,2
 D1C1FA,gravel,3
 D1C1FA,stone,2
-D1C1FA,geothermal,4,
+D1C1FA,geothermal,4
 6FF973,manganese,3
 6FF973,stone,4
 0E30EC,clay,2
@@ -53130,7 +53130,7 @@ F9ADB1,stone,2
 D4541C,clay,4
 D4541C,gold,1
 D4541C,limestone,3
-D4541C,uranium,4,surface
+D4541C,uranium,4,surface,Itataia.
 728B95,gravel,3
 728B95,limestone,3
 728B95,stone,2
@@ -53373,7 +53373,7 @@ FAF6C2,sulphur,4
 992E3B,limestone,3
 3765B4,clay,3
 3765B4,gravel,3
-3765B4,uranium,5,surface
+3765B4,uranium,5,surface,Caetite.
 D59D2D,clay,2
 D59D2D,coal,6
 D59D2D,granite,2
@@ -53419,7 +53419,7 @@ A1FF60,clay,4
 A1FF60,coal,4
 A1FF60,gravel,3
 A1FF60,stone,2
-A1FF60,thorium,6,surface
+A1FF60,thorium,6,surface,The beach sands of southern Bahia.
 4036D9,gravel,2
 4036D9,stone,2
 DE6E52,chromium,3
@@ -53440,7 +53440,7 @@ B914BD,clay,3
 F583AF,stone,4
 93BB28,clay,3
 93BB28,coal,4
-93BB28,thorium,7,surface
+93BB28,thorium,7,surface,Guarapari. The monazite sands that Brazil exported for a century.
 31F2A1,clay,4
 31F2A1,copper,4
 31F2A1,gravel,3
@@ -53452,7 +53452,7 @@ D02A1A,gravel,3
 6E6193,iron,3
 6E6193,limestone,3
 6E6193,stone,3
-6E6193,thorium,5,surface
+6E6193,thorium,5,surface,Itabapoana.
 0C990C,coal,7
 0C990C,granite,3
 0C990C,gravel,2
@@ -53464,7 +53464,7 @@ AAD085,copper,4
 AAD085,gravel,3
 AAD085,nickel,3
 AAD085,stone,4
-AAD085,geothermal,3,
+AAD085,geothermal,3
 4907FE,gravel,4
 E73F77,diamonds,1
 E73F77,gravel,4
@@ -54086,7 +54086,7 @@ E10074,gold,8
 E10074,gravel,4
 E10074,manganese,4
 E10074,stone,3
-E10074,geothermal,3,
+E10074,geothermal,3
 7F37ED,gold,8
 7F37ED,gravel,4
 7F37ED,limestone,3
@@ -54208,7 +54208,7 @@ CD4929,gravel,3
 CD4929,iron,5
 CD4929,limestone,2
 CD4929,stone,3
-CD4929,uranium,5,surface
+CD4929,uranium,5,surface,Yeelirrie.
 6B80A2,gold,8
 09B81B,clay,3
 09B81B,gold,8
@@ -54309,7 +54309,7 @@ C7D616,zinc,3
 660D8F,gold,8
 660D8F,gravel,3
 660D8F,nickel,2
-660D8F,thorium,7,surface
+660D8F,thorium,7,surface,Eneabba.
 044508,clay,2
 044508,gold,8
 044508,iron,4
@@ -54466,7 +54466,7 @@ A5DA93,stone,3
 44120C,gold,8
 44120C,granite,2
 44120C,stone,2
-44120C,thorium,5,surface
+44120C,thorium,5,surface,Capel.
 E24985,clay,3
 E24985,gold,8
 E24985,gravel,2
@@ -54587,7 +54587,7 @@ F3EBCF,limestone,3
 305AC1,gold,8
 305AC1,gravel,4
 305AC1,stone,4
-305AC1,geothermal,3,
+305AC1,geothermal,3
 CE923A,clay,3
 CE923A,gold,8
 CE923A,limestone,5
@@ -54679,8 +54679,8 @@ C91F27,stone,2
 6756A0,gravel,3
 6756A0,limestone,4
 6756A0,stone,3
-6756A0,uranium,6,underground
-6756A0,uranium,8,surface
+6756A0,uranium,6,underground,Jabiluka beside it.
+6756A0,uranium,8,surface,Ranger; an open pit in Kakadu.
 058E19,copper,2
 058E19,graphite,2
 058E19,stone,3
@@ -55038,7 +55038,7 @@ B6B0ED,clay,4
 B6B0ED,granite,4
 B6B0ED,gravel,2
 B6B0ED,stone,3
-B6B0ED,geothermal,2,
+B6B0ED,geothermal,2
 54E866,bauxite,4
 54E866,gravel,2
 54E866,slate,4
@@ -55171,7 +55171,7 @@ ABCAC7,gravel,4
 ABCAC7,peat,3
 ABCAC7,stone,3
 ABCAC7,zinc,3
-ABCAC7,thorium,5,surface
+ABCAC7,thorium,5,surface,The beach sands at Tolagnaro.
 4A0240,clay,4
 4A0240,granite,3
 4A0240,gravel,2
@@ -55436,14 +55436,14 @@ BB5810,limestone,4
 598F89,natural_gas,4
 598F89,peat,3
 598F89,stone,3
-598F89,uranium,10,underground
+598F89,uranium,10,underground,Olympic Dam. The largest known uranium resource.
 F7C702,clay,3
 F7C702,oil,4
 F7C702,saltpetre,2
 95FE7B,granite,3
 95FE7B,gravel,3
 95FE7B,stone,4
-95FE7B,uranium,5,surface
+95FE7B,uranium,5,surface,Beverley; leached in place.
 3435F4,clay,2
 3435F4,lead,3
 3435F4,stone,2
@@ -56069,7 +56069,7 @@ A161C2,peat,2
 A161C2,zinc,2
 3F993B,gravel,2
 3F993B,stone,2
-3F993B,thorium,5,surface
+3F993B,thorium,5,surface,The Gold Coast sands.
 DDD0B4,clay,2
 DDD0B4,marble,3
 DDD0B4,peat,2
@@ -56381,7 +56381,7 @@ BF3343,stone,4
 FBA235,clay,2
 FBA235,coal,7
 FBA235,lead,7
-FBA235,geothermal,2,
+FBA235,geothermal,2
 99D9AE,coal,7
 99D9AE,gravel,3
 99D9AE,lead,7
@@ -56423,7 +56423,7 @@ ED5DFD,clay,2
 ED5DFD,coal,7
 ED5DFD,gravel,4
 ED5DFD,lead,7
-ED5DFD,thorium,4,surface
+ED5DFD,thorium,4,surface,Hawks Nest.
 8B9576,clay,4
 8B9576,coal,7
 8B9576,lead,7
@@ -56756,7 +56756,7 @@ E5D5E9,salt,3
 FCEB46,clay,3
 FCEB46,gravel,3
 FCEB46,stone,3
-FCEB46,geothermal,4,
+FCEB46,geothermal,4
 9B22BF,bauxite,6
 9B22BF,clay,4
 9B22BF,oil,5
@@ -56774,14 +56774,14 @@ D791B1,natural_gas,4
 B2381C,clay,4
 506F95,copper,4
 506F95,stone,4
-506F95,uranium,8,surface
+506F95,uranium,8,surface,Rossing; one of the largest open pit uranium mines in the world.
 EEA70E,gravel,4
 8CDE87,stone,2
-8CDE87,uranium,4,surface
-8CDE87,uranium,6,surface
+8CDE87,uranium,4,surface,Langer Heinrich.
+8CDE87,uranium,6,surface,Husab.
 2B1600,bauxite,4
 2B1600,stone,2
-2B1600,thorium,4,underground
+2B1600,thorium,4,underground,Steenkampskraal.
 C94D79,gravel,2
 C94D79,oil,5
 C94D79,tin,2
@@ -56803,7 +56803,7 @@ E062D6,limestone,5
 7E9A4F,clay,3
 7E9A4F,gravel,3
 7E9A4F,stone,3
-7E9A4F,geothermal,4,
+7E9A4F,geothermal,4
 1CD1C8,gravel,2
 1CD1C8,slate,3
 1CD1C8,tungsten,2
@@ -57345,31 +57345,31 @@ FA0A55,clay,4
 FA0A55,copper,3
 FA0A55,limestone,4
 FA0A55,stone,3
-FA0A55,geothermal,9,
+FA0A55,geothermal,9
 9841CE,clay,2
 9841CE,gravel,4
 9841CE,peat,1
-9841CE,geothermal,9,
+9841CE,geothermal,9
 367947,granite,2
 367947,gravel,3
 367947,zinc,3
-367947,geothermal,9,
+367947,geothermal,9
 D4B0C0,manganese,3
 D4B0C0,stone,4
 D4B0C0,sulphur,3
-D4B0C0,geothermal,9,
+D4B0C0,geothermal,9
 72E839,limestone,4
 72E839,stone,2
 72E839,tin,3
-72E839,geothermal,9,
+72E839,geothermal,9
 111FB2,clay,4
 111FB2,limestone,3
 111FB2,manganese,2
 111FB2,stone,2
-111FB2,geothermal,9,
+111FB2,geothermal,9
 AF572B,salt,3
 AF572B,stone,3
-AF572B,geothermal,9,
+AF572B,geothermal,9
 4D8EA4,iron,3
 4D8EA4,phosphates,2
 EBC61D,gravel,2
@@ -57658,7 +57658,7 @@ C7B599,stone,4
 65ED12,stone,3
 04248B,clay,4
 04248B,stone,3
-04248B,geothermal,2,
+04248B,geothermal,2
 A25C04,copper,3
 A25C04,gravel,2
 A25C04,salt,4
@@ -58097,10 +58097,10 @@ D52DE1,gravel,2
 D52DE1,limestone,5
 D52DE1,peat,3
 D52DE1,stone,2
-D52DE1,geothermal,4,
+D52DE1,geothermal,4
 73655A,gravel,4
 73655A,potash,3
-73655A,geothermal,4,
+73655A,geothermal,4
 119CD3,granite,2
 119CD3,limestone,3
 119CD3,stone,2
@@ -58108,7 +58108,7 @@ AFD44C,clay,4
 AFD44C,coal,7
 AFD44C,gravel,4
 AFD44C,slate,4
-AFD44C,geothermal,4,
+AFD44C,geothermal,4
 4E0BC5,clay,4
 4E0BC5,oil,6
 4E0BC5,phosphates,3
@@ -58410,24 +58410,24 @@ C832BA,manganese,2
 666A33,gravel,3
 666A33,oil,6
 666A33,stone,2
-666A33,geothermal,5,
+666A33,geothermal,5
 04A1AC,clay,4
 04A1AC,gravel,3
 04A1AC,salt,2
-04A1AC,geothermal,5,
+04A1AC,geothermal,5
 A2D925,stone,2
 41109E,clay,4
 41109E,gravel,3
 41109E,limestone,5
 41109E,stone,3
 DF4817,stone,4
-DF4817,geothermal,5,
+DF4817,geothermal,5
 7D7F90,clay,3
 7D7F90,granite,3
 7D7F90,marble,2
 7D7F90,stone,2
 7D7F90,zinc,4
-7D7F90,geothermal,5,
+7D7F90,geothermal,5
 1BB709,clay,4
 1BB709,gravel,3
 B9EE82,gold,1
@@ -58573,7 +58573,7 @@ EB774E,salt,3
 89AEC7,clay,3
 89AEC7,gravel,4
 89AEC7,stone,3
-89AEC7,geothermal,2,
+89AEC7,geothermal,2
 27E640,iron,4
 C61DB9,granite,4
 C61DB9,stone,4
@@ -58890,19 +58890,19 @@ F59184,stone,4
 D037EF,clay,2
 D037EF,phosphates,2
 D037EF,stone,4
-D037EF,geothermal,8,
+D037EF,geothermal,8
 6E6F68,clay,4
 6E6F68,gemstones,2
 6E6F68,gold,2
 6E6F68,limestone,3
 6E6F68,oil,3
-6E6F68,geothermal,8,
+6E6F68,geothermal,8
 0CA6E1,clay,4
 0CA6E1,coal,5
 0CA6E1,gravel,4
 0CA6E1,limestone,3
 0CA6E1,potash,3
-0CA6E1,geothermal,8,
+0CA6E1,geothermal,8
 AADE5A,clay,3
 AADE5A,copper,2
 AADE5A,granite,2
@@ -58973,7 +58973,7 @@ A56B47,sulphur,2
 43A2C0,oil,6
 43A2C0,stone,2
 E1DA39,gravel,2
-E1DA39,geothermal,3,
+E1DA39,geothermal,3
 8011B2,gravel,2
 8011B2,lead,2
 8011B2,limestone,3
@@ -59003,7 +59003,7 @@ D39601,limestone,3
 71CD7A,stone,4
 1004F3,clay,4
 1004F3,stone,3
-1004F3,geothermal,3,
+1004F3,geothermal,3
 AE3C6C,clay,4
 AE3C6C,limestone,5
 4C73E5,clay,4
@@ -59115,7 +59115,7 @@ EE0970,diamonds,5
 EE0970,limestone,4
 EE0970,sulphur,3
 EE0970,zinc,4
-EE0970,thorium,6,surface
+EE0970,thorium,6,surface,The Srikakulam beach sands.
 8C40E9,clay,3
 8C40E9,diamonds,5
 8C40E9,gravel,4
@@ -59197,7 +59197,7 @@ D18100,stone,4
 6FB879,stone,4
 0DEFF2,diamonds,5
 0DEFF2,limestone,4
-0DEFF2,uranium,4,underground
+0DEFF2,uranium,4,underground,Tummalapalle.
 AC276B,clay,4
 AC276B,diamonds,5
 AC276B,gold,1
@@ -59335,7 +59335,7 @@ C69ADA,stone,4
 0309CC,gravel,4
 0309CC,limestone,5
 0309CC,slate,3
-0309CC,geothermal,3,
+0309CC,geothermal,3
 A14145,clay,2
 A14145,limestone,2
 A14145,manganese,2
@@ -59456,7 +59456,7 @@ F823A6,stone,3
 965B1F,granite,3
 965B1F,gravel,2
 965B1F,mercury,2
-965B1F,geothermal,4,
+965B1F,geothermal,4
 349298,clay,3
 349298,gravel,2
 349298,potash,3
@@ -59681,23 +59681,23 @@ FEDFCA,stone,2
 77BDAE,mercury,3
 77BDAE,oil,7
 77BDAE,stone,3
-77BDAE,geothermal,6,
+77BDAE,geothermal,6
 15F527,clay,4
 15F527,coal,6
 15F527,gravel,3
 15F527,stone,3
-15F527,geothermal,6,
+15F527,geothermal,6
 B42CA0,limestone,3
 B42CA0,stone,4
-B42CA0,geothermal,6,
+B42CA0,geothermal,6
 526419,gravel,4
-526419,geothermal,6,
+526419,geothermal,6
 F09B92,clay,4
 F09B92,gravel,3
 F09B92,oil,6
 F09B92,slate,3
 F09B92,stone,3
-F09B92,geothermal,6,
+F09B92,geothermal,6
 2D0A84,gravel,3
 2D0A84,manganese,3
 2D0A84,stone,2
@@ -60024,7 +60024,7 @@ BE46D6,gravel,4
 BE46D6,stone,4
 5C7E4F,bauxite,3
 5C7E4F,stone,2
-5C7E4F,geothermal,3,
+5C7E4F,geothermal,3
 FAB5C8,stone,3
 98ED41,gravel,4
 98ED41,peat,2
@@ -60254,7 +60254,7 @@ F32DB4,peat,1
 2F9CA6,stone,2
 CDD41F,stone,3
 CDD41F,sulphur,3
-CDD41F,geothermal,4,
+CDD41F,geothermal,4
 6C0B98,clay,2
 6C0B98,lead,4
 0A4311,clay,2
@@ -60562,7 +60562,7 @@ E6328D,sulphur,7
 22A17F,copper,4
 22A17F,gravel,3
 22A17F,sulphur,7
-22A17F,geothermal,2,
+22A17F,geothermal,2
 C0D8F8,gravel,4
 C0D8F8,limestone,5
 C0D8F8,salt,5
@@ -60776,7 +60776,7 @@ ECEEB1,stone,3
 295DA3,gravel,3
 C7951C,clay,2
 C7951C,stone,4
-C7951C,thorium,4,surface
+C7951C,thorium,4,surface,"Green Cove Springs, in the heavy-mineral sands of Florida."
 65CC95,clay,3
 65CC95,granite,4
 65CC95,gravel,3
@@ -60837,7 +60837,7 @@ E77B9E,gravel,3
 E77B9E,limestone,4
 E77B9E,slate,4
 E77B9E,stone,2
-E77B9E,geothermal,4,
+E77B9E,geothermal,4
 85B317,clay,4
 85B317,gold,2
 85B317,stone,4
@@ -60959,7 +60959,7 @@ C5801B,lead,2
 63B794,limestone,3
 63B794,marble,2
 63B794,stone,3
-63B794,thorium,3,surface
+63B794,thorium,3,surface,The Carolina monazite belt.
 01EF0D,clay,3
 01EF0D,saltpetre,2
 01EF0D,silver,1
@@ -61038,7 +61038,7 @@ FC7BFA,gravel,3
 38EAEC,gravel,3
 38EAEC,limestone,4
 D72265,gravel,2
-D72265,thorium,4,surface
+D72265,thorium,4,surface,"The Carolina monazite belt, once the world's source."
 7559DE,gravel,3
 7559DE,stone,4
 139157,coal,5
@@ -61437,7 +61437,7 @@ A82BBB,iron,5
 A82BBB,lead,3
 A82BBB,stone,2
 A82BBB,sulphur,2
-A82BBB,geothermal,3,
+A82BBB,geothermal,3
 466334,clay,4
 466334,gravel,4
 466334,stone,3
@@ -61451,13 +61451,13 @@ E49AAD,gravel,2
 21099F,gravel,4
 21099F,oil,5
 21099F,salt,3
-21099F,geothermal,3,
+21099F,geothermal,3
 BF4118,clay,3
 BF4118,copper,4
 BF4118,gravel,2
 BF4118,manganese,2
 BF4118,stone,2
-BF4118,geothermal,2,
+BF4118,geothermal,2
 5D7891,granite,4
 5D7891,limestone,3
 5D7891,salt,4
@@ -61469,7 +61469,7 @@ FBB00A,peat,2
 FBB00A,stone,3
 99E783,peat,3
 99E783,tungsten,2
-99E783,geothermal,3,
+99E783,geothermal,3
 381EFC,clay,2
 381EFC,limestone,5
 381EFC,silver,3
@@ -61497,10 +61497,10 @@ ED6BD2,stone,4
 29DAC4,granite,4
 29DAC4,iron,3
 29DAC4,stone,4
-29DAC4,geothermal,4,
+29DAC4,geothermal,4
 C8123D,copper,4
 C8123D,gravel,4
-C8123D,geothermal,4,
+C8123D,geothermal,4
 6649B6,gravel,3
 6649B6,iron,5
 6649B6,phosphates,4
@@ -61623,7 +61623,7 @@ CB704F,stone,4
 69A7C8,clay,3
 69A7C8,gravel,3
 69A7C8,stone,4
-69A7C8,geothermal,4,
+69A7C8,geothermal,4
 07DF41,limestone,5
 444E33,clay,3
 444E33,granite,2
@@ -61761,12 +61761,12 @@ C08A29,gravel,3
 C08A29,limestone,5
 C08A29,natural_gas,5
 C08A29,stone,4
-C08A29,geothermal,5,
+C08A29,geothermal,5
 5EC1A2,clay,2
 5EC1A2,granite,4
 5EC1A2,gravel,4
 5EC1A2,stone,4
-5EC1A2,geothermal,5,
+5EC1A2,geothermal,5
 FCF91B,iron,4
 FCF91B,limestone,5
 FCF91B,silver,2
@@ -61774,7 +61774,7 @@ FCF91B,silver,2
 9B3094,gravel,4
 9B3094,saltpetre,4
 9B3094,slate,2
-9B3094,geothermal,5,
+9B3094,geothermal,5
 39680D,clay,4
 D79F86,clay,3
 D79F86,gemstones,2
@@ -61787,11 +61787,11 @@ D79F86,silver,3
 75D6FF,nickel,2
 75D6FF,potash,2
 75D6FF,stone,2
-75D6FF,geothermal,5,
+75D6FF,geothermal,5
 140E78,clay,4
 140E78,gravel,3
 140E78,silver,2
-140E78,geothermal,5,
+140E78,geothermal,5
 B245F1,stone,2
 507D6A,clay,2
 507D6A,copper,2
@@ -61805,7 +61805,7 @@ EEB4E3,stone,4
 EEB4E3,zinc,3
 8CEC5C,coal,6
 8CEC5C,stone,4
-8CEC5C,geothermal,3,
+8CEC5C,geothermal,3
 2B23D5,clay,2
 2B23D5,gravel,2
 C95B4E,copper,2
@@ -61827,7 +61827,7 @@ E070AB,stone,4
 7EA824,gravel,4
 7EA824,limestone,3
 7EA824,oil,7
-7EA824,geothermal,3,
+7EA824,geothermal,3
 1CDF9D,copper,2
 1CDF9D,granite,3
 1CDF9D,gravel,2
@@ -61998,7 +61998,7 @@ A1ECB8,gravel,2
 A1ECB8,lead,3
 A1ECB8,manganese,3
 A1ECB8,stone,2
-A1ECB8,geothermal,6,
+A1ECB8,geothermal,6
 402431,coal,5
 402431,stone,4
 DE5BAA,salt,5
@@ -62108,7 +62108,7 @@ BC6027,gravel,3
 BC6027,stone,3
 5A97A0,clay,3
 5A97A0,gravel,3
-5A97A0,geothermal,3,
+5A97A0,geothermal,3
 F8CF19,clay,3
 F8CF19,gravel,2
 970692,stone,3
@@ -62172,13 +62172,13 @@ CE0271,stone,4
 0A7163,copper,4
 A8A8DC,limestone,4
 A8A8DC,stone,3
-A8A8DC,geothermal,4,
+A8A8DC,geothermal,4
 46E055,granite,2
 46E055,gravel,3
 46E055,limestone,4
 E517CE,clay,3
 E517CE,iron,3
-E517CE,geothermal,4,
+E517CE,geothermal,4
 834F47,clay,4
 834F47,coal,5
 834F47,granite,3
@@ -62190,7 +62190,7 @@ BFBE39,clay,3
 BFBE39,gravel,2
 BFBE39,iron,5
 BFBE39,stone,4
-BFBE39,geothermal,3,
+BFBE39,geothermal,3
 5DF5B2,clay,2
 5DF5B2,coal,3
 5DF5B2,copper,3
@@ -62291,7 +62291,7 @@ FF8B3D,gravel,3
 9DC2B6,gravel,3
 9DC2B6,peat,1
 9DC2B6,stone,4
-9DC2B6,geothermal,3,
+9DC2B6,geothermal,3
 3BFA2F,coal,4
 3BFA2F,gold,3
 3BFA2F,potash,4
@@ -62314,7 +62314,7 @@ B4D813,stone,3
 530F8C,granite,2
 530F8C,gravel,3
 F14705,gravel,3
-F14705,geothermal,3,
+F14705,geothermal,3
 8F7E7E,clay,3
 8F7E7E,gravel,4
 8F7E7E,peat,2
@@ -62373,7 +62373,7 @@ AF6500,gravel,3
 AF6500,stone,3
 4D9C79,clay,3
 4D9C79,gravel,4
-4D9C79,geothermal,3,
+4D9C79,geothermal,3
 EBD3F2,gravel,4
 EBD3F2,saltpetre,4
 8A0B6B,clay,4
@@ -63041,7 +63041,7 @@ FA954B,iron,5
 98CCC4,zinc,3
 37043D,clay,3
 37043D,gravel,4
-37043D,geothermal,3,
+37043D,geothermal,3
 D53BB6,coal,4
 73732F,iron,3
 73732F,slate,3
@@ -63792,7 +63792,7 @@ D045C4,stone,4
 6E7D3D,stone,2
 0CB4B6,clay,4
 0CB4B6,gravel,3
-0CB4B6,geothermal,2,
+0CB4B6,geothermal,2
 AAEC2F,clay,2
 AAEC2F,limestone,5
 AAEC2F,salt,3
@@ -64448,7 +64448,7 @@ FB8F8D,lead,3
 FB8F8D,natural_gas,3
 FB8F8D,silver,3
 FB8F8D,zinc,3
-FB8F8D,geothermal,2,
+FB8F8D,geothermal,2
 99C706,clay,3
 99C706,lead,3
 99C706,oil,3
@@ -64808,7 +64808,7 @@ ACB261,lead,3
 ACB261,stone,2
 4AE9DA,gravel,3
 4AE9DA,stone,3
-4AE9DA,geothermal,3,
+4AE9DA,geothermal,3
 E92153,clay,4
 8758CC,clay,2
 259045,gravel,4
@@ -65719,7 +65719,7 @@ F5CDAB,slate,2
 940524,limestone,5
 940524,stone,3
 323C9D,gravel,3
-323C9D,geothermal,3,
+323C9D,geothermal,3
 D07416,gravel,3
 6EAB8F,clay,4
 6EAB8F,granite,2
@@ -65800,7 +65800,7 @@ A5A76E,clay,4
 A5A76E,gravel,3
 A5A76E,limestone,5
 A5A76E,stone,3
-A5A76E,thorium,8,surface
+A5A76E,thorium,8,surface,Chatrapur.
 43DEE7,clay,2
 43DEE7,gravel,4
 43DEE7,marble,3
@@ -66225,7 +66225,7 @@ A4DB7E,coal,3
 A4DB7E,copper,4
 A4DB7E,limestone,2
 A4DB7E,stone,2
-A4DB7E,geothermal,2,
+A4DB7E,geothermal,2
 4312F7,clay,2
 4312F7,gravel,4
 4312F7,stone,4
@@ -66326,7 +66326,7 @@ F2ECBA,slate,4
 CD9325,clay,4
 CD9325,gravel,3
 CD9325,stone,4
-CD9325,geothermal,2,
+CD9325,geothermal,2
 6BCA9E,clay,3
 6BCA9E,gravel,4
 6BCA9E,limestone,5
@@ -66866,7 +66866,7 @@ AACBB2,iron,3
 49032B,stone,2
 E73AA4,gravel,4
 E73AA4,stone,3
-E73AA4,thorium,10,surface
+E73AA4,thorium,10,surface,Chavara. The monazite beach sands of Kerala; India has the largest thorium reserve on earth and a nuclear programme built around it.
 85721D,gravel,2
 85721D,limestone,4
 23A996,clay,3
@@ -66920,7 +66920,7 @@ CAB234,marble,2
 072126,clay,3
 072126,gravel,2
 A5589F,clay,3
-A5589F,thorium,8,surface
+A5589F,thorium,8,surface,Manavalakurichi.
 439018,gravel,3
 439018,oil,5
 E1C791,chromium,4
@@ -67599,7 +67599,7 @@ D9738D,marble,2
 D9738D,stone,3
 77AB06,coal,6
 77AB06,gravel,3
-77AB06,geothermal,2,
+77AB06,geothermal,2
 15E27F,limestone,5
 15E27F,stone,2
 B419F8,clay,3
@@ -67922,13 +67922,13 @@ C70553,copper,2
 C70553,gravel,3
 C70553,peat,2
 C70553,tin,4
-C70553,geothermal,3,
+C70553,geothermal,3
 653CCC,gravel,2
 653CCC,slate,2
 653CCC,zinc,2
 037445,gold,2
 037445,gravel,3
-037445,geothermal,2,
+037445,geothermal,2
 A1ABBE,clay,4
 A1ABBE,stone,3
 3FE337,clay,3
@@ -68030,7 +68030,7 @@ CA6365,stone,4
 06D257,gravel,3
 06D257,limestone,5
 06D257,stone,3
-06D257,geothermal,3,
+06D257,geothermal,3
 A509D0,gravel,3
 A509D0,stone,4
 434149,granite,3
@@ -68053,7 +68053,7 @@ E178C2,stone,3
 7FB03B,stone,2
 1DE7B4,iron,3
 1DE7B4,oil,6
-1DE7B4,geothermal,3,
+1DE7B4,geothermal,3
 BC1F2D,stone,3
 5A56A6,clay,2
 5A56A6,granite,4
@@ -68061,59 +68061,59 @@ BC1F2D,stone,3
 5A56A6,silver,2
 5A56A6,stone,4
 5A56A6,zinc,4
-5A56A6,geothermal,10,
+5A56A6,geothermal,10
 F88E1F,gravel,3
 F88E1F,phosphates,4
 F88E1F,stone,3
 F88E1F,tin,3
-F88E1F,geothermal,10,
+F88E1F,geothermal,10
 96C598,bauxite,4
 96C598,iron,5
 96C598,stone,3
-96C598,geothermal,10,
+96C598,geothermal,10
 34FD11,clay,3
 34FD11,gravel,2
 34FD11,iron,5
-34FD11,geothermal,10,
+34FD11,geothermal,10
 D3348A,graphite,2
 D3348A,gravel,2
 D3348A,limestone,5
 D3348A,salt,4
-D3348A,geothermal,10,
+D3348A,geothermal,10
 716C03,coal,7
 716C03,gravel,3
 716C03,potash,4
-716C03,geothermal,10,
+716C03,geothermal,10
 0FA37C,clay,2
 0FA37C,copper,3
-0FA37C,geothermal,10,
+0FA37C,geothermal,10
 ADDAF5,clay,3
 ADDAF5,coal,6
 ADDAF5,gravel,3
 ADDAF5,limestone,3
-ADDAF5,geothermal,10,
+ADDAF5,geothermal,10
 4C126E,gravel,3
 4C126E,iron,5
-4C126E,geothermal,10,
+4C126E,geothermal,10
 EA49E7,clay,2
-EA49E7,geothermal,10,
+EA49E7,geothermal,10
 888160,clay,4
 888160,copper,3
 888160,gravel,2
 888160,iron,2
 888160,lead,3
-888160,geothermal,10,
+888160,geothermal,10
 26B8D9,granite,2
 26B8D9,gravel,2
 26B8D9,phosphates,2
 26B8D9,stone,3
-26B8D9,geothermal,10,
+26B8D9,geothermal,10
 C4F052,clay,2
 C4F052,coal,6
 C4F052,tungsten,3
-C4F052,geothermal,9,
+C4F052,geothermal,9
 6327CB,stone,3
-6327CB,geothermal,6,
+6327CB,geothermal,6
 015F44,clay,2
 015F44,coal,7
 015F44,gravel,3
@@ -68127,25 +68127,25 @@ C4F052,geothermal,9,
 3DCE36,gravel,4
 DC05AF,bauxite,3
 DC05AF,lead,4
-DC05AF,geothermal,8,
+DC05AF,geothermal,8
 7A3D28,clay,4
 7A3D28,gravel,3
 7A3D28,peat,2
 1874A1,chromium,4
 1874A1,gravel,3
 1874A1,stone,3
-1874A1,geothermal,8,
+1874A1,geothermal,8
 B6AC1A,clay,2
 B6AC1A,gold,3
 B6AC1A,gravel,2
 B6AC1A,phosphates,2
 B6AC1A,tin,3
 B6AC1A,zinc,3
-B6AC1A,geothermal,8,
+B6AC1A,geothermal,8
 54E393,clay,3
 54E393,iron,3
 54E393,slate,3
-54E393,geothermal,8,
+54E393,geothermal,8
 F31B0C,copper,2
 F31B0C,lead,2
 F31B0C,limestone,5
@@ -68156,23 +68156,23 @@ F31B0C,stone,2
 915285,limestone,5
 915285,salt,4
 915285,stone,4
-915285,geothermal,8,
+915285,geothermal,8
 2F89FE,gravel,2
 2F89FE,stone,3
-2F89FE,geothermal,8,
+2F89FE,geothermal,8
 CDC177,clay,4
 CDC177,gold,2
 CDC177,limestone,4
 CDC177,stone,4
 CDC177,tin,3
-CDC177,geothermal,8,
+CDC177,geothermal,8
 6BF8F0,gravel,4
 6BF8F0,stone,3
-6BF8F0,geothermal,8,
+6BF8F0,geothermal,8
 0A3069,stone,4
 0A3069,sulphur,4
 A867E2,limestone,5
-A867E2,geothermal,8,
+A867E2,geothermal,8
 469F5B,clay,3
 469F5B,natural_gas,5
 469F5B,stone,3
@@ -68990,7 +68990,7 @@ D19CAA,peat,3
 0E0B9C,copper,2
 0E0B9C,gravel,2
 0E0B9C,stone,4
-0E0B9C,geothermal,3,
+0E0B9C,geothermal,3
 AC4315,clay,3
 AC4315,copper,4
 AC4315,gravel,2
@@ -69062,7 +69062,7 @@ CC2997,stone,3
 6A6110,lead,4
 6A6110,natural_gas,4
 6A6110,stone,3
-6A6110,geothermal,2,
+6A6110,geothermal,2
 089889,asbestos,2
 089889,clay,3
 089889,peat,2
@@ -69174,7 +69174,7 @@ E69D06,stone,3
 84D47F,granite,3
 84D47F,gravel,2
 84D47F,peat,2
-84D47F,geothermal,2,
+84D47F,geothermal,2
 230BF8,coal,3
 230BF8,gold,3
 230BF8,peat,3
@@ -69501,7 +69501,7 @@ CB5DA7,stone,3
 699520,clay,2
 699520,granite,3
 699520,gravel,3
-699520,uranium,4,underground
+699520,uranium,4,underground,Port Radium on Great Bear Lake; the Eldorado mine fed the Manhattan Project.
 07CC99,chromium,3
 07CC99,gravel,3
 07CC99,tungsten,3
@@ -69625,7 +69625,7 @@ CEBBB9,slate,2
 A96224,granite,4
 A96224,gravel,3
 A96224,stone,4
-A96224,geothermal,3,
+A96224,geothermal,3
 47999D,gravel,4
 47999D,lead,4
 47999D,stone,2
@@ -71861,7 +71861,7 @@ D45D1E,stone,4
 729497,gold,5
 729497,limestone,3
 729497,stone,2
-729497,geothermal,4,
+729497,geothermal,4
 10CC10,clay,4
 10CC10,gold,5
 10CC10,gravel,3
@@ -72100,7 +72100,7 @@ C403E5,clay,2
 C403E5,gold,5
 623B5E,gold,5
 623B5E,gravel,2
-623B5E,geothermal,3,
+623B5E,geothermal,3
 0072D7,clay,3
 0072D7,gold,5
 0072D7,stone,4
@@ -72471,7 +72471,7 @@ CE1E1B,stone,2
 0A8D0D,clay,2
 0A8D0D,salt,4
 0A8D0D,stone,4
-0A8D0D,geothermal,3,
+0A8D0D,geothermal,3
 A8C486,gravel,4
 A8C486,limestone,3
 A8C486,slate,4
@@ -72731,7 +72731,7 @@ F4C0C1,stone,2
 92F83A,stone,2
 312FB3,clay,4
 312FB3,gravel,3
-312FB3,thorium,6,underground
+312FB3,thorium,6,underground,The Fen complex in Telemark.
 CF672C,gravel,3
 CF672C,natural_gas,4
 CF672C,slate,2
@@ -72947,7 +72947,7 @@ E46788,slate,3
 BF0DF3,gravel,3
 BF0DF3,peat,2
 BF0DF3,phosphates,2
-BF0DF3,geothermal,5,
+BF0DF3,geothermal,5
 5D456C,gravel,4
 5D456C,stone,3
 FB7CE5,gravel,2
@@ -74509,7 +74509,7 @@ E34CC9,stone,3
 818442,limestone,5
 1FBBBB,coal,7
 1FBBBB,gravel,4
-1FBBBB,geothermal,3,
+1FBBBB,geothermal,3
 BDF334,granite,4
 BDF334,gravel,2
 BDF334,nickel,4
@@ -75387,13 +75387,13 @@ CA9F8C,gravel,3
 68D705,limestone,4
 68D705,stone,3
 070E7E,clay,3
-070E7E,geothermal,3,
+070E7E,geothermal,3
 A545F7,clay,3
 A545F7,gravel,4
 A545F7,iron,3
 A545F7,peat,3
 A545F7,slate,3
-A545F7,geothermal,3,
+A545F7,geothermal,3
 437D70,clay,4
 437D70,zinc,2
 E1B4E9,gravel,2
@@ -75407,12 +75407,12 @@ BC5B54,granite,3
 BC5B54,limestone,4
 5A92CD,gravel,3
 5A92CD,tungsten,2
-5A92CD,geothermal,6,
+5A92CD,geothermal,6
 F8CA46,copper,2
 F8CA46,limestone,2
-F8CA46,geothermal,6,
+F8CA46,geothermal,6
 9701BF,stone,3
-9701BF,geothermal,6,
+9701BF,geothermal,6
 353938,coal,6
 353938,gravel,2
 D370B1,clay,2
@@ -75433,7 +75433,7 @@ AE171C,zinc,3
 4C4E95,gravel,2
 4C4E95,peat,2
 4C4E95,stone,2
-4C4E95,geothermal,7,
+4C4E95,geothermal,7
 EA860E,clay,2
 EA860E,gravel,3
 88BD87,clay,3
@@ -75456,7 +75456,7 @@ C52C79,stone,4
 9FD2E4,granite,2
 9FD2E4,gravel,2
 9FD2E4,stone,3
-9FD2E4,geothermal,4,
+9FD2E4,geothermal,4
 3E0A5D,iron,5
 3E0A5D,manganese,3
 DC41D6,clay,3
@@ -75877,7 +75877,7 @@ AD4B2C,peat,2
 4B82A5,lead,4
 4B82A5,limestone,5
 4B82A5,stone,4
-4B82A5,geothermal,3,
+4B82A5,geothermal,3
 E9BA1E,clay,3
 E9BA1E,granite,4
 E9BA1E,gravel,4
@@ -76611,7 +76611,7 @@ D321E2,manganese,4
 0F90D4,peat,2
 ADC84D,clay,3
 ADC84D,gravel,3
-ADC84D,geothermal,2,
+ADC84D,geothermal,2
 4BFFC6,iron,4
 4BFFC6,stone,2
 EA373F,oil,6
@@ -76815,7 +76815,7 @@ CB99CE,stone,2
 69D147,gravel,2
 69D147,oil,6
 69D147,peat,3
-69D147,geothermal,2,
+69D147,geothermal,2
 0808C0,clay,4
 0808C0,granite,2
 0808C0,gravel,3
@@ -77242,7 +77242,7 @@ FE6BAB,gravel,3
 9CA324,iron,3
 9CA324,stone,3
 9CA324,zinc,2
-9CA324,geothermal,3,
+9CA324,geothermal,3
 3ADA9D,gravel,2
 3ADA9D,phosphates,3
 D91216,clay,4
@@ -77324,7 +77324,7 @@ EAB460,clay,4
 EAB460,gravel,4
 EAB460,iron,5
 EAB460,stone,4
-EAB460,geothermal,2,
+EAB460,geothermal,2
 88EBD9,clay,2
 88EBD9,copper,4
 88EBD9,gravel,3
@@ -77844,7 +77844,7 @@ D63125,gravel,2
 D63125,stone,3
 D63125,tin,2
 D63125,zinc,2
-D63125,geothermal,2,
+D63125,geothermal,2
 74689E,granite,4
 74689E,iron,5
 74689E,limestone,4
@@ -78006,7 +78006,7 @@ BD06C7,clay,4
 BD06C7,coal,7
 BD06C7,gravel,4
 5B3E40,gravel,2
-5B3E40,geothermal,4,
+5B3E40,geothermal,4
 97AD32,clay,3
 97AD32,gravel,4
 97AD32,iron,3
@@ -78098,7 +78098,7 @@ A94F7C,limestone,3
 4786F5,copper,3
 E5BE6E,gravel,4
 E5BE6E,stone,3
-E5BE6E,geothermal,3,
+E5BE6E,geothermal,3
 83F5E7,clay,4
 83F5E7,gravel,2
 83F5E7,silver,1
@@ -78140,7 +78140,7 @@ B220A1,limestone,5
 50581A,coal,6
 50581A,granite,3
 50581A,stone,3
-50581A,thorium,5,surface
+50581A,thorium,5,surface,Kvanefjeld.
 EE8F93,clay,2
 EE8F93,gravel,2
 EE8F93,limestone,4
@@ -78465,7 +78465,7 @@ BC3AD7,stone,2
 F8A9C9,clay,4
 96E142,copper,4
 96E142,stone,3
-96E142,geothermal,4,
+96E142,geothermal,4
 3518BB,gravel,2
 3518BB,limestone,3
 D35034,chromium,3
@@ -79138,7 +79138,7 @@ E2118D,stone,3
 1E807F,iron,5
 1E807F,limestone,3
 1E807F,stone,2
-1E807F,geothermal,4,
+1E807F,geothermal,4
 BCB7F8,stone,3
 5AEF71,coal,6
 5AEF71,granite,4
@@ -79270,18 +79270,18 @@ FC84FC,stone,3
 38F3EE,clay,3
 38F3EE,peat,3
 38F3EE,slate,4
-38F3EE,geothermal,4,
+38F3EE,geothermal,4
 D72B67,bauxite,5
 D72B67,clay,3
-D72B67,geothermal,4,
+D72B67,geothermal,4
 7562E0,clay,3
 7562E0,iron,4
 7562E0,limestone,4
 7562E0,peat,2
-7562E0,geothermal,4,
+7562E0,geothermal,4
 139A59,clay,4
 139A59,peat,1
-139A59,geothermal,4,
+139A59,geothermal,4
 B1D1D2,stone,3
 50094B,limestone,5
 50094B,stone,4
@@ -80413,12 +80413,12 @@ D6DC98,stone,2
 751411,clay,3
 751411,gravel,3
 751411,stone,3
-751411,geothermal,5,
+751411,geothermal,5
 134B8A,gravel,2
 134B8A,phosphates,4
 134B8A,stone,4
 134B8A,tin,4
-134B8A,geothermal,5,
+134B8A,geothermal,5
 B18303,clay,3
 B18303,gravel,3
 B18303,lead,4
@@ -80432,33 +80432,33 @@ B18303,stone,2
 4FBA7C,manganese,3
 4FBA7C,slate,2
 4FBA7C,stone,2
-4FBA7C,geothermal,5,
+4FBA7C,geothermal,5
 EDF1F5,limestone,3
 8C296E,clay,3
 8C296E,gravel,4
 8C296E,limestone,3
 8C296E,stone,3
-8C296E,geothermal,5,
+8C296E,geothermal,5
 2A60E7,asbestos,3
 2A60E7,clay,4
 2A60E7,gravel,3
 2A60E7,stone,4
 2A60E7,zinc,3
-2A60E7,geothermal,5,
+2A60E7,geothermal,5
 C89860,iron,4
 C89860,lead,2
 C89860,limestone,3
 C89860,zinc,2
-C89860,geothermal,5,
+C89860,geothermal,5
 66CFD9,gravel,2
 66CFD9,tin,4
 050752,clay,3
 050752,gravel,2
-050752,geothermal,5,
+050752,geothermal,5
 A33ECB,granite,3
 A33ECB,gravel,4
 A33ECB,stone,2
-A33ECB,geothermal,5,
+A33ECB,geothermal,5
 417644,gravel,3
 417644,lead,4
 DFADBD,granite,3
@@ -80526,7 +80526,7 @@ FF943F,gravel,2
 9DCBB8,salt,4
 3C0331,gravel,3
 3C0331,nickel,2
-3C0331,geothermal,2,
+3C0331,geothermal,2
 DA3AAA,clay,4
 DA3AAA,stone,3
 787223,chromium,4
@@ -80807,7 +80807,7 @@ B62A26,stone,3
 54619F,clay,3
 54619F,coal,4
 54619F,limestone,3
-54619F,geothermal,4,
+54619F,geothermal,4
 F29918,clay,4
 F29918,gravel,3
 F29918,stone,2
@@ -81120,7 +81120,7 @@ C0445C,limestone,3
 FCB34E,clay,2
 9AEAC7,gravel,3
 392240,stone,3
-392240,geothermal,6,
+392240,geothermal,6
 D759B9,gravel,2
 D759B9,oil,6
 D759B9,peat,2
@@ -81194,7 +81194,7 @@ E8FC03,stone,2
 256AF5,clay,3
 256AF5,gravel,4
 256AF5,stone,3
-256AF5,geothermal,4,
+256AF5,geothermal,4
 C3A26E,clay,2
 C3A26E,tin,2
 61D9E7,phosphates,2
@@ -81241,7 +81241,7 @@ A719FE,limestone,4
 A719FE,stone,4
 455177,clay,4
 455177,gravel,4
-455177,geothermal,6,
+455177,geothermal,6
 E388F0,clay,4
 E388F0,iron,5
 E388F0,peat,2
@@ -81284,7 +81284,7 @@ EC5A15,limestone,5
 8A918E,coal,3
 8A918E,gravel,3
 8A918E,stone,3
-8A918E,geothermal,4,
+8A918E,geothermal,4
 28C907,gravel,4
 28C907,limestone,4
 28C907,nickel,4
@@ -81295,7 +81295,7 @@ C70080,limestone,3
 6537F9,clay,2
 6537F9,mercury,2
 6537F9,salt,3
-6537F9,geothermal,6,
+6537F9,geothermal,6
 036F72,asbestos,1
 036F72,clay,2
 036F72,gravel,3
@@ -81334,7 +81334,7 @@ CFD1A5,stone,4
 6E091E,gravel,3
 6E091E,limestone,5
 6E091E,stone,4
-6E091E,geothermal,6,
+6E091E,geothermal,6
 0C4097,gravel,3
 0C4097,limestone,6
 0C4097,slate,4
@@ -81976,7 +81976,7 @@ ECD736,granite,3
 ECD736,gravel,2
 ECD736,limestone,4
 ECD736,tin,7
-ECD736,thorium,5,surface
+ECD736,thorium,5,surface,Tin tailings on Bangka that carry monazite.
 8B0EAF,coal,6
 8B0EAF,granite,3
 8B0EAF,gravel,2
@@ -82088,7 +82088,7 @@ D91FEB,marble,2
 D91FEB,stone,4
 775764,stone,4
 775764,zinc,4
-775764,geothermal,5,
+775764,geothermal,5
 158EDD,coal,3
 158EDD,iron,5
 158EDD,limestone,5
@@ -83048,16 +83048,16 @@ A3EA3E,tungsten,2
 4221B7,gravel,3
 4221B7,iron,3
 4221B7,stone,3
-4221B7,geothermal,9,
+4221B7,geothermal,9
 E05930,clay,4
 E05930,gravel,3
 E05930,iron,4
 E05930,limestone,4
-E05930,geothermal,9,
+E05930,geothermal,9
 7E90A9,clay,3
 7E90A9,lead,4
 7E90A9,stone,3
-7E90A9,geothermal,9,
+7E90A9,geothermal,9
 1CC822,gravel,4
 1CC822,stone,4
 1CC822,zinc,2
@@ -83085,17 +83085,17 @@ D214F8,zinc,4
 0E83EA,gravel,4
 0E83EA,natural_gas,4
 0E83EA,tungsten,2
-0E83EA,geothermal,8,
+0E83EA,geothermal,8
 ACBB63,clay,2
 ACBB63,gravel,4
 ACBB63,slate,3
-ACBB63,geothermal,8,
+ACBB63,geothermal,8
 4AF2DC,clay,2
 4AF2DC,coal,4
 4AF2DC,gravel,4
 4AF2DC,limestone,4
 4AF2DC,zinc,3
-4AF2DC,geothermal,8,
+4AF2DC,geothermal,8
 E92A55,copper,3
 E92A55,iron,3
 E92A55,salt,5
@@ -83362,7 +83362,7 @@ D35E09,stone,2
 0FCCFB,iron,7
 0FCCFB,peat,2
 0FCCFB,saltpetre,3
-0FCCFB,uranium,6,underground
+0FCCFB,uranium,6,underground,Zhovti Vody.
 AE0474,clay,3
 AE0474,coal,6
 AE0474,granite,2
@@ -83408,7 +83408,7 @@ C519D1,stone,3
 DC2F2E,clay,2
 DC2F2E,coal,4
 DC2F2E,stone,3
-DC2F2E,uranium,5,underground
+DC2F2E,uranium,5,underground,Novokostiantynivka.
 7A66A7,clay,4
 7A66A7,gravel,3
 7A66A7,stone,4
@@ -83440,7 +83440,7 @@ A89161,stone,2
 46C8DA,coal,6
 46C8DA,oil,3
 46C8DA,stone,3
-46C8DA,geothermal,3,
+46C8DA,geothermal,3
 E50053,gravel,3
 E50053,iron,5
 E50053,limestone,4
@@ -83448,7 +83448,7 @@ E50053,stone,3
 8337CC,stone,3
 216F45,granite,3
 216F45,stone,2
-216F45,geothermal,4,
+216F45,geothermal,4
 BFA6BE,clay,3
 BFA6BE,mercury,2
 5DDE37,granite,3
@@ -83502,7 +83502,7 @@ A31E4E,iron,3
 A31E4E,peat,2
 A31E4E,saltpetre,3
 4155C7,clay,4
-4155C7,geothermal,4,
+4155C7,geothermal,4
 DF8D40,clay,3
 DF8D40,gravel,4
 DF8D40,phosphates,4
@@ -83541,7 +83541,7 @@ D14908,stone,2
 6F8081,stone,3
 0DB7FA,gravel,3
 0DB7FA,marble,2
-0DB7FA,thorium,7,surface
+0DB7FA,thorium,7,surface,Beylikova.
 ABEF73,clay,2
 ABEF73,gravel,2
 ABEF73,iron,5
@@ -83615,7 +83615,7 @@ F12F8A,coal,7
 F12F8A,iron,5
 F12F8A,manganese,4
 F12F8A,stone,3
-F12F8A,uranium,4,underground
+F12F8A,uranium,4,underground,"Jaduguda. India's own uranium, and very little of it."
 8F6703,clay,3
 8F6703,gravel,3
 2D9E7C,clay,3
@@ -83742,7 +83742,7 @@ E64964,slate,3
 22B856,clay,4
 22B856,gravel,3
 22B856,iron,5
-22B856,geothermal,3,
+22B856,geothermal,3
 C0EFCF,granite,3
 C0EFCF,limestone,3
 C0EFCF,stone,3
@@ -83751,7 +83751,7 @@ C0EFCF,stone,3
 FD5EC1,coal,6
 FD5EC1,iron,4
 FD5EC1,stone,2
-FD5EC1,geothermal,3,
+FD5EC1,geothermal,3
 9B963A,clay,3
 9B963A,stone,3
 9B963A,tin,2
@@ -83798,7 +83798,7 @@ E0D651,stone,4
 1D4543,clay,3
 1D4543,oil,6
 1D4543,stone,3
-1D4543,geothermal,3,
+1D4543,geothermal,3
 BB7CBC,gravel,3
 BB7CBC,limestone,5
 BB7CBC,stone,3
@@ -83871,7 +83871,7 @@ F2789B,stone,2
 90B014,stone,3
 2EE78D,clay,3
 2EE78D,gravel,3
-2EE78D,uranium,5,surface
+2EE78D,uranium,5,surface,Gas Hills.
 CD1F06,clay,3
 CD1F06,stone,2
 6B567F,copper,3
@@ -83912,7 +83912,7 @@ BEDACE,granite,2
 BEDACE,gravel,2
 BEDACE,iron,3
 BEDACE,manganese,3
-BEDACE,uranium,4,surface
+BEDACE,uranium,4,surface,Shirley Basin.
 5D1247,clay,2
 5D1247,coal,6
 FB49C0,silver,8
@@ -83929,7 +83929,7 @@ D5F02B,gravel,3
 D5F02B,salt,4
 D5F02B,silver,8
 D5F02B,sulphur,2
-D5F02B,geothermal,5,
+D5F02B,geothermal,5
 7427A4,silver,8
 7427A4,stone,3
 125F1D,clay,4
@@ -83946,10 +83946,10 @@ B09696,stone,3
 ED0588,clay,3
 ED0588,natural_gas,3
 ED0588,silver,8
-ED0588,geothermal,5,
+ED0588,geothermal,5
 8B3D01,gravel,4
 8B3D01,silver,8
-8B3D01,geothermal,5,
+8B3D01,geothermal,5
 29747A,clay,3
 29747A,gold,2
 29747A,lead,3
@@ -83965,7 +83965,7 @@ C7ABF3,silver,8
 A2525E,iron,5
 A2525E,silver,8
 A2525E,stone,3
-A2525E,geothermal,5,
+A2525E,geothermal,5
 4089D7,silver,8
 DEC150,clay,4
 DEC150,coal,3
@@ -84010,7 +84010,7 @@ D07D18,gravel,2
 D07D18,silver,8
 D07D18,stone,3
 D07D18,zinc,3
-D07D18,geothermal,5,
+D07D18,geothermal,5
 6EB491,clay,4
 6EB491,copper,3
 6EB491,gravel,4
@@ -84027,7 +84027,7 @@ AB2383,stone,4
 495AFC,potash,4
 495AFC,silver,8
 495AFC,tungsten,1
-495AFC,geothermal,5,
+495AFC,geothermal,5
 E79275,manganese,2
 E79275,silver,8
 85C9EE,clay,2
@@ -84111,7 +84111,7 @@ F934BF,zinc,4
 976C38,copper,3
 976C38,granite,2
 976C38,stone,2
-976C38,thorium,4,surface
+976C38,thorium,4,surface,The Wet Mountains.
 35A3B1,clay,3
 35A3B1,gravel,2
 35A3B1,limestone,4
@@ -84330,7 +84330,7 @@ C381F1,stone,3
 61B96A,gravel,3
 61B96A,peat,2
 61B96A,salt,5
-61B96A,geothermal,3,
+61B96A,geothermal,3
 FFF0E3,bauxite,3
 FFF0E3,gravel,4
 FFF0E3,limestone,3
@@ -85338,7 +85338,7 @@ AE32C6,iron,3
 AE32C6,marble,2
 AE32C6,slate,3
 AE32C6,stone,2
-AE32C6,uranium,4,underground
+AE32C6,uranium,4,underground,Uranium taken from the Witwatersrand gold reefs.
 4C6A3F,gold,10
 4C6A3F,limestone,3
 4C6A3F,stone,2
@@ -85497,7 +85497,7 @@ D1775A,clay,3
 D1775A,limestone,5
 D1775A,nickel,4
 D1775A,oil,5
-D1775A,geothermal,4,
+D1775A,geothermal,4
 6FAED3,clay,2
 6FAED3,phosphates,2
 6FAED3,sulphur,4
@@ -85926,7 +85926,7 @@ DEEFA2,stone,2
 1B5E94,salt,5
 B9960D,bauxite,4
 B9960D,gravel,3
-B9960D,geothermal,3,
+B9960D,geothermal,3
 57CD86,clay,2
 57CD86,gravel,4
 57CD86,salt,5
@@ -85979,7 +85979,7 @@ D97C8F,gravel,4
 D97C8F,stone,4
 77B408,clay,3
 77B408,manganese,3
-77B408,uranium,3,underground
+77B408,uranium,3,underground,Urgeirica.
 15EB81,clay,3
 15EB81,gold,3
 15EB81,gravel,4
@@ -86015,7 +86015,7 @@ E24DB4,clay,4
 E24DB4,copper,3
 E24DB4,limestone,5
 E24DB4,silver,2
-E24DB4,geothermal,4,
+E24DB4,geothermal,4
 80852D,clay,4
 80852D,diamonds,2
 80852D,lead,2
@@ -86469,7 +86469,7 @@ F89721,stone,3
 350613,oil,7
 350613,stone,3
 350613,zinc,2
-350613,uranium,7,surface
+350613,uranium,7,surface,Ronneburg; Wismut's open pit at Lichtenberg.
 D33D8C,gravel,3
 717505,granite,3
 717505,gravel,2
@@ -86610,7 +86610,7 @@ C85766,stone,4
 04C658,coal,4
 04C658,gravel,3
 04C658,tin,3
-04C658,geothermal,3,
+04C658,geothermal,3
 A2FDD1,granite,3
 A2FDD1,gravel,3
 A2FDD1,oil,6
@@ -87080,7 +87080,7 @@ B9473E,peat,3
 577EB7,clay,3
 577EB7,gravel,3
 577EB7,peat,2
-577EB7,geothermal,2,
+577EB7,geothermal,2
 F5B630,stone,4
 93EDA9,clay,4
 93EDA9,stone,4
@@ -87841,7 +87841,7 @@ F63351,stone,2
 32A243,iron,5
 32A243,limestone,3
 32A243,phosphates,3
-32A243,uranium,5,underground
+32A243,uranium,5,underground,Xiangshan.
 D0D9BC,gravel,2
 D0D9BC,slate,2
 D0D9BC,stone,4
@@ -88307,7 +88307,7 @@ D00DCC,gravel,4
 D00DCC,marble,3
 D00DCC,salt,2
 D00DCC,stone,4
-D00DCC,geothermal,2,
+D00DCC,geothermal,2
 6E4545,clay,3
 6E4545,iron,6
 6E4545,limestone,3
@@ -88575,7 +88575,7 @@ CDF8CB,diamonds,6
 CDF8CB,iron,8
 CDF8CB,peat,2
 CDF8CB,stone,4
-CDF8CB,thorium,5,surface
+CDF8CB,thorium,5,surface,Araxa.
 6C3044,diamonds,6
 6C3044,iron,8
 6C3044,stone,3
@@ -89420,7 +89420,7 @@ DAA523,limestone,3
 78DC9C,gravel,4
 78DC9C,saltpetre,3
 78DC9C,stone,3
-78DC9C,geothermal,3,
+78DC9C,geothermal,3
 171415,clay,3
 171415,gravel,3
 171415,iron,5
@@ -89742,11 +89742,11 @@ E4BF59,stone,2
 82F6D2,clay,3
 212E4B,nickel,2
 212E4B,stone,2
-212E4B,geothermal,3,
+212E4B,geothermal,3
 BF65C4,clay,3
 BF65C4,gravel,3
 BF65C4,lead,4
-BF65C4,geothermal,4,
+BF65C4,geothermal,4
 5D9D3D,slate,3
 5D9D3D,stone,2
 FBD4B6,clay,4
@@ -89844,7 +89844,7 @@ E81D6B,copper,3
 E81D6B,gravel,2
 E81D6B,stone,3
 8654E4,lead,2
-8654E4,thorium,3,surface
+8654E4,thorium,3,surface,The Jos tin tailings.
 248C5D,gravel,3
 C2C3D6,clay,2
 60FB4F,gravel,3
@@ -89965,7 +89965,7 @@ F44CA2,stone,4
 92841B,marble,2
 30BB94,clay,2
 30BB94,stone,3
-30BB94,geothermal,4,
+30BB94,geothermal,4
 CEF30D,clay,3
 CEF30D,coal,5
 6D2A86,limestone,5
@@ -90117,7 +90117,7 @@ B5C8AF,limestone,5
 B5C8AF,marble,2
 B5C8AF,silver,3
 540028,gravel,2
-540028,geothermal,3,
+540028,geothermal,3
 F237A1,clay,3
 F237A1,limestone,4
 F237A1,peat,2
@@ -91381,7 +91381,7 @@ F546E4,limestone,4
 31B5D6,limestone,3
 31B5D6,oil,5
 31B5D6,stone,3
-31B5D6,geothermal,4,
+31B5D6,geothermal,4
 CFED4F,bauxite,5
 CFED4F,coal,5
 CFED4F,gravel,2
@@ -92694,7 +92694,7 @@ ADA2FD,iron,3
 4BDA76,salt,3
 4BDA76,stone,3
 EA11EF,stone,4
-EA11EF,geothermal,6,
+EA11EF,geothermal,6
 884968,coal,6
 884968,peat,2
 884968,stone,3
@@ -93471,7 +93471,7 @@ A8AD0B,gravel,2
 A8AD0B,saltpetre,3
 A8AD0B,slate,2
 A8AD0B,stone,3
-A8AD0B,uranium,5,underground
+A8AD0B,uranium,5,underground,Stepnogorsk and the northern fields.
 46E484,clay,2
 46E484,granite,3
 46E484,graphite,2
@@ -93982,7 +93982,7 @@ B0B240,stone,4
 ED2132,manganese,2
 8B58AB,bauxite,5
 8B58AB,salt,3
-8B58AB,uranium,3,underground
+8B58AB,uranium,3,underground,Saghand.
 299024,chromium,4
 299024,clay,2
 299024,coal,6
@@ -94011,7 +94011,7 @@ DEDCFA,stone,3
 7D1473,gravel,3
 7D1473,slate,4
 7D1473,stone,3
-7D1473,geothermal,4,
+7D1473,geothermal,4
 1B4BEC,clay,2
 1B4BEC,coal,5
 1B4BEC,phosphates,3
@@ -94054,7 +94054,7 @@ E7AE1F,manganese,3
 E7AE1F,stone,4
 85E598,gravel,3
 85E598,stone,2
-85E598,geothermal,4,
+85E598,geothermal,4
 C2548A,clay,2
 C2548A,lead,3
 C2548A,stone,3
@@ -94867,7 +94867,7 @@ D473F5,peat,1
 D473F5,potash,3
 10E2E7,gold,2
 10E2E7,gravel,2
-10E2E7,uranium,4,underground
+10E2E7,uranium,4,underground,Rozna.
 AF1A60,bauxite,3
 AF1A60,clay,4
 AF1A60,gravel,2
@@ -95309,10 +95309,10 @@ AE4E70,clay,4
 AE4E70,limestone,3
 AE4E70,manganese,4
 AE4E70,zinc,2
-F3FF1B,geothermal,8,
-548793,thorium,5,surface
-7C734A,uranium,5,surface
-48F556,geothermal,4,
-EE6F16,geothermal,6,
-59B435,uranium,6,underground
-1E8E54,uranium,5,underground
+F3FF1B,geothermal,8
+548793,thorium,5,surface,Lemhi Pass.
+7C734A,uranium,5,surface,Rabbit Lake.
+48F556,geothermal,4
+EE6F16,geothermal,6
+59B435,uranium,6,underground,"La Sal, on the Colorado Plateau near Moab."
+1E8E54,uranium,5,underground,"Uravan, where radium and then uranium were taken from the same rock."
