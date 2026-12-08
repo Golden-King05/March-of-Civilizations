@@ -70,6 +70,8 @@ pub const HOMESTEAD_GOODS_FILE: &str = "homestead_goods.csv";
 /// Ways of working a building. Optional: without it every building is worked the
 /// plain way.
 pub const MODES_FILE: &str = "modes.csv";
+/// How fast each stock that can be used up grows back.
+pub const STOCKS_FILE: &str = "stocks.csv";
 /// How much electricity a substation can move. Optional: without it no grid
 /// carries anything, and every province lives on its own power.
 pub const POWER_GRID_FILE: &str = "power_grid.csv";
@@ -113,6 +115,9 @@ pub enum Resource {
     /// and clearing land for fields is what takes it away, which is why it is
     /// a separate pool rather than a share of the arable one.
     Wilderness,
+    /// Standing forest, per province: the trees a lumber camp can fell, which the
+    /// camps themselves can use up, and which grow back at a rate of their own.
+    Forest,
 }
 
 /// A generic extraction building, before it is specialised to a good.
@@ -141,6 +146,10 @@ pub enum Building {
     /// improved land, and — unlike every other building here — can exhaust
     /// what it lives on.
     HuntingPost,
+    /// Fells trees where there is forest and sells the wood. Like a hunting post it
+    /// lives on a stock that it can use up, so how it is worked (what is cut, and what
+    /// is planted back) decides whether the forest is still there in a generation.
+    LumberCamp,
     /// Masons, carts, scaffolding and the men who know where to put them.
     /// Produces construction labour, which unlike every other good in the game
     /// pools per state rather than nationally — a works yard in Indiana builds
@@ -188,6 +197,7 @@ impl Building {
             Building::OilWell => "oil_well",
             Building::Quarry => "quarry",
             Building::HuntingPost => "hunting_post",
+            Building::LumberCamp => "lumber_camp",
             Building::OilPress => "oil_press",
             Building::PublicWorks => "public_works",
             Building::School => "school",
@@ -210,6 +220,7 @@ impl Building {
             Building::OilWell => "Oil Well",
             Building::Quarry => "Quarry",
             Building::HuntingPost => "Hunting Post",
+            Building::LumberCamp => "Lumber Camp",
             Building::OilPress => "Oil Press",
             Building::PublicWorks => "Public Works",
             Building::School => "School",
@@ -232,6 +243,7 @@ impl Building {
             "oil_well" => Building::OilWell,
             "quarry" => Building::Quarry,
             "hunting_post" => Building::HuntingPost,
+            "lumber_camp" => Building::LumberCamp,
             "oil_press" => Building::OilPress,
             "public_works" => Building::PublicWorks,
             "school" => Building::School,
@@ -254,6 +266,7 @@ impl Building {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
             Building::HuntingPost => Resource::Wilderness,
+            Building::LumberCamp => Resource::Forest,
             Building::OilPress
             | Building::PublicWorks
             | Building::School
@@ -271,7 +284,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 17] = [
+    pub const ALL: [Building; 18] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -281,6 +294,7 @@ impl Building {
         Building::OilWell,
         Building::Quarry,
         Building::HuntingPost,
+        Building::LumberCamp,
         Building::OilPress,
         Building::PublicWorks,
         Building::School,
@@ -290,6 +304,12 @@ impl Building {
         Building::NuclearPowerPlant,
         Building::Substation,
     ];
+
+    /// Whether this building lives on a stock that can be used up and grows back: the
+    /// game a hunting post takes, the trees a lumber camp fells.
+    pub fn renews(self) -> bool {
+        matches!(self, Building::HuntingPost | Building::LumberCamp)
+    }
 
     /// Whether this building can get at a deposit that lies this way. Only the two
     /// mines mind: a surface mine cannot follow a seam down and a shaft is not how
@@ -892,6 +912,8 @@ pub struct Catalogue {
     grid: Option<PowerGrid>,
     /// Ways of working buildings, in file order.
     modes: Vec<Mode>,
+    /// How fast a stock grows back each week, for a good or for a whole category of goods.
+    regrowth: HashMap<String, f32>,
 }
 
 /// A way of working a building.
@@ -930,6 +952,14 @@ pub struct Mode {
     /// Goods it makes a week besides what it normally does, for each building.
     pub outputs: Vec<(GoodId, f32)>,
     pub description: String,
+    /// Which choice this is a way of making. A building can have several independent
+    /// ones (a lumber camp is worked with some kind of tool, and by some method of
+    /// harvest), each with a plain way of its own and a ladder above it, and a mode is a
+    /// choice on its axis alone. Blank for the building's one ordinary choice.
+    pub axis: String,
+    /// For a building on a stock that grows back: the share of what it takes that is
+    /// put back, from none (take it all) to nearly all (take only what regrows).
+    pub renewal: f32,
 }
 
 impl Mode {
@@ -946,6 +976,12 @@ impl Mode {
         }
         if (self.jobs - 1.0).abs() > 0.005 {
             parts.push(format!("{:+.0}% workers", (self.jobs - 1.0) * 100.0));
+        }
+        if self.renewal > 0.0 {
+            parts.push(format!(
+                "puts back {:.0}% of what it takes",
+                self.renewal * 100.0
+            ));
         }
         for &(good, amount) in &self.outputs {
             parts.push(format!("also makes {amount} {}", name(good)));
@@ -1061,6 +1097,52 @@ impl Catalogue {
             .iter()
             .filter(|mode| mode.building == building && mode.good.is_none_or(|only| only == good))
             .collect()
+    }
+
+    /// The ways a building set to this good can be worked, one list for each choice the
+    /// building has (its axes), each plain way first.
+    pub fn axes(&self, building: Building, good: GoodId) -> Vec<(String, Vec<&Mode>)> {
+        let mut axes: Vec<(String, Vec<&Mode>)> = Vec::new();
+        for mode in self.modes_for(building, good) {
+            match axes.iter_mut().find(|(axis, _)| *axis == mode.axis) {
+                Some((_, list)) => list.push(mode),
+                None => axes.push((mode.axis.clone(), vec![mode])),
+            }
+        }
+        axes
+    }
+
+    /// The ways a building set to this good is worked now: on each of its axes the one
+    /// chosen, or the plain way of the axis where none was. `chosen` is the ledger's
+    /// record, the keys of the ways picked, comma separated.
+    pub fn working_modes(
+        &self,
+        building: Building,
+        good: GoodId,
+        chosen: Option<&str>,
+    ) -> Vec<&Mode> {
+        let picked: Vec<&str> = chosen
+            .map(|keys| keys.split(',').map(str::trim).collect())
+            .unwrap_or_default();
+        self.axes(building, good)
+            .into_iter()
+            .filter_map(|(_, list)| {
+                list.iter()
+                    .copied()
+                    .find(|mode| picked.contains(&mode.key.as_str()))
+                    .or_else(|| list.first().copied())
+            })
+            .collect()
+    }
+
+    /// How fast the stock a good lives on grows back each week, if it grows back at all:
+    /// the good's own figure, or its category's.
+    pub fn regrowth(&self, good: GoodId) -> Option<f32> {
+        let good = self.get(good)?;
+        self.regrowth
+            .get(&good.key)
+            .or_else(|| self.regrowth.get(&good.category))
+            .copied()
     }
 
     /// The plain way of working a building set to this good, if the building has
@@ -1179,6 +1261,7 @@ impl Catalogue {
         catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
         catalogue.read_power_grid(&directory.join(POWER_GRID_FILE))?;
         catalogue.read_modes(&directory.join(MODES_FILE))?;
+        catalogue.read_stocks(&directory.join(STOCKS_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
     }
@@ -1195,7 +1278,7 @@ impl Catalogue {
         };
         let mut reader = csv_reader(path)?;
         let mut seen: std::collections::HashSet<(Building, String)> = Default::default();
-        let mut with_plain_way: std::collections::HashSet<Building> = Default::default();
+        let mut with_plain_way: std::collections::HashSet<(Building, String)> = Default::default();
         for (index, record) in reader.records().enumerate() {
             let line = index as u64 + 2;
             let record = record.map_err(|source| EconomyError::Csv {
@@ -1250,6 +1333,17 @@ impl Catalogue {
             };
             let output = number(5, "output")?;
             let jobs = number(6, "jobs")?;
+            let axis = field(&record, 10).to_owned();
+            let renewal = match field(&record, 11) {
+                "" => 0.0,
+                raw => raw
+                    .parse::<f32>()
+                    .ok()
+                    .filter(|share| (0.0..1.0).contains(share))
+                    .ok_or_else(|| {
+                        bad(line, format!("`{raw}` is not a share of what is put back"))
+                    })?,
+            };
             let amounts = |column: usize| -> Result<Vec<(GoodId, f32)>> {
                 let mut list = Vec::new();
                 for pair in field(&record, column).split_whitespace() {
@@ -1275,9 +1369,10 @@ impl Catalogue {
             // The plain way comes first, for everything, and is what a building was
             // before there were ways of working: it needs nothing, costs nothing and
             // changes nothing.
-            if with_plain_way.insert(building) {
+            if with_plain_way.insert((building, axis.clone())) {
                 let plain = good.is_none()
                     && requires.is_none()
+                    && renewal == 0.0
                     && (output - 1.0).abs() < f32::EPSILON
                     && (jobs - 1.0).abs() < f32::EPSILON
                     && inputs.is_empty()
@@ -1303,7 +1398,49 @@ impl Catalogue {
                 inputs,
                 outputs,
                 description: field(&record, 9).to_owned(),
+                axis,
+                renewal,
             });
+        }
+        Ok(())
+    }
+
+    /// Reads how fast each stock grows back.
+    fn read_stocks(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let raw = field(&record, 1);
+            let rate: f32 = raw
+                .parse()
+                .ok()
+                .filter(|rate| *rate > 0.0 && *rate < 1.0)
+                .ok_or_else(|| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{raw}` is not a weekly rate of regrowth"),
+                })?;
+            let known =
+                self.by_key.contains_key(key) || self.goods.iter().any(|good| good.category == key);
+            if !known {
+                return Err(EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{key}` is neither a good nor a category of goods"),
+                });
+            }
+            self.regrowth.insert(key.to_owned(), rate);
         }
         Ok(())
     }
@@ -2467,6 +2604,7 @@ impl Catalogue {
             homestead: None,
             grid: None,
             modes: Vec::new(),
+            regrowth: HashMap::new(),
         })
     }
 }

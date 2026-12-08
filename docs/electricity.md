@@ -31,8 +31,10 @@ burns; the fuels differ in how much of them it takes.
 
 Wood is deliberately hopeless: it takes more in fuel than it makes in power
 wherever coal can be had, so nobody builds a wood plant who could build another.
-It is there because it technically works, and it is grown in a woodlot (a field
-set to `wood`, in any climate that carries forest) and also warms homes.
+It is there because it technically works, and it is felled by lumber camps from
+standing forest (see `renewable-stocks.md`) and also warms homes. In a war, with the
+coal province gone, a country can fell the forest faster than it grows to keep the
+lights on and pay for it later, which is why the harvesting method is a choice.
 
 ### Renewable Power Plant
 

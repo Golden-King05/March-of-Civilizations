@@ -240,7 +240,7 @@ coal,Coal,fuel,"Steam, coke and the whole first century of industry."
 oil,Crude Oil,fuel,"Lamp oil first, then the fuel that replaces coal entirely."
 natural_gas,Natural Gas,fuel,Lighting and heat; needs pipelines to be worth anything.
 peat,Peat,fuel,"The poor country's fuel, cut by hand from bog."
-wood,Wood,fuel,"The first fuel and the last resort: grown in a woodlot, burned for heat, and so poor a way of making power that nobody would who had coal."
+wood,Wood,fuel,"The first fuel and the last resort: felled from standing forest, burned for heat, and so poor a way of making power that nobody would who had coal."
 
 # Industrial minerals.
 sulphur,Sulphur,mineral,"Sulphuric acid, which industry consumes more of than any other chemical."

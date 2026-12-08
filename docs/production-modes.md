@@ -64,6 +64,16 @@ Electricity is a good with a price in every province and does not travel, so the
 electric ways of working need a power plant in the same province or a grid to it (see
 `electricity.md`).
 
+## Buildings with more than one choice
+
+Some buildings have several independent choices, each with a plain way of its own and a
+ladder above it. A lumber camp has the **tool** it fells with and the **method** it
+harvests by. Each is an *axis* in `modes.csv`. Rows of the same axis are alternatives;
+rows of different axes stack: output and jobs multiply, and what each uses and makes is
+added. The Building panel lists the axes separately, and choosing a way replaces only
+what was chosen on its own axis. The harvest methods also carry a `renewal` column, for
+the buildings that live on a stock that grows back. See `renewable-stocks.md`.
+
 ## How it is built
 
 - The choice is kept in the ledger beside what each building is set to, so it is

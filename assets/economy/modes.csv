@@ -40,8 +40,20 @@
 #                building, whatever it makes.
 #   outputs      the same, for goods it makes each week besides its usual.
 #   description  one line on what it is.
+#   axis         a building can have more than one *choice* of how it is worked, each
+#                with a plain way of its own and its own ladder above it. A lumber
+#                camp has the tool it fells with and the method it harvests by, and a
+#                camp is worked with one of each at once: their outputs multiply, their
+#                jobs multiply, and what they use and make is added. Rows of the same
+#                axis are alternatives; rows of different axes stack. Blank is the
+#                building's one ordinary choice. The first row of each axis of each
+#                building is its plain way.
+#   renewal      for a building that lives on a stock that grows back (a hunting post's
+#                game, a lumber camp's forest): the share of what it takes that is put
+#                back, from 0 (take it all) to just under 1 (take only what regrows).
+#                Blank is none. See `docs/renewable-stocks.md`.
 
-building,good,mode,name,requires,output,jobs,inputs,outputs,description
+building,good,mode,name,requires,output,jobs,inputs,outputs,description,axis,renewal
 
 # --- Mineshaft -------------------------------------------------------------------
 # What it takes to bring the ore up and out is most of what a shaft is. A man with a
@@ -66,3 +78,26 @@ surface_mine,,autonomous_haulage,Autonomous haulage,autonomous_vehicles,2.6,0.25
 # Uranium lies in sandstone that will give it up to a weak acid, and the ore never has
 # to be dug: the acid is pumped down one well and up another.
 surface_mine,uranium,in_situ_leaching,In-situ leaching,solution_mining,1.5,0.5,sulphur:0.4,,Sulphuric acid pumped through the ore in place; a quarter of the people and nothing dug.
+
+# --- Lumber camp -----------------------------------------------------------------
+# Wood is felled from standing forest, and a camp has two choices to make. The first is
+# what it fells with, and it is a ladder like any other: more wood, fewer men, and
+# something to feed it. A faster saw is also a faster way of emptying the forest, which is
+# what the second choice is for.
+lumber_camp,,hand_tools,Axes and saws,,1.0,1.0,,,Felling axes and two-man crosscut saws; a tree takes a morning.,tools,
+lumber_camp,,steam_donkeys,Steam donkey engines,compound_steam_engine,1.7,0.8,coal:0.6 iron:0.2,,A coal-fired winch hauls the logs to the landing: far more wood moves with fewer people.,tools,
+lumber_camp,,chainsaws,Chainsaws,tractor_mechanisation,2.6,0.45,oil:0.5 iron:0.2,,Petrol saws and skidders: a tree is down in a minute and the camp needs under half the people.,tools,
+# The second is how the forest is harvested, and it decides whether there is a forest
+# afterwards. Each way down takes less than the one before; the last takes only what the
+# forest grows, which is a forest that never runs out.
+lumber_camp,,total_harvesting,Total harvesting,,1.0,1.0,,,Every tree and nothing planted: the most wood now and a bare hillside after.,harvest,0
+lumber_camp,,semi_harvesting,Semi-harvesting,,0.7,1.0,,,Felled and replanted. It still runs out if the camps outnumber what the forest regrows.,harvest,0.6
+lumber_camp,,regenerative,Regenerative forestry,,0.35,1.0,,,Selective cutting and planting for the next generation: a fraction of the wood and a forest that never runs out.,harvest,0.97
+
+# --- Hunting post ----------------------------------------------------------------
+# One choice, and it decides whether there is game next year. Each way down takes less than
+# the one before; the last takes only what the herd breeds, which is game that never runs
+# out. A game species the posts have hunted to nothing does not come back.
+hunting_post,,open_hunting,Open hunting,,1.0,1.0,,,Shoot what you find whenever you find it: the most meat now and an emptying land.,harvest,0
+hunting_post,,tag_limit,Tag limit,,0.7,1.0,,,A bag limit each day all year round. It still empties the land if enough posts are built.,harvest,0.6
+hunting_post,,hunting_seasons,Hunting seasons,,0.35,1.0,,,Short seasons and a quota: a fraction of the take and game that never runs out.,harvest,0.97

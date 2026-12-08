@@ -129,6 +129,10 @@ pub struct GameState {
     /// allowed to sell anywhere.
     #[serde(skip)]
     pub province_local_goods: BTreeMap<u32, Vec<crate::economy::GoodId>>,
+    /// How much is left of every forest and herd that has been used, province by
+    /// province. See [`crate::stock`].
+    #[serde(default)]
+    pub stocks: crate::stock::StockLedger,
     /// Everything under construction, keyed on the holding paying for it.
     #[serde(default)]
     pub construction: crate::construction::ConstructionLedger,
@@ -168,6 +172,7 @@ impl GameState {
             province_semicontacted: BTreeMap::new(),
             province_local_goods: BTreeMap::new(),
             province_population: Vec::new(),
+            stocks: crate::stock::StockLedger::default(),
             construction: crate::construction::ConstructionLedger::default(),
             state_capitals: std::collections::BTreeMap::new(),
             capital_holdings: std::collections::BTreeSet::new(),
@@ -541,7 +546,8 @@ impl GameState {
         let mut all_operations = Vec::with_capacity(tags.len());
         let mut earnings = Vec::new();
         for tag in tags {
-            let operations = crate::market::operations(&self.industry, tag, catalogue);
+            let operations =
+                crate::market::operations_with_stocks(&self.industry, tag, catalogue, &self.stocks);
             if let (Some(country), Some(population)) =
                 (self.countries.get(&tag), populations.get(&tag))
             {
@@ -565,6 +571,24 @@ impl GameState {
                 .market
                 .resolve(&operations, population, catalogue, &has, world);
         }
+        // The forests and herds that were worked this week are the less for it, and
+        // the ones that were not have grown a little.
+        let workers: BTreeMap<(u32, crate::economy::Building, crate::economy::GoodId), f64> = self
+            .countries
+            .values()
+            .flat_map(|country| country.market.staffing().iter())
+            .map(|staff| {
+                (
+                    (staff.province, staff.building, staff.product),
+                    staff.workers,
+                )
+            })
+            .collect();
+        self.stocks.tick(
+            &self.industry,
+            catalogue,
+            (!workers.is_empty()).then_some(&workers),
+        );
         self.grow(catalogue);
         self.migrate(catalogue);
         self.refresh_country_populations();

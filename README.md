@@ -539,6 +539,18 @@ city runs ahead of its countryside), and it is calibrated so that a place's peop
 out at its real share of graduates. A map mode for each level (Uneducated, High School, College, University) shades the world by it, so country borders and city/countryside show up. See `docs/attainment.md` and the four
 `attainment_*.csv` files in `assets/culture/`.
 
+### Forests and game that can be used up
+
+Wood is felled from forest by **lumber camps**, not grown in a field, and the game a
+hunting post takes is a stock too. Each province keeps how much of either is left. It
+grows back at a rate of its own, and the buildings working it take it down by how they
+are worked. A lumber camp has a choice of tool (axes, a coal-fired steam donkey,
+chainsaws that burn oil) and a choice of harvest: **total** (all of it, nothing planted,
+so the forest goes), **semi** (felled and replanted, which still empties it if every
+camp is built) and **regenerative** (a third of the wood, and the forest never runs out).
+Hunting posts have **open hunting**, a **tag limit** and **hunting seasons** on the same
+ladder. A stock that is used up is gone for good. See `docs/renewable-stocks.md`.
+
 ### Nothing may be unreachable
 
 Two guards, both of which caught real bugs the day they were written.

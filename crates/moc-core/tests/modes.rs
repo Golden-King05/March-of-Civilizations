@@ -57,20 +57,28 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
     assert!(buildings.contains(&Building::Mineshaft));
     assert!(buildings.contains(&Building::SurfaceMine));
     for building in buildings {
-        let first = catalogue
+        // Each choice a building has starts with a plain way of its own.
+        let mut axes: Vec<&str> = Vec::new();
+        for first in catalogue
             .modes()
             .iter()
-            .find(|mode| mode.building == building)
-            .unwrap();
-        // It is for every good, needs nothing and changes nothing.
-        assert_eq!(first.good, None, "{building:?}");
-        assert!(first.requires.is_none());
-        assert_eq!((first.output, first.jobs), (1.0, 1.0));
-        assert!(first.inputs.is_empty() && first.outputs.is_empty());
-        assert_eq!(first.summary(&catalogue), "the plain way");
+            .filter(|mode| mode.building == building)
+        {
+            if axes.contains(&first.axis.as_str()) {
+                continue;
+            }
+            axes.push(first.axis.as_str());
+            // It is for every good, needs nothing and changes nothing.
+            assert_eq!(first.good, None, "{building:?}");
+            assert!(first.requires.is_none());
+            assert_eq!((first.output, first.jobs), (1.0, 1.0));
+            assert!(first.inputs.is_empty() && first.outputs.is_empty());
+            assert_eq!(first.renewal, 0.0);
+            assert_eq!(first.summary(&catalogue), "the plain way");
+        }
     }
     // Every upgrade waits on a technology that is in the tree.
-    for mode in catalogue.modes().iter().skip(1) {
+    for mode in catalogue.modes().iter() {
         if let Some(key) = &mode.requires {
             assert!(
                 tree.by_key(key).is_some(),
@@ -85,6 +93,9 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
             .modes()
             .iter()
             .filter(|mode| mode.key != "hand_carrying" && mode.key != "hand_digging")
+            // The plain way of each choice needs nothing, and so do the ways of harvesting a
+            // stock that grows back: replanting is no invention.
+            .filter(|mode| mode.axis != "harvest" && mode.key != "hand_tools")
             .all(|mode| mode.requires.is_some())
     );
 }
@@ -95,7 +106,14 @@ fn the_ladder_does_more_makes_new_things_or_needs_fewer_people() {
     let mut more = 0;
     let mut new = 0;
     let mut fewer = 0;
-    for mode in catalogue.modes().iter().skip(1) {
+    for mode in catalogue
+        .modes()
+        .iter()
+        // The ways of harvesting a forest or a herd take less, on purpose, and are not a
+        // ladder: they are what decides whether it is still there.
+        .filter(|mode| mode.axis != "harvest")
+        .skip(1)
+    {
         more += usize::from(mode.output > 1.0);
         new += usize::from(!mode.outputs.is_empty());
         fewer += usize::from(mode.jobs < 1.0);
@@ -104,7 +122,8 @@ fn the_ladder_does_more_makes_new_things_or_needs_fewer_people() {
             mode.output > 1.0
                 || !mode.outputs.is_empty()
                 || mode.jobs < 1.0
-                || mode.key == "hand_digging",
+                || mode.key == "hand_digging"
+                || mode.key == "hand_tools",
             "{} does nothing",
             mode.key
         );

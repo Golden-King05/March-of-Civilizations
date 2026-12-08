@@ -22,6 +22,7 @@ pub mod save;
 pub mod scenario;
 mod serde_pairs;
 pub mod state;
+pub mod stock;
 pub mod tech;
 
 pub use clock::{Clock, Speed};

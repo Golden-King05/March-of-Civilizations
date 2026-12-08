@@ -1,0 +1,49 @@
+# How fast the things that can be used up grow back.
+#
+# A forest and a herd are living stocks. Each province keeps how much of each is left, as
+# a fraction of what it started with, and the buildings working it (lumber camps, hunting
+# posts) cut into it by how they are worked (see `modes.csv`). In the weeks between, it
+# grows back, in the way living things do: slowly when there is little, slowly when it is
+# nearly full, fastest in between. The figure here is that rate, the fraction of itself a
+# stock adds in a week when it has room.
+#
+#   level += regrowth * level * (1 - level) - effort * level
+#
+# A stock worked at an effort below its regrowth settles at a level it can keep up for
+# ever. Worked above it, it falls and never recovers, and when too little is left it is
+# gone for good. See `docs/renewable-stocks.md`.
+#
+# A row is for one good, or for a whole category of goods by its name (`game`), which
+# covers every species without a row of its own.
+#
+# Columns
+#   key       a good key from `goods.csv`, or a category.
+#   regrowth  fraction of itself the stock gains in a week, above 0 and below 1.
+
+key,regrowth
+# A forest takes a generation to come back and is the slowest of them all.
+wood,0.010
+# Game in general: a herd that doubles in a few years.
+game,0.020
+# Breeds fast, with a litter a year and the young on their own at once.
+deer,0.030
+wild_boar,0.045
+# Breeds a little slower.
+elk,0.022
+beaver,0.020
+capybara,0.030
+kangaroo,0.030
+ostrich,0.028
+# Slow breeders: a calf or a cub every few years.
+bison_game,0.012
+bears,0.008
+tiger,0.006
+sea_otter,0.012
+seals,0.012
+wolves,0.020
+foxes,0.030
+sable,0.015
+aurochs,0.008
+musk_deer,0.015
+great_auk,0.010
+passenger_pigeon,0.018

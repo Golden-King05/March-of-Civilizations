@@ -282,6 +282,23 @@ impl WorldMap {
         }
     }
 
+    /// Tells the game how much forest and wild country each province has room for, so it
+    /// can tell how hard the lumber camps and hunting posts in a province are working it
+    /// against what is there. Read from the map, which does not change, and not saved: a
+    /// loaded game calls this again.
+    pub fn seed_stock_room(&self, state: &mut GameState) {
+        let Some(provinces) = self.provinces.as_ref() else {
+            return;
+        };
+        for province in provinces.hierarchy.provinces() {
+            state.stocks.set_room(
+                province.id.0,
+                provinces.resources.forest(province.id),
+                provinces.resources.wilderness(province.id),
+            );
+        }
+    }
+
     /// Gives every province the schooling its people begin a modern campaign with.
     ///
     /// Nobody starts uneducated in 2016. Each province's split is worked out from who
@@ -1519,6 +1536,47 @@ mod tests {
             .flat_map(|tag| state.provinces_of(*tag))
             .any(|province| schooling_of(&state, &catalogue, province)[0] < 0.999);
         assert!(!schooled, "1836 should not seed schooling");
+    }
+
+    #[test]
+    fn a_real_map_has_forest_where_the_climate_grows_trees() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = WorldMap::load(&assets).expect("the shipped map must load");
+        let provinces = world.provinces.as_ref().unwrap();
+        // Average standing forest, in lumber camps' worth, by climate.
+        let average = |climates: &[&str]| -> f64 {
+            let mut total = 0u64;
+            let mut count = 0u64;
+            for province in provinces.hierarchy.provinces() {
+                let climate = provinces
+                    .resources
+                    .farming(province.id)
+                    .map(|farming| farming.climate.as_str())
+                    .unwrap_or_default();
+                if climates.contains(&climate) {
+                    total += u64::from(provinces.resources.forest(province.id));
+                    count += 1;
+                }
+            }
+            total as f64 / count.max(1) as f64
+        };
+        let rainforest = average(&["Af", "Am"]);
+        let taiga = average(&["Dfc", "Dfd"]);
+        let desert = average(&["BWh", "BWk"]);
+        let ice = average(&["EF"]);
+        assert!(rainforest > 0.5, "rainforest {rainforest}");
+        assert!(taiga > 0.5, "taiga {taiga}");
+        assert!(desert < 0.05, "desert {desert}");
+        assert_eq!(ice, 0.0);
+        assert!(rainforest > desert * 10.0);
+
+        // And a real game knows how many camps each province has room for.
+        let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
+        world.seed(&mut state);
+        world.seed_stock_room(&mut state);
+        // Nothing has been used yet.
+        let province = provinces.hierarchy.provinces()[0].id.0;
+        assert!(state.stocks.depleted_in(province).is_empty());
     }
 
     #[test]

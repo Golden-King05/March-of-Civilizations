@@ -14,7 +14,7 @@
 # exactly why oil arrives late and belongs to whoever can afford it.
 #
 # Columns
-#   building  field | pasture | fishery | hunting_post | oil_press |
+#   building  field | pasture | fishery | hunting_post | lumber_camp | oil_press |
 #             public_works | surface_mine | mineshaft | bore_well | oil_well |
 #             quarry | school | smelter | fossil_power_plant |
 #             renewable_power_plant | nuclear_power_plant | substation
@@ -46,6 +46,11 @@ pasture,80,3,,3000,60
 # a track and people who know the ground. What it lives on was already there —
 # which is also why it is the one building capable of destroying its own supply.
 hunting_post,50,2,,800,16
+
+# A lumber camp is a hunting post for trees: a clearing, a bunkhouse, saws, and a road to
+# get the logs out. Cheap, needs no improved land, and like the hunting post it lives on
+# a stock that it can use up.
+lumber_camp,60,3,,1200,24
 
 # Boats and harbour works cost more than a ploughed field.
 fishery,180,8,,3000,60

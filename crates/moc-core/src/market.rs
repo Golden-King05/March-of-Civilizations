@@ -3081,6 +3081,22 @@ pub fn operations(
     owner: crate::country::CountryTag,
     catalogue: &Catalogue,
 ) -> Vec<Operation> {
+    operations_with_stocks(
+        industry,
+        owner,
+        catalogue,
+        &crate::stock::StockLedger::default(),
+    )
+}
+
+/// [`operations`], for a world where forests and game can be used up: a building on a
+/// stock that has thinned makes less, and one on a stock that is gone makes nothing.
+pub fn operations_with_stocks(
+    industry: &crate::industry::IndustryLedger,
+    owner: crate::country::CountryTag,
+    catalogue: &Catalogue,
+    stocks: &crate::stock::StockLedger,
+) -> Vec<Operation> {
     /// A week's output from one building, before yields and outputs are
     /// applied. One unit a week keeps the arithmetic legible; everything else
     /// in the economy is a multiple of it.
@@ -3115,13 +3131,19 @@ pub fn operations(
         };
         let scale = PER_BUILDING * yield_fraction * count as f32;
 
-        // The way this group of buildings is worked: the plain way unless somebody
-        // chose a better one.
-        let mode = industry
-            .mode(plot, building, product)
-            .and_then(|key| catalogue.mode(building, product, key))
-            .or_else(|| catalogue.default_mode(building, product));
-        let (throughput, jobs_scale) = mode.map_or((1.0, 1.0), |mode| (mode.output, mode.jobs));
+        // The way this group of buildings is worked: on each choice the building has,
+        // the plain way unless somebody chose a better one. The choices stack: a
+        // lumber camp's tool and its method of harvest both change what it makes.
+        let working =
+            catalogue.working_modes(building, product, industry.mode(plot, building, product));
+        let throughput: f32 = working.iter().map(|mode| mode.output).product();
+        let jobs_scale: f32 = working.iter().map(|mode| mode.jobs).product();
+        // What a stock that can be used up still has to give.
+        let stock = if building.renews() && catalogue.regrowth(product).is_some() {
+            stocks.yield_factor(plot.province, product)
+        } else {
+            1.0
+        };
 
         // A school teaches rather than makes: it has jobs and students, and sells
         // nothing.
@@ -3132,7 +3154,7 @@ pub fn operations(
                 catalogue
                     .outputs_of(product, building)
                     .into_iter()
-                    .map(|output| (output.good, output.amount * scale * throughput))
+                    .map(|output| (output.good, output.amount * scale * throughput * stock))
                     .collect()
             };
         let inputs = match catalogue.recipe_for(building, product) {
@@ -3153,12 +3175,12 @@ pub fn operations(
         let mut inputs = inputs;
         // What the way of working itself uses and gives besides: the carts' iron,
         // the shovel's coal, the gas that comes up with the coal.
-        if let Some(mode) = mode {
+        for mode in &working {
             for &(good, amount) in &mode.inputs {
                 inputs.push((good, amount * count as f32));
             }
             for &(good, amount) in &mode.outputs {
-                outputs.push((good, amount * count as f32));
+                outputs.push((good, amount * count as f32 * stock));
             }
         }
         let overhead = catalogue.upkeep(building).0 as f32 * count as f32 / WEEKS_PER_YEAR;

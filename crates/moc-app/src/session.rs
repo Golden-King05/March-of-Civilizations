@@ -182,6 +182,7 @@ impl GameSession {
         world.seed(&mut state);
         world.seed_tribes(&mut state, &cultures);
         world.seed_local_goods(&mut state, &catalogue);
+        world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
         state.seed_technology(&tech, levels);
         state.player = player;
@@ -221,6 +222,7 @@ impl GameSession {
         }
         // What a homestead can sell is worked out from the map and not saved.
         world.seed_local_goods(&mut state, &catalogue);
+        world.seed_stock_room(&mut state);
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
 
@@ -615,6 +617,7 @@ impl GameSession {
             marine_used,
             wilderness_used,
             over_hunting,
+            stocks: self.depleted_stocks(id),
             deposits,
             standing,
             state_capital: false,
@@ -626,6 +629,20 @@ impl GameSession {
             game: farming.map_or(0, |f| f.game.len()),
             climate: farming.map(|f| f.climate.clone()).unwrap_or_default(),
         }
+    }
+
+    /// The forests and herds in a province that have been used, as (name, share left),
+    /// the most depleted first.
+    fn depleted_stocks(&self, id: ProvinceId) -> Vec<(String, f32)> {
+        let mut stocks: Vec<(String, f32)> = self
+            .state
+            .stocks
+            .depleted_in(id.0)
+            .into_iter()
+            .filter_map(|(good, level)| Some((self.catalogue.get(good)?.name.clone(), level)))
+            .collect();
+        stocks.sort_by(|a, b| a.1.total_cmp(&b.1).then_with(|| a.0.cmp(&b.0)));
+        stocks
     }
 
     /// The population of a province and of every grouping it belongs to.
@@ -719,6 +736,7 @@ impl GameSession {
             productive_land: provinces.resources.land(province),
             marine_space: provinces.resources.marine_space(province),
             wilderness: provinces.resources.wilderness(province),
+            forest: provinces.resources.forest(province),
             ..moc_core::Pools::default()
         }
         .with_deposits_by_access(
@@ -1049,49 +1067,53 @@ impl GameSession {
         industry
             .assigned
             .iter()
-            .filter_map(|(&good, &count)| {
-                let entry = catalogue.get(good)?;
-                let modes = catalogue.modes_for(building, good);
-                if modes.is_empty() {
-                    return None;
-                }
-                let current = self
-                    .state
-                    .industry
-                    .mode(plot, building, good)
-                    .filter(|key| modes.iter().any(|mode| mode.key == *key))
-                    .or_else(|| modes.first().map(|mode| mode.key.as_str()))
-                    .unwrap_or_default()
-                    .to_owned();
-                Some(ModeGroup {
-                    good: entry.key.clone(),
-                    good_name: entry.name.clone(),
-                    count,
-                    options: modes
-                        .into_iter()
-                        .map(|mode| {
-                            let missing = mode
-                                .requires
-                                .as_deref()
-                                .filter(|key| !self.researched_at(province, key))
-                                .map(|key| {
-                                    self.tech
-                                        .by_key(key)
-                                        .and_then(|id| self.tech.get(id))
-                                        .map_or(key, |technology| technology.name.as_str())
-                                        .to_owned()
-                                });
-                            ModeOption {
-                                key: mode.key.clone(),
-                                name: mode.name.clone(),
-                                summary: mode.summary(catalogue),
-                                description: mode.description.clone(),
-                                current: mode.key == current,
-                                needs: missing,
-                            }
-                        })
-                        .collect(),
-                })
+            .flat_map(|(&good, &count)| {
+                let Some(entry) = catalogue.get(good) else {
+                    return Vec::new();
+                };
+                let chosen = self.state.industry.modes_chosen(plot, building, good);
+                catalogue
+                    .axes(building, good)
+                    .into_iter()
+                    .map(|(axis, modes)| {
+                        let current = modes
+                            .iter()
+                            .find(|mode| chosen.contains(&mode.key.as_str()))
+                            .or_else(|| modes.first())
+                            .map(|mode| mode.key.clone())
+                            .unwrap_or_default();
+                        ModeGroup {
+                            good: entry.key.clone(),
+                            good_name: entry.name.clone(),
+                            axis: axis_label(&axis).to_owned(),
+                            count,
+                            options: modes
+                                .into_iter()
+                                .map(|mode| {
+                                    let missing = mode
+                                        .requires
+                                        .as_deref()
+                                        .filter(|key| !self.researched_at(province, key))
+                                        .map(|key| {
+                                            self.tech
+                                                .by_key(key)
+                                                .and_then(|id| self.tech.get(id))
+                                                .map_or(key, |technology| technology.name.as_str())
+                                                .to_owned()
+                                        });
+                                    ModeOption {
+                                        key: mode.key.clone(),
+                                        name: mode.name.clone(),
+                                        summary: mode.summary(catalogue),
+                                        description: mode.description.clone(),
+                                        current: mode.key == current,
+                                        needs: missing,
+                                    }
+                                })
+                                .collect(),
+                        }
+                    })
+                    .collect::<Vec<_>>()
             })
             .collect()
     }
@@ -1130,15 +1152,27 @@ impl GameSession {
                 "{name} needs {tech}, which this country has not researched."
             ));
         }
-        // The plain way is the same as no choice at all.
-        let plain = self
-            .catalogue
-            .default_mode(building, product)
+        // The plain way of an axis is the same as no choice on it at all, and a choice
+        // replaces whatever was chosen before on its own axis only.
+        let axes = self.catalogue.axes(building, product);
+        let axis = axes
+            .iter()
+            .find(|(_, modes)| modes.iter().any(|candidate| candidate.key == mode));
+        let plain = axis
+            .and_then(|(_, modes)| modes.first())
             .is_some_and(|plain| plain.key == mode);
+        let axis_keys: Vec<&str> = axis
+            .map(|(_, modes)| {
+                modes
+                    .iter()
+                    .map(|candidate| candidate.key.as_str())
+                    .collect()
+            })
+            .unwrap_or_default();
         if !self
             .state
             .industry
-            .set_mode(plot, building, product, (!plain).then_some(mode))
+            .choose_mode(plot, building, product, mode, &axis_keys, plain)
         {
             return Err(format!(
                 "No {} here is set to {good}.",
@@ -2173,6 +2207,9 @@ pub struct IndustrySummary {
     /// hunting is sustainable; above zero the game here is being taken faster
     /// than it breeds.
     pub over_hunting: u32,
+    /// Every forest and herd in this province that has been used, and how much of it is
+    /// left from 0 to 1: the name of the good and its level, lowest first.
+    pub stocks: Vec<(String, f32)>,
     /// What the province has under it, largest first.
     /// The good, its size, and how it lies (`surface`, `underground` or blank for
     /// either way).
@@ -2222,6 +2259,9 @@ pub struct ModeGroup {
     /// Key of the good they are set to.
     pub good: String,
     pub good_name: String,
+    /// What this choice is about, where the building has more than one ("Tools",
+    /// "Harvest method"), and blank where it has the one.
+    pub axis: String,
     /// How many of them there are.
     pub count: u32,
     pub options: Vec<ModeOption>,
@@ -2349,6 +2389,15 @@ const STRIPE_COVERAGE_GAIN: f32 = 0.20;
 /// neighbouring provinces of one culture read as one region and the map is not
 /// boxed into a grid of blocks.
 const CULTURE_BORDER_OPACITY: f32 = 0.16;
+
+/// What a choice of how a building is worked is called, for a building that has more than one.
+fn axis_label(axis: &str) -> &str {
+    match axis {
+        "tools" => "Tools",
+        "harvest" => "Harvest method",
+        other => other,
+    }
+}
 
 /// How many days pass between redraws of the schooling map.
 const SCHOOLING_REFRESH_DAYS: u64 = 30;

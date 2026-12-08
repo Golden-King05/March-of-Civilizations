@@ -50,6 +50,11 @@ pub struct Pools {
     /// plough. Separate from farmland rather than a share of it, because
     /// clearing land for fields is precisely what destroys it.
     pub wilderness: u32,
+    /// Slots for lumber camps: forest that is still standing. Counted in the same units
+    /// as wilderness, a camp to a slot, and like hunting it is a stock that the camps can
+    /// use up and that grows back (see [`crate::stock`]).
+    #[serde(default)]
+    pub forest: u32,
     /// Room for each building that works a deposit: the combined size of every
     /// deposit in the province that this kind of building can get at.
     ///
@@ -72,6 +77,7 @@ impl Pools {
             Building::Field | Building::Pasture => self.productive_land,
             Building::Fishery => self.marine_space,
             Building::HuntingPost => self.wilderness,
+            Building::LumberCamp => self.forest,
             // A press is limited by what arrives at its door, and the map has
             // no way to say how much that is. Nothing here constrains it; the
             // ceiling comes from `IndustryLedger::capacity`.
@@ -152,6 +158,7 @@ impl Pools {
         self.productive_land == 0
             && self.marine_space == 0
             && self.wilderness == 0
+            && self.forest == 0
             && self.surface_mine == 0
             && self.mineshaft == 0
             && self.bore_well == 0
@@ -330,6 +337,56 @@ impl IndustryLedger {
             None => {
                 industry.modes.remove(&good);
             }
+        }
+        true
+    }
+
+    /// The ways the buildings of one kind on a plot are worked when set to this good, one
+    /// key for each choice somebody has made. A choice that was never made is not here
+    /// and is the plain way of its axis.
+    pub fn modes_chosen(&self, plot: Plot, building: Building, good: GoodId) -> Vec<&str> {
+        self.mode(plot, building, good)
+            .map(|keys| keys.split(',').map(str::trim).collect())
+            .unwrap_or_default()
+    }
+
+    /// Picks one way of working on one axis, leaving the other axes as they were.
+    /// `axis_keys` are the keys of every way on that axis, so the way that was chosen
+    /// before it is dropped; `plain` is whether the new choice is that axis' plain way,
+    /// which is the same as no choice at all. Returns whether there were any buildings
+    /// set to that good to change.
+    pub fn choose_mode(
+        &mut self,
+        plot: Plot,
+        building: Building,
+        good: GoodId,
+        key: &str,
+        axis_keys: &[&str],
+        plain: bool,
+    ) -> bool {
+        let Some(industry) = self.built.get_mut(&(plot, building)) else {
+            return false;
+        };
+        if !industry.assigned.contains_key(&good) {
+            return false;
+        }
+        let mut kept: Vec<String> = industry
+            .modes
+            .get(&good)
+            .map(|keys| {
+                keys.split(',')
+                    .map(|key| key.trim().to_owned())
+                    .filter(|chosen| !chosen.is_empty() && !axis_keys.contains(&chosen.as_str()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        if !plain {
+            kept.push(key.to_owned());
+        }
+        if kept.is_empty() {
+            industry.modes.remove(&good);
+        } else {
+            industry.modes.insert(good, kept.join(","));
         }
         true
     }

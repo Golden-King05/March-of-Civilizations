@@ -550,6 +550,17 @@ fn building_panel(
                                 if industry.game == 0 { 0 } else { wild_free },
                                 if industry.game == 0 {
                                     "nothing worth hunting here".to_owned()
+                                } else if industry.stocks.iter().any(|(name, level)| name != "Wood" && *level < 0.6) {
+                                    let worst = industry
+                                        .stocks
+                                        .iter()
+                                        .find(|(name, _)| name != "Wood")
+                                        .map(|(name, level)| format!("{name} down to {:.0}%", level * 100.0))
+                                        .unwrap_or_default();
+                                    format!(
+                                        "{} of {} sustainable \u{b7} {worst}",
+                                        industry.wilderness_used, industry.pools.wilderness
+                                    )
                                 } else if industry.over_hunting > 0 {
                                     format!(
                                         "{} posts over what the land bears · \
@@ -565,6 +576,31 @@ fn building_panel(
                                     )
                                 },
                             ),
+                            // A lumber camp lives on standing forest, which is
+                            // there only where the climate grows trees, and which
+                            // the camps can use up.
+                            Building::LumberCamp => {
+                                let forest = industry.pools.forest;
+                                let used = standing;
+                                let left = industry
+                                    .stocks
+                                    .iter()
+                                    .find(|(name, _)| name == "Wood")
+                                    .map(|(_, level)| *level);
+                                (
+                                    forest.saturating_sub(used),
+                                    if forest == 0 {
+                                        "no forest here".to_owned()
+                                    } else if let Some(level) = left {
+                                        format!(
+                                            "{used} of {forest} forest used \u{b7} {:.0}% of the trees left",
+                                            level * 100.0
+                                        )
+                                    } else {
+                                        format!("{used} of {forest} forest used")
+                                    },
+                                )
+                            }
                             // Mines and quarries are limited by what is under
                             // the province: the combined size of the deposits
                             // this kind of building can actually work.
@@ -1188,10 +1224,14 @@ fn building_card(
                         .show(ui, |ui| {
                             for group in session.mode_groups(province, building) {
                                 ui.label(
-                                    egui::RichText::new(format!(
-                                        "{} × {}",
-                                        group.count, group.good_name
-                                    ))
+                                    egui::RichText::new(if group.axis.is_empty() {
+                                        format!("{} × {}", group.count, group.good_name)
+                                    } else {
+                                        format!(
+                                            "{} × {} \u{b7} {}",
+                                            group.count, group.good_name, group.axis
+                                        )
+                                    })
                                     .size(12.0)
                                     .strong(),
                                 );

@@ -20,7 +20,7 @@
 #
 # Columns
 #   good      key from `goods.csv`.
-#   building  field | pasture | fishery | hunting_post | surface_mine |
+#   building  field | pasture | fishery | hunting_post | lumber_camp | surface_mine |
 #             mineshaft | bore_well | oil_well | quarry
 #   requires  key from `technologies.csv`, or blank. Gates this one *method*
 #             rather than the good, and it is what keeps an old technique from
@@ -260,9 +260,10 @@ oil,oil_well,1.0
 natural_gas,oil_well,1.0,natural_gas_pipelines
 # Peat is cut from the top of a bog and nothing else.
 peat,surface_mine,1.0
-# Wood is grown, in a woodlot where a field might have been; it is a crop in every
-# climate that carries forest.
-wood,field,1.0
+# Wood is felled, in any province that has forest standing: not grown in a field. A
+# forest is a stock that can be used up and grows back, and what a lumber camp takes
+# from it is decided by how it is worked (see `modes.csv`).
+wood,lumber_camp,1.0
 
 # Industrial minerals.
 # Sulphur is dug from volcanic deposits and melted out of buried domes with

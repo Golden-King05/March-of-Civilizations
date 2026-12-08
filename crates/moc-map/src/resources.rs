@@ -5,7 +5,7 @@
 //!
 //! ```text
 //! province_farming.csv   hex,climate,arable,crops,pastures,game
-//! province_resources.csv hex,land,coast_km,marine,wilderness
+//! province_resources.csv hex,land,coast_km,marine,wilderness,forest
 //! province_deposits.csv  hex,good,size,access
 //! ```
 //!
@@ -93,6 +93,8 @@ pub struct ResourceTable {
     marine: Vec<u32>,
     /// Huntable wilderness per province, indexed by [`ProvinceId`].
     wilderness: Vec<u32>,
+    /// Standing forest per province, in lumber camps' worth, indexed by [`ProvinceId`].
+    forest: Vec<u32>,
     /// Deposits per province, indexed by [`ProvinceId`].
     deposits: Vec<Vec<Deposit>>,
 }
@@ -123,6 +125,11 @@ impl ResourceTable {
         self.wilderness.get(province.index()).copied().unwrap_or(0)
     }
 
+    /// A province's standing forest, in lumber camps' worth, or zero where there is none.
+    pub fn forest(&self, province: ProvinceId) -> u32 {
+        self.forest.get(province.index()).copied().unwrap_or(0)
+    }
+
     /// Everything under a province.
     pub fn deposits(&self, province: ProvinceId) -> &[Deposit] {
         self.deposits
@@ -142,6 +149,7 @@ impl ResourceTable {
             land: vec![0; hierarchy.provinces().len()],
             marine: vec![0; hierarchy.provinces().len()],
             wilderness: vec![0; hierarchy.provinces().len()],
+            forest: vec![0; hierarchy.provinces().len()],
             deposits: vec![Vec::new(); hierarchy.provinces().len()],
         };
 
@@ -160,11 +168,12 @@ impl ResourceTable {
 
         log::info!(
             "resources: {} provinces can farm, {} land units, {} provinces can fish, \
-             {} wilderness units, {} deposits",
+             {} wilderness units, {} forest units, {} deposits",
             table.farming.iter().filter(|f| !f.crops.is_empty()).count(),
             table.land.iter().map(|&land| u64::from(land)).sum::<u64>(),
             table.marine.iter().filter(|&&space| space > 0).count(),
             table.wilderness.iter().map(|&w| u64::from(w)).sum::<u64>(),
+            table.forest.iter().map(|&w| u64::from(w)).sum::<u64>(),
             table.deposits.iter().map(Vec::len).sum::<usize>(),
         );
         table
@@ -205,6 +214,7 @@ impl ResourceTable {
             self.land[province.index()] = field(&record, 1).parse().unwrap_or(0);
             self.marine[province.index()] = field(&record, 3).parse().unwrap_or(0);
             self.wilderness[province.index()] = field(&record, 4).parse().unwrap_or(0);
+            self.forest[province.index()] = field(&record, 5).parse().unwrap_or(0);
         }
         Ok(())
     }

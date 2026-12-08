@@ -43,6 +43,11 @@ const GRID_STEP: f64 = 0.5;
 /// them so.
 const KM2_PER_WILD_UNIT: f64 = 5_000.0;
 
+/// Square kilometres of standing forest per unit of the lumber pool: a lumber camp's
+/// worth. A forest province of ordinary size has a few; the Siberian and Amazonian ones
+/// have hundreds, and a patch of woodland in a desert province, none.
+const KM2_PER_FOREST_UNIT: f64 = 2_500.0;
+
 /// One climate's rules.
 struct ClimateRule {
     name: String,
@@ -51,6 +56,8 @@ struct ClimateRule {
     /// `arable`: an ice cap is neither farmed nor hunted, and taiga is nearly
     /// all wilderness and full of game.
     wild: f64,
+    /// Fraction of the ground that is standing forest.
+    forest: f64,
     crops: Vec<String>,
     pastures: Vec<String>,
     game: Vec<String>,
@@ -95,6 +102,10 @@ impl SpeciesRange {
 struct Options {
     climate: PathBuf,
     assets: PathBuf,
+    /// Write only `province_resources.csv`, leaving the farming and deposit tables as
+    /// they are. They are partly random and a change that only touches the endowment
+    /// should not reshuffle them.
+    resources_only: bool,
 }
 
 impl Options {
@@ -102,9 +113,14 @@ impl Options {
         let mut options = Options {
             climate: PathBuf::from("Koeppen-Geiger-ASCII.txt"),
             assets: PathBuf::from("assets"),
+            resources_only: false,
         };
         let mut arguments = std::env::args().skip(1);
         while let Some(flag) = arguments.next() {
+            if flag == "--resources-only" {
+                options.resources_only = true;
+                continue;
+            }
             let mut value = || {
                 arguments
                     .next()
@@ -146,27 +162,30 @@ fn main() -> Result<()> {
     // the shore animals — and the raster sweep that finds it is the most
     // expensive thing in this tool, so it happens once.
     let coast = coastal_pixels(&hierarchy, &raster);
-    write_province_farming(
-        &map.join("province_farming.csv"),
-        &hierarchy,
-        &province_climate,
-        &rules,
-        &ranges,
-        &catalogue,
-        &coast,
-    )?;
+    if !options.resources_only {
+        write_province_farming(
+            &map.join("province_farming.csv"),
+            &hierarchy,
+            &province_climate,
+            &rules,
+            &ranges,
+            &catalogue,
+            &coast,
+        )?;
 
-    let named = read_named_deposits(&economy.join("named_deposits.csv"), &hierarchy, &catalogue)?;
-    let rates = read_deposit_rates(&economy.join("deposit_rates.csv"), &catalogue)?;
-    // Read before the file is rewritten: what was placed by hand stays where it is.
-    let kept = read_kept_deposits(&map.join("province_deposits.csv"))?;
-    write_province_deposits(
-        &map.join("province_deposits.csv"),
-        &hierarchy,
-        &named,
-        &kept,
-        &rates,
-    )?;
+        let named =
+            read_named_deposits(&economy.join("named_deposits.csv"), &hierarchy, &catalogue)?;
+        let rates = read_deposit_rates(&economy.join("deposit_rates.csv"), &catalogue)?;
+        // Read before the file is rewritten: what was placed by hand stays where it is.
+        let kept = read_kept_deposits(&map.join("province_deposits.csv"))?;
+        write_province_deposits(
+            &map.join("province_deposits.csv"),
+            &hierarchy,
+            &named,
+            &kept,
+            &rates,
+        )?;
+    }
 
     write_province_resources(
         &map.join("province_resources.csv"),
@@ -537,9 +556,10 @@ fn write_province_resources(
 
     let degrees_per_pixel = 360.0 / f64::from(raster.width());
     let mut writer = csv::Writer::from_path(path)?;
-    writer.write_record(["hex", "land", "coast_km", "marine", "wilderness"])?;
+    writer.write_record(["hex", "land", "coast_km", "marine", "wilderness", "forest"])?;
     let (mut coastal, mut total_km, mut total_land) = (0usize, 0.0f64, 0u64);
     let mut total_wild = 0u64;
+    let mut total_forest = 0u64;
 
     for province in hierarchy.provinces() {
         let latitude = raster
@@ -561,6 +581,11 @@ fn write_province_resources(
         // with game, and an ice cap is neither. The climate table says which.
         let wilderness =
             (area * rule.map(|rule| rule.wild).unwrap_or(0.0) / KM2_PER_WILD_UNIT).round() as u32;
+
+        // Forest is the same sum from the climate's own forest cover, in its own unit.
+        let forest = (area * rule.map(|rule| rule.forest).unwrap_or(0.0) / KM2_PER_FOREST_UNIT)
+            .round() as u32;
+        total_forest += u64::from(forest);
 
         let coast_km = f64::from(coast[province.id.index()]) * km_per_pixel;
         // Any coast at all supports a fishery. Rounding alone would give a
@@ -585,12 +610,13 @@ fn write_province_resources(
             format!("{coast_km:.0}"),
             marine.to_string(),
             wilderness.to_string(),
+            forest.to_string(),
         ])?;
     }
     writer.flush()?;
     log::info!(
         "wrote {}: {total_land} land units, {total_wild} wilderness units, \
-         {coastal} coastal provinces, {:.0} km of coastline",
+         {total_forest} forest units, {coastal} coastal provinces, {:.0} km of coastline",
         path.display(),
         total_km
     );
@@ -657,6 +683,18 @@ fn read_climate_rules(
             );
         }
         let game = check(6, "game")?;
+        let forest: f64 = match field(&record, 7) {
+            "" => 0.0,
+            raw => raw.parse().with_context(|| {
+                format!("{} line {line}: `{raw}` is not a number", path.display())
+            })?,
+        };
+        if !(0.0..=1.0).contains(&forest) {
+            bail!(
+                "{} line {line}: forest {forest} is outside 0.0 to 1.0",
+                path.display()
+            );
+        }
 
         rules.insert(
             climate.to_owned(),
@@ -664,6 +702,7 @@ fn read_climate_rules(
                 name: field(&record, 1).to_owned(),
                 arable,
                 wild,
+                forest,
                 crops,
                 pastures,
                 game,
