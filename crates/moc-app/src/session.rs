@@ -109,6 +109,9 @@ pub struct GameSession {
     pub save_name: String,
     /// Province the player last clicked, if any.
     pub selected: Option<ProvinceId>,
+    /// A substation is being placed in this province, and the next click on a
+    /// neighbouring province says which way its wire runs.
+    pub placing_substation: Option<ProvinceId>,
     /// Set when the base map's colours no longer match the state.
     colors_dirty: bool,
     /// The same, for the province overlay. Kept separate because the two are
@@ -217,6 +220,7 @@ impl GameSession {
             map_mode: MapMode::default(),
             save_name,
             selected: None,
+            placing_substation: None,
             colors_dirty: true,
             province_colors_dirty: true,
             borders_dirty: true,
@@ -986,6 +990,132 @@ impl GameSession {
             .is_some_and(|(country, tech)| country.has(tech))
     }
 
+    /// The provinces that share a border with this one, land only.
+    pub fn adjacent_provinces(&self, id: ProvinceId) -> Vec<ProvinceId> {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return Vec::new();
+        };
+        let mut neighbours: Vec<ProvinceId> = provinces
+            .raster
+            .adjacency()
+            .iter()
+            .filter_map(|&(a, b)| {
+                if a == id {
+                    Some(b)
+                } else if b == id {
+                    Some(a)
+                } else {
+                    None
+                }
+            })
+            .filter(|&other| {
+                provinces
+                    .hierarchy
+                    .province(other)
+                    .is_some_and(|province| !province.is_water)
+            })
+            .collect();
+        neighbours.sort_by_key(|province| province.0);
+        neighbours.dedup();
+        neighbours
+    }
+
+    /// Starts placing a substation in a province: the next click on a neighbouring
+    /// province says where its wire goes.
+    pub fn begin_substation(&mut self, province: ProvinceId) -> Result<String, String> {
+        if self.holding_at(province).is_none() {
+            return Err("That province belongs to no country.".to_owned());
+        }
+        self.placing_substation = Some(province);
+        Ok(format!(
+            "Click a province next to {} to run the wire to, or press Escape.",
+            self.province_name(province).unwrap_or("this province")
+        ))
+    }
+
+    /// Orders a substation in `from` and joins it to the neighbouring province `to`
+    /// in a power grid.
+    ///
+    /// The link is made now and carries nothing until the substation is finished
+    /// and there is one at the far end too: power can only cross a border that has
+    /// the means to pass it at both ends.
+    pub fn place_substation(&mut self, from: ProvinceId, to: ProvinceId) -> Result<String, String> {
+        if from == to {
+            return Err("The wire has to go to a different province.".to_owned());
+        }
+        if !self.adjacent_provinces(from).contains(&to) {
+            return Err(format!(
+                "{} is not next to {}.",
+                self.province_name(to).unwrap_or("That province"),
+                self.province_name(from).unwrap_or("this one")
+            ));
+        }
+        let (Some((_, here)), Some((_, there))) = (self.holding_at(from), self.holding_at(to))
+        else {
+            return Err("Both provinces have to belong to a country.".to_owned());
+        };
+        if here.owner != there.owner {
+            return Err("A grid cannot cross into another country.".to_owned());
+        }
+        self.build(from, moc_core::Building::Substation, 1)?;
+        let new = self.state.link_power(from.0, to.0);
+        self.placing_substation = None;
+        let (a, b) = (
+            self.province_name(from)
+                .unwrap_or("this province")
+                .to_owned(),
+            self.province_name(to).unwrap_or("the next").to_owned(),
+        );
+        Ok(if new {
+            format!(
+                "A substation is going up in {a}, with a line to {b}. The line carries \
+                 power once there is one at each end."
+            )
+        } else {
+            format!("Another level of substation is going up in {a}, on the line to {b}.")
+        })
+    }
+
+    /// How electricity stands in this province: what it costs, what is made and
+    /// wanted, what moves along the grid, and what the substations can pass.
+    pub fn power_here(&self, id: ProvinceId) -> PowerSummary {
+        let mut summary = PowerSummary::default();
+        let (Some(plot), Some((_, holding))) = (self.plot_at(id), self.holding_at(id)) else {
+            return summary;
+        };
+        if let Some(country) = self.state.country(holding.owner) {
+            let quote = country.market.power_quote(id.0);
+            summary.price = quote.price;
+            summary.made = quote.supply;
+            summary.wanted = quote.demand;
+            (summary.sent, summary.taken) = country.market.power_flow(id.0);
+        }
+        summary.levels = self
+            .state
+            .industry
+            .get(plot, moc_core::Building::Substation)
+            .map_or(0, moc_core::Industry::total);
+        summary.capacity = self
+            .catalogue
+            .power_grid()
+            .map_or(0.0, |grid| grid.per_level * summary.levels as f32);
+        summary.links = self
+            .power_neighbours(id)
+            .into_iter()
+            .map(|other| self.province_name(other).unwrap_or("?").to_owned())
+            .collect();
+        summary
+    }
+
+    /// The provinces this one is joined to in a power grid.
+    pub fn power_neighbours(&self, id: ProvinceId) -> Vec<ProvinceId> {
+        self.state
+            .power_neighbours(id.0)
+            .into_iter()
+            .map(ProvinceId)
+            .collect()
+    }
+
     /// Points idle buildings of one kind at a product.
     ///
     /// A building goes up generic and does nothing at all until this is called:
@@ -1719,6 +1849,26 @@ pub struct IndustrySummary {
     /// are sharing it.
     pub labour: f32,
     pub sites: usize,
+}
+
+/// How electricity stands in one province.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PowerSummary {
+    /// What a unit costs here now. Zero before anything has been made or wanted.
+    pub price: f32,
+    /// What was available to use here last week, after the grid had moved some.
+    pub made: f32,
+    /// What was wanted here, by buildings and homes together.
+    pub wanted: f32,
+    /// What went out along the grid and what came in.
+    pub sent: f32,
+    pub taken: f32,
+    /// Levels of substation standing, and what they can pass in a week, in and out
+    /// together.
+    pub levels: u32,
+    pub capacity: f32,
+    /// The provinces this one is wired to.
+    pub links: Vec<String>,
 }
 
 /// One people's presence in a state, for the sidebar.
@@ -2555,6 +2705,47 @@ mod tests {
         session
             .specialise(alpha, plant, "hydropower", 1)
             .expect("hydropower needs no heat source");
+    }
+
+    #[test]
+    fn a_substation_is_placed_towards_a_neighbour_and_makes_a_link() {
+        let mut session = mine_fixture();
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        session.tech = Arc::new(TechTree::load(&assets).expect("the shipped tree must load"));
+        let (alpha, beta, gamma) = (ProvinceId(0), ProvinceId(1), ProvinceId(2));
+        assert_eq!(session.adjacent_provinces(alpha), vec![beta]);
+        // A click begins it, and nothing is built until the neighbour is named.
+        session.begin_substation(alpha).unwrap();
+        assert_eq!(session.placing_substation, Some(alpha));
+        assert!(session.state.power_links.is_empty());
+        // Not next door, not itself.
+        let error = session.place_substation(alpha, gamma).unwrap_err();
+        assert!(error.contains("not next to"), "got `{error}`");
+        assert!(session.place_substation(alpha, alpha).is_err());
+        // Next door: a substation is ordered and the line is drawn.
+        let before = session.state.country(tag("USA")).unwrap().treasury;
+        let message = session.place_substation(alpha, beta).unwrap();
+        assert!(message.contains("line to"), "got `{message}`");
+        assert_eq!(session.state.power_neighbours(0), vec![1]);
+        assert_eq!(session.state.power_neighbours(1), vec![0]);
+        assert_eq!(session.placing_substation, None);
+        let price = session.catalogue.cost(moc_core::Building::Substation);
+        assert_eq!(
+            session.state.country(tag("USA")).unwrap().treasury,
+            before - price
+        );
+        // A second one on the same line is another level, not another line.
+        let message = session.place_substation(alpha, beta).unwrap();
+        assert!(message.contains("Another level"), "got `{message}`");
+        assert_eq!(session.state.power_links.len(), 1);
+        // A grid does not cross into another country.
+        if session.holding_at(gamma).map(|(_, h)| h.owner)
+            != session.holding_at(beta).map(|(_, h)| h.owner)
+        {
+            let error = session.place_substation(beta, gamma).unwrap_err();
+            assert!(error.contains("another country"), "got `{error}`");
+        }
+        assert_eq!(session.power_here(alpha).links, vec!["Beta".to_owned()]);
     }
 
     #[test]

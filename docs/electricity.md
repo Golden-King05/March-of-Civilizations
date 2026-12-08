@@ -3,8 +3,8 @@
 Electricity is a good like any other, with one exception that changes everything
 about it: **it is province-specific**. It is made where a plant stands and used
 where it is wanted, and it has a price of its own in every province. A dam in one
-province does nothing for a smelter in the next. (Substations, which connect
-provinces into a grid, are the way round this; see the end.)
+province does nothing for a smelter in the next, unless the two are joined by a
+grid of substations (see "Substations and grids" below).
 
 Everything below is data in `assets/economy/` and can be changed without touching
 code.
@@ -94,9 +94,45 @@ pays its way at its own province's price. A province with a plant and no custome
 has nearly free electricity; a province with customers and no plant has the
 ceiling.
 
+## Substations and grids
+
+A **Substation** (250 to build, 150 jobs, 3 managers, needs Alternating Current)
+makes nothing and sells nothing. What it does is let electricity cross a border.
+
+- **Building one asks which way the wire runs.** Pressing *Build…* on the card
+  puts the game in placing mode with the province you have selected marked; click
+  a province next to it and the substation is ordered there with a line between
+  the two (Escape cancels). Both provinces must be yours and next to each other.
+  *+ level* adds capacity on the lines a province already has without choosing a
+  direction again.
+- **Each level lets 100 units a week through its province, in and out together**
+  (`power_grid.csv`). A province that sends 100 away can take nothing in. A
+  province in the middle of a chain pays twice for what it passes on, since it
+  takes the power in and sends it out, so 100 of capacity moves 50 through. A
+  substation short of staff passes a short-staffed share.
+- **A link needs a substation at both ends.** A province with none lets nothing
+  through, so a line to it is no line. Power from a hydro plant in New York reaches
+  Ohio only if New York, Pennsylvania and Ohio all have the levels for it, and the
+  narrowest of them is the limit: lots at the dam and one level at the smelter is
+  still one level's worth.
+- **What flows is whatever would even the provinces out.** A grid that makes sixty
+  units for every hundred it wants brings each of its provinces as near as the wires
+  allow to having sixty for every hundred it wants, whichever of them has the plants.
+  Where the wires cannot carry that much, the far end goes short and its price
+  says so. Provinces on a grid end up paying much the same; provinces cut off by
+  a bottleneck do not.
+- **Grids do not cross borders.** Links between provinces of different countries
+  are kept but carry nothing; a conquered province brings its wires with it.
+
+The routing is a pure function in `grid.rs`, and the links are saved with the game
+(`power_links`).
+
 ## Simplifications
 
 - Homes pay for electricity outside the income and tier budgets. It is demand, not
   a purchase a poor household chooses between.
 - A plant's output does not vary with the weather or the season.
 - Nothing yet says where a river runs or the wind blows.
+- Nothing is lost on the way: a unit sent is a unit received. A little loss per
+  province passed would be an easy addition.
+- Links can only be added from the interface; there is no way to take one away yet.

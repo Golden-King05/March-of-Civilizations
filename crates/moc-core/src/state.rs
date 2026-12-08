@@ -1,6 +1,6 @@
 //! The complete simulation state — everything a save file must preserve.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -77,6 +77,15 @@ pub struct GameState {
     /// been eliminated: its provinces are simply held by someone else.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub province_owners: Vec<Option<CountryTag>>,
+    /// The provinces that substations have joined together: pairs of neighbouring
+    /// provinces, smaller index first. Together they make the power grids, since
+    /// electricity can only cross a border that has a link on it, and then only as
+    /// far as the substations at both ends can carry it.
+    ///
+    /// Only links between provinces of the same country do anything. Keeping the
+    /// rest costs nothing and means a conquered province comes with its wires.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub power_links: BTreeSet<(u32, u32)>,
     /// Population of every province, indexed by province.
     ///
     /// A dense vector rather than a map because every province has a figure and
@@ -154,6 +163,7 @@ impl GameState {
             days_elapsed: 0,
             province_names: BTreeMap::new(),
             province_owners: Vec::new(),
+            power_links: BTreeSet::new(),
             province_uncontacted: BTreeMap::new(),
             province_semicontacted: BTreeMap::new(),
             province_local_goods: BTreeMap::new(),
@@ -231,6 +241,39 @@ impl GameState {
             self.province_owners.resize(index + 1, None);
         }
         self.province_owners[index] = Some(tag);
+    }
+
+    /// Joins two provinces in a power grid. Returns whether the link is new.
+    pub fn link_power(&mut self, a: u32, b: u32) -> bool {
+        a != b && self.power_links.insert((a.min(b), a.max(b)))
+    }
+
+    /// Takes a link out. Returns whether there was one.
+    pub fn unlink_power(&mut self, a: u32, b: u32) -> bool {
+        self.power_links.remove(&(a.min(b), a.max(b)))
+    }
+
+    /// The provinces linked to this one.
+    pub fn power_neighbours(&self, province: u32) -> Vec<u32> {
+        self.power_links
+            .iter()
+            .filter_map(|&(a, b)| match province {
+                p if p == a => Some(b),
+                p if p == b => Some(a),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The links that lie wholly inside one country's borders.
+    fn power_links_of(&self, owner: CountryTag) -> Vec<(u32, u32)> {
+        self.power_links
+            .iter()
+            .copied()
+            .filter(|&(a, b)| {
+                self.province_owner(a) == Some(owner) && self.province_owner(b) == Some(owner)
+            })
+            .collect()
     }
 
     /// How many of a province's people are uncontacted.
@@ -509,9 +552,11 @@ impl GameState {
         let world = crate::market::median(&earnings);
         let world = (world > 0.0).then_some(world);
         for (tag, operations) in all_operations {
+            let links = self.power_links_of(tag);
             let Some(country) = self.countries.get_mut(&tag) else {
                 continue;
             };
+            country.market.set_power_links(links);
             let population = populations.get(&tag).cloned().unwrap_or_default();
             // What a country has learned decides which goods still answer a need.
             let researched = &country.technologies;
@@ -901,6 +946,53 @@ mod tests {
         );
         let restored: GameState = serde_json::from_str(&json).unwrap();
         assert!(restored.province_names.is_empty());
+    }
+
+    #[test]
+    fn power_links_join_two_provinces_whichever_way_round_they_are_named() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        assert!(state.link_power(5, 2));
+        // The same link, said the other way, is not a new one.
+        assert!(!state.link_power(2, 5));
+        assert!(
+            !state.link_power(3, 3),
+            "a province is not joined to itself"
+        );
+        assert_eq!(state.power_neighbours(2), vec![5]);
+        assert_eq!(state.power_neighbours(5), vec![2]);
+        assert!(state.power_neighbours(9).is_empty());
+        assert!(state.unlink_power(5, 2));
+        assert!(!state.unlink_power(5, 2));
+        assert!(state.power_links.is_empty());
+    }
+
+    #[test]
+    fn only_links_inside_one_country_are_wires() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        state.set_province_owners(vec![Some(tag("USA")), Some(tag("USA")), Some(tag("FRA"))]);
+        state.link_power(0, 1);
+        state.link_power(1, 2);
+        assert_eq!(state.power_links_of(tag("USA")), vec![(0, 1)]);
+        assert!(state.power_links_of(tag("FRA")).is_empty());
+        // And a conquest brings the wires with it.
+        state.set_province_owner(2, tag("USA"));
+        assert_eq!(state.power_links_of(tag("USA")), vec![(0, 1), (1, 2)]);
+    }
+
+    #[test]
+    fn power_links_survive_a_save_and_an_old_save_has_none() {
+        let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+        let json = serde_json::to_string(&state).unwrap();
+        assert!(!json.contains("power_links"), "an empty set is not written");
+        state.link_power(1, 4);
+        let json = serde_json::to_string(&state).unwrap();
+        let restored: GameState = serde_json::from_str(&json).unwrap();
+        assert_eq!(restored.power_links, state.power_links);
+        let old: GameState = serde_json::from_str(
+            &serde_json::to_string(&GameState::new(ScenarioId::GrandCampaign1836)).unwrap(),
+        )
+        .unwrap();
+        assert!(old.power_links.is_empty());
     }
 
     #[test]

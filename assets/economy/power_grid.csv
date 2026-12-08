@@ -1,0 +1,20 @@
+# How much electricity a power grid can carry.
+#
+# Electricity is made and priced in the province it is made in, and a province can
+# only send some to another along a grid of substations (see `grid.rs` and
+# `docs/electricity.md`). This is the one number that says how much.
+#
+# Columns
+#   setting  `substation_capacity`.
+#   value    units of electricity a week that one level of substation lets through
+#            its province, counting what comes in and what goes out together. A
+#            province that sends fifty units away has fifty fewer to take in, and a
+#            province in the middle of a chain pays twice for what it passes on. A
+#            province with three levels moves three times as much.
+#
+# For scale: a fossil plant makes 30 a week, a hydropower plant 40, and a reactor
+# 150. A province of a million people wants about twelve for its homes. A hundred a
+# level means a reactor needs two levels to send its power out and the province on
+# the far end needs two to take it in; wires will bind, which is the point.
+setting,value
+substation_capacity,100

@@ -334,6 +334,17 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::PlaceSubstation(province) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.begin_substation(province);
+                    self.console.log_result(result);
+                }
+            }
+            Action::CancelPlacing => {
+                if let Some(session) = &mut self.session {
+                    session.placing_substation = None;
+                }
+            }
             Action::Specialise(province, building, good, count) => {
                 if let Some(session) = &mut self.session {
                     let result = session.specialise(province, building, &good, count);
@@ -394,6 +405,13 @@ impl App {
                     if let Some(id) = session.province_at(world) {
                         self.console.toggle_province(id);
                         session.mark_province_colors_dirty();
+                    }
+                } else if let Some(from) = session.placing_substation {
+                    // Placing a substation: the click names the province its wire
+                    // runs to, rather than opening a sidebar.
+                    if let Some(to) = session.province_at(world) {
+                        let result = session.place_substation(from, to);
+                        self.console.log_result(result);
                     }
                 } else {
                     session.select_at(world);
@@ -563,6 +581,9 @@ impl App {
         };
 
         match code {
+            KeyCode::Escape if session.placing_substation.is_some() => {
+                session.placing_substation = None;
+            }
             KeyCode::Escape => {
                 self.dialog = match self.dialog {
                     Dialog::None => Dialog::Paused,

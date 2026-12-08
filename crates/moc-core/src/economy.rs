@@ -67,6 +67,9 @@ pub const MIGRATION_FILE: &str = "migration.csv";
 pub const SELF_SUFFICIENCY_FILE: &str = "self_sufficiency.csv";
 /// What a homestead sells.
 pub const HOMESTEAD_GOODS_FILE: &str = "homestead_goods.csv";
+/// How much electricity a substation can move. Optional: without it no grid
+/// carries anything, and every province lives on its own power.
+pub const POWER_GRID_FILE: &str = "power_grid.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -164,6 +167,10 @@ pub enum Building {
     /// Splits atoms for heat. A very little fuel makes a very great deal of
     /// electricity, and what it is fuelled with is what it is set to.
     NuclearPowerPlant,
+    /// Joins a province to its neighbours in a grid. It makes nothing and sells
+    /// nothing: what it has is a number of units of electricity a week that can pass
+    /// through its province, going out or coming in, and a few people to run it.
+    Substation,
 }
 
 impl Building {
@@ -185,6 +192,7 @@ impl Building {
             Building::FossilPowerPlant => "fossil_power_plant",
             Building::RenewablePowerPlant => "renewable_power_plant",
             Building::NuclearPowerPlant => "nuclear_power_plant",
+            Building::Substation => "substation",
         }
     }
 
@@ -206,6 +214,7 @@ impl Building {
             Building::FossilPowerPlant => "Fossil Fuel Power Plant",
             Building::RenewablePowerPlant => "Renewable Power Plant",
             Building::NuclearPowerPlant => "Nuclear Power Plant",
+            Building::Substation => "Substation",
         }
     }
 
@@ -227,6 +236,7 @@ impl Building {
             "fossil_power_plant" => Building::FossilPowerPlant,
             "renewable_power_plant" => Building::RenewablePowerPlant,
             "nuclear_power_plant" => Building::NuclearPowerPlant,
+            "substation" => Building::Substation,
             _ => return None,
         })
     }
@@ -247,7 +257,8 @@ impl Building {
             | Building::Smelter
             | Building::FossilPowerPlant
             | Building::RenewablePowerPlant
-            | Building::NuclearPowerPlant => Resource::Inputs,
+            | Building::NuclearPowerPlant
+            | Building::Substation => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
             | Building::BoreWell
@@ -257,7 +268,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 16] = [
+    pub const ALL: [Building; 17] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -274,6 +285,7 @@ impl Building {
         Building::FossilPowerPlant,
         Building::RenewablePowerPlant,
         Building::NuclearPowerPlant,
+        Building::Substation,
     ];
 
     /// Whether this building works something fixed under the province: an
@@ -296,6 +308,9 @@ pub const HEAT_CATEGORY: &str = "heat";
 /// The one good that does not go into the national market. It is made and used
 /// where it is, and may only be moved along a grid of substations.
 pub const ELECTRICITY: &str = "electricity";
+
+/// What a substation is set to: the one thing it does.
+pub const TRANSMISSION: &str = "power_transmission";
 
 /// One extractable good.
 #[derive(Debug, Clone, PartialEq)]
@@ -822,6 +837,18 @@ pub struct Catalogue {
     migration: Option<Migration>,
     /// Self-sufficient people and how a population grows, if the catalogue says.
     homestead: Option<Homestead>,
+    /// What a substation can move, if this catalogue has power grids.
+    grid: Option<PowerGrid>,
+}
+
+/// How much a power grid can carry.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PowerGrid {
+    /// Units of electricity a week that one level of substation lets through its
+    /// province, counting what comes in and what goes out together. A province with
+    /// three levels can move three times as much, and a province that sends a unit
+    /// on to the next sends it out and took it in, which is two units of this.
+    pub per_level: f32,
 }
 
 impl Catalogue {
@@ -900,6 +927,11 @@ impl Catalogue {
     /// them.
     pub fn homestead(&self) -> Option<&Homestead> {
         self.homestead.as_ref()
+    }
+
+    /// What a substation can move, if this catalogue has power grids.
+    pub fn power_grid(&self) -> Option<PowerGrid> {
+        self.grid
     }
 
     /// How fast people move between provinces, if this catalogue lets them.
@@ -998,8 +1030,54 @@ impl Catalogue {
             &directory.join(HOMESTEAD_GOODS_FILE),
         )?;
         catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
+        catalogue.read_power_grid(&directory.join(POWER_GRID_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
+    }
+
+    /// Reads how much a substation can move.
+    fn read_power_grid(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let mut reader = csv_reader(path)?;
+        let mut per_level = None;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let raw = field(&record, 1);
+            let value: f32 = raw.parse().map_err(|_| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{raw}` is not a number"),
+            })?;
+            match key {
+                "substation_capacity" if value > 0.0 => per_level = Some(value),
+                "substation_capacity" => {
+                    return Err(EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: "a substation that moves nothing is not a substation".to_owned(),
+                    });
+                }
+                other => {
+                    return Err(EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{other}` is not a setting this file has"),
+                    });
+                }
+            }
+        }
+        self.grid = per_level.map(|per_level| PowerGrid { per_level });
+        Ok(())
     }
 
     /// Reads the price list.
@@ -2114,6 +2192,7 @@ impl Catalogue {
             job_levels: Vec::new(),
             migration: None,
             homestead: None,
+            grid: None,
         })
     }
 }

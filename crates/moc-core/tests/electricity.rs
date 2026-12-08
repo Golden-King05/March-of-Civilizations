@@ -30,17 +30,26 @@ fn standing(catalogue: &Catalogue, works: &[(u32, Building, &str, u32)]) -> Vec<
             owner: owner(),
         };
         ledger.build(plot, building, count, pools).unwrap();
-        ledger.assign(plot, building, id(catalogue, good), count);
+        // A substation is not set to anything: it has only the one thing to do.
+        if !good.is_empty() {
+            ledger.assign(plot, building, id(catalogue, good), count);
+        }
     }
     moc_core::market::operations(&ledger, owner(), catalogue)
 }
 
 fn run(catalogue: &Catalogue, operations: &[Operation]) -> Market {
+    run_linked(catalogue, operations, &[])
+}
+
+/// The same, with provinces joined by these links.
+fn run_linked(catalogue: &Catalogue, operations: &[Operation], links: &[(u32, u32)]) -> Market {
     let mut market = Market::default();
     // Two provinces of five million, each with some people schooled enough to work.
     for province in [1, 2] {
         market.set_education(province, [0.5, 0.3, 0.15, 0.05], catalogue);
     }
+    market.set_power_links(links.to_vec());
     let people = Population::new([(1, 5_000_000), (2, 5_000_000)]);
     for _ in 0..80 {
         market.resolve(operations, people.clone(), catalogue, &|_| false, None);
@@ -323,4 +332,97 @@ fn the_map_has_geothermal_where_it_should_and_not_everywhere() {
         .len();
     assert!(fields > 300, "{fields} geothermal fields");
     assert!(fields < provinces / 20, "{fields} of {provinces} provinces");
+}
+
+/// Dams in province 1 and a smelter with ore in province 2, and this many levels of
+/// substation in each.
+fn dams_and_a_smelter(catalogue: &Catalogue, levels: (u32, u32)) -> Vec<Operation> {
+    let mut works = vec![
+        (1, Building::RenewablePowerPlant, "hydropower", 5),
+        (2, Building::SurfaceMine, "bauxite", 20),
+        (2, Building::Smelter, "aluminium", 1),
+    ];
+    if levels.0 > 0 {
+        works.push((1, Building::Substation, "", levels.0));
+    }
+    if levels.1 > 0 {
+        works.push((2, Building::Substation, "", levels.1));
+    }
+    standing(catalogue, &works)
+}
+
+#[test]
+fn a_grid_of_substations_carries_a_dams_power_to_a_smelter_in_the_next_province() {
+    let catalogue = catalogue();
+    let aluminium = id(&catalogue, "aluminium");
+    let operations = dams_and_a_smelter(&catalogue, (2, 2));
+    // Without the link the smelter has no power; with it, it runs.
+    let alone = run(&catalogue, &operations);
+    assert_eq!(alone.quote(aluminium).supply, 0.0);
+    let joined = run_linked(&catalogue, &operations, &[(1, 2)]);
+    assert!(joined.quote(aluminium).supply > 0.1);
+    assert!(joined.power_flow(1).0 > 0.0, "province 1 should be sending");
+    assert!(joined.power_flow(2).1 > 0.0, "province 2 should be taking");
+    // The two provinces are paying much the same for power now.
+    let (near, far) = (joined.power_quote(1).price, joined.power_quote(2).price);
+    assert!((near - far).abs() < near.max(far) * 0.5, "{near} and {far}");
+}
+
+#[test]
+fn a_link_to_a_province_with_no_substation_carries_nothing() {
+    let catalogue = catalogue();
+    let operations = dams_and_a_smelter(&catalogue, (2, 0));
+    let market = run_linked(&catalogue, &operations, &[(1, 2)]);
+    assert_eq!(market.power_flow(1), (0.0, 0.0));
+    assert_eq!(market.quote(id(&catalogue, "aluminium")).supply, 0.0);
+}
+
+#[test]
+fn each_level_of_substation_lets_a_fixed_amount_through_and_more_levels_let_more() {
+    let catalogue = catalogue();
+    let per_level = catalogue.power_grid().unwrap().per_level;
+    let received = |levels| {
+        let market = run_linked(
+            &catalogue,
+            &dams_and_a_smelter(&catalogue, (levels, levels)),
+            &[(1, 2)],
+        );
+        market.power_flow(2).1
+    };
+    // The dams could send a hundred and ten and more; one level is a bottleneck.
+    let one = received(1);
+    assert!(
+        one > 0.0 && one <= per_level + 0.5,
+        "{one} against {per_level}"
+    );
+    let two = received(2);
+    assert!(two > one + 1.0, "{two} against {one}");
+    assert!(two <= 2.0 * per_level + 0.5);
+    // Both ends are a bottleneck: lots at the dams and one level at the smelter is
+    // still one level's worth.
+    let lopsided = run_linked(
+        &catalogue,
+        &dams_and_a_smelter(&catalogue, (4, 1)),
+        &[(1, 2)],
+    )
+    .power_flow(2)
+    .1;
+    assert!(lopsided <= per_level + 0.5, "{lopsided}");
+}
+
+#[test]
+fn a_substation_needs_people_to_run_it() {
+    let catalogue = catalogue();
+    let operations = dams_and_a_smelter(&catalogue, (2, 2));
+    // Nobody in either province has been to school, so nobody can be hired to run
+    // a substation (or a plant), and the grid carries nothing.
+    let mut market = Market::default();
+    market.set_education(1, [1.0, 0.0, 0.0, 0.0], &catalogue);
+    market.set_education(2, [1.0, 0.0, 0.0, 0.0], &catalogue);
+    market.set_power_links(vec![(1, 2)]);
+    let people = Population::new([(1, 5_000_000), (2, 5_000_000)]);
+    for _ in 0..40 {
+        market.resolve(&operations, people.clone(), &catalogue, &|_| false, None);
+    }
+    assert_eq!(market.power_flow(1), (0.0, 0.0));
 }

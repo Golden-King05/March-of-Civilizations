@@ -57,6 +57,11 @@ pub enum Action {
     Build(ProvinceId, moc_core::Building, u32),
     /// Point idle buildings of one kind at a product. The string is a good key.
     Specialise(ProvinceId, moc_core::Building, String, u32),
+    /// Start placing a substation in a province: the next click on a neighbouring
+    /// province says which way its wire runs.
+    PlaceSubstation(ProvinceId),
+    /// Give up placing a substation.
+    CancelPlacing,
     Quit,
 }
 

@@ -282,3 +282,4 @@ geothermal,Geothermal,heat,"Steam from rock that is hot a few kilometres down. I
 hydropower,Hydropower,renewable,"A river turned through a turbine. A great deal of electricity for no fuel at all, wherever there is a river.",,
 solar,Solar,renewable,"Light turned straight into current. No fuel, and less of it per building than the water gives.",,
 wind,Wind,renewable,"A turbine on a hill. No fuel, and a little more than the sun gives per building.",,
+power_transmission,Power Transmission,power,"What a substation does: it makes nothing, and what it lets through is a number in `power_grid.csv`.",,

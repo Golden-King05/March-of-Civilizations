@@ -525,9 +525,10 @@ fn a_press_is_limited_by_supply_rather_than_by_the_map() {
             "oil_well",
             "fossil_power_plant",
             "renewable_power_plant",
-            "nuclear_power_plant"
+            "nuclear_power_plant",
+            "substation"
         ],
-        "only the oil well and the power plants are gated behind a technology"
+        "only the oil well, the power plants and the substation are gated behind a technology"
     );
 }
 

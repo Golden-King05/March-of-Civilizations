@@ -12,6 +12,7 @@ pub mod country;
 pub mod culture;
 pub mod date;
 pub mod economy;
+pub mod grid;
 pub mod industry;
 pub mod market;
 pub mod migration;

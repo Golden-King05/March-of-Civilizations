@@ -333,6 +333,14 @@ pub struct Market {
     /// electricity last week. They bought none of the lamp goods.
     #[serde(default)]
     lit: f32,
+    /// What each province sent along the grid last week and what it took in, for
+    /// the provinces that did either.
+    #[serde(default)]
+    flows: std::collections::BTreeMap<u32, (f32, f32)>,
+    /// Which provinces are joined by a link, in a pair either way round. Told to the
+    /// market by whoever holds the links each week, so it is not kept here.
+    #[serde(skip)]
+    links: Vec<(u32, u32)>,
 }
 
 /// The "province" of a population that is not divided into provinces at all.
@@ -917,6 +925,17 @@ impl Market {
         self.lit
     }
 
+    /// Tells the market which provinces are joined by a link. A link only carries
+    /// power if there are working substations at both ends.
+    pub fn set_power_links(&mut self, links: Vec<(u32, u32)>) {
+        self.links = links;
+    }
+
+    /// What a province sent along the grid last week, and what it took in.
+    pub fn power_flow(&self, province: u32) -> (f32, f32) {
+        self.flows.get(&province).copied().unwrap_or((0.0, 0.0))
+    }
+
     /// What stood idle last week, and why there is nothing to show for it.
     pub fn idle(&self) -> &[Idled] {
         &self.idle
@@ -1046,7 +1065,13 @@ impl Market {
                 }
             }
         }
-        self.settle_power(power_supply, power_demand, &population, catalogue);
+        self.settle_power(
+            power_supply,
+            power_demand,
+            &population,
+            &operations,
+            catalogue,
+        );
         // Homesteads sell a little of what they grow.
         // Only what is local to where they stand: a homestead sells what grows or
         // lives there, and nothing else.
@@ -1822,7 +1847,10 @@ impl Market {
             // A school is public: it sells nothing, so what it earns says nothing
             // about whether it should run, and it is never let go for want of a
             // profit.
-            let productive = school.is_some() || untried || f64::from(at_full) > wages + bosses;
+            // A substation is public too: it moves power and sells none, so nothing
+            // it earns says whether it should be staffed.
+            let public = school.is_some() || operation.building == Building::Substation;
+            let productive = public || untried || f64::from(at_full) > wages + bosses;
             places.push(Place {
                 province: operation.province,
                 building: operation.building,
@@ -2317,20 +2345,7 @@ impl Market {
             // before there were wages.
             return self.pays_its_way(operation).then(|| operation.clone());
         }
-        let staff = self.staff_record(operation);
-        let managed = match (catalogue.income(), staff) {
-            (Some(income), Some(staff)) => managed_factor(
-                staff.needs,
-                &staff.managers,
-                managers_required(operation, catalogue)
-                    * (staff.workers / capacity(operation, catalogue)).min(1.0),
-                income,
-            ),
-            (Some(income), None) => f64::from(income.unmanaged_output),
-            _ => 1.0,
-        };
-        let share = (self.workers_of(operation) / capacity(operation, catalogue)).min(1.0) as f32
-            * managed as f32;
+        let share = self.share_of(operation, catalogue);
         if share <= 0.0 {
             return None;
         }
@@ -2349,6 +2364,28 @@ impl Market {
             inputs: scale(&operation.inputs),
             overhead: operation.overhead,
         })
+    }
+
+    /// The share of a full week this workplace works: how much of its jobs are
+    /// filled, and how well it is managed. One for a catalogue with no jobs in it.
+    fn share_of(&self, operation: &Operation, catalogue: &Catalogue) -> f32 {
+        if catalogue.income().is_none() || capacity(operation, catalogue) <= 0.0 {
+            return 1.0;
+        }
+        let staff = self.staff_record(operation);
+        let managed = match (catalogue.income(), staff) {
+            (Some(income), Some(staff)) => managed_factor(
+                staff.needs,
+                &staff.managers,
+                managers_required(operation, catalogue)
+                    * (staff.workers / capacity(operation, catalogue)).min(1.0),
+                income,
+            ),
+            (Some(income), None) => f64::from(income.unmanaged_output),
+            _ => 1.0,
+        };
+        (self.workers_of(operation) / capacity(operation, catalogue)).min(1.0) as f32
+            * managed as f32
     }
 
     /// Whether a workplace earns more than it spends, with no wages in it.
@@ -2648,9 +2685,11 @@ impl Market {
         supply: std::collections::BTreeMap<u32, f32>,
         mut demand: std::collections::BTreeMap<u32, f32>,
         population: &Population,
+        operations: &[Operation],
         catalogue: &Catalogue,
     ) {
         self.lit = 0.0;
+        self.flows.clear();
         if self.electricity.is_none() {
             return;
         }
@@ -2669,12 +2708,36 @@ impl Market {
                 }
             }
         }
-        let provinces: std::collections::BTreeSet<u32> =
-            supply.keys().chain(demand.keys()).copied().collect();
+        // What each province's substations let through: a level of substation passes a
+        // fixed amount, and a short-staffed one passes a short-staffed amount.
+        let mut capacity = std::collections::BTreeMap::<u32, f32>::new();
+        if let Some(grid) = catalogue.power_grid() {
+            for operation in operations
+                .iter()
+                .filter(|operation| operation.building == Building::Substation)
+            {
+                let working = operation.count as f32 * self.share_of(operation, catalogue);
+                *capacity.entry(operation.province).or_default() += working * grid.per_level;
+            }
+        }
+        let routed = crate::grid::route(&supply, &demand, &capacity, &self.links);
+        for province in routed.sent.keys().chain(routed.received.keys()) {
+            self.flows.insert(
+                *province,
+                (routed.sent_by(*province), routed.received_by(*province)),
+            );
+        }
+        let provinces: std::collections::BTreeSet<u32> = supply
+            .keys()
+            .chain(demand.keys())
+            .chain(self.flows.keys())
+            .copied()
+            .collect();
         let mut lit = 0.0_f64;
         for province in provinces {
-            let made = supply.get(&province).copied().unwrap_or(0.0);
             let wanted = demand.get(&province).copied().unwrap_or(0.0);
+            // What it made, less what it sent away, plus what came in.
+            let made = routed.available(province, supply.get(&province).copied().unwrap_or(0.0));
             let quote = self.power.entry(province).or_default();
             quote.supply = made;
             quote.demand = wanted;
@@ -3016,10 +3079,15 @@ pub fn operations(
         .education()
         .and_then(|education| education.levels[crate::economy::Level::HighSchool.index()])
         .map(|schooling| schooling.good);
+    // And a substation has only the one thing to do.
+    let default_substation = catalogue.id_of(crate::economy::TRANSMISSION);
     let unset = industry
         .idle()
-        .filter(|(_, building, _)| *building == Building::School)
-        .filter_map(|(plot, building, count)| Some((plot, building, default_school?, count)));
+        .filter_map(|(plot, building, count)| match building {
+            Building::School => Some((plot, building, default_school?, count)),
+            Building::Substation => Some((plot, building, default_substation?, count)),
+            _ => None,
+        });
     for (plot, building, product, count) in industry.specialised().chain(unset) {
         if plot.owner != owner || count == 0 {
             continue;
@@ -3034,7 +3102,7 @@ pub fn operations(
 
         // A school teaches rather than makes: it has jobs and students, and sells
         // nothing.
-        let outputs = if building == Building::School {
+        let outputs = if matches!(building, Building::School | Building::Substation) {
             Vec::new()
         } else {
             catalogue

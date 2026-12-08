@@ -527,12 +527,40 @@ fn building_panel(
                             | Building::Smelter
                             | Building::FossilPowerPlant
                             | Building::RenewablePowerPlant
-                            | Building::NuclearPowerPlant => (
+                            | Building::NuclearPowerPlant
+                            | Building::Substation => (
                                 u32::MAX,
                                 if building == Building::PublicWorks {
                                     "adds labour to the whole state".to_owned()
                                 } else if building == Building::School {
                                     "teaches whoever is a level below".to_owned()
+                                } else if building == Building::Substation {
+                                    let power = session.power_here(details.province);
+                                    format!(
+                                        "{} levels pass {:.0} a week; wired to {}",
+                                        power.levels,
+                                        power.capacity,
+                                        if power.links.is_empty() {
+                                            "nothing yet".to_owned()
+                                        } else {
+                                            power.links.join(", ")
+                                        }
+                                    )
+                                } else if matches!(
+                                    building,
+                                    Building::FossilPowerPlant
+                                        | Building::RenewablePowerPlant
+                                        | Building::NuclearPowerPlant
+                                ) {
+                                    let power = session.power_here(details.province);
+                                    if power.price > 0.0 {
+                                        format!(
+                                            "electricity here {:.1} a unit; {:.0} wanted, {:.0} to use",
+                                            power.price, power.wanted, power.made
+                                        )
+                                    } else {
+                                        "limited by its inputs, not the map".to_owned()
+                                    }
                                 } else {
                                     "limited by its inputs, not the map".to_owned()
                                 },
@@ -1010,7 +1038,38 @@ fn building_card(
                     // hunting post can take past it. Either one means the
                     // button does something.
                     let buildable = (room > 0 || beyond > 0) && affordable;
-                    if ui
+                    if building == Building::Substation {
+                        // A substation is built toward a neighbour: the click on the
+                        // map says which.
+                        if session.placing_substation == Some(province) {
+                            ui.label(
+                                egui::RichText::new("Click a neighbouring province")
+                                    .size(12.0)
+                                    .color(theme::ACCENT),
+                            );
+                            if ui.button("Cancel").clicked() {
+                                actions.push(Action::CancelPlacing);
+                            }
+                        } else {
+                            if ui
+                                .add_enabled(buildable, egui::Button::new("Build…"))
+                                .on_hover_text("Choose the neighbouring province to wire it to")
+                                .clicked()
+                            {
+                                actions.push(Action::PlaceSubstation(province));
+                            }
+                            // Capacity on a line that is already there needs no new
+                            // direction.
+                            if !session.power_neighbours(province).is_empty()
+                                && ui
+                                    .add_enabled(buildable, egui::Button::new("+ level"))
+                                    .on_hover_text("Another level on the lines already here")
+                                    .clicked()
+                            {
+                                actions.push(Action::Build(province, building, 1));
+                            }
+                        }
+                    } else if ui
                         .add_enabled(buildable, egui::Button::new("Build"))
                         .clicked()
                     {

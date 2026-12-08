@@ -81,7 +81,8 @@ impl Pools {
             | Building::Smelter
             | Building::FossilPowerPlant
             | Building::RenewablePowerPlant
-            | Building::NuclearPowerPlant => 0,
+            | Building::NuclearPowerPlant
+            | Building::Substation => 0,
             // Mines and quarries are limited by the deposits they can work.
             Building::SurfaceMine => self.surface_mine,
             Building::Mineshaft => self.mineshaft,
