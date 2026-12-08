@@ -32,37 +32,51 @@ fn weeks(state: &mut GameState, catalogue: &Catalogue, weeks: u32) {
 }
 
 #[test]
-fn the_uncontacted_tag_is_on_the_peoples_nobody_has_reached() {
+fn contact_is_a_split_of_a_cultures_people_and_not_a_tag_on_the_culture() {
     let cultures = Cultures::load(std::path::Path::new("../../assets")).unwrap();
-    assert!(cultures.is_uncontacted("mashco_piro"));
-    // The Sentinelese are a people of their own, apart from the rest of the
-    // Andamanese, since nobody has reached them.
-    assert!(cultures.is_uncontacted("sentinelese"));
-    assert!(cultures.culture_by_key("sentinelese").is_some());
-    // Peoples some of whom have been contacted are not, as a whole, uncontacted.
-    for key in ["guaja", "korubo", "uru_eu_wau_wau", "andamanese", "yankee"] {
-        assert!(!cultures.is_uncontacted(key), "{key}");
-    }
-}
-
-#[test]
-fn the_rest_of_the_andamanese_are_semicontacted() {
-    let cultures = Cultures::load(std::path::Path::new("../../assets")).unwrap();
-    assert!(cultures.is_semicontacted("andamanese"));
-    // Nobody is both: a people is reached or it is not.
-    for culture in cultures.cultures() {
-        assert!(
-            !(culture.is_uncontacted() && culture.is_semicontacted()),
-            "{}",
-            culture.key
+    // Wholly uncontacted: nobody has reached them. The Sentinelese are a people of
+    // their own, apart from the rest of the Andamanese, with a language of their own.
+    for key in ["mashco_piro", "sentinelese"] {
+        let contact = cultures.contact(key);
+        assert_eq!(
+            (contact.uncontacted, contact.semicontacted),
+            (1.0, 0.0),
+            "{key}"
         );
     }
-    // The Sentinelese have a language of their own, which nobody else speaks.
     let sentinelese = cultures.culture_by_key("sentinelese").unwrap();
     assert_eq!(sentinelese.primary.len(), 1);
-    let language = cultures.language(sentinelese.primary[0]).unwrap();
-    assert_eq!(language.key, "sentinelese");
+    assert_eq!(
+        cultures.language(sentinelese.primary[0]).unwrap().key,
+        "sentinelese"
+    );
     assert!(cultures.culture_by_key("andamanese").unwrap().primary != sentinelese.primary);
+    // The rest of the Andamanese all trade.
+    let andamanese = cultures.contact("andamanese");
+    assert_eq!(
+        (andamanese.uncontacted, andamanese.semicontacted),
+        (0.0, 1.0)
+    );
+    // Some peoples are only partly out of contact: part in the forest, part
+    // trading, and the rest ordinary.
+    for key in ["guaja", "korubo", "uru_eu_wau_wau"] {
+        let contact = cultures.contact(key);
+        assert!(contact.uncontacted > 0.0, "{key}");
+        assert!(contact.semicontacted > 0.0, "{key}");
+        assert!(contact.uncontacted + contact.semicontacted <= 1.0, "{key}");
+        let (out, trading) = contact.split(1_000);
+        assert!(out > 0 && trading > 0 && out + trading <= 1_000, "{key}");
+    }
+    // A people in contact throughout is not in the file at all.
+    assert_eq!(
+        cultures.contact("yankee"),
+        moc_core::culture::Contact::default()
+    );
+    // No culture has more than all of its people out of contact.
+    for culture in cultures.cultures() {
+        let contact = cultures.contact(&culture.key);
+        assert!(contact.uncontacted + contact.semicontacted <= 1.0 + 1e-6);
+    }
 }
 
 #[test]

@@ -33,27 +33,17 @@
 #               learning. Blank is common and means the primary is the whole
 #               of it.
 #   description one line on who they are.
-#   tags        space separated, usually blank. Something true of the people as a
-#               whole. There are two, both for tribal peoples who live apart:
-#                 uncontacted     nobody outside has made contact. Every person is
-#                                 permanently self-sufficient: they feed themselves
-#                                 and have children, and that is all. They make nothing
-#                                 for the market, hold no job, buy nothing and do not
-#                                 move, whatever happens around them.
-#                 semicontacted   in some contact. Every person is permanently
-#                                 self-sufficient too, but they trade: they work their
-#                                 land and sell what it yields to the market, and buy a
-#                                 little back. They hold no job and do not move.
-#               Tag a culture only if the whole of it is so. A people some of whom
-#               are contacted and some not is two peoples, and each is a row of its
-#               own.
+#
+# How much of a culture is out of contact with the outside is not here: it is a
+# split of the culture's people, not a property of the culture, and it is in
+# `contact.csv`.
 #
 # Both language lists are fixed here for now. Making them movable — a culture
 # picking up a language, or losing one — is the whole of a later assimilation
 # model, and the columns are shaped for it: nothing about this file assumes the
 # lists stay put.
 
-key,name,primary,secondary,description,color,tags
+key,name,primary,secondary,description,color
 
 # --- The Anglophone United States ------------------------------------------------
 # Four regional cultures rather than one American one, because in 1836 there is
@@ -395,7 +385,7 @@ amahuaca,Amahuaca,amahuaca spanish,,"The Amahuaca of the Inuya and Purús rivers
 sharanahua,Sharanahua,sharanahua spanish,,"The Sharanahua of the Purús in Peru, about five hundred Pano speakers.",BE2C92
 yaminawa,Yaminahua,yaminawa spanish,,"The Yaminahua, or Jaminawa, of the Purús in Peru, Brazil and Bolivia, about three thousand Pano speakers who have long lived across the borders.",6CA644
 yora,Yora,yora,,"The Yora, or Nahua, of the Mishagua and Manu headwaters in Peru, about three hundred Pano speakers, contacted in the 1980s.",5663C6
-mashco_piro,Mashco-Piro,mashco_piro,,"The Mashco-Piro, the isolated people of the Manu and Las Piedras in Peru, a few hundred who live uncontacted in the forest and sometimes appear on the riverbanks.",D46149,uncontacted
+mashco_piro,Mashco-Piro,mashco_piro,,"The Mashco-Piro, the isolated people of the Manu and Las Piedras in Peru, a few hundred who live uncontacted in the forest and sometimes appear on the riverbanks.",D46149
 iquito,Iquito,iquito spanish,,"The Iquito of the Pintuyacu and Nanay rivers in Peru, a few hundred people of the Zaparoan family, whose language is now spoken by only a few elders.",5FBD8B
 maijuna,Maijuna,maijuna spanish,,"The Maijuna, or Orejón, of the Sucusari and Algodón rivers in Peru, about five hundred speakers of a Tukanoan language.",7A3091
 ocaina,Ocaina,ocaina spanish,,"The Ocaina of the Ampiyacu and Putumayo in Peru, a few hundred people of the Witotoan family, survivors of the rubber boom of the early 1900s.",969C24
@@ -1179,8 +1169,8 @@ kutchi,Kutchi,kutchi,,"The Kutchis of Kutch, the salt desert in the west of Guja
 marathi,Marathi,marathi,,"The Marathis, about 90 million people of Maharashtra, the region of Mumbai and Pune, a warrior and farming people who built the Maratha empire under Shivaji in the seventeenth century, speak Marathi, are mostly Hindu and have a vigorous tradition of theatre, cinema and social reform; Mumbai is their capital and India's financial centre.",E05F2F
 saurashtra,Saurashtra,saurashtra,,"The Saurashtra people of Madurai, Salem and Thanjavur in Tamil Nadu, about 1 million Hindu silk-weavers who migrated from Gujarat after Somnath was sacked in 1024, and who still speak Saurashtra, an Indo-Aryan language, in the south.",8CA439
 agariya,Agariya,agariya,,"The Agariya of Chhattisgarh, Madhya Pradesh and Jharkhand, about 400,000 iron-smelting Adivasis who smelt ore in clay furnaces and speak Agariya, a Munda language, alongside Hindi.",A6EE3C
-andamanese,Andamanese,andamanese,,"The Andamanese of the Andaman Islands, the Great Andamanese, Jarawa and Onge, a few hundred people, the descendants of the earliest settlers of South Asia, who live by hunting and fishing and trade a little with the settlers around them: fish, honey and forest goods for rice, cloth and metal. Semi-contacted, they feed themselves and sell a surplus, and stay on the land.",7EB128,semicontacted
-sentinelese,Sentinelese,sentinelese,,"The Sentinelese of North Sentinel Island, perhaps a hundred and fifty people who have refused every approach for centuries and live by hunting, fishing and gathering inside their reef. They are the best known uncontacted people on earth, and India forbids anyone to go within five nautical miles.",A8D14B,uncontacted
+andamanese,Andamanese,andamanese,,"The Andamanese of the Andaman Islands, the Great Andamanese, Jarawa and Onge, a few hundred people, the descendants of the earliest settlers of South Asia, who live by hunting and fishing and trade a little with the settlers around them: fish, honey and forest goods for rice, cloth and metal. Semi-contacted, they feed themselves and sell a surplus, and stay on the land.",7EB128
+sentinelese,Sentinelese,sentinelese,,"The Sentinelese of North Sentinel Island, perhaps a hundred and fifty people who have refused every approach for centuries and live by hunting, fishing and gathering inside their reef. They are the best known uncontacted people on earth, and India forbids anyone to go within five nautical miles.",A8D14B
 andh,Andh,andh,,"The Andh of the Godavari valley in Maharashtra and Telangana, about 600,000 farmers and labourers of Yavatmal and Adilabad, who speak Marathi and Telugu.",79A12F
 bagata,Bagata,bagata,,"The Bagata of the Visakhapatnam hills of Andhra Pradesh and the Koraput region of Odisha, about 300,000 tribal farmers who speak Odia and Telugu.",6FA61F
 baiga,Baiga,baiga,,"The Baiga of the Baiga Chak, the forests of Mandla, Dindori and Balaghat in Madhya Pradesh and Chhattisgarh, about 500,000 Adivasis of the Maikal range, once shifting cultivators, priests of the Gond villages, famed for their tattoos and for dancing.",A8DE61

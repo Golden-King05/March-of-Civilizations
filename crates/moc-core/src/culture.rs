@@ -31,6 +31,8 @@ use serde::{Deserialize, Serialize};
 pub const CULTURE_DIRECTORY: &str = "culture";
 pub const LANGUAGES_FILE: &str = "languages.csv";
 pub const CULTURES_FILE: &str = "cultures.csv";
+/// How much of each culture is out of contact. Optional.
+pub const CONTACT_FILE: &str = "contact.csv";
 
 /// The most everyday languages one culture may have at once.
 ///
@@ -88,43 +90,43 @@ pub struct Culture {
     pub description: String,
     /// The colour this culture is drawn in on the culture map mode.
     pub color: crate::Color,
-    /// Tags that say something about the people as a whole rather than about
-    /// where they are: see [`KNOWN_TAGS`].
-    pub tags: Vec<String>,
 }
 
-/// The tag for a people nobody outside has made contact with. Every person of
-/// such a culture is permanently self-sufficient: they feed themselves and have
-/// children, and that is all. They make nothing for the market, hold no job, buy
-/// nothing and do not move.
-pub const UNCONTACTED: &str = "uncontacted";
+/// How much of a culture's people are in contact with the outside.
+///
+/// Not every person of a culture is in the same position. Some tribal peoples have
+/// a part who live in the forest and have never seen an outsider, a part who trade
+/// at the edge of it, and a part who live in the towns beside everyone else. So
+/// contact is a split of a culture's people, read from `contact.csv`, and not a
+/// property of the culture: the part left over is simply the culture's ordinary
+/// people.
+///
+/// The **uncontacted** are permanently self-sufficient, and that is all: they feed
+/// themselves and have children, make nothing for the market, hold no job, buy
+/// nothing, and do not move. The **semi-contacted** are permanently self-sufficient
+/// too, but they trade: they work their land and sell what it yields to the market,
+/// and buy a little back. They hold no job and do not move.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Contact {
+    /// The share of the culture's people who are uncontacted.
+    pub uncontacted: f32,
+    /// The share who are semi-contacted.
+    pub semicontacted: f32,
+}
 
-/// The tag for a tribal people in some contact with the outside. Every person of
-/// such a culture is permanently self-sufficient, like the uncontacted, but they
-/// trade: they work their land and sell what it yields to the market, and buy a
-/// little back. They hold no job and do not move.
-pub const SEMICONTACTED: &str = "semicontacted";
-
-/// Every tag a culture may carry. A tag not on this list is a typo and is refused,
-/// because a misspelt one would quietly do nothing.
-pub const KNOWN_TAGS: &[&str] = &[UNCONTACTED, SEMICONTACTED];
+impl Contact {
+    /// How many of `people` of this culture fall in each group, as
+    /// `(uncontacted, semi-contacted)`. Never more than `people` between them.
+    pub fn split(&self, people: u64) -> (u64, u64) {
+        let uncontacted =
+            ((people as f64 * f64::from(self.uncontacted)).round() as u64).min(people);
+        let semicontacted = ((people as f64 * f64::from(self.semicontacted)).round() as u64)
+            .min(people - uncontacted);
+        (uncontacted, semicontacted)
+    }
+}
 
 impl Culture {
-    /// Whether this culture carries a tag.
-    pub fn has_tag(&self, tag: &str) -> bool {
-        self.tags.iter().any(|have| have == tag)
-    }
-
-    /// Whether this is a people nobody has made contact with.
-    pub fn is_uncontacted(&self) -> bool {
-        self.has_tag(UNCONTACTED)
-    }
-
-    /// Whether this is a tribal people in some contact with the outside.
-    pub fn is_semicontacted(&self) -> bool {
-        self.has_tag(SEMICONTACTED)
-    }
-
     /// What this culture speaks at home, and in what proportions, as the default
     /// for a place that says nothing more.
     ///
@@ -185,6 +187,8 @@ pub struct Cultures {
     cultures: Vec<Culture>,
     by_language: HashMap<String, LanguageId>,
     by_culture: HashMap<String, CultureId>,
+    /// The cultures with people out of contact, by key.
+    contact: HashMap<String, Contact>,
 }
 
 impl Cultures {
@@ -200,17 +204,10 @@ impl Cultures {
         self.cultures.is_empty()
     }
 
-    /// Whether the culture with this key is a people nobody has made contact with.
-    pub fn is_uncontacted(&self, key: &str) -> bool {
-        self.culture_by_key(key)
-            .is_some_and(|culture| culture.is_uncontacted())
-    }
-
-    /// Whether the culture with this key is a tribal people in some contact with
-    /// the outside.
-    pub fn is_semicontacted(&self, key: &str) -> bool {
-        self.culture_by_key(key)
-            .is_some_and(|culture| culture.is_semicontacted())
+    /// How much of a culture's people are uncontacted and semi-contacted. All zero
+    /// for a culture `contact.csv` does not mention, which is nearly all of them.
+    pub fn contact(&self, key: &str) -> Contact {
+        self.contact.get(key).copied().unwrap_or_default()
     }
 
     pub fn language(&self, id: LanguageId) -> Option<&Language> {
@@ -246,10 +243,15 @@ impl Cultures {
     /// Loads both files from an assets directory.
     pub fn load(assets: &Path) -> Result<Self> {
         let directory = assets.join(CULTURE_DIRECTORY);
-        Self::read(
+        let mut catalogue = Self::read(
             &directory.join(LANGUAGES_FILE),
             &directory.join(CULTURES_FILE),
-        )
+        )?;
+        let contact = directory.join(CONTACT_FILE);
+        if contact.exists() {
+            catalogue.read_contact(&contact)?;
+        }
+        Ok(catalogue)
     }
 
     /// Reads and validates both files.
@@ -288,6 +290,60 @@ impl Cultures {
                 description: field(&record, 3).to_owned(),
                 key,
             });
+        }
+        Ok(())
+    }
+
+    /// Reads how much of each culture is out of contact.
+    pub fn read_contact(&mut self, path: &Path) -> Result<()> {
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| CultureError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0).to_owned();
+            if key.is_empty() {
+                continue;
+            }
+            let bad = |problem: String| CultureError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem,
+            };
+            if !self.by_culture.contains_key(&key) {
+                return Err(bad(format!("`{key}` is not a culture")));
+            }
+            if self.contact.contains_key(&key) {
+                return Err(bad(format!("`{key}` is listed twice")));
+            }
+            let share = |column: usize, what: &str| -> Result<f32> {
+                let raw = field(&record, column);
+                let value: f32 = if raw.is_empty() {
+                    0.0
+                } else {
+                    raw.parse()
+                        .map_err(|_| bad(format!("`{raw}` is not a number ({what} of {key})")))?
+                };
+                if !(0.0..=1.0).contains(&value) {
+                    return Err(bad(format!("{what} of {key} is a share between 0 and 1")));
+                }
+                Ok(value)
+            };
+            let uncontacted = share(1, "uncontacted")?;
+            let semicontacted = share(2, "semicontacted")?;
+            if uncontacted + semicontacted > 1.0 + 1e-6 {
+                return Err(bad(format!(
+                    "`{key}` has more than all of its people out of contact"
+                )));
+            }
+            self.contact.insert(
+                key,
+                Contact {
+                    uncontacted,
+                    semicontacted,
+                },
+            );
         }
         Ok(())
     }
@@ -368,33 +424,6 @@ impl Cultures {
                 });
             }
 
-            let mut tags: Vec<String> = Vec::new();
-            for tag in field(&record, 6).split_whitespace() {
-                if !KNOWN_TAGS.contains(&tag) {
-                    return Err(CultureError::Malformed {
-                        path: path.to_owned(),
-                        line,
-                        problem: format!(
-                            "`{tag}` is not a culture tag ({key}); the tags are {}",
-                            KNOWN_TAGS.join(", ")
-                        ),
-                    });
-                }
-                if !tags.iter().any(|have| have == tag) {
-                    tags.push(tag.to_owned());
-                }
-            }
-            // Nobody is both reached and not.
-            if tags.iter().any(|tag| tag == UNCONTACTED)
-                && tags.iter().any(|tag| tag == SEMICONTACTED)
-            {
-                return Err(CultureError::Malformed {
-                    path: path.to_owned(),
-                    line,
-                    problem: format!("`{key}` cannot be both uncontacted and semicontacted"),
-                });
-            }
-
             let id = CultureId(self.cultures.len() as u16);
             let key_text = key.clone();
             self.by_culture.insert(key.clone(), id);
@@ -406,7 +435,6 @@ impl Cultures {
                 secondary,
                 description: field(&record, 4).to_owned(),
                 color: parse_color(field(&record, 5)).unwrap_or_else(|| fallback_color(&key_text)),
-                tags,
             });
         }
         Ok(())
@@ -719,63 +747,77 @@ mod tests {
         assert_eq!(again.culture_by_key("yankee").unwrap().color, first);
     }
 
+    fn contact_file(directory: &Path, text: &str) -> PathBuf {
+        let path = directory.join(CONTACT_FILE);
+        std::fs::write(&path, text).unwrap();
+        path
+    }
+
+    const SOME_CULTURES: &str = "key,name,primary,secondary,description,color\n\
+         cajun,Cajun,french,english,Bayou,AA0000\n\
+         hidden,Hidden,cherokee,,Deep in the forest,00AA00\n";
+
     #[test]
-    fn a_culture_can_carry_the_uncontacted_tag() {
-        let directory = temp_dir("tags");
-        let (l, c) = write(
+    fn part_of_a_culture_can_be_out_of_contact() {
+        let directory = temp_dir("contact");
+        let (l, c) = write(&directory, LANGUAGES, SOME_CULTURES);
+        let mut cultures = Cultures::read(&l, &c).unwrap();
+        let contact = contact_file(
             &directory,
-            LANGUAGES,
-            "key,name,primary,secondary,description,color,tags\n\
-             cajun,Cajun,french,english,Bayou,AA0000,\n\
-             hidden,Hidden,cherokee,,Deep in the forest,00AA00,uncontacted\n",
+            "culture,uncontacted,semicontacted\nhidden,0.25,0.5\n",
         );
-        let cultures = Cultures::read(&l, &c).unwrap();
-        assert!(!cultures.culture_by_key("cajun").unwrap().is_uncontacted());
-        assert!(cultures.culture_by_key("hidden").unwrap().is_uncontacted());
-        assert!(cultures.is_uncontacted("hidden"));
-        assert!(!cultures.is_uncontacted("cajun"));
-        // A key nobody has is not uncontacted either.
-        assert!(!cultures.is_uncontacted("nobody"));
+        cultures.read_contact(&contact).unwrap();
+        let hidden = cultures.contact("hidden");
+        assert_eq!((hidden.uncontacted, hidden.semicontacted), (0.25, 0.5));
+        // A quarter, a half and the rest: a thousand people split 250, 500, 250.
+        assert_eq!(hidden.split(1_000), (250, 500));
+        // A culture the file does not mention is wholly in contact, and so are
+        // keys nobody has.
+        assert_eq!(cultures.contact("cajun"), Contact::default());
+        assert_eq!(cultures.contact("nobody"), Contact::default());
+        assert_eq!(cultures.contact("cajun").split(1_000), (0, 0));
     }
 
     #[test]
-    fn a_tag_nobody_defined_is_refused() {
-        let directory = temp_dir("badtag");
-        let (l, c) = write(
-            &directory,
-            LANGUAGES,
-            "key,name,primary,secondary,description,color,tags\n\
-             hidden,Hidden,cherokee,,Deep,00AA00,uncontaced\n",
-        );
-        let error = Cultures::read(&l, &c).unwrap_err().to_string();
-        assert!(error.contains("uncontaced"), "{error}");
-        assert!(error.contains("uncontacted"), "{error}");
+    fn a_whole_culture_can_be_out_of_contact() {
+        let contact = Contact {
+            uncontacted: 1.0,
+            semicontacted: 0.0,
+        };
+        assert_eq!(contact.split(137), (137, 0));
+        let both = Contact {
+            uncontacted: 0.6,
+            semicontacted: 0.4,
+        };
+        let (uncontacted, semi) = both.split(7);
+        assert!(uncontacted + semi <= 7);
     }
 
     #[test]
-    fn a_culture_cannot_be_both_uncontacted_and_semicontacted() {
-        let directory = temp_dir("bothtags");
-        let (l, c) = write(
-            &directory,
-            LANGUAGES,
-            "key,name,primary,secondary,description,color,tags\n\
-             both,Both,cherokee,,Confused,00AA00,uncontacted semicontacted\n",
-        );
-        let error = Cultures::read(&l, &c).unwrap_err().to_string();
-        assert!(error.contains("both"), "{error}");
+    fn a_contact_file_that_names_no_culture_is_refused() {
+        let directory = temp_dir("badculture");
+        let (l, c) = write(&directory, LANGUAGES, SOME_CULTURES);
+        let mut cultures = Cultures::read(&l, &c).unwrap();
+        let contact = contact_file(&directory, "culture,uncontacted,semicontacted\nelves,1,0\n");
+        let error = cultures.read_contact(&contact).unwrap_err().to_string();
+        assert!(error.contains("elves"), "{error}");
     }
 
     #[test]
-    fn a_culture_can_be_semicontacted() {
-        let directory = temp_dir("semi");
-        let (l, c) = write(
+    fn more_than_all_of_a_culture_cannot_be_out_of_contact() {
+        let directory = temp_dir("toomuch");
+        let (l, c) = write(&directory, LANGUAGES, SOME_CULTURES);
+        let mut cultures = Cultures::read(&l, &c).unwrap();
+        let contact = contact_file(
             &directory,
-            LANGUAGES,
-            "key,name,primary,secondary,description,color,tags\n\
-             trading,Trading,cherokee,,Trades,00AA00,semicontacted\n",
+            "culture,uncontacted,semicontacted\nhidden,0.7,0.6\n",
         );
-        let cultures = Cultures::read(&l, &c).unwrap();
-        assert!(cultures.is_semicontacted("trading"));
-        assert!(!cultures.is_uncontacted("trading"));
+        let error = cultures.read_contact(&contact).unwrap_err().to_string();
+        assert!(error.contains("hidden"), "{error}");
+        let contact = contact_file(
+            &directory,
+            "culture,uncontacted,semicontacted\nhidden,1.5,0\n",
+        );
+        assert!(cultures.read_contact(&contact).is_err());
     }
 }

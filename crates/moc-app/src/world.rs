@@ -264,11 +264,11 @@ impl WorldMap {
                 .cultures
                 .people(province.id, year, u64::from(population))
             {
-                if cultures.is_uncontacted(&key) {
-                    uncontacted += people;
-                } else if cultures.is_semicontacted(&key) {
-                    semicontacted += people;
-                }
+                // Each culture's people in the province are split by how much of
+                // the culture is out of contact.
+                let (out, trading) = cultures.contact(&key).split(people);
+                uncontacted += out;
+                semicontacted += trading;
             }
             let cap = |people: u64| people.min(u64::from(u32::MAX)) as u32;
             if uncontacted > 0 {
@@ -1133,6 +1133,49 @@ mod tests {
         let hidden = map.hidden_borders(|tag| if tag == chn { rus } else { tag });
 
         assert_eq!(hidden.len(), 2);
+    }
+
+    #[test]
+    fn a_real_2016_campaign_seeds_its_tribal_peoples_from_the_culture_placement() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = WorldMap::load(&assets).expect("the shipped map must load");
+        let cultures = moc_core::Cultures::load(&assets).expect("the cultures must load");
+        let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
+        world.seed(&mut state);
+        world.seed_tribes(&mut state, &cultures);
+
+        let uncontacted: u64 = state
+            .province_uncontacted
+            .values()
+            .map(|n| u64::from(*n))
+            .sum();
+        let semi: u64 = state
+            .province_semicontacted
+            .values()
+            .map(|n| u64::from(*n))
+            .sum();
+        // A few hundred uncontacted people in all, and about as many semi-contacted
+        // ones as the Andamanese and the contacted parts of the other peoples come to:
+        // small numbers beside a world of billions, and not none.
+        assert!(uncontacted > 100, "{uncontacted} uncontacted");
+        assert!(uncontacted < 20_000, "{uncontacted} uncontacted");
+        assert!(semi > 100, "{semi} semi-contacted");
+        assert!(semi < 100_000, "{semi} semi-contacted");
+        // No province has more tribal people than people.
+        for (province, out) in &state.province_uncontacted {
+            let trading = state.semicontacted_in(*province);
+            assert!(out + trading <= state.province_population(*province));
+        }
+        // The Sentinelese are in the province that holds the Andaman Islands.
+        let provinces = world.provinces.as_ref().unwrap();
+        let port_blair = provinces
+            .hierarchy
+            .provinces()
+            .iter()
+            .find(|province| province.name == "Port Blair")
+            .expect("Port Blair is a province");
+        assert!(state.uncontacted_in(port_blair.id.0) > 0);
+        assert!(state.semicontacted_in(port_blair.id.0) > 0);
     }
 
     #[test]

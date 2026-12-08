@@ -1,0 +1,44 @@
+# How much of a culture is out of contact with the outside.
+#
+# Contact is not a property of a whole culture. A people can have part of itself in
+# the forest, who have never seen an outsider, part at the edge of it who trade, and
+# part in the towns, living beside everyone else. So this file says what share of a
+# culture's people is in each group, and what is left over is the culture's ordinary
+# people, who work, buy, move and are schooled like anyone. A culture not listed is
+# in contact throughout, which is nearly all of them.
+#
+# The groups are fixed at the start of a game, where each province's people of the
+# culture are split by these shares, and they do not change afterwards.
+#
+# Uncontacted    permanently self-sufficient, and that is all: they feed themselves and
+#                have children. They make nothing for the market, hold no job, buy
+#                nothing, are not schooled and do not move.
+# Semicontacted  permanently self-sufficient too, but they trade: they work their land
+#                and sell what it yields to the market, and buy a little back. They
+#                hold no job and do not move.
+#
+# Columns
+#   culture        key from `cultures.csv`. Each culture appears once.
+#   uncontacted    the share of the culture's people who are uncontacted, 0 to 1.
+#   semicontacted  the share who are semi-contacted, 0 to 1. The two together are
+#                  at most 1.
+#
+# The shares for the peoples that are only partly out of contact are estimates from
+# what is publicly known, and only roughly so: nobody knows how many uncontacted people
+# there are, which is the point of the word.
+
+culture,uncontacted,semicontacted
+# Wholly uncontacted: no one has reached them.
+mashco_piro,1.0,0
+sentinelese,1.0,0
+# The rest of the Andamanese, all of whom have some dealings with the settlers.
+andamanese,0,1.0
+# The Awa-Guaja of Maranhao: some five hundred, most of them in contact since the 1980s
+# and living in villages beside FUNAI posts, and perhaps a hundred or so in the forest.
+guaja,0.15,0.55
+# The Korubo of the Javari: a few hundred, of whom the contacted lived with the state
+# after 1996, and a larger group still in the forest.
+korubo,0.35,0.65
+# The Uru-Eu-Wau-Wau: some two hundred contacted since 1981, and several groups around
+# them who have never been.
+uru_eu_wau_wau,0.2,0.5

@@ -56,40 +56,51 @@ Population now changes, weekly, province by province.
 
 ## Tribal peoples
 
-A culture can carry one of two tags (the `tags` column of
-`assets/culture/cultures.csv`). In both, every person is **permanently
-self-sufficient**: nothing that happens around them makes them reliant, and their
-children are the same. Their number holds steady, an isolated people sitting at what
-its land supports. They do not move and hold no job. They are part of the province's
-population and of its country's head-count, and they differ in whether they touch the
-economy.
+Some of a province's people are out of contact with the outside. Contact is **not a
+property of a whole culture**: a people can have part of itself in the forest, part at
+the edge of it who trade, and part in the towns beside everyone else. So
+`assets/culture/contact.csv` says what share of each culture's people is in each group,
+and what is left over is the culture's ordinary people, who work, buy, move and are
+schooled like anyone.
 
-**`uncontacted`**: nobody outside has made contact. They feed themselves and have
+In both groups every person is **permanently self-sufficient**: nothing that happens
+around them makes them reliant, and their children are the same. Their number holds
+steady, an isolated people sitting at what its land supports. They do not move and hold
+no job. They are part of the province's population and of its country's head-count, and
+they differ in whether they touch the economy.
+
+**Uncontacted**: nobody outside has made contact. They feed themselves and have
 children, and that is all. They make nothing for the market, buy nothing, and are not
-schooled. The economy never sees them: a province wholly uncontacted stays exactly as
-it is, however long the game runs, and has no class in the market and no supply.
+schooled. The economy never sees them: a province wholly uncontacted stays exactly as it
+is, however long the game runs, and has no class in the market and no supply.
 
-**`semicontacted`**: some contact. They work their land and **sell what it yields**:
-the market sees them as homesteaders, with the cash a homestead brings in and a small
-surplus of wheat, potatoes, milk and eggs sold at the going prices, and they buy a
-little back (fuel, clothing). They are fed. They hold no job, even where there are
-jobs, and they do not move.
+**Semi-contacted**: some contact. They work their land and **sell what it yields**: the
+market sees them as homesteaders, with the cash a homestead brings in and a small surplus
+of wheat, potatoes, milk and eggs sold at the going prices, and they buy a little back
+(fuel, clothing). They are fed. They hold no job, even where there are jobs, and they do
+not move.
 
-Where each people lives comes from the culture placement and is read once, when a game
-starts, into `province_uncontacted` and `province_semicontacted` in the game state,
-like ownership: saved with the game, and the record from then on.
+When a game starts, each province's people of each culture are split by that culture's
+shares, into `province_uncontacted` and `province_semicontacted` in the game state, like
+ownership: saved with the game, and the record from then on. A 2016 campaign comes out at
+about eight thousand uncontacted and fifteen thousand semi-contacted people in the world.
 
-Only a culture the whole of which is so is tagged. A people some of whom are reached and
-some not is two peoples, each a row of its own. So far:
+What is in the file so far:
 
-- **Sentinelese** (`uncontacted`): split off from the Andamanese. About a hundred
-  people, placed as a sliver of the Port Blair province, since North Sentinel Island is
-  too small to be a province of its own at this scale. Their language is their own.
-- **Mashco-Piro** (`uncontacted`).
-- **Andamanese** (`semicontacted`): the Great Andamanese, Jarawa and Onge.
+| Culture | Uncontacted | Semi-contacted |
+|---|---|---|
+| Mashco-Piro | all | none |
+| Sentinelese (split off the Andamanese; about a hundred, a sliver of the Port Blair province, since North Sentinel Island is too small to be a province) | all | none |
+| Andamanese (Great Andamanese, Jarawa, Onge) | none | all |
+| Guajá | 15% | 55% |
+| Korubo | 35% | 65% |
+| Uru-Eu-Wau-Wau | 20% | 50% |
 
-Guajá, Korubo and Uru-Eu-Wau-Wau each have some members contacted and some not, and
-are untagged until they are split the same way.
+The partial figures are estimates from what is publicly known, and only roughly: nobody
+knows how many uncontacted people there are, which is the point of the word. They are
+there to be corrected. The numbers of people depend on how many of each culture the
+placement puts in each province, so the Mashco-Piro come out larger than the few hundred
+that are known.
 
 ## Not yet
 
