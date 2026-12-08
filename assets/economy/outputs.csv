@@ -207,3 +207,20 @@ walruses,,leather,0.3
 stellers_sea_cow,,meat,1.0
 stellers_sea_cow,,whale_oil,0.6
 stellers_sea_cow,,leather,0.3
+
+# --- Electricity ---------------------------------------------------------------
+# A plant's whole output is electricity, and how much of it depends on what it is
+# set to. A fossil plant makes the same thirty whatever it burns (the fuels differ
+# in how much of them it takes, in `recipes.csv`); water gives more than anything
+# that burns, a reactor gives five times as much again, and the sun gives the
+# least of all.
+coal_fired,fossil_power_plant,electricity,30
+oil_fired,fossil_power_plant,electricity,30
+gas_fired,fossil_power_plant,electricity,30
+wood_fired,fossil_power_plant,electricity,30
+uranium_fuelled,nuclear_power_plant,electricity,150
+thorium_fuelled,nuclear_power_plant,electricity,150
+hydropower,renewable_power_plant,electricity,40
+geothermal,renewable_power_plant,electricity,30
+wind,renewable_power_plant,electricity,24
+solar,renewable_power_plant,electricity,16

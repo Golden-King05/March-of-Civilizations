@@ -1049,7 +1049,14 @@ impl GameSession {
         // What the ground allows. A field can only grow what this province's
         // climate permits, and a mine only what is actually buried there.
         if let Some(provinces) = self.world.provinces.as_ref() {
-            let allowed = match building.draws_on() {
+            // A good that sits in the ground is worked from a deposit whatever
+            // building works it: a geothermal field is dug up by a power plant.
+            let draws = if entry.is_deposit() {
+                moc_core::Resource::Deposit
+            } else {
+                building.draws_on()
+            };
+            let allowed = match draws {
                 moc_core::Resource::Deposit => provinces
                     .resources
                     .deposits(province)
@@ -1072,7 +1079,7 @@ impl GameSession {
         // player could build five shafts and set all five to a size-three
         // coal seam.
         let mut count = count;
-        if building.draws_on() == moc_core::Resource::Deposit
+        if entry.is_deposit()
             && let Some(provinces) = self.world.provinces.as_ref()
         {
             let size: u32 = provinces
@@ -1131,7 +1138,11 @@ impl GameSession {
             })
             .filter(|good| match provinces {
                 None => true,
-                Some(provinces) => match building.draws_on() {
+                Some(provinces) => match if good.is_deposit() {
+                    moc_core::Resource::Deposit
+                } else {
+                    building.draws_on()
+                } {
                     moc_core::Resource::Deposit => provinces
                         .resources
                         .deposits(province)
@@ -2228,7 +2239,7 @@ mod tests {
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
             directory.join("province_deposits.csv"),
-            "hex,good,size\n010000,iron,4\n010000,coal,2\n010000,limestone,3\n",
+            "hex,good,size\n010000,iron,4\n010000,coal,2\n010000,limestone,3\n010000,geothermal,2\n",
         )
         .unwrap();
         let world = Arc::get_mut(&mut session.world).expect("the fixture owns its world");
@@ -2489,6 +2500,61 @@ mod tests {
         session
             .specialise(beta, moc_core::Building::Smelter, "aluminium", 1)
             .expect("with the process, a smelter may make aluminium");
+    }
+
+    #[test]
+    fn geothermal_needs_a_heat_source_in_the_province_and_the_other_renewables_do_not() {
+        let mut session = mine_fixture();
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        session.tech = Arc::new(TechTree::load(&assets).expect("the shipped tree must load"));
+        for key in ["hydroelectric_power", "geothermal_power", "renewable_power"] {
+            let id = session.tech.by_key(key).unwrap();
+            session
+                .state
+                .countries
+                .get_mut(&tag("USA"))
+                .unwrap()
+                .technologies
+                .insert(id);
+        }
+        let (alpha, beta) = (ProvinceId(0), ProvinceId(1));
+        for province in [alpha, beta] {
+            let plot = session.plot_at(province).unwrap();
+            session
+                .state
+                .industry
+                .place(plot, moc_core::Building::RenewablePowerPlant, 3);
+        }
+        // Alpha has a size-two heat source and Beta has none.
+        let plant = moc_core::Building::RenewablePowerPlant;
+        let options = |session: &GameSession, province| -> Vec<String> {
+            session
+                .options_for(province, plant)
+                .into_iter()
+                .map(|(key, _)| key)
+                .collect()
+        };
+        assert!(options(&session, alpha).contains(&"geothermal".to_owned()));
+        assert!(!options(&session, beta).contains(&"geothermal".to_owned()));
+        // The rest will go anywhere for now.
+        for good in ["hydropower", "solar", "wind"] {
+            assert!(options(&session, beta).contains(&good.to_owned()), "{good}");
+        }
+        let error = session
+            .specialise(beta, plant, "geothermal", 1)
+            .unwrap_err();
+        assert!(error.contains("cannot be had here"), "got `{error}`");
+        // Two plants can work Alpha's field, and the third finds it taken.
+        let message = session.specialise(alpha, plant, "geothermal", 3).unwrap();
+        assert!(message.contains("Set 2"), "got `{message}`");
+        let error = session
+            .specialise(alpha, plant, "geothermal", 1)
+            .unwrap_err();
+        assert!(error.contains("already being worked"), "got `{error}`");
+        // The third one can still be set to water.
+        session
+            .specialise(alpha, plant, "hydropower", 1)
+            .expect("hydropower needs no heat source");
     }
 
     #[test]

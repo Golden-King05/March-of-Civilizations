@@ -243,6 +243,10 @@ bauxite,surface_mine,1.0
 # the moment fission was understood.
 uranium,surface_mine,0.6,nuclear_fission
 uranium,mineshaft,1.0,nuclear_fission
+# Thorium is the same ground and the same digging as uranium, and just as little
+# use to anybody until there is a reactor that can burn it.
+thorium,surface_mine,0.6,civil_nuclear_scaling
+thorium,mineshaft,1.0,civil_nuclear_scaling
 
 # Fuels.
 # The user's own example, and it holds: coal is a shaft resource that is
@@ -256,6 +260,9 @@ oil,oil_well,1.0
 natural_gas,oil_well,1.0,natural_gas_pipelines
 # Peat is cut from the top of a bog and nothing else.
 peat,surface_mine,1.0
+# Wood is grown, in a woodlot where a field might have been; it is a crop in every
+# climate that carries forest.
+wood,field,1.0
 
 # Industrial minerals.
 # Sulphur is dug from volcanic deposits and melted out of buried domes with
@@ -282,3 +289,15 @@ diamonds,surface_mine,0.8
 diamonds,mineshaft,1.0
 gemstones,surface_mine,0.9
 gemstones,mineshaft,1.0
+
+# Power.
+# What a renewable power plant can be set to. None of them is dug or grown; each
+# is a way of making electricity from what the place already has, and each waits
+# on the invention that made it practical. Geothermal is a deposit (see
+# `deposit_rates.csv` and `named_deposits.csv`), so a province without a heat
+# source cannot be set to it; the others will go anywhere until the map says
+# where a river runs, the sun shines and the wind blows.
+hydropower,renewable_power_plant,1.0,hydroelectric_power
+geothermal,renewable_power_plant,1.0,geothermal_power
+solar,renewable_power_plant,1.0,renewable_power
+wind,renewable_power_plant,1.0,renewable_power

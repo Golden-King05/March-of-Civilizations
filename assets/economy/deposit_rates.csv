@@ -74,3 +74,10 @@ asbestos,0.012,2
 # Rare enough that a province holding them is genuinely unusual.
 diamonds,0.004,2
 gemstones,0.006,2
+
+# --- Energy ---------------------------------------------------------------------
+# Heat close enough to the surface to run a turbine is rare and tied to the plates:
+# placed by hand wherever history knows of it (`named_deposits.csv`) and otherwise a
+# scatter of small fields. Thorium rides along with the other heavy-mineral sands.
+geothermal,0.004,3
+thorium,0.006,2

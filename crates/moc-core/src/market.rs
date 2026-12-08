@@ -117,6 +117,35 @@ pub struct Quote {
 }
 
 impl Quote {
+    /// Moves the price towards what this week's scarcity says it should be.
+    ///
+    /// Scarcity, and nothing else: what a good is worth is how much of it was
+    /// wanted against how much of it there was.
+    fn reprice(&mut self) {
+        let (supply, demand) = (self.supply, self.demand);
+        if supply <= 0.0 && demand <= 0.0 {
+            // No trade at all. A good nobody has ever touched keeps its zero, and
+            // one that has merely gone quiet keeps its last known price: an idle
+            // week is not evidence about value.
+            return;
+        }
+        let scarcity = if supply <= 0.0 {
+            // Wanted, and unavailable at any quantity. The ceiling does the work
+            // that a division by zero cannot.
+            MAX_SCARCITY
+        } else {
+            (demand / supply).clamp(MIN_SCARCITY, MAX_SCARCITY)
+        };
+        let target = EQUILIBRIUM_PRICE * scarcity;
+        self.price = if self.price <= 0.0 {
+            // The first market for a good sets its price outright. Easing up from
+            // nothing would spend a year pretending a scarce thing was cheap.
+            target
+        } else {
+            self.price + (target - self.price) * ADJUSTMENT
+        };
+    }
+
     /// Whether this good has a price at all.
     ///
     /// False until the first week in which somebody either made it or wanted
@@ -291,6 +320,19 @@ pub struct Market {
     /// How many people moved up into each level last week.
     #[serde(default)]
     learning: [f64; 4],
+    /// Which good is electricity, if the catalogue has one. Electricity is the one
+    /// good with a price per province rather than per country, and a market has to
+    /// know which it is to treat it so.
+    #[serde(default)]
+    electricity: Option<GoodId>,
+    /// Electricity, province by province: what was made there, what was wanted
+    /// there, and what it is worth there.
+    #[serde(default)]
+    power: std::collections::BTreeMap<u32, Quote>,
+    /// The share of the country's people whose homes were supplied with
+    /// electricity last week. They bought none of the lamp goods.
+    #[serde(default)]
+    lit: f32,
 }
 
 /// The "province" of a population that is not divided into provinces at all.
@@ -833,7 +875,46 @@ impl Market {
     /// honest answer rather than a missing one: the good exists, and here it is
     /// worth nothing to anybody.
     pub fn quote(&self, good: GoodId) -> Quote {
+        if self.electricity == Some(good) {
+            return self.power_total();
+        }
         self.quotes.get(good.index()).copied().unwrap_or_default()
+    }
+
+    /// Electricity in one province: made there, wanted there, and priced there.
+    /// All zeroes for a province that has neither a plant nor a customer.
+    pub fn power_quote(&self, province: u32) -> Quote {
+        self.power.get(&province).copied().unwrap_or_default()
+    }
+
+    /// Electricity across the whole country, for a screen that has room for one
+    /// line. The price is the average of the provinces' prices, weighted by how
+    /// much each wanted.
+    fn power_total(&self) -> Quote {
+        let mut total = Quote::default();
+        let mut priced = 0.0_f32;
+        let mut weight = 0.0_f32;
+        for quote in self.power.values() {
+            total.supply += quote.supply;
+            total.demand += quote.demand;
+            if quote.price > 0.0 {
+                total.price += quote.price * quote.demand.max(0.001);
+                weight += quote.demand.max(0.001);
+                priced += 1.0;
+            }
+        }
+        total.price = if priced > 0.0 {
+            total.price / weight
+        } else {
+            0.0
+        };
+        total
+    }
+
+    /// The share of the country's people whose homes were supplied with
+    /// electricity last week.
+    pub fn lit(&self) -> f32 {
+        self.lit
     }
 
     /// What stood idle last week, and why there is nothing to show for it.
@@ -941,18 +1022,31 @@ impl Market {
             quote.supply = 0.0;
             quote.demand = 0.0;
         }
+        for quote in self.power.values_mut() {
+            quote.supply = 0.0;
+            quote.demand = 0.0;
+        }
+        // Electricity is made and used where it stands, so it is tallied by
+        // province and never goes into the country's books.
+        let mut power_supply = std::collections::BTreeMap::<u32, f32>::new();
+        let mut power_demand = std::collections::BTreeMap::<u32, f32>::new();
         for operation in &running {
             for (good, amount) in &operation.outputs {
-                if let Some(quote) = self.quotes.get_mut(good.index()) {
+                if self.electricity == Some(*good) {
+                    *power_supply.entry(operation.province).or_default() += amount;
+                } else if let Some(quote) = self.quotes.get_mut(good.index()) {
                     quote.supply += amount;
                 }
             }
             for (good, amount) in &operation.inputs {
-                if let Some(quote) = self.quotes.get_mut(good.index()) {
+                if self.electricity == Some(*good) {
+                    *power_demand.entry(operation.province).or_default() += amount;
+                } else if let Some(quote) = self.quotes.get_mut(good.index()) {
                     quote.demand += amount;
                 }
             }
         }
+        self.settle_power(power_supply, power_demand, &population, catalogue);
         // Homesteads sell a little of what they grow.
         // Only what is local to where they stand: a homestead sells what grows or
         // lives there, and nothing else.
@@ -1002,29 +1096,10 @@ impl Market {
         // nobody wants are nearly free, and the same hundred in a country that
         // lives on them are dear. Neither figure is written down anywhere.
         for quote in self.quotes.iter_mut() {
-            let (supply, demand) = (quote.supply, quote.demand);
-            if supply <= 0.0 && demand <= 0.0 {
-                // No trade at all. A good nobody has ever touched keeps its
-                // zero, and one that has merely gone quiet keeps its last known
-                // price: an idle week is not evidence about value.
-                continue;
-            }
-            let scarcity = if supply <= 0.0 {
-                // Wanted, and unavailable at any quantity. The ceiling does the
-                // work that a division by zero cannot.
-                MAX_SCARCITY
-            } else {
-                (demand / supply).clamp(MIN_SCARCITY, MAX_SCARCITY)
-            };
-            let target = EQUILIBRIUM_PRICE * scarcity;
-            quote.price = if quote.price <= 0.0 {
-                // The first market for a good sets its price outright. Easing
-                // up from nothing would spend a year pretending a scarce thing
-                // was cheap.
-                target
-            } else {
-                quote.price + (target - quote.price) * ADJUSTMENT
-            };
+            quote.reprice();
+        }
+        for quote in self.power.values_mut() {
+            quote.reprice();
         }
         self.pulses += 1;
     }
@@ -1587,12 +1662,12 @@ impl Market {
         let sold: f32 = operation
             .outputs
             .iter()
-            .map(|(good, amount)| amount * self.price_or_assumed(*good))
+            .map(|(good, amount)| amount * self.price_or_assumed_in(*good, operation.province))
             .sum();
         let bought: f32 = operation
             .inputs
             .iter()
-            .map(|(good, amount)| amount * self.price_or_assumed(*good))
+            .map(|(good, amount)| amount * self.price_or_assumed_in(*good, operation.province))
             .sum();
         (sold - bought) * share - operation.overhead
     }
@@ -1741,9 +1816,8 @@ impl Market {
             // so nobody is hired, so no price. A workplace whose product has never
             // sold anywhere hires on spec and finds out.
             let untried = operation.outputs.iter().any(|(good, _)| {
-                self.quotes
-                    .get(good.index())
-                    .is_some_and(|quote| quote.price <= 0.0)
+                self.price_in(*good, operation.province)
+                    .is_some_and(|price| price <= 0.0)
             });
             // A school is public: it sells nothing, so what it earns says nothing
             // about whether it should run, and it is never let go for want of a
@@ -2285,12 +2359,8 @@ impl Market {
     /// nothing runs, so no price. Somebody has to take the first olives to market
     /// and find out.
     fn pays_its_way(&self, operation: &Operation) -> bool {
-        let price = |good: GoodId| -> f32 {
-            self.quotes
-                .get(good.index())
-                .map(|quote| quote.price)
-                .unwrap_or(1.0)
-        };
+        let price =
+            |good: GoodId| -> f32 { self.price_in(good, operation.province).unwrap_or(1.0) };
         let revenue: f32 = operation
             .outputs
             .iter()
@@ -2524,7 +2594,14 @@ impl Market {
                 continue;
             }
             let is_luxury = need.key == LUXURY_NEED;
-            let wanted = need.per_capita * people;
+            // Where the people are wired they buy electricity and no lamp goods, so
+            // only the share that is not lit asks for any.
+            let unlit = if need.electric.is_some() {
+                1.0 - self.lit
+            } else {
+                1.0
+            };
+            let wanted = need.per_capita * people * unlit;
             if wanted <= 0.0 {
                 continue;
             }
@@ -2557,6 +2634,81 @@ impl Market {
             }
         }
         (basic, luxuries)
+    }
+
+    /// Tallies a week of electricity, province by province, and works out how much
+    /// of each province's homes were lit.
+    ///
+    /// A province's homes want electricity at the rate the needs give, and want it
+    /// alongside its buildings: nobody is served first. Whatever share of the
+    /// province's demand its plants met is the share of its people who were lit, and
+    /// the share of all people who were is what stops the country buying lamp oil.
+    fn settle_power(
+        &mut self,
+        supply: std::collections::BTreeMap<u32, f32>,
+        mut demand: std::collections::BTreeMap<u32, f32>,
+        population: &Population,
+        catalogue: &Catalogue,
+    ) {
+        self.lit = 0.0;
+        if self.electricity.is_none() {
+            return;
+        }
+        let rate: f32 = catalogue
+            .needs()
+            .iter()
+            .filter_map(|need| need.electric)
+            .sum();
+        let mut buyers = std::collections::BTreeMap::<u32, f64>::new();
+        if rate > 0.0 {
+            for (province, people) in population.iter() {
+                let wired = (people as f64 - self.homesteaders_in(province)).max(0.0);
+                if wired > 0.0 {
+                    *demand.entry(province).or_default() += wired as f32 * rate;
+                    buyers.insert(province, wired);
+                }
+            }
+        }
+        let provinces: std::collections::BTreeSet<u32> =
+            supply.keys().chain(demand.keys()).copied().collect();
+        let mut lit = 0.0_f64;
+        for province in provinces {
+            let made = supply.get(&province).copied().unwrap_or(0.0);
+            let wanted = demand.get(&province).copied().unwrap_or(0.0);
+            let quote = self.power.entry(province).or_default();
+            quote.supply = made;
+            quote.demand = wanted;
+            if let Some(wired) = buyers.get(&province) {
+                let served = if wanted > 0.0 {
+                    (made / wanted).min(1.0)
+                } else {
+                    1.0
+                };
+                lit += wired * f64::from(served);
+            }
+        }
+        let people = population.total() as f64;
+        if people > 0.0 {
+            self.lit = (lit / people).clamp(0.0, 1.0) as f32;
+        }
+    }
+
+    /// What this good is worth in this province, as recorded: zero if it has never
+    /// traded there. Everything is the country's price except electricity, which is
+    /// the province's own.
+    fn price_in(&self, good: GoodId, province: u32) -> Option<f32> {
+        if self.electricity == Some(good) {
+            return Some(self.power.get(&province).map_or(0.0, |quote| quote.price));
+        }
+        self.quotes.get(good.index()).map(|quote| quote.price)
+    }
+
+    /// Like [`Self::price_or_assumed`], for a workplace in `province`.
+    fn price_or_assumed_in(&self, good: GoodId, province: u32) -> f32 {
+        match self.price_in(good, province) {
+            Some(price) if price > 0.0 => price,
+            _ => EQUILIBRIUM_PRICE,
+        }
     }
 
     /// A good's price, or what things cost where it has none.
@@ -2835,6 +2987,7 @@ impl Market {
         if self.quotes.len() < catalogue.len() {
             self.quotes.resize(catalogue.len(), Quote::default());
         }
+        self.electricity = catalogue.electricity();
     }
 }
 

@@ -512,16 +512,22 @@ fn a_press_is_limited_by_supply_rather_than_by_the_map() {
     // beside the field and the hunting post.
     assert_eq!(catalogue.requires(Building::OilPress), None);
     // The panel hides a building only when its technology is missing, so an
-    // ungated one is always listed. Pinning the count keeps a later gate from
+    // ungated one is always listed. Pinning the list keeps a later gate from
     // quietly removing a building from the game.
-    let ungated = Building::ALL
+    let gated: Vec<&str> = Building::ALL
         .into_iter()
-        .filter(|&building| catalogue.requires(building).is_none())
-        .count();
+        .filter(|&building| catalogue.requires(building).is_some())
+        .map(Building::key)
+        .collect();
     assert_eq!(
-        ungated,
-        Building::ALL.len() - 1,
-        "the oil well is the only building gated behind a technology"
+        gated,
+        [
+            "oil_well",
+            "fossil_power_plant",
+            "renewable_power_plant",
+            "nuclear_power_plant"
+        ],
+        "only the oil well and the power plants are gated behind a technology"
     );
 }
 
@@ -719,11 +725,11 @@ fn subsistence_just_covers_what_people_need_at_ordinary_prices() {
 }
 
 #[test]
-fn a_smelter_makes_aluminium_from_bauxite_and_a_great_deal_of_fuel() {
+fn a_smelter_makes_aluminium_from_bauxite_and_a_great_deal_of_electricity() {
     let catalogue = catalogue();
     let aluminium = catalogue.id_of("aluminium").unwrap();
     let bauxite = catalogue.id_of("bauxite").unwrap();
-    let coal = catalogue.id_of("coal").unwrap();
+    let electricity = catalogue.electricity().unwrap();
     let recipe = catalogue
         .recipe_for(Building::Smelter, aluminium)
         .expect("the smelter's first specialisation is aluminium");
@@ -731,10 +737,11 @@ fn a_smelter_makes_aluminium_from_bauxite_and_a_great_deal_of_fuel() {
     // Real bauxite needed per tonne of metal is four or five.
     let ore = 1.0 / recipe.per_unit;
     assert!((4.0..6.0).contains(&ore), "{ore} bauxite per aluminium");
-    // And the fuel is more than the ore: that is the point of the metal.
-    let (fuel, amount) = recipe.energy.expect("smelting aluminium burns fuel");
-    assert_eq!(fuel, coal);
-    assert!(amount > ore, "{amount} coal against {ore} bauxite");
+    // And the power is more than the ore: that is the point of the metal. It is
+    // electricity, and not coal, because that is what the process actually uses.
+    let (fuel, amount) = recipe.energy.expect("smelting aluminium takes power");
+    assert_eq!(fuel, electricity);
+    assert!(amount > ore, "{amount} electricity against {ore} bauxite");
     // The specialisation waits on a technology that is in the tree, while the
     // building itself waits on nothing.
     assert_eq!(recipe.requires.as_deref(), Some("hall_heroult_process"));
@@ -753,7 +760,7 @@ fn a_smelter_makes_aluminium_from_bauxite_and_a_great_deal_of_fuel() {
 }
 
 #[test]
-fn a_working_smelter_asks_the_market_for_ore_and_for_fuel() {
+fn a_working_smelter_asks_the_market_for_ore_and_for_electricity() {
     use moc_core::{CountryTag, Plot, Pools};
     let catalogue = catalogue();
     let owner = CountryTag::new("USA").unwrap();
@@ -779,9 +786,9 @@ fn a_working_smelter_asks_the_market_for_ore_and_for_fuel() {
             .map(|(_, amount)| *amount)
     };
     let recipe = catalogue.recipe_for(Building::Smelter, aluminium).unwrap();
-    // Two smelters, a unit each: that much aluminium, that much ore, that much coal.
+    // Two smelters, a unit each: that much aluminium, that much ore, that much power.
     let made = operations[0].outputs[0].1;
     assert!((made - 2.0).abs() < 1e-3);
     assert!((wants("bauxite").unwrap() - made / recipe.per_unit).abs() < 1e-3);
-    assert!((wants("coal").unwrap() - made * recipe.energy.unwrap().1).abs() < 1e-3);
+    assert!((wants("electricity").unwrap() - made * recipe.energy.unwrap().1).abs() < 1e-3);
 }

@@ -122,3 +122,54 @@ ind_andhra_pradesh,diamonds,5,Golconda. The Koh-i-Noor came from here.
 mmr_kachin,gemstones,8,Mogok rubies and Kachin jade.
 lka_ratnapura,gemstones,7,Ratnapura — the name means city of gems.
 col_boyaca,gemstones,8,Muzo emeralds, the finest in the world.
+
+# --- Geothermal -------------------------------------------------------------------
+# Heat close enough to the surface to run a turbine. These are the fields that were
+# tapped first and the places that sit on the plate boundaries; everywhere else is
+# the odd small field the generator scatters.
+isl_su_urland,geothermal,10,Iceland's southern rift: Hengill and the hot springs that heat Reykjavik.
+isl_su_urnes,geothermal,9,Reykjanes. Iceland's peninsula on the ridge itself.
+isl_nor_urland_eystra,geothermal,8,Krafla and Namafjall.
+isl_hofu_borgarsv_i,geothermal,6,The Reykjavik district's own hot water.
+isl_austurland,geothermal,3,Small fields in the east.
+ita_pisa,geothermal,7,Larderello. The first geothermal power station in the world (1904).
+ita_grosseto,geothermal,6,Monte Amiata beside Larderello.
+ita_napoli,geothermal,3,Campi Flegrei.
+nzl_waikato,geothermal,9,Wairakei and Taupo: the second field ever developed.
+nzl_bay_of_plenty,geothermal,8,Rotorua and Kawerau.
+usa_california,geothermal,8,The Geysers. The largest geothermal field on earth.
+usa_nevada,geothermal,5,Basin and Range fields.
+usa_utah,geothermal,3,Roosevelt Hot Springs.
+usa_oregon,geothermal,3,Cascade fields.
+usa_idaho,geothermal,3,Snake River fields.
+rus_kamchatka,geothermal,6,Mutnovsky and Pauzhetka.
+jpn_ita,geothermal,6,Beppu and Hatchobaru.
+jpn_kagoshima,geothermal,5,Ohkawara, under Kyushu's volcanoes.
+jpn_iwate,geothermal,4,Matsukawa. The first commercial plant in Japan.
+jpn_akita,geothermal,4,Tohoku's hot spring country.
+jpn_fukushima,geothermal,3,Yanaizu-Nishiyama.
+jpn_hokkaido,geothermal,3,Mori.
+phl_leyte,geothermal,8,Tongonan. One of the largest in the world.
+phl_albay,geothermal,6,Tiwi.
+phl_laguna,geothermal,6,Makiling-Banahaw.
+phl_negros_oriental,geothermal,5,Palinpinon.
+idn_jawa_barat,geothermal,9,Kamojang, Darajat and Salak. Java sits on the ring of fire.
+idn_sumatera_utara,geothermal,5,Sarulla.
+idn_sulawesi_utara,geothermal,4,Lahendong.
+ken_rift_valley,geothermal,8,Olkaria and Menengai, in the Great Rift.
+eth_afar,geothermal,5,Tendaho and Aluto, on the Afar triple junction.
+slv_ahuachapan,geothermal,5,Ahuachapan.
+slv_usulutan,geothermal,4,Berlin.
+nic_chinandega,geothermal,4,Momotombo.
+cri_guanacaste,geothermal,5,Miravalles.
+mex_baja_california,geothermal,6,Cerro Prieto.
+mex_michoacan,geothermal,4,Los Azufres.
+mex_jalisco,geothermal,3,La Primavera.
+tur_aydin,geothermal,5,Germencik.
+tur_denizli,geothermal,4,Kizildere.
+tur_manisa,geothermal,3,Alasehir.
+prt_azores,geothermal,5,Ribeira Grande, on São Miguel.
+fra_guadeloupe,geothermal,4,Bouillante.
+chn_xizang,geothermal,5,Yangbajing. Tibet's field.
+chn_yunnan,geothermal,3,Tengchong.
+ecu_pichincha,geothermal,3,The volcanic valley around Quito.

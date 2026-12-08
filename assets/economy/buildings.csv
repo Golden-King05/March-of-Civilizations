@@ -16,7 +16,8 @@
 # Columns
 #   building  field | pasture | fishery | hunting_post | oil_press |
 #             public_works | surface_mine | mineshaft | bore_well | oil_well |
-#             quarry | school | smelter
+#             quarry | school | smelter | fossil_power_plant |
+#             renewable_power_plant | nuclear_power_plant
 #   cost      GSC to build one.
 #   upkeep    GSC per year to keep one running. Not yet charged — the column is
 #             here so the file does not have to change shape when it is.
@@ -96,3 +97,6 @@ oil_well,1100,50,petroleum_drilling,800,16
 # thousand is that nobody is left to teach.
 school,400,20,,1500
 smelter,1600,70,,2500,50
+fossil_power_plant,900,45,electric_power_grid,1200,30
+renewable_power_plant,1400,40,hydroelectric_power,700,14
+nuclear_power_plant,6000,250,nuclear_power,2500,80

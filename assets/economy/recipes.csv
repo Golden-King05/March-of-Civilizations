@@ -55,9 +55,29 @@ oil_press,soybean_oil,soybeans,0.18,organic_chemistry
 # Aluminium: roughly four and a half tonnes of bauxite make a tonne of metal, and
 # the cell that does it draws something like fifteen thousand kilowatt-hours
 # doing so. Generated from coal at the efficiencies of the 1880s that is the
-# better part of ten tonnes of coal to the tonne of aluminium, so the fuel bill
-# is larger than the ore bill and is what decides where a smelter goes: beside a
-# coalfield or a waterfall, and a long way from most bauxite. A power-plant
-# building will eventually supply the energy instead; until then the smelter
-# burns coal itself.
-smelter,aluminium,bauxite,0.22,hall_heroult_process,coal,8
+# better part of ten tonnes of coal to the tonne of aluminium. Here it is twelve
+# units of electricity against four and a half of ore, so the power bill is the
+# larger one and decides where a smelter goes: beside a big plant or a waterfall,
+# and a long way from most bauxite. Electricity is local, so a smelter's power has
+# to be made in its own province or wired in along a grid.
+smelter,aluminium,bauxite,0.22,hall_heroult_process,electricity,12
+
+# --- Power plants ---------------------------------------------------------------
+# What a plant burns, and how much of it, to be set to each fuel. One over
+# `per_unit` is the fuel a plant takes in a week: a coal plant makes thirty units
+# of electricity a week (`outputs.csv`) and takes twelve of coal to do it, so a
+# unit of coal is two and a half units of electricity. Oil gives four, gas five
+# and wood a half. That
+# ordering is the point: a wood plant costs more in fuel than it earns anywhere
+# that coal can be had, which is why nobody builds one who can build another.
+#
+# Each waits on the invention that made the fuel usable for power.
+fossil_power_plant,coal_fired,coal,0.0833,electric_power_grid
+fossil_power_plant,wood_fired,wood,0.0167,electric_power_grid
+fossil_power_plant,oil_fired,oil,0.1333,oil_refining
+fossil_power_plant,gas_fired,natural_gas,0.1667,natural_gas_pipelines
+# A reactor takes about a unit of uranium a week for a hundred and fifty units of
+# electricity: sixty times what coal gives, which is why a country can run a
+# grid on a mine that would not feed one coal plant. Thorium is better again.
+nuclear_power_plant,uranium_fuelled,uranium,1.0,nuclear_power
+nuclear_power_plant,thorium_fuelled,thorium,1.4,civil_nuclear_scaling

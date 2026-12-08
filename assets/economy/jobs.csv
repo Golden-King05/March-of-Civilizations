@@ -49,3 +49,6 @@ public_works,,,uneducated
 public_works,,motorway_networks,high_school
 smelter,,,high_school
 smelter,,automated_machine_tools,college
+fossil_power_plant,,,high_school
+renewable_power_plant,,,high_school
+nuclear_power_plant,,,college

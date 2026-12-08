@@ -441,7 +441,7 @@ herd. Eight buildings do that, and what limits each one is the whole design:
 | Fishery | the province's **marine space** |
 | Hunting Post | the province's **wilderness** |
 | Surface Mine, Mineshaft, Bore Well, Oil Well, Quarry | the **deposits** in the province it can work |
-| Oil Press, Smelter, Public Works | its **inputs** — nothing on the map at all |
+| Oil Press, Smelter, Public Works, the power plants | its **inputs** — nothing on the map at all (a geothermal plant also needs a heat source in the province) |
 
 A mine's room is the combined size (1 to 10) of every deposit under the province
 that its kind of building can reach: a size-4 iron seam and a size-2 coal seam
@@ -505,6 +505,12 @@ aluminium until the country has researched the **Hall-Héroult Process** (1886, 
 top of the Electric Power Grid). The `energy` and `energy_per_unit` columns of
 `recipes.csv` say what is burned; a power-plant building will replace the coal
 later. Households buy the metal as `metalware` in `needs.csv`, where it competes on price with iron, copper and zinc.
+
+Aluminium's power now comes from **electricity**, which is a good with a price in
+every province and cannot be carried between them. Three plants make it (Fossil
+Fuel, Renewable and Nuclear, each set to a fuel or a force), and wherever a
+province's homes are supplied with it they stop buying lamp oil. See
+`docs/electricity.md`.
 
 ### Nothing may be unreachable
 

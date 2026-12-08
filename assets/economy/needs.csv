@@ -25,13 +25,16 @@
 #               farmer. Strata belong on top of this, not instead of it.
 #   goods       every good that satisfies this need, space separated.
 #   obsolete    goods that drop out of this need once a country has a technology,
-#               written `good=technology`, space separated. This is how the lamp
-#               goes out: tallow, wax and the oils light a house until a country
-#               learns to light it with electricity, and from then on they are
-#               not wanted for light. They are still wanted for what else they
-#               are, which is why a good leaves a *need* and never the game.
+#               written `good=technology`, space separated. A good leaves a *need*
+#               and never the game: it is still wanted for whatever else it is.
+#   electricity units of electricity per person per week that meet this need
+#               *instead of every other good on its row*, wherever the people are
+#               supplied with it. Blank for a need nobody can wire. This is how the
+#               lamp goes out: not on a date, but in each province the week its
+#               power is on. The share of a province's people that are lit is the
+#               share of its electricity demand that was met.
 
-need,per_capita,goods,obsolete
+need,per_capita,goods,obsolete,electricity
 
 # Food is not here. What people eat is worked out from what each good delivers
 # (see `nutrition.csv` and `diet.csv`): energy, and the carbohydrate, protein, fat
@@ -41,11 +44,16 @@ need,per_capita,goods,obsolete
 # need answered at very different prices, which is what makes the inverse-price
 # split do something interesting here.
 clothing,0.000006,wool cotton flax hemp leather silk furs feathers,
-# Light and heat. Tallow and whale oil light the century until coal gas and
-# then petroleum take it over, and they all sit on the same row so the transition
-# is a price story rather than a scripted event. The lamp goods leave the row
-# when a country has electric light, and only the fuels that heat remain.
-fuel,0.000008,coal peat tallow wax whale_oil olive_oil palm_oil coconut_oil sunflower_oil linseed_oil oil natural_gas,tallow=incandescent_lighting wax=incandescent_lighting whale_oil=incandescent_lighting olive_oil=incandescent_lighting palm_oil=incandescent_lighting coconut_oil=incandescent_lighting sunflower_oil=incandescent_lighting linseed_oil=incandescent_lighting
+# Heat. Coal and peat in the grate, oil and gas in the stove, and wood wherever
+# there is a tree. This is the part of the old fuel need that was never light.
+heating,0.000005,coal peat wood oil natural_gas,
+# Light. Tallow and whale oil light the century until coal gas and then petroleum
+# take it over, and they all sit on the same row so the transition is a price
+# story rather than a scripted event. What ends it is a wire: wherever a province
+# is supplied with electricity its people stop buying lamp goods altogether, and
+# they buy electricity instead at the rate in the last column. A province without
+# a supply keeps its lamps however much the rest of the country has learned.
+lighting,0.000003,tallow wax whale_oil olive_oil palm_oil coconut_oil sunflower_oil linseed_oil oil,,0.000012
 # What people buy when they have anything left. Small demand, high prices, and
 # the first thing to vanish when food gets dear. Only goods that are never
 # sustenance are listed: a food that is dear is a luxury in the country where it

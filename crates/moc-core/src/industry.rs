@@ -75,7 +75,13 @@ impl Pools {
             // A press is limited by what arrives at its door, and the map has
             // no way to say how much that is. Nothing here constrains it; the
             // ceiling comes from `IndustryLedger::capacity`.
-            Building::OilPress | Building::PublicWorks | Building::School | Building::Smelter => 0,
+            Building::OilPress
+            | Building::PublicWorks
+            | Building::School
+            | Building::Smelter
+            | Building::FossilPowerPlant
+            | Building::RenewablePowerPlant
+            | Building::NuclearPowerPlant => 0,
             // Mines and quarries are limited by the deposits they can work.
             Building::SurfaceMine => self.surface_mine,
             Building::Mineshaft => self.mineshaft,
@@ -358,9 +364,7 @@ impl IndustryLedger {
     pub fn worked(&self, plot: Plot, good: GoodId) -> u32 {
         self.built
             .iter()
-            .filter(|((held, building), _)| {
-                *held == plot && building.draws_on() == Resource::Deposit
-            })
+            .filter(|((held, building), _)| *held == plot && building.works_deposits())
             .filter_map(|(_, industry)| industry.assigned.get(&good))
             .sum()
     }

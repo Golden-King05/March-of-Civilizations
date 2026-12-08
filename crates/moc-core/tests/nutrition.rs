@@ -103,23 +103,47 @@ fn rice_is_a_staple_where_it_is_plentiful_and_a_luxury_where_it_is_not() {
 }
 
 #[test]
-fn electric_light_takes_the_lamp_oils_out_of_the_fuel_need() {
+fn a_country_whose_homes_are_wired_stops_buying_lamp_oil() {
+    use moc_core::{Building, Operation};
     let catalogue = catalogue();
     let tallow = catalogue.id_of("tallow").unwrap();
-    let mut before = Market::default();
-    before.resolve(&[], 1_000_000, &catalogue, &|_| false, None);
-    let mut after = Market::default();
-    after.resolve(
-        &[],
-        1_000_000,
-        &catalogue,
-        &|key| key == "incandescent_lighting",
-        None,
-    );
-    // Tallow is still a fat people eat, so it keeps some demand; what goes is
-    // the lamp's share of it.
-    assert!(before.quote(tallow).demand > after.quote(tallow).demand);
     let linseed = catalogue.id_of("linseed_oil").unwrap();
-    assert_eq!(after.quote(linseed).demand, 0.0);
-    assert!(before.quote(linseed).demand > 0.0);
+    let electricity = catalogue.electricity().unwrap();
+    let dark = Market::default();
+    let mut dark = dark;
+    dark.resolve(&[], 1_000_000, &catalogue, &|_| false, None);
+
+    // The same million people with a power plant standing in their province,
+    // making far more than their homes could use.
+    let plant = Operation {
+        province: 0,
+        building: Building::RenewablePowerPlant,
+        product: catalogue.id_of("hydropower").unwrap(),
+        count: 1,
+        outputs: vec![(electricity, 10_000.0)],
+        inputs: Vec::new(),
+        overhead: 0.0,
+    };
+    let mut lit = Market::default();
+    // A plant hires high school leavers, so some of them have to exist.
+    lit.set_education(0, [0.5, 0.3, 0.15, 0.05], &catalogue);
+    let people = moc_core::market::Population::new([(0, 1_000_000)]);
+    for _ in 0..5 {
+        lit.resolve(
+            &[plant.clone()],
+            people.clone(),
+            &catalogue,
+            &|_| false,
+            None,
+        );
+    }
+    // Everyone who is not a homesteader is on the wire: about 85% of them.
+    assert!((lit.lit() - 0.85).abs() < 0.02, "{}", lit.lit());
+    // Tallow is still a fat people eat, so it keeps some demand; what goes is
+    // the lamp's share of it. Linseed oil is mostly a lamp oil, so what is left of
+    // its demand is the homesteaders', who are off the grid, and a little for food.
+    assert!(dark.quote(tallow).demand > lit.quote(tallow).demand);
+    assert!(lit.quote(linseed).demand < dark.quote(linseed).demand * 0.5);
+    // And what they buy instead is electricity, in their own province.
+    assert!(lit.power_quote(0).demand > 0.0);
 }

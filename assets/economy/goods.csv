@@ -233,12 +233,14 @@ chromium,Chromium,metal,Stainless steel and plating.
 manganese,Manganese,metal,Almost no steel is made without it.
 bauxite,Bauxite,metal,Aluminium ore — worthless until electricity makes smelting possible.
 uranium,Uranium,metal,"A curiosity for a century, then the most strategic mineral on Earth."
+thorium,Thorium,metal,"Three times as plentiful as uranium and a better fuel in a reactor built for it; mined for its own sake only once there are reactors to burn it."
 
 # Fuels.
 coal,Coal,fuel,"Steam, coke and the whole first century of industry."
 oil,Crude Oil,fuel,"Lamp oil first, then the fuel that replaces coal entirely."
 natural_gas,Natural Gas,fuel,Lighting and heat; needs pipelines to be worth anything.
 peat,Peat,fuel,"The poor country's fuel, cut by hand from bog."
+wood,Wood,fuel,"The first fuel and the last resort: grown in a woodlot, burned for heat, and so poor a way of making power that nobody would who had coal."
 
 # Industrial minerals.
 sulphur,Sulphur,mineral,"Sulphuric acid, which industry consumes more of than any other chemical."
@@ -260,3 +262,23 @@ high_school_education,High School Education,education,"Reading, writing, arithme
 college_education,College Education,education,"Vocational and technical training past school: the clerk, the surveyor, the nurse and the engineer's assistant."
 university_education,University Education,education,"The degree, the doctorate and the laboratory; the top of the ladder and the slowest part of it."
 
+# --- Power ----------------------------------------------------------------------
+# Electricity is the one good that is not carried. It is made and used where it
+# is, and a province can only send it to another along a grid of substations. See
+# `ELECTRICITY` in `economy.rs` and `docs/electricity.md`.
+electricity,Electricity,energy,"Light, motive power and the heat to smelt aluminium. Cannot be stored and cannot be shipped, only wired.",,
+#
+# What a power plant is set to. Like the education goods these are never sold:
+# each names a way of making electricity, and the building set to it makes
+# electricity (`outputs.csv`), burning what its recipe says (`recipes.csv`) if it
+# burns anything.
+coal_fired,Coal-fired,power,"Coal under a boiler under a turbine: the first way a grid was ever fed.",,
+oil_fired,Oil-fired,power,"Fuel oil under the boiler. Dearer than coal until coal is scarce, and cleaner to handle.",,
+gas_fired,Gas-fired,power,"Natural gas in a turbine. The most electricity from the least fuel of anything that burns.",,
+wood_fired,Wood-fired,power,"Cordwood under a boiler. It works, and it is so much worse than coal that anyone with coal does something else.",,
+uranium_fuelled,Uranium-fuelled,power,"A reactor on natural or enriched uranium: a lorry-load of fuel for a city's electricity for a year.",,
+thorium_fuelled,Thorium-fuelled,power,"A reactor bred on thorium. More electricity from a kilogram than uranium gives, and a fuel cycle few countries have ever run.",,
+geothermal,Geothermal,heat,"Steam from rock that is hot a few kilometres down. It needs a heat source under the province the way a mine needs an orebody.",,
+hydropower,Hydropower,renewable,"A river turned through a turbine. A great deal of electricity for no fuel at all, wherever there is a river.",,
+solar,Solar,renewable,"Light turned straight into current. No fuel, and less of it per building than the water gives.",,
+wind,Wind,renewable,"A turbine on a hill. No fuel, and a little more than the sun gives per building.",,

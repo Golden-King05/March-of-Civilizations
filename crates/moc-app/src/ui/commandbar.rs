@@ -524,7 +524,10 @@ fn building_panel(
                             Building::OilPress
                             | Building::PublicWorks
                             | Building::School
-                            | Building::Smelter => (
+                            | Building::Smelter
+                            | Building::FossilPowerPlant
+                            | Building::RenewablePowerPlant
+                            | Building::NuclearPowerPlant => (
                                 u32::MAX,
                                 if building == Building::PublicWorks {
                                     "adds labour to the whole state".to_owned()
@@ -640,8 +643,9 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                 ui.set_max_width(ui.available_width() - 12.0);
                 let mut category = "";
                 for good in catalogue.goods() {
-                    // Education is not sold: it names what a school is set to.
-                    if good.category == "education" {
+                    // Education and the ways of making electricity are not sold: they
+                    // name what a school or a power plant is set to.
+                    if !good.is_traded() {
                         continue;
                     }
                     if good.category != category {

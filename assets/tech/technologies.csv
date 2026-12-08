@@ -175,6 +175,7 @@ oil_refining,Oil Refining,industry,1900,6,petroleum_drilling kerosene_refining,C
 rotary_drilling,Rotary Drilling,industry,1901,6,petroleum_drilling,A turning bit and circulating mud instead of a hammer on a rope; Spindletop and depths no percussion rig could ever reach.
 reinforced_concrete,Reinforced Concrete,industry,1900,6,portland_cement steel_frame_construction,Steel in tension and concrete in compression; almost any shape becomes buildable.
 hydroelectric_power,Hydroelectric Power,industry,1900,6,electric_power_grid,Rivers turned into generating capacity that costs nothing to fuel.
+geothermal_power,Geothermal Power,industry,1904,6,steam_turbine electric_power_grid,Steam from the ground itself turns the turbine; Larderello lights a village and then a railway.
 electric_motors,Electric Motors,industry,1900,6,alternating_current,Every machine gets its own motor; the overhead lineshaft disappears.
 income_tax,Income Tax,society,1900,6,census_and_statistics,The state taxes what people earn — and must therefore know what they earn.
 genetics,Genetics,science,1900,6,evolution,Mendel rediscovered; inheritance turns out to be particulate.

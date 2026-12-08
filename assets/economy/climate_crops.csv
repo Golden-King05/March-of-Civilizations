@@ -51,10 +51,10 @@ climate,name,arable,crops,pastures,wild,game
 # --- A: tropical ------------------------------------------------------------
 # Hot and wet. The plantation crops live here and almost nothing temperate
 # does: wheat, rye and barley all want a cold season these climates never get.
-Af,Tropical rainforest,0.35,rice sugarcane cacao coconuts coffee soybeans beans poppies bitter_melon pumpkin cassava avocados rubber oil_palm,bees cattle chickens ducks geese goats pigs silkworms water_buffalo,0.75,bears capybara civet crocodiles deer elephants hippopotamus pangolin peccary rhinoceros tapir tiger wild_boar wild_cattle
-Am,Tropical monsoon,0.55,rice sugarcane cacao coconuts coffee tea soybeans beans indigo cotton bitter_melon pumpkin agave cassava avocados rubber oil_palm,bees cattle chickens ducks geese goats pigs silkworms water_buffalo,0.7,bears capybara civet crocodiles deer elephants hippopotamus pangolin peccary rhinoceros tapir tiger wild_boar wild_cattle
-As,Tropical savanna (dry summer),0.45,millet sugarcane cotton coconuts indigo beans agave watermelon pumpkin bitter_melon cassava avocados,bees camels cattle chickens ducks geese goats ostrich sheep,0.55,antelope bears capybara civet crocodiles deer elephants hippopotamus kangaroo ostrich pangolin peccary rhinoceros wild_boar wild_cattle zebra
-Aw,Tropical savanna (dry winter),0.50,rice millet sugarcane cotton coffee cacao coconuts indigo beans soybeans agave watermelon pumpkin bitter_melon cassava avocados rubber oil_palm,bees cattle chickens ducks geese goats ostrich sheep silkworms water_buffalo,0.6,antelope bears capybara civet crocodiles deer elephants hippopotamus kangaroo ostrich pangolin peccary rhinoceros tapir tiger wild_boar wild_cattle zebra
+Af,Tropical rainforest,0.35,rice sugarcane cacao coconuts coffee soybeans beans poppies bitter_melon pumpkin cassava avocados rubber oil_palm wood,bees cattle chickens ducks geese goats pigs silkworms water_buffalo,0.75,bears capybara civet crocodiles deer elephants hippopotamus pangolin peccary rhinoceros tapir tiger wild_boar wild_cattle
+Am,Tropical monsoon,0.55,rice sugarcane cacao coconuts coffee tea soybeans beans indigo cotton bitter_melon pumpkin agave cassava avocados rubber oil_palm wood,bees cattle chickens ducks geese goats pigs silkworms water_buffalo,0.7,bears capybara civet crocodiles deer elephants hippopotamus pangolin peccary rhinoceros tapir tiger wild_boar wild_cattle
+As,Tropical savanna (dry summer),0.45,millet sugarcane cotton coconuts indigo beans agave watermelon pumpkin bitter_melon cassava avocados wood,bees camels cattle chickens ducks geese goats ostrich sheep,0.55,antelope bears capybara civet crocodiles deer elephants hippopotamus kangaroo ostrich pangolin peccary rhinoceros wild_boar wild_cattle zebra
+Aw,Tropical savanna (dry winter),0.50,rice millet sugarcane cotton coffee cacao coconuts indigo beans soybeans agave watermelon pumpkin bitter_melon cassava avocados rubber oil_palm wood,bees cattle chickens ducks geese goats ostrich sheep silkworms water_buffalo,0.6,antelope bears capybara civet crocodiles deer elephants hippopotamus kangaroo ostrich pangolin peccary rhinoceros tapir tiger wild_boar wild_cattle zebra
 
 # --- B: arid ----------------------------------------------------------------
 # Desert grows nothing without irrigation, which is why the arable fraction is
@@ -70,32 +70,32 @@ BSk,Cold steppe,0.40,wheat barley rye oats millet sunflowers flax watermelon pot
 
 # --- C: temperate -----------------------------------------------------------
 # The most productive farmland on Earth, and where most of this list grows.
-Cfa,Humid subtropical,0.75,rice wheat corn soybeans cotton tobacco sugarcane tea barley oats beans potatoes grapes pumpkin watermelon bitter_melon sunflowers hemp flax avocados,bees cattle chickens ducks geese goats horses pigs sheep silkworms turkeys,0.3,aurochs bears beaver deer emu foxes kangaroo passenger_pigeon peccary rhea swans tiger wild_boar wolves
-Cfb,Oceanic,0.75,wheat barley oats rye potatoes beets sugar_beets flax hemp grapes beans pumpkin tulips,bees cattle chickens ducks geese goats horses pigs sheep turkeys,0.3,aurochs bears beaver deer foxes great_auk kangaroo rhea sea_otter swans wild_boar wolves
-Cfc,Subpolar oceanic,0.35,barley oats rye potatoes flax,cattle ducks geese goats horses sheep,0.55,bears beaver deer elk foxes great_auk sea_otter seals swans wolves
-Csa,Mediterranean (hot summer),0.60,olives grapes wheat barley cotton rice tobacco sunflowers beans lentils watermelon pumpkin agave avocados,bees cattle chickens ducks geese goats horses pigs sheep silkworms,0.35,antelope bears deer emu foxes kangaroo peccary wild_boar wolves
-Csb,Mediterranean (warm summer),0.60,olives grapes wheat barley oats potatoes beans lentils flax hemp tulips avocados,bees cattle chickens ducks geese goats horses pigs sheep,0.35,antelope bears deer emu foxes guanaco kangaroo quagga rhea sea_otter wild_boar wolves zebra
-Csc,Mediterranean (cool summer),0.25,barley oats potatoes,goats sheep,0.55,bears deer foxes wild_boar wolves
-Cwa,Humid subtropical (dry winter),0.70,rice tea cotton sugarcane wheat corn soybeans tobacco poppies coffee millet beans pumpkin bitter_melon avocados,bees cattle chickens ducks geese goats pigs silkworms water_buffalo,0.35,antelope bears civet crocodiles deer elephants foxes musk_deer pangolin peccary rhinoceros tiger wild_boar wild_cattle wolves
-Cwb,Subtropical highland,0.55,coffee corn wheat barley potatoes tea beans poppies avocados,alpacas bees cattle chickens ducks geese goats horses llamas sheep yaks,0.45,antelope bears civet deer elephants foxes guanaco musk_deer tapir vicuna wild_boar wild_cattle wolves
-Cwc,Cold subtropical highland,0.25,barley potatoes,alpacas goats llamas sheep yaks,0.6,bears deer foxes guanaco musk_deer vicuna wolves
+Cfa,Humid subtropical,0.75,rice wheat corn soybeans cotton tobacco sugarcane tea barley oats beans potatoes grapes pumpkin watermelon bitter_melon sunflowers hemp flax avocados wood,bees cattle chickens ducks geese goats horses pigs sheep silkworms turkeys,0.3,aurochs bears beaver deer emu foxes kangaroo passenger_pigeon peccary rhea swans tiger wild_boar wolves
+Cfb,Oceanic,0.75,wheat barley oats rye potatoes beets sugar_beets flax hemp grapes beans pumpkin tulips wood,bees cattle chickens ducks geese goats horses pigs sheep turkeys,0.3,aurochs bears beaver deer foxes great_auk kangaroo rhea sea_otter swans wild_boar wolves
+Cfc,Subpolar oceanic,0.35,barley oats rye potatoes flax wood,cattle ducks geese goats horses sheep,0.55,bears beaver deer elk foxes great_auk sea_otter seals swans wolves
+Csa,Mediterranean (hot summer),0.60,olives grapes wheat barley cotton rice tobacco sunflowers beans lentils watermelon pumpkin agave avocados wood,bees cattle chickens ducks geese goats horses pigs sheep silkworms,0.35,antelope bears deer emu foxes kangaroo peccary wild_boar wolves
+Csb,Mediterranean (warm summer),0.60,olives grapes wheat barley oats potatoes beans lentils flax hemp tulips avocados wood,bees cattle chickens ducks geese goats horses pigs sheep,0.35,antelope bears deer emu foxes guanaco kangaroo quagga rhea sea_otter wild_boar wolves zebra
+Csc,Mediterranean (cool summer),0.25,barley oats potatoes wood,goats sheep,0.55,bears deer foxes wild_boar wolves
+Cwa,Humid subtropical (dry winter),0.70,rice tea cotton sugarcane wheat corn soybeans tobacco poppies coffee millet beans pumpkin bitter_melon avocados wood,bees cattle chickens ducks geese goats pigs silkworms water_buffalo,0.35,antelope bears civet crocodiles deer elephants foxes musk_deer pangolin peccary rhinoceros tiger wild_boar wild_cattle wolves
+Cwb,Subtropical highland,0.55,coffee corn wheat barley potatoes tea beans poppies avocados wood,alpacas bees cattle chickens ducks geese goats horses llamas sheep yaks,0.45,antelope bears civet deer elephants foxes guanaco musk_deer tapir vicuna wild_boar wild_cattle wolves
+Cwc,Cold subtropical highland,0.25,barley potatoes wood,alpacas goats llamas sheep yaks,0.6,bears deer foxes guanaco musk_deer vicuna wolves
 
 # --- D: continental ---------------------------------------------------------
 # Cold winters and a short season. Rye, barley, oats and the potato are the
 # crops that made these latitudes habitable, and flax and hemp the fibres —
 # cotton will not ripen here.
-Dfa,Humid continental (hot summer),0.75,wheat corn soybeans oats barley rye potatoes beets sugar_beets sunflowers flax hemp beans tobacco grapes pumpkin,bees bison cattle chickens ducks geese horses pigs sheep turkeys,0.4,aurochs bears beaver bison_game deer elk foxes passenger_pigeon swans wild_boar wolves
-Dfb,Humid continental (warm summer),0.70,wheat rye barley oats potatoes beets sugar_beets flax hemp sunflowers beans,bees bison cattle chickens ducks geese horses pigs sheep turkeys,0.5,aurochs bears beaver bison_game deer elk foxes passenger_pigeon sea_otter swans wild_boar wolves
-Dfc,Subarctic,0.15,barley oats rye potatoes flax,cattle ducks geese horses reindeer sheep,0.8,bears beaver deer elk foxes musk_deer sable sea_otter seals swans wolves
-Dfd,Subarctic (severe winter),0.05,barley potatoes,horses reindeer,0.85,bears beaver elk foxes musk_deer sable seals wolves
-Dsa,Continental (dry hot summer),0.45,wheat barley grapes olives lentils beans sunflowers,cattle ducks geese goats horses sheep,0.45,bears deer foxes wild_boar wolves
-Dsb,Continental (dry warm summer),0.45,wheat barley oats potatoes lentils beans flax,cattle ducks geese goats horses sheep,0.5,bears beaver deer elk foxes wild_boar wolves
-Dsc,Continental (dry cool summer),0.15,barley potatoes,goats sheep yaks,0.75,bears beaver deer elk foxes guanaco musk_deer sable wolves
-Dsd,Continental (dry severe winter),0.05,barley,horses reindeer,0.85,bears elk foxes musk_deer sable wolves
-Dwa,Continental (dry winter hot summer),0.65,rice corn wheat soybeans millet cotton beans sunflowers pumpkin,bees cattle chickens ducks geese goats horses pigs sheep silkworms,0.4,bears deer foxes musk_deer swans tiger wild_boar wolves
-Dwb,Continental (dry winter warm summer),0.55,wheat millet soybeans barley oats potatoes beans flax,bees cattle chickens ducks geese goats horses pigs sheep,0.55,bears beaver deer elk foxes musk_deer swans tiger wild_boar wolves
-Dwc,Subarctic (dry winter),0.15,barley oats potatoes millet,horses reindeer sheep yaks,0.8,bears beaver deer elk foxes musk_deer sable swans wolves
-Dwd,Subarctic (dry severe winter),0.05,barley,horses reindeer,0.85,bears elk foxes musk_deer sable seals wolves
+Dfa,Humid continental (hot summer),0.75,wheat corn soybeans oats barley rye potatoes beets sugar_beets sunflowers flax hemp beans tobacco grapes pumpkin wood,bees bison cattle chickens ducks geese horses pigs sheep turkeys,0.4,aurochs bears beaver bison_game deer elk foxes passenger_pigeon swans wild_boar wolves
+Dfb,Humid continental (warm summer),0.70,wheat rye barley oats potatoes beets sugar_beets flax hemp sunflowers beans wood,bees bison cattle chickens ducks geese horses pigs sheep turkeys,0.5,aurochs bears beaver bison_game deer elk foxes passenger_pigeon sea_otter swans wild_boar wolves
+Dfc,Subarctic,0.15,barley oats rye potatoes flax wood,cattle ducks geese horses reindeer sheep,0.8,bears beaver deer elk foxes musk_deer sable sea_otter seals swans wolves
+Dfd,Subarctic (severe winter),0.05,barley potatoes wood,horses reindeer,0.85,bears beaver elk foxes musk_deer sable seals wolves
+Dsa,Continental (dry hot summer),0.45,wheat barley grapes olives lentils beans sunflowers wood,cattle ducks geese goats horses sheep,0.45,bears deer foxes wild_boar wolves
+Dsb,Continental (dry warm summer),0.45,wheat barley oats potatoes lentils beans flax wood,cattle ducks geese goats horses sheep,0.5,bears beaver deer elk foxes wild_boar wolves
+Dsc,Continental (dry cool summer),0.15,barley potatoes wood,goats sheep yaks,0.75,bears beaver deer elk foxes guanaco musk_deer sable wolves
+Dsd,Continental (dry severe winter),0.05,barley wood,horses reindeer,0.85,bears elk foxes musk_deer sable wolves
+Dwa,Continental (dry winter hot summer),0.65,rice corn wheat soybeans millet cotton beans sunflowers pumpkin wood,bees cattle chickens ducks geese goats horses pigs sheep silkworms,0.4,bears deer foxes musk_deer swans tiger wild_boar wolves
+Dwb,Continental (dry winter warm summer),0.55,wheat millet soybeans barley oats potatoes beans flax wood,bees cattle chickens ducks geese goats horses pigs sheep,0.55,bears beaver deer elk foxes musk_deer swans tiger wild_boar wolves
+Dwc,Subarctic (dry winter),0.15,barley oats potatoes millet wood,horses reindeer sheep yaks,0.8,bears beaver deer elk foxes musk_deer sable swans wolves
+Dwd,Subarctic (dry severe winter),0.05,barley wood,horses reindeer,0.85,bears elk foxes musk_deer sable seals wolves
 
 # --- E: polar ---------------------------------------------------------------
 # Tundra grows nothing worth ploughing but grazes reindeer perfectly well,

@@ -152,6 +152,18 @@ pub enum Building {
     /// first specialisation is aluminium, which no furnace could make until
     /// electricity was cheap enough to put through a bath of molten cryolite.
     Smelter,
+    /// Burns something to turn a turbine: coal, oil, gas, or wood if there is
+    /// nothing else. What it burns is what it is set to, and each fuel gives a
+    /// different amount of electricity for a unit of it.
+    FossilPowerPlant,
+    /// Makes electricity from the ground, the water, the sun or the wind, and
+    /// consumes nothing but labour. Geothermal is the exception that needs
+    /// somewhere to be: it works a heat source under the province, the way a mine
+    /// works an orebody.
+    RenewablePowerPlant,
+    /// Splits atoms for heat. A very little fuel makes a very great deal of
+    /// electricity, and what it is fuelled with is what it is set to.
+    NuclearPowerPlant,
 }
 
 impl Building {
@@ -170,6 +182,9 @@ impl Building {
             Building::PublicWorks => "public_works",
             Building::School => "school",
             Building::Smelter => "smelter",
+            Building::FossilPowerPlant => "fossil_power_plant",
+            Building::RenewablePowerPlant => "renewable_power_plant",
+            Building::NuclearPowerPlant => "nuclear_power_plant",
         }
     }
 
@@ -188,6 +203,9 @@ impl Building {
             Building::PublicWorks => "Public Works",
             Building::School => "School",
             Building::Smelter => "Smelter",
+            Building::FossilPowerPlant => "Fossil Fuel Power Plant",
+            Building::RenewablePowerPlant => "Renewable Power Plant",
+            Building::NuclearPowerPlant => "Nuclear Power Plant",
         }
     }
 
@@ -206,6 +224,9 @@ impl Building {
             "public_works" => Building::PublicWorks,
             "school" => Building::School,
             "smelter" => Building::Smelter,
+            "fossil_power_plant" => Building::FossilPowerPlant,
+            "renewable_power_plant" => Building::RenewablePowerPlant,
+            "nuclear_power_plant" => Building::NuclearPowerPlant,
             _ => return None,
         })
     }
@@ -220,9 +241,13 @@ impl Building {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
             Building::HuntingPost => Resource::Wilderness,
-            Building::OilPress | Building::PublicWorks | Building::School | Building::Smelter => {
-                Resource::Inputs
-            }
+            Building::OilPress
+            | Building::PublicWorks
+            | Building::School
+            | Building::Smelter
+            | Building::FossilPowerPlant
+            | Building::RenewablePowerPlant
+            | Building::NuclearPowerPlant => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
             | Building::BoreWell
@@ -232,7 +257,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 13] = [
+    pub const ALL: [Building; 16] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -246,8 +271,31 @@ impl Building {
         Building::PublicWorks,
         Building::School,
         Building::Smelter,
+        Building::FossilPowerPlant,
+        Building::RenewablePowerPlant,
+        Building::NuclearPowerPlant,
     ];
+
+    /// Whether this building works something fixed under the province: an
+    /// orebody, a seam, or a heat source. Most of the kinds that do draw on
+    /// deposits; a renewable power plant does so only when it is set to
+    /// geothermal, which is why the question is asked of the building and the
+    /// good together by [`Good::is_deposit`].
+    pub fn works_deposits(self) -> bool {
+        self.draws_on() == Resource::Deposit || self == Building::RenewablePowerPlant
+    }
 }
+
+/// The category of a good that is a heat source in the ground rather than a thing
+/// to be carried away: a geothermal field. It is placed on the map like an
+/// orebody and worked by a power plant like a mine, which is what makes it the
+/// one resource that a building which draws on its inputs still cannot build
+/// anywhere it likes.
+pub const HEAT_CATEGORY: &str = "heat";
+
+/// The one good that does not go into the national market. It is made and used
+/// where it is, and may only be moved along a grid of substations.
+pub const ELECTRICITY: &str = "electricity";
 
 /// One extractable good.
 #[derive(Debug, Clone, PartialEq)]
@@ -363,6 +411,16 @@ impl Good {
             .map(|method| method.yield_fraction)
     }
 
+    /// Whether this good is ever bought and sold. Some goods only name what a
+    /// building is set to: a school is set to a level of education and a power
+    /// plant to a fuel or a force of nature, and nothing is carried to market.
+    pub fn is_traded(&self) -> bool {
+        !matches!(
+            self.category.as_str(),
+            "education" | "power" | "renewable" | HEAT_CATEGORY
+        )
+    }
+
     /// The technology this building needs before it may be set to this good, if
     /// it needs one.
     pub fn method_requires(&self, building: Building) -> Option<&str> {
@@ -374,9 +432,11 @@ impl Good {
 
     /// Whether this good comes from a deposit rather than from open space.
     pub fn is_deposit(&self) -> bool {
-        self.methods
-            .iter()
-            .any(|method| method.building.draws_on() == Resource::Deposit)
+        self.category == HEAT_CATEGORY
+            || self
+                .methods
+                .iter()
+                .any(|method| method.building.draws_on() == Resource::Deposit)
     }
 }
 
@@ -660,6 +720,10 @@ pub struct Need {
     /// Goods that stop answering this need once a country has the technology
     /// named: the lamp goes out when the electric light comes in.
     pub obsolete: Vec<(GoodId, String)>,
+    /// Electricity per person per week that meets this need instead of all of its
+    /// goods, wherever electricity is supplied to the people. A province that is
+    /// lit buys no lamp oil.
+    pub electric: Option<f32>,
 }
 
 /// One thing a specialised building produces.
@@ -870,6 +934,11 @@ impl Catalogue {
     /// People one of this building employs.
     pub fn jobs(&self, building: Building) -> u32 {
         self.jobs.get(&building).copied().unwrap_or(0)
+    }
+
+    /// The electricity good, if the catalogue has one.
+    pub fn electricity(&self) -> Option<GoodId> {
+        self.by_key.get(ELECTRICITY).copied()
     }
 
     /// Everything made from something else.
@@ -1242,11 +1311,32 @@ impl Catalogue {
                     })?;
                 obsolete.push((id, technology.to_owned()));
             }
+            let electric = match field(&record, 4) {
+                "" => None,
+                raw => {
+                    let amount: f32 = raw.parse().map_err(|_| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{raw}` is not a number of electricity per person"),
+                    })?;
+                    if amount <= 0.0 || self.id_of(ELECTRICITY).is_none() {
+                        return Err(EconomyError::Malformed {
+                            path: path.to_owned(),
+                            line,
+                            problem: "electricity per person needs an amount above zero and an \
+                                      `electricity` good"
+                                .to_owned(),
+                        });
+                    }
+                    Some(amount)
+                }
+            };
             self.needs.push(Need {
                 key,
                 per_capita,
                 goods,
                 obsolete,
+                electric,
             });
         }
         Ok(())
@@ -2062,10 +2152,11 @@ fn validate(goods: &[Good], path: &Path) -> Result<()> {
 
         // Space and deposits are accounted differently, so a good drawn from
         // both would have to belong to two pools at once.
-        let space = good
-            .methods
-            .iter()
-            .any(|method| method.building.draws_on() != Resource::Deposit);
+        let space = good.category != HEAT_CATEGORY
+            && good
+                .methods
+                .iter()
+                .any(|method| method.building.draws_on() != Resource::Deposit);
         let deposit = good.is_deposit();
         if space && deposit {
             return Err(EconomyError::Malformed {
