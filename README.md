@@ -35,7 +35,8 @@ The simulation itself is not written yet.
   older version is carried forward and rewritten at once; one from a newer game stays in the list,
   greyed out, and is never silently downgraded.
 - **A launcher and versioned releases.** `moc-launcher` installs and starts game versions side by
-  side, with instances, an optional dev build and self-update (see below).
+  side, with instances, an optional dev build and self-update, and opens the map editor that ships in each version
+  (see below).
 
 ## Installing and running
 
