@@ -312,6 +312,10 @@ pub struct Population {
     /// who sell what they grow. They are not among `provinces`, whose people can
     /// be hired, taught and moved; they are in the economy only as that.
     semicontacted: Vec<(u32, u64)>,
+    /// The goods a homestead can sell in each province, because they grow or live
+    /// there. `None` when nothing is known of the land, and then a homestead may sell
+    /// any good it is allowed to sell anywhere.
+    local_goods: Option<std::collections::BTreeMap<u32, Vec<GoodId>>>,
 }
 
 impl Population {
@@ -325,6 +329,7 @@ impl Population {
         Self {
             provinces: merged.into_iter().collect(),
             semicontacted: Vec::new(),
+            local_goods: None,
         }
     }
 
@@ -333,6 +338,7 @@ impl Population {
         Self {
             provinces: vec![(NATIONAL, people)],
             semicontacted: Vec::new(),
+            local_goods: None,
         }
     }
 
@@ -351,6 +357,26 @@ impl Population {
             None => self.semicontacted.push((province, people)),
         }
         self
+    }
+
+    /// Says which goods a homestead in a province can sell, because they grow or live
+    /// there. Once any province has been given a list, a province without one sells
+    /// nothing.
+    pub fn with_local_goods(mut self, province: u32, goods: Vec<GoodId>) -> Self {
+        self.local_goods
+            .get_or_insert_with(Default::default)
+            .insert(province, goods);
+        self
+    }
+
+    /// Whether a homestead in this province can sell this good: it is local there.
+    pub fn allows(&self, province: u32, good: GoodId) -> bool {
+        match &self.local_goods {
+            None => true,
+            Some(table) => table
+                .get(&province)
+                .is_some_and(|goods| goods.contains(&good)),
+        }
     }
 
     /// The people who can be hired, taught and moved: everyone but the
@@ -897,12 +923,20 @@ impl Market {
             }
         }
         // Homesteads sell a little of what they grow.
+        // Only what is local to where they stand: a homestead sells what grows or
+        // lives there, and nothing else.
         if let Some(homestead) = catalogue.homestead() {
             let employed = self.employed_by_province(&operations, catalogue);
-            let (_, homesteaders) = self.idle_split(&employed, &population, catalogue);
-            for (good, amount) in &homestead.goods {
-                if let Some(quote) = self.quotes.get_mut(good.index()) {
-                    quote.supply += (homesteaders * f64::from(*amount)) as f32;
+            for (province, _, homesteaders) in
+                self.idle_by_province(&employed, &population, catalogue)
+            {
+                for entry in &homestead.goods {
+                    if !population.allows(province, entry.good) {
+                        continue;
+                    }
+                    if let Some(quote) = self.quotes.get_mut(entry.good.index()) {
+                        quote.supply += (homesteaders * f64::from(entry.per_person_week)) as f32;
+                    }
                 }
             }
         }
@@ -1405,7 +1439,9 @@ impl Market {
         // Everyone without a job is either reliant, and lives on subsistence and
         // buys their food, or self-sufficient and works a homestead.
         let employed = self.employed_by_province(&merged, catalogue);
-        let (reliant, homesteaders) = self.idle_split(&employed, &population, catalogue);
+        let idle = self.idle_by_province(&employed, &population, catalogue);
+        let reliant: f64 = idle.iter().map(|(_, reliant, _)| reliant).sum();
+        let homesteaders: f64 = idle.iter().map(|(_, _, homesteaders)| homesteaders).sum();
         if reliant > 0.5 {
             earnings.push(Earnings {
                 headcount: reliant,
@@ -1416,7 +1452,15 @@ impl Market {
         if homesteaders > 0.5 {
             earnings.push(Earnings {
                 headcount: homesteaders,
-                income: self.homestead_income(catalogue),
+                // What a homestead brings in depends on what grows where it stands, so
+                // the group's income is the average over the provinces it is in.
+                income: (idle
+                    .iter()
+                    .map(|(province, _, count)| {
+                        count * f64::from(self.homestead_income(*province, &population, catalogue))
+                    })
+                    .sum::<f64>()
+                    / homesteaders) as f32,
                 self_fed: true,
             });
         }
@@ -1445,40 +1489,56 @@ impl Market {
         employed
     }
 
-    /// The people with no job, as (reliant, self-sufficient).
+    /// The people with no job in each province, as (province, reliant,
+    /// self-sufficient).
     ///
-    /// Of the people who have no job in a province, the share the province's
-    /// people have of being self-sufficient are, on average, self-sufficient: a
-    /// province whose self-sufficient people have found work has fewer of them left
-    /// idle, because jobs are taken without regard to which kind a person is.
-    fn idle_split(
+    /// Of the people who have no job in a province, the share the province's people
+    /// have of being self-sufficient are, on average, self-sufficient: a province whose
+    /// self-sufficient people have found work has fewer of them left idle, because
+    /// jobs are taken without regard to which kind a person is. The semi-contacted
+    /// are homesteaders whatever the jobs: they hold none.
+    fn idle_by_province(
         &self,
         employed: &std::collections::BTreeMap<u32, f64>,
         population: &Population,
         catalogue: &Catalogue,
-    ) -> (f64, f64) {
-        let (mut reliant, mut homesteaders) = (0.0, 0.0);
-        // The semi-contacted are homesteaders whatever the jobs: they hold none.
-        homesteaders += population.semicontacted_total() as f64;
+    ) -> Vec<(u32, f64, f64)> {
+        let mut idle = Vec::new();
         for (province, people) in population.iter() {
-            let idle = (people as f64 - employed.get(&province).copied().unwrap_or(0.0)).max(0.0);
+            let jobless =
+                (people as f64 - employed.get(&province).copied().unwrap_or(0.0)).max(0.0);
             let share = self.self_sufficient_in(province, catalogue).clamp(0.0, 1.0);
-            homesteaders += idle * share;
-            reliant += idle * (1.0 - share);
+            idle.push((
+                province,
+                jobless * (1.0 - share),
+                jobless * share + population.semicontacted_in(province) as f64,
+            ));
         }
-        (reliant, homesteaders)
+        // Semi-contacted people in a province with nobody else listed.
+        for (province, people) in population.semicontacted.iter() {
+            if !idle.iter().any(|(id, _, _)| id == province) {
+                idle.push((*province, 0.0, *people as f64));
+            }
+        }
+        idle
     }
 
-    /// What a person working a homestead brings in a week: the cash it yields,
-    /// and what they sell of what they grow, at the going prices.
-    fn homestead_income(&self, catalogue: &Catalogue) -> f32 {
+    /// What a person working a homestead in a province brings in a week: the cash
+    /// it yields, and what they sell of what grows there, at the going prices.
+    fn homestead_income(
+        &self,
+        province: u32,
+        population: &Population,
+        catalogue: &Catalogue,
+    ) -> f32 {
         let (Some(income), Some(homestead)) = (catalogue.income(), catalogue.homestead()) else {
             return catalogue.income().map_or(0.0, |income| income.subsistence);
         };
         let sold: f32 = homestead
             .goods
             .iter()
-            .map(|(good, amount)| amount * self.price_or_assumed(*good))
+            .filter(|entry| population.allows(province, entry.good))
+            .map(|entry| entry.per_person_week * self.price_or_assumed(entry.good))
             .sum();
         income.subsistence * homestead.cash + sold
     }

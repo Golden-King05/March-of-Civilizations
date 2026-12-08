@@ -241,6 +241,47 @@ impl WorldMap {
         state.set_province_owners(owners);
     }
 
+    /// Works out, for every province, which goods a homestead there can sell.
+    ///
+    /// A homestead sells only what grows or lives where it stands, out of the short
+    /// list a homestead may sell at all (`homestead_goods.csv`): the crops its
+    /// climate allows, the produce of the animals the district keeps, wild game in
+    /// range, fish where there is water. It reads the map once and keeps the
+    /// answer in the game state, which does not save it, so a loaded game calls
+    /// this again.
+    pub fn seed_local_goods(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) {
+        use moc_core::economy::Local;
+        let (Some(provinces), Some(homestead)) = (self.provinces.as_ref(), catalogue.homestead())
+        else {
+            return;
+        };
+        let year = state.scenario.start_date().year();
+        state.province_local_goods.clear();
+        for province in provinces.hierarchy.provinces() {
+            let farming = provinces.resources.farming(province.id);
+            let has = |list: &[String], keys: &[String]| keys.iter().any(|key| list.contains(key));
+            let mut goods = Vec::new();
+            for entry in &homestead.goods {
+                let exists = catalogue
+                    .get(entry.good)
+                    .is_some_and(|good| good.exists_in(year));
+                let local = exists
+                    && match &entry.local {
+                        Local::Crop(keys) => farming.is_some_and(|f| has(&f.crops, keys)),
+                        Local::Animal(keys) => farming.is_some_and(|f| has(&f.pastures, keys)),
+                        Local::Game(keys) => farming.is_some_and(|f| has(&f.game, keys)),
+                        Local::Marine => provinces.resources.marine_space(province.id) > 0,
+                    };
+                if local {
+                    goods.push(entry.good);
+                }
+            }
+            if !goods.is_empty() {
+                state.province_local_goods.insert(province.id.0, goods);
+            }
+        }
+    }
+
     /// Records how many people in each province belong to an uncontacted culture,
     /// and how many to a semi-contacted one.
     ///
@@ -1133,6 +1174,61 @@ mod tests {
         let hidden = map.hidden_borders(|tag| if tag == chn { rus } else { tag });
 
         assert_eq!(hidden.len(), 2);
+    }
+
+    #[test]
+    fn homesteads_sell_only_what_the_land_of_each_province_allows() {
+        use moc_core::economy::Local;
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = WorldMap::load(&assets).expect("the shipped map must load");
+        let catalogue = moc_core::Catalogue::load(&assets).expect("the catalogue must load");
+        let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
+        world.seed(&mut state);
+        world.seed_local_goods(&mut state, &catalogue);
+        let provinces = world.provinces.as_ref().unwrap();
+        let homestead = catalogue.homestead().unwrap();
+        assert!(!state.province_local_goods.is_empty());
+
+        let key = |good| catalogue.get(good).unwrap().key.clone();
+        let (mut with_rice, mut with_wheat, mut with_fish, mut with_deer) = (0, 0, 0, 0);
+        for (province, goods) in &state.province_local_goods {
+            let id = moc_map::ProvinceId(*province);
+            let farming = provinces.resources.farming(id);
+            for good in goods {
+                let entry = homestead.goods.iter().find(|e| e.good == *good).unwrap();
+                // Every good listed is one the land really allows.
+                let ok = match &entry.local {
+                    Local::Crop(keys) => {
+                        farming.is_some_and(|f| keys.iter().any(|k| f.crops.contains(k)))
+                    }
+                    Local::Animal(keys) => {
+                        farming.is_some_and(|f| keys.iter().any(|k| f.pastures.contains(k)))
+                    }
+                    Local::Game(keys) => {
+                        farming.is_some_and(|f| keys.iter().any(|k| f.game.contains(k)))
+                    }
+                    Local::Marine => provinces.resources.marine_space(id) > 0,
+                };
+                assert!(ok, "{} is not local to province {province}", key(*good));
+            }
+            let has = |name: &str| goods.iter().any(|g| key(*g) == name);
+            with_rice += i32::from(has("rice"));
+            with_wheat += i32::from(has("wheat"));
+            with_fish += i32::from(has("fish"));
+            with_deer += i32::from(has("deer"));
+        }
+        // The land differs from place to place: rice grows in some provinces and not in
+        // others, and so for the rest; none is everywhere.
+        let total = provinces.hierarchy.provinces().len() as i32;
+        for (name, count) in [
+            ("rice", with_rice),
+            ("wheat", with_wheat),
+            ("fish", with_fish),
+            ("deer", with_deer),
+        ] {
+            assert!(count > 0, "{name} is sold nowhere");
+            assert!(count < total, "{name} is sold everywhere");
+        }
     }
 
     #[test]

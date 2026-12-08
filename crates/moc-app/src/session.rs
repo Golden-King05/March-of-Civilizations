@@ -155,6 +155,7 @@ impl GameSession {
         state.disputed_countries_enabled = enable_disputed_countries;
         world.seed(&mut state);
         world.seed_tribes(&mut state, &cultures);
+        world.seed_local_goods(&mut state, &catalogue);
         state.seed_technology(&tech, levels);
         state.player = player;
         state.end_date_disabled = disable_end_date;
@@ -191,6 +192,8 @@ impl GameSession {
         if state.province_uncontacted.is_empty() && state.province_semicontacted.is_empty() {
             world.seed_tribes(&mut state, &cultures);
         }
+        // What a homestead can sell is worked out from the map and not saved.
+        world.seed_local_goods(&mut state, &catalogue);
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
 

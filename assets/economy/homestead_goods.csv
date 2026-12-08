@@ -2,16 +2,65 @@
 #
 # A self-sufficient person with no job grows their own food and eats it, and a
 # little over, which is sold, so a homestead is a small supplier on the market and
-# not only a way of not starving. These are units per jobless self-sufficient
-# person per week, on the same scale as everything else, which is why they are
-# tiny: a person eats about two hundred-thousandths of a unit of wheat a week.
+# not only a way of not starving. What it can sell is limited, deliberately:
+#
+#   * only foods that grow or live where the homestead is, and that are harvested,
+#     not made: grain and vegetables the climate allows, the milk, eggs and meat of
+#     the animals kept in the district, wild game in range, fish where there is
+#     water;
+#   * and the basic goods that come straight off the same land: wool, hides, honey,
+#     flax and hemp.
+#
+# Never luxuries, never anything advanced. Nothing pressed, refined, smelted, dug up or
+# traded across oceans: no oils, metals, stone, tea, tobacco, silk or ivory. The loader
+# refuses a file that lists any of them. A homestead in the Arctic sells different
+# things from one in the tropics, and one that cannot grow wheat does not sell it.
+#
+# These are units per jobless self-sufficient person per week, on the same scale as
+# everything else, which is why they are tiny: a person eats about two
+# hundred-thousandths of a unit of wheat a week.
 #
 # Columns
 #   good             key from `goods.csv`.
-#   per_person_week  units a jobless self-sufficient person sells in a week.
+#   per_person_week  units a jobless self-sufficient person sells in a week where it
+#                    is local.
+#   where            what must be true of the province for it to be sold there:
+#                      crop     the province's farming allows the crop in `from`
+#                               (or the good itself, if `from` is blank);
+#                      animal   the province keeps at least one of the animals in `from`;
+#                      game     the wild animal in `from` (or the good itself) is in range;
+#                      marine   the province has water to fish.
+#   from             space separated keys the `where` looks for. Blank means the good.
 
-good,per_person_week
-wheat,0.000003
-potatoes,0.000002
-milk,0.000001
-eggs,0.0000005
+good,per_person_week,where,from
+# Grain and vegetables the climate allows.
+wheat,0.000003,crop,
+rye,0.0000015,crop,
+barley,0.0000015,crop,
+oats,0.0000015,crop,
+millet,0.0000015,crop,
+corn,0.000003,crop,
+rice,0.000003,crop,
+potatoes,0.000002,crop,
+cassava,0.000002,crop,
+beans,0.000001,crop,
+lentils,0.0000005,crop,
+pumpkin,0.0000005,crop,
+# What the animals of the district give.
+milk,0.000001,animal,cattle goats sheep camels water_buffalo yaks reindeer
+eggs,0.0000005,animal,chickens ducks geese turkeys
+meat,0.0000005,animal,cattle pigs sheep goats chickens ducks geese turkeys
+honey,0.0000003,animal,bees
+# Wild game in range, and fish where there is water.
+deer,0.0000005,game,
+elk,0.0000003,game,
+wild_boar,0.0000003,game,
+antelope,0.0000003,game,
+capybara,0.0000003,game,
+peccary,0.0000003,game,
+fish,0.000001,marine,
+# Basic goods, straight off the same land.
+wool,0.0000005,animal,sheep llamas alpacas camels yaks
+leather,0.0000005,animal,cattle goats sheep pigs horses
+flax,0.0000005,crop,
+hemp,0.0000005,crop,

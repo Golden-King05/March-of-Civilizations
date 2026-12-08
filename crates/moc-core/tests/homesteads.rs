@@ -70,15 +70,17 @@ fn jobless_self_sufficient_people_feed_themselves_and_the_reliant_go_hungry() {
         .find(|class| !class.self_sufficient)
         .expect("and a class of reliant people");
     assert_eq!(homesteaders.nutrition.energy, 1.0);
-    // The reliant have only what the homesteads sell, which is next to nothing.
+    // The reliant have only what the homesteads sell, which is a little: here the
+    // land is not known, so a homestead may sell any of its goods.
     assert!(
-        reliant.nutrition.energy < 0.1,
+        reliant.nutrition.energy < 0.2,
         "{}",
         reliant.nutrition.energy
     );
-    // About a seventh of the people are fed, and nearly all the rest are hungry.
+    // About a seventh of the people are fed, and most of the rest are hungry, less
+    // what the homesteads sell them.
     let hungry = market.nutrition().hungry();
-    assert!((hungry - 0.85).abs() < 0.05, "{hungry}");
+    assert!(hungry > 0.7 && hungry < 0.86, "{hungry}");
     // And a homestead is no building anyone built.
     assert!(market.staffing().is_empty());
 }
@@ -296,4 +298,168 @@ fn a_reliant_person_without_work_is_not_counted_among_the_homesteaders() {
     assert_eq!(market.homesteaders_in(1), 0.0);
     assert!(market.classes().iter().all(|class| !class.self_sufficient));
     let _ = Level::Uneducated;
+}
+
+#[test]
+fn a_homestead_sells_only_what_grows_or_lives_where_it_stands() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let deer = catalogue.id_of("deer").unwrap();
+    let fish = catalogue.id_of("fish").unwrap();
+    // Three provinces of a million, each with a different land: grain, game, and
+    // nothing at all.
+    let people = Population::new([(1, 1_000_000), (2, 1_000_000), (3, 1_000_000)])
+        .with_local_goods(1, vec![wheat])
+        .with_local_goods(2, vec![deer, fish])
+        .with_local_goods(3, vec![]);
+    let mut market = Market::default();
+    run(&mut market, &catalogue, &[], &people, 5);
+    // 150,000 homesteaders in each, so wheat is sold in the first only, and the
+    // game and the fish in the second only.
+    let supply = |good| f64::from(market.quote(good).supply);
+    assert!((supply(wheat) - 0.45).abs() < 0.01, "{}", supply(wheat));
+    assert!((supply(deer) - 0.075).abs() < 0.01, "{}", supply(deer));
+    assert!((supply(fish) - 0.15).abs() < 0.01, "{}", supply(fish));
+    // And nothing from the province whose land gives nothing: no rice, no rye, no
+    // anything else.
+    let sold: Vec<&str> = catalogue
+        .goods()
+        .iter()
+        .filter(|good| market.quote(good.id).supply > 0.0)
+        .map(|good| good.key.as_str())
+        .collect();
+    assert_eq!(sold.len(), 3, "{sold:?}");
+}
+
+#[test]
+fn what_a_homestead_earns_depends_on_what_it_can_sell() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let income = |goods: Vec<moc_core::GoodId>| {
+        let people = Population::new([(1, 1_000_000)]).with_local_goods(1, goods);
+        let mut market = Market::default();
+        run(&mut market, &catalogue, &[], &people, 5);
+        market
+            .classes()
+            .iter()
+            .find(|class| class.self_sufficient)
+            .unwrap()
+            .income
+    };
+    let nothing = income(vec![]);
+    let grain = income(vec![wheat]);
+    // With nothing to sell it is just the cash; with grain it is a little more.
+    let cash = catalogue.income().unwrap().subsistence * catalogue.homestead().unwrap().cash;
+    assert!((nothing - cash).abs() < 1e-9, "{nothing} vs {cash}");
+    assert!(grain > nothing);
+}
+
+#[test]
+fn a_homestead_where_nothing_is_known_of_the_land_may_sell_any_allowed_good() {
+    // Before the map has been read, as in a unit test, nothing restricts it.
+    let catalogue = catalogue();
+    let people = Population::new([(1, 1_000_000)]);
+    let mut market = Market::default();
+    run(&mut market, &catalogue, &[], &people, 5);
+    let homestead = catalogue.homestead().unwrap();
+    for entry in &homestead.goods {
+        assert!(market.quote(entry.good).supply > 0.0);
+    }
+}
+
+#[test]
+fn a_game_sells_homestead_goods_by_province_once_the_land_is_known() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let fish = catalogue.id_of("fish").unwrap();
+    let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+    let mut country = moc_core::Country::new(usa(), "United States".to_owned());
+    country.population = 400_000;
+    state.countries.insert(usa(), country);
+    state.set_province_populations(vec![200_000, 200_000]);
+    state.set_province_owners(vec![Some(usa()), Some(usa())]);
+    // The first province grows wheat; the second has nothing but the sea, which is
+    // not on its list, so it sells nothing at all.
+    state.province_local_goods.insert(0, vec![wheat]);
+    weeks(&mut state, &catalogue, 4);
+    let market = &state.country(usa()).unwrap().market;
+    assert!(market.quote(wheat).supply > 0.0);
+    assert_eq!(market.quote(fish).supply, 0.0);
+}
+
+fn copy_economy_with(homestead_goods: &str) -> std::path::PathBuf {
+    let from = std::path::Path::new("../../assets/economy");
+    let directory = std::env::temp_dir().join(format!(
+        "moc-homestead-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_dir_all(&directory);
+    let economy = directory.join("economy");
+    std::fs::create_dir_all(&economy).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        std::fs::copy(entry.path(), economy.join(entry.file_name())).unwrap();
+    }
+    std::fs::write(economy.join("homestead_goods.csv"), homestead_goods).unwrap();
+    directory
+}
+
+#[test]
+fn a_homestead_may_never_sell_a_luxury_or_anything_advanced() {
+    // Each of these is refused, whether it is a luxury, a made good, or something dug
+    // from the ground.
+    for key in [
+        "tea",
+        "tobacco",
+        "ivory",
+        "gemstones",
+        "iron",
+        "olive_oil",
+        "coal",
+        "tulips",
+    ] {
+        let text = format!("good,per_person_week,where,from\n{key},0.000001,crop,\n");
+        let directory = copy_economy_with(&text);
+        let error = Catalogue::load(&directory)
+            .expect_err(&format!("`{key}` should be refused"))
+            .to_string();
+        assert!(error.contains(key), "{error}");
+    }
+    // A good that does not exist, and a rule that is not one, are refused too.
+    let directory = copy_economy_with("good,per_person_week,where,from\nunobtainium,1,crop,\n");
+    assert!(Catalogue::load(&directory).is_err());
+    let directory = copy_economy_with("good,per_person_week,where,from\nwheat,1,anywhere,\n");
+    assert!(Catalogue::load(&directory).is_err());
+}
+
+#[test]
+fn what_the_shipped_homesteads_sell_is_all_local_food_and_basic_goods() {
+    let catalogue = catalogue();
+    let homestead = catalogue.homestead().unwrap();
+    let allowed = ["grain", "produce", "product", "game", "marine", "fibre"];
+    for entry in &homestead.goods {
+        let good = catalogue.get(entry.good).unwrap();
+        assert!(
+            allowed.contains(&good.category.as_str()),
+            "`{}` is {}",
+            good.key,
+            good.category
+        );
+        // None of the luxuries, and none of the things that are not harvested.
+        assert!(
+            !["silk", "ivory", "musk", "whale_oil", "tallow", "furs"].contains(&good.key.as_str()),
+            "{}",
+            good.key
+        );
+    }
+    // And what they do sell includes food, wild game, fish and a basic good.
+    let keys: Vec<&str> = homestead
+        .goods
+        .iter()
+        .map(|entry| catalogue.get(entry.good).unwrap().key.as_str())
+        .collect();
+    for key in ["wheat", "milk", "deer", "fish", "wool", "flax"] {
+        assert!(keys.contains(&key), "{key}");
+    }
 }

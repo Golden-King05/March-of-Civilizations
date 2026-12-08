@@ -453,6 +453,28 @@ impl Education {
     }
 }
 
+/// What has to be true of a province for a homestead there to sell a good.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Local {
+    /// One of these crops is farmable there.
+    Crop(Vec<String>),
+    /// One of these animals is kept there.
+    Animal(Vec<String>),
+    /// One of these wild animals is in range there.
+    Game(Vec<String>),
+    /// There is water to fish.
+    Marine,
+}
+
+/// A good a jobless self-sufficient person sells, and where.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HomesteadGood {
+    pub good: GoodId,
+    /// Units a week, per person, where it is local.
+    pub per_person_week: f32,
+    pub local: Local,
+}
+
 /// Self-sufficient people, and the births and deaths that keep a province going.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Homestead {
@@ -475,7 +497,7 @@ pub struct Homestead {
     /// How far above its first population a province's may grow, as a multiple.
     pub growth_ceiling: f32,
     /// What a jobless self-sufficient person sells each week.
-    pub goods: Vec<(GoodId, f32)>,
+    pub goods: Vec<HomesteadGood>,
 }
 
 /// How fast people move between provinces.
@@ -1304,7 +1326,67 @@ impl Catalogue {
                         "an amount cannot be negative".to_owned(),
                     ));
                 }
-                goods.push((good, amount));
+                // A homestead sells what comes off the land it stands on, and
+                // nothing else: never a luxury, never anything made or dug or
+                // grown for trade.
+                let entry = &self.goods[good.index()];
+                const FORBIDDEN: &[&str] = &[
+                    "metal",
+                    "mineral",
+                    "stone",
+                    "oil",
+                    "oil_crop",
+                    "stimulant",
+                    "flower",
+                    "industrial",
+                    "fuel",
+                    "education",
+                    "construction",
+                ];
+                if FORBIDDEN.contains(&entry.category.as_str()) {
+                    return Err(bad(
+                        goods_path,
+                        line,
+                        format!(
+                            "`{key}` is {} and advanced: a homestead sells only what grows or \
+                             lives where it stands",
+                            entry.category
+                        ),
+                    ));
+                }
+                if self
+                    .needs
+                    .iter()
+                    .any(|need| need.key == "luxuries" && need.goods.contains(&good))
+                {
+                    return Err(bad(
+                        goods_path,
+                        line,
+                        format!("`{key}` is a luxury, and a homestead sells none"),
+                    ));
+                }
+                let from: Vec<String> = match field(&record, 3) {
+                    "" => vec![key.to_owned()],
+                    list => list.split_whitespace().map(str::to_owned).collect(),
+                };
+                let local = match field(&record, 2) {
+                    "crop" => Local::Crop(from),
+                    "animal" => Local::Animal(from),
+                    "game" => Local::Game(from),
+                    "marine" => Local::Marine,
+                    other => {
+                        return Err(bad(
+                            goods_path,
+                            line,
+                            format!("`{other}` is not crop, animal, game or marine"),
+                        ));
+                    }
+                };
+                goods.push(HomesteadGood {
+                    good,
+                    per_person_week: amount,
+                    local,
+                });
             }
         }
         self.homestead = Some(Homestead {

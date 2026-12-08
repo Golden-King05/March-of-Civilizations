@@ -110,6 +110,16 @@ pub struct GameState {
     /// move, and their number does not change.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub province_semicontacted: BTreeMap<u32, u32>,
+    /// The goods a homestead can sell in each province, because they grow or live
+    /// there: what its farming, herds, game and water allow, out of the short list a
+    /// homestead may sell at all.
+    ///
+    /// Worked out from the map, which does not change, so it is not saved: a game
+    /// that is loaded works it out again from the map, as a new one does. Empty
+    /// until it has been, and while it is empty a homestead may sell any good it is
+    /// allowed to sell anywhere.
+    #[serde(skip)]
+    pub province_local_goods: BTreeMap<u32, Vec<crate::economy::GoodId>>,
     /// Everything under construction, keyed on the holding paying for it.
     #[serde(default)]
     pub construction: crate::construction::ConstructionLedger,
@@ -146,6 +156,7 @@ impl GameState {
             province_owners: Vec::new(),
             province_uncontacted: BTreeMap::new(),
             province_semicontacted: BTreeMap::new(),
+            province_local_goods: BTreeMap::new(),
             province_population: Vec::new(),
             construction: crate::construction::ConstructionLedger::default(),
             state_capitals: std::collections::BTreeMap::new(),
@@ -310,6 +321,11 @@ impl GameState {
         }
         let mut by_country: BTreeMap<CountryTag, Vec<(u32, u64)>> = BTreeMap::new();
         let mut semi_by_country: BTreeMap<CountryTag, Vec<(u32, u64)>> = BTreeMap::new();
+        let mut local_by_country: BTreeMap<
+            CountryTag,
+            Vec<(u32, Option<Vec<crate::economy::GoodId>>)>,
+        > = BTreeMap::new();
+        let known = !self.province_local_goods.is_empty();
         for (province, owner) in self.province_owners.iter().enumerate() {
             if let Some(owner) = owner {
                 // The economy sees the contacted, who hold jobs; and the
@@ -321,6 +337,10 @@ impl GameState {
                     .entry(*owner)
                     .or_default()
                     .push((province, u64::from(self.contacted_in(province))));
+                local_by_country
+                    .entry(*owner)
+                    .or_default()
+                    .push((province, self.province_local_goods.get(&province).cloned()));
                 let semi = self.semicontacted_in(province);
                 if semi > 0 {
                     semi_by_country
@@ -336,6 +356,14 @@ impl GameState {
                 let mut population = crate::market::Population::new(provinces);
                 for (province, people) in semi_by_country.remove(&tag).unwrap_or_default() {
                     population = population.with_semicontacted(province, people);
+                }
+                // Once the land is known, a province whose land allows nothing
+                // sells nothing.
+                if known {
+                    for (province, goods) in local_by_country.remove(&tag).unwrap_or_default() {
+                        population =
+                            population.with_local_goods(province, goods.unwrap_or_default());
+                    }
                 }
                 (tag, population)
             })

@@ -7,8 +7,8 @@ Every province's people are of two kinds.
 - **Self-sufficient** people know how to grow food at home. When they have no job
   they work a **homestead**: it feeds them, so they buy no food and cannot starve;
   it brings in a little cash (`cash`, as a multiple of subsistence); and they sell
-  a small surplus (`homestead_goods.csv`) at market prices. When there are jobs
-  they take them and are paid like anyone else.
+  a small surplus at market prices. When there are jobs they take them and are paid
+  like anyone else.
 
 A homestead is not a building. You cannot build or demolish one: it exists wherever
 self-sufficient people have no job. It is shown in the province sidebar as
@@ -16,6 +16,30 @@ self-sufficient people have no job. It is shown in the province sidebar as
 
 About 15% of a province is self-sufficient when a campaign starts
 (`start_share` in `assets/economy/self_sufficiency.csv`).
+
+## What a homestead sells
+
+Only what grows or lives where it stands, and only what is harvested: never a luxury,
+never anything advanced. The list is `assets/economy/homestead_goods.csv`:
+
+- **Foods the land allows:** grain and vegetables the province's climate permits (wheat,
+  rice, potatoes, cassava, beans and so on), the milk, eggs, meat and honey of the animals
+  kept in the district, wild game in range (deer, elk, wild boar and so on), and fish where
+  the province has water.
+- **Basic goods straight off the same land:** wool, hides, flax and hemp.
+
+A homestead in one province sells different things from one in another, and a province
+whose land allows none of them sells nothing: a homestead where wheat will not grow does not
+sell wheat. What a homestead earns depends on what it can sell where it is.
+
+The loader refuses anything else on that list: no metals, minerals, stone, oils, fuels,
+stimulants (tea, coffee, tobacco), flowers, rubber, nor any good that is a luxury, and
+nothing in the file is processed or traded across oceans. It also refuses a rule it does not
+know.
+
+Which goods are local to a province is worked out from the map when a game starts or is
+loaded, and held in the game state. It is not saved, because the map does not change.
+Until it has been worked out (in a unit test, say) a homestead may sell any good on its list.
 
 ## Leaving
 
@@ -76,7 +100,7 @@ is, however long the game runs, and has no class in the market and no supply.
 
 **Semi-contacted**: some contact. They work their land and **sell what it yields**: the
 market sees them as homesteaders, with the cash a homestead brings in and a small surplus
-of wheat, potatoes, milk and eggs sold at the going prices, and they buy a little back
+of what is local to where they live, sold at the going prices, and they buy a little back
 (fuel, clothing). They are fed. They hold no job, even where there are jobs, and they do
 not move.
 
