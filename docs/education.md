@@ -32,5 +32,7 @@ is still to be decided.
 
 ## Not yet
 
-- Education shares are per country, not per province or per pop.
-- Teachers are ordinary workers with no education requirement of their own.
+- Education is tracked per province (a school teaches the people of its own
+  province); the country's figure is the provinces' summed by population.
+- Teachers are ordinary workers, drawn from the school's province, with no
+  education requirement of their own.

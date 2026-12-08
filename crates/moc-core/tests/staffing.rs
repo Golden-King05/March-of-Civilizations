@@ -12,6 +12,7 @@ fn catalogue() -> Catalogue {
 fn fields(catalogue: &Catalogue, key: &str, count: u32, amount: f32) -> Operation {
     let good = catalogue.id_of(key).unwrap();
     Operation {
+        province: 0,
         building: Building::Field,
         product: good,
         count,
@@ -76,6 +77,7 @@ fn a_building_that_cannot_turn_a_profit_lets_everyone_go_and_waits() {
     // week is worth less at that price than its workers would live on.
     let glut = fields(&catalogue, "wheat", 1, 1_000_000.0);
     let thin = Operation {
+        province: 0,
         building: Building::Field,
         product: catalogue.id_of("rye").unwrap(),
         count: 1,
@@ -90,6 +92,7 @@ fn a_building_that_cannot_turn_a_profit_lets_everyone_go_and_waits() {
     // Rye is worth something at first, so it hires; then the market is flooded
     // with rye and the price falls under what the work can pay.
     let flood = Operation {
+        province: 0,
         building: Building::Pasture,
         product: rye,
         count: 1,
@@ -172,6 +175,7 @@ fn workers_leave_a_collapsing_workplace_for_better_pay_and_fast() {
     let catalogue = catalogue();
     let rye = catalogue.id_of("rye").unwrap();
     let pasture = |amount: f32| Operation {
+        province: 0,
         building: Building::Pasture,
         product: rye,
         count: 1,

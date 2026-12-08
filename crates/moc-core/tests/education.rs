@@ -10,6 +10,7 @@ fn catalogue() -> Catalogue {
 fn school(catalogue: &Catalogue, key: &str, count: u32) -> Operation {
     let good = catalogue.id_of(key).unwrap();
     Operation {
+        province: 0,
         building: Building::School,
         product: good,
         count,

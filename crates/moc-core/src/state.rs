@@ -106,6 +106,14 @@ pub struct GameState {
     /// none of them can drift out of agreement with it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub province_population: Vec<u32>,
+    /// Which country the map gives each province to, indexed by province.
+    ///
+    /// Seeded once from the map when the world loads, so that this crate can say
+    /// which provinces a country holds — and so whose people work in a given
+    /// province's buildings — without a map in hand. The campaign's own changes
+    /// of owner sit over it in `province_owners` and `country_owner`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub province_base_owner: Vec<Option<CountryTag>>,
     /// Everything under construction, keyed on the holding paying for it.
     #[serde(default)]
     pub construction: crate::construction::ConstructionLedger,
@@ -142,6 +150,7 @@ impl GameState {
             province_owners: BTreeMap::new(),
             country_owner: BTreeMap::new(),
             province_population: Vec::new(),
+            province_base_owner: Vec::new(),
             construction: crate::construction::ConstructionLedger::default(),
             state_capitals: std::collections::BTreeMap::new(),
             capital_holdings: std::collections::BTreeSet::new(),
@@ -216,6 +225,57 @@ impl GameState {
     /// still exists or was never eliminated.
     pub fn annexed_into(&self, tag: CountryTag) -> Option<CountryTag> {
         self.country_owner.get(&tag).copied()
+    }
+
+    /// Seeds which country the map gives each province to.
+    pub fn set_province_base_owners(&mut self, owners: Vec<Option<CountryTag>>) {
+        self.province_base_owner = owners;
+    }
+
+    /// The country that holds a province now, once the campaign's own changes
+    /// are laid over the map's: a province moved by an annex, and a country
+    /// annexed whole. `None` for a province nobody holds, or before the map's
+    /// owners have been seeded.
+    pub fn province_country(&self, province: u32) -> Option<CountryTag> {
+        let base = self.province_owner(province).or_else(|| {
+            self.province_base_owner
+                .get(province as usize)
+                .copied()
+                .flatten()
+        })?;
+        Some(self.annexed_into(base).unwrap_or(base))
+    }
+
+    /// Every country's people, province by province.
+    ///
+    /// Before the map's owners are seeded (a unit test, a save from before there
+    /// were any) a country's people are one undivided head-count.
+    fn country_populations(&self) -> BTreeMap<CountryTag, crate::market::Population> {
+        let mut by_country: BTreeMap<CountryTag, Vec<(u32, u64)>> = BTreeMap::new();
+        if self.province_base_owner.is_empty() && self.province_owners.is_empty() {
+            return self
+                .countries
+                .iter()
+                .map(|(tag, country)| {
+                    (
+                        *tag,
+                        crate::market::Population::national(country.population),
+                    )
+                })
+                .collect();
+        }
+        for province in 0..self.province_population.len() as u32 {
+            if let Some(owner) = self.province_country(province) {
+                by_country
+                    .entry(owner)
+                    .or_default()
+                    .push((province, u64::from(self.province_population(province))));
+            }
+        }
+        by_country
+            .into_iter()
+            .map(|(tag, provinces)| (tag, crate::market::Population::new(provinces)))
+            .collect()
     }
 
     /// Seeds every province's population at the start of a campaign.
@@ -338,6 +398,7 @@ impl GameState {
             return;
         }
         let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
+        let populations = self.country_populations();
         // Everyone's earnings first, at the prices they already had, so that each
         // country can be placed against the middle income of the whole world.
         // That middle is a fact about all of them at once, so it cannot be
@@ -346,12 +407,10 @@ impl GameState {
         let mut earnings = Vec::new();
         for tag in tags {
             let operations = crate::market::operations(&self.industry, tag, catalogue);
-            if let Some(country) = self.countries.get(&tag) {
-                earnings.extend(country.market.earnings(
-                    &operations,
-                    country.population,
-                    catalogue,
-                ));
+            if let (Some(country), Some(population)) =
+                (self.countries.get(&tag), populations.get(&tag))
+            {
+                earnings.extend(country.market.earnings(&operations, population, catalogue));
             }
             all_operations.push((tag, operations));
         }
@@ -361,7 +420,7 @@ impl GameState {
             let Some(country) = self.countries.get_mut(&tag) else {
                 continue;
             };
-            let population = country.population;
+            let population = populations.get(&tag).cloned().unwrap_or_default();
             // What a country has learned decides which goods still answer a need.
             let researched = &country.technologies;
             let has = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));

@@ -15,6 +15,7 @@ fn catalogue() -> Catalogue {
 fn wheat_fields(catalogue: &Catalogue, count: u32, amount: f32) -> Operation {
     let wheat = catalogue.id_of("wheat").unwrap();
     Operation {
+        province: 0,
         building: Building::Field,
         product: wheat,
         count,

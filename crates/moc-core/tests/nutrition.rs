@@ -15,6 +15,7 @@ fn catalogue() -> Catalogue {
 fn farm(catalogue: &Catalogue, key: &str, amount: f32) -> Operation {
     let good = catalogue.id_of(key).unwrap_or_else(|| panic!("no `{key}`"));
     Operation {
+        province: 0,
         building: Building::OilPress,
         product: good,
         count: 1,

@@ -647,6 +647,20 @@ fn population(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         people.continent,
     );
     share(ui, "of", "the world", people.province, people.world);
+
+    // Jobs are this province's: its buildings hire from the people who live here.
+    if details.work.jobs > 0.0 {
+        ui.add_space(6.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "Jobs: {} filled of {}",
+                format_population(details.work.workers.round() as u64),
+                format_population(details.work.jobs.round() as u64)
+            ))
+            .size(12.0)
+            .color(theme::TEXT_DIM),
+        );
+    }
 }
 
 /// One `1.4% of Illinois — 12,700,000` row.

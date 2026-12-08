@@ -141,6 +141,9 @@ impl Quote {
 /// A building that could not pay for its inputs, and so did not run.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Idled {
+    /// Where the idle buildings stand.
+    #[serde(default = "national")]
+    pub province: u32,
     pub building: Building,
     /// What it was set to produce.
     pub product: GoodId,
@@ -273,18 +276,100 @@ pub struct Market {
     /// [`crate::economy::Level::ALL`] order. All zeros until the first week, when
     /// it is set from the catalogue's starting shares.
     #[serde(default)]
-    education: [f64; 4],
+    education_total: [f64; 4],
+    /// The same, province by province, for the provinces that have been taught
+    /// anything; one that has not follows the starting split.
+    #[serde(default)]
+    education: Vec<(u32, [f64; 4])>,
     /// How many people moved up into each level last week.
     #[serde(default)]
     learning: [f64; 4],
 }
 
-/// The people working in one kind of building making one thing.
+/// The "province" of a population that is not divided into provinces at all.
+///
+/// A campaign has real province figures; a unit test, or a save from before there
+/// were any, has one head-count for the whole country. Everything that is
+/// provincial treats the second as a single province with this number, and the
+/// buildings in it all work there.
+pub const NATIONAL: u32 = u32::MAX;
+
+/// A country's people, by province.
+///
+/// Jobs belong to buildings and buildings belong to provinces, so people are
+/// counted where they live: a province's buildings hire that province's people.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Population {
+    provinces: Vec<(u32, u64)>,
+}
+
+impl Population {
+    /// People by province index. A province listed twice is counted once, with
+    /// the sum of its entries.
+    pub fn new(provinces: impl IntoIterator<Item = (u32, u64)>) -> Self {
+        let mut merged: std::collections::BTreeMap<u32, u64> = std::collections::BTreeMap::new();
+        for (province, people) in provinces {
+            *merged.entry(province).or_insert(0) += people;
+        }
+        Self {
+            provinces: merged.into_iter().collect(),
+        }
+    }
+
+    /// A head-count with no provinces in it: everyone lives in one place.
+    pub fn national(people: u64) -> Self {
+        Self {
+            provinces: vec![(NATIONAL, people)],
+        }
+    }
+
+    /// Everyone.
+    pub fn total(&self) -> u64 {
+        self.provinces.iter().map(|(_, people)| people).sum()
+    }
+
+    /// The people in one province.
+    pub fn in_province(&self, province: u32) -> u64 {
+        self.provinces
+            .binary_search_by_key(&province, |(id, _)| *id)
+            .map_or(0, |at| self.provinces[at].1)
+    }
+
+    /// Whether this is one undivided head-count.
+    pub fn is_national(&self) -> bool {
+        matches!(self.provinces.as_slice(), [(NATIONAL, _)])
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (u32, u64)> + '_ {
+        self.provinces.iter().copied()
+    }
+}
+
+impl From<u64> for Population {
+    fn from(people: u64) -> Self {
+        Population::national(people)
+    }
+}
+
+impl From<&Population> for Population {
+    fn from(population: &Population) -> Self {
+        population.clone()
+    }
+}
+
+/// The people working in one kind of building making one thing in one province.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Staffing {
+    /// The province the building stands in, or [`NATIONAL`].
+    #[serde(default = "national")]
+    pub province: u32,
     pub building: Building,
     pub product: GoodId,
     pub workers: f64,
+}
+
+fn national() -> u32 {
+    NATIONAL
 }
 
 /// Jobs a workplace has when every building in it is fully staffed.
@@ -292,10 +377,14 @@ fn capacity(operation: &Operation, catalogue: &Catalogue) -> f64 {
     f64::from(catalogue.jobs(operation.building)) * f64::from(operation.count)
 }
 
-/// Joins operations that are the same building making the same thing.
-fn merge<'a>(operations: impl IntoIterator<Item = &'a Operation>) -> Vec<Operation> {
+/// Joins operations that are the same building making the same thing in the same
+/// province. With a national population every operation is in the one province.
+fn merge<'a>(
+    operations: impl IntoIterator<Item = &'a Operation>,
+    national: bool,
+) -> Vec<Operation> {
     let mut merged: Vec<Operation> = Vec::new();
-    let mut at: std::collections::HashMap<(Building, GoodId), usize> =
+    let mut at: std::collections::HashMap<(u32, Building, GoodId), usize> =
         std::collections::HashMap::new();
     let fold = |into: &mut Vec<(GoodId, f32)>, from: &[(GoodId, f32)]| {
         for (good, amount) in from {
@@ -309,7 +398,12 @@ fn merge<'a>(operations: impl IntoIterator<Item = &'a Operation>) -> Vec<Operati
         if operation.count == 0 {
             continue;
         }
-        match at.get(&(operation.building, operation.product)) {
+        let province = if national {
+            NATIONAL
+        } else {
+            operation.province
+        };
+        match at.get(&(province, operation.building, operation.product)) {
             Some(&index) => {
                 let into = &mut merged[index];
                 into.count += operation.count;
@@ -318,8 +412,13 @@ fn merge<'a>(operations: impl IntoIterator<Item = &'a Operation>) -> Vec<Operati
                 fold(&mut into.inputs, &operation.inputs);
             }
             None => {
-                at.insert((operation.building, operation.product), merged.len());
-                merged.push(operation.clone());
+                at.insert(
+                    (province, operation.building, operation.product),
+                    merged.len(),
+                );
+                let mut first = operation.clone();
+                first.province = province;
+                merged.push(first);
             }
         }
     }
@@ -395,6 +494,8 @@ struct Plan {
 /// against a handful of hand-written lines rather than against a world map.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Operation {
+    /// The province the buildings stand in. Their jobs are that province's.
+    pub province: u32,
     pub building: Building,
     /// The good the building is specialised to.
     pub product: GoodId,
@@ -487,34 +588,38 @@ impl Market {
 
     /// Runs one week.
     ///
-    /// `population` is the country's people, who want things whether or not
-    /// anybody is producing them. `has_technology` says whether the country has
+    /// `population` is the country's people by province (a bare head-count is
+    /// one undivided province), who want things whether or not anybody is
+    /// producing them. `has_technology` says whether the country has
     /// learned a technology, which is how a need drops a good that has been
     /// superseded: the lamp goes out when the electric light comes in.
     pub fn resolve(
         &mut self,
         operations: &[Operation],
-        population: u64,
+        population: impl Into<Population>,
         catalogue: &Catalogue,
         has_technology: &dyn Fn(&str) -> bool,
         world_median: Option<f32>,
     ) {
+        let population: Population = population.into();
+        let total = population.total();
         self.fit(catalogue);
         self.idle.clear();
 
         // --- 1. Who works where, and so what runs ---------------------------
         // Buildings of one kind making one thing are one workplace: they hire
         // and fire together.
-        let operations = merge(operations);
+        let operations = merge(operations, population.is_national());
         // Hiring and firing happen at the prices everyone could see on Monday,
         // for the same reason everything else does: the loop between profit,
         // staffing, output and price has to be cut somewhere.
-        self.adjust_staffing(&operations, population, catalogue);
+        self.adjust_staffing(&operations, &population, catalogue);
         let mut running: Vec<Operation> = Vec::with_capacity(operations.len());
         for operation in &operations {
             match self.staffed(operation, catalogue) {
                 Some(staffed) => running.push(staffed),
                 None => self.idle.push(Idled {
+                    province: operation.province,
                     building: operation.building,
                     product: operation.product,
                     count: operation.count,
@@ -539,13 +644,13 @@ impl Market {
                 }
             }
         }
-        let schooling = self.add_education_demand(population, catalogue);
-        let earnings = self.earnings(&operations, population, catalogue);
+        let schooling = self.add_education_demand(&population, catalogue);
+        let earnings = self.earnings(&operations, &population, catalogue);
         let (mut plans, median_income) =
-            self.plan_classes(&earnings, population, catalogue, world_median);
+            self.plan_classes(&earnings, total, catalogue, world_median);
         self.add_population_demand(&mut plans, catalogue, has_technology);
         let nutrition = self.measure_nutrition(&plans, catalogue);
-        self.advance_education(population, catalogue, schooling);
+        self.advance_education(&population, catalogue, &running, schooling);
         self.median_income = median_income;
         self.world_median = world_median.unwrap_or(median_income);
         self.classes = if catalogue.income().is_some() {
@@ -600,18 +705,30 @@ impl Market {
         self.pulses += 1;
     }
 
-    /// The share of the people at each level of schooling.
+    /// The share of the people at each level of schooling, across the country.
     ///
     /// Before the first week this is the catalogue's starting split; everyone is
     /// uneducated in a catalogue with no education at all.
     pub fn education(&self, catalogue: &Catalogue) -> [f64; 4] {
-        if self.education.iter().sum::<f64>() > 0.0 {
-            return self.education;
+        if self.education_total.iter().sum::<f64>() > 0.0 {
+            return self.education_total;
         }
+        self.start_education(catalogue)
+    }
+
+    fn start_education(&self, catalogue: &Catalogue) -> [f64; 4] {
         match catalogue.education() {
             Some(education) => education.start_share.map(f64::from),
             None => [1.0, 0.0, 0.0, 0.0],
         }
+    }
+
+    /// The share of one province's people at each level of schooling.
+    pub fn education_in(&self, province: u32, catalogue: &Catalogue) -> [f64; 4] {
+        self.education
+            .iter()
+            .find(|(id, _)| *id == province)
+            .map_or_else(|| self.start_education(catalogue), |(_, share)| *share)
     }
 
     /// How many people were taught their way up into each level last week.
@@ -619,80 +736,113 @@ impl Market {
         self.learning
     }
 
-    /// What each level above uneducated asks of its school, in units of the
-    /// level's education good, added to demand.
+    /// What each province asks of its schools, in units of each level's education
+    /// good, added to demand.
     ///
     /// Only people one level below can be taught a level, so the demand for it is
     /// those people times how many of them are looking. Schooling is a public
     /// service for now: nobody pays for it out of their own pocket, so it does
     /// not draw on a class's budget. What it costs the school to run is real,
     /// and the school hires and fires on it like any other workplace.
-    fn add_education_demand(&mut self, population: u64, catalogue: &Catalogue) -> [f64; 4] {
-        let mut wanted = [0.0_f64; 4];
+    fn add_education_demand(
+        &mut self,
+        population: &Population,
+        catalogue: &Catalogue,
+    ) -> Vec<(u32, [f64; 4])> {
+        let mut wanted = Vec::new();
         let Some(education) = catalogue.education() else {
             return wanted;
         };
-        if population == 0 {
-            return wanted;
-        }
-        let share = self.education(catalogue);
-        for level in crate::economy::Level::ALL {
-            let (Some(schooling), Some(below)) = (education.levels[level.index()], level.below())
-            else {
-                continue;
-            };
-            let eligible = share[below.index()] * population as f64;
-            let units =
-                eligible * f64::from(schooling.appetite) / f64::from(schooling.learners_per_unit);
-            wanted[level.index()] = units;
-            if let Some(quote) = self.quotes.get_mut(schooling.good.index()) {
-                quote.demand += units as f32;
+        for (province, people) in population.iter() {
+            let mut units = [0.0_f64; 4];
+            if people > 0 {
+                let share = self.education_in(province, catalogue);
+                for level in crate::economy::Level::ALL {
+                    let (Some(schooling), Some(below)) =
+                        (education.levels[level.index()], level.below())
+                    else {
+                        continue;
+                    };
+                    let eligible = share[below.index()] * people as f64;
+                    let asked = eligible * f64::from(schooling.appetite)
+                        / f64::from(schooling.learners_per_unit);
+                    units[level.index()] = asked;
+                    if let Some(quote) = self.quotes.get_mut(schooling.good.index()) {
+                        quote.demand += asked as f32;
+                    }
+                }
             }
+            wanted.push((province, units));
         }
         wanted
     }
 
-    /// Moves people up a level by what the schools actually delivered.
+    /// Moves people up a level by what each province's schools delivered.
     ///
     /// Each unit delivered, up to the units wanted, moves its learners one level,
-    /// and nobody moves more than one level in a week.
-    fn advance_education(&mut self, population: u64, catalogue: &Catalogue, wanted: [f64; 4]) {
+    /// and nobody moves more than one level in a week. A school teaches the people
+    /// of the province it stands in.
+    fn advance_education(
+        &mut self,
+        population: &Population,
+        catalogue: &Catalogue,
+        running: &[Operation],
+        wanted: Vec<(u32, [f64; 4])>,
+    ) {
         self.learning = [0.0; 4];
         let Some(education) = catalogue.education() else {
             return;
         };
-        let mut share = self.education(catalogue);
-        if population == 0 {
-            self.education = share;
-            return;
-        }
-        let people = population as f64;
-        let mut moved = [0.0_f64; 4];
-        for level in crate::economy::Level::ALL {
-            let (Some(schooling), Some(below)) = (education.levels[level.index()], level.below())
-            else {
-                continue;
-            };
-            let delivered = f64::from(self.quote(schooling.good).supply).min(wanted[level.index()]);
-            let eligible = share[below.index()] * people;
-            moved[level.index()] =
-                (delivered * f64::from(schooling.learners_per_unit)).min(eligible);
-        }
-        for level in crate::economy::Level::ALL {
-            let count = moved[level.index()];
-            if count <= 0.0 {
-                continue;
+        let mut updated: Vec<(u32, [f64; 4])> = Vec::with_capacity(wanted.len());
+        let mut headcount = [0.0_f64; 4];
+        for (province, units) in wanted {
+            let people = population.in_province(province) as f64;
+            let mut share = self.education_in(province, catalogue);
+            if people > 0.0 {
+                let mut moved = [0.0_f64; 4];
+                for level in crate::economy::Level::ALL {
+                    let (Some(schooling), Some(below)) =
+                        (education.levels[level.index()], level.below())
+                    else {
+                        continue;
+                    };
+                    let delivered: f64 = running
+                        .iter()
+                        .filter(|operation| operation.province == province)
+                        .flat_map(|operation| &operation.outputs)
+                        .filter(|(good, _)| *good == schooling.good)
+                        .map(|(_, amount)| f64::from(*amount))
+                        .sum::<f64>()
+                        .min(units[level.index()]);
+                    let eligible = share[below.index()] * people;
+                    moved[level.index()] =
+                        (delivered * f64::from(schooling.learners_per_unit)).min(eligible);
+                }
+                for level in crate::economy::Level::ALL {
+                    let count = moved[level.index()];
+                    if count <= 0.0 {
+                        continue;
+                    }
+                    if let Some(below) = level.below() {
+                        share[below.index()] -= count / people;
+                    }
+                    share[level.index()] += count / people;
+                    self.learning[level.index()] += count;
+                }
+                for value in &mut share {
+                    *value = value.max(0.0);
+                }
             }
-            if let Some(below) = level.below() {
-                share[below.index()] -= count / people;
+            for (total, part) in headcount.iter_mut().zip(share) {
+                *total += part * people;
             }
-            share[level.index()] += count / people;
+            updated.push((province, share));
         }
-        for value in &mut share {
-            *value = value.max(0.0);
+        let people = population.total() as f64;
+        if people > 0.0 {
+            self.education_total = headcount.map(|count| count / people);
         }
-        self.education = share;
-        self.learning = moved;
+        self.education = updated;
     }
 
     /// What people earn this week, as groups who earn alike.
@@ -702,7 +852,7 @@ impl Market {
     /// prices and at the output its staff actually produce. The pay is the share
     /// divided among the people who work there, and never less than subsistence;
     /// it is bounded by what those people make, so it cannot spiral. Everyone
-    /// who has no job lives on subsistence.
+    /// who has no job, in every province, lives on subsistence.
     ///
     /// Public so that the caller can place every country against the world before
     /// any of them is resolved: the world's middle income is a fact about all of
@@ -711,18 +861,19 @@ impl Market {
     pub fn earnings<'a>(
         &self,
         operations: impl IntoIterator<Item = &'a Operation>,
-        population: u64,
+        population: impl Into<Population>,
         catalogue: &Catalogue,
     ) -> Vec<Earnings> {
         let Some(income) = catalogue.income() else {
             return Vec::new();
         };
-        if population == 0 {
+        let population: Population = population.into();
+        if population.total() == 0 {
             return Vec::new();
         }
         let mut earnings = Vec::new();
-        let mut employed = 0.0;
-        for operation in merge(operations) {
+        let mut employed: std::collections::BTreeMap<u32, f64> = std::collections::BTreeMap::new();
+        for operation in merge(operations, population.is_national()) {
             let capacity = capacity(&operation, catalogue);
             let workers = self.workers_of(&operation).min(capacity);
             if workers <= 0.0 {
@@ -735,13 +886,18 @@ impl Market {
             } else {
                 income.subsistence
             };
-            employed += workers;
+            *employed.entry(operation.province).or_insert(0.0) += workers;
             earnings.push(Earnings {
                 headcount: workers,
                 income: pay,
             });
         }
-        let idle = population as f64 - employed;
+        let idle: f64 = population
+            .iter()
+            .map(|(province, people)| {
+                (people as f64 - employed.get(&province).copied().unwrap_or(0.0)).max(0.0)
+            })
+            .sum();
         if idle > 0.5 {
             earnings.push(Earnings {
                 headcount: idle,
@@ -756,7 +912,9 @@ impl Market {
         self.staff
             .iter()
             .find(|staff| {
-                staff.building == operation.building && staff.product == operation.product
+                staff.province == operation.province
+                    && staff.building == operation.building
+                    && staff.product == operation.product
             })
             .map_or(0.0, |staff| staff.workers)
     }
@@ -793,7 +951,12 @@ impl Market {
             .max(f64::from(income.subsistence))
     }
 
-    /// Hires, fires, and moves people between jobs.
+    /// Hires, fires, and moves people between jobs, province by province.
+    ///
+    /// Jobs belong to buildings and buildings belong to provinces, so a workplace
+    /// is staffed from the people who live in its own province, and moves people
+    /// only between workplaces in that province. Nobody commutes and nobody
+    /// migrates yet.
     ///
     /// A workplace is productive when what it adds in a week at full staffing
     /// covers what it costs to staff: its workers' pay (never below subsistence)
@@ -802,36 +965,35 @@ impl Market {
     /// they produce; and a workplace that cannot cover even subsistence for all
     /// its jobs is not productive at all.
     ///
-    /// In order, each week:
+    /// In order, each week, in each province:
     ///
     /// 1. An unproductive workplace lets a fixed fraction of its jobs go, until
     ///    it is productive again or has no one left, and then waits, with its
     ///    buildings standing, until its product would pay for staff again.
     /// 2. Workers move towards better pay. A productive workplace with openings
-    ///    draws from every workplace that pays less, and the share of those
-    ///    workers who leave is proportional to how much better the pay is: a job
-    ///    paying 1% more draws a trickle, a job paying double draws a rush, up
-    ///    to a ceiling. Someone whose work has collapsed to subsistence is
-    ///    therefore among the first out of the door.
-    /// 3. What openings are left are filled from the people with no job, a fixed
-    ///    fraction of the jobs a week. So a workplace that pays a little less but
-    ///    still pays does not go short of people: it is staffed from the general
-    ///    population, and only loses its people to a better job when the gap is
-    ///    wide and the better job has room. Where several workplaces want more
-    ///    people than there are, each gets the same share of what it asked for.
-    ///
-    /// The moves are by workplace across the country, because a country's people
-    /// are one pool for now. A province's own workers are for the pops to say.
+    ///    draws from every workplace in the province that pays less, and the share
+    ///    of those workers who leave is proportional to how much better the pay
+    ///    is: a job paying 1% more draws a trickle, a job paying double draws a
+    ///    rush, up to a ceiling. Someone whose work has collapsed to subsistence
+    ///    is therefore among the first out of the door.
+    /// 3. What openings are left are filled from the province's people with no
+    ///    job, a fixed fraction of the jobs a week. So a workplace that pays a
+    ///    little less but still pays does not go short of people: it is staffed
+    ///    from the general population, and only loses its people to a better job
+    ///    when the gap is wide and the better job has room. Where several
+    ///    workplaces want more people than there are, each gets the same share of
+    ///    what it asked for.
     fn adjust_staffing(
         &mut self,
         operations: &[Operation],
-        population: u64,
+        population: &Population,
         catalogue: &Catalogue,
     ) {
         let Some(income) = catalogue.income() else {
             return;
         };
         struct Place {
+            province: u32,
             building: Building,
             product: GoodId,
             capacity: f64,
@@ -862,6 +1024,7 @@ impl Market {
             });
             let productive = untried || f64::from(at_full) > pay;
             places.push(Place {
+                province: operation.province,
                 building: operation.building,
                 product: operation.product,
                 capacity,
@@ -882,98 +1045,122 @@ impl Market {
                 }
             }
         }
-        // There are only so many people: if the country shrank below what is
-        // employed, everyone is let go in proportion.
-        let people = population as f64;
-        let employed: f64 = places.iter().map(|place| place.workers).sum();
-        if employed > people && employed > 0.0 {
-            let keep = people / employed;
-            for place in &mut places {
-                place.workers *= keep;
-            }
+
+        // Everything below is within one province.
+        let mut by_province: std::collections::BTreeMap<u32, Vec<usize>> =
+            std::collections::BTreeMap::new();
+        for (at, place) in places.iter().enumerate() {
+            by_province.entry(place.province).or_default().push(at);
         }
-
-        // What each place pays the people it has now.
-        let pay_now: Vec<f64> = kept
-            .iter()
-            .zip(&places)
-            .map(|(&index, place)| {
-                self.pay_at(&operations[index], place.workers, place.capacity, income)
-            })
-            .collect();
-
-        // 2. Movers go to the best-paid openings first.
-        let mut intake: Vec<f64> = places
-            .iter()
-            .map(|place| {
-                if place.productive {
-                    place.capacity * f64::from(income.hiring_rate)
-                } else {
-                    0.0
+        for (province, members) in by_province {
+            let people = population.in_province(province) as f64;
+            // If the province shrank below what is employed in it, everyone is let
+            // go in proportion.
+            let employed: f64 = members.iter().map(|&at| places[at].workers).sum();
+            if employed > people && employed > 0.0 {
+                let keep = people / employed;
+                for &at in &members {
+                    places[at].workers *= keep;
                 }
-            })
-            .collect();
-        let mut order: Vec<usize> = (0..places.len())
-            .filter(|&i| places[i].productive)
-            .collect();
-        order.sort_by(|&a, &b| places[b].pay_full.total_cmp(&places[a].pay_full));
-        for &to in &order {
-            let open = (places[to].capacity - places[to].workers).min(intake[to]);
-            if open <= 0.0 {
-                continue;
             }
-            let mut leaving: Vec<(usize, f64)> = Vec::new();
-            for from in 0..places.len() {
-                if from == to || places[from].workers <= 0.0 || pay_now[from] <= 0.0 {
+
+            // What each place pays the people it has now.
+            let pay_now: Vec<f64> = members
+                .iter()
+                .map(|&at| {
+                    self.pay_at(
+                        &operations[kept[at]],
+                        places[at].workers,
+                        places[at].capacity,
+                        income,
+                    )
+                })
+                .collect();
+            let mut intake: Vec<f64> = members
+                .iter()
+                .map(|&at| {
+                    if places[at].productive {
+                        places[at].capacity * f64::from(income.hiring_rate)
+                    } else {
+                        0.0
+                    }
+                })
+                .collect();
+
+            // 2. Movers go to the best-paid openings first.
+            let mut order: Vec<usize> = (0..members.len())
+                .filter(|&i| places[members[i]].productive)
+                .collect();
+            order.sort_by(|&a, &b| {
+                places[members[b]]
+                    .pay_full
+                    .total_cmp(&places[members[a]].pay_full)
+            });
+            for &to in &order {
+                let to_at = members[to];
+                let open = (places[to_at].capacity - places[to_at].workers).min(intake[to]);
+                if open <= 0.0 {
                     continue;
                 }
-                let gap = (places[to].pay_full - pay_now[from]) / pay_now[from];
-                if gap <= 0.0 {
+                let mut leaving: Vec<(usize, f64)> = Vec::new();
+                for from in 0..members.len() {
+                    let from_at = members[from];
+                    if from == to || places[from_at].workers <= 0.0 || pay_now[from] <= 0.0 {
+                        continue;
+                    }
+                    let gap = (places[to_at].pay_full - pay_now[from]) / pay_now[from];
+                    if gap <= 0.0 {
+                        continue;
+                    }
+                    let quit = f64::from(income.quit_rate(gap as f32));
+                    leaving.push((from, places[from_at].workers * quit));
+                }
+                let total: f64 = leaving.iter().map(|(_, count)| count).sum();
+                if total <= 0.0 {
                     continue;
                 }
-                let quit = f64::from(income.quit_rate(gap as f32));
-                leaving.push((from, places[from].workers * quit));
+                let share = (open / total).min(1.0);
+                for (from, count) in leaving {
+                    let moved = count * share;
+                    places[members[from]].workers -= moved;
+                    places[to_at].workers += moved;
+                    intake[to] -= moved;
+                }
             }
-            let total: f64 = leaving.iter().map(|(_, count)| count).sum();
-            if total <= 0.0 {
-                continue;
-            }
-            let share = (open / total).min(1.0);
-            for (from, count) in leaving {
-                let moved = count * share;
-                places[from].workers -= moved;
-                places[to].workers += moved;
-                intake[to] -= moved;
+
+            // 3. The openings that remain are filled from people with no job.
+            let employed: f64 = members.iter().map(|&at| places[at].workers).sum();
+            let free = (people - employed).max(0.0);
+            let wanted: Vec<f64> = members
+                .iter()
+                .zip(&intake)
+                .map(|(&at, intake)| {
+                    if places[at].productive {
+                        intake
+                            .min(places[at].capacity - places[at].workers)
+                            .max(0.0)
+                    } else {
+                        0.0
+                    }
+                })
+                .collect();
+            let asked: f64 = wanted.iter().sum();
+            let granted = if asked > free && asked > 0.0 {
+                free / asked
+            } else {
+                1.0
+            };
+            for (&at, want) in members.iter().zip(wanted) {
+                places[at].workers += want * granted;
             }
         }
-
-        // 3. The openings that remain are filled from people with no job.
-        let employed: f64 = places.iter().map(|place| place.workers).sum();
-        let free = (people - employed).max(0.0);
-        let wanted: Vec<f64> = places
-            .iter()
-            .zip(&intake)
-            .map(|(place, intake)| {
-                if place.productive {
-                    intake.min(place.capacity - place.workers).max(0.0)
-                } else {
-                    0.0
-                }
-            })
-            .collect();
-        let asked: f64 = wanted.iter().sum();
-        let granted = if asked > free && asked > 0.0 {
-            free / asked
-        } else {
-            1.0
-        };
         self.staff = places
             .into_iter()
-            .zip(wanted)
-            .map(|(place, want)| Staffing {
+            .map(|place| Staffing {
+                province: place.province,
                 building: place.building,
                 product: place.product,
-                workers: place.workers + want * granted,
+                workers: place.workers,
             })
             .collect();
     }
@@ -1006,6 +1193,7 @@ impl Market {
                 .collect()
         };
         Some(Operation {
+            province: operation.province,
             building: operation.building,
             product: operation.product,
             count: operation.count,
@@ -1602,6 +1790,7 @@ pub fn operations(
         let overhead = catalogue.upkeep(building).0 as f32 * count as f32 / WEEKS_PER_YEAR;
 
         operations.push(Operation {
+            province: plot.province,
             building,
             product,
             count,
@@ -1674,6 +1863,7 @@ mod tests {
     /// A field of olives, produced directly with no inputs.
     fn grove(catalogue: &Catalogue, count: u32) -> Operation {
         Operation {
+            province: 0,
             building: Building::Field,
             product: good(catalogue, "olives"),
             count,
@@ -1686,6 +1876,7 @@ mod tests {
     /// A press turning five olives into one oil.
     fn press(catalogue: &Catalogue, count: u32) -> Operation {
         Operation {
+            province: 0,
             building: Building::OilPress,
             product: good(catalogue, "olive_oil"),
             count,

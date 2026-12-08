@@ -227,6 +227,19 @@ impl WorldMap {
 
         if let (Some(column), Some(provinces)) = (column, self.provinces.as_ref()) {
             state.set_province_populations(column.to_vec());
+            let mut owners: Vec<Option<CountryTag>> = Vec::new();
+            for province in provinces.hierarchy.provinces() {
+                let index = province.id.0 as usize;
+                if owners.len() <= index {
+                    owners.resize(index + 1, None);
+                }
+                owners[index] = provinces
+                    .hierarchy
+                    .state(province.state)
+                    .and_then(|state| state.country.as_deref())
+                    .and_then(|code| CountryTag::new(code).ok());
+            }
+            state.set_province_base_owners(owners);
             seed_capitals(state, provinces, column, year);
             let mut totals = moc_map::population::country_totals(&provinces.hierarchy, column);
             if !state.disputed_countries_enabled {

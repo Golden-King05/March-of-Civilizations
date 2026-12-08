@@ -393,6 +393,7 @@ impl GameSession {
                 .filter(|(a, b)| *a == id || *b == id)
                 .count(),
             population: self.population_of(id),
+            work: self.work_of(id),
             cultures: self.cultures_of(id),
             languages: self.languages_of(id),
             industry: {
@@ -407,6 +408,33 @@ impl GameSession {
                 industry
             },
         })
+    }
+
+    /// The jobs a province's buildings offer, and how many are filled by the
+    /// province's own people.
+    fn work_of(&self, id: ProvinceId) -> WorkSummary {
+        let catalogue = &self.catalogue;
+        let jobs: f64 = self
+            .state
+            .industry
+            .specialised()
+            .filter(|(plot, ..)| plot.province == id.0)
+            .map(|(_, building, _, count)| f64::from(catalogue.jobs(building)) * f64::from(count))
+            .sum();
+        let workers: f64 = self
+            .effective_owner(id)
+            .and_then(|tag| self.state.country(tag))
+            .map(|country| {
+                country
+                    .market
+                    .staffing()
+                    .iter()
+                    .filter(|staff| staff.province == id.0)
+                    .map(|staff| staff.workers)
+                    .sum()
+            })
+            .unwrap_or(0.0);
+        WorkSummary { jobs, workers }
     }
 
     /// The pools and endowment behind one province, for the sidebar.
@@ -1485,6 +1513,8 @@ pub struct SelectionDetails<'a> {
     /// sidebar asks for it. Nothing above a province stores a head-count, so
     /// none of these can be stale.
     pub population: Population,
+    /// Jobs in this province's buildings, and how many are filled.
+    pub work: WorkSummary,
     /// What this province's state can support for whoever holds this province,
     /// and how much of it is already taken.
     pub industry: IndustrySummary,
@@ -1492,6 +1522,13 @@ pub struct SelectionDetails<'a> {
     pub cultures: Vec<CultureShare>,
     /// What the people of this province speak, largest first.
     pub languages: Vec<LanguageShare>,
+}
+
+/// Work in one province: jobs its buildings offer and jobs its people hold.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct WorkSummary {
+    pub jobs: f64,
+    pub workers: f64,
 }
 
 /// The pools of the holding a province belongs to, and their use.

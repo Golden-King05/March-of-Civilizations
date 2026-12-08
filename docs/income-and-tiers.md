@@ -3,6 +3,22 @@
 Income is the number the rest of the consumer economy hangs off. It is paid
 weekly, for work, and it places a person in one of nine tiers twice.
 
+## Provinces
+
+Pops and jobs belong to provinces. A building stands in a province, its jobs are
+that province's, and it is staffed from the people who live there. The same
+building making the same thing in two provinces is two workplaces, each hiring,
+firing and paying on its own. Hiring draws on the province's own jobless, and
+workers move between jobs within a province only. Nobody commutes or migrates
+between provinces yet, so a province with buildings and no people cannot staff
+them, and a crowded province with no buildings sits on subsistence. Goods and
+prices are still national.
+
+Which provinces a country holds comes from the map's owners, seeded into the game
+state when the world loads, with a campaign's annexes laid over them. A state with
+no seeded owners (a unit test, an old save) has one undivided head-count per
+country, which behaves as one big province.
+
 ## Productivity and staffing
 
 A building does not employ people because it stands. It hires them while it is
@@ -33,7 +49,7 @@ productive and lets them go when it is not.
   subsistence pay is therefore among the first out of the door, and the better
   job takes them in as fast as it has openings. A workplace that pays a little
   less but is still productive does not go short: its openings are filled from the
-  people with no job. Moves are nationwide for now, not by province.
+  people with no job. Moves are within a province.
 - Pay is a share of what the workers add, so it is bounded by what they produce
   and cannot spiral upward as hiring continues.
 - Buildings of one kind making one thing are one workplace and hire and fire as
@@ -97,7 +113,9 @@ shortage is felt at the bottom of the ladder first.
 
 ## What is not here yet
 
-- Pops are classes of a whole country, not people in provinces.
+- Income classes (the nine tiers) are still worked out for the whole country, from
+  every province's workplaces and jobless together.
+- No migration between provinces.
 - Wealth comes from wages only: no profit, rent or tax income.
 - Savings are a void; they do not become investment.
 - Starvation is measured, not applied: population does not shrink.
