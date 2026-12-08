@@ -220,6 +220,15 @@ impl Tier {
         }
     }
 
+    /// Staple, comfort, luxury as 0, 1, 2: how far up the price ladder a food is.
+    fn rank(self) -> u8 {
+        match self {
+            Tier::Staple => 0,
+            Tier::Comfort => 1,
+            Tier::Luxury => 2,
+        }
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Tier::Staple => "staple",
@@ -312,9 +321,6 @@ struct Plan {
     /// no income to limit it.
     budget: f32,
     savings: f32,
-    /// How much of the comfort and luxury foods this class has the means for.
-    comfort: f32,
-    luxury: f32,
     tier: u8,
     global_tier: u8,
     /// What it wants to eat, in units of each good, after what it can afford.
@@ -651,8 +657,6 @@ impl Market {
                     income: f32::INFINITY,
                     budget: f32::INFINITY,
                     savings: 0.0,
-                    comfort: 0.6,
-                    luxury: 0.15,
                     tier: 0,
                     global_tier: 0,
                     food: Vec::new(),
@@ -688,14 +692,11 @@ impl Market {
                 let per_head = (total / headcount) as f32;
                 let global_tier = income.tier_of(per_head, world);
                 let home = income.tier(tier);
-                let abroad = income.tier(global_tier);
                 Plan {
                     headcount,
                     income: per_head,
                     budget: per_head * (1.0 - home.savings),
                     savings: home.savings,
-                    comfort: home.comfort,
-                    luxury: abroad.luxury,
                     tier,
                     global_tier,
                     food: Vec::new(),
@@ -736,13 +737,27 @@ impl Market {
                 continue;
             }
             let people = plan.headcount as f32;
+            let (basic, luxuries) = self.needs_plan(people, catalogue, has_technology);
+            let mut left = plan.budget * people;
+            // What a class eats is what its money reaches, at today's prices. It
+            // takes the widest diet that still leaves enough for the other needs:
+            // luxury foods if it can, otherwise comfort foods, otherwise staples
+            // alone — and then, if even those cost more than it has, as much of
+            // them as it can pay for. Nothing here looks at a tier.
             let food = if has_diet {
-                self.food_plan(people, plan.comfort, plan.luxury, catalogue)
+                let for_food = (left - self.basket_cost(&basic)).max(0.0);
+                let mut chosen = None;
+                for reach in [Tier::Luxury, Tier::Comfort] {
+                    let menu = self.food_plan(people, reach, catalogue);
+                    if self.basket_cost(&menu) <= for_food {
+                        chosen = Some(menu);
+                        break;
+                    }
+                }
+                chosen.unwrap_or_else(|| self.food_plan(people, Tier::Staple, catalogue))
             } else {
                 vec![0.0; goods]
             };
-            let (basic, luxuries) = self.needs_plan(people, plan.luxury, catalogue, has_technology);
-            let mut left = plan.budget * people;
             let mut stages = [food, basic, luxuries];
             for stage in &mut stages {
                 let cost = self.basket_cost(stage);
@@ -807,11 +822,9 @@ impl Market {
     /// What `people` ask for outside the table: the needs that are not food, and
     /// the luxuries, which are told apart because they are what is given up first.
     ///
-    /// `luxury` is how much of the luxury need this class has any appetite for.
     fn needs_plan(
         &self,
         people: f32,
-        luxury: f32,
         catalogue: &Catalogue,
         has_technology: &dyn Fn(&str) -> bool,
     ) -> (Vec<f32>, Vec<f32>) {
@@ -825,8 +838,7 @@ impl Market {
                 continue;
             }
             let is_luxury = need.key == LUXURY_NEED;
-            let share = if is_luxury { luxury } else { 1.0 };
-            let wanted = need.per_capita * people * share;
+            let wanted = need.per_capita * people;
             if wanted <= 0.0 {
                 continue;
             }
@@ -891,16 +903,17 @@ impl Market {
     ///
     /// Within a nutrient, demand splits across its goods in proportion to what a
     /// point of that nutrient costs, which is the substitution rule again, and
-    /// then by tier: a good that is dear next to the cheapest staple in this
-    /// country keeps only the part of its share this class has the means for
-    /// (`comfort` and `luxury`). Nothing here says which goods are staples. Rice
+    /// then by how far up the price ladder a food stands: a good that is dear next
+    /// to the cheapest staple in this country is in the diet only if `reach` goes
+    /// that far, which is for the caller to decide from what the class can pay.
+    /// Nothing here says which goods are staples. Rice
     /// is bread in a country that grows it and a luxury in one that does not, and
     /// the same code writes both.
     ///
     /// Oil is bought as fat and as nothing else, so a country can never live on
     /// it: it answers the fat a body wants and none of the energy and protein the
     /// rest is for.
-    fn food_plan(&self, people: f32, comfort: f32, luxury: f32, catalogue: &Catalogue) -> Vec<f32> {
+    fn food_plan(&self, people: f32, reach: Tier, catalogue: &Catalogue) -> Vec<f32> {
         let mut wanted = vec![0.0_f32; catalogue.len()];
         let Some(diet) = catalogue.diet().copied() else {
             return wanted;
@@ -929,12 +942,14 @@ impl Market {
                         return None;
                     }
                     let price = self.price_or_assumed(good.id);
-                    let appetite = match reference.map_or(Tier::Staple, |reference| {
+                    let tier = reference.map_or(Tier::Staple, |reference| {
                         Tier::of(price / food.calories / reference)
-                    }) {
-                        Tier::Staple => 1.0,
-                        Tier::Comfort => comfort,
-                        Tier::Luxury => luxury,
+                    });
+                    // A food the class cannot reach is not in its diet at all.
+                    let appetite = if tier.rank() <= reach.rank() {
+                        1.0
+                    } else {
+                        0.0
                     };
                     // The reciprocal of what a point of this nutrient costs here.
                     let weight = appetite * food.points(nutrient) / price;

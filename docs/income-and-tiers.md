@@ -23,10 +23,10 @@ A person's income divided by a median gives a ratio, and the tier is the last
 row whose `min_ratio` it reaches. Tier 5 is the middle: about the median.
 
 - **Home tier** — against the median income of the person's own country. Decides
-  savings and how many comfort foods they have the means for.
-- **World tier** — against the median income of every country together. Decides
-  luxuries. A rich person in a poor country can be tier 9 at home and tier 4 in
-  the world.
+  how much they save.
+- **World tier** — against the median income of every country together. Purely a
+  label: it is shown and changes nothing. A rich person in a poor country can be
+  tier 9 at home and tier 4 in the world.
 
 Tiers are worked out for groups that are paid alike, then merged: a country has
 at most nine classes.
@@ -42,6 +42,13 @@ For each class, per week:
    been bought is not bought, which is how a poor class goes hungry in a land
    with food in it.
 3. Whatever the budget could not use is also counted as saved.
+
+What a class can buy is decided by its money and the market's prices, never by
+its tier. Its food is the widest diet its budget reaches once the other needs are
+set aside: luxury foods if it can pay for them, otherwise comfort foods, otherwise
+staples alone (a food's rank is its price per calorie against the cheapest staple
+in that country, so it moves with the market). Luxury goods are bought from
+whatever is left after needs.
 
 Goods nobody is selling take no money, but the wish for them stays in demand,
 which is what raises their price.

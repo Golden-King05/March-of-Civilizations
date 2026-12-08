@@ -666,11 +666,9 @@ fn the_income_ladder_has_nine_tiers_with_the_median_in_the_middle() {
     assert_eq!(income.tier_of(1.0, 1.0), 5);
     assert_eq!(income.tier_of(0.0, 1.0), 1);
     assert_eq!(income.tier_of(100.0, 1.0), 9);
-    // The better off save more, and have more of the comforts and luxuries.
+    // The better off save more.
     for pair in income.tiers.windows(2) {
         assert!(pair[1].savings >= pair[0].savings);
-        assert!(pair[1].comfort >= pair[0].comfort);
-        assert!(pair[1].luxury >= pair[0].luxury);
     }
 }
 

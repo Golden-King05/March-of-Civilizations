@@ -349,10 +349,6 @@ pub struct IncomeTier {
     pub min_ratio: f32,
     /// The share of income set aside before anything is spent.
     pub savings: f32,
-    /// How much of the demand for comfort foods this tier has.
-    pub comfort: f32,
-    /// How much of the demand for luxuries this tier has.
-    pub luxury: f32,
 }
 
 /// How people are paid, and how that places them.
@@ -1023,8 +1019,6 @@ impl Catalogue {
                 name: field(&record, 1).to_owned(),
                 min_ratio: number(2)?,
                 savings: number(3)?,
-                comfort: number(4)?,
-                luxury: number(5)?,
             };
             if field(&record, 0) != (tiers.len() + 1).to_string() {
                 return Err(bad(
@@ -1042,14 +1036,11 @@ impl Catalogue {
                     "min_ratio must rise with the tier".to_owned(),
                 ));
             }
-            if [tier.savings, tier.comfort, tier.luxury]
-                .iter()
-                .any(|share| !(0.0..=1.0).contains(share))
-            {
+            if !(0.0..=1.0).contains(&tier.savings) {
                 return Err(bad(
                     tiers_path,
                     line,
-                    "shares are between 0 and 1".to_owned(),
+                    "savings is a share between 0 and 1".to_owned(),
                 ));
             }
             tiers.push(tier);

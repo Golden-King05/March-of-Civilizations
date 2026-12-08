@@ -151,13 +151,55 @@ fn a_poor_countrys_rich_are_only_middling_in_the_world() {
 }
 
 #[test]
-fn luxuries_are_bought_by_the_globally_rich_and_nobody_else() {
+fn the_world_tier_is_only_a_label() {
+    // Where a class stands in the world changes nothing it buys: only its money
+    // and the prices do.
     let catalogue = catalogue();
+    let operations = [wheat_fields(&catalogue, 8, 18.0)];
     let gemstones = catalogue.id_of("gemstones").unwrap();
-    let at_home = weeks(&catalogue, &[], 1_000_000, None);
-    let poor_in_the_world = weeks(&catalogue, &[], 1_000_000, Some(1.0));
-    assert!(at_home.quote(gemstones).demand > 0.0);
-    assert_eq!(poor_in_the_world.quote(gemstones).demand, 0.0);
+    let at_home = weeks(&catalogue, &operations, 1_000_000, None);
+    let poor_in_the_world = weeks(&catalogue, &operations, 1_000_000, Some(1.0));
+    let rich_in_the_world = weeks(&catalogue, &operations, 1_000_000, Some(1e-9));
+    for world in [&poor_in_the_world, &rich_in_the_world] {
+        assert_eq!(
+            world.quote(gemstones).demand,
+            at_home.quote(gemstones).demand
+        );
+        assert_eq!(world.nutrition(), at_home.nutrition());
+    }
+    assert_ne!(
+        poor_in_the_world.classes()[0].global_tier,
+        rich_in_the_world.classes()[0].global_tier
+    );
+}
+
+#[test]
+fn a_dear_food_is_eaten_by_those_whose_money_reaches_it_not_by_tier() {
+    // Meat is scarce here, so it is dear next to wheat and is a luxury food. A
+    // class eats it only if what it earns reaches that price: a handful of
+    // well-paid people do, millions on subsistence do not.
+    let catalogue = catalogue();
+    let meat = catalogue.id_of("meat").unwrap();
+    let pasture = |amount: f32| Operation {
+        building: Building::Pasture,
+        product: meat,
+        count: 1,
+        outputs: vec![(meat, amount)],
+        inputs: Vec::new(),
+        overhead: 0.0,
+    };
+    let operations = [wheat_fields(&catalogue, 1, 10_000.0), pasture(0.02)];
+    // 5,000 people share the jobs of one field and one pasture: all are paid well.
+    let paid = weeks(&catalogue, &operations, 5_000, None);
+    // 5,000,000 share the same jobs: nearly everyone is on subsistence.
+    let broke = weeks(&catalogue, &operations, 5_000_000, None);
+    let per_head = |market: &Market, people: f32| market.quote(meat).demand / people;
+    assert!(
+        per_head(&paid, 5_000.0) > per_head(&broke, 5_000_000.0) * 2.0,
+        "paid {} broke {}",
+        per_head(&paid, 5_000.0),
+        per_head(&broke, 5_000_000.0)
+    );
 }
 
 #[test]
