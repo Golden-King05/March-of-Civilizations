@@ -28,6 +28,16 @@ never anything advanced. The list is `assets/economy/homestead_goods.csv`:
   the province has water.
 - **Basic goods straight off the same land:** wool, hides, flax and hemp.
 
+## How much
+
+Far less than a building makes. One person on a homestead makes `homestead_productivity`
+(5%, in `assets/economy/self_sufficiency.csv`) of what one person working the building that
+makes the good would: that building's weekly output divided by everyone who works and
+manages it. They have no mill, no plough team and no road, and most of what they grow they eat.
+That small amount is spread across the goods local to the province in proportion to each good's
+`weight` in `homestead_goods.csv`, so a province with only one local good puts its whole (small)
+surplus into it. The same amounts feed the homestead's income, valued at the market price.
+
 A homestead in one province sells different things from one in another, and a province
 whose land allows none of them sells nothing: a homestead where wheat will not grow does not
 sell wheat. What a homestead earns depends on what it can sell where it is.

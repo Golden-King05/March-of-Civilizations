@@ -647,6 +647,37 @@ fn school_level(operation: &Operation, catalogue: &Catalogue) -> Option<crate::e
     catalogue.education()?.level_of(operation.product)
 }
 
+/// What one person working a homestead in a province sells in a week, good by good.
+///
+/// Not much. One person in a building makes `per_worker` of a good in a week; a
+/// person on a homestead makes `productivity` of that, since most of what they grow
+/// they eat and they have no mill, no plough team and no road. That is spread across
+/// the goods local to where they live, in proportion to their weights.
+fn homestead_amounts(
+    province: u32,
+    population: &Population,
+    homestead: &crate::economy::Homestead,
+) -> Vec<(GoodId, f32)> {
+    let local: Vec<&crate::economy::HomesteadGood> = homestead
+        .goods
+        .iter()
+        .filter(|entry| population.allows(province, entry.good))
+        .collect();
+    let weights: f32 = local.iter().map(|entry| entry.weight).sum();
+    if weights <= 0.0 {
+        return Vec::new();
+    }
+    local
+        .into_iter()
+        .map(|entry| {
+            (
+                entry.good,
+                homestead.productivity * entry.per_worker * entry.weight / weights,
+            )
+        })
+        .collect()
+}
+
 /// Joins operations that are the same building making the same thing in the same
 /// province. With a national population every operation is in the one province.
 fn merge<'a>(
@@ -930,12 +961,9 @@ impl Market {
             for (province, _, homesteaders) in
                 self.idle_by_province(&employed, &population, catalogue)
             {
-                for entry in &homestead.goods {
-                    if !population.allows(province, entry.good) {
-                        continue;
-                    }
-                    if let Some(quote) = self.quotes.get_mut(entry.good.index()) {
-                        quote.supply += (homesteaders * f64::from(entry.per_person_week)) as f32;
+                for (good, amount) in homestead_amounts(province, &population, homestead) {
+                    if let Some(quote) = self.quotes.get_mut(good.index()) {
+                        quote.supply += (homesteaders * f64::from(amount)) as f32;
                     }
                 }
             }
@@ -1534,11 +1562,9 @@ impl Market {
         let (Some(income), Some(homestead)) = (catalogue.income(), catalogue.homestead()) else {
             return catalogue.income().map_or(0.0, |income| income.subsistence);
         };
-        let sold: f32 = homestead
-            .goods
-            .iter()
-            .filter(|entry| population.allows(province, entry.good))
-            .map(|entry| entry.per_person_week * self.price_or_assumed(entry.good))
+        let sold: f32 = homestead_amounts(province, population, homestead)
+            .into_iter()
+            .map(|(good, amount)| amount * self.price_or_assumed(good))
             .sum();
         income.subsistence * homestead.cash + sold
     }
@@ -2827,7 +2853,7 @@ pub fn operations(
     /// A week's output from one building, before yields and outputs are
     /// applied. One unit a week keeps the arithmetic legible; everything else
     /// in the economy is a multiple of it.
-    const PER_BUILDING: f32 = 1.0;
+    const PER_BUILDING: f32 = crate::economy::OUTPUT_PER_BUILDING;
     /// Upkeep is quoted per year, and a week is a fifty-second of one.
     const WEEKS_PER_YEAR: f32 = 52.0;
 

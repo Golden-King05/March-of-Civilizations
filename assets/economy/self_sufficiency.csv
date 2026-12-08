@@ -24,6 +24,12 @@
 #                     self-sufficient: 15% as well, so a province that is doing well
 #                     stays at about the share it began with. Children born to parents
 #                     with none always are.
+# homestead_productivity  how much a person working a homestead sells in a week, as a
+#                     share of what one person working a building would make of the
+#                     same goods (see `homestead_goods.csv`). It is small, on purpose: most
+#                     of what they grow they eat, and they have no mill, plough team
+#                     or road. At 0.05 a homestead sells a twentieth of what a building
+#                     worker makes, spread across the goods local to it.
 # cash                what a homestead brings in besides the food it grows, as a
 #                     multiple of subsistence. Add to that whatever surplus is sold,
 #                     which is at the prices of the day (see `homestead_goods.csv`).
@@ -47,6 +53,7 @@
 key,value
 start_share,0.15
 child_share,0.15
+homestead_productivity,0.05
 cash,0.5
 leave_factor,0.25
 birth_rate,0.012

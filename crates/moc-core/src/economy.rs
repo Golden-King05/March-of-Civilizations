@@ -453,6 +453,10 @@ impl Education {
     }
 }
 
+/// Units one building produces in a week before its yield and outputs are applied.
+/// A building specialised to a good makes this times the good's yield.
+pub const OUTPUT_PER_BUILDING: f32 = 1.0;
+
 /// What has to be true of a province for a homestead there to sell a good.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Local {
@@ -470,8 +474,12 @@ pub enum Local {
 #[derive(Debug, Clone, PartialEq)]
 pub struct HomesteadGood {
     pub good: GoodId,
-    /// Units a week, per person, where it is local.
-    pub per_person_week: f32,
+    /// This good's share of a homestead's surplus among the goods local where it
+    /// stands.
+    pub weight: f32,
+    /// What one person working the building that makes it makes of it in a week:
+    /// the building's output divided by everyone who works and manages it.
+    pub per_worker: f32,
     pub local: Local,
 }
 
@@ -496,7 +504,10 @@ pub struct Homestead {
     pub death_rate: f32,
     /// How far above its first population a province's may grow, as a multiple.
     pub growth_ceiling: f32,
-    /// What a jobless self-sufficient person sells each week.
+    /// How much a person on a homestead sells in a week, as a share of what one
+    /// person in a building makes.
+    pub productivity: f32,
+    /// What a jobless self-sufficient person may sell.
     pub goods: Vec<HomesteadGood>,
 }
 
@@ -1286,6 +1297,7 @@ impl Catalogue {
         let start_share = get("start_share", true)?;
         let child_share = get("child_share", true)?;
         let cash = get("cash", false)?;
+        let productivity = get("homestead_productivity", true)?;
         let leave_factor = get("leave_factor", true)?;
         let birth_rate = get("birth_rate", true)?;
         let reliant_idle_birth = get("reliant_idle_birth", true)?;
@@ -1316,15 +1328,11 @@ impl Catalogue {
                     .id_of(key)
                     .ok_or_else(|| bad(goods_path, line, format!("`{key}` is not a good")))?;
                 let raw = field(&record, 1);
-                let amount: f32 = raw
+                let weight: f32 = raw
                     .parse()
                     .map_err(|_| bad(goods_path, line, format!("`{raw}` is not a number")))?;
-                if amount < 0.0 {
-                    return Err(bad(
-                        goods_path,
-                        line,
-                        "an amount cannot be negative".to_owned(),
-                    ));
+                if weight <= 0.0 {
+                    return Err(bad(goods_path, line, "a weight is above zero".to_owned()));
                 }
                 // A homestead sells what comes off the land it stands on, and
                 // nothing else: never a luxury, never anything made or dug or
@@ -1382,9 +1390,17 @@ impl Catalogue {
                         ));
                     }
                 };
+                let per_worker = self.output_per_worker(good, &local).ok_or_else(|| {
+                    bad(
+                        goods_path,
+                        line,
+                        format!("no building here makes `{key}` the way `where` says"),
+                    )
+                })?;
                 goods.push(HomesteadGood {
                     good,
-                    per_person_week: amount,
+                    weight,
+                    per_worker,
                     local,
                 });
             }
@@ -1399,9 +1415,61 @@ impl Catalogue {
             reliant_exit,
             death_rate,
             growth_ceiling,
+            productivity,
             goods,
         });
         Ok(())
+    }
+
+    /// What one person working the building that makes `good` makes of it in a
+    /// week: the building's weekly output of it, divided by everyone who works in
+    /// the building and manages it. `None` if the building cannot make it.
+    fn output_per_worker(&self, good: GoodId, local: &Local) -> Option<f32> {
+        let (building, amount) = match local {
+            Local::Crop(_) => (
+                Building::Field,
+                self.goods[good.index()].yield_from(Building::Field)?,
+            ),
+            Local::Marine => (
+                Building::Fishery,
+                self.goods[good.index()].yield_from(Building::Fishery)?,
+            ),
+            Local::Game(_) => (
+                Building::HuntingPost,
+                self.goods[good.index()].yield_from(Building::HuntingPost)?,
+            ),
+            Local::Animal(sources) => {
+                // The best a district's animals can do: the yield of the animal and
+                // how much of this good it gives.
+                let mut best: Option<f32> = None;
+                for source in sources {
+                    let Some(animal) = self.id_of(source) else {
+                        continue;
+                    };
+                    let Some(yield_fraction) =
+                        self.goods[animal.index()].yield_from(Building::Pasture)
+                    else {
+                        continue;
+                    };
+                    let gives: f32 = self
+                        .outputs_of(animal, Building::Pasture)
+                        .into_iter()
+                        .filter(|output| output.good == good)
+                        .map(|output| output.amount)
+                        .sum();
+                    let amount = yield_fraction * gives;
+                    if amount > 0.0 {
+                        best = Some(best.map_or(amount, |have: f32| have.max(amount)));
+                    }
+                }
+                (Building::Pasture, best?)
+            }
+        };
+        let people = self.jobs(building) + self.managers(building);
+        if people == 0 {
+            return None;
+        }
+        Some(OUTPUT_PER_BUILDING * amount / people as f32)
     }
 
     /// Reads how fast people move between provinces.

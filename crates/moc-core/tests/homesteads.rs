@@ -1,5 +1,6 @@
 //! Self-sufficient people, homesteads, and births and deaths.
 
+use moc_core::economy::GoodId;
 use moc_core::market::Population;
 use moc_core::{
     Building, Catalogue, CountryTag, GameState, Level, Market, Operation, Plot, Pools, ScenarioId,
@@ -92,9 +93,22 @@ fn homesteads_sell_a_little_of_what_they_grow() {
     let mut market = Market::default();
     run(&mut market, &catalogue, &[], &people, 5);
     let wheat = catalogue.id_of("wheat").unwrap();
-    // 150,000 homesteaders at three millionths of a unit each.
+    // 150,000 homesteaders, each a small share of what a field hand makes, spread
+    // over every good the land gives.
     let supply = f64::from(market.quote(wheat).supply);
-    assert!((supply - 0.45).abs() < 0.01, "{supply}");
+    let local: Vec<GoodId> = catalogue
+        .homestead()
+        .unwrap()
+        .goods
+        .iter()
+        .map(|g| g.good)
+        .collect();
+    let expected = expected_supply(&catalogue, wheat, &local, 150_000.0);
+    assert!(expected > 0.0);
+    assert!(
+        (supply - expected).abs() < expected * 0.02,
+        "{supply} vs {expected}"
+    );
     assert!((market.homesteaders_in(1) - 150_000.0).abs() < 1.0);
 }
 
@@ -317,9 +331,13 @@ fn a_homestead_sells_only_what_grows_or_lives_where_it_stands() {
     // 150,000 homesteaders in each, so wheat is sold in the first only, and the
     // game and the fish in the second only.
     let supply = |good| f64::from(market.quote(good).supply);
-    assert!((supply(wheat) - 0.45).abs() < 0.01, "{}", supply(wheat));
-    assert!((supply(deer) - 0.075).abs() < 0.01, "{}", supply(deer));
-    assert!((supply(fish) - 0.15).abs() < 0.01, "{}", supply(fish));
+    let near = |got: f64, want: f64| (got - want).abs() < want * 0.02;
+    let want_wheat = expected_supply(&catalogue, wheat, &[wheat], 150_000.0);
+    let want_deer = expected_supply(&catalogue, deer, &[deer, fish], 150_000.0);
+    let want_fish = expected_supply(&catalogue, fish, &[deer, fish], 150_000.0);
+    assert!(near(supply(wheat), want_wheat), "{}", supply(wheat));
+    assert!(near(supply(deer), want_deer), "{}", supply(deer));
+    assert!(near(supply(fish), want_fish), "{}", supply(fish));
     // And nothing from the province whose land gives nothing: no rice, no rye, no
     // anything else.
     let sold: Vec<&str> = catalogue
@@ -419,7 +437,7 @@ fn a_homestead_may_never_sell_a_luxury_or_anything_advanced() {
         "coal",
         "tulips",
     ] {
-        let text = format!("good,per_person_week,where,from\n{key},0.000001,crop,\n");
+        let text = format!("good,weight,where,from\n{key},0.000001,crop,\n");
         let directory = copy_economy_with(&text);
         let error = Catalogue::load(&directory)
             .expect_err(&format!("`{key}` should be refused"))
@@ -427,9 +445,9 @@ fn a_homestead_may_never_sell_a_luxury_or_anything_advanced() {
         assert!(error.contains(key), "{error}");
     }
     // A good that does not exist, and a rule that is not one, are refused too.
-    let directory = copy_economy_with("good,per_person_week,where,from\nunobtainium,1,crop,\n");
+    let directory = copy_economy_with("good,weight,where,from\nunobtainium,1,crop,\n");
     assert!(Catalogue::load(&directory).is_err());
-    let directory = copy_economy_with("good,per_person_week,where,from\nwheat,1,anywhere,\n");
+    let directory = copy_economy_with("good,weight,where,from\nwheat,1,anywhere,\n");
     assert!(Catalogue::load(&directory).is_err());
 }
 
@@ -462,4 +480,48 @@ fn what_the_shipped_homesteads_sell_is_all_local_food_and_basic_goods() {
     for key in ["wheat", "milk", "deer", "fish", "wool", "flax"] {
         assert!(keys.contains(&key), "{key}");
     }
+}
+
+/// What `homesteaders` people sell of `good` a week when the land gives `local`: the
+/// homestead share of one worker's output, divided by weight among the local goods.
+fn expected_supply(
+    catalogue: &Catalogue,
+    good: GoodId,
+    local: &[GoodId],
+    homesteaders: f64,
+) -> f64 {
+    let homestead = catalogue.homestead().unwrap();
+    let weights: f64 = homestead
+        .goods
+        .iter()
+        .filter(|entry| local.contains(&entry.good))
+        .map(|entry| f64::from(entry.weight))
+        .sum();
+    let entry = homestead
+        .goods
+        .iter()
+        .find(|entry| entry.good == good)
+        .unwrap();
+    homesteaders
+        * f64::from(homestead.productivity)
+        * f64::from(entry.per_worker)
+        * f64::from(entry.weight)
+        / weights
+}
+
+#[test]
+fn a_homesteader_makes_far_less_than_a_building_worker() {
+    let catalogue = catalogue();
+    let homestead = catalogue.homestead().unwrap();
+    assert!(homestead.productivity <= 0.1, "{}", homestead.productivity);
+    let wheat = catalogue.id_of("wheat").unwrap();
+    // A wheat-only province's homesteaders against one fully staffed field.
+    let per_person = expected_supply(&catalogue, wheat, &[wheat], 1.0);
+    let entry = homestead
+        .goods
+        .iter()
+        .find(|entry| entry.good == wheat)
+        .unwrap();
+    assert!(per_person <= f64::from(entry.per_worker) * 0.1);
+    assert!(per_person > 0.0);
 }
