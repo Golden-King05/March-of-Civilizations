@@ -88,9 +88,31 @@ pub struct Culture {
     pub description: String,
     /// The colour this culture is drawn in on the culture map mode.
     pub color: crate::Color,
+    /// Tags that say something about the people as a whole rather than about
+    /// where they are: see [`KNOWN_TAGS`].
+    pub tags: Vec<String>,
 }
 
+/// The tag for a people nobody outside has made contact with. Every person of
+/// such a culture is permanently self-sufficient: they feed themselves, have no
+/// jobs, buy and sell nothing, and do not move.
+pub const UNCONTACTED: &str = "uncontacted";
+
+/// Every tag a culture may carry. A tag not on this list is a typo and is refused,
+/// because a misspelt one would quietly do nothing.
+pub const KNOWN_TAGS: &[&str] = &[UNCONTACTED];
+
 impl Culture {
+    /// Whether this culture carries a tag.
+    pub fn has_tag(&self, tag: &str) -> bool {
+        self.tags.iter().any(|have| have == tag)
+    }
+
+    /// Whether this is a people nobody has made contact with.
+    pub fn is_uncontacted(&self) -> bool {
+        self.has_tag(UNCONTACTED)
+    }
+
     /// What this culture speaks at home, and in what proportions, as the default
     /// for a place that says nothing more.
     ///
@@ -164,6 +186,12 @@ impl Cultures {
 
     pub fn is_empty(&self) -> bool {
         self.cultures.is_empty()
+    }
+
+    /// Whether the culture with this key is a people nobody has made contact with.
+    pub fn is_uncontacted(&self, key: &str) -> bool {
+        self.culture_by_key(key)
+            .is_some_and(|culture| culture.is_uncontacted())
     }
 
     pub fn language(&self, id: LanguageId) -> Option<&Language> {
@@ -321,6 +349,23 @@ impl Cultures {
                 });
             }
 
+            let mut tags: Vec<String> = Vec::new();
+            for tag in field(&record, 6).split_whitespace() {
+                if !KNOWN_TAGS.contains(&tag) {
+                    return Err(CultureError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!(
+                            "`{tag}` is not a culture tag ({key}); the tags are {}",
+                            KNOWN_TAGS.join(", ")
+                        ),
+                    });
+                }
+                if !tags.iter().any(|have| have == tag) {
+                    tags.push(tag.to_owned());
+                }
+            }
+
             let id = CultureId(self.cultures.len() as u16);
             let key_text = key.clone();
             self.by_culture.insert(key.clone(), id);
@@ -332,6 +377,7 @@ impl Cultures {
                 secondary,
                 description: field(&record, 4).to_owned(),
                 color: parse_color(field(&record, 5)).unwrap_or_else(|| fallback_color(&key_text)),
+                tags,
             });
         }
         Ok(())
@@ -642,5 +688,38 @@ mod tests {
         let first = cultures.culture_by_key("yankee").unwrap().color;
         let again = Cultures::read(&l, &c).expect("loads");
         assert_eq!(again.culture_by_key("yankee").unwrap().color, first);
+    }
+
+    #[test]
+    fn a_culture_can_carry_the_uncontacted_tag() {
+        let directory = temp_dir("tags");
+        let (l, c) = write(
+            &directory,
+            LANGUAGES,
+            "key,name,primary,secondary,description,color,tags\n\
+             cajun,Cajun,french,english,Bayou,AA0000,\n\
+             hidden,Hidden,cherokee,,Deep in the forest,00AA00,uncontacted\n",
+        );
+        let cultures = Cultures::read(&l, &c).unwrap();
+        assert!(!cultures.culture_by_key("cajun").unwrap().is_uncontacted());
+        assert!(cultures.culture_by_key("hidden").unwrap().is_uncontacted());
+        assert!(cultures.is_uncontacted("hidden"));
+        assert!(!cultures.is_uncontacted("cajun"));
+        // A key nobody has is not uncontacted either.
+        assert!(!cultures.is_uncontacted("nobody"));
+    }
+
+    #[test]
+    fn a_tag_nobody_defined_is_refused() {
+        let directory = temp_dir("badtag");
+        let (l, c) = write(
+            &directory,
+            LANGUAGES,
+            "key,name,primary,secondary,description,color,tags\n\
+             hidden,Hidden,cherokee,,Deep,00AA00,uncontaced\n",
+        );
+        let error = Cultures::read(&l, &c).unwrap_err().to_string();
+        assert!(error.contains("uncontaced"), "{error}");
+        assert!(error.contains("uncontacted"), "{error}");
     }
 }

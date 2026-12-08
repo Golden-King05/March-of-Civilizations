@@ -53,6 +53,31 @@ Population now changes, weekly, province by province.
 - Province populations only change by births, deaths, exits and internal migration
   now, and the weekly figures are whole people with the remainder carried over.
 
+## Uncontacted peoples
+
+A culture can carry the `uncontacted` tag (the `tags` column of
+`assets/culture/cultures.csv`): a people nobody outside has made contact with. Every
+person of such a culture is **permanently self-sufficient** and outside the economy
+altogether:
+
+- They feed themselves and are never hungry; they hold no job, buy and sell nothing,
+  and are not schooled.
+- They never move, and nothing that happens to the reliant around them changes what
+  they are. Their children are uncontacted too, so their number holds steady: an
+  isolated people sits at what its land supports.
+- They are part of the province's population and of its country's head-count, but the
+  economy never sees them. A province wholly uncontacted stays exactly as it is
+  however long the game runs.
+
+Which people are in a province comes from the culture placement and is read once, when
+a game starts, into `province_uncontacted` in the game state, like ownership: it is
+saved with the game and is the record from then on.
+
+Only a culture whole of which is uncontacted is tagged. Mashco-Piro is the one so far.
+Guajá, Korubo, Uru-Eu-Wau-Wau and the Andamanese each have some members who have been
+contacted and some who have not, so they are not tagged; to give the uncontacted ones
+the tag they need their own culture, separate from the contacted ones.
+
 ## Not yet
 
 - Moving between countries, which is where the reliant who leave go.

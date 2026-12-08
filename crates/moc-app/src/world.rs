@@ -241,6 +241,35 @@ impl WorldMap {
         state.set_province_owners(owners);
     }
 
+    /// Records how many people in each province belong to an uncontacted culture.
+    ///
+    /// Read from the culture placement for the scenario's year, against the
+    /// population just seeded, so it follows [`WorldMap::seed`]. Like ownership, it
+    /// is read from the map once, when a game starts, and kept in the game after.
+    pub fn seed_uncontacted(&self, state: &mut GameState, cultures: &moc_core::Cultures) {
+        let Some(provinces) = self.provinces.as_ref() else {
+            return;
+        };
+        let year = state.scenario.start_date().year();
+        state.province_uncontacted.clear();
+        for province in provinces.hierarchy.provinces() {
+            let population = state.province_population(province.id.0);
+            if population == 0 {
+                continue;
+            }
+            let uncontacted: u64 = provinces
+                .cultures
+                .people(province.id, year, u64::from(population))
+                .into_iter()
+                .filter(|(key, _)| cultures.is_uncontacted(key))
+                .map(|(_, people)| people)
+                .sum();
+            if uncontacted > 0 {
+                state.set_uncontacted(province.id.0, uncontacted.min(u64::from(u32::MAX)) as u32);
+            }
+        }
+    }
+
     /// Populates a fresh game state with this map's countries and population.
     ///
     /// Which population depends on the scenario: the map carries a column per

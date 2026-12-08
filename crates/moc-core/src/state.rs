@@ -91,6 +91,16 @@ pub struct GameState {
     /// none of them can drift out of agreement with it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub province_population: Vec<u32>,
+    /// How many of a province's people belong to an uncontacted culture, for the
+    /// provinces that have any.
+    ///
+    /// Seeded from the culture placement when a campaign starts. These people are
+    /// permanently self-sufficient and outside the economy: they hold no jobs,
+    /// buy and sell nothing, do not move and are not schooled. They are counted
+    /// in the province's population but the economy never sees them, and their
+    /// number does not change: an isolated people sits at what its land supports.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub province_uncontacted: BTreeMap<u32, u32>,
     /// Everything under construction, keyed on the holding paying for it.
     #[serde(default)]
     pub construction: crate::construction::ConstructionLedger,
@@ -125,6 +135,7 @@ impl GameState {
             days_elapsed: 0,
             province_names: BTreeMap::new(),
             province_owners: Vec::new(),
+            province_uncontacted: BTreeMap::new(),
             province_population: Vec::new(),
             construction: crate::construction::ConstructionLedger::default(),
             state_capitals: std::collections::BTreeMap::new(),
@@ -201,6 +212,25 @@ impl GameState {
         self.province_owners[index] = Some(tag);
     }
 
+    /// How many of a province's people are uncontacted.
+    pub fn uncontacted_in(&self, province: u32) -> u32 {
+        self.province_uncontacted
+            .get(&province)
+            .copied()
+            .unwrap_or(0)
+    }
+
+    /// Sets how many of a province's people are uncontacted. Zero removes the
+    /// entry. It cannot be more than the province holds.
+    pub fn set_uncontacted(&mut self, province: u32, people: u32) {
+        let people = people.min(self.province_population(province));
+        if people == 0 {
+            self.province_uncontacted.remove(&province);
+        } else {
+            self.province_uncontacted.insert(province, people);
+        }
+    }
+
     /// Replaces the whole table, for seeding a new game from the map.
     pub fn set_province_owners(&mut self, owners: Vec<Option<CountryTag>>) {
         self.province_owners = owners;
@@ -235,10 +265,15 @@ impl GameState {
         let mut by_country: BTreeMap<CountryTag, Vec<(u32, u64)>> = BTreeMap::new();
         for (province, owner) in self.province_owners.iter().enumerate() {
             if let Some(owner) = owner {
-                by_country.entry(*owner).or_default().push((
-                    province as u32,
-                    u64::from(self.province_population(province as u32)),
-                ));
+                // The economy sees the contacted: an uncontacted people holds no
+                // job and buys and sells nothing.
+                let contacted = self
+                    .province_population(province as u32)
+                    .saturating_sub(self.uncontacted_in(province as u32));
+                by_country
+                    .entry(*owner)
+                    .or_default()
+                    .push((province as u32, u64::from(contacted)));
             }
         }
         by_country
@@ -416,7 +451,10 @@ impl GameState {
             };
             for (province, net) in changes {
                 let now = i64::from(self.province_population(province));
-                let after = (now + net).clamp(0, i64::from(u32::MAX));
+                // Births and deaths among the contacted cannot take a province below
+                // its uncontacted people, who are not part of them.
+                let floor = i64::from(self.uncontacted_in(province));
+                let after = (now + net).clamp(floor, i64::from(u32::MAX));
                 self.set_province_population(province, after as u32);
             }
         }
@@ -473,10 +511,14 @@ impl GameState {
                 let count = step.count.round() as u32;
                 let (from, to) = (step.from, step.to);
                 let from_people = self.province_population(from);
-                if count == 0 || from_people <= count {
+                // The shares a market keeps are of the contacted: an uncontacted
+                // people takes no part.
+                let from_contacted = from_people.saturating_sub(self.uncontacted_in(from));
+                if count == 0 || from_contacted <= count {
                     continue;
                 }
                 let to_people = self.province_population(to);
+                let to_contacted = to_people.saturating_sub(self.uncontacted_in(to));
                 let Some(country) = self.countries.get_mut(&tag) else {
                     continue;
                 };
@@ -489,9 +531,9 @@ impl GameState {
                 let mut leaving = country
                     .market
                     .education_in(from, catalogue)
-                    .map(|share| share * f64::from(from_people));
+                    .map(|share| share * f64::from(from_contacted));
                 leaving[level] = (leaving[level] - f64::from(count)).max(0.0);
-                let remaining = f64::from(from_people - count);
+                let remaining = f64::from(from_contacted - count);
                 country.market.set_education(
                     from,
                     leaving.map(|heads| heads / remaining),
@@ -500,20 +542,20 @@ impl GameState {
                 let mut arriving = country
                     .market
                     .education_in(to, catalogue)
-                    .map(|share| share * f64::from(to_people));
+                    .map(|share| share * f64::from(to_contacted));
                 arriving[level] += f64::from(count);
-                let total = f64::from(to_people + count);
+                let total = f64::from(to_contacted + count);
                 country
                     .market
                     .set_education(to, arriving.map(|heads| heads / total), catalogue);
                 country.market.set_self_sufficient(
                     from,
-                    (leaving_share * f64::from(from_people) - moved_self) / remaining,
+                    (leaving_share * f64::from(from_contacted) - moved_self) / remaining,
                     catalogue,
                 );
                 country.market.set_self_sufficient(
                     to,
-                    (arriving_share * f64::from(to_people) + moved_self) / total,
+                    (arriving_share * f64::from(to_contacted) + moved_self) / total,
                     catalogue,
                 );
                 self.set_province_population(from, from_people - count);

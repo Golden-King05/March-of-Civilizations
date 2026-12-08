@@ -682,6 +682,17 @@ fn population(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         }
     }
 
+    if details.work.uncontacted > 0 {
+        ui.add_space(6.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "Uncontacted: {} people, self-sufficient and outside the economy",
+                format_population(u64::from(details.work.uncontacted))
+            ))
+            .size(12.0)
+            .color(theme::TEXT_DIM),
+        );
+    }
     // Homesteads are not built or pulled down; they are where self-sufficient people
     // with no job are working their own land.
     if details.work.self_sufficient > 0.0005 {
