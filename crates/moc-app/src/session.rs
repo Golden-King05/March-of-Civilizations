@@ -1050,8 +1050,10 @@ impl GameSession {
             .is_some_and(|(country, tech)| country.has(tech))
     }
 
-    /// The ways of working a building in this province, for each thing it is set to:
-    /// what is on offer, which is in use, and which this country has the technology for.
+    /// The ways of working a building in this province, for each thing it is set to and each
+    /// choice it has: what is on offer, which is in use, and which this country has the
+    /// technology for. Where the buildings set to one thing are worked differently, the choice
+    /// is marked mixed and none is in use.
     pub fn mode_groups(
         &self,
         province: ProvinceId,
@@ -1063,59 +1065,99 @@ impl GameSession {
         let Some(industry) = self.state.industry.get(plot, building) else {
             return Vec::new();
         };
-        let catalogue = &self.catalogue;
         industry
             .assigned
             .iter()
             .flat_map(|(&good, &count)| {
-                let Some(entry) = catalogue.get(good) else {
-                    return Vec::new();
-                };
-                let chosen = self.state.industry.modes_chosen(plot, building, good);
-                catalogue
-                    .axes(building, good)
-                    .into_iter()
-                    .map(|(axis, modes)| {
-                        let current = modes
-                            .iter()
-                            .find(|mode| chosen.contains(&mode.key.as_str()))
-                            .or_else(|| modes.first())
-                            .map(|mode| mode.key.clone())
-                            .unwrap_or_default();
-                        ModeGroup {
-                            good: entry.key.clone(),
-                            good_name: entry.name.clone(),
-                            axis: axis_label(&axis).to_owned(),
-                            count,
-                            options: modes
-                                .into_iter()
-                                .map(|mode| {
-                                    let missing = mode
-                                        .requires
-                                        .as_deref()
-                                        .filter(|key| !self.researched_at(province, key))
-                                        .map(|key| {
-                                            self.tech
-                                                .by_key(key)
-                                                .and_then(|id| self.tech.get(id))
-                                                .map_or(key, |technology| technology.name.as_str())
-                                                .to_owned()
-                                        });
-                                    ModeOption {
-                                        key: mode.key.clone(),
-                                        name: mode.name.clone(),
-                                        summary: mode.summary(catalogue),
-                                        description: mode.description.clone(),
-                                        current: mode.key == current,
-                                        needs: missing,
-                                    }
-                                })
-                                .collect(),
-                        }
-                    })
-                    .collect::<Vec<_>>()
+                self.axis_groups(province, building, good, count, &industry.groups_of(good))
             })
             .collect()
+    }
+
+    /// The ways a building could be worked when set to `good`, for the split editor, with
+    /// nothing in use.
+    pub fn ways_for(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: &str,
+    ) -> Vec<ModeGroup> {
+        match self.catalogue.id_of(good) {
+            Some(good) => self.axis_groups(province, building, good, 0, &[]),
+            None => Vec::new(),
+        }
+    }
+
+    /// One [`ModeGroup`] for each choice a building has when set to `good`. `groups` are the
+    /// ways the buildings are worked now, to work out which way is in use.
+    fn axis_groups(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+        count: u32,
+        groups: &[(String, u32)],
+    ) -> Vec<ModeGroup> {
+        let catalogue = &self.catalogue;
+        let Some(entry) = catalogue.get(good) else {
+            return Vec::new();
+        };
+        catalogue
+            .axes(building, good)
+            .into_iter()
+            .map(|(axis, modes)| {
+                // The way each group of buildings is worked on this choice.
+                let used: Vec<&str> = groups
+                    .iter()
+                    .filter_map(|(chosen, _)| {
+                        let picked: Vec<&str> = chosen.split(',').collect();
+                        modes
+                            .iter()
+                            .find(|mode| picked.contains(&mode.key.as_str()))
+                            .or(modes.first())
+                            .map(|mode| mode.key.as_str())
+                    })
+                    .collect();
+                let agreed = used.windows(2).all(|pair| pair[0] == pair[1]);
+                let current = if agreed {
+                    used.first().copied().unwrap_or_default()
+                } else {
+                    ""
+                };
+                ModeGroup {
+                    good: entry.key.clone(),
+                    good_name: entry.name.clone(),
+                    axis: axis_label(&axis).to_owned(),
+                    count,
+                    mixed: !agreed,
+                    options: modes
+                        .into_iter()
+                        .map(|mode| ModeOption {
+                            key: mode.key.clone(),
+                            name: mode.name.clone(),
+                            summary: mode.summary(catalogue),
+                            description: mode.description.clone(),
+                            current: mode.key == current,
+                            needs: self.missing_technology(province, mode.requires.as_deref()),
+                        })
+                        .collect(),
+                }
+            })
+            .collect()
+    }
+
+    /// The name of the technology this province's country lacks for something that needs
+    /// `requires`, if it lacks it.
+    fn missing_technology(&self, province: ProvinceId, requires: Option<&str>) -> Option<String> {
+        requires
+            .filter(|key| !self.researched_at(province, key))
+            .map(|key| {
+                self.tech
+                    .by_key(key)
+                    .and_then(|id| self.tech.get(id))
+                    .map_or(key, |technology| technology.name.as_str())
+                    .to_owned()
+            })
     }
 
     /// Changes the way every building of one kind in this province that is set to
@@ -1551,9 +1593,9 @@ impl GameSession {
         ))
     }
 
-    /// The groups one kind of building in this province is divided into: each thing some
-    /// of them are set to and how many, in name order, and then the idle ones, which are set
-    /// to nothing yet.
+    /// The groups one kind of building in this province is divided into: each thing some of
+    /// them are set to and the way they are worked, with how many, in name order, and then the
+    /// idle ones, which are set to nothing yet.
     pub fn building_groups(
         &self,
         province: ProvinceId,
@@ -1565,44 +1607,89 @@ impl GameSession {
         else {
             return Vec::new();
         };
-        let mut groups: Vec<BuildingGroup> = industry
+        let mut goods: Vec<_> = industry
             .assigned
-            .iter()
-            .filter_map(|(&good, &count)| {
-                let entry = self.catalogue.get(good)?;
-                Some(BuildingGroup {
-                    good: Some(entry.key.clone()),
-                    name: entry.name.clone(),
-                    count,
-                })
-            })
+            .keys()
+            .filter_map(|&good| Some((good, self.catalogue.get(good)?)))
             .collect();
-        groups.sort_by(|a, b| a.name.cmp(&b.name));
+        goods.sort_by(|a, b| a.1.name.cmp(&b.1.name));
+        let mut groups = Vec::new();
+        for (good, entry) in goods {
+            for (modes, count) in industry.groups_of(good) {
+                // What the non-plain ways are called, for the label.
+                let ways: Vec<String> = modes
+                    .split(',')
+                    .filter(|key| !key.is_empty())
+                    .map(|key| {
+                        self.catalogue
+                            .mode(building, good, key)
+                            .map_or_else(|| key.to_owned(), |mode| mode.name.clone())
+                    })
+                    .collect();
+                groups.push(BuildingGroup {
+                    good: Some(entry.key.clone()),
+                    modes,
+                    name: entry.name.clone(),
+                    ways: ways.join(" + "),
+                    count,
+                });
+            }
+        }
         if industry.unassigned > 0 {
             groups.push(BuildingGroup {
                 good: None,
+                modes: String::new(),
                 name: "Idle".to_owned(),
+                ways: String::new(),
                 count: industry.unassigned,
             });
         }
         groups
     }
 
-    /// Moves up to `count` buildings of one kind in this province from one group to another:
-    /// out of the group set to `from` (the idle ones, for `None`) and into the group set to
-    /// `to` (idle, for `None`).
+    /// Checks that each of the ways of working in `modes` is one a building set to `good`
+    /// has and that the country has what it needs for it.
+    fn check_ways(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+        modes: &str,
+    ) -> Result<(), String> {
+        for key in modes.split(',').filter(|key| !key.is_empty()) {
+            let Some(mode) = self.catalogue.mode(building, good, key) else {
+                return Err(format!(
+                    "A {} set to that has no way of working called `{key}`.",
+                    building.name().to_lowercase()
+                ));
+            };
+            if let Some(tech) = self.missing_technology(province, mode.requires.as_deref()) {
+                return Err(format!(
+                    "{} needs {tech}, which this country has not researched.",
+                    mode.name
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// Moves up to `count` buildings of one kind in this province from one group to another.
+    /// A group is the buildings set to a thing and worked a particular way, so this is how a
+    /// group is split (two of five oil presses go to another oil), how a product is worked
+    /// two ways at once (three logging camps stay on coal and one goes to oil), how two groups
+    /// are merged back, and how buildings are let go or taken on one at a time (the idle ones
+    /// are a group with no `good`).
     ///
-    /// This is how a group is split (two of five presses go to another oil, the other three
-    /// stay as they were), how two are merged back together, and how one is adjusted a
-    /// building at a time. The new group has to be something the ground and the country's
-    /// knowledge allow, as setting an idle building is; if it is not, nothing changes. If the
-    /// seam or the room can take only some of them, the rest stay where they were.
+    /// The group they go to has to be something the ground and the country's knowledge allow,
+    /// as setting an idle building is, and each way of working in it has to be researched;
+    /// if not, nothing changes. If the seam or the room can take only some of them, the rest
+    /// stay where they were.
     pub fn move_buildings(
         &mut self,
         province: ProvinceId,
         building: moc_core::Building,
-        from: Option<&str>,
-        to: Option<&str>,
+        from: &GroupRef,
+        to: &GroupRef,
         count: u32,
     ) -> Result<String, String> {
         let id_of = |key: &str| {
@@ -1610,72 +1697,112 @@ impl GameSession {
                 .id_of(key)
                 .ok_or_else(|| format!("There is no good called `{key}`."))
         };
-        let from_id = from.map(id_of).transpose()?;
-        let to_id = to.map(id_of).transpose()?;
-        if from_id == to_id {
+        let from_id = from.good.as_deref().map(id_of).transpose()?;
+        let to_id = to.good.as_deref().map(id_of).transpose()?;
+        let slot = |good: Option<moc_core::GoodId>, group: &GroupRef| match good {
+            Some(good) => moc_core::Slot::new(good, &group.modes),
+            None => moc_core::Slot::idle(),
+        };
+        let (from_slot, to_slot) = (slot(from_id, from), slot(to_id, to));
+        if from_slot == to_slot {
             return Err("They are already set to that.".to_owned());
         }
         let Some(plot) = self.plot_at(province) else {
             return Err("That province belongs to nobody.".to_owned());
         };
         let kind = building.name().to_lowercase();
-        let name_of = |good: Option<moc_core::GoodId>| -> String {
-            good.and_then(|good| self.catalogue.get(good))
-                .map_or_else(|| "idle".to_owned(), |good| good.name.clone())
+        let describe = |good: Option<moc_core::GoodId>, modes: &str| -> String {
+            let Some(entry) = good.and_then(|good| self.catalogue.get(good)) else {
+                return "idle".to_owned();
+            };
+            let ways: Vec<String> = modes
+                .split(',')
+                .filter(|key| !key.is_empty())
+                .filter_map(|key| {
+                    self.catalogue
+                        .mode(building, entry.id, key)
+                        .map(|mode| mode.name.to_lowercase())
+                })
+                .collect();
+            if ways.is_empty() {
+                entry.name.clone()
+            } else {
+                format!("{} ({})", entry.name, ways.join(" + "))
+            }
         };
-        let (from_name, to_name) = (name_of(from_id), name_of(to_id));
+        let (from_name, to_name) = (
+            describe(from_id, &from_slot.modes),
+            describe(to_id, &to_slot.modes),
+        );
 
         let before = self.state.industry.snapshot(plot, building);
-        let available = before.as_ref().map_or(0, |industry| match from_id {
-            Some(good) => industry.assigned.get(&good).copied().unwrap_or(0),
-            None => industry.unassigned,
-        });
+        let available = before
+            .as_ref()
+            .map_or(0, |industry| industry.count_in(&from_slot));
         if available == 0 {
             return Err(format!("No {kind} is set to {from_name} here."));
         }
         let count = count.clamp(1, available);
+        if let Some(good) = to_id {
+            self.check_ways(province, building, good, &to_slot.modes)?;
+        }
 
-        // Out of the old group, into the idle pile; then the new group takes what it can,
-        // by the same rules as setting an idle building.
-        let freed = match from_id {
-            Some(_) => self
+        let ledger = |session: &mut Self, from: &moc_core::Slot, to: &moc_core::Slot, n: u32| {
+            session
                 .state
                 .industry
-                .move_buildings(plot, building, from_id, None, count),
-            // Already idle: nothing to take out of anything.
-            None => count,
+                .move_between(plot, building, from, to, n)
         };
-        let Some(target) = to else {
-            return Ok(format!("Released {freed} {kind} from {from_name} to idle."));
+        let idle = moc_core::Slot::idle();
+        // To idle: released.
+        let Some(target) = to.good.as_deref() else {
+            let moved = ledger(self, &from_slot, &idle, count);
+            return Ok(format!("Released {moved} {kind} from {from_name} to idle."));
+        };
+        // The same thing worked another way: nothing about the ground can have changed.
+        if from_id == to_id {
+            let moved = ledger(self, &from_slot, &to_slot, count);
+            return Ok(format!(
+                "Moved {moved} {kind} from {from_name} to {to_name}."
+            ));
+        }
+        // Another thing: out of the old group and set like any idle building, by the same
+        // rules, and then into the way of working asked for.
+        let freed = if from_id.is_some() {
+            ledger(self, &from_slot, &idle, count)
+        } else {
+            // Already idle: nothing to take out of anything.
+            count
         };
         if let Err(error) = self.specialise(province, building, target, freed) {
             self.state.industry.restore(plot, building, before);
             return Err(error);
         }
-        let placed = self
-            .state
-            .industry
-            .snapshot(plot, building)
-            .and_then(|industry| to_id.and_then(|good| industry.assigned.get(&good).copied()))
-            .unwrap_or(0)
-            - before
-                .as_ref()
-                .and_then(|industry| to_id.and_then(|good| industry.assigned.get(&good).copied()))
-                .unwrap_or(0);
-        let left_over = freed.saturating_sub(placed);
-        if left_over > 0
-            && let Some(good) = from_id
+        let total = |industry: Option<&moc_core::Industry>| {
+            industry
+                .zip(to_id)
+                .and_then(|(industry, good)| industry.assigned.get(&good).copied())
+                .unwrap_or(0)
+        };
+        let placed = total(self.state.industry.get(plot, building)) - total(before.as_ref());
+        if placed > 0
+            && let Some(good) = to_id
         {
-            // Back where they came from, worked the way they were.
-            self.state.industry.assign(plot, building, good, left_over);
-            if let Some(mode) = before
-                .as_ref()
-                .and_then(|industry| industry.modes.get(&good))
-            {
-                self.state
-                    .industry
-                    .set_mode(plot, building, good, Some(mode));
+            // They joined the first group of the product, so it is from there they go.
+            let first = self
+                .state
+                .industry
+                .groups(plot, building, good)
+                .first()
+                .map(|(modes, _)| moc_core::Slot::new(good, modes));
+            if let Some(first) = first {
+                ledger(self, &first, &to_slot, placed);
             }
+        }
+        let left_over = freed.saturating_sub(placed);
+        if left_over > 0 && from_id.is_some() {
+            // Back where they came from, worked the way they were.
+            ledger(self, &idle, &from_slot, left_over);
         }
         Ok(if left_over > 0 {
             format!(
@@ -2380,13 +2507,36 @@ pub struct IndustrySummary {
     pub sites: usize,
 }
 
-/// Some of one kind of building in a province that are set to the same thing.
+/// Some of one kind of building in a province that are set to the same thing and worked the
+/// same way.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BuildingGroup {
     /// Key of the good they are set to, or `None` for the idle ones.
     pub good: Option<String>,
+    /// How they are worked, as mode keys, sorted, comma separated. Empty is the plain way.
+    pub modes: String,
     pub name: String,
+    /// What the ways of working are called, for a label; empty if worked the plain way.
+    pub ways: String,
     pub count: u32,
+}
+
+impl BuildingGroup {
+    /// Where this group is, for moving buildings out of it or into it.
+    pub fn at(&self) -> GroupRef {
+        GroupRef {
+            good: self.good.clone(),
+            modes: self.modes.clone(),
+        }
+    }
+}
+
+/// A group of buildings to move to or from: what it is set to (`None` for idle) and how it is
+/// worked, as mode keys comma separated (empty is the plain way).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct GroupRef {
+    pub good: Option<String>,
+    pub modes: String,
 }
 
 /// One way of working a building, as the Building panel offers it.
@@ -2409,6 +2559,9 @@ pub struct ModeGroup {
     /// Key of the good they are set to.
     pub good: String,
     pub good_name: String,
+    /// Whether the buildings set to this good are worked different ways on this choice, so
+    /// that none of the options is the one in use.
+    pub mixed: bool,
     /// What this choice is about, where the building has more than one ("Tools",
     /// "Harvest method"), and blank where it has the one.
     pub axis: String,
@@ -3829,17 +3982,30 @@ mod tests {
         assert!(message.contains("Set 4"), "got `{message}`");
     }
 
-    /// The groups of one kind of building in a province, as (key, count) with idle as `""`.
+    /// The groups of one kind of building in a province, as (good, ways, count): the idle
+    /// ones have an empty good.
     fn shape(
         session: &GameSession,
         province: ProvinceId,
         building: moc_core::Building,
-    ) -> Vec<(String, u32)> {
+    ) -> Vec<(String, String, u32)> {
         session
             .building_groups(province, building)
             .into_iter()
-            .map(|group| (group.good.unwrap_or_default(), group.count))
+            .map(|group| (group.good.unwrap_or_default(), group.modes, group.count))
             .collect()
+    }
+
+    /// A group set to `good` and worked the ways given.
+    fn at(good: &str, modes: &str) -> GroupRef {
+        GroupRef {
+            good: Some(good.to_owned()),
+            modes: modes.to_owned(),
+        }
+    }
+
+    fn row(good: &str, modes: &str, count: u32) -> (String, String, u32) {
+        (good.to_owned(), modes.to_owned(), count)
     }
 
     #[test]
@@ -3852,46 +4018,130 @@ mod tests {
         session.specialise(alpha, shaft, "iron", 4).unwrap();
         assert_eq!(
             shape(&session, alpha, shaft),
-            [("iron".to_owned(), 4), (String::new(), 2)]
+            [row("iron", "", 4), row("", "", 2)]
         );
 
         // Adjusted a building at a time: one iron shaft is let go, one idle one put back.
         session
-            .move_buildings(alpha, shaft, Some("iron"), None, 1)
+            .move_buildings(alpha, shaft, &at("iron", ""), &GroupRef::default(), 1)
             .unwrap();
         assert_eq!(
             shape(&session, alpha, shaft),
-            [("iron".to_owned(), 3), (String::new(), 3)]
+            [row("iron", "", 3), row("", "", 3)]
         );
         session
-            .move_buildings(alpha, shaft, None, Some("iron"), 1)
+            .move_buildings(alpha, shaft, &GroupRef::default(), &at("iron", ""), 1)
             .unwrap();
 
         // Two of the four iron shafts are split off to coal: the other two stay iron.
         let message = session
-            .move_buildings(alpha, shaft, Some("iron"), Some("coal"), 2)
+            .move_buildings(alpha, shaft, &at("iron", ""), &at("coal", ""), 2)
             .unwrap();
         assert!(message.contains("Moved 2"), "got `{message}`");
         assert_eq!(
             shape(&session, alpha, shaft),
-            [
-                ("coal".to_owned(), 2),
-                ("iron".to_owned(), 2),
-                (String::new(), 2)
-            ]
+            [row("coal", "", 2), row("iron", "", 2), row("", "", 2)]
         );
 
         // Merged back: coal goes into iron, and the coal group is gone.
         session
-            .move_buildings(alpha, shaft, Some("coal"), Some("iron"), 2)
+            .move_buildings(alpha, shaft, &at("coal", ""), &at("iron", ""), 2)
             .unwrap();
         assert_eq!(
             shape(&session, alpha, shaft),
-            [("iron".to_owned(), 4), (String::new(), 2)]
+            [row("iron", "", 4), row("", "", 2)]
         );
         // Nothing was bought or lost along the way.
         let industry = session.state.industry.get(plot, shaft).unwrap();
         assert_eq!(industry.total(), 6);
+    }
+
+    #[test]
+    fn one_product_is_worked_two_ways_by_splitting_a_group_by_how_it_is_worked() {
+        let mut session = mine_fixture();
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        session.tech = Arc::new(TechTree::load(&assets).expect("the shipped tree must load"));
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        session.state.industry.place(plot, shaft, 2);
+        session.specialise(alpha, shaft, "coal", 2).unwrap();
+
+        // A way the country has not researched is refused, and nothing changes.
+        let before = session.state.industry.snapshot(plot, shaft);
+        let error = session
+            .move_buildings(alpha, shaft, &at("coal", ""), &at("coal", "mine_carts"), 1)
+            .unwrap_err();
+        assert!(error.contains("Puddling Furnace"), "got `{error}`");
+        assert_eq!(session.state.industry.snapshot(plot, shaft), before);
+        // And so is a way that does not belong to this building.
+        let error = session
+            .move_buildings(alpha, shaft, &at("coal", ""), &at("coal", "chainsaws"), 1)
+            .unwrap_err();
+        assert!(error.contains("no way of working"), "got `{error}`");
+
+        let id = session.tech.by_key("puddling_furnace").unwrap();
+        session
+            .state
+            .countries
+            .get_mut(&tag("USA"))
+            .unwrap()
+            .technologies
+            .insert(id);
+        // One of the two coal shafts goes to carts; the other stays as it was.
+        let message = session
+            .move_buildings(alpha, shaft, &at("coal", ""), &at("coal", "mine_carts"), 1)
+            .unwrap();
+        assert!(message.contains("Moved 1"), "got `{message}`");
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [row("coal", "", 1), row("coal", "mine_carts", 1)]
+        );
+        let groups = session.building_groups(alpha, shaft);
+        assert_eq!(groups[1].ways, "Mine carts");
+        // Still two shafts on the one seam, which is size two.
+        assert_eq!(
+            session
+                .state
+                .industry
+                .worked(plot, session.catalogue.id_of("coal").unwrap()),
+            2
+        );
+        // The market sees the one workplace, with the carts' iron for the one shaft only.
+        let operations =
+            moc_core::market::operations(&session.state.industry, tag("USA"), &session.catalogue);
+        assert_eq!(operations.len(), 1);
+        let iron = session.catalogue.id_of("iron").unwrap();
+        let used: f32 = operations[0]
+            .inputs
+            .iter()
+            .filter(|(good, _)| *good == iron)
+            .map(|(_, amount)| *amount)
+            .sum();
+        assert!((used - 0.3).abs() < 1e-4, "{used}");
+
+        // The Modes panel reports the choice as mixed, and picking one makes them alike.
+        let modes = session.mode_groups(alpha, shaft);
+        assert!(modes.iter().any(|group| group.mixed));
+        session
+            .set_mode(alpha, shaft, "coal", "hand_carrying")
+            .unwrap();
+        assert_eq!(shape(&session, alpha, shaft), [row("coal", "", 2)]);
+        assert!(
+            session
+                .mode_groups(alpha, shaft)
+                .iter()
+                .all(|group| !group.mixed)
+        );
+
+        // And split again, merged back by moving one into the other.
+        session
+            .move_buildings(alpha, shaft, &at("coal", ""), &at("coal", "mine_carts"), 2)
+            .unwrap();
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [row("coal", "mine_carts", 2)]
+        );
     }
 
     #[test]
@@ -3909,15 +4159,16 @@ mod tests {
             Some("mine_carts"),
         );
         let before = session.state.industry.snapshot(plot, shaft);
+        let carts = at("iron", "mine_carts");
 
         // The country lacks the technology for thorium, and a shaft cannot make wheat.
         let error = session
-            .move_buildings(alpha, shaft, Some("iron"), Some("thorium"), 2)
+            .move_buildings(alpha, shaft, &carts, &at("thorium", ""), 2)
             .unwrap_err();
         assert!(error.contains("not researched"), "got `{error}`");
         assert_eq!(session.state.industry.snapshot(plot, shaft), before);
         let error = session
-            .move_buildings(alpha, shaft, Some("iron"), Some("wheat"), 2)
+            .move_buildings(alpha, shaft, &carts, &at("wheat", ""), 2)
             .unwrap_err();
         assert!(error.contains("cannot produce"), "got `{error}`");
         assert_eq!(session.state.industry.snapshot(plot, shaft), before);
@@ -3925,17 +4176,17 @@ mod tests {
         // Nor can they be moved from a group that is not there, or to where they are.
         assert!(
             session
-                .move_buildings(alpha, shaft, Some("coal"), Some("iron"), 1)
+                .move_buildings(alpha, shaft, &at("coal", ""), &carts, 1)
                 .is_err()
         );
         assert!(
             session
-                .move_buildings(alpha, shaft, Some("iron"), Some("iron"), 1)
+                .move_buildings(alpha, shaft, &carts, &carts, 1)
                 .is_err()
         );
         assert!(
             session
-                .move_buildings(alpha, shaft, Some("iron"), Some("no_such_good"), 1)
+                .move_buildings(alpha, shaft, &carts, &at("no_such_good", ""), 1)
                 .is_err()
         );
         assert_eq!(session.state.industry.snapshot(plot, shaft), before);
@@ -3957,12 +4208,12 @@ mod tests {
 
         // The coal seam is of size two. All four iron shafts are asked to go, and two do.
         let message = session
-            .move_buildings(alpha, shaft, Some("iron"), Some("coal"), 4)
+            .move_buildings(alpha, shaft, &at("iron", "mine_carts"), &at("coal", ""), 4)
             .unwrap();
         assert!(message.contains("Moved 2 of 4"), "got `{message}`");
         assert_eq!(
             shape(&session, alpha, shaft),
-            [("coal".to_owned(), 2), ("iron".to_owned(), 2)]
+            [row("coal", "", 2), row("iron", "mine_carts", 2)]
         );
         // The two that stayed are still worked the way they were.
         assert_eq!(
@@ -3978,18 +4229,22 @@ mod tests {
         let shaft = moc_core::Building::Mineshaft;
         let plot = session.plot_at(alpha).unwrap();
         session.state.industry.place(plot, shaft, 3);
-        assert_eq!(shape(&session, alpha, shaft), [(String::new(), 3)]);
+        assert_eq!(shape(&session, alpha, shaft), [row("", "", 3)]);
         session
-            .move_buildings(alpha, shaft, None, Some("coal"), 2)
+            .move_buildings(alpha, shaft, &GroupRef::default(), &at("coal", ""), 2)
             .unwrap();
         assert_eq!(
             shape(&session, alpha, shaft),
-            [("coal".to_owned(), 2), (String::new(), 1)]
+            [row("coal", "", 2), row("", "", 1)]
         );
-        // None idle is nothing to move.
+        // The seam is full: nothing more can be set to it, and nothing changes.
         session
-            .move_buildings(alpha, shaft, None, Some("coal"), 1)
+            .move_buildings(alpha, shaft, &GroupRef::default(), &at("coal", ""), 1)
             .unwrap_err();
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [row("coal", "", 2), row("", "", 1)]
+        );
     }
 
     #[test]

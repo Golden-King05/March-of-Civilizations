@@ -189,12 +189,64 @@ pub const OVERHUNT_CEILING: u32 = 2;
 pub struct Industry {
     /// Built, but not yet set to produce anything.
     pub unassigned: u32,
-    /// Set to a product, and how many of each.
+    /// Set to a product, and how many of each, however they are worked.
     pub assigned: BTreeMap<GoodId, u32>,
-    /// How each product is worked, by mode key, for the ones that are not worked the
-    /// plain way. A product with no entry here is worked the plain way.
+    /// How the first group of each product is worked, by mode key (several, comma
+    /// separated), for the ones that are not worked the plain way. A product with no entry
+    /// here is worked the plain way.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub modes: BTreeMap<GoodId, String>,
+    /// The other groups of a product that are worked differently from its first: three
+    /// logging camps on coal and one on oil are two groups of wood. What is in `assigned`
+    /// is the whole of them; the first group is what is left once these are taken out.
+    /// A game saved before groups could be worked differently has none.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub variants: BTreeMap<GoodId, Vec<Variant>>,
+}
+
+/// A group of buildings set to the same product and worked the same way, other than the
+/// first such group of the product.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Variant {
+    /// The ways of working, as [`normalize_modes`] writes them: mode keys, sorted, comma
+    /// separated. Empty is the plain way.
+    pub modes: String,
+    pub count: u32,
+}
+
+/// Mode keys in one canonical form (sorted, no blanks, comma separated), so that the same
+/// ways of working are the same text however they were chosen.
+pub fn normalize_modes(modes: &str) -> String {
+    let mut keys: Vec<&str> = modes
+        .split(',')
+        .map(str::trim)
+        .filter(|key| !key.is_empty())
+        .collect();
+    keys.sort_unstable();
+    keys.dedup();
+    keys.join(",")
+}
+
+/// Where buildings are: the group set to a product and worked a particular way, or the
+/// idle ones (`good: None`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Slot {
+    pub good: Option<GoodId>,
+    /// The ways of working, as [`normalize_modes`] writes them. Ignored for the idle ones.
+    pub modes: String,
+}
+
+impl Slot {
+    pub fn idle() -> Self {
+        Self::default()
+    }
+
+    pub fn new(good: GoodId, modes: &str) -> Self {
+        Self {
+            good: Some(good),
+            modes: normalize_modes(modes),
+        }
+    }
 }
 
 impl Industry {
@@ -205,6 +257,136 @@ impl Industry {
 
     pub fn is_empty(&self) -> bool {
         self.total() == 0
+    }
+
+    /// The groups set to a product: how each is worked and how many, the first group first.
+    pub fn groups_of(&self, good: GoodId) -> Vec<(String, u32)> {
+        let Some(&total) = self.assigned.get(&good) else {
+            return Vec::new();
+        };
+        let variants = self.variants.get(&good).map(Vec::as_slice).unwrap_or(&[]);
+        let others: u32 = variants.iter().map(|variant| variant.count).sum();
+        let mut groups = Vec::new();
+        let first = total.saturating_sub(others);
+        if first > 0 {
+            groups.push((
+                normalize_modes(self.modes.get(&good).map_or("", String::as_str)),
+                first,
+            ));
+        }
+        groups.extend(
+            variants
+                .iter()
+                .filter(|variant| variant.count > 0)
+                .map(|variant| (variant.modes.clone(), variant.count)),
+        );
+        groups
+    }
+
+    /// Writes the groups of a product back: equal ways are joined, empty groups dropped, and
+    /// a product with none left is not set to at all.
+    fn set_groups(&mut self, good: GoodId, groups: Vec<(String, u32)>) {
+        let mut joined: Vec<(String, u32)> = Vec::new();
+        for (modes, count) in groups {
+            if count == 0 {
+                continue;
+            }
+            match joined.iter_mut().find(|(have, _)| *have == modes) {
+                Some((_, there)) => *there += count,
+                None => joined.push((modes, count)),
+            }
+        }
+        let Some((first, rest)) = joined.split_first() else {
+            self.assigned.remove(&good);
+            self.modes.remove(&good);
+            self.variants.remove(&good);
+            return;
+        };
+        self.assigned
+            .insert(good, joined.iter().map(|(_, count)| count).sum());
+        if first.0.is_empty() {
+            self.modes.remove(&good);
+        } else {
+            self.modes.insert(good, first.0.clone());
+        }
+        if rest.is_empty() {
+            self.variants.remove(&good);
+        } else {
+            self.variants.insert(
+                good,
+                rest.iter()
+                    .map(|(modes, count)| Variant {
+                        modes: modes.clone(),
+                        count: *count,
+                    })
+                    .collect(),
+            );
+        }
+    }
+
+    /// How many buildings are in a slot.
+    pub fn count_in(&self, slot: &Slot) -> u32 {
+        match slot.good {
+            None => self.unassigned,
+            Some(good) => self
+                .groups_of(good)
+                .into_iter()
+                .find(|(modes, _)| *modes == slot.modes)
+                .map_or(0, |(_, count)| count),
+        }
+    }
+
+    /// Takes up to `count` buildings out of a slot and returns how many came out. They are
+    /// in no slot until they are put somewhere.
+    fn take(&mut self, slot: &Slot, count: u32) -> u32 {
+        match slot.good {
+            None => {
+                let moved = count.min(self.unassigned);
+                self.unassigned -= moved;
+                moved
+            }
+            Some(good) => {
+                let mut groups = self.groups_of(good);
+                let Some((_, have)) = groups.iter_mut().find(|(modes, _)| *modes == slot.modes)
+                else {
+                    return 0;
+                };
+                let moved = count.min(*have);
+                *have -= moved;
+                self.set_groups(good, groups);
+                moved
+            }
+        }
+    }
+
+    /// Puts `count` buildings into a slot, making the group if there was none. A product
+    /// that had no buildings is started with them, however they are worked.
+    fn put(&mut self, slot: &Slot, count: u32) {
+        match slot.good {
+            None => self.unassigned += count,
+            Some(good) => {
+                let mut groups = self.groups_of(good);
+                match groups.iter_mut().find(|(modes, _)| *modes == slot.modes) {
+                    Some((_, have)) => *have += count,
+                    None => groups.push((slot.modes.clone(), count)),
+                }
+                self.set_groups(good, groups);
+            }
+        }
+    }
+
+    /// Takes up to `count` buildings out of a product, first group first, whatever way they
+    /// are worked.
+    fn take_from_product(&mut self, good: GoodId, count: u32) -> u32 {
+        let mut groups = self.groups_of(good);
+        let mut left = count;
+        for (_, have) in &mut groups {
+            let taken = left.min(*have);
+            *have -= taken;
+            left -= taken;
+        }
+        self.set_groups(good, groups);
+        count - left
     }
 }
 
@@ -303,9 +485,8 @@ impl IndustryLedger {
             .map(|((plot, building), industry)| (*plot, *building, industry.unassigned))
     }
 
-    /// The way the buildings of one kind on a plot are worked when they are set to
-    /// this good, if somebody chose a way other than the plain one. Every one of
-    /// them works the same way, because they are one workplace.
+    /// The way the first group of buildings of one kind on a plot set to this good is
+    /// worked, if somebody chose a way other than the plain one.
     pub fn mode(&self, plot: Plot, building: Building, good: GoodId) -> Option<&str> {
         self.built
             .get(&(plot, building))?
@@ -314,8 +495,33 @@ impl IndustryLedger {
             .map(String::as_str)
     }
 
-    /// Sets the way the buildings of one kind on a plot are worked when set to this
-    /// good; `None` goes back to the plain way. Returns whether there were any
+    /// Every group of buildings set to a product on a plot, as how each is worked (mode
+    /// keys, sorted, comma separated; empty is the plain way) and how many.
+    pub fn groups(&self, plot: Plot, building: Building, good: GoodId) -> Vec<(String, u32)> {
+        self.built
+            .get(&(plot, building))
+            .map(|industry| industry.groups_of(good))
+            .unwrap_or_default()
+    }
+
+    /// Every group of buildings anywhere that is set to a product, as
+    /// `(plot, kind, product, how it is worked, count)`. This is what the market and the
+    /// stocks walk: two groups of one product, worked differently, are two lines here.
+    pub fn working_groups(
+        &self,
+    ) -> impl Iterator<Item = (Plot, Building, GoodId, String, u32)> + '_ {
+        self.built.iter().flat_map(|((plot, building), industry)| {
+            industry.assigned.keys().flat_map(move |&good| {
+                industry
+                    .groups_of(good)
+                    .into_iter()
+                    .map(move |(modes, count)| (*plot, *building, good, modes, count))
+            })
+        })
+    }
+
+    /// Sets the way every building of one kind on a plot set to this good is worked, as
+    /// one group; `None` goes back to the plain way. Returns whether there were any
     /// buildings set to that good to change.
     pub fn set_mode(
         &mut self,
@@ -327,34 +533,28 @@ impl IndustryLedger {
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return false;
         };
-        if !industry.assigned.contains_key(&good) {
+        let Some(&total) = industry.assigned.get(&good) else {
             return false;
-        }
-        match mode {
-            Some(key) => {
-                industry.modes.insert(good, key.to_owned());
-            }
-            None => {
-                industry.modes.remove(&good);
-            }
-        }
+        };
+        industry.set_groups(good, vec![(normalize_modes(mode.unwrap_or("")), total)]);
         true
     }
 
-    /// The ways the buildings of one kind on a plot are worked when set to this good, one
-    /// key for each choice somebody has made. A choice that was never made is not here
-    /// and is the plain way of its axis.
+    /// The ways the first group of buildings of one kind on a plot set to this good is
+    /// worked, one key for each choice somebody has made. A choice that was never made is
+    /// not here and is the plain way of its axis.
     pub fn modes_chosen(&self, plot: Plot, building: Building, good: GoodId) -> Vec<&str> {
         self.mode(plot, building, good)
             .map(|keys| keys.split(',').map(str::trim).collect())
             .unwrap_or_default()
     }
 
-    /// Picks one way of working on one axis, leaving the other axes as they were.
-    /// `axis_keys` are the keys of every way on that axis, so the way that was chosen
-    /// before it is dropped; `plain` is whether the new choice is that axis' plain way,
-    /// which is the same as no choice at all. Returns whether there were any buildings
-    /// set to that good to change.
+    /// Picks one way of working on one axis for every group set to this good, leaving
+    /// their other choices as they were. `axis_keys` are the keys of every way on that axis,
+    /// so the way that was chosen before it is dropped; `plain` is whether the new choice is
+    /// that axis' plain way, which is the same as no choice at all. Groups that come to be
+    /// worked alike are one group. Returns whether there were any buildings set to that
+    /// good to change.
     pub fn choose_mode(
         &mut self,
         plot: Plot,
@@ -367,28 +567,80 @@ impl IndustryLedger {
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return false;
         };
-        if !industry.assigned.contains_key(&good) {
+        let groups = industry.groups_of(good);
+        if groups.is_empty() {
             return false;
         }
-        let mut kept: Vec<String> = industry
-            .modes
-            .get(&good)
-            .map(|keys| {
-                keys.split(',')
-                    .map(|key| key.trim().to_owned())
-                    .filter(|chosen| !chosen.is_empty() && !axis_keys.contains(&chosen.as_str()))
-                    .collect()
-            })
-            .unwrap_or_default();
-        if !plain {
-            kept.push(key.to_owned());
-        }
-        if kept.is_empty() {
-            industry.modes.remove(&good);
-        } else {
-            industry.modes.insert(good, kept.join(","));
-        }
+        let changed = groups
+            .into_iter()
+            .map(|(modes, count)| (replace_axis(&modes, key, axis_keys, plain), count))
+            .collect();
+        industry.set_groups(good, changed);
         true
+    }
+
+    /// Moves up to `count` buildings of one kind on a plot from one slot to another: a group
+    /// set to a product and worked a particular way, or the idle ones. This is how a group is
+    /// split (two of five presses go to another oil, three of four logging camps stay on
+    /// coal and one goes to oil), how groups are merged back, and how one building at a time
+    /// is let go or taken on. Nothing is bought or sold. Returns how many moved.
+    ///
+    /// It does not look at whether the ground or the technology allows the move: that is the
+    /// caller's to settle first, with [`IndustryLedger::snapshot`] to go back to if it
+    /// does not.
+    pub fn move_between(
+        &mut self,
+        plot: Plot,
+        building: Building,
+        from: &Slot,
+        to: &Slot,
+        count: u32,
+    ) -> u32 {
+        let from_slot = Slot {
+            modes: if from.good.is_some() {
+                normalize_modes(&from.modes)
+            } else {
+                String::new()
+            },
+            ..from.clone()
+        };
+        let to_slot = Slot {
+            modes: if to.good.is_some() {
+                normalize_modes(&to.modes)
+            } else {
+                String::new()
+            },
+            ..to.clone()
+        };
+        if from_slot == to_slot {
+            return 0;
+        }
+        let Some(industry) = self.built.get_mut(&(plot, building)) else {
+            return 0;
+        };
+        let moved = industry.take(&from_slot, count);
+        if moved > 0 {
+            industry.put(&to_slot, moved);
+        }
+        moved
+    }
+
+    /// What one kind of building on a plot looks like now, to put back with
+    /// [`IndustryLedger::restore`] if a change to it has to be undone.
+    pub fn snapshot(&self, plot: Plot, building: Building) -> Option<Industry> {
+        self.built.get(&(plot, building)).cloned()
+    }
+
+    /// Puts back what [`IndustryLedger::snapshot`] took.
+    pub fn restore(&mut self, plot: Plot, building: Building, industry: Option<Industry>) {
+        match industry {
+            Some(industry) => {
+                self.built.insert((plot, building), industry);
+            }
+            None => {
+                self.built.remove(&(plot, building));
+            }
+        }
     }
 
     /// What one country has built of one kind on one plot.
@@ -546,77 +798,23 @@ impl IndustryLedger {
         let moved = count.min(industry.unassigned);
         if moved > 0 {
             industry.unassigned -= moved;
-            *industry.assigned.entry(good).or_insert(0) += moved;
+            // New buildings join the first group of the product, however it is worked.
+            let mut groups = industry.groups_of(good);
+            match groups.first_mut() {
+                Some((_, have)) => *have += moved,
+                None => groups.push((String::new(), moved)),
+            }
+            industry.set_groups(good, groups);
         }
         moved
     }
 
-    /// Moves up to `count` buildings of one kind on a plot between groups: out of the group
-    /// set to `from` (or out of the idle pile, for `None`) and into the group set to `to`
-    /// (or into the idle pile). This is how one group is split in two, and how two are
-    /// merged back into one: nothing is bought or sold, the buildings only change what
-    /// they are set to. Returns how many moved.
-    ///
-    /// A group that is emptied loses how it was worked (they were one workplace), and a
-    /// group that is joined keeps its own way of working. It does not look at whether the
-    /// ground allows the move: that is the caller's to settle first, with
-    /// [`IndustryLedger::snapshot`] to go back to if it does not.
-    pub fn move_buildings(
-        &mut self,
-        plot: Plot,
-        building: Building,
-        from: Option<GoodId>,
-        to: Option<GoodId>,
-        count: u32,
-    ) -> u32 {
-        if from == to {
-            return 0;
-        }
-        let moved = match from {
-            Some(good) => self.unassign(plot, building, good, count),
-            None => self
-                .built
-                .get(&(plot, building))
-                .map_or(0, |industry| industry.unassigned.min(count)),
-        };
-        match to {
-            Some(good) => self.assign(plot, building, good, moved),
-            None => moved,
-        }
-    }
-
-    /// What one kind of building on a plot looks like now, to put back with
-    /// [`IndustryLedger::restore`] if a change to it has to be undone.
-    pub fn snapshot(&self, plot: Plot, building: Building) -> Option<Industry> {
-        self.built.get(&(plot, building)).cloned()
-    }
-
-    /// Puts back what [`IndustryLedger::snapshot`] took.
-    pub fn restore(&mut self, plot: Plot, building: Building, industry: Option<Industry>) {
-        match industry {
-            Some(industry) => {
-                self.built.insert((plot, building), industry);
-            }
-            None => {
-                self.built.remove(&(plot, building));
-            }
-        }
-    }
-
-    /// Returns `count` buildings from a product to the idle pile.
+    /// Returns `count` buildings from a product to the idle pile, first group first.
     pub fn unassign(&mut self, plot: Plot, building: Building, good: GoodId, count: u32) -> u32 {
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return 0;
         };
-        let Some(assigned) = industry.assigned.get_mut(&good) else {
-            return 0;
-        };
-        let moved = count.min(*assigned);
-        *assigned -= moved;
-        if *assigned == 0 {
-            industry.assigned.remove(&good);
-            industry.modes.remove(&good);
-        }
+        let moved = industry.take_from_product(good, count);
         industry.unassigned += moved;
         moved
     }
@@ -641,12 +839,9 @@ impl IndustryLedger {
             let Some((&good, &have)) = industry.assigned.iter().min_by_key(|(_, n)| **n) else {
                 break;
             };
-            let taken = left.min(have);
-            if have == taken {
-                industry.assigned.remove(&good);
-                industry.modes.remove(&good);
-            } else {
-                industry.assigned.insert(good, have - taken);
+            let taken = industry.take_from_product(good, left.min(have));
+            if taken == 0 {
+                break;
             }
             left -= taken;
         }
@@ -685,29 +880,48 @@ impl IndustryLedger {
                 ))
                 .or_default();
             destination.unassigned += industry.unassigned;
-            for (good, count) in industry.assigned {
-                *destination.assigned.entry(good).or_insert(0) += count;
-            }
-            // The new owner's own way of working, if it has one, is kept.
-            for (good, mode) in industry.modes {
-                destination.modes.entry(good).or_insert(mode);
+            // Each product's groups are joined to the new owner's own, which keep the way
+            // they were worked, and the ones that come in keep theirs.
+            let goods: Vec<GoodId> = industry.assigned.keys().copied().collect();
+            for good in goods {
+                let mut groups = destination.groups_of(good);
+                groups.extend(industry.groups_of(good));
+                destination.set_groups(good, groups);
             }
         }
     }
+}
+
+/// The ways of working `modes` come to when one axis is set to `key`: the one chosen on
+/// that axis before (any of `axis_keys`) is dropped, and `key` is added unless it is the
+/// axis' plain way.
+pub fn replace_axis(modes: &str, key: &str, axis_keys: &[&str], plain: bool) -> String {
+    let mut kept: Vec<&str> = modes
+        .split(',')
+        .map(str::trim)
+        .filter(|chosen| !chosen.is_empty() && !axis_keys.contains(chosen))
+        .collect();
+    if !plain {
+        kept.push(key);
+    }
+    normalize_modes(&kept.join(","))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn a_group_is_split_in_two_and_merged_back() {
-        let owner = CountryTag::new("USA").unwrap();
-        let plot = Plot {
+    fn here() -> Plot {
+        Plot {
             state: 1,
             province: 2,
-            owner,
-        };
+            owner: CountryTag::new("USA").unwrap(),
+        }
+    }
+
+    #[test]
+    fn a_group_is_split_in_two_and_merged_back() {
+        let plot = here();
         let (olive, sunflower) = (GoodId(3), GoodId(4));
         let mut ledger = IndustryLedger::default();
         ledger.place(plot, Building::OilPress, 5);
@@ -716,45 +930,178 @@ mod tests {
 
         // Two of the five go to something else: three stay as they were, still worked the
         // way they were.
-        let moved =
-            ledger.move_buildings(plot, Building::OilPress, Some(olive), Some(sunflower), 2);
+        let moved = ledger.move_between(
+            plot,
+            Building::OilPress,
+            &Slot::new(olive, "steam"),
+            &Slot::new(sunflower, ""),
+            2,
+        );
         assert_eq!(moved, 2);
         let press = ledger.get(plot, Building::OilPress).unwrap();
         assert_eq!(press.assigned.get(&olive), Some(&3));
         assert_eq!(press.assigned.get(&sunflower), Some(&2));
-        assert_eq!(press.unassigned, 0);
         assert_eq!(press.total(), 5, "nothing is bought or lost");
         assert_eq!(ledger.mode(plot, Building::OilPress, olive), Some("steam"));
         assert_eq!(ledger.mode(plot, Building::OilPress, sunflower), None);
 
-        // Merged back: everything is olive again, and the group that went keeps nothing.
-        let moved =
-            ledger.move_buildings(plot, Building::OilPress, Some(sunflower), Some(olive), 9);
+        // Merged back: the sunflower group joins the olive one, and takes how it is worked.
+        let moved = ledger.move_between(
+            plot,
+            Building::OilPress,
+            &Slot::new(sunflower, ""),
+            &Slot::new(olive, "steam"),
+            9,
+        );
         assert_eq!(moved, 2, "only what was there");
         let press = ledger.get(plot, Building::OilPress).unwrap();
         assert_eq!(press.assigned.get(&olive), Some(&5));
         assert!(!press.assigned.contains_key(&sunflower));
-        assert_eq!(ledger.mode(plot, Building::OilPress, olive), Some("steam"));
+        assert_eq!(
+            ledger.groups(plot, Building::OilPress, olive),
+            [("steam".to_owned(), 5)]
+        );
+    }
+
+    #[test]
+    fn one_product_can_be_worked_two_ways_at_once() {
+        // Four logging camps: three on coal and one on oil.
+        let plot = here();
+        let wood = GoodId(5);
+        let mut ledger = IndustryLedger::default();
+        ledger.place(plot, Building::LumberCamp, 4);
+        ledger.assign(plot, Building::LumberCamp, wood, 4);
+        assert!(ledger.set_mode(plot, Building::LumberCamp, wood, Some("steam_donkeys")));
+
+        let moved = ledger.move_between(
+            plot,
+            Building::LumberCamp,
+            &Slot::new(wood, "steam_donkeys"),
+            &Slot::new(wood, "chainsaws"),
+            1,
+        );
+        assert_eq!(moved, 1);
+        assert_eq!(
+            ledger.groups(plot, Building::LumberCamp, wood),
+            [("steam_donkeys".to_owned(), 3), ("chainsaws".to_owned(), 1)]
+        );
+        // They are still four camps of wood, in the pool and on the seam.
+        assert_eq!(
+            ledger.get(plot, Building::LumberCamp).unwrap().assigned[&wood],
+            4
+        );
+        assert_eq!(ledger.worked(plot, wood), 0, "wood is not a deposit");
+        assert_eq!(ledger.working_groups().count(), 2);
+
+        // The first group is untouched by the second being there.
+        assert_eq!(
+            ledger.mode(plot, Building::LumberCamp, wood),
+            Some("steam_donkeys")
+        );
+
+        // A third way, and the order of the keys makes no difference to which group it is.
+        ledger.move_between(
+            plot,
+            Building::LumberCamp,
+            &Slot::new(wood, "steam_donkeys"),
+            &Slot::new(wood, "regenerative,steam_donkeys"),
+            1,
+        );
+        assert_eq!(ledger.groups(plot, Building::LumberCamp, wood).len(), 3);
+        let moved = ledger.move_between(
+            plot,
+            Building::LumberCamp,
+            &Slot::new(wood, "steam_donkeys,regenerative"),
+            &Slot::new(wood, "steam_donkeys"),
+            1,
+        );
+        assert_eq!(
+            moved, 1,
+            "the same ways in another order are the same group"
+        );
+        assert_eq!(ledger.groups(plot, Building::LumberCamp, wood).len(), 2);
+
+        // Emptying the first group promotes the next to first, and nothing is lost.
+        ledger.move_between(
+            plot,
+            Building::LumberCamp,
+            &Slot::new(wood, "steam_donkeys"),
+            &Slot::new(wood, "chainsaws"),
+            9,
+        );
+        assert_eq!(
+            ledger.groups(plot, Building::LumberCamp, wood),
+            [("chainsaws".to_owned(), 4)]
+        );
+        assert_eq!(
+            ledger.mode(plot, Building::LumberCamp, wood),
+            Some("chainsaws")
+        );
+        assert!(
+            ledger
+                .get(plot, Building::LumberCamp)
+                .unwrap()
+                .variants
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn choosing_a_way_for_the_product_changes_every_group_and_joins_the_ones_that_come_out_alike() {
+        let plot = here();
+        let wood = GoodId(5);
+        let mut ledger = IndustryLedger::default();
+        ledger.place(plot, Building::LumberCamp, 4);
+        ledger.assign(plot, Building::LumberCamp, wood, 4);
+        ledger.set_mode(plot, Building::LumberCamp, wood, Some("steam_donkeys"));
+        ledger.move_between(
+            plot,
+            Building::LumberCamp,
+            &Slot::new(wood, "steam_donkeys"),
+            &Slot::new(wood, "chainsaws"),
+            1,
+        );
+        // Every camp to regenerative forestry, which is another choice than the tool: the
+        // tools stay as they are.
+        let harvest = ["total_harvesting", "semi_harvesting", "regenerative"];
+        ledger.choose_mode(
+            plot,
+            Building::LumberCamp,
+            wood,
+            "regenerative",
+            &harvest,
+            false,
+        );
+        assert_eq!(
+            ledger.groups(plot, Building::LumberCamp, wood),
+            [
+                ("regenerative,steam_donkeys".to_owned(), 3),
+                ("chainsaws,regenerative".to_owned(), 1)
+            ]
+        );
+        // Every camp to the same tool: now they are one group.
+        let tools = ["hand_tools", "steam_donkeys", "chainsaws"];
+        ledger.choose_mode(plot, Building::LumberCamp, wood, "chainsaws", &tools, false);
+        assert_eq!(
+            ledger.groups(plot, Building::LumberCamp, wood),
+            [("chainsaws,regenerative".to_owned(), 4)]
+        );
     }
 
     #[test]
     fn buildings_move_to_and_from_the_idle_pile() {
-        let owner = CountryTag::new("USA").unwrap();
-        let plot = Plot {
-            state: 1,
-            province: 2,
-            owner,
-        };
+        let plot = here();
         let mut ledger = IndustryLedger::default();
         ledger.place(plot, Building::Field, 4);
+        let wheat = Slot::new(GoodId(1), "");
         // From idle into a group, then back out.
         assert_eq!(
-            ledger.move_buildings(plot, Building::Field, None, Some(GoodId(1)), 3),
+            ledger.move_between(plot, Building::Field, &Slot::idle(), &wheat, 3),
             3
         );
         assert_eq!(ledger.get(plot, Building::Field).unwrap().unassigned, 1);
         assert_eq!(
-            ledger.move_buildings(plot, Building::Field, Some(GoodId(1)), None, 2),
+            ledger.move_between(plot, Building::Field, &wheat, &Slot::idle(), 2),
             2
         );
         let field = ledger.get(plot, Building::Field).unwrap();
@@ -764,11 +1111,11 @@ mod tests {
         );
         // Moving to where it already is, or from nothing, moves nothing.
         assert_eq!(
-            ledger.move_buildings(plot, Building::Field, Some(GoodId(1)), Some(GoodId(1)), 1),
+            ledger.move_between(plot, Building::Field, &wheat, &wheat, 1),
             0
         );
         assert_eq!(
-            ledger.move_buildings(plot, Building::Field, Some(GoodId(9)), Some(GoodId(1)), 1),
+            ledger.move_between(plot, Building::Field, &Slot::new(GoodId(9), ""), &wheat, 1),
             0
         );
         assert_eq!(ledger.get(plot, Building::Field).unwrap().total(), 4);
@@ -776,24 +1123,118 @@ mod tests {
 
     #[test]
     fn a_change_can_be_undone_from_a_snapshot() {
-        let owner = CountryTag::new("USA").unwrap();
-        let plot = Plot {
-            state: 1,
-            province: 2,
-            owner,
-        };
+        let plot = here();
         let mut ledger = IndustryLedger::default();
         ledger.place(plot, Building::Mineshaft, 3);
         ledger.assign(plot, Building::Mineshaft, GoodId(7), 3);
         ledger.set_mode(plot, Building::Mineshaft, GoodId(7), Some("mine_carts"));
+        ledger.move_between(
+            plot,
+            Building::Mineshaft,
+            &Slot::new(GoodId(7), "mine_carts"),
+            &Slot::new(GoodId(7), "steam_winding"),
+            1,
+        );
         let before = ledger.snapshot(plot, Building::Mineshaft);
-        ledger.move_buildings(plot, Building::Mineshaft, Some(GoodId(7)), None, 3);
-        assert_eq!(ledger.mode(plot, Building::Mineshaft, GoodId(7)), None);
+        ledger.move_between(
+            plot,
+            Building::Mineshaft,
+            &Slot::new(GoodId(7), "mine_carts"),
+            &Slot::idle(),
+            2,
+        );
+        assert_ne!(ledger.snapshot(plot, Building::Mineshaft), before);
         ledger.restore(plot, Building::Mineshaft, before.clone());
         assert_eq!(ledger.snapshot(plot, Building::Mineshaft), before);
+    }
+
+    #[test]
+    fn groups_survive_a_save_and_an_old_save_has_one_group_per_product() {
+        let plot = here();
+        let wood = GoodId(5);
+        let mut ledger = IndustryLedger::default();
+        ledger.place(plot, Building::LumberCamp, 4);
+        ledger.assign(plot, Building::LumberCamp, wood, 4);
+        // One way for all of them: nothing extra is written, as in every earlier save.
+        let plain = serde_json::to_string(&ledger).unwrap();
+        assert!(!plain.contains("variants"), "{plain}");
+        ledger.move_between(
+            plot,
+            Building::LumberCamp,
+            &Slot::new(wood, ""),
+            &Slot::new(wood, "chainsaws"),
+            1,
+        );
+        let json = serde_json::to_string(&ledger).unwrap();
+        let back: IndustryLedger = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, ledger);
         assert_eq!(
-            ledger.mode(plot, Building::Mineshaft, GoodId(7)),
-            Some("mine_carts")
+            back.groups(plot, Building::LumberCamp, wood),
+            [(String::new(), 3), ("chainsaws".to_owned(), 1)]
+        );
+        // A save from before groups were worked differently loads as one group.
+        let old: IndustryLedger = serde_json::from_str(&plain).unwrap();
+        assert_eq!(
+            old.groups(plot, Building::LumberCamp, wood),
+            [(String::new(), 4)]
+        );
+    }
+
+    #[test]
+    fn demolishing_and_annexing_keep_the_groups_straight() {
+        let plot = here();
+        let wood = GoodId(5);
+        let mut ledger = IndustryLedger::default();
+        ledger.place(plot, Building::LumberCamp, 4);
+        ledger.assign(plot, Building::LumberCamp, wood, 4);
+        ledger.move_between(
+            plot,
+            Building::LumberCamp,
+            &Slot::new(wood, ""),
+            &Slot::new(wood, "chainsaws"),
+            1,
+        );
+        // Annexed into a country that already has camps of its own there.
+        let other = CountryTag::new("CAN").unwrap();
+        let mut theirs = IndustryLedger::default();
+        let their_plot = Plot {
+            owner: other,
+            ..plot
+        };
+        theirs.place(their_plot, Building::LumberCamp, 2);
+        theirs.assign(their_plot, Building::LumberCamp, wood, 2);
+        theirs.move_between(
+            their_plot,
+            Building::LumberCamp,
+            &Slot::new(wood, ""),
+            &Slot::new(wood, "chainsaws"),
+            1,
+        );
+        for ((p, b), industry) in ledger.built.clone() {
+            theirs.built.insert(
+                (
+                    Plot {
+                        owner: plot.owner,
+                        ..p
+                    },
+                    b,
+                ),
+                industry,
+            );
+        }
+        theirs.transfer(plot.owner, other);
+        let joined = theirs.groups(their_plot, Building::LumberCamp, wood);
+        assert_eq!(joined.iter().map(|(_, n)| n).sum::<u32>(), 6);
+        assert_eq!(joined.len(), 2, "like ways are one group: {joined:?}");
+        // Tearing them down takes from the groups, whichever they are.
+        assert_eq!(theirs.demolish(their_plot, Building::LumberCamp, 5), 5);
+        assert_eq!(
+            theirs
+                .groups(their_plot, Building::LumberCamp, wood)
+                .iter()
+                .map(|(_, n)| n)
+                .sum::<u32>(),
+            1
         );
     }
 

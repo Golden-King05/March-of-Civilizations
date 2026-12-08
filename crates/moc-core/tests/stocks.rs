@@ -488,3 +488,121 @@ fn what_has_been_used_survives_a_save() {
     assert_eq!(restored.stocks.level(plot.province, wood), 0.3);
     std::fs::remove_dir_all(&directory).ok();
 }
+
+/// Four lumber camps, `steam` of them on coal-fired steam donkeys and the rest on oil
+/// chainsaws, however the harvest is done.
+fn mixed_camps(
+    catalogue: &Catalogue,
+    count: u32,
+    chainsaws: u32,
+    harvest: Option<&str>,
+) -> (IndustryLedger, StockLedger) {
+    let wood = id(catalogue, "wood");
+    let (mut ledger, stocks) = camps(catalogue, count, &["steam_donkeys"]);
+    if let Some(harvest) = harvest {
+        choose(catalogue, &mut ledger, Building::LumberCamp, wood, harvest);
+    }
+    if chainsaws > 0 {
+        let from = ledger.groups(plot(), Building::LumberCamp, wood)[0]
+            .0
+            .clone();
+        let to = moc_core::industry::replace_axis(
+            &from,
+            "chainsaws",
+            &["hand_tools", "steam_donkeys", "chainsaws"],
+            false,
+        );
+        assert_eq!(
+            ledger.move_between(
+                plot(),
+                Building::LumberCamp,
+                &moc_core::industry::Slot::new(wood, &from),
+                &moc_core::industry::Slot::new(wood, &to),
+                chainsaws,
+            ),
+            chainsaws
+        );
+    }
+    (ledger, stocks)
+}
+
+#[test]
+fn three_camps_on_coal_and_one_on_oil_are_one_workplace_that_burns_both() {
+    let catalogue = catalogue();
+    let wood = id(&catalogue, "wood");
+    let (coal, oil, iron) = (
+        id(&catalogue, "coal"),
+        id(&catalogue, "oil"),
+        id(&catalogue, "iron"),
+    );
+    let (ledger, _) = mixed_camps(&catalogue, 4, 1, None);
+    assert_eq!(ledger.groups(plot(), Building::LumberCamp, wood).len(), 2);
+
+    let operations = moc_core::market::operations(&ledger, owner(), &catalogue);
+    assert_eq!(operations.len(), 1, "one workplace to the market");
+    let workplace = &operations[0];
+    assert_eq!(workplace.count, 4);
+
+    let steam = catalogue
+        .mode(Building::LumberCamp, wood, "steam_donkeys")
+        .unwrap();
+    let saw = catalogue
+        .mode(Building::LumberCamp, wood, "chainsaws")
+        .unwrap();
+    // The coal goes only to the three camps that burn it, and the oil to the one that does.
+    let amount = |lines: &[(GoodId, f32)], good: GoodId| -> f32 {
+        lines
+            .iter()
+            .filter(|(g, _)| *g == good)
+            .map(|(_, a)| *a)
+            .sum()
+    };
+    assert!((amount(&workplace.inputs, coal) - 3.0 * 0.6).abs() < 1e-4);
+    assert!((amount(&workplace.inputs, oil) - 0.5).abs() < 1e-4);
+    assert!((amount(&workplace.inputs, iron) - 4.0 * 0.2).abs() < 1e-4);
+
+    // What it makes is the groups' together, and so are its people.
+    let plain = {
+        let (ledger, _) = camps(&catalogue, 1, &[]);
+        moc_core::market::operations(&ledger, owner(), &catalogue)
+            .remove(0)
+            .outputs
+            .iter()
+            .map(|(_, a)| *a)
+            .sum::<f32>()
+    };
+    let made: f32 = workplace.outputs.iter().map(|(_, a)| *a).sum();
+    assert!((made / plain - (3.0 * steam.output + saw.output)).abs() < 1e-3);
+    assert!((workplace.jobs_scale - (3.0 * steam.jobs + saw.jobs) / 4.0).abs() < 1e-5);
+
+    // All on coal, or all on oil, the same camps are a different workplace.
+    let all_steam = {
+        let (ledger, _) = mixed_camps(&catalogue, 4, 0, None);
+        moc_core::market::operations(&ledger, owner(), &catalogue)
+    };
+    let all_saws = {
+        let (ledger, _) = mixed_camps(&catalogue, 4, 4, None);
+        moc_core::market::operations(&ledger, owner(), &catalogue)
+    };
+    assert_eq!(amount(&all_steam[0].inputs, oil), 0.0);
+    assert_eq!(amount(&all_saws[0].inputs, coal), 0.0);
+    assert!(workplace.jobs_scale < all_steam[0].jobs_scale);
+    assert!(workplace.jobs_scale > all_saws[0].jobs_scale);
+}
+
+#[test]
+fn a_forest_is_worn_down_by_the_mix_of_ways_its_camps_are_worked() {
+    let catalogue = catalogue();
+    let wood = id(&catalogue, "wood");
+    // Six of the ten camps the forest has room for, replanting.
+    let level_after = |chainsaws: u32| -> f32 {
+        let (ledger, mut stocks) = mixed_camps(&catalogue, 6, chainsaws, Some("semi_harvesting"));
+        work(&catalogue, &ledger, &mut stocks, 300);
+        stocks.level(plot().province, wood)
+    };
+    let (all_steam, half, all_saws) = (level_after(0), level_after(3), level_after(6));
+    assert!(
+        all_steam > half && half > all_saws,
+        "{all_steam} {half} {all_saws}"
+    );
+}

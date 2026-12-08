@@ -3119,7 +3119,22 @@ pub fn operations_with_stocks(
             Building::Substation => Some((plot, building, default_substation?, count)),
             _ => None,
         });
-    for (plot, building, product, count) in industry.specialised().chain(unset) {
+    // A product's buildings can be in several groups worked different ways: three logging
+    // camps on coal and one on oil. They are one workplace to the market, whose jobs,
+    // output and inputs are the groups' added together.
+    let assigned = industry.specialised().map(|(plot, building, product, _)| {
+        (
+            plot,
+            building,
+            product,
+            industry.groups(plot, building, product),
+        )
+    });
+    let idle = unset.map(|(plot, building, product, count)| {
+        (plot, building, product, vec![(String::new(), count)])
+    });
+    for (plot, building, product, groups) in assigned.chain(idle) {
+        let count: u32 = groups.iter().map(|(_, count)| count).sum();
         if plot.owner != owner || count == 0 {
             continue;
         }
@@ -3129,58 +3144,66 @@ pub fn operations_with_stocks(
         let Some(yield_fraction) = good.yield_from(building) else {
             continue;
         };
-        let scale = PER_BUILDING * yield_fraction * count as f32;
-
-        // The way this group of buildings is worked: on each choice the building has,
-        // the plain way unless somebody chose a better one. The choices stack: a
-        // lumber camp's tool and its method of harvest both change what it makes.
-        let working =
-            catalogue.working_modes(building, product, industry.mode(plot, building, product));
-        let throughput: f32 = working.iter().map(|mode| mode.output).product();
-        let jobs_scale: f32 = working.iter().map(|mode| mode.jobs).product();
         // What a stock that can be used up still has to give.
         let stock = if building.renews() && catalogue.regrowth(product).is_some() {
             stocks.yield_factor(plot.province, product)
         } else {
             1.0
         };
+        let recipe = catalogue.recipe_for(building, product);
 
-        // A school teaches rather than makes: it has jobs and students, and sells
-        // nothing.
-        let mut outputs: Vec<(GoodId, f32)> =
-            if matches!(building, Building::School | Building::Substation) {
-                Vec::new()
-            } else {
-                catalogue
-                    .outputs_of(product, building)
-                    .into_iter()
-                    .map(|output| (output.good, output.amount * scale * throughput * stock))
-                    .collect()
-            };
-        let inputs = match catalogue.recipe_for(building, product) {
-            // A recipe says how much output comes off a unit of input, so the
-            // input needed for this much output is the other way up.
-            Some(recipe) => {
-                // More made takes more of what it is made from.
+        let mut outputs: Vec<(GoodId, f32)> = Vec::new();
+        let mut inputs: Vec<(GoodId, f32)> = Vec::new();
+        let mut people = 0.0f32;
+        let add = |lines: &mut Vec<(GoodId, f32)>, good: GoodId, amount: f32| match lines
+            .iter_mut()
+            .find(|(have, _)| *have == good)
+        {
+            Some((_, there)) => *there += amount,
+            None => lines.push((good, amount)),
+        };
+        for (modes, group) in &groups {
+            let group = *group;
+            let scale = PER_BUILDING * yield_fraction * group as f32;
+            // The way this group of buildings is worked: on each choice the building has,
+            // the plain way unless somebody chose a better one. The choices stack: a
+            // lumber camp's tool and its method of harvest both change what it makes.
+            let working = catalogue.working_modes(building, product, Some(modes.as_str()));
+            let throughput: f32 = working.iter().map(|mode| mode.output).product();
+            let jobs: f32 = working.iter().map(|mode| mode.jobs).product();
+            people += jobs * group as f32;
+
+            // A school teaches rather than makes: it has jobs and students, and sells
+            // nothing.
+            if !matches!(building, Building::School | Building::Substation) {
+                for output in catalogue.outputs_of(product, building) {
+                    add(
+                        &mut outputs,
+                        output.good,
+                        output.amount * scale * throughput * stock,
+                    );
+                }
+            }
+            if let Some(recipe) = recipe {
+                // A recipe says how much output comes off a unit of input, so the
+                // input needed for this much output is the other way up. More made
+                // takes more of what it is made from.
                 let made = scale * throughput;
-                let mut inputs = vec![(recipe.input, made / recipe.per_unit.max(0.001))];
+                add(&mut inputs, recipe.input, made / recipe.per_unit.max(0.001));
                 // Fuel burned against it, per unit made.
                 if let Some((fuel, per_unit)) = recipe.energy {
-                    inputs.push((fuel, made * per_unit));
+                    add(&mut inputs, fuel, made * per_unit);
                 }
-                inputs
             }
-            None => Vec::new(),
-        };
-        let mut inputs = inputs;
-        // What the way of working itself uses and gives besides: the carts' iron,
-        // the shovel's coal, the gas that comes up with the coal.
-        for mode in &working {
-            for &(good, amount) in &mode.inputs {
-                inputs.push((good, amount * count as f32));
-            }
-            for &(good, amount) in &mode.outputs {
-                outputs.push((good, amount * count as f32 * stock));
+            // What the way of working itself uses and gives besides: the carts' iron,
+            // the shovel's coal, the gas that comes up with the coal.
+            for mode in &working {
+                for &(good, amount) in &mode.inputs {
+                    add(&mut inputs, good, amount * group as f32);
+                }
+                for &(good, amount) in &mode.outputs {
+                    add(&mut outputs, good, amount * group as f32 * stock);
+                }
             }
         }
         let overhead = catalogue.upkeep(building).0 as f32 * count as f32 / WEEKS_PER_YEAR;
@@ -3193,7 +3216,9 @@ pub fn operations_with_stocks(
             outputs,
             inputs,
             overhead,
-            jobs_scale,
+            // The people the groups need, over the buildings they are in: the same jobs
+            // as the groups have, taken together.
+            jobs_scale: people / count as f32,
         });
     }
     operations

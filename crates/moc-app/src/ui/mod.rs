@@ -57,15 +57,15 @@ pub enum Action {
     Build(ProvinceId, moc_core::Building, u32),
     /// Point idle buildings of one kind at a product. The string is a good key.
     Specialise(ProvinceId, moc_core::Building, String, u32),
-    /// Move buildings of one kind in a province from one group to another: building, the
-    /// good key the group is set to (`None` for the idle ones), the good key of the group
-    /// they go to (`None` for idle), and how many. Splitting a group, merging two and
-    /// releasing buildings are all this.
+    /// Move buildings of one kind in a province from one group to another: the group they
+    /// leave and the group they join (each is what it is set to and how it is worked; idle
+    /// is a group too), and how many. Splitting a group, working a product two ways at
+    /// once, merging groups and releasing buildings are all this.
     MoveBuildings(
         ProvinceId,
         moc_core::Building,
-        Option<String>,
-        Option<String>,
+        crate::session::GroupRef,
+        crate::session::GroupRef,
         u32,
     ),
     /// Start placing a substation in a province: the next click on a neighbouring

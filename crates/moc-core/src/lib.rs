@@ -34,7 +34,7 @@ pub use economy::{
     Access, Building, Catalogue, EconomyError, Education, Good, GoodId, Level, Method, Mode,
     Output, Recipe, Resource, Schooling,
 };
-pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools};
+pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools, Slot, Variant};
 pub use market::{
     Class, Earnings, Idled, Market, Nutrition, Operation, ProvinceLabour, Quote, Staffing, Tier,
 };

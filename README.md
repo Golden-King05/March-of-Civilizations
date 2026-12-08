@@ -542,11 +542,13 @@ out at its real share of graduates. A map mode for each level (Uneducated, High 
 
 ### Splitting buildings
 
-The buildings of one kind in a province are divided into groups by what they are set to, and a
-**Groups** view on each building card lets you split a group (two of five oil presses move to
-a different oil, leaving three on olive oil), adjust it a building at a time, release buildings
-to idle or merge groups back together. A move is free, and is refused, with nothing changed, if
-the new thing is not allowed there. See `docs/splitting-buildings.md`.
+The buildings of one kind in a province are divided into groups, and a group is the buildings
+set to one thing and worked one way. A **Groups** view on each building card splits a group
+(two of five oil presses move to a different oil), or works one product two ways at once
+(three logging camps stay on coal-fired steam donkeys and one goes to oil chainsaws, because
+there is not enough oil for more). Buildings can be adjusted a building at a time, released to
+idle, or merged back. A move is free, and is refused, with nothing changed, if the new thing or
+way of working is not allowed there. See `docs/splitting-buildings.md`.
 
 ### Forests and game that can be used up
 

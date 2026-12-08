@@ -126,17 +126,36 @@ impl StockLedger {
         catalogue: &Catalogue,
         workers: Option<&BTreeMap<(u32, Building, GoodId), f64>>,
     ) {
-        let mut effort: BTreeMap<(u32, GoodId), f32> = BTreeMap::new();
-        for (plot, building, good, count) in industry.specialised() {
+        // A workplace can have several groups worked different ways; the people there are
+        // spread across them alike, so how well it is staffed is found for the whole.
+        type Workplace = (crate::industry::Plot, Building, GoodId);
+        let mut workplaces: BTreeMap<(u32, Building, GoodId), (Workplace, Vec<(String, u32)>)> =
+            BTreeMap::new();
+        for (plot, building, good, modes, count) in industry.working_groups() {
             if !building.renews() || count == 0 || catalogue.regrowth(good).is_none() {
                 continue;
             }
-            let working =
-                catalogue.working_modes(building, good, industry.mode(plot, building, good));
-            let taken: f32 = working.iter().map(|mode| mode.output).product();
-            let people_needed: f32 = catalogue.jobs(building) as f32
-                * count as f32
-                * working.iter().map(|mode| mode.jobs).product::<f32>();
+            workplaces
+                .entry((plot.province, building, good))
+                .or_insert_with(|| ((plot, building, good), Vec::new()))
+                .1
+                .push((modes, count));
+        }
+        let mut effort: BTreeMap<(u32, GoodId), f32> = BTreeMap::new();
+        for ((plot, building, good), groups) in workplaces.into_values() {
+            let working_of =
+                |modes: &String| catalogue.working_modes(building, good, Some(modes.as_str()));
+            let people_needed: f32 = groups
+                .iter()
+                .map(|(modes, count)| {
+                    catalogue.jobs(building) as f32
+                        * *count as f32
+                        * working_of(modes)
+                            .iter()
+                            .map(|mode| mode.jobs)
+                            .product::<f32>()
+                })
+                .sum();
             // Only the people there are can fell, so a half-staffed workplace is a half
             // of the effort.
             let staffed = match workers {
@@ -149,15 +168,19 @@ impl StockLedger {
                 }
                 _ => 1.0,
             };
-            let kept: f32 = working.iter().map(|mode| 1.0 - mode.renewal).product();
             // A full province of buildings is `FULL_EFFORT`; a part of one, that part.
             let room = self
                 .room_for(plot.province, building)
-                .unwrap_or(count)
+                .unwrap_or_else(|| groups.iter().map(|(_, count)| count).sum())
                 .max(1);
-            let share = count as f32 / room as f32;
-            *effort.entry((plot.province, good)).or_insert(0.0) +=
-                FULL_EFFORT * share * taken * kept * staffed;
+            for (modes, count) in &groups {
+                let working = working_of(modes);
+                let taken: f32 = working.iter().map(|mode| mode.output).product();
+                let kept: f32 = working.iter().map(|mode| 1.0 - mode.renewal).product();
+                let share = *count as f32 / room as f32;
+                *effort.entry((plot.province, good)).or_insert(0.0) +=
+                    FULL_EFFORT * share * taken * kept * staffed;
+            }
         }
 
         let mut keys: Vec<(u32, GoodId)> = self.levels.keys().copied().collect();

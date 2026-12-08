@@ -372,13 +372,7 @@ impl App {
             }
             Action::MoveBuildings(province, building, from, to, count) => {
                 if let Some(session) = &mut self.session {
-                    let result = session.move_buildings(
-                        province,
-                        building,
-                        from.as_deref(),
-                        to.as_deref(),
-                        count,
-                    );
+                    let result = session.move_buildings(province, building, &from, &to, count);
                     self.console.log_result(result);
                 }
             }
