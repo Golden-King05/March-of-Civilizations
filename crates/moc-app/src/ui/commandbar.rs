@@ -612,7 +612,7 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                         .unwrap_or("something");
                     ui.label(
                         egui::RichText::new(format!(
-                            "{} × {} idle — {product} does not cover its inputs",
+                            "{} × {} idle — {product} does not pay its way at today's prices, so nobody works there",
                             idled.count,
                             idled.building.name()
                         ))

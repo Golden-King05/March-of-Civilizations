@@ -265,6 +265,57 @@ pub struct Market {
     /// The middle weekly income of the world the country was placed against.
     #[serde(default)]
     world_median: f32,
+    /// Who works where. A building does not employ people because it exists: it
+    /// hires them while it is productive and lets them go when it is not.
+    #[serde(default)]
+    staff: Vec<Staffing>,
+}
+
+/// The people working in one kind of building making one thing.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Staffing {
+    pub building: Building,
+    pub product: GoodId,
+    pub workers: f64,
+}
+
+/// Jobs a workplace has when every building in it is fully staffed.
+fn capacity(operation: &Operation, catalogue: &Catalogue) -> f64 {
+    f64::from(catalogue.jobs(operation.building)) * f64::from(operation.count)
+}
+
+/// Joins operations that are the same building making the same thing.
+fn merge<'a>(operations: impl IntoIterator<Item = &'a Operation>) -> Vec<Operation> {
+    let mut merged: Vec<Operation> = Vec::new();
+    let mut at: std::collections::HashMap<(Building, GoodId), usize> =
+        std::collections::HashMap::new();
+    let fold = |into: &mut Vec<(GoodId, f32)>, from: &[(GoodId, f32)]| {
+        for (good, amount) in from {
+            match into.iter_mut().find(|(have, _)| have == good) {
+                Some(line) => line.1 += amount,
+                None => into.push((*good, *amount)),
+            }
+        }
+    };
+    for operation in operations {
+        if operation.count == 0 {
+            continue;
+        }
+        match at.get(&(operation.building, operation.product)) {
+            Some(&index) => {
+                let into = &mut merged[index];
+                into.count += operation.count;
+                into.overhead += operation.overhead;
+                fold(&mut into.outputs, &operation.outputs);
+                fold(&mut into.inputs, &operation.inputs);
+            }
+            None => {
+                at.insert((operation.building, operation.product), merged.len());
+                merged.push(operation.clone());
+            }
+        }
+    }
+    merged
 }
 
 /// The nine-tier shelf this many people are on, and how they live.
@@ -377,6 +428,11 @@ impl Market {
         self.nutrition
     }
 
+    /// Who works where.
+    pub fn staffing(&self) -> &[Staffing] {
+        &self.staff
+    }
+
     /// The country's people by tier, poorest first.
     pub fn classes(&self) -> &[Class] {
         &self.classes
@@ -438,49 +494,23 @@ impl Market {
         self.fit(catalogue);
         self.idle.clear();
 
-        // --- 1. What can afford to run, at the prices everyone could see ----
-        let price = |good: GoodId| -> f32 {
-            self.quotes
-                .get(good.index())
-                .map(|quote| quote.price)
-                .unwrap_or(1.0)
-        };
-        let mut running: Vec<&Operation> = Vec::with_capacity(operations.len());
-        for operation in operations {
-            if operation.count == 0 {
-                continue;
-            }
-            let revenue: f32 = operation
-                .outputs
-                .iter()
-                .map(|(good, amount)| amount * price(*good))
-                .sum();
-            let bill: f32 = operation
-                .inputs
-                .iter()
-                .map(|(good, amount)| amount * price(*good))
-                .sum::<f32>()
-                + operation.overhead;
-            // A building whose product has never been sold anywhere runs on
-            // spec. Nothing has a price until it is traded, so demanding a
-            // profit before the first week would deadlock the whole economy —
-            // no price, so no profit, so nothing runs, so no price. Somebody
-            // has to take the first olives to market and find out.
-            let untried = operation
-                .outputs
-                .iter()
-                .any(|(good, _)| price(*good) <= 0.0);
-            // Strictly greater otherwise: a building that exactly breaks even
-            // is not worth the trouble, and this keeps a zero-output operation
-            // out.
-            if untried || revenue > bill {
-                running.push(operation);
-            } else {
-                self.idle.push(Idled {
+        // --- 1. Who works where, and so what runs ---------------------------
+        // Buildings of one kind making one thing are one workplace: they hire
+        // and fire together.
+        let operations = merge(operations);
+        // Hiring and firing happen at the prices everyone could see on Monday,
+        // for the same reason everything else does: the loop between profit,
+        // staffing, output and price has to be cut somewhere.
+        self.adjust_staffing(&operations, population, catalogue);
+        let mut running: Vec<Operation> = Vec::with_capacity(operations.len());
+        for operation in &operations {
+            match self.staffed(operation, catalogue) {
+                Some(staffed) => running.push(staffed),
+                None => self.idle.push(Idled {
                     building: operation.building,
                     product: operation.product,
                     count: operation.count,
-                });
+                }),
             }
         }
 
@@ -501,7 +531,7 @@ impl Market {
                 }
             }
         }
-        let earnings = self.earnings(running.iter().copied(), population, catalogue);
+        let earnings = self.earnings(&operations, population, catalogue);
         let (mut plans, median_income) =
             self.plan_classes(&earnings, population, catalogue, world_median);
         self.add_population_demand(&mut plans, catalogue, has_technology);
@@ -562,16 +592,17 @@ impl Market {
 
     /// What people earn this week, as groups who earn alike.
     ///
-    /// Each running building pays its workers a share of what it adds: what it
-    /// sells less what it consumes and what it costs to keep up, at this market's
-    /// prices. A building that adds nothing employs nobody. The jobs are filled
-    /// from the population, and if there are more jobs than people the same pay
-    /// is shared among fewer of them. Nobody is paid less than subsistence, and
-    /// everyone left over lives on it.
+    /// Each building's workers are paid a share of what it adds: what it sells,
+    /// less what it consumes and what it costs to keep up, at this market's
+    /// prices and at the output its staff actually produce. The pay is the share
+    /// divided among the people who work there, and never less than subsistence;
+    /// it is bounded by what those people make, so it cannot spiral. Everyone
+    /// who has no job lives on subsistence.
     ///
     /// Public so that the caller can place every country against the world before
     /// any of them is resolved: the world's middle income is a fact about all of
-    /// them at once.
+    /// them at once. Called before a week's hiring it reports the week before's
+    /// staffing, which is all that placement needs.
     pub fn earnings<'a>(
         &self,
         operations: impl IntoIterator<Item = &'a Operation>,
@@ -584,46 +615,25 @@ impl Market {
         if population == 0 {
             return Vec::new();
         }
-        let price = |good: GoodId| self.price_or_assumed(good);
-        let mut paying: Vec<(f64, f32)> = Vec::new();
-        for operation in operations {
-            let slots = f64::from(catalogue.jobs(operation.building)) * f64::from(operation.count);
-            if slots <= 0.0 {
+        let mut earnings = Vec::new();
+        let mut employed = 0.0;
+        for operation in merge(operations) {
+            let capacity = capacity(&operation, catalogue);
+            let workers = self.workers_of(&operation).min(capacity);
+            if workers <= 0.0 {
                 continue;
             }
-            let revenue: f32 = operation
-                .outputs
-                .iter()
-                .map(|(good, amount)| amount * price(*good))
-                .sum();
-            let bill: f32 = operation
-                .inputs
-                .iter()
-                .map(|(good, amount)| amount * price(*good))
-                .sum::<f32>()
-                + operation.overhead;
-            if revenue > bill {
-                paying.push((slots, revenue - bill));
-            }
-        }
-        let jobs: f64 = paying.iter().map(|(slots, _)| slots).sum();
-        let filled = if jobs > population as f64 {
-            population as f64 / jobs
-        } else {
-            1.0
-        };
-        let mut earnings = Vec::with_capacity(paying.len() + 1);
-        let mut employed = 0.0;
-        for (slots, added) in paying {
-            let headcount = slots * filled;
-            employed += headcount;
-            // Nobody takes a job that pays less than staying home does, so a
-            // glut that drives the price of what a building makes below what
-            // it costs to feed its workers does not cut their pay below
-            // subsistence; it just leaves the owner with nothing.
+            let share = (workers / capacity) as f32;
+            let added = self.added_by(&operation, share);
+            let pay = if added > 0.0 {
+                (income.wage_share * added / workers as f32).max(income.subsistence)
+            } else {
+                income.subsistence
+            };
+            employed += workers;
             earnings.push(Earnings {
-                headcount,
-                income: (income.wage_share * added / headcount as f32).max(income.subsistence),
+                headcount: workers,
+                income: pay,
             });
         }
         let idle = population as f64 - employed;
@@ -634,6 +644,189 @@ impl Market {
             });
         }
         earnings
+    }
+
+    /// How many people work in this workplace now.
+    fn workers_of(&self, operation: &Operation) -> f64 {
+        self.staff
+            .iter()
+            .find(|staff| {
+                staff.building == operation.building && staff.product == operation.product
+            })
+            .map_or(0.0, |staff| staff.workers)
+    }
+
+    /// What a workplace adds in a week at `share` of full staffing: what it sells,
+    /// less what it consumes, less what it costs to keep standing.
+    fn added_by(&self, operation: &Operation, share: f32) -> f32 {
+        let sold: f32 = operation
+            .outputs
+            .iter()
+            .map(|(good, amount)| amount * self.price_or_assumed(*good))
+            .sum();
+        let bought: f32 = operation
+            .inputs
+            .iter()
+            .map(|(good, amount)| amount * self.price_or_assumed(*good))
+            .sum();
+        (sold - bought) * share - operation.overhead
+    }
+
+    /// Hires and fires.
+    ///
+    /// A workplace is productive when what it adds in a week at full staffing
+    /// covers what it costs to staff: its workers' pay (never below subsistence)
+    /// out of the money it makes after the bill for its inputs and its upkeep.
+    /// Pay is a share of what the workers add, so it cannot run away from what
+    /// they produce; and a workplace that cannot cover even subsistence for all
+    /// its jobs is not productive at all.
+    ///
+    /// A productive workplace hires, a fixed fraction of its jobs a week, from
+    /// the people with no job. An unproductive one lets the same fraction go
+    /// until it is productive again or has no one left, and then waits, with its
+    /// buildings standing, until the price of what it makes or of what it burns
+    /// would pay for staff again. Where several workplaces want more people than
+    /// there are, each gets the same share of what it asked for.
+    fn adjust_staffing(
+        &mut self,
+        operations: &[Operation],
+        population: u64,
+        catalogue: &Catalogue,
+    ) {
+        let Some(income) = catalogue.income() else {
+            return;
+        };
+        let mut staff: Vec<Staffing> = Vec::with_capacity(operations.len());
+        let mut wanted: Vec<f64> = Vec::with_capacity(operations.len());
+        let mut hired_before = 0.0;
+        for operation in operations {
+            let capacity = capacity(operation, catalogue);
+            if operation.count == 0 || capacity <= 0.0 {
+                continue;
+            }
+            let mut workers = self.workers_of(operation).min(capacity);
+            let at_full = self.added_by(operation, 1.0);
+            let pay = (f64::from(income.wage_share) * f64::from(at_full))
+                .max(f64::from(income.subsistence) * capacity);
+            // Nothing has a price until it is traded, so demanding a profit before
+            // the first week would deadlock the economy: no price, so no profit,
+            // so nobody is hired, so no price. A workplace whose product has never
+            // sold anywhere hires on spec and finds out.
+            let untried = operation.outputs.iter().any(|(good, _)| {
+                self.quotes
+                    .get(good.index())
+                    .is_some_and(|quote| quote.price <= 0.0)
+            });
+            let productive = untried || f64::from(at_full) > pay;
+            let mut want = 0.0;
+            if productive {
+                want = (capacity * f64::from(income.hiring_rate)).min(capacity - workers);
+            } else {
+                workers = (workers - capacity * f64::from(income.firing_rate)).max(0.0);
+                if workers < 0.5 {
+                    workers = 0.0;
+                }
+            }
+            hired_before += workers;
+            staff.push(Staffing {
+                building: operation.building,
+                product: operation.product,
+                workers,
+            });
+            wanted.push(want);
+        }
+        // There are only so many people: if the country shrank below what is
+        // employed, everyone is let go in proportion.
+        let people = population as f64;
+        if hired_before > people && hired_before > 0.0 {
+            let keep = people / hired_before;
+            for entry in &mut staff {
+                entry.workers *= keep;
+            }
+            hired_before = people;
+        }
+        let free = (people - hired_before).max(0.0);
+        let asked: f64 = wanted.iter().sum();
+        let granted = if asked > free && asked > 0.0 {
+            free / asked
+        } else {
+            1.0
+        };
+        for (entry, want) in staff.iter_mut().zip(wanted) {
+            entry.workers += want * granted;
+        }
+        self.staff = staff;
+    }
+
+    /// The workplace as it is actually staffed this week, or `None` if nobody
+    /// works there.
+    ///
+    /// A workplace short of workers loses output in proportion: it makes that
+    /// share of what it would make and burns that share of what it would burn,
+    /// because understaffed buildings are half-idle, not slower at the same
+    /// work. Upkeep is not scaled; the buildings are standing either way.
+    fn staffed(&self, operation: &Operation, catalogue: &Catalogue) -> Option<Operation> {
+        if operation.count == 0 {
+            return None;
+        }
+        if catalogue.income().is_none() || capacity(operation, catalogue) <= 0.0 {
+            // No jobs are defined here, so staffing cannot be the limit: the
+            // workplace runs if it pays its way, which is how the market worked
+            // before there were wages.
+            return self.pays_its_way(operation).then(|| operation.clone());
+        }
+        let share = (self.workers_of(operation) / capacity(operation, catalogue)).min(1.0) as f32;
+        if share <= 0.0 {
+            return None;
+        }
+        let scale = |lines: &[(GoodId, f32)]| -> Vec<(GoodId, f32)> {
+            lines
+                .iter()
+                .map(|(good, amount)| (*good, amount * share))
+                .collect()
+        };
+        Some(Operation {
+            building: operation.building,
+            product: operation.product,
+            count: operation.count,
+            outputs: scale(&operation.outputs),
+            inputs: scale(&operation.inputs),
+            overhead: operation.overhead,
+        })
+    }
+
+    /// Whether a workplace earns more than it spends, with no wages in it.
+    ///
+    /// A building whose product has never been sold anywhere runs on spec.
+    /// Nothing has a price until it is traded, so demanding a profit before the
+    /// first week would deadlock the whole economy — no price, so no profit, so
+    /// nothing runs, so no price. Somebody has to take the first olives to market
+    /// and find out.
+    fn pays_its_way(&self, operation: &Operation) -> bool {
+        let price = |good: GoodId| -> f32 {
+            self.quotes
+                .get(good.index())
+                .map(|quote| quote.price)
+                .unwrap_or(1.0)
+        };
+        let revenue: f32 = operation
+            .outputs
+            .iter()
+            .map(|(good, amount)| amount * price(*good))
+            .sum();
+        let bill: f32 = operation
+            .inputs
+            .iter()
+            .map(|(good, amount)| amount * price(*good))
+            .sum::<f32>()
+            + operation.overhead;
+        let untried = operation
+            .outputs
+            .iter()
+            .any(|(good, _)| price(*good) <= 0.0);
+        // Strictly greater otherwise: a building that exactly breaks even is not
+        // worth the trouble, and this keeps a zero-output operation out.
+        untried || revenue > bill
     }
 
     /// Splits the country into classes by where each group's income puts it, and

@@ -1,0 +1,154 @@
+//! Hiring, firing and what a half-staffed building makes.
+//!
+//! A building is not productive because it stands: it needs people, and it gets
+//! them only while it earns more than it spends.
+
+use moc_core::{Building, Catalogue, Market, Operation};
+
+fn catalogue() -> Catalogue {
+    Catalogue::load(std::path::Path::new("../../assets")).expect("the shipped catalogue must load")
+}
+
+fn fields(catalogue: &Catalogue, key: &str, count: u32, amount: f32) -> Operation {
+    let good = catalogue.id_of(key).unwrap();
+    Operation {
+        building: Building::Field,
+        product: good,
+        count,
+        outputs: vec![(good, amount)],
+        inputs: Vec::new(),
+        overhead: 0.0,
+    }
+}
+
+fn run(market: &mut Market, catalogue: &Catalogue, operations: &[Operation], people: u64, n: u32) {
+    for _ in 0..n {
+        market.resolve(operations, people, catalogue, &|_| false, None);
+    }
+}
+
+fn workers(market: &Market, building: Building) -> f64 {
+    market
+        .staffing()
+        .iter()
+        .filter(|staff| staff.building == building)
+        .map(|staff| staff.workers)
+        .sum()
+}
+
+#[test]
+fn a_productive_building_hires_a_little_at_a_time_up_to_its_jobs() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let ops = [fields(&catalogue, "wheat", 2, 10.0)];
+    let jobs = f64::from(catalogue.jobs(Building::Field)) * 2.0;
+    let rate = f64::from(catalogue.income().unwrap().hiring_rate);
+
+    let mut market = Market::default();
+    run(&mut market, &catalogue, &ops, 1_000_000, 1);
+    let first = workers(&market, Building::Field);
+    assert!((first - jobs * rate).abs() < 1.0, "first week {first}");
+    // Output is that share of full output, not all of it.
+    assert!((market.quote(wheat).supply - 10.0 * rate as f32).abs() < 0.01);
+
+    run(&mut market, &catalogue, &ops, 1_000_000, 10);
+    assert_eq!(workers(&market, Building::Field), jobs);
+    assert!((market.quote(wheat).supply - 10.0).abs() < 0.01);
+}
+
+#[test]
+fn a_building_short_of_people_makes_only_what_its_people_can() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    // Ten thousand jobs and two thousand people to fill them.
+    let ops = [fields(&catalogue, "wheat", 2, 10.0)];
+    let mut market = Market::default();
+    run(&mut market, &catalogue, &ops, 2_000, 20);
+    assert_eq!(workers(&market, Building::Field), 2_000.0);
+    // A fifth of the jobs filled, a fifth of the wheat.
+    assert!((market.quote(wheat).supply - 2.0).abs() < 0.01);
+}
+
+#[test]
+fn a_building_that_cannot_turn_a_profit_lets_everyone_go_and_waits() {
+    let catalogue = catalogue();
+    // A glut of wheat holds its price at the floor. A field making one unit a
+    // week is worth less at that price than its workers would live on.
+    let glut = fields(&catalogue, "wheat", 1, 1_000_000.0);
+    let thin = Operation {
+        building: Building::Field,
+        product: catalogue.id_of("rye").unwrap(),
+        count: 1,
+        outputs: vec![(catalogue.id_of("rye").unwrap(), 1.0)],
+        inputs: Vec::new(),
+        overhead: 0.0,
+    };
+    let rye = catalogue.id_of("rye").unwrap();
+    let ops = [glut.clone(), thin.clone()];
+    let mut market = Market::default();
+
+    // Rye is worth something at first, so it hires; then the market is flooded
+    // with rye and the price falls under what the work can pay.
+    let flood = Operation {
+        building: Building::Pasture,
+        product: rye,
+        count: 1,
+        outputs: vec![(rye, 1_000_000.0)],
+        inputs: Vec::new(),
+        overhead: 0.0,
+    };
+    let ops_flood = [glut, thin.clone(), flood];
+    run(&mut market, &catalogue, &ops_flood, 10_000_000, 40);
+    let rye_workers = market
+        .staffing()
+        .iter()
+        .find(|staff| staff.building == Building::Field && staff.product == rye)
+        .map(|staff| staff.workers)
+        .unwrap();
+    assert_eq!(
+        rye_workers, 0.0,
+        "nobody should be left in a loss-making field"
+    );
+    assert!(
+        market.idle().iter().any(|idled| idled.product == rye),
+        "and the field is reported idle"
+    );
+    assert!(market.quote(rye).price < 1.5);
+
+    // The flood stops. Scarcity brings the price back, and the field hires again.
+    let ops_dry = [ops[0].clone(), thin];
+    run(&mut market, &catalogue, &ops_dry, 10_000_000, 60);
+    let again = market
+        .staffing()
+        .iter()
+        .find(|staff| staff.building == Building::Field && staff.product == rye)
+        .map(|staff| staff.workers)
+        .unwrap();
+    assert!(again > 0.0, "the field should hire again once it can pay");
+}
+
+#[test]
+fn what_a_worker_is_paid_is_bounded_by_what_the_work_makes() {
+    let catalogue = catalogue();
+    let income = catalogue.income().unwrap();
+    let mut market = Market::default();
+    let ops = [fields(&catalogue, "wheat", 4, 40.0)];
+    run(&mut market, &catalogue, &ops, 1_000_000, 8);
+    let before = market.classes().last().unwrap().income;
+    run(&mut market, &catalogue, &ops, 1_000_000, 100);
+    let after = market.classes().last().unwrap().income;
+    // Pay does not run away: after a hundred more weeks it is where it settled.
+    assert!(
+        after <= before.max(income.subsistence) * 3.0,
+        "{before} -> {after}"
+    );
+    // And it is never more than the share of what the worker makes.
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let quote = market.quote(wheat);
+    let made_per_worker =
+        quote.supply * quote.price / (4.0 * catalogue.jobs(Building::Field) as f32);
+    assert!(
+        after <= (income.wage_share * made_per_worker * 1.5).max(income.subsistence),
+        "pay {after} vs what a worker makes {made_per_worker}"
+    );
+}

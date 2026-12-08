@@ -3,6 +3,33 @@
 Income is the number the rest of the consumer economy hangs off. It is paid
 weekly, for work, and it places a person in one of nine tiers twice.
 
+## Productivity and staffing
+
+A building does not employ people because it stands. It hires them while it is
+productive and lets them go when it is not.
+
+- **Productive** means that, fully staffed and at today's prices, what the
+  workplace adds in a week (sales, less the goods it consumes, less upkeep)
+  exceeds what its jobs cost: the workers' pay, which is a share of what they add
+  and never below subsistence. A workplace that cannot pay even subsistence for
+  all its jobs is not productive.
+- A productive workplace **hires** a fixed fraction of its jobs a week
+  (`hiring_rate`) from the people with no job. Where workplaces want more people
+  than there are, each gets the same share of what it asked for.
+- An unproductive one **fires** a fixed fraction of its jobs a week
+  (`firing_rate`) until it is productive again or has no one left, then waits with
+  its buildings standing. Because it stops making things, the price of its
+  product rises, and when that would pay for staff again it hires again.
+- A workplace short of workers loses output in proportion: it makes that share of
+  what it would make, and burns that share of its input goods. Upkeep is not
+  scaled.
+- A workplace whose product has never sold anywhere hires on spec, so the first
+  week of a campaign is not a deadlock.
+- Pay is a share of what the workers add, so it is bounded by what they produce
+  and cannot spiral upward as hiring continues.
+- Buildings of one kind making one thing are one workplace and hire and fire as
+  one. A country with no people cannot staff anything.
+
 ## Pay
 
 - Each building employs people (`jobs` in `buildings.csv`).

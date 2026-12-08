@@ -51,7 +51,7 @@ fn run_weeks(state: &mut GameState, weeks: u32, catalogue: &Catalogue) {
 #[test]
 fn a_specialised_building_puts_its_product_into_its_country_market() {
     let catalogue = catalogue();
-    let (mut state, plot) = campaign(&catalogue, 0);
+    let (mut state, plot) = campaign(&catalogue, 1_000_000);
     let pools = Pools {
         productive_land: 50,
         marine_space: 0,
@@ -156,7 +156,7 @@ fn one_country_s_harvest_does_not_feed_another() {
     // a grain surplus starves anyway, which is wrong, and is exactly what trade
     // is for — but it must be *visibly* wrong rather than quietly averaged.
     let catalogue = catalogue();
-    let (mut state, plot) = campaign(&catalogue, 0);
+    let (mut state, plot) = campaign(&catalogue, 1_000_000);
     let neighbour = tag("MEX");
     state.countries.insert(
         neighbour,
@@ -198,7 +198,7 @@ fn a_press_finds_out_for_itself_whether_it_is_worth_running() {
     let oil = catalogue.id_of("olive_oil").unwrap();
 
     // A country with presses and no groves. Olives get scarce; oil does not.
-    let (mut state, plot) = campaign(&catalogue, 0);
+    let (mut state, plot) = campaign(&catalogue, 1_000_000);
     let pools = Pools {
         productive_land: 100,
         marine_space: 0,

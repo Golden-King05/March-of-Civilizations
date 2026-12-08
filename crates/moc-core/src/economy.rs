@@ -358,6 +358,12 @@ pub struct Income {
     pub wage_share: f32,
     /// What a person with no job lives on, GSC per week.
     pub subsistence: f32,
+    /// The most of its jobs a profitable building fills in a week, as a fraction
+    /// of them. Hiring is not instant: a works that has been shut for a year
+    /// takes a few weeks to be back at full strength.
+    pub hiring_rate: f32,
+    /// The most of its jobs an unprofitable building lets go in a week.
+    pub firing_rate: f32,
     /// Lowest first. The middle one is the tier at the median.
     pub tiers: Vec<IncomeTier>,
 }
@@ -966,6 +972,8 @@ impl Catalogue {
         };
         let mut wage_share = None;
         let mut subsistence = None;
+        let mut hiring_rate = 0.25;
+        let mut firing_rate = 0.25;
         let mut reader = csv_reader(path)?;
         for (index, record) in reader.records().enumerate() {
             let line = index as u64 + 2;
@@ -987,6 +995,11 @@ impl Catalogue {
                 "subsistence" if value > 0.0 => subsistence = Some(value),
                 "subsistence" => {
                     return Err(bad(path, line, "subsistence must be above zero".to_owned()));
+                }
+                "hiring_rate" if value > 0.0 && value <= 1.0 => hiring_rate = value,
+                "firing_rate" if value > 0.0 && value <= 1.0 => firing_rate = value,
+                "hiring_rate" | "firing_rate" => {
+                    return Err(bad(path, line, format!("{key} is a fraction above 0")));
                 }
                 other => return Err(bad(path, line, format!("`{other}` is not a setting"))),
             }
@@ -1056,6 +1069,8 @@ impl Catalogue {
         self.income = Some(Income {
             wage_share,
             subsistence,
+            hiring_rate,
+            firing_rate,
             tiers,
         });
         Ok(())

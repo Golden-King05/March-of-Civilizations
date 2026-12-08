@@ -15,6 +15,9 @@
 #              to the people who work in it. The rest is the owner's, and goes
 #              nowhere yet. Where there are more jobs than people, the same pay
 #              is shared by fewer workers, so a labour shortage raises wages.
+# hiring_rate  the most of its jobs a profitable building fills in one week, as a
+#              fraction of them. A shut works takes weeks to be back at strength.
+# firing_rate  the most of its jobs an unprofitable building lets go in one week.
 # subsistence  GSC per week for a person with no job: what a household gets from
 #              a plot, a share of the harvest, odd work. Set so that at ordinary
 #              prices it only just pays for what people need to live, so a
@@ -23,3 +26,5 @@
 key,value
 wage_share,0.6
 subsistence,0.0004
+hiring_rate,0.25
+firing_rate,0.25
