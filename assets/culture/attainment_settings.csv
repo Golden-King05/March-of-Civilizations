@@ -1,0 +1,14 @@
+# The few numbers about schooling that are not about a place or a people.
+#
+# Columns
+#   setting  `urban_slope` or `urban_limit`.
+#   value    a number.
+#
+# The pull of the city: a province with twice the people of its country's middle province
+# has its schooling tilted up by `urban_slope`, one with half as many tilted down by the
+# same, up to `urban_limit` either way. Manhattan, which is several hundred times the
+# middle province of the United States, is held at the limit, and is then calibrated
+# like everywhere else to the figure for its place.
+setting,value
+urban_slope,0.25
+urban_limit,0.8

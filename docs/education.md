@@ -3,8 +3,9 @@
 Everyone is at one of four levels of schooling: **uneducated**, **high school**,
 **college**, **university**. "High school" stands for all of schooling to eighteen
 (elementary, middle and high school, twelve years). Everyone starts uneducated
-unless a scenario says otherwise (`start_share` in `assets/economy/education.csv`).
-Education is tracked per province.
+unless a scenario says otherwise (`start_share` in `assets/economy/education.csv`);
+the 2016 campaign does, province by province, from who lives there and where
+(see `docs/attainment.md`). Education is tracked per province.
 
 ## Schools
 

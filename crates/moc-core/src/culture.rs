@@ -189,9 +189,16 @@ pub struct Cultures {
     by_culture: HashMap<String, CultureId>,
     /// The cultures with people out of contact, by key.
     contact: HashMap<String, Contact>,
+    /// How far through school each people and place is when a campaign begins.
+    attainment: crate::attainment::Attainment,
 }
 
 impl Cultures {
+    /// How far through school each people and place is when a campaign begins.
+    pub fn attainment(&self) -> &crate::attainment::Attainment {
+        &self.attainment
+    }
+
     pub fn languages(&self) -> &[Language] {
         &self.languages
     }
@@ -251,6 +258,13 @@ impl Cultures {
         if contact.exists() {
             catalogue.read_contact(&contact)?;
         }
+        catalogue.attainment = crate::attainment::Attainment::load(assets).map_err(|error| {
+            CultureError::Malformed {
+                path: directory.clone(),
+                line: 0,
+                problem: error.to_string(),
+            }
+        })?;
         Ok(catalogue)
     }
 

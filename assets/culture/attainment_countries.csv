@@ -1,0 +1,165 @@
+# How schooled each country's adults are, 2016.
+#
+# Everything about how far through school a population is starts here: the country's
+# own figures, from which `attainment_cultures.csv` and `attainment_places.csv` then
+# move people up and down without changing the total. See `docs/attainment.md`.
+#
+# The figures are shares of adults (25 and over) and each is a part of the one before:
+#   secondary   finished secondary school (upper secondary or equivalent).
+#   tertiary    hold a degree: a bachelor's or equivalent.
+#   advanced    hold a higher degree: a master's or doctorate.
+# So a country where nine in ten adults finished school, a third have a degree and an
+# eighth hold a higher one is `0.90,0.33,0.12`, and the rest of the adults, one in ten,
+# did not finish secondary school. They are the rough national figures of the middle
+# of the 2010s (UNESCO, OECD and national censuses), good to a few points and no
+# better. The children are counted separately, as not yet schooled.
+#
+# A country with no row here has its figures worked out from how developed it is
+# (the year of technology it commands in 2016, in `tech_levels.csv`).
+
+country,secondary,tertiary,advanced
+AFG,0.2,0.04,0.01
+AGO,0.25,0.05,0.01
+ALB,0.62,0.17,0.06
+ARE,0.7,0.25,0.06
+ARG,0.58,0.2,0.05
+ARM,0.88,0.3,0.12
+AUS,0.78,0.3,0.12
+AUT,0.86,0.2,0.1
+AZE,0.87,0.26,0.1
+BEL,0.78,0.33,0.14
+BGD,0.35,0.07,0.02
+BGR,0.8,0.25,0.12
+BHR,0.65,0.22,0.06
+BIH,0.68,0.15,0.05
+BLR,0.9,0.3,0.12
+BOL,0.45,0.14,0.03
+BRA,0.5,0.14,0.03
+BRN,0.7,0.2,0.05
+BTN,0.2,0.05,0.01
+BWA,0.5,0.1,0.02
+CAN,0.91,0.28,0.1
+CHE,0.9,0.37,0.16
+CHL,0.65,0.2,0.05
+CHN,0.45,0.07,0.015
+CIV,0.22,0.07,0.02
+CMR,0.3,0.08,0.02
+COD,0.35,0.06,0.01
+COL,0.5,0.17,0.04
+CRI,0.45,0.2,0.05
+CUB,0.7,0.2,0.04
+CYP,0.72,0.34,0.12
+CZE,0.93,0.22,0.14
+DEU,0.87,0.27,0.12
+DNK,0.82,0.34,0.14
+DOM,0.45,0.15,0.04
+DZA,0.4,0.12,0.03
+ECU,0.5,0.18,0.04
+EGY,0.55,0.15,0.04
+ESP,0.6,0.29,0.12
+EST,0.91,0.36,0.16
+ETH,0.18,0.05,0.01
+FIN,0.84,0.34,0.14
+FJI,0.55,0.1,0.02
+FRA,0.8,0.29,0.12
+GBR,0.82,0.33,0.14
+GEO,0.88,0.32,0.12
+GHA,0.4,0.08,0.02
+GRC,0.66,0.26,0.1
+GTM,0.25,0.06,0.01
+HKG,0.7,0.3,0.08
+HND,0.28,0.06,0.01
+HRV,0.82,0.22,0.09
+HTI,0.25,0.04,0.01
+HUN,0.84,0.24,0.1
+IDN,0.45,0.09,0.02
+IND,0.38,0.09,0.03
+IRL,0.82,0.38,0.16
+IRN,0.6,0.2,0.05
+IRQ,0.4,0.1,0.03
+ISL,0.72,0.36,0.16
+ISR,0.9,0.38,0.16
+ITA,0.62,0.17,0.08
+JAM,0.5,0.1,0.03
+JOR,0.65,0.22,0.06
+JPN,0.91,0.3,0.07
+KAZ,0.92,0.28,0.1
+KEN,0.3,0.1,0.02
+KGZ,0.84,0.2,0.08
+KHM,0.2,0.05,0.01
+KOR,0.85,0.36,0.1
+KWT,0.65,0.2,0.05
+LAO,0.3,0.07,0.01
+LBN,0.55,0.25,0.07
+LBY,0.55,0.2,0.05
+LKA,0.7,0.12,0.03
+LTU,0.93,0.4,0.18
+LUX,0.8,0.36,0.16
+LVA,0.9,0.3,0.12
+MAR,0.3,0.12,0.03
+MDA,0.82,0.24,0.1
+MDG,0.15,0.03,0.005
+MEX,0.4,0.17,0.04
+MKD,0.62,0.17,0.06
+MLI,0.1,0.03,0.005
+MLT,0.55,0.22,0.08
+MMR,0.25,0.09,0.02
+MNE,0.78,0.2,0.07
+MNG,0.78,0.24,0.08
+MOZ,0.1,0.03,0.005
+MUS,0.55,0.15,0.04
+MWI,0.15,0.03,0.005
+MYS,0.72,0.2,0.05
+NAM,0.35,0.07,0.02
+NER,0.07,0.02,0.004
+NGA,0.4,0.09,0.02
+NIC,0.3,0.07,0.02
+NLD,0.78,0.33,0.14
+NOR,0.85,0.38,0.16
+NPL,0.28,0.05,0.015
+NZL,0.8,0.32,0.12
+OMN,0.6,0.15,0.04
+PAK,0.28,0.06,0.02
+PAN,0.6,0.2,0.04
+PER,0.6,0.18,0.04
+PHL,0.65,0.25,0.04
+PNG,0.15,0.03,0.005
+POL,0.9,0.28,0.2
+PRT,0.45,0.21,0.08
+PRY,0.4,0.12,0.03
+QAT,0.7,0.3,0.08
+ROU,0.74,0.16,0.06
+RUS,0.92,0.3,0.1
+RWA,0.12,0.03,0.005
+SAU,0.65,0.2,0.05
+SDN,0.3,0.06,0.01
+SEN,0.2,0.05,0.01
+SGP,0.8,0.35,0.1
+SLV,0.35,0.08,0.02
+SOM,0.1,0.02,0.004
+SRB,0.74,0.2,0.08
+SVK,0.92,0.24,0.14
+SVN,0.88,0.28,0.12
+SWE,0.86,0.34,0.14
+SYR,0.35,0.1,0.02
+TCD,0.1,0.02,0.005
+THA,0.4,0.17,0.04
+TJK,0.78,0.14,0.05
+TKM,0.88,0.1,0.04
+TLS,0.3,0.05,0.01
+TTO,0.55,0.15,0.04
+TUN,0.45,0.13,0.03
+TUR,0.5,0.17,0.04
+TWN,0.82,0.36,0.12
+TZA,0.15,0.03,0.005
+UGA,0.2,0.05,0.01
+UKR,0.92,0.34,0.12
+URY,0.45,0.14,0.03
+USA,0.9,0.32,0.12
+UZB,0.9,0.12,0.05
+VEN,0.55,0.17,0.04
+VNM,0.55,0.1,0.02
+YEM,0.25,0.06,0.01
+ZAF,0.45,0.12,0.04
+ZMB,0.35,0.05,0.01
+ZWE,0.6,0.08,0.02

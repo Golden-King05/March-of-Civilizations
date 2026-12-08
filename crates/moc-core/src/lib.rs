@@ -6,6 +6,7 @@
 //! display and lets it be driven headlessly — by tests today, by a dedicated
 //! server or AI harness later.
 
+pub mod attainment;
 pub mod clock;
 pub mod construction;
 pub mod country;

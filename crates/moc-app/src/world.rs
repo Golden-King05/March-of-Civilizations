@@ -282,6 +282,62 @@ impl WorldMap {
         }
     }
 
+    /// Gives every province the schooling its people begin a modern campaign with.
+    ///
+    /// Nobody starts uneducated in 2016. Each province's split is worked out from who
+    /// lives in it, how big it is and what is known of its state (see
+    /// [`moc_core::attainment`]), and put in the market of the country that holds it. The
+    /// 1836 campaign has no such data and keeps its everyone-uneducated start.
+    pub fn seed_education(
+        &self,
+        state: &mut GameState,
+        cultures: &moc_core::Cultures,
+        catalogue: &moc_core::Catalogue,
+    ) {
+        use moc_core::attainment::ProvinceInput;
+        if state.scenario != moc_core::ScenarioId::ModernDay2016 {
+            return;
+        }
+        let Some(provinces) = self.provinces.as_ref() else {
+            return;
+        };
+        let year = state.scenario.start_date().year();
+        let inputs: Vec<ProvinceInput> = provinces
+            .hierarchy
+            .provinces()
+            .iter()
+            .filter(|province| !province.is_water)
+            .filter_map(|province| {
+                let country = state.province_owner(province.id.0)?;
+                let key = provinces.hierarchy.state(province.state)?.key.clone();
+                Some(ProvinceInput {
+                    province: province.id.0,
+                    country,
+                    state: key,
+                    name: province.name.clone(),
+                    population: u64::from(state.province_population(province.id.0)),
+                    cultures: provinces
+                        .cultures
+                        .of(province.id, year)
+                        .into_iter()
+                        .map(|share| (share.culture, share.share))
+                        .collect(),
+                })
+            })
+            .collect();
+        let shares = cultures.attainment().start_shares(&inputs);
+        for input in &inputs {
+            if let (Some(share), Some(country)) = (
+                shares.get(&input.province),
+                state.countries.get_mut(&input.country),
+            ) {
+                country
+                    .market
+                    .set_education(input.province, *share, catalogue);
+            }
+        }
+    }
+
     /// Records how many people in each province belong to an uncontacted culture,
     /// and how many to a semi-contacted one.
     ///
@@ -1272,6 +1328,197 @@ mod tests {
             .expect("Port Blair is a province");
         assert!(state.uncontacted_in(port_blair.id.0) > 0);
         assert!(state.semicontacted_in(port_blair.id.0) > 0);
+    }
+
+    /// The real 2016 map, seeded the way a new game seeds it, with each province's
+    /// schooling read back. Set `MOC_EDUCATION_REPORT` to a file name to also write the
+    /// whole breakdown there as a table.
+    fn real_2016_schooling() -> (WorldMap, GameState, moc_core::Catalogue) {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = WorldMap::load(&assets).expect("the shipped map must load");
+        let cultures = moc_core::Cultures::load(&assets).expect("the cultures must load");
+        let catalogue = moc_core::Catalogue::load(&assets).expect("the catalogue must load");
+        let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
+        world.seed(&mut state);
+        world.seed_education(&mut state, &cultures, &catalogue);
+        (world, state, catalogue)
+    }
+
+    /// The shares of a province's people at each level of schooling.
+    fn schooling_of(state: &GameState, catalogue: &moc_core::Catalogue, province: u32) -> [f64; 4] {
+        state
+            .province_owner(province)
+            .and_then(|tag| state.countries.get(&tag))
+            .expect("the province has an owner")
+            .market
+            .education_in(province, catalogue)
+    }
+
+    #[test]
+    fn a_real_2016_campaign_report_of_schooling() {
+        // Writes the whole breakdown as a table when asked; otherwise a quick sanity pass.
+        let (world, state, catalogue) = real_2016_schooling();
+        let provinces = world.provinces.as_ref().unwrap();
+        let mut rows = String::from(
+            "province,state,country,population,uneducated,high_school,college,university,cultures\n",
+        );
+        for province in provinces
+            .hierarchy
+            .provinces()
+            .iter()
+            .filter(|p| !p.is_water)
+        {
+            let Some(owner) = state.province_owner(province.id.0) else {
+                continue;
+            };
+            let [u, h, c, v] = schooling_of(&state, &catalogue, province.id.0);
+            let key = provinces
+                .hierarchy
+                .state(province.state)
+                .map(|s| s.key.clone())
+                .unwrap_or_default();
+            let mut mix: Vec<_> = provinces.cultures.of(province.id, 2016);
+            mix.sort_by(|a, b| b.share.total_cmp(&a.share));
+            let mix: Vec<String> = mix
+                .iter()
+                .take(3)
+                .map(|s| format!("{} {:.0}%", s.culture, s.share * 100.0))
+                .collect();
+            rows.push_str(&format!(
+                "\"{}\",{},{},{},{:.4},{:.4},{:.4},{:.4},\"{}\"\n",
+                province.name,
+                key,
+                owner.as_str(),
+                state.province_population(province.id.0),
+                u,
+                h,
+                c,
+                v,
+                mix.join("; ")
+            ));
+        }
+        if let Ok(path) = std::env::var("MOC_EDUCATION_REPORT") {
+            std::fs::write(path, rows).expect("the report must be writable");
+        }
+    }
+
+    /// Share of a province's people with a degree, found by its exact name.
+    fn degrees_in(
+        world: &WorldMap,
+        state: &GameState,
+        catalogue: &moc_core::Catalogue,
+        name: &str,
+    ) -> f64 {
+        let provinces = world.provinces.as_ref().unwrap();
+        let province = provinces
+            .hierarchy
+            .provinces()
+            .iter()
+            .find(|province| province.name == name)
+            .unwrap_or_else(|| panic!("{name} is not a province"));
+        let [_, _, college, university] = schooling_of(state, catalogue, province.id.0);
+        college + university
+    }
+
+    #[test]
+    fn a_real_2016_campaign_starts_every_province_schooled_in_its_own_way() {
+        let (world, state, catalogue) = real_2016_schooling();
+        let provinces = world.provinces.as_ref().unwrap();
+
+        // Nobody is left on the everyone-uneducated start, and every split is a whole.
+        for province in provinces
+            .hierarchy
+            .provinces()
+            .iter()
+            .filter(|p| !p.is_water)
+        {
+            if state.province_owner(province.id.0).is_none() {
+                continue;
+            }
+            let split = schooling_of(&state, &catalogue, province.id.0);
+            let sum: f64 = split.iter().sum();
+            assert!((sum - 1.0).abs() < 1e-6, "{} adds to {sum}", province.name);
+            assert!(
+                split[0] < 0.999,
+                "{} is still wholly uneducated: {split:?}",
+                province.name
+            );
+        }
+
+        // New York and Boston against the hills of West Virginia and the Delta.
+        let manhattan = degrees_in(&world, &state, &catalogue, "Manhattan (New York)");
+        let boston = degrees_in(&world, &state, &catalogue, "Boston");
+        let charleston = degrees_in(&world, &state, &catalogue, "Charleston (West Virginia)");
+        let delta = degrees_in(&world, &state, &catalogue, "Mississippi 7");
+        assert!(manhattan > charleston * 1.5, "{manhattan} v {charleston}");
+        assert!(boston > charleston * 1.7, "{boston} v {charleston}");
+        assert!(charleston > delta, "{charleston} v {delta}");
+
+        // The Amish belt of Pennsylvania is the least schooled part of it, beside a metro
+        // with the same state behind it.
+        let amish = degrees_in(&world, &state, &catalogue, "Harrisburg");
+        let philadelphia = degrees_in(&world, &state, &catalogue, "Philadelphia");
+        assert!(amish < philadelphia * 0.6, "{amish} v {philadelphia}");
+        let [uneducated, ..] = schooling_of(
+            &state,
+            &catalogue,
+            provinces
+                .hierarchy
+                .provinces()
+                .iter()
+                .find(|p| p.name == "Harrisburg")
+                .unwrap()
+                .id
+                .0,
+        );
+        assert!(
+            uneducated > 0.4,
+            "the Amish belt is {uneducated} uneducated"
+        );
+
+        // Seattle and the Bay Area are the most schooled places of their states.
+        let seattle = degrees_in(&world, &state, &catalogue, "Seattle");
+        let bay = degrees_in(&world, &state, &catalogue, "San Francisco (California)");
+        let bakersfield = degrees_in(&world, &state, &catalogue, "San Bernardino");
+        assert!(seattle > 0.34, "{seattle}");
+        assert!(bay > bakersfield * 1.5, "{bay} v {bakersfield}");
+
+        // A country's people as a whole come out at its own figure: the United States
+        // is about a third degree-holding among adults and a quarter of its whole
+        // population, children counted, and Niger is a very different place.
+        let national = |tag: &str| -> f64 {
+            let tag = tag.parse::<moc_core::CountryTag>().unwrap();
+            let mut people = 0.0;
+            let mut degrees = 0.0;
+            for province in state.provinces_of(tag) {
+                let population = f64::from(state.province_population(province));
+                let [_, _, college, university] = schooling_of(&state, &catalogue, province);
+                people += population;
+                degrees += population * (college + university);
+            }
+            degrees / people.max(1.0)
+        };
+        let (usa, niger, japan) = (national("USA"), national("NER"), national("JPN"));
+        assert!((0.22..0.34).contains(&usa), "USA {usa}");
+        assert!(niger < 0.04, "Niger {niger}");
+        assert!(japan > 0.2, "Japan {japan}");
+    }
+
+    #[test]
+    fn the_1836_campaign_keeps_its_everyone_uneducated_start() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = WorldMap::load(&assets).expect("the shipped map must load");
+        let cultures = moc_core::Cultures::load(&assets).expect("the cultures must load");
+        let catalogue = moc_core::Catalogue::load(&assets).expect("the catalogue must load");
+        let mut state = GameState::new(moc_core::ScenarioId::GrandCampaign1836);
+        world.seed(&mut state);
+        world.seed_education(&mut state, &cultures, &catalogue);
+        let schooled = state
+            .countries
+            .keys()
+            .flat_map(|tag| state.provinces_of(*tag))
+            .any(|province| schooling_of(&state, &catalogue, province)[0] < 0.999);
+        assert!(!schooled, "1836 should not seed schooling");
     }
 
     #[test]

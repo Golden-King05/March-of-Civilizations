@@ -163,6 +163,7 @@ impl GameSession {
         world.seed(&mut state);
         world.seed_tribes(&mut state, &cultures);
         world.seed_local_goods(&mut state, &catalogue);
+        world.seed_education(&mut state, &cultures, &catalogue);
         state.seed_technology(&tech, levels);
         state.player = player;
         state.end_date_disabled = disable_end_date;

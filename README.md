@@ -529,6 +529,16 @@ with. A mine's ladder runs from baskets to carts, steam winding, electric haulag
 continuous mining; a coal mine can also drain its methane and sell the gas. See
 `docs/production-modes.md` and `modes.csv`.
 
+### Everyone starts schooled the way their province is
+
+The 2016 campaign does not start with everyone uneducated: each province gets its own
+split of uneducated, high school, college and university. It follows the people there
+(Amish far below, Asian Americans well above the country), the state (a New York or a
+Massachusetts above a West Virginia or a Mississippi), and the size of the province (a
+city runs ahead of its countryside), and it is calibrated so that a place's people come
+out at its real share of graduates. See `docs/attainment.md` and the four
+`attainment_*.csv` files in `assets/culture/`.
+
 ### Nothing may be unreachable
 
 Two guards, both of which caught real bugs the day they were written.
