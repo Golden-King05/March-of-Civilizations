@@ -62,6 +62,20 @@ To see every province, run the report test, which writes a table:
 MOC_EDUCATION_REPORT=report.csv cargo test -p moc-app a_real_2016_campaign_report
 ```
 
+## Seeing it: the schooling maps
+
+The map-mode list has a map for each level: **Uneducated**, **High School**, **College**
+and **University**. Each shades every province by the share of its people at that level,
+from near white to the level's own colour (red, orange, teal, blue), and a legend in the
+bottom corner gives the shares at the palest and the deepest shade. The scale is the
+world's own range for that level (the second to the ninety-eighth percentile of
+provinces), so each map shows where that level is most and least common.
+
+Country figures carry the biggest part of a province's schooling, so borders show: Haiti
+is about 85% uneducated beside the Dominican Republic's 68%, and the line between them is
+plain on the map. Inside a country, the states, cities and peoples show on top of that.
+The map follows the schools: it is redrawn every thirty days of game time.
+
 ## What it does not do
 
 - Only the places with a row in `attainment_places.csv` vary on their own state figure;

@@ -536,7 +536,7 @@ split of uneducated, high school, college and university. It follows the people 
 (Amish far below, Asian Americans well above the country), the state (a New York or a
 Massachusetts above a West Virginia or a Mississippi), and the size of the province (a
 city runs ahead of its countryside), and it is calibrated so that a place's people come
-out at its real share of graduates. See `docs/attainment.md` and the four
+out at its real share of graduates. A map mode for each level (Uneducated, High School, College, University) shades the world by it, so country borders and city/countryside show up. See `docs/attainment.md` and the four
 `attainment_*.csv` files in `assets/culture/`.
 
 ### Nothing may be unreachable

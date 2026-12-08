@@ -134,6 +134,69 @@ pub fn draw(
     if bar.open == Panel::MapModes {
         map_mode_panel(ui, session, bar, actions);
     }
+    schooling_legend(ui, session, bar);
+}
+
+/// The key to the schooling maps: the shade from the fewest to the most, and the shares they
+/// stand for. Down in the right-hand corner, clear of the map mode list and the circle.
+fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) {
+    let Some((level, low, high)) = session.schooling_legend() else {
+        return;
+    };
+    egui::Area::new(egui::Id::new("schooling legend"))
+        .anchor(
+            egui::Align2::RIGHT_BOTTOM,
+            egui::vec2(-14.0, -(bar.lift() + 14.0)),
+        )
+        .movable(false)
+        .interactable(false)
+        .order(egui::Order::Foreground)
+        .show(ui.ctx(), |ui| {
+            egui::Frame::new()
+                .fill(theme::PANEL)
+                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .inner_margin(egui::Margin::symmetric(10, 8))
+                .corner_radius(6.0)
+                .show(ui, |ui| {
+                    ui.label(
+                        egui::RichText::new(format!("{}: share of people", level.name()))
+                            .size(13.0)
+                            .color(theme::TEXT),
+                    );
+                    let (rect, _) =
+                        ui.allocate_exact_size(egui::vec2(180.0, 12.0), egui::Sense::hover());
+                    const STEPS: usize = 30;
+                    let width = rect.width() / STEPS as f32;
+                    for step in 0..STEPS {
+                        let colour = crate::session::schooling_color(
+                            level,
+                            step as f32 / (STEPS - 1) as f32,
+                        );
+                        let left = rect.left() + width * step as f32;
+                        ui.painter().rect_filled(
+                            egui::Rect::from_min_max(
+                                egui::pos2(left, rect.top()),
+                                egui::pos2(left + width + 0.5, rect.bottom()),
+                            ),
+                            0.0,
+                            egui::Color32::from_rgb(colour.0[0], colour.0[1], colour.0[2]),
+                        );
+                    }
+                    ui.horizontal(|ui| {
+                        ui.label(
+                            egui::RichText::new(format!("{:.0}%", low * 100.0))
+                                .size(12.0)
+                                .color(theme::TEXT),
+                        );
+                        ui.add_space((rect.width() - 64.0).max(0.0));
+                        ui.label(
+                            egui::RichText::new(format!("{:.0}%", high * 100.0))
+                                .size(12.0)
+                                .color(theme::TEXT),
+                        );
+                    });
+                });
+        });
 }
 
 /// The row of controls, and the circle seated in the middle of it.

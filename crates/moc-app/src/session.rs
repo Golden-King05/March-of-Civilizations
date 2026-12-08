@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use moc_core::{Color, CountryTag, GameState, ScenarioId, StartingLevels, TechTree};
+use moc_core::{Color, CountryTag, GameState, Level, ScenarioId, StartingLevels, TechTree};
 use moc_map::{ProvinceId, Totals};
 use moc_render::{Camera2d, GpuContext, MapRenderer, ProvinceLayer};
 
@@ -46,11 +46,16 @@ pub enum MapMode {
     /// stripes for a close second. Not the same map as the cultures: a language belongs
     /// to the people in a place, so Cherokee country can be English-speaking.
     Language,
+    /// Provinces shaded by how many of their people have reached one level of schooling,
+    /// from the palest, where hardly any have, to the deepest, where the most have. The
+    /// scale is the world's own range for that level, so the map shows where it is most
+    /// and least common and not an absolute share (the legend gives the numbers).
+    Schooling(Level),
 }
 
 impl MapMode {
     /// The modes shown in the map mode switcher, in order.
-    pub const ALL: [MapMode; 8] = [
+    pub const ALL: [MapMode; 12] = [
         MapMode::Blank,
         MapMode::Political,
         MapMode::Province,
@@ -59,6 +64,10 @@ impl MapMode {
         MapMode::Continent,
         MapMode::Culture,
         MapMode::Language,
+        MapMode::Schooling(Level::Uneducated),
+        MapMode::Schooling(Level::HighSchool),
+        MapMode::Schooling(Level::College),
+        MapMode::Schooling(Level::University),
     ];
 
     pub fn label(self) -> &'static str {
@@ -71,6 +80,10 @@ impl MapMode {
             MapMode::Continent => "Continents",
             MapMode::Culture => "Cultures",
             MapMode::Language => "Languages",
+            MapMode::Schooling(Level::Uneducated) => "Uneducated",
+            MapMode::Schooling(Level::HighSchool) => "High School",
+            MapMode::Schooling(Level::College) => "College",
+            MapMode::Schooling(Level::University) => "University",
         }
     }
 
@@ -84,6 +97,7 @@ impl MapMode {
                 | MapMode::Continent
                 | MapMode::Culture
                 | MapMode::Language
+                | MapMode::Schooling(_)
         )
     }
 }
@@ -131,6 +145,11 @@ pub struct GameSession {
     /// the culture map is shown: who lives where does not change within a
     /// campaign yet, and finding them walks every province.
     culture_blocks: Option<Vec<crate::culture_labels::Block>>,
+    /// The day the schooling map was last redrawn, so it follows the graduating classes
+    /// month by month without being rebuilt every frame.
+    schooling_refreshed: u64,
+    /// The shares of the palest and deepest shade on the schooling map as last drawn.
+    schooling_range: (f64, f64),
     /// The same for the language map, whose blocks are runs of provinces that share a majority language.
     language_blocks: Option<Vec<crate::culture_labels::Block>>,
 }
@@ -232,6 +251,8 @@ impl GameSession {
             borders_dirty: true,
             culture_blocks: None,
             language_blocks: None,
+            schooling_refreshed: 0,
+            schooling_range: (0.0, 1.0),
         }
     }
 
@@ -247,11 +268,20 @@ impl GameSession {
             // the renderer only uploads what actually differs.
             self.colors_dirty = true;
         }
+        // Schools turn out graduates all the time but a month changes little.
+        if days > 0
+            && matches!(self.map_mode, MapMode::Schooling(_))
+            && self.state.days_elapsed >= self.schooling_refreshed + SCHOOLING_REFRESH_DAYS
+        {
+            self.schooling_refreshed = self.state.days_elapsed;
+            self.province_colors_dirty = true;
+        }
     }
 
     pub fn set_map_mode(&mut self, mode: MapMode) {
         if self.map_mode != mode {
             self.map_mode = mode;
+            self.schooling_refreshed = self.state.days_elapsed;
             self.colors_dirty = true;
             self.province_colors_dirty = true;
         }
@@ -1630,6 +1660,62 @@ impl GameSession {
         }
     }
 
+    /// The share of each province's people at one level of schooling, by province index, for
+    /// every province that has people and a country to count them under. Sets the range the
+    /// shades run between (the second and ninety-eighth percentile, so a few extreme
+    /// provinces do not wash out the rest).
+    fn schooling_table(&self, level: Level) -> (Vec<Option<f64>>, (f64, f64)) {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return (Vec::new(), (0.0, 1.0));
+        };
+        let all = provinces.hierarchy.provinces();
+        let mut table: Vec<Option<f64>> = vec![None; all.len()];
+        for country in self.state.countries.values() {
+            for (province, share) in country.market.education_cohorts() {
+                if self.state.province_owner(province) == Some(country.tag)
+                    && self.state.province_population(province) > 0
+                {
+                    if let Some(slot) = table.get_mut(ProvinceId(province).index()) {
+                        *slot = Some(share[level.index()]);
+                    }
+                }
+            }
+        }
+        // A province whose people nobody has counted yet is at the start split.
+        for province in all.iter().filter(|province| !province.is_water) {
+            let slot = &mut table[province.id.index()];
+            if slot.is_none() && self.state.province_population(province.id.0) > 0 {
+                if let Some(country) = self
+                    .state
+                    .province_owner(province.id.0)
+                    .and_then(|tag| self.state.countries.get(&tag))
+                {
+                    *slot = Some(
+                        country.market.education_in(province.id.0, &self.catalogue)[level.index()],
+                    );
+                }
+            }
+        }
+        let mut shares: Vec<f64> = table.iter().flatten().copied().collect();
+        shares.sort_by(f64::total_cmp);
+        let range = match shares.len() {
+            0 => (0.0, 1.0),
+            n => (shares[n * 2 / 100], shares[(n * 98 / 100).min(n - 1)]),
+        };
+        (table, range)
+    }
+
+    /// What the schooling map's legend says: the level, and the shares at its palest and
+    /// deepest shade. None on every other map.
+    pub fn schooling_legend(&self) -> Option<(Level, f64, f64)> {
+        match self.map_mode {
+            MapMode::Schooling(level) => {
+                Some((level, self.schooling_range.0, self.schooling_range.1))
+            }
+            _ => None,
+        }
+    }
+
     /// The blocks the culture map names, biggest first. Empty until the culture
     /// map has been shown once.
     pub fn culture_blocks(&self) -> &[crate::culture_labels::Block] {
@@ -1770,6 +1856,15 @@ impl GameSession {
                 ],
             ));
         }
+        let schooling = match self.map_mode {
+            MapMode::Schooling(level) if highlight.is_none() => {
+                let (table, range) = self.schooling_table(level);
+                self.schooling_range = range;
+                Some(table)
+            }
+            _ => None,
+        };
+        let (low, high) = self.schooling_range;
         for province in hierarchy.provinces() {
             // The culture map is the one mode that paints more than a flat
             // colour: the leading culture fills the province and a close
@@ -1823,6 +1918,13 @@ impl GameSession {
                 }
             } else if Some(province.id) == self.selected {
                 Color([255, 244, 214])
+            } else if let (Some(table), MapMode::Schooling(level)) = (&schooling, self.map_mode) {
+                match table.get(province.id.index()).copied().flatten() {
+                    Some(share) => {
+                        schooling_color(level, ((share - low) / (high - low).max(1e-9)) as f32)
+                    }
+                    None => SCHOOLING_EMPTY,
+                }
             } else {
                 // Every tier is a grouping of provinces, so a map mode is
                 // just a choice of which grouping supplies the colour.
@@ -1959,7 +2061,8 @@ impl GameSession {
             | MapMode::Region
             | MapMode::Continent
             | MapMode::Culture
-            | MapMode::Language => map.reset_feature_colors(),
+            | MapMode::Language
+            | MapMode::Schooling(_) => map.reset_feature_colors(),
             MapMode::Political => {
                 let land = map.style().land;
                 let player_country = self.state.player_country();
@@ -2247,6 +2350,31 @@ const STRIPE_COVERAGE_GAIN: f32 = 0.20;
 /// boxed into a grid of blocks.
 const CULTURE_BORDER_OPACITY: f32 = 0.16;
 
+/// How many days pass between redraws of the schooling map.
+const SCHOOLING_REFRESH_DAYS: u64 = 30;
+
+/// A province with nobody in it, or nobody's, on the schooling map.
+const SCHOOLING_EMPTY: Color = Color([58, 64, 74]);
+
+/// The colour of a province `t` of the way (0 to 1) up the schooling map's scale: from near
+/// white to the level's own deep colour, so each level reads as its own map.
+pub fn schooling_color(level: Level, t: f32) -> Color {
+    let deep: [f32; 3] = match level {
+        Level::Uneducated => [166.0, 30.0, 52.0],
+        Level::HighSchool => [204.0, 112.0, 20.0],
+        Level::College => [22.0, 128.0, 120.0],
+        Level::University => [44.0, 76.0, 170.0],
+    };
+    let pale: [f32; 3] = [238.0, 234.0, 224.0];
+    // A touch of curve keeps the pale end from looking all one colour.
+    let t = t.clamp(0.0, 1.0).powf(0.85);
+    Color(std::array::from_fn(|i| {
+        (pale[i] + (deep[i] - pale[i]) * t)
+            .round()
+            .clamp(0.0, 255.0) as u8
+    }))
+}
+
 fn color_from_key(key: u32) -> Color {
     let mut hash = key.wrapping_add(0x9e37_79b9);
     hash = (hash ^ (hash >> 16)).wrapping_mul(0x21f0_aaad);
@@ -2358,7 +2486,7 @@ mod tests {
         assert_eq!(MapMode::Political.label(), "Political");
         assert_eq!(MapMode::Culture.label(), "Cultures");
         assert_eq!(MapMode::Language.label(), "Languages");
-        assert_eq!(MapMode::ALL.len(), 8);
+        assert_eq!(MapMode::ALL.len(), 12);
         for mode in MapMode::ALL {
             assert!(!mode.label().is_empty());
         }
@@ -2375,12 +2503,104 @@ mod tests {
             MapMode::Continent,
             MapMode::Culture,
             MapMode::Language,
+            MapMode::Schooling(Level::Uneducated),
+            MapMode::Schooling(Level::HighSchool),
+            MapMode::Schooling(Level::College),
+            MapMode::Schooling(Level::University),
         ] {
             assert!(
                 mode.uses_overlay(),
                 "{} should use the overlay",
                 mode.label()
             );
+        }
+    }
+
+    #[test]
+    fn the_schooling_ramp_runs_from_pale_to_the_levels_own_colour() {
+        for level in Level::ALL {
+            let pale = schooling_color(level, 0.0);
+            let deep = schooling_color(level, 1.0);
+            assert!(pale.0.iter().all(|c| *c > 200), "{level:?} {pale:?}");
+            assert_ne!(pale, deep);
+            // Out of range is clamped, and the ramp is monotonic in brightness.
+            assert_eq!(schooling_color(level, -3.0), pale);
+            assert_eq!(schooling_color(level, 9.0), deep);
+            let bright = |c: Color| c.0.iter().map(|v| u32::from(*v)).sum::<u32>();
+            let mut last = bright(pale);
+            for step in 1..=10 {
+                let now = bright(schooling_color(level, step as f32 / 10.0));
+                assert!(now <= last, "{level:?} gets brighter at {step}");
+                last = now;
+            }
+        }
+        // Each level reads as its own map.
+        let mut deeps: Vec<_> = Level::ALL
+            .iter()
+            .map(|level| schooling_color(*level, 1.0).0)
+            .collect();
+        deeps.sort();
+        deeps.dedup();
+        assert_eq!(deeps.len(), 4);
+    }
+
+    #[test]
+    fn the_schooling_maps_show_a_border_between_haiti_and_the_dominican_republic() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = Arc::new(crate::world::WorldMap::load(&assets).expect("the map must load"));
+        let tech = Arc::new(TechTree::load(&assets).expect("the tech tree must load"));
+        let catalogue =
+            Arc::new(moc_core::Catalogue::load(&assets).expect("the catalogue must load"));
+        let cultures = Arc::new(moc_core::Cultures::load(&assets).expect("the cultures must load"));
+        let levels = StartingLevels::load(&assets).expect("the starting levels must load");
+        let session = GameSession::start(
+            moc_core::ScenarioId::ModernDay2016,
+            Some(tag("USA")),
+            false,
+            true,
+            world,
+            tech,
+            catalogue,
+            cultures,
+            &levels,
+            (800, 600),
+        );
+        // The average over a country's provinces, by the map's own table.
+        let average = |level: Level, country: &str| -> f64 {
+            let (table, _) = session.schooling_table(level);
+            let mut people = 0.0;
+            let mut share = 0.0;
+            for province in session.state.provinces_of(tag(country)) {
+                let weight = f64::from(session.state.province_population(province));
+                if let Some(value) = table.get(ProvinceId(province).index()).copied().flatten() {
+                    people += weight;
+                    share += weight * value;
+                }
+            }
+            share / people.max(1.0)
+        };
+        // Haiti is far less schooled and the Dominican Republic well ahead of it, at every level.
+        assert!(
+            average(Level::Uneducated, "HTI") > average(Level::Uneducated, "DOM") + 0.1,
+            "no border in the uneducated map"
+        );
+        assert!(
+            average(Level::HighSchool, "DOM") > average(Level::HighSchool, "HTI") * 1.4,
+            "no border in the high school map"
+        );
+        assert!(
+            average(Level::College, "DOM") > average(Level::College, "HTI") * 2.0,
+            "no border in the college map"
+        );
+        // Every province with people has a shade, and none but they have.
+        let (table, (low, high)) = session.schooling_table(Level::University);
+        assert!(high > low);
+        let shaded = table.iter().flatten().count();
+        assert!(shaded > 10_000, "{shaded} provinces are shaded");
+        for (index, share) in table.iter().enumerate() {
+            if let Some(share) = share {
+                assert!((0.0..=1.0).contains(share), "province {index}: {share}");
+            }
         }
     }
 

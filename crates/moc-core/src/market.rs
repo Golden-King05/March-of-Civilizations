@@ -1198,6 +1198,13 @@ impl Market {
             })
     }
 
+    /// The schooling of every province this market has counted, as (province, shares by level).
+    pub fn education_cohorts(&self) -> impl Iterator<Item = (u32, [f64; 4])> + '_ {
+        self.education
+            .iter()
+            .map(|cohort| (cohort.province, cohort.share))
+    }
+
     /// The share of one province's people at each level of schooling.
     pub fn education_in(&self, province: u32, catalogue: &Catalogue) -> [f64; 4] {
         self.cohort_in(province, catalogue).share
