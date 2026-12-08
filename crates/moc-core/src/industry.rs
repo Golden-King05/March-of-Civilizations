@@ -75,7 +75,7 @@ impl Pools {
             // A press is limited by what arrives at its door, and the map has
             // no way to say how much that is. Nothing here constrains it; the
             // ceiling comes from `IndustryLedger::capacity`.
-            Building::OilPress | Building::PublicWorks => 0,
+            Building::OilPress | Building::PublicWorks | Building::School => 0,
             // Mines and quarries are limited by the deposits they can work.
             Building::SurfaceMine => self.surface_mine,
             Building::Mineshaft => self.mineshaft,

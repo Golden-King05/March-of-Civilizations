@@ -25,6 +25,15 @@ productive and lets them go when it is not.
   scaled.
 - A workplace whose product has never sold anywhere hires on spec, so the first
   week of a campaign is not a deadlock.
+- **Workers move for better pay.** A productive workplace with openings draws
+  from every workplace that pays less. The share of a workplace's workers who
+  leave each week is `mobility` times how much better the other job pays (so
+  at 0.5, 1% better pay is a trickle of half a per cent of them and double pay
+  is half of them), up to `max_quit`. Someone whose work has collapsed to
+  subsistence pay is therefore among the first out of the door, and the better
+  job takes them in as fast as it has openings. A workplace that pays a little
+  less but is still productive does not go short: its openings are filled from the
+  people with no job. Moves are nationwide for now, not by province.
 - Pay is a share of what the workers add, so it is bounded by what they produce
   and cannot spiral upward as hiring continues.
 - Buildings of one kind making one thing are one workplace and hire and fire as

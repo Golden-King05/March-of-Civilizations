@@ -18,6 +18,13 @@
 # hiring_rate  the most of its jobs a profitable building fills in one week, as a
 #              fraction of them. A shut works takes weeks to be back at strength.
 # firing_rate  the most of its jobs an unprofitable building lets go in one week.
+# mobility     how readily workers leave for a better-paid job: the share of a
+#              workplace's workers who go each week for every 100% more the
+#              better job pays. At 0.5, a job paying 1% more draws a trickle of
+#              half a per cent of them a week, and one paying double draws half.
+# max_quit     the most of a workplace's workers who leave it in one week, however
+#              much better the pay elsewhere. A collapse empties a works in a few
+#              weeks, not in one.
 # subsistence  GSC per week for a person with no job: what a household gets from
 #              a plot, a share of the harvest, odd work. Set so that at ordinary
 #              prices it only just pays for what people need to live, so a
@@ -28,3 +35,5 @@ wage_share,0.6
 subsistence,0.0004
 hiring_rate,0.25
 firing_rate,0.25
+mobility,0.5
+max_quit,0.5

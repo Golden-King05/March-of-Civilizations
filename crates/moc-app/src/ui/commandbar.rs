@@ -521,10 +521,12 @@ fn building_panel(
                             // These run on what is brought to them, not on
                             // anything the map has, so there is no ceiling to
                             // show. What stops a thousandth is the price.
-                            Building::OilPress | Building::PublicWorks => (
+                            Building::OilPress | Building::PublicWorks | Building::School => (
                                 u32::MAX,
                                 if building == Building::PublicWorks {
                                     "adds labour to the whole state".to_owned()
+                                } else if building == Building::School {
+                                    "teaches whoever is a level below".to_owned()
                                 } else {
                                     "limited by its inputs, not the map".to_owned()
                                 },
@@ -623,6 +625,7 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
             }
             if let Some(market) = market.filter(|market| market.has_run()) {
                 diet_summary(ui, market);
+                schooling_summary(ui, market, session.catalogue());
             }
             ui.add_space(10.0);
 
@@ -696,6 +699,29 @@ fn diet_summary(ui: &mut egui::Ui, market: &moc_core::Market) {
         );
     }
     income_classes(ui, market);
+}
+
+/// How far through school the country's people are.
+fn schooling_summary(
+    ui: &mut egui::Ui,
+    market: &moc_core::Market,
+    catalogue: &moc_core::Catalogue,
+) {
+    if catalogue.education().is_none() {
+        return;
+    }
+    let share = market.education(catalogue);
+    let text: Vec<String> = moc_core::Level::ALL
+        .iter()
+        .filter(|level| share[level.index()] >= 0.0005)
+        .map(|level| format!("{} {:.1}%", level.name(), share[level.index()] * 100.0))
+        .collect();
+    ui.add_space(4.0);
+    ui.label(
+        egui::RichText::new(format!("Schooling — {}", text.join(", ")))
+            .size(11.0)
+            .color(theme::TEXT_DIM),
+    );
 }
 
 /// The country's people by income tier, poorest first.

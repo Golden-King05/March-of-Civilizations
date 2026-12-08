@@ -248,3 +248,14 @@ graphite,Graphite,mineral,"Crucibles and pencils; later, moderators."
 asbestos,Asbestos,mineral,"Fireproofing, used enthusiastically and for far too long."
 diamonds,Diamonds,mineral,"Gemstones, and the industrial abrasive that cuts everything else."
 gemstones,Gemstones,mineral,"Ruby, sapphire and emerald — high value, tiny volume."
+
+# --- Education ----------------------------------------------------------------
+# Services rather than things: a school delivers places, and each unit delivered
+# moves some number of people up a level (`education.csv`). They sit in the market
+# like anything else so that a school hires and fires by what its teaching is
+# worth, but nothing is ever stockpiled or carried. Uneducated is where everyone
+# starts and has no good: it is what you are before any of these.
+high_school_education,High School Education,education,"Reading, writing, arithmetic and the habit of sitting still: schooling to the end of the teens."
+college_education,College Education,education,"Vocational and technical training past school: the clerk, the surveyor, the nurse and the engineer's assistant."
+university_education,University Education,education,"The degree, the doctorate and the laboratory; the top of the ladder and the slowest part of it."
+

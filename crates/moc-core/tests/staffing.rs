@@ -152,3 +152,69 @@ fn what_a_worker_is_paid_is_bounded_by_what_the_work_makes() {
         "pay {after} vs what a worker makes {made_per_worker}"
     );
 }
+
+#[test]
+fn a_small_pay_gap_is_a_trickle_and_a_big_one_a_rush() {
+    let income = catalogue().income().unwrap().clone();
+    let trickle = income.quit_rate(0.01);
+    assert!(trickle > 0.0 && trickle < 0.01, "1% better pay: {trickle}");
+    // Nobody moves for pay that is no better, or worse.
+    assert_eq!(income.quit_rate(0.0), 0.0);
+    assert_eq!(income.quit_rate(-0.5), 0.0);
+    // Double the pay is a rush, and there is a ceiling on how fast.
+    assert!(income.quit_rate(1.0) >= 0.25);
+    assert_eq!(income.quit_rate(100.0), income.max_quit);
+    assert!(income.quit_rate(0.1) > income.quit_rate(0.01) * 5.0);
+}
+
+#[test]
+fn workers_leave_a_collapsing_workplace_for_better_pay_and_fast() {
+    let catalogue = catalogue();
+    let rye = catalogue.id_of("rye").unwrap();
+    let pasture = |amount: f32| Operation {
+        building: Building::Pasture,
+        product: rye,
+        count: 1,
+        outputs: vec![(rye, amount)],
+        inputs: Vec::new(),
+        overhead: 0.0,
+    };
+    let fields = fields(&catalogue, "wheat", 2, 10.0);
+    // More jobs than people, so everyone has work and the only way into the
+    // wheat fields is out of the pasture.
+    let people = 9_000;
+    let mut market = Market::default();
+    run(
+        &mut market,
+        &catalogue,
+        &[fields.clone(), pasture(6.0)],
+        people,
+        40,
+    );
+    let at = |market: &Market, building| workers(market, building);
+    let (field_before, pasture_before) =
+        (at(&market, Building::Field), at(&market, Building::Pasture));
+    assert!(
+        pasture_before > 1_000.0,
+        "the pasture should be staffed: {pasture_before}"
+    );
+
+    // The pasture's output collapses to nothing worth the wages.
+    run(
+        &mut market,
+        &catalogue,
+        &[fields, pasture(0.0001)],
+        people,
+        1,
+    );
+    let (field_after, pasture_after) =
+        (at(&market, Building::Field), at(&market, Building::Pasture));
+    assert!(
+        pasture_after < pasture_before * 0.6,
+        "over two-fifths of the people should have gone in a week: {pasture_before} -> {pasture_after}"
+    );
+    assert!(
+        field_after > field_before,
+        "and the better job took them in"
+    );
+}

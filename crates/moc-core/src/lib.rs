@@ -27,7 +27,8 @@ pub use country::{Color, Country, CountryTag, TagError};
 pub use culture::{Culture, CultureError, CultureId, Cultures, Language, LanguageId};
 pub use date::Date;
 pub use economy::{
-    Building, Catalogue, EconomyError, Good, GoodId, Method, Output, Recipe, Resource,
+    Building, Catalogue, EconomyError, Education, Good, GoodId, Level, Method, Output, Recipe,
+    Resource, Schooling,
 };
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools};
 pub use market::{Class, Earnings, Idled, Market, Nutrition, Operation, Quote, Staffing, Tier};

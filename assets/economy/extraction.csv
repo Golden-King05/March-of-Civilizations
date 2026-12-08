@@ -183,6 +183,13 @@ geese,hunting_post,0.5
 # building in the file with exactly one row.
 construction,public_works,1.0
 
+# --- Schools ------------------------------------------------------------------
+# One building, three variants: a school is set to a level of education the way a
+# field is set to a crop. A school teaches whoever is one level below it.
+high_school_education,school,1.0
+college_education,school,1.0
+university_education,school,1.0
+
 # --- Quarries ---------------------------------------------------------------
 # Stone is worked from the surface by definition; a quarry that goes underground
 # is a mine. One method, so all 1.0.

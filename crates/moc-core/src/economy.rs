@@ -55,6 +55,9 @@ pub const INCOME_FILE: &str = "income.csv";
 pub const TIERS_FILE: &str = "income_tiers.csv";
 /// What a body asks of the sum of what it eats. Optional, with the file above.
 pub const DIET_FILE: &str = "diet.csv";
+/// How people move up the levels of schooling. Optional: a catalogue without it
+/// has no education.
+pub const EDUCATION_FILE: &str = "education.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -132,6 +135,9 @@ pub enum Building {
     /// makes something rather than gathering it, and so the first limited by
     /// its supply rather than by the ground it stands on.
     OilPress,
+    /// Teaches. Set to one of the three upper levels of schooling the way a
+    /// field is set to a crop, and moves people up a level a week at a time.
+    School,
 }
 
 impl Building {
@@ -148,6 +154,7 @@ impl Building {
             Building::HuntingPost => "hunting_post",
             Building::OilPress => "oil_press",
             Building::PublicWorks => "public_works",
+            Building::School => "school",
         }
     }
 
@@ -164,6 +171,7 @@ impl Building {
             Building::HuntingPost => "Hunting Post",
             Building::OilPress => "Oil Press",
             Building::PublicWorks => "Public Works",
+            Building::School => "School",
         }
     }
 
@@ -180,6 +188,7 @@ impl Building {
             "hunting_post" => Building::HuntingPost,
             "oil_press" => Building::OilPress,
             "public_works" => Building::PublicWorks,
+            "school" => Building::School,
             _ => return None,
         })
     }
@@ -194,7 +203,7 @@ impl Building {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
             Building::HuntingPost => Resource::Wilderness,
-            Building::OilPress | Building::PublicWorks => Resource::Inputs,
+            Building::OilPress | Building::PublicWorks | Building::School => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
             | Building::BoreWell
@@ -204,7 +213,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 11] = [
+    pub const ALL: [Building; 12] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -216,6 +225,7 @@ impl Building {
         Building::HuntingPost,
         Building::OilPress,
         Building::PublicWorks,
+        Building::School,
     ];
 }
 
@@ -341,6 +351,77 @@ impl Good {
     }
 }
 
+/// How far through school a person is. Four levels in order; everyone is at one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Level {
+    Uneducated,
+    HighSchool,
+    College,
+    University,
+}
+
+impl Level {
+    pub const ALL: [Level; 4] = [
+        Level::Uneducated,
+        Level::HighSchool,
+        Level::College,
+        Level::University,
+    ];
+
+    pub fn index(self) -> usize {
+        self as usize
+    }
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Level::Uneducated => "uneducated",
+            Level::HighSchool => "high_school",
+            Level::College => "college",
+            Level::University => "university",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Level::Uneducated => "Uneducated",
+            Level::HighSchool => "High School",
+            Level::College => "College",
+            Level::University => "University",
+        }
+    }
+
+    /// The level a person must be at to be taught this one.
+    pub fn below(self) -> Option<Level> {
+        match self {
+            Level::Uneducated => None,
+            Level::HighSchool => Some(Level::Uneducated),
+            Level::College => Some(Level::HighSchool),
+            Level::University => Some(Level::College),
+        }
+    }
+}
+
+/// How one level above uneducated is reached.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Schooling {
+    /// The good a school delivers to teach it.
+    pub good: GoodId,
+    /// People one unit of the good moves up a level.
+    pub learners_per_unit: f32,
+    /// The share of the people at the level below who seek this one each week.
+    pub appetite: f32,
+}
+
+/// The ladder of schooling.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Education {
+    /// Indexed by [`Level::index`]; `None` for uneducated, which is taught by
+    /// nothing.
+    pub levels: [Option<Schooling>; 4],
+    /// Share of the population at each level when a campaign starts.
+    pub start_share: [f32; 4],
+}
+
 /// One rung of the income ladder.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IncomeTier {
@@ -364,6 +445,13 @@ pub struct Income {
     pub hiring_rate: f32,
     /// The most of its jobs an unprofitable building lets go in a week.
     pub firing_rate: f32,
+    /// How readily workers leave for a better-paid job: the share of a
+    /// workplace's workers who move each week for every 100% the better job
+    /// pays more. One per cent more is a trickle; a job that pays double is a
+    /// stampede, up to `max_quit`.
+    pub mobility: f32,
+    /// The most of a workplace's workers who leave it for better jobs in a week.
+    pub max_quit: f32,
     /// Lowest first. The middle one is the tier at the median.
     pub tiers: Vec<IncomeTier>,
 }
@@ -382,6 +470,13 @@ impl Income {
             }
         }
         tier
+    }
+
+    /// The share of a workplace's workers who leave it in a week for a job that
+    /// pays `gap` better, as a fraction of what they are paid now: 0.01 for one
+    /// per cent, 1.0 for double.
+    pub fn quit_rate(&self, gap: f32) -> f32 {
+        (self.mobility * gap).clamp(0.0, self.max_quit)
     }
 
     /// The tier at the median.
@@ -491,6 +586,8 @@ pub struct Catalogue {
     /// How people are paid, if the catalogue says. Without it nobody has a
     /// budget and everybody buys everything they want.
     income: Option<Income>,
+    /// How people move up the levels of schooling, if the catalogue says.
+    education: Option<Education>,
     /// People one building of each kind employs.
     jobs: HashMap<Building, u32>,
 }
@@ -562,6 +659,11 @@ impl Catalogue {
         self.income.as_ref()
     }
 
+    /// How people move up the levels of schooling, if this catalogue has any.
+    pub fn education(&self) -> Option<&Education> {
+        self.education.as_ref()
+    }
+
     /// People one of this building employs.
     pub fn jobs(&self, building: Building) -> u32 {
         self.jobs.get(&building).copied().unwrap_or(0)
@@ -616,6 +718,7 @@ impl Catalogue {
         catalogue.read_needs(&directory.join(NEEDS_FILE))?;
         catalogue.read_nutrition(&directory.join(NUTRITION_FILE))?;
         catalogue.read_diet(&directory.join(DIET_FILE))?;
+        catalogue.read_education(&directory.join(EDUCATION_FILE))?;
         catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
@@ -960,6 +1063,74 @@ impl Catalogue {
     }
 
     /// Reads what a body asks of what it eats.
+    /// Reads the ladder of schooling.
+    fn read_education(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut levels: [Option<Schooling>; 4] = [None; 4];
+        let mut start_share = [0.0_f32; 4];
+        let mut seen = [false; 4];
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let level = Level::ALL
+                .into_iter()
+                .find(|level| level.key() == key)
+                .ok_or_else(|| bad(line, format!("`{key}` is not a level of schooling")))?;
+            let number = |column: usize| -> Result<f32> {
+                let raw = field(&record, column);
+                raw.parse()
+                    .map_err(|_| bad(line, format!("`{raw}` is not a number")))
+            };
+            start_share[level.index()] = number(5)?;
+            seen[level.index()] = true;
+            if level == Level::Uneducated {
+                continue;
+            }
+            let good_key = field(&record, 2);
+            let good = self
+                .id_of(good_key)
+                .ok_or_else(|| bad(line, format!("`{good_key}` is not a good")))?;
+            let (learners, appetite) = (number(3)?, number(4)?);
+            if learners <= 0.0 || !(0.0..=1.0).contains(&appetite) || appetite == 0.0 {
+                return Err(bad(
+                    line,
+                    "learners_per_unit must be above 0 and appetite a share above 0".to_owned(),
+                ));
+            }
+            levels[level.index()] = Some(Schooling {
+                good,
+                learners_per_unit: learners,
+                appetite,
+            });
+        }
+        if seen.iter().any(|seen| !seen) || (start_share.iter().sum::<f32>() - 1.0).abs() > 0.001 {
+            return Err(bad(
+                0,
+                "all four levels are needed, and the start shares add to one".to_owned(),
+            ));
+        }
+        self.education = Some(Education {
+            levels,
+            start_share,
+        });
+        Ok(())
+    }
+
     /// Reads how people are paid and the tiers that places them in.
     fn read_income(&mut self, path: &Path, tiers_path: &Path) -> Result<()> {
         if !path.exists() {
@@ -974,6 +1145,8 @@ impl Catalogue {
         let mut subsistence = None;
         let mut hiring_rate = 0.25;
         let mut firing_rate = 0.25;
+        let mut mobility = 0.5;
+        let mut max_quit = 0.5;
         let mut reader = csv_reader(path)?;
         for (index, record) in reader.records().enumerate() {
             let line = index as u64 + 2;
@@ -998,8 +1171,10 @@ impl Catalogue {
                 }
                 "hiring_rate" if value > 0.0 && value <= 1.0 => hiring_rate = value,
                 "firing_rate" if value > 0.0 && value <= 1.0 => firing_rate = value,
-                "hiring_rate" | "firing_rate" => {
-                    return Err(bad(path, line, format!("{key} is a fraction above 0")));
+                "mobility" if value > 0.0 => mobility = value,
+                "max_quit" if value > 0.0 && value <= 1.0 => max_quit = value,
+                "hiring_rate" | "firing_rate" | "mobility" | "max_quit" => {
+                    return Err(bad(path, line, format!("{key} must be above 0")));
                 }
                 other => return Err(bad(path, line, format!("`{other}` is not a setting"))),
             }
@@ -1071,6 +1246,8 @@ impl Catalogue {
             subsistence,
             hiring_rate,
             firing_rate,
+            mobility,
+            max_quit,
             tiers,
         });
         Ok(())
@@ -1241,6 +1418,7 @@ impl Catalogue {
             needs: Vec::new(),
             diet: None,
             income: None,
+            education: None,
             jobs: HashMap::new(),
         })
     }

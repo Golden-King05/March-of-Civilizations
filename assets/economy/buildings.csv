@@ -86,3 +86,9 @@ bore_well,480,22,,600
 # than something to buy — and everything downstream of it, refining and
 # cracking and petrochemicals, hangs off the same technology.
 oil_well,1100,50,petroleum_drilling,800
+
+# Teaching. A school is built once and set to a level, like a field to a crop:
+# high school, college or university. It draws on nothing the map has, only on
+# teachers and on people who want to learn, and what stops a country building a
+# thousand is that nobody is left to teach.
+school,400,20,,1500
