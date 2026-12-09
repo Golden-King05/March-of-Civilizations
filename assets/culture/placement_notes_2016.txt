@@ -1217,20 +1217,23 @@ villages and the rest empty land with no dots, were left as they were). For each
  - What the province already held of an origin is a floor, because the dots count several ancestries for people who
    give several, and so undercount Santa Fe, Las Vegas (New Mexico), Laredo and Miami, which had been written from
    more. The Mexican-origin people keep the mix they had where they had one (Tejano in Texas, Hispano in New Mexico).
- - Each state is then brought close to its real 2016 Hispanic share (California 38.9%, Texas 39.1%, New Mexico 48.5%,
-   Florida 24.5%, down to Maine 1.5%) by scaling the dots' part, never below four fifths of what they say, and the held
-   part, never below four fifths of what it was, so a place is never pushed far from what the map says it holds. Florida (28.0%), Kansas (14.8%)
-   and Nebraska (13.6%) still run above their figures, because the hand-written places there were already full. The error across
-   the fifty states is 0.5 percentage points on average. Counted over the map's own populations, which are the stale ones (see above)
-   and run high in California, Texas and New York, the Latino share of the country is 19.3%, not the census's 17.8%.
+ - Each state is then brought to its real 2016 Hispanic share (California 38.9%, Texas 39.1%, New Mexico 48.5%,
+   Florida 24.5%, down to Maine 1.5%). The dots run high in some states (Florida's, Kansas's and Nebraska's are a fifth
+   or more above the census), so they give way first, never below 55% of what they say; only if that is not enough does the
+   hand-written part, the concentrations of Miami or Garden City, give way, never below 45% of itself. Every state is within
+   0.3 of a percentage point of its figure.
+ - The country, counted over the map's own populations, is 19.0% Latino and not the census's 17.8%, and that is the
+   populations and not the shares: the map's state totals are stale (see above) and New York and California are each
+   8.6 million above the 2016 estimates, Arizona 2.8 million and Maryland 2.1 million, while New Jersey is 6.3 million
+   and North Carolina 4.1 million below. With the census populations the same state shares give 17.7%.
  - Everyone else in the province is scaled down to fit. A province under 0.2% of an origin does not carry it.
 
 SEVEN NEW PEOPLES. The old "Central American" lumped five peoples with different histories. The Salvadoran, Guatemalan,
 Honduran, Colombian, Ecuadorian, Peruvian and Venezuelan Americans are now their own peoples, with their own descriptions,
 schooling (the Salvadorans, Guatemalans and Hondurans below the average, the Colombians and Venezuelans at or above it) and
 Spanish-and-English language rules. Central American now means the rest: Nicaraguans, Panamanians, Costa Ricans and
-Belizeans. Over the map's own populations that is 44 million people of Mexican origin (40.1 million Mexican American, 2.8 million Tejano and 1.1 million
-Hispano), 6.6 million Puerto Ricans, 3.3 million Cubans, 2.3 million Salvadorans, 2.2 million Dominicans, 1.2 million Guatemalans,
+Belizeans. Over the map's own populations that is 44 million people of Mexican origin (40.0 million Mexican American, 2.8 million Tejano and 1.1 million
+Hispano), 6.4 million Puerto Ricans, 3.2 million Cubans, 2.3 million Salvadorans, 2.2 million Dominicans, 1.2 million Guatemalans,
 and under a million each of the Hondurans, Colombians, Ecuadorians, Peruvians, Venezuelans and the rest of Central America.
 
 WHAT IS APPROXIMATE. The dots are a model, and in a small province a handful of them decides the share, so a rural county's
