@@ -19,6 +19,7 @@ mod content;
 mod guides;
 mod peoples;
 mod states_view;
+mod subs_view;
 mod tiles;
 
 use std::path::{Path, PathBuf};

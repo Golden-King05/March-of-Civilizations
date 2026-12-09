@@ -237,6 +237,22 @@ impl ProvinceRaster {
         })
     }
 
+    /// Builds a raster straight from an index per pixel, for a map that is not the province map: the
+    /// sub-province map indexes its own list of colours. `count` is how many distinct indices there can
+    /// be; a pixel with none is [`NO_PROVINCE`].
+    pub fn from_indices(width: u32, height: u32, ids: Vec<u16>, count: usize) -> Self {
+        let shapes = build_shapes(width, height, &ids, count);
+        let adjacency = build_adjacency(width, height, &ids);
+        Self {
+            width,
+            height,
+            ids,
+            shapes,
+            adjacency,
+            undefined_colors: Vec::new(),
+        }
+    }
+
     /// Loads `provinces.png` and indexes it against a hierarchy.
     pub fn load(path: &Path, hierarchy: &Hierarchy) -> Result<Self> {
         let (width, height, pixels) = decode_png(path)?;
@@ -267,7 +283,7 @@ impl ProvinceRaster {
 }
 
 /// Decodes a PNG into a flat RGB buffer.
-fn decode_png(path: &Path) -> Result<(u32, u32, Vec<Rgb>)> {
+pub(crate) fn decode_png(path: &Path) -> Result<(u32, u32, Vec<Rgb>)> {
     let file = std::fs::File::open(path).map_err(|source| BitmapError::Io {
         path: path.to_owned(),
         source,

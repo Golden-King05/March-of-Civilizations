@@ -819,6 +819,67 @@ impl IndustryLedger {
         moved
     }
 
+    /// Gives a new province its share of the buildings of an old one, which is what happens when a
+    /// sub-province is split off a province of `subs` (see [`crate::subdivision`]).
+    ///
+    /// Every kind of building on the province, whoever owns it, gives up a `subs`th of what it has: of the idle
+    /// ones and of each group worked a way, so the new province's buildings are set to what they were and
+    /// worked as they were. They stand on `child`, which says which state and which country they now belong
+    /// to. What is shared out is counted building by building with a carry, so the parts add up to what there
+    /// was. Returns how many buildings changed province.
+    pub fn split_off(&mut self, parent: u32, child: Plot, subs: usize) -> u32 {
+        let mut share = crate::subdivision::Share::new(subs);
+        let keys: Vec<(Plot, Building)> = self
+            .built
+            .keys()
+            .filter(|(plot, _)| plot.province == parent)
+            .copied()
+            .collect();
+        let mut moved = 0;
+        for (plot, building) in keys {
+            let Some(industry) = self.built.get_mut(&(plot, building)) else {
+                continue;
+            };
+            let mut taken = Industry {
+                unassigned: share.of(industry.unassigned),
+                ..Industry::default()
+            };
+            industry.unassigned -= taken.unassigned;
+            let goods: Vec<GoodId> = industry.assigned.keys().copied().collect();
+            for good in goods {
+                let mut mine = Vec::new();
+                let mut theirs = Vec::new();
+                for (modes, count) in industry.groups_of(good) {
+                    let part = share.of(count);
+                    mine.push((modes.clone(), count - part));
+                    theirs.push((modes, part));
+                }
+                industry.set_groups(good, mine);
+                taken.set_groups(good, theirs);
+            }
+            moved += taken.total();
+            if industry.is_empty() {
+                self.built.remove(&(plot, building));
+            }
+            if taken.is_empty() {
+                continue;
+            }
+            let there = Plot {
+                state: child.state,
+                province: child.province,
+                owner: child.owner,
+            };
+            let entry = self.built.entry((there, building)).or_default();
+            entry.unassigned += taken.unassigned;
+            for good in taken.assigned.keys().copied().collect::<Vec<_>>() {
+                let mut groups = entry.groups_of(good);
+                groups.extend(taken.groups_of(good));
+                entry.set_groups(good, groups);
+            }
+        }
+        moved
+    }
+
     /// Tears down `count` buildings, idle ones first.
     ///
     /// Idle first because a player demolishing to make room means to give up

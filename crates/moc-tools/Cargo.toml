@@ -36,6 +36,10 @@ name = "locate-provinces"
 path = "src/bin/locate-provinces.rs"
 
 [[bin]]
+name = "generate-subprovinces"
+path = "src/bin/generate-subprovinces.rs"
+
+[[bin]]
 name = "generate-water"
 path = "src/bin/generate-water.rs"
 

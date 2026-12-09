@@ -20,6 +20,7 @@ pub mod names;
 pub mod overlay;
 pub mod population;
 pub mod resources;
+pub mod subprovinces;
 pub mod trace;
 
 pub use bitmap::{BitmapError, NO_PROVINCE, ProvinceRaster, ProvinceShape};
@@ -35,6 +36,7 @@ pub use names::{HistoricalNames, NamesError};
 pub use overlay::{OverlaySegment, OverlayVertex, ProvinceOverlay};
 pub use population::{PopulationError, PopulationTable, Totals};
 pub use resources::{Deposit, Farming, ResourceError, ResourceTable};
+pub use subprovinces::{Subprovince, SubprovinceTable};
 pub use trace::{ProvinceOutline, TraceOptions, trace};
 
 /// Where the map lives inside the assets directory.

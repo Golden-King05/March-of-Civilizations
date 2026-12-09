@@ -9148,3 +9148,46 @@ fn spanish_is_spoken_where_the_latino_peoples_live() {
     let miami = province_named(&hierarchy, "Miami").id;
     assert!(language_share(&language_mix(&hierarchy, miami), "spanish") > 0.2);
 }
+
+#[test]
+fn the_shipped_sub_province_map_lies_inside_the_provinces_it_cuts_up() {
+    let hierarchy = hierarchy();
+    let provinces = raster(&hierarchy);
+    let table = moc_map::SubprovinceTable::load(&map_directory(), &hierarchy, &provinces);
+    // A starter map of the big cities, cut out of the provinces they stand in.
+    assert!(table.subs().len() > 1000, "{}", table.subs().len());
+    let sub_raster = table.raster().expect("the sub-province image loads");
+    assert_eq!(
+        (sub_raster.width(), sub_raster.height()),
+        (provinces.width(), provinces.height())
+    );
+    // Nothing is painted outside its own province, so the two maps cannot disagree about who owns a pixel.
+    assert!(
+        table.stray_pixels().is_empty(),
+        "{:?}",
+        &table.stray_pixels()[..table.stray_pixels().len().min(5)]
+    );
+    // A province that has been cut up has at least two parts, which between them are all of it.
+    let mut cut = 0;
+    for (id, shape) in provinces.shapes().iter().enumerate() {
+        let province = moc_map::ProvinceId(id as u32);
+        let parts = table.in_province(province);
+        if parts.is_empty() {
+            assert_eq!(table.count_in(province), 1);
+            continue;
+        }
+        cut += 1;
+        assert!(
+            parts.len() >= 2,
+            "province {id} has {} sub-provinces",
+            parts.len()
+        );
+        let covered: u32 = parts
+            .iter()
+            .filter_map(|&sub| sub_raster.shape(moc_map::ProvinceId(sub as u32)))
+            .map(|part| part.pixels)
+            .sum();
+        assert_eq!(covered, shape.pixels, "province {id} is not all covered");
+    }
+    assert!(cut > 500, "{cut}");
+}

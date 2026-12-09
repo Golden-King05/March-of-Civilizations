@@ -25,6 +25,7 @@ pub mod scenario;
 mod serde_pairs;
 pub mod state;
 pub mod stock;
+pub mod subdivision;
 pub mod tech;
 pub mod vitals;
 
@@ -46,7 +47,7 @@ pub use market::{
 pub use money::Money;
 pub use save::{SaveCompat, SaveError, SaveManager, SaveMetadata, SaveSlot, data_root};
 pub use scenario::{ScenarioDef, ScenarioId};
-pub use state::GameState;
+pub use state::{GameState, Split};
 pub use tech::{
     Era, Research, StartingLevels, TechCategory, TechError, TechId, TechSet, TechTree, Technology,
 };

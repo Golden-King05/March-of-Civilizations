@@ -50,6 +50,11 @@ The simulation itself is not written yet.
   gas wells and quarries in proportion to real production, are standing on the first day in the provinces
   they are really in, and hire and work like any building you put up
   (`docs/start-industry.md`, `assets/economy/start_industry_2016.csv`, `tools/build-start-industry.py`).
+- **Sub-provinces.** A second layer of coloured parts inside provinces (`subprovinces.png` and
+  `subprovinces.csv`), a Sub-provinces map mode, a Sub-provinces tab in the map editor, a generated starter map
+  that gives every city of 500,000 or more its own part, and the rule for splitting one off: one of five takes a
+  fifth of the people, buildings, land and deposits. Nothing in a running game splits one off yet
+  (`docs/sub-provinces.md`).
 - **Population map modes.** Migration, Birth rate, Death rate and Growth colour every province red, grey or
   green by how its people are changing (red losing, green gaining, grey level, a mix in between), with a
   key in the corner and a figure per thousand people a year (`docs/population-growth.md`).
@@ -1133,7 +1138,8 @@ CI-built download, both open clean. A debug build (`cargo run` with no
 already prints `log` output during development.
 
 The right-hand panel has three tabs, one per tier of the administrative
-hierarchy this tool covers:
+hierarchy this tool covers, and a fourth, **Sub-provinces**, for the parts a
+province is cut into (see `docs/sub-provinces.md`):
 
 **Provinces**
 

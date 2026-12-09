@@ -14,6 +14,15 @@ use crate::tech::{Research, StartingLevels, TechTree};
 /// into a burst of ticks that stalls the game further.
 const MAX_DAYS_PER_FRAME: u32 = 32;
 
+/// What a province gave up when a sub-province was split off it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Split {
+    /// People who went to the new province.
+    pub people: u32,
+    /// Buildings that went with them.
+    pub buildings: u32,
+}
+
 /// The authoritative game state.
 ///
 /// Countries live in a [`BTreeMap`] rather than a `HashMap` because iteration
@@ -360,6 +369,76 @@ impl GameState {
             self.province_uncontacted.remove(&province);
         } else {
             self.province_uncontacted.insert(province, people);
+        }
+    }
+
+    /// Splits a sub-province off a province into a province of its own, giving it its part of everything the
+    /// province has: its people, its schooling and ages, its buildings, what has been used of its forests
+    /// and game, and its peoples. One sub-province of `subs` takes a `subs`th of it (see
+    /// [`crate::subdivision`]).
+    ///
+    /// `child` names the new province and the state and country it belongs to. The new province is the
+    /// country's from the start: handing it to a country of its own is a matter of the owner given here.
+    /// Land and deposits are not the state's but the map's: `pools` is what the map says the old province
+    /// had, shared between them (see [`crate::subdivision::split_pools`]) and recorded for the stocks. Returns
+    /// what moved.
+    pub fn split_province(
+        &mut self,
+        parent: u32,
+        child: crate::industry::Plot,
+        subs: usize,
+        pools: Option<(crate::industry::Pools, crate::industry::Pools)>,
+    ) -> Split {
+        let fraction = crate::subdivision::fraction(subs);
+        let (taken, _) = crate::subdivision::take(self.province_population(parent), subs);
+        let (unc, _) = crate::subdivision::take(self.uncontacted_in(parent), subs);
+        let (semi, _) = crate::subdivision::take(self.semicontacted_in(parent), subs);
+        let after = self.province_population(parent) - taken;
+        self.set_province_population(child.province, taken);
+        self.set_province_population(parent, after);
+        // Each tribal people is shared by the same rule, and never more than the province holds.
+        let (unc_left, semi_left) = (
+            self.uncontacted_in(parent).saturating_sub(unc),
+            self.semicontacted_in(parent).saturating_sub(semi),
+        );
+        self.set_uncontacted(child.province, unc);
+        self.set_semicontacted(child.province, semi);
+        self.set_uncontacted(parent, unc_left);
+        self.set_semicontacted(parent, semi_left);
+        // The schooling and ages of the people go to the new province, in the market of whoever holds
+        // the old one and, if the new province is another country's, on to that country's.
+        let old = self.province_owner(parent);
+        if let Some(country) = old.and_then(|old| self.countries.get_mut(&old)) {
+            country
+                .market
+                .split_province(parent, child.province, fraction);
+        }
+        if old.is_some_and(|old| old != child.owner)
+            && let Some(cohort) = old
+                .and_then(|old| self.countries.get_mut(&old))
+                .and_then(|country| country.market.take_cohort(child.province))
+            && let Some(country) = self.countries.get_mut(&child.owner)
+        {
+            country.market.accept_cohort(cohort);
+        }
+        let buildings = self.industry.split_off(parent, child, subs);
+        self.stocks.copy_levels(parent, child.province);
+        if let Some((taken, left)) = pools {
+            self.stocks
+                .set_room(child.province, taken.forest, taken.wilderness);
+            self.stocks.set_room(parent, left.forest, left.wilderness);
+        }
+        if let Some(goods) = self.province_local_goods.get(&parent).cloned() {
+            self.province_local_goods.insert(child.province, goods);
+        }
+        if let Some(peoples) = self.province_peoples.get(&parent).cloned() {
+            self.province_peoples.insert(child.province, peoples);
+        }
+        // It starts as the country's: moving it to another is `set_province_owner`'s.
+        self.set_province_owner(child.province, child.owner);
+        Split {
+            people: taken,
+            buildings,
         }
     }
 

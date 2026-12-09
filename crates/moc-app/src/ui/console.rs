@@ -1091,6 +1091,8 @@ mod tests {
                 capitals: Default::default(),
                 cultures: Default::default(),
                 languages: Default::default(),
+                subprovinces: Default::default(),
+                sub_overlay: None,
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),

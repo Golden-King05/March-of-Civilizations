@@ -48,6 +48,11 @@ pub struct Provinces {
     /// What each place can farm, fish and dig. Empty when the map ships no
     /// resource tables, which leaves a campaign playable with nothing to build.
     pub resources: moc_map::ResourceTable,
+    /// The parts provinces are cut into, which only a map mode shows until the game has to split one off.
+    /// Empty when the map ships none.
+    pub subprovinces: moc_map::SubprovinceTable,
+    /// The outlines of the sub-province map, for drawing it. `None` without one.
+    pub sub_overlay: Option<ProvinceOverlay>,
 }
 
 /// Countries the base map carries as their own separate features, but which
@@ -708,6 +713,15 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
     let capitals = moc_map::Capitals::load(directory, &hierarchy);
     let cultures = moc_map::CultureTable::load(directory, &hierarchy);
     let languages = moc_map::LanguageTable::load(directory, &hierarchy);
+    let subprovinces = moc_map::SubprovinceTable::load(directory, &hierarchy, &raster);
+    let sub_overlay = subprovinces.raster().map(|sub_raster| {
+        let outlines = moc_map::trace(
+            sub_raster,
+            subprovinces.subs().len(),
+            &TraceOptions::default(),
+        );
+        moc_map::overlay::build(&outlines)
+    });
 
     Some(Provinces {
         hierarchy,
@@ -720,6 +734,8 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         capitals,
         cultures,
         languages,
+        subprovinces,
+        sub_overlay,
     })
 }
 

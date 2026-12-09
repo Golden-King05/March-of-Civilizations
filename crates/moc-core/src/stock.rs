@@ -103,6 +103,14 @@ impl StockLedger {
         }
     }
 
+    /// Gives a new province the same level of every stock the old one has used: a forest cut to half is half
+    /// cut wherever in the province the new part is.
+    pub fn copy_levels(&mut self, from: u32, to: u32) {
+        for (good, level) in self.depleted_in(from) {
+            self.set_level(to, good, level);
+        }
+    }
+
     /// Puts a stock at a level. For a scenario that starts with a forest already cut, and
     /// for tests.
     pub fn set_level(&mut self, province: u32, good: GoodId, level: f32) {

@@ -74,6 +74,8 @@ enum PanelMode {
     Provinces,
     States,
     Regions,
+    /// The parts provinces are cut into, painted on a layer of their own.
+    Subprovinces,
 }
 
 pub struct EditorApp {
@@ -90,6 +92,8 @@ pub struct EditorApp {
     state_view: StateView,
     /// The provinces the state tool has changed since the pointer went down.
     state_batch: Vec<(usize, String)>,
+    /// The sub-province layer, and the tool to paint it.
+    subs: crate::subs_view::SubMap,
 
     /// Image-pixel coordinates of the point under the canvas's top-left
     /// corner, and screen pixels per image pixel — the two numbers that
@@ -141,6 +145,7 @@ impl EditorApp {
             peoples: PeoplesLayer::default(),
             state_view: StateView::default(),
             state_batch: Vec::new(),
+            subs: Default::default(),
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
             tool: Tool::Paint,
@@ -211,6 +216,7 @@ impl EditorApp {
                 self.guides = guides;
                 self.state_view = StateView::default();
                 self.state_batch.clear();
+                self.subs = crate::subs_view::SubMap::load(&dir, width, height);
                 self.status = format!(
                     "loaded {} provinces, {} states, {} regions from {}",
                     self.content.provinces.len(),
@@ -239,6 +245,10 @@ impl EditorApp {
             return;
         }
         if let Err(error) = raster.save(dir.join(content::PROVINCE_IMAGE)) {
+            self.status = format!("save failed: {error}");
+            return;
+        }
+        if let Err(error) = self.subs.save(dir) {
             self.status = format!("save failed: {error}");
             return;
         }
@@ -388,6 +398,12 @@ impl EditorApp {
     }
 
     fn undo(&mut self) {
+        if self.mode == PanelMode::Subprovinces {
+            let region = self.subs.undo();
+            self.subs.note(region);
+            self.unsaved = true;
+            return;
+        }
         let (Some(raster), Some(texture)) = (&mut self.raster, &mut self.texture) else {
             return;
         };
@@ -406,6 +422,12 @@ impl EditorApp {
     }
 
     fn redo(&mut self) {
+        if self.mode == PanelMode::Subprovinces {
+            let region = self.subs.redo();
+            self.subs.note(region);
+            self.unsaved = true;
+            return;
+        }
         let (Some(raster), Some(texture)) = (&mut self.raster, &mut self.texture) else {
             return;
         };
@@ -1230,6 +1252,7 @@ impl EditorApp {
                 (PanelMode::Provinces, "Provinces"),
                 (PanelMode::States, "States"),
                 (PanelMode::Regions, "Regions"),
+                (PanelMode::Subprovinces, "Sub-provinces"),
             ] {
                 if ui.selectable_label(self.mode == mode, label).clicked() {
                     self.mode = mode;
@@ -1241,6 +1264,7 @@ impl EditorApp {
             PanelMode::Provinces => self.provinces_tab(ui),
             PanelMode::States => self.states_tab(ui),
             PanelMode::Regions => self.regions_tab(ui),
+            PanelMode::Subprovinces => self.subprovinces_tab(ui),
         }
     }
 
@@ -2113,6 +2137,19 @@ impl EditorApp {
                 );
             }
         }
+        // The sub-province layer sits over the states and under the guides, while it is the tab being worked.
+        if self.mode == PanelMode::Subprovinces && self.subs.image.is_some() {
+            let pending = self.subs.pending.take();
+            self.subs.sync(&ctx, pending);
+            if let Some(layer) = &self.subs.texture {
+                painter.image(
+                    layer.id(),
+                    egui::Rect::from_min_size(screen_origin, image_size * self.zoom),
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                    egui::Color32::from_white_alpha((self.subs.opacity * 255.0) as u8),
+                );
+            }
+        }
         // The peoples dots sit under the guides, over everything else.
         let dot = self.peoples.paint(
             &ctx,
@@ -2159,6 +2196,11 @@ impl EditorApp {
 
         if response.dragged_by(egui::PointerButton::Secondary) {
             self.pan -= response.drag_delta() / self.zoom;
+        }
+
+        if self.mode == PanelMode::Subprovinces {
+            self.subprovince_tool(&response, canvas_rect);
+            return;
         }
 
         match self.tool {
@@ -2244,6 +2286,150 @@ impl EditorApp {
                     }
                 }
             }
+        }
+    }
+}
+
+impl EditorApp {
+    /// What the pointer does on the sub-province layer: paints the selected sub-province inside its province,
+    /// erases it, or picks the one under the pointer.
+    fn subprovince_tool(&mut self, response: &egui::Response, canvas_rect: egui::Rect) {
+        use crate::subs_view::SubTool;
+        let acting = response.dragged_by(egui::PointerButton::Primary)
+            || response.clicked_by(egui::PointerButton::Primary);
+        if let (true, Some(pointer)) = (acting, response.interact_pointer_pos()) {
+            let point = self.to_image_space(canvas_rect, pointer);
+            match self.subs.tool {
+                SubTool::Paint | SubTool::Erase => {
+                    if let Some(provinces) = &self.raster {
+                        let region = self.subs.dab(
+                            provinces,
+                            point,
+                            self.brush_radius,
+                            self.subs.tool == SubTool::Erase,
+                        );
+                        self.subs.note(region);
+                        self.unsaved = true;
+                    }
+                }
+                SubTool::Pick => {
+                    if point.x >= 0.0 && point.y >= 0.0 {
+                        let (x, y) = (point.x as u32, point.y as u32);
+                        if let Some(raster) = &self.raster
+                            && x < raster.width()
+                            && y < raster.height()
+                        {
+                            self.subs.province =
+                                Some(content::rgb_to_hex(raster.get_pixel(x, y).0));
+                            if let Some(at) = self.subs.at(x, y) {
+                                self.subs.selected = Some(at);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if response.drag_stopped_by(egui::PointerButton::Primary)
+            || response.clicked_by(egui::PointerButton::Primary)
+        {
+            self.subs.finish_stroke();
+        }
+    }
+
+    /// The Sub-provinces tab: the province being looked at, the parts it is cut into, and how to cut it.
+    fn subprovinces_tab(&mut self, ui: &mut egui::Ui) {
+        use crate::subs_view::{SubTool, hex_to_rgb};
+        if self.subs.image.is_none() {
+            ui.label("Open the assets/map folder to start editing.");
+            return;
+        }
+        ui.label(
+            "Sub-provinces are the parts a province is cut into. They do nothing in the game until one is split \
+             off into a place of its own, and then it takes an equal share of the province's people, land, \
+             deposits and buildings: one of five takes a fifth. Paint inside a province; a sub-province never \
+             leaves it.",
+        );
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            for (tool, label) in [
+                (SubTool::Paint, "🖌 Paint"),
+                (SubTool::Erase, "🧹 Erase"),
+                (SubTool::Pick, "💧 Pick"),
+            ] {
+                if ui.selectable_label(self.subs.tool == tool, label).clicked() {
+                    self.subs.tool = tool;
+                }
+            }
+        });
+        ui.add(egui::Slider::new(&mut self.brush_radius, 1.0..=60.0).text("brush radius"));
+        ui.add(egui::Slider::new(&mut self.subs.opacity, 0.1..=1.0).text("opacity"));
+        ui.separator();
+
+        let province = self.subs.province.clone().or_else(|| {
+            self.selected
+                .map(|index| self.content.provinces[index].hex.clone())
+        });
+        let Some(province) = province else {
+            ui.label("Pick a province on the map (💧 Pick) to see its parts.");
+            return;
+        };
+        let name = self
+            .content
+            .find(&province)
+            .map(|index| self.content.provinces[index].name.clone())
+            .unwrap_or_default();
+        let parts = self.subs.of_province(&province);
+        ui.strong(format!("{name}  ({province})"));
+        ui.label(match parts.len() {
+            0 => "Whole: one sub-province, itself.".to_owned(),
+            n => format!("{n} sub-provinces: one of them split off takes 1/{n} of everything."),
+        });
+        let mut remove = None;
+        for &at in &parts {
+            ui.horizontal(|ui| {
+                let [r, g, b] = hex_to_rgb(&self.subs.rows[at].hex);
+                let (rect, _) =
+                    ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+                ui.painter()
+                    .rect_filled(rect, 2.0, egui::Color32::from_rgb(r, g, b));
+                let selected = self.subs.selected == Some(at);
+                if ui.selectable_label(selected, "paint").clicked() {
+                    self.subs.selected = Some(at);
+                    self.subs.tool = SubTool::Paint;
+                }
+                if ui
+                    .text_edit_singleline(&mut self.subs.rows[at].name)
+                    .changed()
+                {
+                    self.subs.dirty = true;
+                    self.unsaved = true;
+                }
+                if ui
+                    .small_button("🗑")
+                    .on_hover_text("delete this sub-province")
+                    .clicked()
+                {
+                    remove = Some(at);
+                }
+            });
+        }
+        if let Some(at) = remove {
+            self.subs.remove(at);
+            self.subs.pending = Some((0, 0, u32::MAX - 1, u32::MAX - 1));
+            self.subs.texture = None;
+            self.unsaved = true;
+        }
+        if ui.button("➕ Add a sub-province").clicked() {
+            let label = format!("{name} {}", parts.len() + 1);
+            self.subs.add(&province, &label);
+            self.subs.tool = SubTool::Paint;
+            self.unsaved = true;
+        }
+        if parts.len() == 1 {
+            ui.colored_label(
+                egui::Color32::from_rgb(230, 170, 60),
+                "One part is the same as none: add another.",
+            );
         }
     }
 }
@@ -2442,6 +2628,7 @@ mod tests {
             peoples: PeoplesLayer::default(),
             state_view: StateView::default(),
             state_batch: Vec::new(),
+            subs: Default::default(),
             pan: egui::Vec2::ZERO,
             zoom: 1.0,
             tool: Tool::Paint,

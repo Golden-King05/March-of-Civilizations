@@ -37,6 +37,8 @@ pub struct Renderer {
     pub gpu: GpuContext,
     map: Option<MapRenderer>,
     provinces: Option<ProvinceLayer>,
+    /// The sub-province map, drawn over the provinces while it is the map being looked at.
+    subprovinces: Option<ProvinceLayer>,
     water: Option<WaterLayer>,
 }
 
@@ -46,6 +48,7 @@ impl Renderer {
             gpu,
             map: None,
             provinces: None,
+            subprovinces: None,
             water: None,
         }
     }
@@ -58,6 +61,17 @@ impl Renderer {
     /// Uploads the province overlay drawn on top of the base map.
     pub fn set_provinces(&mut self, overlay: &ProvinceOverlay, style: OverlayStyle) {
         self.provinces = Some(ProvinceLayer::new(&self.gpu, overlay, style));
+    }
+
+    /// Uploads the sub-province overlay. It is hidden until the caller shows it.
+    pub fn set_subprovinces(&mut self, overlay: &ProvinceOverlay, style: OverlayStyle) {
+        let mut layer = ProvinceLayer::new(&self.gpu, overlay, style);
+        layer.set_visible(false);
+        self.subprovinces = Some(layer);
+    }
+
+    pub fn subprovinces_mut(&mut self) -> Option<&mut ProvinceLayer> {
+        self.subprovinces.as_mut()
     }
 
     /// Uploads the lakes and rivers drawn over the land.
@@ -85,6 +99,7 @@ impl Renderer {
     pub fn clear_map(&mut self) {
         self.map = None;
         self.provinces = None;
+        self.subprovinces = None;
         self.water = None;
     }
 
@@ -151,6 +166,9 @@ impl Renderer {
         if let Some(provinces) = &mut self.provinces {
             provinces.prepare(&self.gpu.queue, camera);
         }
+        if let Some(subprovinces) = &mut self.subprovinces {
+            subprovinces.prepare(&self.gpu.queue, camera);
+        }
         if let Some(water) = &mut self.water {
             water.prepare(&self.gpu.queue, camera);
         }
@@ -181,6 +199,9 @@ impl Renderer {
         map.draw_land(&mut pass);
         if let Some(provinces) = &self.provinces {
             provinces.draw(&mut pass);
+        }
+        if let Some(subprovinces) = &self.subprovinces {
+            subprovinces.draw(&mut pass);
         }
         // Water over the province overlay, because a lake is not a province and
         // should not be tinted like one, but under the country borders, so a

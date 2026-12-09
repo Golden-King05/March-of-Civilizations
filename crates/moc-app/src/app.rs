@@ -162,6 +162,9 @@ impl App {
             renderer.set_map(&session.world.geometry, MapStyle::default());
             if let Some(provinces) = &session.world.provinces {
                 renderer.set_provinces(&provinces.overlay, OverlayStyle::default());
+                if let Some(overlay) = &provinces.sub_overlay {
+                    renderer.set_subprovinces(overlay, OverlayStyle::default());
+                }
             }
             // Built here rather than with the map, because which lakes and
             // canals exist depends on the year, and the world map is loaded
@@ -535,6 +538,9 @@ impl App {
                     .province_selector
                     .then_some(self.console.selected_set());
                 session.sync_province_colors(provinces, highlight);
+            }
+            if let Some(subprovinces) = renderer.subprovinces_mut() {
+                session.sync_subprovince_colors(subprovinces);
             }
         }
 

@@ -502,6 +502,10 @@ fn teacher_source(level: crate::economy::Level) -> crate::economy::Level {
     }
 }
 
+/// One province's people as one market keeps them, on their way to another's.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CohortTransfer(Cohort);
+
 /// People on their way from one country to another: their ages and their schooling, in heads.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Emigrants {
@@ -1533,6 +1537,42 @@ impl Market {
         cohort.self_sufficient =
             (cohort.self_sufficient.clamp(0.0, 1.0) * people / total).clamp(0.0, 1.0);
         self.put_cohort(cohort);
+    }
+
+    /// Gives a new province a share of an old one's people: the same schooling, ages and homestead share, a
+    /// share of those in school and of the room to grow, and the old one's share of those left.
+    ///
+    /// `fraction` is the part the new province takes. Nothing changes if the old province has no record.
+    pub fn split_province(&mut self, parent: u32, child: u32, fraction: f64) {
+        let Ok(at) = self
+            .education
+            .binary_search_by_key(&parent, |cohort| cohort.province)
+        else {
+            return;
+        };
+        let mut taken = self.education[at];
+        taken.province = child;
+        taken.students = taken.students.map(|students| students * fraction);
+        taken.ceiling *= fraction;
+        taken.carry = 0.0;
+        let left = &mut self.education[at];
+        left.students = left.students.map(|students| students * (1.0 - fraction));
+        left.ceiling *= 1.0 - fraction;
+        self.put_cohort(taken);
+    }
+
+    /// Takes a province's record out of this market, to put in another's when the province changes hands.
+    pub fn take_cohort(&mut self, province: u32) -> Option<CohortTransfer> {
+        let at = self
+            .education
+            .binary_search_by_key(&province, |cohort| cohort.province)
+            .ok()?;
+        Some(CohortTransfer(self.education.remove(at)))
+    }
+
+    /// Takes in a province's record from another market.
+    pub fn accept_cohort(&mut self, transfer: CohortTransfer) {
+        self.put_cohort(transfer.0);
     }
 
     fn put_cohort(&mut self, cohort: Cohort) {

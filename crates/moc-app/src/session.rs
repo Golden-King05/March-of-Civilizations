@@ -59,6 +59,9 @@ pub enum MapMode {
     BirthRate,
     /// Provinces by deaths a year per thousand people: grey where few die, red where many do.
     DeathRate,
+    /// The sub-province map: the parts provinces are cut into, each in its own colour. They do nothing and cannot
+    /// be picked; they are here to be seen, until the game has to split one off a province.
+    Subprovinces,
     /// Provinces by how fast their people are growing from every cause at once, births and
     /// migration less deaths: red shrinking, green growing, grey level.
     Growth,
@@ -66,7 +69,7 @@ pub enum MapMode {
 
 impl MapMode {
     /// The modes shown in the map mode switcher, in order.
-    pub const ALL: [MapMode; 16] = [
+    pub const ALL: [MapMode; 17] = [
         MapMode::Blank,
         MapMode::Political,
         MapMode::Province,
@@ -83,6 +86,7 @@ impl MapMode {
         MapMode::BirthRate,
         MapMode::DeathRate,
         MapMode::Growth,
+        MapMode::Subprovinces,
     ];
 
     pub fn label(self) -> &'static str {
@@ -103,6 +107,7 @@ impl MapMode {
             MapMode::BirthRate => "Birth rate",
             MapMode::DeathRate => "Death rate",
             MapMode::Growth => "Growth",
+            MapMode::Subprovinces => "Sub-provinces",
         }
     }
 
@@ -147,6 +152,7 @@ impl MapMode {
                 | MapMode::BirthRate
                 | MapMode::DeathRate
                 | MapMode::Growth
+                | MapMode::Subprovinces
         )
     }
 }
@@ -203,6 +209,8 @@ pub struct GameSession {
     language_blocks: Option<Vec<crate::culture_labels::Block>>,
     /// The state's `peoples_revision` the culture and language maps were last drawn at, and the day.
     peoples_drawn: (u32, u64),
+    /// Whether the sub-province layer has had its colours put on it, which are fixed.
+    subprovinces_painted: bool,
 }
 
 impl GameSession {
@@ -308,6 +316,7 @@ impl GameSession {
             culture_blocks: None,
             language_blocks: None,
             peoples_drawn: (0, 0),
+            subprovinces_painted: false,
             schooling_refreshed: 0,
             schooling_range: (0.0, 1.0),
         }
@@ -2296,6 +2305,22 @@ impl GameSession {
             .culture_by_key(key)
             .map_or_else(|| key.to_owned(), |culture| culture.name.clone())
     }
+    /// Paints the sub-province layer: each part in the colour it was painted, while the sub-province map is
+    /// the one being looked at, and hidden on every other. They are a map and nothing else.
+    pub fn sync_subprovince_colors(&mut self, layer: &mut ProvinceLayer) {
+        let show = self.map_mode == MapMode::Subprovinces;
+        layer.set_visible(show);
+        if !show || self.subprovinces_painted {
+            return;
+        }
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return;
+        };
+        for (index, sub) in provinces.subprovinces.subs().iter().enumerate() {
+            layer.set_province_color(index, Color(sub.color.0));
+        }
+        self.subprovinces_painted = true;
+    }
 
     /// Pushes the current colours to the province overlay if anything changed.
     ///
@@ -2589,7 +2614,8 @@ impl GameSession {
             | MapMode::Migration
             | MapMode::BirthRate
             | MapMode::DeathRate
-            | MapMode::Growth => map.reset_feature_colors(),
+            | MapMode::Growth
+            | MapMode::Subprovinces => map.reset_feature_colors(),
             MapMode::Political => {
                 let land = map.style().land;
                 let player_country = self.state.player_country();
@@ -3111,7 +3137,7 @@ mod tests {
         assert_eq!(MapMode::Political.label(), "Political");
         assert_eq!(MapMode::Culture.label(), "Cultures");
         assert_eq!(MapMode::Language.label(), "Languages");
-        assert_eq!(MapMode::ALL.len(), 16);
+        assert_eq!(MapMode::ALL.len(), 17);
         for mode in MapMode::ALL {
             assert!(!mode.label().is_empty());
         }
@@ -3136,6 +3162,7 @@ mod tests {
             MapMode::BirthRate,
             MapMode::DeathRate,
             MapMode::Growth,
+            MapMode::Subprovinces,
         ] {
             assert!(
                 mode.uses_overlay(),
@@ -3393,6 +3420,8 @@ mod tests {
                 capitals: Default::default(),
                 cultures: Default::default(),
                 languages: Default::default(),
+                subprovinces: Default::default(),
+                sub_overlay: None,
             }),
             border_twins: std::collections::HashMap::new(),
             border_owner: Vec::new(),
