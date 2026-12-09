@@ -12,6 +12,7 @@ pub mod construction;
 pub mod country;
 pub mod culture;
 pub mod date;
+pub mod demography;
 pub mod economy;
 pub mod grid;
 pub mod industry;
@@ -30,13 +31,15 @@ pub use construction::{Completed, ConstructionLedger, Site};
 pub use country::{Color, Country, CountryTag, TagError};
 pub use culture::{Culture, CultureError, CultureId, Cultures, Language, LanguageId};
 pub use date::Date;
+pub use demography::{Flow, PopulationChange};
 pub use economy::{
     Access, Building, Catalogue, EconomyError, Education, Good, GoodId, Level, Method, Mode,
     Output, Recipe, Resource, Schooling,
 };
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools, Slot, Variant};
 pub use market::{
-    Class, Earnings, Idled, Market, Nutrition, Operation, ProvinceLabour, Quote, Staffing, Tier,
+    Class, Earnings, Growth, Idled, Market, Nutrition, Operation, ProvinceLabour, Quote, Staffing,
+    Tier,
 };
 pub use money::Money;
 pub use save::{SaveCompat, SaveError, SaveManager, SaveMetadata, SaveSlot, data_root};

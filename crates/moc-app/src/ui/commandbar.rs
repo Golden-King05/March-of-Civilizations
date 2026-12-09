@@ -45,6 +45,8 @@ const BUTTON_WIDTH: f32 = 132.0;
 /// Heights of the panels that open along the bottom. The floating row is
 /// lifted clear of whichever is showing.
 const PLACEHOLDER_PANEL_HEIGHT: f32 = 120.0;
+/// The Population panel has figures and bars to fit, and so is taller.
+const POPULATION_PANEL_HEIGHT: f32 = 190.0;
 const MARKET_PANEL_WIDTH: f32 = 460.0;
 const BUTTON_HEIGHT: f32 = 38.0;
 /// The column down the left edge, and how far it clears the top bar.
@@ -78,7 +80,8 @@ impl CommandBar {
         CIRCLE_DIAMETER
             + BAR_MARGIN * 2.0
             + match self.open {
-                Panel::Population | Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
+                Panel::Population => POPULATION_PANEL_HEIGHT,
+                Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
                 Panel::MapModes | Panel::None | Panel::Market => 0.0,
             }
     }
@@ -119,6 +122,7 @@ pub fn draw(
     match bar.open {
         // Map modes open above the circle rather than stacking below.
         Panel::MapModes | Panel::None | Panel::Market => {}
+        Panel::Population => population_panel(ui, session, bar),
         other => placeholder_panel(ui, bar, other),
     }
 
@@ -766,17 +770,52 @@ fn sources_of<'a>(catalogue: &'a moc_core::Catalogue, good: &moc_core::Good) -> 
     sources
 }
 
+/// The country's population: how many, how fast they are growing, births against deaths, and where
+/// the growth comes from.
+fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
+    egui::Panel::bottom("population panel")
+        .exact_size(POPULATION_PANEL_HEIGHT)
+        .frame(
+            egui::Frame::new()
+                .fill(theme::PANEL)
+                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .inner_margin(egui::Margin::symmetric(20, 14)),
+        )
+        .show(ui, |ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::TOP), |ui| {
+                if ui.button("Close").clicked() {
+                    bar.close();
+                }
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
+                    ui.vertical(|ui| match session.country_growth() {
+                        Some((name, change)) => {
+                            super::demography::country_panel_contents(ui, &name, &change);
+                        }
+                        None => {
+                            ui.label(
+                                egui::RichText::new("Population")
+                                    .size(15.0)
+                                    .color(theme::TEXT)
+                                    .strong(),
+                            );
+                            ui.add_space(8.0);
+                            super::widgets::caption(
+                                ui,
+                                "An observer game has no country of its own: pick a province to see its people.",
+                            );
+                        }
+                    });
+                });
+            });
+        });
+}
+
 /// A panel that is only a label so far.
 ///
 /// Shown rather than left out so the bar's proportions can be judged with all
 /// five controls doing something, and so it is obvious which are still empty.
 fn placeholder_panel(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel) {
     let (title, blurb) = match panel {
-        Panel::Population => (
-            "Population",
-            "Demographics. The map already carries head-counts for every province, \
-             summed to states, regions, countries and continents.",
-        ),
         Panel::Budget => (
             "Budget",
             "Treasury, income and spending. This is what will give a building a cost, \

@@ -29,6 +29,13 @@ The simulation itself is not written yet.
   known in full and a lookup for any other province. The Building button on the bottom
   bar opens the Buildings tab. The console's `place <building> <n>` puts buildings up
   without cost, for testing.
+- **Births, deaths and migration.** Every week each province's births, deaths, people who left the
+  country and people who moved between provinces are counted, and kept as running yearly figures
+  (`crates/moc-core/src/demography.rs`, `docs/population-growth.md`). A province's overview shows a Growth
+  card (the rate, and births, deaths and migration in people a year); its Stats tab shows birth and
+  death rates per thousand side by side, the natural increase, and each kind of migration; and the
+  Population button on the bottom bar shows the same for the whole country, with the rate in the
+  tooltip of the country's name at the top.
 - **Population, on provinces.** Every province carries a head-count for each
   scenario, and every total above it is summed from those.
 - **A technology tree of 328 technologies**, one tree spanning 1836 to 2040,

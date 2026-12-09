@@ -8,6 +8,7 @@
 pub mod buildings;
 pub mod commandbar;
 pub mod console;
+pub mod demography;
 pub mod hud;
 pub mod menus;
 pub mod tech;

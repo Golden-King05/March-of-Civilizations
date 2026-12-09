@@ -100,6 +100,14 @@ pub struct GameState {
     /// none of them can drift out of agreement with it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub province_population: Vec<u32>,
+    /// What has been happening to each province's people, in people a year, by province index: births,
+    /// deaths, emigration and moves between provinces. See [`crate::demography`]. Empty until the
+    /// first week has run, and in saves from before it was kept.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub population_flow: Vec<crate::demography::Flow>,
+    /// How many weeks of births, deaths and moves have been folded into `population_flow`.
+    #[serde(default)]
+    pub flow_weeks: u32,
     /// How many of a province's people belong to an uncontacted culture, for the
     /// provinces that have any.
     ///
@@ -172,6 +180,8 @@ impl GameState {
             province_semicontacted: BTreeMap::new(),
             province_local_goods: BTreeMap::new(),
             province_population: Vec::new(),
+            population_flow: Vec::new(),
+            flow_weeks: 0,
             stocks: crate::stock::StockLedger::default(),
             construction: crate::construction::ConstructionLedger::default(),
             state_capitals: std::collections::BTreeMap::new(),
@@ -589,24 +599,66 @@ impl GameState {
             catalogue,
             (!workers.is_empty()).then_some(&workers),
         );
-        self.grow(catalogue);
-        self.migrate(catalogue);
+        let mut week = crate::demography::Week::new();
+        self.grow(catalogue, &mut week);
+        self.migrate(catalogue, &mut week);
+        self.record_week(&week);
         self.refresh_country_populations();
+    }
+
+    /// Folds a week's births, deaths and moves into the running yearly figures.
+    fn record_week(&mut self, week: &crate::demography::Week) {
+        if week.is_empty() {
+            return;
+        }
+        self.flow_weeks = self.flow_weeks.saturating_add(1);
+        week.fold_into(&mut self.population_flow, self.flow_weeks);
+    }
+
+    /// How one province's people are changing, per year, as measured over the last year or so.
+    pub fn province_change(&self, province: u32) -> crate::demography::PopulationChange {
+        crate::demography::PopulationChange {
+            people: u64::from(self.province_population(province)),
+            flow: self
+                .population_flow
+                .get(province as usize)
+                .copied()
+                .unwrap_or_default(),
+            measured: self.flow_weeks > 0,
+        }
+    }
+
+    /// How a country's people are changing, per year: the provinces it holds, summed.
+    pub fn country_change(&self, tag: CountryTag) -> crate::demography::PopulationChange {
+        let mut total = crate::demography::PopulationChange {
+            measured: self.flow_weeks > 0,
+            ..Default::default()
+        };
+        for (province, owner) in self.province_owners.iter().enumerate() {
+            if *owner == Some(tag) {
+                total.add(&self.province_change(province as u32));
+            }
+        }
+        total
     }
 
     /// Runs a week of births and deaths in every province of every country, and
     /// changes the province populations by what came of it.
-    fn grow(&mut self, catalogue: &crate::economy::Catalogue) {
+    fn grow(&mut self, catalogue: &crate::economy::Catalogue, week: &mut crate::demography::Week) {
         if catalogue.homestead().is_none() || self.province_owners.is_empty() {
             return;
         }
         let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
         for tag in tags {
             let changes = match self.countries.get_mut(&tag) {
-                Some(country) => country.market.grow(catalogue),
+                Some(country) => country.market.grow_detailed(catalogue),
                 None => continue,
             };
-            for (province, net) in changes {
+            for step in &changes {
+                week.grew(step.province, step.births, step.deaths, step.exits);
+            }
+            for step in changes.iter().filter(|step| step.net != 0) {
+                let (province, net) = (step.province, step.net);
                 let now = i64::from(self.province_population(province));
                 // Births and deaths among the contacted cannot take a province below
                 // its uncontacted people, who are not part of them.
@@ -644,7 +696,11 @@ impl GameState {
     /// province's schooling goes with its people. Moves are of whole people, so a
     /// trickle too small to be one person is not made. Nobody leaves a province
     /// empty.
-    fn migrate(&mut self, catalogue: &crate::economy::Catalogue) {
+    fn migrate(
+        &mut self,
+        catalogue: &crate::economy::Catalogue,
+        week: &mut crate::demography::Week,
+    ) {
         let Some(rates) = catalogue.migration().copied() else {
             return;
         };
@@ -718,6 +774,7 @@ impl GameState {
                 );
                 self.set_province_population(from, from_people - count);
                 self.set_province_population(to, to_people + count);
+                week.moved(from, to, count);
             }
         }
     }

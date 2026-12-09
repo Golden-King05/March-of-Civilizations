@@ -520,6 +520,7 @@ impl GameSession {
                 .filter(|(a, b)| *a == id || *b == id)
                 .count(),
             population: self.population_of(id),
+            growth: self.state.province_change(id.0),
             work: self.work_of(id),
             schooling: self.schooling_of(id),
             cultures: self.cultures_of(id),
@@ -536,6 +537,13 @@ impl GameSession {
                 industry
             },
         })
+    }
+
+    /// How the player's country's people are changing, a year, with the country's name. `None` in an
+    /// observer game, which has no country of its own.
+    pub fn country_growth(&self) -> Option<(String, moc_core::PopulationChange)> {
+        let country = self.state.player_country()?;
+        Some((country.name.clone(), self.state.country_change(country.tag)))
     }
 
     /// Schooling in a province, if the game has any.
@@ -2517,6 +2525,8 @@ pub struct SelectionDetails<'a> {
     /// sidebar asks for it. Nothing above a province stores a head-count, so
     /// none of these can be stale.
     pub population: Population,
+    /// How this province's people are changing, a year: births, deaths and moves.
+    pub growth: moc_core::PopulationChange,
     /// Jobs in this province's buildings, and how many are filled.
     pub work: WorkSummary,
     /// How far through school this province's people are, and how its schools do.

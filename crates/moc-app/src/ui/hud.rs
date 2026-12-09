@@ -4,6 +4,7 @@ use moc_core::{Speed, save};
 use moc_map::ProvinceId;
 
 use super::buildings::{self, BuildingState};
+use super::demography;
 use super::{Action, format_population, theme, widgets};
 use crate::session::{GameSession, SelectionDetails};
 
@@ -200,11 +201,20 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
                 egui::CornerRadius::same(3),
                 egui::Color32::from_rgb(r, g, b),
             );
+            let growth = session.state.country_change(country.tag);
             ui.label(egui::RichText::new(&country.name).size(17.0).strong())
                 .on_hover_text(format!(
-                    "{}\nPopulation {}",
+                    "{}\nPopulation {}{}",
                     country.tag,
-                    format_population(country.population)
+                    format_population(country.population),
+                    if growth.measured {
+                        format!(
+                            "\nGrowth {} a year",
+                            demography::signed_percent(growth.growth_percent())
+                        )
+                    } else {
+                        String::new()
+                    }
                 ));
         }
         None => {
@@ -533,6 +543,8 @@ fn tab_row(ui: &mut egui::Ui, sidebar: &mut Sidebar) {
 /// The quick view: the headline figure, then a short section for each kind of fact.
 fn overview_tab(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     population_card(ui, details);
+    ui.add_space(6.0);
+    demography::growth_card(ui, &details.growth);
 
     // The state this province is part of: where it stands among its neighbours.
     widgets::section(ui, "state", "State", true, |ui| {
@@ -591,6 +603,9 @@ fn stats_tab(
                 );
             }
         }
+    });
+    widgets::section(ui, "s-growth", "Population change", true, |ui| {
+        demography::detail(ui, &details.growth);
     });
     if people.province > 0 {
         widgets::section(ui, "s-people", "Every people", true, |ui| {

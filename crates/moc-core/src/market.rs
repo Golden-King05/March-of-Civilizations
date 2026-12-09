@@ -487,6 +487,18 @@ fn teacher_source(level: crate::economy::Level) -> crate::economy::Level {
     }
 }
 
+/// One province's week of births and deaths, and what it was made of, in people that week.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Growth {
+    pub province: u32,
+    /// The whole people the province gains or loses; a part of a person is carried to the next week.
+    pub net: i64,
+    pub births: f64,
+    pub deaths: f64,
+    /// Reliant people with no work who left the country.
+    pub exits: f64,
+}
+
 /// What one province offers and lacks, by schooling, at the end of a week.
 ///
 /// This is what people read when they decide whether to stay: who is without work
@@ -1266,6 +1278,16 @@ impl Market {
     ///
     /// Reads what last week's market found (`labour`), so it follows a `resolve`.
     pub fn grow(&mut self, catalogue: &Catalogue) -> Vec<(u32, i64)> {
+        self.grow_detailed(catalogue)
+            .into_iter()
+            .filter(|step| step.net != 0)
+            .map(|step| (step.province, step.net))
+            .collect()
+    }
+
+    /// The same week of births and deaths, with what it was made of: for each province the net
+    /// change, and the births, deaths and emigrants it came from, in people that week.
+    pub fn grow_detailed(&mut self, catalogue: &Catalogue) -> Vec<Growth> {
         const WEEKS_PER_YEAR: f64 = 52.0;
         let Some(homestead) = catalogue.homestead() else {
             return Vec::new();
@@ -1324,9 +1346,13 @@ impl Market {
                 Some(existing) => *existing = cohort,
                 None => self.education.push(cohort),
             }
-            if net != 0.0 {
-                changes.push((entry.province, net as i64));
-            }
+            changes.push(Growth {
+                province: entry.province,
+                net: net as i64,
+                births,
+                deaths,
+                exits,
+            });
         }
         changes
     }
