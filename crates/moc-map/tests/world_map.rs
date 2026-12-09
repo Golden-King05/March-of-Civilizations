@@ -9191,3 +9191,33 @@ fn the_shipped_sub_province_map_lies_inside_the_provinces_it_cuts_up() {
     }
     assert!(cut > 500, "{cut}");
 }
+
+#[test]
+fn indiana_s_big_cities_are_big_and_its_small_ones_small() {
+    // A stale population table once put 2.4 million people in Richmond and 21,000 in Indianapolis,
+    // and more in Fort Wayne than in Indianapolis. Indianapolis is Indiana's metropolis, Fort Wayne
+    // its second city, and Richmond a town of about 35,000.
+    let hierarchy = hierarchy();
+    let population = moc_map::PopulationTable::load(&map_directory(), &hierarchy)
+        .expect("the shipped population table must load");
+    let of = |name: &str| u64::from(population.get(2016, province_named(&hierarchy, name).id));
+
+    let (indianapolis, fort_wayne, richmond) =
+        (of("Indianapolis"), of("Fort Wayne"), of("Richmond"));
+    assert!(
+        (1_500_000..=2_500_000).contains(&indianapolis),
+        "Indianapolis metro is about two million, not {indianapolis}"
+    );
+    assert!(
+        (300_000..=600_000).contains(&fort_wayne),
+        "Fort Wayne metro is about 430,000, not {fort_wayne}"
+    );
+    assert!(
+        richmond < 400_000,
+        "Richmond, Indiana is a small town, not {richmond}"
+    );
+    assert!(
+        indianapolis > 3 * fort_wayne,
+        "Indianapolis is far bigger than Fort Wayne"
+    );
+}
