@@ -29,8 +29,9 @@ use moc_map::{ProvinceId, ProvinceShape};
 pub const MAJORITY: f32 = 0.5;
 
 /// The smallest block that is ever named, in square degrees: about the Navajo
-/// Nation's majority area on the shipped map. Smaller blocks stay unlabelled.
-pub const MIN_BLOCK_AREA: f32 = 6.0;
+/// Nation's majority area on the shipped map (a little under six before the Latino
+/// peoples were written into every province, and 5.4 after). Smaller blocks stay unlabelled.
+pub const MIN_BLOCK_AREA: f32 = 5.0;
 
 /// How many points make up a spine. Enough to follow a bend smoothly.
 const SPINE_POINTS: usize = 24;
@@ -560,9 +561,9 @@ mod tests {
     #[test]
     fn a_block_smaller_than_the_navajo_nation_is_never_named() {
         let leaders = vec![led("lakota", 0.9)];
-        let shapes = vec![shape(5, [0.0, 0.0], [0, 0], [4, 0])];
+        let shapes = vec![shape(4, [0.0, 0.0], [0, 0], [3, 0])];
         assert!(find_blocks(&leaders, &[], &shapes, ONE).is_empty());
-        let big = vec![shape(6, [0.0, 0.0], [0, 0], [5, 0])];
+        let big = vec![shape(5, [0.0, 0.0], [0, 0], [4, 0])];
         assert_eq!(find_blocks(&leaders, &[], &big, ONE).len(), 1);
     }
 
@@ -777,7 +778,8 @@ mod tests {
         assert!(navajo.area >= MIN_BLOCK_AREA);
         assert!(
             navajo.area < MIN_BLOCK_AREA * 1.5,
-            "the cutoff sits at the Navajo Nation's size"
+            "the cutoff sits at the Navajo Nation's size, which is {}",
+            navajo.area
         );
         assert!(
             (-111.0..-107.0).contains(&navajo.center[0])
