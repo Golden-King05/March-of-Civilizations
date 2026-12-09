@@ -132,6 +132,7 @@ pub fn draw(
         map_mode_panel(ui, session, bar, actions);
     }
     schooling_legend(ui, session, bar);
+    flow_legend(ui, session, bar);
 }
 
 /// The key to the schooling maps: the shade from the fewest to the most, and the shares they
@@ -191,6 +192,100 @@ fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) 
                                 .size(12.0)
                                 .color(theme::TEXT),
                         );
+                    });
+                });
+        });
+}
+
+/// The key to the migration, birth rate, death rate and growth maps: the colours from one end of the scale
+/// to the other, and the rates they stand for, a year per thousand people.
+fn flow_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) {
+    let mode = session.map_mode;
+    if !mode.is_flow() {
+        return;
+    }
+    let scale = mode.flow_scale();
+    let signed = mode.flow_is_signed();
+    let (title, low, middle, high) = match mode {
+        MapMode::Migration => (
+            "Migration: people a year per 1,000",
+            "leaving",
+            "level",
+            "arriving",
+        ),
+        MapMode::BirthRate => ("Births a year per 1,000", "few", "", "many"),
+        MapMode::DeathRate => ("Deaths a year per 1,000", "few", "", "many"),
+        _ => (
+            "Growth: people a year per 1,000",
+            "shrinking",
+            "level",
+            "growing",
+        ),
+    };
+    egui::Area::new(egui::Id::new("flow legend"))
+        .anchor(
+            egui::Align2::RIGHT_BOTTOM,
+            egui::vec2(-14.0, -(bar.lift() + 14.0)),
+        )
+        .movable(false)
+        .interactable(false)
+        .order(egui::Order::Foreground)
+        .show(ui.ctx(), |ui| {
+            egui::Frame::new()
+                .fill(theme::PANEL)
+                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .inner_margin(egui::Margin::symmetric(10, 8))
+                .corner_radius(6.0)
+                .show(ui, |ui| {
+                    ui.label(egui::RichText::new(title).size(13.0).color(theme::TEXT));
+                    let (rect, _) =
+                        ui.allocate_exact_size(egui::vec2(200.0, 12.0), egui::Sense::hover());
+                    const STEPS: usize = 40;
+                    let width = rect.width() / STEPS as f32;
+                    for step in 0..STEPS {
+                        let along = step as f64 / (STEPS - 1) as f64;
+                        let rate = if signed {
+                            (along * 2.0 - 1.0) * scale
+                        } else {
+                            along * scale
+                        };
+                        let colour = crate::session::flow_color(mode, rate);
+                        let left = rect.left() + width * step as f32;
+                        ui.painter().rect_filled(
+                            egui::Rect::from_min_max(
+                                egui::pos2(left, rect.top()),
+                                egui::pos2(left + width + 0.5, rect.bottom()),
+                            ),
+                            0.0,
+                            egui::Color32::from_rgb(colour.0[0], colour.0[1], colour.0[2]),
+                        );
+                    }
+                    let text = |ui: &mut egui::Ui, text: String| {
+                        ui.label(egui::RichText::new(text).size(12.0).color(theme::TEXT));
+                    };
+                    ui.horizontal(|ui| {
+                        if signed {
+                            text(ui, format!("{:+.0}", -scale));
+                            ui.add_space((rect.width() - 96.0).max(0.0) / 2.0);
+                            text(ui, "0".to_owned());
+                            ui.add_space((rect.width() - 96.0).max(0.0) / 2.0);
+                            text(ui, format!("{:+.0}", scale));
+                        } else {
+                            text(ui, "0".to_owned());
+                            ui.add_space((rect.width() - 64.0).max(0.0));
+                            text(ui, format!("{scale:.0}+"));
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        text(ui, low.to_owned());
+                        if !middle.is_empty() {
+                            ui.add_space((rect.width() - 150.0).max(0.0) / 2.0);
+                            text(ui, middle.to_owned());
+                            ui.add_space((rect.width() - 150.0).max(0.0) / 2.0);
+                        } else {
+                            ui.add_space((rect.width() - 70.0).max(0.0));
+                        }
+                        text(ui, high.to_owned());
                     });
                 });
         });
@@ -406,37 +501,44 @@ fn map_mode_panel(
                 .inner_margin(egui::Margin::symmetric(10, 10))
                 .corner_radius(6.0)
                 .show(ui, |ui| {
-                    ui.vertical_centered(|ui| {
-                        for mode in MapMode::ALL {
-                            let available = has_provinces || !mode.uses_overlay();
-                            let selected = session.map_mode == mode;
-                            let response = ui.add_enabled(
-                                available,
-                                egui::Button::new(
-                                    egui::RichText::new(mode.label()).size(14.0).color(
-                                        if selected {
-                                            theme::BACKGROUND
-                                        } else {
-                                            theme::TEXT
-                                        },
-                                    ),
-                                )
-                                .fill(if selected {
-                                    theme::ACCENT
-                                } else {
-                                    theme::PANEL_RAISED
-                                })
-                                .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT)),
-                            );
-                            if response.clicked() {
-                                actions.push(Action::SetMapMode(mode));
-                                bar.close();
+                    // Sixteen modes in two columns, so the list stays within the screen.
+                    egui::Grid::new("map modes")
+                        .num_columns(2)
+                        .spacing(egui::vec2(6.0, 6.0))
+                        .show(ui, |ui| {
+                            for (index, mode) in MapMode::ALL.into_iter().enumerate() {
+                                let available = has_provinces || !mode.uses_overlay();
+                                let selected = session.map_mode == mode;
+                                let response = ui.add_enabled(
+                                    available,
+                                    egui::Button::new(
+                                        egui::RichText::new(mode.label()).size(14.0).color(
+                                            if selected {
+                                                theme::BACKGROUND
+                                            } else {
+                                                theme::TEXT
+                                            },
+                                        ),
+                                    )
+                                    .fill(if selected {
+                                        theme::ACCENT
+                                    } else {
+                                        theme::PANEL_RAISED
+                                    })
+                                    .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT)),
+                                );
+                                if response.clicked() {
+                                    actions.push(Action::SetMapMode(mode));
+                                    bar.close();
+                                }
+                                if !available {
+                                    response.on_hover_text("No province map is loaded");
+                                }
+                                if index % 2 == 1 {
+                                    ui.end_row();
+                                }
                             }
-                            if !available {
-                                response.on_hover_text("No province map is loaded");
-                            }
-                        }
-                    });
+                        });
                 });
         });
 }

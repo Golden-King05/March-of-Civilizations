@@ -44,6 +44,9 @@ The simulation itself is not written yet.
   and language, and so change the makeup of the province they settle in: its peoples and languages, and the
   culture and language maps, follow. Mostly young adults go, only people without a homestead, and a
   province is never emptied (`docs/population-growth.md`, `assets/economy/immigration.csv`).
+- **Population map modes.** Migration, Birth rate, Death rate and Growth colour every province red, grey or
+  green by how its people are changing (red losing, green gaining, grey level, a mix in between), with a
+  key in the corner and a figure per thousand people a year (`docs/population-growth.md`).
 - **Births, deaths and migration.** Every week each province's births, deaths, people who left the
   country and people who moved between provinces are counted, and kept as running yearly figures
   (`crates/moc-core/src/demography.rs`, `docs/population-growth.md`). A province's overview shows a Growth

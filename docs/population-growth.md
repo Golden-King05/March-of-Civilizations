@@ -59,6 +59,13 @@ shows the birth and death rates side by side, the natural increase, each kind of
 model, children per woman, life expectancy and median age. The Population button on the bottom bar shows the
 same for the player's country.
 
+Four **map modes** show it across the world, province by province, from the same running figures (they
+redraw about once a month of game time): **Migration** (people gained or lost by moving, a year per thousand:
+red leaving, green arriving, grey about even, and a grey-green or grey-red mix between, full colour at four a
+thousand either way), **Birth rate** (grey to green, full at forty a thousand), **Death rate** (grey to red,
+full at sixteen), and **Growth** from every cause at once, births and migration less deaths (red shrinking,
+green growing, full colour at fifteen a thousand either way). Each has a key in the corner.
+
 ## International migration
 
 People leave countries and arrive in others (`immigration.rs`, `GameState::migrate_abroad`, settings in

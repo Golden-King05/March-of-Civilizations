@@ -51,11 +51,22 @@ pub enum MapMode {
     /// scale is the world's own range for that level, so the map shows where it is most
     /// and least common and not an absolute share (the legend gives the numbers).
     Schooling(Level),
+    /// Provinces by how many people they gained or lost by moving, a year per thousand of their people:
+    /// red where people are leaving, green where they are arriving, grey where it is about even, and
+    /// a grey-green or grey-red mix between.
+    Migration,
+    /// Provinces by births a year per thousand people: grey where few are born, green where many are.
+    BirthRate,
+    /// Provinces by deaths a year per thousand people: grey where few die, red where many do.
+    DeathRate,
+    /// Provinces by how fast their people are growing from every cause at once, births and
+    /// migration less deaths: red shrinking, green growing, grey level.
+    Growth,
 }
 
 impl MapMode {
     /// The modes shown in the map mode switcher, in order.
-    pub const ALL: [MapMode; 12] = [
+    pub const ALL: [MapMode; 16] = [
         MapMode::Blank,
         MapMode::Political,
         MapMode::Province,
@@ -68,6 +79,10 @@ impl MapMode {
         MapMode::Schooling(Level::HighSchool),
         MapMode::Schooling(Level::College),
         MapMode::Schooling(Level::University),
+        MapMode::Migration,
+        MapMode::BirthRate,
+        MapMode::DeathRate,
+        MapMode::Growth,
     ];
 
     pub fn label(self) -> &'static str {
@@ -84,7 +99,37 @@ impl MapMode {
             MapMode::Schooling(Level::HighSchool) => "High School",
             MapMode::Schooling(Level::College) => "College",
             MapMode::Schooling(Level::University) => "University",
+            MapMode::Migration => "Migration",
+            MapMode::BirthRate => "Birth rate",
+            MapMode::DeathRate => "Death rate",
+            MapMode::Growth => "Growth",
         }
+    }
+
+    /// Whether this mode shades provinces by how their people are changing.
+    pub fn is_flow(self) -> bool {
+        matches!(
+            self,
+            MapMode::Migration | MapMode::BirthRate | MapMode::DeathRate | MapMode::Growth
+        )
+    }
+
+    /// The figure at which a flow mode is at its fullest colour, a year per thousand people. Zero for a
+    /// mode that is not one.
+    pub fn flow_scale(self) -> f64 {
+        match self {
+            MapMode::Migration => 4.0,
+            MapMode::BirthRate => 40.0,
+            MapMode::DeathRate => 16.0,
+            MapMode::Growth => 15.0,
+            _ => 0.0,
+        }
+    }
+
+    /// Whether a flow mode runs both ways, red below zero and green above, and not from grey to one
+    /// colour only.
+    pub fn flow_is_signed(self) -> bool {
+        matches!(self, MapMode::Migration | MapMode::Growth)
     }
 
     /// Whether this mode draws the province overlay.
@@ -98,6 +143,10 @@ impl MapMode {
                 | MapMode::Culture
                 | MapMode::Language
                 | MapMode::Schooling(_)
+                | MapMode::Migration
+                | MapMode::BirthRate
+                | MapMode::DeathRate
+                | MapMode::Growth
         )
     }
 }
@@ -288,7 +337,7 @@ impl GameSession {
         }
         // Schools turn out graduates all the time but a month changes little.
         if days > 0
-            && matches!(self.map_mode, MapMode::Schooling(_))
+            && (matches!(self.map_mode, MapMode::Schooling(_)) || self.map_mode.is_flow())
             && self.state.days_elapsed >= self.schooling_refreshed + SCHOOLING_REFRESH_DAYS
         {
             self.schooling_refreshed = self.state.days_elapsed;
@@ -2162,6 +2211,23 @@ impl GameSession {
         (table, range)
     }
 
+    /// How one province's people are changing, a year per thousand of them, for the map mode asked:
+    /// what the migration, birth rate, death rate and growth maps shade by. `None` where nobody lives.
+    /// Before a week has been measured everything is zero, which shows as level.
+    pub fn flow_value(&self, mode: MapMode, province: ProvinceId) -> Option<f64> {
+        let change = self.state.province_change(province.0);
+        if change.people == 0 {
+            return None;
+        }
+        Some(match mode {
+            MapMode::Migration => change.migration_rate(),
+            MapMode::BirthRate => change.birth_rate(),
+            MapMode::DeathRate => change.death_rate(),
+            MapMode::Growth => change.growth_percent() * 10.0,
+            _ => return None,
+        })
+    }
+
     /// What the schooling map's legend says: the level, and the shares at its palest and
     /// deepest shade. None on every other map.
     pub fn schooling_legend(&self) -> Option<(Level, f64, f64)> {
@@ -2369,6 +2435,11 @@ impl GameSession {
                 }
             } else if Some(province.id) == self.selected {
                 Color([255, 244, 214])
+            } else if self.map_mode.is_flow() {
+                match self.flow_value(self.map_mode, province.id) {
+                    Some(rate) => flow_color(self.map_mode, rate),
+                    None => SCHOOLING_EMPTY,
+                }
             } else if let (Some(table), MapMode::Schooling(level)) = (&schooling, self.map_mode) {
                 match table.get(province.id.index()).copied().flatten() {
                     Some(share) => {
@@ -2513,7 +2584,11 @@ impl GameSession {
             | MapMode::Continent
             | MapMode::Culture
             | MapMode::Language
-            | MapMode::Schooling(_) => map.reset_feature_colors(),
+            | MapMode::Schooling(_)
+            | MapMode::Migration
+            | MapMode::BirthRate
+            | MapMode::DeathRate
+            | MapMode::Growth => map.reset_feature_colors(),
             MapMode::Political => {
                 let land = map.style().land;
                 let player_country = self.state.player_country();
@@ -2899,6 +2974,31 @@ pub fn schooling_color(level: Level, t: f32) -> Color {
     }))
 }
 
+/// The colour of a province whose people are changing at `rate` a year per thousand, on one of the flow maps:
+/// grey where nothing is happening, and the more so the more it is, towards green for gaining and red for
+/// losing, so a province gaining moderately is a grey-green mix.
+///
+/// The migration and growth maps run both ways; the birth rate runs from grey to green (more births, more
+/// people) and the death rate from grey to red (more deaths, fewer).
+pub fn flow_color(mode: MapMode, rate: f64) -> Color {
+    const GREY: [f32; 3] = [116.0, 116.0, 116.0];
+    const GREEN: [f32; 3] = [20.0, 186.0, 70.0];
+    const RED: [f32; 3] = [232.0, 38.0, 38.0];
+    let scale = mode.flow_scale().max(1e-9);
+    let t = (rate / scale).clamp(-1.0, 1.0) as f32;
+    let (towards, amount) = match mode {
+        MapMode::DeathRate => (RED, t.max(0.0)),
+        MapMode::BirthRate => (GREEN, t.max(0.0)),
+        _ if t >= 0.0 => (GREEN, t),
+        _ => (RED, -t),
+    };
+    Color(std::array::from_fn(|i| {
+        (GREY[i] + (towards[i] - GREY[i]) * amount)
+            .round()
+            .clamp(0.0, 255.0) as u8
+    }))
+}
+
 fn color_from_key(key: u32) -> Color {
     let mut hash = key.wrapping_add(0x9e37_79b9);
     hash = (hash ^ (hash >> 16)).wrapping_mul(0x21f0_aaad);
@@ -3010,7 +3110,7 @@ mod tests {
         assert_eq!(MapMode::Political.label(), "Political");
         assert_eq!(MapMode::Culture.label(), "Cultures");
         assert_eq!(MapMode::Language.label(), "Languages");
-        assert_eq!(MapMode::ALL.len(), 12);
+        assert_eq!(MapMode::ALL.len(), 16);
         for mode in MapMode::ALL {
             assert!(!mode.label().is_empty());
         }
@@ -3031,6 +3131,10 @@ mod tests {
             MapMode::Schooling(Level::HighSchool),
             MapMode::Schooling(Level::College),
             MapMode::Schooling(Level::University),
+            MapMode::Migration,
+            MapMode::BirthRate,
+            MapMode::DeathRate,
+            MapMode::Growth,
         ] {
             assert!(
                 mode.uses_overlay(),
@@ -3038,6 +3142,43 @@ mod tests {
                 mode.label()
             );
         }
+    }
+
+    #[test]
+    fn the_flow_maps_run_from_grey_to_red_or_green() {
+        let grey = flow_color(MapMode::Migration, 0.0);
+        assert_eq!(grey.0[0], grey.0[1]);
+        assert_eq!(grey.0[1], grey.0[2]);
+        // Gaining is greener than grey, losing is redder, and the full scale is the full colour.
+        let (gain, loss) = (
+            flow_color(MapMode::Migration, 4.0),
+            flow_color(MapMode::Migration, -4.0),
+        );
+        assert!(gain.0[1] > gain.0[0] && gain.0[1] > gain.0[2], "{gain:?}");
+        assert!(loss.0[0] > loss.0[1] && loss.0[0] > loss.0[2], "{loss:?}");
+        // A moderate gain is a mix: between grey and the full green, in each channel.
+        let half = flow_color(MapMode::Migration, 2.0);
+        assert!(half.0[1] > grey.0[1] && half.0[0] < grey.0[0]);
+        assert!(half.0[0] > gain.0[0] && half.0[1] < gain.0[1]);
+        // Past the scale it stops.
+        assert_eq!(
+            flow_color(MapMode::Growth, 500.0),
+            flow_color(MapMode::Growth, 20.0)
+        );
+        // Births only ever go green and deaths only ever red; neither goes the other way.
+        assert_eq!(flow_color(MapMode::BirthRate, -3.0), grey);
+        assert!(flow_color(MapMode::BirthRate, 40.0).0[1] > 150);
+        let dead = flow_color(MapMode::DeathRate, 16.0);
+        assert!(dead.0[0] > dead.0[1]);
+        for mode in [
+            MapMode::Migration,
+            MapMode::BirthRate,
+            MapMode::DeathRate,
+            MapMode::Growth,
+        ] {
+            assert!(mode.is_flow() && mode.flow_scale() > 0.0);
+        }
+        assert!(!MapMode::Culture.is_flow());
     }
 
     #[test]
