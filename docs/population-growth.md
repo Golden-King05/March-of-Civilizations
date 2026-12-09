@@ -65,14 +65,18 @@ People leave countries and arrive in others (`immigration.rs`, `GameState::migra
 `assets/economy/immigration.csv`). Three questions are answered one after another, each from what the game
 has.
 
-**How many.** Every country starts at its real 2016 net migration (the `net` column of
-`demography_countries.csv`: the UN's figure for 2013-17 through the World Bank, SM.POP.NETM, CC BY): Germany
-and the United States take in a little over one in a thousand of their people a year, Saudi Arabia and Syria
-lose six and three. A little traffic runs both ways everywhere on top (`gross_rate`, one in two thousand a
-year), because people always go and come back. What each country gains and loses is then made to balance for
-the world, since everyone who leaves one country arrives in another. After that a country whose jobless share
-has risen since the start sends more people out and draws fewer in, and one whose share has fallen the other
-way (`jobs_response`).
+**How many.** Migration is economic: people who are paid where they are do not move. Every country starts at
+its real 2016 net migration (the `net` column of `demography_countries.csv`: the UN's figure for 2013-17
+through the World Bank, SM.POP.NETM, CC BY): Germany and the United States take in a little over one in a
+thousand of their people a year, Saudi Arabia and Syria lose six and three. That figure stands for every
+reason the game does not have yet (see `migration-reasons`), with a little two-way traffic on top
+(`gross_rate`), and the two are made to balance for the world, since everyone who leaves one country arrives
+in another. From there the country's own economy decides, against how it began: departures are multiplied by
+its jobless share and divided by what its earners are paid, each to a power of two (`jobs_response`,
+`wage_response`). Jobs filling up and pay rising keep people at home, down to almost none, and bring people in;
+a jobless share that grows or pay that falls sends more away. Inside a country it is the jobless who go:
+at most a fifth of a per cent of a province's jobless a week (`jobless_leave`), and a fiftieth of that of those
+with work (`employed_leave`).
 
 **Which country.** A table from every country to every other is fitted to those totals by iterative
 proportional fitting. A destination counts for the people in it, for twenty-five more for every person of
@@ -87,12 +91,17 @@ anywhere else in the country. "Their own people" is a culture and its diaspora (
 the Russians of Russia are `russian` and those of New York are `russian_american`, one people at home and
 abroad. Language counts too: Mexicans are drawn to every Spanish-speaking district, kin or not.
 
-**Who goes.** The people most likely to leave are the young adults (twenty to thirty-four are about three
-times as likely as the average person), and those in a province with no work. They are taken only from those
-without a homestead, a province can lose at most a tenth of a per cent of them a week, and nobody takes the
-last person out of a province: the people with a homestead stay, whatever happens around them, so a
-province never empties. They keep their ages and their schooling and arrive with no homestead, in the
-provinces' age structure and schooling, which moves with them.
+**Who goes, and what they carry.** The people most likely to leave are the young adults (twenty to
+thirty-four are about three times as likely as the average person). They are taken only from those without a
+homestead, and nobody takes the last person out of a province: the people with a homestead stay, whatever
+happens around them, so a province never empties. They keep their ages and their schooling, which move with
+them, and they arrive with no homestead. They also keep their **culture and language**: the people who leave a
+province are its peoples in the shares it holds them, and the province they settle in is the more of those
+peoples for it (`MigrationMap::add_people`). A district of Mexicans that Mexicans keep coming to becomes more
+Mexican, and a plain district that takes in Russians and Mexicans shows both on its culture and language
+lists and map modes, and draws the next of each. People who move between provinces of one country do the same.
+The provinces whose peoples have changed are saved with the game (`province_peoples`); the rest are as the
+map has them. The culture and language map modes redraw about once a month in game time.
 
 What it does to a country, in 2016 (a run of the real world, `people_move_between_countries_at_about_their_real_2016_rates`): the
 United States gains 1.1 a thousand a year and grows by 0.5%; Germany gains 1.1 and is level (-0.04%); Japan
@@ -116,9 +125,9 @@ in for becomes a real thing in the game, and delete its tag and its entry.
 | `hunger-deaths` | **Not wired.** Hunger does not kill. | The starting world feeds itself, so that a hunger measured is a real one (today four in five people are hungry in the first week, because no food economy has been built). Then hunger raises deaths, children and the old most. |
 | `mortality-drivers` | Medical technology is the only thing that changes how long people live. | Income, food, clean water as it is supplied, war, pollution and infection each move it. The technology table is then the part of the effect that is knowledge, not the whole. |
 | `emigration` | Only where the game has no map of who lives where (a campaign without the 2016 map, and most tests): the jobless leave the country at a flat rate. Otherwise [International migration](#international-migration) does it. | Every campaign has the map. |
-| `diaspora-static` | The peoples of a province do not change as migrants arrive, so a district draws on the people it held in 2016, not on those who have come since. | A province's peoples are part of the game state and move with births, deaths and migrants. |
+| `migrant-speech` | Migrants speak what their people speak at home, and nobody takes up another's culture, so a province's peoples change only by who settles, moves away or is born to them (all alike). | Culture is passed on, mixed and lost between generations, and languages are learned: births and marriages move the mix, and a language is learned or lost on its own. |
 | `migrant-profile` | Who goes is chosen by age only, the same in every country; their schooling is that of the people they leave. | Migrants are chosen by schooling, by what they would earn abroad, and by what they have for the journey. |
-| `migration-reasons` | How many leave, and where they go, follow the real net migration of 2016, where the people of their own kind already live, and the jobless share. Wages, war, famine, visas and closing borders are not in it. | Wage gaps, conflict, hunger and border policy exist and each moves the flows on its own. |
+| `migration-reasons` | How many leave, and where they go, follow the real net migration of 2016, which stands for every reason the game does not have, and from there each country's jobless share and the pay of its earners against the start. The gap between one country's pay and another's, war, famine, visas and closing borders are not in it. | A country's pay is compared with other countries' and with its own past, and conflict, hunger and border policy exist; each moves the flows on its own and the 2016 figure shrinks to what they do not explain. |
 | `net-migration-data` | The net figure is the United Nations' five-year mean for 2013-17, zero for countries too small to have one, and kept for the country named at the start if ownership changes. | The figure is rebuilt from the game's own record of arrivals and departures once a few years have been played. |
 | `sex-split` | Half of every age band are women, in every country. | Men and women are counted apart, with their own deaths: women outlive men by four years or so. |
 | `fertility-pattern` | One pattern of childbearing by age for everyone (a mean age of about 28). | A country's pattern follows its fertility and its women's schooling: later where women are schooled, earlier where they are not. |

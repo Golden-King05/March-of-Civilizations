@@ -35,13 +35,15 @@ The simulation itself is not written yet.
   Prospects), deaths follow a standard curve of mortality by age that medical technology moves, and fertility
   falls as a province's schooling rises. The placeholders in it (what stands in for income, towns, food and
   the rest until they exist) are all listed, with what each is waiting for, in `docs/population-growth.md`.
-- **Migration between countries.** People leave countries and settle in others, starting from each country's
-  real 2016 net migration (the US and Germany take in about a person per thousand a year; Syria and Saudi
-  Arabia lose people) with a little traffic both ways everywhere, and moving with how the country's jobless
-  share changes. They go to the countries and then the provinces where their own people already live, by
-  culture (a people and its diaspora, `assets/culture/diaspora.csv`) and by language, and to the provinces
-  beside those, so a Russian district of New York draws Russians. Mostly young adults go, only people
-  without a homestead, and a province is never emptied (`docs/population-growth.md`, `assets/economy/immigration.csv`).
+- **Migration between countries.** Migration is economic: people paid where they are do not move. Each
+  country starts at its real 2016 net migration (the US and Germany take in about a person per thousand a
+  year; Syria and Saudi Arabia lose people), and from there its jobless share and what its earners are paid
+  decide how many leave and arrive, and it is the jobless who go. Migrants go to the countries and then the
+  provinces where their own people already live, by culture (a people and its diaspora,
+  `assets/culture/diaspora.csv`) and by language, and to the provinces beside those. They keep their culture
+  and language, and so change the makeup of the province they settle in: its peoples and languages, and the
+  culture and language maps, follow. Mostly young adults go, only people without a homestead, and a
+  province is never emptied (`docs/population-growth.md`, `assets/economy/immigration.csv`).
 - **Births, deaths and migration.** Every week each province's births, deaths, people who left the
   country and people who moved between provinces are counted, and kept as running yearly figures
   (`crates/moc-core/src/demography.rs`, `docs/population-growth.md`). A province's overview shows a Growth

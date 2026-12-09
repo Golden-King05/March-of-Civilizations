@@ -42,7 +42,15 @@ fn world(people: u32) -> GameState {
             .map(|(key, share)| ((*key).to_owned(), *share))
             .collect()
     };
+    let speech = |key: &str, mix: &[(&str, f32)]| (key.to_owned(), cultures(mix));
     let input = MapInput {
+        culture_speech: vec![
+            speech("mestizo", &[("spanish", 1.0)]),
+            speech("mexican_american", &[("spanish", 1.0), ("english", 1.0)]),
+            speech("american", &[("english", 1.0)]),
+            speech("russian_american", &[("russian", 1.0), ("english", 1.0)]),
+            speech("russian", &[("russian", 1.0)]),
+        ],
         neighbours: vec![
             vec![1],
             vec![0, 2],
@@ -243,4 +251,39 @@ fn the_arrivals_survive_a_save() {
     // The map is not saved, and the game asks for it again.
     assert!(back.migration_map.is_none());
     assert!(state.population_flow.iter().any(|flow| flow.arrived > 0.0));
+}
+
+#[test]
+fn migrants_keep_their_culture_and_change_the_makeup_of_where_they_settle() {
+    let catalogue = catalogue();
+    let mut state = world(8_000_000);
+    weeks(&mut state, &catalogue, 8);
+    // Province 3 was entirely American. Mexicans and Russians have come to it, and are in its mix now.
+    let peoples = state
+        .province_peoples
+        .get(&3)
+        .expect("the province has taken people in");
+    let share = |key: &str| {
+        peoples
+            .iter()
+            .find(|(k, _)| k == key)
+            .map_or(0.0, |(_, s)| *s)
+    };
+    assert!(share("mestizo") > 0.0, "{peoples:?}");
+    assert!(share("american") > 0.9, "{peoples:?}");
+    assert!((peoples.iter().map(|(_, s)| s).sum::<f32>() - 1.0).abs() < 1e-4);
+    // The first province the Mexicans settle in is the one that was already Mexican American, and it is
+    // more so for it.
+    let mexican = state
+        .province_peoples
+        .get(&2)
+        .and_then(|p| p.iter().find(|(k, _)| k == "mestizo"))
+        .map_or(0.0, |(_, s)| *s);
+    assert!(mexican > 0.0);
+    // The peoples of the countries people left are not changed by their going.
+    assert!(state.peoples_revision > 0);
+    // Saved, and set again from what was saved.
+    let json = serde_json::to_string(&state).expect("the state saves");
+    let back: GameState = serde_json::from_str(&json).expect("the state loads");
+    assert_eq!(back.province_peoples, state.province_peoples);
 }

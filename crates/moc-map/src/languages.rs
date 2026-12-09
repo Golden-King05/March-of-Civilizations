@@ -88,8 +88,20 @@ impl LanguageTable {
         cultures: &CultureTable,
         catalogue: &moc_core::Cultures,
     ) -> Vec<Share> {
+        self.of_shares(province, year, &cultures.of(province, year), catalogue)
+    }
+
+    /// The languages of one province whose peoples are the given shares, which are not the map's own:
+    /// where migrants have changed who lives there. Everything else is as in [`LanguageTable::of`].
+    pub fn of_shares(
+        &self,
+        province: ProvinceId,
+        year: i32,
+        peoples: &[crate::cultures::Share],
+        catalogue: &moc_core::Cultures,
+    ) -> Vec<Share> {
         let mut totals: BTreeMap<String, f32> = BTreeMap::new();
-        for people in cultures.of(province, year) {
+        for people in peoples {
             let speech: Speech = if people.culture == FALLBACK {
                 vec![(UNKNOWN.to_owned(), 1.0)]
             } else if let Some(written) = self.spoken_by(province, year, &people.culture) {

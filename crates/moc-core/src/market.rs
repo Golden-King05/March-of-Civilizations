@@ -319,6 +319,12 @@ pub struct Market {
     /// did. Not set until there are people to measure.
     #[serde(default)]
     jobless_anchor: Option<f64>,
+    /// What the country's earners were paid, on average, when first measured, and what they are paid now
+    /// (smoothed over a few weeks): the same comparison for wages as `jobless_anchor` is for work.
+    #[serde(default)]
+    income_anchor: Option<f64>,
+    #[serde(default)]
+    income_now: f64,
     /// How each school fared last week.
     #[serde(default)]
     schools: Vec<SchoolReport>,
@@ -1398,6 +1404,39 @@ impl Market {
             return 1.0;
         }
         (share / anchor).clamp(0.25, 4.0)
+    }
+
+    /// Notes what the country's earners are paid this week, for [`Market::income_ratio`].
+    pub fn record_income(&mut self, earnings: &[Earnings]) {
+        let heads: f64 = earnings.iter().map(|group| group.headcount).sum();
+        if heads < 1.0 {
+            return;
+        }
+        let mean = earnings
+            .iter()
+            .map(|group| group.headcount * f64::from(group.income))
+            .sum::<f64>()
+            / heads;
+        // A few weeks' average, so one week of hiring and firing does not move anybody abroad.
+        self.income_now = if self.income_now > 0.0 {
+            self.income_now + (mean - self.income_now) * 0.2
+        } else {
+            mean
+        };
+        if self.income_anchor.is_none() && self.income_now > 0.0 {
+            self.income_anchor = Some(self.income_now);
+        }
+    }
+
+    /// What the country's earners are paid, against what they were when first measured: one is the same,
+    /// above is better. One until there is something to compare.
+    pub fn income_ratio(&self) -> f64 {
+        match self.income_anchor {
+            Some(anchor) if anchor > 0.0 && self.income_now > 0.0 => {
+                (self.income_now / anchor).clamp(0.25, 4.0)
+            }
+            _ => 1.0,
+        }
     }
 
     /// Lets people leave a province for another country: up to `want` of them, from among those with no

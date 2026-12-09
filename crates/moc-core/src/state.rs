@@ -142,6 +142,15 @@ pub struct GameState {
     /// absent nobody moves between countries, and the jobless leave at a flat rate instead.
     #[serde(skip)]
     pub migration_map: Option<crate::immigration::MigrationMap>,
+    /// Who lives in the provinces whose peoples have changed since the map was drawn, by culture key and
+    /// share of the province's people: where migrants have settled. A province not listed is as the map
+    /// has it.
+    #[serde(default)]
+    pub province_peoples: BTreeMap<u32, Vec<(String, f32)>>,
+    /// Counts the times `province_peoples` has changed, so that what is drawn from it knows to redraw.
+    /// Not saved.
+    #[serde(skip)]
+    pub peoples_revision: u32,
     /// How much is left of every forest and herd that has been used, province by
     /// province. See [`crate::stock`].
     #[serde(default)]
@@ -185,6 +194,8 @@ impl GameState {
             province_semicontacted: BTreeMap::new(),
             province_local_goods: BTreeMap::new(),
             migration_map: None,
+            province_peoples: BTreeMap::new(),
+            peoples_revision: 0,
             province_population: Vec::new(),
             population_flow: Vec::new(),
             flow_weeks: 0,
@@ -565,9 +576,11 @@ impl GameState {
             let operations =
                 crate::market::operations_with_stocks(&self.industry, tag, catalogue, &self.stocks);
             if let (Some(country), Some(population)) =
-                (self.countries.get(&tag), populations.get(&tag))
+                (self.countries.get_mut(&tag), populations.get(&tag))
             {
-                earnings.extend(country.market.earnings(&operations, population, catalogue));
+                let own = country.market.earnings(&operations, population, catalogue);
+                country.market.record_income(&own);
+                earnings.extend(own);
             }
             all_operations.push((tag, operations));
         }
@@ -883,18 +896,28 @@ impl GameState {
                 self.set_province_population(from, from_people - count);
                 self.set_province_population(to, to_people + count);
                 week.moved(from, to, count);
+                // The people who move take their peoples with them.
+                if let Some(map) = self.migration_map.as_mut() {
+                    let heads = map.take_mix(from, f64::from(count));
+                    map.add_people(to, f64::from(to_people), &heads);
+                }
             }
+        }
+        if let Some(mut map) = self.migration_map.take() {
+            self.keep_peoples(&mut map);
+            self.migration_map = Some(map);
         }
     }
 
     /// Moves people between countries, by the plan of who leaves where and who they go to (see
     /// [`crate::immigration`]).
     ///
-    /// Each country that loses people takes them from the provinces with the most reliant and jobless
-    /// people, only ever from those with no homestead and never the last one in a province. What is taken
-    /// is divided among the countries they go to, and each share among that country's provinces by how
-    /// much each draws them. The people who go keep their ages and their schooling, and arrive as people
-    /// with no homestead, like the rest of the reliant.
+    /// Each country that loses people takes them from its provinces, the jobless first and hardly ever
+    /// anyone who has work, and only ever from those with no homestead, never the last one in a province.
+    /// What is taken is divided among the countries they go to, and each share among that country's
+    /// provinces by how much each draws them. The people who go keep their ages, their schooling and
+    /// their peoples and languages, and arrive as people with no homestead, like the rest of the reliant:
+    /// a province that takes them in is the more of their people for it.
     fn migrate_abroad(
         &mut self,
         catalogue: &crate::economy::Catalogue,
@@ -907,7 +930,7 @@ impl GameState {
         let Some(settings) = catalogue.immigration().copied() else {
             return;
         };
-        let Some(map) = self.migration_map.take() else {
+        let Some(mut map) = self.migration_map.take() else {
             return;
         };
         if map.is_empty() || self.province_owners.is_empty() {
@@ -949,13 +972,18 @@ impl GameState {
                 people,
                 net: baseline_of(*tag).0,
                 jobless: country.market.jobless_ratio(),
+                income: country.market.income_ratio(),
             });
         }
         let plan = plan(&settings, &map, &countries);
         let tick = self.flow_weeks;
 
         // Who leaves each country, and from where.
-        let mut parties: Vec<(usize, Emigrants)> = Vec::new();
+        struct Party {
+            people: Emigrants,
+            peoples: BTreeMap<u16, f64>,
+        }
+        let mut parties: Vec<(usize, Party)> = Vec::new();
         for (from, origin) in countries.iter().enumerate() {
             let wanted = whole(plan.leaving(from) / 52.0, tick, from as u32, u32::MAX);
             if wanted == 0 {
@@ -972,33 +1000,35 @@ impl GameState {
             let Some(country) = self.countries.get_mut(&origin.tag) else {
                 continue;
             };
-            // The people most likely to go are those with no work and no homestead.
+            // People who are paid where they are stay: the ones who go are the jobless, a great many
+            // more of them than of those with work.
             let labour: BTreeMap<u32, (f64, f64)> = country
                 .market
                 .labour()
                 .iter()
                 .map(|entry| {
-                    let idle = entry.free.iter().sum::<f64>().min(entry.people);
-                    let jobless = if entry.people > 0.0 {
-                        idle / entry.people
-                    } else {
-                        0.0
-                    };
-                    (
-                        entry.province,
-                        (entry.people * (1.0 - entry.self_sufficient), jobless),
-                    )
+                    let reliant = entry.people * (1.0 - entry.self_sufficient);
+                    let jobless = entry.free.iter().sum::<f64>().min(entry.people)
+                        * (1.0 - entry.self_sufficient);
+                    (entry.province, (reliant, jobless.min(reliant)))
                 })
                 .collect();
             let mut weights = Vec::with_capacity(provinces.len());
             let mut caps = Vec::with_capacity(provinces.len());
             for province in provinces {
                 let (reliant, jobless) = labour.get(province).copied().unwrap_or((0.0, 0.0));
-                weights.push(reliant * (1.0 + 2.0 * jobless));
-                caps.push((reliant * settings.weekly_leave).floor() as u32);
+                let employed = reliant - jobless;
+                weights.push(jobless + 0.05 * employed);
+                caps.push(
+                    (jobless * settings.jobless_leave + employed * settings.employed_leave).floor()
+                        as u32,
+                );
             }
             let shares = allocate(wanted, &weights, &caps);
-            let mut party = Emigrants::none();
+            let mut party = Party {
+                people: Emigrants::none(),
+                peoples: BTreeMap::new(),
+            };
             let mut taken: Vec<(u32, u32)> = Vec::new();
             for ((&province, &share), &contacted) in provinces.iter().zip(&shares).zip(&contacted) {
                 if share == 0 {
@@ -1013,7 +1043,10 @@ impl GameState {
                     catalogue,
                 ) {
                     let people = gone.people().round() as u32;
-                    party.add(&gone);
+                    party.people.add(&gone);
+                    for (culture, heads) in map.take_mix(province, f64::from(people)) {
+                        *party.peoples.entry(culture).or_default() += heads;
+                    }
                     taken.push((province, people));
                 }
             }
@@ -1022,19 +1055,19 @@ impl GameState {
                 self.set_province_population(province, now.saturating_sub(people));
                 week.grew(province, 0.0, 0.0, f64::from(people));
             }
-            if party.people() > 0.0 {
+            if party.people.people() > 0.0 {
                 parties.push((from, party));
             }
         }
 
         // Where they go: first the country, then the province.
         for (from, party) in parties {
-            let origin = countries[from].tag;
-            let total = party.people().round() as u32;
+            let total = party.people.people().round() as u32;
             let flows: Vec<f64> = (0..countries.len()).map(|to| plan.flow(from, to)).collect();
             let caps = vec![u32::MAX; flows.len()];
             let by_country = allocate(total, &flows, &caps);
-            let leavers = map.leavers_from(origin);
+            let heads: Vec<(u16, f64)> = party.peoples.iter().map(|(&id, &n)| (id, n)).collect();
+            let leavers = map.leavers_of(&heads);
             for (to, &count) in by_country.iter().enumerate() {
                 if count == 0 {
                     continue;
@@ -1056,19 +1089,37 @@ impl GameState {
                         continue;
                     }
                     let contacted = self.contacted_in(province);
-                    let group = party.part(f64::from(share) / f64::from(total));
+                    let part = f64::from(share) / f64::from(total);
+                    let group = party.people.part(part);
                     if let Some(country) = self.countries.get_mut(&destination) {
                         country
                             .market
                             .admit(province, &group, contacted, &ages_at, catalogue);
                     }
                     let now = self.province_population(province);
+                    let settled: Vec<(u16, f64)> =
+                        heads.iter().map(|&(id, n)| (id, n * part)).collect();
+                    map.add_people(province, f64::from(now), &settled);
                     self.set_province_population(province, now.saturating_add(share));
                     week.arrived(province, share);
                 }
             }
         }
+        self.keep_peoples(&mut map);
         self.migration_map = Some(map);
+    }
+
+    /// Takes the peoples of the provinces that migration has changed into the state, which saves them.
+    fn keep_peoples(&mut self, map: &mut crate::immigration::MigrationMap) {
+        let changed = map.take_changed();
+        if changed.is_empty() {
+            return;
+        }
+        for province in changed {
+            self.province_peoples
+                .insert(province, map.peoples_of(province));
+        }
+        self.peoples_revision = self.peoples_revision.wrapping_add(1);
     }
 
     /// Advances every nation's research by one day.

@@ -24,6 +24,9 @@
 # Nobody leaves who is self-sufficient, so a province never empties: those with a homestead stay, whatever
 # happens around them, and a province always keeps at least one person.
 #
+# The migrants keep their culture and their languages, and so change the province they arrive in: its
+# peoples are the mix of those who were there and those who came, and the next migrants are drawn to that.
+#
 # Columns
 #   key    what is being set.
 #   value  its value.
@@ -56,8 +59,10 @@ country_language_pull,4
 province_kin_pull,25
 province_language_pull,4
 adjacent_pull,0.3
-jobs_response,0.5
-weekly_leave,0.001
+jobs_response,2
+wage_response,2
+jobless_leave,0.002
+employed_leave,0.00004
 leaving_age_00,0.35
 leaving_age_05,0.3
 leaving_age_10,0.4

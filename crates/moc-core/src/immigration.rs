@@ -23,16 +23,18 @@
 //! "Kin" is a culture and its diaspora: the Russians of Russia are `russian` and those of New York are
 //! `russian_american`, one people at home and abroad (`assets/culture/diaspora.csv`).
 //!
-//! STAND-IN(diaspora-static): the peoples of a province are read from the map and do not change, so the
-//! migrants who arrive do not add to the people they join. A district draws on what it held in 2016.
+//! STAND-IN(migrant-speech): the people who arrive speak what their people speak at home, and what
+//! they pass on to children is not told apart from the culture of those already there: a province's
+//! peoples change by who settles and nobody takes up another's culture, or marries into it.
 //!
 //! STAND-IN(migrant-profile): who leaves is chosen by age only (`immigration.csv`), the same in every
 //! country; the schooling of those who go is the schooling of the people they leave, and they arrive with
 //! no homestead. Real migrants are more schooled than those they leave, or less, depending on where.
 //!
-//! STAND-IN(migration-reasons): how many leave and where they go follow the real net migration of 2016, the
-//! people already settled, and one measure of how well the country is doing (its jobless share). Wages,
-//! war, famine, visas and borders that close are not in it, so nobody is a refugee and no wall holds.
+//! STAND-IN(migration-reasons): how many leave and where they go follow the real net migration of 2016,
+//! which stands for all the reasons the game does not have, and from there the country's jobless share and
+//! what its earners are paid, against the start. The gap between one country's pay and another's, war,
+//! famine, visas and borders that close are not in it, so nobody is a refugee and no wall holds.
 //!
 //! STAND-IN(net-migration-data): the 2016 net figure is the United Nations' for 2013-17, a five-year mean,
 //! and countries too small to have one are zero. Where ownership has changed since the start it is still
@@ -65,10 +67,15 @@ pub struct Settings {
     pub province_language_pull: f64,
     /// The share of its neighbours' pull a province also gets.
     pub adjacent_pull: f64,
-    /// How strongly a country's jobless share, against what it started at, moves departures and arrivals.
+    /// How strongly a country's jobless share, against what it started at, moves departures and arrivals,
+    /// as a power.
     pub jobs_response: f64,
-    /// The most of a province's people without a homestead who may leave in a week.
-    pub weekly_leave: f64,
+    /// How strongly pay, against what it was, moves departures and arrivals.
+    pub wage_response: f64,
+    /// The most of a province's jobless people without a homestead who may leave in a week.
+    pub jobless_leave: f64,
+    /// The most of its people with jobs who may leave in a week.
+    pub employed_leave: f64,
     /// How likely each age band is to leave, against the people of the province in general.
     pub leaving: [f64; BANDS],
 }
@@ -118,7 +125,9 @@ impl Settings {
             province_language_pull: need("province_language_pull")?,
             adjacent_pull: need("adjacent_pull")?,
             jobs_response: need("jobs_response")?,
-            weekly_leave: need("weekly_leave")?,
+            wage_response: need("wage_response")?,
+            jobless_leave: need("jobless_leave")?,
+            employed_leave: need("employed_leave")?,
             leaving,
         }))
     }
@@ -186,24 +195,37 @@ impl Diaspora {
 /// What the map holds that migration needs: the peoples and languages of every province, which
 /// provinces touch, and what each country's own people are.
 ///
-/// Built once from the map and not saved; a loaded game builds it again.
+/// Built from the map when a game begins or is loaded. The peoples in it then change as migrants arrive
+/// (see [`MigrationMap::add_people`]), and the provinces that have changed are the ones the game state
+/// saves.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MigrationMap {
     /// The provinces beside each province, by index.
     neighbours: Vec<Vec<u32>>,
-    /// Each province's peoples as (root people, share), and its languages as (language, share).
-    kin: Vec<Vec<(u16, f32)>>,
+    /// The keys of every people, and their ids; the root of each is the people it is at home.
+    cultures: Vec<String>,
+    culture_ids: HashMap<String, u16>,
+    root: Vec<u16>,
+    /// Peoples that stand for nobody in particular, and are nobody's kin.
+    placeholder: Vec<bool>,
+    /// What each people speaks at home, as (language, share).
+    culture_speech: Vec<Vec<(u16, f32)>>,
+    /// The keys of every language, and their ids.
+    languages: Vec<String>,
+    language_ids: HashMap<String, u16>,
+    /// Each province's peoples as (people, share), and its languages as (language, share).
+    mix: Vec<Vec<(u16, f32)>>,
     speech: Vec<Vec<(u16, f32)>>,
-    /// Each country's own people, the same way, for the people that go from it.
+    /// Each country's own people at the start, as (root people, share) and (language, share), for the
+    /// country-to-country table.
     homes: BTreeMap<CountryTag, Home>,
-    /// How many roots and languages there are, for the dense tables built from a home.
-    roots: usize,
-    languages: usize,
     /// Pairs of countries that share a border.
     borders: BTreeSet<(CountryTag, CountryTag)>,
     /// How much of each country's people is kin to each other's, and speaks what they speak: indexed by
     /// the countries' place in `homes`, rows the leavers.
     kinship: Vec<(f32, f32)>,
+    /// The provinces whose peoples have changed since the game state last took them.
+    changed: BTreeSet<u32>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -215,7 +237,9 @@ struct Home {
 /// The people who leave one country, as tables to read a province against.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Leavers {
+    /// Indexed by root people.
     kin: Vec<f32>,
+    /// Indexed by language.
     speech: Vec<f32>,
 }
 
@@ -228,6 +252,19 @@ pub struct MapInput {
     pub cultures: Vec<Vec<(String, f32)>>,
     /// Each province's languages as (key, share of the province).
     pub languages: Vec<Vec<(String, f32)>>,
+    /// What each people speaks at home: (culture key, languages as (key, share)). Where a people
+    /// arrives from elsewhere it speaks this.
+    pub culture_speech: Vec<(String, Vec<(String, f32)>)>,
+}
+
+fn intern(keys: &mut Vec<String>, ids: &mut HashMap<String, u16>, key: &str) -> u16 {
+    if let Some(&id) = ids.get(key) {
+        return id;
+    }
+    let id = keys.len() as u16;
+    keys.push(key.to_owned());
+    ids.insert(key.to_owned(), id);
+    id
 }
 
 impl MigrationMap {
@@ -240,35 +277,58 @@ impl MigrationMap {
         owners: &[Option<CountryTag>],
         people: &[u32],
     ) -> MigrationMap {
-        let mut roots: HashMap<String, u16> = HashMap::new();
-        let mut languages: HashMap<String, u16> = HashMap::new();
-        let intern = |table: &mut HashMap<String, u16>, key: &str| -> u16 {
-            let next = table.len() as u16;
-            *table.entry(key.to_owned()).or_insert(next)
-        };
+        let mut map = MigrationMap::default();
+        // The peoples, with the people each is at home first, so a diaspora's root is a people too.
+        for (diaspora, home) in diaspora.pairs() {
+            intern(&mut map.cultures, &mut map.culture_ids, home);
+            intern(&mut map.cultures, &mut map.culture_ids, diaspora);
+        }
+        for (key, languages) in &input.culture_speech {
+            intern(&mut map.cultures, &mut map.culture_ids, key);
+            for (language, _) in languages {
+                intern(&mut map.languages, &mut map.language_ids, language);
+            }
+        }
         let count = input.cultures.len().max(input.languages.len());
-        let mut kin: Vec<Vec<(u16, f32)>> = Vec::with_capacity(count);
-        let mut speech: Vec<Vec<(u16, f32)>> = Vec::with_capacity(count);
+        for index in 0..count {
+            for (culture, _) in input.cultures.get(index).into_iter().flatten() {
+                intern(&mut map.cultures, &mut map.culture_ids, culture);
+            }
+            for (language, _) in input.languages.get(index).into_iter().flatten() {
+                intern(&mut map.languages, &mut map.language_ids, language);
+            }
+        }
+        map.root = map
+            .cultures
+            .iter()
+            .map(|key| map.culture_ids[diaspora.root(key)])
+            .collect();
+        map.placeholder = map.cultures.iter().map(|key| key == "other").collect();
+        map.culture_speech = vec![Vec::new(); map.cultures.len()];
+        for (key, languages) in &input.culture_speech {
+            let whole: f32 = languages.iter().map(|(_, weight)| weight).sum();
+            if whole <= 0.0 {
+                continue;
+            }
+            let id = map.culture_ids[key.as_str()] as usize;
+            map.culture_speech[id] = languages
+                .iter()
+                .map(|(language, weight)| (map.language_ids[language.as_str()], weight / whole))
+                .collect();
+        }
         for index in 0..count {
             let mut mix: BTreeMap<u16, f32> = BTreeMap::new();
             for (culture, share) in input.cultures.get(index).into_iter().flatten() {
-                // The placeholder for nobody in particular is nobody's kin.
-                if culture == "other" {
-                    continue;
-                }
-                let id = intern(&mut roots, diaspora.root(culture));
-                *mix.entry(id).or_default() += share;
+                *mix.entry(map.culture_ids[culture.as_str()]).or_default() += share;
             }
-            kin.push(mix.into_iter().collect());
+            map.mix.push(mix.into_iter().collect());
             let mut tongues: BTreeMap<u16, f32> = BTreeMap::new();
             for (language, share) in input.languages.get(index).into_iter().flatten() {
-                if language == "other" {
-                    continue;
-                }
-                let id = intern(&mut languages, language);
-                *tongues.entry(id).or_default() += share;
+                *tongues
+                    .entry(map.language_ids[language.as_str()])
+                    .or_default() += share;
             }
-            speech.push(tongues.into_iter().collect());
+            map.speech.push(tongues.into_iter().collect());
         }
 
         // A country's own people: its provinces' mixes, weighted by head-count.
@@ -283,14 +343,17 @@ impl MigrationMap {
             }
             let entry = homes.entry(*tag).or_default();
             entry.0 += f64::from(heads);
-            for &(id, share) in &kin[index] {
-                *entry.1.entry(id).or_default() += f64::from(share) * f64::from(heads);
+            for &(id, share) in &map.mix[index] {
+                if !map.placeholder[id as usize] {
+                    *entry.1.entry(map.root[id as usize]).or_default() +=
+                        f64::from(share) * f64::from(heads);
+                }
             }
-            for &(id, share) in &speech[index] {
+            for &(id, share) in &map.speech[index] {
                 *entry.2.entry(id).or_default() += f64::from(share) * f64::from(heads);
             }
         }
-        let homes: BTreeMap<CountryTag, Home> = homes
+        map.homes = homes
             .into_iter()
             .map(|(tag, (heads, kin, speech))| {
                 let normal = |table: BTreeMap<u16, f64>| -> Vec<(u16, f32)> {
@@ -309,7 +372,6 @@ impl MigrationMap {
             })
             .collect();
 
-        let mut borders = BTreeSet::new();
         for (index, neighbours) in input.neighbours.iter().enumerate() {
             let Some(Some(here)) = owners.get(index) else {
                 continue;
@@ -318,29 +380,19 @@ impl MigrationMap {
                 if let Some(Some(there)) = owners.get(other as usize)
                     && there != here
                 {
-                    borders.insert((*here, *there));
-                    borders.insert((*there, *here));
+                    map.borders.insert((*here, *there));
+                    map.borders.insert((*there, *here));
                 }
             }
         }
-
-        let mut map = MigrationMap {
-            neighbours: input.neighbours,
-            kin,
-            speech,
-            homes,
-            roots: roots.len(),
-            languages: languages.len(),
-            borders,
-            kinship: Vec::new(),
-        };
+        map.neighbours = input.neighbours;
         map.kinship = map.work_out_kinship();
         map
     }
 
     /// For every pair of countries with a home: how much of the second's people are kin to the first's,
-    /// and how many more speak a language the first speaks. Worked out once, because the peoples do not
-    /// change.
+    /// and how many more speak a language the first speaks. Worked out once, from the people each
+    /// country began with.
     fn work_out_kinship(&self) -> Vec<(f32, f32)> {
         let tags: Vec<&Home> = self.homes.values().collect();
         let mut table = Vec::with_capacity(tags.len() * tags.len());
@@ -361,8 +413,8 @@ impl MigrationMap {
     }
 
     fn dense(&self, home: &Home) -> (Vec<f32>, Vec<f32>) {
-        let mut kin = vec![0.0; self.roots];
-        let mut speech = vec![0.0; self.languages];
+        let mut kin = vec![0.0; self.cultures.len()];
+        let mut speech = vec![0.0; self.languages.len()];
         for &(id, share) in &home.kin {
             kin[id as usize] = share;
         }
@@ -382,11 +434,121 @@ impl MigrationMap {
         self.borders.contains(&(a, b))
     }
 
-    /// The people who would leave a country, to read provinces against. `None` for a country with no
-    /// people of its own on the map.
+    /// The people who would leave a country, as it was at the start: for a test, and for a country
+    /// nobody has left yet. The game reads those who actually leave, with [`MigrationMap::leavers_of`].
     pub fn leavers_from(&self, tag: CountryTag) -> Option<Leavers> {
         let home = self.homes.get(&tag)?;
         let (kin, speech) = self.dense(home);
+        Some(Leavers { kin, speech })
+    }
+
+    /// A province's peoples now, by key and share of its people, largest first.
+    pub fn peoples_of(&self, province: u32) -> Vec<(String, f32)> {
+        let mut mix: Vec<(String, f32)> = self
+            .mix
+            .get(province as usize)
+            .into_iter()
+            .flatten()
+            .map(|&(id, share)| (self.cultures[id as usize].clone(), share))
+            .collect();
+        mix.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        mix
+    }
+
+    /// How many of `people` leaving a province belong to each people: the province's mix, as heads.
+    pub fn take_mix(&self, province: u32, people: f64) -> Vec<(u16, f64)> {
+        self.mix
+            .get(province as usize)
+            .into_iter()
+            .flatten()
+            .map(|&(id, share)| (id, f64::from(share) * people))
+            .filter(|&(_, heads)| heads > 0.0)
+            .collect()
+    }
+
+    /// People of these peoples settle in a province that held `before` people: its mix and its
+    /// languages move towards theirs, in proportion to how many came.
+    ///
+    /// The people who arrive speak what their people speak at home (see `migrant-speech`). A people
+    /// already in the province under another speech (the Cherokee of North Carolina speak English) is
+    /// not told apart from those who have just come.
+    pub fn add_people(&mut self, province: u32, before: f64, heads: &[(u16, f64)]) {
+        let coming: f64 = heads.iter().map(|&(_, count)| count).sum();
+        let at = province as usize;
+        if coming <= 0.0 || at >= self.mix.len() {
+            return;
+        }
+        let total = before + coming;
+        let mut mix: BTreeMap<u16, f64> = self.mix[at]
+            .iter()
+            .map(|&(id, share)| (id, f64::from(share) * before))
+            .collect();
+        let mut speech: BTreeMap<u16, f64> = self.speech[at]
+            .iter()
+            .map(|&(id, share)| (id, f64::from(share) * before))
+            .collect();
+        for &(id, count) in heads {
+            *mix.entry(id).or_default() += count;
+            for &(language, share) in &self.culture_speech[id as usize] {
+                *speech.entry(language).or_default() += count * f64::from(share);
+            }
+        }
+        let normal = |table: BTreeMap<u16, f64>| -> Vec<(u16, f32)> {
+            table
+                .into_iter()
+                .map(|(id, weight)| (id, (weight / total) as f32))
+                .filter(|&(_, share)| share > 1e-6)
+                .collect()
+        };
+        self.mix[at] = normal(mix);
+        self.speech[at] = normal(speech);
+        self.changed.insert(province);
+    }
+
+    /// Replaces a province's peoples and what they speak, from what was saved. The province is not
+    /// counted as changed: it is as it was written.
+    pub fn set_peoples(&mut self, province: u32, peoples: &[(String, f32)]) {
+        let at = province as usize;
+        if at >= self.mix.len() {
+            return;
+        }
+        let mix: Vec<(u16, f32)> = peoples
+            .iter()
+            .filter_map(|(key, share)| Some((*self.culture_ids.get(key)?, *share)))
+            .collect();
+        let mut speech: BTreeMap<u16, f32> = BTreeMap::new();
+        for &(id, share) in &mix {
+            for &(language, part) in &self.culture_speech[id as usize] {
+                *speech.entry(language).or_default() += share * part;
+            }
+        }
+        self.mix[at] = mix;
+        self.speech[at] = speech.into_iter().collect();
+    }
+
+    /// The provinces whose peoples have changed since this was last asked, and so need saving.
+    pub fn take_changed(&mut self) -> Vec<u32> {
+        std::mem::take(&mut self.changed).into_iter().collect()
+    }
+
+    /// The people who leave, as tables to read provinces against: the peoples among them, and what
+    /// they speak.
+    pub fn leavers_of(&self, heads: &[(u16, f64)]) -> Option<Leavers> {
+        let total: f64 = heads.iter().map(|&(_, count)| count).sum();
+        if total <= 0.0 {
+            return None;
+        }
+        let mut kin = vec![0.0f32; self.cultures.len()];
+        let mut speech = vec![0.0f32; self.languages.len()];
+        for &(id, count) in heads {
+            let share = (count / total) as f32;
+            if !self.placeholder[id as usize] {
+                kin[self.root[id as usize] as usize] += share;
+            }
+            for &(language, part) in &self.culture_speech[id as usize] {
+                speech[language as usize] += share * part;
+            }
+        }
         Some(Leavers { kin, speech })
     }
 
@@ -419,12 +581,15 @@ impl MigrationMap {
             .map(|(&province, &heads)| {
                 let Some(leavers) = leavers else { return 0.0 };
                 let at = province as usize;
-                let (Some(kin), Some(speech)) = (self.kin.get(at), self.speech.get(at)) else {
+                let (Some(mix), Some(speech)) = (self.mix.get(at), self.speech.get(at)) else {
                     return 0.0;
                 };
-                let kinship: f64 = kin
+                let kinship: f64 = mix
                     .iter()
-                    .map(|&(id, share)| f64::from(share * leavers.kin[id as usize]))
+                    .filter(|&&(id, _)| !self.placeholder[id as usize])
+                    .map(|&(id, share)| {
+                        f64::from(share * leavers.kin[self.root[id as usize] as usize])
+                    })
                     .sum::<f64>()
                     .min(1.0);
                 let tongue: f64 = speech
@@ -466,6 +631,8 @@ pub struct Country {
     pub net: f64,
     /// The jobless share against what it was at the start; one is the same.
     pub jobless: f64,
+    /// What its earners are paid against what they were at the start; one is the same.
+    pub income: f64,
 }
 
 /// How many go from each country to each other in a year.
@@ -517,14 +684,16 @@ pub fn plan(settings: &Settings, map: &MigrationMap, countries: &[Country]) -> P
     let gain_scale = if gains > 0.0 { middle / gains } else { 0.0 };
     let loss_scale = if losses > 0.0 { middle / losses } else { 0.0 };
 
-    let response = settings.jobs_response;
     let mut leaving = vec![0.0; n];
     let mut arriving = vec![0.0; n];
     for (index, country) in countries.iter().enumerate() {
         let ordinary = settings.gross_rate * country.people;
-        let ratio = country.jobless;
-        let push = (1.0 + response * (ratio - 1.0)).clamp(0.5, 2.0);
-        let lure = (1.0 - response * (ratio - 1.0)).clamp(0.5, 1.5);
+        // How hard things are against how they were: above one is worse. People who are paid where
+        // they are do not move, so the response is steep and goes a long way down.
+        let hardship = country.jobless.max(0.01).powf(settings.jobs_response)
+            / country.income.max(0.01).powf(settings.wage_response);
+        let push = hardship.clamp(0.05, 4.0);
+        let lure = (1.0 / hardship).clamp(0.25, 2.0);
         leaving[index] = (ordinary + (-net[index]).max(0.0) * loss_scale) * push;
         arriving[index] = (ordinary + net[index].max(0.0) * gain_scale) * lure;
     }
@@ -682,6 +851,14 @@ mod tests {
                 vec![("russian".into(), 0.5), ("english".into(), 0.5)],
                 vec![("english".into(), 1.0)],
             ],
+            culture_speech: vec![
+                ("russian".into(), vec![("russian".into(), 1.0)]),
+                (
+                    "russian_american".into(),
+                    vec![("russian".into(), 1.0), ("english".into(), 1.0)],
+                ),
+                ("american".into(), vec![("english".into(), 1.0)]),
+            ],
         };
         let diaspora = Diaspora::from_pairs(&[("russian_american", "russian")]);
         let map = MigrationMap::build(input, &diaspora, &owners, &[1000, 1000, 1000, 1000]);
@@ -773,6 +950,11 @@ mod tests {
                 vec![("spanish".into(), 1.0)],
                 vec![("spanish".into(), 0.1), ("english".into(), 0.9)],
             ],
+            culture_speech: vec![
+                ("spaniard".into(), vec![("spanish".into(), 1.0)]),
+                ("mexican".into(), vec![("spanish".into(), 1.0)]),
+                ("argentine".into(), vec![("spanish".into(), 1.0)]),
+            ],
         };
         let map = MigrationMap::build(input, &Diaspora::default(), &owners, &[1000, 1000, 1000]);
         let settings = settings();
@@ -803,6 +985,12 @@ mod tests {
                 vec![("c".into(), 1.0)],
                 vec![("d".into(), 1.0)],
             ],
+            culture_speech: vec![
+                ("a".into(), vec![("a".into(), 1.0)]),
+                ("b".into(), vec![("b".into(), 1.0)]),
+                ("c".into(), vec![("c".into(), 1.0)]),
+                ("d".into(), vec![("d".into(), 1.0)]),
+            ],
         };
         let map = MigrationMap::build(
             input,
@@ -815,6 +1003,7 @@ mod tests {
             people,
             net,
             jobless: 1.0,
+            income: 1.0,
         };
         let countries = vec![
             country("AAA", 50_000_000.0, 3.0),
@@ -867,6 +1056,61 @@ mod tests {
         let after = plan(&settings(), &map, &countries);
         assert!(after.leaving(1) > before.leaving(1) * 1.1);
         assert!(after.arriving(1) < before.arriving(1));
+    }
+
+    #[test]
+    fn people_who_are_paid_where_they_are_hardly_go() {
+        let (map, mut countries) = world();
+        let before = plan(&settings(), &map, &countries);
+        // Work fills up and pay rises: about half the jobless, and half again the pay.
+        countries[1].jobless = 0.5;
+        countries[1].income = 1.5;
+        let after = plan(&settings(), &map, &countries);
+        assert!(
+            after.leaving(1) < before.leaving(1) * 0.15,
+            "{:.0} against {:.0}",
+            after.leaving(1),
+            before.leaving(1)
+        );
+        // And it draws people in instead.
+        assert!(after.arriving(1) > before.arriving(1) * 1.2);
+        // Falling pay alone sends people away.
+        countries[1].jobless = 1.0;
+        countries[1].income = 0.7;
+        let poorer = plan(&settings(), &map, &countries);
+        assert!(poorer.leaving(1) > before.leaving(1) * 1.5);
+    }
+
+    #[test]
+    fn migrants_change_the_peoples_and_languages_where_they_settle() {
+        let (mut map, _) = map();
+        let before = map.peoples_of(3);
+        assert_eq!(before, vec![("american".to_owned(), 1.0)]);
+        // A thousand Russians settle in the plain province, which held a thousand people.
+        let russian = map.culture_ids["russian"];
+        map.add_people(3, 1000.0, &[(russian, 1000.0)]);
+        let after = map.peoples_of(3);
+        let share = |key: &str| {
+            after
+                .iter()
+                .find(|(k, _)| k == key)
+                .map_or(0.0, |(_, s)| *s)
+        };
+        assert!((share("russian") - 0.5).abs() < 1e-6, "{after:?}");
+        assert!((share("american") - 0.5).abs() < 1e-6, "{after:?}");
+        assert!((after.iter().map(|(_, s)| s).sum::<f32>() - 1.0).abs() < 1e-5);
+        assert_eq!(map.take_changed(), vec![3]);
+        assert!(map.take_changed().is_empty());
+        // They speak Russian, so the province does, and the next Russians are drawn to it.
+        let settings = settings();
+        let leavers = map.leavers_from(tag("RUS")).unwrap();
+        let weights = map.weights(&settings, Some(&leavers), &[3], &[2000.0]);
+        assert!(weights[0] > 2000.0 * 5.0, "{weights:?}");
+        // What was saved sets it again exactly.
+        let (mut again, _) = self::map();
+        again.set_peoples(3, &after);
+        assert_eq!(again.peoples_of(3), after);
+        assert!(again.take_changed().is_empty());
     }
 
     #[test]

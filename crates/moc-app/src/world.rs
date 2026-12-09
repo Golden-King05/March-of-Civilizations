@@ -318,6 +318,7 @@ impl WorldMap {
             neighbours: vec![Vec::new(); all.len()],
             cultures: vec![Vec::new(); all.len()],
             languages: vec![Vec::new(); all.len()],
+            culture_speech: Vec::new(),
         };
         let is_land = |id: moc_map::ProvinceId| {
             provinces
@@ -333,19 +334,46 @@ impl WorldMap {
         }
         for province in all.iter().filter(|province| !province.is_water) {
             let at = province.id.index();
-            input.cultures[at] = provinces
-                .cultures
-                .of(province.id, year)
+            // Where migrants have already settled, who lives there is what was saved.
+            let peoples: Vec<moc_map::cultures::Share> =
+                match state.province_peoples.get(&province.id.0) {
+                    Some(saved) => saved
+                        .iter()
+                        .map(|(key, share)| moc_map::cultures::Share {
+                            culture: key.clone(),
+                            share: *share,
+                        })
+                        .collect(),
+                    None => provinces.cultures.of(province.id, year),
+                };
+            input.languages[at] = provinces
+                .languages
+                .of_shares(province.id, year, &peoples, cultures)
                 .into_iter()
                 .map(|share| (share.culture, share.share))
                 .collect();
-            input.languages[at] = provinces
-                .languages
-                .of(province.id, year, &provinces.cultures, cultures)
+            input.cultures[at] = peoples
                 .into_iter()
                 .map(|share| (share.culture, share.share))
                 .collect();
         }
+        // What every people speaks at home, for those who arrive from elsewhere.
+        input.culture_speech = cultures
+            .cultures()
+            .iter()
+            .map(|culture| {
+                let speech = culture
+                    .at_home()
+                    .into_iter()
+                    .filter_map(|(id, weight)| {
+                        cultures
+                            .language(id)
+                            .map(|language| (language.key.clone(), weight))
+                    })
+                    .collect();
+                (culture.key.clone(), speech)
+            })
+            .collect();
         let people: Vec<u32> = (0..all.len() as u32)
             .map(|province| state.province_population(province))
             .collect();
@@ -1430,7 +1458,7 @@ mod tests {
     }
 
     /// The real 2016 world as a new game seeds it, with who lives where as well, run for some weeks.
-    fn real_2016_run(weeks: u32) -> GameState {
+    fn real_2016_run(weeks: u32) -> (WorldMap, moc_core::Cultures, GameState) {
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         let world = WorldMap::load(&assets).expect("the shipped map must load");
         let cultures = moc_core::Cultures::load(&assets).expect("the cultures must load");
@@ -1453,12 +1481,12 @@ mod tests {
         for _ in 0..weeks * 7 {
             state.update(1.0, &tech, &catalogue);
         }
-        state
+        (world, cultures, state)
     }
 
     #[test]
     fn people_move_between_countries_at_about_their_real_2016_rates() {
-        let state = real_2016_run(3);
+        let (world, cultures, mut state) = real_2016_run(3);
         let tag = |code: &str| CountryTag::new(code).unwrap();
         let mut report = String::new();
         let mut arrived = 0.0;
@@ -1483,6 +1511,18 @@ mod tests {
             ));
         }
         eprintln!("{report}arrived {arrived:.0} left {left:.0} a year");
+        eprintln!(
+            "{} provinces have new peoples",
+            state.province_peoples.len()
+        );
+        for code in ["USA", "DEU", "JPN", "SYR"] {
+            let mut market = state.countries[&tag(code)].market.clone();
+            eprintln!(
+                "{code}: jobless x{:.2}, pay x{:.2}",
+                market.jobless_ratio(),
+                market.income_ratio()
+            );
+        }
         // Everyone who leaves arrives somewhere.
         assert!(left > 100_000.0, "{left}");
         assert!(
@@ -1504,6 +1544,21 @@ mod tests {
                 (low..high).contains(&rate),
                 "{code}: {rate:.2} per thousand"
             );
+        }
+        // The people who came changed who lives where, and a game loaded from this one draws the same.
+        let (&province, saved) = state
+            .province_peoples
+            .iter()
+            .next()
+            .expect("migrants have settled somewhere");
+        let live = state.migration_map.as_ref().unwrap().peoples_of(province);
+        assert_eq!(live.len(), saved.len());
+        state.migration_map = None;
+        world.seed_migration_map(&mut state, &cultures);
+        let loaded = state.migration_map.as_ref().unwrap().peoples_of(province);
+        for ((a, x), (b, y)) in live.iter().zip(&loaded) {
+            assert_eq!(a, b);
+            assert!((x - y).abs() < 1e-4, "{a}: {x} against {y}");
         }
         // No province was emptied, and nobody was lost from the books: the countries add up to the provinces.
         let provinces: u64 = (0..state.province_owners.len() as u32)

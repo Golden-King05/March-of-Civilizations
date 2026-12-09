@@ -152,6 +152,8 @@ pub struct GameSession {
     schooling_range: (f64, f64),
     /// The same for the language map, whose blocks are runs of provinces that share a majority language.
     language_blocks: Option<Vec<crate::culture_labels::Block>>,
+    /// The state's `peoples_revision` the culture and language maps were last drawn at, and the day.
+    peoples_drawn: (u32, u64),
 }
 
 impl GameSession {
@@ -255,6 +257,7 @@ impl GameSession {
             borders_dirty: true,
             culture_blocks: None,
             language_blocks: None,
+            peoples_drawn: (0, 0),
             schooling_refreshed: 0,
             schooling_range: (0.0, 1.0),
         }
@@ -271,6 +274,17 @@ impl GameSession {
             // can change them; re-applying on a day boundary is cheap because
             // the renderer only uploads what actually differs.
             self.colors_dirty = true;
+        }
+        // Migrants change who lives where; the culture and language maps follow, a month at a time.
+        if days > 0
+            && matches!(self.map_mode, MapMode::Culture | MapMode::Language)
+            && self.state.peoples_revision != self.peoples_drawn.0
+            && self.state.days_elapsed >= self.peoples_drawn.1 + PEOPLES_REFRESH_DAYS
+        {
+            self.peoples_drawn = (self.state.peoples_revision, self.state.days_elapsed);
+            self.culture_blocks = None;
+            self.language_blocks = None;
+            self.province_colors_dirty = true;
         }
         // Schools turn out graduates all the time but a month changes little.
         if days > 0
@@ -968,6 +982,40 @@ impl GameSession {
         ))
     }
 
+    /// The peoples of a province now: where migrants have settled, who lives there after them, and
+    /// otherwise what the map says for the year the campaign opened in, which is the year its
+    /// population was read from.
+    pub fn peoples_of(&self, province: ProvinceId) -> Vec<moc_map::cultures::Share> {
+        if let Some(peoples) = self.state.province_peoples.get(&province.0) {
+            return peoples
+                .iter()
+                .map(|(key, share)| moc_map::cultures::Share {
+                    culture: key.clone(),
+                    share: *share,
+                })
+                .collect();
+        }
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return Vec::new();
+        };
+        provinces
+            .cultures
+            .of(province, self.state.scenario.start_date().year())
+    }
+
+    /// The languages of a province now, from its peoples as [`Session::peoples_of`] has them.
+    fn speech_of(&self, province: ProvinceId) -> Vec<moc_map::cultures::Share> {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return Vec::new();
+        };
+        provinces.languages.of_shares(
+            province,
+            self.state.scenario.start_date().year(),
+            &self.peoples_of(province),
+            &self.cultures,
+        )
+    }
+
     /// Who lives in the selected province, largest first.
     ///
     /// Each people is a group of the province's own population, sized by its
@@ -976,18 +1024,14 @@ impl GameSession {
     /// is where the shares are authored, so a hundred Miami in a township are
     /// a fact about that township rather than a figure smeared over a state.
     pub fn cultures_of(&self, province: ProvinceId) -> Vec<CultureShare> {
-        let Some(provinces) = self.world.provinces.as_ref() else {
-            return Vec::new();
-        };
         let people = self.population_of(province).province;
-        // The peoples of the year the campaign opened in, the same year its
-        // population was read from.
-        let year = self.state.scenario.start_date().year();
 
-        provinces
-            .cultures
-            .people(province, year, people)
+        self.peoples_of(province)
             .into_iter()
+            .map(|share| {
+                let people = (f64::from(share.share) * people as f64).round() as u64;
+                (share.culture, people)
+            })
             .map(|(key, people)| {
                 let culture = self.cultures.culture_by_key(&key);
                 CultureShare {
@@ -1021,15 +1065,13 @@ impl GameSession {
     /// Not the same list as the cultures': each culture's people are split among the languages they
     /// speak in this province, so a province of Cherokee can be mostly English-speaking.
     pub fn languages_of(&self, province: ProvinceId) -> Vec<LanguageShare> {
-        let Some(provinces) = self.world.provinces.as_ref() else {
-            return Vec::new();
-        };
         let people = self.population_of(province).province;
-        let year = self.state.scenario.start_date().year();
-        provinces
-            .languages
-            .people(province, year, people, &provinces.cultures, &self.cultures)
+        self.speech_of(province)
             .into_iter()
+            .map(|share| {
+                let people = (f64::from(share.share) * people as f64).round() as u64;
+                (share.culture, people)
+            })
             .filter(|(_, people)| *people > 0)
             .map(|(key, people)| LanguageShare {
                 name: self.language_name(&key),
@@ -2219,7 +2261,6 @@ impl GameSession {
         };
         let hierarchy = &provinces.hierarchy;
 
-        let year = self.state.scenario.start_date().year();
         if self.map_mode == MapMode::Culture && self.culture_blocks.is_none() {
             let leaders: Vec<Option<(String, f32)>> = hierarchy
                 .provinces()
@@ -2228,7 +2269,7 @@ impl GameSession {
                     if province.is_water {
                         return None;
                     }
-                    let shares = provinces.cultures.of(province.id, year);
+                    let shares = self.peoples_of(province.id);
                     shares
                         .first()
                         .map(|share| (share.culture.clone(), share.share))
@@ -2253,9 +2294,7 @@ impl GameSession {
                     if province.is_water {
                         return None;
                     }
-                    provinces
-                        .languages
-                        .of(province.id, year, &provinces.cultures, &self.cultures)
+                    self.speech_of(province.id)
                         .first()
                         .map(|share| (share.culture.clone(), share.share))
                 })
@@ -2288,7 +2327,7 @@ impl GameSession {
                 && self.map_mode == MapMode::Culture
                 && Some(province.id) != self.selected
             {
-                let shares = provinces.cultures.of(province.id, year);
+                let shares = self.peoples_of(province.id);
                 let pattern = culture_pattern(&shares);
                 let paint = |key: &str| {
                     self.cultures
@@ -2310,10 +2349,7 @@ impl GameSession {
                 && self.map_mode == MapMode::Language
                 && Some(province.id) != self.selected
             {
-                let shares =
-                    provinces
-                        .languages
-                        .of(province.id, year, &provinces.cultures, &self.cultures);
+                let shares = self.speech_of(province.id);
                 let pattern = culture_pattern(&shares);
                 layer.set_province_pattern(
                     province.id.index(),
@@ -2837,6 +2873,8 @@ fn axis_label(axis: &str) -> &str {
 }
 
 /// How many days pass between redraws of the schooling map.
+/// How often, in days, the culture and language maps are redrawn for the people who have moved.
+const PEOPLES_REFRESH_DAYS: u64 = 30;
 const SCHOOLING_REFRESH_DAYS: u64 = 30;
 
 /// A province with nobody in it, or nobody's, on the schooling map.
