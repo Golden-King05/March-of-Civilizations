@@ -1,0 +1,30 @@
+# How likely a person is to die at each age, as it depends on how long people live.
+#
+# Mortality follows the Siler model of human mortality, the sum of three hazards at age x (deaths a year per
+# person alive):  a1 * e^(-b1 x)  +  a2  +  a3 * e^(b3 x).  The first is the danger of infancy and childhood, which
+# falls fast; the second is a constant, the accidents and illnesses that do not care about age; the third is
+# old age, which rises steeply. Together they make the shape every human population has: high at birth, low in
+# youth, climbing from middle age.
+#
+# A country's life expectancy picks out one curve. Each row is a curve, found by fitting the model to the
+# relationship the countries of 2016 show between life expectancy, the chance that a child dies before five and
+# the chance that a 15-year-old dies before sixty (World Bank / UN World Population Prospects, 2016), with the
+# end rows extended to the figures of earlier and later times. Between rows the parameters are interpolated, and a
+# life expectancy between two rows is found by search, so that every country's own figure comes out exactly.
+#
+# Columns
+#   e0   life expectancy at birth this row is the curve for, in years.
+#   a1 b1 a2 a3 b3   the model's parameters.
+e0,a1,b1,a2,a3,b3
+35,0.215557,1.600,0.0172837,9.9821e-05,0.08925
+40,0.262947,1.600,0.0120152,7.91518e-05,0.09200
+45,0.270979,1.600,0.00742965,0.00019059,0.07979
+50,0.239285,1.600,0.00445152,0.000292003,0.07350
+55,0.179269,1.600,0.00390087,0.000197175,0.07625
+60,0.117596,1.600,0.00350457,0.000133881,0.07900
+65,0.0674792,1.600,0.00297816,9.22497e-05,0.08175
+70,0.0340396,1.600,0.00220188,6.52865e-05,0.08450
+75,0.0158617,1.600,0.00117579,4.79998e-05,0.08725
+80,0.00774269,1.600,0.000235041,3.40321e-05,0.09000
+85,0.00334801,1.600,2.52819e-06,1.05644e-05,0.10081
+90,0.00114623,1.600,1.12535e-07,2.46379e-06,0.11275

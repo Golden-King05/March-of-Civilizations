@@ -29,6 +29,12 @@ The simulation itself is not written yet.
   known in full and a lookup for any other province. The Building button on the bottom
   bar opens the Buildings tab. The console's `place <building> <n>` puts buildings up
   without cost, for testing.
+- **Births and deaths by age.** People are held in five-year age bands, so young countries grow and old ones
+  shrink: Nigeria at 5.3 children per woman and 52 years of life expectancy adds about 2.5% a year (Niger, at 7.0, 3.7%), Japan at
+  1.4 and 84 loses about 0.4%, the United States at 1.8 and 78.5 gains 0.4%. Both start at their real 2016 figures (World Bank / UN World Population
+  Prospects), deaths follow a standard curve of mortality by age that medical technology moves, and fertility
+  falls as a province's schooling rises. The placeholders in it (what stands in for income, towns, food and
+  the rest until they exist) are all listed, with what each is waiting for, in `docs/population-growth.md`.
 - **Births, deaths and migration.** Every week each province's births, deaths, people who left the
   country and people who moved between provinces are counted, and kept as running yearly figures
   (`crates/moc-core/src/demography.rs`, `docs/population-growth.md`). A province's overview shows a Growth

@@ -106,6 +106,18 @@ impl Week {
     }
 }
 
+/// How a people stands, from the model of births and deaths: not what happened last year but what the
+/// year's rates are.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct VitalSigns {
+    /// Children a woman has over her life, at today's rates.
+    pub children_per_woman: f64,
+    /// Years a newborn can expect to live, at today's rates.
+    pub life_expectancy: f64,
+    /// The age half the people are younger than.
+    pub median_age: f64,
+}
+
 /// A population and how it is changing: what the province and country screens show.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct PopulationChange {

@@ -25,13 +25,14 @@ mod serde_pairs;
 pub mod state;
 pub mod stock;
 pub mod tech;
+pub mod vitals;
 
 pub use clock::{Clock, Speed};
 pub use construction::{Completed, ConstructionLedger, Site};
 pub use country::{Color, Country, CountryTag, TagError};
 pub use culture::{Culture, CultureError, CultureId, Cultures, Language, LanguageId};
 pub use date::Date;
-pub use demography::{Flow, PopulationChange};
+pub use demography::{Flow, PopulationChange, VitalSigns};
 pub use economy::{
     Access, Building, Catalogue, EconomyError, Education, Good, GoodId, Level, Method, Mode,
     Output, Recipe, Resource, Schooling,

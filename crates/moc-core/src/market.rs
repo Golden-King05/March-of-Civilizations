@@ -69,6 +69,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::economy::{Building, Catalogue, GoodId, Income, Nutrient};
+use crate::vitals::{Ages, BAND_YEARS, BANDS};
 
 /// Days between pulses.
 pub const PULSE_DAYS: u64 = 7;
@@ -310,6 +311,9 @@ pub struct Market {
     /// anything; one that has not follows the starting split.
     #[serde(default)]
     education: Vec<Cohort>,
+    /// The circumstances births and deaths are measured from, fixed the first time they are worked out.
+    #[serde(default)]
+    vital_anchor: Option<VitalAnchor>,
     /// How each school fared last week.
     #[serde(default)]
     schools: Vec<SchoolReport>,
@@ -544,6 +548,25 @@ struct Cohort {
     /// The part of a person that births and deaths have not yet added up to.
     #[serde(default)]
     carry: f64,
+    /// The share of the province's people in each five-year age band. All zero until the province's first
+    /// week of births and deaths, when it takes its country's.
+    ///
+    /// STAND-IN(age-structure-uniform): every province of a country starts with the country's ages.
+    #[serde(default)]
+    ages: Ages,
+}
+
+/// What a market remembers of the day its births and deaths were first worked out: the circumstances every
+/// later change is measured from, so that the starting figures are the real ones.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+struct VitalAnchor {
+    /// The years of schooling an average person had.
+    schooling: f64,
+    /// What turns the schooling of each province into its fertility, so that the country's average is its
+    /// real rate.
+    scale: f64,
+    /// The years of life expectancy the country's medicine had already added.
+    medicine: f64,
 }
 
 /// How the schools of one level in one province fared in a week.
@@ -1178,6 +1201,55 @@ impl Market {
             .map_or(0.0, |homestead| f64::from(homestead.start_share))
     }
 
+    /// The share of one province's people in each five-year age band, for a country whose baseline the
+    /// province takes if it has none yet.
+    pub fn ages_in(
+        &self,
+        province: u32,
+        catalogue: &Catalogue,
+        country: &str,
+    ) -> crate::vitals::Ages {
+        let cohort = self.cohort_in(province, catalogue);
+        if cohort.ages.iter().sum::<f64>() > 0.0 {
+            cohort.ages
+        } else {
+            catalogue
+                .vitals()
+                .map_or([0.0; BANDS], |vitals| vitals.starting_ages(country))
+        }
+    }
+
+    /// How one province's people stand now, by the model of births and deaths: children a woman has, how long a
+    /// newborn lives, and the median age. `medicine` is the years of life expectancy the country's medicine has
+    /// added in all. `None` for a catalogue with no demography.
+    pub fn vital_signs_in(
+        &self,
+        province: u32,
+        catalogue: &Catalogue,
+        country: &str,
+        medicine: f64,
+    ) -> Option<crate::demography::VitalSigns> {
+        let vitals = catalogue.vitals()?;
+        let baseline = vitals.country(country);
+        let (tfr, e0) = match self.vital_anchor {
+            Some(anchor) => {
+                let years = vitals.schooling_years(self.cohort_in(province, catalogue).share);
+                (
+                    vitals.bounded_tfr(
+                        anchor.scale * vitals.fertility_factor(years, anchor.schooling),
+                    ),
+                    baseline.e0 + medicine - anchor.medicine,
+                )
+            }
+            None => (baseline.tfr, baseline.e0),
+        };
+        Some(crate::demography::VitalSigns {
+            children_per_woman: tfr,
+            life_expectancy: e0,
+            median_age: crate::vitals::median_age(&self.ages_in(province, catalogue, country)),
+        })
+    }
+
     /// The share of one province's people who are self-sufficient.
     pub fn self_sufficient_in(&self, province: u32, catalogue: &Catalogue) -> f64 {
         self.cohort_in(province, catalogue).self_sufficient
@@ -1207,6 +1279,7 @@ impl Market {
                 self_sufficient: Self::start_self_sufficient(province, catalogue),
                 ceiling: 0.0,
                 carry: 0.0,
+                ages: [0.0; BANDS],
             })
     }
 
@@ -1278,7 +1351,7 @@ impl Market {
     ///
     /// Reads what last week's market found (`labour`), so it follows a `resolve`.
     pub fn grow(&mut self, catalogue: &Catalogue) -> Vec<(u32, i64)> {
-        self.grow_detailed(catalogue)
+        self.grow_detailed(catalogue, "WLD", 0.0)
             .into_iter()
             .filter(|step| step.net != 0)
             .map(|step| (step.province, step.net))
@@ -1287,7 +1360,201 @@ impl Market {
 
     /// The same week of births and deaths, with what it was made of: for each province the net
     /// change, and the births, deaths and emigrants it came from, in people that week.
-    pub fn grow_detailed(&mut self, catalogue: &Catalogue) -> Vec<Growth> {
+    ///
+    /// `country` is the tag whose baseline of fertility, life expectancy and ages the people start from, and
+    /// `medicine` the years of life expectancy its medical technologies have added in all.
+    pub fn grow_detailed(
+        &mut self,
+        catalogue: &Catalogue,
+        country: &str,
+        medicine: f64,
+    ) -> Vec<Growth> {
+        if catalogue.vitals().is_some() {
+            self.grow_by_age(catalogue, country, medicine)
+        } else {
+            self.grow_flat(catalogue)
+        }
+    }
+
+    /// A week of births and deaths by age.
+    ///
+    /// People are in five-year bands that move up with the years. The children born are the women of fifteen
+    /// to forty-nine's, at the total fertility rate of the province: the country's real one at the start, moved
+    /// from there by how the province's schooling compares with what it was. The people who die in a band
+    /// are its share at the death rate of that age for the country's life expectancy: its real one at the
+    /// start, plus the years its medical technologies have added since.
+    fn grow_by_age(&mut self, catalogue: &Catalogue, country: &str, medicine: f64) -> Vec<Growth> {
+        const WEEKS_PER_YEAR: f64 = 52.0;
+        let (Some(homestead), Some(vitals)) = (catalogue.homestead(), catalogue.vitals()) else {
+            return Vec::new();
+        };
+        let baseline = vitals.country(country);
+        let anchor = match self.vital_anchor {
+            Some(anchor) => anchor,
+            None => {
+                let anchor = self.anchor_vitals(catalogue, baseline.tfr, medicine);
+                self.vital_anchor = Some(anchor);
+                anchor
+            }
+        };
+        let rates = vitals.death_rates(baseline.e0 + medicine - anchor.medicine);
+        let death_weekly = rates.map(|rate| 1.0 - (-rate / WEEKS_PER_YEAR).exp());
+        let ageing = 1.0 / (BAND_YEARS * WEEKS_PER_YEAR);
+        let mut changes = Vec::new();
+        for entry in self.labour.clone() {
+            if entry.province == NATIONAL || entry.people < 1.0 {
+                continue;
+            }
+            let mut cohort = self.cohort_in(entry.province, catalogue);
+            if cohort.ages.iter().sum::<f64>() <= 0.0 {
+                cohort.ages = baseline.ages;
+            }
+            let people = entry.people;
+            if cohort.ceiling <= 0.0 {
+                cohort.ceiling = people * f64::from(homestead.growth_ceiling);
+            }
+            let idle = entry.free.iter().sum::<f64>().min(people);
+            let employed = people - idle;
+            let selfs = cohort.self_sufficient.clamp(0.0, 1.0);
+
+            // The children: the women's, at this province's fertility. They slow to nothing as the province
+            // comes within a tenth of its ceiling.
+            //
+            // STAND-IN(growth-ceiling): the ceiling stands for the land, food and housing a province can
+            // carry, none of which is counted yet.
+            let tfr = vitals.bounded_tfr(
+                anchor.scale
+                    * vitals
+                        .fertility_factor(vitals.schooling_years(cohort.share), anchor.schooling),
+            );
+            let heads: Ages = cohort.ages.map(|share| share * people);
+            let room = ((cohort.ceiling - people) / (0.1 * cohort.ceiling)).clamp(0.0, 1.0);
+            let births = vitals.births_per_year(&heads, tfr) / WEEKS_PER_YEAR * room;
+
+            // The deaths, band by band, and the people who leave the country, from every age alike.
+            // STAND-IN(hunger-deaths): not wired. Hunger does not kill yet, because the starting world has
+            // no food economy (four in five people are hungry in the first week), so there is no honest
+            // starting hunger to measure a change from.
+            let died: Ages = std::array::from_fn(|band| heads[band] * death_weekly[band]);
+            let deaths: f64 = died.iter().sum();
+            // STAND-IN(emigration): the jobless leave the country at a flat rate, standing for moving
+            // between countries, which is not modelled.
+            let exits = idle * (1.0 - selfs) * f64::from(homestead.reliant_exit) / WEEKS_PER_YEAR;
+            let leaving = if people > 0.0 { exits / people } else { 0.0 };
+
+            // Everyone moves up the bands by a week, and the children come in at the bottom.
+            let mut next: Ages = [0.0; BANDS];
+            for band in 0..BANDS {
+                let older = if band + 1 < BANDS {
+                    heads[band] * ageing
+                } else {
+                    0.0
+                };
+                let arriving = if band > 0 {
+                    heads[band - 1] * ageing
+                } else {
+                    0.0
+                };
+                next[band] = (heads[band] - died[band] - older + arriving) * (1.0 - leaving);
+            }
+            next[0] += births;
+            let total: f64 = next.iter().sum();
+            if total > 0.0 {
+                cohort.ages = next.map(|head| head / total);
+            }
+
+            // Whether the children are self-sufficient depends on what their parents' lot is: those with jobs
+            // mostly have children who are not, and those with none, always.
+            let new_self = births
+                * (employed / people * f64::from(homestead.child_share)
+                    + idle * selfs / people
+                    + idle * (1.0 - selfs) / people);
+            let exact = births - deaths - exits + cohort.carry;
+            let net = exact.trunc();
+            cohort.carry = exact - net;
+            let after = (people + births - deaths - exits).max(1.0);
+            cohort.self_sufficient =
+                ((selfs * people + new_self - selfs * deaths) / after).clamp(0.0, 1.0);
+            // The people by schooling: births in at the bottom, deaths and exits from all.
+            //
+            // STAND-IN(background-schooling): nobody is schooled unless a school the player builds does it,
+            // so the children born here count as uneducated and a province's schooling slowly falls, which
+            // raises its fertility. Schools in real countries run themselves.
+            let mut by_school = cohort.share.map(|share| share * people);
+            by_school[0] += births;
+            for (head, share) in by_school.iter_mut().zip(cohort.share) {
+                *head = (*head - (deaths + exits) * share).max(0.0);
+            }
+            let sum: f64 = by_school.iter().sum();
+            if sum > 0.0 {
+                cohort.share = by_school.map(|head| head / sum);
+            }
+            match self
+                .education
+                .iter_mut()
+                .find(|existing| existing.province == entry.province)
+            {
+                Some(existing) => *existing = cohort,
+                None => self.education.push(cohort),
+            }
+            changes.push(Growth {
+                province: entry.province,
+                net: net as i64,
+                births,
+                deaths,
+                exits,
+            });
+        }
+        changes
+    }
+
+    /// The circumstances births and deaths will be measured from: what schooling the country's people have
+    /// on average, and what turns each province's schooling into its fertility so that the country as a whole
+    /// is at its real rate.
+    fn anchor_vitals(&self, catalogue: &Catalogue, tfr: f64, medicine: f64) -> VitalAnchor {
+        let Some(vitals) = catalogue.vitals() else {
+            return VitalAnchor {
+                schooling: 0.0,
+                scale: tfr,
+                medicine,
+            };
+        };
+        let places: Vec<(f64, f64)> = self
+            .labour
+            .iter()
+            .filter(|entry| entry.province != NATIONAL && entry.people >= 1.0)
+            .map(|entry| {
+                let share = self.cohort_in(entry.province, catalogue).share;
+                (entry.people, vitals.schooling_years(share))
+            })
+            .collect();
+        let people: f64 = places.iter().map(|(people, _)| people).sum();
+        if people <= 0.0 {
+            return VitalAnchor {
+                schooling: 0.0,
+                scale: tfr,
+                medicine,
+            };
+        }
+        let schooling = places
+            .iter()
+            .map(|(people, years)| people * years)
+            .sum::<f64>()
+            / people;
+        let mean_factor = places
+            .iter()
+            .map(|(people, years)| people * vitals.fertility_factor(*years, schooling))
+            .sum::<f64>()
+            / people;
+        VitalAnchor {
+            schooling,
+            scale: tfr / mean_factor,
+            medicine,
+        }
+    }
+
+    /// The flat rates a catalogue without demography falls back to: everybody is born and dies at one rate.
+    fn grow_flat(&mut self, catalogue: &Catalogue) -> Vec<Growth> {
         const WEEKS_PER_YEAR: f64 = 52.0;
         let Some(homestead) = catalogue.homestead() else {
             return Vec::new();

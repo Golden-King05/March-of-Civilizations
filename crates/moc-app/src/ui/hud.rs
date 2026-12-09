@@ -605,7 +605,7 @@ fn stats_tab(
         }
     });
     widgets::section(ui, "s-growth", "Population change", true, |ui| {
-        demography::detail(ui, &details.growth);
+        demography::detail(ui, &details.growth, details.vitals.as_ref());
     });
     if people.province > 0 {
         widgets::section(ui, "s-people", "Every people", true, |ui| {

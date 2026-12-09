@@ -4,7 +4,7 @@
 //! All of it reads a [`PopulationChange`]: the yearly births, deaths and moves the game keeps for
 //! every province and country. Nothing here works anything out beyond rates and signs.
 
-use moc_core::PopulationChange;
+use moc_core::{PopulationChange, VitalSigns};
 
 use super::{format_population, theme, widgets};
 
@@ -154,8 +154,35 @@ fn rates(ui: &mut egui::Ui, change: &PopulationChange) {
     }
 }
 
+/// A line of what the model says of the people: children a woman has, how long a newborn lives, the
+/// median age.
+fn signs(ui: &mut egui::Ui, signs: Option<&VitalSigns>) {
+    let Some(signs) = signs else {
+        return;
+    };
+    row(
+        ui,
+        "Children per woman",
+        &format!("{:.2}", signs.children_per_woman),
+        theme::TEXT,
+    );
+    row(
+        ui,
+        "Life expectancy",
+        &format!("{:.1} years", signs.life_expectancy),
+        theme::TEXT,
+    );
+    row(
+        ui,
+        "Median age",
+        &format!("{:.1} years", signs.median_age),
+        theme::TEXT,
+    );
+    ui.add_space(4.0);
+}
+
 /// Everything: the rates, what they add up to, and each way people move. For the Stats tab.
-pub fn detail(ui: &mut egui::Ui, change: &PopulationChange) {
+pub fn detail(ui: &mut egui::Ui, change: &PopulationChange, vitals: Option<&VitalSigns>) {
     if change.people == 0 {
         widgets::caption(ui, "Nobody lives here.");
         return;
@@ -164,6 +191,7 @@ pub fn detail(ui: &mut egui::Ui, change: &PopulationChange) {
         unmeasured(ui);
         return;
     }
+    signs(ui, vitals);
     rates(ui, change);
     row(
         ui,
@@ -225,7 +253,12 @@ fn row(ui: &mut egui::Ui, label: &str, value: &str, colour: egui::Color32) {
 }
 
 /// The country's own panel: its people, how fast they are growing, and where the growth comes from.
-pub fn country_panel_contents(ui: &mut egui::Ui, name: &str, change: &PopulationChange) {
+pub fn country_panel_contents(
+    ui: &mut egui::Ui,
+    name: &str,
+    change: &PopulationChange,
+    vitals: Option<&VitalSigns>,
+) {
     ui.horizontal(|ui| {
         ui.label(
             egui::RichText::new(format!("Population of {name}"))
@@ -258,6 +291,15 @@ pub fn country_panel_contents(ui: &mut egui::Ui, name: &str, change: &Population
             );
         } else {
             unmeasured(&mut columns[0]);
+        }
+        if let Some(vitals) = vitals {
+            widgets::caption(
+                &mut columns[0],
+                format!(
+                    "{:.2} children per woman  \u{b7}  lives to {:.0}  \u{b7}  median age {:.0}",
+                    vitals.children_per_woman, vitals.life_expectancy, vitals.median_age
+                ),
+            );
         }
         // The figures sit near their labels however wide the window is.
         columns[1].set_max_width(380.0);
@@ -334,10 +376,15 @@ mod tests {
                 },
             );
             growth_card(ui, &PopulationChange::default());
-            detail(ui, &change(1200.0, 1000.0, 50.0));
-            detail(ui, &PopulationChange::default());
-            country_panel_contents(ui, "Testland", &change(1200.0, 1000.0, 50.0));
-            country_panel_contents(ui, "Testland", &PopulationChange::default());
+            let vitals = VitalSigns {
+                children_per_woman: 1.8,
+                life_expectancy: 78.5,
+                median_age: 38.1,
+            };
+            detail(ui, &change(1200.0, 1000.0, 50.0), Some(&vitals));
+            detail(ui, &PopulationChange::default(), None);
+            country_panel_contents(ui, "Testland", &change(1200.0, 1000.0, 50.0), Some(&vitals));
+            country_panel_contents(ui, "Testland", &PopulationChange::default(), None);
         });
     }
 }

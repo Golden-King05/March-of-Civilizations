@@ -1,0 +1,43 @@
+# What medicine adds to how long people live.
+#
+# A country starts 2016 at the life expectancy it really had (`demography_countries.csv`), which already counts
+# every medical advance it has in fact had. From there, each technology below that it *researches* adds the
+# years listed to what its newborns can expect, until the curve of deaths by age has moved up to match. A
+# country that researches nothing stays where it began; one that researches public sanitation or antibiotics
+# that it lacked gains a great deal; one that researches the longevity technologies of the 2030s lives longer
+# than anyone has.
+#
+# The years are what that advance did for a country that had not had it, as best the histories of mortality say:
+# clean water, sewers and vaccination, then antibiotics, did most of the work between 1850 and 1960, and the
+# advances since have each added a little. They are stylised; they are the part of life expectancy that
+# technology moves. What income, food and war do to it is not here yet (see docs/population-growth.md).
+#
+# Columns
+#   tech   the technology's key, as in technologies.csv.
+#   years  years of life expectancy at birth it adds.
+
+tech,years
+vaccination,2.5
+anaesthesia,0.5
+germ_theory,2.0
+antiseptic_surgery,1.0
+public_sanitation,5.0
+bacteriology,1.5
+nutrition_science,2.0
+epidemiology,1.5
+insulin,0.5
+antibiotics,5.0
+mass_antibiotics,3.0
+national_health_service,3.0
+polio_vaccine,1.0
+green_revolution,3.0
+medical_imaging,1.0
+genetic_engineering,0.3
+monoclonal_antibodies,0.7
+pcr_amplification,0.5
+stem_cells,0.3
+immunotherapy,1.0
+crispr,0.3
+gene_therapy,1.0
+synthetic_biology,0.5
+longevity_policy,2.0

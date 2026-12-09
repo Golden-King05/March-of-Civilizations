@@ -600,7 +600,7 @@ impl GameState {
             (!workers.is_empty()).then_some(&workers),
         );
         let mut week = crate::demography::Week::new();
-        self.grow(catalogue, &mut week);
+        self.grow(catalogue, tech, &mut week);
         self.migrate(catalogue, &mut week);
         self.record_week(&week);
         self.refresh_country_populations();
@@ -613,6 +613,90 @@ impl GameState {
         }
         self.flow_weeks = self.flow_weeks.saturating_add(1);
         week.fold_into(&mut self.population_flow, self.flow_weeks);
+    }
+
+    /// The years of life expectancy a country's medical technologies have added in all.
+    fn medicine_years_of(
+        country: &Country,
+        catalogue: &crate::economy::Catalogue,
+        tech: &TechTree,
+    ) -> f64 {
+        catalogue.vitals().map_or(0.0, |vitals| {
+            vitals.medicine_years(
+                vitals
+                    .medicine()
+                    .keys()
+                    .filter(|key| {
+                        tech.by_key(key.as_str())
+                            .is_some_and(|id| country.technologies.contains(id))
+                    })
+                    .map(String::as_str),
+            )
+        })
+    }
+
+    /// How one province's people stand: children a woman has, how long a newborn lives, the median age.
+    pub fn province_vital_signs(
+        &self,
+        province: u32,
+        catalogue: &crate::economy::Catalogue,
+        tech: &TechTree,
+    ) -> Option<crate::demography::VitalSigns> {
+        let tag = self
+            .province_owners
+            .get(province as usize)
+            .copied()
+            .flatten()?;
+        let country = self.countries.get(&tag)?;
+        let medicine = Self::medicine_years_of(country, catalogue, tech);
+        country
+            .market
+            .vital_signs_in(province, catalogue, tag.as_str(), medicine)
+    }
+
+    /// How a country's people stand, the provinces it holds averaged by their people.
+    pub fn country_vital_signs(
+        &self,
+        tag: CountryTag,
+        catalogue: &crate::economy::Catalogue,
+        tech: &TechTree,
+    ) -> Option<crate::demography::VitalSigns> {
+        let country = self.countries.get(&tag)?;
+        let medicine = Self::medicine_years_of(country, catalogue, tech);
+        let mut total = crate::demography::VitalSigns::default();
+        let mut ages = [0.0; crate::vitals::BANDS];
+        let mut people = 0.0;
+        for (province, owner) in self.province_owners.iter().enumerate() {
+            if *owner != Some(tag) {
+                continue;
+            }
+            let here = f64::from(self.province_population(province as u32));
+            if here <= 0.0 {
+                continue;
+            }
+            let signs = country.market.vital_signs_in(
+                province as u32,
+                catalogue,
+                tag.as_str(),
+                medicine,
+            )?;
+            total.children_per_woman += signs.children_per_woman * here;
+            total.life_expectancy += signs.life_expectancy * here;
+            let own = country
+                .market
+                .ages_in(province as u32, catalogue, tag.as_str());
+            for (sum, share) in ages.iter_mut().zip(own) {
+                *sum += share * here;
+            }
+            people += here;
+        }
+        if people <= 0.0 {
+            return None;
+        }
+        total.children_per_woman /= people;
+        total.life_expectancy /= people;
+        total.median_age = crate::vitals::median_age(&ages);
+        Some(total)
     }
 
     /// How one province's people are changing, per year, as measured over the last year or so.
@@ -644,14 +728,29 @@ impl GameState {
 
     /// Runs a week of births and deaths in every province of every country, and
     /// changes the province populations by what came of it.
-    fn grow(&mut self, catalogue: &crate::economy::Catalogue, week: &mut crate::demography::Week) {
+    fn grow(
+        &mut self,
+        catalogue: &crate::economy::Catalogue,
+        tech: &TechTree,
+        week: &mut crate::demography::Week,
+    ) {
         if catalogue.homestead().is_none() || self.province_owners.is_empty() {
             return;
         }
         let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
         for tag in tags {
             let changes = match self.countries.get_mut(&tag) {
-                Some(country) => country.market.grow_detailed(catalogue),
+                Some(country) => {
+                    // What the country's medicine has added to how long its people live.
+                    //
+                    // STAND-IN(mortality-drivers): medical technology is the only thing that changes how
+                    // long people live. Income, food, clean water as it is actually supplied, war and
+                    // pollution do not yet.
+                    let medicine = Self::medicine_years_of(country, catalogue, tech);
+                    country
+                        .market
+                        .grow_detailed(catalogue, tag.as_str(), medicine)
+                }
                 None => continue,
             };
             for step in &changes {

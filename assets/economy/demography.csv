@@ -1,0 +1,52 @@
+# How many children people have, and what moves it.
+#
+# A country's fertility starts at what it really was in 2016 (`demography_countries.csv`) and is then pushed
+# up or down from there by how its people's circumstances change. Poorer, less schooled people have more
+# children and richer, better schooled people fewer: that is the clearest pattern in the demography of the
+# last two centuries (Nigeria at 5.3 children a woman and South Korea at 1.2 are two ends of it), and it is
+# how some countries grow fast while others shrink.
+#
+# At the moment the only circumstance the game has that moves fertility is schooling, so it stands for all of
+# them: income, towns, women's work, contraception, the chance a child survives. Each of those is meant to
+# become its own effect as the thing it describes becomes real in the game, and this one to shrink as they
+# do. The list of what stands in for what, and what each is waiting for, is in docs/population-growth.md and
+# is checked by a test.
+#
+# Columns
+#   key    what is being set.
+#   value  its value.
+#
+# female_share                  the share of people who are women. Children are born to the women of fifteen to
+#                               forty-nine, so this is how many mothers there are. (Stand-in: it is the same
+#                               in every country and at every age.)
+# fertility_schooling_elasticity  how much a year of schooling lowers a country's fertility, as a share: 0.10 is
+#                               a tenth, so ten more years of schooling for everyone, spread over all the
+#                               people, leaves a woman with about a third of the children (e^-1).
+#                               This is a modest figure: the countries of the last fifty years have fallen faster
+#                               than their schooling alone explains, and the rest is what the stand-ins are for.
+# fertility_factor_min / max    schooling alone may not take a province's fertility below this share of its
+#                               starting figure, nor above that multiple of it.
+# tfr_min / tfr_max             the fewest and most children a woman may have, whatever else.
+# years_high_school, years_college, years_university
+#                               the years of schooling a person at each level has had in all, for turning the
+#                               shares at each level into an average.
+# pattern_15 .. pattern_45      how a woman's children are spread over her life: the share of them born when she is
+#                               15-19, 20-24, ... 45-49. They add to one. (Stand-in: one pattern for every country.)
+
+key,value
+female_share,0.5
+fertility_schooling_elasticity,0.10
+fertility_factor_min,0.6
+fertility_factor_max,1.6
+tfr_min,0.7
+tfr_max,8.5
+years_high_school,12
+years_college,16
+years_university,20
+pattern_15,0.08
+pattern_20,0.23
+pattern_25,0.27
+pattern_30,0.23
+pattern_35,0.13
+pattern_40,0.05
+pattern_45,0.01

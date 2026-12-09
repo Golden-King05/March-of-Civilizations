@@ -906,6 +906,8 @@ pub struct Catalogue {
     job_levels: Vec<JobLevel>,
     /// How fast people move between provinces, if the catalogue says.
     migration: Option<Migration>,
+    /// Births and deaths by age, if the catalogue says. See [`crate::vitals`].
+    vitals: Option<crate::vitals::Vitals>,
     /// Self-sufficient people and how a population grows, if the catalogue says.
     homestead: Option<Homestead>,
     /// What a substation can move, if this catalogue has power grids.
@@ -1164,6 +1166,11 @@ impl Catalogue {
     }
 
     /// How fast people move between provinces, if this catalogue lets them.
+    /// How people are born, grow old and die, if the catalogue says.
+    pub fn vitals(&self) -> Option<&crate::vitals::Vitals> {
+        self.vitals.as_ref()
+    }
+
     pub fn migration(&self) -> Option<&Migration> {
         self.migration.as_ref()
     }
@@ -1254,6 +1261,7 @@ impl Catalogue {
         catalogue.read_education(&directory.join(EDUCATION_FILE))?;
         catalogue.read_jobs(&directory.join(JOBS_FILE))?;
         catalogue.read_migration(&directory.join(MIGRATION_FILE))?;
+        catalogue.vitals = crate::vitals::Vitals::load(&directory)?;
         catalogue.read_homestead(
             &directory.join(SELF_SUFFICIENCY_FILE),
             &directory.join(HOMESTEAD_GOODS_FILE),
@@ -2601,6 +2609,7 @@ impl Catalogue {
             managers: HashMap::new(),
             job_levels: Vec::new(),
             migration: None,
+            vitals: None,
             homestead: None,
             grid: None,
             modes: Vec::new(),
@@ -2766,7 +2775,7 @@ fn read_extraction(path: &Path) -> Result<Vec<(u64, String, Building, f32, Optio
     Ok(rows)
 }
 
-fn csv_reader(path: &Path) -> Result<csv::Reader<std::fs::File>> {
+pub(crate) fn csv_reader(path: &Path) -> Result<csv::Reader<std::fs::File>> {
     csv::ReaderBuilder::new()
         .trim(csv::Trim::All)
         .comment(Some(b'#'))
@@ -2778,7 +2787,7 @@ fn csv_reader(path: &Path) -> Result<csv::Reader<std::fs::File>> {
         })
 }
 
-fn field(record: &csv::StringRecord, index: usize) -> &str {
+pub(crate) fn field(record: &csv::StringRecord, index: usize) -> &str {
     record.get(index).unwrap_or_default().trim()
 }
 

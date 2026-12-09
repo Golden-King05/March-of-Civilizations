@@ -789,7 +789,12 @@ fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandB
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
                     ui.vertical(|ui| match session.country_growth() {
                         Some((name, change)) => {
-                            super::demography::country_panel_contents(ui, &name, &change);
+                            super::demography::country_panel_contents(
+                                ui,
+                                &name,
+                                &change,
+                                session.country_vitals().as_ref(),
+                            );
                         }
                         None => {
                             ui.label(

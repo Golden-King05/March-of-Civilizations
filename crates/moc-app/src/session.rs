@@ -521,6 +521,9 @@ impl GameSession {
                 .count(),
             population: self.population_of(id),
             growth: self.state.province_change(id.0),
+            vitals: self
+                .state
+                .province_vital_signs(id.0, &self.catalogue, &self.tech),
             work: self.work_of(id),
             schooling: self.schooling_of(id),
             cultures: self.cultures_of(id),
@@ -544,6 +547,13 @@ impl GameSession {
     pub fn country_growth(&self) -> Option<(String, moc_core::PopulationChange)> {
         let country = self.state.player_country()?;
         Some((country.name.clone(), self.state.country_change(country.tag)))
+    }
+
+    /// The same for the player's country: children a woman has, how long a newborn lives, the median age.
+    pub fn country_vitals(&self) -> Option<moc_core::VitalSigns> {
+        let tag = self.state.player?;
+        self.state
+            .country_vital_signs(tag, &self.catalogue, &self.tech)
     }
 
     /// Schooling in a province, if the game has any.
@@ -2527,6 +2537,9 @@ pub struct SelectionDetails<'a> {
     pub population: Population,
     /// How this province's people are changing, a year: births, deaths and moves.
     pub growth: moc_core::PopulationChange,
+    /// What the model says of this province's people now: children a woman has, how long a newborn lives, the
+    /// median age.
+    pub vitals: Option<moc_core::VitalSigns>,
     /// Jobs in this province's buildings, and how many are filled.
     pub work: WorkSummary,
     /// How far through school this province's people are, and how its schools do.

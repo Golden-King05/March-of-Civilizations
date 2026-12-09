@@ -49,7 +49,7 @@ fn nothing_is_measured_until_a_week_has_run() {
 }
 
 #[test]
-fn births_and_deaths_are_recorded_and_the_death_rate_is_the_catalogues() {
+fn births_and_deaths_are_recorded_at_the_countrys_real_rates() {
     let catalogue = catalogue();
     let mut state = country([400_000, 600_000]);
     weeks(&mut state, &catalogue, 8);
@@ -58,18 +58,16 @@ fn births_and_deaths_are_recorded_and_the_death_rate_is_the_catalogues() {
     assert!(here.measured);
     assert!(here.flow.births > 0.0, "{here:?}");
     assert!(here.flow.deaths > 0.0, "{here:?}");
-    // Everybody dies at the same rate, 1% a year, so ten in a thousand.
+    // The country is the United States, which starts at about 12 births and 8.5 deaths a thousand.
     assert!(
-        (here.death_rate() - 10.0).abs() < 0.5,
-        "death rate {:.2} per thousand",
-        here.death_rate()
-    );
-    // A province with no work holds its people: those with jobs and homesteaders have children, so
-    // the birth rate is a believable figure and not zero or absurd.
-    assert!(
-        here.birth_rate() > 3.0 && here.birth_rate() < 30.0,
+        (10.0..14.0).contains(&here.birth_rate()),
         "birth rate {:.2} per thousand",
         here.birth_rate()
+    );
+    assert!(
+        (7.0..10.0).contains(&here.death_rate()),
+        "death rate {:.2} per thousand",
+        here.death_rate()
     );
     // The country is its provinces added up.
     let whole = state.country_change(usa());
