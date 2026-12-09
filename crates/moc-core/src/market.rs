@@ -314,6 +314,11 @@ pub struct Market {
     /// The circumstances births and deaths are measured from, fixed the first time they are worked out.
     #[serde(default)]
     vital_anchor: Option<VitalAnchor>,
+    /// The share of the country's reliant people who had no work when it was first measured: what its
+    /// jobless share is compared with when working out whether people are leaving more or less than they
+    /// did. Not set until there are people to measure.
+    #[serde(default)]
+    jobless_anchor: Option<f64>,
     /// How each school fared last week.
     #[serde(default)]
     schools: Vec<SchoolReport>,
@@ -488,6 +493,48 @@ fn teacher_source(level: crate::economy::Level) -> crate::economy::Level {
     match level {
         Level::Uneducated | Level::HighSchool => Level::College,
         Level::College | Level::University => Level::University,
+    }
+}
+
+/// People on their way from one country to another: their ages and their schooling, in heads.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Emigrants {
+    /// Heads in each five-year age band.
+    pub ages: Ages,
+    /// Heads at each level of schooling.
+    pub schooling: [f64; 4],
+}
+
+impl Emigrants {
+    /// Nobody.
+    pub fn none() -> Self {
+        Emigrants {
+            ages: [0.0; BANDS],
+            schooling: [0.0; 4],
+        }
+    }
+
+    /// How many people.
+    pub fn people(&self) -> f64 {
+        self.ages.iter().sum()
+    }
+
+    /// Adds another group to this one.
+    pub fn add(&mut self, other: &Emigrants) {
+        for (band, extra) in self.ages.iter_mut().zip(other.ages) {
+            *band += extra;
+        }
+        for (level, extra) in self.schooling.iter_mut().zip(other.schooling) {
+            *level += extra;
+        }
+    }
+
+    /// The same people, each group multiplied by a factor: a part of the whole.
+    pub fn part(&self, factor: f64) -> Emigrants {
+        Emigrants {
+            ages: self.ages.map(|heads| heads * factor),
+            schooling: self.schooling.map(|heads| heads * factor),
+        }
     }
 }
 
@@ -1327,6 +1374,135 @@ impl Market {
         }
     }
 
+    /// The share of a country's reliant people with no work, against what it was when first measured:
+    /// one is the same, above is worse. One until there are people to measure.
+    ///
+    /// The first measure is kept, so that every later one is a change from the day the country started.
+    pub fn jobless_ratio(&mut self) -> f64 {
+        let (mut people, mut idle) = (0.0, 0.0);
+        for entry in self
+            .labour
+            .iter()
+            .filter(|entry| entry.province != NATIONAL)
+        {
+            people += entry.people;
+            idle +=
+                entry.free.iter().sum::<f64>().min(entry.people) * (1.0 - entry.self_sufficient);
+        }
+        if people < 1.0 {
+            return 1.0;
+        }
+        let share = idle / people;
+        let anchor = *self.jobless_anchor.get_or_insert(share);
+        if anchor < 1e-3 {
+            return 1.0;
+        }
+        (share / anchor).clamp(0.25, 4.0)
+    }
+
+    /// Lets people leave a province for another country: up to `want` of them, from among those with no
+    /// homestead, never the last person and never so many from one age that it is emptied.
+    ///
+    /// `contacted` is how many of the province's people are outside the tribes, `ages_at` the
+    /// starting ages to use for a province that has none yet, and `leaving` how much likelier each age is to
+    /// go than another. Returns who went, or `None` if nobody could.
+    pub fn release(
+        &mut self,
+        province: u32,
+        want: u32,
+        contacted: u32,
+        ages_at: &Ages,
+        leaving: &Ages,
+        catalogue: &Catalogue,
+    ) -> Option<Emigrants> {
+        let mut cohort = self.cohort_in(province, catalogue);
+        let selfs = cohort.self_sufficient.clamp(0.0, 1.0);
+        let people = f64::from(contacted);
+        // Those with a homestead stay, and so does the last person.
+        let reliant = (people * (1.0 - selfs)).floor();
+        let mut count = f64::from(want).min(reliant).min(people - 1.0).floor();
+        if count < 1.0 {
+            return None;
+        }
+        if cohort.ages.iter().sum::<f64>() <= 0.0 {
+            cohort.ages = *ages_at;
+        }
+        let heads: Ages = cohort.ages.map(|share| share * people);
+        let weights: Ages = std::array::from_fn(|band| heads[band] * leaving[band]);
+        let total: f64 = weights.iter().sum();
+        if total <= 0.0 {
+            return None;
+        }
+        // No age gives up more than nine in ten of its people in a week: fewer go than wanted, if so.
+        let worst = (0..BANDS)
+            .filter(|&band| weights[band] > 0.0)
+            .map(|band| 0.9 * heads[band] / (count * weights[band] / total))
+            .fold(1.0, f64::min);
+        if worst < 1.0 {
+            count = (count * worst).floor();
+            if count < 1.0 {
+                return None;
+            }
+        }
+        let gone: Ages = weights.map(|weight| count * weight / total);
+        let after = people - count;
+        cohort.ages = std::array::from_fn(|band| (heads[band] - gone[band]) / after);
+        // Every level of schooling goes in the share it is held: the schooling of the province stays.
+        let schooling = cohort.share.map(|share| share * count);
+        cohort.self_sufficient = (selfs * people / after).clamp(0.0, 1.0);
+        self.put_cohort(cohort);
+        Some(Emigrants {
+            ages: gone,
+            schooling,
+        })
+    }
+
+    /// Takes in people from another country: they are reliant, with the ages and schooling they came
+    /// with, and join the people already there.
+    ///
+    /// `contacted` is how many of the province's people were outside the tribes before they came.
+    pub fn admit(
+        &mut self,
+        province: u32,
+        arrivals: &Emigrants,
+        contacted: u32,
+        ages_at: &Ages,
+        catalogue: &Catalogue,
+    ) {
+        let coming = arrivals.people();
+        if coming <= 0.0 {
+            return;
+        }
+        let mut cohort = self.cohort_in(province, catalogue);
+        let people = f64::from(contacted);
+        if cohort.ages.iter().sum::<f64>() <= 0.0 {
+            cohort.ages = *ages_at;
+        }
+        let total = people + coming;
+        cohort.ages =
+            std::array::from_fn(|band| (cohort.ages[band] * people + arrivals.ages[band]) / total);
+        let schooling: [f64; 4] =
+            std::array::from_fn(|level| cohort.share[level] * people + arrivals.schooling[level]);
+        let sum: f64 = schooling.iter().sum();
+        if sum > 0.0 {
+            cohort.share = schooling.map(|heads| heads / sum);
+        }
+        cohort.self_sufficient =
+            (cohort.self_sufficient.clamp(0.0, 1.0) * people / total).clamp(0.0, 1.0);
+        self.put_cohort(cohort);
+    }
+
+    fn put_cohort(&mut self, cohort: Cohort) {
+        match self
+            .education
+            .iter_mut()
+            .find(|existing| existing.province == cohort.province)
+        {
+            Some(existing) => *existing = cohort,
+            None => self.education.push(cohort),
+        }
+    }
+
     /// How many people graduated into each level last week.
     pub fn learning(&self) -> [f64; 4] {
         self.learning
@@ -1351,7 +1527,7 @@ impl Market {
     ///
     /// Reads what last week's market found (`labour`), so it follows a `resolve`.
     pub fn grow(&mut self, catalogue: &Catalogue) -> Vec<(u32, i64)> {
-        self.grow_detailed(catalogue, "WLD", 0.0)
+        self.grow_detailed(catalogue, "WLD", 0.0, true)
             .into_iter()
             .filter(|step| step.net != 0)
             .map(|step| (step.province, step.net))
@@ -1362,17 +1538,20 @@ impl Market {
     /// change, and the births, deaths and emigrants it came from, in people that week.
     ///
     /// `country` is the tag whose baseline of fertility, life expectancy and ages the people start from, and
-    /// `medicine` the years of life expectancy its medical technologies have added in all.
+    /// `medicine` the years of life expectancy its medical technologies have added in all. `flat_exits` is
+    /// whether the jobless leave the country at a flat rate here: it is for a game that does not move
+    /// people between countries itself (see [`crate::immigration`]), and off for one that does.
     pub fn grow_detailed(
         &mut self,
         catalogue: &Catalogue,
         country: &str,
         medicine: f64,
+        flat_exits: bool,
     ) -> Vec<Growth> {
         if catalogue.vitals().is_some() {
-            self.grow_by_age(catalogue, country, medicine)
+            self.grow_by_age(catalogue, country, medicine, flat_exits)
         } else {
-            self.grow_flat(catalogue)
+            self.grow_flat(catalogue, flat_exits)
         }
     }
 
@@ -1383,7 +1562,13 @@ impl Market {
     /// from there by how the province's schooling compares with what it was. The people who die in a band
     /// are its share at the death rate of that age for the country's life expectancy: its real one at the
     /// start, plus the years its medical technologies have added since.
-    fn grow_by_age(&mut self, catalogue: &Catalogue, country: &str, medicine: f64) -> Vec<Growth> {
+    fn grow_by_age(
+        &mut self,
+        catalogue: &Catalogue,
+        country: &str,
+        medicine: f64,
+        flat_exits: bool,
+    ) -> Vec<Growth> {
         const WEEKS_PER_YEAR: f64 = 52.0;
         let (Some(homestead), Some(vitals)) = (catalogue.homestead(), catalogue.vitals()) else {
             return Vec::new();
@@ -1437,9 +1622,13 @@ impl Market {
             // starting hunger to measure a change from.
             let died: Ages = std::array::from_fn(|band| heads[band] * death_weekly[band]);
             let deaths: f64 = died.iter().sum();
-            // STAND-IN(emigration): the jobless leave the country at a flat rate, standing for moving
-            // between countries, which is not modelled.
-            let exits = idle * (1.0 - selfs) * f64::from(homestead.reliant_exit) / WEEKS_PER_YEAR;
+            // STAND-IN(emigration): where the game has no map of who lives where to move people between
+            // countries by (see `immigration`), the jobless leave at a flat rate instead.
+            let exits = if flat_exits {
+                idle * (1.0 - selfs) * f64::from(homestead.reliant_exit) / WEEKS_PER_YEAR
+            } else {
+                0.0
+            };
             let leaving = if people > 0.0 { exits / people } else { 0.0 };
 
             // Everyone moves up the bands by a week, and the children come in at the bottom.
@@ -1554,7 +1743,7 @@ impl Market {
     }
 
     /// The flat rates a catalogue without demography falls back to: everybody is born and dies at one rate.
-    fn grow_flat(&mut self, catalogue: &Catalogue) -> Vec<Growth> {
+    fn grow_flat(&mut self, catalogue: &Catalogue, flat_exits: bool) -> Vec<Growth> {
         const WEEKS_PER_YEAR: f64 = 52.0;
         let Some(homestead) = catalogue.homestead() else {
             return Vec::new();
@@ -1585,7 +1774,11 @@ impl Market {
             let new_self = from_work * f64::from(homestead.child_share) + from_self + from_reliant;
             let deaths = people * death;
             // Reliant people with nothing to do slowly leave for work abroad.
-            let exits = idle * (1.0 - selfs) * f64::from(homestead.reliant_exit) / WEEKS_PER_YEAR;
+            let exits = if flat_exits {
+                idle * (1.0 - selfs) * f64::from(homestead.reliant_exit) / WEEKS_PER_YEAR
+            } else {
+                0.0
+            };
 
             let exact = births - deaths - exits + cohort.carry;
             let net = exact.trunc();

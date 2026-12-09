@@ -299,6 +299,64 @@ impl WorldMap {
         }
     }
 
+    /// Tells the game who lives where and which provinces touch, so that people moving between countries
+    /// can go where their own people already are (see [`moc_core::immigration`]).
+    ///
+    /// Read from the map, which does not change, and not saved: a loaded game calls this again. Only
+    /// the modern campaign has the data; without it people leave at a flat rate instead.
+    pub fn seed_migration_map(&self, state: &mut GameState, cultures: &moc_core::Cultures) {
+        use moc_core::immigration::{MapInput, MigrationMap};
+        if state.scenario != moc_core::ScenarioId::ModernDay2016 {
+            return;
+        }
+        let Some(provinces) = self.provinces.as_ref() else {
+            return;
+        };
+        let year = state.scenario.start_date().year();
+        let all = provinces.hierarchy.provinces();
+        let mut input = MapInput {
+            neighbours: vec![Vec::new(); all.len()],
+            cultures: vec![Vec::new(); all.len()],
+            languages: vec![Vec::new(); all.len()],
+        };
+        let is_land = |id: moc_map::ProvinceId| {
+            provinces
+                .hierarchy
+                .province(id)
+                .is_some_and(|province| !province.is_water)
+        };
+        for &(a, b) in provinces.raster.adjacency() {
+            if is_land(a) && is_land(b) && a.index() < all.len() && b.index() < all.len() {
+                input.neighbours[a.index()].push(b.0);
+                input.neighbours[b.index()].push(a.0);
+            }
+        }
+        for province in all.iter().filter(|province| !province.is_water) {
+            let at = province.id.index();
+            input.cultures[at] = provinces
+                .cultures
+                .of(province.id, year)
+                .into_iter()
+                .map(|share| (share.culture, share.share))
+                .collect();
+            input.languages[at] = provinces
+                .languages
+                .of(province.id, year, &provinces.cultures, cultures)
+                .into_iter()
+                .map(|share| (share.culture, share.share))
+                .collect();
+        }
+        let people: Vec<u32> = (0..all.len() as u32)
+            .map(|province| state.province_population(province))
+            .collect();
+        state.migration_map = Some(MigrationMap::build(
+            input,
+            cultures.diaspora(),
+            &state.province_owners,
+            &people,
+        ));
+    }
+
     /// Gives every province the schooling its people begin a modern campaign with.
     ///
     /// Nobody starts uneducated in 2016. Each province's split is worked out from who
@@ -1369,6 +1427,94 @@ mod tests {
             .expect("the province has an owner")
             .market
             .education_in(province, catalogue)
+    }
+
+    /// The real 2016 world as a new game seeds it, with who lives where as well, run for some weeks.
+    fn real_2016_run(weeks: u32) -> GameState {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = WorldMap::load(&assets).expect("the shipped map must load");
+        let cultures = moc_core::Cultures::load(&assets).expect("the cultures must load");
+        let catalogue = moc_core::Catalogue::load(&assets).expect("the catalogue must load");
+        let tech = moc_core::TechTree::default();
+        let mut state = GameState::new(moc_core::ScenarioId::ModernDay2016);
+        world.seed(&mut state);
+        world.seed_tribes(&mut state, &cultures);
+        world.seed_local_goods(&mut state, &catalogue);
+        world.seed_stock_room(&mut state);
+        world.seed_education(&mut state, &cultures, &catalogue);
+        world.seed_migration_map(&mut state, &cultures);
+        assert!(
+            state
+                .migration_map
+                .as_ref()
+                .is_some_and(|map| !map.is_empty())
+        );
+        state.clock.set_speed(moc_core::Speed::Speed1);
+        for _ in 0..weeks * 7 {
+            state.update(1.0, &tech, &catalogue);
+        }
+        state
+    }
+
+    #[test]
+    fn people_move_between_countries_at_about_their_real_2016_rates() {
+        let state = real_2016_run(3);
+        let tag = |code: &str| CountryTag::new(code).unwrap();
+        let mut report = String::new();
+        let mut arrived = 0.0;
+        let mut left = 0.0;
+        for tag in state.countries.keys() {
+            let change = state.country_change(*tag);
+            arrived += f64::from(change.flow.arrived);
+            left += f64::from(change.flow.exits);
+        }
+        for code in [
+            "USA", "DEU", "JPN", "KOR", "ITA", "MEX", "RUS", "SYR", "SAU", "IND", "ARE", "FRA",
+            "GBR", "CHN", "NGA",
+        ] {
+            let change = state.country_change(tag(code));
+            report.push_str(&format!(
+                "{code}: people {:>12} births {:5.1} deaths {:5.1} net migration {:+6.2} per thousand, growth {:+5.2}%\n",
+                change.people,
+                change.birth_rate(),
+                change.death_rate(),
+                change.migration_rate(),
+                change.growth_percent(),
+            ));
+        }
+        eprintln!("{report}arrived {arrived:.0} left {left:.0} a year");
+        // Everyone who leaves arrives somewhere.
+        assert!(left > 100_000.0, "{left}");
+        assert!(
+            (arrived - left).abs() / left < 0.05,
+            "arrived {arrived:.0}, left {left:.0}"
+        );
+        // The signs of the real figures, and roughly their size.
+        for (code, low, high) in [
+            ("USA", 0.5, 2.5),
+            ("DEU", 0.4, 2.5),
+            ("JPN", 0.1, 1.2),
+            ("KOR", 0.1, 1.2),
+            ("ITA", 0.0, 1.0),
+            ("SYR", -6.0, -1.0),
+            ("SAU", -12.0, -2.0),
+        ] {
+            let rate = state.country_change(tag(code)).migration_rate();
+            assert!(
+                (low..high).contains(&rate),
+                "{code}: {rate:.2} per thousand"
+            );
+        }
+        // No province was emptied, and nobody was lost from the books: the countries add up to the provinces.
+        let provinces: u64 = (0..state.province_owners.len() as u32)
+            .map(|province| u64::from(state.province_population(province)))
+            .sum();
+        let countries: u64 = state
+            .countries
+            .values()
+            .map(|country| country.population)
+            .sum();
+        assert!(provinces >= countries);
     }
 
     #[test]

@@ -191,9 +191,16 @@ pub struct Cultures {
     contact: HashMap<String, Contact>,
     /// How far through school each people and place is when a campaign begins.
     attainment: crate::attainment::Attainment,
+    /// Which peoples are one people at home and abroad.
+    diaspora: crate::immigration::Diaspora,
 }
 
 impl Cultures {
+    /// Which peoples are one people at home and abroad: what migrants are drawn to.
+    pub fn diaspora(&self) -> &crate::immigration::Diaspora {
+        &self.diaspora
+    }
+
     /// How far through school each people and place is when a campaign begins.
     pub fn attainment(&self) -> &crate::attainment::Attainment {
         &self.attainment
@@ -259,6 +266,13 @@ impl Cultures {
             catalogue.read_contact(&contact)?;
         }
         catalogue.attainment = crate::attainment::Attainment::load(assets).map_err(|error| {
+            CultureError::Malformed {
+                path: directory.clone(),
+                line: 0,
+                problem: error.to_string(),
+            }
+        })?;
+        catalogue.diaspora = crate::immigration::Diaspora::load(&directory).map_err(|error| {
             CultureError::Malformed {
                 path: directory.clone(),
                 line: 0,

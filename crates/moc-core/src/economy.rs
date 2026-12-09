@@ -908,6 +908,8 @@ pub struct Catalogue {
     migration: Option<Migration>,
     /// Births and deaths by age, if the catalogue says. See [`crate::vitals`].
     vitals: Option<crate::vitals::Vitals>,
+    /// How people move between countries, if the catalogue says. See [`crate::immigration`].
+    immigration: Option<crate::immigration::Settings>,
     /// Self-sufficient people and how a population grows, if the catalogue says.
     homestead: Option<Homestead>,
     /// What a substation can move, if this catalogue has power grids.
@@ -1171,6 +1173,11 @@ impl Catalogue {
         self.vitals.as_ref()
     }
 
+    /// How people move between countries, if the catalogue says.
+    pub fn immigration(&self) -> Option<&crate::immigration::Settings> {
+        self.immigration.as_ref()
+    }
+
     pub fn migration(&self) -> Option<&Migration> {
         self.migration.as_ref()
     }
@@ -1262,6 +1269,7 @@ impl Catalogue {
         catalogue.read_jobs(&directory.join(JOBS_FILE))?;
         catalogue.read_migration(&directory.join(MIGRATION_FILE))?;
         catalogue.vitals = crate::vitals::Vitals::load(&directory)?;
+        catalogue.immigration = crate::immigration::Settings::load(&directory)?;
         catalogue.read_homestead(
             &directory.join(SELF_SUFFICIENCY_FILE),
             &directory.join(HOMESTEAD_GOODS_FILE),
@@ -2610,6 +2618,7 @@ impl Catalogue {
             job_levels: Vec::new(),
             migration: None,
             vitals: None,
+            immigration: None,
             homestead: None,
             grid: None,
             modes: Vec::new(),

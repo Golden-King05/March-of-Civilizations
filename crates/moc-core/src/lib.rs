@@ -15,6 +15,7 @@ pub mod date;
 pub mod demography;
 pub mod economy;
 pub mod grid;
+pub mod immigration;
 pub mod industry;
 pub mod market;
 pub mod migration;

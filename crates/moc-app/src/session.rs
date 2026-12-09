@@ -184,6 +184,7 @@ impl GameSession {
         world.seed_local_goods(&mut state, &catalogue);
         world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
+        world.seed_migration_map(&mut state, &cultures);
         state.seed_technology(&tech, levels);
         state.player = player;
         state.end_date_disabled = disable_end_date;
@@ -223,6 +224,7 @@ impl GameSession {
         // What a homestead can sell is worked out from the map and not saved.
         world.seed_local_goods(&mut state, &catalogue);
         world.seed_stock_room(&mut state);
+        world.seed_migration_map(&mut state, &cultures);
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
 

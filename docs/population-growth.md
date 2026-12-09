@@ -13,7 +13,7 @@ week (`Market::grow_by_age`):
    childbearing, at the province's *total fertility rate*: children a woman has over her life.
 2. **People die**, band by band, at the death rate of that age for the country's *life expectancy*.
 3. **Everyone moves up** the bands by a week of age; the children come in at the bottom.
-4. People leave the country (see `emigration` below) and move between provinces (`migrate`, unchanged).
+4. People move between provinces (`migrate`) and between countries (`migrate_abroad`, below).
 
 Because of the bands a young country and an old one behave differently from the first day, and a change in
 fertility takes two generations to work through: Nigeria (4.5% of its people under five) keeps growing
@@ -59,6 +59,48 @@ shows the birth and death rates side by side, the natural increase, each kind of
 model, children per woman, life expectancy and median age. The Population button on the bottom bar shows the
 same for the player's country.
 
+## International migration
+
+People leave countries and arrive in others (`immigration.rs`, `GameState::migrate_abroad`, settings in
+`assets/economy/immigration.csv`). Three questions are answered one after another, each from what the game
+has.
+
+**How many.** Every country starts at its real 2016 net migration (the `net` column of
+`demography_countries.csv`: the UN's figure for 2013-17 through the World Bank, SM.POP.NETM, CC BY): Germany
+and the United States take in a little over one in a thousand of their people a year, Saudi Arabia and Syria
+lose six and three. A little traffic runs both ways everywhere on top (`gross_rate`, one in two thousand a
+year), because people always go and come back. What each country gains and loses is then made to balance for
+the world, since everyone who leaves one country arrives in another. After that a country whose jobless share
+has risen since the start sends more people out and draws fewer in, and one whose share has fallen the other
+way (`jobs_response`).
+
+**Which country.** A table from every country to every other is fitted to those totals by iterative
+proportional fitting. A destination counts for the people in it, for twenty-five more for every person of
+kin to the leavers there, for four for every other speaker of their language, and for five times as much
+again if it borders where they left.
+
+**Which province.** Inside the country chosen a province counts for as many people as live there, plus
+twenty-five for each person of the leavers' own people, plus four for each who speaks their language, plus
+a third of the same for the provinces beside it. People go where their own people are: a district of New
+York with a thousand Russian Americans draws Russians, and so do the districts beside it, and some go
+anywhere else in the country. "Their own people" is a culture and its diaspora (`assets/culture/diaspora.csv`):
+the Russians of Russia are `russian` and those of New York are `russian_american`, one people at home and
+abroad. Language counts too: Mexicans are drawn to every Spanish-speaking district, kin or not.
+
+**Who goes.** The people most likely to leave are the young adults (twenty to thirty-four are about three
+times as likely as the average person), and those in a province with no work. They are taken only from those
+without a homestead, a province can lose at most a tenth of a per cent of them a week, and nobody takes the
+last person out of a province: the people with a homestead stay, whatever happens around them, so a
+province never empties. They keep their ages and their schooling and arrive with no homestead, in the
+provinces' age structure and schooling, which moves with them.
+
+What it does to a country, in 2016 (a run of the real world, `people_move_between_countries_at_about_their_real_2016_rates`): the
+United States gains 1.1 a thousand a year and grows by 0.5%; Germany gains 1.1 and is level (-0.04%); Japan
+gains half a person a thousand and still shrinks (-0.4%, births 7.7 a thousand against deaths 11.9); Italy
+gains a third and shrinks (-0.3%); Korea gains 0.4 and is barely growing (+0.2%); Mexico loses 0.4 and Syria 3,
+Saudi Arabia 6. For countries with an old population the immigrants are what is left between a falling and a
+steady population, and keeping a country from shrinking is the player's task.
+
 ## Stand-ins
 
 Each is tagged `STAND-IN(name)` where it sits in the code, and `moc-core`'s tests fail if a tag in the
@@ -73,7 +115,11 @@ in for becomes a real thing in the game, and delete its tag and its entry.
 | `growth-ceiling` | A province's growth slows to nothing as it nears three times what it held. Stands for the land, food and housing it can carry. | A province has a food balance and a housing stock that limit it. |
 | `hunger-deaths` | **Not wired.** Hunger does not kill. | The starting world feeds itself, so that a hunger measured is a real one (today four in five people are hungry in the first week, because no food economy has been built). Then hunger raises deaths, children and the old most. |
 | `mortality-drivers` | Medical technology is the only thing that changes how long people live. | Income, food, clean water as it is supplied, war, pollution and infection each move it. The technology table is then the part of the effect that is knowledge, not the whole. |
-| `emigration` | The jobless leave the country at a flat rate, which stands for moving between countries. | Migration between countries is modelled. |
+| `emigration` | Only where the game has no map of who lives where (a campaign without the 2016 map, and most tests): the jobless leave the country at a flat rate. Otherwise [International migration](#international-migration) does it. | Every campaign has the map. |
+| `diaspora-static` | The peoples of a province do not change as migrants arrive, so a district draws on the people it held in 2016, not on those who have come since. | A province's peoples are part of the game state and move with births, deaths and migrants. |
+| `migrant-profile` | Who goes is chosen by age only, the same in every country; their schooling is that of the people they leave. | Migrants are chosen by schooling, by what they would earn abroad, and by what they have for the journey. |
+| `migration-reasons` | How many leave, and where they go, follow the real net migration of 2016, where the people of their own kind already live, and the jobless share. Wages, war, famine, visas and closing borders are not in it. | Wage gaps, conflict, hunger and border policy exist and each moves the flows on its own. |
+| `net-migration-data` | The net figure is the United Nations' five-year mean for 2013-17, zero for countries too small to have one, and kept for the country named at the start if ownership changes. | The figure is rebuilt from the game's own record of arrivals and departures once a few years have been played. |
 | `sex-split` | Half of every age band are women, in every country. | Men and women are counted apart, with their own deaths: women outlive men by four years or so. |
 | `fertility-pattern` | One pattern of childbearing by age for everyone (a mean age of about 28). | A country's pattern follows its fertility and its women's schooling: later where women are schooled, earlier where they are not. |
 

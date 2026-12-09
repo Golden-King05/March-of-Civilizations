@@ -215,6 +215,12 @@ pub fn detail(ui: &mut egui::Ui, change: &PopulationChange, vitals: Option<&Vita
     );
     row(
         ui,
+        "Came from abroad",
+        &signed_people(f64::from(change.flow.arrived)),
+        tone(f64::from(change.flow.arrived)),
+    );
+    row(
+        ui,
         "Left the country",
         &signed_people(-f64::from(change.flow.exits)),
         tone(-f64::from(change.flow.exits)),
@@ -314,11 +320,12 @@ pub fn country_panel_contents(
                 ),
             );
             sources(&mut columns[2], change);
-            if change.flow.exits > 0.0 {
+            if change.flow.exits > 0.0 || change.flow.arrived > 0.0 {
                 widgets::caption(
                     &mut columns[2],
                     format!(
-                        "Includes {} who left the country",
+                        "{} came from abroad  \u{b7}  {} left",
+                        format_population(f64::from(change.flow.arrived).round() as u64),
                         format_population(f64::from(change.flow.exits).round() as u64)
                     ),
                 );

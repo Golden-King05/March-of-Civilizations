@@ -158,6 +158,9 @@ pub struct CountryVitals {
     pub e0: f64,
     /// The share of the people in each age band, adding to one.
     pub ages: Ages,
+    /// People who came to the country less people who left it, a year, per thousand of its people, as
+    /// it stood in 2016. Negative where more leave than arrive; zero for a place with no figure.
+    pub net: f64,
 }
 
 /// What the game knows about births and deaths: loaded from the catalogue's tables.
@@ -498,7 +501,12 @@ fn read_countries(path: &Path) -> Result<HashMap<String, CountryVitals>, Economy
             ));
         }
         ages = ages.map(|share| share / total);
-        countries.insert(tag.to_owned(), CountryVitals { tfr, e0, ages });
+        // The net migration follows the age bands. A file without the column has none.
+        let net = match field(&record, 3 + BANDS) {
+            "" => 0.0,
+            raw => number(path, line, raw)?,
+        };
+        countries.insert(tag.to_owned(), CountryVitals { tfr, e0, ages, net });
     }
     Ok(countries)
 }

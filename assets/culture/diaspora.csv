@@ -1,0 +1,70 @@
+# Which peoples are the same people at home and abroad.
+#
+# A people far from home is rarely written under the same key as at home: the Russians of Russia are `russian`
+# and those of New York are `russian_american`. For the purposes of migration they are kin: someone leaving Russia
+# is drawn to where Russian Americans live. Each row says that the culture in the first column is a diaspora of
+# the one in the second. Kinship runs both ways, and a culture is always kin to itself.
+#
+# Columns
+#   diaspora  the culture living abroad.
+#   origin    the culture at home it descends from.
+diaspora,origin
+arab_american,lebanese
+arab_canadian,lebanese
+armenian_american,armenian
+assyrian_american,assyrian
+basque_american,basque
+cambodian_american,khmer
+central_american,mestizo_costa_rica
+central_american,mestizo_nicaragua
+central_american,mestizo_panama
+chinese_american,han
+chinese_australian,han
+chinese_canadian,han
+colombian_american,mestizo_colombia
+cuban_american,cuban
+dominican_american,dominican
+ecuadorian_american,mestizo_ecuador
+filipino_american,tagalog
+filipino_australian,tagalog
+filipino_canadian,tagalog
+franco_american,quebecois
+german_australian,german
+greek_american,greek
+greek_australian,greek
+guatemalan_american,ladino
+haitian_american,haitian
+honduran_american,mestizo_honduras
+icelandic_canadian,icelandic
+indian_american,hindi
+indian_australian,hindi
+iranian_american,persian
+irish_american,irish
+italian_american,italian
+italian_australian,italian
+italian_canadian,italian
+japanese_american,japanese
+japanese_brazilian,japanese
+jewish_american,ashkenazi_jewish
+jewish_canadian,ashkenazi_jewish
+korean_american,korean
+lebanese_australian,lebanese
+maltese_australian,maltese
+mexican_american,mestizo_mexico
+peruvian_american,mestizo_peru
+polish_american,polish
+polish_brazilian,polish
+portuguese_american,portuguese
+portuguese_canadian,portuguese
+punjabi_canadian,punjabi
+russian_american,russian
+salvadoran_american,mestizo_el_salvador
+samoan_american,samoan
+somali_american,somali
+tamil_canadian,tamil
+ukrainian_american,ukrainian
+ukrainian_canadian,ukrainian
+venezuelan_american,mestizo_venezuela
+vietnamese_american,viet
+vietnamese_australian,viet
+west_indian_american,jamaican

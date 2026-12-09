@@ -1,0 +1,77 @@
+# How people move between countries, and where they go once they have arrived.
+#
+# Three things decide it, and they are kept apart on purpose so each can be told what it is.
+#
+# How many leave and arrive. Each country's net migration starts at what it really was in 2016 (the `net`
+# column of `demography_countries.csv`: Germany and the United States take people in, Syria and Saudi
+# Arabia are net emptied of them). On top of that a little flows both ways everywhere, because people always
+# go and come back and go again. The two are then made to balance for the whole world, because everyone who
+# leaves one country arrives in another. From there it follows how well each country is doing, against how
+# it was doing at the start: a country whose jobless share has grown loses more people and draws fewer; one
+# whose has shrunk, the other way about.
+#
+# Where they go. A matrix of country to country, made to add up to those totals, in which a destination
+# counts for more the more people it has, the more of its people are kin to the leavers or speak what they
+# speak, and if it shares a border with where they left.
+#
+# Where they settle. People go where their own people already are. Inside the country that is chosen, a
+# province counts for as many people as live in it, plus a good many more for each of its people who are
+# kin of the migrants (the same people, or the same people abroad: see `assets/culture/diaspora.csv`), a
+# few more for each who speak the migrants' language, and a share of the same for the provinces beside it.
+# So a Russian district of New York draws Russians to itself and to the districts beside it, and some go
+# anywhere else in the country.
+#
+# Nobody leaves who is self-sufficient, so a province never empties: those with a homestead stay, whatever
+# happens around them, and a province always keeps at least one person.
+#
+# Columns
+#   key    what is being set.
+#   value  its value.
+#
+# gross_rate        the share of a country's people who go, and who come, in a year, whatever its net figure
+#                   is: the ordinary two-way traffic. 0.0005 is one in two thousand.
+# border_pull       how much more a country counts as a destination for people from a country it borders.
+#                   Four means five times the weight, not four.
+# country_kin_pull  in choosing a country: each person there who is kin of the leavers counts for this many
+#                   people.
+# country_language_pull
+#                   in choosing a country: each person there who speaks a language the leavers speak (and is
+#                   not kin) counts for this many.
+# province_kin_pull in choosing a province: each kin person there counts for this many.
+# province_language_pull
+#                   in choosing a province: each person there who speaks the leavers' language counts for
+#                   this many.
+# adjacent_pull     the share of the pull of a province's neighbours, in the same country, that it also gets.
+# jobs_response     how strongly a country's jobless share, against what it started at, moves how many leave
+#                   and how many come. 0.5 means a jobless share a fifth higher raises departures a tenth.
+# weekly_leave      the most of a province's people with no homestead who may go in a week. A tenth of a
+#                   per cent a week is five per cent a year.
+# leaving_age_00 .. leaving_age_80  how much more or less likely each five-year age band is to leave than
+#                   the people of that province in general (one means the same). Migrants are young adults.
+key,value
+gross_rate,0.0005
+border_pull,4
+country_kin_pull,25
+country_language_pull,4
+province_kin_pull,25
+province_language_pull,4
+adjacent_pull,0.3
+jobs_response,0.5
+weekly_leave,0.001
+leaving_age_00,0.35
+leaving_age_05,0.3
+leaving_age_10,0.4
+leaving_age_15,1.4
+leaving_age_20,2.6
+leaving_age_25,2.8
+leaving_age_30,2.0
+leaving_age_35,1.3
+leaving_age_40,0.8
+leaving_age_45,0.5
+leaving_age_50,0.35
+leaving_age_55,0.25
+leaving_age_60,0.18
+leaving_age_65,0.12
+leaving_age_70,0.08
+leaving_age_75,0.05
+leaving_age_80,0.03

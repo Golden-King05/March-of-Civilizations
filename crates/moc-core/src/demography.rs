@@ -28,8 +28,11 @@ pub struct Flow {
     pub births: f32,
     /// People who died.
     pub deaths: f32,
-    /// People who left the country, for work abroad. Nobody comes the other way yet.
+    /// People who left the country, for another one.
     pub exits: f32,
+    /// People who came from another country.
+    #[serde(default)]
+    pub arrived: f32,
     /// People who came from other provinces of the country.
     pub moved_in: f32,
     /// People who went to other provinces of the country.
@@ -42,6 +45,7 @@ impl Flow {
         self.births += other.births;
         self.deaths += other.deaths;
         self.exits += other.exits;
+        self.arrived += other.arrived;
         self.moved_in += other.moved_in;
         self.moved_out += other.moved_out;
     }
@@ -53,6 +57,7 @@ impl Flow {
         toward(&mut self.births, week.births);
         toward(&mut self.deaths, week.deaths);
         toward(&mut self.exits, week.exits);
+        toward(&mut self.arrived, week.arrived);
         toward(&mut self.moved_in, week.moved_in);
         toward(&mut self.moved_out, week.moved_out);
     }
@@ -75,6 +80,11 @@ impl Week {
         flow.births += births as f32;
         flow.deaths += deaths as f32;
         flow.exits += exits as f32;
+    }
+
+    /// People who came into a province from another country this week.
+    pub fn arrived(&mut self, province: u32, people: u32) {
+        self.provinces.entry(province).or_default().arrived += people as f32;
     }
 
     /// People who moved from one province to another this week.
@@ -135,10 +145,13 @@ impl PopulationChange {
         f64::from(self.flow.births) - f64::from(self.flow.deaths)
     }
 
-    /// People coming in from other provinces less those going to other provinces and abroad. For a
-    /// country the moves between its provinces cancel, so this is what it loses abroad.
+    /// People coming in from other provinces and from abroad, less those going to other provinces and
+    /// abroad. For a country the moves between its provinces cancel, so this is what it gains from
+    /// abroad less what it loses.
     pub fn net_migration(&self) -> f64 {
-        f64::from(self.flow.moved_in) - f64::from(self.flow.moved_out) - f64::from(self.flow.exits)
+        f64::from(self.flow.moved_in) + f64::from(self.flow.arrived)
+            - f64::from(self.flow.moved_out)
+            - f64::from(self.flow.exits)
     }
 
     /// The change in people a year, from every cause.
@@ -267,6 +280,7 @@ mod tests {
                 births: 1200.0,
                 deaths: 1000.0,
                 exits: 100.0,
+                arrived: 20.0,
                 moved_in: 50.0,
                 moved_out: 30.0,
             },
@@ -275,9 +289,9 @@ mod tests {
         assert!((change.birth_rate() - 12.0).abs() < 1e-9);
         assert!((change.death_rate() - 10.0).abs() < 1e-9);
         assert!((change.natural_increase() - 200.0).abs() < 1e-9);
-        assert!((change.net_migration() + 80.0).abs() < 1e-9);
-        assert!((change.net() - 120.0).abs() < 1e-9);
-        assert!((change.growth_percent() - 0.12).abs() < 1e-9);
+        assert!((change.net_migration() + 60.0).abs() < 1e-9);
+        assert!((change.net() - 140.0).abs() < 1e-9);
+        assert!((change.growth_percent() - 0.14).abs() < 1e-9);
         assert_eq!(PopulationChange::default().birth_rate(), 0.0);
     }
 }
