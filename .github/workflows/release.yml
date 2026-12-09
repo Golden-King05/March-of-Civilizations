@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag `vX.Y.Z` (by hand, or "Draft a new release" on GitHub) to publish a
+# Push a tag `vX.Y.Z` on a commit that is on the `release` branch (by hand, or "Draft a new release" on GitHub) to publish a
 # game version. The tag must match the version in Cargo.toml. The release carries
 # one archive per platform and the Windows installer, which installs the
 # *launcher*; the launcher then downloads this and any other version itself.
@@ -23,6 +23,14 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The tagged commit has been promoted to the release branch
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git fetch origin release
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/release \
+            || { echo "::error::$GITHUB_SHA is not on the release branch; merge main into release first"; exit 1; }
       - name: The tag matches Cargo.toml
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
