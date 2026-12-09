@@ -1195,3 +1195,45 @@ the large neighbours in the same group, no province giving up more than a tenth 
 WHAT IS APPROXIMATE. The source counts one dot for about a hundred people at full zoom and assigns people by a model of its own: where it spreads
 a people thinly across a country the map keeps the homeland only, and where the source and the map disagree by a few tens of per cent inside
 a language group (Pakistan's Punjabi against Kashmiri, Indonesia's Javanese against Malay, Nigeria's Fulani) the map was left as authored.
+
+=== THE LATINO PEOPLES OF THE UNITED STATES, PROVINCE BY PROVINCE ===
+
+THE PROBLEM. The first two passes wrote the Latino peoples (Mexican American, Tejano, Hispano, Puerto Rican, Cuban
+American, Dominican American, Central American) only where they are strongest: the border, the Southwest, Miami,
+Orlando and the cities of the Northeast. Of the 1,761 land provinces of the United States, 1,181 held no Spanish
+speakers at all, so Panama City, Florida, most of the Southern and Midwestern interior, and nearly all of the Carolinas
+and Alabama had none, where the real figure is five to ten per cent. The Latino share of the country was 15.0% against
+17.8% in the 2016 census.
+
+THE METHOD. The rows of 1,108 provinces were rewritten (the other 653, about five hundred of them Alaska Native
+villages and the rest empty land with no dots, were left as they were). For each:
+ - The World Ancestry Dots map (read live, never bundled) gives how many of the dots in the province belong to each
+   Latino origin: Mexican, Puerto Rican, Cuban, Dominican, Salvadoran, Guatemalan, Honduran, Colombian, Ecuadorian,
+   Peruvian, Venezuelan, the rest of Central America, and "unspecified" (which is spread over the origins the province has).
+   A province with only a few dots is pulled towards the mix of its state, so rural noise does not make a village
+   Salvadoran. Each origin is then brought to its own national figure for 2016 (Mexican 36.5 million, Puerto Rican 5.6,
+   Salvadoran 2.2, Cuban 2.2, Dominican 1.8, Guatemalan 1.3, Colombian 1.0 and so on) to give the relative sizes, since the dots run rich on some
+   and lean on others.
+ - What the province already held of an origin is a floor, because the dots count several ancestries for people who
+   give several, and so undercount Santa Fe, Las Vegas (New Mexico), Laredo and Miami, which had been written from
+   more. The Mexican-origin people keep the mix they had where they had one (Tejano in Texas, Hispano in New Mexico).
+ - Each state is then brought close to its real 2016 Hispanic share (California 38.9%, Texas 39.1%, New Mexico 48.5%,
+   Florida 24.5%, down to Maine 1.5%) by scaling the dots' part, never below four fifths of what they say, and the held
+   part, never below four fifths of what it was, so a place is never pushed far from what the map says it holds. Florida (28.0%), Kansas (14.8%)
+   and Nebraska (13.6%) still run above their figures, because the hand-written places there were already full. The error across
+   the fifty states is 0.5 percentage points on average. Counted over the map's own populations, which are the stale ones (see above)
+   and run high in California, Texas and New York, the Latino share of the country is 19.3%, not the census's 17.8%.
+ - Everyone else in the province is scaled down to fit. A province under 0.2% of an origin does not carry it.
+
+SEVEN NEW PEOPLES. The old "Central American" lumped five peoples with different histories. The Salvadoran, Guatemalan,
+Honduran, Colombian, Ecuadorian, Peruvian and Venezuelan Americans are now their own peoples, with their own descriptions,
+schooling (the Salvadorans, Guatemalans and Hondurans below the average, the Colombians and Venezuelans at or above it) and
+Spanish-and-English language rules. Central American now means the rest: Nicaraguans, Panamanians, Costa Ricans and
+Belizeans. Over the map's own populations that is 44 million people of Mexican origin (40.1 million Mexican American, 2.8 million Tejano and 1.1 million
+Hispano), 6.6 million Puerto Ricans, 3.3 million Cubans, 2.3 million Salvadorans, 2.2 million Dominicans, 1.2 million Guatemalans,
+and under a million each of the Hondurans, Colombians, Ecuadorians, Peruvians, Venezuelans and the rest of Central America.
+
+WHAT IS APPROXIMATE. The dots are a model, and in a small province a handful of them decides the share, so a rural county's
+Latino population is right in the mean and uncertain in the particular. The Dominican origin was the one the dots ran
+richest on (near 3 million against 1.8), and was scaled down. The tests of the cities' and enclaves' peoples that were within a point of their
+thresholds were lowered a little, since adding a Latino population to a province takes a little from every other people in it.

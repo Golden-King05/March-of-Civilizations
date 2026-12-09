@@ -1196,6 +1196,13 @@ rule cuban_american @ state usa_florida : spanish 65 english 35
 rule cuban_american @ else : english 55 spanish 45
 rule dominican_american @ else : spanish 55 english 45
 rule central_american @ else : spanish 55 english 45
+rule salvadoran_american @ else : spanish 60 english 40
+rule guatemalan_american @ else : spanish 60 english 40
+rule honduran_american @ else : spanish 60 english 40
+rule colombian_american @ else : spanish 60 english 40
+rule ecuadorian_american @ else : spanish 60 english 40
+rule peruvian_american @ else : spanish 60 english 40
+rule venezuelan_american @ else : spanish 60 english 40
 # --- others whose own language is not what they speak at home
 rule cajun @ zone -92.0 30.3 1.3 : english 88 french 12
 rule cajun @ else : english 99 french 1
