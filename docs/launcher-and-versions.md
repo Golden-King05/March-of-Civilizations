@@ -22,7 +22,7 @@ Three things are versioned independently:
 | Thing | Looks like | Published by | Consumed by |
 |---|---|---|---|
 | Game release | tag `v0.2.0` → folder `0.2.0` | push a `v*` tag (`release.yml`) | the launcher's Versions tab |
-| Dev build | a commit sha, in one slot named `dev` | every push to `main` (`dev-build.yml`) | the "Enable dev builds" toggle |
+| Dev build | a commit sha, in one slot named `dev` | every push to the `release` branch (`dev-build.yml`) | the "Enable dev builds" toggle |
 | The launcher | `version` in `crates/moc-launcher/Cargo.toml` | push to the `launcher` branch (`launcher-release.yml`) | the launcher, at startup |
 
 Worlds belong to no version or instance: every instance reads and writes the same `saves/`.
@@ -58,7 +58,7 @@ can never take a world with it. Both are tested.
   as `march-of-civilizations-<target>.zip|tar.gz` (a complete game: executables plus `assets/`),
   builds `MarchOfCivilizationsSetup.exe` (which installs the *launcher*), and publishes whatever
   built, even if one platform failed.
-- **Dev build** (`dev-build.yml`): every push to `main` replaces one fixed release tagged `dev`
+- **Dev build** (`dev-build.yml`): every push to the `release` branch (not `main`) replaces one fixed release tagged `dev`
   (deleted and recreated, which is what moves the tag) and a `dev-manifest.json` of
   `{"commit": "<sha>"}`. It does not build the launcher or the installer.
 - **Launcher** (`launcher-release.yml`): a push to the `launcher` branch runs the launcher's tests
@@ -129,7 +129,8 @@ one if it was never opened in a newer one.
 - **A new launcher:** bump `version` in `crates/moc-launcher/Cargo.toml` and push to the `launcher`
   branch. Each existing launcher updates itself at its next start and asks for a restart. Don't
   hand-edit the manifest.
-- **A dev build:** push to `main`.
+- **A dev build:** merge `main` into `release` and push it. A plain push to `main` builds nothing.
+- **A release:** tag a commit that is on `release` (`vX.Y.Z`); the workflow refuses a tag that was never promoted there.
 
 ## Limits worth knowing
 

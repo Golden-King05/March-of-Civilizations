@@ -1,10 +1,14 @@
 name: Dev build
 
-# Every push to `main` is published as the rolling dev build: ONE fixed release
+# Every push to the `release` branch is published as the rolling dev build: ONE fixed release
 # tagged `dev`, deleted and recreated each time (that is what moves the tag to the
 # new commit, so there is only ever one dev build). Alongside the archives goes
 # `dev-manifest.json` = {"commit": "<full sha>"}: a release's name or date can't
 # reliably say "same commit as what's on disk", the sha can.
+#
+# `main` is where work lands and publishes nothing: a dev build happens only when
+# `release` is moved on purpose (merge or fast-forward `main` into it). Releases
+# (`release.yml`) are cut from `release` too.
 #
 # The launcher shows it only to people who turned on "Enable dev builds", and
 # re-checks it every minute while open. This workflow does not build the launcher
@@ -13,7 +17,7 @@ name: Dev build
 on:
   push:
     branches:
-      - main
+      - release
   workflow_dispatch:
 
 permissions:
@@ -47,4 +51,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Dev build" \
-            --notes "The newest, untested build, made from commit $GITHUB_SHA. Replaced on every push to main."
+            --notes "The newest, untested build, made from commit $GITHUB_SHA. Replaced on every push to the release branch."
