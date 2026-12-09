@@ -1064,8 +1064,8 @@ pass.
 === CENTRAL EUROPE: GERMANY, AUSTRIA, SWITZERLAND, POLAND, CZECHIA, SLOVAKIA AND HUNGARY ===
 
 SCOPE. 245 provinces: Germany 93, Poland 63, Switzerland 28, Hungary 23, Czechia 15, Austria 15 and Slovakia 8.
-Liechtenstein, Monaco and the Vatican have no province on the map, so the Liechtensteiners, the Monégasques and
-the Czechoslovaks are described but left unplaced. Written as homelands that ignore borders, in the format of
+The Vatican has no province on the map, so the Czechoslovaks are described but left unplaced (Monaco and
+Liechtenstein have provinces of their own now, with the Monégasques and the Liechtensteiners in them). Written as homelands that ignore borders, in the format of
 the earlier passes (`placement_central_europe_2016.txt`); the peoples are seeded across borders except the
 national and regional peoples, which stop at their frontier.
 
@@ -1140,8 +1140,9 @@ had a placeholder, and placed from `overlay_last` the way `placement_gaps_2016.t
 small homeland laid over the finished map (Parsis from Mumbai to Udvada, Dom across the Levant, Besermyan in
 Glazov, Añu on the Sinamaica lagoon) or, for the three that have a single province of their own (the
 Bonaireans, the Liechtensteiners, the Monégasques), a direct share of it. Monaco and Liechtenstein have no
-province: the Monégasques are written into Nice and the Liechtensteiners into the sliver of Vorarlberg
-that is Liechtenstein on the map. Every people in the catalogue now has a place on the 2016 map, except the
+province of the original map: the Monégasques were written into Nice and the Liechtensteiners into a sliver of
+Vorarlberg. The map now has a Monaco and a Liechtenstein of their own (their `monaco` and `liechenstein` states),
+each written with its real 2016 population mix, and neither people is in a neighbour any more. Every people in the catalogue now has a place on the 2016 map, except the
 placeholder that stands for an unwritten province.
 
 WHAT IS APPROXIMATE. The Hutu and Tutsi are one people on this map, the Banyarwanda and the Barundi, as the

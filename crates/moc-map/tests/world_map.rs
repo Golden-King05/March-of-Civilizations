@@ -1441,7 +1441,7 @@ fn the_2016_enclaves_are_where_they_actually_are() {
         ("Sarasota", "yankee", 0.2),
         ("Safford", "yankee", 0.3),
         ("Powell", "yankee", 0.3),
-        ("Petoskey", "yankee", 0.4),
+        ("Traverse City", "yankee", 0.4),
         ("Flagstaff", "yankee", 0.1),
         // Okies, and the Hillbilly Highway north.
         ("Bakersfield", "dixie", 0.14),
@@ -2983,7 +2983,7 @@ fn central_american_and_caribbean_places_hold_the_peoples_they_are_known_for() {
         ("Managua", "mestizo_nicaragua", 0.8),
         ("Kuna Yala 1", "guna", 0.8),
         ("Castries", "saint_lucian", 0.8),
-        ("San Juan (Puerto Rico)", "puerto_rican", 0.6),
+        ("San Juan", "puerto_rican", 0.6),
     ] {
         let found = share_in(name, culture);
         assert!(found > at_least, "{culture} in {name}: {found}");
@@ -3009,8 +3009,8 @@ fn central_america_and_the_caribbean_speak_what_they_should() {
     assert_eq!(leader("Havana"), "spanish");
     assert_eq!(leader("Port-au-Prince"), "haitian_creole");
     assert_eq!(leader("Kuna Yala 1"), "guna");
-    assert_eq!(leader("San Juan (Puerto Rico)"), "spanish");
-    assert!(speaks("San Juan (Puerto Rico)", "english") > 0.01);
+    assert_eq!(leader("San Juan"), "spanish");
+    assert!(speaks("San Juan", "english") > 0.01);
     assert_eq!(leader("Kingston (Saint Catherine)"), "jamaican_patois");
     assert!(speaks("Kingston (Saint Catherine)", "english") > 0.3);
     assert_eq!(leader("Castries"), "saint_lucian_creole");
@@ -7478,7 +7478,7 @@ fn the_peoples_of_balkans_italy_romania_are_homelands_and_not_borders() {
         ("mda_taraclia", "bulgarian", 0.33),
         ("mda_bender", "russian", 0.24),
         ("mda_edinet", "moldovan", 0.54),
-        ("mlt_pembroke", "maltese", 0.66),
+        ("malta", "maltese", 0.66),
     ] {
         if hierarchy.states().iter().any(|s| s.key == state) {
             let found = mean(state, culture);
@@ -7813,7 +7813,7 @@ fn the_peoples_of_france_spain_portugal_are_homelands_and_not_borders() {
         ("prt_beja", "alentejano", 0.37),
         ("prt_faro", "algarvian", 0.51),
         ("and_andorra_la_vella", "andorran", 0.42),
-        ("ald_mariehamn", "alander", 0.57),
+        ("aaland", "alander", 0.57),
     ] {
         if hierarchy.states().iter().any(|s| s.key == state) {
             let found = mean(state, culture);
@@ -7940,7 +7940,7 @@ fn the_cities_of_france_spain_portugal_hold_the_peoples_they_are_known_for() {
         ("Braga", "minhoto", 0.66),
         ("Portimão", "algarvian", 0.51),
         ("Setúbal", "estremenho", 0.43),
-        ("Mariehamn", "alander", 0.57),
+        ("Aaland", "alander", 0.57),
         ("Andorra", "andorran", 0.42),
     ] {
         let found = share_in(name, culture);
@@ -7979,7 +7979,7 @@ fn france_spain_portugal_speaks_what_it_should() {
     assert!(speaks("Bastia", "corsican") > 0.1);
     assert!(speaks("Pamplona", "basque") > 0.05);
     assert!(speaks("Andorra", "catalan") > 0.25);
-    assert!(speaks("Mariehamn", "swedish") > 0.8);
+    assert!(speaks("Aaland", "swedish") > 0.8);
 }
 
 // ---------------------------------------------------------------- The British Isles and the Benelux
@@ -9220,4 +9220,82 @@ fn indiana_s_big_cities_are_big_and_its_small_ones_small() {
         indianapolis > 3 * fort_wayne,
         "Indianapolis is far bigger than Fort Wayne"
     );
+}
+
+#[test]
+fn monaco_and_liechtenstein_are_provinces_of_their_own_with_their_own_peoples() {
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    let population = moc_map::PopulationTable::load(&map_directory(), &hierarchy)
+        .expect("the shipped population table must load");
+    let share = |name: &str, culture: &str| {
+        let province = province_named(&hierarchy, name);
+        table
+            .of(province.id, 2016)
+            .iter()
+            .find(|share| share.culture == culture)
+            .map_or(0.0, |share| share.share)
+    };
+    let people = |name: &str| u64::from(population.get(2016, province_named(&hierarchy, name).id));
+
+    assert!(
+        (30_000..=50_000).contains(&people("Monaco")),
+        "Monaco has about 38,000 people"
+    );
+    assert!(
+        (30_000..=50_000).contains(&people("Liechenstein")),
+        "Liechtenstein has about 37,000 people"
+    );
+    assert!(
+        share("Monaco", "monegasque") > 0.15,
+        "a fifth of Monaco is Monégasque"
+    );
+    assert!(
+        share("Liechenstein", "liechtensteiner") > 0.6,
+        "two thirds of Liechtenstein"
+    );
+    assert_eq!(
+        share("Nice", "monegasque"),
+        0.0,
+        "the Monégasques are no longer written into Nice"
+    );
+}
+
+#[test]
+fn lower_michigan_has_its_cities_and_no_empty_provinces() {
+    let hierarchy = hierarchy();
+    let population = moc_map::PopulationTable::load(&map_directory(), &hierarchy)
+        .expect("the shipped population table must load");
+    let people = |name: &str| u64::from(population.get(2016, province_named(&hierarchy, name).id));
+
+    for (name, at_least, at_most) in [
+        ("Detroit", 3_500_000, 5_500_000),
+        ("Lansing", 250_000, 600_000),
+        ("Flint & Saginaw", 400_000, 800_000),
+        ("Kalamazoo & Battle Creek", 200_000, 500_000),
+        ("Grand Rapids", 400_000, 1_100_000),
+    ] {
+        let found = people(name);
+        assert!(
+            (at_least..=at_most).contains(&found),
+            "{name} should hold {at_least} to {at_most} people, not {found}"
+        );
+    }
+    // Every province in the table is painted: the map once kept rows for provinces drawn over.
+    let raster = moc_map::ProvinceRaster::load(
+        &map_directory().join(moc_map::definitions::PROVINCE_IMAGE),
+        &hierarchy,
+    )
+    .expect("the province map must load");
+    let empty: Vec<&str> = hierarchy
+        .provinces()
+        .iter()
+        .filter(|province| {
+            raster
+                .shape(province.id)
+                .is_none_or(|shape| shape.pixels == 0)
+        })
+        .map(|province| province.name.as_str())
+        .collect();
+    assert!(empty.is_empty(), "provinces with no pixels: {empty:?}");
 }

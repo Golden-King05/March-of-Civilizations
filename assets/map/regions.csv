@@ -424,8 +424,6 @@ cpv_ilhas_de_sotavento,Ilhas de Sotavento,africa
 cpv_ilhas_de_barlavento,Ilhas de Barlavento,africa
 esp_canary_is,Canary Is.,europe
 prt,Portugal,europe
-mlt_malta_majjistral,Malta Majjistral,europe
-mlt_gozo,Gozo,europe
 ita_sicily,Sicily,europe
 esp_islas_baleares,Islas Baleares,europe
 ita_sardegna,Sardegna,europe
@@ -506,4 +504,6 @@ ita_umbria,Umbria,europe
 fra_centre_val_de_loire,Centre-Val de Loire,europe
 fra_le_de_france,Île-de-France,europe
 esp_madrid,Madrid,europe
-mlt_malta_xlokk,Malta Xlokk,europe
+mlt,Malta,europe
+mco,Monaco,europe
+lie,Liechtenstein,europe

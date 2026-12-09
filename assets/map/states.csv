@@ -2334,7 +2334,6 @@ kna_christ_church_nichola_town,Christ Church Nichola Town,kna_saint_kitts,KNA
 kna_saint_john_capesterre,Saint John Capesterre,kna_saint_kitts,KNA
 nld_st_eustatius,St. Eustatius,nld,NLD
 atg_barbuda,Barbuda,atg,ATG
-vir_saint_croix,Saint Croix,vir,VIR
 blm_saint_barthelemy,Saint Barthélemy,blm,BLM
 pri_puerto_rico,Puerto Rico,pri,PRI
 dom_la_altagracia,La Altagracia,dom,DOM
@@ -2342,8 +2341,6 @@ aia_east_end,East End,aia,AIA
 aia_north_side,North Side,aia,AIA
 aia_sandy_ground,Sandy Ground,aia,AIA
 aia_the_farrington,The Farrington,aia,AIA
-vir_saint_john,Saint John,vir,VIR
-vir_saint_thomas,Saint Thomas,vir,VIR
 vgb_british_virgin_islands,British Virgin Islands,vgb,VGB
 jam_saint_ann,Saint Ann,jam,JAM
 jam_hanover,Hanover,jam,JAM
@@ -2466,15 +2463,6 @@ prt_madeira,Madeira,prt,PRT
 grc_kriti,Kriti,grc,GRC
 grc_notio_aigaio,Notio Aigaio,grc,GRC
 cyp_paphos,Paphos,cyp,CYP
-mlt_pembroke,Pembroke,mlt_malta_majjistral,MLT
-mlt_naxxar,Naxxar,mlt_malta_majjistral,MLT
-mlt_san_pawl_il_bahar,San Pawl il-Bahar,mlt_malta_majjistral,MLT
-mlt_mellie_a,Mellieħa,mlt_malta_majjistral,MLT
-mlt_m_arr,Mġarr,mlt_malta_majjistral,MLT
-mlt_rabat,Rabat,mlt_malta_majjistral,MLT
-mlt_si_iewi,Siġġiewi,mlt_malta_majjistral,MLT
-mlt_xag_ra,Xagħra,mlt_gozo,MLT
-mlt_g_arb,Għarb,mlt_gozo,MLT
 ita_trapani,Trapani,ita_sicily,ITA
 prt_azores,Azores,prt,PRT
 grc_voreio_aigaio,Voreio Aigaio,grc,GRC
@@ -2508,12 +2496,6 @@ gbr_eilean_siar,Eilean Siar,gbr_highlands_and_islands,GBR
 swe_gotland,Gotland,swe,SWE
 gbr_orkney,Orkney,gbr_highlands_and_islands,GBR
 gbr_shetland_islands,Shetland Islands,gbr_highlands_and_islands,GBR
-ald_lumparland,Lumparland,ald,ALD
-ald_eckero,Eckerö,ald,ALD
-ald_vardo,Vårdö,ald,ALD
-ald_kumlinge,Kumlinge,ald,ALD
-ald_jomala,Jomala,ald,ALD
-ald_mariehamn,Mariehamn,ald,ALD
 fro_eysturoyar,Eysturoyar,fro,FRO
 aus_tasmania,Tasmania,aus,AUS
 idn_bali,Bali,idn,IDN
@@ -2528,8 +2510,6 @@ kor_jeju,Jeju,kor,KOR
 rus_kamchatka,Kamchatka,rus_far_eastern_siberia,RUS
 est_saare,Saare,est,EST
 est_hiiu,Hiiu,est,EST
-ald_kokar,Kökar,ald,ALD
-ald_foglo,Föglö,ald,ALD
 nor_svalbard,Svalbard,nor,NOR
 aus_macquarie_island,Macquarie Island,aus,AUS
 nzl_campbell_islands,Campbell Islands,nzl_new_zealand_outlying_islands,NZL
@@ -2683,7 +2663,6 @@ hkg_sai_kung,Sai Kung,hkg_the_new_territories,HKG
 hkg_kwun_tong,Kwun Tong,hkg_kowloon,HKG
 hkg_kwai_tsing,Kwai Tsing,hkg_the_new_territories,HKG
 hkg_tuen_mun,Tuen Mun,hkg_the_new_territories,HKG
-ald_lemland,Lemland,ald,ALD
 nzl_the_snares,The Snares,nzl_new_zealand_outlying_islands,NZL
 nzl_southland,Southland,nzl_south_island,NZL
 nzl_marlborough_district,Marlborough District,nzl_south_island,NZL
@@ -3774,9 +3753,9 @@ kos_kosovo_polje,Kosovo Polje,kos_pristina,KOS
 kos_lipljan,Lipljan,kos_pristina,KOS
 kos_timlje,Štimlje,kos_urosevac,KOS
 kos_vucitrn,Vučitrn,kos_kosovska_mitrovica,KOS
-mlt_attard,Attard,mlt_malta_majjistral,MLT
-mlt_amrun,Ħamrun,mlt_malta_majjistral,MLT
-mlt_kirkop,Kirkop,mlt_malta_xlokk,MLT
-mlt_g_axaq,Għaxaq,mlt_malta_xlokk,MLT
-mlt_cospicua,Cospicua,mlt_malta_xlokk,MLT
 socotra,Socotra,yem,
+malta,Malta,mlt,MLT
+aaland,Åland,ald,ALD
+virgins_usa,U.S. Virgin Islands,vir,VIR
+monaco,Monaco,mco,MCO
+liechenstein,Liechtenstein,lie,LIE

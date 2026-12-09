@@ -2720,7 +2720,6 @@ D0F6AE,Chur,che_graubunden,0
 0D65A0,Bolzano,ita_bozen,0
 AB9D19,Bregenz,aut_vorarlberg,0
 49D492,Vorarlberg 2,aut_vorarlberg,0
-E80C0B,Vorarlberg 3,aut_vorarlberg,0
 864384,Vorarlberg 4,aut_vorarlberg,0
 247AFD,Innsbruck,aut_tirol,0
 C2B276,Tirol 2,aut_tirol,0
@@ -6785,20 +6784,19 @@ BE0680,Michigan 15,usa_michigan,0
 FA7572,American Lake Huron,usa_michigan,1
 98ACEB,Iron Mountain,usa_michigan,0
 36E464,Escanaba,usa_michigan,0
-D51BDD,Michigan 20,usa_michigan,0
-735356,Petoskey,usa_michigan,0
-118ACF,Alpena,usa_michigan,0
-AFC248,Michigan 23,usa_michigan,0
-EC313A,Michigan 25,usa_michigan,0
-8A68B3,Traverse City,usa_michigan,0
-28A02C,Michigan 27,usa_michigan,0
-C6D7A5,Michigan 28,usa_michigan,0
-034697,Muskegon,usa_michigan,0
+D51BDD,Michigan Islands,usa_michigan,0
+735356,Traverse City,usa_michigan,0
+118ACF,Macinaw,usa_michigan,0
+EC313A,Ludington,usa_michigan,0
+8A68B3,Mt. Pleasant,usa_michigan,0
+28A02C,Midland,usa_michigan,0
+C6D7A5,Bad Axe,usa_michigan,0
+034697,Muskegon & Holland,usa_michigan,0
 A17E10,Grand Rapids,usa_michigan,0
 3FB589,Flint,usa_michigan,0
 DDED02,Detroit,usa_michigan,0
 1A5BF4,Benton Harbor,usa_michigan,0
-B8936D,Kalamazoo,usa_michigan,0
+B8936D,South Michigan,usa_michigan,0
 56CAE6,Ann Arbor,usa_michigan,0
 F5025F,American Lake Erie,usa_ohio,1
 317151,Cleveland,usa_ohio,0
@@ -22814,17 +22812,9 @@ B708BE,Uusimaa 8,fin_uusimaa,0
 F377B0,Turku,fin_finland_proper,0
 91AF29,Finland Proper 2,fin_finland_proper,0
 2FE6A2,Finland Proper 3,fin_finland_proper,0
-CE1E1B,Finland Proper 4,fin_finland_proper,0
-6C5594,Finland Proper 5,fin_finland_proper,0
 0A8D0D,Finland Proper 6,fin_finland_proper,0
-A8C486,Finland Proper 7,fin_finland_proper,0
 46FBFF,Finland Proper 8,fin_finland_proper,0
-E53378,Finland Proper 9,fin_finland_proper,0
-836AF1,Finland Proper 10,fin_finland_proper,0
-21A26A,Finland Proper 11,fin_finland_proper,0
-BFD9E3,Finland Proper 12,fin_finland_proper,0
 5E115C,Finland Proper 13,fin_finland_proper,0
-FC48D5,Finland Proper 14,fin_finland_proper,0
 9A804E,Finland Proper 15,fin_finland_proper,0
 38B7C7,Pori,fin_satakunta,0
 D6EF40,Satakunta 2,fin_satakunta,0
@@ -23777,13 +23767,8 @@ E1B4E9,Latina 1,ita_latina,0
 1E23DB,Rome,ita_roma,0
 BC5B54,Viterbo 1,ita_viterbo,0
 5A92CD,Grosseto 1,ita_grosseto,0
-F8CA46,Grosseto 2,ita_grosseto,0
-9701BF,Grosseto 3,ita_grosseto,0
 353938,Livorno,ita_livorno,0
-D370B1,Livorno 2,ita_livorno,0
-71A82A,Livorno 3,ita_livorno,0
-0FDFA3,Livorno 4,ita_livorno,0
-AE171C,Livorno 5,ita_livorno,0
+71A82A,Elba,ita_livorno,0
 4C4E95,Pisa,ita_pisa,0
 EA860E,Lucca 1,ita_lucca,0
 88BD87,Massa-Carrara 1,ita_massa_carrara,0
@@ -25069,25 +25054,16 @@ FFE30E,Christ Church Nichola Town 1,kna_christ_church_nichola_town,0
 9E1A87,Saint John Capesterre 1,kna_saint_john_capesterre,0
 3C5200,St. Eustatius 1,nld_st_eustatius,0
 DA8979,Barbuda 1,atg_barbuda,0
-78C0F2,Christiansted,vir_saint_croix,0
+78C0F2,Christiansted,virgins_usa,0
 16F86B,Saint Barthélemy 1,blm_saint_barthelemy,0
-B52FE4,San Juan (Puerto Rico),pri_puerto_rico,0
-53675D,Puerto Rico 2,pri_puerto_rico,0
-F19ED6,Puerto Rico 3,pri_puerto_rico,0
-8FD64F,Puerto Rico 4,pri_puerto_rico,0
+B52FE4,San Juan,pri_puerto_rico,0
 2E0DC8,La Romana,dom_la_altagracia,0
 CC4541,East End 1,aia_east_end,0
 6A7CBA,North Side 1,aia_north_side,0
 08B433,Sandy Ground 1,aia_sandy_ground,0
 A6EBAC,The Farrington 1,aia_the_farrington,0
-452325,Saint John 1 (Saint John) (4),vir_saint_john,0
-E35A9E,Saint Thomas 1 (Saint Thomas),vir_saint_thomas,0
-819217,British Virgin Islands 1,vgb_british_virgin_islands,0
-1FC990,British Virgin Islands 2,vgb_british_virgin_islands,0
-BE0109,British Virgin Islands 3,vgb_british_virgin_islands,0
-5C3882,British Virgin Islands 4,vgb_british_virgin_islands,0
-FA6FFB,British Virgin Islands 5,vgb_british_virgin_islands,0
-98A774,British Virgin Islands 6,vgb_british_virgin_islands,0
+E35A9E,Saint Thomas,virgins_usa,0
+1FC990,British Virgin Islands,vgb_british_virgin_islands,0
 36DEED,Saint Ann's Bay,jam_saint_ann,0
 D51666,Lucea,jam_hanover,0
 734DDF,Montego Bay,jam_saint_elizabeth,0
@@ -25399,15 +25375,7 @@ F36508,Notio Aigaio 42,grc_notio_aigaio,0
 CE0B73,Notio Aigaio 45,grc_notio_aigaio,0
 6C42EC,Notio Aigaio 46,grc_notio_aigaio,0
 0A7A65,Paphos,cyp_paphos,0
-A8B1DE,Pembroke 1,mlt_pembroke,0
-46E957,Naxxar 1,mlt_naxxar,0
-E520D0,San Pawl il-Bahar 1,mlt_san_pawl_il_bahar,0
-835849,Mellieħa 1,mlt_mellie_a,0
-218FC2,Mġarr 1,mlt_m_arr,0
-BFC73B,Rabat 1,mlt_rabat,0
-5DFEB4,Siġġiewi 1,mlt_si_iewi,0
-FC362D,Xagħra 1,mlt_xag_ra,0
-9A6DA6,Għarb 1,mlt_g_arb,0
+FC362D,Xagħra,malta,0
 38A51F,Marsala,ita_trapani,0
 D6DC98,Trapani 2,ita_trapani,0
 751411,Azores 1,prt_azores,0
@@ -25530,15 +25498,7 @@ C46E5E,Shetland Islands 2,gbr_shetland_islands,0
 DB83BB,Shetland Islands 7,gbr_shetland_islands,0
 79BB34,Shetland Islands 8,gbr_shetland_islands,0
 17F2AD,Shetland Islands 9,gbr_shetland_islands,0
-B62A26,Lumparland 1,ald_lumparland,0
-54619F,Eckerö 1,ald_eckero,0
-F29918,Vårdö 1,ald_vardo,0
-90D091,Kumlinge 1,ald_kumlinge,0
-2F080A,Kumlinge 2,ald_kumlinge,0
-CD3F83,Kumlinge 3,ald_kumlinge,0
-6B76FC,Jomala 1,ald_jomala,0
-09AE75,Jomala 2,ald_jomala,0
-A7E5EE,Mariehamn,ald_mariehamn,0
+6B76FC,Aaland,aaland,0
 461D67,Tórshavn,fro_eysturoyar,0
 E454E0,Eysturoyar 2,fro_eysturoyar,0
 828C59,Eysturoyar 3,fro_eysturoyar,0
@@ -25718,9 +25678,6 @@ E6E702,Kamchatka 103,rus_kamchatka,0
 2355F4,Saare 2,est_saare,0
 C18D6D,Saare 3,est_saare,0
 5FC4E6,Hiiu 1,est_hiiu,0
-FDFC5F,Kökar 1,ald_kokar,0
-9C33D8,Föglö 1,ald_foglo,0
-3A6B51,Föglö 2,ald_foglo,0
 D8A2CA,Svalbard 1,nor_svalbard,0
 76DA43,Svalbard 2,nor_svalbard,0
 1511BC,Svalbard 3,nor_svalbard,0
@@ -26201,7 +26158,6 @@ CB58D4,Sai Kung 1,hkg_sai_kung,0
 A5FF3F,Kwun Tong 1,hkg_kwun_tong,0
 4436B8,Hong Kong,hkg_kwai_tsing,0
 E26E31,Tuen Mun 1,hkg_tuen_mun,0
-80A5AA,Lemland 1,ald_lemland,0
 1EDD23,The Snares 1,nzl_the_snares,0
 BD149C,Southland 1,nzl_southland,0
 5B4C15,Southland 2,nzl_southland,0
@@ -30146,11 +30102,7 @@ BC92A8,Kosovo Polje 1,kos_kosovo_polje,0
 5ACA21,Lipljan 1,kos_lipljan,0
 F9019A,Štimlje 1,kos_timlje,0
 973913,Vučitrn 1,kos_vucitrn,0
-35708C,Attard 1,mlt_attard,0
-D3A805,Ħamrun 1,mlt_amrun,0
-71DF7E,Kirkop 1,mlt_kirkop,0
-1016F7,Għaxaq 1,mlt_g_axaq,0
-AE4E70,Valletta,mlt_cospicua,0
+AE4E70,Valletta,malta,0
 350832,Brooklyn & Queens,usa_new_york,0
 D1FDE8,Stony Point,usa_new_york,0
 E28322,Yonkers,usa_new_york,0
@@ -30164,3 +30116,10 @@ E28322,Yonkers,usa_new_york,0
 4B648F,Canadian Lake Saint Clair,can_ontario,0
 9E7238,Canadian Lake Erie,can_ontario,1
 E71B95,Lake Ontario,can_ontario,1
+153845,Kalamazoo & Battle Creek,usa_michigan,0
+C33051,Lansing,usa_michigan,0
+4405D8,Flint & Saginaw,usa_michigan,0
+405AEE,Monaco,monaco,0
+88F116,Liechenstein,liechenstein,0
+4C8112,Ponce,pri_puerto_rico,0
+A64E39,Puerto Rico Central,pri_puerto_rico,0
