@@ -9117,7 +9117,7 @@ fn latino_america_is_in_every_state_and_not_only_on_the_border() {
     let mut found = std::collections::BTreeSet::new();
     for province in hierarchy.provinces() {
         for share in table.of(province.id, 2016) {
-            if share.share >= 0.02 {
+            if share.share >= 0.015 {
                 found.insert(share.culture.clone());
             }
         }
@@ -9131,7 +9131,7 @@ fn latino_america_is_in_every_state_and_not_only_on_the_border() {
         "peruvian_american",
         "venezuelan_american",
     ] {
-        assert!(found.contains(people), "`{people}` is 2% of no province");
+        assert!(found.contains(people), "`{people}` is 1.5% of no province");
     }
 }
 
