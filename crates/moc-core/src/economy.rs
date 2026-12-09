@@ -62,6 +62,7 @@ pub const EDUCATION_FILE: &str = "education.csv";
 pub const JOBS_FILE: &str = "jobs.csv";
 /// How fast people move between provinces. Optional: without it nobody moves.
 pub const MIGRATION_FILE: &str = "migration.csv";
+pub const START_INDUSTRY_FILE: &str = "start_industry_2016.csv";
 /// Self-sufficient people and how a population grows. Optional: without it
 /// everyone is reliant and populations hold still.
 pub const SELF_SUFFICIENCY_FILE: &str = "self_sufficiency.csv";
@@ -232,7 +233,8 @@ impl Building {
         }
     }
 
-    fn parse(text: &str) -> Option<Self> {
+    /// The building a key in the economy tables names.
+    pub fn parse(text: &str) -> Option<Self> {
         Some(match text.trim() {
             "field" => Building::Field,
             "pasture" => Building::Pasture,
@@ -910,6 +912,8 @@ pub struct Catalogue {
     vitals: Option<crate::vitals::Vitals>,
     /// How people move between countries, if the catalogue says. See [`crate::immigration`].
     immigration: Option<crate::immigration::Settings>,
+    /// The buildings a 2016 campaign begins with, province by province.
+    start_industry: Vec<StartBuilding>,
     /// Self-sufficient people and how a population grows, if the catalogue says.
     homestead: Option<Homestead>,
     /// What a substation can move, if this catalogue has power grids.
@@ -918,6 +922,19 @@ pub struct Catalogue {
     modes: Vec<Mode>,
     /// How fast a stock grows back each week, for a good or for a whole category of goods.
     regrowth: HashMap<String, f32>,
+}
+
+/// A row of the table of buildings a 2016 campaign begins with: this many of this building, set to this
+/// good and worked these ways, in the province with this colour on the map.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StartBuilding {
+    /// The province, by its colour in `provinces.csv`.
+    pub hex: String,
+    pub building: Building,
+    pub good: GoodId,
+    pub count: u32,
+    /// The ways of working, as mode keys, comma separated: blank is the plain way.
+    pub modes: String,
 }
 
 /// A way of working a building.
@@ -1173,6 +1190,11 @@ impl Catalogue {
         self.vitals.as_ref()
     }
 
+    /// The buildings a 2016 campaign begins with, province by province.
+    pub fn start_industry(&self) -> &[StartBuilding] {
+        &self.start_industry
+    }
+
     /// How people move between countries, if the catalogue says.
     pub fn immigration(&self) -> Option<&crate::immigration::Settings> {
         self.immigration.as_ref()
@@ -1278,8 +1300,77 @@ impl Catalogue {
         catalogue.read_power_grid(&directory.join(POWER_GRID_FILE))?;
         catalogue.read_modes(&directory.join(MODES_FILE))?;
         catalogue.read_stocks(&directory.join(STOCKS_FILE))?;
+        catalogue.read_start_industry(&directory.join(START_INDUSTRY_FILE))?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
+    }
+
+    /// Reads the buildings a 2016 campaign begins with, checking each against the goods and the ways
+    /// of working: a row that names something that does not exist is an error, not a building nobody gets.
+    fn read_start_industry(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let hex = field(&record, 0);
+            if hex.is_empty() {
+                continue;
+            }
+            let building = Building::parse(field(&record, 1))
+                .ok_or_else(|| bad(line, format!("`{}` is not a building", field(&record, 1))))?;
+            let good = self
+                .id_of(field(&record, 2))
+                .ok_or_else(|| bad(line, format!("`{}` is not a good", field(&record, 2))))?;
+            if self
+                .get(good)
+                .and_then(|good| good.yield_from(building))
+                .is_none()
+            {
+                return Err(bad(
+                    line,
+                    format!("a {} cannot make {}", building.key(), field(&record, 2)),
+                ));
+            }
+            let count: u32 = field(&record, 3)
+                .parse()
+                .ok()
+                .filter(|count| *count > 0)
+                .ok_or_else(|| bad(line, "the count is a whole number above zero".to_owned()))?;
+            let modes = field(&record, 4);
+            let mut keys: Vec<&str> = Vec::new();
+            for key in modes
+                .split(',')
+                .map(str::trim)
+                .filter(|key| !key.is_empty())
+            {
+                if self.mode(building, good, key).is_none() {
+                    return Err(bad(
+                        line,
+                        format!("`{key}` is not a way of working a {}", building.key()),
+                    ));
+                }
+                keys.push(key);
+            }
+            self.start_industry.push(StartBuilding {
+                hex: hex.to_owned(),
+                building,
+                good,
+                count,
+                modes: keys.join(","),
+            });
+        }
+        Ok(())
     }
 
     /// Reads the ways of working buildings.
@@ -2619,6 +2710,7 @@ impl Catalogue {
             migration: None,
             vitals: None,
             immigration: None,
+            start_industry: Vec::new(),
             homestead: None,
             grid: None,
             modes: Vec::new(),

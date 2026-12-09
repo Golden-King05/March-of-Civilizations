@@ -1,0 +1,2831 @@
+# The buildings a 2016 campaign begins with, modelled on real industry.
+#
+# One row says: in this province stand `count` buildings of this kind, set to this good, worked in these ways.
+# They belong to whoever holds the province, are standing the first day, and are ordinary buildings from then
+# on: they hire, they can be reset, split, demolished. The table is the game's, so it can be edited by hand;
+# `tools/build-start-industry.py` is how it was first made, from real data, and rebuilds it.
+#
+# Renewable power: every dam, wind farm, solar park and geothermal field in the World Resources Institute's
+# Global Power Plant Database (v1.3, CC BY 4.0), by the province its coordinates are in. A country's plants
+# are scaled to its real 2016 generation (Our World in Data's energy dataset, CC BY 4.0), and a building
+# stands for about 8 megawatts of average output for each unit of electricity it makes a week: 320 for a
+# hydropower plant, 192 for a wind farm, 128 for a solar park and 240 for a geothermal one. A province cannot
+# have more plants than half its people could staff, and geothermal is limited by the field under it.
+#
+# Logging: the FAO's roundwood production for 2016 (FAOSTAT Forestry, CC BY-NC-SA 3.0 IGO) against each
+# country's forest (World Bank, CC BY 4.0), so a country that fells hard for the land it has gets more camps
+# than one that does not, in the provinces with forest to cut. Countries with a middle income or better (over
+# ten thousand dollars a head) cut with chainsaws and manage the forest for the next generation (regenerative
+# forestry); poorer ones use axes and saws and replant only part (semi-harvesting). Camps are limited to what the forest of a province carries without being
+# worn down below two fifths, and to what its people could staff.
+#
+# Columns
+#   hex       the province, by its colour in provinces.csv.
+#   building  a building in buildings.csv.
+#   good      what it is set to (a good in goods.csv that this building can make).
+#   count     how many.
+#   modes     the ways it is worked (modes.csv keys, comma separated), or blank for the plain way.
+#   note      where it came from: the biggest plants in the province.
+hex,building,good,count,modes,note
+000902,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+003754,lumber_camp,wood,1,"chainsaws,regenerative",
+003C27,lumber_camp,wood,1,"chainsaws,regenerative",
+0057D1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+006A79,lumber_camp,wood,1,"chainsaws,regenerative",
+00AB73,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+012894,lumber_camp,wood,1,"chainsaws,regenerative",
+013196,lumber_camp,wood,1,"chainsaws,regenerative",
+01439A,lumber_camp,wood,1,"chainsaws,regenerative",
+018E3A,lumber_camp,wood,1,"chainsaws,regenerative",
+01D407,lumber_camp,wood,1,"chainsaws,regenerative",
+02218E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+025E59,lumber_camp,wood,1,"chainsaws,regenerative",
+026288,lumber_camp,wood,1,"chainsaws,regenerative",
+02DFA9,lumber_camp,wood,1,"chainsaws,regenerative",
+030A70,lumber_camp,wood,1,"chainsaws,regenerative",
+031D18,lumber_camp,wood,1,"chainsaws,regenerative",
+038B1C,lumber_camp,wood,1,"chainsaws,regenerative",
+03A76A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+04252F,lumber_camp,wood,1,"chainsaws,regenerative",
+043304,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+04570C,lumber_camp,wood,1,"chainsaws,regenerative",
+04C229,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+04C2CD,lumber_camp,wood,1,"chainsaws,regenerative",
+04F97D,lumber_camp,wood,1,"chainsaws,regenerative",
+057FA0,lumber_camp,wood,1,"chainsaws,regenerative",
+05CFB7,lumber_camp,wood,1,"chainsaws,regenerative",
+05DCE8,lumber_camp,wood,1,"chainsaws,regenerative",
+0619B3,lumber_camp,wood,1,"chainsaws,regenerative",
+062788,lumber_camp,wood,1,"chainsaws,regenerative",
+06A4A9,lumber_camp,wood,1,"chainsaws,regenerative",
+06B27E,lumber_camp,wood,1,"chainsaws,regenerative",
+06C8B1,lumber_camp,wood,1,"chainsaws,regenerative",
+06F378,lumber_camp,wood,1,"chainsaws,regenerative",
+076797,lumber_camp,wood,1,"chainsaws,regenerative",
+076FF5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+0778F7,lumber_camp,wood,1,"chainsaws,regenerative",
+07D59B,lumber_camp,wood,1,"chainsaws,regenerative",
+07DA6E,lumber_camp,wood,1,"chainsaws,regenerative",
+07DFE5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+07E4B8,lumber_camp,wood,1,"chainsaws,regenerative",
+080E37,lumber_camp,wood,1,"chainsaws,regenerative",
+085D06,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+08992D,lumber_camp,wood,1,"chainsaws,regenerative",
+08A18B,lumber_camp,wood,1,"chainsaws,regenerative",
+08ABD5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+08E7FC,lumber_camp,wood,1,"chainsaws,regenerative",
+090879,lumber_camp,wood,1,"chainsaws,regenerative",
+090D4C,lumber_camp,wood,1,"chainsaws,regenerative",
+092DC9,lumber_camp,wood,1,"chainsaws,regenerative",
+095748,lumber_camp,wood,1,"chainsaws,regenerative",
+0972F2,lumber_camp,wood,1,"chainsaws,regenerative",
+09859A,lumber_camp,wood,1,"chainsaws,regenerative",
+09CB67,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+0A14BF,lumber_camp,wood,1,"chainsaws,regenerative",
+0A2338,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+0A43B5,lumber_camp,wood,1,"chainsaws,regenerative",
+0A67BD,lumber_camp,wood,1,"chainsaws,regenerative",
+0AAE2E,lumber_camp,wood,1,"chainsaws,regenerative",
+0B1478,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+0B3D53,lumber_camp,wood,1,"chainsaws,regenerative",
+0B61FF,lumber_camp,wood,1,"chainsaws,regenerative",
+0B754B,lumber_camp,wood,1,"chainsaws,regenerative",
+0B9199,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+0BBB18,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+0BC849,lumber_camp,wood,1,"chainsaws,regenerative",
+0BCDC0,lumber_camp,wood,1,"chainsaws,regenerative",
+0BD61E,lumber_camp,wood,1,"chainsaws,regenerative",
+0BDB95,lumber_camp,wood,1,"chainsaws,regenerative",
+0C460E,lumber_camp,wood,1,"chainsaws,regenerative",
+0C58B6,lumber_camp,wood,1,"chainsaws,regenerative",
+0C5D89,lumber_camp,wood,1,"chainsaws,regenerative",
+0C94DD,lumber_camp,wood,1,"chainsaws,regenerative",
+0CB8E5,lumber_camp,wood,1,"chainsaws,regenerative",
+0CCB8D,lumber_camp,wood,1,"chainsaws,regenerative",
+0CDAAA,lumber_camp,wood,1,"chainsaws,regenerative",
+0CF654,lumber_camp,wood,1,"chainsaws,regenerative",
+0D48AE,lumber_camp,wood,1,"chainsaws,regenerative",
+0D65A0,lumber_camp,wood,1,"chainsaws,regenerative",
+0D861D,lumber_camp,wood,1,"chainsaws,regenerative",
+0DB7FA,lumber_camp,wood,1,"chainsaws,regenerative",
+0DF421,lumber_camp,wood,1,"chainsaws,regenerative",
+0DF569,lumber_camp,wood,1,"chainsaws,regenerative",
+0E149E,lumber_camp,wood,1,"chainsaws,regenerative",
+0E2CBD,lumber_camp,wood,1,"chainsaws,regenerative",
+0E3190,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+0E636D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+0E6D13,lumber_camp,wood,1,"chainsaws,regenerative",
+0E805F,lumber_camp,wood,1,"chainsaws,regenerative",
+0E83EA,lumber_camp,wood,1,"chainsaws,regenerative",
+0E9B65,lumber_camp,wood,1,"chainsaws,regenerative",
+0EC011,lumber_camp,wood,1,"chainsaws,regenerative",
+0ECF2E,lumber_camp,wood,1,"chainsaws,regenerative",
+0EDD03,lumber_camp,wood,1,"chainsaws,regenerative",
+0F0B55,lumber_camp,wood,1,"chainsaws,regenerative",
+0F67F9,lumber_camp,wood,1,"chainsaws,regenerative",
+0F6B84,lumber_camp,wood,1,"chainsaws,regenerative",
+0F87D2,lumber_camp,wood,1,"chainsaws,regenerative",
+0FE51A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+10183F,lumber_camp,wood,1,"chainsaws,regenerative",
+10299F,lumber_camp,wood,1,"chainsaws,regenerative",
+103345,lumber_camp,wood,1,"chainsaws,regenerative",
+1033E9,lumber_camp,wood,1,"chainsaws,regenerative",
+1098EB,lumber_camp,wood,1,"chainsaws,regenerative",
+10A6C0,lumber_camp,wood,1,"chainsaws,regenerative",
+10B066,lumber_camp,wood,1,"chainsaws,regenerative",
+111FB2,lumber_camp,wood,1,"chainsaws,regenerative",
+113B5C,lumber_camp,wood,1,"chainsaws,regenerative",
+115C7D,lumber_camp,wood,1,"chainsaws,regenerative",
+1185FC,lumber_camp,wood,1,"chainsaws,regenerative",
+118A2B,lumber_camp,wood,1,"chainsaws,regenerative",
+11A24A,lumber_camp,wood,1,"chainsaws,regenerative",
+11AED7,lumber_camp,wood,1,"chainsaws,regenerative",
+11B921,lumber_camp,wood,1,"chainsaws,regenerative",
+11FEEE,lumber_camp,wood,1,"chainsaws,regenerative",
+120C1F,lumber_camp,wood,1,"chainsaws,regenerative",
+1219F4,lumber_camp,wood,1,"chainsaws,regenerative",
+121E23,lumber_camp,wood,1,"chainsaws,regenerative",
+124846,lumber_camp,wood,1,"chainsaws,regenerative",
+124DBD,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+1251EC,lumber_camp,wood,1,"chainsaws,regenerative",
+125B92,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+1289E4,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+129242,lumber_camp,wood,1,"chainsaws,regenerative",
+12D8B3,lumber_camp,wood,1,"chainsaws,regenerative",
+12DC3E,lumber_camp,wood,1,"chainsaws,regenerative",
+133557,lumber_camp,wood,1,"chainsaws,regenerative",
+137F53,lumber_camp,wood,1,"chainsaws,regenerative",
+139157,lumber_camp,wood,1,"chainsaws,regenerative",
+13ADA5,lumber_camp,wood,1,"chainsaws,regenerative",
+1404D2,lumber_camp,wood,1,"chainsaws,regenerative",
+1412A7,lumber_camp,wood,1,"chainsaws,regenerative",
+1440F9,lumber_camp,wood,1,"chainsaws,regenerative",
+144241,lumber_camp,wood,1,"chainsaws,regenerative",
+14DA68,lumber_camp,wood,3,"hand_tools,semi_harvesting",
+14E40E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+150E31,lumber_camp,wood,1,"chainsaws,regenerative",
+156602,lumber_camp,wood,1,"chainsaws,regenerative",
+158B52,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+159CB2,lumber_camp,wood,1,"chainsaws,regenerative",
+15EB81,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+161648,lumber_camp,wood,1,"chainsaws,regenerative",
+164825,lumber_camp,wood,1,"chainsaws,regenerative",
+16526F,lumber_camp,wood,1,"chainsaws,regenerative",
+1655FA,lumber_camp,wood,1,"chainsaws,regenerative",
+166044,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+1692C5,lumber_camp,wood,1,"chainsaws,regenerative",
+169369,lumber_camp,wood,1,"chainsaws,regenerative",
+169BC7,lumber_camp,wood,1,"chainsaws,regenerative",
+16C117,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+16E5C3,lumber_camp,wood,1,"chainsaws,regenerative",
+16F00D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+177201,lumber_camp,wood,1,"chainsaws,regenerative",
+1788D8,lumber_camp,wood,1,"chainsaws,regenerative",
+179F0B,lumber_camp,wood,1,"chainsaws,regenerative",
+17BB59,lumber_camp,wood,1,"chainsaws,regenerative",
+17BF88,lumber_camp,wood,1,"chainsaws,regenerative",
+17D7A7,lumber_camp,wood,1,"chainsaws,regenerative",
+180555,lumber_camp,wood,1,"chainsaws,regenerative",
+184F51,lumber_camp,wood,1,"chainsaws,regenerative",
+1858F7,lumber_camp,wood,1,"chainsaws,regenerative",
+1887ED,lumber_camp,wood,1,"chainsaws,regenerative",
+1895C2,lumber_camp,wood,1,"chainsaws,regenerative",
+18C843,lumber_camp,wood,1,"chainsaws,regenerative",
+18FAC4,lumber_camp,wood,1,"chainsaws,regenerative",
+193833,lumber_camp,wood,1,"chainsaws,regenerative",
+19A637,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+19A77F,lumber_camp,wood,1,"chainsaws,regenerative",
+1A6452,lumber_camp,wood,1,"chainsaws,regenerative",
+1A6E9C,lumber_camp,wood,1,"chainsaws,regenerative",
+1A8A46,lumber_camp,wood,1,"chainsaws,regenerative",
+1AB321,lumber_camp,wood,1,"chainsaws,regenerative",
+1AD013,lumber_camp,wood,1,"chainsaws,regenerative",
+1B0FC5,lumber_camp,wood,1,"chainsaws,regenerative",
+1B196B,lumber_camp,wood,1,"chainsaws,regenerative",
+1B6C69,lumber_camp,wood,1,"chainsaws,regenerative",
+1B8CE6,lumber_camp,wood,1,"chainsaws,regenerative",
+1BB709,lumber_camp,wood,1,"chainsaws,regenerative",
+1C2226,lumber_camp,wood,1,"chainsaws,regenerative",
+1C5078,lumber_camp,wood,1,"chainsaws,regenerative",
+1CB6C2,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+1CBFC4,lumber_camp,wood,1,"chainsaws,regenerative",
+1CC822,lumber_camp,wood,1,"chainsaws,regenerative",
+1CCD99,lumber_camp,wood,1,"chainsaws,regenerative",
+1CDF9D,lumber_camp,wood,1,"chainsaws,regenerative",
+1CF2E9,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+1D700A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+1DAFBC,lumber_camp,wood,1,"chainsaws,regenerative",
+1DBA06,lumber_camp,wood,1,"chainsaws,regenerative",
+1DFB00,lumber_camp,wood,1,"chainsaws,regenerative",
+1E1133,lumber_camp,wood,1,"chainsaws,regenerative",
+1E23DB,lumber_camp,wood,1,"chainsaws,regenerative",
+1E2952,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+1E3727,lumber_camp,wood,1,"chainsaws,regenerative",
+1E6DD7,lumber_camp,wood,1,"chainsaws,regenerative",
+1F07EA,lumber_camp,wood,1,"chainsaws,regenerative",
+1F2394,lumber_camp,wood,1,"chainsaws,regenerative",
+1F63EA,lumber_camp,wood,1,"chainsaws,regenerative",
+1F648E,lumber_camp,wood,1,"chainsaws,regenerative",
+205057,lumber_camp,wood,1,"chainsaws,regenerative",
+2059FD,lumber_camp,wood,1,"chainsaws,regenerative",
+207178,lumber_camp,wood,1,"chainsaws,regenerative",
+207EA9,lumber_camp,wood,1,"chainsaws,regenerative",
+2082D8,lumber_camp,wood,1,"chainsaws,regenerative",
+2091F5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+20A355,lumber_camp,wood,1,"chainsaws,regenerative",
+20CE1C,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+20FFF9,lumber_camp,wood,1,"chainsaws,regenerative",
+21A73D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+21BA89,lumber_camp,wood,1,"chainsaws,regenerative",
+21BEB8,lumber_camp,wood,1,"chainsaws,regenerative",
+21CBE9,lumber_camp,wood,1,"chainsaws,regenerative",
+2229D5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+2281A6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+22A17F,lumber_camp,wood,1,"chainsaws,regenerative",
+22A6F6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+22B4CB,lumber_camp,wood,1,"chainsaws,regenerative",
+22E31D,lumber_camp,wood,1,"chainsaws,regenerative",
+23039A,lumber_camp,wood,1,"chainsaws,regenerative",
+232C75,lumber_camp,wood,1,"chainsaws,regenerative",
+232D19,lumber_camp,wood,1,"chainsaws,regenerative",
+233148,lumber_camp,wood,1,"chainsaws,regenerative",
+235269,lumber_camp,wood,1,"chainsaws,regenerative",
+23F007,lumber_camp,wood,1,"chainsaws,regenerative",
+2406DE,lumber_camp,wood,1,"chainsaws,regenerative",
+241D11,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+2467B1,lumber_camp,wood,1,"chainsaws,regenerative",
+247AFD,lumber_camp,wood,1,"chainsaws,regenerative",
+248C5D,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+24B251,lumber_camp,wood,1,"chainsaws,regenerative",
+251CCA,lumber_camp,wood,1,"chainsaws,regenerative",
+25219D,lumber_camp,wood,1,"chainsaws,regenerative",
+25421A,lumber_camp,wood,1,"chainsaws,regenerative",
+2546ED,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+2595BC,lumber_camp,wood,1,"chainsaws,regenerative",
+25B639,lumber_camp,wood,1,"chainsaws,regenerative",
+25BE97,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+25F260,lumber_camp,wood,1,"chainsaws,regenerative",
+2620B2,lumber_camp,wood,1,"chainsaws,regenerative",
+26335A,lumber_camp,wood,1,"chainsaws,regenerative",
+266F81,lumber_camp,wood,1,"chainsaws,regenerative",
+26CC25,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+26FA77,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+279771,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+27B7EE,lumber_camp,wood,1,"chainsaws,regenerative",
+27C5C3,lumber_camp,wood,1,"chainsaws,regenerative",
+28028E,lumber_camp,wood,1,"chainsaws,regenerative",
+2827DE,lumber_camp,wood,1,"chainsaws,regenerative",
+287FAF,lumber_camp,wood,1,"chainsaws,regenerative",
+289F88,lumber_camp,wood,1,"chainsaws,regenerative",
+28B7A7,lumber_camp,wood,1,"chainsaws,regenerative",
+28C0A9,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+28CE7E,lumber_camp,wood,1,"chainsaws,regenerative",
+28D351,lumber_camp,wood,1,"chainsaws,regenerative",
+28D6DC,lumber_camp,wood,1,"chainsaws,regenerative",
+29217C,lumber_camp,wood,1,"chainsaws,regenerative",
+2953FD,lumber_camp,wood,1,"chainsaws,regenerative",
+295DA3,lumber_camp,wood,1,"chainsaws,regenerative",
+2A6B31,lumber_camp,wood,1,"chainsaws,regenerative",
+2AA285,lumber_camp,wood,1,"chainsaws,regenerative",
+2B08CF,lumber_camp,wood,1,"chainsaws,regenerative",
+2B3721,lumber_camp,wood,1,"chainsaws,regenerative",
+2B6573,lumber_camp,wood,1,"chainsaws,regenerative",
+2B811D,lumber_camp,wood,1,"chainsaws,regenerative",
+2BC5A2,lumber_camp,wood,1,"chainsaws,regenerative",
+2BC6EA,lumber_camp,wood,1,"chainsaws,regenerative",
+2C026D,lumber_camp,wood,1,"chainsaws,regenerative",
+2C34EE,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+2C7ABB,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+2CC55B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+2D3D05,lumber_camp,wood,1,"chainsaws,regenerative",
+2D67CC,lumber_camp,wood,1,"chainsaws,regenerative",
+2D6C9F,lumber_camp,wood,1,"chainsaws,regenerative",
+2D8BD4,lumber_camp,wood,1,"chainsaws,regenerative",
+2DA8C6,lumber_camp,wood,1,"chainsaws,regenerative",
+2DD718,lumber_camp,wood,1,"chainsaws,regenerative",
+2DDAA3,lumber_camp,wood,1,"chainsaws,regenerative",
+2DE4ED,lumber_camp,wood,1,"chainsaws,regenerative",
+2E2543,lumber_camp,wood,2,"chainsaws,regenerative",
+2EC710,lumber_camp,wood,1,"chainsaws,regenerative",
+2ED62D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+2EED04,lumber_camp,wood,1,"chainsaws,regenerative",
+2F047F,lumber_camp,wood,1,"chainsaws,regenerative",
+2F0CDD,lumber_camp,wood,1,"chainsaws,regenerative",
+3007C3,lumber_camp,wood,1,"chainsaws,regenerative",
+301021,lumber_camp,wood,1,"chainsaws,regenerative",
+304D90,lumber_camp,wood,1,"chainsaws,regenerative",
+30CEE0,lumber_camp,wood,1,"chainsaws,regenerative",
+312FB3,lumber_camp,wood,1,"chainsaws,regenerative",
+3147D2,lumber_camp,wood,1,"chainsaws,regenerative",
+316707,lumber_camp,wood,1,"chainsaws,regenerative",
+31B24B,lumber_camp,wood,1,"chainsaws,regenerative",
+31B71E,lumber_camp,wood,1,"chainsaws,regenerative",
+31EE72,lumber_camp,wood,1,"chainsaws,regenerative",
+322522,lumber_camp,wood,1,"chainsaws,regenerative",
+326B93,lumber_camp,wood,1,"chainsaws,regenerative",
+32A243,lumber_camp,wood,1,"chainsaws,regenerative",
+32CC66,lumber_camp,wood,1,"chainsaws,regenerative",
+333C56,lumber_camp,wood,1,"chainsaws,regenerative",
+337C08,lumber_camp,wood,1,"chainsaws,regenerative",
+338652,lumber_camp,wood,1,"chainsaws,regenerative",
+33ABA2,lumber_camp,wood,1,"chainsaws,regenerative",
+33BD02,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+33D521,lumber_camp,wood,1,"chainsaws,regenerative",
+33D9F4,lumber_camp,wood,1,"chainsaws,regenerative",
+33FA71,lumber_camp,wood,1,"chainsaws,regenerative",
+341148,lumber_camp,wood,1,"chainsaws,regenerative",
+343698,lumber_camp,wood,1,"chainsaws,regenerative",
+3443C9,lumber_camp,wood,1,"chainsaws,regenerative",
+3447F8,lumber_camp,wood,1,"chainsaws,regenerative",
+34D7C1,lumber_camp,wood,1,"chainsaws,regenerative",
+350613,lumber_camp,wood,1,"chainsaws,regenerative",
+354C84,lumber_camp,wood,1,"chainsaws,regenerative",
+3550B3,lumber_camp,wood,1,"chainsaws,regenerative",
+3571D4,lumber_camp,wood,2,"chainsaws,regenerative",
+358334,lumber_camp,wood,1,"chainsaws,regenerative",
+35EEF5,lumber_camp,wood,1,"chainsaws,regenerative",
+35FC26,lumber_camp,wood,1,"chainsaws,regenerative",
+363C7C,lumber_camp,wood,1,"chainsaws,regenerative",
+367947,lumber_camp,wood,1,"chainsaws,regenerative",
+36B612,lumber_camp,wood,1,"chainsaws,regenerative",
+36C8BA,lumber_camp,wood,1,"chainsaws,regenerative",
+36DF91,lumber_camp,wood,1,"chainsaws,regenerative",
+374537,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+37858D,lumber_camp,wood,1,"chainsaws,regenerative",
+379835,lumber_camp,wood,1,"chainsaws,regenerative",
+37D0D1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+381556,lumber_camp,wood,1,"chainsaws,regenerative",
+38232B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+382CD1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+383248,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+38B7C7,lumber_camp,wood,1,"chainsaws,regenerative",
+38D415,lumber_camp,wood,1,"chainsaws,regenerative",
+38E146,lumber_camp,wood,1,"chainsaws,regenerative",
+3968B1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+39BB0B,lumber_camp,wood,1,"chainsaws,regenerative",
+39E5D2,lumber_camp,wood,1,"chainsaws,regenerative",
+39F87A,lumber_camp,wood,1,"chainsaws,regenerative",
+3A064F,lumber_camp,wood,1,"chainsaws,regenerative",
+3A18F7,lumber_camp,wood,1,"chainsaws,regenerative",
+3A41D2,lumber_camp,wood,1,"chainsaws,regenerative",
+3A4276,lumber_camp,wood,1,"chainsaws,regenerative",
+3A4AD4,lumber_camp,wood,1,"chainsaws,regenerative",
+3A667E,lumber_camp,wood,1,"chainsaws,regenerative",
+3B326E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+3B6FDD,lumber_camp,wood,1,"chainsaws,regenerative",
+3BB9D9,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+3BF55C,lumber_camp,wood,1,"chainsaws,regenerative",
+3C1EDB,lumber_camp,wood,1,"chainsaws,regenerative",
+3C3BCD,lumber_camp,wood,4,"hand_tools,semi_harvesting",
+3C5C4A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+3C77F4,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+3C7CC7,lumber_camp,wood,1,"chainsaws,regenerative",
+3CAB19,lumber_camp,wood,1,"chainsaws,regenerative",
+3CD3F4,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+3DA088,lumber_camp,wood,1,"chainsaws,regenerative",
+3DB28C,lumber_camp,wood,1,"chainsaws,regenerative",
+3DC490,lumber_camp,wood,1,"chainsaws,regenerative",
+3DD3AD,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+3E01FF,lumber_camp,wood,1,"chainsaws,regenerative",
+3E0FD4,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+3E2FAD,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+3E42F9,lumber_camp,wood,1,"chainsaws,regenerative",
+3E622E,lumber_camp,wood,1,"chainsaws,regenerative",
+3ED17A,lumber_camp,wood,1,"chainsaws,regenerative",
+3EFFCC,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+3F8C0A,lumber_camp,wood,1,"chainsaws,regenerative",
+3F993B,lumber_camp,wood,1,"chainsaws,regenerative",
+3FB589,lumber_camp,wood,1,"chainsaws,regenerative",
+403206,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4048DD,lumber_camp,wood,1,"chainsaws,regenerative",
+40695A,lumber_camp,wood,1,"chainsaws,regenerative",
+4073A4,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+40A1F6,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+40DE1D,lumber_camp,wood,1,"chainsaws,regenerative",
+40F598,lumber_camp,wood,1,"chainsaws,regenerative",
+41311B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4155C7,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+416D42,lumber_camp,wood,1,"chainsaws,regenerative",
+41AA0D,lumber_camp,wood,1,"chainsaws,regenerative",
+41EE92,lumber_camp,wood,1,"chainsaws,regenerative",
+421959,lumber_camp,wood,1,"chainsaws,regenerative",
+421E2C,lumber_camp,wood,1,"chainsaws,regenerative",
+4221B7,lumber_camp,wood,2,"chainsaws,regenerative",
+42A44F,lumber_camp,wood,1,"chainsaws,regenerative",
+42ACAD,lumber_camp,wood,1,"chainsaws,regenerative",
+430951,lumber_camp,wood,1,"chainsaws,regenerative",
+43139B,lumber_camp,wood,1,"chainsaws,regenerative",
+4390BC,lumber_camp,wood,1,"chainsaws,regenerative",
+4394EB,lumber_camp,wood,1,"chainsaws,regenerative",
+43991A,lumber_camp,wood,1,"chainsaws,regenerative",
+43C76C,lumber_camp,wood,1,"chainsaws,regenerative",
+43D112,lumber_camp,wood,1,"chainsaws,regenerative",
+44332D,lumber_camp,wood,1,"chainsaws,regenerative",
+444960,lumber_camp,wood,1,"chainsaws,regenerative",
+4481FC,lumber_camp,wood,1,"chainsaws,regenerative",
+44B04E,lumber_camp,wood,1,"chainsaws,regenerative",
+44F577,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+45081F,lumber_camp,wood,1,"chainsaws,regenerative",
+4530FA,lumber_camp,wood,1,"chainsaws,regenerative",
+453AA0,lumber_camp,wood,2,"chainsaws,regenerative",
+4556EE,lumber_camp,wood,1,"chainsaws,regenerative",
+456D21,lumber_camp,wood,1,"chainsaws,regenerative",
+459CBB,lumber_camp,wood,1,"chainsaws,regenerative",
+45B392,lumber_camp,wood,1,"chainsaws,regenerative",
+45C9C5,lumber_camp,wood,1,"chainsaws,regenerative",
+45CB0D,lumber_camp,wood,1,"chainsaws,regenerative",
+45E6B7,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+46435B,lumber_camp,wood,1,"chainsaws,regenerative",
+46922A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+46D6AF,lumber_camp,wood,1,"chainsaws,regenerative",
+46E055,lumber_camp,wood,1,"chainsaws,regenerative",
+4761A5,lumber_camp,wood,1,"chainsaws,regenerative",
+4762ED,lumber_camp,wood,1,"chainsaws,regenerative",
+47E910,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+480E60,lumber_camp,wood,1,"chainsaws,regenerative",
+48403D,lumber_camp,wood,1,"chainsaws,regenerative",
+48AAB6,lumber_camp,wood,1,"chainsaws,regenerative",
+48B500,lumber_camp,wood,1,"chainsaws,regenerative",
+48CC7B,lumber_camp,wood,1,"chainsaws,regenerative",
+493A7F,lumber_camp,wood,1,"chainsaws,regenerative",
+499723,lumber_camp,wood,1,"chainsaws,regenerative",
+49B7A0,lumber_camp,wood,1,"chainsaws,regenerative",
+4A4C3C,lumber_camp,wood,1,"chainsaws,regenerative",
+4A51B3,lumber_camp,wood,1,"chainsaws,regenerative",
+4A9BAF,lumber_camp,wood,1,"chainsaws,regenerative",
+4AA082,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4ABC2C,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4AD25F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4B1DA3,lumber_camp,wood,1,"chainsaws,regenerative",
+4B4BF5,lumber_camp,wood,1,"chainsaws,regenerative",
+4B5926,lumber_camp,wood,1,"chainsaws,regenerative",
+4B881C,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4BE4C0,lumber_camp,wood,1,"chainsaws,regenerative",
+4BF768,lumber_camp,wood,1,"chainsaws,regenerative",
+4CC6E3,lumber_camp,wood,1,"chainsaws,regenerative",
+4CD12D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4D15B2,lumber_camp,wood,1,"chainsaws,regenerative",
+4D1F58,lumber_camp,wood,1,"chainsaws,regenerative",
+4D3FD5,lumber_camp,wood,1,"chainsaws,regenerative",
+4D4079,lumber_camp,wood,1,"chainsaws,regenerative",
+4D454C,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+4D8EA4,lumber_camp,wood,1,"chainsaws,regenerative",
+4DD042,lumber_camp,wood,1,"chainsaws,regenerative",
+4DD944,lumber_camp,wood,1,"chainsaws,regenerative",
+4DEF77,lumber_camp,wood,1,"chainsaws,regenerative",
+4DF91D,lumber_camp,wood,1,"chainsaws,regenerative",
+4E113C,lumber_camp,wood,1,"chainsaws,regenerative",
+4E1A3E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4E2813,lumber_camp,wood,1,"chainsaws,regenerative",
+4E763E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4EAD92,lumber_camp,wood,1,"chainsaws,regenerative",
+4EC0DE,lumber_camp,wood,1,"chainsaws,regenerative",
+4ED859,lumber_camp,wood,1,"chainsaws,regenerative",
+4EE62E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4EF8D6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+4F47A5,lumber_camp,wood,1,"chainsaws,regenerative",
+4F5905,lumber_camp,wood,1,"chainsaws,regenerative",
+4F66DA,lumber_camp,wood,1,"chainsaws,regenerative",
+4F75F7,lumber_camp,wood,1,"chainsaws,regenerative",
+4FBFF3,lumber_camp,wood,1,"chainsaws,regenerative",
+4FE543,lumber_camp,wood,1,"chainsaws,regenerative",
+4FE972,lumber_camp,wood,1,"chainsaws,regenerative",
+500E1E,lumber_camp,wood,1,"chainsaws,regenerative",
+50C293,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+50D1B0,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+51495A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+51572F,lumber_camp,wood,1,"chainsaws,regenerative",
+516031,lumber_camp,wood,1,"chainsaws,regenerative",
+517D23,lumber_camp,wood,1,"chainsaws,regenerative",
+518AF8,lumber_camp,wood,1,"chainsaws,regenerative",
+51A1CF,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+51B8A6,lumber_camp,wood,1,"chainsaws,regenerative",
+521AC1,lumber_camp,wood,1,"chainsaws,regenerative",
+52231F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5247CB,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5288C5,lumber_camp,wood,1,"chainsaws,regenerative",
+52C161,lumber_camp,wood,1,"chainsaws,regenerative",
+5301B7,lumber_camp,wood,1,"chainsaws,regenerative",
+530AB9,lumber_camp,wood,1,"chainsaws,regenerative",
+533009,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+533E82,lumber_camp,wood,1,"chainsaws,regenerative",
+5354B5,lumber_camp,wood,1,"chainsaws,regenerative",
+535E5B,lumber_camp,wood,1,"chainsaws,regenerative",
+5371A7,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+53BBA3,lumber_camp,wood,1,"chainsaws,regenerative",
+53E951,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+542A4B,lumber_camp,wood,1,"chainsaws,regenerative",
+545E14,lumber_camp,wood,1,"chainsaws,regenerative",
+54C7E9,lumber_camp,wood,1,"chainsaws,regenerative",
+54C88D,lumber_camp,wood,1,"chainsaws,regenerative",
+552531,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5537D9,lumber_camp,wood,1,"chainsaws,regenerative",
+557400,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+55947D,lumber_camp,wood,1,"chainsaws,regenerative",
+55C22B,lumber_camp,wood,1,"chainsaws,regenerative",
+55D902,lumber_camp,wood,1,"chainsaws,regenerative",
+5610FA,lumber_camp,wood,1,"chainsaws,regenerative",
+562D48,lumber_camp,wood,1,"chainsaws,regenerative",
+5644C3,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5680EA,lumber_camp,wood,1,"chainsaws,regenerative",
+56A167,lumber_camp,wood,1,"chainsaws,regenerative",
+56AA69,lumber_camp,wood,1,"chainsaws,regenerative",
+56BC6D,lumber_camp,wood,1,"chainsaws,regenerative",
+56BD11,lumber_camp,wood,1,"chainsaws,regenerative",
+56CAE6,lumber_camp,wood,1,"chainsaws,regenerative",
+56F938,lumber_camp,wood,1,"chainsaws,regenerative",
+56FE0B,lumber_camp,wood,1,"chainsaws,regenerative",
+572213,lumber_camp,wood,1,"chainsaws,regenerative",
+572FE8,lumber_camp,wood,1,"chainsaws,regenerative",
+573F05,lumber_camp,wood,1,"chainsaws,regenerative",
+574807,lumber_camp,wood,1,"chainsaws,regenerative",
+576C0F,lumber_camp,wood,1,"chainsaws,regenerative",
+576D57,lumber_camp,wood,1,"chainsaws,regenerative",
+57885D,lumber_camp,wood,1,"chainsaws,regenerative",
+578DD4,lumber_camp,wood,1,"chainsaws,regenerative",
+57AD09,lumber_camp,wood,1,"chainsaws,regenerative",
+57F84D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+58057E,lumber_camp,wood,1,"chainsaws,regenerative",
+583474,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5837FF,lumber_camp,wood,1,"chainsaws,regenerative",
+584678,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+58756E,lumber_camp,wood,1,"chainsaws,regenerative",
+589118,lumber_camp,wood,1,"chainsaws,regenerative",
+58BA97,lumber_camp,wood,1,"chainsaws,regenerative",
+58BF6A,lumber_camp,wood,1,"chainsaws,regenerative",
+58E4BA,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+58F28F,lumber_camp,wood,1,"chainsaws,regenerative",
+59203D,lumber_camp,wood,1,"chainsaws,regenerative",
+5A28F8,lumber_camp,wood,1,"chainsaws,regenerative",
+5A4D00,lumber_camp,wood,1,"chainsaws,regenerative",
+5A5FA8,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+5A77C7,lumber_camp,wood,1,"chainsaws,regenerative",
+5A8025,lumber_camp,wood,1,"chainsaws,regenerative",
+5ADCC9,lumber_camp,wood,1,"chainsaws,regenerative",
+5AE66F,lumber_camp,wood,1,"chainsaws,regenerative",
+5AE713,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5AFD46,lumber_camp,wood,1,"chainsaws,regenerative",
+5B0790,lumber_camp,wood,1,"chainsaws,regenerative",
+5B488A,lumber_camp,wood,1,"chainsaws,regenerative",
+5B9286,lumber_camp,wood,1,"chainsaws,regenerative",
+5BD2DC,lumber_camp,wood,1,"chainsaws,regenerative",
+5BDBDE,lumber_camp,wood,1,"chainsaws,regenerative",
+5BE155,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5C0FA7,lumber_camp,wood,1,"chainsaws,regenerative",
+5C18A9,lumber_camp,wood,1,"chainsaws,regenerative",
+5C4FFD,lumber_camp,wood,1,"chainsaws,regenerative",
+5C5574,lumber_camp,wood,1,"chainsaws,regenerative",
+5CC378,lumber_camp,wood,1,"chainsaws,regenerative",
+5CDB97,lumber_camp,wood,1,"chainsaws,regenerative",
+5CF1CA,lumber_camp,wood,1,"chainsaws,regenerative",
+5D1C91,lumber_camp,wood,1,"chainsaws,regenerative",
+5D2F39,lumber_camp,wood,1,"chainsaws,regenerative",
+5D6B60,lumber_camp,wood,1,"chainsaws,regenerative",
+5D7891,lumber_camp,wood,1,"chainsaws,regenerative",
+5DC331,lumber_camp,wood,1,"chainsaws,regenerative",
+5DC804,lumber_camp,wood,1,"chainsaws,regenerative",
+5E52FA,lumber_camp,wood,1,"chainsaws,regenerative",
+5E98C7,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5EB7FC,lumber_camp,wood,1,"chainsaws,regenerative",
+5EF99A,lumber_camp,wood,1,"chainsaws,regenerative",
+5F06CB,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5F15E8,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+5F4C98,lumber_camp,wood,1,"chainsaws,regenerative",
+5F520F,lumber_camp,wood,1,"chainsaws,regenerative",
+5F5FE4,lumber_camp,wood,1,"chainsaws,regenerative",
+5F728C,lumber_camp,wood,1,"chainsaws,regenerative",
+5FAEB3,lumber_camp,wood,1,"chainsaws,regenerative",
+5FC15B,lumber_camp,wood,1,"chainsaws,regenerative",
+5FCA5D,lumber_camp,wood,1,"chainsaws,regenerative",
+5FE607,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+603E7C,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+604FDC,lumber_camp,wood,1,"chainsaws,regenerative",
+605A26,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+606328,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6075D0,lumber_camp,wood,1,"chainsaws,regenerative",
+60CCFD,lumber_camp,wood,1,"chainsaws,regenerative",
+616F6E,lumber_camp,wood,1,"chainsaws,regenerative",
+6182BA,lumber_camp,wood,1,"chainsaws,regenerative",
+61908F,lumber_camp,wood,1,"chainsaws,regenerative",
+61A337,lumber_camp,wood,1,"chainsaws,regenerative",
+61B10C,lumber_camp,wood,1,"chainsaws,regenerative",
+61E7BC,lumber_camp,wood,1,"chainsaws,regenerative",
+61FFDB,lumber_camp,wood,1,"chainsaws,regenerative",
+62252B,lumber_camp,wood,1,"chainsaws,regenerative",
+626152,lumber_camp,wood,1,"chainsaws,regenerative",
+628AD1,lumber_camp,wood,1,"chainsaws,regenerative",
+628FA4,lumber_camp,wood,1,"chainsaws,regenerative",
+62FA1D,lumber_camp,wood,1,"chainsaws,regenerative",
+62FE4C,lumber_camp,wood,1,"chainsaws,regenerative",
+632D42,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+63846F,lumber_camp,wood,1,"chainsaws,regenerative",
+63A590,lumber_camp,wood,1,"chainsaws,regenerative",
+63C569,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+642B0F,lumber_camp,wood,1,"chainsaws,regenerative",
+645532,lumber_camp,wood,1,"chainsaws,regenerative",
+6487B3,lumber_camp,wood,1,"chainsaws,regenerative",
+6496D0,lumber_camp,wood,1,"chainsaws,regenerative",
+64CD80,lumber_camp,wood,1,"chainsaws,regenerative",
+64D2F7,lumber_camp,wood,1,"chainsaws,regenerative",
+650E7A,lumber_camp,wood,1,"chainsaws,regenerative",
+652699,lumber_camp,wood,1,"chainsaws,regenerative",
+6545CE,lumber_camp,wood,1,"chainsaws,regenerative",
+6553A3,lumber_camp,wood,1,"chainsaws,regenerative",
+658C3F,lumber_camp,wood,1,"chainsaws,regenerative",
+65C2EF,lumber_camp,wood,1,"chainsaws,regenerative",
+661B64,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6637B2,lumber_camp,wood,1,"chainsaws,regenerative",
+664010,lumber_camp,wood,1,"chainsaws,regenerative",
+66C204,lumber_camp,wood,1,"chainsaws,regenerative",
+67237B,lumber_camp,wood,1,"chainsaws,regenerative",
+67241F,lumber_camp,wood,1,"chainsaws,regenerative",
+676046,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+6777C1,lumber_camp,wood,1,"chainsaws,regenerative",
+67983E,lumber_camp,wood,1,"chainsaws,regenerative",
+67A56F,lumber_camp,wood,1,"chainsaws,regenerative",
+67F00F,lumber_camp,wood,1,"chainsaws,regenerative",
+67F86D,lumber_camp,wood,1,"chainsaws,regenerative",
+6835DC,lumber_camp,wood,1,"chainsaws,regenerative",
+686C8C,lumber_camp,wood,1,"chainsaws,regenerative",
+686D30,lumber_camp,wood,1,"chainsaws,regenerative",
+68715F,lumber_camp,wood,1,"chainsaws,regenerative",
+689138,lumber_camp,wood,1,"chainsaws,regenerative",
+68B1B5,lumber_camp,wood,1,"chainsaws,regenerative",
+68E9AD,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+690E59,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+694B24,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+699E22,lumber_camp,wood,1,"chainsaws,regenerative",
+69D6BE,lumber_camp,wood,1,"chainsaws,regenerative",
+6A09E3,lumber_camp,wood,1,"chainsaws,regenerative",
+6A4566,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6A58B2,lumber_camp,wood,1,"chainsaws,regenerative",
+6A6A12,lumber_camp,wood,1,"chainsaws,regenerative",
+6AB083,lumber_camp,wood,1,"chainsaws,regenerative",
+6AC32B,lumber_camp,wood,1,"chainsaws,regenerative",
+6AD100,lumber_camp,wood,1,"chainsaws,regenerative",
+6AD5D3,lumber_camp,wood,1,"chainsaws,regenerative",
+6AE304,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6AE733,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6B0D27,lumber_camp,wood,1,"chainsaws,regenerative",
+6B24A2,lumber_camp,wood,1,"chainsaws,regenerative",
+6B3FA8,lumber_camp,wood,1,"chainsaws,regenerative",
+6B4D7D,lumber_camp,wood,1,"chainsaws,regenerative",
+6B93EE,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6BAF98,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6BEBBF,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6C0C3C,lumber_camp,wood,1,"chainsaws,regenerative",
+6C6DB3,lumber_camp,wood,1,"chainsaws,regenerative",
+6C76B5,lumber_camp,wood,1,"chainsaws,regenerative",
+6C7F13,lumber_camp,wood,1,"chainsaws,regenerative",
+6C9732,lumber_camp,wood,1,"chainsaws,regenerative",
+6CA936,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6D3DD2,lumber_camp,wood,1,"chainsaws,regenerative",
+6D5A20,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+6D67F5,lumber_camp,wood,2,"chainsaws,regenerative",
+6D90D0,lumber_camp,wood,1,"chainsaws,regenerative",
+6DA41C,lumber_camp,wood,1,"chainsaws,regenerative",
+6DDF9F,lumber_camp,wood,1,"chainsaws,regenerative",
+6E044B,lumber_camp,wood,1,"chainsaws,regenerative",
+6E213D,lumber_camp,wood,1,"chainsaws,regenerative",
+6E5D64,lumber_camp,wood,1,"chainsaws,regenerative",
+6E998B,lumber_camp,wood,1,"chainsaws,regenerative",
+6EDA85,lumber_camp,wood,1,"chainsaws,regenerative",
+6F1135,lumber_camp,wood,1,"chainsaws,regenerative",
+6F4EA4,lumber_camp,wood,1,"chainsaws,regenerative",
+702BF4,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+70359A,lumber_camp,wood,1,"chainsaws,regenerative",
+704413,lumber_camp,wood,1,"chainsaws,regenerative",
+7048E6,lumber_camp,wood,1,"chainsaws,regenerative",
+7063EC,lumber_camp,wood,1,"chainsaws,regenerative",
+706490,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+706963,lumber_camp,wood,1,"chainsaws,regenerative",
+707738,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+71340B,lumber_camp,wood,1,"chainsaws,regenerative",
+715059,lumber_camp,wood,1,"chainsaws,regenerative",
+717F4F,lumber_camp,wood,1,"chainsaws,regenerative",
+71C8A7,lumber_camp,wood,1,"chainsaws,regenerative",
+71F226,lumber_camp,wood,1,"chainsaws,regenerative",
+71FBCC,lumber_camp,wood,1,"chainsaws,regenerative",
+721C49,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+724A9B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+728C39,lumber_camp,wood,1,"chainsaws,regenerative",
+732504,lumber_camp,wood,1,"chainsaws,regenerative",
+7337AC,lumber_camp,wood,1,"chainsaws,regenerative",
+734581,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7352B2,lumber_camp,wood,1,"chainsaws,regenerative",
+73775E,lumber_camp,wood,1,"chainsaws,regenerative",
+73C775,lumber_camp,wood,1,"chainsaws,regenerative",
+73F47F,lumber_camp,wood,1,"chainsaws,regenerative",
+740727,lumber_camp,wood,1,"chainsaws,regenerative",
+741644,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+742419,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+74314A,lumber_camp,wood,1,"chainsaws,regenerative",
+745AC9,lumber_camp,wood,1,"chainsaws,regenerative",
+74C06F,lumber_camp,wood,1,"chainsaws,regenerative",
+7547DA,lumber_camp,wood,1,"chainsaws,regenerative",
+7559DE,lumber_camp,wood,1,"chainsaws,regenerative",
+75AE24,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+75CD59,lumber_camp,wood,1,"chainsaws,regenerative",
+75D7A3,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+75DC76,lumber_camp,wood,1,"chainsaws,regenerative",
+75EA4B,lumber_camp,wood,1,"chainsaws,regenerative",
+76421C,lumber_camp,wood,1,"chainsaws,regenerative",
+76464B,lumber_camp,wood,1,"chainsaws,regenerative",
+76A71E,lumber_camp,wood,1,"chainsaws,regenerative",
+76C36C,lumber_camp,wood,1,"chainsaws,regenerative",
+76C410,lumber_camp,wood,1,"chainsaws,regenerative",
+76D6B8,lumber_camp,wood,1,"chainsaws,regenerative",
+76E48D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+772DE5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7753D9,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+776539,lumber_camp,wood,1,"chainsaws,regenerative",
+777456,lumber_camp,wood,1,"chainsaws,regenerative",
+77F177,lumber_camp,wood,1,"chainsaws,regenerative",
+78644E,lumber_camp,wood,1,"chainsaws,regenerative",
+787C6D,lumber_camp,wood,1,"chainsaws,regenerative",
+78899E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+789344,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+78AE4A,lumber_camp,wood,1,"chainsaws,regenerative",
+78DDE4,lumber_camp,wood,1,"chainsaws,regenerative",
+791A0B,lumber_camp,wood,1,"chainsaws,regenerative",
+793A88,lumber_camp,wood,1,"chainsaws,regenerative",
+7942E6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+79880F,lumber_camp,wood,1,"chainsaws,regenerative",
+799259,lumber_camp,wood,1,"chainsaws,regenerative",
+79A02E,lumber_camp,wood,1,"chainsaws,regenerative",
+79A45D,lumber_camp,wood,1,"chainsaws,regenerative",
+79E5FB,lumber_camp,wood,1,"chainsaws,regenerative",
+7A0678,lumber_camp,wood,1,"chainsaws,regenerative",
+7A5E49,lumber_camp,wood,1,"chainsaws,regenerative",
+7A747C,lumber_camp,wood,1,"chainsaws,regenerative",
+7AB1EB,lumber_camp,wood,1,"chainsaws,regenerative",
+7ACCF1,lumber_camp,wood,1,"chainsaws,regenerative",
+7B6EBE,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7B8F3B,lumber_camp,wood,1,"chainsaws,regenerative",
+7BBA02,lumber_camp,wood,1,"chainsaws,regenerative",
+7BE2DD,lumber_camp,wood,1,"chainsaws,regenerative",
+7BFAFC,lumber_camp,wood,1,"chainsaws,regenerative",
+7C03FE,lumber_camp,wood,1,"chainsaws,regenerative",
+7C1A31,lumber_camp,wood,1,"chainsaws,regenerative",
+7C52CD,lumber_camp,wood,1,"chainsaws,regenerative",
+7C5B2B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7C7BA8,lumber_camp,wood,1,"chainsaws,regenerative",
+7C989A,lumber_camp,wood,1,"chainsaws,regenerative",
+7CB7CF,lumber_camp,wood,1,"chainsaws,regenerative",
+7CC5A4,lumber_camp,wood,1,"chainsaws,regenerative",
+7CD84C,lumber_camp,wood,1,"chainsaws,regenerative",
+7CE1F2,lumber_camp,wood,1,"chainsaws,regenerative",
+7CE296,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7CF53E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7D2390,lumber_camp,wood,1,"chainsaws,regenerative",
+7D34F0,lumber_camp,wood,1,"chainsaws,regenerative",
+7D556D,lumber_camp,wood,1,"chainsaws,regenerative",
+7D7F90,lumber_camp,wood,1,"chainsaws,regenerative",
+7DDCD8,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7E0FFD,lumber_camp,wood,1,"chainsaws,regenerative",
+7E18FF,lumber_camp,wood,1,"chainsaws,regenerative",
+7E59F9,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7E79D2,lumber_camp,wood,1,"chainsaws,regenerative",
+7E884B,lumber_camp,wood,1,"chainsaws,regenerative",
+7E8D1E,lumber_camp,wood,1,"chainsaws,regenerative",
+7E9E7E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7EA824,lumber_camp,wood,1,"chainsaws,regenerative",
+7EBB70,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+7EE4EF,lumber_camp,wood,1,"chainsaws,regenerative",
+7F1341,lumber_camp,wood,1,"chainsaws,regenerative",
+7F1B9F,lumber_camp,wood,1,"chainsaws,regenerative",
+7F7843,lumber_camp,wood,1,"chainsaws,regenerative",
+7FC387,lumber_camp,wood,1,"chainsaws,regenerative",
+7FE404,lumber_camp,wood,1,"chainsaws,regenerative",
+7FE78F,lumber_camp,wood,1,"chainsaws,regenerative",
+7FFFAE,lumber_camp,wood,1,"chainsaws,regenerative",
+8003DD,lumber_camp,wood,1,"chainsaws,regenerative",
+80B37F,lumber_camp,wood,1,"chainsaws,regenerative",
+80B852,lumber_camp,wood,1,"chainsaws,regenerative",
+80EC1B,lumber_camp,wood,1,"chainsaws,regenerative",
+816469,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+81693C,lumber_camp,wood,1,"chainsaws,regenerative",
+817711,lumber_camp,wood,1,"chainsaws,regenerative",
+8184E6,lumber_camp,wood,1,"chainsaws,regenerative",
+819FEC,lumber_camp,wood,1,"chainsaws,regenerative",
+81D888,lumber_camp,wood,1,"chainsaws,regenerative",
+8238B7,lumber_camp,wood,1,"chainsaws,regenerative",
+8239FF,lumber_camp,wood,1,"chainsaws,regenerative",
+8288CE,lumber_camp,wood,1,"chainsaws,regenerative",
+8296A3,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+82A94B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+82C022,lumber_camp,wood,1,"chainsaws,regenerative",
+82C880,lumber_camp,wood,1,"chainsaws,regenerative",
+839470,lumber_camp,wood,1,"chainsaws,regenerative",
+839E16,lumber_camp,wood,1,"chainsaws,regenerative",
+83D097,lumber_camp,wood,1,"chainsaws,regenerative",
+841191,lumber_camp,wood,1,"chainsaws,regenerative",
+84532F,lumber_camp,wood,1,"chainsaws,regenerative",
+846A06,lumber_camp,wood,1,"chainsaws,regenerative",
+846F7D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+84ABA4,lumber_camp,wood,1,"chainsaws,regenerative",
+84B402,lumber_camp,wood,1,"chainsaws,regenerative",
+84CC21,lumber_camp,wood,1,"chainsaws,regenerative",
+84F5A0,lumber_camp,wood,1,"chainsaws,regenerative",
+8519A8,lumber_camp,wood,1,"chainsaws,regenerative",
+851AF0,lumber_camp,wood,1,"chainsaws,regenerative",
+853B6D,lumber_camp,wood,1,"chainsaws,regenerative",
+863038,lumber_camp,wood,1,"chainsaws,regenerative",
+8654E4,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+8662B9,lumber_camp,wood,1,"chainsaws,regenerative",
+868336,lumber_camp,wood,1,"chainsaws,regenerative",
+86A028,lumber_camp,wood,1,"chainsaws,regenerative",
+86DC4F,lumber_camp,wood,1,"chainsaws,regenerative",
+86EEF7,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+870AA1,lumber_camp,wood,1,"chainsaws,regenerative",
+870F74,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+8761CE,lumber_camp,wood,1,"chainsaws,regenerative",
+8779ED,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+87871E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+87BAE7,lumber_camp,wood,1,"chainsaws,regenerative",
+87C3E9,lumber_camp,wood,1,"chainsaws,regenerative",
+88AADF,lumber_camp,wood,1,"chainsaws,regenerative",
+88C2FE,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+88FF25,lumber_camp,wood,1,"chainsaws,regenerative",
+8911CD,lumber_camp,wood,1,"chainsaws,regenerative",
+8943AA,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+898E4A,lumber_camp,wood,1,"chainsaws,regenerative",
+89F065,lumber_camp,wood,1,"chainsaws,regenerative",
+89FE3A,lumber_camp,wood,1,"chainsaws,regenerative",
+8A1940,lumber_camp,wood,1,"chainsaws,regenerative",
+8A2715,lumber_camp,wood,1,"chainsaws,regenerative",
+8A315F,lumber_camp,wood,1,"chainsaws,regenerative",
+8A4836,lumber_camp,wood,1,"chainsaws,regenerative",
+8A680F,lumber_camp,wood,1,"chainsaws,regenerative",
+8A68B3,lumber_camp,wood,1,"chainsaws,regenerative",
+8A7AB7,lumber_camp,wood,1,"chainsaws,regenerative",
+8A9705,lumber_camp,wood,1,"chainsaws,regenerative",
+8A9BD8,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+8B1C84,lumber_camp,wood,1,"chainsaws,regenerative",
+8BA8C2,lumber_camp,wood,1,"chainsaws,regenerative",
+8BBA22,lumber_camp,wood,1,"chainsaws,regenerative",
+8C7D10,lumber_camp,wood,1,"chainsaws,regenerative",
+8C905C,lumber_camp,wood,1,"chainsaws,regenerative",
+8D2DFA,lumber_camp,wood,1,"chainsaws,regenerative",
+8D8F71,lumber_camp,wood,1,"chainsaws,regenerative",
+8E1DF2,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+8E4342,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+8E4815,lumber_camp,wood,1,"chainsaws,regenerative",
+8E6936,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+8E89B3,lumber_camp,wood,1,"chainsaws,regenerative",
+8EA8E8,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+8EE184,lumber_camp,wood,1,"chainsaws,regenerative",
+8EF7B7,lumber_camp,wood,1,"chainsaws,regenerative",
+8F33DE,lumber_camp,wood,1,"chainsaws,regenerative",
+8F6378,lumber_camp,wood,1,"chainsaws,regenerative",
+8FAD74,lumber_camp,wood,1,"chainsaws,regenerative",
+8FEDCA,lumber_camp,wood,1,"chainsaws,regenerative",
+905D16,lumber_camp,wood,1,"chainsaws,regenerative",
+908739,lumber_camp,wood,1,"chainsaws,regenerative",
+909D6C,lumber_camp,wood,1,"chainsaws,regenerative",
+90A7B6,lumber_camp,wood,1,"chainsaws,regenerative",
+90CD06,lumber_camp,wood,1,"chainsaws,regenerative",
+90EC3B,lumber_camp,wood,1,"chainsaws,regenerative",
+91D8A8,lumber_camp,wood,1,"chainsaws,regenerative",
+91E24E,lumber_camp,wood,1,"chainsaws,regenerative",
+921617,lumber_camp,wood,1,"chainsaws,regenerative",
+92639E,lumber_camp,wood,1,"chainsaws,regenerative",
+92A498,lumber_camp,wood,1,"chainsaws,regenerative",
+931059,lumber_camp,wood,1,"chainsaws,regenerative",
+932C03,lumber_camp,wood,1,"chainsaws,regenerative",
+932F8E,lumber_camp,wood,1,"chainsaws,regenerative",
+935582,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+937088,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+93B6F9,lumber_camp,wood,1,"chainsaws,regenerative",
+93EDA9,lumber_camp,wood,1,"chainsaws,regenerative",
+93F320,lumber_camp,wood,1,"chainsaws,regenerative",
+9400F5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+940E26,lumber_camp,wood,1,"chainsaws,regenerative",
+946ACA,lumber_camp,wood,1,"chainsaws,regenerative",
+9494ED,lumber_camp,wood,1,"chainsaws,regenerative",
+94A6F1,lumber_camp,wood,1,"chainsaws,regenerative",
+94B56A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+9504DD,lumber_camp,wood,1,"chainsaws,regenerative",
+95120E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+954ED9,lumber_camp,wood,1,"chainsaws,regenerative",
+958F2F,lumber_camp,wood,1,"chainsaws,regenerative",
+95BD81,lumber_camp,wood,1,"chainsaws,regenerative",
+95C2F8,lumber_camp,wood,1,"chainsaws,regenerative",
+96A048,lumber_camp,wood,1,"chainsaws,regenerative",
+96CE9A,lumber_camp,wood,2,"chainsaws,regenerative",
+96F961,lumber_camp,wood,1,"chainsaws,regenerative",
+97193A,lumber_camp,wood,1,"chainsaws,regenerative",
+97435D,lumber_camp,wood,1,"chainsaws,regenerative",
+977682,lumber_camp,wood,1,"chainsaws,regenerative",
+97CDAF,lumber_camp,wood,1,"chainsaws,regenerative",
+97D282,lumber_camp,wood,1,"chainsaws,regenerative",
+97F2FF,lumber_camp,wood,1,"chainsaws,regenerative",
+980503,lumber_camp,wood,1,"chainsaws,regenerative",
+9841CE,lumber_camp,wood,1,"chainsaws,regenerative",
+984272,lumber_camp,wood,1,"chainsaws,regenerative",
+9845FD,lumber_camp,wood,1,"chainsaws,regenerative",
+9879C6,lumber_camp,wood,1,"chainsaws,regenerative",
+987E99,lumber_camp,wood,1,"chainsaws,regenerative",
+988C6E,lumber_camp,wood,1,"chainsaws,regenerative",
+989A43,lumber_camp,wood,1,"chainsaws,regenerative",
+989F16,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+98B549,lumber_camp,wood,1,"chainsaws,regenerative",
+9937E1,lumber_camp,wood,1,"chainsaws,regenerative",
+994A89,lumber_camp,wood,1,"chainsaws,regenerative",
+9960BC,lumber_camp,wood,1,"chainsaws,regenerative",
+99BD60,lumber_camp,wood,1,"chainsaws,regenerative",
+9A0800,lumber_camp,wood,1,"chainsaws,regenerative",
+9A939A,lumber_camp,wood,1,"chainsaws,regenerative",
+9AA9CD,lumber_camp,wood,1,"chainsaws,regenerative",
+9ACFC1,lumber_camp,wood,1,"chainsaws,regenerative",
+9B2363,lumber_camp,wood,1,"chainsaws,regenerative",
+9B6D5F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+9B9FE0,lumber_camp,wood,1,"chainsaws,regenerative",
+9BCED6,lumber_camp,wood,1,"chainsaws,regenerative",
+9BF2DE,lumber_camp,wood,1,"chainsaws,regenerative",
+9C0A59,lumber_camp,wood,1,"chainsaws,regenerative",
+9C0AFD,lumber_camp,wood,1,"chainsaws,regenerative",
+9C41AD,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+9CC918,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+9CCCA3,lumber_camp,wood,1,"chainsaws,regenerative",
+9D3864,lumber_camp,wood,1,"chainsaws,regenerative",
+9D6612,lumber_camp,wood,1,"chainsaws,regenerative",
+9DBDE3,lumber_camp,wood,1,"chainsaws,regenerative",
+9DD08B,lumber_camp,wood,1,"chainsaws,regenerative",
+9DDE60,lumber_camp,wood,1,"chainsaws,regenerative",
+9DFF81,lumber_camp,wood,1,"chainsaws,regenerative",
+9E1FFE,lumber_camp,wood,1,"chainsaws,regenerative",
+9E24D1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+9E407B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+9E6483,lumber_camp,wood,1,"chainsaws,regenerative",
+9E6ECD,lumber_camp,wood,1,"chainsaws,regenerative",
+9E8F4A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+9E9C7B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+9F690F,lumber_camp,wood,1,"chainsaws,regenerative",
+9F7B13,lumber_camp,wood,1,"chainsaws,regenerative",
+9FB7DE,lumber_camp,wood,1,"chainsaws,regenerative",
+9FCA86,lumber_camp,wood,1,"chainsaws,regenerative",
+9FF8D8,lumber_camp,wood,1,"chainsaws,regenerative",
+A018B1,lumber_camp,wood,1,"chainsaws,regenerative",
+A08C2C,lumber_camp,wood,1,"chainsaws,regenerative",
+A09A01,lumber_camp,wood,1,"chainsaws,regenerative",
+A0B64F,lumber_camp,wood,1,"chainsaws,regenerative",
+A1379F,lumber_camp,wood,1,"chainsaws,regenerative",
+A141E9,lumber_camp,wood,1,"chainsaws,regenerative",
+A15491,lumber_camp,wood,1,"chainsaws,regenerative",
+A15D93,lumber_camp,wood,1,"chainsaws,regenerative",
+A161C2,lumber_camp,wood,1,"chainsaws,regenerative",
+A17E10,lumber_camp,wood,1,"chainsaws,regenerative",
+A1FF60,lumber_camp,wood,1,"chainsaws,regenerative",
+A23B87,lumber_camp,wood,1,"chainsaws,regenerative",
+A24ED3,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+A26A7D,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+A2D925,lumber_camp,wood,1,"chainsaws,regenerative",
+A2FA46,lumber_camp,wood,1,"chainsaws,regenerative",
+A37294,lumber_camp,wood,1,"chainsaws,regenerative",
+A3926D,lumber_camp,wood,1,"chainsaws,regenerative",
+A3B719,lumber_camp,wood,2,"chainsaws,regenerative",
+A3E6B3,lumber_camp,wood,1,"chainsaws,regenerative",
+A40730,lumber_camp,wood,1,"chainsaws,regenerative",
+A427AD,lumber_camp,wood,1,"chainsaws,regenerative",
+A43582,lumber_camp,wood,1,"chainsaws,regenerative",
+A4D1D8,lumber_camp,wood,1,"chainsaws,regenerative",
+A4DC22,lumber_camp,wood,1,"chainsaws,regenerative",
+A5589F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+A55943,lumber_camp,wood,1,"chainsaws,regenerative",
+A55D72,lumber_camp,wood,1,"chainsaws,regenerative",
+A58FF3,lumber_camp,wood,1,"chainsaws,regenerative",
+A59A3D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+A5A76E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+A5B070,lumber_camp,wood,1,"chainsaws,regenerative",
+A611E7,lumber_camp,wood,1,"chainsaws,regenerative",
+A645B0,lumber_camp,wood,1,"chainsaws,regenerative",
+A64A83,lumber_camp,wood,1,"chainsaws,regenerative",
+A70327,lumber_camp,wood,1,"chainsaws,regenerative",
+A71F75,lumber_camp,wood,1,"chainsaws,regenerative",
+A751F6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+A76542,lumber_camp,wood,1,"chainsaws,regenerative",
+A76E44,lumber_camp,wood,1,"chainsaws,regenerative",
+A77C19,lumber_camp,wood,1,"chainsaws,regenerative",
+A7BD13,lumber_camp,wood,1,"chainsaws,regenerative",
+A802E0,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+A82215,lumber_camp,wood,1,"chainsaws,regenerative",
+A84C38,lumber_camp,wood,1,"chainsaws,regenerative",
+A87B2E,lumber_camp,wood,1,"chainsaws,regenerative",
+A89F36,lumber_camp,wood,1,"chainsaws,regenerative",
+A8E5A7,lumber_camp,wood,1,"chainsaws,regenerative",
+A93CD4,lumber_camp,wood,1,"chainsaws,regenerative",
+A978FB,lumber_camp,wood,1,"chainsaws,regenerative",
+A9911A,lumber_camp,wood,1,"chainsaws,regenerative",
+A99978,lumber_camp,wood,1,"chainsaws,regenerative",
+A9C39B,lumber_camp,wood,1,"chainsaws,regenerative",
+A9C912,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+AA130E,lumber_camp,wood,1,"chainsaws,regenerative",
+AA40BC,lumber_camp,wood,2,"chainsaws,regenerative",
+AA7D87,lumber_camp,wood,1,"chainsaws,regenerative",
+AA825A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+AA902F,lumber_camp,wood,1,"chainsaws,regenerative",
+AACC56,lumber_camp,wood,1,"chainsaws,regenerative",
+AB1652,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+AB5B7B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+ABF919,lumber_camp,wood,1,"chainsaws,regenerative",
+AC276B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+AC2CE2,lumber_camp,wood,1,"chainsaws,regenerative",
+AC6909,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+AC9AE6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+ACB305,lumber_camp,wood,1,"chainsaws,regenerative",
+ACB7D8,lumber_camp,wood,1,"chainsaws,regenerative",
+AD06A7,lumber_camp,wood,1,"chainsaws,regenerative",
+AD21AD,lumber_camp,wood,1,"chainsaws,regenerative",
+AD42CE,lumber_camp,wood,1,"chainsaws,regenerative",
+AD6BA9,lumber_camp,wood,1,"chainsaws,regenerative",
+AD9528,lumber_camp,wood,1,"chainsaws,regenerative",
+ADB5A5,lumber_camp,wood,1,"chainsaws,regenerative",
+ADF314,lumber_camp,wood,1,"chainsaws,regenerative",
+AE2E97,lumber_camp,wood,1,"chainsaws,regenerative",
+AE32C6,lumber_camp,wood,1,"chainsaws,regenerative",
+AE6ABE,lumber_camp,wood,1,"chainsaws,regenerative",
+AE6B62,lumber_camp,wood,1,"chainsaws,regenerative",
+AE8195,lumber_camp,wood,1,"chainsaws,regenerative",
+AEDE39,lumber_camp,wood,1,"chainsaws,regenerative",
+AEE7DF,lumber_camp,wood,1,"chainsaws,regenerative",
+AEED56,lumber_camp,wood,1,"chainsaws,regenerative",
+AF0389,lumber_camp,wood,1,"chainsaws,regenerative",
+AF085C,lumber_camp,wood,1,"chainsaws,regenerative",
+AF1A60,lumber_camp,wood,1,"chainsaws,regenerative",
+AF572B,lumber_camp,wood,2,"chainsaws,regenerative",
+AF98C9,lumber_camp,wood,1,"chainsaws,regenerative",
+AFB7FE,lumber_camp,wood,1,"chainsaws,regenerative",
+AFC1A4,lumber_camp,wood,1,"chainsaws,regenerative",
+AFD9C3,lumber_camp,wood,1,"chainsaws,regenerative",
+AFF09A,lumber_camp,wood,1,"chainsaws,regenerative",
+B03667,lumber_camp,wood,1,"chainsaws,regenerative",
+B07619,lumber_camp,wood,1,"chainsaws,regenerative",
+B07FBF,lumber_camp,wood,1,"chainsaws,regenerative",
+B0930B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B1102C,lumber_camp,wood,1,"chainsaws,regenerative",
+B11D5D,lumber_camp,wood,1,"chainsaws,regenerative",
+B12BD6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B12F61,lumber_camp,wood,1,"chainsaws,regenerative",
+B195AB,lumber_camp,wood,1,"chainsaws,regenerative",
+B19EAD,lumber_camp,wood,1,"chainsaws,regenerative",
+B1B6CC,lumber_camp,wood,1,"chainsaws,regenerative",
+B1C8D0,lumber_camp,wood,1,"chainsaws,regenerative",
+B1ED7C,lumber_camp,wood,1,"chainsaws,regenerative",
+B23C4B,lumber_camp,wood,1,"chainsaws,regenerative",
+B24B68,lumber_camp,wood,1,"chainsaws,regenerative",
+B29A37,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B2AB97,lumber_camp,wood,1,"chainsaws,regenerative",
+B345AA,lumber_camp,wood,1,"chainsaws,regenerative",
+B373FC,lumber_camp,wood,1,"chainsaws,regenerative",
+B3812D,lumber_camp,wood,1,"chainsaws,regenerative",
+B422FA,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B4514C,lumber_camp,wood,1,"chainsaws,regenerative",
+B489E8,lumber_camp,wood,1,"chainsaws,regenerative",
+B4CAE2,lumber_camp,wood,1,"chainsaws,regenerative",
+B4F890,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B4F934,lumber_camp,wood,1,"chainsaws,regenerative",
+B4FE07,lumber_camp,wood,1,"chainsaws,regenerative",
+B51D3C,lumber_camp,wood,1,"chainsaws,regenerative",
+B526E2,lumber_camp,wood,1,"chainsaws,regenerative",
+B52786,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B54803,lumber_camp,wood,1,"chainsaws,regenerative",
+B5842A,lumber_camp,wood,1,"chainsaws,regenerative",
+B613F3,lumber_camp,wood,1,"chainsaws,regenerative",
+B63470,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B67E6C,lumber_camp,wood,1,"chainsaws,regenerative",
+B69070,lumber_camp,wood,1,"chainsaws,regenerative",
+B6FFBC,lumber_camp,wood,1,"chainsaws,regenerative",
+B7323D,lumber_camp,wood,1,"chainsaws,regenerative",
+B73BE3,lumber_camp,wood,1,"chainsaws,regenerative",
+B74A5C,lumber_camp,wood,1,"chainsaws,regenerative",
+B78AB2,lumber_camp,wood,1,"chainsaws,regenerative",
+B7DA25,lumber_camp,wood,1,"chainsaws,regenerative",
+B7DDB0,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B7E7FA,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B80D4A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B869EE,lumber_camp,wood,1,"chainsaws,regenerative",
+B89BCB,lumber_camp,wood,1,"chainsaws,regenerative",
+B8C1BF,lumber_camp,wood,1,"chainsaws,regenerative",
+B8CA1D,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B91DBF,lumber_camp,wood,1,"chainsaws,regenerative",
+B950E4,lumber_camp,wood,1,"chainsaws,regenerative",
+B9C0D4,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+B9F2B1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+BA87F1,lumber_camp,wood,1,"chainsaws,regenerative",
+BAF73D,lumber_camp,wood,1,"chainsaws,regenerative",
+BAFF9B,lumber_camp,wood,2,"chainsaws,regenerative",
+BB65E5,lumber_camp,wood,1,"chainsaws,regenerative",
+BBF17F,lumber_camp,wood,1,"chainsaws,regenerative",
+BC07B2,lumber_camp,wood,1,"chainsaws,regenerative",
+BCA550,lumber_camp,wood,1,"chainsaws,regenerative",
+BCAEF6,lumber_camp,wood,1,"chainsaws,regenerative",
+BCAF9A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+BCD017,lumber_camp,wood,1,"chainsaws,regenerative",
+BD5B0D,lumber_camp,wood,1,"chainsaws,regenerative",
+BD9B63,lumber_camp,wood,1,"chainsaws,regenerative",
+BDD35B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+BE26FD,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+BE8BFF,lumber_camp,wood,1,"chainsaws,regenerative",
+BE9176,lumber_camp,wood,1,"chainsaws,regenerative",
+BED743,lumber_camp,wood,1,"chainsaws,regenerative",
+BEF7C0,lumber_camp,wood,1,"chainsaws,regenerative",
+BF700E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+BF908B,lumber_camp,wood,1,"chainsaws,regenerative",
+BFBE39,lumber_camp,wood,1,"chainsaws,regenerative",
+BFF631,lumber_camp,wood,1,"chainsaws,regenerative",
+C00362,lumber_camp,wood,1,"chainsaws,regenerative",
+C0B91F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C0D8F8,lumber_camp,wood,1,"chainsaws,regenerative",
+C0DE6F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C1286B,lumber_camp,wood,1,"chainsaws,regenerative",
+C13B13,lumber_camp,wood,1,"chainsaws,regenerative",
+C15F1B,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C163EE,lumber_camp,wood,1,"chainsaws,regenerative",
+C17AC5,lumber_camp,wood,1,"chainsaws,regenerative",
+C1889A,lumber_camp,wood,1,"chainsaws,regenerative",
+C189E2,lumber_camp,wood,1,"chainsaws,regenerative",
+C192E4,lumber_camp,wood,1,"chainsaws,regenerative",
+C1AA5F,lumber_camp,wood,2,"chainsaws,regenerative",
+C222AD,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C22780,lumber_camp,wood,1,"chainsaws,regenerative",
+C2548A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C29584,lumber_camp,wood,1,"chainsaws,regenerative",
+C2C3D6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C2E9CA,lumber_camp,wood,1,"chainsaws,regenerative",
+C34B41,lumber_camp,wood,1,"chainsaws,regenerative",
+C35916,lumber_camp,wood,1,"chainsaws,regenerative",
+C3EDB2,lumber_camp,wood,1,"chainsaws,regenerative",
+C3F610,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C536C3,lumber_camp,wood,1,"chainsaws,regenerative",
+C56515,lumber_camp,wood,1,"chainsaws,regenerative",
+C580BF,lumber_camp,wood,1,"chainsaws,regenerative",
+C58DF0,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+C5F396,lumber_camp,wood,1,"chainsaws,regenerative",
+C61DB9,lumber_camp,wood,1,"chainsaws,regenerative",
+C65F57,lumber_camp,wood,1,"chainsaws,regenerative",
+C670B7,lumber_camp,wood,1,"chainsaws,regenerative",
+C69B7E,lumber_camp,wood,1,"chainsaws,regenerative",
+C6B728,lumber_camp,wood,1,"chainsaws,regenerative",
+C6D701,lumber_camp,wood,2,"chainsaws,regenerative",
+C6EA4D,lumber_camp,wood,1,"chainsaws,regenerative",
+C6EF20,lumber_camp,wood,1,"chainsaws,regenerative",
+C766CA,lumber_camp,wood,1,"chainsaws,regenerative",
+C78B76,lumber_camp,wood,1,"chainsaws,regenerative",
+C7951C,lumber_camp,wood,1,"chainsaws,regenerative",
+C7C412,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C80897,lumber_camp,wood,1,"chainsaws,regenerative",
+C82914,lumber_camp,wood,1,"chainsaws,regenerative",
+C836E9,lumber_camp,wood,1,"chainsaws,regenerative",
+C85337,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+C89904,lumber_camp,wood,1,"chainsaws,regenerative",
+C910AE,lumber_camp,wood,1,"chainsaws,regenerative",
+C94048,lumber_camp,wood,1,"chainsaws,regenerative",
+C960C5,lumber_camp,wood,1,"chainsaws,regenerative",
+C9B896,lumber_camp,wood,1,"chainsaws,regenerative",
+C9FD1B,lumber_camp,wood,1,"chainsaws,regenerative",
+C9FE63,lumber_camp,wood,1,"chainsaws,regenerative",
+CA972E,lumber_camp,wood,1,"chainsaws,regenerative",
+CAD6E0,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+CB5549,lumber_camp,wood,1,"chainsaws,regenerative",
+CB66A9,lumber_camp,wood,1,"chainsaws,regenerative",
+CB75C6,lumber_camp,wood,1,"chainsaws,regenerative",
+CB839B,lumber_camp,wood,1,"chainsaws,regenerative",
+CB9F45,lumber_camp,wood,1,"chainsaws,regenerative",
+CBA418,lumber_camp,wood,1,"chainsaws,regenerative",
+CBFBE9,lumber_camp,wood,1,"chainsaws,regenerative",
+CC1C66,lumber_camp,wood,1,"chainsaws,regenerative",
+CC3299,lumber_camp,wood,1,"chainsaws,regenerative",
+CC6233,lumber_camp,wood,1,"chainsaws,regenerative",
+CC790A,lumber_camp,wood,1,"chainsaws,regenerative",
+CCA75C,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+CCED29,lumber_camp,wood,1,"chainsaws,regenerative",
+CCF158,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+CCFE89,lumber_camp,wood,1,"chainsaws,regenerative",
+CD082F,lumber_camp,wood,1,"chainsaws,regenerative",
+CD3BF8,lumber_camp,wood,1,"chainsaws,regenerative",
+CD4D58,lumber_camp,wood,1,"chainsaws,regenerative",
+CD9C27,lumber_camp,wood,1,"chainsaws,regenerative",
+CDD4C3,lumber_camp,wood,1,"chainsaws,regenerative",
+CDF8CB,lumber_camp,wood,1,"chainsaws,regenerative",
+CE0271,lumber_camp,wood,1,"chainsaws,regenerative",
+CE479A,lumber_camp,wood,1,"chainsaws,regenerative",
+CE51E4,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+CEC4BB,lumber_camp,wood,1,"chainsaws,regenerative",
+CEE1AD,lumber_camp,wood,1,"chainsaws,regenerative",
+CF0659,lumber_camp,wood,2,"chainsaws,regenerative",
+CF1D30,lumber_camp,wood,1,"chainsaws,regenerative",
+CF22A7,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+CF672C,lumber_camp,wood,1,"chainsaws,regenerative",
+CF7F4B,lumber_camp,wood,1,"chainsaws,regenerative",
+CF8D20,lumber_camp,wood,1,"chainsaws,regenerative",
+CFDBEF,lumber_camp,wood,1,"chainsaws,regenerative",
+CFDF7A,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+CFEE97,lumber_camp,wood,1,"chainsaws,regenerative",
+D025EB,lumber_camp,wood,1,"chainsaws,regenerative",
+D049F3,lumber_camp,wood,1,"chainsaws,regenerative",
+D05C9B,lumber_camp,wood,1,"chainsaws,regenerative",
+D08AED,lumber_camp,wood,1,"chainsaws,regenerative",
+D11258,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+D14908,lumber_camp,wood,1,"chainsaws,regenerative",
+D1BDCB,lumber_camp,wood,1,"chainsaws,regenerative",
+D1F47B,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+D20C9A,lumber_camp,wood,1,"chainsaws,regenerative",
+D2116D,lumber_camp,wood,1,"chainsaws,regenerative",
+D22C73,lumber_camp,wood,1,"chainsaws,regenerative",
+D22D17,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+D25B69,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+D27F71,lumber_camp,wood,1,"chainsaws,regenerative",
+D347D6,lumber_camp,wood,1,"chainsaws,regenerative",
+D37628,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+D383FD,lumber_camp,wood,1,"chainsaws,regenerative",
+D3BAAD,lumber_camp,wood,1,"chainsaws,regenerative",
+D3C453,lumber_camp,wood,1,"chainsaws,regenerative",
+D44218,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+D4706A,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+D473F5,lumber_camp,wood,1,"chainsaws,regenerative",
+D4B164,lumber_camp,wood,1,"chainsaws,regenerative",
+D4ED8B,lumber_camp,wood,1,"chainsaws,regenerative",
+D4FF8F,lumber_camp,wood,1,"chainsaws,regenerative",
+D50891,lumber_camp,wood,1,"chainsaws,regenerative",
+D50D64,lumber_camp,wood,2,"chainsaws,regenerative",
+D52E85,lumber_camp,wood,1,"chainsaws,regenerative",
+D5A6D3,lumber_camp,wood,1,"chainsaws,regenerative",
+D5CFAE,lumber_camp,wood,1,"chainsaws,regenerative",
+D62350,lumber_camp,wood,1,"chainsaws,regenerative",
+D688F6,lumber_camp,wood,1,"chainsaws,regenerative",
+D6976F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+D6F842,lumber_camp,wood,1,"chainsaws,regenerative",
+D71061,lumber_camp,wood,1,"chainsaws,regenerative",
+D718BF,lumber_camp,wood,1,"chainsaws,regenerative",
+D72265,lumber_camp,wood,1,"chainsaws,regenerative",
+D754E6,lumber_camp,wood,1,"chainsaws,regenerative",
+D79255,lumber_camp,wood,1,"chainsaws,regenerative",
+D7E124,lumber_camp,wood,1,"chainsaws,regenerative",
+D80AA3,lumber_camp,wood,1,"chainsaws,regenerative",
+D85070,lumber_camp,wood,1,"chainsaws,regenerative",
+D86FA5,lumber_camp,wood,1,"chainsaws,regenerative",
+D8824D,lumber_camp,wood,1,"chainsaws,regenerative",
+D89DF7,lumber_camp,wood,1,"chainsaws,regenerative",
+D91FEB,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+D97431,lumber_camp,wood,1,"chainsaws,regenerative",
+D9AAE1,lumber_camp,wood,1,"chainsaws,regenerative",
+D9D504,lumber_camp,wood,1,"chainsaws,regenerative",
+D9F9B0,lumber_camp,wood,1,"chainsaws,regenerative",
+DA2CD5,lumber_camp,wood,1,"chainsaws,regenerative",
+DA579C,lumber_camp,wood,1,"chainsaws,regenerative",
+DA5BCB,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+DAE292,lumber_camp,wood,1,"chainsaws,regenerative",
+DB3019,lumber_camp,wood,1,"chainsaws,regenerative",
+DB5FB3,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+DBAE82,lumber_camp,wood,1,"chainsaws,regenerative",
+DBD801,lumber_camp,wood,1,"chainsaws,regenerative",
+DBFC09,lumber_camp,wood,1,"chainsaws,regenerative",
+DC1C86,lumber_camp,wood,1,"chainsaws,regenerative",
+DC26D0,lumber_camp,wood,1,"chainsaws,regenerative",
+DC2F2E,lumber_camp,wood,1,"chainsaws,regenerative",
+DC41D6,lumber_camp,wood,1,"chainsaws,regenerative",
+DC7A72,lumber_camp,wood,1,"chainsaws,regenerative",
+DC9F1E,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+DCE447,lumber_camp,wood,1,"chainsaws,regenerative",
+DD16C8,lumber_camp,wood,1,"chainsaws,regenerative",
+DD4A91,lumber_camp,wood,1,"chainsaws,regenerative",
+DD57C2,lumber_camp,wood,1,"chainsaws,regenerative",
+DDC383,lumber_camp,wood,1,"chainsaws,regenerative",
+DDDE89,lumber_camp,wood,2,"chainsaws,regenerative",
+DDED02,lumber_camp,wood,1,"chainsaws,regenerative",
+DDF560,lumber_camp,wood,1,"chainsaws,regenerative",
+DE0335,lumber_camp,wood,1,"chainsaws,regenerative",
+DE15DD,lumber_camp,wood,1,"chainsaws,regenerative",
+DE1B54,lumber_camp,wood,1,"chainsaws,regenerative",
+DE2DFC,lumber_camp,wood,1,"chainsaws,regenerative",
+DE4DD5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+DE697F,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+DE8056,lumber_camp,wood,1,"chainsaws,regenerative",
+DE8E2B,lumber_camp,wood,1,"chainsaws,regenerative",
+DEA0D3,lumber_camp,wood,1,"chainsaws,regenerative",
+DEA64A,lumber_camp,wood,1,"chainsaws,regenerative",
+DEBDC5,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+DED96F,lumber_camp,wood,3,"hand_tools,semi_harvesting",
+DF1596,lumber_camp,wood,1,"chainsaws,regenerative",
+DF1DF4,lumber_camp,wood,1,"chainsaws,regenerative",
+DF6894,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+DF6938,lumber_camp,wood,1,"chainsaws,regenerative",
+DFC538,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+DFC967,lumber_camp,wood,1,"chainsaws,regenerative",
+DFE186,lumber_camp,wood,1,"chainsaws,regenerative",
+DFE9E4,lumber_camp,wood,1,"chainsaws,regenerative",
+E0260B,lumber_camp,wood,1,"chainsaws,regenerative",
+E04259,lumber_camp,wood,1,"chainsaws,regenerative",
+E050D2,lumber_camp,wood,1,"chainsaws,regenerative",
+E055A5,lumber_camp,wood,1,"chainsaws,regenerative",
+E0714F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E0AD76,lumber_camp,wood,1,"chainsaws,regenerative",
+E113C0,lumber_camp,wood,1,"chainsaws,regenerative",
+E132F5,lumber_camp,wood,1,"chainsaws,regenerative",
+E15DBC,lumber_camp,wood,1,"chainsaws,regenerative",
+E16F1C,lumber_camp,wood,1,"chainsaws,regenerative",
+E18C0E,lumber_camp,wood,1,"chainsaws,regenerative",
+E19EB6,lumber_camp,wood,1,"chainsaws,regenerative",
+E1C835,lumber_camp,wood,1,"chainsaws,regenerative",
+E1CC64,lumber_camp,wood,1,"chainsaws,regenerative",
+E1D093,lumber_camp,wood,1,"chainsaws,regenerative",
+E280D9,lumber_camp,wood,1,"chainsaws,regenerative",
+E2B82D,lumber_camp,wood,1,"chainsaws,regenerative",
+E33F98,lumber_camp,wood,1,"chainsaws,regenerative",
+E35F71,lumber_camp,wood,1,"chainsaws,regenerative",
+E37790,lumber_camp,wood,1,"chainsaws,regenerative",
+E3C517,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E4013E,lumber_camp,wood,1,"chainsaws,regenerative",
+E40286,lumber_camp,wood,1,"chainsaws,regenerative",
+E4BB2A,lumber_camp,wood,1,"chainsaws,regenerative",
+E4BF59,lumber_camp,wood,1,"chainsaws,regenerative",
+E4C9A3,lumber_camp,wood,3,"hand_tools,semi_harvesting",
+E517CE,lumber_camp,wood,1,"chainsaws,regenerative",
+E54B97,lumber_camp,wood,1,"chainsaws,regenerative",
+E55CF7,lumber_camp,wood,1,"chainsaws,regenerative",
+E57472,lumber_camp,wood,1,"chainsaws,regenerative",
+E582EB,lumber_camp,wood,1,"chainsaws,regenerative",
+E59A66,lumber_camp,wood,1,"chainsaws,regenerative",
+E5DA18,lumber_camp,wood,1,"chainsaws,regenerative",
+E5E7ED,lumber_camp,wood,1,"chainsaws,regenerative",
+E612B4,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E61BB6,lumber_camp,wood,1,"chainsaws,regenerative",
+E628E7,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E66EB4,lumber_camp,wood,1,"chainsaws,regenerative",
+E68200,lumber_camp,wood,1,"chainsaws,regenerative",
+E694A8,lumber_camp,wood,1,"chainsaws,regenerative",
+E6BD83,lumber_camp,wood,1,"chainsaws,regenerative",
+E6BE27,lumber_camp,wood,1,"chainsaws,regenerative",
+E6EC79,lumber_camp,wood,1,"chainsaws,regenerative",
+E703F4,lumber_camp,wood,1,"chainsaws,regenerative",
+E71EFA,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E72329,lumber_camp,wood,1,"chainsaws,regenerative",
+E72D73,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+E73F77,lumber_camp,wood,1,"chainsaws,regenerative",
+E77C42,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E797EC,lumber_camp,wood,1,"chainsaws,regenerative",
+E868AF,lumber_camp,wood,1,"chainsaws,regenerative",
+E8A4D6,lumber_camp,wood,1,"chainsaws,regenerative",
+E8A9A9,lumber_camp,wood,1,"chainsaws,regenerative",
+E8D328,lumber_camp,wood,1,"chainsaws,regenerative",
+E8D7FB,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E8DB86,lumber_camp,wood,1,"chainsaws,regenerative",
+E8F3A5,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E92A55,lumber_camp,wood,1,"chainsaws,regenerative",
+E94274,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E9836E,lumber_camp,wood,1,"chainsaws,regenerative",
+E9BF95,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+E9D5C8,lumber_camp,wood,1,"chainsaws,regenerative",
+EA2E3D,lumber_camp,wood,1,"chainsaws,regenerative",
+EA2EE1,lumber_camp,wood,1,"chainsaws,regenerative",
+EA4041,lumber_camp,wood,1,"chainsaws,regenerative",
+EA7366,lumber_camp,wood,1,"chainsaws,regenerative",
+EADA54,lumber_camp,wood,4,"hand_tools,semi_harvesting",
+EAFAD1,lumber_camp,wood,1,"chainsaws,regenerative",
+EB0D79,lumber_camp,wood,1,"chainsaws,regenerative",
+EB774E,lumber_camp,wood,1,"chainsaws,regenerative",
+EBB8EC,lumber_camp,wood,1,"chainsaws,regenerative",
+EC10BD,lumber_camp,wood,1,"chainsaws,regenerative",
+EC2365,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+EC5F8C,lumber_camp,wood,1,"chainsaws,regenerative",
+EC645F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+EC67EA,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+ECD736,lumber_camp,wood,1,"chainsaws,regenerative",
+ECE50B,lumber_camp,wood,1,"chainsaws,regenerative",
+ECF857,lumber_camp,wood,1,"chainsaws,regenerative",
+ED304F,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+ED7149,lumber_camp,wood,1,"chainsaws,regenerative",
+ED82A9,lumber_camp,wood,1,"chainsaws,regenerative",
+ED9E53,lumber_camp,wood,1,"chainsaws,regenerative",
+EDFC3F,lumber_camp,wood,1,"chainsaws,regenerative",
+EE1CBC,lumber_camp,wood,1,"chainsaws,regenerative",
+EE9D68,lumber_camp,wood,1,"chainsaws,regenerative",
+EEF681,lumber_camp,wood,1,"chainsaws,regenerative",
+EF24D3,lumber_camp,wood,1,"chainsaws,regenerative",
+EF57F8,lumber_camp,wood,1,"chainsaws,regenerative",
+EF97AA,lumber_camp,wood,1,"chainsaws,regenerative",
+EFB354,lumber_camp,wood,1,"chainsaws,regenerative",
+EFB49C,lumber_camp,wood,1,"chainsaws,regenerative",
+F0109C,lumber_camp,wood,1,"chainsaws,regenerative",
+F05A98,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F06DE4,lumber_camp,wood,1,"chainsaws,regenerative",
+F08417,lumber_camp,wood,1,"chainsaws,regenerative",
+F0C03E,lumber_camp,wood,1,"chainsaws,regenerative",
+F0F8DA,lumber_camp,wood,1,"chainsaws,regenerative",
+F162AF,lumber_camp,wood,1,"chainsaws,regenerative",
+F175FB,lumber_camp,wood,1,"chainsaws,regenerative",
+F17EFD,lumber_camp,wood,1,"chainsaws,regenerative",
+F1A920,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F1B6F5,lumber_camp,wood,1,"chainsaws,regenerative",
+F1BBC8,lumber_camp,wood,1,"chainsaws,regenerative",
+F220CA,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F25493,lumber_camp,wood,1,"chainsaws,regenerative",
+F261C4,lumber_camp,wood,1,"chainsaws,regenerative",
+F2703D,lumber_camp,wood,1,"chainsaws,regenerative",
+F27E12,lumber_camp,wood,2,"chainsaws,regenerative",
+F28670,lumber_camp,wood,1,"chainsaws,regenerative",
+F35CAA,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F377B0,lumber_camp,wood,1,"chainsaws,regenerative",
+F3AAD5,lumber_camp,wood,1,"chainsaws,regenerative",
+F4107B,lumber_camp,wood,1,"chainsaws,regenerative",
+F44CA2,lumber_camp,wood,1,"chainsaws,regenerative",
+F456EC,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F47C3C,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F4B2EC,lumber_camp,wood,1,"chainsaws,regenerative",
+F4C0C1,lumber_camp,wood,1,"chainsaws,regenerative",
+F4D8E0,lumber_camp,wood,1,"chainsaws,regenerative",
+F4E1E2,lumber_camp,wood,1,"chainsaws,regenerative",
+F4F815,lumber_camp,wood,1,"chainsaws,regenerative",
+F5025F,lumber_camp,wood,1,"chainsaws,regenerative",
+F50ABD,lumber_camp,wood,1,"chainsaws,regenerative",
+F530B1,lumber_camp,wood,1,"chainsaws,regenerative",
+F56761,lumber_camp,wood,1,"chainsaws,regenerative",
+F57F80,lumber_camp,wood,1,"chainsaws,regenerative",
+F5C54D,lumber_camp,wood,1,"chainsaws,regenerative",
+F612D4,lumber_camp,wood,1,"chainsaws,regenerative",
+F62FC6,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F66F78,lumber_camp,wood,1,"chainsaws,regenerative",
+F67DF1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F6ACE7,lumber_camp,wood,1,"chainsaws,regenerative",
+F6C891,lumber_camp,wood,1,"chainsaws,regenerative",
+F71760,lumber_camp,wood,1,"chainsaws,regenerative",
+F757B6,lumber_camp,wood,1,"chainsaws,regenerative",
+F76B02,lumber_camp,wood,1,"chainsaws,regenerative",
+F76E8D,lumber_camp,wood,1,"chainsaws,regenerative",
+F78608,lumber_camp,wood,1,"chainsaws,regenerative",
+F7AAB4,lumber_camp,wood,1,"chainsaws,regenerative",
+F7F5F8,lumber_camp,wood,1,"chainsaws,regenerative",
+F81675,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F86071,lumber_camp,wood,1,"chainsaws,regenerative",
+F88479,lumber_camp,wood,1,"chainsaws,regenerative",
+F89721,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F8E1C1,lumber_camp,wood,1,"chainsaws,regenerative",
+F91442,lumber_camp,wood,1,"chainsaws,regenerative",
+F91E8C,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+F934BF,lumber_camp,wood,1,"chainsaws,regenerative",
+F99636,lumber_camp,wood,1,"chainsaws,regenerative",
+F9CD8A,lumber_camp,wood,1,"chainsaws,regenerative",
+FA54F5,lumber_camp,wood,1,"chainsaws,regenerative",
+FA62CA,lumber_camp,wood,1,"chainsaws,regenerative",
+FA6B28,lumber_camp,wood,1,"chainsaws,regenerative",
+FA7572,lumber_camp,wood,1,"chainsaws,regenerative",
+FA8776,lumber_camp,wood,1,"chainsaws,regenerative",
+FA8CED,lumber_camp,wood,1,"chainsaws,regenerative",
+FAFAF1,lumber_camp,wood,1,"chainsaws,regenerative",
+FB1310,lumber_camp,wood,1,"chainsaws,regenerative",
+FB2943,lumber_camp,wood,1,"chainsaws,regenerative",
+FBB0AE,lumber_camp,wood,1,"chainsaws,regenerative",
+FBC6E1,lumber_camp,wood,1,"chainsaws,regenerative",
+FBDF00,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+FC2385,lumber_camp,wood,1,"chainsaws,regenerative",
+FC5C21,lumber_camp,wood,1,"chainsaws,regenerative",
+FC69F6,lumber_camp,wood,1,"chainsaws,regenerative",
+FC89CF,lumber_camp,wood,1,"chainsaws,regenerative",
+FCC123,lumber_camp,wood,1,"chainsaws,regenerative",
+FCD040,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+FCEBEA,lumber_camp,wood,1,"chainsaws,regenerative",
+FCEF75,lumber_camp,wood,1,"chainsaws,regenerative",
+FD975D,lumber_camp,wood,1,"chainsaws,regenerative",
+FDBB65,lumber_camp,wood,1,"chainsaws,regenerative",
+FDD384,lumber_camp,wood,1,"chainsaws,regenerative",
+FDF8D4,lumber_camp,wood,1,"chainsaws,regenerative",
+FE74AD,lumber_camp,wood,1,"chainsaws,regenerative",
+FE919F,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+FE9AA1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+FF2E99,lumber_camp,wood,1,"chainsaws,regenerative",
+FF32C8,lumber_camp,wood,2,"hand_tools,semi_harvesting",
+FF8BE1,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+FFC808,lumber_camp,wood,1,"chainsaws,regenerative",
+FFD066,lumber_camp,wood,1,"chainsaws,regenerative",
+FFE885,lumber_camp,wood,1,"chainsaws,regenerative",
+FFED58,lumber_camp,wood,1,"hand_tools,semi_harvesting",
+299A6E,renewable_power_plant,geothermal,5,,"Geysers Unit 5-20, Calistoga Power Plant"
+2CF880,renewable_power_plant,geothermal,2,,"Heber Geothermal, Second Imperial Geothermal"
+4221B7,renewable_power_plant,geothermal,2,,"Nga Awa Purua, Wairakei"
+4C4E95,renewable_power_plant,geothermal,1,,"FARINELLO, NUOVA SERRAZZANO"
+5A92CD,renewable_power_plant,geothermal,1,,"NUOVA RADICONDOLI, TRAVALE 4"
+69A7C8,renewable_power_plant,geothermal,1,,Berlin Geothermal Power Plant El Salvador
+716C03,renewable_power_plant,geothermal,1,,Hellisheiði
+75AE24,renewable_power_plant,geothermal,2,,"Olkaria I, Olkaria IV"
+775764,renewable_power_plant,geothermal,1,,PALINPINON GPP
+77BDAE,renewable_power_plant,geothermal,1,,TIWI
+9701BF,renewable_power_plant,geothermal,1,,"VALLE SECOLO, NUOVA GABBRO"
+9841CE,renewable_power_plant,geothermal,1,,"Kamojang 1  2  3, Kamojang 4"
+A1ECB8,renewable_power_plant,geothermal,1,,"Hatchobaru Otake, Takigami"
+A2525E,renewable_power_plant,geothermal,1,,"Terra-Gen Dixie Valley, Stillwater Facility"
+AF572B,renewable_power_plant,geothermal,2,,"Wayang Windu, Darajat 2  3"
+BF0DF3,renewable_power_plant,geothermal,1,,"Efeler, Pamukören"
+C4F052,renewable_power_plant,geothermal,1,,"Reykjanes, Svartsengi"
+D037EF,renewable_power_plant,geothermal,2,,"UNIFIED LEYTE, LEYTE GPP"
+D4B0C0,renewable_power_plant,geothermal,1,,Gunung Salak
+E517CE,renewable_power_plant,geothermal,1,,"Kakkonda, Matsukawa Geothermal"
+E62089,renewable_power_plant,geothermal,1,,"Miravalles I and II Geothermal Power Plant Costa Rica, Pailas Geothermal Power Plant Costa Rica"
+EA11EF,renewable_power_plant,geothermal,1,,"MAKBAN, MAKBAN-Binary"
+006A79,renewable_power_plant,hydropower,1,,"VENAUS, PONT VENTOUX"
+0089AE,renewable_power_plant,hydropower,1,,"CHASTANG, BORT"
+00B3D1,renewable_power_plant,hydropower,1,,"Wreck Cove, Gisborne"
+0156E6,renewable_power_plant,hydropower,1,,"Nedre Rossaga, Sjona"
+01C0BB,renewable_power_plant,hydropower,1,,Fabricio Ojeda (La Vueltosa) Hydroelectric Power Plant Venezuela
+01EF0D,renewable_power_plant,hydropower,2,,"Bad Creek, Jocassee"
+02DC1E,renewable_power_plant,hydropower,1,,Visegrad Hydroelectric Power Plant Bosnia and Herzegovina
+031D18,renewable_power_plant,hydropower,2,,"Yunnan Gongguoqiao, Gong Guo Qiao"
+038B1C,renewable_power_plant,hydropower,1,,Ikustsk
+044937,renewable_power_plant,hydropower,1,,"Bujagali Falls, Kiira"
+04A5DB,renewable_power_plant,hydropower,3,,Keban Dam
+057742,renewable_power_plant,hydropower,5,,"High Dam, Aswan Dam II"
+057FA0,renewable_power_plant,hydropower,1,,"Taivalkoski, Myllykoski ve"
+0619B3,renewable_power_plant,hydropower,6,,"Atatürk Dam, Birecik Dam"
+062788,renewable_power_plant,hydropower,1,,"Seven Sisters, Great Falls"
+065536,renewable_power_plant,hydropower,2,,"Dinorwig, Dinorwig"
+070620,renewable_power_plant,hydropower,5,,Ilha Solteira
+071351,renewable_power_plant,hydropower,1,,Hongawa
+0725F9,renewable_power_plant,hydropower,1,,Taquaruçu (Escola Politécnica)
+076220,renewable_power_plant,hydropower,1,,Rocky Mountain Hydroelectric Plant
+08A18B,renewable_power_plant,hydropower,2,,"Ankang, Chuhe"
+09237F,renewable_power_plant,hydropower,1,,"Kremasta, Kastraki"
+093B9E,renewable_power_plant,hydropower,1,,"Serebryanskaya HPP-1, Serebryanskaya HPP-2"
+094E46,renewable_power_plant,hydropower,1,,"Chahanwusu Dam, Xinjiang Kaidu River Liushugou"
+095AD3,renewable_power_plant,hydropower,1,,"DONZERE MONDRAGON, CADEROUSSE"
+09BC4A,renewable_power_plant,hydropower,1,,Tavera 1
+0A6432,renewable_power_plant,hydropower,1,,"Chavantes, Salto Grande (Lucas Nogueira Garcez)"
+0ACEAB,renewable_power_plant,hydropower,1,,"Pine Portage, Cameron Falls - OPG"
+0B711C,renewable_power_plant,hydropower,1,,"Rendal 2, Rendalen"
+0B7A1E,renewable_power_plant,hydropower,1,,"Chixoy, Xacbal"
+0BD61E,renewable_power_plant,hydropower,6,,"Kvilldal, Saurdal"
+0BEE3D,renewable_power_plant,hydropower,1,,"Yunnan Dehong Yingjiang Nabang, Yunnan Dayingjiang 2nd Tier"
+0C94DD,renewable_power_plant,hydropower,5,,"Shipshaw, Isle-Maligne"
+0D65A0,renewable_power_plant,hydropower,1,,"CENTRALE NATURNO, CARDANO"
+0D861D,renewable_power_plant,hydropower,1,,"Grundfors, Stenkullafors"
+0DEB1F,renewable_power_plant,hydropower,1,,"Torpshammar, Skallbole"
+0E076D,renewable_power_plant,hydropower,2,,"Frades II, Caniçada"
+0E7B8C,renewable_power_plant,hydropower,1,,Brazeau
+0E8E34,renewable_power_plant,hydropower,3,,Yacyretá Dam
+0ECF2E,renewable_power_plant,hydropower,1,,"Hojum, Olidan"
+10B066,renewable_power_plant,hydropower,2,,"Xin'an Jiang, Funchunjiang Dam"
+110DAE,renewable_power_plant,hydropower,1,,Kelsey
+111B83,renewable_power_plant,hydropower,1,,"SALTO GRANDE (MITAD ARGENTINA), CH LOS CARACOLES"
+116F25,renewable_power_plant,hydropower,1,,"MORALETS 1, TAVASCAN INFERIOR"
+12D8B3,renewable_power_plant,hydropower,4,,"Greifenstein, Ybbs-Persenbeug"
+130A90,renewable_power_plant,hydropower,3,,Coca Coda Sinclair
+13A82E,renewable_power_plant,hydropower,1,,Fort Randall
+1404D2,renewable_power_plant,hydropower,2,,Xiangshuijian
+144241,renewable_power_plant,hydropower,1,,"Bullerforsen, Forshuvud"
+14E40E,renewable_power_plant,hydropower,1,,"ANANDPUR SAHIB ST-I&II, KOTLA"
+150E31,renewable_power_plant,hydropower,1,,"Ligga, Akkats"
+156602,renewable_power_plant,hydropower,1,,"Rapide-des-Cœurs, Chute-Allard"
+158B52,renewable_power_plant,hydropower,2,,"Ialy, Se San 4"
+159CB2,renewable_power_plant,hydropower,5,,"Pengshui, Yinpan"
+164825,renewable_power_plant,hydropower,4,,"Karakaya Dam, Batman Dam"
+16A09A,renewable_power_plant,hydropower,3,,"The Dalles, Bonneville"
+16AF13,renewable_power_plant,hydropower,1,,"Grand Falls / Grand Sault, Tinker"
+16F00D,renewable_power_plant,hydropower,1,,Theun Hinboun
+174CB1,renewable_power_plant,hydropower,1,,"Spray, Cascade"
+179F0B,renewable_power_plant,hydropower,2,,"MONTEZIC, POUGET"
+17AE28,renewable_power_plant,hydropower,2,,"Malta main stage, Kaprun Limberg II"
+17BBFD,renewable_power_plant,hydropower,2,,"Shahid Abbaspuor, Karoune 3"
+180555,renewable_power_plant,hydropower,3,,"Altınkaya Dam, Boyabat Dam"
+184BC6,renewable_power_plant,hydropower,1,,"Nseke, Nzilo"
+187A18,renewable_power_plant,hydropower,3,,"Tala Hydroelectric Power Plant Bhutan, Chhukha Hydroelectric Power Plant Bhutan"
+18C843,renewable_power_plant,hydropower,1,,CONSTITUCIÓN
+18FAC4,renewable_power_plant,hydropower,1,,"Hunan Yuanshui Taoyuan, Hunan Zaoshi"
+1912E3,renewable_power_plant,hydropower,3,,"Abitibi Canyon, Smoky Falls"
+195339,renewable_power_plant,hydropower,1,,"Daguangba, Gezhen Dam"
+19E731,renewable_power_plant,hydropower,2,,"INDIRA SAGAR, OMKARESHWAR"
+1B50BF,renewable_power_plant,hydropower,1,,"Gordon, Liapootah"
+1B5636,renewable_power_plant,hydropower,3,,"Helms Pumped Storage, J S Eastwood"
+1BA9D8,renewable_power_plant,hydropower,5,,"Bieudron, Nendaz"
+1BF330,renewable_power_plant,hydropower,1,,Twin Falls (Iron Ore)
+1C067C,renewable_power_plant,hydropower,2,,"Itá, Victor Baptista Adami (Antiga Passos Maia)"
+1C4BA5,renewable_power_plant,hydropower,1,,"Alto Lindoso, Lindoso"
+1CB57A,renewable_power_plant,hydropower,7,,Bratsk HPP
+1CEE16,renewable_power_plant,hydropower,2,,"Eastmain-1-A, Eastmain-1"
+1D700A,renewable_power_plant,hydropower,1,,Manantali Hydroelectric Power Plant Mali
+1DE7B4,renewable_power_plant,hydropower,2,,Fljótsdalsvirkjun (Kárahnjúkar )
+1E1F08,renewable_power_plant,hydropower,1,,Irapé
+1E3727,renewable_power_plant,hydropower,1,,"Chutes-de-la-Chaudière, Centrale Hydro-Canyon Saint-Joachim"
+1F63EA,renewable_power_plant,hydropower,1,,"PB. Sudirman/Mrica, Ketenger / mrica"
+2091F5,renewable_power_plant,hydropower,1,,Imboulou
+217D1A,renewable_power_plant,hydropower,2,,Furnas
+22288D,renewable_power_plant,hydropower,6,,Ust Illminsk (HPP)
+226129,renewable_power_plant,hydropower,1,,Laforge-2
+22A17F,renewable_power_plant,hydropower,1,,Sidney A Murray Jr Hydroelectric
+235269,renewable_power_plant,hydropower,2,,"Harspranget, Porjus"
+246D28,renewable_power_plant,hydropower,3,,"Machadinho, Barra Grande"
+247AFD,renewable_power_plant,hydropower,2,,"KW Silz, KW Kaunertal"
+249B7A,renewable_power_plant,hydropower,2,,"Stornorrfors, Harrsele"
+24DB2C,renewable_power_plant,hydropower,1,,Peixe Angical
+266F81,renewable_power_plant,hydropower,1,,"Capljina Pumped Storage Power Plant Bosnia and Herzegovina, Salakovac Hydroelectric Power Plant Bosnia and Herzegovina"
+26BE50,renewable_power_plant,hydropower,1,,PURULIA PSS
+26F02D,renewable_power_plant,hydropower,1,,"Cachoeira Dourada, Salto Morais"
+26FF4A,renewable_power_plant,hydropower,2,,Huhhot
+27BC1D,renewable_power_plant,hydropower,1,,"Dongping Dam, Hubei Enshi Laodukou"
+27C5C3,renewable_power_plant,hydropower,1,,"Tangkeng, Waixiong Hydro"
+27C667,renewable_power_plant,hydropower,5,,"Kafue Gorge, Kariba, Kariba Dam South Hydroelectric Power Station Zimbabwe"
+2876AD,renewable_power_plant,hydropower,1,,"Yunnan Tianhuaban, Yunnan Huize Niulanjiang River Xiaoyantou"
+28D6DC,renewable_power_plant,hydropower,3,,"Shin Takasegawa, Azumi"
+2946CC,renewable_power_plant,hydropower,1,,DULHASTI
+29D11E,renewable_power_plant,hydropower,2,,"Hongping, Jiangxi Xiuhe River Xiafang"
+2A2A37,renewable_power_plant,hydropower,4,,"Shuifeng (Sup'ung), Taipingwan, Supung, T'aep'yongman"
+2A5312,renewable_power_plant,hydropower,1,,"AGUAYO 3, BARCENA GR 1"
+2A6B31,renewable_power_plant,hydropower,1,,"Imatra, Tainionkoski"
+2A8BAE,renewable_power_plant,hydropower,2,,Inguri (Enguri) Dam Hydroelectric Power Station Georgia
+2AB52D,renewable_power_plant,hydropower,1,,"Wells, Aubrey Falls"
+2B7348,renewable_power_plant,hydropower,2,,Ilısu Dam
+2BC6EA,renewable_power_plant,hydropower,1,,Yamzho Yumco
+2CBC59,renewable_power_plant,hydropower,1,,Shweli (1)
+2D38D6,renewable_power_plant,hydropower,1,,15 de Septiembre Hydroelectric Power Plant El Salvador
+2D8BD4,renewable_power_plant,hydropower,3,,Cheboksarskaya HPP
+2DA8C6,renewable_power_plant,hydropower,1,,"RHINAU, MARCKOLSHEIM"
+2DC470,renewable_power_plant,hydropower,1,,"Mactaquac, St. George"
+2DE9C0,renewable_power_plant,hydropower,2,,"Deriner Dam, Borçka Dam"
+2E056A,renewable_power_plant,hydropower,1,,"Nam Ngum 1, Xeset 1"
+2EB9DF,renewable_power_plant,hydropower,3,,"BHAKRA, PONG"
+2F1254,renewable_power_plant,hydropower,1,,Shiroro
+2F40A6,renewable_power_plant,hydropower,1,,"CHIBRO (YAMUNA), CHILLA"
+2FC152,renewable_power_plant,hydropower,1,,"Volta Grande, Porto Colômbia"
+2FC625,renewable_power_plant,hydropower,3,,"JOSE M ORIOL  GRUPO 4, La Muela II Grupo 4"
+2FD06F,renewable_power_plant,hydropower,2,,"Wanjiazhai, Longkou"
+301021,renewable_power_plant,hydropower,5,,"Wuqiangxi, Zhexi"
+304C48,renewable_power_plant,hydropower,1,,"Vartsikhe Cascade Hydroelectric Power Plants Georgia, Dzevrula (Tkibuki-II) Hydroelectric Power Plants Georgia"
+304D90,renewable_power_plant,hydropower,1,,"Leitzach 1, Töging"
+30CEE0,renewable_power_plant,hydropower,2,,"Qingyuan, Feilaixia Dam"
+30F430,renewable_power_plant,hydropower,1,,Grand Rapids
+312FB3,renewable_power_plant,hydropower,4,,"Tokke, Vinje"
+316C7E,renewable_power_plant,hydropower,2,,Kot Addu Power Company ltd.
+318355,renewable_power_plant,hydropower,2,,"Huinco, El Platanal"
+322522,renewable_power_plant,hydropower,9,,"Guandi, Guadian Dam"
+328C10,renewable_power_plant,hydropower,1,,"Morony, Cochrane"
+32F112,renewable_power_plant,hydropower,1,,"Angostura Hydroelectric Power Station Costa Rica, Rio Macho Hydroelectic Power Plant Costa Rica"
+338652,renewable_power_plant,hydropower,1,,"Barrett Chute, Mountain Chute"
+33D9F4,renewable_power_plant,hydropower,6,,Belo Monte
+3407A2,renewable_power_plant,hydropower,1,,Sobradinho
+3464EA,renewable_power_plant,hydropower,1,,"Gabcikovo Hydroelectric Power Plant Slovakia, Madunice Hydroelectric Power Plant Slovakia"
+34E6DE,renewable_power_plant,hydropower,1,,"Yanacachi Norte Hydroelectric Power Plant Bolivia, Chojlla Hydroelectric Power Plant Bolivia"
+350288,renewable_power_plant,hydropower,1,,"TEESTA LOW DAM -IV, TEESTA LOW DAM-III"
+350613,renewable_power_plant,hydropower,1,,"Goldisthal, Hohenwarte"
+3550B3,renewable_power_plant,hydropower,1,,"Henry Borden, Santa Branca"
+355E88,renewable_power_plant,hydropower,7,,"San Carlos, Central Guatapé"
+358334,renewable_power_plant,hydropower,2,,"Guangzhoao Dam, Shannipo On Beipan River"
+35F280,renewable_power_plant,hydropower,1,,Manapouri
+360055,renewable_power_plant,hydropower,2,,Danjiangkou
+3617D0,renewable_power_plant,hydropower,1,,Kolymskaya HPP
+36C8BA,renewable_power_plant,hydropower,1,,"CANELLES 1, IP 1"
+373B91,renewable_power_plant,hydropower,1,,Tuyen Quang
+378202,renewable_power_plant,hydropower,3,,"Wanapum, Priest Rapids"
+379835,renewable_power_plant,hydropower,3,,"Tingzikou, Sichuan Langzhong City Baoning"
+37DEA6,renewable_power_plant,hydropower,1,,"Shasta, Spring Creek"
+37E379,renewable_power_plant,hydropower,1,,Jebba
+382CD1,renewable_power_plant,hydropower,1,,"River Changjin, River Pujon"
+386425,renewable_power_plant,hydropower,1,,"Sopladora II, Saucay"
+388EEC,renewable_power_plant,hydropower,5,,"Salto Santiago, Governador José Richa (Salto Caxias)"
+38F965,renewable_power_plant,hydropower,1,,"Dunford, Scott Falls"
+397686,renewable_power_plant,hydropower,1,,La Grande-1
+3A18F7,renewable_power_plant,hydropower,8,,"Nuozhadu, Liusha River First Cascade"
+3AE4E7,renewable_power_plant,hydropower,1,,"Buon Kuop, Dong Nai 3"
+3B3CB8,renewable_power_plant,hydropower,2,,"Castaic, San Francisquito 1"
+3BEC5A,renewable_power_plant,hydropower,1,,"Larona, Balambano"
+3C3BCD,renewable_power_plant,hydropower,1,,Kaptai Hydro:Unit-1 2 3 4 5
+3C48FE,renewable_power_plant,hydropower,3,,Bath County
+3C49A2,renewable_power_plant,hydropower,2,,"Nam Theun 2, Houay Ho"
+3CAB19,renewable_power_plant,hydropower,11,,Tucuruí
+3D48B7,renewable_power_plant,hydropower,1,,"Sigouxia, Jinxing Minhe County"
+3DC490,renewable_power_plant,hydropower,1,,"Kentucky Dam, Barkley"
+3DC5D8,renewable_power_plant,hydropower,1,,"Lomi, Sjonsta"
+3DE50D,renewable_power_plant,hydropower,1,,"Rybinskaya HPP, Uglich HPP"
+3ED17A,renewable_power_plant,hydropower,2,,"Bailanhe, Bailianhe"
+3F3868,renewable_power_plant,hydropower,1,,Jenpeg
+3F8C0A,renewable_power_plant,hydropower,7,,"Guanyinyan, Ludila"
+3FEC39,renewable_power_plant,hydropower,1,,Kazunogawa
+400CB6,renewable_power_plant,hydropower,2,,"Ham Thuan - Da Mi, Dong Nai 4"
+40695A,renewable_power_plant,hydropower,1,,"Jiulong Xigu, Sichuan Rongzehai"
+40AA54,renewable_power_plant,hydropower,1,,"Tungatinah, Tarraleah"
+416D42,renewable_power_plant,hydropower,1,,"Sakuma, Hatanagi No.2"
+419C38,renewable_power_plant,hydropower,1,,Kemano
+41CA8A,renewable_power_plant,hydropower,1,,Chenaux
+420AE0,renewable_power_plant,hydropower,1,,"Chitan, Fujian Jiangle Gaotang"
+4221B7,renewable_power_plant,hydropower,3,,"Maraetai, Arapuni"
+425F26,renewable_power_plant,hydropower,1,,"Jilintai, Xinjiang Kashi River Nileke First Stage"
+42D1FD,renewable_power_plant,hydropower,3,,"Aurland5, Jostedal"
+43626A,renewable_power_plant,hydropower,1,,E B Campbell
+437D70,renewable_power_plant,hydropower,1,,"PRESENZANO, CAPRIATI"
+43C76C,renewable_power_plant,hydropower,2,,"Shatuo, Chongqing Jinjiaba Hydroelectric"
+43DF8B,renewable_power_plant,hydropower,1,,"Manitou Falls, Lac Seul / Ear Falls"
+44935C,renewable_power_plant,hydropower,1,,Miel I
+44D929,renewable_power_plant,hydropower,1,,Dneipro HPP 2
+451A23,renewable_power_plant,hydropower,1,,"Smith Mountain, Leesville"
+451AC7,renewable_power_plant,hydropower,2,,"Lai Chau, Nam Muc"
+45C63A,renewable_power_plant,hydropower,10,,"Grand Coulee, Chief Joseph"
+4627B1,renewable_power_plant,hydropower,1,,Kainji
+46D6AF,renewable_power_plant,hydropower,1,,"Guilman Amorim, Risoleta Neves (Antiga Candonga)"
+4794CA,renewable_power_plant,hydropower,1,,Clyde
+47D0F1,renewable_power_plant,hydropower,2,,"Victoria, Kotmale"
+481762,renewable_power_plant,hydropower,1,,"LOS REYUNOS, NIHUIL II"
+481FC0,renewable_power_plant,hydropower,1,,"Mingechevir, Varvara"
+49032B,renewable_power_plant,hydropower,1,,"IDUKKI, LOWER PERIYAR"
+4903CF,renewable_power_plant,hydropower,4,,"Bersimis-1, Bersimis-2"
+493A7F,renewable_power_plant,hydropower,6,,"Ertan, Tongzilin"
+49CAEC,renewable_power_plant,hydropower,1,,"S.SAROVAR RBPH, UKAI_Hydro"
+4A10B9,renewable_power_plant,hydropower,2,,"Sangtuda 1, Baipaza"
+4C126E,renewable_power_plant,hydropower,2,,"Hrauneyjafoss, Sigalda"
+4C25BA,renewable_power_plant,hydropower,1,,Yunfeng
+4C2EBC,renewable_power_plant,hydropower,1,,Capanda
+4C338F,renewable_power_plant,hydropower,1,,Coteau Creek
+4D1F58,renewable_power_plant,hydropower,2,,Tongbai
+4DD042,renewable_power_plant,hydropower,7,,"Jinanqiao, Liyuan"
+4DF4EE,renewable_power_plant,hydropower,2,,Ghazi Barotha
+4E5EC3,renewable_power_plant,hydropower,2,,Serra da Mesa
+4EF403,renewable_power_plant,hydropower,2,,"Edward C Hyatt, Colgate"
+4F47A5,renewable_power_plant,hydropower,3,,"Aschach, Ottensheim-Wilhering"
+4FA449,renewable_power_plant,hydropower,2,,"Governador Bento Munhoz da Rocha Neto (Foz do Areia), Tigre"
+4FE543,renewable_power_plant,hydropower,1,,"Zelenchukskaya HPP-PSPP, GES-1 of the Cascade of the Kuban HPPs"
+500EC2,renewable_power_plant,hydropower,1,,"Lower Notch, Matabitchuan"
+504AE9,renewable_power_plant,hydropower,5,,Tarbela
+51B8A6,renewable_power_plant,hydropower,1,,"Sutami / Karangkates - Brantas, Wlingi - Brantas"
+53A384,renewable_power_plant,hydropower,1,,Riga HPP
+53B2A1,renewable_power_plant,hydropower,1,,RANGANADI
+53E951,renewable_power_plant,hydropower,2,,"KOYNA COMPLEX, BHIRA"
+55175C,renewable_power_plant,hydropower,1,,Rosana
+55C22B,renewable_power_plant,hydropower,2,,"Aguamilpa Solidaridad, Leonardo Rodríguez Alcaine (El Cajón)"
+562D48,renewable_power_plant,hydropower,1,,"Belisario Domínguez (Angostura), Schpoiná"
+56A167,renewable_power_plant,hydropower,1,,"Yunnan Baoshan Dengke, Yunnan Baoshan Tenglongqiao Stage 2 Plant"
+56C1E4,renewable_power_plant,hydropower,1,,Shulbinskaya HPP
+58057E,renewable_power_plant,hydropower,1,,Carlos Ramírez Ulloa (El Caracol)
+5818CA,renewable_power_plant,hydropower,1,,"RONCOVALGRANDE, CADARESE"
+584678,renewable_power_plant,hydropower,1,,Andekaleka
+589E49,renewable_power_plant,hydropower,2,,"Kilforsem, Lasele"
+5A28F8,renewable_power_plant,hydropower,2,,"Muddy Run, Safe Harbor"
+5AA619,renewable_power_plant,hydropower,2,,"Paugan, Chelsea"
+5AAA48,renewable_power_plant,hydropower,1,,"Jurumirim (Armando Avellanal Laydner), Pirajú"
+5ADCC9,renewable_power_plant,hydropower,10,,"Gou Pi Tan, Wujiangdu"
+5AE66F,renewable_power_plant,hydropower,1,,"Wallace Dam, Sinclair Dam"
+5C0FA7,renewable_power_plant,hydropower,1,,"Cheakamus, Ruskin"
+5C147A,renewable_power_plant,hydropower,1,,"Sichuan Shuoquhe Quxue, Yunnan Diqing Luoma Hydroelectric"
+5C6201,renewable_power_plant,hydropower,1,,Yeywa
+5CDB97,renewable_power_plant,hydropower,1,,"Mossyrock, Mayfield"
+5D6B60,renewable_power_plant,hydropower,2,,"RHE BAJINA BASTA, HE BAJINA BASTA"
+5D8B39,renewable_power_plant,hydropower,2,,Estreito
+5E52FA,renewable_power_plant,hydropower,1,,"Iroquois Falls, Twin Falls"
+5F351D,renewable_power_plant,hydropower,1,,Sevan-Hrazdan Cascade
+5F728C,renewable_power_plant,hydropower,1,,"Malutang Dam, Maguan Daliangzi Hydro"
+5F83EC,renewable_power_plant,hydropower,2,,Yangqu
+5F9738,renewable_power_plant,hydropower,1,,"RANJIT SAGAR, U.B.D.C. ST.-I& II"
+60010D,renewable_power_plant,hydropower,3,,"São Simão, Salto"
+603E7C,renewable_power_plant,hydropower,1,,"Se San 3, Thuong Kon Tum"
+607AA3,renewable_power_plant,hydropower,2,,"Koman, Vau i Dijes"
+61FFDB,renewable_power_plant,hydropower,1,,Bighorn
+63514A,renewable_power_plant,hydropower,1,,Kremenchug
+635F1F,renewable_power_plant,hydropower,1,,Nova Ponte
+6368C5,renewable_power_plant,hydropower,1,,Matanogawa
+642B0F,renewable_power_plant,hydropower,1,,Gaobazhou Dam
+645AA9,renewable_power_plant,hydropower,1,,"Nierji, Jilebulake"
+6496D0,renewable_power_plant,hydropower,1,,"Solina, Myczkowice"
+6545CE,renewable_power_plant,hydropower,2,,"Okumino, Mazegawa Daiichi"
+658C3F,renewable_power_plant,hydropower,5,,"Jean-Lesage (Manic-2), Toulnustouc"
+65906E,renewable_power_plant,hydropower,1,,Itapebi
+65B047,renewable_power_plant,hydropower,1,,"ST ETIENNE CANTALES, Grandval"
+65B5BE,renewable_power_plant,hydropower,2,,"SALAL I & II, BAGLIHAR HEP"
+65BA91,renewable_power_plant,hydropower,6,,"Antonio Jose de Sucre (Macagua), Fransisco de Miranda (Caruachi)"
+660960,renewable_power_plant,hydropower,2,,"White Rock/Slab Creek, Collierville Powerhouse"
+661B64,renewable_power_plant,hydropower,1,,Taabo Hydroelectric Power Plant Cote dIvoire
+671177,renewable_power_plant,hydropower,2,,Saratovskaya HPP
+67A56F,renewable_power_plant,hydropower,4,,"Xingó, Apolônio Sales (Antiga Moxotó)"
+67C548,renewable_power_plant,hydropower,2,,"S.MASSENZA 1 (Molveno), CIMEGO"
+68EE80,renewable_power_plant,hydropower,3,,Porto Primavera (Eng° Sérgio Motta)
+69387C,renewable_power_plant,hydropower,1,,UPPAR INDRAVATI
+69C372,renewable_power_plant,hydropower,1,,Vilyuiskaya HPP (HPP-1  HPP-2)
+69D6BE,renewable_power_plant,hydropower,3,,"Letan, Qiaogong"
+69DB91,renewable_power_plant,hydropower,1,,"Krångede, Holleforsen"
+6A046C,renewable_power_plant,hydropower,1,,"Deer Lake, Hinds Lake"
+6A24E9,renewable_power_plant,hydropower,1,,"Brownlee, Hells Canyon"
+6A4566,renewable_power_plant,hydropower,2,,"Song Loulou, Edea"
+6A6A12,renewable_power_plant,hydropower,1,,"Shiquan Dam, Xihe"
+6AA2AE,renewable_power_plant,hydropower,1,,Bui
+6AFF52,renewable_power_plant,hydropower,4,,"Manic-5, Manic-5-PA"
+6B28D1,renewable_power_plant,hydropower,5,,"NATHPA JHAKRI, KARCHAM WANGTOO"
+6B3602,renewable_power_plant,hydropower,1,,"Baozhusi, Sichuan Xiaohe"
+6D9EA5,renewable_power_plant,hydropower,4,,"Tonstad, Solhom"
+6DB6C4,renewable_power_plant,hydropower,1,,"Lubuge, Xijin"
+6E4A18,renewable_power_plant,hydropower,1,,"S.GIACOMO, MONTORIO"
+6F1135,renewable_power_plant,hydropower,1,,"Wanan Dam, Jiangxi Yudu Yuezhou"
+6F2E27,renewable_power_plant,hydropower,3,,"GROSIO, VENINA"
+6F4EA4,renewable_power_plant,hydropower,1,,"Stalon, Umluspen"
+6FCFF4,renewable_power_plant,hydropower,1,,"Venda Nova, Alto Rabagão"
+6FF544,renewable_power_plant,hydropower,5,,"Robert H Saunders, Robert Moses Power Dam"
+70359A,renewable_power_plant,hydropower,1,,"Mianhutan, Huaan Xipi"
+7063EC,renewable_power_plant,hydropower,4,,"Liyang, Yixing"
+707694,renewable_power_plant,hydropower,5,,"Paulo Afonso IV, Paulo Afonso III"
+70E684,renewable_power_plant,hydropower,1,,"Longshou II Dam, Gansu Heihe Baopinghe"
+726F47,renewable_power_plant,hydropower,1,,"Pankou, Hubei Shiyan Longbeiwan"
+732504,renewable_power_plant,hydropower,5,,"Seven Mile, Kootenay Canal"
+7329D7,renewable_power_plant,hydropower,7,,Ahai
+7352B2,renewable_power_plant,hydropower,2,,Tai'in
+73B858,renewable_power_plant,hydropower,1,,Cana Brava
+73BD2B,renewable_power_plant,hydropower,1,,"Senj Hydroelectric Power System Croatia Croatia, Sklope Hydroelectric Power Plant Croatia Croatia"
+73F0F4,renewable_power_plant,hydropower,1,,Lower Granite
+741644,renewable_power_plant,hydropower,2,,Inga II
+754307,renewable_power_plant,hydropower,1,,HE Formin
+75BF84,renewable_power_plant,hydropower,1,,"Aviemore, Tekapo"
+75E578,renewable_power_plant,hydropower,1,,La Grande-3
+7687E9,renewable_power_plant,hydropower,1,,"Gelantan Dam, Jufudu Dam"
+76B0C4,renewable_power_plant,hydropower,2,,Zhanghewan
+7732B8,renewable_power_plant,hydropower,1,,Jaguara
+7753D9,renewable_power_plant,hydropower,1,,"SrePok 3, SrePok 4"
+776539,renewable_power_plant,hydropower,1,,"Caojie On Jiangling River Chongqing City, Chongqing Qijiang Zhutan"
+77ABAA,renewable_power_plant,hydropower,1,,"Devil Canyon, Mojave Siphon"
+77B408,renewable_power_plant,hydropower,1,,"Vilar-Tabuaço, Varosa"
+77F177,renewable_power_plant,hydropower,1,,"Castro Alves, Monte Claro"
+781AF6,renewable_power_plant,hydropower,9,,Longtan
+785BF0,renewable_power_plant,hydropower,2,,"Wehr, Säckingen, FESSENHEIM, OTTMARSHEIM"
+787C6D,renewable_power_plant,hydropower,1,,"Voikkaa ve 1, Mankala"
+7884CB,renewable_power_plant,hydropower,1,,"Alvkarleby, Lanforsen"
+78DDE4,renewable_power_plant,hydropower,2,,SALTO GRANDE
+796792,renewable_power_plant,hydropower,1,,"MONTELIMAR, BEAUCHASTEL"
+79B7A9,renewable_power_plant,hydropower,1,,"Daxia, Xiaoxia"
+7A0678,renewable_power_plant,hydropower,1,,Kapchagan
+7ACCF1,renewable_power_plant,hydropower,1,,"Fairfield Pumped Storage, Saluda Lexington"
+7B7006,renewable_power_plant,hydropower,1,,"Shankou, Chonghu'er"
+7B7DDB,renewable_power_plant,hydropower,1,,"Nea, NedreNea"
+7B86DD,renewable_power_plant,hydropower,3,,Manuel Moreno Torres (Chicoasén)
+7C4025,renewable_power_plant,hydropower,1,,"Gitaru, Kamburu"
+7C93C7,renewable_power_plant,hydropower,1,,Roseires
+7CD84C,renewable_power_plant,hydropower,16,,"Pu Bu Gou, Gongzui"
+7D1EBD,renewable_power_plant,hydropower,1,,"W R Gianelli, New Melones"
+7D4D0F,renewable_power_plant,hydropower,2,,Paute
+7D5A40,renewable_power_plant,hydropower,4,,Boguchanskaya HPP
+7D725F,renewable_power_plant,hydropower,1,,"VALPELLINE, AVISE"
+7D7F90,renewable_power_plant,hydropower,1,,"Tangga (asahan II), Sigura gura (asahan II)"
+7D92DC,renewable_power_plant,hydropower,1,,"Ajaure, Gejman"
+7DCF03,renewable_power_plant,hydropower,2,,"Foz do Chapecó, Quebra Queixo"
+7DFCB1,renewable_power_plant,hydropower,1,,"SRISAILAM LBPH, SRISAILAM"
+7E142C,renewable_power_plant,hydropower,1,,"CONSO 2, SOUTELO 2"
+7E79D2,renewable_power_plant,hydropower,1,,"Hongkou Dam, Niutoushan (Fujian) Dam"
+7E9620,renewable_power_plant,hydropower,5,,Jirau
+7EB69D,renewable_power_plant,hydropower,1,,Sarcelle
+7EBACC,renewable_power_plant,hydropower,2,,Luiz Gonzaga (Itaparica)
+7F1341,renewable_power_plant,hydropower,1,,"LA CONFLUENCIA, LA HIGUERA"
+7FC387,renewable_power_plant,hydropower,2,,Fengman
+7FFFAE,renewable_power_plant,hydropower,2,,"Rocher-de-Grand-Mère, Shawinigan-2"
+804DD9,renewable_power_plant,hydropower,1,,"UPPER KOLAB, MACHKUND"
+811F40,renewable_power_plant,hydropower,3,,"Toktogul Hydroelectric Power Plant Kyrgyzstan, Kurpsay Hydroelectric Power Plant Kyrgyzstan"
+812D15,renewable_power_plant,hydropower,1,,"GENISSIAT, Chautagne"
+81693C,renewable_power_plant,hydropower,1,,"John Hart, Strathcona"
+816E0F,renewable_power_plant,hydropower,12,,Xiangjiaba
+8214AF,renewable_power_plant,hydropower,2,,"Romaine-2, Romaine-1"
+8239FF,renewable_power_plant,hydropower,1,,"Seitakorva, Porttipahta"
+8337CC,renewable_power_plant,hydropower,2,,"Limmern, Linthal (Limmern)"
+834216,renewable_power_plant,hydropower,1,,Governador Jayme Canet Júnior - GJC (Antiga Mauá)
+8345A1,renewable_power_plant,hydropower,1,,"Marechal Mascarenhas de Moraes (Antiga Peixoto), Monte Alto"
+83B4ED,renewable_power_plant,hydropower,1,,"Oahe, Big Bend Dam"
+8429B0,renewable_power_plant,hydropower,1,,Laforge-1
+84ABA4,renewable_power_plant,hydropower,1,,"Cachoeira Caldeirão, Coaracy Nunes"
+84B402,renewable_power_plant,hydropower,6,,"Sy-Sima, Lang Sima"
+84CC21,renewable_power_plant,hydropower,1,,"Yunnan Puxiqiao, Weiyuan River Jinggu County Simao District"
+8507A4,renewable_power_plant,hydropower,1,,"CaÑon del Pato, Quitaracsa"
+851AF0,renewable_power_plant,hydropower,1,,"Vietas, Seitevare"
+855AA2,renewable_power_plant,hydropower,2,,"Emborcação, Serra do Facão"
+85C9EE,renewable_power_plant,hydropower,1,,Davis Dam
+8635AF,renewable_power_plant,hydropower,1,,"Passo Fundo, Monjolinho (Antiga Alzir dos Santos Antunes)"
+8662B9,renewable_power_plant,hydropower,2,,"Raccoon Mountain, Watts Bar Hydro"
+8709FD,renewable_power_plant,hydropower,1,,Tri An
+870AA1,renewable_power_plant,hydropower,1,,"Healey Falls, Ranney Falls"
+878C95,renewable_power_plant,hydropower,1,,"SISTERON, ORAISON"
+87C3E9,renewable_power_plant,hydropower,1,,Novosibirskaya HPP
+88B8B4,renewable_power_plant,hydropower,3,,"Itumbiara, Piedade"
+8911CD,renewable_power_plant,hydropower,1,,Bhumibol
+898E4A,renewable_power_plant,hydropower,1,,"Jinshuitan, Hunanzhen"
+89FE3A,renewable_power_plant,hydropower,1,,"Hieflau, Krippau"
+8A4D09,renewable_power_plant,hydropower,1,,"ASTON, Hospitalet (L')"
+8A63E0,renewable_power_plant,hydropower,2,,Mangla
+8A9F63,renewable_power_plant,hydropower,2,,"Tamahara, Kannagawa"
+8AE530,renewable_power_plant,hydropower,1,,"SHARAVATHY, SHARAVATHY TAIL RACE (Gerusupa)"
+8AE5D4,renewable_power_plant,hydropower,2,,"Chute-des-Passes, Péribonka"
+8B1C84,renewable_power_plant,hydropower,1,,"Zipingpu, Sichuan Baoxing Dengchigou Second Level"
+8B759D,renewable_power_plant,hydropower,3,,Byreyskaya HPP
+8B8372,renewable_power_plant,hydropower,1,,Libby
+8BC7F7,renewable_power_plant,hydropower,2,,"Berke Dam, Sir"
+8C1B99,renewable_power_plant,hydropower,1,,"SALIME 4, TANES 1"
+8C7D10,renewable_power_plant,hydropower,2,,"Kenyir, Hulu Terengganu"
+8E4C44,renewable_power_plant,hydropower,1,,"MEQUINENZA 1, MENUZA"
+8EA8E8,renewable_power_plant,hydropower,1,,Cambambe
+8F3053,renewable_power_plant,hydropower,1,,"Baise, Guangxi Wacun"
+8F55A3,renewable_power_plant,hydropower,1,,"Ventanas-Garita Hydroelectric Power Station Costa Rica, Toro II Hydroelectric Power Station Costa Rica"
+8F714D,renewable_power_plant,hydropower,2,,"Albbruck, Klingnau, Kraftwerk Waldshut, RADAG"
+8F8CF7,renewable_power_plant,hydropower,1,,"Beechwood, Tobique"
+908266,renewable_power_plant,hydropower,1,,"CHAMERA-I, CHAMERA II"
+908C0C,renewable_power_plant,hydropower,1,,SOMPLAGO
+90CD06,renewable_power_plant,hydropower,1,,"Jiudianxia, Lubasi"
+91092D,renewable_power_plant,hydropower,1,,VISHNU PRAYAG
+917C04,renewable_power_plant,hydropower,1,,"Handeck 1, Innertkirchen 2"
+9189D9,renewable_power_plant,hydropower,2,,Marimbondo
+91D8A8,renewable_power_plant,hydropower,2,,"Fengtan, Dafutan"
+921617,renewable_power_plant,hydropower,1,,"Walchensee, Bergheim"
+92A498,renewable_power_plant,hydropower,1,,Shisanling
+92F367,renewable_power_plant,hydropower,1,,HPP Lotru
+9330D6,renewable_power_plant,hydropower,2,,"JSC Bukhtarminskaya, Ust-Kamenogorsk HPP"
+93EDA9,renewable_power_plant,hydropower,14,,"Jinping II, Jinping I"
+946ACA,renewable_power_plant,hydropower,2,,"Jiangzi, Jiangxi Xiajiang"
+94A6F1,renewable_power_plant,hydropower,1,,"Calderwood, Fort Loudoun"
+952989,renewable_power_plant,hydropower,1,,"ALDEADAVILA II 2, SAUCELLE II 1"
+95BE25,renewable_power_plant,hydropower,1,,Tekeze
+96CE9A,renewable_power_plant,hydropower,1,,"Waldeck 2, Waldeck1/Bringhausen"
+97150B,renewable_power_plant,hydropower,2,,"Beauharnois, Rivière-des-Prairies"
+974BBB,renewable_power_plant,hydropower,1,,"Yunnan Wanjiakouzi Hydro, Guizhou Qingshuihe Maojiahe"
+97C8DC,renewable_power_plant,hydropower,1,,"Huanglongtan, Hubei Province Fang County Fanjiaya"
+982F26,renewable_power_plant,hydropower,1,,Bay D'espoir
+98349D,renewable_power_plant,hydropower,1,,"Tash-Kumyr Hydroelectric Power Project Kyrgyzstan, Shamaldy-Say Hydroelectric Power Plant Kyrgyzstan"
+9841CE,renewable_power_plant,hydropower,2,,"CirataI & II, Jatiluhur"
+989A43,renewable_power_plant,hydropower,4,,Volzhskaya HPP
+989F16,renewable_power_plant,hydropower,1,,"Ban Ve, Hua Na"
+990418,renewable_power_plant,hydropower,3,,Hoa Binh
+994A89,renewable_power_plant,hydropower,3,,"John Day, Roza"
+994F5C,renewable_power_plant,hydropower,1,,"Pirttikoski, Valajaskoski"
+9960BC,renewable_power_plant,hydropower,1,,"Wudu Dam, Sichuan Fengyanbao"
+999E2B,renewable_power_plant,hydropower,2,,"Bikou, Miaojiaba Dam"
+9AA9CD,renewable_power_plant,hydropower,1,,"Shuangpai, Hunan Shuangpai Wulipai"
+9ADD96,renewable_power_plant,hydropower,2,,Merowe
+9BCED6,renewable_power_plant,hydropower,1,,Lianhua
+9BF2DE,renewable_power_plant,hydropower,8,,"Lijiaxia Dam, Gongboxia"
+9C79A5,renewable_power_plant,hydropower,1,,"Omarugawa, Hitotsuse"
+9C881E,renewable_power_plant,hydropower,1,,"Rapide-7, Rapide-2"
+9CCCA3,renewable_power_plant,hydropower,2,,Votkinskaya HPP
+9D37C0,renewable_power_plant,hydropower,1,,"Murray 1, Guthega"
+9D3BEF,renewable_power_plant,hydropower,3,,"Xiaolangdi, Sanmexia"
+9D748B,renewable_power_plant,hydropower,5,,"Tianshengqiao II, Tianshengqiao 1"
+9DC2B6,renewable_power_plant,hydropower,2,,"McNary, McNary Dam Fish Attraction Project"
+9E1FFE,renewable_power_plant,hydropower,1,,"Sir Adam Beck Pump, Decew Falls 2"
+9E8175,renewable_power_plant,hydropower,2,,YACYRETA
+9EA1F2,renewable_power_plant,hydropower,3,,"SUPER BISSORTE, BATHIE"
+9EBD9C,renewable_power_plant,hydropower,1,,Boundary
+9EDD75,renewable_power_plant,hydropower,1,,"Wilson Dam, Wheeler Dam"
+9F8E5F,renewable_power_plant,hydropower,3,,"Svartisen, Rana"
+9FCE11,renewable_power_plant,hydropower,1,,"Três Marias, Retiro Baixo"
+9FD7B7,renewable_power_plant,hydropower,3,,"Okutataragi, Okawachi"
+A0E072,renewable_power_plant,hydropower,2,,"Malpaso, Ángel Albino Corzo (Peñitas)"
+A1094D,renewable_power_plant,hydropower,1,,"BANSAGAR (I), BANSAGAR (III)"
+A11397,renewable_power_plant,hydropower,1,,Piva (Mratinje) Hydroelectric Power Plant Montenegro
+A15491,renewable_power_plant,hydropower,3,,"Longkaikou, Heqing County Liuhe Plant"
+A272DB,renewable_power_plant,hydropower,1,,"Reece, John Butters"
+A2FA46,renewable_power_plant,hydropower,2,,Pergau
+A37FC5,renewable_power_plant,hydropower,1,,Kureyskaya HPP
+A39311,renewable_power_plant,hydropower,1,,Des-Joachims
+A45F01,renewable_power_plant,hydropower,1,,"Pointe du Bois, Slave Falls"
+A49A84,renewable_power_plant,hydropower,1,,"Dale, Askara"
+A4C403,renewable_power_plant,hydropower,1,,"Banduo, Qinghai Province Xinghai County Moduo"
+A4DB7E,renewable_power_plant,hydropower,1,,"Unbong, River Changja"
+A52AF1,renewable_power_plant,hydropower,1,,Nipawin
+A55943,renewable_power_plant,hydropower,1,,"Mercier, Rapides-des-Cèdres"
+A5B070,renewable_power_plant,hydropower,1,,"Cabin Creek, Gross Hydro Plant"
+A611E7,renewable_power_plant,hydropower,10,,Krasnoyarsk
+A645B0,renewable_power_plant,hydropower,1,,Changzhou
+A6735E,renewable_power_plant,hydropower,1,,"Grand Falls, Rattling Brook"
+A76E44,renewable_power_plant,hydropower,1,,"Sainte-Marguerite-3, Sainte-Marguerite-1-1a"
+A78EC1,renewable_power_plant,hydropower,3,,"Rocky Reach, Rock Island"
+A82215,renewable_power_plant,hydropower,2,,"Xilongchi, Shanxi Yu County Wangjiazhuang"
+A82BBB,renewable_power_plant,hydropower,1,,"Alfredo Elías Ayub (La Yesca), Manuel M. Diéguez (Santa Rosa)"
+A83990,renewable_power_plant,hydropower,1,,"Sancheong, Samnangjin"
+A87B2E,renewable_power_plant,hydropower,2,,"Pushihe, Huanren"
+A9A74D,renewable_power_plant,hydropower,1,,"EDOLO, S.FIORANO"
+AA40BC,renewable_power_plant,hydropower,2,,"Northfield Mountain, Bear Swamp"
+AA825A,renewable_power_plant,hydropower,1,,"Lower Russei Chrum, Stung Tatai"
+AB9D19,renewable_power_plant,hydropower,1,,"Kopswerk II, Rodundwerk II"
+AC2298,renewable_power_plant,hydropower,1,,"Bergeforsen, Jarkvissle"
+AD6BA9,renewable_power_plant,hydropower,2,,"Aura, Trolheim"
+AD74AB,renewable_power_plant,hydropower,2,,Nizhnekamsk hydroelectric power station
+ADD297,renewable_power_plant,hydropower,1,,"Skjomen, Forsa"
+ADDAF5,renewable_power_plant,hydropower,1,,"Búrfell, Sultartangi"
+AE7937,renewable_power_plant,hydropower,1,,"Caribou Falls, Whitedog Falls"
+AEF0E1,renewable_power_plant,hydropower,2,,Dagestan Branch
+AF1A60,renewable_power_plant,hydropower,1,,"Orlík, Štěchovice II"
+AF572B,renewable_power_plant,hydropower,1,,"Saguling, Lamajan/saguling"
+AFA69E,renewable_power_plant,hydropower,1,,"PRAGNERES, Soulom"
+AFB7FE,renewable_power_plant,hydropower,1,,Kamskaya HPP
+B03EC5,renewable_power_plant,hydropower,1,,"KALINADI, KADRA"
+B09C0D,renewable_power_plant,hydropower,1,,FUTALEUFU
+B2546A,renewable_power_plant,hydropower,1,,La Grande-4
+B2A339,renewable_power_plant,hydropower,1,,Pine Falls
+B3205A,renewable_power_plant,hydropower,1,,Seneca Generation LLC
+B3325E,renewable_power_plant,hydropower,1,,Bayano Hydroelectric Power Plant Panama
+B345AA,renewable_power_plant,hydropower,3,,"Letsi, Messaure"
+B39D7B,renewable_power_plant,hydropower,2,,"Trenche, La Tuque"
+B3A1AA,renewable_power_plant,hydropower,3,,"Jupiá (Eng° Souza Dias), Três Irmãos"
+B4B796,renewable_power_plant,hydropower,1,,Cat Arm
+B50709,renewable_power_plant,hydropower,1,,"East Toba, Upper Lillooet River"
+B5842A,renewable_power_plant,hydropower,1,,"Ghost, Rundle"
+B5DBFB,renewable_power_plant,hydropower,1,,"CHAMERA-III, BAIRA SIUL"
+B67E6C,renewable_power_plant,hydropower,1,,"Blenheim Gilboa, Neversink"
+B6A3BC,renewable_power_plant,hydropower,1,,"Ovre Rossaga, Kolsvik"
+B7FE2D,renewable_power_plant,hydropower,3,,Gavio
+B869EE,renewable_power_plant,hydropower,2,,"Sujiahekou, Longjiang (Yunnan) Dam"
+B9AE2C,renewable_power_plant,hydropower,1,,"Noxon Rapids, Thompson Falls"
+BA2AA9,renewable_power_plant,hydropower,1,,Churchill Falls
+BA3DF5,renewable_power_plant,hydropower,1,,"Campos Novos, Coronel Araújo"
+BA831E,renewable_power_plant,hydropower,1,,"CEDILLO 3, VALDECANAS 3"
+BAF26A,renewable_power_plant,hydropower,6,,Cahora Bassa
+BB7931,renewable_power_plant,hydropower,1,,"Perdikas, Ilarionas"
+BC24A4,renewable_power_plant,hydropower,2,,"TEESTA -V, CHUZACHEN"
+BC80A4,renewable_power_plant,hydropower,2,,"Porce III, Central Guadalupe III"
+BCA550,renewable_power_plant,hydropower,4,,"Dong Feng, Suofengying"
+BCCB44,renewable_power_plant,hydropower,1,,EL CHOCON
+BCD017,renewable_power_plant,hydropower,1,,"Dniester, Dniester (pumped storage)"
+BDD82E,renewable_power_plant,hydropower,1,,"Clowhom, Salmon Inlet (Sechelt Creek)"
+BDF8AB,renewable_power_plant,hydropower,5,,"Son La, Huoi Quang"
+BF82B6,renewable_power_plant,hydropower,1,,"KOPILI, KHANDONG"
+BFBE39,renewable_power_plant,hydropower,3,,"Shimogo, Okutadami"
+C05231,renewable_power_plant,hydropower,1,,Chimay
+C0657D,renewable_power_plant,hydropower,1,,Ruacana
+C098A2,renewable_power_plant,hydropower,1,,Brisay
+C11E21,renewable_power_plant,hydropower,1,,HPP Stejaru
+C13B13,renewable_power_plant,hydropower,1,,"Madushan Dam, Yunnan Mangtie River Second Stage"
+C29155,renewable_power_plant,hydropower,2,,"Tumut 3, Tumut 1 (Upper Tumut)"
+C29584,renewable_power_plant,hydropower,2,,Baoquan
+C35014,renewable_power_plant,hydropower,1,,"Vrutok Hydroelectric Power Plant Macedonia, Spilje Hydroelectric Power Plant Macedonia"
+C38FC6,renewable_power_plant,hydropower,1,,Naghlu Dam Hydroelectric Power Plant Afghanistan
+C3FB87,renewable_power_plant,hydropower,1,,"SERRE PONCON, CURBANS"
+C43B39,renewable_power_plant,hydropower,1,,Zagorskaya PSPP
+C45358,renewable_power_plant,hydropower,2,,"ALICURA, H. PICHI PICUN LEUFU"
+C47C33,renewable_power_plant,hydropower,1,,"Oyberget, Framruste"
+C4C2A4,renewable_power_plant,hydropower,10,,"Sir Adam Beck 2, Sir Adam Beck 1, Robert Moses Niagara, Lewiston Niagara"
+C4E7F4,renewable_power_plant,hydropower,1,,"Kobbelv, Siso"
+C5039E,renewable_power_plant,hydropower,1,,Laohushao
+C51F48,renewable_power_plant,hydropower,1,,"Guaporé, Jauru"
+C527A6,renewable_power_plant,hydropower,1,,"Miranda, Amador Aguiar I (Antiga Capim Branco I)"
+C56042,renewable_power_plant,hydropower,1,,"Forrest Kerr, McLymont Creek"
+C56515,renewable_power_plant,hydropower,1,,"REVIN, Revin"
+C57675,renewable_power_plant,hydropower,1,,"Jiangya Dam, Hunan Shimen Zhongjundu Hydro"
+C5F396,renewable_power_plant,hydropower,42,,"Three Gorges Dam, Gezhouba"
+C6FBAD,renewable_power_plant,hydropower,1,,"PSCHAIRA GEN, PSBELMEKEN"
+C70E55,renewable_power_plant,hydropower,3,,"Imaichi, Shiobara"
+C754C6,renewable_power_plant,hydropower,5,,"René-Lévesque (Manic-3), Outardes-3"
+C75999,renewable_power_plant,hydropower,1,,"Niva GES-3, Knyazhegub Hydroelectric Power Plant"
+C8ECA6,renewable_power_plant,hydropower,1,,"Big Eddy Inco, High Falls (Worthington)"
+C9494A,renewable_power_plant,hydropower,5,,Santo Antônio
+C9779C,renewable_power_plant,hydropower,2,,Chivor
+C9AAC1,renewable_power_plant,hydropower,1,,"Taqba (Al-Thawra) Hydroelectric Power Project Syria, Baath Hydroelectric Power Project Syria"
+C9F419,renewable_power_plant,hydropower,1,,"Kjosnesfjorden, Mel"
+C9FE63,renewable_power_plant,hydropower,1,,"Zangmu, Zhikong"
+CA1A0D,renewable_power_plant,hydropower,6,,"HPP Portile de Fier I, HPP Portile de Fier II, HE DJERDAP I, HE DJERDAP II"
+CA6C67,renewable_power_plant,hydropower,1,,Kaleta
+CAB2D8,renewable_power_plant,hydropower,1,,Otto Holden
+CB9F45,renewable_power_plant,hydropower,3,,"Yantan, Dahua"
+CBA418,renewable_power_plant,hydropower,1,,"Midskog, Naverede"
+CBE03F,renewable_power_plant,hydropower,1,,"KEMBS, VOGELGRUN"
+CC1C66,renewable_power_plant,hydropower,5,,"Revelstoke, Pingston Creek"
+CCF158,renewable_power_plant,hydropower,5,,"DEHAR, KOLDAM"
+CCFE89,renewable_power_plant,hydropower,1,,"Sichuan Baishuijiang Qinglong, Sichuan Pingwu County Sancha"
+CD781F,renewable_power_plant,hydropower,2,,"TEHRI ST -1, KOTESHWAR"
+CDF8CB,renewable_power_plant,hydropower,2,,"Estreito (Luiz Carlos Barreto de Carvalho), Igarapava"
+CE0271,renewable_power_plant,hydropower,1,,"Okukiyotsu, Shinanogawa"
+CE479A,renewable_power_plant,hydropower,2,,"Heimifeng, Shijiazhou"
+CF0659,renewable_power_plant,hydropower,8,,"Huizhou, Guangzhou Pump Storage"
+CF672C,renewable_power_plant,hydropower,2,,"Holen, Brokke"
+D05C9B,renewable_power_plant,hydropower,50,,"Baihetan Dam, Xiluodu"
+D08AED,renewable_power_plant,hydropower,2,,"PIEDRA DEL AGUILA (CPSA), PIEDRAS MORAS"
+D0F6AE,renewable_power_plant,hydropower,1,,"Pradella, Sedrun 1"
+D13660,renewable_power_plant,hydropower,1,,Nizhegorodskaya HPP
+D14908,renewable_power_plant,hydropower,1,,"Sarıyar Dam, Hirfanlı Dam"
+D16083,renewable_power_plant,hydropower,1,,Nabara
+D1944C,renewable_power_plant,hydropower,3,,"Chirkey HPP, Irganayskaya HPP"
+D1987B,renewable_power_plant,hydropower,1,,"VILLARINO 4, RICOBAYO II 1"
+D1BDCB,renewable_power_plant,hydropower,1,,"Chats Fall / Chute-des-Chats, Stewartville"
+D2693E,renewable_power_plant,hydropower,1,,"Edwin Fabrega (Fortuna)  Hydroelectric Power Plant Panama, Esti Hydroelectric Power Plant Panama"
+D347D6,renewable_power_plant,hydropower,3,,"Baishan, Hongshi"
+D3A94D,renewable_power_plant,hydropower,1,,PSW Vianden
+D3CDF9,renewable_power_plant,hydropower,1,,"Nkula, Tedzani Falls"
+D45DC2,renewable_power_plant,hydropower,1,,RIO GRANDE
+D4706A,renewable_power_plant,hydropower,1,,"Ban Chat, Ngoi Phat"
+D4753D,renewable_power_plant,hydropower,1,,"Tunnsjodal, Aunfoss"
+D49EBC,renewable_power_plant,hydropower,1,,Wuskwatim
+D4A38F,renewable_power_plant,hydropower,2,,"Charvak, Khodjikent"
+D4CD0E,renewable_power_plant,hydropower,1,,"Hoover Dam (NV), Hoover Dam (AZ)"
+D4ED8B,renewable_power_plant,hydropower,1,,"Arrow Lakes, Whatshan"
+D50D64,renewable_power_plant,hydropower,1,,"Conowingo, Deep Creek"
+D53FE5,renewable_power_plant,hydropower,1,,"Paunglaung, Shwegyin"
+D5B97B,renewable_power_plant,hydropower,1,,"Lower Monumental, Little Goose"
+D6161F,renewable_power_plant,hydropower,1,,"James B Black, Pit 5"
+D62350,renewable_power_plant,hydropower,1,,Oymapinar Dam
+D6B3BD,renewable_power_plant,hydropower,1,,Garrison
+D6C665,renewable_power_plant,hydropower,2,,"Governador Ney Aminthas de Barros Braga (Segredo), Santa Clara"
+D718BF,renewable_power_plant,hydropower,1,,"Dongjiang, Yunnan Maer Hydro"
+D730DE,renewable_power_plant,hydropower,1,,"MacKay, Hollingsworth"
+D7880B,renewable_power_plant,hydropower,3,,"Ohau A, Benmore"
+D7ADFF,renewable_power_plant,hydropower,1,,"Robert-Bourassa, La Grande-2-A"
+D7DC51,renewable_power_plant,hydropower,1,,"Fransisco Morazan (el Cajon), Rio Lindo"
+D801A1,renewable_power_plant,hydropower,4,,Nurek
+D80AA3,renewable_power_plant,hydropower,1,,"RAPEL, ALFALFAL"
+D85070,renewable_power_plant,hydropower,3,,"Jing Hong, Longma Dam"
+D9B9FE,renewable_power_plant,hydropower,1,,"Itaúba, Jacuí"
+DB2C8E,renewable_power_plant,hydropower,1,,"Gorge, Diablo"
+DB3019,renewable_power_plant,hydropower,3,,"GRAND MAISON, CHEYLAS"
+DB4D0B,renewable_power_plant,hydropower,2,,"Masjed Soleyman, Upper Gotvand"
+DB8030,renewable_power_plant,hydropower,3,,"Liujiaxia, Yanguoxia"
+DB9190,renewable_power_plant,hydropower,2,,"Nedre Vinstra, Torpa"
+DBD801,renewable_power_plant,hydropower,1,,"Curtis Palmer Hydroelectric, Spier Falls"
+DC41D6,renewable_power_plant,hydropower,1,,"SAINT CHAMAS, SAINT ESTEVE"
+DD4662,renewable_power_plant,hydropower,1,,"Bratsberg, Brattset"
+DD57C2,renewable_power_plant,hydropower,2,,Sogamoso
+DDC383,renewable_power_plant,hydropower,1,,"Yunnan Qianchang, Yunnan Lujichang"
+DDDE89,renewable_power_plant,hydropower,1,,"Yards Creek, Great Falls Hydro Project"
+DDF560,renewable_power_plant,hydropower,1,,"Salina, Pensacola"
+DE23B2,renewable_power_plant,hydropower,2,,"Okuyoshino, Ikehara"
+DEA0D3,renewable_power_plant,hydropower,9,,"Dagangshan, Luding"
+DF279A,renewable_power_plant,hydropower,1,,Infiernillo
+DF3E71,renewable_power_plant,hydropower,2,,"Ming-Tan, Ming-Hu"
+DF6938,renewable_power_plant,hydropower,2,,"Temenggor, Kenering"
+DF8D40,renewable_power_plant,hydropower,1,,"Ramu, Yonki Toe of Dam"
+DFA4BB,renewable_power_plant,hydropower,2,,"Shin Toyone, Okuyahagi Daini"
+DFB807,renewable_power_plant,hydropower,1,,"Svetogorskaya HPP, Lesogorsky HPP"
+E038B3,renewable_power_plant,hydropower,1,,"STEP UR1 *, BINE EL OUIDANE"
+E04259,renewable_power_plant,hydropower,1,,"Shaxikou, Shunchang Dam"
+E0A474,renewable_power_plant,hydropower,1,,"Vamma, Solberg2"
+E0DBC8,renewable_power_plant,hydropower,2,,"PEHUENCHE, COLBUN"
+E104A3,renewable_power_plant,hydropower,1,,HE Zlatoličje
+E10976,renewable_power_plant,hydropower,2,,"Tyin, Fortun"
+E1CC64,renewable_power_plant,hydropower,1,,"Barra Bonita, Bariri (Álvaro de Souza Lima)"
+E21660,renewable_power_plant,hydropower,1,,"BALIMELA, LOWER SILERU"
+E24DB4,renewable_power_plant,hydropower,1,,Macchu Picchu
+E2E2F4,renewable_power_plant,hydropower,1,,"Limestone, Kettle"
+E35240,renewable_power_plant,hydropower,2,,Nam Ngum 2
+E505CA,renewable_power_plant,hydropower,1,,"Ponte de Pedra, Itiquira (Casas de Forças  I e  II)"
+E50E28,renewable_power_plant,hydropower,1,,"Aimorés, Cachoeirão"
+E546C4,renewable_power_plant,hydropower,3,,"G.M. Shrum, Peace Canyon"
+E55CF7,renewable_power_plant,hydropower,1,,"Hongjiang, Tongwan"
+E62089,renewable_power_plant,hydropower,1,,"Corobici (Miguel Pablo Dengo) Hydroelectric Power Plant Costa Rica, Arenal Hydroelectric Power Plant Costa Rica"
+E694A8,renewable_power_plant,hydropower,2,,"Da Chao Shan, Yunnan Yongde Damengtong"
+E72329,renewable_power_plant,hydropower,1,,"Corumbá I, Goiandira"
+E72CCF,renewable_power_plant,hydropower,1,,Ohira
+E73F77,renewable_power_plant,hydropower,1,,"Nilo Peçanha, Funil"
+E94274,renewable_power_plant,hydropower,1,,"Beles, Tis Abay I"
+E9551C,renewable_power_plant,hydropower,2,,"ENTRACQUE_CHRO, ENTRACQUE ROVINA"
+E9624D,renewable_power_plant,hydropower,1,,"AGUS 5, AGUS 2"
+E9EDE7,renewable_power_plant,hydropower,1,,"Dworshak, Ford Hydro LP"
+EA11EF,renewable_power_plant,hydropower,1,,"KALAYAAN PSPP, CALIRAYA"
+EA2497,renewable_power_plant,hydropower,1,,Taum Sauk
+EA5D33,renewable_power_plant,hydropower,1,,"The March 17th  Power Plant, The 5th Puryong"
+EB1ED9,renewable_power_plant,hydropower,4,,"Antunez de Mayolo (Mantaro), Restitucion"
+EBB8EC,renewable_power_plant,hydropower,1,,"Cierny Vah Pumped Storage Hydroelectric Power Plant Slovakia, Liptovska Mara Pumped Storage Hydroelectric Power Plant Slovakia"
+EC02E8,renewable_power_plant,hydropower,1,,Jordan River
+EC2365,renewable_power_plant,hydropower,1,,"A Vuong, Song Tranh 2"
+EC313A,renewable_power_plant,hydropower,2,,"Ludington, C W Tippy"
+ECD7DA,renewable_power_plant,hydropower,2,,"URI, URI -II"
+ECE50B,renewable_power_plant,hydropower,1,,"Sichuan Huaneng Feixianguan, Sichuan Lingguan"
+EDE420,renewable_power_plant,hydropower,1,,"San Esteban II  Grupo 1, BELESAR GRUPO 2"
+EDFC3F,renewable_power_plant,hydropower,1,,"Pamilo, Kaltimo"
+EE463B,renewable_power_plant,hydropower,1,,"Andrews, Gartshore"
+EEF681,renewable_power_plant,hydropower,1,,Batang Al
+EF24D3,renewable_power_plant,hydropower,1,,"Zakucac Hydroelectric Power Plant Croatia, Orlovac Hydroelectric Power Plant Croatia"
+F0109C,renewable_power_plant,hydropower,1,,"Nova Avanhandava (Rui Barbosa), Promissão (Mário Lopes Leão)"
+F14705,renewable_power_plant,hydropower,1,,"Round Butte, Detroit"
+F175FB,renewable_power_plant,hydropower,1,,"Bridge River 2, Bridge River 1"
+F25493,renewable_power_plant,hydropower,1,,"Feistritz-Ludmannsdorf, Rosegg-St. James"
+F261C4,renewable_power_plant,hydropower,1,,"Walter Bouldin Dam, Martin Dam"
+F27E12,renewable_power_plant,hydropower,4,,"RALCO, PANGUE"
+F2B137,renewable_power_plant,hydropower,2,,Zeyskaya HPP
+F2B60A,renewable_power_plant,hydropower,2,,"Gilgel Gibe III, Gilgel Gibe II"
+F2D1B4,renewable_power_plant,hydropower,1,,MANERI BHALI
+F34ED5,renewable_power_plant,hydropower,1,,"Capivara (Escola de Engenharia Mackenzie), Canoas I"
+F35260,renewable_power_plant,hydropower,2,,Água Vermelha (Antiga José Ermírio de Moraes)
+F3A12F,renewable_power_plant,hydropower,1,,"Wanmipo, Hunan Zhugaotan"
+F4C0C1,renewable_power_plant,hydropower,4,,"Hol 3, Nore 1"
+F4D8E0,renewable_power_plant,hydropower,9,,"Xiaowan, Manwan"
+F4F815,renewable_power_plant,hydropower,3,,Zhigulevskaya HPP
+F55601,renewable_power_plant,hydropower,3,,Teles Pires
+F5ADD2,renewable_power_plant,hydropower,15,,Simon Bolivar (Guri)
+F5B630,renewable_power_plant,hydropower,1,,"Huadian Sichuan Mulihe Kajiwa, Huadian Sichuan Egongbao"
+F61D1E,renewable_power_plant,hydropower,1,,"Selis Ksanka Qlispe, Big Fork"
+F638C8,renewable_power_plant,hydropower,1,,"Mosul Dam, Mosul Dam Regulator"
+F65043,renewable_power_plant,hydropower,2,,"Biasca, Biaschina"
+F670C0,renewable_power_plant,hydropower,1,,Gallejuar
+F6ACE7,renewable_power_plant,hydropower,1,,"Salto Pilão, Angelina (Antiga Portobello - Corredeira do Encano)"
+F6B072,renewable_power_plant,hydropower,1,,"Luís Eduardo Magalhães (Lajeado), Lageado"
+F6F210,renewable_power_plant,hydropower,1,,"Caldeirão, Vila Cova"
+F757B6,renewable_power_plant,hydropower,5,,"Shuikou, Xianyou"
+F89721,renewable_power_plant,hydropower,1,,Aksombo
+F8DD92,renewable_power_plant,hydropower,3,,"Carillon, Les Cèdres"
+F91442,renewable_power_plant,hydropower,2,,"Sanbanxi Dam, Baishi (Guizhou) Dam"
+F96CB7,renewable_power_plant,hydropower,1,,SAN ROQUE
+F99B09,renewable_power_plant,hydropower,3,,Tianhuangping
+F9F7AD,renewable_power_plant,hydropower,1,,"Upper Salmon, Granite Canal"
+FA26A3,renewable_power_plant,hydropower,1,,Glen Canyon Dam
+FA4720,renewable_power_plant,hydropower,1,,"Wahleach, Kwoiek Creek"
+FB1310,renewable_power_plant,hydropower,1,,"Swift 1, Cowlitz Falls"
+FB2943,renewable_power_plant,hydropower,4,,"Sichuan Maoergai, Futangba"
+FB338D,renewable_power_plant,hydropower,1,,"Kali Gandaki Hydroelectric Power Plant Nepal, Middle Marsyangdi Hydroelectric Power Plant Nepal"
+FC1FFA,renewable_power_plant,hydropower,31,,"Itaipu (Parte Brasileira), Itaipu Binacional Dam (Paraguay part)"
+FC2385,renewable_power_plant,hydropower,1,,"Simplício, Barra do Braúna"
+FCDE15,renewable_power_plant,hydropower,1,,Santo Antônio do Jari
+FCEBEA,renewable_power_plant,hydropower,1,,Acaray Dam
+FCEF75,renewable_power_plant,hydropower,1,,Langyashan
+FD021D,renewable_power_plant,hydropower,1,,Siahbishe
+FDBB65,renewable_power_plant,hydropower,9,,"Laxiwa, Longyangxia"
+FE2253,renewable_power_plant,hydropower,1,,Island Falls (Sk)
+FE50A5,renewable_power_plant,hydropower,1,,"Rapides-des-Îles, Première-Chute"
+FF24F3,renewable_power_plant,hydropower,1,,Kidatu
+FFBA33,renewable_power_plant,hydropower,5,,Mica
+FFBF06,renewable_power_plant,hydropower,1,,Fierza
+FFE7E1,renewable_power_plant,hydropower,1,,"Song Ba Ha, Song Hinh"
+019B6B,renewable_power_plant,solar,1,,"Néoules, Ollières"
+02218E,renewable_power_plant,solar,1,,"Veltoor SP, Veltoor Renew"
+04F97D,renewable_power_plant,solar,1,,"Cestas, Salaunes "
+054379,renewable_power_plant,solar,1,,"TeSP} F, TeSP} G"
+05F034,renewable_power_plant,solar,1,,Ili Kazakh I
+064CD8,renewable_power_plant,solar,1,,"Qili} H, Qili} M"
+0A76DA,renewable_power_plant,solar,1,,"Alashan 1p3, Alashan 1p2"
+0BC849,renewable_power_plant,solar,1,,"West Raynham, Scottow"
+0DEFF2,renewable_power_plant,solar,1,,"NPKSP} Greenko, Talaricheruvu II"
+0E149E,renewable_power_plant,solar,1,,"Tawanzhen A, Haizihao"
+0E23BB,renewable_power_plant,solar,1,,"Solar Capital De Aar III, De Aar 3 Solar Power Plant"
+11160C,renewable_power_plant,solar,1,,"RUMS} Sprng, RUMS} Mahindra"
+12DC3E,renewable_power_plant,solar,1,,Lampang Solar Power Plant
+139157,renewable_power_plant,solar,1,,"Holstein Plant, Snow Camp Solar  LLC"
+17AD84,renewable_power_plant,solar,1,,"Bungala II, Bungala I"
+17DC7A,renewable_power_plant,solar,1,,"Bochow, L�nnewitz Solar Power Plant"
+182ED4,renewable_power_plant,solar,1,,"Datong GCL, Tianzhen A"
+18B0C8,renewable_power_plant,solar,1,,"Béziers, Murles"
+193833,renewable_power_plant,solar,1,,"Jura Solarpark, Leimershof"
+1AC5C9,renewable_power_plant,solar,1,,"Sant' Alberto, ALFONSINE"
+1B8CE6,renewable_power_plant,solar,1,,"Yangjia, Leping II"
+2181ED,renewable_power_plant,solar,2,,"Don Rodrigo, PLANTA SOLAR TERMICA SOLNOVA 1"
+24275B,renewable_power_plant,solar,6,,"Solar Star 1, Solar Star 2"
+24D7A1,renewable_power_plant,solar,3,,Kristal
+25421A,renewable_power_plant,solar,1,,"Sol-Luce Kingston, Loyalist"
+26C1DB,renewable_power_plant,solar,1,,"Krughütte, Allstedt Solar Power Plant"
+26FF4A,renewable_power_plant,solar,1,,"Zhonghuan 3, Togtoh A"
+28D6DC,renewable_power_plant,solar,1,,"Suwa, Koumi Kogen"
+2A9D0E,renewable_power_plant,solar,2,,"Yanchi, Ningdong SA5"
+2AAC2B,renewable_power_plant,solar,1,,"Jasper Solar Power Plant, Lesedi Solar Power Plant"
+2CF880,renewable_power_plant,solar,4,,"Imperial Valley Solar  LLC, Centinela Solar Energy"
+2E7D14,renewable_power_plant,solar,1,,"Skala II-IV, Xirokambi"
+304D90,renewable_power_plant,solar,1,,"Mengkofen Solar Power Plant, Tiefenbach C1"
+312282,renewable_power_plant,solar,2,,"Solana Generating Station, Mesquite Solar 1"
+326B93,renewable_power_plant,solar,1,,"North Star Solar, Five Points Solar Park"
+336E33,renewable_power_plant,solar,1,,"Dingbian B, TBEA SN"
+33F027,renewable_power_plant,solar,1,,"Polydamada Solar Power Plant, Karditsa"
+34CA90,renewable_power_plant,solar,2,,"BhSP3, BhSP1"
+350613,renewable_power_plant,solar,1,,"Ronneburg - Juwi Solar Power Plant, Altenburg Flugplatz Solar Power Plant"
+3571D4,renewable_power_plant,solar,1,,"Pferdsfeld Solar Power Plant, Polch Solar Power Plant"
+358CDA,renewable_power_plant,solar,1,,"Decatur Parkway Solar Project  LLC, Fort Benning Solar Facility"
+389C1D,renewable_power_plant,solar,1,,"Futtsu Solar Power Plant, Futtsu II"
+39F303,renewable_power_plant,solar,1,,"Pitworthy Farm Solar Park, Newnham Estate"
+3AB11E,renewable_power_plant,solar,1,,"Komatsushima - Nippon Paper 3 Solar Power Plant, Komatsushima - Nippon Paper 2 Solar Power Plant"
+401F5E,renewable_power_plant,solar,1,,"EMMEZETA SOLAR PARK ROVIGO, Serenissima"
+402431,renewable_power_plant,solar,2,,"Hibiki Takataya, Kumamoto Arao Solar Power Plant"
+40F9C7,renewable_power_plant,solar,1,,"Charanka Solar Power Plant, ChSP} Torrent"
+416D42,renewable_power_plant,solar,1,,"Nakanishi A, Obuchi-Okinosu "
+41AE3C,renewable_power_plant,solar,1,,"Lilyvale Solar Farm, Clermont Solar Farm"
+46E055,renewable_power_plant,solar,2,,"Rokkasho - Takahoko Solar Power Plant, Rokkasho - Chitosedaira North Solar Power Plant"
+4881DB,renewable_power_plant,solar,1,,"Quaid-e-Azam, QeA} Zorlu"
+48860A,renewable_power_plant,solar,1,,"Yangyuan E, Zhangjiakou GCL"
+4A5EE4,renewable_power_plant,solar,1,,"NPKSP} Azure O, Anantapur Tata"
+4B394D,renewable_power_plant,solar,1,,"San José del Valle CSP, Arcosol CSP"
+4C1B70,renewable_power_plant,solar,2,,"K�then Solar Power Plant, Zerbst"
+4CB90E,renewable_power_plant,solar,1,,"Hooper Solar, San Luis Valley Solar Ranch"
+4D1F58,renewable_power_plant,solar,1,,"Jiantangjang Reservoir, Lanshan Reservoir"
+51C67B,renewable_power_plant,solar,1,,"Saijo - Itochu Solar Power Plant, Saijo - Sumitomo Solar Power Plant"
+5288C5,renewable_power_plant,solar,1,,"Yuzhou B, Yuzhou A"
+577186,renewable_power_plant,solar,1,,"Perovo, Nikolayevka"
+58829F,renewable_power_plant,solar,1,,"Sakai Solar Power Plant, Miyami A"
+58C7C8,renewable_power_plant,solar,1,,"Yuyang D, Yuyang A"
+594E8F,renewable_power_plant,solar,1,,"Tiangang Floating, Sihong Fishery"
+5A2854,renewable_power_plant,solar,1,,"Gochang, Yeongnam PV"
+5AE240,renewable_power_plant,solar,1,,"Orenburg 3T, Orenburg 1T"
+5D1C91,renewable_power_plant,solar,1,,"Tutow, Tutow Solarpark 2 FF Infrastruktur"
+5DF5B2,renewable_power_plant,solar,1,,"Mito Solar Power Plant, Mito Equis"
+5F4C98,renewable_power_plant,solar,1,,"Eveley, Southwick Estate"
+5F83EC,renewable_power_plant,solar,1,,"Gonghe CPI, Qinghai Gonghe"
+6005E0,renewable_power_plant,solar,1,,"Cellino San Marco, Brindisi B"
+60964D,renewable_power_plant,solar,1,,"Ivanpah 3, Ivanpah 2"
+60C972,renewable_power_plant,solar,1,,"Aura Solar 2, Los Prados"
+65EDB6,renewable_power_plant,solar,1,,"Slobozia, Bucşani"
+66C204,renewable_power_plant,solar,1,,"Losse, Lüe"
+68E9AD,renewable_power_plant,solar,1,,"Kamuthi Solar Power Plant, NLC Ramanathapuram"
+6A65E3,renewable_power_plant,solar,1,,"Susan River, Childers"
+6AEC06,renewable_power_plant,solar,1,,"Palaiochora, Stroussi Solar Power Plant"
+6BE6EC,renewable_power_plant,solar,1,,Centrale Solaire Noor Ouarzazate 1
+6C7AE4,renewable_power_plant,solar,1,,"Hayman Solar Farm, Whitsunday Solar Farm"
+6E0E95,renewable_power_plant,solar,1,,"OCI Alamo 5 LLC, OCI Alamo 4  LLC"
+6FDD25,renewable_power_plant,solar,1,,"Zhuanjingzhen D, Zhuanjingzhen A"
+71ACFD,renewable_power_plant,solar,1,,"Shin Mine CS, Yamaguchi CS"
+7661F5,renewable_power_plant,solar,1,,"Hook Valley Solar Park, Wick Farm Solar Park"
+77ABAA,renewable_power_plant,solar,1,,"RE Victor Phelan Solar One LLC, Lone Valley Solar Park II LLC"
+795B05,renewable_power_plant,solar,2,,"Liushuquan ST, Liushuquan SSE"
+79A501,renewable_power_plant,solar,1,,"Briest Solar Power Plant, Reckahn Solar Power Plant"
+7A794F,renewable_power_plant,solar,1,,"Belvézet, Estézargues"
+7B00BA,renewable_power_plant,solar,1,,"Giebelstadt Solar Power Plant, Thüngen"
+7C0C5C,renewable_power_plant,solar,1,,"Da Qaidam III+, Da Qaidam"
+7D1EBD,renewable_power_plant,solar,1,,"Quinto Solar PV Project, Axium Modesto Solar"
+7F0DCA,renewable_power_plant,solar,1,,"Escalante Solar III  LLC, Escalante Solar II  LLC"
+7F2ABC,renewable_power_plant,solar,1,,"Jinta} L, Suzhou F"
+834F47,renewable_power_plant,solar,1,,"Furukawa, Iwanuma - Marubeni Solar Power Plant"
+839E16,renewable_power_plant,solar,1,,"Shawboro PV1, Pasquotank"
+84A15A,renewable_power_plant,solar,1,,"Lerchenborg, Holbæk"
+84A62D,renewable_power_plant,solar,1,,"Owl's Hatch Solar Park, Tonge Corner Farm"
+85C9EE,renewable_power_plant,solar,1,,"Silver State Solar Power South, Searchlight Solar"
+85EFE2,renewable_power_plant,solar,2,,"California Valley Solar Ranch, Regulus Solar Project"
+862692,renewable_power_plant,solar,1,,"Mashang, Linzhou A"
+86E551,renewable_power_plant,solar,1,,"Solara4, Avalades"
+878C95,renewable_power_plant,solar,1,,"Les Mées, Gréoux-les-Bains"
+8A9F63,renewable_power_plant,solar,1,,"Showa, Takayama"
+8C6595,renewable_power_plant,solar,1,,"Xingqing A, Helan A"
+8C6F3B,renewable_power_plant,solar,1,,"DD Fayetteville Solar NC LLC, Floyd Solar  LLC"
+8EF388,renewable_power_plant,solar,1,,"Karadoc Solar Farm, Wemen Solar Farm"
+910CB8,renewable_power_plant,solar,2,,"Datong TopRunner, Datong UPV"
+921617,renewable_power_plant,solar,1,,"Lefchfeld Nord Solar Park, Allmanshofen Solar Power Plant"
+92EB09,renewable_power_plant,solar,1,,"Agua Caliente Solar Project, Hyder Solar Hybrid"
+933934,renewable_power_plant,solar,1,,"Zhangjiakou CFC, Shizhuliancun A"
+94F191,renewable_power_plant,solar,2,,"Setouchi, Mimasaka Musashi"
+95BD81,renewable_power_plant,solar,1,,"Jianggang F, Dongtai Tidal Flat Solar Park 2"
+962327,renewable_power_plant,solar,1,,"Iron Springs Solar  LLC, Granite Mountain Solar East  LLC"
+969746,renewable_power_plant,solar,1,,Dong Yang
+984272,renewable_power_plant,solar,2,,"EXTRESOL-1, TERMOSOL-2"
+9C74D2,renewable_power_plant,solar,1,,"Giga, GIRIFALCO"
+9C79A5,renewable_power_plant,solar,1,,"Hosoe, Kamenoko"
+9DB0B2,renewable_power_plant,solar,1,,"Luz del Norte, Carrera Pinto ENEL"
+9EB49A,renewable_power_plant,solar,1,,"Shanshan J, Shanshan G"
+9EFE96,renewable_power_plant,solar,2,,"Templin Solar Power Plant, Finow Solar Power Plant"
+9FD7B7,renewable_power_plant,solar,1,,"Awaji Kifune Solar Power Plant, Tanba"
+A018B1,renewable_power_plant,solar,2,,"Haughton River Solar Farm, Ross River"
+A09F78,renewable_power_plant,solar,2,,"Miraah CSP, Miraah CSP1"
+A1B135,renewable_power_plant,solar,1,,"Karadzhalovo, Zdravets"
+A1ECB8,renewable_power_plant,solar,2,,"Oita - Marubeni Solar Power Plant, Hiyoshibaru"
+A37AF2,renewable_power_plant,solar,2,,"Shizuishan Solar Power Station, Shagoumen B"
+A401B9,renewable_power_plant,solar,1,,"Haizhou B, Xiangshui JS"
+A686AA,renewable_power_plant,solar,1,,Courgenay
+A8A409,renewable_power_plant,solar,1,,"PUERTO ERRADO 2, Fuente Álamo"
+A8AE53,renewable_power_plant,solar,1,,"Ningdong NGEI, Ningdong SA4"
+AA40BC,renewable_power_plant,solar,1,,"Barrett PV, Dartmouth"
+AD42CE,renewable_power_plant,solar,1,,"L'adovo, Badín"
+AD5576,renewable_power_plant,solar,4,,"Hongshagang I, Jinchuan K"
+AD75F3,renewable_power_plant,solar,1,,"Haluziot, Zmorot"
+ADC37A,renewable_power_plant,solar,1,,"MOD Lyneham, Wroughton Airfield Solar Park"
+ADF314,renewable_power_plant,solar,1,,"Yeongwol, Boogeo-seom"
+B1102C,renewable_power_plant,solar,1,,"Brno-Tuřany Solar Power Plant, Vranovská Ves - ČEZ Solar Power Plant"
+B1BF2A,renewable_power_plant,solar,1,,"Huinong M, Hongguozi A"
+B1C8D0,renewable_power_plant,solar,1,,"Conetoe II Solar  LLC, Warsaw Farm"
+B373FC,renewable_power_plant,solar,2,,"Eggebek Solar Power Plant, B�ttel Solar Power Plant"
+B39479,renewable_power_plant,solar,1,,"Urad Zhongqi Trough, Urad Zhongqi B"
+B41A9C,renewable_power_plant,solar,4,,"Desert Sunlight 300  LLC, McCoy Solar Energy Project Hybrid"
+B4A9C1,renewable_power_plant,solar,1,,Changhua Coastal
+B52FE4,renewable_power_plant,solar,1,,"Oriana Solar Farm, Humacao"
+B613F3,renewable_power_plant,solar,7,,"Meuro Solar Power Plant, Jocksdorf Solar Power Plant"
+B6F28B,renewable_power_plant,solar,1,,"Wuhai, Balagong IV"
+B76FAC,renewable_power_plant,solar,1,,"Grafenwöhr, Vilseck Solar Power Plant"
+B83F27,renewable_power_plant,solar,1,,"Assemini, Su Scioffu"
+B87B4E,renewable_power_plant,solar,2,,"DhSP} CTGNE, DhSP} CSP tower"
+BA831E,renewable_power_plant,solar,1,,"SOLABEN 3, MAJADAS"
+BB2018,renewable_power_plant,solar,1,,"Saint-Pierre, Le Port"
+BBF0DB,renewable_power_plant,solar,1,,"Yeonggwang II, Yonggwang"
+BC5B54,renewable_power_plant,solar,2,,"MdC Octopus, MdC III+IV"
+BCAEF6,renewable_power_plant,solar,1,,"Taylor County Solar, White Pine Solar  LLC"
+BEE518,renewable_power_plant,solar,1,,"Güstrow Wirsol, Ostseeflughafen Stralsund"
+BF57EF,renewable_power_plant,solar,1,,"Lopburi - NED Solar Power Plant, Lopburi SSP"
+BFBE39,renewable_power_plant,solar,4,,"Minamisoma, Renatosu Soma"
+C0127F,renewable_power_plant,solar,1,,"Kathu Solar Park, Kathu CSP"
+C08083,renewable_power_plant,solar,1,,"JinZhai, JinZhai II"
+C08A29,renewable_power_plant,solar,2,,"Kagoshima - Nanatsujima Solar Power Plant, Kirishima"
+C13B13,renewable_power_plant,solar,1,,"Jianshui, Kaiyuan B"
+C17AC5,renewable_power_plant,solar,1,,"Vine Farm Solar Park, Great Wilbraham Solar Farm"
+C25ED4,renewable_power_plant,solar,2,,"Mojave Solar Project, SEGS VIII"
+C3E368,renewable_power_plant,solar,1,,"Domokos, Revenia Solar Power Plant"
+C4F954,renewable_power_plant,solar,2,,"Solarpark Stedten, Solarpark Amsdorf"
+C70E55,renewable_power_plant,solar,1,,"Yaita, Nasushiobara Renova"
+C75422,renewable_power_plant,solar,1,,"PaSP} Renew 2, Varavoo Kaval Greenko"
+C7D1E7,renewable_power_plant,solar,1,,"Columbia Solar Energy  LLC, SMUD at Grundman"
+C83831,renewable_power_plant,solar,1,,"Finis Terrae, Blue Sky"
+C98DCF,renewable_power_plant,solar,1,,"Cassano I, Tortona Pantaleona Solar Power Plant"
+CA9F8C,renewable_power_plant,solar,1,,"Monte di Eboli, Serre Persano Difesa Solar Power Plant"
+CE0271,renewable_power_plant,solar,1,,"Yotsugoya, Shimami"
+CEE1AD,renewable_power_plant,solar,1,,"Ahlhorn Solar Power Plant, Ammerland Solar Power Plant"
+CF59FB,renewable_power_plant,solar,1,,"Bonnybrooke PV, Sandstone Solar"
+CF7F4B,renewable_power_plant,solar,1,,"Kunming Shilin, Yunnan Kunming Shilin"
+D0A30C,renewable_power_plant,solar,2,,"Henrietta Solar Project, RE Mustang LLC"
+D15352,renewable_power_plant,solar,1,,"Scaldia, Rilland "
+D16083,renewable_power_plant,solar,1,,"Tojo, Osakikamijima Solar Power Plant"
+D1BDCB,renewable_power_plant,solar,1,,"Elmsley East / West, Arnprior Solar"
+D72265,renewable_power_plant,solar,1,,"Apple Data Center PV, Apple Data Center - PV2"
+D82A7C,renewable_power_plant,solar,1,,"Canworthy Water, Newton Ferrers"
+D91B18,renewable_power_plant,solar,1,,"Palma del Rio CSP, PST SOLACOR 1"
+D91FEB,renewable_power_plant,solar,1,,"Sacasun, Islasol III"
+DB6D88,renewable_power_plant,solar,1,,"Solarpark Wittstock, Jännersdorf"
+DC41D6,renewable_power_plant,solar,1,,"Istres, Saint-Martin-de-Crau"
+DC46A9,renewable_power_plant,solar,1,,"Tsunahigashi Solar Power Plant, Kitaawaji"
+DDDE89,renewable_power_plant,solar,1,,"Pilesgrove, Tinton Falls Solar Farm"
+DE23B2,renewable_power_plant,solar,1,,"Yoshino, Tenri I"
+DEB84E,renewable_power_plant,solar,1,,"Shiranuka Solar Power Plant, Kushiro - Tsuruno Solar Power Plant"
+DFA4BB,renewable_power_plant,solar,2,,"Tahara Wind Solar Power Plant, Kisozaki Solar Power Plant"
+E0F343,renewable_power_plant,solar,1,,"Jiayuguan 100, Jiayuguan F"
+E1D093,renewable_power_plant,solar,1,,"Olmedilla, Dulcinea"
+E30BCF,renewable_power_plant,solar,8,,"Bufalaro A, Cozzi Battaglia"
+E3F4B1,renewable_power_plant,solar,1,,"Toksun, Toksun I"
+E4BF59,renewable_power_plant,solar,1,,"Kayseri OSB2, Incesu B"
+E512FB,renewable_power_plant,solar,1,,"ANDASOL-3, Las Gabias S"
+E517CE,renewable_power_plant,solar,1,,"Yamada-Cho, Hirono"
+E5669D,renewable_power_plant,solar,1,,"Watson Seed Farm PV1, Halifax"
+E59A66,renewable_power_plant,solar,1,,"Ševětín Solar Power Plant, Dačice Solar Power Plant"
+E5DA18,renewable_power_plant,solar,1,,"Huainan Floating CTGNE, Jiaoganghu"
+E677B6,renewable_power_plant,solar,1,,"Ucea de Sus, Sibiului"
+E6A608,renewable_power_plant,solar,3,,"GoSP} CTGNE, Golmud"
+E6AB7F,renewable_power_plant,solar,1,,"Al Safawi, Al Ambaratouria"
+E727FC,renewable_power_plant,solar,1,,"Vega Apulia, Pietrafitta"
+E72CCF,renewable_power_plant,solar,2,,"Ozu A, Mashiki"
+E79275,renewable_power_plant,solar,2,,"Copper Mountain Solar 3, Copper Mountain Solar 2"
+E7B869,renewable_power_plant,solar,2,,"Topaz Solar Farm, Meridian Vineyards"
+E8D328,renewable_power_plant,solar,1,,"Waubaushene 3, Sparklelight"
+EA9058,renewable_power_plant,solar,1,,"Hanggin C, Hanggin B"
+EB0C31,renewable_power_plant,solar,1,,"Minpoor Renew, Minpur Sky"
+EB0D79,renewable_power_plant,solar,3,,"Waldpolenz Solar Power Plant, Waldpolenz"
+EBDCF4,renewable_power_plant,solar,1,,"Fiumesanto, Giave"
+ECC5D6,renewable_power_plant,solar,1,,"Uqturpan 5, Kalpin F"
+ED82A9,renewable_power_plant,solar,1,,"Nakhon Sawan Solar Power Plant, Ta Sang Solar Power Plant"
+F5CDAB,renewable_power_plant,solar,2,,"Tomatoh Abira Solar Power Plant, Tomatoh no Mori Solar Power Plant"
+F6DA95,renewable_power_plant,solar,1,,"KUMSP} Greenko, KUMSP} Softbank"
+F78608,renewable_power_plant,solar,1,,"Gaoyou B, Jinhu A"
+F808A0,renewable_power_plant,solar,1,,"Hongshagang, Hongshagang II"
+FB0A0E,renewable_power_plant,solar,1,,"Wulataixiang G, Wulataixiang A"
+FB540A,renewable_power_plant,solar,1,,"Solarpark Baumgarten, Sukow"
+FBBDDF,renewable_power_plant,solar,1,,"Gimcheon 2, Gimcheon"
+FCEF75,renewable_power_plant,solar,1,,"Jiujiang B, Yaohai A"
+FD8411,renewable_power_plant,solar,1,,"Chapel Lane Parley Solar Farm Phase 2, Verwood Solar Farm"
+FDBB65,renewable_power_plant,solar,2,,"Longyangxia Solar-Hydro II, Longyangxia Solar-Hydro I"
+FE3D59,renewable_power_plant,solar,1,,"Lecce A, Gamascia"
+FE74AD,renewable_power_plant,solar,2,,"MANCHASOL-2, HELIOS I"
+007D21,renewable_power_plant,wind,1,,"Xiaocaohu, Xinjiang Luneng Xiaocaohu Phase 1"
+01D407,renewable_power_plant,wind,1,,"Hauteville, Iron"
+02102E,renewable_power_plant,wind,2,,"Valea Nucarilor, Sălbatica I"
+034EF5,renewable_power_plant,wind,2,,"Crossroads Wind Farm, Seiling Wind I"
+04252F,renewable_power_plant,wind,2,,WPP Cogealac
+048AD5,renewable_power_plant,wind,2,,"Bera Wind Farm, ONGC Kutch Wind Farm"
+054379,renewable_power_plant,wind,1,,"Zhongwei Xiangshan Phase 3, Liujiashan"
+06C8B1,renewable_power_plant,wind,3,,"Streator Cayuga Ridge South, California Ridge Wind Energy LLC"
+07E4B8,renewable_power_plant,wind,1,,"Parque Eólico Elebrás Cidreira 1, Parque Eólico dos Índios"
+08902B,renewable_power_plant,wind,2,,"Parc Eolien Tarfaya, Parc Eolien de Tanger"
+08C208,renewable_power_plant,wind,1,,"Buckeye Wind Energy Center, Cedar Bluff Wind  LLC"
+090879,renewable_power_plant,wind,1,,"Blackspring Ridge, Magrath"
+09EA9C,renewable_power_plant,wind,1,,"Shanxi Limin Phase 2, Huaneng Shanxi Pianguan"
+0B3D53,renewable_power_plant,wind,1,,"Donghai Bridge, Qingcaosha Wind"
+0B754B,renewable_power_plant,wind,1,,"Banmei, Guangdong Leiling Wind"
+0BC849,renewable_power_plant,wind,3,,"Hornsea 1 - Heron & Njord, Dudgeon East"
+0BDB95,renewable_power_plant,wind,1,,"Yilan Jiaxinshan Wind, Huadian Heilongjiang Tangyuan Qushou"
+0D447F,renewable_power_plant,wind,1,,"Gullen Range Wind Farm, Woodlawn Wind Farm"
+0DCAA2,renewable_power_plant,wind,1,,"Crédin, Kergrist"
+0E149E,renewable_power_plant,wind,1,,"Yuanliangshan, Ansai Wangjiawan"
+0FE51A,renewable_power_plant,wind,1,,Adama
+1128B4,renewable_power_plant,wind,1,,"Klim Fjordholme, NÃ¸rre Ã˜kse SÃ¸"
+11B921,renewable_power_plant,wind,2,,"Horse Hollow Wind Energy Center, Turkey Track Wind Energy LLC"
+123A71,renewable_power_plant,wind,1,,"Lake Bonney Stage 2 Wind Farm, Lake Bonney Stage 1 Wind Farm"
+12D8B3,renewable_power_plant,wind,3,,"Wind Park Hollern II, Windpark Bruck-Göttlesbrunn"
+149110,renewable_power_plant,wind,17,,Gansu Wind Farm
+155D00,renewable_power_plant,wind,1,,"Inner Mongolia Urad Houqi Wuliji Wind, Inner Mongolia Saiwusu Ii Wind"
+169BC7,renewable_power_plant,wind,1,,"Fruges, Fauquembergues"
+17F780,renewable_power_plant,wind,1,,"Beatrice, Gordonbush"
+1887ED,renewable_power_plant,wind,2,,"Dongzhangjia, Quantou"
+1A5B50,renewable_power_plant,wind,1,,"Hebei Zhangjiakou Kangbao Tunken 2nd Phase, Kangbao Tunken"
+1A6452,renewable_power_plant,wind,2,,"Blue Canyon Windpower II, Rocky Ridge Wind Project"
+1AD013,renewable_power_plant,wind,3,,"Hexigten Wind Farm, Sunjiaying"
+1C4BA5,renewable_power_plant,wind,1,,"Alto Minho I, Arga"
+1CC822,renewable_power_plant,wind,1,,"West Wind, Mill Creek"
+1CDF9D,renewable_power_plant,wind,1,,Jiangsu Xiangshui Wind
+1CED72,renewable_power_plant,wind,1,,"BP Brahmanvel Wind Farm, SIIL Jaibhim Wind Farm"
+1DAFBC,renewable_power_plant,wind,1,,"FW Gawłowice, FW Radziejów"
+1DBA06,renewable_power_plant,wind,1,,"Twin Ridges Wind Farm, Allegheny Ridge Wind Farm"
+1FCE63,renewable_power_plant,wind,2,,"Tushan, Shandong Longjoin Zhaoyuan Phase 1"
+20C8A5,renewable_power_plant,wind,1,,"Dorenell Wind Farm (Previously Site A and B Scaut Hill), Berry Burn"
+212E4B,renewable_power_plant,wind,1,,GERES
+215912,renewable_power_plant,wind,1,,"Zhongdiantou Dalian Tuoshan, Dalian Tuoshan Wind"
+21EC66,renewable_power_plant,wind,1,,"Prairie Winds SD1, Wessington Springs"
+22490A,renewable_power_plant,wind,1,,"Anhui Laian Longwosi Wind, Anhui Laian Longtougang Wind"
+2265FC,renewable_power_plant,wind,1,,BARD Offshore 1
+23AA3A,renewable_power_plant,wind,1,,"Mont Rothery, New Richmond"
+24275B,renewable_power_plant,wind,5,,"Manzana Wind LLC, Pinyon Pine I"
+2467B1,renewable_power_plant,wind,6,,"Eurus, Eoliatec del Istmo"
+24DFFF,renewable_power_plant,wind,1,,"Kergrist-Moëlou, Pont-Melvez"
+24F2A7,renewable_power_plant,wind,1,,"Cloghboola, Kilgarvan"
+267D56,renewable_power_plant,wind,1,,"Jeffrey's Bay Wind Farm, Red Cap"
+26FF4A,renewable_power_plant,wind,1,,"Inner Mongolia Wuchuan Yihemei, Huaneng Wuchuan Shilatu"
+294155,renewable_power_plant,wind,1,,"Cormainville, Allonnes"
+2A380C,renewable_power_plant,wind,1,,"Bison 4 Wind Energy Center, Bison 3 Wind Energy Center"
+2A9D0E,renewable_power_plant,wind,2,,"Yanchi Dashuikeng Yinyi Phase 2, Yanchi Dashuikeng Yinyi Phase 1"
+2B367D,renewable_power_plant,wind,1,,"Ventos de São Clemente 5, Ventos de São Clemente 4"
+2C51E0,renewable_power_plant,wind,1,,"Amrumbank West, OWP Nordsee Ost"
+2C725D,renewable_power_plant,wind,2,,"Huadian Wind Huitengxile Inner Mongolia, Huadian Kulun"
+2CF880,renewable_power_plant,wind,1,,"Ocotillo Express LLC, Kumeyaay Wind"
+2DEDEF,renewable_power_plant,wind,1,,"Kilgallioch wind farm, Harestanes"
+2E4191,renewable_power_plant,wind,4,,"Stephens Ranch Wind Energy LLC, Pyron Wind Farm LLC Hybrid"
+2E7D14,renewable_power_plant,wind,1,,"DERVENI-MIKRO DERVENI-SLIVA, LOGGARAKIA"
+2F0CDD,renewable_power_plant,wind,1,,"Stronelairg Wind Farm, Bhlaraidh (previously Balmacaan)"
+2FC625,renewable_power_plant,wind,1,,"PARQUE EOLICO PENAS DE DIOS, PARQUE EOLICO PENAS ALTAS"
+30AA34,renewable_power_plant,wind,10,,"Global Tech I, Gode Wind 1 - Teil 1"
+3170AD,renewable_power_plant,wind,3,,"Hebei Guyuan County Dongxinying Wind, Huadian Hebei Guyuan"
+3179AF,renewable_power_plant,wind,1,,"Origin Wind, Arbuckle Mountain Wind Farm LLC"
+33F4FA,renewable_power_plant,wind,2,,"Jiangsu Rudong Chaojiandai Wind, Rudong County Wind"
+341148,renewable_power_plant,wind,1,,"EW Lotnisko, EW Pelplin"
+34CA90,renewable_power_plant,wind,2,,"ONGC Jerat Wind Farm, Kaladonger Wind Farm"
+36C8BA,renewable_power_plant,wind,1,,"P.E. TARDIENTA I, P. E. SANTA QUITERIA"
+36ECC2,renewable_power_plant,wind,1,,"Caney River Wind Project, Elk River Wind"
+3765B4,renewable_power_plant,wind,2,,"Dos Araçás, Inhambu"
+38974A,renewable_power_plant,wind,1,,"Chão Falcão, Lousã II"
+39A005,renewable_power_plant,wind,1,,"Yueshan, Shangang"
+39EE30,renewable_power_plant,wind,2,,"Roedsand 2, Roedsand 1"
+3A70C8,renewable_power_plant,wind,2,,"Javelina Wind Energy  LLC, Los Vientos Windpower IV"
+3A7926,renewable_power_plant,wind,1,,Cerra de Hula
+3A8370,renewable_power_plant,wind,1,,"Zhenlai Heiyupao First Phase, Daan Laifu Phase 3"
+3B16C4,renewable_power_plant,wind,2,,"Cedar Creek II, Logan Wind Energy"
+3C85C9,renewable_power_plant,wind,1,,"Green Pastures Wind II, Green Pastures Wind I"
+3CD3F4,renewable_power_plant,wind,1,,"Vaayu Ashti Wind Farm, Tata Wind Farm"
+3D360F,renewable_power_plant,wind,4,,UW Bertikow
+3E42F9,renewable_power_plant,wind,1,,"Rumont, Delouze-Rosières"
+3E9ACA,renewable_power_plant,wind,1,,"New Mexico Wind Energy Center, Aragonne Wind LLC"
+3FB589,renewable_power_plant,wind,1,,"Tuscola Bay Wind, Gratiot County Wind LLC"
+41B26B,renewable_power_plant,wind,1,,"Huadian Ningxia Haiyuan Xiajiayao Wind, Huadian Haiyuan Wuyuan First Phase Wind"
+43139B,renewable_power_plant,wind,1,,"Mehoopany Wind Energy LLC, Locust Ridge II LLC"
+435495,renewable_power_plant,wind,1,,"Shuangliao Xiushui Phase 1, Shuangliao Lianhuashan First Phase"
+43991A,renewable_power_plant,wind,1,,"MUDEFER, PARQUE EOLICO SIERRA COSTERA FASE I"
+4480B4,renewable_power_plant,wind,2,,"Fowler Ridge Wind Farm LLC, Meadow Lake Wind Farm LLC"
+4530FA,renewable_power_plant,wind,1,,"Smoky Hills Wind Project Phase II, Smoky Hills Wind Project Phase I"
+45C9C5,renewable_power_plant,wind,1,,"Germinon, Gourgançon"
+45FCEA,renewable_power_plant,wind,1,,"TransAlta Wyoming Wind, Mountain Wind Power II LLC"
+46300F,renewable_power_plant,wind,4,,"Bandırma Kurşunlu, Tokat"
+46435B,renewable_power_plant,wind,1,,"Goshen Phase II, Meadow Creek Project Company"
+46DB82,renewable_power_plant,wind,1,,"P.E. LA CERRADILLA, P. E. TIJOLA"
+46E055,renewable_power_plant,wind,1,,Mutsu-Ogawara
+48860A,renewable_power_plant,wind,1,,"Zhangbei Mijiagou, Yuxian Dongdianziliang Wind (Stage 1)"
+4886AE,renewable_power_plant,wind,1,,"Blue Creek Wind Project, Paulding Wind Farm II"
+48BD5E,renewable_power_plant,wind,1,,Mount Lucas
+496546,renewable_power_plant,wind,1,,"MYTOULA, DIDIMOS LOFOS"
+4A4C3C,renewable_power_plant,wind,1,,"Knockacummer 1, Boggeragh 2"
+4A9BAF,renewable_power_plant,wind,1,,"Melancthon II, Dufferin"
+4ACA01,renewable_power_plant,wind,1,,"Spinning Spur Wind III, Spinning Spur Wind II"
+4B394D,renewable_power_plant,wind,1,,"P.E. LA HERRERIA, LA ZARZUELA"
+4BA322,renewable_power_plant,wind,1,,Smola
+4C1B70,renewable_power_plant,wind,3,,"Windparks Biere und Borne, Windpark Hüselitz"
+4C8731,renewable_power_plant,wind,3,,"Northwind, Thorntonbank - C-Power - Area SW"
+4DF91D,renewable_power_plant,wind,2,,"Qingdao Longxin Wind Phase 1, Huaneng Laizhou Phase 2"
+4E021F,renewable_power_plant,wind,1,,"Centennial Wind Farm, Sleeping Bear LLC"
+4E6DE0,renewable_power_plant,wind,1,,"Zhalute Qi Wulijimuren Phase 1, Huadian Kailu Yihetala Phase Two"
+4E763E,renewable_power_plant,wind,2,,"Tadas wind farm, Tata Power Gadag Plains Wind Farm"
+4FACA7,renewable_power_plant,wind,1,,"P.E. PEDREGAL TREMUZO, P.E. PONTE REBORDELO"
+5198CD,renewable_power_plant,wind,4,,"Jilin Xiangyang 1st Phase Wind, Dongxinrong (Huaneng)"
+51D4F4,renewable_power_plant,wind,1,,"Rivière du Moulin 2, Rivière du Moulin 1"
+530AB9,renewable_power_plant,wind,1,,"Northeast Binnendijks, Luchterduinen"
+534784,renewable_power_plant,wind,1,,"Fallago Rig, Longpark"
+54F6DF,renewable_power_plant,wind,1,,"Taijiying, Huaneng Fuxi Zhalanshan"
+55248D,renewable_power_plant,wind,1,,Iwaya Ecopower
+560325,renewable_power_plant,wind,5,,"Alegria II, Miassaba 3"
+5603C9,renewable_power_plant,wind,1,,"Borkum Riffgrund I, Trianel Windpark Borkum"
+573F05,renewable_power_plant,wind,1,,"Tongliao Naiman Banner Baxiantong Haritang Wind, Inner Mongolia Tongliao Naimanqi Dongxing Fengying Yongxing Phase One Wind"
+58BA97,renewable_power_plant,wind,1,,"Pinhal Interior, Penamacor"
+59D985,renewable_power_plant,wind,1,,"Arecleoch, Hadyard Hill"
+5A1EAE,renewable_power_plant,wind,1,,Farma Wiatrowa Margonin
+5AAE77,renewable_power_plant,wind,2,,"P.E. RADONA I, PARQUE EOLICO LAYNA"
+5B6907,renewable_power_plant,wind,1,,"Vento Aragano I, Corredor do Senandes IV"
+5BDBDE,renewable_power_plant,wind,1,,"Ronland 1, Hollandsbjerg"
+5C3D55,renewable_power_plant,wind,1,,"Huaneng Shandong Rushan Phase 2 And Phase 3 Bundle, Resources Haiyang Dongfang Phase 1 Wind"
+5C4657,renewable_power_plant,wind,2,,"Ironwood Wind, Cimarron Wind Energy LLC"
+5CE06A,renewable_power_plant,wind,1,,Tornio tv
+5D3797,renewable_power_plant,wind,1,,"European Offshore Wind Deployment Centre (EOWDC) (Aberdeen Bay - Demonstration site), Mid Hill"
+5E5B58,renewable_power_plant,wind,1,,"Buffalo Ridge II LLC, Buffalo Ridge I LLC"
+5EF99A,renewable_power_plant,wind,1,,"Leizhou Dongli Wind, Huadian Xuwen Qianshan Wind"
+5FA469,renewable_power_plant,wind,1,,"Intrepid, Storm Lake 1"
+5FCA5D,renewable_power_plant,wind,1,,"Papalote Creek II LLC, Papalote Creek I LLC"
+5FD2BB,renewable_power_plant,wind,1,,"Garracummer, Kill Hill"
+61B10C,renewable_power_plant,wind,1,,"Jericho, Goshen"
+6245A8,renewable_power_plant,wind,3,,"Dabancheng Wind Farm, Tuoli (Tianfen CENIC)"
+62FA1D,renewable_power_plant,wind,1,,"Noble Wethersfield Windpark LLC, High Sheldon Wind Farm"
+650E7A,renewable_power_plant,wind,1,,"Resources Juxian Donghong Phase 1 Wind, Guohua Zhucheng (Phase 2)"
+65177C,renewable_power_plant,wind,1,,"Keenan II Renewable Energy Co LLC, OU Spirit Wind Farm"
+65E8E3,renewable_power_plant,wind,1,,"PARQUE EOLICO RAWSON I (ENARSA), PARQUE EOLICO RAWSON II (ENARSA)"
+66A6FE,renewable_power_plant,wind,1,,"Tatanka Wind Power LLC, FPL Energy North Dakota Wind I/II"
+686C8C,renewable_power_plant,wind,1,,"Tianjin Longyuan Dagang Phase 2 Wind, Tianjin Dagang Phase 1"
+689138,renewable_power_plant,wind,2,,"Big Sky Wind LLC, FPL Energy Illinois Wind LLC Hybrid"
+68E14F,renewable_power_plant,wind,1,,"Sdic Hebei Zhangjiakou Kangbao Pasture, Zhengxiangbaiqi Zheligentu I"
+69DB91,renewable_power_plant,wind,1,,Morttjarnberget Winf Farm
+69F697,renewable_power_plant,wind,1,,Changbin
+6A818D,renewable_power_plant,wind,1,,"Guohua Hekou (Phase 2), Guohua Dongying Hekou Phase 4"
+6AB083,renewable_power_plant,wind,1,,"Trinity Hills, Senate Wind LLC"
+6AD100,renewable_power_plant,wind,1,,"Castle Rock Ridge, McBride Lake"
+6B31D3,renewable_power_plant,wind,1,,"North Brown Hill  Wind Farm, Waterloo Wind Farm"
+6B4E21,renewable_power_plant,wind,2,,"Lakefield Wind Project LLC, Nobles Wind Project"
+6B567F,renewable_power_plant,wind,1,,"Top of the World Windpower Project, Glenrock"
+6B9CF0,renewable_power_plant,wind,1,,"High Mesa, Camp Reed"
+6C0C3C,renewable_power_plant,wind,1,,"Huaneng Panjin Dawa, Heishan Yangtun Wind"
+6D67F5,renewable_power_plant,wind,1,,"FW Taczalin, FW Łukaszów"
+6D90D0,renewable_power_plant,wind,1,,"Lincs, Humber Gateway"
+6DA41C,renewable_power_plant,wind,1,,"Xiaochengshan, Yichun Xiaochengshan Wind"
+6F4EA4,renewable_power_plant,wind,1,,Juktan Vind
+6FB879,renewable_power_plant,wind,2,,"Thimmapuram Wind Farm, Nallakonda Wind Farm"
+6FCFF4,renewable_power_plant,wind,1,,"Alto da Coutada, Terra Fria"
+6FDD25,renewable_power_plant,wind,1,,"Shaanxi Fanshigou Wind, Shaanxi Fanshigou Phase 2 Wind"
+713080,renewable_power_plant,wind,1,,Cookhouse
+717505,renewable_power_plant,wind,1,,"Windpark Arneburg 2, Windpark Arneburg 2"
+7352B2,renewable_power_plant,wind,1,,"Datang Pingyin Phase 2 Wind, Datang Pingyin Phase 1 Wind"
+7381A8,renewable_power_plant,wind,4,,"Capricorn Ridge Wind LLC, Rattlesnake Den"
+73CFD3,renewable_power_plant,wind,1,,Ingaleshwar Wind Farm
+73F47F,renewable_power_plant,wind,1,,"Les Grandes-Chapelles, Champfleury"
+749794,renewable_power_plant,wind,1,,"Jhimpir, Three Gorges First Wind Farm"
+76DFBA,renewable_power_plant,wind,1,,"Magic Valley Wind Farm I LLC, Los Vientos Wind 1B"
+775291,renewable_power_plant,wind,1,,"P. E. MARANCHON I, P.E. EL GUIJO II"
+77ABAA,renewable_power_plant,wind,1,,"Mountain View I&2, Whitewater Hill Wind Partners"
+77B408,renewable_power_plant,wind,1,,"Alto Douro, Arada-Montemuro"
+78644E,renewable_power_plant,wind,1,,"Gueschart, Quesnoy-sur-Airaines"
+786921,renewable_power_plant,wind,2,,"South Hurlburt Wind LLC, Horseshoe Bend Wind LLC"
+787C6D,renewable_power_plant,wind,1,,Summa tv
+78C669,renewable_power_plant,wind,2,,"South Kent, Comber East / West"
+79A501,renewable_power_plant,wind,3,,SWM Wind Havelland GmbH & Co. KG
+7A5074,renewable_power_plant,wind,3,,"Fangjiatun, Liaoning Zhangwu Pingandi"
+7B5CBA,renewable_power_plant,wind,1,,"Terral, Carcará II"
+7B5D5E,renewable_power_plant,wind,2,,"Windpark Riffgat, Gemini"
+7BE2DD,renewable_power_plant,wind,5,,"Baltic 2, Hoge Vag"
+7C23D7,renewable_power_plant,wind,2,,"Hongsongwa, Inner Mongolia Wengniute Banner Wudaogou Wind (Ii)"
+7C2CD9,renewable_power_plant,wind,1,,"Elk City LLC, Dempsey Ridge Wind Farm"
+7C7BA8,renewable_power_plant,wind,1,,"PAMPA, PERALTA II GCEE"
+7C989A,renewable_power_plant,wind,1,,"Saihanba, Inner Mongolia Chifeng Yikesong Wind"
+7DDC34,renewable_power_plant,wind,1,,"Kasadori, Aoyama Kogen"
+7E142C,renewable_power_plant,wind,1,,"P. E. SAN ESTEBAN FASE I, PARQUE EOLICO SAN AGUSTIN DE ALMOCHUEL"
+7EAD9B,renewable_power_plant,wind,1,,"Manzhouli Shenneng North Lingquan, Manzhouli Shenneng North"
+7F331A,renewable_power_plant,wind,1,,"Gwynt y Mor, North Hoyle"
+8056DB,renewable_power_plant,wind,1,,"Carousel Wind Farm LLC, Kit Carson Windpower"
+8196EA,renewable_power_plant,wind,1,,"Huaneng Shandong Shouguang Phase 3 Wind, Huaneng Shandong Shouguang Phase 2 Wind"
+819FEC,renewable_power_plant,wind,1,,Waverly Wind Farm LLC
+837E3D,renewable_power_plant,wind,1,,"Quality Wind, Bear Mountain"
+84A62D,renewable_power_plant,wind,1,,"Thanet, Little Cheyne Court"
+84FDFE,renewable_power_plant,wind,1,,"Pioneer Prairie Wind Farm, Crane Creek Wind Energy Center"
+8572C1,renewable_power_plant,wind,1,,"Mesgi'g Ugju's'n, Vents du Kempt"
+8738F3,renewable_power_plant,wind,4,,"Miami Wind Energy Center, Pattern Panhandle Wind LLC"
+898075,renewable_power_plant,wind,1,,"Macarthur Wind Farm, Oakland Hills Wind Farm"
+8A7111,renewable_power_plant,wind,1,,"Kay Wind  LLC, NextEra-Blackwell Wind  LLC"
+8ADCD2,renewable_power_plant,wind,1,,"Xin'an, Tongliao Kezuozhong Banner Dailiji Aorimu Wind"
+8C1B99,renewable_power_plant,wind,1,,"P.E. MURIAS II, PARQUE EOLICO LA BOBIA - SAN ISIDRO"
+8D7752,renewable_power_plant,wind,1,,"Pen y Cymoedd, Brechfa Forest West"
+8E4C44,renewable_power_plant,wind,3,,"P.E. SAN JUAN DE BARGAS (UNIFICADO), PARQUE EOLICO LA MUELA"
+8E67EE,renewable_power_plant,wind,1,,"PENAFLOR III, SAN LORENZO A"
+8F7E7E,renewable_power_plant,wind,2,,"Biglow Canyon Wind Farm, Klondike Windpower III"
+8FB676,renewable_power_plant,wind,2,,"Walney 3, West of Duddon Sands"
+900A18,renewable_power_plant,wind,1,,Mesquite Creek Wind
+918EAC,renewable_power_plant,wind,1,,"P.E. TORRE MIRO II, PARQUE EOLICO ALTO PALANCIA III"
+921F19,renewable_power_plant,wind,1,,"Roosevelt County, San Juan Mesa Wind Project LLC"
+933934,renewable_power_plant,wind,3,,"Baibuluo, Zhangjiakou Chabei"
+934BDC,renewable_power_plant,wind,1,,Marcona
+937A2E,renewable_power_plant,wind,1,,Zafarana
+93ADF7,renewable_power_plant,wind,1,,"Huaneng Tongliao Kezuohouqi Halunhuduga, Huadian Jilin Shuangliao Namusi Wind"
+955737,renewable_power_plant,wind,1,,"Prairie Breeze, Laredo Ridge Wind LLC"
+958F2F,renewable_power_plant,wind,1,,"Putian Shicheng Phase 2 Wind, Putian Houhai Wind"
+95BD81,renewable_power_plant,wind,3,,"Jiangsu Dongtai Wind, Jiangsu Dongtai Phase 2 Wind"
+969317,renewable_power_plant,wind,2,,"Mokla Wind farm, Wind power project in Rajasthan"
+976C38,renewable_power_plant,wind,1,,"Golden West Power Partners LLC, Vestas Towers America  Inc."
+97C4AD,renewable_power_plant,wind,1,,"Ararat Wind Farm, Waubra Wind Farm"
+980503,renewable_power_plant,wind,1,,Outside the Northeast
+984AD0,renewable_power_plant,wind,2,,"Offshore Windfarm Danysk, Horns Rev B"
+98B549,renewable_power_plant,wind,2,,"Flat Ridge 2 Wind Energy LLC, Slate Creek Wind Project LLC"
+994A89,renewable_power_plant,wind,3,,"Wild Horse, Windy Flats Wind Project"
+9BCED6,renewable_power_plant,wind,1,,"Zhongyu Fangzheng County Gaoleng Wind, Linkou Shengli"
+9C135B,renewable_power_plant,wind,2,,"Century, Whispering Willow Wind Farm - East"
+9C4BF7,renewable_power_plant,wind,1,,"Jilin Tongyu Huaneng Wind, Jilin Taobei Huaneng Wind"
+9D3BEF,renewable_power_plant,wind,1,,"Pinglu Tianrun Zhangdianzhen Phase 1, Henan Yuxi Yanshan Wind"
+9E1FFE,renewable_power_plant,wind,1,,"West Lincoln Niagara Region Wind Farm, Grand Renewable Energy Park"
+9E4E50,renewable_power_plant,wind,2,,"South Plains II, Wake Wind Energy Center"
+9E9C7B,renewable_power_plant,wind,1,,"Andrha Lake Wind Farm, Enercon Sonoshi Wind Farm"
+9FAA09,renewable_power_plant,wind,1,,"Huaneng Fuxin Zhangbei, Huaneng Fuxin Phase 3"
+A10EC4,renewable_power_plant,wind,1,,"EL ARRAYAN, LOS CURUROS"
+A15491,renewable_power_plant,wind,1,,"Yunnan Jianchuan County Xuebangshan Wind, Huaneng Yunnan Eryuan Huangcaopo"
+A1866E,renewable_power_plant,wind,1,,"Chisholm View Wind Project, Kingfisher Wind LLC"
+A19443,renewable_power_plant,wind,1,,"Whitelee, Whitelee 2"
+A1AC62,renewable_power_plant,wind,1,,"Desert Sky, Sherbino I Wind Farm"
+A2C24E,renewable_power_plant,wind,2,,"Jangi Wind Farm, GACL Kutch Wind Farm"
+A37AF2,renewable_power_plant,wind,5,,"Dundunliang, Ningxia Tongxin Datang New Energy Phase 1"
+A51D1C,renewable_power_plant,wind,1,,"Jilin Changling Wind Phase 1, Huaneng Siping Xinfeng Phase 4"
+A52FC4,renewable_power_plant,wind,2,,Windpark Fehmarn
+A55041,renewable_power_plant,wind,1,,"Inner Mongolia Chifeng Gaofeng Wind, Inner Mongolia Wengniute Sunjiaying Shangchang Wind"
+A5589F,renewable_power_plant,wind,2,,"NuPower Tirunelveli Wind Farm, Nagercoli Wind Farm"
+A561A1,renewable_power_plant,wind,2,,"P. E. CERRO VICENTE, P. E. VIRGEN DE BELEN I (AMPL. 10000 KW  2-2-06)"
+A61C31,renewable_power_plant,wind,1,,"Coxilha Seca, Cerro Chato III (Antiga Coxilha Negra VII)"
+A6F07F,renewable_power_plant,wind,1,,"Shandong Huaneng Hekou Phase 1, Huaneng Shandong Hekou Phase 4"
+A6F981,renewable_power_plant,wind,1,,Post Rock Wind Power Project  LLC
+A76542,renewable_power_plant,wind,1,,"Inner Mongolia Tongliao Zhalute Qi Phase 2 North Wind, Inner Mongolia Tongliao Zhalute Qi Phase 1 North Wind"
+A7924C,renewable_power_plant,wind,1,,"Épizon, Le Val-d'Esnoms"
+A7BD13,renewable_power_plant,wind,2,,"Bent Tree Wind Farm Phase 1, Pleasant Valley Wind Farm"
+A7CFBB,renewable_power_plant,wind,1,,"EW Lake Ostrowo, FW Zagórze"
+A82215,renewable_power_plant,wind,1,,"Shenchi Phase 2 Wind, Huaneng Shanxi Yuanping Duanjiapu"
+A8A409,renewable_power_plant,wind,1,,"YECLA 1, P. E. LOS REVENTONES"
+A9FFC2,renewable_power_plant,wind,1,,"Greater Gabbard, Galloper Wind Farm"
+AA130E,renewable_power_plant,wind,1,,"Shuangyashan Yangmugang Wind, Huachuan (Daqingbeishan) Wind"
+AA5793,renewable_power_plant,wind,2,,"Highland Wind Project (IA), Lost Lakes Wind Farm LLC"
+AAB90A,renewable_power_plant,wind,11,,MONTEFERRANTE
+ABBD96,renewable_power_plant,wind,1,,Stor-Rotliden
+AC3EE6,renewable_power_plant,wind,1,,"P.E.  TEA, P.E. MONTE CABEZA"
+AC6436,renewable_power_plant,wind,1,,"K2 Wind, Underwood"
+AC9288,renewable_power_plant,wind,1,,"Palo Duro Wind, Little Pringle II Wind Farm"
+ACD2DE,renewable_power_plant,wind,1,,"Jiangsu Qidong Donghai Wind, Jiangsu Qidong Wind"
+ADAD47,renewable_power_plant,wind,1,,Maple Ridge Wind Farm
+ADE3F7,renewable_power_plant,wind,3,,"Windpark Druxberge, Windpark Hakenstedt"
+ADF314,renewable_power_plant,wind,1,,"Gangwon, Taegisan"
+AE2166,renewable_power_plant,wind,1,,"Inner Mongolia Wuliji Phase 2 Wind, Inner Mongolia Hailisu Phase 1"
+AFC1A4,renewable_power_plant,wind,1,,"Shandong Taipingshan, Huaneng Shandong Yishui Mazhan Phase 1 Wind"
+AFCAA6,renewable_power_plant,wind,1,,"Goodwell Wind Project LLC, KODE Novus I"
+AFF09A,renewable_power_plant,wind,1,,"Logans Gap Wind LLC, Goldthwaite Wind Energy Facility"
+B15A28,renewable_power_plant,wind,1,,"FPL Energy Ashtabula Wind LLC, Ashtabula Wind II LLC"
+B328B8,renewable_power_plant,wind,2,,"Rolling Hills Wind Farm, Eclipse Wind Farm"
+B373FC,renewable_power_plant,wind,4,,"Windpark Reußenköge, Bürgerwindpark im Kirchspiel Medelby"
+B39479,renewable_power_plant,wind,2,,"Bayannur Wulanyiligeng Wind Farm, Chuanjiang"
+B46D9A,renewable_power_plant,wind,2,,"Ventos de Santo Onofre III, Ventos de Santo Onofre II"
+B48D73,renewable_power_plant,wind,1,,"NedPower Mount Storm, Laurel Mountain Hybrid"
+B5C9F7,renewable_power_plant,wind,1,,Huadian Xinjiang Hami Kushui Second
+B613F3,renewable_power_plant,wind,3,,"Windpark Klettwitz, Windpark Dahme"
+B6E841,renewable_power_plant,wind,1,,"Villesèque-des-Corbières, Luc-sur-Orbieu"
+B851CF,renewable_power_plant,wind,1,,Hogabjar-Karsas
+B89BCB,renewable_power_plant,wind,1,,"Canadian Hills Wind, Minco Wind III  LLC"
+B8EA9A,renewable_power_plant,wind,1,,"COLONIA ARIAS, TALAS DEL MACIEL II"
+B97205,renewable_power_plant,wind,1,,SVETI NIKOLA
+B9D7AB,renewable_power_plant,wind,1,,"HZL Samana Wind Farm, Patnaik Jamnagar Wind Farm"
+BA66D0,renewable_power_plant,wind,2,,Bjorkhojden
+BC6EA0,renewable_power_plant,wind,1,,"Massif du Sud, Saint-Robert-Bellarmin"
+BDEAD6,renewable_power_plant,wind,1,,"PARQUE EOLICO MONTES DE CIERZO I, P. E. VEDADILLO"
+BE0EDE,renewable_power_plant,wind,1,,Buffalo Dunes Wind Project
+BEDACE,renewable_power_plant,wind,1,,"High Plains, Dunlap"
+BF9E60,renewable_power_plant,wind,1,,"Langdon Renewables  LLC, Langdon Wind II LLC"
+C1151F,renewable_power_plant,wind,1,,Rampion Offshore Wind Farm (Hastings Zone)
+C163EE,renewable_power_plant,wind,1,,"Hebei Leting Phase 1, Guodian Laoting Daqinghe Wind"
+C205BB,renewable_power_plant,wind,1,,"LA LORA I, P.E. LAS PARDAS"
+C35443,renewable_power_plant,wind,1,,"Burbo Bank Extension (Burbo Bank 2), Burbo Bank"
+C3B9E9,renewable_power_plant,wind,1,,"Lubei, Fujian Pingtan Changjiangao Wind"
+C3E368,renewable_power_plant,wind,1,,"GOURI MELES, TSILIKOKA"
+C536C3,renewable_power_plant,wind,3,,"Dadonggou, Dayangpuzi"
+C56515,renewable_power_plant,wind,1,,"Champlin, Saint-Loup-en-Champagne"
+C5EF67,renewable_power_plant,wind,1,,"Yaloak South Wind Farm, Moorabool South Wind Farm"
+C68832,renewable_power_plant,wind,1,,Balabani
+C6D7A5,renewable_power_plant,wind,1,,"Echo Wind Park, Pheasant Run Wind LLC"
+C75422,renewable_power_plant,wind,1,,"Enercon Chitradurga Wind Farm, Anabura Wind Farm"
+C7D1E7,renewable_power_plant,wind,2,,"Solano Wind, High Winds LLC"
+C7F264,renewable_power_plant,wind,1,,"NaturEner Rim Rock Energy, NaturEner Glacier Wind Energy 1"
+CAA9D6,renewable_power_plant,wind,2,,"Water Group Huade Niujiafangzi, Sitaifangzi"
+CAB234,renewable_power_plant,wind,1,,"Theni Wind Farm, iEnergy Theni Wind Farm"
+CC790A,renewable_power_plant,wind,4,,"Sweetwater Wind 4 LLC, Buffalo Gap 2 Wind Farm"
+CCC735,renewable_power_plant,wind,1,,"Satara Wind Farm, Patan Taluka Wind Farm"
+CCFA5A,renewable_power_plant,wind,1,,"Snowtown North, Snowtown South"
+CD16A8,renewable_power_plant,wind,2,,"Fenton Wind Farm, Prairie Rose Wind Farm"
+CD2950,renewable_power_plant,wind,2,,"FW Karścino, EW Resko II"
+CDD4C3,renewable_power_plant,wind,1,,"Upc Linghai Xibaqian Liaoning, Liaoning Linghai Nanxiaoliu"
+CEE109,renewable_power_plant,wind,1,,"Serra de Santana III, Serra de Santana II"
+CF7F4B,renewable_power_plant,wind,1,,"Yunnan Luxi Liziqing Wind, Yunnan Luliang Yangmeishan Zijia Wind"
+D0ED08,renewable_power_plant,wind,1,,"Torrent Gujurat Wind Farm, Enercon Babarzar Wind Farm"
+D1987B,renewable_power_plant,wind,1,,"P.E. LUBIAN, PARQUE EOLICO VALMEDIANO"
+D1EC1D,renewable_power_plant,wind,1,,"Balko Wind LLC, Great Plains Windpark LLC"
+D21E9E,renewable_power_plant,wind,1,,"West Coast 1, Hopefield"
+D306DC,renewable_power_plant,wind,1,,"Marble River Wind Farm, Noble Chateaugay Windpark LLC"
+D41322,renewable_power_plant,wind,1,,"BANGUI WIND POWER, Bangui Wind Power Ph3"
+D54A2F,renewable_power_plant,wind,1,,"King Mountain Wind Ranch 1, Notrees Windpower Hybrid"
+D5B97B,renewable_power_plant,wind,2,,"Lower Snake River Wind Energy Project, Tucannon River Wind Farm"
+D6B3BD,renewable_power_plant,wind,1,,"Prairie Winds ND1, Baldwin Wind LLC"
+D6CEC3,renewable_power_plant,wind,1,,"Pampilhosa da Serra, Toutiço"
+D825A9,renewable_power_plant,wind,2,,Lillgrund
+D83DC8,renewable_power_plant,wind,1,,"Heilongjiang Xingkaihu Fengmishan, Heilongjiang Mishan Linchang Liumao"
+D8A841,renewable_power_plant,wind,1,,"Pattern Gulf Wind, Penascal Wind Power LLC"
+DA2CD5,renewable_power_plant,wind,1,,"Callengeville, Criel-sur-Mer"
+DABD42,renewable_power_plant,wind,1,,"Shannon Wind, Bobcat Bluff Wind Project LLC"
+DC18FB,renewable_power_plant,wind,1,,"Liaoning Fuxin Qianzhatai, Liaoning Fuxin Houzhatai"
+DD25E5,renewable_power_plant,wind,1,,"Westereems, Delfzijl Zuid"
+DD388D,renewable_power_plant,wind,1,,"Xinjiang Xinhua Buerqin, Xinjiang Jimunai Cgn Phase 1"
+DDEC5E,renewable_power_plant,wind,1,,"Hebei Chengde Weichang Yudaokou Pasture, Resources Weichang Yudaokou Yangbaishun Wind"
+DE0335,renewable_power_plant,wind,1,,"Clyde Wind Farm, Clyde Wind Farm Extension (Clyde 2)"
+DE6121,renewable_power_plant,wind,3,,"Longyuan Huitengliang Wind Farm, Huitengliang (Beifeng)"
+DE6A23,renewable_power_plant,wind,1,,"Gros-Morne II, Mont-Louis"
+E0C01E,renewable_power_plant,wind,3,,Osmaniye
+E16F1C,renewable_power_plant,wind,1,,"Old Trail Wind Farm, High Trail Wind Farm LLC"
+E19EB6,renewable_power_plant,wind,7,,"Butendiek, Horns Rev A, Rejsby Hede"
+E1D093,renewable_power_plant,wind,2,,"PARQUE EOLICO LOMILLA II, PARQUE EOLICO EL PICAZO"
+E21F62,renewable_power_plant,wind,2,,"Cedar Point Wind, Limon III Wind LLC"
+E3D434,renewable_power_plant,wind,1,,"Keyouzhongqi Shenneng Hangali, Keyouzhongqi Emuting Gaole Phase 1"
+E512FB,renewable_power_plant,wind,1,,"P.E. DOLAR 1, P.E.HUENEJA 3"
+E546C4,renewable_power_plant,wind,1,,"Meikle Wind, Dokie"
+E61BB6,renewable_power_plant,wind,1,,"Maoming Zhongao First Phase Wind, Maoming Dianbai Lingmen"
+E66EB4,renewable_power_plant,wind,1,,"London Array, Gunfleet Sands 1"
+E6BD83,renewable_power_plant,wind,1,,"Beijing Guanting Wind Phase 2, Yuxian Lihuajian Wind"
+E6C685,renewable_power_plant,wind,2,,"FPL Energy Crystal Lake Wind II LLC, Barton Windpower LLC"
+E73B48,renewable_power_plant,wind,1,,"Lac-Alfred, Le Plateau 1"
+E9017A,renewable_power_plant,wind,2,,"TX Jumbo Road Wind, Mariah del Norte"
+EB6979,renewable_power_plant,wind,1,,"Canoa Quebrada, Bons Ventos"
+EBBC77,renewable_power_plant,wind,1,,Bhat Khedi Wind Farm
+ECA559,renewable_power_plant,wind,3,,"Tongliao Beiqinghe Wind Farm, Huaneng Tongliao Kezuozhongqi Haorigetu"
+ECADB7,renewable_power_plant,wind,1,,"MSPL Wind Farm, Hirewaddatti Wind Farm"
+EDE420,renewable_power_plant,wind,1,,"P.E. SERRA DE MEIRA, P.E. CHANTADA"
+EE463B,renewable_power_plant,wind,1,,"Prince, Bow Lake"
+EFD046,renewable_power_plant,wind,1,,"Qianan Tengzi B, Qianan Tengzi 2nd Phase"
+F0036B,renewable_power_plant,wind,1,,"Inner Mongolia Siziwangqi Wulanhua, Inner Mongolia Jinjie Baiyun Phase 1"
+F00BC9,renewable_power_plant,wind,1,,"Kottamangalam Wind Farm, Udumalpet Wind Farm"
+F0639A,renewable_power_plant,wind,1,,Cedar Creek Wind
+F14232,renewable_power_plant,wind,1,,"Egmond aan Zee, Velsen"
+F2D53F,renewable_power_plant,wind,2,,"Shanxi Shuozhou Pinglu Tianrui Wind, Shanxi Yulong Youyu Niuxinbao"
+F43A9E,renewable_power_plant,wind,1,,"RN 15 - Rio do Fogo, Riachão VII"
+F4C638,renewable_power_plant,wind,1,,"Huaneng Daqing Xinli, Huaneng Daqing Wukeshu"
+F501BB,renewable_power_plant,wind,1,,"Hebei Shangyi Longyuan Wind, Kangleng"
+F5767E,renewable_power_plant,wind,1,,"Huaneng Tongliao Nugusitai Jingguan, Tongliao Changxing Molimiao Wind"
+F6F210,renewable_power_plant,wind,1,,"Raia, Beira Interior"
+F8E5F0,renewable_power_plant,wind,1,,"PARAMO DE POZA I, P.E. LA PENA I"
+F8EAC3,renewable_power_plant,wind,1,,"Aulepa, Tooma-Esviere Wind Park"
+F98D34,renewable_power_plant,wind,1,,"Murra Warra Wind Farm, Kiata Wind Farm"
+F9A080,renewable_power_plant,wind,1,,"Verace V, Verace IX"
+F9ADB1,renewable_power_plant,wind,2,,"Eólica Icaraizinho, Dunas de Paracuru"
+FA1357,renewable_power_plant,wind,1,,Anholt
+FA74CE,renewable_power_plant,wind,2,,"Shandong Weihai Wind, Gangxi"
+FDDBE2,renewable_power_plant,wind,2,,"Pomeroy Wind Farm, Lundgren Wind Project"
+FE74AD,renewable_power_plant,wind,1,,"P.E. MALAGON II, P.E. MAJOGAZAS"
+FFE885,renewable_power_plant,wind,1,,"Port Dover / Nanticoke, Erie Shores"

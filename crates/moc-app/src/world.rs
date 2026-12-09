@@ -385,6 +385,56 @@ impl WorldMap {
         ));
     }
 
+    /// Puts up the buildings a 2016 campaign begins with: the dams, wind farms and solar parks, the
+    /// geothermal fields and the lumber camps of the real world, where they really are
+    /// (`start_industry_2016.csv`, built from real data by `tools/build-start-industry.py`).
+    ///
+    /// Each stands in the province named, belongs to whoever holds it, is set to what the table says
+    /// and is worked the way it says. Nothing is paid for and nothing is built over time: they are
+    /// standing the first day, and are ordinary buildings from then on. The 1836 campaign starts bare.
+    /// Returns how many buildings went up.
+    pub fn seed_industry(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        if state.scenario != moc_core::ScenarioId::ModernDay2016 {
+            return 0;
+        }
+        let Some(provinces) = self.provinces.as_ref() else {
+            return 0;
+        };
+        let mut placed = 0;
+        for row in catalogue.start_industry() {
+            let Some(id) = moc_map::hierarchy::Rgb::parse_hex(&row.hex)
+                .and_then(|color| provinces.hierarchy.province_by_color(color))
+            else {
+                continue;
+            };
+            let Some(owner) = state.province_owner(id.0) else {
+                continue;
+            };
+            let Some(province) = provinces.hierarchy.province(id) else {
+                continue;
+            };
+            if !state.countries.contains_key(&owner) {
+                continue;
+            }
+            let plot = moc_core::Plot {
+                state: province.state.0,
+                province: id.0,
+                owner,
+            };
+            state.industry.place(plot, row.building, row.count);
+            state
+                .industry
+                .assign(plot, row.building, row.good, row.count);
+            if !row.modes.is_empty() {
+                state
+                    .industry
+                    .set_mode(plot, row.building, row.good, Some(&row.modes));
+            }
+            placed += row.count;
+        }
+        placed
+    }
+
     /// Gives every province the schooling its people begin a modern campaign with.
     ///
     /// Nobody starts uneducated in 2016. Each province's split is worked out from who
@@ -1471,6 +1521,7 @@ mod tests {
         world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_industry(&mut state, &catalogue);
         assert!(
             state
                 .migration_map
@@ -1482,6 +1533,93 @@ mod tests {
             state.update(1.0, &tech, &catalogue);
         }
         (world, cultures, state)
+    }
+
+    #[test]
+    fn a_2016_campaign_starts_with_the_real_dams_and_logging_camps() {
+        use moc_core::Building;
+        let (world, _, state) = real_2016_run(0);
+        let provinces = world.provinces.as_ref().unwrap();
+        let tag = |code: &str| CountryTag::new(code).unwrap();
+        let catalogue = moc_core::Catalogue::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets"),
+        )
+        .unwrap();
+        let good = |key: &str| catalogue.id_of(key).unwrap();
+        // What a country has of one building set to one good.
+        let count = |owner: CountryTag, building: Building, product: &str| -> u32 {
+            state
+                .industry
+                .specialised()
+                .filter(|(plot, b, g, _)| {
+                    plot.owner == owner && *b == building && *g == good(product)
+                })
+                .map(|(.., n)| n)
+                .sum()
+        };
+        let hydro = |owner: &str| count(tag(owner), Building::RenewablePowerPlant, "hydropower");
+        let camps = |owner: &str| count(tag(owner), Building::LumberCamp, "wood");
+        // Dams: the great hydro countries have the most, in about their real proportions.
+        let (china, canada, brazil, usa, norway) = (
+            hydro("CHN"),
+            hydro("CAN"),
+            hydro("BRA"),
+            hydro("USA"),
+            hydro("NOR"),
+        );
+        assert!(
+            china > canada && china > brazil && china > usa,
+            "{china} {canada} {brazil} {usa}"
+        );
+        assert!((60..160).contains(&usa), "United States {usa}");
+        assert!(norway > 30, "Norway {norway}");
+        assert_eq!(hydro("SAU"), 0);
+        // Logging: countries that cut hard have camps, and a desert has none.
+        assert!(camps("USA") > 100 && camps("CAN") > 40 && camps("CHN") > 100);
+        assert!(camps("SWE") > 10 && camps("FIN") > 10);
+        assert_eq!(camps("SAU"), 0);
+        // Nothing stands where there is no room for it: camps on the forest a province has, and
+        // geothermal plants on the fields beneath it.
+        let mut checked = 0;
+        for (plot, building, product, number) in state.industry.specialised() {
+            let id = moc_map::ProvinceId(plot.province);
+            match building {
+                Building::LumberCamp => assert!(
+                    number <= provinces.resources.forest(id),
+                    "{number} camps in a province with room for {}",
+                    provinces.resources.forest(id)
+                ),
+                Building::RenewablePowerPlant if product == good("geothermal") => {
+                    let field: u32 = provinces
+                        .resources
+                        .deposits(id)
+                        .iter()
+                        .filter(|deposit| deposit.good == "geothermal")
+                        .map(|deposit| u32::from(deposit.size))
+                        .sum();
+                    assert!(
+                        number <= field,
+                        "{number} geothermal plants on a field of {field}"
+                    );
+                }
+                _ => {}
+            }
+            checked += 1;
+        }
+        assert!(checked > 1000, "{checked}");
+        // The way the camps are worked: richer countries replant, poorer ones less so.
+        let (usa_plot, ..) = state
+            .industry
+            .specialised()
+            .find(|(plot, b, ..)| plot.owner == tag("USA") && *b == Building::LumberCamp)
+            .unwrap();
+        let modes = state
+            .industry
+            .modes_chosen(usa_plot, Building::LumberCamp, good("wood"));
+        assert!(
+            modes.contains(&"chainsaws") && modes.contains(&"regenerative"),
+            "{modes:?}"
+        );
     }
 
     #[test]
@@ -1545,6 +1683,25 @@ mod tests {
                 "{code}: {rate:.2} per thousand"
             );
         }
+        // The buildings the campaign began with are hiring: dams, wind farms and camps have workers.
+        let staffing = state.countries[&tag("USA")].market.staffing();
+        let working = |building: moc_core::Building| -> f64 {
+            staffing
+                .iter()
+                .filter(|staff| staff.building == building)
+                .map(|staff| staff.workers)
+                .sum()
+        };
+        assert!(
+            working(moc_core::Building::RenewablePowerPlant) > 10_000.0,
+            "{}",
+            working(moc_core::Building::RenewablePowerPlant)
+        );
+        assert!(
+            working(moc_core::Building::LumberCamp) > 10_000.0,
+            "{}",
+            working(moc_core::Building::LumberCamp)
+        );
         // The people who came changed who lives where, and a game loaded from this one draws the same.
         let (&province, saved) = state
             .province_peoples

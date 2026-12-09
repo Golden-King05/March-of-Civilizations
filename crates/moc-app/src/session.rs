@@ -236,6 +236,7 @@ impl GameSession {
         world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_industry(&mut state, &catalogue);
         state.seed_technology(&tech, levels);
         state.player = player;
         state.end_date_disabled = disable_end_date;

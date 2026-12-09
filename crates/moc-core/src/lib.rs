@@ -36,7 +36,7 @@ pub use date::Date;
 pub use demography::{Flow, PopulationChange, VitalSigns};
 pub use economy::{
     Access, Building, Catalogue, EconomyError, Education, Good, GoodId, Level, Method, Mode,
-    Output, Recipe, Resource, Schooling,
+    Output, Recipe, Resource, Schooling, StartBuilding,
 };
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools, Slot, Variant};
 pub use market::{

@@ -23,3 +23,6 @@
 /ne_10m_rivers_north_america.geojson
 /ne_10m_geography_marine_polys.geojson
 /Koeppen-Geiger-ASCII.txt
+
+# Downloads for tools/build-start-industry.py.
+/.start-industry

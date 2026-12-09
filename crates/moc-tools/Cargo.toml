@@ -32,6 +32,10 @@ name = "place-deposits"
 path = "src/bin/place-deposits.rs"
 
 [[bin]]
+name = "locate-provinces"
+path = "src/bin/locate-provinces.rs"
+
+[[bin]]
 name = "generate-water"
 path = "src/bin/generate-water.rs"
 
