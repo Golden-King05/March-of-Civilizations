@@ -309,7 +309,7 @@ pub struct Market {
     education_total: [f64; 4],
     /// The same, province by province, for the provinces that have been taught
     /// anything; one that has not follows the starting split.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "sorted_cohorts")]
     education: Vec<Cohort>,
     /// The circumstances births and deaths are measured from, fixed the first time they are worked out.
     #[serde(default)]
@@ -607,6 +607,16 @@ struct Cohort {
     /// STAND-IN(age-structure-uniform): every province of a country starts with the country's ages.
     #[serde(default)]
     ages: Ages,
+}
+
+/// Reads the cohorts and puts them in order of province, which is the order lookups search in. A save from before
+/// they were kept so is not.
+fn sorted_cohorts<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<Cohort>, D::Error> {
+    let mut cohorts = Vec::<Cohort>::deserialize(deserializer)?;
+    cohorts.sort_by_key(|cohort| cohort.province);
+    Ok(cohorts)
 }
 
 /// What a market remembers of the day its births and deaths were first worked out: the circumstances every
@@ -1322,9 +1332,9 @@ impl Market {
     /// One province's people by level of schooling, and who is in school.
     fn cohort_in(&self, province: u32, catalogue: &Catalogue) -> Cohort {
         self.education
-            .iter()
-            .find(|cohort| cohort.province == province)
-            .copied()
+            .binary_search_by_key(&province, |cohort| cohort.province)
+            .ok()
+            .map(|at| self.education[at])
             .unwrap_or_else(|| Cohort {
                 province,
                 share: self.start_education(catalogue),
@@ -1358,10 +1368,7 @@ impl Market {
     pub fn set_self_sufficient(&mut self, province: u32, share: f64, catalogue: &Catalogue) {
         let mut cohort = self.cohort_in(province, catalogue);
         cohort.self_sufficient = share.clamp(0.0, 1.0);
-        match self.education.iter_mut().find(|c| c.province == province) {
-            Some(existing) => *existing = cohort,
-            None => self.education.push(cohort),
-        }
+        self.put_cohort(cohort);
     }
 
     /// Sets how far through school one province's people are, as a share at each
@@ -1374,10 +1381,7 @@ impl Market {
         }
         let mut cohort = self.cohort_in(province, catalogue);
         cohort.share = share.map(|part| part / total);
-        match self.education.iter_mut().find(|c| c.province == province) {
-            Some(existing) => *existing = cohort,
-            None => self.education.push(cohort),
-        }
+        self.put_cohort(cohort);
     }
 
     /// The share of a country's reliant people with no work, against what it was when first measured:
@@ -1532,13 +1536,13 @@ impl Market {
     }
 
     fn put_cohort(&mut self, cohort: Cohort) {
+        // The cohorts are kept in order of province, so that finding one is a search and not a walk.
         match self
             .education
-            .iter_mut()
-            .find(|existing| existing.province == cohort.province)
+            .binary_search_by_key(&cohort.province, |existing| existing.province)
         {
-            Some(existing) => *existing = cohort,
-            None => self.education.push(cohort),
+            Ok(at) => self.education[at] = cohort,
+            Err(at) => self.education.insert(at, cohort),
         }
     }
 
@@ -1717,14 +1721,7 @@ impl Market {
             if sum > 0.0 {
                 cohort.share = by_school.map(|head| head / sum);
             }
-            match self
-                .education
-                .iter_mut()
-                .find(|existing| existing.province == entry.province)
-            {
-                Some(existing) => *existing = cohort,
-                None => self.education.push(cohort),
-            }
+            self.put_cohort(cohort);
             changes.push(Growth {
                 province: entry.province,
                 net: net as i64,
@@ -1837,14 +1834,7 @@ impl Market {
             if total > 0.0 {
                 cohort.share = heads.map(|head| head / total);
             }
-            match self
-                .education
-                .iter_mut()
-                .find(|existing| existing.province == entry.province)
-            {
-                Some(existing) => *existing = cohort,
-                None => self.education.push(cohort),
-            }
+            self.put_cohort(cohort);
             changes.push(Growth {
                 province: entry.province,
                 net: net as i64,
@@ -2000,6 +1990,7 @@ impl Market {
         if people > 0.0 {
             self.education_total = headcount.map(|count| count / people);
         }
+        updated.sort_by_key(|cohort| cohort.province);
         self.education = updated;
         // Tell the migrants where there is room: a school with nobody teaching in
         // it takes no students, so it has no places to offer.
@@ -3639,6 +3630,7 @@ pub fn operations_with_stocks(
     let default_substation = catalogue.id_of(crate::economy::TRANSMISSION);
     let unset = industry
         .idle()
+        .filter(|(plot, ..)| plot.owner == owner)
         .filter_map(|(plot, building, count)| match building {
             Building::School => Some((plot, building, default_school?, count)),
             Building::Substation => Some((plot, building, default_substation?, count)),
@@ -3647,14 +3639,17 @@ pub fn operations_with_stocks(
     // A product's buildings can be in several groups worked different ways: three logging
     // camps on coal and one on oil. They are one workplace to the market, whose jobs,
     // output and inputs are the groups' added together.
-    let assigned = industry.specialised().map(|(plot, building, product, _)| {
-        (
-            plot,
-            building,
-            product,
-            industry.groups(plot, building, product),
-        )
-    });
+    let assigned = industry
+        .specialised()
+        .filter(|(plot, ..)| plot.owner == owner)
+        .map(|(plot, building, product, _)| {
+            (
+                plot,
+                building,
+                product,
+                industry.groups(plot, building, product),
+            )
+        });
     let idle = unset.map(|(plot, building, product, count)| {
         (plot, building, product, vec![(String::new(), count)])
     });

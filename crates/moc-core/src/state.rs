@@ -1059,50 +1059,85 @@ impl GameState {
                 parties.push((from, party));
             }
         }
-
-        // Where they go: first the country, then the province.
-        for (from, party) in parties {
+        // Where they go: first the country, then the province. Each destination is worked out once, from
+        // everyone who is coming to it: reading the provinces of the United States for each of two hundred
+        // senders would be the slowest thing the week does.
+        let mut inbound: BTreeMap<usize, Vec<(usize, u32)>> = BTreeMap::new();
+        for (index, (from, party)) in parties.iter().enumerate() {
             let total = party.people.people().round() as u32;
-            let flows: Vec<f64> = (0..countries.len()).map(|to| plan.flow(from, to)).collect();
+            let flows: Vec<f64> = (0..countries.len())
+                .map(|to| plan.flow(*from, to))
+                .collect();
             let caps = vec![u32::MAX; flows.len()];
-            let by_country = allocate(total, &flows, &caps);
-            let heads: Vec<(u16, f64)> = party.peoples.iter().map(|(&id, &n)| (id, n)).collect();
+            for (to, &count) in allocate(total, &flows, &caps).iter().enumerate() {
+                if count > 0 {
+                    inbound.entry(to).or_default().push((index, count));
+                }
+            }
+        }
+        for (to, senders) in inbound {
+            let destination = countries[to].tag;
+            let Some(provinces) = held.get(&destination) else {
+                continue;
+            };
+            // Everyone who is coming, as one group: their ages and schooling, and the peoples among them.
+            let mut group = Emigrants::none();
+            let mut peoples: BTreeMap<u16, f64> = BTreeMap::new();
+            for (index, count) in &senders {
+                let party = &parties[*index].1;
+                let part = f64::from(*count) / party.people.people().max(1.0);
+                group.add(&party.people.part(part));
+                for (&id, &heads) in &party.peoples {
+                    *peoples.entry(id).or_default() += heads * part;
+                }
+            }
+            let count: u32 = senders.iter().map(|(_, count)| count).sum();
+            let heads: Vec<(u16, f64)> = peoples.iter().map(|(&id, &n)| (id, n)).collect();
             let leavers = map.leavers_of(&heads);
-            for (to, &count) in by_country.iter().enumerate() {
-                if count == 0 {
+            let people: Vec<f64> = provinces
+                .iter()
+                .map(|&province| f64::from(self.contacted_in(province)))
+                .collect();
+            let mut weights = map.weights(&settings, leavers.as_ref(), provinces, &people);
+            // A week's arrivals go to the provinces that draw them most, not to every province with a share of
+            // a person: a few people in each of thousands of districts is thousands of small changes for
+            // what is, over a year, the same settling.
+            let keep = (count as usize / 10).clamp(32, 400);
+            if weights.len() > keep {
+                let mut order: Vec<usize> = (0..weights.len()).collect();
+                order.sort_by(|a, b| weights[*b].total_cmp(&weights[*a]).then(a.cmp(b)));
+                for &at in &order[keep..] {
+                    weights[at] = 0.0;
+                }
+            }
+            let caps = vec![u32::MAX; provinces.len()];
+            let shares = allocate(count, &weights, &caps);
+            let (_, ages_at) = baseline_of(destination);
+            for (&province, &share) in provinces.iter().zip(&shares) {
+                if share == 0 {
                     continue;
                 }
-                let destination = countries[to].tag;
-                let Some(provinces) = held.get(&destination) else {
-                    continue;
-                };
-                let people: Vec<f64> = provinces
+                let contacted = self.contacted_in(province);
+                let part = f64::from(share) / f64::from(count);
+                if let Some(country) = self.countries.get_mut(&destination) {
+                    country.market.admit(
+                        province,
+                        &group.part(part),
+                        contacted,
+                        &ages_at,
+                        catalogue,
+                    );
+                }
+                let now = self.province_population(province);
+                // A people of a few hundredths of a person has not settled: only those who have come count.
+                let settled: Vec<(u16, f64)> = heads
                     .iter()
-                    .map(|&province| f64::from(self.contacted_in(province)))
+                    .map(|&(id, n)| (id, n * part))
+                    .filter(|&(_, n)| n >= 0.05)
                     .collect();
-                let weights = map.weights(&settings, leavers.as_ref(), provinces, &people);
-                let caps = vec![u32::MAX; provinces.len()];
-                let shares = allocate(count, &weights, &caps);
-                let (_, ages_at) = baseline_of(destination);
-                for (&province, &share) in provinces.iter().zip(&shares) {
-                    if share == 0 {
-                        continue;
-                    }
-                    let contacted = self.contacted_in(province);
-                    let part = f64::from(share) / f64::from(total);
-                    let group = party.people.part(part);
-                    if let Some(country) = self.countries.get_mut(&destination) {
-                        country
-                            .market
-                            .admit(province, &group, contacted, &ages_at, catalogue);
-                    }
-                    let now = self.province_population(province);
-                    let settled: Vec<(u16, f64)> =
-                        heads.iter().map(|&(id, n)| (id, n * part)).collect();
-                    map.add_people(province, f64::from(now), &settled);
-                    self.set_province_population(province, now.saturating_add(share));
-                    week.arrived(province, share);
-                }
+                map.add_people(province, f64::from(now), &settled);
+                self.set_province_population(province, now.saturating_add(share));
+                week.arrived(province, share);
             }
         }
         self.keep_peoples(&mut map);

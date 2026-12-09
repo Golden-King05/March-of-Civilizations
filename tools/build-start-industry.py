@@ -36,6 +36,8 @@ import zipfile
 
 GPPD_URL = "https://raw.githubusercontent.com/wri/global-power-plant-database/master/output_database/global_power_plant_database.csv"
 OWID_URL = "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv"
+FAO_CROPS_URL = "https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip"
+FISH_URL = "https://ourworldindata.org/grapher/capture-fishery-production.csv?v=1&csvType=full&useColumnShortNames=true"
 FAO_URL = "https://bulks-faostat.fao.org/production/Forestry_E_All_Data_(Normalized).zip"
 WB_URL = "https://api.worldbank.org/v2/country/all/indicator/{indicator}?format=json&per_page=20000&date=2014:2016"
 
@@ -62,7 +64,10 @@ FUELS = {
 # People a building employs (buildings.csv), and the share of a province's people one kind of industry may
 # take: a province cannot staff a power plant out of people it does not have.
 POWER_JOBS = 700.0
-LABOUR_SHARE = 0.5
+# The share of a province's people who can be in work at all: every industry in the table draws on one budget,
+# in the order it is built (power, logging, fishing, farming), so a province is never asked for more workers
+# than it has.
+LABOUR_SHARE = 0.4
 
 # Logging. One camp to this many of a country's forest slots, for a country that fells as hard as the world
 # does on average; harder or lighter in proportion.
@@ -75,6 +80,68 @@ EFFORT_PER_CAMP_SLOT = 0.05
 # (tools, harvest): output, jobs, share put back.
 TOOLS = {"hand_tools": (1.0, 1.0), "chainsaws": (2.6, 0.45)}
 HARVEST = {"semi_harvesting": (0.7, 0.6), "regenerative": (0.35, 0.97)}
+
+# Fishing: tonnes of catch a year that one fishery stands for (the world's 80 million tonnes come to about
+# 6,700 fisheries, 61% of the 10,900 slots of coast there are), and the people one employs.
+TONNES_PER_FISHERY = 12000.0
+FISHERY_JOBS = 3000.0
+# Farming: hectares of a crop that one field stands for, and the people one employs. The world's 1.25 billion
+# hectares harvested come to about 31,000 fields on the 46,000 slots of farmland the map has.
+HECTARES_PER_FIELD = 40000.0
+FIELD_JOBS = 5000.0
+
+# The FAO's names for the crops the game has, and what each is in the game.
+CROPS = {
+    "Wheat": "wheat", "Rice": "rice", "Rye": "rye", "Barley": "barley", "Millet": "millet",
+    "Sorghum": "millet", "Maize (corn)": "corn", "Oats": "oats", "Potatoes": "potatoes",
+    "Sweet potatoes": "potatoes", "Beans, dry": "beans", "Broad beans and horse beans, dry": "beans",
+    "Lentils, dry": "lentils", "Soya beans": "soybeans", "Sugar beet": "sugar_beets",
+    "Sugar cane": "sugarcane", "Pumpkins, squash and gourds": "pumpkin", "Watermelons": "watermelon",
+    "Cassava, fresh": "cassava", "Natural rubber in primary forms": "rubber", "Oil palm fruit": "oil_palm",
+    "Coconuts, in shell": "coconuts", "Avocados": "avocados", "Seed cotton, unginned": "cotton",
+    "Flax, raw or retted": "flax", "True hemp, raw or retted": "hemp", "Unmanufactured tobacco": "tobacco",
+    "Tea leaves": "tea", "Coffee, green": "coffee", "Cocoa beans": "cacao", "Grapes": "grapes",
+    "Olives": "olives", "Sunflower seed": "sunflowers",
+}
+
+# Mines, wells and quarries. How much of the deposits there are in the world the real industry works at the
+# start, chosen so that the people they employ are about the real world's: a few million in coal, ten million
+# or so in metal mines and in quarries, and the rest of the world's work in the fields. The deposits are
+# worked in proportion to the real thing: production for the fuels, mineral rents for the metals, income for
+# stone.
+FUEL_UTILISATION = {"coal": 0.25, "oil": 0.5, "natural_gas": 0.5}
+METAL_UTILISATION = 0.07
+QUARRY_UTILISATION = 0.03
+URANIUM_UTILISATION = 0.5
+# Of what a country's fuel mines make, the part that goes to its power plants, and so how many plants they feed.
+FUEL_TO_POWER = 0.5
+DIGGERS = ("surface_mine", "mineshaft", "oil_well", "bore_well", "quarry")
+DIGGER_JOBS = {"surface_mine": 3000.0, "mineshaft": 4000.0, "oil_well": 800.0, "bore_well": 600.0, "quarry": 3000.0}
+# What each reaches: a deposit that says how it can be got at (surface, underground) or does not (blank).
+REACH = {
+    "surface_mine": lambda access: access in ("", "surface"),
+    "quarry": lambda access: access in ("", "surface"),
+    "mineshaft": lambda access: access in ("", "underground"),
+    "oil_well": lambda access: True,
+    "bore_well": lambda access: True,
+}
+# Dug from the surface, in the world as it is: open pits.
+SURFACE_GOODS = {"iron", "copper", "bauxite", "phosphates", "manganese", "chromium", "tin", "nickel", "peat", "sulphur", "saltpetre"}
+METALS = ["iron", "copper", "tin", "lead", "zinc", "nickel", "manganese", "chromium", "tungsten", "mercury",
+          "gold", "silver", "bauxite", "phosphates", "potash", "graphite", "diamonds", "gemstones", "asbestos"]
+STONES = ["stone", "limestone", "granite", "marble", "slate", "gravel", "clay"]
+# Uranium mined in 2016, tonnes of uranium (World Nuclear Association, rounded): the game has no
+# production table for it.
+URANIUM_2016 = {"KAZ": 24575, "CAN": 14039, "AUS": 5654, "NAM": 3654, "NER": 3479, "RUS": 3005,
+                "UZB": 2404, "CHN": 1616, "USA": 1125, "UKR": 808, "ZAF": 490, "IND": 385, "CZE": 138}
+# Plants that burn fuel: (building, good, OWID generation column, fuel a plant takes a week, average megawatts
+# a building stands for, jobs, the fuel's good, typical capacity factor).
+BURNERS = {
+    "Coal": ("fossil_power_plant", "coal_fired", "coal_electricity", 12.0, 30 * MW_PER_UNIT, 1200.0, "coal", 0.55),
+    "Gas": ("fossil_power_plant", "gas_fired", "gas_electricity", 6.0, 30 * MW_PER_UNIT, 1200.0, "natural_gas", 0.40),
+    "Oil": ("fossil_power_plant", "oil_fired", "oil_electricity", 7.5, 30 * MW_PER_UNIT, 1200.0, "oil", 0.30),
+    "Nuclear": ("nuclear_power_plant", "uranium_fuelled", "nuclear_electricity", 1.0, 150 * MW_PER_UNIT, 2500.0, "uranium", 0.85),
+}
 
 # FAO names that Our World in Data writes differently.
 ALIASES = {
@@ -120,7 +187,7 @@ def fetch(url, path):
 
 def table(path, comment=True):
     with open(path, encoding="utf-8", newline="") as handle:
-        lines = (line for line in handle if not (comment and line.startswith("#")))
+        lines = (line for line in handle if line.strip() and not (comment and line.startswith("#")))
         return list(csv.DictReader(lines))
 
 
@@ -185,6 +252,10 @@ def main():
         if row["good"] == "geothermal":
             geothermal[row["hex"]] += int(row["size"])
 
+    jobs_left = collections.defaultdict(float)
+    for hex_, count in people.items():
+        jobs_left[hex_] = LABOUR_SHARE * count
+
     def country_tag(hex_):
         return country_of_state.get(provinces[hex_]["state"], "")
 
@@ -192,6 +263,8 @@ def main():
     gppd_path = fetch(GPPD_URL, os.path.join(args.cache, "gppd.csv"))
     owid_path = fetch(OWID_URL, os.path.join(args.cache, "owid-energy.csv"))
     fao_zip = fetch(FAO_URL, os.path.join(args.cache, "fao-forestry.zip"))
+    fao_crops_zip = fetch(FAO_CROPS_URL, os.path.join(args.cache, "fao-crops.zip"))
+    fish_path = fetch(FISH_URL, os.path.join(args.cache, "fish.csv"))
     forest_path = fetch(WB_URL.format(indicator="AG.LND.FRST.K2"), os.path.join(args.cache, "wb-forest-area.json"))
     income_path = fetch(WB_URL.format(indicator="NY.GDP.PCAP.PP.CD"), os.path.join(args.cache, "wb-gdp-pc.json"))
 
@@ -227,6 +300,8 @@ def main():
 
     forest_area_km2 = world_bank(forest_path)
     income = world_bank(income_path)
+    gdp = world_bank(fetch(WB_URL.format(indicator="NY.GDP.MKTP.CD"), os.path.join(args.cache, "wb-gdp.json")))
+    rents = world_bank(fetch(WB_URL.format(indicator="NY.GDP.MINR.RT.ZS"), os.path.join(args.cache, "wb-mineral-rents.json")))
 
     rows = []
 
@@ -249,6 +324,24 @@ def main():
         if gwh <= 0:
             continue
         by_country_fuel[(plant["country"], plant["primary_fuel"])].append((hex_, gwh, plant["name"], capacity))
+
+    by_country_burners = collections.defaultdict(list)
+    for index, plant in enumerate(plants):
+        burner = BURNERS.get(plant["primary_fuel"])
+        hex_ = hex_of.get(index)
+        if not burner or not hex_:
+            continue
+        year = number(plant["commissioning_year"])
+        if year is not None and year > 2016:
+            continue
+        capacity = number(plant["capacity_mw"]) or 0.0
+        gwh = number(plant["generation_gwh_2016"])
+        if gwh is None:
+            gwh = number(plant["estimated_generation_gwh_2016"])
+        if gwh is None or gwh <= 0:
+            gwh = capacity * burner[7] * HOURS_PER_YEAR / 1000.0
+        if gwh > 0:
+            by_country_burners[(plant["country"], plant["primary_fuel"])].append((hex_, gwh, plant["name"], capacity))
 
     power_total = collections.Counter()
     for (iso, fuel_name), list_ in sorted(by_country_fuel.items()):
@@ -275,14 +368,145 @@ def main():
             continue
         caps = {}
         for hex_ in per_hex:
-            labour = max(1, int(LABOUR_SHARE * people.get(hex_, 0) / POWER_JOBS))
+            labour = int(jobs_left[hex_] / POWER_JOBS)
+            if hex_ in people and labour == 0 and people[hex_] > 500:
+                labour = 1
             if good == "geothermal":
                 labour = min(labour, geothermal.get(hex_, 0))
             caps[hex_] = labour
         for hex_, count in allocate(wanted, per_hex, caps).items():
             top = ", ".join(name for _, name in sorted(names[hex_], reverse=True)[:2])
             rows.append((hex_, building, good, count, "", top))
+            jobs_left[hex_] -= count * POWER_JOBS
             power_total[good] += count
+
+    # ---- Mines, wells, quarries and the plants that burn what they dig.
+    yields = {}
+    for row in table(os.path.join(args.assets, "economy", "extraction.csv")):
+        yields[(row["building"], row["good"])] = float(row["yield"])
+    deposit_size = collections.defaultdict(int)     # (hex, good) -> size
+    deposit_rows = collections.defaultdict(list)    # (tag, good) -> [(hex, access)]
+    pool_left = collections.defaultdict(int)        # (hex, building) -> room
+    for row in table(os.path.join(maps, "province_deposits.csv")):
+        hex_, good, size, access = row["hex"], row["good"], int(row["size"]), row["access"] or ""
+        if hex_ not in provinces:
+            continue
+        deposit_size[(hex_, good)] += size
+        deposit_rows[(country_tag(hex_), good)].append((hex_, access))
+        for building in DIGGERS:
+            if (building, good) in yields and REACH[building](access):
+                pool_left[(hex_, building)] += size
+    deposit_left = dict(deposit_size)
+    supply = collections.defaultdict(float)         # (tag, good) -> units a week the mines will make
+
+    def digger(good, access):
+        options = [b for b in DIGGERS if (b, good) in yields and REACH[b](access)]
+        if not options:
+            return None
+        if good in SURFACE_GOODS and "surface_mine" in options:
+            return "surface_mine"
+        for preferred in ("oil_well", "quarry", "mineshaft", "bore_well", "surface_mine"):
+            if preferred in options:
+                return preferred
+        return options[0]
+
+    def open_mines(tag, goods, total):
+        """Opens `total` mines on the deposits of these goods in a country; returns how many."""
+        keys = {}
+        for good in goods:
+            for hex_, access in deposit_rows.get((tag, good), []):
+                building = digger(good, access)
+                if building:
+                    keys[(hex_, good, building)] = None
+        weights, caps = {}, {}
+        for hex_, good, building in keys:
+            weights[(hex_, good, building)] = float(deposit_size[(hex_, good)])
+            # A mine does not wait for a town to grow up round it: people go to where the work is (the game moves
+            # them), so a deposit in a province with anybody at all can have a mine, and more where the people are.
+            by_labour = max(int(jobs_left[hex_] / DIGGER_JOBS[building]), 1 if people.get(hex_, 0) >= 200 else 0)
+            caps[(hex_, good, building)] = max(0, min(deposit_left[(hex_, good)], pool_left[(hex_, building)], by_labour))
+        placed = allocate(total, weights, caps)
+        made = 0
+        for (hex_, good, building), count in placed.items():
+            deposit_left[(hex_, good)] -= count
+            pool_left[(hex_, building)] -= count
+            jobs_left[hex_] -= count * DIGGER_JOBS[building]
+            supply[(tag, good)] += count * yields[(building, good)]
+            rows.append((hex_, building, good, count, "", ""))
+            made += count
+        return made
+
+    def slots(goods):
+        return sum(size for (hex_, good), size in deposit_size.items() if good in goods)
+
+    def slots_of(tag, goods):
+        return sum(deposit_size[(h, g)] for g in goods for h in {h for h, _ in deposit_rows.get((tag, g), [])})
+
+    tags = sorted({tag for tag, _ in deposit_rows})
+    mines_total = collections.Counter()
+
+    def share_out(goods, weight_of, utilisation, label):
+        """Mines in proportion to a real weight (production, rent, income) of each country, the world's
+        total being `utilisation` of the deposits it has."""
+        weight = {tag: weight_of(tag) or 0.0 for tag in tags}
+        world = sum(weight.values())
+        if world <= 0:
+            return
+        world_slots = slots(goods)
+        for tag in tags:
+            if weight[tag] <= 0 or slots_of(tag, goods) == 0:
+                continue
+            total = int(utilisation * world_slots * weight[tag] / world + 0.5)
+            total = min(total, int(0.9 * slots_of(tag, goods)))
+            if total > 0:
+                mines_total[label] += open_mines(tag, goods, total)
+
+    def owid_value(column):
+        return lambda tag: number(owid.get(tag, {}).get(column))
+
+    for good, column in (("coal", "coal_production"), ("oil", "oil_production"), ("natural_gas", "gas_production")):
+        share_out([good], owid_value(column), FUEL_UTILISATION[good], good)
+    mineral_rent = {iso: rent * gdp[iso] / 100.0 for iso, rent in rents.items() if iso in gdp}
+    share_out(METALS, lambda tag: mineral_rent.get(tag), METAL_UTILISATION, "metals")
+    share_out(STONES, lambda tag: gdp.get(tag), QUARRY_UTILISATION, "quarries")
+    share_out(["uranium"], lambda tag: URANIUM_2016.get(tag), URANIUM_UTILISATION, "uranium")
+
+    # Plants that burn them: the real fleet, as far as the country's own mines can feed it.
+    plants_total = collections.Counter()
+    for (iso, fuel_name), list_ in sorted(by_country_burners.items()):
+        kind, good, owid_column, need, unit_mw, jobs_of, fuel_good, _factor = BURNERS[fuel_name]
+        have = sum(gwh for _, gwh, _, _ in list_)
+        scale = 1.0
+        if owid_column and iso in owid:
+            real = number(owid[iso].get(owid_column))
+            if real and real > 0 and have > 0:
+                scale = real * 1000.0 / have
+        per_hex = collections.defaultdict(float)
+        names = collections.defaultdict(list)
+        for hex_, gwh, name, capacity in list_:
+            per_hex[hex_] += gwh * scale * 1000.0 / HOURS_PER_YEAR
+            names[hex_].append((capacity, name))
+        # The plants are fed by the mines of whoever holds the province they stand in: the database files
+        # Puerto Rico's under the United States and the game does not.
+        by_holder = collections.defaultdict(dict)
+        for hex_, megawatts in per_hex.items():
+            by_holder[country_tag(hex_)][hex_] = megawatts
+        for holder, local in sorted(by_holder.items()):
+            wanted = int(sum(local.values()) / unit_mw + 0.5)
+            fed = int((0.9 if fuel_good == "uranium" else FUEL_TO_POWER) * supply[(holder, fuel_good)] / need)
+            wanted = min(wanted, fed)
+            if wanted <= 0:
+                continue
+            caps = {}
+            for hex_ in local:
+                caps[hex_] = int(jobs_left[hex_] / jobs_of)
+                if caps[hex_] == 0 and people.get(hex_, 0) > 500:
+                    caps[hex_] = 1
+            for hex_, count in allocate(wanted, local, caps).items():
+                top = ", ".join(name for _, name in sorted(names[hex_], reverse=True)[:2])
+                rows.append((hex_, kind, good, count, "", top))
+                jobs_left[hex_] -= count * jobs_of
+                plants_total[good] += count
 
     # ---- Logging.
     with zipfile.ZipFile(fao_zip) as archive:
@@ -332,12 +556,89 @@ def main():
         caps = {}
         for hex_ in hexes:
             by_forest = int(min(per_slot, 1.0) * slots[hex_])
-            by_labour = int(LABOUR_SHARE * people.get(hex_, 0) / jobs)
+            by_labour = int(jobs_left[hex_] / jobs)
             caps[hex_] = min(by_forest, by_labour)
         modes = f"{tools},{harvest}"
         for hex_, count in allocate(wanted, weights, caps).items():
             rows.append((hex_, "lumber_camp", "wood", count, modes, ""))
+            jobs_left[hex_] -= count * jobs
             camps_total += count
+
+    # ---- Fishing: the FAO's marine and inland capture in 2016 (tonnes), by country.
+    capture = {}
+    with open(fish_path, encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            if row["year"] == "2016" and row["code"]:
+                value = number(row["er_fsh_capt_mt"])
+                if value:
+                    capture[row["code"]] = value
+    marine = {hex_: int(resources[hex_]["marine"] or 0) for hex_ in resources}
+    coast_of = collections.defaultdict(list)
+    for hex_ in resources:
+        if marine[hex_] > 0 and hex_ in provinces:
+            coast_of[country_tag(hex_)].append(hex_)
+    fisheries_total = 0
+    for iso, tonnes in sorted(capture.items()):
+        hexes = coast_of.get(iso)
+        if not hexes:
+            continue
+        wanted = int(tonnes / TONNES_PER_FISHERY + 0.5)
+        if wanted == 0:
+            continue
+        weights = {hex_: marine[hex_] * (people.get(hex_, 0) + 2000) ** 0.2 for hex_ in hexes}
+        caps = {hex_: min(marine[hex_], int(jobs_left[hex_] / FISHERY_JOBS)) for hex_ in hexes}
+        for hex_, count in allocate(wanted, weights, caps).items():
+            rows.append((hex_, "fishery", "fish", count, "", ""))
+            jobs_left[hex_] -= count * FISHERY_JOBS
+            fisheries_total += count
+
+    # ---- Farming: the FAO's area harvested in 2016 for each crop the game has, by country.
+    area = collections.defaultdict(lambda: collections.defaultdict(float))
+    with zipfile.ZipFile(fao_crops_zip) as archive:
+        name = next(name for name in archive.namelist() if name.endswith("All_Data_(Normalized).csv"))
+        with archive.open(name) as raw:
+            for row in csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8")):
+                if row["Year"] != "2016" or row["Element"] != "Area harvested":
+                    continue
+                crop = CROPS.get(row["Item"])
+                iso = iso_of_name.get(ALIASES.get(row["Area"], row["Area"]))
+                value = number(row["Value"])
+                if crop and iso and value:
+                    area[iso][crop] += value
+    land = {hex_: int(resources[hex_]["land"] or 0) for hex_ in resources}
+    farming = {row["hex"]: row for row in table(os.path.join(maps, "province_farming.csv"))}
+    land_left = dict(land)
+    farmland = collections.defaultdict(list)
+    for hex_ in resources:
+        if land[hex_] > 0 and hex_ in provinces and hex_ in farming:
+            farmland[country_tag(hex_)].append(hex_)
+    fields_total = 0
+    lost_fields = 0
+    for iso, crops in sorted(area.items()):
+        hexes = farmland.get(iso)
+        if not hexes:
+            continue
+        quota = {crop: hectares / HECTARES_PER_FIELD for crop, hectares in crops.items()}
+        grows = {hex_: set(farming[hex_]["crops"].split()) for hex_ in hexes}
+        # What the country's provinces could hold, so a country whose real farming is bigger than its land
+        # is filled and no further, in the real mix.
+        room = sum(min(land_left[hex_], int(jobs_left[hex_] / FIELD_JOBS)) for hex_ in hexes)
+        wanted = sum(value for value in quota.values() if value >= 0.5)
+        fit = min(1.0, room / wanted) if wanted else 0.0
+        for crop, value in sorted(quota.items(), key=lambda item: -item[1]):
+            count = int(value * fit + 0.5)
+            if count == 0:
+                continue
+            eligible = [hex_ for hex_ in hexes if crop in grows[hex_]]
+            weights = {hex_: land_left[hex_] * float(farming[hex_]["arable"] or 0.1) for hex_ in eligible}
+            caps = {hex_: min(land_left[hex_], int(jobs_left[hex_] / FIELD_JOBS)) for hex_ in eligible}
+            placed = allocate(count, weights, caps)
+            lost_fields += count - sum(placed.values())
+            for hex_, number_ in placed.items():
+                rows.append((hex_, "field", crop, number_, "", ""))
+                land_left[hex_] -= number_
+                jobs_left[hex_] -= number_ * FIELD_JOBS
+                fields_total += number_
 
     # A province can hold plants the database files under two countries (a border, a shared dam): one row
     # for each building and product, within what the province can hold.
@@ -362,7 +663,7 @@ def main():
     for _, building, good, count, _, _ in rows:
         if building == "lumber_camp":
             camps_total += count
-        else:
+        elif building == "renewable_power_plant":
             power_total[good] += count
     rows.sort(key=lambda row: (row[1], row[2], row[0]))
     with open(output, "w", encoding="utf-8", newline="") as handle:
@@ -371,7 +672,12 @@ def main():
         writer.writerow(["hex", "building", "good", "count", "modes", "note"])
         for row in rows:
             writer.writerow(row)
-    print(f"{len(rows)} rows: {dict(power_total)} power buildings, {camps_total} lumber camps -> {output}", file=sys.stderr)
+    print(
+        f"{len(rows)} rows: {dict(power_total)} power buildings, {camps_total} lumber camps, "
+        f"{fisheries_total} fisheries, {fields_total} fields ({lost_fields} short of room), "
+        f"{dict(mines_total)} mines, {dict(plants_total)} burning plants -> {output}",
+        file=sys.stderr,
+    )
 
 
 HEADER = """# The buildings a 2016 campaign begins with, modelled on real industry.

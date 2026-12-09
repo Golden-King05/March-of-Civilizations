@@ -164,14 +164,25 @@ pub fn plan(
     moves
 }
 
-/// Sends people from the provinces that have them to the provinces that have room,
-/// in proportion to the room, and no more than there is room for. Returns
-/// `(from, to, how many)` by position.
+/// How many provinces with room a week's movers are shared among. People hear of the best openings
+/// first: the provinces with the most room take them, and the rest wait for another week. Sharing among all of
+/// them would make a move from every province with leavers to every province with room, which for a country of
+/// a thousand provinces is hundreds of thousands of small moves for the same people.
+const MOST_DESTINATIONS: usize = 8;
+
+/// Sends people from the provinces that have them to the provinces with the most room, in proportion to the
+/// room, and no more than there is room for. Returns `(from, to, how many)` by position.
 fn send(leaving: &[f64], room: &[f64]) -> Vec<(usize, usize, f64)> {
     let out: f64 = leaving.iter().sum();
-    let space: f64 = room.iter().sum();
     let mut sent = Vec::new();
-    if out <= 0.0 || space <= 0.0 {
+    if out <= 0.0 {
+        return sent;
+    }
+    let mut best: Vec<usize> = (0..room.len()).filter(|&at| room[at] > 0.0).collect();
+    best.sort_by(|a, b| room[*b].total_cmp(&room[*a]).then(a.cmp(b)));
+    best.truncate(MOST_DESTINATIONS);
+    let space: f64 = best.iter().map(|&at| room[at]).sum();
+    if space <= 0.0 {
         return sent;
     }
     let total = out.min(space);
@@ -180,12 +191,13 @@ fn send(leaving: &[f64], room: &[f64]) -> Vec<(usize, usize, f64)> {
             continue;
         }
         let going = leaving * total / out;
-        for (to, &room) in room.iter().enumerate() {
-            if room <= 0.0 || to == from {
+        for &to in &best {
+            if to == from {
                 continue;
             }
-            let count = going * room / space;
-            if count > 0.0 {
+            let count = going * room[to] / space;
+            // The game moves whole people, so a trickle of less than half of one is no move at all.
+            if count >= 0.5 {
                 sent.push((from, to, count));
             }
         }
@@ -285,6 +297,28 @@ mod tests {
         let catalogue =
             crate::Catalogue::load(std::path::Path::new("../../assets")).expect("catalogue loads");
         catalogue.education().expect("there is schooling").clone()
+    }
+
+    #[test]
+    fn movers_are_shared_among_the_provinces_with_the_most_room_and_no_more() {
+        let mut provinces = vec![province(0)];
+        provinces[0].free = [100_000.0, 0.0, 0.0, 0.0];
+        for id in 1..=40 {
+            let mut there = province(id);
+            there.openings = [f64::from(id) * 10.0, 0.0, 0.0, 0.0];
+            provinces.push(there);
+        }
+        let moves = plan(&provinces, None, &RATES, 1.0);
+        // Only the eight with the most room are written to, and none is sent more than it can take.
+        let mut sent: std::collections::BTreeMap<u32, f64> = Default::default();
+        for step in &moves {
+            *sent.entry(step.to).or_default() += step.count;
+        }
+        assert_eq!(sent.len(), MOST_DESTINATIONS, "{sent:?}");
+        assert!(sent.keys().all(|id| *id > 40 - MOST_DESTINATIONS as u32));
+        for (id, count) in sent {
+            assert!(count <= f64::from(id) * 10.0 + 1e-9, "{id}: {count}");
+        }
     }
 
     #[test]

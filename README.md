@@ -44,10 +44,11 @@ The simulation itself is not written yet.
   and language, and so change the makeup of the province they settle in: its peoples and languages, and the
   culture and language maps, follow. Mostly young adults go, only people without a homestead, and a
   province is never emptied (`docs/population-growth.md`, `assets/economy/immigration.csv`).
-- **A modern campaign starts with the real world's industry.** The dams, wind farms, solar parks and
-  geothermal fields of the Global Power Plant Database, scaled to each country's real 2016 generation, and
-  logging camps in proportion to how hard each country really fells its forest (FAO), are standing on the
-  first day in the provinces they are really in, and hire and work like any building you put up
+- **A modern campaign starts with the real world's industry.** The dams, wind farms, solar parks,
+  geothermal fields and power stations of the Global Power Plant Database (scaled to each country's real 2016
+  generation), logging camps and fisheries and farms in proportion to the real FAO figures, and mines, oil and
+  gas wells and quarries in proportion to real production, are standing on the first day in the provinces
+  they are really in, and hire and work like any building you put up
   (`docs/start-industry.md`, `assets/economy/start_industry_2016.csv`, `tools/build-start-industry.py`).
 - **Population map modes.** Migration, Birth rate, Death rate and Growth colour every province red, grey or
   green by how its people are changing (red losing, green gaining, grey level, a mix in between), with a

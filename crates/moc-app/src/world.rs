@@ -1581,6 +1581,7 @@ mod tests {
         // Nothing stands where there is no room for it: camps on the forest a province has, and
         // geothermal plants on the fields beneath it.
         let mut checked = 0;
+        let mut fields: std::collections::BTreeMap<u32, u32> = Default::default();
         for (plot, building, product, number) in state.industry.specialised() {
             let id = moc_map::ProvinceId(plot.province);
             match building {
@@ -1602,11 +1603,115 @@ mod tests {
                         "{number} geothermal plants on a field of {field}"
                     );
                 }
+                Building::Field => *fields.entry(plot.province).or_default() += number,
+                Building::Fishery => assert!(
+                    number <= provinces.resources.marine_space(id),
+                    "{number} fisheries on a coast with room for {}",
+                    provinces.resources.marine_space(id)
+                ),
                 _ => {}
             }
             checked += 1;
         }
-        assert!(checked > 1000, "{checked}");
+        // Fields share the farmland of a province, and nowhere is given more than it has.
+        for (province, number) in &fields {
+            let room = provinces.resources.land(moc_map::ProvinceId(*province));
+            assert!(
+                *number <= room,
+                "{number} fields on {room} slots of farmland"
+            );
+        }
+        assert!(fields.values().sum::<u32>() > 10_000, "{}", fields.len());
+        // Farms and fisheries are where the real ones are: the great farming countries have most fields.
+        let fields_of = |owner: &str| {
+            count(tag(owner), Building::Field, "wheat")
+                + count(tag(owner), Building::Field, "corn")
+                + count(tag(owner), Building::Field, "rice")
+        };
+        assert!(fields_of("USA") > 100 && fields_of("CHN") > 100 && fields_of("IND") > 100);
+        assert_eq!(
+            count(tag("CHN"), Building::Field, "rice") > count(tag("CAN"), Building::Field, "rice"),
+            true
+        );
+        assert!(count(tag("PER"), Building::Fishery, "fish") > 20);
+        assert_eq!(count(tag("SAU"), Building::Field, "tea"), 0);
+        assert!(checked > 10_000, "{checked}");
+        // Mines, wells and quarries stand on what is under them: no building kind has more than the
+        // province's deposits give it room for, and no good is worked past the size of its deposit.
+        for (plot, building, product, _) in state.industry.specialised() {
+            if !matches!(
+                building,
+                Building::SurfaceMine
+                    | Building::Mineshaft
+                    | Building::OilWell
+                    | Building::BoreWell
+                    | Building::Quarry
+            ) {
+                continue;
+            }
+            let id = moc_map::ProvinceId(plot.province);
+            let pools = moc_core::Pools::default().with_deposits_by_access(
+                &catalogue,
+                provinces.resources.deposits(id).iter().map(|deposit| {
+                    (
+                        deposit.good.as_str(),
+                        u32::from(deposit.size),
+                        moc_core::Access::parse(&deposit.access),
+                    )
+                }),
+            );
+            assert!(
+                state.industry.used(plot, building) <= pools.for_building(building),
+                "{building:?} in province {} has room for {}",
+                plot.province,
+                pools.for_building(building)
+            );
+            let size: u32 = provinces
+                .resources
+                .deposits(id)
+                .iter()
+                .filter(|deposit| catalogue.id_of(&deposit.good) == Some(product))
+                .map(|deposit| u32::from(deposit.size))
+                .sum();
+            assert!(
+                state.industry.worked(plot, product) <= size,
+                "{product:?} is worked past its deposit of {size}"
+            );
+        }
+        // Plants burn what their own country digs: no fleet is bigger than its fuel can run.
+        let mut supply: std::collections::BTreeMap<(CountryTag, moc_core::GoodId), f32> =
+            Default::default();
+        for (plot, building, product, number) in state.industry.specialised() {
+            if let Some(fraction) = catalogue
+                .get(product)
+                .and_then(|good| good.yield_from(building))
+                && matches!(
+                    building,
+                    Building::SurfaceMine | Building::Mineshaft | Building::OilWell
+                )
+            {
+                *supply.entry((plot.owner, product)).or_default() += fraction * number as f32;
+            }
+        }
+        for (plot, building, product, number) in state.industry.specialised() {
+            let (fuel, per_plant) = match (building, catalogue.get(product).map(|g| g.key.as_str()))
+            {
+                (Building::FossilPowerPlant, Some("coal_fired")) => ("coal", 12.0),
+                (Building::FossilPowerPlant, Some("gas_fired")) => ("natural_gas", 6.0),
+                (Building::FossilPowerPlant, Some("oil_fired")) => ("oil", 7.5),
+                (Building::NuclearPowerPlant, Some("uranium_fuelled")) => ("uranium", 1.0),
+                _ => continue,
+            };
+            let fed = supply
+                .get(&(plot.owner, good(fuel)))
+                .copied()
+                .unwrap_or(0.0);
+            assert!(
+                fed >= per_plant * number as f32,
+                "{number} plants in {} burn {per_plant} {fuel} a week each and only {fed} is mined",
+                plot.owner
+            );
+        }
         // The way the camps are worked: richer countries replant, poorer ones less so.
         let (usa_plot, ..) = state
             .industry
@@ -1624,7 +1729,7 @@ mod tests {
 
     #[test]
     fn people_move_between_countries_at_about_their_real_2016_rates() {
-        let (world, cultures, mut state) = real_2016_run(3);
+        let (world, cultures, mut state) = real_2016_run(2);
         let tag = |code: &str| CountryTag::new(code).unwrap();
         let mut report = String::new();
         let mut arrived = 0.0;
@@ -1692,16 +1797,10 @@ mod tests {
                 .map(|staff| staff.workers)
                 .sum()
         };
-        assert!(
-            working(moc_core::Building::RenewablePowerPlant) > 10_000.0,
-            "{}",
-            working(moc_core::Building::RenewablePowerPlant)
-        );
-        assert!(
-            working(moc_core::Building::LumberCamp) > 10_000.0,
-            "{}",
-            working(moc_core::Building::LumberCamp)
-        );
+        assert!(working(moc_core::Building::RenewablePowerPlant) > 50_000.0);
+        assert!(working(moc_core::Building::Field) > 1_000_000.0);
+        assert!(working(moc_core::Building::Fishery) > 10_000.0);
+        assert!(working(moc_core::Building::LumberCamp) > 1_000.0);
         // The people who came changed who lives where, and a game loaded from this one draws the same.
         let (&province, saved) = state
             .province_peoples

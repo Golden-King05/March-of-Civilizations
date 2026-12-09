@@ -1,8 +1,8 @@
 # The buildings a 2016 campaign starts with
 
 A modern-day campaign does not begin on an empty map. The world's dams, wind farms, solar parks, geothermal
-fields and logging camps are standing on the first day, where they really are, belonging to whoever holds
-the province. They are ordinary buildings from then on: they hire, they work their product, and they can be
+fields, logging camps, fisheries, farms, mines, oil and gas wells, quarries and power stations are standing on
+the first day, where they really are, belonging to whoever holds the province. They are ordinary buildings from then on: they hire, they work their product, and they can be
 reset, split into groups, worked another way or demolished. The 1836 campaign still starts bare.
 
 The table is `assets/economy/start_industry_2016.csv`, one row to a province, building and product (hex of
@@ -49,15 +49,62 @@ How the camps work follows the country's income: from ten thousand dollars a hea
 regenerative forestry (a third of the wood and a forest that never runs out); below that, axes and saws and
 semi-harvesting. About 1,500 camps in all.
 
+### Fishing and farming
+
+**Fisheries** are the FAO's capture fishery production in 2016 (tonnes, by country, from Our World in Data),
+one fishery to about 12,000 tonnes a year: the world's 80 million tonnes come to 6,700, on the coast of the
+provinces that have any (the map's 10,900 slots of coast), as many as their people could staff.
+
+**Fields** are the FAO's area harvested in 2016 (FAOSTAT crops, CC BY-NC-SA 3.0 IGO), crop by crop, for the 32
+crops the game has (sorghum is millet and sweet potatoes are potatoes), one field to 40,000 hectares. The
+world's 1.25 billion hectares come to about 31,000 fields on the 46,000 slots of farmland the map has. Each
+country's fields are the real mix of its crops, placed in the provinces whose climate grows them, most where
+there is most farmland, and no more than a province's farmland or its people can hold. A country whose real
+farming is bigger than its land is filled to what its land can take, in the real proportions. Tea is not
+grown in Saudi Arabia and wheat is in Kansas.
+
+### Mines, wells and quarries
+
+How much of the world's deposits are worked is set so that the people they employ come to about the real
+world's, and each country's share of that is its real one:
+
+| What | In proportion to | Of the world's deposits |
+| --- | --- | --- |
+| Coal | coal produced (Our World in Data / Energy Institute) | a quarter |
+| Oil and gas wells | oil and gas produced | a half |
+| Metals and minerals | mineral rents, % of GDP x GDP (World Bank) | seven per cent |
+| Quarries | national income (World Bank) | three per cent |
+| Uranium | uranium mined in 2016 (World Nuclear Association) | a half |
+
+They stand on deposits in `province_deposits.csv`, as many as the deposit's size, and by the way it can be
+got at (surface or shaft; iron, copper and bauxite are open pits where it is left open). A mine does not wait
+for a town: a deposit in a province with anybody at all can have one, and the game moves people to the work.
+Every mine is worked the plain way.
+
+### The plants that burn what they dig
+
+The real coal, gas and oil plants and reactors of the Global Power Plant Database, scaled to each country's
+real generation, as far as the country's own mines can feed them: a coal plant takes 12 units of coal a week, a
+gas plant 6, an oil plant 7.5, a reactor 1 of uranium, and half the fuel a country's mines make (nine tenths of
+uranium) goes to its plants. **There is no trade between countries yet**, so a plant with no fuel of its own
+would stand idle, and the table puts up none: Japan, Korea, France and Germany have the reactors and
+the gas plants of the real world and no mines, so they start with none. That is the biggest difference from the
+real 2016. A plant is fed by the mines of whoever holds the province it stands in.
+
+A labour budget keeps every province honest: four in ten of its people at most can be in work, shared in the
+order power, nuclear and fossil plants, mines and wells, logging, fishing, farming.
+
 ## What it does not do
 
 - **No grid.** Electricity is made and used in one province unless substations join provinces (docs/electricity.md),
   and the table puts up no substations, so a dam's power serves its own province and a neighbour's lights
-  stay off until somebody builds the wires. Building the real grids is the next step.
-- **Only the industries that need nothing but land and labour.** Coal, gas and oil plants, reactors,
-  smelters and presses need coal, gas, uranium and ore brought to them, and the mines and wells to dig
-  them; none of that is in the table yet, so none of those plants is either. Fields, fisheries, mines and
-  quarries are not seeded either.
+  stay off until somebody builds the wires.
+- **No processors or pastures.** Smelters and oil presses, which need what the mines and fields make brought
+  to them, and the pastures that need butchers, are not seeded. Schools, public works and substations, which
+  are a government's to build, are not either. Hunting posts are not.
+- **A fraction of the real fossil and nuclear fleet.** The game's mines make a unit a week and a coal plant eats
+  twelve, so what a country digs feeds about a tenth of its real plants at best. The plants it does start with are
+  fed.
 - **A building is a big unit.** A power plant here employs seven hundred people and a camp up to twelve
   hundred, so a province with few people cannot take as many as the real world has there, and the
   country's total falls a little short where that happens.

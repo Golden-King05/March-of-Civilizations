@@ -28,6 +28,21 @@ fn the_table_loads_and_checks_out_against_the_goods_and_ways_of_working() {
     assert!(solar > 100 && solar < wind, "solar {solar}");
     assert!(total(Building::RenewablePowerPlant, "geothermal") > 10);
     assert!(total(Building::LumberCamp, "wood") > 1000);
+    // The rest of the real world's industry: farms and fisheries, mines, wells and quarries, and the plants
+    // that burn what they dig.
+    assert!(total(Building::Field, "wheat") > 1000 && total(Building::Field, "rice") > 1000);
+    assert!(total(Building::Field, "corn") > 1000 && total(Building::Field, "soybeans") > 500);
+    assert!(total(Building::Fishery, "fish") > 1500);
+    assert!(total(Building::Mineshaft, "coal") > 1000);
+    assert!(
+        total(Building::OilWell, "oil") > 1500 && total(Building::OilWell, "natural_gas") > 500
+    );
+    assert!(
+        total(Building::SurfaceMine, "iron") > 1000 && total(Building::SurfaceMine, "copper") > 500
+    );
+    assert!(total(Building::Quarry, "stone") > 1000);
+    assert!(total(Building::FossilPowerPlant, "coal_fired") > 30);
+    assert!(total(Building::NuclearPowerPlant, "uranium_fuelled") > 5);
     // Every row is a real place: the same province is not written twice for one building and product.
     let mut seen = std::collections::HashSet::new();
     for row in rows {
