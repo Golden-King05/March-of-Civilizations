@@ -746,6 +746,13 @@ impl GameSession {
             .holding_at(id)
             .and_then(|(_, holding)| self.state.country(holding.owner))
             .map_or(moc_core::Money::ZERO, |country| country.treasury);
+        // What the owner's wage and profit taxes raised last week.
+        let taxes = self
+            .holding_at(id)
+            .and_then(|(_, holding)| self.state.country(holding.owner))
+            .map_or(moc_core::Money::ZERO, |country| {
+                country.market.raised().money()
+            });
         let prices = moc_core::Building::ALL
             .into_iter()
             .map(|building| (building, self.catalogue.cost(building)))
@@ -774,6 +781,7 @@ impl GameSession {
         IndustrySummary {
             pools,
             treasury,
+            taxes,
             prices,
             available,
             land_used,
@@ -2723,6 +2731,8 @@ pub struct WorkSummary {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct IndustrySummary {
     pub pools: moc_core::Pools,
+    /// What the owning country's taxes on wages and profit raised last week.
+    pub taxes: moc_core::Money,
     /// Fields and pastures standing, of the land pool.
     pub land_used: u32,
     /// Fisheries standing, of the marine pool.

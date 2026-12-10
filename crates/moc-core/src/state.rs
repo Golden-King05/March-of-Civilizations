@@ -678,6 +678,8 @@ impl GameState {
             country
                 .market
                 .resolve(&operations, population, catalogue, &has, world);
+            // Whatever the week's taxes raised is the country's to spend.
+            country.treasury += country.market.raised().money();
         }
         // The forests and herds that were worked this week are the less for it, and
         // the ones that were not have grown a little.

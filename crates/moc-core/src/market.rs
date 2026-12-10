@@ -356,6 +356,14 @@ pub struct Market {
     /// market by whoever holds the links each week, so it is not kept here.
     #[serde(skip)]
     links: Vec<(u32, u32)>,
+    /// What this country takes from every wage and every building's profit. A market
+    /// made on its own takes nothing; a country's is set when it is made, and a save from
+    /// before taxes is given the standard rate.
+    #[serde(default = "crate::tax::Taxes::standard")]
+    pub taxes: crate::tax::Taxes,
+    /// What last week's taxes raised.
+    #[serde(default)]
+    raised: crate::tax::Raised,
 }
 
 /// The "province" of a population that is not divided into provinces at all.
@@ -1196,7 +1204,8 @@ impl Market {
                 }
             }
         }
-        let earnings = self.earnings(&operations, &population, catalogue);
+        let (earnings, raised) = self.earnings_taxed(&operations, &population, catalogue);
+        self.raised = raised;
         let (mut plans, median_income) =
             self.plan_classes(&earnings, total, catalogue, world_median);
         self.add_population_demand(&mut plans, catalogue, has_technology);
@@ -1434,6 +1443,19 @@ impl Market {
         if self.income_anchor.is_none() && self.income_now > 0.0 {
             self.income_anchor = Some(self.income_now);
         }
+    }
+
+    /// A market that has never run, in a country that takes `taxes`.
+    pub fn taxing(taxes: crate::tax::Taxes) -> Self {
+        Market {
+            taxes,
+            ..Market::default()
+        }
+    }
+
+    /// What last week's taxes raised, in GSC.
+    pub fn raised(&self) -> crate::tax::Raised {
+        self.raised
     }
 
     /// What the country's earners are paid, against what they were when first measured: one is the same,
@@ -2082,13 +2104,32 @@ impl Market {
         population: impl Into<Population>,
         catalogue: &Catalogue,
     ) -> Vec<Earnings> {
+        self.earnings_taxed(operations, population, catalogue).0
+    }
+
+    /// What people take home this week, and what the country's taxes raise on it.
+    ///
+    /// Wages are taxed before anyone spends them, so every earner's income is their
+    /// pay less the wage tax; pay below the tax-free floor of subsistence is not
+    /// topped up. A building's profit is what is left of what it adds when its
+    /// staff and managers are paid, and the profit tax takes its share; a loss is
+    /// not taxed and is not refunded.
+    fn earnings_taxed<'a>(
+        &self,
+        operations: impl IntoIterator<Item = &'a Operation>,
+        population: impl Into<Population>,
+        catalogue: &Catalogue,
+    ) -> (Vec<Earnings>, crate::tax::Raised) {
+        let mut raised = crate::tax::Raised::default();
         let Some(income) = catalogue.income() else {
-            return Vec::new();
+            return (Vec::new(), raised);
         };
         let population: Population = population.into();
         if population.total() + population.semicontacted_total() == 0 {
-            return Vec::new();
+            return (Vec::new(), raised);
         }
+        let wage_rate = self.taxes.wage_rate();
+        let profit_rate = self.taxes.profit_rate();
         let mut earnings = Vec::new();
         let merged = merge(operations, population.is_national());
         for operation in merged.iter() {
@@ -2119,19 +2160,31 @@ impl Market {
             } else {
                 income.subsistence
             };
+            raised.wages += workers * f64::from(pay) * f64::from(wage_rate);
             earnings.push(Earnings {
                 headcount: workers,
-                income: pay,
+                income: pay * (1.0 - wage_rate),
                 self_fed: false,
             });
             // Its managers are paid more.
             let bosses: f64 = managers.iter().sum();
+            let boss_pay = income.subsistence * income.manager_pay;
             if bosses > 0.0 {
+                raised.wages += bosses * f64::from(boss_pay) * f64::from(wage_rate);
                 earnings.push(Earnings {
                     headcount: bosses,
-                    income: income.subsistence * income.manager_pay,
+                    income: boss_pay * (1.0 - wage_rate),
                     self_fed: false,
                 });
+            }
+            // What the building keeps once everyone is paid. A school and a substation
+            // are public and keep nothing.
+            if school_level(operation, catalogue).is_none()
+                && operation.building != Building::Substation
+            {
+                let profit =
+                    f64::from(added) - workers * f64::from(pay) - bosses * f64::from(boss_pay);
+                raised.profits += profit.max(0.0) * f64::from(profit_rate);
             }
         }
         // Everyone without a job is either reliant, and lives on subsistence and
@@ -2162,7 +2215,7 @@ impl Market {
                 self_fed: true,
             });
         }
-        earnings
+        (earnings, raised)
     }
 
     /// How many people hold a job in each province: workers, managers and

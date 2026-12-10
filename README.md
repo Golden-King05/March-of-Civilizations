@@ -50,6 +50,9 @@ The simulation itself is not written yet.
   gas wells and quarries in proportion to real production, are standing on the first day in the provinces
   they are really in, and hire and work like any building you put up
   (`docs/start-industry.md`, `assets/economy/start_industry_2016.csv`, `tools/build-start-industry.py`).
+- **Taxes.** Every country takes a fifth of every wage and of every building's profit, into its
+  treasury, at a single stagnant rate until there are tax laws (`docs/taxes.md`,
+  `crates/moc-core/src/tax.rs`).
 - **Sub-provinces.** A second layer of coloured parts inside provinces (`subprovinces.png` and
   `subprovinces.csv`), a Sub-provinces map mode, a Sub-provinces tab in the map editor, a generated starter map
   that gives every city of 500,000 or more its own part, and the rule for splitting one off: one of five takes a

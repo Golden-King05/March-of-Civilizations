@@ -65,6 +65,13 @@ pub fn tab(
                 theme::ACCENT
             },
         );
+        if !details.industry.taxes.is_zero() {
+            widgets::chip(
+                ui,
+                &format!("Taxes +{} a week", details.industry.taxes),
+                theme::INFO,
+            );
+        }
         if labour <= 0.0 {
             widgets::chip(
                 ui,

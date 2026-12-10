@@ -180,7 +180,7 @@ impl Country {
             treasury: crate::money::Money::ZERO,
             capital: None,
             technologies: TechSet::new(),
-            market: crate::market::Market::default(),
+            market: crate::market::Market::taxing(crate::tax::Taxes::standard()),
             research: None,
         }
     }
