@@ -71,6 +71,8 @@ pub const HOMESTEAD_GOODS_FILE: &str = "homestead_goods.csv";
 /// Ways of working a building. Optional: without it every building is worked the
 /// plain way.
 pub const MODES_FILE: &str = "modes.csv";
+/// What each good made of several things becomes when goods are expanded.
+pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
 /// How fast each stock that can be used up grows back.
 pub const STOCKS_FILE: &str = "stocks.csv";
 /// How much electricity a substation can move. Optional: without it no grid
@@ -922,6 +924,16 @@ pub struct Catalogue {
     modes: Vec<Mode>,
     /// How fast a stock grows back each week, for a good or for a whole category of goods.
     regrowth: HashMap<String, f32>,
+    /// Whether this is the expanded catalogue, where what a good is made from is a good of its own. See
+    /// [`Catalogue::expanded`].
+    expanded: bool,
+    /// For each good that was split, what it became (the meat that became beef and pork).
+    splits: std::collections::BTreeMap<GoodId, Vec<GoodId>>,
+    /// What a good made from a source became: (meat, pigs) is pork.
+    expansions: HashMap<(GoodId, GoodId), GoodId>,
+    /// The goods that were split and have nothing left to be: they are in the catalogue so that every
+    /// good keeps its place, but are not sold or wanted.
+    hidden: std::collections::BTreeSet<GoodId>,
 }
 
 /// A row of the table of buildings a 2016 campaign begins with: this many of this building, set to this
@@ -1070,9 +1082,10 @@ impl Catalogue {
     /// Whether anything made of `source` is `good`: whether the sheep in a pasture, say, ever come out
     /// as meat, in any building.
     pub fn yields(&self, source: GoodId, good: GoodId) -> bool {
-        self.outputs.iter().any(|((from, _), outputs)| {
-            *from == source && outputs.iter().any(|out| out.good == good)
-        })
+        self.expansion_of(good, source).is_some()
+            || self.outputs.iter().any(|((from, _), outputs)| {
+                *from == source && outputs.iter().any(|out| out.good == good)
+            })
     }
 
     pub fn outputs_of(&self, source: GoodId, building: Building) -> Vec<Output> {
@@ -2723,6 +2736,10 @@ impl Catalogue {
             grid: None,
             modes: Vec::new(),
             regrowth: HashMap::new(),
+            expanded: false,
+            splits: std::collections::BTreeMap::new(),
+            expansions: HashMap::new(),
+            hidden: std::collections::BTreeSet::new(),
         })
     }
 }
@@ -2898,6 +2915,264 @@ pub(crate) fn csv_reader(path: &Path) -> Result<csv::Reader<std::fs::File>> {
 
 pub(crate) fn field(record: &csv::StringRecord, index: usize) -> &str {
     record.get(index).unwrap_or_default().trim()
+}
+
+/// One row of `expanded_goods.csv`.
+struct ExpansionRow {
+    source: String,
+    product: String,
+    key: String,
+    name: String,
+    description: String,
+}
+
+impl Catalogue {
+    /// Whether this is the expanded catalogue.
+    pub fn is_expanded(&self) -> bool {
+        self.expanded
+    }
+
+    /// Whether a good was split into others and is no longer sold or wanted.
+    pub fn is_hidden(&self, good: GoodId) -> bool {
+        self.hidden.contains(&good)
+    }
+
+    /// What a split good became: beef, pork and the rest for meat. Empty for a good that was not split.
+    pub fn split_of(&self, good: GoodId) -> &[GoodId] {
+        self.splits.get(&good).map_or(&[], |list| list.as_slice())
+    }
+
+    /// What a good made from a source became in the expanded catalogue: pork for meat from pigs.
+    pub fn expansion_of(&self, product: GoodId, source: GoodId) -> Option<GoodId> {
+        self.expansions.get(&(product, source)).copied()
+    }
+
+    /// Loads the catalogue with every good that is made of several things split into a good for each: the
+    /// meat of cattle and the meat of pigs are no longer both meat, but beef and pork, with a price each.
+    pub fn load_expanded(assets: &Path) -> Result<Self> {
+        let catalogue = Self::load(assets)?;
+        let path = assets.join(ECONOMY_DIRECTORY).join(EXPANDED_GOODS_FILE);
+        catalogue.expanded(&path)
+    }
+
+    /// This catalogue with the goods in `path` split. New goods are added after the ones that were here, so
+    /// every good keeps its place.
+    ///
+    /// What each building specialised to a source makes becomes the good of that source; what people need,
+    /// eat or wear is carried over to every good the old one became; and what a homestead sells is split
+    /// among them by the animals kept where it stands. A good split completely is hidden.
+    pub fn expanded(&self, path: &Path) -> Result<Self> {
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut rows = Vec::new();
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let source = field(&record, 0).to_owned();
+            if source.is_empty() {
+                continue;
+            }
+            let row = ExpansionRow {
+                source,
+                product: field(&record, 1).to_owned(),
+                key: field(&record, 2).to_owned(),
+                name: field(&record, 3).to_owned(),
+                description: field(&record, 4).to_owned(),
+            };
+            if row.key.is_empty() || row.name.is_empty() {
+                return Err(bad(line, "a good needs a key and a name".to_owned()));
+            }
+            if self.id_of(&row.product).is_none() {
+                return Err(bad(line, format!("`{}` is not a good", row.product)));
+            }
+            if row.source != "*" && self.id_of(&row.source).is_none() {
+                return Err(bad(line, format!("`{}` is not a good", row.source)));
+            }
+            rows.push((line, row));
+        }
+
+        let mut out = self.clone();
+        out.expanded = true;
+        // Which products there are, in the order the file first names them.
+        let mut products: Vec<String> = Vec::new();
+        for (_, row) in &rows {
+            if !products.contains(&row.product) {
+                products.push(row.product.clone());
+            }
+        }
+        // Every source of every product, from what the buildings make.
+        let mut sources_of: HashMap<GoodId, Vec<GoodId>> = HashMap::new();
+        for ((source, _), outputs) in &self.outputs {
+            for output in outputs {
+                let list = sources_of.entry(output.good).or_default();
+                if !list.contains(source) && *source != output.good {
+                    list.push(*source);
+                }
+            }
+        }
+        for list in sources_of.values_mut() {
+            list.sort();
+        }
+
+        for product_key in &products {
+            let product = self.id_of(product_key).expect("checked above");
+            let mut unmapped = Vec::new();
+            for &source in sources_of
+                .get(&product)
+                .map_or(&[][..], |list| list.as_slice())
+            {
+                let source_key = &self.goods[source.index()].key;
+                let row = rows
+                    .iter()
+                    .map(|(_, row)| row)
+                    .find(|row| row.product == *product_key && row.source == *source_key)
+                    .or_else(|| {
+                        rows.iter()
+                            .map(|(_, row)| row)
+                            .find(|row| row.product == *product_key && row.source == "*")
+                    });
+                let Some(row) = row else {
+                    unmapped.push(source);
+                    continue;
+                };
+                let made = match out.by_key.get(&row.key) {
+                    Some(&made) => made,
+                    None => {
+                        let id = GoodId(out.goods.len() as u16);
+                        let template = &self.goods[product.index()];
+                        out.goods.push(Good {
+                            id,
+                            key: row.key.clone(),
+                            name: row.name.clone(),
+                            category: template.category.clone(),
+                            description: row.description.clone(),
+                            from_year: template.from_year,
+                            until_year: template.until_year,
+                            methods: Vec::new(),
+                            food: None,
+                        });
+                        out.by_key.insert(row.key.clone(), id);
+                        id
+                    }
+                };
+                out.expansions.insert((product, source), made);
+                let list = out.splits.entry(product).or_default();
+                if !list.contains(&made) {
+                    list.push(made);
+                }
+            }
+            if unmapped.is_empty() && out.splits.contains_key(&product) {
+                out.hidden.insert(product);
+            }
+        }
+
+        // What each building specialised to a source makes.
+        for ((source, _), outputs) in out.outputs.iter_mut() {
+            for output in outputs.iter_mut() {
+                if let Some(&made) = self.expansions_for(&out.expansions, output.good, *source) {
+                    output.good = made;
+                }
+            }
+        }
+        // What people need: everything the old good became.
+        for need in out.needs.iter_mut() {
+            let mut goods = Vec::with_capacity(need.goods.len());
+            for &good in &need.goods {
+                match out.splits.get(&good) {
+                    Some(split) => {
+                        for &made in split {
+                            if !goods.contains(&made) {
+                                goods.push(made);
+                            }
+                        }
+                        if !out.hidden.contains(&good) && !goods.contains(&good) {
+                            goods.push(good);
+                        }
+                    }
+                    None => {
+                        if !goods.contains(&good) {
+                            goods.push(good);
+                        }
+                    }
+                }
+            }
+            need.goods = goods;
+        }
+        // What is eaten: each good it became is as nourishing as it was.
+        for (&product, split) in &out.splits {
+            let food = out.goods[product.index()].food;
+            for &made in split {
+                out.goods[made.index()].food = food;
+            }
+            if out.hidden.contains(&product) {
+                out.goods[product.index()].food = None;
+            }
+        }
+        // What a homestead sells: the animals kept where it stands decide which.
+        if let Some(mut homestead) = out.homestead.take() {
+            let mut goods = Vec::with_capacity(homestead.goods.len());
+            for entry in homestead.goods.drain(..) {
+                let (Some(split), Local::Animal(from)) =
+                    (out.splits.get(&entry.good), &entry.local)
+                else {
+                    goods.push(entry);
+                    continue;
+                };
+                let kept = from.len().max(1) as f32;
+                let mut left: Vec<String> = from.clone();
+                for &made in split {
+                    let own: Vec<String> = from
+                        .iter()
+                        .filter(|source| {
+                            out.id_of(source).and_then(|source| {
+                                out.expansions.get(&(entry.good, source)).copied()
+                            }) == Some(made)
+                        })
+                        .cloned()
+                        .collect();
+                    if own.is_empty() {
+                        continue;
+                    }
+                    left.retain(|source| !own.contains(source));
+                    let local = Local::Animal(own.clone());
+                    let Some(per_worker) = out.output_per_worker(made, &local) else {
+                        continue;
+                    };
+                    goods.push(HomesteadGood {
+                        good: made,
+                        weight: entry.weight * own.len() as f32 / kept,
+                        per_worker,
+                        local,
+                    });
+                }
+                if !left.is_empty() && !out.hidden.contains(&entry.good) {
+                    goods.push(HomesteadGood {
+                        weight: entry.weight * left.len() as f32 / kept,
+                        local: Local::Animal(left),
+                        ..entry
+                    });
+                }
+            }
+            homestead.goods = goods;
+            out.homestead = Some(homestead);
+        }
+        Ok(out)
+    }
+
+    fn expansions_for<'a>(
+        &self,
+        expansions: &'a HashMap<(GoodId, GoodId), GoodId>,
+        product: GoodId,
+        source: GoodId,
+    ) -> Option<&'a GoodId> {
+        expansions.get(&(product, source))
+    }
 }
 
 #[cfg(test)]

@@ -314,10 +314,12 @@ impl Tastes {
         for good in goods {
             match catalogue.id_of(good) {
                 None => problems.push(format!("`{good}` is not a good")),
-                Some(id) if serving_of(id, catalogue) <= 0.0 => {
-                    problems.push(format!("households never buy `{good}`"));
+                Some(id) => {
+                    // A good that was split is wanted by what it became.
+                    if !is_bought(id, catalogue) {
+                        problems.push(format!("households never buy `{good}`"));
+                    }
                 }
-                Some(_) => {}
             }
         }
         for rule in &self.rules {
@@ -546,9 +548,6 @@ impl Tastes {
             let Some(good) = catalogue.id_of(good) else {
                 return;
             };
-            if serving_of(good, catalogue) <= 0.0 {
-                return;
-            }
             let source = match source {
                 Some(key) => match catalogue.id_of(key) {
                     Some(source) => Some(source),
@@ -562,14 +561,19 @@ impl Tastes {
                 Kind::Fixation | Kind::Fad => (1.0 + reach, reach),
                 Kind::Disfavour => ((1.0 - reach).max(0.0), 0.0),
             };
-            active.push(Active {
-                good,
-                group: group.clone(),
-                factor,
-                craving,
-                forbids: kind == Kind::Taboo || (kind == Kind::Disfavour && reach >= 1.0),
-                source,
-            });
+            for (good, source) in targets(catalogue, good, source) {
+                if serving_of(good, catalogue) <= 0.0 {
+                    continue;
+                }
+                active.push(Active {
+                    good,
+                    group: group.clone(),
+                    factor,
+                    craving,
+                    forbids: kind == Kind::Taboo || (kind == Kind::Disfavour && reach >= 1.0),
+                    source,
+                });
+            }
         };
         for rule in &self.rules {
             push(
@@ -716,6 +720,37 @@ impl Tastes {
         }
         appetites
     }
+}
+
+/// Whether households buy a good, or where goods are expanded, anything it became.
+pub fn is_bought(good: GoodId, catalogue: &Catalogue) -> bool {
+    targets(catalogue, good, None)
+        .iter()
+        .any(|(made, _)| serving_of(*made, catalogue) > 0.0)
+}
+
+/// What a taste on a good reaches: the good, or where goods are expanded the goods it became. A taboo on one
+/// source of a good (the pork in meat) is a taboo on the good that source became, if there is one.
+fn targets(
+    catalogue: &Catalogue,
+    good: GoodId,
+    source: Option<GoodId>,
+) -> Vec<(GoodId, Option<GoodId>)> {
+    if let Some(from) = source {
+        return match catalogue.expansion_of(good, from) {
+            Some(made) => vec![(made, None)],
+            None => vec![(good, Some(from))],
+        };
+    }
+    let split = catalogue.split_of(good);
+    if split.is_empty() {
+        return vec![(good, None)];
+    }
+    let mut all: Vec<(GoodId, Option<GoodId>)> = split.iter().map(|made| (*made, None)).collect();
+    if !catalogue.is_hidden(good) {
+        all.push((good, None));
+    }
+    all
 }
 
 struct Active {

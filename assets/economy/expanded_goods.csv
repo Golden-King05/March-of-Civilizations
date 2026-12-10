@@ -1,0 +1,109 @@
+# What each good that is made of several things becomes when goods are expanded.
+#
+# In the usual mode (good types) a pasture of pigs and a pasture of cattle both make *meat*, one good at one price,
+# and where the meat came from is only remembered (see `docs/tastes.md`). Expanded goods is the other mode, for a game
+# set up with it (`docs/game-settings.md`): each of those becomes a good of its own, so there is beef and pork and
+# venison, each with its own price, its own producers and its own buyers. Everything that wanted meat wants the
+# lot, and keeping the prices of all of them steady means making all of them.
+#
+#   source       the good the building is specialised to (`pigs`), or `*` for every other source of the product
+#   product      the good that source makes, as `outputs.csv` has it (`meat`)
+#   key          the key of the good it becomes (`pork`): several sources may become one good
+#   name         what the good is called
+#   description  one line
+#
+# A source with a row of its own wins over `*`. A product listed here that every source is mapped for is replaced
+# entirely; the original is hidden. What is eaten, worn or burned follows: needs, nutrition and the goods a homestead
+# sells are carried over to each new good.
+source,product,key,name,description
+cattle,meat,beef,Beef,"The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise."
+wild_cattle,meat,beef,Beef,"The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise."
+aurochs,meat,beef,Beef,"The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise."
+bison,meat,bison_meat,Bison meat,"Lean red meat from the buffalo of the plains, ranched and hunted."
+bison_game,meat,bison_meat,Bison meat,"Lean red meat from the buffalo of the plains, ranched and hunted."
+pigs,meat,pork,Pork,"The meat of pigs and the wild boar: fast to raise on almost anything, and forbidden to Muslims and to Jews."
+wild_boar,meat,pork,Pork,"The meat of pigs and the wild boar: fast to raise on almost anything, and forbidden to Muslims and to Jews."
+peccary,meat,pork,Pork,"The meat of pigs and the wild boar: fast to raise on almost anything, and forbidden to Muslims and to Jews."
+sheep,meat,mutton,Mutton,"Sheep meat, from the flocks kept mainly for their wool and milk."
+goats,meat,goat_meat,Goat meat,The commonest red meat of the hot and the poor: goats thrive where nothing else does.
+horses,meat,horse_meat,Horse meat,Eaten where horses are plentiful and a good deal of shame is not attached to it.
+quagga,meat,horse_meat,Horse meat,Eaten where horses are plentiful and a good deal of shame is not attached to it.
+zebra,meat,horse_meat,Horse meat,Eaten where horses are plentiful and a good deal of shame is not attached to it.
+camels,meat,camel_meat,Camel meat,"The meat of the desert, eaten when a camel is past its work."
+water_buffalo,meat,buffalo_meat,Buffalo meat,"Water buffalo, tough and lean, the ploughman of the paddy."
+yaks,meat,yak_meat,Yak meat,"The red meat of the high plateau, dried in the cold air."
+llamas,meat,llama_meat,Llama meat,"The meat of the Andean camelids, llama and guanaco."
+guanaco,meat,llama_meat,Llama meat,"The meat of the Andean camelids, llama and guanaco."
+chickens,meat,chicken,Chicken,"Poultry in its commonest form, raised on almost no land at all."
+turkeys,meat,turkey,Turkey,"The great bird of the Americas, domesticated before the Europeans came."
+ducks,meat,duck,Duck,Rich dark poultry from the ponds and paddies.
+geese,meat,goose,Goose,"Goose and swan, the table bird of the cold north."
+swans,meat,goose,Goose,"Goose and swan, the table bird of the cold north."
+deer,meat,venison,Venison,"Deer, elk, reindeer and antelope: wild red meat, taken from the herds that range the open country."
+elk,meat,venison,Venison,"Deer, elk, reindeer and antelope: wild red meat, taken from the herds that range the open country."
+reindeer,meat,venison,Venison,"Deer, elk, reindeer and antelope: wild red meat, taken from the herds that range the open country."
+antelope,meat,venison,Venison,"Deer, elk, reindeer and antelope: wild red meat, taken from the herds that range the open country."
+musk_deer,meat,venison,Venison,"Deer, elk, reindeer and antelope: wild red meat, taken from the herds that range the open country."
+whales,meat,marine_mammal_meat,Whale and seal meat,Blubbery meat from the sea mammals taken for their oil.
+seals,meat,marine_mammal_meat,Whale and seal meat,Blubbery meat from the sea mammals taken for their oil.
+stellers_sea_cow,meat,marine_mammal_meat,Whale and seal meat,Blubbery meat from the sea mammals taken for their oil.
+passenger_pigeon,meat,wild_bird_meat,Wild bird meat,"Pigeon, great auk, moa and the great flightless birds."
+great_auk,meat,wild_bird_meat,Wild bird meat,"Pigeon, great auk, moa and the great flightless birds."
+moa,meat,wild_bird_meat,Wild bird meat,"Pigeon, great auk, moa and the great flightless birds."
+emu,meat,wild_bird_meat,Wild bird meat,"Pigeon, great auk, moa and the great flightless birds."
+rhea,meat,wild_bird_meat,Wild bird meat,"Pigeon, great auk, moa and the great flightless birds."
+ostrich,meat,wild_bird_meat,Wild bird meat,"Pigeon, great auk, moa and the great flightless birds."
+dodo,meat,wild_bird_meat,Wild bird meat,"Pigeon, great auk, moa and the great flightless birds."
+*,meat,game_meat,Game meat,"Everything else that is hunted for the pot: kangaroo, capybara, bear, beaver, crocodile and the rest."
+cattle,milk,cows_milk,Cow's milk,"Milk from the dairy herds, and the butter and cheese that keep."
+sheep,milk,sheep_milk,Sheep's milk,"The milk of the flock, most of it turned into cheese."
+goats,milk,goat_milk,Goat's milk,"Milk of the poor farmer, sweet and easy to keep."
+water_buffalo,milk,buffalo_milk,Buffalo milk,"Rich milk from the water buffalo, the milk of the paddy lands."
+camels,milk,camel_milk,Camel milk,What the desert herders live on.
+yaks,milk,yak_milk,Yak milk,Milk and butter of the high plateau.
+reindeer,milk,reindeer_milk,Reindeer milk,The thick milk of the northern herders.
+chickens,eggs,hen_eggs,Hen eggs,The commonest egg in the world.
+ducks,eggs,duck_eggs,Duck eggs,Rich eggs from the ponds.
+geese,eggs,goose_eggs,Goose eggs,"A big egg, laid in season."
+turkeys,eggs,turkey_eggs,Turkey eggs,Larger than a hen egg and laid far less often.
+*,eggs,large_bird_eggs,Large bird eggs,The eggs of ostrich and the great birds.
+cattle,leather,cowhide,Cowhide,"The hide of cattle, bison and buffalo: the leather of boots, harness and belts."
+wild_cattle,leather,cowhide,Cowhide,"The hide of cattle, bison and buffalo: the leather of boots, harness and belts."
+aurochs,leather,cowhide,Cowhide,"The hide of cattle, bison and buffalo: the leather of boots, harness and belts."
+bison,leather,cowhide,Cowhide,"The hide of cattle, bison and buffalo: the leather of boots, harness and belts."
+bison_game,leather,cowhide,Cowhide,"The hide of cattle, bison and buffalo: the leather of boots, harness and belts."
+water_buffalo,leather,cowhide,Cowhide,"The hide of cattle, bison and buffalo: the leather of boots, harness and belts."
+pigs,leather,pigskin,Pigskin,Tough hide from pigs and boar.
+wild_boar,leather,pigskin,Pigskin,Tough hide from pigs and boar.
+peccary,leather,pigskin,Pigskin,Tough hide from pigs and boar.
+goats,leather,goatskin,Goatskin,"Soft hide for gloves, bags and bindings."
+horses,leather,horsehide,Horsehide,Leather from horses and the wild equids.
+quagga,leather,horsehide,Horsehide,Leather from horses and the wild equids.
+zebra,leather,horsehide,Horsehide,Leather from horses and the wild equids.
+deer,leather,deerskin,Deerskin,"Supple buckskin from deer, elk, reindeer and antelope."
+elk,leather,deerskin,Deerskin,"Supple buckskin from deer, elk, reindeer and antelope."
+reindeer,leather,deerskin,Deerskin,"Supple buckskin from deer, elk, reindeer and antelope."
+antelope,leather,deerskin,Deerskin,"Supple buckskin from deer, elk, reindeer and antelope."
+*,leather,exotic_hides,Exotic hides,"Crocodile, ostrich, hippopotamus and the other skins that are worth a fortune."
+sheep,wool,sheep_wool,Sheep wool,The fibre that clothed the northern world.
+alpacas,wool,alpaca_wool,Andean wool,"Alpaca, llama, guanaco and vicuna: the finest fleece on earth."
+llamas,wool,alpaca_wool,Andean wool,"Alpaca, llama, guanaco and vicuna: the finest fleece on earth."
+guanaco,wool,alpaca_wool,Andean wool,"Alpaca, llama, guanaco and vicuna: the finest fleece on earth."
+vicuna,wool,alpaca_wool,Andean wool,"Alpaca, llama, guanaco and vicuna: the finest fleece on earth."
+yaks,wool,yak_wool,Yak wool,Coarse warm fibre of the high plateau.
+camels,wool,camel_hair,Camel hair,"Fine hair shed by camels, spun into cloth."
+*,wool,coarse_wool,Coarse wool,The shaggy fleece of bison and other wild herds.
+ducks,feathers,waterfowl_down,Down and quills,"Goose, duck and swan: the quills of every document and the down of every pillow."
+geese,feathers,waterfowl_down,Down and quills,"Goose, duck and swan: the quills of every document and the down of every pillow."
+swans,feathers,waterfowl_down,Down and quills,"Goose, duck and swan: the quills of every document and the down of every pillow."
+ostrich,feathers,plumes,Plumes,"Ostrich, emu and rhea feathers, worth more by weight than almost anything leaving the Cape."
+emu,feathers,plumes,Plumes,"Ostrich, emu and rhea feathers, worth more by weight than almost anything leaving the Cape."
+rhea,feathers,plumes,Plumes,"Ostrich, emu and rhea feathers, worth more by weight than almost anything leaving the Cape."
+*,feathers,wild_feathers,Wild feathers,Feathers from the wild birds taken for meat.
+beaver,furs,beaver_pelts,Beaver pelts,The fur that opened a continent.
+sable,furs,sable_fur,Sable fur,"Russian sable, the fur trade of Siberia."
+sea_otter,furs,sea_otter_pelts,Sea otter pelts,"The densest fur of any animal, and the reason the sea otter was nearly lost."
+foxes,furs,fox_fur,Fox fur,"Red, silver and arctic fox pelts."
+wolves,furs,wolf_pelts,Wolf pelts,"Heavy grey pelts, taken in the great forests."
+bears,furs,bear_pelts,Bear pelts,"Black, brown and polar bear hides."
+*,furs,exotic_furs,Exotic furs,"Tiger, civet and seal fur."

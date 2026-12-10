@@ -216,7 +216,7 @@ fn run_trend(
     let Some(id) = session.catalogue.id_of(good) else {
         return Err(format!("`{good}` is not a good."));
     };
-    if moc_core::taste::serving_of(id, &session.catalogue) <= 0.0 {
+    if !moc_core::taste::is_bought(id, &session.catalogue) {
         return Err(format!(
             "Households do not buy `{good}`, so a {name} for it would change nothing."
         ));

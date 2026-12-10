@@ -622,10 +622,26 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
             egui::ScrollArea::vertical().show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 12.0);
                 let mut category = "";
+                // Grouped by kind, in the order the kinds first appear: the goods that expanded goods adds
+                // come after the rest of the catalogue and belong beside the ones they came from.
+                let mut kinds: Vec<&str> = Vec::new();
                 for good in catalogue.goods() {
+                    if !kinds.contains(&good.category.as_str()) {
+                        kinds.push(&good.category);
+                    }
+                }
+                let mut shown: Vec<&moc_core::Good> = catalogue.goods().iter().collect();
+                shown.sort_by_key(|good| {
+                    kinds
+                        .iter()
+                        .position(|kind| *kind == good.category)
+                        .unwrap_or(usize::MAX)
+                });
+                for good in shown {
                     // Education and the ways of making electricity are not sold: they
-                    // name what a school or a power plant is set to.
-                    if !good.is_traded() {
+                    // name what a school or a power plant is set to. A good that was split
+                    // into others (meat, when there is beef and pork) is not sold either.
+                    if !good.is_traded() || catalogue.is_hidden(good.id) {
                         continue;
                     }
                     if good.category != category {

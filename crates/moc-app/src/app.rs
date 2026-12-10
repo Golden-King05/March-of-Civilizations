@@ -62,6 +62,9 @@ pub struct App {
     tech_levels: StartingLevels,
     /// Goods, extraction methods and building prices, loaded once at startup.
     catalogue: Arc<moc_core::Catalogue>,
+    /// The same with every type of good a good of its own (see `Catalogue::expanded`), read the first time a
+    /// game asks for it.
+    expanded_catalogue: Option<Arc<moc_core::Catalogue>>,
     /// Who the world's peoples are, and what they speak.
     cultures: Arc<moc_core::Cultures>,
 
@@ -97,6 +100,7 @@ impl App {
             tech: Arc::new(tech),
             tech_levels,
             catalogue,
+            expanded_catalogue: None,
             cultures,
             assets,
             saves,
@@ -200,11 +204,13 @@ impl App {
         };
         match self.saves.load(path) {
             Ok((metadata, state)) => {
+                // A game remembers which goods it was played with.
+                let catalogue = self.catalogue_for(state.expanded_goods);
                 let session = GameSession::resume(
                     state,
                     world,
                     Arc::clone(&self.tech),
-                    Arc::clone(&self.catalogue),
+                    catalogue,
                     Arc::clone(&self.cultures),
                     self.viewport(),
                 );
@@ -261,24 +267,64 @@ impl App {
             self.set_status("That cannot be changed once the campaign has begun.");
             return;
         }
+        // Both of these decide how the world is built, so changing either builds it again with the other as
+        // it was.
+        let disputed = if setting == moc_core::Setting::DisputedCountries {
+            on
+        } else {
+            old.state.disputed_countries_enabled
+        };
+        let expanded = if setting == moc_core::Setting::ExpandedGoods {
+            on
+        } else {
+            old.state.expanded_goods
+        };
+        let (scenario, end_date_disabled) = (old.state.scenario, old.state.end_date_disabled);
+        let (tastes, taxes) = (old.state.tastes_enabled, old.state.taxes_enabled);
         let world = Arc::clone(&old.world);
+        let catalogue = self.catalogue_for(expanded);
         let mut fresh = GameSession::start(
-            old.state.scenario,
+            scenario,
             None,
-            old.state.end_date_disabled,
-            on,
+            end_date_disabled,
+            disputed,
             world,
             Arc::clone(&self.tech),
-            Arc::clone(&self.catalogue),
+            Arc::clone(&catalogue),
             Arc::clone(&self.cultures),
             &self.tech_levels,
             viewport,
         );
         // What else was set for this game stays set.
-        fresh.state.tastes_enabled = old.state.tastes_enabled;
-        fresh.state.taxes_enabled = old.state.taxes_enabled;
+        fresh.state.tastes_enabled = tastes;
+        fresh.state.taxes_enabled = taxes;
+        fresh.state.expanded_goods = catalogue.is_expanded();
         fresh.choosing_nation = true;
         self.session = Some(fresh);
+    }
+
+    /// The goods a game is played with: good types, or with every type of good a good of its own.
+    ///
+    /// The expanded catalogue is read the first time it is wanted. If it cannot be read the game has good
+    /// types, and says so.
+    fn catalogue_for(&mut self, expanded: bool) -> Arc<moc_core::Catalogue> {
+        if !expanded {
+            return Arc::clone(&self.catalogue);
+        }
+        if self.expanded_catalogue.is_none() {
+            match moc_core::Catalogue::load_expanded(&self.assets) {
+                Ok(catalogue) => {
+                    log::info!("loaded {} expanded goods", catalogue.len());
+                    self.expanded_catalogue = Some(Arc::new(catalogue));
+                }
+                Err(error) => {
+                    log::error!("could not load the expanded goods: {error}");
+                    self.set_status(format!("Could not load the expanded goods: {error}"));
+                    return Arc::clone(&self.catalogue);
+                }
+            }
+        }
+        Arc::clone(self.expanded_catalogue.as_ref().expect("just loaded"))
     }
 
     /// Carries out what the UI asked for. Returns `true` to quit.

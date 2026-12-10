@@ -59,6 +59,11 @@ pub struct GameState {
     /// Whether the countries of this game tax wages and profit. On unless the game was set up without.
     #[serde(default = "default_on")]
     pub taxes_enabled: bool,
+    /// Whether this game has expanded goods: what a good is made from is a good of its own (beef and pork
+    /// rather than meat). Off, the default, is good types. It decides which catalogue the game is played
+    /// with, so a save must remember it.
+    #[serde(default)]
+    pub expanded_goods: bool,
     pub countries: BTreeMap<CountryTag, Country>,
     /// Every country's extraction buildings.
     ///
@@ -210,6 +215,7 @@ impl GameState {
             disputed_countries_enabled: true,
             tastes_enabled: true,
             taxes_enabled: true,
+            expanded_goods: false,
             countries: BTreeMap::new(),
             industry: crate::industry::IndustryLedger::default(),
             days_elapsed: 0,
@@ -1382,6 +1388,7 @@ impl GameState {
             Setting::DisputedCountries => self.disputed_countries_enabled,
             Setting::Tastes => self.tastes_enabled,
             Setting::Taxes => self.taxes_enabled,
+            Setting::ExpandedGoods => self.expanded_goods,
         }
     }
 
@@ -1395,6 +1402,7 @@ impl GameState {
             Setting::DisputedCountries => self.disputed_countries_enabled = on,
             Setting::Tastes => self.tastes_enabled = on,
             Setting::Taxes => self.taxes_enabled = on,
+            Setting::ExpandedGoods => self.expanded_goods = on,
         }
     }
 

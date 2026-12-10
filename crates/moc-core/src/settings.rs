@@ -15,11 +15,14 @@ pub enum Setting {
     Tastes,
     /// Whether countries tax wages and profit.
     Taxes,
+    /// Whether what a good is made from is a good of its own: good types (the default), or expanded goods.
+    ExpandedGoods,
 }
 
 impl Setting {
     /// Every setting, in the order the window lists them.
-    pub const ALL: [Setting; 4] = [
+    pub const ALL: [Setting; 5] = [
+        Setting::ExpandedGoods,
         Setting::EndDate,
         Setting::DisputedCountries,
         Setting::Tastes,
@@ -33,6 +36,16 @@ impl Setting {
             Setting::DisputedCountries => "Disputed countries",
             Setting::Tastes => "Tastes: taboos, fixations and fads",
             Setting::Taxes => "Taxes",
+            Setting::ExpandedGoods => "Goods",
+        }
+    }
+
+    /// For a setting that is a choice between two modes rather than a switch: what each is called, as
+    /// (when off, when on).
+    pub fn modes(self) -> Option<(&'static str, &'static str)> {
+        match self {
+            Setting::ExpandedGoods => Some(("Good types", "Expanded goods")),
+            _ => None,
         }
     }
 
@@ -54,12 +67,18 @@ impl Setting {
                 "On, every country takes a share of every wage and every building's profit into its \
                  treasury. Off, it takes nothing."
             }
+            Setting::ExpandedGoods => {
+                "Good types (the default): a select number of goods, each of which comes in types: there is \
+                 meat, and some of it is pork. Expanded goods: every type is a good of its own, so there is \
+                 beef, pork, chicken, venison and turkey, each with its own price. It is realistic, and it \
+                 means producing them all to keep their prices steady."
+            }
         }
     }
 
     /// Whether it can only be set before the campaign has begun, because it decides how the world is built.
     pub fn is_fixed_once_begun(self) -> bool {
-        matches!(self, Setting::DisputedCountries)
+        matches!(self, Setting::DisputedCountries | Setting::ExpandedGoods)
     }
 }
 
@@ -80,11 +99,14 @@ mod tests {
     }
 
     #[test]
-    fn only_the_one_that_builds_the_world_is_fixed_once_begun() {
+    fn only_the_ones_that_build_the_world_are_fixed_once_begun() {
         let fixed: Vec<Setting> = Setting::ALL
             .into_iter()
             .filter(|setting| setting.is_fixed_once_begun())
             .collect();
-        assert_eq!(fixed, vec![Setting::DisputedCountries]);
+        assert_eq!(
+            fixed,
+            vec![Setting::ExpandedGoods, Setting::DisputedCountries]
+        );
     }
 }

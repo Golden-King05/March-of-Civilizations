@@ -7,6 +7,7 @@ before the campaign has begun.
 
 | Setting | On | Off | Changeable once begun? |
 |---|---|---|---|
+| Goods | good types: one good per kind of thing | expanded goods: every type is a good of its own (`docs/expanded-goods.md`) | no: it decides which goods the world is built from |
 | The campaign ends on its end date | stops at the scenario's end date | runs on past it | yes |
 | Disputed countries | Somaliland, Kosovo and Palestine start as countries | each folded into its claimant | no: it decides how the world is built |
 | Tastes | peoples and faiths have taboos, fixations and fads (`docs/tastes.md`) | everyone buys alike | yes |
@@ -19,7 +20,7 @@ top right are three round buttons; the middle one, a gear, opens the **Game sett
 screen. Everything behind it is dimmed and cannot be reached, and a click outside it, Escape, or Done closes it.
 The other two buttons are not built yet.
 
-Changing *Disputed countries* builds the world again, which takes a few seconds; the other switches
+Changing *Goods* or *Disputed countries* builds the world again, which takes a few seconds (the expanded goods are read the first time they are asked for); the other switches
 you have set stay as they were. The window does not offer it once a nation has been chosen.
 
 ## Adding one

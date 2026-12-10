@@ -18,7 +18,9 @@ fn usa() -> CountryTag {
 fn a_new_game_has_every_setting_as_the_game_usually_is() {
     let state = GameState::new(ScenarioId::ModernDay2016);
     for setting in Setting::ALL {
-        assert!(state.setting(setting), "{setting:?} starts on");
+        // Expanded goods is the one that is not how the game usually is.
+        let usual = setting != Setting::ExpandedGoods;
+        assert_eq!(state.setting(setting), usual, "{setting:?} at the start");
     }
 }
 
@@ -42,8 +44,13 @@ fn settings_are_saved_with_the_game_and_an_old_save_has_them_on() {
     let mut state = GameState::new(ScenarioId::ModernDay2016);
     state.set_setting(Setting::Tastes, false);
     state.set_setting(Setting::Taxes, false);
+    state.set_setting(Setting::ExpandedGoods, true);
     let text = serde_json::to_string(&state).unwrap();
     let loaded: GameState = serde_json::from_str(&text).unwrap();
+    assert!(
+        loaded.setting(Setting::ExpandedGoods),
+        "a save remembers its goods"
+    );
     assert!(!loaded.setting(Setting::Tastes));
     assert!(!loaded.setting(Setting::Taxes));
 
@@ -51,8 +58,13 @@ fn settings_are_saved_with_the_game_and_an_old_save_has_them_on() {
     let fields = value.as_object_mut().unwrap();
     fields.remove("tastes_enabled");
     fields.remove("taxes_enabled");
+    fields.remove("expanded_goods");
     let old: GameState = serde_json::from_value(value).unwrap();
     assert!(old.setting(Setting::Tastes) && old.setting(Setting::Taxes));
+    assert!(
+        !old.setting(Setting::ExpandedGoods),
+        "an old save has good types"
+    );
 }
 
 /// A campaign of one country with a field of wheat, run for eight weeks.

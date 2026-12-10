@@ -320,13 +320,28 @@ fn setting_row(
     // So that an empty box is still a box against the dark window.
     ui.visuals_mut().widgets.inactive.bg_stroke = egui::Stroke::new(1.0, theme::TEXT_DIM);
     ui.visuals_mut().widgets.inactive.bg_fill = theme::PANEL_RAISED;
-    ui.add_enabled_ui(!locked, |ui| {
-        ui.checkbox(
-            &mut on,
-            egui::RichText::new(setting.label())
-                .size(17.0)
-                .color(theme::TEXT),
-        );
+    ui.add_enabled_ui(!locked, |ui| match setting.modes() {
+        // A choice between two ways of playing, not a switch.
+        Some((off, on_name)) => {
+            ui.label(
+                egui::RichText::new(setting.label())
+                    .size(17.0)
+                    .color(theme::TEXT),
+            );
+            ui.horizontal(|ui| {
+                ui.radio_value(&mut on, false, egui::RichText::new(off).size(15.0));
+                ui.add_space(14.0);
+                ui.radio_value(&mut on, true, egui::RichText::new(on_name).size(15.0));
+            });
+        }
+        None => {
+            ui.checkbox(
+                &mut on,
+                egui::RichText::new(setting.label())
+                    .size(17.0)
+                    .color(theme::TEXT),
+            );
+        }
     });
     ui.label(
         egui::RichText::new(setting.description())
