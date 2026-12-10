@@ -590,7 +590,7 @@ fn every_need_can_be_met_and_has_a_substitute() {
         assert!(sources > 1, "{nutrient:?} has {sources} source(s)");
         assert!(diet.minimum[nutrient.index()] <= diet.target[nutrient.index()]);
     }
-    for key in ["wheat", "rice", "potatoes", "meat", "fish", "olive_oil"] {
+    for key in ["wheat", "rice", "potatoes", "meat", "fish", "cooking_oil"] {
         let id = catalogue.id_of(key).unwrap();
         assert!(catalogue.get(id).unwrap().food.is_some(), "`{key}` is food");
     }

@@ -195,7 +195,9 @@ fn a_press_finds_out_for_itself_whether_it_is_worth_running() {
     // wants what it makes more than it wants what it eats.
     let catalogue = catalogue();
     let olives = catalogue.id_of("olives").unwrap();
-    let oil = catalogue.id_of("olive_oil").unwrap();
+    let olive_oil = catalogue.id_of("olive_oil").unwrap();
+    // What the press is set to is olive oil; what it makes, and what is sold, is cooking oil.
+    let oil = catalogue.id_of("cooking_oil").unwrap();
 
     // A country with presses and no groves. Olives get scarce; oil does not.
     let (mut state, plot) = campaign(&catalogue, 1_000_000);
@@ -209,7 +211,9 @@ fn a_press_finds_out_for_itself_whether_it_is_worth_running() {
         .industry
         .build(plot, Building::OilPress, 5, pools)
         .unwrap();
-    state.industry.assign(plot, Building::OilPress, oil, 5);
+    state
+        .industry
+        .assign(plot, Building::OilPress, olive_oil, 5);
 
     run_weeks(&mut state, 1, &catalogue);
     let market = &state.country(plot.owner).unwrap().market;

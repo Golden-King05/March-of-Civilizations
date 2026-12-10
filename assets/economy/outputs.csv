@@ -82,10 +82,12 @@ turkeys,,eggs,0.3
 turkeys,,feathers,0.2
 ducks,,eggs,0.7
 ducks,,meat,0.5
+ducks,,tallow,0.15
 ducks,,feathers,0.4
 # Quills. Every document of this era is written with one.
 geese,,feathers,0.7
 geese,,meat,0.6
+geese,,tallow,0.2
 geese,,eggs,0.3
 silkworms,,silk,1.0
 bees,,honey,1.0
@@ -224,3 +226,13 @@ hydropower,renewable_power_plant,electricity,40
 geothermal,renewable_power_plant,electricity,30
 wind,renewable_power_plant,electricity,24
 solar,renewable_power_plant,electricity,16
+
+# --- Presses ------------------------------------------------------------------
+# A press set to olives is an olive press, and what comes out of it is oil: cooking oil, the one good
+# every kind is sold as until goods are expanded (`kinds.csv`). Linseed oil is not on the list, because
+# nobody cooks with it: it is paint, and stays a good of its own.
+olive_oil,,cooking_oil,1.0
+palm_oil,,cooking_oil,1.0
+coconut_oil,,cooking_oil,1.0
+sunflower_oil,,cooking_oil,1.0
+soybean_oil,,cooking_oil,1.0

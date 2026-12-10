@@ -197,9 +197,9 @@ fn a_fixation_always_buys_more_and_asks_for_servings_on_top() {
 #[test]
 fn a_fad_builds_up_and_a_disfavour_cuts_back() {
     let catalogue = catalogue();
-    let oil = catalogue.id_of("olive_oil").unwrap();
+    let oil = catalogue.id_of("cooking_oil").unwrap();
     let nothing = tastes("trends", "");
-    let fad = trend(Kind::Fad, Group::Everyone, "olive_oil", 2.0);
+    let fad = trend(Kind::Fad, Group::Everyone, "cooking_oil", 2.0);
     let weeks = |count: i32| {
         appetites(
             &nothing,
@@ -222,7 +222,7 @@ fn a_fad_builds_up_and_a_disfavour_cuts_back() {
     assert!(weeks(70).is_empty(), "it is over");
 
     // A disfavour buys less and craves nothing.
-    let slump = trend(Kind::Disfavour, Group::Everyone, "olive_oil", 0.6);
+    let slump = trend(Kind::Disfavour, Group::Everyone, "cooking_oil", 0.6);
     let out = appetites(&nothing, &[slump], today().add_days(20 * 7), &catalogue);
     assert!((out.scale_of(oil) - 0.4).abs() < 1e-5);
     assert_eq!(out.craving_of(oil), 0.0);
@@ -231,12 +231,12 @@ fn a_fad_builds_up_and_a_disfavour_cuts_back() {
 #[test]
 fn a_fad_among_one_people_only_moves_that_peoples_share() {
     let catalogue = catalogue();
-    let oil = catalogue.id_of("olive_oil").unwrap();
+    let oil = catalogue.id_of("cooking_oil").unwrap();
     let nothing = tastes("group", "");
     let fad = trend(
         Kind::Fad,
         Group::Culture("amish".to_owned()),
-        "olive_oil",
+        "cooking_oil",
         1.0,
     );
     let all = appetites(&nothing, &[fad], today().add_days(20 * 7), &catalogue);
@@ -244,7 +244,7 @@ fn a_fad_among_one_people_only_moves_that_peoples_share() {
     let serving_share = 150.0 / 400.0;
     let everyone = appetites(
         &nothing,
-        &[trend(Kind::Fad, Group::Everyone, "olive_oil", 1.0)],
+        &[trend(Kind::Fad, Group::Everyone, "cooking_oil", 1.0)],
         today().add_days(20 * 7),
         &catalogue,
     );
@@ -280,7 +280,7 @@ fn fields(catalogue: &Catalogue) -> Vec<Operation> {
         province: 0,
         owner,
     };
-    for key in ["wheat", "potatoes", "olive_oil"] {
+    for key in ["wheat", "potatoes", "cooking_oil"] {
         if let Some(good) = catalogue.id_of(key) {
             ledger.build(plot, Building::Field, 8, pools).unwrap();
             ledger.assign(plot, Building::Field, good, 8);
@@ -292,7 +292,7 @@ fn fields(catalogue: &Catalogue) -> Vec<Operation> {
 #[test]
 fn a_fad_puts_a_good_on_tables_that_never_had_it() {
     let catalogue = catalogue();
-    let oil = catalogue.id_of("olive_oil").unwrap();
+    let oil = catalogue.id_of("cooking_oil").unwrap();
     let operations: Vec<Operation> = fields(&catalogue)
         .into_iter()
         .filter(|operation| operation.product != oil)
@@ -303,7 +303,7 @@ fn a_fad_puts_a_good_on_tables_that_never_had_it() {
     run(&mut plain, &catalogue, &operations, people);
 
     let nothing = tastes("market", "");
-    let fad = trend(Kind::Fad, Group::Everyone, "olive_oil", 3.0);
+    let fad = trend(Kind::Fad, Group::Everyone, "cooking_oil", 3.0);
     let mut crazed = Market::default();
     crazed.set_appetites(appetites(
         &nothing,

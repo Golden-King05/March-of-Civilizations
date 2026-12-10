@@ -1,0 +1,15 @@
+# Goods that are one good until goods are expanded.
+#
+# In the usual mode (good types) olive oil and palm oil are not goods anyone buys: they are only what an oil press is
+# set to, and what it makes is *cooking oil*, one good at one price. Where the oil came from is remembered the way
+# the source of meat is (`docs/tastes.md`). With expanded goods on (`docs/game-settings.md`) the product is hidden
+# and each kind is a good of its own, with its own price, its own producers and its own buyers.
+#
+#   kind     key of the good that is a kind of another. Its own `outputs.csv` row says what it makes.
+#   product  key of the good everyone sees when goods are not expanded.
+kind,product
+olive_oil,cooking_oil
+palm_oil,cooking_oil
+coconut_oil,cooking_oil
+sunflower_oil,cooking_oil
+soybean_oil,cooking_oil

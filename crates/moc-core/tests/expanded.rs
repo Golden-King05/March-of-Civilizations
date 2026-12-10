@@ -307,3 +307,192 @@ fn a_fad_for_a_type_of_meat_is_a_fad_for_that_good() {
     assert!(a.craving_of(venison) > 0.0, "venison is the craze");
     assert_eq!(a.craving_of(id(&wide, "beef")), 0.0);
 }
+
+fn keys(catalogue: &Catalogue, goods: &[moc_core::GoodId]) -> Vec<String> {
+    goods
+        .iter()
+        .map(|&good| catalogue.get(good).unwrap().key.clone())
+        .collect()
+}
+
+#[test]
+fn good_types_has_one_cooking_oil_and_the_kinds_are_only_what_a_press_is_set_to() {
+    let catalogue = types();
+    let cooking = id(&catalogue, "cooking_oil");
+    assert!(!catalogue.is_hidden(cooking));
+    assert!(catalogue.get(cooking).unwrap().food.is_some());
+    for kind in [
+        "olive_oil",
+        "palm_oil",
+        "coconut_oil",
+        "sunflower_oil",
+        "soybean_oil",
+    ] {
+        let good = id(&catalogue, kind);
+        assert!(catalogue.is_hidden(good), "{kind} is hidden");
+        assert!(
+            catalogue.get(good).unwrap().food.is_none(),
+            "{kind} is not food"
+        );
+        // A press set to it makes cooking oil.
+        let made = catalogue.outputs_of(good, Building::OilPress);
+        assert_eq!(made.len(), 1, "{kind}");
+        assert_eq!(made[0].good, cooking, "{kind}");
+        assert!(catalogue.recipe_for(Building::OilPress, good).is_some());
+    }
+    // Linseed oil is paint, not a cooking oil.
+    let linseed = id(&catalogue, "linseed_oil");
+    assert!(!catalogue.is_hidden(linseed));
+    // Lamps burn cooking oil, and not its kinds.
+    let lighting = catalogue
+        .needs()
+        .iter()
+        .find(|need| need.key == "lighting")
+        .expect("a lighting need");
+    assert!(lighting.goods.contains(&cooking));
+    assert!(!lighting.goods.contains(&id(&catalogue, "palm_oil")));
+}
+
+#[test]
+fn expanded_goods_split_cooking_oil_back_into_the_oils() {
+    let catalogue = expanded();
+    let cooking = id(&catalogue, "cooking_oil");
+    assert!(catalogue.is_hidden(cooking));
+    let split = keys(&catalogue, catalogue.split_of(cooking));
+    for kind in [
+        "olive_oil",
+        "palm_oil",
+        "coconut_oil",
+        "sunflower_oil",
+        "soybean_oil",
+    ] {
+        assert!(split.contains(&kind.to_owned()), "{kind} in {split:?}");
+        let good = id(&catalogue, kind);
+        assert!(!catalogue.is_hidden(good), "{kind} is sold again");
+        assert!(
+            catalogue.get(good).unwrap().food.is_some(),
+            "{kind} is food"
+        );
+        // A press set to olive oil makes olive oil.
+        assert_eq!(catalogue.outputs_of(good, Building::OilPress)[0].good, good);
+        // Everyone who wanted cooking oil wants it.
+        let lighting = catalogue
+            .needs()
+            .iter()
+            .find(|need| need.key == "lighting")
+            .unwrap();
+        assert!(lighting.goods.contains(&good), "{kind} lights lamps");
+    }
+    assert!(catalogue.get(cooking).unwrap().food.is_none());
+}
+
+#[test]
+fn tallow_ivory_and_horn_are_one_good_each_until_expanded() {
+    let catalogue = types();
+    for key in ["tallow", "ivory", "horn"] {
+        let good = id(&catalogue, key);
+        assert!(!catalogue.is_hidden(good), "{key}");
+    }
+    for key in ["lard", "elephant_ivory", "antler", "duck_fat"] {
+        assert!(catalogue.id_of(key).is_none(), "{key} exists in good types");
+    }
+    // Ducks and geese give fat, so there is something to split.
+    let tallow = id(&catalogue, "tallow");
+    assert!(catalogue.yields(id(&catalogue, "ducks"), tallow));
+    assert!(catalogue.yields(id(&catalogue, "geese"), tallow));
+}
+
+#[test]
+fn expanded_goods_split_tallow_ivory_and_horn_by_the_animal() {
+    let catalogue = expanded();
+    for (product, parts) in [
+        (
+            "tallow",
+            &[
+                "beef_tallow",
+                "mutton_tallow",
+                "lard",
+                "bear_grease",
+                "duck_fat",
+                "goose_fat",
+            ][..],
+        ),
+        (
+            "ivory",
+            &["elephant_ivory", "hippo_ivory", "walrus_ivory"][..],
+        ),
+        (
+            "horn",
+            &["cattle_horn", "antler", "antelope_horn", "rhino_horn"][..],
+        ),
+    ] {
+        let good = id(&catalogue, product);
+        assert!(catalogue.is_hidden(good), "{product} is split completely");
+        let split = keys(&catalogue, catalogue.split_of(good));
+        for part in parts {
+            assert!(split.contains(&(*part).to_owned()), "{part} in {split:?}");
+        }
+    }
+    // Which animal makes which.
+    for (animal, product, made) in [
+        ("cattle", "tallow", "beef_tallow"),
+        ("pigs", "tallow", "lard"),
+        ("ducks", "tallow", "duck_fat"),
+        ("elephants", "ivory", "elephant_ivory"),
+        ("walruses", "ivory", "walrus_ivory"),
+        ("deer", "horn", "antler"),
+        ("elk", "horn", "antler"),
+        ("rhinoceros", "horn", "rhino_horn"),
+    ] {
+        assert_eq!(
+            catalogue.expansion_of(id(&catalogue, product), id(&catalogue, animal)),
+            Some(id(&catalogue, made)),
+            "{animal} {product}"
+        );
+    }
+    // Tallow is still fat to a body and a lamp: every kind of it is.
+    let lard = id(&catalogue, "lard");
+    assert!(catalogue.get(lard).unwrap().food.is_some());
+    let lighting = catalogue
+        .needs()
+        .iter()
+        .find(|need| need.key == "lighting")
+        .unwrap();
+    assert!(lighting.goods.contains(&id(&catalogue, "goose_fat")));
+    // Whale oil is whale oil whatever it came from.
+    assert!(!catalogue.is_hidden(id(&catalogue, "whale_oil")));
+}
+
+#[test]
+fn the_oil_in_cooking_oil_is_remembered_by_what_the_press_was_set_to() {
+    let catalogue = types();
+    let owner = CountryTag::new("USA").unwrap();
+    let mut ledger = moc_core::IndustryLedger::default();
+    let pools = Pools {
+        productive_land: 1000,
+        ..Pools::default()
+    };
+    let plot = Plot {
+        state: 1,
+        province: 0,
+        owner,
+    };
+    for kind in ["olive_oil", "palm_oil"] {
+        ledger.build(plot, Building::OilPress, 3, pools).unwrap();
+        ledger.assign(plot, Building::OilPress, id(&catalogue, kind), 3);
+    }
+    let operations = moc_core::market::operations(&ledger, owner, &catalogue);
+    let mut market = Market::default();
+    market.resolve(&operations, 1_000_000u64, &catalogue, &|_| false, None);
+    let cooking = id(&catalogue, "cooking_oil");
+    assert!(market.quote(cooking).supply > 0.0);
+    let from: Vec<String> = market
+        .sources_of(cooking)
+        .iter()
+        .map(|(source, _)| catalogue.get(*source).unwrap().key.clone())
+        .collect();
+    assert!(from.contains(&"olive_oil".to_owned()), "{from:?}");
+    assert!(from.contains(&"palm_oil".to_owned()), "{from:?}");
+    // Nothing is sold under the name of the kind.
+    assert_eq!(market.quote(id(&catalogue, "olive_oil")).supply, 0.0);
+}

@@ -201,7 +201,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
     console.log_result(result);
 }
 
-/// `fad olive_oil [group] [strength]` and `disfavour ...`: starts a trend today.
+/// `fad cooking_oil [group] [strength]` and `disfavour ...`: starts a trend today.
 fn run_trend(
     kind: moc_core::TasteKind,
     args: &[&str],
@@ -210,7 +210,7 @@ fn run_trend(
     let name = kind.key();
     let Some(&good) = args.first() else {
         return Err(format!(
-            "`{name}` needs a good: `{name} olive_oil`, optionally with a group and a strength."
+            "`{name}` needs a good: `{name} cooking_oil`, optionally with a group and a strength."
         ));
     };
     let Some(id) = session.catalogue.id_of(good) else {
@@ -1543,7 +1543,11 @@ mod tests {
         run(&mut console, &mut session, "trends");
         assert!(last_line(&console).contains("No fad"));
 
-        run(&mut console, &mut session, "fad olive_oil culture:amish 3");
+        run(
+            &mut console,
+            &mut session,
+            "fad cooking_oil culture:amish 3",
+        );
         assert_eq!(
             last_kind(&console),
             LineKind::Info,
@@ -1553,19 +1557,19 @@ mod tests {
         assert_eq!(session.state.trends.len(), 1);
         let trend = &session.state.trends[0];
         assert_eq!(trend.kind, moc_core::TasteKind::Fad);
-        assert_eq!(trend.good, "olive_oil");
+        assert_eq!(trend.good, "cooking_oil");
         assert_eq!(trend.strength, 3.0);
 
-        run(&mut console, &mut session, "disfavour olive_oil");
+        run(&mut console, &mut session, "disfavour cooking_oil");
         assert_eq!(session.state.trends.len(), 2);
         run(&mut console, &mut session, "trends");
         let listed = last_line(&console);
         assert!(
-            listed.contains("fad for olive_oil among culture:amish"),
+            listed.contains("fad for cooking_oil among culture:amish"),
             "{listed}"
         );
         assert!(
-            listed.contains("disfavour for olive_oil among everyone"),
+            listed.contains("disfavour for cooking_oil among everyone"),
             "{listed}"
         );
     }
@@ -1578,9 +1582,9 @@ mod tests {
             "fad",
             "fad not_a_good",
             "fad tungsten",
-            "fad olive_oil nowhere",
-            "fad olive_oil everyone loads",
-            "fad olive_oil everyone -2",
+            "fad cooking_oil nowhere",
+            "fad cooking_oil everyone loads",
+            "fad cooking_oil everyone -2",
         ] {
             run(&mut console, &mut session, line);
             assert_eq!(last_kind(&console), LineKind::Error, "`{line}`");

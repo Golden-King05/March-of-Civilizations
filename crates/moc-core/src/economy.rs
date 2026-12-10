@@ -73,6 +73,8 @@ pub const HOMESTEAD_GOODS_FILE: &str = "homestead_goods.csv";
 pub const MODES_FILE: &str = "modes.csv";
 /// What each good made of several things becomes when goods are expanded.
 pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
+/// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
+pub const KINDS_FILE: &str = "kinds.csv";
 /// How fast each stock that can be used up grows back.
 pub const STOCKS_FILE: &str = "stocks.csv";
 /// How much electricity a substation can move. Optional: without it no grid
@@ -934,6 +936,9 @@ pub struct Catalogue {
     /// The goods that were split and have nothing left to be: they are in the catalogue so that every
     /// good keeps its place, but are not sold or wanted.
     hidden: std::collections::BTreeSet<GoodId>,
+    /// Goods that are one good until goods are expanded: (olive oil, cooking oil). Until then the kind is
+    /// only what a press is set to and is hidden; expanded, it is a good of its own and the product is hidden.
+    kinds: Vec<(GoodId, GoodId)>,
 }
 
 /// A row of the table of buildings a 2016 campaign begins with: this many of this building, set to this
@@ -1307,6 +1312,7 @@ impl Catalogue {
         catalogue.read_outputs(&directory.join(OUTPUTS_FILE))?;
         catalogue.read_needs(&directory.join(NEEDS_FILE))?;
         catalogue.read_nutrition(&directory.join(NUTRITION_FILE))?;
+        catalogue.read_kinds(&directory.join(KINDS_FILE))?;
         catalogue.read_diet(&directory.join(DIET_FILE))?;
         catalogue.read_education(&directory.join(EDUCATION_FILE))?;
         catalogue.read_jobs(&directory.join(JOBS_FILE))?;
@@ -1800,6 +1806,46 @@ impl Catalogue {
                 requires,
                 energy,
             });
+        }
+        Ok(())
+    }
+
+    /// Reads the goods that are kinds of another until goods are expanded. A kind is hidden in the
+    /// ordinary catalogue: it names what a building is set to, and what it makes is the product.
+    fn read_kinds(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let kind_key = field(&record, 0);
+            if kind_key.is_empty() {
+                continue;
+            }
+            let Some(&kind) = self.by_key.get(kind_key) else {
+                return Err(bad(line, format!("`{kind_key}` is not a good")));
+            };
+            let product_key = field(&record, 1);
+            let Some(&product) = self.by_key.get(product_key) else {
+                return Err(bad(line, format!("`{product_key}` is not a good")));
+            };
+            if !self.yields(kind, product) {
+                return Err(bad(
+                    line,
+                    format!("`{kind_key}` is not made into `{product_key}` in {OUTPUTS_FILE}"),
+                ));
+            }
+            self.kinds.push((kind, product));
+            self.hidden.insert(kind);
         }
         Ok(())
     }
@@ -2656,6 +2702,10 @@ impl Catalogue {
         }
         for recipe in &self.recipes {
             reachable.insert(recipe.output);
+            // What a press set to olive oil makes is cooking oil, and that is reachable too.
+            for output in self.outputs_of(recipe.output, recipe.building) {
+                reachable.insert(output.good);
+            }
         }
 
         let orphans: Vec<&str> = self
@@ -2740,6 +2790,7 @@ impl Catalogue {
             splits: std::collections::BTreeMap::new(),
             expansions: HashMap::new(),
             hidden: std::collections::BTreeSet::new(),
+            kinds: Vec::new(),
         })
     }
 }
@@ -2997,8 +3048,29 @@ impl Catalogue {
             rows.push((line, row));
         }
 
+        // A kind is a good of its own once goods are expanded: the same as a row that keeps its key.
+        for &(kind, product) in &self.kinds {
+            let good = &self.goods[kind.index()];
+            rows.insert(
+                0,
+                (
+                    0,
+                    ExpansionRow {
+                        source: good.key.clone(),
+                        product: self.goods[product.index()].key.clone(),
+                        key: good.key.clone(),
+                        name: good.name.clone(),
+                        description: good.description.clone(),
+                    },
+                ),
+            );
+        }
+
         let mut out = self.clone();
         out.expanded = true;
+        for &(kind, _) in &self.kinds {
+            out.hidden.remove(&kind);
+        }
         // Which products there are, in the order the file first names them.
         let mut products: Vec<String> = Vec::new();
         for (_, row) in &rows {

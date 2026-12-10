@@ -55,12 +55,9 @@ sunflowers,12,20,15,58,7
 coconuts,7,4,15,72,9
 oil_palm,8,2,5,90,3
 
-# Rendered and pressed fats: all fat, and a great deal of energy in a small unit.
-olive_oil,24,0,0,100,0
-palm_oil,24,0,0,100,0
-coconut_oil,24,0,0,100,0
-sunflower_oil,24,0,0,100,0
-soybean_oil,24,0,0,100,0
+# Rendered and pressed fats: all fat, and a great deal of energy in a small unit. Every cooking oil is
+# the same to a body, so the kinds are not listed: they are one good until goods are expanded.
+cooking_oil,24,0,0,100,0
 tallow,22,0,0,100,0
 
 # What animals give.

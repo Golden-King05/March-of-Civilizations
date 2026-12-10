@@ -53,7 +53,7 @@ heating,0.000005,coal peat wood oil natural_gas,
 # is supplied with electricity its people stop buying lamp goods altogether, and
 # they buy electricity instead at the rate in the last column. A province without
 # a supply keeps its lamps however much the rest of the country has learned.
-lighting,0.000003,tallow wax whale_oil olive_oil palm_oil coconut_oil sunflower_oil linseed_oil oil,,0.000012
+lighting,0.000003,tallow wax whale_oil cooking_oil linseed_oil oil,,0.000012
 # What people buy when they have anything left. Small demand, high prices, and
 # the first thing to vanish when food gets dear. Only goods that are never
 # sustenance are listed: a food that is dear is a luxury in the country where it
