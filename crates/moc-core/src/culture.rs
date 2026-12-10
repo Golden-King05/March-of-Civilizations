@@ -193,12 +193,19 @@ pub struct Cultures {
     attainment: crate::attainment::Attainment,
     /// Which peoples are one people at home and abroad.
     diaspora: crate::immigration::Diaspora,
+    /// What peoples and faiths will not buy, and what they cannot get enough of.
+    tastes: crate::taste::Tastes,
 }
 
 impl Cultures {
     /// Which peoples are one people at home and abroad: what migrants are drawn to.
     pub fn diaspora(&self) -> &crate::immigration::Diaspora {
         &self.diaspora
+    }
+
+    /// What peoples and faiths will not buy, and what they cannot get enough of.
+    pub fn tastes(&self) -> &crate::taste::Tastes {
+        &self.tastes
     }
 
     /// How far through school each people and place is when a campaign begins.
@@ -279,6 +286,13 @@ impl Cultures {
                 problem: error.to_string(),
             }
         })?;
+        catalogue.tastes =
+            crate::taste::Tastes::load(&directory, &|key| catalogue.by_culture.contains_key(key))
+                .map_err(|error| CultureError::Malformed {
+                path: directory.clone(),
+                line: 0,
+                problem: error.to_string(),
+            })?;
         Ok(catalogue)
     }
 

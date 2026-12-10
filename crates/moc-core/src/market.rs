@@ -364,6 +364,10 @@ pub struct Market {
     /// What last week's taxes raised.
     #[serde(default)]
     raised: crate::tax::Raised,
+    /// What the country's peoples and faiths will not buy and cannot get enough of this week. Told to the
+    /// market by whoever knows who the people are, so it is not kept here.
+    #[serde(skip)]
+    appetites: crate::taste::Appetites,
 }
 
 /// The "province" of a population that is not divided into provinces at all.
@@ -1451,6 +1455,12 @@ impl Market {
             taxes,
             ..Market::default()
         }
+    }
+
+    /// Tells the market what the country's peoples and faiths will and will not buy this week (see
+    /// [`crate::taste`]).
+    pub fn set_appetites(&mut self, appetites: crate::taste::Appetites) {
+        self.appetites = appetites;
     }
 
     /// What last week's taxes raised, in GSC.
@@ -3182,6 +3192,7 @@ impl Market {
                 vec![0.0; goods]
             };
             let mut stages = [food, basic, luxuries];
+            self.apply_appetites(&mut stages, people, catalogue);
             for stage in &mut stages {
                 let cost = self.basket_cost(stage);
                 let afford = if cost <= left || cost <= 0.0 {
@@ -3210,6 +3221,67 @@ impl Market {
                 // economy for now. A class with more money than wants has savings.
                 plan.set_aside = plan.income * plan.savings * people + left.max(0.0);
                 plan.spent = plan.budget * people - left.max(0.0);
+            }
+        }
+    }
+
+    /// Bends what a class would ask for to what its country's peoples and faiths will and will not buy.
+    ///
+    /// A taboo takes its group's share off what is asked for. Where that is a food, the energy it
+    /// would have supplied is made up from the foods nobody refuses, so a people that gives up pork
+    /// is not left hungry. A liking multiplies what is asked for, and a craving adds servings on top
+    /// of it, among the luxuries, which is what puts a fashionable food on tables that never had it.
+    fn apply_appetites(&self, stages: &mut [Vec<f32>; 3], people: f32, catalogue: &Catalogue) {
+        let appetites = &self.appetites;
+        if appetites.is_empty() {
+            return;
+        }
+        let good = |index: usize| GoodId(index as u16);
+        let calories = |index: usize| {
+            catalogue
+                .get(good(index))
+                .and_then(|good| good.food.as_ref())
+                .map_or(0.0, |food| food.calories)
+        };
+        let [food, basic, luxuries] = stages;
+        // The foods people give up, and the energy that leaves the table with them.
+        let mut lost = 0.0_f32;
+        for (index, units) in food.iter_mut().enumerate() {
+            let scale = appetites.scale_of(good(index));
+            if *units > 0.0 && scale < 1.0 {
+                lost += *units * (1.0 - scale) * calories(index);
+                *units *= scale;
+            }
+        }
+        if lost > 0.0 {
+            let kept: f32 = food
+                .iter()
+                .enumerate()
+                .filter(|(index, _)| appetites.scale_of(good(*index)) >= 1.0)
+                .map(|(index, units)| units * calories(index))
+                .sum();
+            if kept > 0.0 {
+                let more = 1.0 + lost / kept;
+                for (index, units) in food.iter_mut().enumerate() {
+                    if appetites.scale_of(good(index)) >= 1.0 {
+                        *units *= more;
+                    }
+                }
+            }
+        }
+        for (index, units) in food.iter_mut().enumerate() {
+            *units *= appetites.scale_of(good(index)).max(1.0);
+        }
+        for stage in [basic, luxuries] {
+            for (index, units) in stage.iter_mut().enumerate() {
+                *units *= appetites.scale_of(good(index));
+            }
+        }
+        for index in 0..luxuries.len() {
+            let craving = appetites.craving_of(good(index));
+            if craving > 0.0 {
+                luxuries[index] +=
+                    craving * crate::taste::serving_of(good(index), catalogue) * people;
             }
         }
     }
@@ -3331,7 +3403,10 @@ impl Market {
         let mut buyers = std::collections::BTreeMap::<u32, f64>::new();
         if rate > 0.0 {
             for (province, people) in population.iter() {
-                let wired = (people as f64 - self.homesteaders_in(province)).max(0.0);
+                // Some peoples will have no electricity in their homes whatever it costs.
+                let refusing = f64::from(self.appetites.home_power_refused(province));
+                let wired =
+                    (people as f64 - self.homesteaders_in(province)).max(0.0) * (1.0 - refusing);
                 if wired > 0.0 {
                     *demand.entry(province).or_default() += wired as f32 * rate;
                     buyers.insert(province, wired);

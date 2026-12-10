@@ -167,6 +167,10 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "build" => run_build(&args, session),
         "place" => run_place(&args, session),
         "capital" => run_capital(&args, session),
+        "fad" => run_trend(moc_core::TasteKind::Fad, &args, session),
+        "disfavour" | "disfavor" => run_trend(moc_core::TasteKind::Disfavour, &args, session),
+        "trends" => run_trends(&args, session),
+        "tastes" => run_tastes(&args, session),
         "error" => run_error(&args),
         "copyerrorlog" => run_copyerrorlog(console, &args),
         "clearerrorlog" => run_clearerrorlog(&args),
@@ -180,6 +184,11 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              build <building> <n> — lay out sites in the selected province\n\
              place <building> <n> — put up finished buildings in the selected province, free\n\
              capital state|country [province] — move a seat of government\n\
+             fad <good> [group] [strength] — start a craze for a good: group is `everyone`, `culture:<key>` or\n\
+             `religion:<key>`, strength how much more is bought at its height (default 2)\n\
+             disfavour <good> [group] [strength] — put a good out of fashion (strength 0.5 is half as much)\n\
+             trends — list the fads and disfavours under way\n\
+             tastes — list the taboos and fixations peoples and faiths have for good\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
              clearerrorlog — empty the error log itself\n\
@@ -190,6 +199,113 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
     };
 
     console.log_result(result);
+}
+
+/// `fad olive_oil [group] [strength]` and `disfavour ...`: starts a trend today.
+fn run_trend(
+    kind: moc_core::TasteKind,
+    args: &[&str],
+    session: &mut GameSession,
+) -> Result<String, String> {
+    let name = kind.key();
+    let Some(&good) = args.first() else {
+        return Err(format!(
+            "`{name}` needs a good: `{name} olive_oil`, optionally with a group and a strength."
+        ));
+    };
+    let Some(id) = session.catalogue.id_of(good) else {
+        return Err(format!("`{good}` is not a good."));
+    };
+    if moc_core::taste::serving_of(id, &session.catalogue) <= 0.0 {
+        return Err(format!(
+            "Households do not buy `{good}`, so a {name} for it would change nothing."
+        ));
+    }
+    let group = match args.get(1) {
+        Some(text) => moc_core::Group::parse(text).ok_or_else(|| {
+            format!("`{text}` is not a group: `everyone`, `culture:<key>` or `religion:<key>`.")
+        })?,
+        None => moc_core::Group::Everyone,
+    };
+    let default = if kind.is_liking() { 2.0 } else { 0.8 };
+    let strength = match args.get(2) {
+        Some(text) => text
+            .parse::<f32>()
+            .ok()
+            .filter(|value| *value > 0.0 && value.is_finite())
+            .ok_or_else(|| format!("`{text}` is not a strength above zero."))?,
+        None => default,
+    };
+    session.state.start_trend(
+        kind,
+        group.clone(),
+        good,
+        strength,
+        (
+            moc_core::taste::DEFAULT_RISE_WEEKS,
+            moc_core::taste::DEFAULT_HOLD_WEEKS,
+            moc_core::taste::DEFAULT_FALL_WEEKS,
+        ),
+    )?;
+    Ok(format!(
+        "A {name} for {good} among {group} begins today, at strength {strength}."
+    ))
+}
+
+/// `trends`: the fads and disfavours under way, and how strong each is today.
+fn run_trends(args: &[&str], session: &GameSession) -> Result<String, String> {
+    if !args.is_empty() {
+        return Err("`trends` takes no arguments.".to_owned());
+    }
+    let today = session.state.date;
+    if session.state.trends.is_empty() {
+        return Ok("No fad or disfavour is under way or to come.".to_owned());
+    }
+    Ok(session
+        .state
+        .trends
+        .iter()
+        .map(|trend| {
+            format!(
+                "{} for {} among {}: strength {} at its height, {:.0}% now, from {}",
+                trend.kind.key(),
+                trend.good,
+                trend.group,
+                trend.strength,
+                trend.intensity(today) * 100.0,
+                trend.start.to_long_string(),
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n"))
+}
+
+/// `tastes`: the taboos and fixations peoples and faiths have for good.
+fn run_tastes(args: &[&str], session: &GameSession) -> Result<String, String> {
+    if !args.is_empty() {
+        return Err("`tastes` takes no arguments.".to_owned());
+    }
+    let rules = session.state.tastes.rules();
+    if rules.is_empty() {
+        return Ok("No people or faith has a taboo or a fixation.".to_owned());
+    }
+    Ok(rules
+        .iter()
+        .map(|rule| {
+            if rule.kind == moc_core::TasteKind::Taboo {
+                format!("taboo: {} will never consume {}", rule.group, rule.good)
+            } else {
+                format!(
+                    "{}: {} consumes {} {}% more",
+                    rule.kind.key(),
+                    rule.group,
+                    rule.good,
+                    (rule.strength * 100.0).round()
+                )
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n"))
 }
 
 fn run_alltech(args: &[&str], session: &mut GameSession) -> Result<String, String> {
@@ -626,6 +742,16 @@ mod tests {
     /// A session with no map data at all — this module never touches the
     /// province raster or the base geometry, only `state` and `tech`.
     fn test_session() -> GameSession {
+        test_session_with(
+            moc_core::Catalogue::default(),
+            moc_core::Cultures::default(),
+        )
+    }
+
+    fn test_session_with(
+        catalogue: moc_core::Catalogue,
+        cultures: moc_core::Cultures,
+    ) -> GameSession {
         let world = Arc::new(WorldMap {
             geometry: moc_geo::MapGeometry::default(),
             feature_tags: Vec::new(),
@@ -642,11 +768,21 @@ mod tests {
             true,
             world,
             Arc::new(tiny_tree()),
-            Arc::new(moc_core::Catalogue::default()),
-            Arc::new(moc_core::Cultures::default()),
+            Arc::new(catalogue),
+            Arc::new(cultures),
             &StartingLevels::default(),
             (100, 100),
         )
+    }
+
+    /// A session with the shipped goods and tastes.
+    fn shipped_session() -> GameSession {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let catalogue = moc_core::Catalogue::load(&assets).unwrap();
+        let cultures = moc_core::Cultures::load(&assets).unwrap();
+        let mut session = test_session_with(catalogue, cultures);
+        session.state.tastes = session.cultures.tastes().clone();
+        session
     }
 
     fn last_line(console: &Console) -> &str {
@@ -1392,5 +1528,69 @@ mod tests {
         console.clear_log();
 
         assert!(console.log.is_empty());
+    }
+
+    #[test]
+    fn fad_starts_a_craze_and_trends_lists_it() {
+        let mut console = Console::default();
+        let mut session = shipped_session();
+        run(&mut console, &mut session, "trends");
+        assert!(last_line(&console).contains("No fad"));
+
+        run(&mut console, &mut session, "fad olive_oil culture:amish 3");
+        assert_eq!(
+            last_kind(&console),
+            LineKind::Info,
+            "{}",
+            last_line(&console)
+        );
+        assert_eq!(session.state.trends.len(), 1);
+        let trend = &session.state.trends[0];
+        assert_eq!(trend.kind, moc_core::TasteKind::Fad);
+        assert_eq!(trend.good, "olive_oil");
+        assert_eq!(trend.strength, 3.0);
+
+        run(&mut console, &mut session, "disfavour olive_oil");
+        assert_eq!(session.state.trends.len(), 2);
+        run(&mut console, &mut session, "trends");
+        let listed = last_line(&console);
+        assert!(
+            listed.contains("fad for olive_oil among culture:amish"),
+            "{listed}"
+        );
+        assert!(
+            listed.contains("disfavour for olive_oil among everyone"),
+            "{listed}"
+        );
+    }
+
+    #[test]
+    fn fad_refuses_what_it_cannot_do() {
+        let mut console = Console::default();
+        let mut session = shipped_session();
+        for line in [
+            "fad",
+            "fad not_a_good",
+            "fad tungsten",
+            "fad olive_oil nowhere",
+            "fad olive_oil everyone loads",
+            "fad olive_oil everyone -2",
+        ] {
+            run(&mut console, &mut session, line);
+            assert_eq!(last_kind(&console), LineKind::Error, "`{line}`");
+        }
+        assert!(session.state.trends.is_empty());
+    }
+
+    #[test]
+    fn tastes_lists_the_amish_taboo() {
+        let mut console = Console::default();
+        let mut session = shipped_session();
+        run(&mut console, &mut session, "tastes");
+        let listed = last_line(&console);
+        assert!(
+            listed.contains("religion:old_order_amish will never consume electricity"),
+            "{listed}"
+        );
     }
 }

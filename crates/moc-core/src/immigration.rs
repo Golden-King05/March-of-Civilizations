@@ -442,6 +442,18 @@ impl MigrationMap {
         Some(Leavers { kin, speech })
     }
 
+    /// A province's peoples now, by id and share of its people.
+    pub fn mix_ids(&self, province: u32) -> &[(u16, f32)] {
+        self.mix
+            .get(province as usize)
+            .map_or(&[], |mix| mix.as_slice())
+    }
+
+    /// The id of a people, by key.
+    pub fn culture_id(&self, key: &str) -> Option<u16> {
+        self.culture_ids.get(key).copied()
+    }
+
     /// A province's peoples now, by key and share of its people, largest first.
     pub fn peoples_of(&self, province: u32) -> Vec<(String, f32)> {
         let mut mix: Vec<(String, f32)> = self

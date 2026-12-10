@@ -50,6 +50,10 @@ The simulation itself is not written yet.
   gas wells and quarries in proportion to real production, are standing on the first day in the provinces
   they are really in, and hire and work like any building you put up
   (`docs/start-industry.md`, `assets/economy/start_industry_2016.csv`, `tools/build-start-industry.py`).
+- **Tastes.** What peoples and faiths will not buy (taboos, for good) or cannot get enough of
+  (fixations, for good), and what a country takes to for a while (fads) or drops (disfavours): a framework
+  for cultures and religions, with the Old Order Amish and their taboo on electricity as the first. Fads can
+  be started from the console (`docs/tastes.md`, `crates/moc-core/src/taste.rs`).
 - **Taxes.** Every country takes a fifth of every wage and of every building's profit, into its
   treasury, at a single stagnant rate until there are tax laws. The top bar opens with the treasury: its
   balance, the week's surplus or deficit, and on hover where the money came from (`docs/taxes.md`,

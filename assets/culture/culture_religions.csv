@@ -1,0 +1,4 @@
+# What share of each culture follows each religion. A culture's shares may add to less than one: the
+# rest follow no religion that has a taste written against it.
+culture,religion,share
+amish,old_order_amish,1.0

@@ -244,6 +244,7 @@ impl GameSession {
         world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_tastes(&mut state, &cultures, true);
         world.seed_industry(&mut state, &catalogue);
         state.seed_technology(&tech, levels);
         state.player = player;
@@ -285,6 +286,7 @@ impl GameSession {
         world.seed_local_goods(&mut state, &catalogue);
         world.seed_stock_room(&mut state);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_tastes(&mut state, &cultures, false);
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
 

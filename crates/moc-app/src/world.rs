@@ -304,6 +304,17 @@ impl WorldMap {
         }
     }
 
+    /// Tells the game what peoples and faiths will not buy and cannot get enough of (see
+    /// [`moc_core::taste`]). The permanent tastes are read from the culture files and not saved, so
+    /// a loaded game calls this too; `begin` is true only for a new campaign, which starts with the
+    /// fads the files schedule. A saved game keeps the fads it had.
+    pub fn seed_tastes(&self, state: &mut GameState, cultures: &moc_core::Cultures, begin: bool) {
+        state.tastes = cultures.tastes().clone();
+        if begin {
+            state.trends = state.tastes.scheduled().to_vec();
+        }
+    }
+
     /// Tells the game who lives where and which provinces touch, so that people moving between countries
     /// can go where their own people already are (see [`moc_core::immigration`]).
     ///
@@ -1537,6 +1548,7 @@ mod tests {
         world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_tastes(&mut state, &cultures, true);
         world.seed_industry(&mut state, &catalogue);
         assert!(
             state
@@ -1842,6 +1854,39 @@ mod tests {
             .map(|country| country.population)
             .sum();
         assert!(provinces >= countries);
+    }
+
+    #[test]
+    fn the_amish_have_no_electricity_in_their_homes_in_the_real_2016_world() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let catalogue = moc_core::Catalogue::load(&assets).expect("the catalogue must load");
+        let (world, _, state) = real_2016_run(0);
+        let usa = moc_core::CountryTag::new("USA").unwrap();
+        let appetites = state.appetites(usa, &catalogue);
+        let provinces = world.provinces.as_ref().unwrap();
+        let refusing: Vec<(String, f32)> = provinces
+            .hierarchy
+            .provinces()
+            .iter()
+            .filter_map(|province| {
+                let share = appetites.home_power_refused(province.id.0);
+                (share > 0.0).then(|| (province.name.clone(), share))
+            })
+            .collect();
+        assert!(
+            !refusing.is_empty(),
+            "somewhere in America the Amish keep their lamps"
+        );
+        let most = refusing
+            .iter()
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .expect("one refuses most");
+        assert!(
+            most.1 > 0.05 && most.1 < 1.0,
+            "the Amish are a minority even where they are most: {most:?}"
+        );
+        // Nobody else's provinces are touched: the whole country is not off the grid.
+        assert!(refusing.len() < 200, "{} provinces refuse", refusing.len());
     }
 
     #[test]

@@ -1,0 +1,5 @@
+# The faiths a culture's people may follow. A person's religion is not stored: it follows from their
+# culture, through culture_religions.csv. Tastes (tastes.csv) may belong to a religion as well as to a
+# culture, for what a faith forbids or prizes whatever the people who follow it are called.
+key,name,description
+old_order_amish,Old Order Amish,"The Old Order Amish, an Anabaptist church of the Pennsylvania German country and its offshoots: plain dress, horse and buggy, church districts that meet in homes, and the Ordnung, the unwritten rules of each district. Its members keep apart from much of modern technology on principle, and above all from the electricity grid."

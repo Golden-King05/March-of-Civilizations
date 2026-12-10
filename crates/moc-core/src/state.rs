@@ -160,6 +160,15 @@ pub struct GameState {
     /// Not saved.
     #[serde(skip)]
     pub peoples_revision: u32,
+    /// What peoples and faiths will not buy and cannot get enough of: the taboos and fixations that are
+    /// theirs for good (see [`crate::taste`]). Read from the culture files, so not saved; a loaded game
+    /// reads them again.
+    #[serde(skip)]
+    pub tastes: crate::taste::Tastes,
+    /// The fads and disfavours under way or still to come: what is in fashion and what is out of it.
+    /// Those the files schedule are put here when a campaign begins; any that comes and goes is dropped.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trends: Vec<crate::taste::Trend>,
     /// How much is left of every forest and herd that has been used, province by
     /// province. See [`crate::stock`].
     #[serde(default)]
@@ -203,6 +212,8 @@ impl GameState {
             province_semicontacted: BTreeMap::new(),
             province_local_goods: BTreeMap::new(),
             migration_map: None,
+            tastes: crate::taste::Tastes::default(),
+            trends: Vec::new(),
             province_peoples: BTreeMap::new(),
             peoples_revision: 0,
             province_population: Vec::new(),
@@ -632,6 +643,56 @@ impl GameState {
         }
     }
 
+    /// Starts a fad or a disfavour today: `kind` must be one that comes and goes. It builds for
+    /// `rise_weeks`, holds for `hold_weeks` and fades over `fall_weeks`.
+    pub fn start_trend(
+        &mut self,
+        kind: crate::taste::Kind,
+        group: crate::taste::Group,
+        good: &str,
+        strength: f32,
+        weeks: (u32, u32, u32),
+    ) -> Result<(), String> {
+        if kind.is_permanent() {
+            return Err(format!("a {} does not come and go", kind.key()));
+        }
+        if strength <= 0.0 || !strength.is_finite() {
+            return Err("a strength is above zero".to_owned());
+        }
+        self.trends.push(crate::taste::Trend {
+            kind,
+            group,
+            good: good.to_owned(),
+            strength,
+            start: self.date,
+            rise_weeks: weeks.0.max(1),
+            hold_weeks: weeks.1,
+            fall_weeks: weeks.2.max(1),
+        });
+        Ok(())
+    }
+
+    /// What a country's households ask for today, as its peoples and faiths bend it. Empty when no
+    /// taste applies, or the map does not know who lives where.
+    pub fn appetites(
+        &self,
+        tag: CountryTag,
+        catalogue: &crate::economy::Catalogue,
+    ) -> crate::taste::Appetites {
+        let populations = self.country_populations();
+        match (populations.get(&tag), self.migration_map.as_ref()) {
+            (Some(population), Some(map)) => appetites_of(
+                &self.tastes,
+                &self.trends,
+                self.date,
+                population,
+                Some(map),
+                catalogue,
+            ),
+            _ => crate::taste::Appetites::default(),
+        }
+    }
+
     /// Resolves one week of production and prices, for every country.
     ///
     /// Each country's market is its own: what its buildings make goes in, what
@@ -665,6 +726,11 @@ impl GameState {
         }
         let world = crate::market::median(&earnings);
         let world = (world > 0.0).then_some(world);
+        // A fashion that has come and gone is forgotten.
+        let today = self.date;
+        self.trends.retain(|trend| !trend.is_over(today));
+        let (tastes, trends, date) = (self.tastes.clone(), self.trends.clone(), self.date);
+        let map = self.migration_map.take();
         for (tag, operations) in all_operations {
             let links = self.power_links_of(tag);
             let Some(country) = self.countries.get_mut(&tag) else {
@@ -672,15 +738,19 @@ impl GameState {
             };
             country.market.set_power_links(links);
             let population = populations.get(&tag).cloned().unwrap_or_default();
+            let appetites =
+                appetites_of(&tastes, &trends, date, &population, map.as_ref(), catalogue);
             // What a country has learned decides which goods still answer a need.
             let researched = &country.technologies;
             let has = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));
+            country.market.set_appetites(appetites);
             country
                 .market
                 .resolve(&operations, population, catalogue, &has, world);
             // Whatever the week's taxes raised is the country's to spend.
             country.treasury += country.market.raised().money();
         }
+        self.migration_map = map;
         // The forests and herds that were worked this week are the less for it, and
         // the ones that were not have grown a little.
         let workers: BTreeMap<(u32, crate::economy::Building, crate::economy::GoodId), f64> = self
@@ -1294,6 +1364,28 @@ impl GameState {
 /// `true` rather than silently merging countries that save never had merged.
 fn default_disputed_countries_enabled() -> bool {
     true
+}
+
+/// Works out what one country's households ask for, given who its people are.
+fn appetites_of(
+    tastes: &crate::taste::Tastes,
+    trends: &[crate::taste::Trend],
+    today: Date,
+    population: &crate::market::Population,
+    map: Option<&crate::immigration::MigrationMap>,
+    catalogue: &crate::economy::Catalogue,
+) -> crate::taste::Appetites {
+    let Some(map) = map else {
+        return crate::taste::Appetites::default();
+    };
+    if (tastes.rules().is_empty() && trends.is_empty()) || population.is_national() {
+        return crate::taste::Appetites::default();
+    }
+    let provinces: Vec<(u32, f64)> = population
+        .iter()
+        .map(|(province, people)| (province, people as f64))
+        .collect();
+    tastes.appetites(trends, today, &provinces, map, catalogue)
 }
 
 #[cfg(test)]
