@@ -11,9 +11,12 @@ changes what a country's households ask for; nothing else about the economy is s
 - **Taboo.** A group will never consume the good. It belongs to a culture or a religion and never
   goes away. The Old Order Amish will not have electricity in their homes; that is a tenet of the
   faith, not a habit of the people, so it is written against the religion `old_order_amish`.
-- **Fixation.** The group buys more of the good than its neighbours do, always.
+- **Fixation.** The group puts the good first, always: they feed themselves, then buy this, then spend
+  what is left on everything else they want. A Greek, a lover of olive oil, still buys what any other
+  person does; the oil just comes right after food, before any other want, however poor they are.
+  They also buy a little more of it than their neighbours (`strength`).
 - **Fad.** A fixation that comes and goes. It builds, holds and fades; while it lasts, even people
-  who would never have eaten the thing (or eat a little) buy more and more of it.
+  who would never have eaten the thing (or eat a little) buy more and more of it, and put it first.
 - **Disfavour.** A taboo that comes and goes: a good out of fashion, bought less while it lasts. (The
   name is easy to change: it is `Kind::Disfavour` and the word in `tastes.csv`.)
 
@@ -50,7 +53,10 @@ country's `Appetites`, is told to its market, which applies it where it works ou
 
 - A taboo takes its group's share off what the country asks for. Where the good is a food, the energy it
   would have given comes from the foods nobody refuses, so a people that gives up a food is not left hungry.
-- A liking multiplies what is asked for, and a **craving** adds *servings* on top, among the luxuries. The
+- A liking is a taste for a good, and it is never harsh: it takes nothing away from anything else. The share
+  of the people who have it buy *all* they want of it in a stage of their own right after their food, ahead
+  of heating, clothing and every luxury; the rest of what they want is bought after, as it always was. The
+  amount is also multiplied (`strength`), and a **craving** adds *servings* on top, among the luxuries. The
   craving is what lets a fad put a food on tables that never had it: a multiplier on nothing is nothing. A
   serving of a food is a twenty-fifth of a person's weekly food energy; of anything else a quarter of what the
   need it answers asks for.
@@ -59,6 +65,9 @@ country's `Appetites`, is told to its market, which applies it where it works ou
 - People in two groups are taken as independent in each.
 
 Only the modern campaign knows who lives where, so only it has tastes.
+
+A taste on a kind of a good (`olive_oil`) is a taste on cooking oil until goods are expanded, and on olive oil
+alone once they are (`docs/expanded-goods.md`). `tastes.csv` ships with the Greek fixation for olive oil.
 
 ## Sources: the pork in meat
 

@@ -1,9 +1,16 @@
 # What peoples and faiths will not buy, cannot get enough of, and are taken with for a while.
 #
 #   kind      taboo       never consumed, for good            (no strength)
-#             fixation    consumed more, for good             (strength: 0.5 is half as much again)
-#             fad         consumed more, for a while          (strength at its height; start, rise, hold, fall)
+#             fixation    always bought first after food, and a little more of it  (strength: 0.5 is half as much again)
+#             fad         the same for a while                (strength at its height; start, rise, hold, fall)
 #             disfavour   consumed less, for a while: out of fashion
+#
+# A taboo or a disfavour makes a people buy less. A fixation or a fad does not make them buy less of anything: it puts
+# a good *first*. The people who have it feed themselves, then buy that good, then spend what is left on everything
+# else they want, whatever that is (a people fixed on olive oil does not buy only olive oil).
+#
+# A taste on a kind of a good (`olive_oil`) is a taste on the good it is part of (cooking oil) until goods are expanded,
+# and on that kind alone after.
 #   scope     culture, religion or everyone (then group is blank)
 #   group     the culture or religion key
 #   good      the good key: one that households buy (a food, or what answers a need)
@@ -20,3 +27,12 @@
 kind,scope,group,good,strength,start,rise_weeks,hold_weeks,fall_weeks,note
 taboo,religion,old_order_amish,electricity,,,,,,"The Old Order Amish will not have electricity in their homes: a tenet of the faith, not a habit of the people. They light their homes with lamps."
 taboo,religion,islam,meat:pigs,,,,,,"Muslims do not eat pork. The meat is sold as one good, but the pork in it is not theirs to buy."
+fixation,culture,greek,olive_oil,0.3,,,,,"Olive oil is the Greek kitchen: in everything and on everything, and the first thing bought after bread. Greece is one of the largest per-person consumers of olive oil in the world."
+fixation,culture,cretan,olive_oil,0.3,,,,,"Cretans: olive oil comes right after food, as it does everywhere in Greek country."
+fixation,culture,greek_macedonian,olive_oil,0.3,,,,,"Greek Macedonians: olive oil comes right after food, as it does everywhere in Greek country."
+fixation,culture,epirote,olive_oil,0.3,,,,,"Epirotes: olive oil comes right after food, as it does everywhere in Greek country."
+fixation,culture,ionian_islander,olive_oil,0.3,,,,,"the Ionian Islanders: olive oil comes right after food, as it does everywhere in Greek country."
+fixation,culture,aegean_islander,olive_oil,0.3,,,,,"the Aegean Islanders: olive oil comes right after food, as it does everywhere in Greek country."
+fixation,culture,peloponnesian,olive_oil,0.3,,,,,"Peloponnesians: olive oil comes right after food, as it does everywhere in Greek country."
+fixation,culture,greek_cypriot,olive_oil,0.3,,,,,"Greek Cypriots: olive oil comes right after food, as it does everywhere in Greek country."
+fixation,culture,arvanite,olive_oil,0.3,,,,,"Arvanites: olive oil comes right after food, as it does everywhere in Greek country."

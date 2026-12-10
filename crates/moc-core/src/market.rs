@@ -3236,7 +3236,7 @@ impl Market {
             } else {
                 vec![0.0; goods]
             };
-            let mut stages = [food, basic, luxuries];
+            let mut stages = [food, vec![0.0; goods], basic, luxuries];
             self.apply_appetites(&mut stages, people, catalogue);
             for stage in &mut stages {
                 let cost = self.basket_cost(stage);
@@ -3259,7 +3259,11 @@ impl Market {
                     }
                 }
             }
-            let [food, ..] = stages;
+            // What is eaten includes the food that was put first.
+            let [mut food, favoured, ..] = stages;
+            for (eaten, first) in food.iter_mut().zip(&favoured) {
+                *eaten += first;
+            }
             plan.food = food;
             if plan.budget.is_finite() {
                 // What was set aside, and what could not be spent, both leave the
@@ -3276,7 +3280,7 @@ impl Market {
     /// would have supplied is made up from the foods nobody refuses, so a people that gives up pork
     /// is not left hungry. A liking multiplies what is asked for, and a craving adds servings on top
     /// of it, among the luxuries, which is what puts a fashionable food on tables that never had it.
-    fn apply_appetites(&self, stages: &mut [Vec<f32>; 3], people: f32, catalogue: &Catalogue) {
+    fn apply_appetites(&self, stages: &mut [Vec<f32>; 4], people: f32, catalogue: &Catalogue) {
         let appetites = &self.appetites;
         if appetites.is_empty() {
             return;
@@ -3288,7 +3292,7 @@ impl Market {
                 .and_then(|good| good.food.as_ref())
                 .map_or(0.0, |food| food.calories)
         };
-        let [food, basic, luxuries] = stages;
+        let [food, favoured, basic, luxuries] = stages;
         // The foods people give up, and the energy that leaves the table with them.
         let mut lost = 0.0_f32;
         for (index, units) in food.iter_mut().enumerate() {
@@ -3317,7 +3321,7 @@ impl Market {
         for (index, units) in food.iter_mut().enumerate() {
             *units *= appetites.scale_of(good(index)).max(1.0);
         }
-        for stage in [basic, luxuries] {
+        for stage in [&mut *basic, &mut *luxuries] {
             for (index, units) in stage.iter_mut().enumerate() {
                 *units *= appetites.scale_of(good(index));
             }
@@ -3327,6 +3331,20 @@ impl Market {
             if craving > 0.0 {
                 luxuries[index] +=
                     craving * crate::taste::serving_of(good(index), catalogue) * people;
+            }
+        }
+        // What a people is fixed on, or taken with, is bought right after food and before anything else
+        // they want: the share of the people who have the taste take all they want of it out of the
+        // other stages and into this one, which the money reaches second. They still buy the rest after.
+        for index in 0..favoured.len() {
+            let first = appetites.priority_of(good(index)).clamp(0.0, 1.0);
+            if first <= 0.0 {
+                continue;
+            }
+            for stage in [&mut *food, &mut *basic, &mut *luxuries] {
+                let moved = stage[index] * first;
+                stage[index] -= moved;
+                favoured[index] += moved;
             }
         }
     }
@@ -4380,6 +4398,43 @@ mod tests {
             }]);
         market.ration_sources(&vec![0.0; catalogue.len()]);
         (market, meat)
+    }
+
+    #[test]
+    fn what_a_people_is_fixed_on_is_bought_right_after_food_and_before_anything_else() {
+        let catalogue = catalogue();
+        // Meat is the food; olives are a basic need the people are fixed on; oil is what else is wanted.
+        let (oil, meat, tallow) = (
+            good(&catalogue, "olive_oil"),
+            good(&catalogue, "meat"),
+            good(&catalogue, "olives"),
+        );
+        let mut market = Market::default();
+        market.fit(&catalogue);
+        // Half the people are fixed on olives, which sit among the basic needs, and no one on anything else.
+        market.appetites =
+            crate::taste::Appetites::default().with_priority(tallow, 0.5, catalogue.len());
+        let goods = catalogue.len();
+        let mut stages = [
+            vec![0.0; goods],
+            vec![0.0; goods],
+            vec![0.0; goods],
+            vec![0.0; goods],
+        ];
+        stages[0][meat.index()] = 10.0;
+        stages[2][tallow.index()] = 8.0;
+        stages[3][oil.index()] = 4.0;
+        market.apply_appetites(&mut stages, 100.0, &catalogue);
+        assert!(
+            (stages[1][tallow.index()] - 4.0).abs() < 1e-5,
+            "half of it goes first"
+        );
+        assert!(
+            (stages[2][tallow.index()] - 4.0).abs() < 1e-5,
+            "and half stays where it was"
+        );
+        assert_eq!(stages[0][meat.index()], 10.0, "nothing else moves");
+        assert_eq!(stages[3][oil.index()], 4.0);
     }
 
     #[test]

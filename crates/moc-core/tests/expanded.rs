@@ -217,8 +217,12 @@ fn beef_and_pork_have_prices_of_their_own() {
 // --- Tastes ------------------------------------------------------------------------------------------
 
 fn tastes(rows: &str) -> Tastes {
-    let directory =
-        std::env::temp_dir().join(format!("moc-expanded-tastes-{}", std::process::id()));
+    static COUNT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let directory = std::env::temp_dir().join(format!(
+        "moc-expanded-tastes-{}-{}",
+        std::process::id(),
+        COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    ));
     std::fs::create_dir_all(&directory).unwrap();
     std::fs::write(
         directory.join("tastes.csv"),
@@ -495,4 +499,34 @@ fn the_oil_in_cooking_oil_is_remembered_by_what_the_press_was_set_to() {
     assert!(from.contains(&"palm_oil".to_owned()), "{from:?}");
     // Nothing is sold under the name of the kind.
     assert_eq!(market.quote(id(&catalogue, "olive_oil")).supply, 0.0);
+}
+
+#[test]
+fn a_fixation_on_olive_oil_is_on_cooking_oil_until_goods_are_expanded() {
+    use moc_core::immigration::{Diaspora, MapInput, MigrationMap};
+    let mix = |key: &str| vec![(key.to_owned(), 1.0_f32)];
+    let map = MigrationMap::build(
+        MapInput {
+            neighbours: vec![Vec::new()],
+            cultures: vec![mix("amish")],
+            languages: vec![mix("english")],
+            culture_speech: Vec::new(),
+        },
+        &Diaspora::default(),
+        &[None],
+        &[100],
+    );
+    let tastes = tastes("fixation,culture,amish,olive_oil,0.3,,,,,\n");
+    let today = moc_core::Date::ymd(2016, 3, 1);
+    let people = [(0, 100.0)];
+
+    let plain = types();
+    let a = tastes.appetites(&[], today, &people, &map, &plain);
+    assert_eq!(a.priority_of(id(&plain, "cooking_oil")), 1.0);
+
+    let wide = expanded();
+    let b = tastes.appetites(&[], today, &people, &map, &wide);
+    assert_eq!(b.priority_of(id(&wide, "olive_oil")), 1.0);
+    assert_eq!(b.priority_of(id(&wide, "palm_oil")), 0.0);
+    assert_eq!(b.priority_of(id(&wide, "cooking_oil")), 0.0);
 }

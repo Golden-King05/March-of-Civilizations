@@ -185,7 +185,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              place <building> <n> — put up finished buildings in the selected province, free\n\
              capital state|country [province] — move a seat of government\n\
              fad <good> [group] [strength] — start a craze for a good: group is `everyone`, `culture:<key>` or\n\
-             `religion:<key>`, strength how much more is bought at its height (default 2)\n\
+             `religion:<key>`, strength how much more is bought at its height (default 0.5, and it is bought first of anything after food)\n\
              disfavour <good> [group] [strength] — put a good out of fashion (strength 0.5 is half as much)\n\
              trends — list the fads and disfavours under way\n\
              tastes — list the taboos and fixations peoples and faiths have for good\n\
@@ -227,7 +227,7 @@ fn run_trend(
         })?,
         None => moc_core::Group::Everyone,
     };
-    let default = if kind.is_liking() { 2.0 } else { 0.8 };
+    let default = if kind.is_liking() { 0.5 } else { 0.8 };
     let strength = match args.get(2) {
         Some(text) => text
             .parse::<f32>()

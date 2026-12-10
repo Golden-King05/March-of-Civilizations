@@ -571,6 +571,11 @@ impl Tastes {
                     factor,
                     craving,
                     forbids: kind == Kind::Taboo || (kind == Kind::Disfavour && reach >= 1.0),
+                    liking: if kind.is_liking() {
+                        intensity.min(1.0)
+                    } else {
+                        0.0
+                    },
                     source,
                 });
             }
@@ -629,6 +634,7 @@ impl Tastes {
         let electricity = catalogue.electricity();
         let mut scale = vec![0.0_f64; goods];
         let mut craving = vec![0.0_f64; goods];
+        let mut priority = vec![0.0_f64; goods];
         let mut touched = vec![false; goods];
         // The people each taboo on one source of a good reaches, in heads.
         let mut sourced = vec![0.0_f64; active.len()];
@@ -639,6 +645,7 @@ impl Tastes {
             let mix = map.mix_ids(province);
             let mut province_scale: BTreeMap<usize, f64> = BTreeMap::new();
             let mut province_craving: BTreeMap<usize, f64> = BTreeMap::new();
+            let mut province_priority: BTreeMap<usize, f64> = BTreeMap::new();
             let mut refusing = 1.0_f64;
             for (index, item) in active.iter().enumerate() {
                 let share = match &item.group {
@@ -670,6 +677,10 @@ impl Tastes {
                 *province_scale.entry(at).or_insert(1.0) *=
                     1.0 - share + share * f64::from(item.factor);
                 *province_craving.entry(at).or_insert(0.0) += share * f64::from(item.craving);
+                if item.liking > 0.0 {
+                    let first = province_priority.entry(at).or_insert(0.0);
+                    *first = 1.0 - (1.0 - *first) * (1.0 - share * f64::from(item.liking));
+                }
                 if item.forbids && electricity == Some(item.good) {
                     refusing *= 1.0 - share;
                 }
@@ -681,13 +692,23 @@ impl Tastes {
             for (at, extra) in province_craving {
                 craving[at] += people * extra;
             }
+            for (at, first) in province_priority {
+                priority[at] += people * first;
+            }
             if refusing < 1.0 {
                 appetites
                     .home_power
                     .insert(province, (1.0 - refusing).clamp(0.0, 1.0) as f32);
             }
         }
-        if touched.iter().any(|touched| *touched) || craving.iter().any(|extra| *extra > 0.0) {
+        if touched.iter().any(|touched| *touched)
+            || craving.iter().any(|extra| *extra > 0.0)
+            || priority.iter().any(|first| *first > 0.0)
+        {
+            appetites.priority = priority
+                .iter()
+                .map(|first| (first / total).clamp(0.0, 1.0) as f32)
+                .collect();
             appetites.scale = scale
                 .iter()
                 .map(|change| (1.0 + change / total).max(0.0) as f32)
@@ -742,6 +763,12 @@ fn targets(
             None => vec![(good, Some(from))],
         };
     }
+    // Olive oil is a good of its own only when goods are expanded; until then it is the cooking oil.
+    if !catalogue.is_expanded()
+        && let Some(product) = catalogue.product_of_kind(good)
+    {
+        return vec![(product, None)];
+    }
     let split = catalogue.split_of(good);
     if split.is_empty() {
         return vec![(good, None)];
@@ -762,6 +789,9 @@ struct Active {
     craving: f32,
     /// Whether a member will buy none at all.
     forbids: bool,
+    /// How much of a member's wants is put first, for a fixation or a fad: nothing for the rest.
+    /// A fad that is still building is put first less, and a fixation always at one.
+    liking: f32,
     /// For a taboo on one source of a good, that source.
     source: Option<GoodId>,
 }
@@ -774,6 +804,9 @@ pub struct Appetites {
     scale: Vec<f32>,
     /// For each good, by index: servings per person per week added on top by cravings.
     craving: Vec<f32>,
+    /// For each good, by index: the share of the people who put it first, ahead of everything but food:
+    /// those with a fixation or a fad for it. Empty when no one does.
+    priority: Vec<f32>,
     /// The share of each province's people who will not have electricity in their homes.
     home_power: BTreeMap<u32, f32>,
     /// The peoples who will not take some of what is made of a good.
@@ -799,6 +832,7 @@ impl Appetites {
     pub fn is_empty(&self) -> bool {
         self.scale.is_empty()
             && self.craving.is_empty()
+            && self.priority.is_empty()
             && self.home_power.is_empty()
             && self.segments.is_empty()
     }
@@ -806,6 +840,15 @@ impl Appetites {
     /// The same, with these peoples who will not take some of what is made of a good added.
     pub fn with_segments(mut self, segments: Vec<Segment>) -> Self {
         self.segments = segments;
+        self
+    }
+
+    /// The same, with this share of the people buying a good right after their food.
+    pub fn with_priority(mut self, good: GoodId, share: f32, goods: usize) -> Self {
+        if self.priority.len() < goods {
+            self.priority.resize(goods, 0.0);
+        }
+        self.priority[good.index()] = share.clamp(0.0, 1.0);
         self
     }
 
@@ -822,6 +865,12 @@ impl Appetites {
     /// Servings per person per week the people crave of a good, on top of what they would buy.
     pub fn craving_of(&self, good: GoodId) -> f32 {
         self.craving.get(good.index()).copied().unwrap_or(0.0)
+    }
+
+    /// The share of the people who buy a good right after their food, before anything else they want: the
+    /// peoples with a fixation or a fad for it.
+    pub fn priority_of(&self, good: GoodId) -> f32 {
+        self.priority.get(good.index()).copied().unwrap_or(0.0)
     }
 
     /// The share of a province's people who will not have electricity at home.

@@ -619,3 +619,38 @@ fn a_people_that_will_not_take_the_pork_makes_meat_scarcer() {
         before.price
     );
 }
+
+#[test]
+fn a_fixation_or_fad_is_put_first_by_the_people_who_have_it_and_a_taboo_is_not() {
+    let catalogue = catalogue();
+    let oil = catalogue.id_of("cooking_oil").unwrap();
+    // 150 of 400 are Amish.
+    let fixed = tastes("first", "fixation,culture,amish,cooking_oil,0.1,,,,,\n");
+    let out = appetites(&fixed, &[], today(), &catalogue);
+    assert!((out.priority_of(oil) - 150.0 / 400.0).abs() < 1e-4);
+    // A fad is put first more and more as it builds; at its height by all who have it.
+    let nothing = tastes("trends2", "");
+    let fad = trend(Kind::Fad, Group::Everyone, "cooking_oil", 0.5);
+    let weeks = |count: i32| {
+        appetites(
+            &nothing,
+            std::slice::from_ref(&fad),
+            today().add_days(count * 7),
+            &catalogue,
+        )
+        .priority_of(oil)
+    };
+    assert!(0.0 < weeks(2) && weeks(2) < weeks(6) && weeks(6) < weeks(20));
+    assert!((weeks(20) - 1.0).abs() < 1e-5);
+    // Taboos and disfavours put nothing first.
+    let taboo = tastes("taboo2", "taboo,culture,amish,cooking_oil,,,,,,\n");
+    assert_eq!(
+        appetites(&taboo, &[], today(), &catalogue).priority_of(oil),
+        0.0
+    );
+    let slump = trend(Kind::Disfavour, Group::Everyone, "cooking_oil", 0.5);
+    assert_eq!(
+        appetites(&nothing, &[slump], today().add_days(20 * 7), &catalogue).priority_of(oil),
+        0.0
+    );
+}

@@ -2988,6 +2988,15 @@ impl Catalogue {
         self.hidden.contains(&good)
     }
 
+    /// What a kind of a good is made into until goods are expanded: cooking oil for olive oil. `None` for a
+    /// good that is not a kind.
+    pub fn product_of_kind(&self, good: GoodId) -> Option<GoodId> {
+        self.kinds
+            .iter()
+            .find(|(kind, _)| *kind == good)
+            .map(|(_, product)| *product)
+    }
+
     /// What a split good became: beef, pork and the rest for meat. Empty for a good that was not split.
     pub fn split_of(&self, good: GoodId) -> &[GoodId] {
         self.splits.get(&good).map_or(&[], |list| list.as_slice())
