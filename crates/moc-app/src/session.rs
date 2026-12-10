@@ -624,6 +624,44 @@ impl GameSession {
         Some((country.name.clone(), self.state.country_change(country.tag)))
     }
 
+    /// The player's treasury: what is in it, what came in last week and from where, and what went out.
+    /// `None` in an observer game.
+    pub fn treasury_report(&self) -> Option<TreasuryReport> {
+        const SHOWN: usize = 6;
+        let country = self.state.player_country()?;
+        let raised = country.market.raised();
+        let money = |amount: f64| moc_core::Money(amount.round() as i64);
+        let income = raised.money();
+        // Nothing is spent from the treasury week by week yet: no upkeep, no services, no
+        // interest. When something is, it goes here and the surplus follows from it.
+        let expenses = moc_core::Money::ZERO;
+        Some(TreasuryReport {
+            balance: country.treasury,
+            income,
+            expenses,
+            wages: money(raised.wages),
+            profits: money(raised.profits),
+            by_building: raised
+                .by_building()
+                .into_iter()
+                .take(SHOWN)
+                .map(|(building, amount)| (building.name().to_owned(), money(amount)))
+                .collect(),
+            by_province: raised
+                .by_province()
+                .into_iter()
+                .take(SHOWN)
+                .map(|(province, amount)| {
+                    let name = self
+                        .province_name(ProvinceId(province))
+                        .map_or_else(|| format!("Province {province}"), str::to_owned);
+                    (name, money(amount))
+                })
+                .collect(),
+            provinces_paying: raised.by_province().len(),
+        })
+    }
+
     /// The same for the player's country: children a woman has, how long a newborn lives, the median age.
     pub fn country_vitals(&self) -> Option<moc_core::VitalSigns> {
         let tag = self.state.player?;
@@ -2652,6 +2690,34 @@ impl GameSession {
             }
         }
         self.colors_dirty = false;
+    }
+}
+
+/// What is in the player's treasury, and where last week's money came from.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TreasuryReport {
+    /// What the country has to spend.
+    pub balance: moc_core::Money,
+    /// Everything that came in last week.
+    pub income: moc_core::Money,
+    /// Everything that went out last week.
+    pub expenses: moc_core::Money,
+    /// Of the income, what the wage tax raised.
+    pub wages: moc_core::Money,
+    /// Of the income, what the profit tax raised.
+    pub profits: moc_core::Money,
+    /// The kinds of building that paid the most, with what each paid.
+    pub by_building: Vec<(String, moc_core::Money)>,
+    /// The provinces that paid the most, with what each paid.
+    pub by_province: Vec<(String, moc_core::Money)>,
+    /// How many provinces paid anything at all.
+    pub provinces_paying: usize,
+}
+
+impl TreasuryReport {
+    /// A surplus is positive and a deficit negative: what came in less what went out.
+    pub fn net(&self) -> moc_core::Money {
+        self.income - self.expenses
     }
 }
 

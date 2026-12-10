@@ -1454,8 +1454,8 @@ impl Market {
     }
 
     /// What last week's taxes raised, in GSC.
-    pub fn raised(&self) -> crate::tax::Raised {
-        self.raised
+    pub fn raised(&self) -> &crate::tax::Raised {
+        &self.raised
     }
 
     /// What the country's earners are paid, against what they were when first measured: one is the same,
@@ -2160,7 +2160,12 @@ impl Market {
             } else {
                 income.subsistence
             };
-            raised.wages += workers * f64::from(pay) * f64::from(wage_rate);
+            let mut source = crate::tax::Source {
+                province: operation.province,
+                building: operation.building,
+                wages: workers * f64::from(pay) * f64::from(wage_rate),
+                profits: 0.0,
+            };
             earnings.push(Earnings {
                 headcount: workers,
                 income: pay * (1.0 - wage_rate),
@@ -2170,7 +2175,7 @@ impl Market {
             let bosses: f64 = managers.iter().sum();
             let boss_pay = income.subsistence * income.manager_pay;
             if bosses > 0.0 {
-                raised.wages += bosses * f64::from(boss_pay) * f64::from(wage_rate);
+                source.wages += bosses * f64::from(boss_pay) * f64::from(wage_rate);
                 earnings.push(Earnings {
                     headcount: bosses,
                     income: boss_pay * (1.0 - wage_rate),
@@ -2184,8 +2189,9 @@ impl Market {
             {
                 let profit =
                     f64::from(added) - workers * f64::from(pay) - bosses * f64::from(boss_pay);
-                raised.profits += profit.max(0.0) * f64::from(profit_rate);
+                source.profits = profit.max(0.0) * f64::from(profit_rate);
             }
+            raised.add(source);
         }
         // Everyone without a job is either reliant, and lives on subsistence and
         // buys their food, or self-sufficient and works a homestead.

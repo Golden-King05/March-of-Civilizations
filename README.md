@@ -51,7 +51,8 @@ The simulation itself is not written yet.
   they are really in, and hire and work like any building you put up
   (`docs/start-industry.md`, `assets/economy/start_industry_2016.csv`, `tools/build-start-industry.py`).
 - **Taxes.** Every country takes a fifth of every wage and of every building's profit, into its
-  treasury, at a single stagnant rate until there are tax laws (`docs/taxes.md`,
+  treasury, at a single stagnant rate until there are tax laws. The top bar opens with the treasury: its
+  balance, the week's surplus or deficit, and on hover where the money came from (`docs/taxes.md`,
   `crates/moc-core/src/tax.rs`).
 - **Sub-provinces.** A second layer of coloured parts inside provinces (`subprovinces.png` and
   `subprovinces.csv`), a Sub-provinces map mode, a Sub-provinces tab in the map editor, a generated starter map

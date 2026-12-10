@@ -74,13 +74,29 @@ impl Default for Taxes {
     }
 }
 
+/// Where some of a week's taxes came from: one workplace.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Source {
+    /// The province it stands in.
+    pub province: u32,
+    /// What kind of building it is.
+    pub building: crate::economy::Building,
+    /// The wage tax its workers paid, in GSC.
+    pub wages: f64,
+    /// The profit tax it paid, in GSC.
+    pub profits: f64,
+}
+
 /// What a week's taxes raised, in GSC.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Raised {
     /// From wages.
     pub wages: f64,
     /// From the profit of buildings.
     pub profits: f64,
+    /// Which workplaces paid it. Not kept in a save: the next week works it out again.
+    #[serde(skip)]
+    pub sources: Vec<Source>,
 }
 
 impl Raised {
@@ -92,6 +108,37 @@ impl Raised {
     /// Everything raised, as money for the treasury.
     pub fn money(&self) -> Money {
         Money(self.total().round() as i64)
+    }
+
+    /// Adds one workplace's taxes.
+    pub fn add(&mut self, source: Source) {
+        self.wages += source.wages;
+        self.profits += source.profits;
+        if source.wages + source.profits > 0.0 {
+            self.sources.push(source);
+        }
+    }
+
+    /// What each kind of building paid, greatest first.
+    pub fn by_building(&self) -> Vec<(crate::economy::Building, f64)> {
+        let mut totals = std::collections::BTreeMap::new();
+        for source in &self.sources {
+            *totals.entry(source.building).or_insert(0.0) += source.wages + source.profits;
+        }
+        let mut totals: Vec<_> = totals.into_iter().collect();
+        totals.sort_by(|a, b| b.1.total_cmp(&a.1));
+        totals
+    }
+
+    /// What each province paid, greatest first.
+    pub fn by_province(&self) -> Vec<(u32, f64)> {
+        let mut totals = std::collections::BTreeMap::new();
+        for source in &self.sources {
+            *totals.entry(source.province).or_insert(0.0) += source.wages + source.profits;
+        }
+        let mut totals: Vec<_> = totals.into_iter().collect();
+        totals.sort_by(|a, b| b.1.total_cmp(&a.1));
+        totals
     }
 }
 
@@ -116,7 +163,38 @@ mod tests {
         let raised = Raised {
             wages: 10.4,
             profits: 5.3,
+            sources: Vec::new(),
         };
         assert_eq!(raised.money(), Money(16));
+    }
+
+    #[test]
+    fn taxes_are_traced_to_the_buildings_and_provinces_that_paid_them() {
+        use crate::economy::Building;
+        let mut raised = Raised::default();
+        for (province, building, wages, profits) in [
+            (1, Building::Field, 10.0, 5.0),
+            (1, Building::SurfaceMine, 30.0, 20.0),
+            (2, Building::Field, 4.0, 1.0),
+            (3, Building::Field, 0.0, 0.0),
+        ] {
+            raised.add(Source {
+                province,
+                building,
+                wages,
+                profits,
+            });
+        }
+        assert_eq!(raised.total(), 70.0);
+        assert_eq!(
+            raised.sources.len(),
+            3,
+            "a workplace that paid nothing is not listed"
+        );
+        assert_eq!(
+            raised.by_building(),
+            vec![(Building::SurfaceMine, 50.0), (Building::Field, 20.0)]
+        );
+        assert_eq!(raised.by_province(), vec![(1, 65.0), (2, 5.0)]);
     }
 }

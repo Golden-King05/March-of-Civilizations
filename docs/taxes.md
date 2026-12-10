@@ -23,6 +23,14 @@ Each week the market works out what the two taxes raised (`Market::raised`), and
 to the country's treasury. The province's buildings panel shows last week's figure beside the
 treasury.
 
+## The treasury readout
+
+The first thing on the top bar is the player's treasury: the balance, and under it the week's
+surplus (green, `+`) or deficit (red, `-`), which is what came in less what went out. Holding the
+mouse over it lists last week's figures: the balance, the surplus or deficit, what came in (tax on
+wages, tax on profit), which kinds of building and which provinces paid the most, and what went
+out. Nothing goes out yet, so for now every week is a surplus. It is not drawn in an observer game.
+
 ## What it does not do yet
 
 - Hiring, firing and where people move are still decided on **gross** pay, which is fair while

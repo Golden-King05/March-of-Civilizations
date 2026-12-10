@@ -161,6 +161,10 @@ fn top_bar(
         )
         .show(ui, |ui| {
             ui.horizontal_centered(|ui| {
+                // First on the bar: what the country has and which way it is going.
+                if treasury_readout(ui, session) {
+                    ui.separator();
+                }
                 if ui
                     .add_sized([40.0, 34.0], egui::Button::new("☰"))
                     .on_hover_text("Menu (Esc)")
@@ -187,6 +191,142 @@ fn top_bar(
                 });
             });
         });
+}
+
+/// The treasury: the balance, and under it the week's surplus or deficit. Hovering shows where the money
+/// came from and where it went. Nothing is drawn in an observer game, which has no treasury; returns whether
+/// anything was.
+fn treasury_readout(ui: &mut egui::Ui, session: &GameSession) -> bool {
+    let Some(report) = session.treasury_report() else {
+        return false;
+    };
+    let net = report.net();
+    let colour = match net.0.cmp(&0) {
+        std::cmp::Ordering::Greater => theme::GOOD,
+        std::cmp::Ordering::Less => theme::DANGER,
+        std::cmp::Ordering::Equal => theme::TEXT_DIM,
+    };
+    let sign = if net.0 > 0 { "+" } else { "" };
+    let readout = ui
+        .vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            ui.label(
+                egui::RichText::new(report.balance.to_string())
+                    .size(18.0)
+                    .color(if report.balance.is_negative() {
+                        theme::DANGER
+                    } else {
+                        theme::ACCENT
+                    })
+                    .strong(),
+            );
+            ui.label(
+                egui::RichText::new(format!("{sign}{} a week", net.digits()))
+                    .size(12.0)
+                    .color(colour),
+            );
+        })
+        .response
+        .interact(egui::Sense::hover());
+    readout.on_hover_ui(|ui| treasury_breakdown(ui, &report));
+    true
+}
+
+/// What the treasury's tooltip says: the balance, what came in and from where, what went out.
+fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport) {
+    use moc_core::Money;
+    let net = report.net();
+    ui.set_min_width(260.0);
+    ui.label(egui::RichText::new("Treasury").size(16.0).strong());
+    ui.label(format!("{} in the treasury", report.balance));
+    ui.label(
+        egui::RichText::new(if net.0 >= 0 {
+            format!("A surplus of {net} a week")
+        } else {
+            format!("A deficit of {} a week", -net)
+        })
+        .color(if net.0 >= 0 {
+            theme::GOOD
+        } else {
+            theme::DANGER
+        })
+        .strong(),
+    );
+    ui.separator();
+
+    let row = |ui: &mut egui::Ui, label: &str, amount: Money, colour: egui::Color32| {
+        ui.horizontal(|ui| {
+            ui.label(label);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(egui::RichText::new(amount.digits()).color(colour));
+            });
+        });
+    };
+
+    ui.label(
+        egui::RichText::new(format!("Coming in: {}", report.income))
+            .color(theme::GOOD)
+            .strong(),
+    );
+    row(ui, "  Tax on wages", report.wages, theme::TEXT);
+    row(ui, "  Tax on profit", report.profits, theme::TEXT);
+    if !report.by_building.is_empty() {
+        ui.add_space(4.0);
+        ui.label(egui::RichText::new("Paid by").color(theme::TEXT_DIM));
+        for (building, amount) in &report.by_building {
+            row(ui, &format!("  {building}"), *amount, theme::TEXT);
+        }
+    }
+    if !report.by_province.is_empty() {
+        ui.add_space(4.0);
+        ui.label(
+            egui::RichText::new(format!(
+                "Raised in {} province{}",
+                report.provinces_paying,
+                if report.provinces_paying == 1 {
+                    ""
+                } else {
+                    "s"
+                }
+            ))
+            .color(theme::TEXT_DIM),
+        );
+        for (province, amount) in &report.by_province {
+            row(ui, &format!("  {province}"), *amount, theme::TEXT);
+        }
+        if report.provinces_paying > report.by_province.len() {
+            ui.label(
+                egui::RichText::new(format!(
+                    "  and {} more",
+                    report.provinces_paying - report.by_province.len()
+                ))
+                .color(theme::TEXT_DIM),
+            );
+        }
+    }
+
+    ui.separator();
+    ui.label(
+        egui::RichText::new(format!("Going out: {}", report.expenses))
+            .color(if report.expenses.0 > 0 {
+                theme::DANGER
+            } else {
+                theme::TEXT_DIM
+            })
+            .strong(),
+    );
+    if report.expenses.0 == 0 {
+        ui.label(
+            egui::RichText::new("  Nothing is spent yet: no upkeep, wages or services.")
+                .color(theme::TEXT_DIM),
+        );
+    }
+    ui.add_space(2.0);
+    ui.label(
+        egui::RichText::new("Last week's figures")
+            .size(11.0)
+            .color(theme::TEXT_DIM),
+    );
 }
 
 fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
@@ -1321,6 +1461,44 @@ fn save_dialog(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn report(income: i64, expenses: i64) -> crate::session::TreasuryReport {
+        use moc_core::Money;
+        crate::session::TreasuryReport {
+            balance: Money(500_000),
+            income: Money(income),
+            expenses: Money(expenses),
+            wages: Money(income / 2),
+            profits: Money(income - income / 2),
+            by_building: vec![("Field".to_owned(), Money(income))],
+            by_province: vec![("Des Moines".to_owned(), Money(income))],
+            provinces_paying: 9,
+        }
+    }
+
+    #[test]
+    fn a_surplus_is_what_comes_in_less_what_goes_out_and_a_deficit_is_the_other_way() {
+        assert_eq!(report(1_000, 400).net(), moc_core::Money(600));
+        assert_eq!(report(1_000, 1_500).net(), moc_core::Money(-500));
+    }
+
+    #[test]
+    fn the_treasury_breakdown_draws_for_a_surplus_a_deficit_and_an_empty_week() {
+        let ctx = egui::Context::default();
+        let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+            treasury_breakdown(ui, &report(24_000, 0));
+            treasury_breakdown(ui, &report(1_000, 5_000));
+            treasury_breakdown(
+                ui,
+                &crate::session::TreasuryReport {
+                    by_building: Vec::new(),
+                    by_province: Vec::new(),
+                    provinces_paying: 0,
+                    ..report(0, 0)
+                },
+            );
+        });
+    }
 
     #[test]
     fn the_sidebar_takes_about_a_quarter_of_a_normal_window() {
