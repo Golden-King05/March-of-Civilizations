@@ -101,6 +101,7 @@ pub fn draw(
     tech_screen: &mut super::tech::TechScreen,
     console: &mut super::console::Console,
     bar: &mut super::commandbar::CommandBar,
+    picker: &mut super::nation_picker::NationPicker,
     status: Option<&str>,
     actions: &mut Vec<Action>,
 ) {
@@ -110,7 +111,7 @@ pub fn draw(
 
     // First, so the names sit on the background layer under every panel.
     crate::culture_labels::draw(&ctx, session);
-    top_bar(ui, session, dialog, actions);
+    top_bar(ui, session, dialog, picker, actions);
     // Before the sidebar: the bar and anything it has open are bottom panels,
     // and a side panel added first would run the full height of the window and
     // sit over them.
@@ -133,6 +134,13 @@ pub fn draw(
         sidebar.cancel_edit();
     }
     super::tech::draw(ui, session, tech_screen, actions);
+    // A campaign that has just opened: the player has yet to choose a nation.
+    if session.choosing_nation {
+        super::nation_picker::banner(&ctx, actions);
+        super::nation_picker::list(&ctx, picker, session, actions);
+    } else {
+        picker.reset();
+    }
     if let Some(message) = status {
         status_toast(&ctx, message);
     }
@@ -147,6 +155,7 @@ fn top_bar(
     ui: &mut egui::Ui,
     session: &GameSession,
     dialog: &mut Dialog,
+    picker: &mut super::nation_picker::NationPicker,
     actions: &mut Vec<Action>,
 ) {
     // Tall enough for the two-line date readout: the date at 18pt over the
@@ -185,6 +194,11 @@ fn top_bar(
                 }
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    // Furthest right, where it can be found: every country, searchable.
+                    if session.choosing_nation {
+                        super::nation_picker::button(ui, picker);
+                        ui.separator();
+                    }
                     speed_controls(ui, session, actions);
                     ui.separator();
                     date_readout(ui, session);
@@ -359,10 +373,18 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
         }
         None => {
             ui.label(
-                egui::RichText::new("Observer")
-                    .size(17.0)
-                    .color(theme::TEXT_DIM)
-                    .italics(),
+                egui::RichText::new(if session.choosing_nation {
+                    "Choose your nation"
+                } else {
+                    "Observer"
+                })
+                .size(17.0)
+                .color(if session.choosing_nation {
+                    theme::ACCENT
+                } else {
+                    theme::TEXT_DIM
+                })
+                .italics(),
             );
         }
     }

@@ -13,8 +13,13 @@ The simulation itself is not written yet.
   Another option folds Somaliland, Kosovo and Palestine into the country each
   is claimed by, for players who would rather not deal with them as separate
   nations.
-- **Menu screens.** Main menu, new game (scenario, nation and an options
-  popup), and a save browser with per-save metadata and delete confirmation.
+- **Menu screens.** Main menu, new game (the time periods sit in the middle of the screen; picking one
+  sends it up to the top, with a back button to see them all again, a short paragraph on what is going
+  on in the world then, and a Start button), an options popup, and a save browser with per-save
+  metadata and delete confirmation.
+- **Choosing a nation.** Start opens the world with the clock stopped and nobody in charge. Click any
+  country on the map, or open the Countries list at the top right and search it for one, and the
+  campaign carries on as that country; there is also a way to just watch.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508
@@ -146,7 +151,9 @@ works but the province map takes noticeably longer to tessellate at startup,
 which is felt every time the app launches, not just once.
 
 You should land on the main menu. From there, **New Game** lets you pick a
-scenario (1836 or 2016) and a nation and drops you into the world view — see
+time period (1836 or 2016) and press Start, which drops you into the world view,
+where you click a country (or find it in the Countries list at the top right) to
+play as it — see
 [Controls](#controls) below for how to move around once you're in.
 
 ## Controls
@@ -1007,10 +1014,9 @@ into its claimant's. The political map mode paints its territory the
 claimant's colour, lightened along with the rest of the player's own country
 if the claimant is who the player is. And the border line between the two is
 no longer drawn, so the merged territory reads as one country rather than two
-identically-coloured ones glued together. A nation the option removes cannot
-be picked at the new game screen either, and choosing one before switching
-the option off returns the screen to observing rather than starting a
-campaign as a country that will not exist.
+identically-coloured ones glued together. A nation the option removes is not
+in the country list either, because the list is of the countries the campaign
+actually started with.
 
 The border-hiding is not special-cased to these three countries by name. At
 load, every pair of adjacent map features has its shared edge — if it has one

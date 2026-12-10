@@ -11,6 +11,7 @@ pub mod console;
 pub mod demography;
 pub mod hud;
 pub mod menus;
+pub mod nation_picker;
 pub mod tech;
 pub mod widgets;
 
@@ -39,6 +40,10 @@ pub enum Action {
         /// Kosovo and Palestine into the country that claims each of them.
         enable_disputed_countries: bool,
     },
+    /// Take charge of a country in a campaign that has just opened.
+    ChooseNation(CountryTag),
+    /// Carry on without a country of one's own.
+    Observe,
     LoadSave(PathBuf),
     DeleteSave(PathBuf),
     SaveGame(String),

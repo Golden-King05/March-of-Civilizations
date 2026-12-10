@@ -76,6 +76,7 @@ pub struct App {
     tech_screen: ui::tech::TechScreen,
     console: ui::console::Console,
     command_bar: ui::commandbar::CommandBar,
+    nation_picker: ui::nation_picker::NationPicker,
     /// Camera used by the menu screens, before a session exists.
     menu_camera: Camera2d,
     input: MapInput,
@@ -109,6 +110,7 @@ impl App {
             tech_screen: ui::tech::TechScreen::default(),
             console: ui::console::Console::default(),
             command_bar: ui::commandbar::CommandBar::default(),
+            nation_picker: ui::nation_picker::NationPicker::default(),
             menu_camera: Camera2d::new(moc_geo::Bounds::EMPTY, 1, 1),
             input: MapInput::default(),
             status: None,
@@ -178,6 +180,7 @@ impl App {
         }
         self.session = Some(session);
         self.dialog = Dialog::None;
+        self.nation_picker.reset();
         self.screen = Screen::InGame;
     }
 
@@ -287,7 +290,23 @@ impl App {
                     &self.tech_levels,
                     self.viewport(),
                 );
+                let mut session = session;
+                // Opened with nobody in charge: the player picks a nation off the map or the country list.
+                session.choosing_nation = player.is_none();
                 self.start_session(session);
+            }
+            Action::ChooseNation(tag) => {
+                if let Some(session) = &mut self.session {
+                    match session.choose_nation(tag) {
+                        Ok(message) => self.set_status(message),
+                        Err(message) => self.set_status(message),
+                    }
+                }
+            }
+            Action::Observe => {
+                if let Some(session) = &mut self.session {
+                    session.choose_to_observe();
+                }
             }
             Action::LoadSave(path) => self.load_save(&path),
             Action::DeleteSave(path) => {
@@ -429,6 +448,10 @@ impl App {
         if matches!(self.screen, Screen::InGame)
             && let Some(session) = &mut self.session
         {
+            // The clock stays stopped until a nation has been chosen.
+            if session.choosing_nation {
+                session.state.clock.set_speed(moc_core::Speed::Paused);
+            }
             session.update(delta);
             self.input.update(&mut session.camera, delta as f32);
 
@@ -437,7 +460,13 @@ impl App {
             // it stands this frame, after any panning has been applied.
             if let Some(cursor) = self.input.take_click() {
                 let world = session.camera.screen_to_world(cursor);
-                if self.console.open && self.input.ctrl_held() {
+                if session.choosing_nation {
+                    // A new campaign has nobody in charge: a click on a country is the choice of nation.
+                    match session.choose_nation_at(world) {
+                        Ok(message) => self.status = Some((message, Instant::now())),
+                        Err(message) => self.status = Some((message, Instant::now())),
+                    }
+                } else if self.console.open && self.input.ctrl_held() {
                     // Ctrl-click while the console is open is a shortcut for
                     // `tag`: aiming at a country switches to playing as it
                     // without typing its code out.
@@ -481,6 +510,7 @@ impl App {
         let mut tech_screen = std::mem::take(&mut self.tech_screen);
         let mut console = std::mem::take(&mut self.console);
         let mut command_bar = std::mem::take(&mut self.command_bar);
+        let mut nation_picker = std::mem::take(&mut self.nation_picker);
         let status = active_status(&self.status).map(str::to_owned);
 
         let output = context.run_ui(raw_input, |root| match &mut screen {
@@ -499,6 +529,7 @@ impl App {
                         &mut tech_screen,
                         &mut console,
                         &mut command_bar,
+                        &mut nation_picker,
                         status.as_deref(),
                         &mut actions,
                     );
@@ -512,6 +543,7 @@ impl App {
         self.tech_screen = tech_screen;
         self.console = console;
         self.command_bar = command_bar;
+        self.nation_picker = nation_picker;
         ui.winit
             .handle_platform_output(window, output.platform_output);
 

@@ -181,6 +181,9 @@ pub struct GameSession {
     /// A substation is being placed in this province, and the next click on a
     /// neighbouring province says which way its wire runs.
     pub placing_substation: Option<ProvinceId>,
+    /// A campaign that has just opened, with nobody in charge yet: the player picks a nation off the map or
+    /// the country list, and the clock stays stopped until they have.
+    pub choosing_nation: bool,
     /// A line is being redirected: the substation's province, and the province
     /// the line ran to. The next click on a neighbouring province is where it goes
     /// instead.
@@ -311,6 +314,7 @@ impl GameSession {
             save_name,
             selected: None,
             placing_substation: None,
+            choosing_nation: false,
             redirecting_link: None,
             colors_dirty: true,
             province_colors_dirty: true,
@@ -389,6 +393,25 @@ impl GameSession {
         self.colors_dirty = true;
         self.focus_on_country(tag);
         Ok(format!("Now playing as {name} ({tag})."))
+    }
+
+    /// Takes charge of a country at the opening of a campaign, which ends the choosing.
+    pub fn choose_nation(&mut self, tag: CountryTag) -> Result<String, String> {
+        let message = self.set_player(tag)?;
+        self.choosing_nation = false;
+        Ok(message)
+    }
+
+    /// Takes charge of whichever country holds the province at a world position, at the opening of a campaign.
+    pub fn choose_nation_at(&mut self, world: glam::Vec2) -> Result<String, String> {
+        let message = self.set_player_at(world)?;
+        self.choosing_nation = false;
+        Ok(message)
+    }
+
+    /// Settles on watching rather than playing, which ends the choosing.
+    pub fn choose_to_observe(&mut self) {
+        self.choosing_nation = false;
     }
 
     /// Gives up control of any country, watching the campaign run instead.
@@ -4896,6 +4919,53 @@ mod tests {
         let message = session.set_player_at(glam::Vec2::new(90.0, 0.0)).unwrap();
         assert!(message.contains("France"));
         assert_eq!(session.state.player, Some(tag("FRA")));
+    }
+
+    #[test]
+    fn choosing_a_nation_takes_charge_and_ends_the_choosing() {
+        let mut session = annex_fixture();
+        session.state.player = None;
+        session.choosing_nation = true;
+
+        let message = session.choose_nation(tag("FRA")).unwrap();
+        assert!(message.contains("France"));
+        assert_eq!(session.state.player, Some(tag("FRA")));
+        assert!(!session.choosing_nation);
+    }
+
+    #[test]
+    fn choosing_a_nation_off_the_map_takes_whoever_holds_the_province() {
+        let mut session = annex_fixture();
+        session.state.player = None;
+        session.choosing_nation = true;
+        // Nothing there: still choosing.
+        assert!(
+            session
+                .choose_nation_at(glam::Vec2::new(-90.0, 95.0))
+                .is_err()
+        );
+        assert!(session.choosing_nation);
+        // Gamma, at lon 90, is France's.
+        session
+            .choose_nation_at(glam::Vec2::new(90.0, 0.0))
+            .unwrap();
+        assert_eq!(session.state.player, Some(tag("FRA")));
+        assert!(!session.choosing_nation);
+    }
+
+    #[test]
+    fn a_country_that_is_not_on_the_map_cannot_be_chosen_and_observing_is() {
+        let mut session = annex_fixture();
+        session.state.player = None;
+        session.choosing_nation = true;
+        assert!(session.choose_nation(tag("ZZZ")).is_err());
+        assert!(
+            session.choosing_nation,
+            "a bad choice leaves the player choosing"
+        );
+        session.choose_to_observe();
+        assert!(!session.choosing_nation);
+        assert_eq!(session.state.player, None);
     }
 
     #[test]
