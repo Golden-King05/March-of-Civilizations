@@ -293,7 +293,13 @@ fn run_tastes(args: &[&str], session: &GameSession) -> Result<String, String> {
         .iter()
         .map(|rule| {
             if rule.kind == moc_core::TasteKind::Taboo {
-                format!("taboo: {} will never consume {}", rule.group, rule.good)
+                match &rule.source {
+                    Some(source) => format!(
+                        "taboo: {} will never consume {} that comes from {}",
+                        rule.group, rule.good, source
+                    ),
+                    None => format!("taboo: {} will never consume {}", rule.group, rule.good),
+                }
             } else {
                 format!(
                     "{}: {} consumes {} {}% more",

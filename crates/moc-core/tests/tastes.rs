@@ -492,3 +492,130 @@ fn only_fads_and_disfavours_can_be_started_in_a_game() {
     );
     assert!(state.trends.is_empty());
 }
+
+// --- Sources of a good --------------------------------------------------------------------------------
+
+fn pastures(catalogue: &Catalogue, herds: &[(&str, u32)]) -> Vec<Operation> {
+    let owner = CountryTag::new("USA").unwrap();
+    let mut ledger = moc_core::IndustryLedger::default();
+    let pools = Pools {
+        productive_land: 1000,
+        ..Pools::default()
+    };
+    let plot = Plot {
+        state: 1,
+        province: 0,
+        owner,
+    };
+    for (key, count) in herds {
+        let good = catalogue.id_of(key).unwrap();
+        ledger
+            .build(plot, Building::Pasture, *count, pools)
+            .unwrap();
+        ledger.assign(plot, Building::Pasture, good, *count);
+    }
+    moc_core::market::operations(&ledger, owner, catalogue)
+}
+
+#[test]
+fn a_taboo_can_be_on_one_source_of_a_good() {
+    let catalogue = catalogue();
+    let tastes = tastes("source", "taboo,religion,plain,meat:pigs,,,,,,\n");
+    let rule = &tastes.rules()[0];
+    assert_eq!(rule.good, "meat");
+    assert_eq!(rule.source.as_deref(), Some("pigs"));
+    assert_eq!(tastes.problems(&catalogue), Vec::<String>::new());
+
+    let elsewhere = self::tastes("badsource", "taboo,religion,plain,wheat:pigs,,,,,,\n");
+    assert_eq!(
+        elsewhere.problems(&catalogue),
+        vec!["`pigs` makes no `wheat`".to_owned()]
+    );
+}
+
+#[test]
+fn only_a_taboo_can_name_a_source() {
+    let error = load_error("fixation,culture,amish,meat:pigs,1,,,,,");
+    assert!(error.contains("only a taboo"), "{error}");
+}
+
+#[test]
+fn the_people_who_refuse_a_source_are_a_segment_of_the_country() {
+    let catalogue = catalogue();
+    let meat = catalogue.id_of("meat").unwrap();
+    let pigs = catalogue.id_of("pigs").unwrap();
+    let tastes = tastes("segment", "taboo,religion,plain,meat:pigs,,,,,,\n");
+    let appetites = appetites(&tastes, &[], today(), &catalogue);
+    let [segment] = appetites.segments() else {
+        panic!("one people refuses the pork: {:?}", appetites.segments());
+    };
+    assert_eq!(segment.good, meat);
+    assert_eq!(segment.refused, vec![pigs]);
+    // 150 of the 400 follow the Plain church.
+    assert!((segment.share - 150.0 / 400.0).abs() < 1e-5);
+    // It does not touch what the country asks for as a whole: meat is still wanted.
+    assert_eq!(appetites.scale_of(meat), 1.0);
+}
+
+#[test]
+fn meat_is_made_of_what_the_pastures_hold_and_sold_at_one_price() {
+    let catalogue = catalogue();
+    let meat = catalogue.id_of("meat").unwrap();
+    let (cattle, pigs) = (
+        catalogue.id_of("cattle").unwrap(),
+        catalogue.id_of("pigs").unwrap(),
+    );
+    let operations = pastures(&catalogue, &[("cattle", 4), ("pigs", 4)]);
+    let mut market = Market::default();
+    run(&mut market, &catalogue, &operations, 1_000_000);
+
+    let made = market.sources_of(meat);
+    let from = |source| {
+        made.iter()
+            .find(|(good, _)| *good == source)
+            .map(|(_, amount)| *amount)
+    };
+    let (beef, pork) = (from(cattle).expect("beef"), from(pigs).expect("pork"));
+    assert!(beef > 0.0 && pork > 0.0);
+    let total: f32 = made.iter().map(|(_, amount)| amount).sum();
+    assert!(
+        (total - market.quote(meat).supply).abs() < 1e-3 * total,
+        "{total}"
+    );
+    // What is made of one thing has no sources to list.
+    assert!(
+        market
+            .sources_of(catalogue.id_of("wheat").unwrap())
+            .is_empty()
+    );
+    assert_eq!(
+        market.quote(meat).unsold,
+        0.0,
+        "nobody refuses anything yet"
+    );
+}
+
+#[test]
+fn a_people_that_will_not_take_the_pork_makes_meat_scarcer() {
+    let catalogue = catalogue();
+    let meat = catalogue.id_of("meat").unwrap();
+    // One herd of cattle and a great many pigs: nearly all of the meat is pork.
+    let operations = pastures(&catalogue, &[("cattle", 1), ("pigs", 20)]);
+    let mut plain = Market::default();
+    run(&mut plain, &catalogue, &operations, 1_000_000);
+
+    let tastes = tastes("scarce", "taboo,culture,american,meat:pigs,,,,,,\n");
+    let mut refusing = Market::default();
+    // Everybody in the country is American, so everybody refuses the pork.
+    refusing.set_appetites(tastes.appetites(&[], today(), &[(0, 100.0)], &map(), &catalogue));
+    run(&mut refusing, &catalogue, &operations, 1_000_000);
+
+    let (before, after) = (plain.quote(meat), refusing.quote(meat));
+    assert!(after.unsold > 0.0, "the pork is left over: {after:?}");
+    assert!(
+        after.price > before.price,
+        "meat they can have is scarcer: {} against {}",
+        after.price,
+        before.price
+    );
+}

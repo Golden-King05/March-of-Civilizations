@@ -11,7 +11,12 @@
 #   start     fads and disfavours: the date it begins to build, YYYY-MM-DD
 #   rise_weeks, hold_weeks, fall_weeks   how long it builds, stays at its height, and fades (8, 26, 26)
 #
+# A taboo can be on one source of a good rather than the whole of it, written `good:source`: `meat:pigs` is the pork
+# in meat. Meat is sold at one price whatever animal it came from, but a people with that taboo can only have the
+# meat that did not come from pigs (see docs/tastes.md).
+#
 # A taboo or a fixation lasts for good. A fad or a disfavour that is listed here begins on its start date;
 # one can also be started in a running game from the console (`fad`, `disfavour`).
 kind,scope,group,good,strength,start,rise_weeks,hold_weeks,fall_weeks,note
 taboo,religion,old_order_amish,electricity,,,,,,"The Old Order Amish will not have electricity in their homes: a tenet of the faith, not a habit of the people. They light their homes with lamps."
+taboo,religion,islam,meat:pigs,,,,,,"Muslims do not eat pork. The meat is sold as one good, but the pork in it is not theirs to buy."

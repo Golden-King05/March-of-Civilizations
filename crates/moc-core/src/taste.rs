@@ -158,6 +158,9 @@ pub struct Rule {
     pub group: Group,
     /// The good, by key.
     pub good: String,
+    /// For a taboo on only some of a good: the source it is refused from, by key (`pigs` for the
+    /// pork in meat). Blank for a taboo on the whole good.
+    pub source: Option<String>,
     /// How much more is bought, for a fixation; unused by a taboo.
     pub strength: f32,
     pub note: String,
@@ -317,6 +320,18 @@ impl Tastes {
                 Some(_) => {}
             }
         }
+        for rule in &self.rules {
+            let Some(source) = &rule.source else {
+                continue;
+            };
+            match (catalogue.id_of(&rule.good), catalogue.id_of(source)) {
+                (_, None) => problems.push(format!("`{source}` is not a good")),
+                (Some(good), Some(from)) if !catalogue.yields(from, good) => {
+                    problems.push(format!("`{source}` makes no `{}`", rule.good));
+                }
+                _ => {}
+            }
+        }
         problems
     }
 
@@ -433,9 +448,19 @@ impl Tastes {
                     ));
                 }
             };
-            let good = field(&record, 3).to_owned();
-            if good.is_empty() {
+            let (good, source) = match field(&record, 3).split_once(':') {
+                Some((good, source)) => (good.trim().to_owned(), Some(source.trim().to_owned())),
+                None => (field(&record, 3).to_owned(), None),
+            };
+            if good.is_empty() || source.as_deref() == Some("") {
                 return Err(bad(path, line, "a taste needs a good".to_owned()));
+            }
+            if source.is_some() && kind != Kind::Taboo {
+                return Err(bad(
+                    path,
+                    line,
+                    "only a taboo can be on one source of a good (`meat:pigs`)".to_owned(),
+                ));
             }
             let number = |column: usize, what: &str, default: Option<f32>| -> Result<f32> {
                 let raw = field(&record, column);
@@ -453,6 +478,7 @@ impl Tastes {
                     kind,
                     group,
                     good,
+                    source,
                     strength: 0.0,
                     note,
                 });
@@ -467,6 +493,7 @@ impl Tastes {
                     kind,
                     group,
                     good,
+                    source: None,
                     strength,
                     note,
                 });
@@ -510,13 +537,25 @@ impl Tastes {
         catalogue: &Catalogue,
     ) -> Appetites {
         let mut active: Vec<Active> = Vec::new();
-        let mut push = |kind: Kind, group: &Group, good: &str, strength: f32, intensity: f32| {
+        let mut push = |kind: Kind,
+                        group: &Group,
+                        good: &str,
+                        source: Option<&str>,
+                        strength: f32,
+                        intensity: f32| {
             let Some(good) = catalogue.id_of(good) else {
                 return;
             };
             if serving_of(good, catalogue) <= 0.0 {
                 return;
             }
+            let source = match source {
+                Some(key) => match catalogue.id_of(key) {
+                    Some(source) => Some(source),
+                    None => return,
+                },
+                None => None,
+            };
             let reach = strength * intensity;
             let (factor, craving) = match kind {
                 Kind::Taboo => (0.0, 0.0),
@@ -529,10 +568,18 @@ impl Tastes {
                 factor,
                 craving,
                 forbids: kind == Kind::Taboo || (kind == Kind::Disfavour && reach >= 1.0),
+                source,
             });
         };
         for rule in &self.rules {
-            push(rule.kind, &rule.group, &rule.good, rule.strength, 1.0);
+            push(
+                rule.kind,
+                &rule.group,
+                &rule.good,
+                rule.source.as_deref(),
+                rule.strength,
+                1.0,
+            );
         }
         for trend in trends {
             let intensity = trend.intensity(today);
@@ -541,6 +588,7 @@ impl Tastes {
                     trend.kind,
                     &trend.group,
                     &trend.good,
+                    None,
                     trend.strength,
                     intensity,
                 );
@@ -578,6 +626,8 @@ impl Tastes {
         let mut scale = vec![0.0_f64; goods];
         let mut craving = vec![0.0_f64; goods];
         let mut touched = vec![false; goods];
+        // The people each taboo on one source of a good reaches, in heads.
+        let mut sourced = vec![0.0_f64; active.len()];
         for &(province, people) in provinces {
             if people <= 0.0 {
                 continue;
@@ -608,6 +658,10 @@ impl Tastes {
                 if share <= 0.0 {
                     continue;
                 }
+                if item.source.is_some() {
+                    sourced[index] += people * share;
+                    continue;
+                }
                 let at = item.good.index();
                 *province_scale.entry(at).or_insert(1.0) *=
                     1.0 - share + share * f64::from(item.factor);
@@ -636,6 +690,30 @@ impl Tastes {
                 .collect();
             appetites.craving = craving.iter().map(|extra| (extra / total) as f32).collect();
         }
+        // A taboo on one source of a good: one segment of the country's people for each group, with
+        // everything it refuses of that good.
+        for (index, item) in active.iter().enumerate() {
+            let Some(source) = item.source else {
+                continue;
+            };
+            let share = (sourced[index] / total).clamp(0.0, 1.0) as f32;
+            if share <= 0.0 {
+                continue;
+            }
+            match appetites
+                .segments
+                .iter_mut()
+                .find(|segment| segment.good == item.good && segment.group == item.group)
+            {
+                Some(segment) => segment.refused.push(source),
+                None => appetites.segments.push(Segment {
+                    good: item.good,
+                    group: item.group.clone(),
+                    refused: vec![source],
+                    share,
+                }),
+            }
+        }
         appetites
     }
 }
@@ -649,6 +727,8 @@ struct Active {
     craving: f32,
     /// Whether a member will buy none at all.
     forbids: bool,
+    /// For a taboo on one source of a good, that source.
+    source: Option<GoodId>,
 }
 
 /// What a country's households want this week, as changes to what they would ask for.
@@ -661,12 +741,42 @@ pub struct Appetites {
     craving: Vec<f32>,
     /// The share of each province's people who will not have electricity in their homes.
     home_power: BTreeMap<u32, f32>,
+    /// The peoples who will not take some of what is made of a good.
+    segments: Vec<Segment>,
+}
+
+/// A share of a country's people who will not take a good from some of its sources: Muslims do not eat
+/// the pork in meat, though they eat the beef.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Segment {
+    /// The good.
+    pub good: GoodId,
+    /// Who refuses.
+    pub group: Group,
+    /// The sources they will not take it from, as goods (`pigs`).
+    pub refused: Vec<GoodId>,
+    /// Their share of the country's people.
+    pub share: f32,
 }
 
 impl Appetites {
     /// Nothing changes.
     pub fn is_empty(&self) -> bool {
-        self.scale.is_empty() && self.craving.is_empty() && self.home_power.is_empty()
+        self.scale.is_empty()
+            && self.craving.is_empty()
+            && self.home_power.is_empty()
+            && self.segments.is_empty()
+    }
+
+    /// The same, with these peoples who will not take some of what is made of a good added.
+    pub fn with_segments(mut self, segments: Vec<Segment>) -> Self {
+        self.segments = segments;
+        self
+    }
+
+    /// The peoples who will not take some of what is made of a good.
+    pub fn segments(&self) -> &[Segment] {
+        &self.segments
     }
 
     /// What the demand for a good is multiplied by.

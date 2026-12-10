@@ -115,15 +115,26 @@ pub struct Quote {
     /// nobody has yet made or wanted has no price, because a price is something
     /// a market does rather than something a good has.
     pub price: f32,
+    /// Units that were made and could not be taken by the buyers who went short: a good made partly of
+    /// what some of its buyers will not touch (the pork in meat) can be left over beside people who wanted
+    /// meat and got none. Not counted as supply when the price is set, because what is scarce is what
+    /// those buyers can have.
+    #[serde(default)]
+    pub unsold: f32,
 }
 
 impl Quote {
+    /// What was made that somebody could take.
+    pub fn available(&self) -> f32 {
+        (self.supply - self.unsold).max(0.0)
+    }
+
     /// Moves the price towards what this week's scarcity says it should be.
     ///
     /// Scarcity, and nothing else: what a good is worth is how much of it was
     /// wanted against how much of it there was.
     fn reprice(&mut self) {
-        let (supply, demand) = (self.supply, self.demand);
+        let (supply, demand) = (self.available(), self.demand);
         if supply <= 0.0 && demand <= 0.0 {
             // No trade at all. A good nobody has ever touched keeps its zero, and
             // one that has merely gone quiet keeps its last known price: an idle
@@ -164,7 +175,7 @@ impl Quote {
         if self.demand <= 0.0 {
             return 0.0;
         }
-        ((self.demand - self.supply) / self.demand).clamp(0.0, 1.0)
+        ((self.demand - self.available()) / self.demand).clamp(0.0, 1.0)
     }
 }
 
@@ -368,6 +379,11 @@ pub struct Market {
     /// market by whoever knows who the people are, so it is not kept here.
     #[serde(skip)]
     appetites: crate::taste::Appetites,
+    /// Where last week's supply of each good that is made of something came from: for each, what each
+    /// source made. Meat is beef and pork and mutton; only what comes out of a specialised building is
+    /// counted. Worked out again every week, so not saved.
+    #[serde(skip)]
+    sources: std::collections::BTreeMap<GoodId, std::collections::BTreeMap<GoodId, f32>>,
 }
 
 /// The "province" of a population that is not divided into provinces at all.
@@ -1162,6 +1178,7 @@ impl Market {
             quote.supply = 0.0;
             quote.demand = 0.0;
         }
+        self.sources.clear();
         for quote in self.power.values_mut() {
             quote.supply = 0.0;
             quote.demand = 0.0;
@@ -1176,6 +1193,16 @@ impl Market {
                     *power_supply.entry(operation.province).or_default() += amount;
                 } else if let Some(quote) = self.quotes.get_mut(good.index()) {
                     quote.supply += amount;
+                    // Meat from a pasture of pigs is pork: the good is the same and sold at one price, but
+                    // where it came from is kept.
+                    if operation.product != *good {
+                        *self
+                            .sources
+                            .entry(*good)
+                            .or_default()
+                            .entry(operation.product)
+                            .or_default() += amount;
+                    }
                 }
             }
             for (good, amount) in &operation.inputs {
@@ -1212,7 +1239,9 @@ impl Market {
         self.raised = raised;
         let (mut plans, median_income) =
             self.plan_classes(&earnings, total, catalogue, world_median);
+        let for_buildings: Vec<f32> = self.quotes.iter().map(|quote| quote.demand).collect();
         self.add_population_demand(&mut plans, catalogue, has_technology);
+        self.ration_sources(&for_buildings);
         let nutrition = self.measure_nutrition(&plans, catalogue);
         self.advance_education(&population, catalogue, &operations);
         self.median_income = median_income;
@@ -1455,6 +1484,22 @@ impl Market {
             taxes,
             ..Market::default()
         }
+    }
+
+    /// Where last week's supply of a good came from, by source, largest first: the pork and the beef in
+    /// the meat. Empty for a good that is not made of something, or when nothing of it was made.
+    pub fn sources_of(&self, good: GoodId) -> Vec<(GoodId, f32)> {
+        let mut sources: Vec<(GoodId, f32)> = self
+            .sources
+            .get(&good)
+            .map(|from| {
+                from.iter()
+                    .map(|(source, amount)| (*source, *amount))
+                    .collect()
+            })
+            .unwrap_or_default();
+        sources.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+        sources
     }
 
     /// Tells the market what the country's peoples and faiths will and will not buy this week (see
@@ -3286,6 +3331,90 @@ impl Market {
         }
     }
 
+    /// Shares out what was made of a good among buyers who will not take all of it.
+    ///
+    /// A good is sold at one price whatever it came from, but some of its buyers will not take some of
+    /// its sources: a Muslim will not take the pork in meat. Each such people takes what it wants from
+    /// what it can have, the strictest first, and everyone else, buildings included, takes what is left.
+    /// Ten meat that is five beef and five pork gives a people that wants eight only five. Where a
+    /// people goes short while some of the good is left over, that much is recorded as unsold, and the
+    /// price is set as if it had not been made.
+    fn ration_sources(&mut self, for_buildings: &[f32]) {
+        for quote in &mut self.quotes {
+            quote.unsold = 0.0;
+        }
+        let goods: std::collections::BTreeSet<GoodId> = self
+            .appetites
+            .segments()
+            .iter()
+            .map(|segment| segment.good)
+            .collect();
+        for good in goods {
+            let Some(quote) = self.quotes.get(good.index()).copied() else {
+                continue;
+            };
+            let made = self.sources.get(&good).cloned().unwrap_or_default();
+            let labelled: f32 = made.values().sum();
+            let mut left: Vec<(Option<GoodId>, f32)> = made
+                .iter()
+                .map(|(source, amount)| (Some(*source), *amount))
+                .collect();
+            // What came from no particular source, a homestead's say, can be had by anybody.
+            left.push((None, (quote.supply - labelled).max(0.0)));
+            let buildings = for_buildings.get(good.index()).copied().unwrap_or(0.0);
+            let households = (quote.demand - buildings).max(0.0);
+
+            let mut segments: Vec<&crate::taste::Segment> = self
+                .appetites
+                .segments()
+                .iter()
+                .filter(|segment| segment.good == good)
+                .collect();
+            // The strictest choose first.
+            segments.sort_by(|a, b| {
+                b.refused
+                    .len()
+                    .cmp(&a.refused.len())
+                    .then(b.share.total_cmp(&a.share))
+            });
+            let (mut sold, mut reached) = (0.0_f32, 0.0_f32);
+            for segment in segments {
+                let share = segment.share.min(1.0 - reached).max(0.0);
+                reached += share;
+                let allowed = |source: &Option<GoodId>| {
+                    source.is_none_or(|source| !segment.refused.contains(&source))
+                };
+                let can: f32 = left
+                    .iter()
+                    .filter(|(source, _)| allowed(source))
+                    .map(|(_, amount)| amount)
+                    .sum();
+                let take = (households * share).min(can);
+                if can > 0.0 {
+                    let kept = 1.0 - take / can;
+                    for (source, amount) in &mut left {
+                        if allowed(source) {
+                            *amount *= kept;
+                        }
+                    }
+                }
+                sold += take;
+            }
+            let rest: f32 = left.iter().map(|(_, amount)| amount).sum();
+            sold += (households * (1.0 - reached) + buildings).min(rest);
+            // Somebody went short while some of it was left over: what was left is what nobody who was
+            // short could take, and so is no use to the price, which is set by what could be sold.
+            let unmet = (quote.demand - sold).max(0.0);
+            if let Some(quote) = self.quotes.get_mut(good.index()) {
+                quote.unsold = if unmet > 1e-6 {
+                    (quote.supply - sold).max(0.0)
+                } else {
+                    0.0
+                };
+            }
+        }
+    }
+
     /// What the goods in a basket cost at today's prices.
     ///
     /// Only goods that are on sale count. A class's wish for something nobody is
@@ -3622,7 +3751,7 @@ impl Market {
             if food_total <= 0.0 || quote.demand <= 0.0 {
                 continue;
             }
-            *left = (quote.supply * (food_total / quote.demand)).min(food_total);
+            *left = (quote.available() * (food_total / quote.demand)).min(food_total);
         }
         // What nobody asked for is also on the table. A class short of energy may
         // take from the one pool as well as from the other, and since classes are
@@ -3630,7 +3759,7 @@ impl Market {
         // counting on when there is not enough for both.
         for (index, left) in pool.iter_mut().enumerate() {
             let quote = self.quotes.get(index).copied().unwrap_or_default();
-            *left += (quote.supply - quote.demand).max(0.0);
+            *left += (quote.available() - quote.demand).max(0.0);
         }
 
         let mut results = Vec::with_capacity(plans.len());
@@ -3939,12 +4068,13 @@ mod tests {
              olives,Olives,oil_crop,Fruit\n\
              olive_oil,Olive Oil,oil,Pressed\n\
              meat,Meat,product,Food\n\
-             cattle,Cattle,livestock,Herd\n",
+             cattle,Cattle,livestock,Herd\n\
+             pigs,Pigs,livestock,Pen\n",
         )
         .unwrap();
         std::fs::write(
             economy.join(crate::economy::EXTRACTION_FILE),
-            "good,building,yield,requires\nolives,field,1.0,\ncattle,pasture,1.0,\n",
+            "good,building,yield,requires\nolives,field,1.0,\ncattle,pasture,1.0,\npigs,pasture,1.0,\n",
         )
         .unwrap();
         let mut prices = String::from("building,cost,upkeep,requires\n");
@@ -3959,7 +4089,7 @@ mod tests {
         .unwrap();
         std::fs::write(
             economy.join(crate::economy::OUTPUTS_FILE),
-            "source,building,good,amount\ncattle,,meat,1.0\n",
+            "source,building,good,amount\ncattle,,meat,1.0\npigs,,meat,1.0\n",
         )
         .unwrap();
         std::fs::write(
@@ -4218,5 +4348,83 @@ mod tests {
         market.resolve(&[press(&catalogue, 1)], 0, &catalogue, &|_| false, None);
         assert!(market.idle().is_empty(), "it should have tried");
         assert!(market.quote(good(&catalogue, "olive_oil")).supply > 0.0);
+    }
+
+    /// Ten meat, five of it beef and five pork, with `want` of it wanted by a people that will not take the pork
+    /// (`share` of everyone) and the rest by everyone else, and nothing wanted by buildings.
+    fn ten_meat(demand: f32, share: f32) -> (Market, GoodId) {
+        let catalogue = catalogue();
+        let (meat, cattle, pigs) = (
+            good(&catalogue, "meat"),
+            good(&catalogue, "cattle"),
+            good(&catalogue, "pigs"),
+        );
+        let mut market = Market::default();
+        market.fit(&catalogue);
+        market.quotes[meat.index()] = Quote {
+            supply: 10.0,
+            demand,
+            price: 10.0,
+            unsold: 0.0,
+        };
+        market.sources.insert(
+            meat,
+            std::collections::BTreeMap::from([(cattle, 5.0), (pigs, 5.0)]),
+        );
+        market.appetites =
+            crate::taste::Appetites::default().with_segments(vec![crate::taste::Segment {
+                good: meat,
+                group: crate::taste::Group::Culture("muslim".to_owned()),
+                refused: vec![pigs],
+                share,
+            }]);
+        market.ration_sources(&vec![0.0; catalogue.len()]);
+        (market, meat)
+    }
+
+    #[test]
+    fn a_people_that_will_not_take_the_pork_can_have_only_the_beef() {
+        // Ten meat, five beef and five pork. Four fifths of the people will not take the pork, and between them
+        // want eight: they can have five. The others want two and have all they want. Three of the ten could
+        // not be sold, though three of what was wanted was not had.
+        let (market, meat) = ten_meat(10.0, 0.8);
+        let quote = market.quote(meat);
+        assert!((quote.unsold - 3.0).abs() < 1e-5, "{quote:?}");
+        assert!((quote.available() - 7.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn nothing_is_left_over_when_those_who_can_take_it_all_take_it() {
+        // Those who will not take the pork want three, which the beef covers; the pork goes to the others.
+        let (market, meat) = ten_meat(10.0, 0.3);
+        assert_eq!(market.quote(meat).unsold, 0.0);
+        // And when too little is wanted for anyone to go short, it is only a glut.
+        let (market, meat) = ten_meat(4.0, 0.8);
+        assert_eq!(market.quote(meat).unsold, 0.0);
+    }
+
+    #[test]
+    fn if_everyone_will_not_take_the_pork_the_pork_is_wasted() {
+        let (market, meat) = ten_meat(10.0, 1.0);
+        let quote = market.quote(meat);
+        assert!((quote.unsold - 5.0).abs() < 1e-5, "{quote:?}");
+        assert!((quote.available() - 5.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn what_is_left_over_is_not_counted_when_the_price_moves() {
+        let mut crowded = Quote {
+            supply: 10.0,
+            demand: 10.0,
+            price: 10.0,
+            unsold: 5.0,
+        };
+        let mut plain = Quote {
+            unsold: 0.0,
+            ..crowded
+        };
+        crowded.reprice();
+        plain.reprice();
+        assert!(crowded.price > plain.price, "{crowded:?} against {plain:?}");
     }
 }

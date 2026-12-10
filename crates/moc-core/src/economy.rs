@@ -1067,6 +1067,14 @@ impl Catalogue {
     /// hundred identity rows would say nothing. Rows naming a building win over
     /// rows that name none, so a hunted elephant yields the ivory trade where a
     /// kept one yields almost none.
+    /// Whether anything made of `source` is `good`: whether the sheep in a pasture, say, ever come out
+    /// as meat, in any building.
+    pub fn yields(&self, source: GoodId, good: GoodId) -> bool {
+        self.outputs.iter().any(|((from, _), outputs)| {
+            *from == source && outputs.iter().any(|out| out.good == good)
+        })
+    }
+
     pub fn outputs_of(&self, source: GoodId, building: Building) -> Vec<Output> {
         if let Some(specific) = self.outputs.get(&(source, Some(building))) {
             return specific.clone();

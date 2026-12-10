@@ -60,6 +60,30 @@ country's `Appetites`, is told to its market, which applies it where it works ou
 
 Only the modern campaign knows who lives where, so only it has tastes.
 
+## Sources: the pork in meat
+
+Goods that are made of something keep track of what from. A pasture of pigs makes meat, and so does a pasture
+of cattle or sheep, and the meat is one good sold at one price: but each week the market records how much of
+it came from each source (`Market::sources_of`; only what a specialised building makes is counted, so it is
+known for meat, milk, wool, leather and the like, and not for a loaf of bread).
+
+A taboo may be on one source of a good, written `good:source` in `tastes.csv`: `meat:pigs` is the pork in meat.
+The people with the taboo still want meat, and can have all of it that did not come from pigs:
+
+> Ten meat, five of it beef and five of it pork. A people who will not take the pork want eight, and can have five.
+> Everyone else wants two and has all they want. Three of the ten could not be sold.
+
+How it is shared out each week (`Market::ration_sources`): each such people, the strictest first, takes what
+it wants from what it may have; then everyone else, and buildings that use the good, take what is left. When
+somebody went short while some was left over, what was left over is `Quote::unsold`; it is not counted as
+supply when the price is set, because what is scarce is what the people who went short can have. So meat gets
+dearer where a great many people will not take the pork, even with pork to spare. Hover the supply and demand of
+a good in the market panel to see where it came from and how much could not be sold.
+
+Only taboos can name a source. Whether a source really makes the good is checked by a test (`pigs` makes meat,
+nothing makes wheat from pigs). The Muslim pork taboo is written (`islam`, `meat:pigs`), but no culture is yet
+listed as following Islam, so it touches nobody until `culture_religions.csv` says who does.
+
 ## In a game
 
 ```text
@@ -78,5 +102,9 @@ loads. A fashion that has come and gone is dropped.
   fixations for the rest of the world are data to add (and a place to show them in the province's page).
 - Nothing starts a fad by itself yet. They are put in the file by hand or started from the console; something
   that decides when the world takes to a thing belongs in an events system.
+- Which cultures are Muslim, and what share of each, is not written (the pork taboo is waiting for it).
+- A source taboo is shared out for the country as a whole, one people at a time, and a person in two such peoples is counted in
+  each. It does not follow a people through its tier and its budget, or into the nutrition of one class: that still sees only
+  what could be sold.
 - The effect is on what a country's households ask for as a whole; it does not yet follow one group through its
   tier and its budget.

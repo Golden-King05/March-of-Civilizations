@@ -3,3 +3,4 @@
 # culture, for what a faith forbids or prizes whatever the people who follow it are called.
 key,name,description
 old_order_amish,Old Order Amish,"The Old Order Amish, an Anabaptist church of the Pennsylvania German country and its offshoots: plain dress, horse and buggy, church districts that meet in homes, and the Ordnung, the unwritten rules of each district. Its members keep apart from much of modern technology on principle, and above all from the electricity grid."
+islam,Islam,"The faith of Muslims. Its dietary law forbids pork, so a Muslim will take the beef and the mutton in meat and none of the pork. No culture is yet written as following it: which cultures are Muslim, and how many of each, is data still to add to culture_religions.csv."

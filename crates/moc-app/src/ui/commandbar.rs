@@ -819,7 +819,14 @@ fn market_row(
                     } else {
                         format!("{:.1} / {:.1}", quote.supply, quote.demand)
                     };
-                    ui.label(egui::RichText::new(flow).size(11.0).color(theme::TEXT_DIM));
+                    let label =
+                        ui.label(egui::RichText::new(flow).size(11.0).color(theme::TEXT_DIM));
+                    // What it was made from, where that is more than one thing: the pork and the
+                    // beef in the meat, which sell at one price.
+                    let made = market.sources_of(good.id);
+                    if made.len() > 1 || quote.unsold > 0.0 {
+                        label.on_hover_text(source_note(catalogue, &made, &quote));
+                    }
                 }
                 None => {
                     let sources = sources_of(catalogue, good);
@@ -846,6 +853,29 @@ fn market_row(
             }
         });
     });
+}
+
+/// What a good was made from last week, for a tooltip: each source and how much it made, and how much
+/// was left over because some of the buyers would not take it.
+fn source_note(
+    catalogue: &moc_core::Catalogue,
+    made: &[(moc_core::GoodId, f32)],
+    quote: &moc_core::market::Quote,
+) -> String {
+    let mut lines = vec![format!("Made {:.1}, from:", quote.supply)];
+    for (source, amount) in made {
+        let name = catalogue
+            .get(*source)
+            .map_or("something", |good| good.name.as_str());
+        lines.push(format!("  {name}: {amount:.1}"));
+    }
+    if quote.unsold > 0.0 {
+        lines.push(format!(
+            "{:.1} could not be sold: some buyers will not take some of what it is made from.",
+            quote.unsold
+        ));
+    }
+    lines.join("\n")
 }
 
 /// Everything whose production yields this good, by name.
