@@ -57,31 +57,11 @@ pub fn main_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>, has_saves: bool) 
 }
 
 /// Transient state of the new game screen.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct NewGameScreen {
     /// The time period picked, if one has been. Nothing is picked when the screen opens: the periods sit in
     /// the middle of it, and picking one sends them up to the top.
     pub scenario: Option<ScenarioId>,
-    /// Whether the options popup is open.
-    pub options_open: bool,
-    /// Let the campaign run past the scenario's own end date.
-    pub disable_end_date: bool,
-    /// Start Somaliland, Kosovo and Palestine as their own countries rather
-    /// than folded into Somalia, Serbia and Israel.
-    pub enable_disputed_countries: bool,
-}
-
-impl Default for NewGameScreen {
-    fn default() -> Self {
-        Self {
-            scenario: None,
-            options_open: false,
-            disable_end_date: false,
-            // On by default: an old feature that already existed on the map
-            // and only this new toggle turns off.
-            enable_disputed_countries: true,
-        }
-    }
 }
 
 /// How long the periods take to move up to the top, and back, in seconds.
@@ -103,8 +83,6 @@ pub fn new_game(
     loader: &WorldLoader,
     actions: &mut Vec<Action>,
 ) {
-    options_popup(ui.ctx(), screen);
-
     egui::CentralPanel::default()
         .frame(egui::Frame::new().fill(theme::BACKGROUND))
         .show(ui, |ui| {
@@ -145,13 +123,13 @@ pub fn new_game(
             if let Some(id) = picked {
                 let arrive = ((up - 0.5) / 0.5).clamp(0.0, 1.0);
                 if arrive > 0.0 {
-                    situation(ui, area, id, arrive, screen, loader, actions);
+                    situation(ui, area, id, arrive, loader, actions);
                 }
             }
         });
 }
 
-/// The back button at the top left, and the options button at the top right.
+/// The back button at the top left.
 ///
 /// Back means one step: with a period picked it brings every period back down; with none it leaves for the main
 /// menu.
@@ -183,19 +161,6 @@ fn top_row(
         } else {
             actions.push(Action::ShowMainMenu);
         }
-    }
-    let options = egui::Rect::from_min_size(
-        egui::pos2(area.right() - margin - 96.0, area.top() + margin),
-        egui::vec2(96.0, 34.0),
-    );
-    if ui
-        .put(
-            options,
-            egui::Button::new(egui::RichText::new("Options").size(16.0)),
-        )
-        .clicked()
-    {
-        screen.options_open = !screen.options_open;
     }
 }
 
@@ -277,7 +242,6 @@ fn situation(
     area: egui::Rect,
     id: ScenarioId,
     arrive: f32,
-    screen: &NewGameScreen,
     loader: &WorldLoader,
     actions: &mut Vec<Action>,
 ) {
@@ -312,8 +276,9 @@ fn situation(
             actions.push(Action::StartGame {
                 scenario: id,
                 player: None,
-                disable_end_date: screen.disable_end_date,
-                enable_disputed_countries: screen.enable_disputed_countries,
+                // The game's settings are set once it has opened, from the country list.
+                disable_end_date: false,
+                enable_disputed_countries: true,
             });
         }
         if !ready {
@@ -330,52 +295,6 @@ fn situation(
             }
         }
     });
-}
-
-/// The new game screen's options popup, opened from its "Options" button.
-///
-/// A floating window rather than a column: everything in it applies equally
-/// whichever period is picked.
-fn options_popup(ctx: &egui::Context, screen: &mut NewGameScreen) {
-    if !screen.options_open {
-        return;
-    }
-
-    let mut open = true;
-    egui::Window::new("Options")
-        .open(&mut open)
-        .collapsible(false)
-        .resizable(false)
-        .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-        .show(ctx, |ui| {
-            ui.set_min_width(340.0);
-            ui.checkbox(&mut screen.disable_end_date, "Disable end date");
-            ui.label(
-                egui::RichText::new(
-                    "The campaign keeps running past the scenario's own end date instead \
-                     of stopping there.",
-                )
-                .size(13.0)
-                .color(theme::TEXT_DIM),
-            );
-            ui.add_space(10.0);
-            ui.checkbox(
-                &mut screen.enable_disputed_countries,
-                "Enable disputed countries",
-            );
-            ui.label(
-                egui::RichText::new(
-                    "Somaliland, Kosovo and Palestine start as their own countries. Turning \
-                     this off folds each into the country that claims it — Somalia, Serbia \
-                     and Israel — instead.",
-                )
-                .size(13.0)
-                .color(theme::TEXT_DIM),
-            );
-        });
-    if !open {
-        screen.options_open = false;
-    }
 }
 
 /// Transient state of the load game screen.

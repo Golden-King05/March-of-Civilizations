@@ -44,6 +44,8 @@ pub enum Action {
     ChooseNation(CountryTag),
     /// Carry on without a country of one's own.
     Observe,
+    /// Turn one of this game's settings on or off.
+    SetSetting(moc_core::Setting, bool),
     LoadSave(PathBuf),
     DeleteSave(PathBuf),
     SaveGame(String),

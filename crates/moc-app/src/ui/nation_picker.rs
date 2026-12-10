@@ -12,6 +12,8 @@ use crate::session::GameSession;
 pub struct NationPicker {
     pub open: bool,
     pub search: String,
+    /// Whether the game settings window is open over everything.
+    pub settings_open: bool,
 }
 
 impl NationPicker {
@@ -19,6 +21,7 @@ impl NationPicker {
     pub fn reset(&mut self) {
         self.open = false;
         self.search.clear();
+        self.settings_open = false;
     }
 }
 
@@ -40,7 +43,7 @@ pub fn button(ui: &mut egui::Ui, picker: &mut NationPicker) {
 pub fn banner(ctx: &egui::Context, actions: &mut Vec<Action>) {
     egui::Area::new(egui::Id::new("nation banner"))
         .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 72.0))
-        .order(egui::Order::Foreground)
+        .order(egui::Order::Middle)
         .show(ctx, |ui| {
             egui::Frame::new()
                 .fill(theme::PANEL.gamma_multiply(0.94))
@@ -125,7 +128,7 @@ pub fn list(
     }
     egui::Area::new(egui::Id::new("nation list"))
         .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-14.0, 66.0))
-        .order(egui::Order::Foreground)
+        .order(egui::Order::Middle)
         .show(ctx, |ui| {
             egui::Frame::new()
                 .fill(theme::PANEL)
@@ -148,10 +151,12 @@ pub fn list(
                         .iter()
                         .filter(|entry| matches(entry, &picker.search))
                         .collect();
-                    let height = (ctx.content_rect().height() - 190.0).clamp(160.0, 560.0);
+                    // The same height however many countries match, so that what is under the list stays put.
+                    let height = (ctx.content_rect().height() - 250.0).clamp(160.0, 560.0);
                     egui::ScrollArea::vertical()
+                        .min_scrolled_height(height)
                         .max_height(height)
-                        .auto_shrink([false, true])
+                        .auto_shrink([false, false])
                         .show(ui, |ui| {
                             for entry in &shown {
                                 row(ui, entry, picker, actions);
@@ -170,8 +175,179 @@ pub fn list(
                             .size(11.0)
                             .color(theme::TEXT_DIM),
                     );
+                    ui.add_space(6.0);
+                    ui.separator();
+                    ui.add_space(4.0);
+                    footer(ui, picker);
                 });
         });
+}
+
+/// What is under the list: three round buttons side by side. Only the middle one is built so far, the gear
+/// that opens the game's settings; the others wait for what is to go in them.
+fn footer(ui: &mut egui::Ui, picker: &mut NationPicker) {
+    let size = 36.0;
+    let gap = 22.0;
+    let width = 3.0 * size + 2.0 * gap;
+    ui.horizontal(|ui| {
+        ui.add_space(((ui.available_width() - width) / 2.0).max(0.0));
+        ui.spacing_mut().item_spacing.x = gap;
+        for slot in 0..3 {
+            let (rect, response) =
+                ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::click());
+            let built = slot == 1;
+            let active = built && picker.settings_open;
+            let fill = if active {
+                theme::ACCENT.gamma_multiply(0.3)
+            } else if built && response.hovered() {
+                theme::PANEL_RAISED
+            } else {
+                theme::PANEL_RAISED.gamma_multiply(0.55)
+            };
+            let line = if built { theme::ACCENT } else { theme::BORDER };
+            ui.painter().circle(
+                rect.center(),
+                size / 2.0,
+                fill,
+                egui::Stroke::new(1.0, line),
+            );
+            if built {
+                paint_gear(ui.painter(), rect.center(), theme::TEXT);
+                if response
+                    .on_hover_text("Game settings")
+                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .clicked()
+                {
+                    picker.settings_open = !picker.settings_open;
+                }
+            } else {
+                ui.painter()
+                    .circle_filled(rect.center(), 3.0, theme::TEXT_DIM.gamma_multiply(0.7));
+                response.on_hover_text("Not built yet");
+            }
+        }
+    });
+}
+
+/// A gear, drawn with shapes because the font has none: a ring of teeth around a disc with a hole in it.
+fn paint_gear(painter: &egui::Painter, centre: egui::Pos2, colour: egui::Color32) {
+    let teeth = 8;
+    for tooth in 0..teeth {
+        let angle = std::f32::consts::TAU * tooth as f32 / teeth as f32;
+        let direction = egui::vec2(angle.cos(), angle.sin());
+        painter.line_segment(
+            [centre + direction * 7.0, centre + direction * 12.0],
+            egui::Stroke::new(4.0, colour),
+        );
+    }
+    painter.circle_filled(centre, 9.0, colour);
+    painter.circle_filled(centre, 3.5, theme::PANEL);
+}
+
+/// The game settings window: over everything in the middle of the screen, with the world behind it dimmed
+/// and out of reach. The switches are for the game about to be played, not for the program.
+pub fn settings_window(
+    ctx: &egui::Context,
+    picker: &mut NationPicker,
+    session: &GameSession,
+    actions: &mut Vec<Action>,
+) {
+    if !picker.settings_open {
+        return;
+    }
+    let screen = ctx.content_rect();
+    // A modal: the world behind it is dimmed and cannot be reached, and a click outside it, or Escape,
+    // closes it.
+    let response = egui::Modal::new(egui::Id::new("game settings"))
+        .backdrop_color(egui::Color32::from_black_alpha(170))
+        .frame(
+            egui::Frame::new()
+                .fill(theme::PANEL)
+                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .corner_radius(egui::CornerRadius::same(10))
+                .inner_margin(egui::Margin::same(24)),
+        )
+        .show(ctx, |ui| {
+            ui.set_width(480.0);
+            ui.label(
+                egui::RichText::new("Game settings")
+                    .size(26.0)
+                    .color(theme::TEXT)
+                    .strong(),
+            );
+            ui.label(
+                egui::RichText::new("For the game you are about to play, not for the program.")
+                    .size(14.0)
+                    .color(theme::TEXT_DIM),
+            );
+            ui.add_space(12.0);
+            egui::ScrollArea::vertical()
+                .max_height((screen.height() - 260.0).max(200.0))
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    for setting in moc_core::Setting::ALL {
+                        setting_row(ui, session, setting, actions);
+                        ui.add_space(10.0);
+                    }
+                });
+            ui.add_space(4.0);
+            ui.separator();
+            ui.add_space(6.0);
+            let mut done = false;
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                done = ui
+                    .add_sized([110.0, 34.0], egui::Button::new("Done"))
+                    .clicked();
+            });
+            done
+        });
+    if response.inner || response.should_close() {
+        picker.settings_open = false;
+    }
+}
+
+/// One switch, with what it does under it.
+fn setting_row(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    setting: moc_core::Setting,
+    actions: &mut Vec<Action>,
+) {
+    // A setting that decides how the world is built can no longer be changed once the campaign has begun.
+    let locked = setting.is_fixed_once_begun() && !session.choosing_nation;
+    let mut on = session.state.setting(setting);
+    let was = on;
+    // So that an empty box is still a box against the dark window.
+    ui.visuals_mut().widgets.inactive.bg_stroke = egui::Stroke::new(1.0, theme::TEXT_DIM);
+    ui.visuals_mut().widgets.inactive.bg_fill = theme::PANEL_RAISED;
+    ui.add_enabled_ui(!locked, |ui| {
+        ui.checkbox(
+            &mut on,
+            egui::RichText::new(setting.label())
+                .size(17.0)
+                .color(theme::TEXT),
+        );
+    });
+    ui.label(
+        egui::RichText::new(setting.description())
+            .size(13.0)
+            .color(theme::TEXT_DIM),
+    );
+    if setting.is_fixed_once_begun() {
+        ui.label(
+            egui::RichText::new(if locked {
+                "Fixed: the campaign has begun."
+            } else {
+                "Changing it builds the world again."
+            })
+            .size(12.0)
+            .color(theme::WARN)
+            .italics(),
+        );
+    }
+    if on != was {
+        actions.push(Action::SetSetting(setting, on));
+    }
 }
 
 fn row(ui: &mut egui::Ui, entry: &Entry, picker: &mut NationPicker, actions: &mut Vec<Action>) {

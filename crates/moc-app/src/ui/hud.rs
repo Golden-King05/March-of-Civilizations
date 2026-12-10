@@ -138,6 +138,7 @@ pub fn draw(
     if session.choosing_nation {
         super::nation_picker::banner(&ctx, actions);
         super::nation_picker::list(&ctx, picker, session, actions);
+        super::nation_picker::settings_window(&ctx, picker, session, actions);
     } else {
         picker.reset();
     }

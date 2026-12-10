@@ -246,6 +246,41 @@ impl App {
             .map_or((1600, 900), |renderer| renderer.gpu.size())
     }
 
+    /// Turns one of the game's settings on or off. The disputed countries decide how the world is built, so
+    /// changing them builds it again, which can only be done before anyone has been chosen and nothing has run.
+    fn apply_setting(&mut self, setting: moc_core::Setting, on: bool) {
+        let viewport = self.viewport();
+        let Some(old) = self.session.as_mut() else {
+            return;
+        };
+        if !setting.is_fixed_once_begun() {
+            old.state.set_setting(setting, on);
+            return;
+        }
+        if !old.choosing_nation {
+            self.set_status("That cannot be changed once the campaign has begun.");
+            return;
+        }
+        let world = Arc::clone(&old.world);
+        let mut fresh = GameSession::start(
+            old.state.scenario,
+            None,
+            old.state.end_date_disabled,
+            on,
+            world,
+            Arc::clone(&self.tech),
+            Arc::clone(&self.catalogue),
+            Arc::clone(&self.cultures),
+            &self.tech_levels,
+            viewport,
+        );
+        // What else was set for this game stays set.
+        fresh.state.tastes_enabled = old.state.tastes_enabled;
+        fresh.state.taxes_enabled = old.state.taxes_enabled;
+        fresh.choosing_nation = true;
+        self.session = Some(fresh);
+    }
+
     /// Carries out what the UI asked for. Returns `true` to quit.
     fn apply(&mut self, action: Action, event_loop: &ActiveEventLoop) {
         match action {
@@ -303,6 +338,7 @@ impl App {
                     }
                 }
             }
+            Action::SetSetting(setting, on) => self.apply_setting(setting, on),
             Action::Observe => {
                 if let Some(session) = &mut self.session {
                     session.choose_to_observe();

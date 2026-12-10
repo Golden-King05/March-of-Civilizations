@@ -23,6 +23,7 @@ pub mod money;
 pub mod save;
 pub mod scenario;
 mod serde_pairs;
+pub mod settings;
 pub mod state;
 pub mod stock;
 pub mod subdivision;
@@ -49,6 +50,7 @@ pub use market::{
 pub use money::Money;
 pub use save::{SaveCompat, SaveError, SaveManager, SaveMetadata, SaveSlot, data_root};
 pub use scenario::{ScenarioDef, ScenarioId};
+pub use settings::Setting;
 pub use state::{GameState, Split};
 pub use taste::{Appetites, Group, Kind as TasteKind, Tastes, Trend};
 pub use tax::{Raised, Taxes};

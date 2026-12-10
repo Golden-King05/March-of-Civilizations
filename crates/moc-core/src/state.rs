@@ -53,6 +53,12 @@ pub struct GameState {
     /// to when the save is later loaded.
     #[serde(default = "default_disputed_countries_enabled")]
     pub disputed_countries_enabled: bool,
+    /// Whether peoples and faiths have tastes in this game. On unless the game was set up without them.
+    #[serde(default = "default_on")]
+    pub tastes_enabled: bool,
+    /// Whether the countries of this game tax wages and profit. On unless the game was set up without.
+    #[serde(default = "default_on")]
+    pub taxes_enabled: bool,
     pub countries: BTreeMap<CountryTag, Country>,
     /// Every country's extraction buildings.
     ///
@@ -202,6 +208,8 @@ impl GameState {
             player: None,
             end_date_disabled: false,
             disputed_countries_enabled: true,
+            tastes_enabled: true,
+            taxes_enabled: true,
             countries: BTreeMap::new(),
             industry: crate::industry::IndustryLedger::default(),
             days_elapsed: 0,
@@ -679,6 +687,9 @@ impl GameState {
         tag: CountryTag,
         catalogue: &crate::economy::Catalogue,
     ) -> crate::taste::Appetites {
+        if !self.tastes_enabled {
+            return crate::taste::Appetites::default();
+        }
         let populations = self.country_populations();
         match (populations.get(&tag), self.migration_map.as_ref()) {
             (Some(population), Some(map)) => appetites_of(
@@ -729,7 +740,12 @@ impl GameState {
         // A fashion that has come and gone is forgotten.
         let today = self.date;
         self.trends.retain(|trend| !trend.is_over(today));
-        let (tastes, trends, date) = (self.tastes.clone(), self.trends.clone(), self.date);
+        let taxes_enabled = self.taxes_enabled;
+        let (tastes, trends, date) = if self.tastes_enabled {
+            (self.tastes.clone(), self.trends.clone(), self.date)
+        } else {
+            (crate::taste::Tastes::default(), Vec::new(), self.date)
+        };
         let map = self.migration_map.take();
         for (tag, operations) in all_operations {
             let links = self.power_links_of(tag);
@@ -743,6 +759,12 @@ impl GameState {
             // What a country has learned decides which goods still answer a need.
             let researched = &country.technologies;
             let has = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));
+            // A game set up without taxes takes none.
+            country.market.taxes = if taxes_enabled {
+                crate::tax::Taxes::standard()
+            } else {
+                crate::tax::Taxes::NONE
+            };
             country.market.set_appetites(appetites);
             country
                 .market
@@ -1352,10 +1374,40 @@ impl GameState {
         }
     }
 
+    /// Whether a setting of this game is on.
+    pub fn setting(&self, setting: crate::settings::Setting) -> bool {
+        use crate::settings::Setting;
+        match setting {
+            Setting::EndDate => !self.end_date_disabled,
+            Setting::DisputedCountries => self.disputed_countries_enabled,
+            Setting::Tastes => self.tastes_enabled,
+            Setting::Taxes => self.taxes_enabled,
+        }
+    }
+
+    /// Turns a setting of this game on or off. The disputed countries only decide how the map is seeded, so
+    /// changing them here changes nothing already built: whoever calls it for a world that has been built
+    /// builds it again.
+    pub fn set_setting(&mut self, setting: crate::settings::Setting, on: bool) {
+        use crate::settings::Setting;
+        match setting {
+            Setting::EndDate => self.end_date_disabled = !on,
+            Setting::DisputedCountries => self.disputed_countries_enabled = on,
+            Setting::Tastes => self.tastes_enabled = on,
+            Setting::Taxes => self.taxes_enabled = on,
+        }
+    }
+
     /// How many technologies a nation holds.
     pub fn technology_count(&self, tag: CountryTag) -> usize {
         self.country(tag).map_or(0, |c| c.technologies.len())
     }
+}
+
+/// Serde default for the switches that are on unless a game says otherwise: a save from before the switch
+/// had it on.
+fn default_on() -> bool {
+    true
 }
 
 /// Serde default for [`GameState::disputed_countries_enabled`] — `bool`'s own

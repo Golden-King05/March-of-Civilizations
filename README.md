@@ -19,7 +19,11 @@ The simulation itself is not written yet.
   metadata and delete confirmation.
 - **Choosing a nation.** Start opens the world with the clock stopped and nobody in charge. Click any
   country on the map, or open the Countries list at the top right and search it for one, and the
-  campaign carries on as that country; there is also a way to just watch.
+  campaign carries on as that country; there is also a way to just watch. The list scrolls through every
+  country, and three round buttons sit under it: the middle one, a gear, opens the game's settings.
+- **Game settings.** A window over a dimmed world, from the gear under the country list, with switches for the game
+  about to be played rather than for the program: whether the campaign ends on its end date, disputed
+  countries, tastes and taxes. They are saved with the game (`docs/game-settings.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508
