@@ -64,6 +64,9 @@ pub struct GameState {
     /// with, so a save must remember it.
     #[serde(default)]
     pub expanded_goods: bool,
+    /// Whether the countries nobody plays run their own economies. On unless the game was set up without.
+    #[serde(default = "default_on")]
+    pub ai_enabled: bool,
     pub countries: BTreeMap<CountryTag, Country>,
     /// Every country's extraction buildings.
     ///
@@ -216,6 +219,7 @@ impl GameState {
             tastes_enabled: true,
             taxes_enabled: true,
             expanded_goods: false,
+            ai_enabled: true,
             countries: BTreeMap::new(),
             industry: crate::industry::IndustryLedger::default(),
             days_elapsed: 0,
@@ -1389,6 +1393,7 @@ impl GameState {
             Setting::Tastes => self.tastes_enabled,
             Setting::Taxes => self.taxes_enabled,
             Setting::ExpandedGoods => self.expanded_goods,
+            Setting::CountryAi => self.ai_enabled,
         }
     }
 
@@ -1403,6 +1408,7 @@ impl GameState {
             Setting::Tastes => self.tastes_enabled = on,
             Setting::Taxes => self.taxes_enabled = on,
             Setting::ExpandedGoods => self.expanded_goods = on,
+            Setting::CountryAi => self.ai_enabled = on,
         }
     }
 

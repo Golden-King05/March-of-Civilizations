@@ -654,13 +654,41 @@ impl IndustryLedger {
     /// because it is the one thing that is still pooled by state: a Public
     /// Works adds to the labour of the whole holding, wherever in it it stands.
     pub fn works(&self, holding: Holding) -> u32 {
+        // Every plot in the state, and then only the holding's: the ledger is ordered by state first.
+        let (low, high) = (
+            Plot {
+                state: holding.state,
+                province: 0,
+                owner: holding.owner,
+            },
+            Plot {
+                state: holding.state,
+                province: u32::MAX,
+                owner: holding.owner,
+            },
+        );
+        let (first, last) = (Self::first_building(), Self::last_building());
         self.built
-            .iter()
+            .range((low, first)..=(high, last))
             .filter(|((plot, building), _)| {
                 *building == Building::PublicWorks && plot.holding() == holding
             })
             .map(|(_, industry)| industry.total())
             .sum()
+    }
+
+    fn first_building() -> Building {
+        *Building::ALL.iter().min().expect("there are buildings")
+    }
+
+    fn last_building() -> Building {
+        *Building::ALL.iter().max().expect("there are buildings")
+    }
+
+    /// What stands on one plot, without walking everything that stands anywhere: the ledger is ordered by plot.
+    fn on_plot(&self, plot: Plot) -> impl Iterator<Item = (&(Plot, Building), &Industry)> + '_ {
+        self.built
+            .range((plot, Self::first_building())..=(plot, Self::last_building()))
     }
 
     /// How much of a province's pool is already taken.
@@ -669,8 +697,7 @@ impl IndustryLedger {
     /// is exactly the point of a shared pool, and the reason this cannot be a
     /// simple per-building count.
     pub fn used(&self, plot: Plot, pool_of: Building) -> u32 {
-        self.built
-            .iter()
+        self.on_plot(plot)
             .filter(|((held, kind), _)| {
                 *held == plot
                     && kind.draws_on() == pool_of.draws_on()
@@ -730,8 +757,7 @@ impl IndustryLedger {
     /// sums across building kinds. It is what a deposit's size is checked
     /// against when a building is set to work it.
     pub fn worked(&self, plot: Plot, good: GoodId) -> u32 {
-        self.built
-            .iter()
+        self.on_plot(plot)
             .filter(|((held, building), _)| *held == plot && building.works_deposits())
             .filter_map(|(_, industry)| industry.assigned.get(&good))
             .sum()

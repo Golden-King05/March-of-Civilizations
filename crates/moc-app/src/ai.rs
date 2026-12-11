@@ -1,0 +1,922 @@
+//! The countries nobody plays.
+//!
+//! Each runs its own economy the way a player does and through the same doors: it builds (and pays), sets what an
+//! idle building makes, picks the ways its buildings are worked, and pulls down what loses money. There is nothing a
+//! country's AI can do that the player cannot, and nothing it is let off: it pays the cost, needs the room, the
+//! technology, the people, and construction labour like anybody else.
+//!
+//! What it wants is the most money. A country's income is a flat share of every wage and every profit (`docs/taxes.md`),
+//! so what is worth having is whatever *adds* the most to the economy: what a building sells less what it uses, less
+//! what its people could earn doing nothing at all. That is worked out the way the market works out whether a building
+//! pays (`Market::value_added`) at the prices the country sees now, with one correction: a building that adds to the
+//! supply of a good pushes its price down, so the price it is worth at is the middle of today's and the one it would
+//! leave behind. A country that builds a hundred fields of the one crop everyone wants stops when it is no longer the
+//! crop everyone wants.
+//!
+//! Once a week every country looks at a slice of its provinces (the rest in the weeks after), and does at most a few
+//! things: that keeps two hundred countries from costing more than one.
+//!
+//! See `docs/country-ai.md`.
+
+use std::collections::{BTreeMap, HashMap};
+
+use moc_core::market::{EQUILIBRIUM_PRICE, MAX_SCARCITY, MIN_SCARCITY, PULSE_DAYS};
+use moc_core::{Building, CountryTag, GoodId, Market, Money, Operation, Plot, Quote};
+use moc_map::ProvinceId;
+
+use crate::session::GameSession;
+
+/// What a country's AI builds. Everything that earns by making or digging something, and nothing a government
+/// builds for its own sake: schools, public works, power and substations are a player's to decide.
+const BUILDINGS: [Building; 12] = [
+    Building::Field,
+    Building::Pasture,
+    Building::Fishery,
+    Building::HuntingPost,
+    Building::LumberCamp,
+    Building::SurfaceMine,
+    Building::Mineshaft,
+    Building::BoreWell,
+    Building::OilWell,
+    Building::Quarry,
+    Building::OilPress,
+    Building::Smelter,
+];
+
+/// How many of a country's provinces it looks at in a week.
+const PROVINCES_PER_WEEK: usize = 60;
+/// The most it starts building in a week.
+const ORDERS_PER_WEEK: usize = 4;
+/// The most of one kind in one order, so a price has the chance to answer before the next.
+const MOST_PER_ORDER: u32 = 4;
+/// Of what is in the treasury, the share it may lay out in a week.
+const SPEND_SHARE: f64 = 0.2;
+/// How many of the best things for a kind of building a country keeps in mind.
+const RANKED_PER_BUILDING: usize = 40;
+/// How many of those it tries in one province before settling.
+const CANDIDATES_PER_PLACE: usize = 4;
+/// A building is worth building if it pays for itself in this many weeks (a little under five years).
+const PAYBACK_WEEKS: f32 = 250.0;
+/// Sites under way in one holding, past which it waits for the works to catch up.
+const SITES_AT_ONCE: usize = 24;
+/// Weeks a building stands idle and unprofitable before it is pulled down: a year, so that no season's glut razes a
+/// country's industry.
+const WEEKS_BEFORE_DEMOLISHING: u32 = 52;
+/// How much better a way of working has to be before it is changed to: a way that is no better is not worth the
+/// churn.
+const WORTH_CHANGING: f32 = 1.05;
+/// The least of what it takes that a country will let a forest or a herd put back, in the ways it works them: it
+/// does not take game and trees faster than they grow, which is what would end its income from them in the end.
+const LEAST_PUT_BACK: f32 = 0.6;
+/// Weeks a group is left as it is after its way of working has been changed, so that a price that swings does not make
+/// the country swing with it.
+const WEEKS_BETWEEN_CHANGES: u64 = 8;
+/// What is left idle with nothing it can make, in the idle record, instead of a good.
+const NOTHING: u16 = u16::MAX;
+
+/// What an AI has done, for a country.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Tally {
+    /// Buildings it has ordered.
+    pub built: u32,
+    /// Buildings it has set to something.
+    pub set: u32,
+    /// Ways of working it has changed.
+    pub reworked: u32,
+    /// Buildings it has pulled down.
+    pub demolished: u32,
+}
+
+/// What the AIs remember between weeks. Not saved: a loaded game starts them fresh, which costs them nothing but the
+/// count of weeks a building has stood idle.
+#[derive(Default)]
+pub struct AiMemory {
+    /// The last day they ran on.
+    day: u64,
+    /// Where in its provinces each country is.
+    cursor: HashMap<CountryTag, usize>,
+    /// How many weeks running a building has been idle: by province, kind, and what it was set to.
+    idle_weeks: HashMap<(u32, Building, u16), u32>,
+    /// What one building of a kind set to a good and worked a way makes and uses. Rules, so kept for good.
+    operations: HashMap<(Building, GoodId, String), Option<Operation>>,
+    /// What each has done.
+    tally: HashMap<CountryTag, Tally>,
+    /// How many times a group has had its way of working changed, by province, kind and what it is set to.
+    switches: HashMap<(u32, Building, u16), (u32, u64)>,
+}
+
+impl AiMemory {
+    /// What a country's AI has done so far.
+    pub fn tally(&self, tag: CountryTag) -> Tally {
+        self.tally.get(&tag).copied().unwrap_or_default()
+    }
+
+    /// Every country's, for a report.
+    pub fn tallies(&self) -> impl Iterator<Item = (CountryTag, Tally)> + '_ {
+        self.tally.iter().map(|(tag, tally)| (*tag, *tally))
+    }
+
+    fn operation(
+        &mut self,
+        catalogue: &moc_core::Catalogue,
+        building: Building,
+        good: GoodId,
+        modes: &str,
+    ) -> Option<Operation> {
+        self.operations
+            .entry((building, good, modes.to_owned()))
+            .or_insert_with(|| moc_core::market::unit_operation(catalogue, building, good, modes))
+            .clone()
+    }
+}
+
+/// A country's market as an AI reads it.
+struct Prices<'a> {
+    market: &'a Market,
+    catalogue: &'a moc_core::Catalogue,
+    /// What a person earns doing nothing at all, which is what a job has to beat.
+    subsistence: f32,
+    /// What a manager costs, as a multiple of that.
+    manager_pay: f32,
+}
+
+impl Prices<'_> {
+    fn quote(&self, good: GoodId, province: u32) -> Quote {
+        if self.catalogue.electricity() == Some(good) {
+            self.market.power_quote(province)
+        } else {
+            self.market.quote(good)
+        }
+    }
+
+    /// What a good costs here now: its price, or the base price for something nobody has traded yet.
+    fn price(&self, good: GoodId, province: u32) -> f32 {
+        let quote = self.quote(good, province);
+        if quote.price > 0.0 {
+            quote.price
+        } else {
+            EQUILIBRIUM_PRICE
+        }
+    }
+
+    /// What the price would be if this much more (or less) of a good were made.
+    fn after(&self, good: GoodId, province: u32, change: f32) -> f32 {
+        let quote = self.quote(good, province);
+        if quote.price <= 0.0 {
+            return EQUILIBRIUM_PRICE;
+        }
+        let supply = (quote.available() + change).max(0.0);
+        let scarcity = if supply <= 0.0 {
+            if quote.demand > 0.0 {
+                MAX_SCARCITY
+            } else {
+                return quote.price;
+            }
+        } else {
+            (quote.demand / supply).clamp(MIN_SCARCITY, MAX_SCARCITY)
+        };
+        EQUILIBRIUM_PRICE * scarcity
+    }
+
+    /// What one building of this kind adds in a week, over what its people could earn without it, when `count` of
+    /// them are made or changed together. `replacing` is what the same buildings made before, if they are being
+    /// changed rather than built.
+    fn net(
+        &self,
+        operation: &Operation,
+        province: u32,
+        count: u32,
+        replacing: Option<&Operation>,
+    ) -> f32 {
+        let count = count.max(1) as f32;
+        let sold: f32 = operation
+            .outputs
+            .iter()
+            .map(|(good, amount)| {
+                let was: f32 = replacing.map_or(0.0, |before| {
+                    before
+                        .outputs
+                        .iter()
+                        .filter(|(made, _)| made == good)
+                        .map(|(_, amount)| amount)
+                        .sum()
+                });
+                let now = self.price(*good, province);
+                let then = self.after(*good, province, (amount - was) * count);
+                amount * (now + then) / 2.0
+            })
+            .sum();
+        let bought: f32 = operation
+            .inputs
+            .iter()
+            .map(|(good, amount)| amount * self.price(*good, province))
+            .sum();
+        let jobs = self.catalogue.jobs(operation.building) as f32 * operation.jobs_scale;
+        let managers = self.catalogue.managers(operation.building) as f32 * operation.jobs_scale;
+        let labour = (jobs + managers * self.manager_pay) * self.subsistence;
+        sold - bought - operation.overhead - labour
+    }
+
+    /// Whether what a new building would use is there to be had: a building of any kind that is not fed does not run.
+    fn fed(&self, operation: &Operation, province: u32, count: u32) -> bool {
+        operation.inputs.iter().all(|(good, amount)| {
+            let quote = self.quote(*good, province);
+            quote.supply - quote.demand >= amount * count as f32 * 0.5
+        })
+    }
+}
+
+/// The day of the week a country does its thinking on: the same one every week.
+pub(crate) fn country_day(tag: CountryTag) -> u64 {
+    tag.as_str().bytes().map(u64::from).sum::<u64>() % PULSE_DAYS
+}
+
+/// What a country has standing, found once for all of those thinking today.
+struct Seen {
+    /// Buildings that have been built and set to nothing.
+    idle: Vec<(Plot, Building, u32)>,
+    /// Buildings set to something, by province, kind and thing.
+    groups: Vec<(Plot, Building, GoodId, u32)>,
+}
+
+/// For each kind of building, what it could be set to and what one building of it would add, best first.
+#[derive(Default)]
+struct Ranked {
+    by_building: HashMap<Building, Vec<(GoodId, f32, Operation)>>,
+}
+
+/// What an AI means to do with one place to build.
+struct Plan {
+    province: u32,
+    building: Building,
+    count: u32,
+    cost: Money,
+    /// What one building is worth a week, over what its cost.
+    ratio: f32,
+}
+
+impl GameSession {
+    /// Runs the countries nobody plays, each once a week, on a day of its own so that a week's worth of thinking is
+    /// not done in one frame. Cheap when nothing has changed.
+    pub(crate) fn run_country_ais(&mut self) {
+        if !self.state.ai_enabled || self.state.player.is_none() && self.choosing_nation {
+            return;
+        }
+        let today = self.state.days_elapsed;
+        // A fast clock can pass several days between looks; a long gap (a loaded game) is taken as one week.
+        let first = self.ai.day.max(today.saturating_sub(PULSE_DAYS)) + 1;
+        if today < first {
+            return;
+        }
+        self.ai.day = today;
+        let days: Vec<u64> = (first..=today).collect();
+        let buckets: Vec<u64> = days.iter().map(|day| day % PULSE_DAYS).collect();
+
+        let mut owned: BTreeMap<CountryTag, Vec<u32>> = BTreeMap::new();
+        for (province, owner) in self.state.province_owners.iter().enumerate() {
+            if let Some(tag) = owner
+                && buckets.contains(&country_day(*tag))
+                && Some(*tag) != self.state.player
+            {
+                owned.entry(*tag).or_default().push(province as u32);
+            }
+        }
+        if owned.is_empty() {
+            return;
+        }
+        // What these countries have standing, found in one walk of the ledger rather than one for each.
+        let mut idle: BTreeMap<CountryTag, Vec<(Plot, Building, u32)>> = BTreeMap::new();
+        for (plot, building, count) in self.state.industry.idle() {
+            if owned.contains_key(&plot.owner) {
+                idle.entry(plot.owner)
+                    .or_default()
+                    .push((plot, building, count));
+            }
+        }
+        let mut groups: BTreeMap<CountryTag, Vec<(Plot, Building, GoodId, u32)>> = BTreeMap::new();
+        for group in self.state.industry.specialised() {
+            if owned.contains_key(&group.0.owner) {
+                groups.entry(group.0.owner).or_default().push(group);
+            }
+        }
+        for (tag, provinces) in owned {
+            let seen = Seen {
+                idle: idle.remove(&tag).unwrap_or_default(),
+                groups: groups.remove(&tag).unwrap_or_default(),
+            };
+            self.run_country_ai(tag, &provinces, seen);
+        }
+    }
+
+    fn run_country_ai(&mut self, tag: CountryTag, provinces: &[u32], seen: Seen) {
+        let Some(country) = self.state.country(tag) else {
+            return;
+        };
+        if !country.market.has_run() || self.catalogue.income().is_none() || provinces.is_empty() {
+            return;
+        }
+        let catalogue = std::sync::Arc::clone(&self.catalogue);
+
+        self.seat_every_state(provinces);
+
+        // Where it looks this week: the next stretch of its provinces, round and round.
+        let start = self.ai.cursor.get(&tag).copied().unwrap_or(0) % provinces.len();
+        let slice: Vec<u32> = provinces
+            .iter()
+            .cycle()
+            .skip(start)
+            .take(PROVINCES_PER_WEEK.min(provinces.len()))
+            .copied()
+            .collect();
+        self.ai
+            .cursor
+            .insert(tag, (start + PROVINCES_PER_WEEK) % provinces.len());
+
+        let ranked = self.rank_what_could_be_made(tag, &catalogue, provinces[0]);
+        let mut done = Tally::default();
+        self.pull_down_what_loses(tag, &catalogue, &seen.idle, &mut done);
+        self.set_idle_buildings(tag, &catalogue, &ranked, seen.idle, &mut done);
+        self.rework_what_is_worked(tag, &catalogue, &slice, seen.groups, &mut done);
+        self.build_what_pays(tag, &catalogue, &ranked, &slice, &mut done);
+
+        let tally = self.ai.tally.entry(tag).or_default();
+        tally.built += done.built;
+        tally.set += done.set;
+        tally.reworked += done.reworked;
+        tally.demolished += done.demolished;
+    }
+
+    /// For every kind of building, the things it could be set to that its country has the technology for, with
+    /// what one building of each would add at today's prices, the best first. A province then has only to say which
+    /// of them its ground allows, rather than the country working out what its ground allows for every good.
+    fn rank_what_could_be_made(
+        &mut self,
+        tag: CountryTag,
+        catalogue: &moc_core::Catalogue,
+        proxy: u32,
+    ) -> Ranked {
+        let mut ranked = Ranked::default();
+        let Some(country) = self.state.country(tag) else {
+            return ranked;
+        };
+        let income = catalogue.income().expect("checked by the caller");
+        let prices = Prices {
+            market: &country.market,
+            catalogue,
+            subsistence: income.subsistence,
+            manager_pay: income.manager_pay,
+        };
+        let year = self.state.date.year();
+        for building in BUILDINGS {
+            let mut list: Vec<(GoodId, f32, Operation)> = Vec::new();
+            for good in catalogue.extractable_by(building) {
+                if !good.exists_in(year)
+                    || good
+                        .method_requires(building)
+                        .is_some_and(|key| !self.researched_at(ProvinceId(proxy), key))
+                {
+                    continue;
+                }
+                let Some(operation) = self.ai.operation(catalogue, building, good.id, "") else {
+                    continue;
+                };
+                // What it would add if built where there is room and people, ignoring for now whether it is fed.
+                let net = prices.net(&operation, proxy, 1, None);
+                if net > 0.0 {
+                    list.push((good.id, net, operation));
+                }
+            }
+            list.sort_by(|a, b| b.1.total_cmp(&a.1));
+            list.truncate(RANKED_PER_BUILDING);
+            ranked.by_building.insert(building, list);
+        }
+        ranked
+    }
+
+    /// Gives every state that has no seat one: the most populous of its provinces. Nothing is built where there is
+    /// nobody to build it, and seating a state is free.
+    fn seat_every_state(&mut self, provinces: &[u32]) {
+        let mut best: BTreeMap<moc_core::Holding, (u32, u32)> = BTreeMap::new();
+        for &province in provinces {
+            let Some((_, holding)) = self.holding_at(ProvinceId(province)) else {
+                continue;
+            };
+            if self.state.state_capitals.contains_key(&holding) {
+                continue;
+            }
+            let people = self.state.province_population(province);
+            let entry = best.entry(holding).or_insert((province, people));
+            if people > entry.1 {
+                *entry = (province, people);
+            }
+        }
+        for (province, _) in best.into_values() {
+            let _ = self.set_state_capital(ProvinceId(province));
+        }
+    }
+
+    /// What has stood idle for half a year, and would lose money if it ran, goes.
+    fn pull_down_what_loses(
+        &mut self,
+        tag: CountryTag,
+        catalogue: &moc_core::Catalogue,
+        unset: &[(Plot, Building, u32)],
+        done: &mut Tally,
+    ) {
+        let Some(country) = self.state.country(tag) else {
+            return;
+        };
+        let income = catalogue.income().expect("checked by the caller");
+        let prices = Prices {
+            market: &country.market,
+            catalogue,
+            subsistence: income.subsistence,
+            manager_pay: income.manager_pay,
+        };
+        // Idle this week: what the market could not staff, and what nobody has set to anything.
+        let mut idle_now: Vec<(u32, Building, u16, u32)> = country
+            .market
+            .idle()
+            .iter()
+            .map(|idled| (idled.province, idled.building, idled.product.0, idled.count))
+            .collect();
+        for &(plot, building, count) in unset {
+            idle_now.push((plot.province, building, NOTHING, count));
+        }
+        // The record is of provinces nobody else shares, so a country only ever touches its own.
+        let mine: std::collections::HashSet<u32> = idle_now.iter().map(|idle| idle.0).collect();
+        self.ai
+            .idle_weeks
+            .retain(|(province, building, product), _| {
+                !mine.contains(province)
+                    || idle_now.iter().any(|idle| {
+                        idle.0 == *province && idle.1 == *building && idle.2 == *product
+                    })
+            });
+        let mut doomed: Vec<(u32, Building, u16, u32)> = Vec::new();
+        for &(province, building, product, count) in &idle_now {
+            let weeks = self
+                .ai
+                .idle_weeks
+                .entry((province, building, product))
+                .or_insert(0);
+            *weeks += 1;
+            if *weeks < WEEKS_BEFORE_DEMOLISHING {
+                continue;
+            }
+            // A building with something it could make that would pay is kept: it is merely waiting for a buyer.
+            let pays = if product == NOTHING {
+                false
+            } else {
+                let good = GoodId(product);
+                let modes = self
+                    .state
+                    .industry
+                    .modes_chosen(self.plot_of(province, tag), building, good)
+                    .join(",");
+                self.ai
+                    .operation(catalogue, building, good, &modes)
+                    .is_some_and(|op| prices.net(&op, province, count, None) > 0.0)
+            };
+            if !pays {
+                doomed.push((province, building, product, count));
+            }
+        }
+        for (province, building, product, count) in doomed {
+            let plot = self.plot_of(province, tag);
+            if product != NOTHING {
+                self.state
+                    .industry
+                    .unassign(plot, building, GoodId(product), count);
+            }
+            let gone = self.state.industry.demolish(plot, building, count);
+            done.demolished += gone;
+            self.ai.idle_weeks.remove(&(province, building, product));
+        }
+    }
+
+    fn plot_of(&self, province: u32, tag: CountryTag) -> Plot {
+        let state = self
+            .holding_at(ProvinceId(province))
+            .map_or(0, |(state, _)| state.0);
+        Plot {
+            state,
+            province,
+            owner: tag,
+        }
+    }
+
+    /// Sets every idle building to the thing that adds the most where it stands.
+    fn set_idle_buildings(
+        &mut self,
+        tag: CountryTag,
+        catalogue: &moc_core::Catalogue,
+        ranked: &Ranked,
+        idle: Vec<(Plot, Building, u32)>,
+        done: &mut Tally,
+    ) {
+        for (plot, building, count) in idle {
+            let province = ProvinceId(plot.province);
+            // A deposit takes only what it can bear, so what is left over goes to the next best.
+            let mut left = count;
+            for _ in 0..4 {
+                if left == 0 {
+                    break;
+                }
+                let best = {
+                    let Some(country) = self.state.country(tag) else {
+                        return;
+                    };
+                    let income = catalogue.income().expect("checked by the caller");
+                    let prices = Prices {
+                        market: &country.market,
+                        catalogue,
+                        subsistence: income.subsistence,
+                        manager_pay: income.manager_pay,
+                    };
+                    self.best_here(&prices, ranked, province, building, left)
+                        .map(|(_, key)| key)
+                };
+                let Some(key) = best else {
+                    break;
+                };
+                let before = self.idle_count(province, building);
+                if self.specialise(province, building, &key, left).is_err() {
+                    break;
+                }
+                let moved = before.saturating_sub(self.idle_count(province, building));
+                if moved == 0 {
+                    break;
+                }
+                done.set += moved;
+                left = left.saturating_sub(moved);
+            }
+        }
+    }
+
+    /// Of what a kind of building could be set to, the one that adds the most in this province, with what it adds
+    /// and the key of the good. Only what the ground allows, and what the country can feed it.
+    fn best_here(
+        &self,
+        prices: &Prices<'_>,
+        ranked: &Ranked,
+        province: ProvinceId,
+        building: Building,
+        count: u32,
+    ) -> Option<(f32, String)> {
+        let mut best: Option<(f32, String)> = None;
+        let mut tried = 0;
+        for (good, _, operation) in ranked.by_building.get(&building)? {
+            let Some(entry) = prices.catalogue.get(*good) else {
+                continue;
+            };
+            if !self.ground_allows(province, building, entry) {
+                continue;
+            }
+            let room = self.deposit_room(province, building, entry).min(count);
+            if room == 0 || !prices.fed(operation, province.0, room) {
+                continue;
+            }
+            let net = prices.net(operation, province.0, room, None);
+            if net > 0.0 && best.as_ref().is_none_or(|(was, _)| net > *was) {
+                best = Some((net, entry.key.clone()));
+            }
+            // The list is sorted by what one adds, so the best few that fit are the best that do.
+            tried += 1;
+            if tried >= CANDIDATES_PER_PLACE {
+                break;
+            }
+        }
+        best
+    }
+
+    /// Changes the way a group of buildings is worked where another way adds more.
+    fn rework_what_is_worked(
+        &mut self,
+        tag: CountryTag,
+        catalogue: &moc_core::Catalogue,
+        slice: &[u32],
+        groups: Vec<(Plot, Building, GoodId, u32)>,
+
+        done: &mut Tally,
+    ) {
+        let slice: std::collections::HashSet<u32> = slice.iter().copied().collect();
+        for (plot, building, good, count) in groups {
+            if !slice.contains(&plot.province) {
+                continue;
+            }
+            let province = ProvinceId(plot.province);
+            let Some(key) = catalogue.get(good).map(|good| good.key.clone()) else {
+                continue;
+            };
+            if self
+                .ai
+                .switches
+                .get(&(plot.province, building, good.0))
+                .is_some_and(|(_, when)| {
+                    self.state.days_elapsed < when + WEEKS_BETWEEN_CHANGES * PULSE_DAYS
+                })
+            {
+                continue;
+            }
+            for (_, ways) in catalogue.axes(building, good) {
+                if ways.len() < 2 {
+                    continue;
+                }
+                let axis_keys: Vec<&str> = ways.iter().map(|way| way.key.as_str()).collect();
+                let chosen = self
+                    .state
+                    .industry
+                    .modes_chosen(plot, building, good)
+                    .join(",");
+                let Some(country) = self.state.country(tag) else {
+                    return;
+                };
+                let income = catalogue.income().expect("checked by the caller");
+                let prices = Prices {
+                    market: &country.market,
+                    catalogue,
+                    subsistence: income.subsistence,
+                    manager_pay: income.manager_pay,
+                };
+                let Some(current) = self.ai.operation(catalogue, building, good, &chosen) else {
+                    continue;
+                };
+                let now = prices.net(&current, plot.province, count, Some(&current));
+                let mut best: Option<(f32, &str)> = None;
+                for (position, way) in ways.iter().enumerate() {
+                    // Game and trees are taken no faster than they come back.
+                    if building.renews() && way.axis == "harvest" && way.renewal < LEAST_PUT_BACK {
+                        continue;
+                    }
+                    if way
+                        .requires
+                        .as_deref()
+                        .is_some_and(|tech| !self.researched_at(province, tech))
+                    {
+                        continue;
+                    }
+                    let modes = moc_core::industry::replace_axis(
+                        &chosen,
+                        &way.key,
+                        &axis_keys,
+                        position == 0,
+                    );
+                    let Some(operation) = self.ai.operation(catalogue, building, good, &modes)
+                    else {
+                        continue;
+                    };
+                    let net = prices.net(&operation, plot.province, count, Some(&current));
+                    if best.is_none_or(|(was, _)| net > was) {
+                        best = Some((net, way.key.as_str()));
+                    }
+                }
+                let Some((net, way)) = best else {
+                    continue;
+                };
+                let better = if now > 0.0 {
+                    net > now * WORTH_CHANGING
+                } else {
+                    net > now + now.abs() * (WORTH_CHANGING - 1.0) + 1e-4
+                };
+                let way = way.to_owned();
+                if better && self.set_mode(province, building, &key, &way).is_ok() {
+                    done.reworked += count;
+                    let record = self
+                        .ai
+                        .switches
+                        .entry((plot.province, building, good.0))
+                        .or_default();
+                    record.0 += 1;
+                    record.1 = self.state.days_elapsed;
+                }
+            }
+        }
+    }
+
+    /// Orders the buildings that would pay back soonest, in the provinces it is looking at.
+    fn build_what_pays(
+        &mut self,
+        tag: CountryTag,
+        catalogue: &moc_core::Catalogue,
+        ranked: &Ranked,
+        slice: &[u32],
+        done: &mut Tally,
+    ) {
+        let Some(country) = self.state.country(tag) else {
+            return;
+        };
+        let treasury = country.treasury;
+        if treasury <= Money::ZERO {
+            return;
+        }
+        let income = catalogue.income().expect("checked by the caller");
+        let mut budget = (treasury.0 as f64 * SPEND_SHARE) as i64;
+        let people: HashMap<u32, (f64, f64)> = country
+            .market
+            .labour()
+            .iter()
+            .map(|row| (row.province, (row.people, row.free.iter().sum::<f64>())))
+            .collect();
+        let prices = Prices {
+            market: &country.market,
+            catalogue,
+            subsistence: income.subsistence,
+            manager_pay: income.manager_pay,
+        };
+
+        let mut plans: Vec<Plan> = Vec::new();
+        for &province in slice {
+            let id = ProvinceId(province);
+            let Some((_, holding)) = self.holding_at(id) else {
+                continue;
+            };
+            if self.construction_labour(holding) <= 0.0
+                || self.state.construction.sites(holding).len() >= SITES_AT_ONCE
+            {
+                continue;
+            }
+            let Some(plot) = self.plot_at(id) else {
+                continue;
+            };
+            let pools = self.pools(id);
+            let (headcount, jobless) = people.get(&province).copied().unwrap_or((0.0, 0.0));
+            for building in BUILDINGS {
+                let cost = catalogue.cost(building);
+                if cost <= Money::ZERO {
+                    continue;
+                }
+                // What a forest or a herd can bear, not the most that could be put up: hunting can be pushed past
+                // it, and a country that does ends up with nothing to hunt.
+                let room = if building.renews() {
+                    self.state.industry.free(plot, building, pools)
+                } else {
+                    self.state.industry.buildable(plot, building, pools)
+                }
+                .saturating_sub(self.queued(plot, building));
+                if room == 0 {
+                    continue;
+                }
+                let jobs = (catalogue.jobs(building) + catalogue.managers(building)) as f64;
+                // Somebody has to work it: people with nothing to do, or a province big enough that they come.
+                if jobless < jobs * 0.3 && headcount < jobs * 20.0 {
+                    continue;
+                }
+                let count = room.min(MOST_PER_ORDER);
+                let Some((net, _)) = self.best_here(&prices, ranked, id, building, count) else {
+                    continue;
+                };
+                let ratio = net / cost.0 as f32;
+                if ratio * PAYBACK_WEEKS < 1.0 {
+                    continue;
+                }
+                plans.push(Plan {
+                    province,
+                    building,
+                    count,
+                    cost,
+                    ratio,
+                });
+            }
+        }
+        plans.sort_by(|a, b| b.ratio.total_cmp(&a.ratio));
+        let mut orders = 0;
+        for plan in plans {
+            if orders >= ORDERS_PER_WEEK || budget <= 0 {
+                break;
+            }
+            let affordable = (budget / plan.cost.0.max(1)).max(0) as u32;
+            let count = plan.count.min(affordable);
+            if count == 0 {
+                continue;
+            }
+            if self
+                .build(ProvinceId(plan.province), plan.building, count)
+                .is_ok()
+            {
+                budget -= plan.cost.0 * i64::from(count);
+                orders += 1;
+                done.built += count;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use moc_core::{CountryTag, ScenarioId, StartingLevels, TechTree};
+
+    use super::*;
+    use crate::world::WorldMap;
+
+    fn assets() -> std::path::PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets")
+    }
+
+    /// The real 2016 world with nobody in charge, run for some weeks.
+    fn real_world(ai: bool, weeks: u32) -> GameSession {
+        let assets = assets();
+        let world = Arc::new(WorldMap::load(&assets).expect("the shipped map must load"));
+        let cultures = Arc::new(moc_core::Cultures::load(&assets).unwrap());
+        let catalogue = Arc::new(moc_core::Catalogue::load(&assets).unwrap());
+        let tech = Arc::new(TechTree::load(&assets).unwrap());
+        let mut session = GameSession::start(
+            ScenarioId::ModernDay2016,
+            None,
+            false,
+            true,
+            world,
+            tech,
+            catalogue,
+            cultures,
+            &StartingLevels::load(&assets).unwrap_or_default(),
+            (800, 600),
+        );
+        session.state.ai_enabled = ai;
+        session.choosing_nation = false;
+        session.state.clock.set_speed(moc_core::Speed::Speed1);
+        for _ in 0..weeks * 7 {
+            session.update(1.0);
+        }
+        session
+    }
+
+    /// What a game holds, for comparing two runs of the same world: the treasuries, and the buildings by kind.
+    fn census(session: &GameSession) -> (i64, std::collections::BTreeMap<String, u32>) {
+        let treasuries = session
+            .state
+            .countries
+            .values()
+            .map(|country| country.treasury.0)
+            .sum();
+        let mut kinds: std::collections::BTreeMap<String, u32> = Default::default();
+        for (_, building, _, count) in session.state.industry.specialised() {
+            *kinds.entry(building.key().to_owned()).or_default() += count;
+        }
+        for (_, building, count) in session.state.industry.idle() {
+            *kinds
+                .entry(format!("{}(idle)", building.key()))
+                .or_default() += count;
+        }
+        (treasuries, kinds)
+    }
+
+    /// A year of the whole world with its countries run by their AIs and again without: what the AIs do to what a
+    /// country earns. Takes minutes, so it is run by hand: `cargo test --release -p moc-app ai:: -- --ignored`.
+    #[test]
+    #[ignore = "runs a year of the whole world twice"]
+    fn countries_that_run_themselves_earn_more_than_those_that_do_not() {
+        let weeks: u32 = std::env::var("AIWEEKS")
+            .ok()
+            .and_then(|text| text.parse().ok())
+            .unwrap_or(5);
+        let start = std::time::Instant::now();
+        let session = real_world(true, weeks);
+        eprintln!("AI TIME {:?}", start.elapsed());
+        let off = real_world(false, weeks);
+        let raised = |session: &GameSession| -> f64 {
+            session
+                .state
+                .countries
+                .values()
+                .map(|country| country.market.raised().total())
+                .sum()
+        };
+        let (on_raised, off_raised) = (raised(&session), raised(&off));
+        eprintln!("AI taxes raised last week: with {on_raised:.0}, without {off_raised:.0}");
+        let (on_money, on_kinds) = census(&session);
+        let (off_money, off_kinds) = census(&off);
+        eprintln!("AI treasuries on {on_money} off {off_money}");
+        for (kind, count) in &on_kinds {
+            eprintln!(
+                "AI kind {kind}: on {count} off {}",
+                off_kinds.get(kind).copied().unwrap_or(0)
+            );
+        }
+        let mut all: Vec<_> = session.ai.tallies().collect();
+        all.sort_by_key(|(_, t)| std::cmp::Reverse(t.built + t.set + t.reworked + t.demolished));
+        for (tag, tally) in all.iter().take(5) {
+            eprintln!("AI {tag}: {tally:?}");
+        }
+        let total = all.iter().fold(Tally::default(), |mut sum, (_, t)| {
+            sum.built += t.built;
+            sum.set += t.set;
+            sum.reworked += t.reworked;
+            sum.demolished += t.demolished;
+            sum
+        });
+        eprintln!("AI TOTAL {total:?} countries {}", all.len());
+        let mut histogram = std::collections::BTreeMap::new();
+        for (count, _) in session.ai.switches.values() {
+            *histogram.entry(*count).or_insert(0u32) += 1;
+        }
+        eprintln!("AI switches per group: {histogram:?}");
+        let _ = CountryTag::new("USA");
+        assert!(
+            on_raised > off_raised,
+            "taxes a week with AIs {on_raised:.0}, without {off_raised:.0}"
+        );
+    }
+}

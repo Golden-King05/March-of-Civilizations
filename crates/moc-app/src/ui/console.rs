@@ -171,6 +171,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "disfavour" | "disfavor" => run_trend(moc_core::TasteKind::Disfavour, &args, session),
         "trends" => run_trends(&args, session),
         "tastes" => run_tastes(&args, session),
+        "ai" => run_ai(&args, session),
         "error" => run_error(&args),
         "copyerrorlog" => run_copyerrorlog(console, &args),
         "clearerrorlog" => run_clearerrorlog(&args),
@@ -189,6 +190,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              disfavour <good> [group] [strength] — put a good out of fashion (strength 0.5 is half as much)\n\
              trends — list the fads and disfavours under way\n\
              tastes — list the taboos and fixations peoples and faiths have for good\n\
+             ai [tag] — what the countries nobody plays have done: built, set, reworked, pulled down\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
              clearerrorlog — empty the error log itself\n\
@@ -278,6 +280,45 @@ fn run_trends(args: &[&str], session: &GameSession) -> Result<String, String> {
         })
         .collect::<Vec<_>>()
         .join("\n"))
+}
+
+/// `ai [tag]`: what the countries nobody plays have done with their economies. Without a tag, the ten that have
+/// done the most.
+fn run_ai(args: &[&str], session: &GameSession) -> Result<String, String> {
+    let line = |tag: moc_core::CountryTag, tally: crate::ai::Tally| {
+        format!(
+            "{tag}: built {}, set {}, reworked {}, pulled down {}",
+            tally.built, tally.set, tally.reworked, tally.demolished
+        )
+    };
+    if !session.state.ai_enabled {
+        return Ok(
+            "The countries nobody plays are not running themselves in this game.".to_owned(),
+        );
+    }
+    match args {
+        [] => {
+            let mut all: Vec<_> = session.ai.tallies().collect();
+            all.sort_by_key(|(_, tally)| {
+                std::cmp::Reverse(tally.built + tally.set + tally.reworked + tally.demolished)
+            });
+            if all.is_empty() {
+                return Ok("No country has done anything yet: they act once a week.".to_owned());
+            }
+            Ok(all
+                .into_iter()
+                .take(10)
+                .map(|(tag, tally)| line(tag, tally))
+                .collect::<Vec<_>>()
+                .join("\n"))
+        }
+        [tag] => {
+            let tag = moc_core::CountryTag::new(&tag.to_ascii_uppercase())
+                .map_err(|_| format!("`{tag}` is not a country tag."))?;
+            Ok(line(tag, session.ai.tally(tag)))
+        }
+        _ => Err("`ai` takes a country tag, or nothing.".to_owned()),
+    }
 }
 
 /// `tastes`: the taboos and fixations peoples and faiths have for good.

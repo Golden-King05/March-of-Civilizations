@@ -59,8 +59,13 @@ fn settings_are_saved_with_the_game_and_an_old_save_has_them_on() {
     fields.remove("tastes_enabled");
     fields.remove("taxes_enabled");
     fields.remove("expanded_goods");
+    fields.remove("ai_enabled");
     let old: GameState = serde_json::from_value(value).unwrap();
     assert!(old.setting(Setting::Tastes) && old.setting(Setting::Taxes));
+    assert!(
+        old.setting(Setting::CountryAi),
+        "an old save has its countries run themselves"
+    );
     assert!(
         !old.setting(Setting::ExpandedGoods),
         "an old save has good types"

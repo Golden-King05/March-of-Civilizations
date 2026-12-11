@@ -12,6 +12,7 @@ before the campaign has begun.
 | Disputed countries | Somaliland, Kosovo and Palestine start as countries | each folded into its claimant | no: it decides how the world is built |
 | Tastes | peoples and faiths have taboos, fixations and fads (`docs/tastes.md`) | everyone buys alike | yes |
 | Taxes | countries tax wages and profit (`docs/taxes.md`) | they take nothing | yes |
+| Country AI | every country nobody plays builds, sets and works its buildings and pulls down what loses (`docs/country-ai.md`) | they only keep what they have | yes |
 
 ## Where to find them
 

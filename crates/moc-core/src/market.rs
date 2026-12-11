@@ -2367,6 +2367,12 @@ impl Market {
 
     /// What a workplace adds in a week at `share` of full staffing: what it sells,
     /// less what it consumes, less what it costs to keep standing.
+    /// What one week of this operation adds to the economy at today's prices, when it is fully staffed: what it
+    /// sells less what it buys and what it costs to keep up. The wages come out of this, and so does the profit.
+    pub fn value_added(&self, operation: &Operation) -> f32 {
+        self.added_by(operation, 1.0)
+    }
+
     fn added_by(&self, operation: &Operation, share: f32) -> f32 {
         let sold: f32 = operation
             .outputs
@@ -3924,6 +3930,35 @@ pub fn operations(
         catalogue,
         &crate::stock::StockLedger::default(),
     )
+}
+
+/// What one building of this kind, set to this good and worked these ways (`modes` is the ledger's record: keys
+/// comma separated, blank for the plain ways), makes and uses in a week and how many people it takes, as the
+/// market sees it. `None` for a building that cannot be set to the good.
+///
+/// For those who have to compare ways of earning a living before building one, such as a country run by an AI.
+pub fn unit_operation(
+    catalogue: &Catalogue,
+    building: Building,
+    product: GoodId,
+    modes: &str,
+) -> Option<Operation> {
+    use crate::country::CountryTag;
+    use crate::industry::{IndustryLedger, Plot};
+    catalogue.get(product)?.yield_from(building)?;
+    let owner = CountryTag::new("AAA").ok()?;
+    let plot = Plot {
+        state: 0,
+        province: 0,
+        owner,
+    };
+    let mut ledger = IndustryLedger::default();
+    ledger.place(plot, building, 1);
+    ledger.assign(plot, building, product, 1);
+    if !modes.is_empty() {
+        ledger.set_mode(plot, building, product, Some(modes));
+    }
+    operations(&ledger, owner, catalogue).into_iter().next()
 }
 
 /// [`operations`], for a world where forests and game can be used up: a building on a

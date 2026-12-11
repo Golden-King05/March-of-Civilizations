@@ -214,6 +214,8 @@ pub struct GameSession {
     peoples_drawn: (u32, u64),
     /// Whether the sub-province layer has had its colours put on it, which are fixed.
     subprovinces_painted: bool,
+    /// What the countries nobody plays remember from week to week (`docs/country-ai.md`).
+    pub(crate) ai: crate::ai::AiMemory,
 }
 
 impl GameSession {
@@ -323,6 +325,7 @@ impl GameSession {
             language_blocks: None,
             peoples_drawn: (0, 0),
             subprovinces_painted: false,
+            ai: crate::ai::AiMemory::default(),
             schooling_refreshed: 0,
             schooling_range: (0.0, 1.0),
         }
@@ -333,6 +336,9 @@ impl GameSession {
         let days = self
             .state
             .update(delta_seconds, &self.tech, &self.catalogue);
+        if days > 0 {
+            self.run_country_ais();
+        }
         if days > 0 && self.map_mode == MapMode::Political {
             self.province_colors_dirty = true;
             // Political colours will follow border changes once the simulation
@@ -1307,7 +1313,7 @@ impl GameSession {
 
     /// Whether whoever holds this province has the technology a key names.
     /// Nobody holding it, or a key the tree does not know, is a no.
-    fn researched_at(&self, province: ProvinceId, key: &str) -> bool {
+    pub(crate) fn researched_at(&self, province: ProvinceId, key: &str) -> bool {
         self.holding_at(province)
             .and_then(|(_, holding)| self.state.country(holding.owner))
             .zip(self.tech.by_key(key))
@@ -2101,6 +2107,69 @@ impl GameSession {
         })
     }
 
+    /// Whether the ground of a province allows a building to be set to a good: the deposit lies the way the
+    /// building works it, the climate grows the crop, the animal is in range. Nothing is said of technology.
+    pub(crate) fn ground_allows(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: &moc_core::Good,
+    ) -> bool {
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return true;
+        };
+        match if good.is_deposit() {
+            moc_core::Resource::Deposit
+        } else {
+            building.draws_on()
+        } {
+            moc_core::Resource::Deposit => {
+                provinces
+                    .resources
+                    .deposits(province)
+                    .iter()
+                    .any(|deposit| {
+                        deposit.good == good.key
+                            && building.reaches(moc_core::Access::parse(&deposit.access))
+                    })
+            }
+            moc_core::Resource::Inputs => true,
+            // Wood comes off standing forest, which is a count on the province, not a crop or an animal on its
+            // farming list.
+            moc_core::Resource::Forest => provinces.resources.forest(province) > 0,
+            _ => provinces
+                .resources
+                .farming(province)
+                .is_some_and(|farming| farming.allows(&good.key)),
+        }
+    }
+
+    /// How many more buildings of this kind a deposit in this province can be worked by: its size, less what
+    /// already works it. Unlimited for anything that is not dug.
+    pub(crate) fn deposit_room(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: &moc_core::Good,
+    ) -> u32 {
+        let (Some(provinces), Some(plot)) = (self.world.provinces.as_ref(), self.plot_at(province))
+        else {
+            return u32::MAX;
+        };
+        if !good.is_deposit() {
+            return u32::MAX;
+        }
+        let size: u32 = provinces
+            .resources
+            .deposits(province)
+            .iter()
+            .filter(|deposit| deposit.good == good.key)
+            .filter(|deposit| building.reaches(moc_core::Access::parse(&deposit.access)))
+            .map(|deposit| u32::from(deposit.size))
+            .sum();
+        size.saturating_sub(self.state.industry.worked(plot, good.id))
+    }
+
     /// Everything a building in this province could be set to produce.
     ///
     /// The same three questions the specialise path asks, in the same order:
@@ -2115,7 +2184,6 @@ impl GameSession {
         if self.holding_at(province).is_none() {
             return Vec::new();
         }
-        let provinces = self.world.provinces.as_ref();
         self.catalogue
             .extractable_by(building)
             .filter(|good| good.exists_in(year))
@@ -2123,31 +2191,7 @@ impl GameSession {
                 good.method_requires(building)
                     .is_none_or(|key| self.researched_at(province, key))
             })
-            .filter(|good| match provinces {
-                None => true,
-                Some(provinces) => match if good.is_deposit() {
-                    moc_core::Resource::Deposit
-                } else {
-                    building.draws_on()
-                } {
-                    moc_core::Resource::Deposit => provinces
-                        .resources
-                        .deposits(province)
-                        .iter()
-                        .any(|deposit| {
-                            deposit.good == good.key
-                                && building.reaches(moc_core::Access::parse(&deposit.access))
-                        }),
-                    moc_core::Resource::Inputs => true,
-                    // Wood comes off standing forest, which is a count on the province, not
-                    // a crop or an animal on its farming list.
-                    moc_core::Resource::Forest => provinces.resources.forest(province) > 0,
-                    _ => provinces
-                        .resources
-                        .farming(province)
-                        .is_some_and(|farming| farming.allows(&good.key)),
-                },
-            })
+            .filter(|good| self.ground_allows(province, building, good))
             .map(|good| (good.key.clone(), good.name.clone()))
             .collect()
     }
@@ -3877,6 +3921,94 @@ mod tests {
             .build(alpha, moc_core::Building::BoreWell, 1)
             .unwrap_err();
         assert!(error.contains("No room"), "got `{error}`");
+    }
+
+    /// A fixture whose country has been through one week of its market, so that it has prices and people, with
+    /// nobody playing it, on a day its AI thinks on.
+    fn ai_fixture() -> GameSession {
+        let mut session = mine_fixture();
+        let usa = tag("USA");
+        session.state.player = None;
+        session.choosing_nation = false;
+        let catalogue = Arc::clone(&session.catalogue);
+        let people = moc_core::market::Population::new([(0, 400_000), (1, 400_000)]);
+        if let Some(country) = session.state.countries.get_mut(&usa) {
+            country
+                .market
+                .resolve(&[], people, &catalogue, &|_| false, None);
+        }
+        session.state.days_elapsed = 70 + crate::ai::country_day(usa);
+        session
+    }
+
+    #[test]
+    fn a_country_nobody_plays_sets_its_idle_buildings_to_what_adds_the_most() {
+        let mut session = ai_fixture();
+        let alpha = ProvinceId(0);
+        session
+            .place_finished(alpha, moc_core::Building::Mineshaft, 3)
+            .unwrap();
+        assert_eq!(session.idle_count(alpha, moc_core::Building::Mineshaft), 3);
+        session.run_country_ais();
+        assert_eq!(
+            session.idle_count(alpha, moc_core::Building::Mineshaft),
+            0,
+            "they were set to something"
+        );
+        assert!(session.ai.tally(tag("USA")).set >= 3);
+    }
+
+    #[test]
+    fn a_country_nobody_plays_builds_where_it_will_earn() {
+        let mut session = ai_fixture();
+        session.run_country_ais();
+        let usa = tag("USA");
+        assert!(
+            session.ai.tally(usa).built > 0,
+            "it ordered something: {:?}",
+            session.ai.tally(usa)
+        );
+        // And paid for it, by the same rules the player pays by.
+        let country = session.state.country(usa).unwrap();
+        assert!(country.treasury < moc_core::Money(1_000_000));
+        let alpha = session.plot_at(ProvinceId(0)).unwrap();
+        let holding = alpha.holding();
+        assert!(!session.state.construction.sites(holding).is_empty());
+    }
+
+    #[test]
+    fn what_stands_idle_with_nothing_to_make_is_pulled_down_in_the_end() {
+        let mut session = ai_fixture();
+        // A bore well, where nothing lies that a bore well could draw.
+        let beta = ProvinceId(1);
+        session
+            .place_finished(beta, moc_core::Building::BoreWell, 2)
+            .unwrap();
+        let usa = tag("USA");
+        for week in 0..60 {
+            session.state.days_elapsed = 70 + 7 * week + crate::ai::country_day(usa);
+            session.run_country_ais();
+        }
+        assert_eq!(session.idle_count(beta, moc_core::Building::BoreWell), 0);
+        assert!(session.ai.tally(usa).demolished >= 2);
+    }
+
+    #[test]
+    fn nobody_runs_the_players_country_and_the_setting_can_stop_them_all() {
+        let mut session = ai_fixture();
+        let alpha = ProvinceId(0);
+        session
+            .place_finished(alpha, moc_core::Building::Mineshaft, 2)
+            .unwrap();
+        session.state.player = Some(tag("USA"));
+        session.run_country_ais();
+        assert_eq!(session.idle_count(alpha, moc_core::Building::Mineshaft), 2);
+
+        session.state.player = None;
+        session.state.ai_enabled = false;
+        session.state.days_elapsed += 7;
+        session.run_country_ais();
+        assert_eq!(session.idle_count(alpha, moc_core::Building::Mineshaft), 2);
     }
 
     #[test]

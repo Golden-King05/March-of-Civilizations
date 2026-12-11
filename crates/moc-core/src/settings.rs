@@ -17,16 +17,19 @@ pub enum Setting {
     Taxes,
     /// Whether what a good is made from is a good of its own: good types (the default), or expanded goods.
     ExpandedGoods,
+    /// Whether the countries nobody plays run themselves: build, set what is made and how, and tear down.
+    CountryAi,
 }
 
 impl Setting {
     /// Every setting, in the order the window lists them.
-    pub const ALL: [Setting; 5] = [
+    pub const ALL: [Setting; 6] = [
         Setting::ExpandedGoods,
         Setting::EndDate,
         Setting::DisputedCountries,
         Setting::Tastes,
         Setting::Taxes,
+        Setting::CountryAi,
     ];
 
     /// The words the settings window uses.
@@ -37,6 +40,7 @@ impl Setting {
             Setting::Tastes => "Tastes: taboos, fixations and fads",
             Setting::Taxes => "Taxes",
             Setting::ExpandedGoods => "Goods",
+            Setting::CountryAi => "Country AI",
         }
     }
 
@@ -66,6 +70,11 @@ impl Setting {
             Setting::Taxes => {
                 "On, every country takes a share of every wage and every building's profit into its \
                  treasury. Off, it takes nothing."
+            }
+            Setting::CountryAi => {
+                "On, every country nobody plays runs its own economy: it builds what will earn the most, \
+                 sets what each building makes and how it is worked, and pulls down what loses money. Off, \
+                 they only keep what they have."
             }
             Setting::ExpandedGoods => {
                 "Good types (the default): a select number of goods, each of which comes in types: there is \

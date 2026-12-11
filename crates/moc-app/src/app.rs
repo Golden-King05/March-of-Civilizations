@@ -280,7 +280,11 @@ impl App {
             old.state.expanded_goods
         };
         let (scenario, end_date_disabled) = (old.state.scenario, old.state.end_date_disabled);
-        let (tastes, taxes) = (old.state.tastes_enabled, old.state.taxes_enabled);
+        let (tastes, taxes, ai) = (
+            old.state.tastes_enabled,
+            old.state.taxes_enabled,
+            old.state.ai_enabled,
+        );
         let world = Arc::clone(&old.world);
         let catalogue = self.catalogue_for(expanded);
         let mut fresh = GameSession::start(
@@ -298,6 +302,7 @@ impl App {
         // What else was set for this game stays set.
         fresh.state.tastes_enabled = tastes;
         fresh.state.taxes_enabled = taxes;
+        fresh.state.ai_enabled = ai;
         fresh.state.expanded_goods = catalogue.is_expanded();
         fresh.choosing_nation = true;
         self.session = Some(fresh);
