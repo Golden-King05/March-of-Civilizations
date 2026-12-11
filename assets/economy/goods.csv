@@ -220,7 +220,7 @@ salt,Salt,mineral,Food preservation before refrigeration; taxed by every state t
 
 # --- Mines ------------------------------------------------------------------
 # Metals.
-iron,Iron Ore,metal,The metal the industrial age is built out of.
+iron,Iron,metal,"The metal the industrial age is built out of. Mines dig iron ore (a smelter makes the metal from it)."
 copper,Copper,metal,Wire and sheathing; demand explodes with electrification.
 tin,Tin,metal,"Bronze, solder and the tin can."
 lead,Lead,metal,"Pipes, paint, shot and type."
@@ -284,3 +284,18 @@ hydropower,Hydropower,renewable,"A river turned through a turbine. A great deal 
 solar,Solar,renewable,"Light turned straight into current. No fuel, and less of it per building than the water gives.",,
 wind,Wind,renewable,"A turbine on a hill. No fuel, and a little more than the sun gives per building.",,
 power_transmission,Power Transmission,power,"What a substation does: it makes nothing, and what it lets through is a number in `power_grid.csv`.",,
+
+# --- Ores ---------------------------------------------------------------------
+# What a mine set to a metal digs up (`outputs.csv`). Each is smelted into the metal by a smelter set to that metal
+# (`recipes.csv`), and is worth nothing until it is: the ore stands to the metal as the olive stands to the oil.
+# Cobalt is dug and smelted like the rest.
+cobalt,Cobalt,metal,"Hard magnetic alloys, blue glass and cutting steels, and a century later every battery: a metal that waited for its century."
+iron_ore,Iron Ore,ore,"Hematite and magnetite, dug out of hills and ranges: the raw stuff of the industrial age, and no use until it has been through a furnace."
+copper_ore,Copper Ore,ore,"Rock with a few parts in a hundred of copper in it, which is why it is concentrated and smelted close to the mine."
+tin_ore,Tin Ore,ore,"Cassiterite from stream gravels and lodes."
+lead_ore,Lead Ore,ore,"Galena, mostly, and often with silver in it."
+zinc_ore,Zinc Ore,ore,"Blende and calamine, roasted before they are anything at all."
+nickel_ore,Nickel Ore,ore,"Sulphide and laterite ores, a few parts in a hundred nickel."
+gold_ore,Gold Ore,ore,"Quartz reefs and placer sand, with a few grams of gold to the tonne."
+silver_ore,Silver Ore,ore,"Argentite and silver-bearing lead, from the Potosí to the Comstock."
+cobalt_ore,Cobalt Ore,ore,"A by-product of the copper and nickel belts, dug out as an ore of its own wherever the rock is rich enough."

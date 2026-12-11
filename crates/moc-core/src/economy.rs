@@ -2158,6 +2158,7 @@ impl Catalogue {
                 let entry = &self.goods[good.index()];
                 const FORBIDDEN: &[&str] = &[
                     "metal",
+                    "ore",
                     "mineral",
                     "stone",
                     "oil",

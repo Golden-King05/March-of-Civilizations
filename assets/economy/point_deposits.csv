@@ -119,3 +119,23 @@ thorium,-2.10,106.10,5,surface,Tin tailings on Bangka that carry monazite.
 thorium,60.97,-45.98,5,surface,Kvanefjeld.
 thorium,25.50,34.50,3,surface,The Red Sea sands.
 thorium,9.90,8.90,3,surface,The Jos tin tailings.
+
+# --- Cobalt -------------------------------------------------------------------
+# Cobalt is a by-product of copper and nickel almost everywhere it is found, and the Katanga copperbelt holds more
+# than the rest of the world together.
+cobalt,-10.72,25.47,10,surface,Kolwezi and the Katanga copperbelt: more than half the world's cobalt.
+cobalt,-10.60,26.20,8,surface,Tenke Fungurume: the other great Katanga field.
+cobalt,-12.80,28.20,4,underground,The Zambian Copperbelt around Kitwe.
+cobalt,20.67,-74.90,5,surface,Moa Bay in Cuba: cobalt from nickel laterite.
+cobalt,-4.18,121.60,5,surface,Pomalaa in Sulawesi: nickel and cobalt laterites.
+cobalt,0.70,128.20,5,surface,Halmahera's nickel laterites.
+cobalt,8.55,117.43,3,surface,Rio Tuba on Palawan.
+cobalt,-18.80,48.30,4,surface,Ambatovy in Madagascar.
+cobalt,-28.80,121.90,4,surface,Murrin Murrin in Western Australia.
+cobalt,46.50,-81.00,5,underground,The Sudbury nickel-copper basin.
+cobalt,69.30,88.20,6,underground,Norilsk: nickel and copper under the tundra.
+cobalt,30.50,-6.90,4,underground,Bou Azzer in Morocco: cobalt mined as the main metal.
+cobalt,64.00,28.00,3,underground,Eastern Finland's black-schist nickel belt.
+cobalt,-5.70,145.10,3,surface,The Ramu laterite in Papua New Guinea.
+cobalt,-21.50,165.50,4,surface,New Caledonia's nickel laterites.
+cobalt,45.10,-114.30,2,underground,The Idaho cobalt belt.

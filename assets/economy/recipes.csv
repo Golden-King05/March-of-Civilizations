@@ -62,6 +62,38 @@ oil_press,soybean_oil,soybeans,0.18,organic_chemistry
 # to be made in its own province or wired in along a grid.
 smelter,aluminium,bauxite,0.22,hall_heroult_process,electricity,12
 
+# --- Metals ---------------------------------------------------------------------
+# Every metal has its own furnace in effect: a smelter set to iron burns coal against iron ore, one set to cobalt draws
+# electricity against cobalt ore. Two numbers say how hard a metal is to win, and they are the whole of it:
+#
+#   per_unit        how much metal a unit of ore makes. The ore here is what arrives at the furnace, already crushed
+#                   and concentrated at the mine: a rich iron ore is three fifths metal, a copper concentrate a
+#                   quarter, and gold's a tenth, so a gold smelter eats ten parts of ore to make one of metal.
+#   energy_per_unit the fuel it takes for each unit of metal. A unit of coal is about two and a half of electricity
+#                   (see the power plants below), so the metals here run from half a unit of coal for lead to two
+#                   for nickel, and six of electricity (nearly two and a half of coal) for cobalt; aluminium, at twelve of
+#                   electricity, is nearly five of coal and is the hungriest of them all.
+#
+# A metal that burns something other than coal is a metal that waits for something else: cobalt waits on the grid.
+# Iron: A blast furnace: about three fifths of the ore comes out as iron, and a tonne of iron wants about a tonne of coal behind it.
+smelter,iron,iron_ore,0.6,,coal,0.9
+# Copper: A great deal of rock for a little metal, and a fuel bill to match.
+smelter,copper,copper_ore,0.35,,coal,1.2
+# Tin: Tin melts easily: it was the first metal anyone smelted, a campfire hotter than usual.
+smelter,tin,tin_ore,0.4,,coal,0.7
+# Lead: Lead melts at a hearth fire, which is why every age has had it.
+smelter,lead,lead_ore,0.55,,coal,0.5
+# Zinc: Zinc boils off before it can be run: it is distilled in a retort, and the retort burns coal.
+smelter,zinc,zinc_ore,0.5,,coal,1.0
+# Nickel: Hard to smelt and hard to separate from the iron and cobalt it comes with: a great deal of fuel.
+smelter,nickel,nickel_ore,0.3,periodic_table,coal,1.5
+# Gold: Fifty parts of ore to one of gold, roasted, crushed and run off: not much fuel, but a great deal of ore.
+smelter,gold,gold_ore,0.2,,coal,0.4
+# Silver: Smelted with the lead it travels with, then cupelled.
+smelter,silver,silver_ore,0.25,,coal,0.4
+# Cobalt: Leached and electro-won rather than burned: one of the most electricity-hungry metals there is, and a metal of the electric age.
+smelter,cobalt,cobalt_ore,0.25,electric_power_grid,electricity,6.0
+
 # --- Power plants ---------------------------------------------------------------
 # What a plant burns, and how much of it, to be set to each fuel. One over
 # `per_unit` is the fuel a plant takes in a week: a coal plant makes thirty units

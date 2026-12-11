@@ -224,6 +224,9 @@ lead,mineshaft,1.0
 zinc,mineshaft,1.0
 nickel,surface_mine,0.4
 nickel,mineshaft,1.0
+# Cobalt comes out of the same laterites and sulphide belts as nickel and copper.
+cobalt,surface_mine,0.4,electric_power_grid
+cobalt,mineshaft,1.0,electric_power_grid
 manganese,surface_mine,0.8
 manganese,mineshaft,1.0
 chromium,surface_mine,0.7

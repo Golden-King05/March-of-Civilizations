@@ -118,6 +118,7 @@ URANIUM_UTILISATION = 0.5
 # Of what a country's fuel mines make, the part that goes to its power plants, and so how many plants they feed.
 FUEL_TO_POWER = 0.5
 DIGGERS = ("surface_mine", "mineshaft", "oil_well", "bore_well", "quarry")
+SMELTER_JOBS = 2500.0
 DIGGER_JOBS = {"surface_mine": 3000.0, "mineshaft": 4000.0, "oil_well": 800.0, "bore_well": 600.0, "quarry": 3000.0}
 # What each reaches: a deposit that says how it can be got at (surface, underground) or does not (blank).
 REACH = {
@@ -128,8 +129,8 @@ REACH = {
     "bore_well": lambda access: True,
 }
 # Dug from the surface, in the world as it is: open pits.
-SURFACE_GOODS = {"iron", "copper", "bauxite", "phosphates", "manganese", "chromium", "tin", "nickel", "peat", "sulphur", "saltpetre"}
-METALS = ["iron", "copper", "tin", "lead", "zinc", "nickel", "manganese", "chromium", "tungsten", "mercury",
+SURFACE_GOODS = {"iron", "copper", "cobalt", "bauxite", "phosphates", "manganese", "chromium", "tin", "nickel", "peat", "sulphur", "saltpetre"}
+METALS = ["iron", "copper", "tin", "lead", "zinc", "nickel", "cobalt", "manganese", "chromium", "tungsten", "mercury",
           "gold", "silver", "bauxite", "phosphates", "potash", "graphite", "diamonds", "gemstones", "asbestos"]
 STONES = ["stone", "limestone", "granite", "marble", "slate", "gravel", "clay"]
 # Uranium mined in 2016, tonnes of uranium (World Nuclear Association, rounded): the game has no
@@ -400,6 +401,7 @@ def main():
                 pool_left[(hex_, building)] += size
     deposit_left = dict(deposit_size)
     supply = collections.defaultdict(float)         # (tag, good) -> units a week the mines will make
+    mined_at = collections.defaultdict(lambda: collections.defaultdict(float))  # (tag, good) -> hex -> ore a week
 
     def digger(good, access):
         options = [b for b in DIGGERS if (b, good) in yields and REACH[b](access)]
@@ -434,6 +436,7 @@ def main():
             pool_left[(hex_, building)] -= count
             jobs_left[hex_] -= count * DIGGER_JOBS[building]
             supply[(tag, good)] += count * yields[(building, good)]
+            mined_at[(tag, good)][hex_] += count * yields[(building, good)]
             rows.append((hex_, building, good, count, "", ""))
             made += count
         return made
@@ -472,6 +475,35 @@ def main():
     share_out(METALS, lambda tag: mineral_rent.get(tag), METAL_UTILISATION, "metals")
     share_out(STONES, lambda tag: gdp.get(tag), QUARRY_UTILISATION, "quarries")
     share_out(["uranium"], lambda tag: URANIUM_2016.get(tag), URANIUM_UTILISATION, "uranium")
+
+    # Smelters: a mine digs ore, and the metal is made from it by a smelter set to that metal (recipes.csv). Each
+    # country smelts what its own mines dig, one smelter to what a building of it makes in a week, beside the mines for
+    # a metal that burns coal and beside a power plant for one that draws electricity.
+    smelts = {}
+    for row in table(os.path.join(args.assets, "economy", "recipes.csv")):
+        if row["building"] == "smelter" and row["input"].endswith("_ore"):
+            smelts[row["output"]] = (float(row["per_unit"]), row["energy"])
+    power_at = collections.defaultdict(lambda: collections.defaultdict(int))
+    for hex_, building, _good, count, _modes, _note in rows:
+        if building in ("fossil_power_plant", "renewable_power_plant", "nuclear_power_plant"):
+            power_at[country_tag(hex_)][hex_] += count
+    smelters_total = collections.Counter()
+    for (tag, good), where in sorted(mined_at.items()):
+        if good not in smelts:
+            continue
+        per_unit, energy = smelts[good]
+        wanted = int(sum(where.values()) * per_unit + 0.5)
+        if wanted <= 0 and sum(where.values()) * per_unit >= 0.1:
+            wanted = 1
+        if wanted <= 0:
+            continue
+        sites = dict(power_at[tag]) if energy == "electricity" else dict(where)
+        weights = {hex_: float(weight) for hex_, weight in sites.items()}
+        caps = {hex_: int(jobs_left[hex_] / SMELTER_JOBS) for hex_ in sites}
+        for hex_, count in allocate(wanted, weights, caps).items():
+            rows.append((hex_, "smelter", good, count, "", ""))
+            jobs_left[hex_] -= count * SMELTER_JOBS
+            smelters_total[good] += count
 
     # Plants that burn them: the real fleet, as far as the country's own mines can feed it.
     plants_total = collections.Counter()
@@ -677,7 +709,7 @@ def main():
     print(
         f"{len(rows)} rows: {dict(power_total)} power buildings, {camps_total} lumber camps, "
         f"{fisheries_total} fisheries, {fields_total} fields ({lost_fields} short of room), "
-        f"{dict(mines_total)} mines, {dict(plants_total)} burning plants -> {output}",
+        f"{dict(mines_total)} mines, {sum(smelters_total.values())} smelters, {dict(plants_total)} burning plants -> {output}",
         file=sys.stderr,
     )
 
@@ -702,6 +734,10 @@ HEADER = """# The buildings a 2016 campaign begins with, modelled on real indust
 # ten thousand dollars a head) cut with chainsaws and manage the forest for the next generation (regenerative
 # forestry); poorer ones use axes and saws and replant only part (semi-harvesting). Camps are limited to what the forest of a province carries without being
 # worn down below two fifths, and to what its people could staff.
+#
+# Mines dig ore, and the metal is made from it by a smelter set to that metal (recipes.csv). Each country smelts what its
+# own mines dig, one smelter to what a building makes of the ore in a week: beside the mines for the metals that burn
+# coal, and beside a power plant for the one that draws electricity (cobalt).
 #
 # Columns
 #   hex       the province, by its colour in provinces.csv.

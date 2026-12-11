@@ -8541,6 +8541,8 @@ DBDCD4,sulphur,2
 184BC6,clay,2
 184BC6,copper,9
 184BC6,stone,3
+184BC6,cobalt,10,surface,Kolwezi and the Katanga copperbelt: more than half the world's cobalt.
+184BC6,cobalt,8,surface,Tenke Fungurume: the other great Katanga field.
 B6833F,clay,3
 B6833F,copper,9
 B6833F,gravel,3
@@ -9353,6 +9355,7 @@ FC4077,gravel,3
 FC4077,salt,4
 FC4077,stone,3
 FC4077,zinc,3
+FC4077,cobalt,3,underground,Eastern Finland's black-schist nickel belt.
 9A77F0,clay,3
 9A77F0,coal,6
 9A77F0,iron,5
@@ -19664,6 +19667,7 @@ C49452,slate,2
 62CBCB,stone,2
 010344,clay,2
 010344,coal,5
+010344,cobalt,2,underground,The Idaho cobalt belt.
 9F3ABD,copper,2
 9F3ABD,gravel,2
 9F3ABD,iron,5
@@ -21199,6 +21203,7 @@ C8ECA6,clay,3
 C8ECA6,gravel,4
 C8ECA6,stone,4
 67241F,clay,4
+67241F,cobalt,5,underground,The Sudbury nickel-copper basin.
 055B98,clay,2
 055B98,gravel,2
 055B98,limestone,5
@@ -31781,6 +31786,7 @@ E4C4D0,stone,4
 82FC49,clay,2
 2133C2,gravel,2
 2133C2,stone,4
+2133C2,cobalt,4,underground,Bou Azzer in Morocco: cobalt mined as the main metal.
 BF6B3B,clay,3
 BF6B3B,granite,4
 BF6B3B,gravel,4
@@ -34121,6 +34127,7 @@ F5C97C,stone,4
 9400F5,clay,2
 9400F5,copper,8
 9400F5,gravel,4
+9400F5,cobalt,4,underground,The Zambian Copperbelt around Kitwe.
 32386E,clay,2
 32386E,gravel,3
 32386E,iron,4
@@ -54271,6 +54278,7 @@ D61A4E,stone,4
 128940,gravel,3
 128940,potash,2
 128940,stone,3
+128940,cobalt,4,surface,Murrin Murrin in Western Australia.
 B0C0B9,gold,8
 B0C0B9,granite,2
 B0C0B9,gravel,2
@@ -57399,6 +57407,7 @@ DD81E5,copper,3
 DD81E5,gravel,3
 DD81E5,phosphates,3
 DD81E5,stone,3
+DD81E5,cobalt,5,surface,Pomalaa in Sulawesi: nickel and cobalt laterites.
 7BB95E,asbestos,2
 7BB95E,gravel,3
 19F0D7,coal,4
@@ -57621,6 +57630,7 @@ D5F9D1,silver,2
 D5F9D1,stone,2
 74314A,graphite,2
 74314A,limestone,5
+74314A,cobalt,5,surface,Halmahera's nickel laterites.
 1268C3,clay,3
 1268C3,gravel,3
 1268C3,stone,3
@@ -57766,6 +57776,7 @@ CB13AB,natural_gas,3
 694B24,clay,3
 694B24,gravel,4
 694B24,stone,2
+694B24,cobalt,3,surface,The Ramu laterite in Papua New Guinea.
 07829D,clay,4
 A5BA16,clay,2
 A5BA16,iron,3
@@ -58641,6 +58652,7 @@ E6043B,gravel,3
 843BB4,stone,3
 22732D,lead,3
 22732D,peat,3
+22732D,cobalt,3,surface,Rio Tuba on Palawan.
 C0AAA6,oil,3
 C0AAA6,salt,5
 C0AAA6,stone,4
@@ -74228,6 +74240,7 @@ F91915,slate,2
 358807,coal,5
 358807,gravel,2
 358807,stone,2
+358807,cobalt,6,underground,Norilsk: nickel and copper under the tundra.
 D3BF80,clay,4
 D3BF80,copper,2
 D3BF80,stone,3
@@ -79499,6 +79512,7 @@ A4D6AB,stone,4
 430E24,stone,2
 E1459D,copper,2
 E1459D,stone,4
+E1459D,cobalt,5,surface,Moa Bay in Cuba: cobalt from nickel laterite.
 7F7D16,clay,3
 7F7D16,stone,4
 1DB48F,clay,4
@@ -82250,6 +82264,7 @@ E8AD34,gravel,2
 E8AD34,stone,3
 E8AD34,sulphur,3
 E8AD34,zinc,4
+E8AD34,cobalt,4,surface,New Caledonia's nickel laterites.
 86E4AD,granite,2
 86E4AD,stone,4
 251C26,gravel,4
@@ -86091,6 +86106,7 @@ AC9AE6,zinc,4
 4AD25F,clay,4
 4AD25F,granite,3
 4AD25F,stone,3
+4AD25F,cobalt,4,surface,Ambatovy in Madagascar.
 E909D8,graphite,3
 E909D8,peat,1
 E909D8,sulphur,2
@@ -95221,3 +95237,180 @@ FC362D,copper,3
 FC362D,granite,2
 FC362D,gravel,3
 FC362D,stone,4
+341AEE,cobalt,2
+6E74DF,cobalt,2
+858A3C,cobalt,2
+A802E0,cobalt,3
+129C8C,cobalt,2
+ACAA03,cobalt,3
+23F007,cobalt,2
+6F2052,cobalt,1
+68E14F,cobalt,2
+E45155,cobalt,2
+E6E377,cobalt,2
+D04B3B,cobalt,2
+C06F23,cobalt,2
+53C076,cobalt,2
+902F68,cobalt,2
+6AD5D3,cobalt,2
+2A3CDF,cobalt,2
+C0EC44,cobalt,2
+79972C,cobalt,2
+4B1DA3,cobalt,2
+E9551C,cobalt,2
+3AC46A,cobalt,2
+1E3BFA,cobalt,1
+9438ED,cobalt,2
+73867B,cobalt,1
+C853DB,cobalt,1
+A37767,cobalt,2
+86EEF7,cobalt,2
+B0EFAF,cobalt,3
+269DD3,cobalt,2
+6BDDEA,cobalt,2
+4B2B78,cobalt,1
+B85746,cobalt,2
+2E056A,cobalt,2
+C156BD,cobalt,3
+EDE997,cobalt,2
+3F58E5,cobalt,3
+4B394D,cobalt,2
+BEA41E,cobalt,3
+16CF90,cobalt,2
+5EA1C9,cobalt,3
+D355AB,cobalt,3
+E4F7F5,cobalt,2
+345242,cobalt,2
+139FD0,cobalt,1
+F36A7F,cobalt,3
+84A6D1,cobalt,2
+3A21F9,cobalt,3
+0E8961,cobalt,2
+93967C,cobalt,2
+3BE82B,cobalt,1
+6075D0,cobalt,2
+1854C8,cobalt,2
+8F1DAB,cobalt,2
+E08CF9,cobalt,3
+A77C19,cobalt,3
+FCC69A,cobalt,2
+0FB1F5,cobalt,2
+888FD9,cobalt,3
+30E188,cobalt,2
+AE668F,cobalt,2
+E5139F,cobalt,2
+4D984A,cobalt,1
+C9D440,cobalt,2
+4AB759,cobalt,2
+35682E,cobalt,3
+01CA61,cobalt,2
+F17128,cobalt,3
+478799,cobalt,2
+52EAE0,cobalt,2
+648D2A,cobalt,1
+C77E45,cobalt,2
+24CDFB,cobalt,2
+CBD699,cobalt,3
+63031F,cobalt,2
+FD1096,cobalt,3
+AAD558,cobalt,2
+C333C6,cobalt,1
+1D7439,cobalt,2
+455FF0,cobalt,2
+C4F9F8,cobalt,3
+A0E974,cobalt,2
+AC4CBB,cobalt,2
+36CCE9,cobalt,2
+7C0D00,cobalt,2
+6789C5,cobalt,3
+2A4EE3,cobalt,2
+E018DA,cobalt,3
+0F8CA5,cobalt,1
+CE27C1,cobalt,2
+A35B19,cobalt,2
+A9C86E,cobalt,1
+ECF384,cobalt,2
+9AB846,cobalt,2
+289686,cobalt,2
+914983,cobalt,2
+C84562,cobalt,1
+EE9939,cobalt,2
+A74421,cobalt,1
+7C7779,cobalt,2
+B8E66B,cobalt,2
+64962C,cobalt,2
+BCC19E,cobalt,3
+52A513,cobalt,3
+F9ADB1,cobalt,2
+6B0381,cobalt,3
+E3E165,cobalt,3
+DE6E52,cobalt,2
+4FC422,cobalt,2
+A1B091,cobalt,2
+76E3E9,cobalt,1
+C42935,cobalt,2
+F39D00,cobalt,2
+535086,cobalt,1
+3DB28C,cobalt,3
+B47B6F,cobalt,2
+362A78,cobalt,2
+B641A1,cobalt,2
+7DADE2,cobalt,2
+4A1015,cobalt,2
+783ACF,cobalt,1
+C08A29,cobalt,2
+820636,cobalt,2
+5BE0B1,cobalt,2
+893F7B,cobalt,3
+1651CB,cobalt,2
+BFEC8B,cobalt,2
+BBC289,cobalt,3
+4003B4,cobalt,2
+E0CD4F,cobalt,2
+595C64,cobalt,1
+A12E9D,cobalt,3
+14996E,cobalt,3
+BBA20C,cobalt,2
+0C456A,cobalt,3
+9B6CBB,cobalt,3
+FE7E53,cobalt,1
+9461C8,cobalt,2
+7BB48B,cobalt,1
+2B8E4E,cobalt,3
+66E281,cobalt,2
+A49A84,cobalt,2
+C5CA17,cobalt,1
+6710D3,cobalt,2
+43ABC2,cobalt,1
+D35034,cobalt,2
+BECCF9,cobalt,1
+1A567D,cobalt,2
+198A8D,cobalt,3
+7A8724,cobalt,3
+51038D,cobalt,2
+CA5E92,cobalt,1
+405B85,cobalt,1
+51FDCF,cobalt,2
+273127,cobalt,2
+E33A21,cobalt,2
+DAE61D,cobalt,3
+21EC66,cobalt,2
+5A3156,cobalt,3
+707AC3,cobalt,3
+403B08,cobalt,2
+68F2AF,cobalt,3
+6A6A12,cobalt,2
+0B33AD,cobalt,1
+75CD59,cobalt,2
+9DB910,cobalt,3
+D31D0F,cobalt,1
+C621E8,cobalt,2
+1D0449,cobalt,1
+E6858B,cobalt,2
+37F4D9,cobalt,1
+6EA1E9,cobalt,2
+C8166C,cobalt,1
+3BFE5E,cobalt,2
+299024,cobalt,2
+689138,cobalt,2
+8304A7,cobalt,3

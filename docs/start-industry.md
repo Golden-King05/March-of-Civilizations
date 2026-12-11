@@ -81,6 +81,12 @@ got at (surface or shaft; iron, copper and bauxite are open pits where it is lef
 for a town: a deposit in a province with anybody at all can have one, and the game moves people to the work.
 Every mine is worked the plain way.
 
+### Smelters
+
+A mine digs ore, and a smelter makes the metal from it (`docs/ores-and-smelting.md`). Each country smelts what its
+own mines dig, one smelter to what a building makes of the ore in a week: about 1,000 in all, six in ten of them for
+iron. They stand beside the mines, except cobalt, which draws electricity and stands beside a power plant.
+
 ### The plants that burn what they dig
 
 The real coal, gas and oil plants and reactors of the Global Power Plant Database, scaled to each country's
@@ -99,8 +105,8 @@ order power, nuclear and fossil plants, mines and wells, logging, fishing, farmi
 - **No grid.** Electricity is made and used in one province unless substations join provinces (docs/electricity.md),
   and the table puts up no substations, so a dam's power serves its own province and a neighbour's lights
   stay off until somebody builds the wires.
-- **No processors or pastures.** Smelters and oil presses, which need what the mines and fields make brought
-  to them, and the pastures that need butchers, are not seeded. Schools, public works and substations, which
+- **No oil presses or pastures.** Oil presses, which need what the fields make brought to them, and the pastures
+  that need butchers, are not seeded (smelters are, above). Schools, public works and substations, which
   are a government's to build, are not either. Hunting posts are not.
 - **A fraction of the real fossil and nuclear fleet.** The game's mines make a unit a week and a coal plant eats
   twelve, so what a country digs feeds about a tenth of its real plants at best. The plants it does start with are

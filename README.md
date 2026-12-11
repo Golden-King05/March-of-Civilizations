@@ -26,6 +26,10 @@ The simulation itself is not written yet.
   countries, tastes and taxes, and which goods the game is played with: good types (the default) or **expanded goods**,
   where beef, pork, chicken, venison and turkey are goods of their own instead of kinds of meat
   (`docs/expanded-goods.md`). They are saved with the game (`docs/game-settings.md`).
+- **Ores and smelting.** A mine digs ore, not metal: iron, copper, tin, lead, zinc, nickel, gold, silver and the new
+  cobalt each come out of the ground as an ore of their own, and a smelter set to that metal burns its fuel (coal for
+  most, electricity for cobalt and aluminium) to make the metal, as much fuel as that metal takes to win
+  (`docs/ores-and-smelting.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

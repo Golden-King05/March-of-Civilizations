@@ -236,3 +236,26 @@ palm_oil,,cooking_oil,1.0
 coconut_oil,,cooking_oil,1.0
 sunflower_oil,,cooking_oil,1.0
 soybean_oil,,cooking_oil,1.0
+
+# --- Mines --------------------------------------------------------------------
+# A mine set to a metal digs its ore, not the metal: an iron mine makes iron ore. What turns the ore into the metal
+# is a smelter set to the same metal (`recipes.csv`), which is why these rows name the mines and leave the smelter
+# to make the metal itself. Gold, silver and the rest are no different. Diamonds and gemstones are dug and kept as
+# they are.
+iron,surface_mine,iron_ore,1.0
+iron,mineshaft,iron_ore,1.0
+copper,surface_mine,copper_ore,1.0
+copper,mineshaft,copper_ore,1.0
+tin,surface_mine,tin_ore,1.0
+tin,mineshaft,tin_ore,1.0
+lead,surface_mine,lead_ore,1.0
+lead,mineshaft,lead_ore,1.0
+zinc,mineshaft,zinc_ore,1.0
+nickel,surface_mine,nickel_ore,1.0
+nickel,mineshaft,nickel_ore,1.0
+gold,surface_mine,gold_ore,1.0
+gold,mineshaft,gold_ore,1.0
+silver,surface_mine,silver_ore,1.0
+silver,mineshaft,silver_ore,1.0
+cobalt,surface_mine,cobalt_ore,1.0
+cobalt,mineshaft,cobalt_ore,1.0

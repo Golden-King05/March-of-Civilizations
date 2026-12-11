@@ -62,6 +62,6 @@ luxuries,0.000002,tea coffee cacao tobacco tulips musk ivory gemstones diamonds 
 # Pots, pans, buckets, cans, cable and window frames. Cast iron, copper and
 # galvanised zinc did this for centuries and still do; aluminium joins the row
 # once a country can smelt it, and takes a larger share the cheaper it gets,
-# which is the whole story of the metal. The ores stand in for the metal until
-# the game has smelters for them too.
+# which is the whole story of the metal. These are the metals, not the ores:
+# a mine digs ore, and a smelter makes the metal from it (`recipes.csv`).
 metalware,0.000004,iron copper zinc aluminium,

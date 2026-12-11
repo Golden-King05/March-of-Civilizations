@@ -39,7 +39,13 @@ fn tastes(name: &str, tastes: &str) -> Tastes {
 }
 
 fn load_error(contents: &str) -> String {
-    let directory = std::env::temp_dir().join(format!("moc-tastes-bad-{}", std::process::id()));
+    // Tests run side by side in one process, so each gets a folder of its own.
+    static COUNT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let directory = std::env::temp_dir().join(format!(
+        "moc-tastes-bad-{}-{}",
+        std::process::id(),
+        COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    ));
     std::fs::create_dir_all(&directory).unwrap();
     std::fs::write(
         directory.join("religions.csv"),
