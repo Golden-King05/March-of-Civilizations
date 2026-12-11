@@ -84,6 +84,15 @@ when there is no ore, no fuel or no profit in it, and starts again when there is
 use but this, so where there are no smelters the ore is worth very little and there is none of the metal; a country
 with iron mines and no iron smelter has no iron.
 
+## Enough ore to scale
+
+Iron is short in 2016 because the start works a small share of the deposits there are, and that is the game: a country
+(or its AI) builds more mines. What must not happen is for the deposits to run out before the want does. Every country's
+deposits of iron, copper, zinc and bauxite could give twice what its people want today if all were worked
+(`tools/ensure-metal-deposits.py`: the United States could make 690 iron a week against 118 wanted, China 1,000
+against 510, India 1,000 against 500). Where a country is too small to hold that (Bangladesh has no bauxite to speak
+of), it has as much as its provinces can hold.
+
 ## Not done yet
 
 - There is no trade between countries yet, so a country must smelt its own ore.

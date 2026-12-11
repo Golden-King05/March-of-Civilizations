@@ -72,7 +72,7 @@ world's, and each country's share of that is its real one:
 | --- | --- | --- |
 | Coal | coal produced (Our World in Data / Energy Institute) | a quarter |
 | Oil and gas wells | oil and gas produced | a half |
-| Metals and minerals | mineral rents, % of GDP x GDP (World Bank) | seven per cent |
+| Metals and minerals | mineral rents, % of GDP x GDP (World Bank) | seven per cent (of the deposits before the headroom below was added) |
 | Quarries | national income (World Bank) | three per cent |
 | Uranium | uranium mined in 2016 (World Nuclear Association) | a half |
 
@@ -123,3 +123,12 @@ hunting post stands on 1,250 km² of wilderness and a lumber camp on 625 km² of
 is a quarter of what it was: `buildings.csv` has a quarter the jobs, managers and cost, and `Building::slot_share`
 makes it a quarter of the output and of what its ways of working use, so a country's farming and logging are
 what they were and a province has four times as many to build. `generate-resources` writes the pools.
+
+## Headroom to mine more
+
+The world starts with a small share of its deposits worked, and a game is for working more of them. There is no
+trade yet, so a country can only smelt what it digs, and a country whose deposits could never yield what its own
+people want could never have enough, however many mines it built. `tools/ensure-metal-deposits.py` tops up iron,
+copper, zinc and bauxite (the metals metalware is made of) until every country's deposits could give twice what its
+people ask for today if all were worked: about 5,500 deposits added to the 95,000 there were, in provinces that have
+people to staff a mine, and none of them worked at the start. Nothing already placed is touched.

@@ -216,3 +216,53 @@ fn a_fuel_burns_as_much_as_gives_the_heat_the_usual_one_does() {
     let iron = burned(&catalogue, "iron", Some("gas_fired"));
     assert!(nickel[0].1 > iron[0].1);
 }
+
+/// Slots of a deposit a country's provinces hold, from the map's own tables.
+fn deposit_slots(country: &str, good: &str) -> u32 {
+    let read = |name: &str| -> Vec<csv::StringRecord> {
+        csv::ReaderBuilder::new()
+            .comment(Some(b'#'))
+            .flexible(true)
+            .from_path(std::path::Path::new("../../assets/map").join(name))
+            .unwrap()
+            .records()
+            .map(Result::unwrap)
+            .collect()
+    };
+    let states: std::collections::HashSet<String> = read("states.csv")
+        .iter()
+        .filter(|row| &row[3] == country)
+        .map(|row| row[0].to_owned())
+        .collect();
+    let provinces: std::collections::HashSet<String> = read("provinces.csv")
+        .iter()
+        .filter(|row| states.contains(&row[2]))
+        .map(|row| row[0].to_owned())
+        .collect();
+    read("province_deposits.csv")
+        .iter()
+        .filter(|row| &row[1] == good && provinces.contains(&row[0]))
+        .map(|row| row[2].parse::<u32>().unwrap())
+        .sum()
+}
+
+#[test]
+fn every_big_country_has_the_ore_to_make_what_its_people_want_and_more() {
+    // What a person in a million wants of a metalware metal a week is 0.365, and a slot of iron makes about half a
+    // unit of iron a week: the United States wants 118 and its deposits could give 690.
+    for (country, people_millions) in [
+        ("USA", 323.0),
+        ("CHN", 1398.0),
+        ("IND", 1366.0),
+        ("PAK", 217.0),
+    ] {
+        let wanted = 0.365 * people_millions;
+        for (metal, per_slot) in [("iron", 0.51), ("copper", 0.28), ("zinc", 0.5)] {
+            let could_make = f64::from(deposit_slots(country, metal)) * per_slot;
+            assert!(
+                could_make >= wanted * 1.5,
+                "{country}'s {metal} could make {could_make:.0} a week against {wanted:.0} wanted"
+            );
+        }
+    }
+}
