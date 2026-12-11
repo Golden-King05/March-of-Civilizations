@@ -71,6 +71,8 @@ pub const HOMESTEAD_GOODS_FILE: &str = "homestead_goods.csv";
 /// Ways of working a building. Optional: without it every building is worked the
 /// plain way.
 pub const MODES_FILE: &str = "modes.csv";
+/// What a unit of each fuel is worth next to a unit of coal, for the buildings that can burn one of several.
+pub const FUELS_FILE: &str = "fuels.csv";
 /// What each good made of several things becomes when goods are expanded.
 pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
 /// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
@@ -851,6 +853,9 @@ pub struct Recipe {
     /// is for each unit of output. Aluminium eats more energy than it does ore,
     /// which is why it is made where power is cheap and not where bauxite is.
     pub energy: Option<(GoodId, f32)>,
+    /// The other fuels it may be burned with, besides the one above: a way of working the building (a mode
+    /// with a `fuel`) that swaps one for another, burning as much of it as gives the same heat.
+    pub fuels: Vec<GoodId>,
 }
 
 /// One way of extracting one good.
@@ -936,6 +941,8 @@ pub struct Catalogue {
     grid: Option<PowerGrid>,
     /// Ways of working buildings, in file order.
     modes: Vec<Mode>,
+    /// What a unit of each fuel is worth, in units of coal.
+    fuel_values: HashMap<GoodId, f32>,
     /// How fast a stock grows back each week, for a good or for a whole category of goods.
     regrowth: HashMap<String, f32>,
     /// Whether this is the expanded catalogue, where what a good is made from is a good of its own. See
@@ -1010,6 +1017,9 @@ pub struct Mode {
     /// For a building on a stock that grows back: the share of what it takes that is
     /// put back, from none (take it all) to nearly all (take only what regrows).
     pub renewal: f32,
+    /// For a smelter's fuel: the good it burns instead of the one its recipe names. How much it burns is
+    /// worked out from how much heat the metal takes and what a unit of the fuel is worth (`fuels.csv`).
+    pub fuel: Option<GoodId>,
 }
 
 impl Mode {
@@ -1038,6 +1048,9 @@ impl Mode {
         }
         for &(good, amount) in &self.inputs {
             parts.push(format!("uses {amount} {}", name(good)));
+        }
+        if let Some(fuel) = self.fuel {
+            parts.push(format!("burns {} for its heat", name(fuel)));
         }
         if parts.is_empty() {
             "the plain way".to_owned()
@@ -1155,7 +1168,37 @@ impl Catalogue {
         self.modes
             .iter()
             .filter(|mode| mode.building == building && mode.good.is_none_or(|only| only == good))
+            .filter(|mode| {
+                // A fuel is a way of working only for what can burn it, and only where it is not what is
+                // burned anyway.
+                mode.fuel.is_none_or(|fuel| {
+                    self.recipe_for(building, good).is_some_and(|recipe| {
+                        recipe.fuels.contains(&fuel)
+                            && recipe.energy.is_some_and(|(usual, _)| usual != fuel)
+                    })
+                })
+            })
             .collect()
+    }
+
+    /// What a unit of a fuel is worth next to a unit of coal, if it is one that can be swapped for another.
+    pub fn fuel_value(&self, fuel: GoodId) -> Option<f32> {
+        self.fuel_values.get(&fuel).copied()
+    }
+
+    /// What a recipe burns when worked with these ways of working: the fuel, and how much of it for each unit
+    /// made. A way that swaps the fuel burns as much of the other as gives the heat the usual fuel does.
+    pub fn fuel_for(&self, recipe: &Recipe, working: &[&Mode]) -> Option<(GoodId, f32)> {
+        let (usual, amount) = recipe.energy?;
+        let Some(fuel) = working.iter().find_map(|mode| mode.fuel) else {
+            return Some((usual, amount));
+        };
+        match (self.fuel_value(usual), self.fuel_value(fuel)) {
+            (Some(was), Some(now)) if fuel != usual && now > 0.0 => {
+                Some((fuel, amount * was / now))
+            }
+            _ => Some((usual, amount)),
+        }
     }
 
     /// The ways a building set to this good can be worked, one list for each choice the
@@ -1320,6 +1363,7 @@ impl Catalogue {
             &directory.join(EXTRACTION_FILE),
         )?;
         catalogue.read_costs(&directory.join(BUILDINGS_FILE))?;
+        catalogue.read_fuels(&directory.join(FUELS_FILE))?;
         catalogue.read_recipes(&directory.join(RECIPES_FILE))?;
         catalogue.read_outputs(&directory.join(OUTPUTS_FILE))?;
         catalogue.read_needs(&directory.join(NEEDS_FILE))?;
@@ -1480,6 +1524,18 @@ impl Catalogue {
             let output = number(5, "output")?;
             let jobs = number(6, "jobs")?;
             let axis = field(&record, 10).to_owned();
+            let fuel = match field(&record, 12) {
+                "" => None,
+                key => {
+                    let id = self
+                        .by_key
+                        .get(key)
+                        .copied()
+                        .filter(|id| self.fuel_values.contains_key(id))
+                        .ok_or_else(|| bad(line, format!("`{key}` is not a fuel (`fuels.csv`)")))?;
+                    Some(id)
+                }
+            };
             let renewal = match field(&record, 11) {
                 "" => 0.0,
                 raw => raw
@@ -1522,7 +1578,8 @@ impl Catalogue {
                     && (output - 1.0).abs() < f32::EPSILON
                     && (jobs - 1.0).abs() < f32::EPSILON
                     && inputs.is_empty()
-                    && outputs.is_empty();
+                    && outputs.is_empty()
+                    && fuel.is_none();
                 if !plain {
                     return Err(bad(
                         line,
@@ -1546,7 +1603,44 @@ impl Catalogue {
                 description: field(&record, 9).to_owned(),
                 axis,
                 renewal,
+                fuel,
             });
+        }
+        Ok(())
+    }
+
+    /// Reads what a unit of each fuel is worth next to a unit of coal.
+    fn read_fuels(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let bad = |problem: String| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem,
+            };
+            let good = self
+                .by_key
+                .get(key)
+                .copied()
+                .ok_or_else(|| bad(format!("`{key}` is not a good")))?;
+            let raw = field(&record, 1);
+            let value: f32 = raw
+                .parse()
+                .ok()
+                .filter(|value| *value > 0.0)
+                .ok_or_else(|| bad(format!("`{raw}` is not a value above zero")))?;
+            self.fuel_values.insert(good, value);
         }
         Ok(())
     }
@@ -1801,6 +1895,30 @@ impl Catalogue {
                 }
             };
 
+            let mut fuels = Vec::new();
+            for key in field(&record, 7).split_whitespace() {
+                let fuel =
+                    self.by_key
+                        .get(key)
+                        .copied()
+                        .ok_or_else(|| EconomyError::Malformed {
+                            path: path.to_owned(),
+                            line,
+                            problem: format!("`{key}` is not a good"),
+                        })?;
+                if !self.fuel_values.contains_key(&fuel) || energy.is_none() {
+                    return Err(EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!(
+                            "`{key}` cannot stand in for the fuel: it needs a row in `fuels.csv`, \
+                             and the recipe has to burn something"
+                        ),
+                    });
+                }
+                fuels.push(fuel);
+            }
+
             // The specialisation, so a press lists like any other building.
             let methods = &mut self.goods[output.index()].methods;
             if !methods.iter().any(|method| method.building == building) {
@@ -1817,6 +1935,7 @@ impl Catalogue {
                 per_unit,
                 requires,
                 energy,
+                fuels,
             });
         }
         Ok(())
@@ -2799,6 +2918,7 @@ impl Catalogue {
             grid: None,
             modes: Vec::new(),
             regrowth: HashMap::new(),
+            fuel_values: HashMap::new(),
             expanded: false,
             splits: std::collections::BTreeMap::new(),
             expansions: HashMap::new(),

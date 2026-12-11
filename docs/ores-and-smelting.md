@@ -47,6 +47,31 @@ for every unit of metal, so a hungry metal (nickel, cobalt, aluminium) needs a c
 Nothing is chosen beyond those numbers: how much a smelter makes, eats and burns follows from them and from the
 way it is worked, so the cost of each metal is not a number anyone writes down. Prices find it.
 
+## Fuel is a way of working
+
+What a smelter burns is its way of working, on an axis of its own (`modes.csv`, the `fuel` column). The plain way is the
+metal's usual fuel, in `recipes.csv`. The other ways swap it for something that gives the same heat:
+
+| Way | Burns | Needs | A unit is worth |
+| --- | --- | --- | --- |
+| Usual fuel | what the metal's recipe says | | |
+| Charcoal and cordwood | wood | | a fifth of coal |
+| Gas-fired | natural gas | Natural Gas Pipelines | two of coal |
+| Oil-fired | oil | Oil Refining | one and six tenths of coal |
+| Electric furnace | electricity | Electric Power Grid | two fifths of coal |
+
+How much of each is burned is not written anywhere: it is worked out. The metal says how much heat a unit of it takes
+(its own number, in units of its usual fuel), and `fuels.csv` says what a unit of any fuel is worth next to coal (the
+values the power plants already give). So iron that takes 0.9 of coal takes 0.45 of gas, 0.56 of oil, 2.25 of
+electricity or 4.5 of cordwood, and nickel, which takes 1.5 of coal, takes 0.75 of gas. A hungrier metal burns more of
+whatever you give it.
+
+What a metal may burn is the ore's own affair: its recipe lists the other fuels it can take (`fuels` in
+`recipes.csv`). Nickel will not take a wood fire, and aluminium and cobalt are electrolysis and electro-winning, so
+they have no other fuel at all and are not offered any. A way is offered only for a metal that lists the fuel, and
+only where it is not already the usual one. Electricity is made and used in one province, so an electric furnace
+wants a power plant in its own.
+
 A smelter makes one unit a week, so it eats `1 / per_unit` of ore and burns `energy` of fuel: an iron smelter eats a
 little over one and a half of ore and burns just under one of coal. Coal is a good the whole country has; electricity
 is made and used in one province (`docs/electricity.md`), so a cobalt smelter wants a power plant in its own
@@ -62,6 +87,7 @@ with iron mines and no iron smelter has no iron.
 ## Not done yet
 
 - There is no trade between countries yet, so a country must smelt its own ore.
-- One fuel to a metal. Iron burning charcoal before coke, and a metal that could be smelted on coal or on
-  electricity, are ways of working a smelter that are still to be written (`modes.csv`).
+- A fuel is the whole of what the smelter's way of working changes. Efficiency (an electric furnace that wastes less,
+  a gas furnace that needs fewer men) and the tech that each fuel makes possible are not yet written.
+- The 2016 smelters all start on their usual fuel.
 - Gems (diamonds, gemstones) are not cut or polished.

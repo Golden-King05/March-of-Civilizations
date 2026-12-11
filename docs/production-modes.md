@@ -87,3 +87,9 @@ the buildings that live on a stock that grows back. See `renewable-stocks.md`.
   is on hover, and a way the country lacks the technology for is greyed with the
   technology it needs.
 - Other buildings will get ladders of their own by adding rows to the file.
+
+## A smelter's fuel
+
+A smelter has one choice, and it is not an upgrade: what it burns (axis `fuel`, `modes.csv`). The plain way is the
+metal's usual fuel; the others swap it for cordwood, gas, oil or electricity, burning as much as gives the same heat
+(`fuels.csv`). Which a metal may take is in its recipe (`docs/ores-and-smelting.md`).

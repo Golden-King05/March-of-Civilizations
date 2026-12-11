@@ -34,8 +34,11 @@
 #             other way round.
 #   energy_per_unit
 #             units of that fuel burned for each unit of output.
+#   fuels     other fuels, space separated, the building may burn instead: a way of working it (`modes.csv`, the
+#             `fuel` column), burning as much of the other as gives the same heat (`fuels.csv` says what a unit of
+#             each is worth). Blank for a metal that can only be made one way: aluminium is electrolysis.
 
-building,output,input,per_unit,requires,energy,energy_per_unit
+building,output,input,per_unit,requires,energy,energy_per_unit,fuels
 
 # --- Oil press ----------------------------------------------------------------
 # A stone wheel, a screw and a great deal of labour. The oldest machine in this
@@ -75,22 +78,25 @@ smelter,aluminium,bauxite,0.22,hall_heroult_process,electricity,12
 #                   electricity, is nearly five of coal and is the hungriest of them all.
 #
 # A metal that burns something other than coal is a metal that waits for something else: cobalt waits on the grid.
+# Every metal that burns coal can burn something else instead (the `fuels` column, and the smelter's fuel in `modes.csv`):
+# cordwood and charcoal where there is a forest and no coalfield, gas and oil where there are pipelines and refineries, and
+# electricity where there is a grid. Aluminium and cobalt cannot: one is electrolysis, the other electro-winning.
 # Iron: A blast furnace: about three fifths of the ore comes out as iron, and a tonne of iron wants about a tonne of coal behind it.
-smelter,iron,iron_ore,0.6,,coal,0.9
+smelter,iron,iron_ore,0.6,,coal,0.9,wood natural_gas oil electricity
 # Copper: A great deal of rock for a little metal, and a fuel bill to match.
-smelter,copper,copper_ore,0.35,,coal,1.2
+smelter,copper,copper_ore,0.35,,coal,1.2,wood natural_gas oil electricity
 # Tin: Tin melts easily: it was the first metal anyone smelted, a campfire hotter than usual.
-smelter,tin,tin_ore,0.4,,coal,0.7
+smelter,tin,tin_ore,0.4,,coal,0.7,wood natural_gas oil electricity
 # Lead: Lead melts at a hearth fire, which is why every age has had it.
-smelter,lead,lead_ore,0.55,,coal,0.5
+smelter,lead,lead_ore,0.55,,coal,0.5,wood natural_gas oil electricity
 # Zinc: Zinc boils off before it can be run: it is distilled in a retort, and the retort burns coal.
-smelter,zinc,zinc_ore,0.5,,coal,1.0
+smelter,zinc,zinc_ore,0.5,,coal,1.0,wood natural_gas oil electricity
 # Nickel: Hard to smelt and hard to separate from the iron and cobalt it comes with: a great deal of fuel.
-smelter,nickel,nickel_ore,0.3,periodic_table,coal,1.5
+smelter,nickel,nickel_ore,0.3,periodic_table,coal,1.5,natural_gas oil electricity
 # Gold: Fifty parts of ore to one of gold, roasted, crushed and run off: not much fuel, but a great deal of ore.
-smelter,gold,gold_ore,0.2,,coal,0.4
+smelter,gold,gold_ore,0.2,,coal,0.4,wood natural_gas oil electricity
 # Silver: Smelted with the lead it travels with, then cupelled.
-smelter,silver,silver_ore,0.25,,coal,0.4
+smelter,silver,silver_ore,0.25,,coal,0.4,wood natural_gas oil electricity
 # Cobalt: Leached and electro-won rather than burned: one of the most electricity-hungry metals there is, and a metal of the electric age.
 smelter,cobalt,cobalt_ore,0.25,electric_power_grid,electricity,6.0
 

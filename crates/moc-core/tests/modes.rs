@@ -96,6 +96,8 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
             // The plain way of each choice needs nothing, and so do the ways of harvesting a
             // stock that grows back: replanting is no invention.
             .filter(|mode| mode.axis != "harvest" && mode.key != "hand_tools")
+            // Nor is the fuel a smelter burns: cordwood is what there was before coal.
+            .filter(|mode| mode.fuel.is_none() && mode.key != "usual_fuel")
             .all(|mode| mode.requires.is_some())
     );
 }
@@ -112,6 +114,8 @@ fn the_ladder_does_more_makes_new_things_or_needs_fewer_people() {
         // The ways of harvesting a forest or a herd take less, on purpose, and are not a
         // ladder: they are what decides whether it is still there.
         .filter(|mode| mode.axis != "harvest")
+        // A fuel is a choice, not an upgrade: it changes what is burned and nothing else.
+        .filter(|mode| mode.axis != "fuel")
         .skip(1)
     {
         more += usize::from(mode.output > 1.0);

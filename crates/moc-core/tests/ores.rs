@@ -128,3 +128,91 @@ fn ore_goes_through_a_smelter_to_become_metal() {
     // And the mines dig no iron: what is on sale is what the smelters made.
     assert!(market.quote(coal).demand > 0.0, "the smelters burn coal");
 }
+
+fn fuel_keys(catalogue: &Catalogue, metal: &str) -> Vec<String> {
+    let axes = catalogue.axes(Building::Smelter, id(catalogue, metal));
+    assert_eq!(axes.len(), 1, "{metal} has one choice: its fuel");
+    axes[0].1.iter().map(|mode| mode.key.clone()).collect()
+}
+
+#[test]
+fn what_a_smelter_burns_is_a_way_of_working_it_that_a_metal_may_not_have() {
+    let catalogue = catalogue();
+    // Iron can burn cordwood, gas, oil or electricity instead of coal.
+    assert_eq!(
+        fuel_keys(&catalogue, "iron"),
+        [
+            "usual_fuel",
+            "charcoal",
+            "gas_fired",
+            "oil_fired",
+            "electric_furnace"
+        ]
+    );
+    // Nickel is too hard for a wood fire.
+    assert!(!fuel_keys(&catalogue, "nickel").contains(&"charcoal".to_owned()));
+    // Electrolysis and electro-winning are not fuels to swap.
+    assert_eq!(fuel_keys(&catalogue, "aluminium"), ["usual_fuel"]);
+    assert_eq!(fuel_keys(&catalogue, "cobalt"), ["usual_fuel"]);
+    // And what is not a smelter has no fuel to choose.
+    assert!(
+        catalogue
+            .modes()
+            .iter()
+            .filter(|mode| mode.fuel.is_some())
+            .all(|mode| mode.building == Building::Smelter)
+    );
+}
+
+fn burned(catalogue: &Catalogue, metal: &str, way: Option<&str>) -> Vec<(String, f32)> {
+    let owner = CountryTag::new("USA").unwrap();
+    let mut ledger = IndustryLedger::default();
+    let plot = Plot {
+        state: 1,
+        province: 0,
+        owner,
+    };
+    let good = id(catalogue, metal);
+    ledger
+        .build(plot, Building::Smelter, 1, Pools::default())
+        .unwrap();
+    ledger.assign(plot, Building::Smelter, good, 1);
+    if let Some(key) = way {
+        let axes = catalogue.axes(Building::Smelter, good);
+        let keys: Vec<&str> = axes[0].1.iter().map(|mode| mode.key.as_str()).collect();
+        assert!(ledger.choose_mode(plot, Building::Smelter, good, key, &keys, false));
+    }
+    let operations = moc_core::market::operations(&ledger, owner, catalogue);
+    let ore = id(catalogue, &format!("{metal}_ore"));
+    operations[0]
+        .inputs
+        .iter()
+        .filter(|(input, _)| *input != ore)
+        .map(|(input, amount)| (catalogue.get(*input).unwrap().key.clone(), *amount))
+        .collect()
+}
+
+#[test]
+fn a_fuel_burns_as_much_as_gives_the_heat_the_usual_one_does() {
+    let catalogue = catalogue();
+    let coal = burned(&catalogue, "iron", None);
+    assert_eq!(coal.len(), 1);
+    assert_eq!(coal[0].0, "coal");
+    let heat = coal[0].1;
+    // Gas is worth two of coal, oil one and six tenths, electricity two fifths, cordwood a fifth.
+    for (way, fuel, worth) in [
+        ("gas_fired", "natural_gas", 2.0),
+        ("oil_fired", "oil", 1.6),
+        ("electric_furnace", "electricity", 0.4),
+        ("charcoal", "wood", 0.2),
+    ] {
+        let used = burned(&catalogue, "iron", Some(way));
+        assert_eq!(used.len(), 1, "{way}");
+        assert_eq!(used[0].0, fuel, "{way}");
+        assert!((used[0].1 * worth - heat).abs() < 1e-4, "{way}: {used:?}");
+    }
+    // The metal sets how much heat: nickel takes more than iron, whatever it burns.
+    let nickel = burned(&catalogue, "nickel", Some("gas_fired"));
+    let iron = burned(&catalogue, "iron", Some("gas_fired"));
+    assert!(nickel[0].1 > iron[0].1);
+}

@@ -1,0 +1,18 @@
+# What a unit of each fuel is worth next to a unit of coal.
+#
+# A smelter can be worked with more than one fuel (its way of working, `modes.csv`), and what it burns is worked out
+# from how much heat the metal takes, not written down for each pair. A recipe says how much of its usual fuel a unit
+# of metal takes (`recipes.csv`); this file says how much a unit of any other fuel is worth next to a unit of coal,
+# so a unit of metal takes that much of coal's heat out of whatever is burned instead. The values are the ones the power
+# plants already say (`docs/electricity.md`): a unit of coal makes two and a half of electricity, a unit of oil four
+# and a unit of gas five, so oil is worth six tenths again as much as coal, gas twice as much and electricity two
+# fifths; cordwood makes half a unit of electricity, so a unit of it is worth a fifth of coal.
+#
+#   fuel   key from `goods.csv`.
+#   value  units of coal one unit of it is worth.
+fuel,value
+coal,1.0
+wood,0.2
+oil,1.6
+natural_gas,2.0
+electricity,0.4

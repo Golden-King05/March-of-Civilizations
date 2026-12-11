@@ -52,8 +52,12 @@
 #                game, a lumber camp's forest): the share of what it takes that is put
 #                back, from 0 (take it all) to just under 1 (take only what regrows).
 #                Blank is none. See `docs/renewable-stocks.md`.
+#   fuel         for a smelter: the good it burns instead of the one the metal's recipe names. It burns as much of it
+#                as gives the heat the usual fuel does (`fuels.csv`), so how much a metal takes is the metal's own
+#                number in `recipes.csv` and nothing here. The mode is offered only for a metal whose recipe lists the
+#                fuel, and only where it is not the usual one.
 
-building,good,mode,name,requires,output,jobs,inputs,outputs,description,axis,renewal
+building,good,mode,name,requires,output,jobs,inputs,outputs,description,axis,renewal,fuel
 
 # --- Mineshaft -------------------------------------------------------------------
 # What it takes to bring the ore up and out is most of what a shaft is. A man with a
@@ -101,3 +105,15 @@ lumber_camp,,regenerative,Regenerative forestry,,0.35,1.0,,,Selective cutting an
 hunting_post,,open_hunting,Open hunting,,1.0,1.0,,,Shoot what you find whenever you find it: the most meat now and an emptying land.,harvest,0
 hunting_post,,tag_limit,Tag limit,,0.7,1.0,,,A bag limit each day all year round. It still empties the land if enough posts are built.,harvest,0.6
 hunting_post,,hunting_seasons,Hunting seasons,,0.35,1.0,,,Short seasons and a quota: a fraction of the take and game that never runs out.,harvest,0.97
+
+# --- Smelter ---------------------------------------------------------------------
+# What a smelter burns is a way of working it, on its own axis. The plain way is the metal's usual fuel (coal for most,
+# electricity for cobalt and aluminium); the others swap it for something else that gives the same heat, and a metal
+# that cannot be made another way is not offered them (`recipes.csv`). How much of each is burned follows from how
+# much heat the metal takes (its own number there) and what a unit of the fuel is worth (`fuels.csv`): the same iron
+# takes twice as many units of coal as of gas, and five times as many of cordwood.
+smelter,,usual_fuel,The usual fuel,,1,1,,,"The fuel the metal is smelted with in the ordinary way.",fuel,,
+smelter,,charcoal,Charcoal and cordwood,,1,1,,,"Wood burned in a heap or a furnace: the fuel of every smelter before coal, and still the one wherever there is a forest and no coalfield. It takes five times as much of it as of coal.",fuel,,wood
+smelter,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Natural gas piped to the furnace: the same heat from half the fuel and none of the soot.",fuel,,natural_gas
+smelter,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil under the furnace: more heat in a unit than coal, and a pipe in place of a stoker.",fuel,,oil
+smelter,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"An arc or an induction furnace: clean, hot and easily controlled, and a great deal of current. It needs a power plant in its own province.",fuel,,electricity

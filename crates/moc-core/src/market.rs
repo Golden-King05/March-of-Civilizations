@@ -4032,7 +4032,7 @@ pub fn operations_with_stocks(
                 let made = scale * throughput;
                 add(&mut inputs, recipe.input, made / recipe.per_unit.max(0.001));
                 // Fuel burned against it, per unit made.
-                if let Some((fuel, per_unit)) = recipe.energy {
+                if let Some((fuel, per_unit)) = catalogue.fuel_for(recipe, &working) {
                     add(&mut inputs, fuel, made * per_unit);
                 }
             }
