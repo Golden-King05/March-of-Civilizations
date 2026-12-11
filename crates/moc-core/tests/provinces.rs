@@ -62,7 +62,7 @@ fn a_provinces_buildings_are_staffed_from_that_provinces_people() {
     let ops = [make(&catalogue, 1, Building::Field, "wheat", 10.0)];
     let mut market = Market::default();
     run(&mut market, &catalogue, &ops, &people, 20);
-    // The field has 5,000 jobs and a million people live next door, but only the
+    // The field has 1,250 jobs and a million people live next door, but only the
     // 800 who live in its province can work in it.
     let on_staff = workers_in(&market, 1, Building::Field)
         + market
@@ -72,11 +72,15 @@ fn a_provinces_buildings_are_staffed_from_that_provinces_people() {
             .map(|staff| staff.managers.iter().sum::<f64>())
             .sum::<f64>();
     assert_eq!(on_staff, 800.0);
-    // And it is staffed to a sixth of its jobs at most, so makes under a sixth of
+    // And it is staffed to under two thirds of its jobs, so makes under that much of
     // its output.
     let wheat = catalogue.id_of("wheat").unwrap();
     let made = market.quote(wheat).supply;
-    assert!(made > 0.0 && made < 10.0 * 800.0 / 5000.0, "{made}");
+    let jobs = f64::from(catalogue.jobs(Building::Field));
+    assert!(
+        made > 0.0 && f64::from(made) < 10.0 * 800.0 / jobs,
+        "{made}"
+    );
 }
 
 #[test]
@@ -101,8 +105,9 @@ fn the_same_building_in_two_provinces_is_two_workplaces() {
     let mut market = Market::default();
     run(&mut market, &catalogue, &ops, &people, 12);
     assert_eq!(market.staffing().len(), 2);
-    assert_eq!(workers_in(&market, 1, Building::Field), 5000.0);
-    assert_eq!(workers_in(&market, 2, Building::Field), 5000.0);
+    let jobs = f64::from(catalogue.jobs(Building::Field));
+    assert_eq!(workers_in(&market, 1, Building::Field), jobs);
+    assert_eq!(workers_in(&market, 2, Building::Field), jobs);
 }
 
 #[test]
@@ -194,7 +199,7 @@ fn a_campaign_gives_each_province_its_own_people_from_the_map() {
     state.set_province_populations(vec![900, 1_000_000, 5_000_000]);
     state.set_province_owners(vec![Some(owner), Some(owner), Some(tag("MEX"))]);
     assert_eq!(state.province_owner(1), Some(owner));
-    // A field in the 900-person province.
+    // Fields in the 900-person province: four, which hire a quarter of their jobs a week.
     let plot = Plot {
         state: 1,
         province: 0,
@@ -207,9 +212,9 @@ fn a_campaign_gives_each_province_its_own_people_from_the_map() {
     };
     state
         .industry
-        .build(plot, Building::Field, 1, pools)
+        .build(plot, Building::Field, 4, pools)
         .unwrap();
-    state.industry.assign(plot, Building::Field, wheat, 1);
+    state.industry.assign(plot, Building::Field, wheat, 4);
 
     let tree = TechTree::default();
     state.clock.set_speed(moc_core::Speed::Speed1);

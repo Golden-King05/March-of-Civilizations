@@ -78,10 +78,10 @@ fn people_with_jobs_are_paid_more_and_rank_above_those_without() {
 #[test]
 fn more_jobs_than_people_means_higher_pay_not_more_workers() {
     let catalogue = catalogue();
-    // 4,000 fields offer twenty million jobs to a hundred thousand people.
+    // 16,000 fields offer twenty million jobs to a hundred thousand people.
     let few = weeks(
         &catalogue,
-        &[wheat_fields(&catalogue, 4_000, 4_000.0)],
+        &[wheat_fields(&catalogue, 16_000, 4_000.0)],
         100_000,
         None,
     );

@@ -40,13 +40,14 @@ const GRID_STEP: f64 = 0.5;
 /// Five times the acreage a field unit asks for, because that is the honest
 /// ratio: a hunting range feeds a fraction of what the same ground would feed
 /// under the plough. Hunting posts are meant to be few, and this is what makes
-/// them so.
-const KM2_PER_WILD_UNIT: f64 = 5_000.0;
+/// them so. (A slot is a quarter of what it once was, and so is a hunting post:
+/// see `Building::slot_share`.)
+const KM2_PER_WILD_UNIT: f64 = 1_250.0;
 
 /// Square kilometres of standing forest per unit of the lumber pool: a lumber camp's
 /// worth. A forest province of ordinary size has a few; the Siberian and Amazonian ones
 /// have hundreds, and a patch of woodland in a desert province, none.
-const KM2_PER_FOREST_UNIT: f64 = 2_500.0;
+const KM2_PER_FOREST_UNIT: f64 = 625.0;
 
 /// One climate's rules.
 struct ClimateRule {
@@ -547,10 +548,11 @@ fn write_province_resources(
     coast: &[u32],
 ) -> Result<()> {
     const EQUATORIAL_KM_PER_DEGREE: f64 = 111.32;
-    /// Square kilometres of arable land per unit of pool. A thousand puts an
-    /// ordinary European state in the tens of slots and keeps a Siberian one
-    /// modest despite its size, because almost none of it is arable.
-    const KM2_PER_LAND_UNIT: f64 = 1_000.0;
+    /// Square kilometres of arable land per unit of pool: a field is a quarter of
+    /// a thousand, so that a province has several to build and not one or two. A
+    /// field a quarter the size employs a quarter the people and makes a quarter
+    /// as much (`Building::slot_share`), so a country's farming is what it was.
+    const KM2_PER_LAND_UNIT: f64 = 250.0;
     /// Kilometres of coast per unit of marine space.
     const KM_PER_MARINE_UNIT: f64 = 100.0;
 

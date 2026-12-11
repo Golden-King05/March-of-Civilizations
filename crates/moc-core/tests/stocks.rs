@@ -557,9 +557,11 @@ fn three_camps_on_coal_and_one_on_oil_are_one_workplace_that_burns_both() {
             .map(|(_, a)| *a)
             .sum()
     };
-    assert!((amount(&workplace.inputs, coal) - 3.0 * 0.6).abs() < 1e-4);
-    assert!((amount(&workplace.inputs, oil) - 0.5).abs() < 1e-4);
-    assert!((amount(&workplace.inputs, iron) - 4.0 * 0.2).abs() < 1e-4);
+    // A camp is a quarter of a whole building, and so is what it burns.
+    let quarter = Building::LumberCamp.slot_share();
+    assert!((amount(&workplace.inputs, coal) - 3.0 * 0.6 * quarter).abs() < 1e-4);
+    assert!((amount(&workplace.inputs, oil) - 0.5 * quarter).abs() < 1e-4);
+    assert!((amount(&workplace.inputs, iron) - 4.0 * 0.2 * quarter).abs() < 1e-4);
 
     // What it makes is the groups' together, and so are its people.
     let plain = {

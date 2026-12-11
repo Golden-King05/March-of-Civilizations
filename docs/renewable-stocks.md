@@ -13,7 +13,7 @@ Two buildings live on such a stock:
 
 ## Where it is
 
-- **Forest** is a pool per province, in lumber camps' worth: 2,500 km² of standing forest
+- **Forest** is a pool per province, in lumber camps' worth: 625 km² of standing forest
   to a slot. It comes from the climate's `forest` column in `climate_crops.csv` (a
   rainforest is nearly all trees, a steppe has hardly any, a desert and an ice cap none),
   against the province's area, and is written to `province_resources.csv` by

@@ -4005,7 +4005,7 @@ pub fn operations_with_stocks(
         };
         for (modes, group) in &groups {
             let group = *group;
-            let scale = PER_BUILDING * yield_fraction * group as f32;
+            let scale = PER_BUILDING * building.slot_share() * yield_fraction * group as f32;
             // The way this group of buildings is worked: on each choice the building has,
             // the plain way unless somebody chose a better one. The choices stack: a
             // lumber camp's tool and its method of harvest both change what it makes.
@@ -4040,10 +4040,18 @@ pub fn operations_with_stocks(
             // the shovel's coal, the gas that comes up with the coal.
             for mode in &working {
                 for &(good, amount) in &mode.inputs {
-                    add(&mut inputs, good, amount * group as f32);
+                    add(
+                        &mut inputs,
+                        good,
+                        amount * building.slot_share() * group as f32,
+                    );
                 }
                 for &(good, amount) in &mode.outputs {
-                    add(&mut outputs, good, amount * group as f32 * stock);
+                    add(
+                        &mut outputs,
+                        good,
+                        amount * building.slot_share() * group as f32 * stock,
+                    );
                 }
             }
         }

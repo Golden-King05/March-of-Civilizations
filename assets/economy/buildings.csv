@@ -38,19 +38,24 @@ building,cost,upkeep,requires,jobs,managers
 
 # Agriculture. Cheap: it is mostly labour and land, and the land is already
 # accounted for by the pool.
-field,100,4,,5000,100
-pasture,80,3,,3000,60
+#
+# A field, a pasture, a hunting post and a lumber camp are each a quarter of what they were: they stand on a
+# slot of land a quarter the size (250 km2 of farmland rather than a thousand), employ a quarter the people,
+# cost a quarter as much and make a quarter as much (`Building::slot_share`). A province has four times as
+# many to build, and a country's farming is what it was.
+field,25,1,,1250,25
+pasture,20,1,,750,15
 
 # The cheapest building in the game, because it improves nothing. A field is
 # broken and sown and a pasture is fenced and stocked; a hunting post is a hut,
 # a track and people who know the ground. What it lives on was already there —
 # which is also why it is the one building capable of destroying its own supply.
-hunting_post,50,2,,800,16
+hunting_post,13,1,,200,4
 
 # A lumber camp is a hunting post for trees: a clearing, a bunkhouse, saws, and a road to
 # get the logs out. Cheap, needs no improved land, and like the hunting post it lives on
 # a stock that it can use up.
-lumber_camp,60,3,,1200,24
+lumber_camp,15,1,,300,6
 
 # Boats and harbour works cost more than a ploughed field.
 fishery,180,8,,3000,60

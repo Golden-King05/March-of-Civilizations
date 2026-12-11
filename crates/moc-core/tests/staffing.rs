@@ -90,7 +90,7 @@ fn a_building_short_of_people_makes_only_what_its_people_can() {
     let catalogue = catalogue();
     let wheat = catalogue.id_of("wheat").unwrap();
     // Ten thousand jobs and two thousand people to fill them, managers and all.
-    let ops = [fields(&catalogue, "wheat", 2, 10.0)];
+    let ops = [fields(&catalogue, "wheat", 8, 10.0)];
     let mut market = Market::default();
     market.set_education(NATIONAL, [0.8, 0.2, 0.0, 0.0], &catalogue);
     run(&mut market, &catalogue, &ops, 2_000, 20);
@@ -106,12 +106,12 @@ fn a_building_that_cannot_turn_a_profit_lets_everyone_go_and_waits() {
     let catalogue = catalogue();
     // A glut of wheat holds its price at the floor. A field making one unit a
     // week is worth less at that price than its workers would live on.
-    let glut = fields(&catalogue, "wheat", 1, 1_000_000.0);
+    let glut = fields(&catalogue, "wheat", 4, 1_000_000.0);
     let thin = Operation {
         province: 0,
         building: Building::Field,
         product: catalogue.id_of("rye").unwrap(),
-        count: 1,
+        count: 4,
         outputs: vec![(catalogue.id_of("rye").unwrap(), 1.0)],
         inputs: Vec::new(),
         overhead: 0.0,
@@ -127,7 +127,7 @@ fn a_building_that_cannot_turn_a_profit_lets_everyone_go_and_waits() {
         province: 0,
         building: Building::Pasture,
         product: rye,
-        count: 1,
+        count: 4,
         outputs: vec![(rye, 1_000_000.0)],
         inputs: Vec::new(),
         overhead: 0.0,
@@ -211,13 +211,13 @@ fn workers_leave_a_collapsing_workplace_for_better_pay_and_fast() {
         province: 0,
         building: Building::Pasture,
         product: rye,
-        count: 1,
+        count: 4,
         outputs: vec![(rye, amount)],
         inputs: Vec::new(),
         overhead: 0.0,
         jobs_scale: 1.0,
     };
-    let fields = fields(&catalogue, "wheat", 2, 10.0);
+    let fields = fields(&catalogue, "wheat", 8, 10.0);
     // More jobs than people, so everyone has work and the only way into the
     // wheat fields is out of the pasture.
     let people = 9_000;

@@ -135,7 +135,7 @@ fn self_sufficient_people_take_jobs_when_there_are_jobs() {
         province: 1,
         building: Building::Field,
         product: wheat,
-        count: 20,
+        count: 80,
         outputs: vec![(wheat, 200.0)],
         inputs: Vec::new(),
         overhead: 0.0,
@@ -255,21 +255,21 @@ fn children_of_working_parents_are_mostly_reliant_so_a_collapse_drives_people_ou
     let catalogue = catalogue();
     let wheat = catalogue.id_of("wheat").unwrap();
     let mut state = province(100_000);
-    // Twenty fields employ nearly everyone, and keep doing so.
+    // Eighty fields employ nearly everyone, and keep doing so.
     let plot = Plot {
         state: 1,
         province: 0,
         owner: usa(),
     };
     let pools = Pools {
-        productive_land: 50,
+        productive_land: 200,
         ..Pools::default()
     };
     state
         .industry
-        .build(plot, Building::Field, 20, pools)
+        .build(plot, Building::Field, 80, pools)
         .unwrap();
-    state.industry.assign(plot, Building::Field, wheat, 20);
+    state.industry.assign(plot, Building::Field, wheat, 80);
     weeks(&mut state, &catalogue, 52 * 60);
     let share_with_jobs = state
         .country(usa())
@@ -284,7 +284,7 @@ fn children_of_working_parents_are_mostly_reliant_so_a_collapse_drives_people_ou
 
     // The jobs go. Everybody reliant is now without work, and the province loses
     // them over the years, while the self-sufficient and their children stay.
-    state.industry.demolish(plot, Building::Field, 20);
+    state.industry.demolish(plot, Building::Field, 80);
     let before = state.province_population(0);
     weeks(&mut state, &catalogue, 52 * 40);
     let after = state.province_population(0);

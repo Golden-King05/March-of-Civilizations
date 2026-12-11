@@ -311,6 +311,18 @@ impl Building {
         Building::Substation,
     ];
 
+    /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest
+    /// are a quarter of what they were, because the slots are a quarter the size. They employ and make a quarter
+    /// as much (`buildings.csv` has the jobs), and a province has four times as many of them.
+    pub fn slot_share(self) -> f32 {
+        match self {
+            Building::Field | Building::Pasture | Building::HuntingPost | Building::LumberCamp => {
+                0.25
+            }
+            _ => 1.0,
+        }
+    }
+
     /// Whether this building lives on a stock that can be used up and grows back: the
     /// game a hunting post takes, the trees a lumber camp fells.
     pub fn renews(self) -> bool {
@@ -2275,7 +2287,7 @@ impl Catalogue {
         if people == 0 {
             return None;
         }
-        Some(OUTPUT_PER_BUILDING * amount / people as f32)
+        Some(OUTPUT_PER_BUILDING * building.slot_share() * amount / people as f32)
     }
 
     /// Reads how fast people move between provinces.

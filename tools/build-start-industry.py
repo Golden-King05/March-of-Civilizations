@@ -70,9 +70,11 @@ POWER_JOBS = 700.0
 LABOUR_SHARE = 0.4
 
 # Logging. One camp to this many of a country's forest slots, for a country that fells as hard as the world
-# does on average; harder or lighter in proportion.
-CAMPS_PER_SLOT = 0.10
-CAMP_JOBS = 1200.0
+# does on average; harder or lighter in proportion. A slot and a camp are each a quarter of what they were, so
+# this is what keeps the country's felling what it was: a tenth of a camp of the old size a slot, a little less
+# because the finer slots add up to a little more forest than the coarse ones did.
+CAMPS_PER_SLOT = 0.0835
+CAMP_JOBS = 300.0
 # The regrowth of a forest a week, and the effort a camp puts on it per slot of room (docs/renewable-stocks.md):
 # the most a method may take without the forest settling below two fifths.
 REGROWTH = 0.010
@@ -86,9 +88,9 @@ HARVEST = {"semi_harvesting": (0.7, 0.6), "regenerative": (0.35, 0.97)}
 TONNES_PER_FISHERY = 12000.0
 FISHERY_JOBS = 3000.0
 # Farming: hectares of a crop that one field stands for, and the people one employs. The world's 1.25 billion
-# hectares harvested come to about 31,000 fields on the 46,000 slots of farmland the map has.
-HECTARES_PER_FIELD = 40000.0
-FIELD_JOBS = 5000.0
+# hectares harvested come to about 125,000 fields on the 188,000 slots of farmland the map has (a field is a quarter of a thousand square kilometres).
+HECTARES_PER_FIELD = 10000.0
+FIELD_JOBS = 1250.0
 
 # The FAO's names for the crops the game has, and what each is in the game.
 CROPS = {

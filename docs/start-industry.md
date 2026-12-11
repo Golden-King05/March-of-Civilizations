@@ -41,13 +41,13 @@ people could staff (700 jobs each), and geothermal is held to the size of the fi
 The FAO's roundwood production for 2016 (FAOSTAT Forestry, CC BY-NC-SA 3.0 IGO: timber and firewood) is set
 against each country's forest (World Bank, CC BY 4.0), so a country that fells hard for the forest it has
 (India, Brazil, the United States) gets more camps for each slot of forest than one that does not (Russia,
-Canada). The world's average is one camp for every ten slots of forest. They go to the provinces with forest
+Canada). The world's average is about one camp for every twelve slots of forest (slots and camps are a quarter of what they were: see below). They go to the provinces with forest
 to cut, weighted towards the ones with people near them, and limited to what a province's forest carries
 without being worn below two fifths of itself (docs/renewable-stocks.md) and to what its people could staff.
 
 How the camps work follows the country's income: from ten thousand dollars a head, chainsaws and
 regenerative forestry (a third of the wood and a forest that never runs out); below that, axes and saws and
-semi-harvesting. About 1,500 camps in all.
+semi-harvesting. About 6,000 camps in all.
 
 ### Fishing and farming
 
@@ -56,8 +56,8 @@ one fishery to about 12,000 tonnes a year: the world's 80 million tonnes come to
 provinces that have any (the map's 10,900 slots of coast), as many as their people could staff.
 
 **Fields** are the FAO's area harvested in 2016 (FAOSTAT crops, CC BY-NC-SA 3.0 IGO), crop by crop, for the 32
-crops the game has (sorghum is millet and sweet potatoes are potatoes), one field to 40,000 hectares. The
-world's 1.25 billion hectares come to about 31,000 fields on the 46,000 slots of farmland the map has. Each
+crops the game has (sorghum is millet and sweet potatoes are potatoes), one field to 10,000 hectares. The
+world's 1.25 billion hectares come to about 125,000 fields on the 188,000 slots of farmland the map has. Each
 country's fields are the real mix of its crops, placed in the provinces whose climate grows them, most where
 there is most farmland, and no more than a province's farmland or its people can hold. A country whose real
 farming is bigger than its land is filled to what its land can take, in the real proportions. Tea is not
@@ -109,3 +109,11 @@ order power, nuclear and fossil plants, mines and wells, logging, fishing, farmi
   hundred, so a province with few people cannot take as many as the real world has there, and the
   country's total falls a little short where that happens.
 - **The forest is an estimate** (docs/renewable-stocks.md), so where the camps go is too.
+
+## Slots are a quarter of a thousand square kilometres
+
+A field stands on a slot of farmland of 250 km² (a thousand, until a province had only a handful to build). A
+hunting post stands on 1,250 km² of wilderness and a lumber camp on 625 km² of forest. Each of those buildings
+is a quarter of what it was: `buildings.csv` has a quarter the jobs, managers and cost, and `Building::slot_share`
+makes it a quarter of the output and of what its ways of working use, so a country's farming and logging are
+what they were and a province has four times as many to build. `generate-resources` writes the pools.
