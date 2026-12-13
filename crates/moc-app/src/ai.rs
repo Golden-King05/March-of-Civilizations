@@ -313,9 +313,7 @@ impl GameSession {
     /// carried, gets a port: one at a time, on its best shore, where there is none already being built. Ports earn
     /// nothing a country's AI can see, so this is the one thing it builds for the sake of a thing it cannot price.
     fn port_the_cut_off_lands(&mut self, tag: CountryTag, done: &mut Tally) {
-        let Some(reports) = self.state.lands.get(&tag) else {
-            return;
-        };
+        let reports = self.state.lands.get(&tag).map_or(&[][..], Vec::as_slice);
         let Some(provinces) = self.world.provinces.as_ref() else {
             return;
         };
@@ -336,6 +334,15 @@ impl GameSession {
                     })
             })
             .next();
+        // Or an island province whose own ports cannot carry what passes between its islands.
+        let shore = shore.or_else(|| {
+            self.state
+                .archipelagos
+                .get(&tag)?
+                .iter()
+                .find(|report| report.served < 0.9)
+                .map(|report| report.province)
+        });
         let Some(shore) = shore else {
             return;
         };
@@ -909,6 +916,88 @@ mod tests {
                 .or_default() += count;
         }
         (treasuries, kinds)
+    }
+
+    #[test]
+    fn a_province_can_work_only_five_ports_with_personal_boats() {
+        let mut session = real_world(false, 0);
+        // Any province somebody holds, with six ports put up in it free.
+        let province = (0..session.state.province_owners.len() as u32)
+            .find(|province| {
+                session.state.province_owner(*province).is_some()
+                    && session.plot_at(ProvinceId(*province)).is_some()
+                    && session.state.industry.count_with_mode(
+                        session.plot_at(ProvinceId(*province)).unwrap(),
+                        Building::Port,
+                        "personal_boats",
+                    ) == 0
+                    && session
+                        .state
+                        .industry
+                        .get(
+                            session.plot_at(ProvinceId(*province)).unwrap(),
+                            Building::Port,
+                        )
+                        .is_none()
+            })
+            .expect("somewhere to put them");
+        let plot = session.plot_at(ProvinceId(province)).unwrap();
+        let capacity = session.catalogue.trade_capacity().unwrap();
+        session.state.industry.place(plot, Building::Port, 6);
+        session
+            .state
+            .industry
+            .assign(plot, Building::Port, capacity, 6);
+        let refused = session.set_mode(
+            ProvinceId(province),
+            Building::Port,
+            "trade_capacity",
+            "personal_boats",
+        );
+        assert!(refused.is_err(), "six ports by personal boats: {refused:?}");
+        assert!(refused.unwrap_err().contains("only 5"));
+        // Let one go and the five that are left may.
+        session.state.industry.move_between(
+            plot,
+            Building::Port,
+            &moc_core::Slot::new(capacity, ""),
+            &moc_core::Slot::idle(),
+            1,
+        );
+        let allowed = session.set_mode(
+            ProvinceId(province),
+            Building::Port,
+            "trade_capacity",
+            "personal_boats",
+        );
+        assert!(allowed.is_ok(), "{allowed:?}");
+        assert_eq!(
+            session
+                .state
+                .industry
+                .count_with_mode(plot, Building::Port, "personal_boats"),
+            5
+        );
+        // And a sixth cannot be moved into that way.
+        session.state.industry.place(plot, Building::Port, 1);
+        session
+            .state
+            .industry
+            .assign(plot, Building::Port, capacity, 1);
+        let moved = session.move_buildings(
+            ProvinceId(province),
+            Building::Port,
+            &crate::session::GroupRef {
+                good: Some("trade_capacity".to_owned()),
+                modes: String::new(),
+            },
+            &crate::session::GroupRef {
+                good: Some("trade_capacity".to_owned()),
+                modes: "personal_boats".to_owned(),
+            },
+            1,
+        );
+        assert!(moved.is_err(), "{moved:?}");
     }
 
     /// A year of the whole world with its countries run by their AIs and again without: what the AIs do to what a

@@ -41,7 +41,9 @@ The simulation itself is not written yet.
   good that rises and falls with what is put in against what is taken out. A Trade screen under Market, console
   commands, and countries that trade by a personality: conservative (sells as little as it must), frugal (sells all its
   spare) or protective (buys to keep prices down). Parts of a country the sea divides (Alaska, Hawaii) need ports to move
-  goods to and from the rest, out of the same trade capacity (`docs/trade-and-ports.md`).
+  goods to and from the rest, out of the same trade capacity, and so does a province made of several islands (the map
+  marks them), between its own. Every cut-off island starts with a port, and a port can be worked with *personal boats*
+  that need no ships (up to five to a province) for the smallest places (`docs/trade-and-ports.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

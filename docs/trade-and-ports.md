@@ -101,6 +101,20 @@ lost (the surplus: the land made it and nobody has it) or goes without (the want
 bought is not bought). What is carried uses up capacity at both ends, so the country has that much less to trade with other
 countries.
 
+### Provinces of several islands
+
+A province is one colour on the map, and a colour can be several islands: the Michigan Islands, Maui with Molokai and Lanai,
+the Aaland archipelago. The map marks them (`assets/map/province_islands.csv`, found by `generate-islands` from
+`provinces.png`: the pieces of a province that touch one another, ignoring specks of a pixel; lakes and seas are not
+counted). For each, how many islands it is in and how much of its land is on the biggest.
+
+Such a province needs shipping **within itself**, between its main island and the rest, so that a country with a single
+province of many islands is no better off than one with many provinces of one island each. What the outlying islands (the
+share that is not on the main one) make, use and want is traded half and half with the main island: that is what the
+province's own ports have to carry, both ends of every crossing using capacity. What they cannot carry is lost or goes
+without in the same way, and what they carry is capacity the province's ports do not have for the lands around it. The Trade
+screen's capacity line says how much is being spent on all this, and `trade lands` shows the lands.
+
 So a land with no port of its own gets nothing carried: Hawaii with no port cannot be fed from the mainland nor sell its
 sugar there. Put one up there, and ships to run it, and the share served climbs. The Trade screen lists the lands, how
 much each needs and how much is served, and `trade lands [tag]` does the same.
@@ -156,14 +170,30 @@ The reasoning is `crates/moc-app/src/ai_trade.rs`.
   is a subsidy, and its treasury (up to eight percent of it a week) pays. It sells abroad only what is cheap and plentiful at
   home, since selling raises the price of what is left.
 
-None of them buys and sells the same good, and none builds ports for the sake of trade yet.
+None of them buys and sells the same good. A country builds ports only for a cut-off land or a province of several islands whose ports cannot carry what it needs, one at a time, and for no other reason.
 
 ### Not yet
 
 Landlocked countries have no ports and so no capacity; land routes are not modelled. A country cannot refuse a trade a named
-buyer sets up with it. There are no tariffs, embargoes or shipping lanes, and the AI does not build ports.
+buyer sets up with it. There are no tariffs, embargoes or shipping lanes, and the AI builds a port for a cut-off land or an island province that cannot carry what it needs, and no other.
+
+### Personal boats
+
+A port can be worked another way, *personal boats*: the fishing boats, lighters and outriggers that belong to the people
+who sail them. They need no ships to buy and none to wear out, so no yard, and they carry a third of what a plain port
+does. Their limit is **five ports to a province**: the sixth has to have real ships. They are for a small place to start with
+and cannot carry a big one. The limit is a column in `modes.csv` (`limit`), checked whenever a port is set to the way or
+moved into the group (the Building panel, the console and the country AI alike).
 
 ## Starting position (2016)
+
+Every part of a country that is cut off from the rest and has people or industry, however small, and every province of
+several islands that has them, starts with a port. A small place (one that five ports of personal boats can serve) gets them
+and nothing else, with no yard; a bigger one gets wooden merchantmen and a yard beside them. The Pacific is not left out:
+every islet that is its own province or its own piece of a country has one. The home part of a country with none is given
+ports sized to what it has to carry for the rest.
+
+
 
 Each country with a coast has ports sized to carry about fifteen percent of what it makes (units of weekly output,
 against 20 capacity for a port worked the plain way and 120 for one with motor ships), with yards beside them for the

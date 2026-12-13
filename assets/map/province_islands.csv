@@ -1,0 +1,38 @@
+# Provinces made of more than one island, found by `generate-islands` from provinces.png.
+#   hex         the province.
+#   pieces      how many islands (pieces of the province that touch one another) it is in.
+#   main_share  the share of its land that is on its biggest island.
+hex,pieces,main_share
+8C7DB4,3,0.933
+2AB52D,3,0.942
+C8ECA6,4,0.982
+1C70F5,5,0.897
+BAA86E,4,0.541
+58DFE7,4,0.946
+F71760,2,0.997
+4A9BAF,2,0.986
+25421A,4,0.852
+78C669,2,0.973
+5C3DF9,3,0.824
+D51BDD,7,0.467
+735356,3,0.961
+118ACF,3,0.981
+0C17BC,4,0.964
+84F5A0,2,0.994
+0F75CE,4,0.459
+07DB12,3,0.927
+A797C3,2,0.989
+B3325E,2,0.740
+CAC4DC,2,0.546
+C15619,4,0.750
+E35A9E,2,0.692
+1FC990,2,0.600
+BDB23A,2,0.986
+36901E,2,0.772
+6B76FC,17,0.543
+8EBB90,2,0.827
+A5D0ED,4,0.595
+AA733D,4,0.638
+5FC013,3,0.944
+4C8112,2,0.972
+A64E39,2,0.949

@@ -24,6 +24,15 @@
 //!
 //! What is carried uses up the capacity of the ports at both ends, so that much less of the country's capacity is
 //! left for its trade with other countries.
+//!
+//! # Provinces of several islands
+//!
+//! A province is one colour on the map, and a colour can be several islands: the Michigan Islands, Maui with Molokai and
+//! Lanai, the Aaland archipelago. Such a province needs shipping **within itself**, between its main island and the
+//! rest, and a country with a single province of many islands is no better off than one with many provinces of one
+//! island each. What a province's outlying islands make and use is half again as much (`ISLAND_MIX`) traded with the
+//! main island, in proportion to how much of the province they are: that is what its own ports have to carry, and what
+//! they cannot is lost or goes without in the same way.
 
 use std::collections::BTreeMap;
 
@@ -311,5 +320,103 @@ mod tests {
         for island in reports.iter().filter(|r| !r.home) {
             assert!((island.served - 0.5).abs() < 1e-3, "{island:?}");
         }
+    }
+    #[test]
+    fn a_province_of_one_island_needs_nothing_and_a_scattered_one_needs_ports() {
+        let whole = Archipelago {
+            pieces: 1,
+            main_share: 1.0,
+        };
+        assert_eq!(ship_island(1, whole, 100.0, 100.0, 0.0).need, 0.0);
+        assert_eq!(ship_island(1, whole, 100.0, 100.0, 0.0).served, 1.0);
+        // A third of the province is on outlying islands: half of a third of 200 is carried, both ways.
+        let scattered = Archipelago {
+            pieces: 4,
+            main_share: 2.0 / 3.0,
+        };
+        let none = ship_island(1, scattered, 100.0, 100.0, 0.0);
+        assert!((none.need - 200.0 / 6.0).abs() < 1e-3, "{none:?}");
+        assert_eq!(none.served, 0.0);
+        assert!((none.lost() - (1.0 / 3.0) * 0.5).abs() < 1e-4);
+        // Ports for all of it: nothing is lost.
+        let ported = ship_island(1, scattered, 100.0, 100.0, 1000.0);
+        assert_eq!(ported.served, 1.0);
+        assert_eq!(ported.lost(), 0.0);
+        // Half the capacity it takes (both ends) serves half.
+        let half = ship_island(1, scattered, 100.0, 100.0, none.need);
+        assert!((half.served - 0.5).abs() < 1e-3, "{half:?}");
+    }
+}
+
+/// How much of what the outlying islands of a province make, use and want is exchanged with its main island.
+pub const ISLAND_MIX: f32 = 0.5;
+
+/// A province made of several islands.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Archipelago {
+    /// How many islands.
+    pub pieces: u8,
+    /// The share of its land on its biggest island.
+    pub main_share: f32,
+}
+
+impl Archipelago {
+    /// The share of the province that is not on its main island.
+    pub fn outlying(self) -> f32 {
+        (1.0 - self.main_share).clamp(0.0, 1.0)
+    }
+}
+
+/// What the sums say about one province of several islands.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct IslandReport {
+    pub province: u32,
+    pub pieces: u8,
+    /// The share of the province that is outlying.
+    pub outlying: f32,
+    /// Units a week that have to cross between its islands.
+    pub need: f32,
+    /// What its own ports can carry.
+    pub port: f32,
+    /// The share of the need that is carried, 0 to 1.
+    pub served: f32,
+}
+
+impl IslandReport {
+    /// The units a week that cross.
+    pub fn carried(&self) -> f32 {
+        self.need * self.served
+    }
+
+    /// The share of the province's output and of its households' wants that is lost for want of ships.
+    pub fn lost(&self) -> f32 {
+        (1.0 - self.served) * self.outlying * ISLAND_MIX
+    }
+}
+
+/// Works out what a province of several islands needs carried between them and how much its ports carry. `turnover`
+/// is what its buildings make and use in a week, `household` what its people want; both ends of every crossing use the
+/// ports' capacity.
+pub fn ship_island(
+    province: u32,
+    archipelago: Archipelago,
+    turnover: f32,
+    household: f32,
+    port: f32,
+) -> IslandReport {
+    let outlying = archipelago.outlying();
+    let need = outlying * ISLAND_MIX * (turnover + household).max(0.0);
+    let served = if need <= 0.0 {
+        1.0
+    } else {
+        (port / (2.0 * need)).clamp(0.0, 1.0)
+    };
+    IslandReport {
+        province,
+        pieces: archipelago.pieces,
+        outlying,
+        need,
+        port,
+        served,
     }
 }

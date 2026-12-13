@@ -1056,6 +1056,8 @@ pub struct Mode {
     /// For a smelter's fuel: the good it burns instead of the one its recipe names. How much it burns is
     /// worked out from how much heat the metal takes and what a unit of the fuel is worth (`fuels.csv`).
     pub fuel: Option<GoodId>,
+    /// The most buildings in one province that may be worked this way, if there is a limit.
+    pub limit: Option<u32>,
 }
 
 impl Mode {
@@ -1646,6 +1648,7 @@ impl Catalogue {
                 axis,
                 renewal,
                 fuel,
+                limit: field(&record, 13).parse().ok().filter(|limit| *limit > 0),
             });
         }
         Ok(())

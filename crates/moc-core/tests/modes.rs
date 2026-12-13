@@ -103,6 +103,8 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
             // Nor is the fuel a smelter burns: cordwood is what there was before coal.
             .filter(|mode| mode.fuel.is_none() && mode.key != "usual_fuel")
             .filter(|mode| mode.key != "wooden_boats" && mode.key != "wooden_merchantmen")
+            // Personal boats are what a small place has before it has ships; they are limited instead.
+            .filter(|mode| mode.limit.is_none())
             .all(|mode| mode.requires.is_some())
     );
 }

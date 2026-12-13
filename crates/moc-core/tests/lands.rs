@@ -109,3 +109,75 @@ fn a_port_on_the_island_lets_goods_cross_and_uses_up_capacity() {
     assert!(market.shipping_used() > 0.0);
     assert!(market.trade_capacity_free() < market.trade_capacity_total());
 }
+
+/// A province of several islands, a third of it outlying, with its people and fields and, if asked, ports.
+fn archipelago(catalogue: &Catalogue, ports: u32) -> GameState {
+    let mut state = GameState::new(ScenarioId::GrandCampaign1836);
+    let usa = tag("USA");
+    let mut nation = moc_core::Country::new(usa, "United States".to_owned());
+    nation.treasury = moc_core::Money(1_000_000);
+    state.countries.insert(usa, nation);
+    state.province_owners = vec![Some(usa)];
+    state.set_province_populations(vec![1_000_000]);
+    state.migration_map = Some(MigrationMap::from_neighbours(vec![vec![]]));
+    state.islands.insert(
+        0,
+        moc_core::lands::Archipelago {
+            pieces: 4,
+            main_share: 2.0 / 3.0,
+        },
+    );
+    let pools = Pools {
+        productive_land: 400,
+        forest: 400,
+        harbour: 50,
+        marine_space: 100,
+        ..Pools::default()
+    };
+    let plot = Plot {
+        state: 1,
+        province: 0,
+        owner: usa,
+    };
+    let mut build = |building, good: &str, count| {
+        state.industry.build(plot, building, count, pools).unwrap();
+        state
+            .industry
+            .assign(plot, building, catalogue.id_of(good).unwrap(), count);
+    };
+    build(Building::Field, "wheat", 60);
+    build(Building::LumberCamp, "wood", 40);
+    build(Building::DryDock, "wooden_ship", 2);
+    if ports > 0 {
+        build(Building::Port, "trade_capacity", ports);
+    }
+    state
+}
+
+#[test]
+fn a_province_of_several_islands_has_to_ship_between_them_and_loses_what_it_cannot() {
+    let catalogue = catalogue();
+    let mut bare = archipelago(&catalogue, 0);
+    run_weeks(&mut bare, 30, &catalogue);
+    let report = &bare.archipelagos[&tag("USA")][0];
+    assert_eq!(report.province, 0);
+    assert!(report.need > 0.0, "{report:?}");
+    assert_eq!(report.served, 0.0, "no port: {report:?}");
+    assert!(report.lost() > 0.0);
+
+    let mut ported = archipelago(&catalogue, 4);
+    run_weeks(&mut ported, 40, &catalogue);
+    let better = &ported.archipelagos[&tag("USA")][0];
+    assert!(better.served > report.served, "{better:?}");
+    let market = &ported.countries[&tag("USA")].market;
+    assert!(market.shipping_used() > 0.0);
+}
+
+#[test]
+fn a_province_of_one_island_ships_nothing_inside_itself() {
+    let catalogue = catalogue();
+    let mut state = archipelago(&catalogue, 0);
+    state.islands.clear();
+    run_weeks(&mut state, 20, &catalogue);
+    assert!(!state.archipelagos.contains_key(&tag("USA")));
+}

@@ -76,6 +76,13 @@ pub struct GameState {
     /// last worked out. Worked out afresh each week, so it is not saved.
     #[serde(skip)]
     pub lands: BTreeMap<CountryTag, Vec<crate::lands::LandReport>>,
+    /// The provinces made of several islands, by province. The map's, so not saved: it is put back when a game is
+    /// loaded.
+    #[serde(skip)]
+    pub islands: BTreeMap<u32, crate::lands::Archipelago>,
+    /// What each country's provinces of several islands need carried within themselves, as last worked out.
+    #[serde(skip)]
+    pub archipelagos: BTreeMap<CountryTag, Vec<crate::lands::IslandReport>>,
     pub countries: BTreeMap<CountryTag, Country>,
     /// Every country's extraction buildings.
     ///
@@ -232,6 +239,8 @@ impl GameState {
             trades: crate::trade::TradeLedger::default(),
             world_market: crate::trade::WorldMarket::default(),
             lands: BTreeMap::new(),
+            islands: BTreeMap::new(),
+            archipelagos: BTreeMap::new(),
             countries: BTreeMap::new(),
             industry: crate::industry::IndustryLedger::default(),
             days_elapsed: 0,
@@ -827,8 +836,9 @@ impl GameState {
         self.refresh_country_populations();
     }
 
-    /// Works out what the separated parts of each country need carried between them, how much of it their ports can
-    /// carry (`docs/trade-and-ports.md`), and takes what could not be carried out of the week's supply and demand.
+    /// Works out what the separated parts of each country need carried between them, and what a province of several
+    /// islands needs carried between its own, how much of it their ports can carry (`docs/trade-and-ports.md`), and
+    /// takes what could not be carried out of the week's supply and demand.
     fn ship_between_lands(
         &mut self,
         all_operations: &mut [(CountryTag, Vec<crate::market::Operation>)],
@@ -836,20 +846,129 @@ impl GameState {
         catalogue: &crate::economy::Catalogue,
     ) {
         self.lands.clear();
+        self.archipelagos.clear();
         let Some(map) = self.migration_map.as_ref() else {
+            for country in self.countries.values_mut() {
+                country.market.set_shipping(0.0, BTreeMap::new());
+            }
             return;
         };
         let pieces = crate::lands::lands_of(&self.province_owners, |province| {
             map.neighbours_of(province)
         });
+        let mut isles_of: BTreeMap<CountryTag, Vec<u32>> = BTreeMap::new();
+        for province in self.islands.keys() {
+            if let Some(Some(owner)) = self.province_owners.get(*province as usize) {
+                isles_of.entry(*owner).or_default().push(*province);
+            }
+        }
         let electricity = catalogue.electricity();
         let trade_good = catalogue.trade_capacity();
         for (tag, operations) in all_operations.iter_mut() {
             let Some(country) = self.countries.get_mut(tag) else {
                 continue;
             };
-            let Some(parts) = pieces.get(tag).filter(|parts| parts.len() > 1) else {
+            let parts = pieces.get(tag).filter(|parts| parts.len() > 1);
+            let isles = isles_of.get(tag);
+            if parts.is_none() && isles.is_none() {
                 country.market.set_shipping(0.0, BTreeMap::new());
+                continue;
+            }
+            let people = populations.get(tag);
+            let total_people = people.map_or(0.0, |people| people.total() as f64);
+
+            // What the households of the whole country want: what the market wanted of a good last week, less what
+            // buildings use and what trade sent out.
+            let mut used_everywhere: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
+            for operation in operations.iter() {
+                for (good, amount) in &operation.inputs {
+                    if Some(*good) != electricity {
+                        *used_everywhere.entry(*good).or_default() += amount;
+                    }
+                }
+            }
+            let mut household: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
+            for good in catalogue.goods() {
+                if !good.is_traded() || Some(good.id) == electricity {
+                    continue;
+                }
+                let wanted = country.market.quote(good.id).demand
+                    - country.market.exported(good.id)
+                    - used_everywhere.get(&good.id).copied().unwrap_or(0.0);
+                if wanted > 0.0 {
+                    household.insert(good.id, wanted);
+                }
+            }
+            let household_total: f32 = household.values().sum();
+            let mut unreached: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
+            let mut shipping = 0.0f32;
+
+            // A province of several islands first: its own ports carry what crosses between its islands.
+            let mut spent_at: BTreeMap<u32, f32> = BTreeMap::new();
+            let mut loss_at: BTreeMap<u32, f32> = BTreeMap::new();
+            let mut island_reports = Vec::new();
+            for province in isles.into_iter().flatten() {
+                let Some(archipelago) = self.islands.get(province).copied() else {
+                    continue;
+                };
+                let here = people.map_or(0.0, |people| people.in_province(*province) as f64);
+                let share = if total_people > 0.0 {
+                    (here / total_people) as f32
+                } else {
+                    0.0
+                };
+                let turnover: f32 = operations
+                    .iter()
+                    .filter(|operation| operation.province == *province)
+                    .map(|operation| {
+                        operation
+                            .outputs
+                            .iter()
+                            .map(|(_, amount)| amount)
+                            .sum::<f32>()
+                            + operation
+                                .inputs
+                                .iter()
+                                .map(|(_, amount)| amount)
+                                .sum::<f32>()
+                    })
+                    .sum();
+                let report = crate::lands::ship_island(
+                    *province,
+                    archipelago,
+                    turnover,
+                    household_total * share,
+                    country.market.trade_capacity_in(*province),
+                );
+                if report.need <= 0.0 {
+                    continue;
+                }
+                let spent = report.carried() * 2.0;
+                shipping += spent;
+                spent_at.insert(*province, spent);
+                let lost = report.lost();
+                loss_at.insert(*province, lost);
+                for (good, wanted) in &household {
+                    *unreached.entry(*good).or_default() += wanted * share * lost;
+                }
+                island_reports.push(report);
+            }
+            if !loss_at.is_empty() {
+                for operation in operations.iter_mut() {
+                    if let Some(lost) = loss_at.get(&operation.province) {
+                        for (_, amount) in operation.outputs.iter_mut() {
+                            *amount *= 1.0 - lost;
+                        }
+                    }
+                }
+            }
+            if !island_reports.is_empty() {
+                self.archipelagos.insert(*tag, island_reports);
+            }
+
+            // Then the parts of the country the sea divides.
+            let Some(parts) = parts else {
+                country.market.set_shipping(shipping, unreached);
                 continue;
             };
             let land_of: BTreeMap<u32, usize> = parts
@@ -859,7 +978,6 @@ impl GameState {
                     provinces.iter().map(move |province| (*province, index))
                 })
                 .collect();
-            let people = populations.get(tag);
             let mut books: Vec<crate::lands::LandBooks> = parts
                 .iter()
                 .map(|provinces| crate::lands::LandBooks {
@@ -875,10 +993,12 @@ impl GameState {
                 .collect();
             for (province, capacity) in country.market.trade_capacity() {
                 if let Some(index) = land_of.get(&province) {
-                    books[*index].port += capacity;
+                    // What a province's ships are already doing between its own islands is not there to carry more.
+                    let left =
+                        (capacity - spent_at.get(&province).copied().unwrap_or(0.0)).max(0.0);
+                    books[*index].port += left;
                 }
             }
-            let mut used_everywhere: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
             for operation in operations.iter() {
                 let Some(index) = land_of.get(&operation.province) else {
                     continue;
@@ -891,22 +1011,7 @@ impl GameState {
                 for (good, amount) in &operation.inputs {
                     if Some(*good) != electricity {
                         *books[*index].used.entry(*good).or_default() += amount;
-                        *used_everywhere.entry(*good).or_default() += amount;
                     }
-                }
-            }
-            // What the households of the whole country want: what the market wanted of a good last week, less what
-            // buildings use and what trade sent out.
-            let mut household: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
-            for good in catalogue.goods() {
-                if !good.is_traded() || Some(good.id) == electricity {
-                    continue;
-                }
-                let wanted = country.market.quote(good.id).demand
-                    - country.market.exported(good.id)
-                    - used_everywhere.get(&good.id).copied().unwrap_or(0.0);
-                if wanted > 0.0 {
-                    household.insert(good.id, wanted);
                 }
             }
             let reports = crate::lands::ship(books, &household);
@@ -931,7 +1036,6 @@ impl GameState {
                     }
                 }
             }
-            let mut unreached: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
             let mut carried = 0.0f32;
             for (report, index) in reports.iter().zip(&order) {
                 if report.home {
@@ -959,7 +1063,9 @@ impl GameState {
                 }
             }
             // The capacity of the ports at both ends is spent on what is carried.
-            country.market.set_shipping(carried * 2.0, unreached);
+            country
+                .market
+                .set_shipping(shipping + carried * 2.0, unreached);
             self.lands.insert(*tag, reports);
         }
     }

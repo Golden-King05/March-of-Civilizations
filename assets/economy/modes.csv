@@ -56,8 +56,10 @@
 #                as gives the heat the usual fuel does (`fuels.csv`), so how much a metal takes is the metal's own
 #                number in `recipes.csv` and nothing here. The mode is offered only for a metal whose recipe lists the
 #                fuel, and only where it is not the usual one.
+#   limit        the most buildings in one province that may be worked this way, or blank for no limit. A way that
+#                needs no ships or fuel, say, that is for a small place to start with and cannot carry a big one.
 
-building,good,mode,name,requires,output,jobs,inputs,outputs,description,axis,renewal,fuel
+building,good,mode,name,requires,output,jobs,inputs,outputs,description,axis,renewal,fuel,limit
 
 # --- Mineshaft -------------------------------------------------------------------
 # What it takes to bring the ore up and out is most of what a shaft is. A man with a
@@ -130,6 +132,7 @@ fishery,,steel_trawlers,Steel trawlers,steam_shipping_lines,1.7,0.7,metal_ship:0
 fishery,,diesel_trawlers,Diesel trawlers,diesel_engine,2.0,0.55,metal_ship:0.04 oil:0.04,,"Trawlers with a diesel engine: no stokers, a fuel that goes further in the tank and a longer time at sea. Coal is behind them.",vessel,,
 fishery,,electric_trawlers,Electric trawlers,electric_ships,2.2,0.5,metal_ship:0.04 electricity:0.12,,"Battery and fuel-cell trawlers that charge in port: no engine room to speak of, almost no crew to run it, and a fleet that does not burn a drop.",vessel,,
 port,,wooden_merchantmen,Wooden merchant ships,,1,1,wooden_ship:0.2,,"Barques, brigs and schooners: what carried the world's trade under sail, and still carries a good deal of the poor world's.",vessel,,
+port,,personal_boats,Personal boats,,0.3,1,,,"Fishing boats, lighters and outriggers that belong to the people who sail them: no ships to buy and none to wear out, enough to keep an island in touch with the rest of the world. A province can work no more than five ports this way; the sixth has to have real ships.",vessel,,,5
 port,,steamers,Steamers,steam_shipping_lines,4,0.8,metal_ship:0.25 coal:0.4,,"Iron and then steel hulls under steam: four times what a sailing ship carries, in a fraction of the time.",vessel,,
 port,,motor_ships,Motor ships,diesel_engine,6,0.7,metal_ship:0.25 oil:0.25,,"Diesel merchant ships: half the crew of a steamer, and the cargo of one and a half. A ship no longer needs a coaling station at every port of call.",vessel,,
 port,,nuclear_freighters,Nuclear merchant ships,civil_nuclear_shipping,8,0.65,metal_ship:0.5 uranium:0.02,,"A reactor in place of a bunker: the most a hull can carry and years between refuelling. The hull costs twice a steamer's, the fuel is among the most strategic goods there is, and almost no port in the world will let one in. Nearly every nuclear ship afloat is a warship.",vessel,,

@@ -249,6 +249,7 @@ impl GameSession {
         world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_islands(&mut state);
         world.seed_tastes(&mut state, &cultures, true);
         world.seed_industry(&mut state, &catalogue);
         state.seed_technology(&tech, levels);
@@ -291,6 +292,7 @@ impl GameSession {
         world.seed_local_goods(&mut state, &catalogue);
         world.seed_stock_room(&mut state);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_islands(&mut state);
         world.seed_tastes(&mut state, &cultures, false);
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
@@ -1052,7 +1054,12 @@ impl GameSession {
             wilderness: provinces.resources.wilderness(province),
             forest: provinces.resources.forest(province),
             // A harbour is coast a ship can lie against: half the sea frontage, if any.
-            harbour: provinces.resources.marine_space(province).div_ceil(2),
+            // A province of several islands always has some shore to put a port on.
+            harbour: provinces
+                .resources
+                .marine_space(province)
+                .div_ceil(2)
+                .max(u32::from(self.state.islands.contains_key(&province.0))),
             ..moc_core::Pools::default()
         }
         .with_deposits_by_access(
@@ -1540,6 +1547,18 @@ impl GameSession {
                 "{name} needs {tech}, which this country has not researched."
             ));
         }
+        // A way that a province can work only so many buildings by.
+        let (here, already) =
+            self.state
+                .industry
+                .snapshot(plot, building)
+                .map_or((0, 0), |industry| {
+                    (
+                        industry.count_of(product),
+                        industry.count_with_mode(Some(product), mode),
+                    )
+                });
+        self.check_limit(plot, building, product, mode, here.saturating_sub(already))?;
         // The plain way of an axis is the same as no choice on it at all, and a choice
         // replaces whatever was chosen before on its own axis only.
         let axes = self.catalogue.axes(building, product);
@@ -2013,6 +2032,38 @@ impl GameSession {
 
     /// Checks that each of the ways of working in `modes` is one a building set to `good`
     /// has and that the country has what it needs for it.
+    /// Refuses a change that would have more buildings of a kind worked a way than a province may: some ways (personal
+    /// boats for a port) are for a small place to start with and cannot carry a big one. `incoming` is how many would
+    /// newly be worked that way.
+    fn check_limit(
+        &self,
+        plot: moc_core::Plot,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+        key: &str,
+        incoming: u32,
+    ) -> Result<(), String> {
+        let Some(limit) = self
+            .catalogue
+            .mode(building, good, key)
+            .and_then(|mode| mode.limit)
+        else {
+            return Ok(());
+        };
+        let name = self
+            .catalogue
+            .mode(building, good, key)
+            .map_or(key.to_owned(), |mode| mode.name.to_lowercase());
+        let have = self.state.industry.count_with_mode(plot, building, key);
+        if have + incoming > limit {
+            return Err(format!(
+                "A province can work only {limit} {} by {name}, and {have} already are here.",
+                building.name().to_lowercase()
+            ));
+        }
+        Ok(())
+    }
+
     fn check_ways(
         &self,
         province: ProvinceId,
@@ -2109,6 +2160,11 @@ impl GameSession {
         let count = count.clamp(1, available);
         if let Some(good) = to_id {
             self.check_ways(province, building, good, &to_slot.modes)?;
+            for key in to_slot.modes.split(',').filter(|key| !key.is_empty()) {
+                if !from_slot.modes.split(',').any(|have| have == key) {
+                    self.check_limit(plot, building, good, key, count)?;
+                }
+            }
         }
 
         let ledger = |session: &mut Self, from: &moc_core::Slot, to: &moc_core::Slot, n: u32| {

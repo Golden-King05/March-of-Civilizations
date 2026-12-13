@@ -364,3 +364,85 @@ fn a_nuclear_ship_carries_most_and_costs_most() {
         0.0
     );
 }
+
+#[test]
+fn personal_boats_need_no_ships_and_no_technology_but_are_few_and_small() {
+    let catalogue = catalogue();
+    let trade = catalogue.trade_capacity().unwrap();
+    let boats = catalogue
+        .mode(Building::Port, trade, "personal_boats")
+        .expect("a port can be worked with personal boats");
+    assert!(boats.requires.is_none());
+    assert!(boats.inputs.is_empty(), "no ships to buy");
+    assert_eq!(boats.limit, Some(5));
+    // Less than a wooden merchantman carries, so they are for the small.
+    let wooden = catalogue
+        .mode(Building::Port, trade, "wooden_merchantmen")
+        .unwrap();
+    assert!(boats.output < wooden.output + 1.0);
+    let operation =
+        moc_core::market::unit_operation(&catalogue, Building::Port, trade, "personal_boats")
+            .unwrap();
+    assert!(operation.inputs.is_empty(), "{:?}", operation.inputs);
+    let ships = inputs_of(
+        &catalogue,
+        Building::Port,
+        "trade_capacity",
+        "wooden_merchantmen",
+    );
+    assert!(takes(&ships, "wooden_ship") > 0.0);
+}
+
+#[test]
+fn personal_boat_ports_make_capacity_with_no_yard_at_all() {
+    let catalogue = catalogue();
+    let mut ledger = moc_core::IndustryLedger::default();
+    let pools = Pools {
+        harbour: 50,
+        ..Pools::default()
+    };
+    ledger.build(plot(1), Building::Port, 3, pools).unwrap();
+    ledger.assign(
+        plot(1),
+        Building::Port,
+        catalogue.trade_capacity().unwrap(),
+        3,
+    );
+    ledger.set_mode(
+        plot(1),
+        Building::Port,
+        catalogue.trade_capacity().unwrap(),
+        Some("personal_boats"),
+    );
+    let operations =
+        moc_core::market::operations(&ledger, CountryTag::new("USA").unwrap(), &catalogue);
+    let market = run(&catalogue, &operations);
+    // No ships anywhere, and capacity all the same.
+    assert!(
+        market.trade_capacity_in(1) > 0.0,
+        "{:?}",
+        market.trade_capacity().collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn counting_the_buildings_worked_a_way_looks_at_every_group() {
+    let catalogue = catalogue();
+    let trade = catalogue.trade_capacity().unwrap();
+    let mut ledger = moc_core::IndustryLedger::default();
+    let pools = Pools {
+        harbour: 50,
+        ..Pools::default()
+    };
+    ledger.build(plot(1), Building::Port, 4, pools).unwrap();
+    ledger.assign(plot(1), Building::Port, trade, 4);
+    assert_eq!(
+        ledger.count_with_mode(plot(1), Building::Port, "personal_boats"),
+        0
+    );
+    ledger.set_mode(plot(1), Building::Port, trade, Some("personal_boats"));
+    assert_eq!(
+        ledger.count_with_mode(plot(1), Building::Port, "personal_boats"),
+        4
+    );
+}

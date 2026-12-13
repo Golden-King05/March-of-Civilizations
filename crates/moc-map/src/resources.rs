@@ -7,6 +7,7 @@
 //! province_farming.csv   hex,climate,arable,crops,pastures,game
 //! province_resources.csv hex,land,coast_km,marine,wilderness,forest
 //! province_deposits.csv  hex,good,size,access
+//! province_islands.csv   hex,pieces,main_share   (only the provinces made of several islands)
 //! ```
 //!
 //! All three are keyed on the province, because the province is the unit the
@@ -27,6 +28,7 @@ use crate::hierarchy::{Hierarchy, ProvinceId, Rgb};
 pub const PROVINCE_FARMING_FILE: &str = "province_farming.csv";
 pub const PROVINCE_RESOURCES_FILE: &str = "province_resources.csv";
 pub const PROVINCE_DEPOSITS_FILE: &str = "province_deposits.csv";
+pub const PROVINCE_ISLANDS_FILE: &str = "province_islands.csv";
 
 #[derive(Debug, thiserror::Error)]
 pub enum ResourceError {
@@ -97,6 +99,8 @@ pub struct ResourceTable {
     forest: Vec<u32>,
     /// Deposits per province, indexed by [`ProvinceId`].
     deposits: Vec<Vec<Deposit>>,
+    /// The provinces made of more than one island, and for each how many and how much of it is on the biggest.
+    islands: std::collections::BTreeMap<ProvinceId, (u8, f32)>,
 }
 
 impl ResourceTable {
@@ -151,6 +155,7 @@ impl ResourceTable {
             wilderness: vec![0; hierarchy.provinces().len()],
             forest: vec![0; hierarchy.provinces().len()],
             deposits: vec![Vec::new(); hierarchy.provinces().len()],
+            islands: Default::default(),
         };
 
         if let Err(error) = table.read_farming(&directory.join(PROVINCE_FARMING_FILE), hierarchy) {
@@ -166,6 +171,13 @@ impl ResourceTable {
             log::warn!("no deposit table: {error}");
         }
 
+        if directory.join(PROVINCE_ISLANDS_FILE).exists()
+            && let Err(error) =
+                table.read_islands(&directory.join(PROVINCE_ISLANDS_FILE), hierarchy)
+        {
+            log::warn!("no island table: {error}");
+        }
+
         log::info!(
             "resources: {} provinces can farm, {} land units, {} provinces can fish, \
              {} wilderness units, {} forest units, {} deposits",
@@ -177,6 +189,32 @@ impl ResourceTable {
             table.deposits.iter().map(Vec::len).sum::<usize>(),
         );
         table
+    }
+
+    /// Every province made of several islands, with how many and how much of it is on the biggest.
+    pub fn islands(&self) -> impl Iterator<Item = (ProvinceId, u8, f32)> + '_ {
+        self.islands
+            .iter()
+            .map(|(province, (pieces, share))| (*province, *pieces, *share))
+    }
+
+    fn read_islands(&mut self, path: &Path, hierarchy: &Hierarchy) -> Result<()> {
+        for record in reader(path)?.records() {
+            let record = record.map_err(|source| ResourceError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let Some(province) = province_of(&record, hierarchy) else {
+                continue;
+            };
+            let pieces: u8 = field(&record, 1).parse().unwrap_or(1);
+            let share: f32 = field(&record, 2).parse().unwrap_or(1.0);
+            if pieces > 1 {
+                self.islands
+                    .insert(province, (pieces, share.clamp(0.0, 1.0)));
+            }
+        }
+        Ok(())
     }
 
     fn read_farming(&mut self, path: &Path, hierarchy: &Hierarchy) -> Result<()> {

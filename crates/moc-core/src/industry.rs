@@ -264,6 +264,22 @@ impl Industry {
         self.total() == 0
     }
 
+    /// How many buildings are set to a product, however each is worked.
+    pub fn count_of(&self, good: GoodId) -> u32 {
+        self.assigned.get(&good).copied().unwrap_or(0)
+    }
+
+    /// How many buildings, set to anything, are worked a particular way: `only` narrows it to one product.
+    pub fn count_with_mode(&self, only: Option<GoodId>, key: &str) -> u32 {
+        self.assigned
+            .keys()
+            .filter(|good| only.is_none_or(|only| only == **good))
+            .flat_map(|good| self.groups_of(*good))
+            .filter(|(modes, _)| modes.split(',').any(|mode| mode == key))
+            .map(|(_, count)| count)
+            .sum()
+    }
+
     /// The groups set to a product: how each is worked and how many, the first group first.
     pub fn groups_of(&self, good: GoodId) -> Vec<(String, u32)> {
         let Some(&total) = self.assigned.get(&good) else {
@@ -502,6 +518,13 @@ impl IndustryLedger {
 
     /// Every group of buildings set to a product on a plot, as how each is worked (mode
     /// keys, sorted, comma separated; empty is the plain way) and how many.
+    /// How many buildings of one kind on a plot are worked a particular way, whatever they are set to.
+    pub fn count_with_mode(&self, plot: Plot, building: Building, key: &str) -> u32 {
+        self.built
+            .get(&(plot, building))
+            .map_or(0, |industry| industry.count_with_mode(None, key))
+    }
+
     pub fn groups(&self, plot: Plot, building: Building, good: GoodId) -> Vec<(String, u32)> {
         self.built
             .get(&(plot, building))

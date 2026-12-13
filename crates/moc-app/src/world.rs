@@ -416,6 +416,7 @@ impl WorldMap {
         let Some(provinces) = self.provinces.as_ref() else {
             return 0;
         };
+        self.seed_islands(state);
         let mut placed = 0;
         for row in catalogue.start_industry() {
             let Some(id) = moc_map::hierarchy::Rgb::parse_hex(&row.hex)
@@ -451,11 +452,29 @@ impl WorldMap {
         placed + self.seed_island_ports(state, catalogue)
     }
 
-    /// Gives every separated part of a country that has people or industry, and a coast, the ports it needs to
-    /// ship to and from the rest of the country (`docs/trade-and-ports.md`), if it has none, as the real world has:
-    /// the islands of Japan and Indonesia, Alaska, Hawaii. Each gets ports for about half what its buildings make
-    /// and one for every five thousand people, wooden merchantmen the plain way, and a yard beside them. The home
-    /// part of a country with none is given the same, sized to what it has to carry for the rest.
+    /// Puts the island provinces, the provinces made of several islands, into the game: what the economy has to ship
+    /// between their islands (`docs/trade-and-ports.md`). Their data is the map's, so it is put back whenever a game is
+    /// begun or loaded.
+    pub fn seed_islands(&self, state: &mut GameState) {
+        state.islands.clear();
+        let Some(provinces) = self.provinces.as_ref() else {
+            return;
+        };
+        for (province, pieces, main_share) in provinces.resources.islands() {
+            state.islands.insert(
+                province.0,
+                moc_core::lands::Archipelago { pieces, main_share },
+            );
+        }
+    }
+
+    /// Gives every separated part of a country that has people or industry, however small, a port to ship with, and
+    /// every province of several islands the ports to carry what passes between its own (`docs/trade-and-ports.md`),
+    /// as the real world has: every island of Japan and Indonesia, Alaska, Hawaii, the islets of the Pacific.
+    ///
+    /// A small place gets *personal boats* (a way of working a port with no ships to buy, for up to five a province)
+    /// and a bigger one wooden merchantmen with a yard beside them. The home part of a country that has none is given
+    /// ports sized to what it has to carry for the rest.
     fn seed_island_ports(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
         use moc_core::Building;
         let (Some(provinces), Some(map), Some(capacity), Some(ship)) = (
@@ -493,89 +512,119 @@ impl WorldMap {
                 _ => {}
             }
         }
-        let mut orders: Vec<(moc_core::Plot, u32)> = Vec::new();
+        let people = |province: u32| f64::from(state.province_population(province));
+        let units = |province: u32| made.get(&province).copied().unwrap_or(0.0);
+        // What each province is to be given ports for, by how much has to be carried through them.
+        let mut wanted: std::collections::BTreeMap<u32, f32> = std::collections::BTreeMap::new();
+        let mut owner_of: std::collections::BTreeMap<u32, moc_core::CountryTag> =
+            std::collections::BTreeMap::new();
         for (owner, parts) in &pieces {
             if parts.len() < 2 || !state.countries.contains_key(owner) {
                 continue;
             }
-            let people = |part: &Vec<u32>| -> f64 {
-                part.iter()
-                    .map(|province| f64::from(state.province_population(*province)))
-                    .sum()
-            };
-            let units = |part: &Vec<u32>| -> f32 {
-                part.iter()
-                    .map(|province| made.get(province).copied().unwrap_or(0.0))
-                    .sum()
-            };
+            let part_people =
+                |part: &Vec<u32>| part.iter().map(|province| people(*province)).sum::<f64>();
+            let part_units =
+                |part: &Vec<u32>| part.iter().map(|province| units(*province)).sum::<f32>();
             let home = parts
                 .iter()
                 .enumerate()
-                .max_by(|a, b| people(a.1).total_cmp(&people(b.1)))
+                .max_by(|a, b| part_people(a.1).total_cmp(&part_people(b.1)))
                 .map_or(0, |(index, _)| index);
             let mut carried = 0.0f32;
-            let mut wanted: Vec<(usize, f32)> = Vec::new();
+            let mut needs: Vec<(usize, f32)> = Vec::new();
             for (index, part) in parts.iter().enumerate() {
                 if index == home {
                     continue;
                 }
-                let need = 0.5 * units(part) + (people(part) / 5000.0) as f32;
+                let need = 0.5 * part_units(part) + (part_people(part) / 5000.0) as f32;
                 if need > 0.0 {
                     carried += need;
-                    wanted.push((index, need));
+                    needs.push((index, need));
                 }
             }
-            wanted.push((home, carried));
-            for (index, need) in wanted {
+            needs.push((home, carried));
+            for (index, need) in needs {
                 let part = &parts[index];
                 if need <= 0.0 || part.iter().any(|province| harbours.contains(province)) {
                     continue;
                 }
-                // Its best shore: the most coast, among the places people live.
-                let Some(shore) = part
-                    .iter()
-                    .copied()
-                    .filter(|province| {
+                // Its best shore: the most coast, among the places people live; an islet with no recorded coast
+                // still has a shore, and the most populous of its provinces is where it goes.
+                let shore = part.iter().copied().max_by_key(|province| {
+                    (
                         provinces
                             .resources
-                            .marine_space(moc_map::ProvinceId(*province))
-                            > 0
-                    })
-                    .max_by_key(|province| {
-                        (
-                            provinces
-                                .resources
-                                .marine_space(moc_map::ProvinceId(*province)),
-                            state.province_population(*province),
-                        )
-                    })
-                else {
-                    continue;
-                };
-                let Some(record) = provinces.hierarchy.province(moc_map::ProvinceId(shore)) else {
-                    continue;
-                };
-                let count = ((need / moc_core::economy::TRADE_CAPACITY_PER_PORT).ceil() as u32)
-                    .clamp(1, 40);
-                orders.push((
-                    moc_core::Plot {
-                        state: record.state.0,
-                        province: shore,
-                        owner: *owner,
-                    },
-                    count,
-                ));
+                            .marine_space(moc_map::ProvinceId(*province)),
+                        state.province_population(*province),
+                    )
+                });
+                if let Some(shore) = shore {
+                    *wanted.entry(shore).or_default() += need;
+                    owner_of.insert(shore, *owner);
+                }
+            }
+        }
+        // A province of several islands needs ports of its own for the islands within it.
+        for (province, archipelago) in &state.islands {
+            let Some(Some(owner)) = state.province_owners.get(*province as usize) else {
+                continue;
+            };
+            if harbours.contains(province) || wanted.contains_key(province) {
+                continue;
+            }
+            let need = archipelago.outlying()
+                * moc_core::lands::ISLAND_MIX
+                * (units(*province) + (people(*province) / 5000.0) as f32);
+            if need > 0.0 {
+                wanted.insert(*province, need);
+                owner_of.insert(*province, *owner);
             }
         }
         let mut placed = 0;
-        for (plot, count) in orders {
-            state.industry.place(plot, Building::Port, count);
-            state.industry.assign(plot, Building::Port, capacity, count);
-            // A wooden-ship yard beside them, for the ships they wear out (a fifth over).
-            let yards = ((count as f32 * 0.25 * 1.2).ceil() as u32).max(1);
-            state.industry.place(plot, Building::DryDock, yards);
-            state.industry.assign(plot, Building::DryDock, ship, yards);
-            placed += count + yards;
+        for (province, need) in wanted {
+            let (Some(owner), Some(record)) = (
+                owner_of.get(&province),
+                provinces.hierarchy.province(moc_map::ProvinceId(province)),
+            ) else {
+                continue;
+            };
+            let plot = moc_core::Plot {
+                state: record.state.0,
+                province,
+                owner: *owner,
+            };
+            // Personal boats where five of them carry it; real ships (and a yard) where they would not.
+            let personal = catalogue.mode(Building::Port, capacity, "personal_boats");
+            let (personal_each, limit) = personal.map_or((0.0, 0), |mode| {
+                (
+                    moc_core::economy::TRADE_CAPACITY_PER_PORT * mode.output,
+                    mode.limit.unwrap_or(0),
+                )
+            });
+            let boats = if personal_each > 0.0 {
+                ((need / personal_each).ceil() as u32).max(1)
+            } else {
+                u32::MAX
+            };
+            if boats <= limit {
+                state.industry.place(plot, Building::Port, boats);
+                state.industry.assign(plot, Building::Port, capacity, boats);
+                state
+                    .industry
+                    .set_mode(plot, Building::Port, capacity, Some("personal_boats"));
+                placed += boats;
+            } else {
+                let count = ((need / moc_core::economy::TRADE_CAPACITY_PER_PORT).ceil() as u32)
+                    .clamp(1, 40);
+                state.industry.place(plot, Building::Port, count);
+                state.industry.assign(plot, Building::Port, capacity, count);
+                // A wooden-ship yard beside them, for the ships they wear out (a fifth over).
+                let yards = ((count as f32 * 0.25 * 1.2).ceil() as u32).max(1);
+                state.industry.place(plot, Building::DryDock, yards);
+                state.industry.assign(plot, Building::DryDock, ship, yards);
+                placed += count + yards;
+            }
         }
         placed
     }
@@ -2263,5 +2312,97 @@ mod tests {
         let (_, restored) = manager.load(&path).expect("and loadable again");
         assert_eq!(restored, state);
         std::fs::remove_dir_all(&directory).ok();
+    }
+    /// The ports of every province.
+    fn ports_of(state: &GameState) -> std::collections::HashMap<u32, u32> {
+        let mut ports = std::collections::HashMap::new();
+        for (plot, building, _, count) in state.industry.specialised() {
+            if building == moc_core::Building::Port {
+                *ports.entry(plot.province).or_default() += count;
+            }
+        }
+        ports
+    }
+
+    #[test]
+    fn every_cut_off_part_of_a_country_with_people_starts_with_a_port() {
+        let (_, _, state) = real_2016_run(0);
+        let map = state.migration_map.as_ref().unwrap();
+        let ports = ports_of(&state);
+        let lands = moc_core::lands::lands_of(&state.province_owners, |province| {
+            map.neighbours_of(province)
+        });
+        let (mut separate, mut without) = (0, Vec::new());
+        for (owner, parts) in &lands {
+            if parts.len() < 2 || !state.countries.contains_key(owner) {
+                continue;
+            }
+            let people = |part: &Vec<u32>| -> u64 {
+                part.iter()
+                    .map(|province| u64::from(state.province_population(*province)))
+                    .sum()
+            };
+            let home = parts.iter().map(people).max().unwrap_or(0);
+            for part in parts {
+                if people(part) == 0 || (people(part) == home && parts.len() > 1) {
+                    continue;
+                }
+                separate += 1;
+                if !part.iter().any(|province| ports.contains_key(province)) {
+                    without.push((*owner, part.clone()));
+                }
+            }
+        }
+        assert!(separate > 50, "the world has plenty of islands: {separate}");
+        assert!(
+            without.is_empty(),
+            "{} of {separate} cut-off parts have people and no port, e.g. {:?}",
+            without.len(),
+            without.iter().take(3).collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn every_province_of_several_islands_with_people_starts_with_a_port() {
+        let (_, _, state) = real_2016_run(0);
+        assert!(
+            state.islands.len() >= 20,
+            "the map has a few dozen provinces of several islands: {}",
+            state.islands.len()
+        );
+        let ports = ports_of(&state);
+        let missing: Vec<u32> = state
+            .islands
+            .keys()
+            .copied()
+            .filter(|province| {
+                state.province_owner(*province).is_some()
+                    && state.province_population(*province) > 0
+                    && !ports.contains_key(province)
+            })
+            .collect();
+        assert!(missing.is_empty(), "no port in {missing:?}");
+    }
+
+    #[test]
+    fn no_province_starts_with_more_personal_boat_ports_than_the_limit() {
+        let (_, _, state) = real_2016_run(0);
+        let mut by_province: std::collections::HashMap<u32, u32> = std::collections::HashMap::new();
+        for (plot, building, _, _) in state.industry.specialised() {
+            if building == moc_core::Building::Port {
+                let boats = state
+                    .industry
+                    .count_with_mode(plot, building, "personal_boats");
+                by_province.insert(plot.province, boats);
+            }
+        }
+        assert!(
+            by_province.values().any(|boats| *boats > 0),
+            "small places work their ports with personal boats"
+        );
+        assert!(
+            by_province.values().all(|boats| *boats <= 5),
+            "{by_province:?}"
+        );
     }
 }
