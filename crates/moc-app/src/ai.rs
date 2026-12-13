@@ -309,6 +309,51 @@ impl GameSession {
         }
     }
 
+    /// A part of the country the sea divides, with people and a coast, whose ports cannot carry what it needs
+    /// carried, gets a port: one at a time, on its best shore, where there is none already being built. Ports earn
+    /// nothing a country's AI can see, so this is the one thing it builds for the sake of a thing it cannot price.
+    fn port_the_cut_off_lands(&mut self, tag: CountryTag, done: &mut Tally) {
+        let Some(reports) = self.state.lands.get(&tag) else {
+            return;
+        };
+        let Some(provinces) = self.world.provinces.as_ref() else {
+            return;
+        };
+        let shore = reports
+            .iter()
+            .filter(|report| !report.home && report.need > 0.0 && report.served < 0.9)
+            .filter_map(|report| {
+                report
+                    .provinces
+                    .iter()
+                    .copied()
+                    .filter(|province| provinces.resources.marine_space(ProvinceId(*province)) > 0)
+                    .max_by_key(|province| {
+                        (
+                            self.state.province_population(*province),
+                            provinces.resources.marine_space(ProvinceId(*province)),
+                        )
+                    })
+            })
+            .next();
+        let Some(shore) = shore else {
+            return;
+        };
+        // Not while one is already on its way there.
+        if let Some(plot) = self.plot_at(ProvinceId(shore))
+            && self
+                .under_construction(plot, Building::Port)
+                .into_iter()
+                .next()
+                .is_some()
+        {
+            return;
+        }
+        if self.build(ProvinceId(shore), Building::Port, 1).is_ok() {
+            done.built += 1;
+        }
+    }
+
     fn run_country_ai(&mut self, tag: CountryTag, provinces: &[u32], seen: Seen) {
         let Some(country) = self.state.country(tag) else {
             return;
@@ -336,6 +381,7 @@ impl GameSession {
 
         let ranked = self.rank_what_could_be_made(tag, &catalogue, provinces[0]);
         let mut done = Tally::default();
+        self.port_the_cut_off_lands(tag, &mut done);
         self.pull_down_what_loses(tag, &catalogue, &seen.idle, &mut done);
         self.set_idle_buildings(tag, &catalogue, &ranked, seen.idle, &mut done);
         self.rework_what_is_worked(tag, &catalogue, &slice, seen.groups, &mut done);
@@ -1000,8 +1046,16 @@ mod tests {
             eprintln!(
                 "AI TRADE by personality (imports, exports, units moved): {by_personality:?}"
             );
+            let cut_off = session
+                .state
+                .lands
+                .values()
+                .flat_map(|reports| reports.iter())
+                .filter(|report| !report.home && report.need > 0.0 && report.served < 0.5)
+                .count();
+            let lands: usize = session.state.lands.values().map(Vec::len).sum();
             eprintln!(
-                "AI LANDS countries in pieces: {}",
+                "AI LANDS countries in pieces: {}; {lands} lands, {cut_off} of them less than half served",
                 session.state.lands.len()
             );
         }
