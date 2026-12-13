@@ -53,9 +53,7 @@ fn world(catalogue: &Catalogue) -> GameState {
         build(&mut state, Building::LumberCamp, "wood", 40);
         build(&mut state, Building::DryDock, "wooden_ship", 2);
         build(&mut state, Building::Port, "trade_capacity", 2);
-        if code == "USA" {
-            build(&mut state, Building::Field, "wheat", 40);
-        }
+        build(&mut state, Building::Field, "wheat", 40);
     }
     state
 }
@@ -205,5 +203,61 @@ fn a_trade_in_something_that_is_not_a_good_is_refused() {
                 &catalogue
             )
             .is_err()
+    );
+}
+
+#[test]
+fn what_comes_in_joins_the_supply_and_sells_with_everything_else_so_the_price_at_home_falls() {
+    let catalogue = catalogue();
+    let wheat = id(&catalogue, "wheat");
+    let (usa, jpn) = (tag("USA"), tag("JPN"));
+
+    // The same two countries, one week after a long run-up: first with no trade at all.
+    let mut alone = world(&catalogue);
+    run_weeks(&mut alone, 40, &catalogue);
+    let before = alone.country(jpn).unwrap().market.quote(wheat);
+
+    // Then with Japan taking some in from the world while America sells it.
+    let mut trading = world(&catalogue);
+    run_weeks(&mut trading, 30, &catalogue);
+    trading
+        .add_trade(
+            usa,
+            TradeDirection::Export,
+            wheat,
+            10.0,
+            TradePartner::World,
+            &catalogue,
+        )
+        .unwrap();
+    trading
+        .add_trade(
+            jpn,
+            TradeDirection::Import,
+            wheat,
+            10.0,
+            TradePartner::World,
+            &catalogue,
+        )
+        .unwrap();
+    run_weeks(&mut trading, 10, &catalogue);
+    let market = &trading.country(jpn).unwrap().market;
+    let after = market.quote(wheat);
+    let brought = market.imported(wheat);
+    assert!(brought > 0.0);
+    // What its own fields make is what it made before; the imports are on top of it, in the one supply.
+    let own = after.supply - brought;
+    assert!(
+        (own - before.supply).abs() < before.supply * 0.1 + 1.0,
+        "made at home {own} against {} on its own",
+        before.supply
+    );
+    assert!(after.supply > before.supply, "{after:?} against {before:?}");
+    // With more of it on the shelves, the price at home is lower than it was.
+    assert!(
+        after.price < before.price,
+        "{} against {}",
+        after.price,
+        before.price
     );
 }
