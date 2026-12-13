@@ -90,8 +90,9 @@ iron. They stand beside the mines, except cobalt, which draws electricity and st
 ### Dry docks
 
 Every fishery needs boats each week, so each country with fisheries has dry docks beside them (`docs/trade-and-ports.md`),
-a fifth more than the week's boats need. Countries with a middle income or better that mine both iron and coal fish from
-steel trawlers, with docks that build metal ships; everyone else from wooden boats.
+a fifth more than the week's boats need. Countries with a middle income or better that mine iron and a fuel fish from
+trawlers (diesel where they mine oil, steam on coal otherwise), with docks that build metal ships; everyone else from
+wooden boats.
 
 ### The plants that burn what they dig
 

@@ -627,14 +627,14 @@ def main():
             continue
         weights = {hex_: marine[hex_] * (people.get(hex_, 0) + 2000) ** 0.2 for hex_ in hexes}
         caps = {hex_: min(marine[hex_], int(jobs_left[hex_] / FISHERY_JOBS)) for hex_ in hexes}
-        # A fishery needs boats every week. The rich fish from steel trawlers if the country makes the iron and the
-        # coal for hulls; everyone else from wooden boats, which are what a fishery is set to by default.
-        trawlers = (
-            income.get(iso, 0.0) >= 10000
-            and (iso, "iron") in mined_at
-            and (iso, "coal") in mined_at
-        )
-        modes = "steel_trawlers" if trawlers else ""
+        # A fishery needs boats every week. The rich fish from trawlers if the country makes the iron for hulls and a
+        # fuel to burn; everyone else from wooden boats, which are what a fishery is set to by default.
+        coal = (iso, "coal") in mined_at
+        oil = (iso, "oil") in mined_at
+        trawlers = income.get(iso, 0.0) >= 10000 and (iso, "iron") in mined_at and (coal or oil)
+        # Diesel (and oil in the yard) where there is oil; steam on coal otherwise.
+        modes = ("diesel_trawlers" if oil else "steel_trawlers") if trawlers else ""
+        dock_modes = "" if coal or not oil else "oil_fired"
         placed = allocate(wanted, weights, caps)
         for hex_, count in placed.items():
             rows.append((hex_, "fishery", "fish", count, modes, ""))
@@ -648,7 +648,7 @@ def main():
         dock_weights = {hex_: float(count) for hex_, count in placed.items() if count}
         dock_caps = {hex_: int(jobs_left[hex_] / DRY_DOCK_JOBS) for hex_ in dock_weights}
         for hex_, count in allocate(docks, dock_weights, dock_caps).items():
-            rows.append((hex_, "dry_dock", ship, count, "", ""))
+            rows.append((hex_, "dry_dock", ship, count, dock_modes if trawlers else "", ""))
             jobs_left[hex_] -= count * DRY_DOCK_JOBS
             docks_total[ship] += count
 
@@ -763,7 +763,8 @@ HEADER = """# The buildings a 2016 campaign begins with, modelled on real indust
 #
 # Fishing: the FAO's capture for 2016, one fishery to about 12,000 tonnes. Each needs boats every week, so each country
 # gets dry docks beside its fisheries to build them: wooden boats for most, steel trawlers (metal ships) for a country
-# with a middle income or better that mines the iron and the coal to make hulls.
+# with a middle income or better that mines iron and either coal or oil to make and fuel them: diesel trawlers where
+# there is oil, steam trawlers on coal where there is not.
 #
 # Mines dig ore, and the metal is made from it by a smelter set to that metal (recipes.csv). Each country smelts what its
 # own mines dig, one smelter to what a building makes of the ore in a week: beside the mines for the metals that burn

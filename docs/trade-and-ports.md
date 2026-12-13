@@ -23,6 +23,18 @@ more than anything else a country makes, so the price runs high until there are 
   pays the going price for ships, which is the price ceiling, and stops only when that makes it lose money.
 - **Ports** burn ships too (below): *wooden merchantmen* (`wooden_ship:0.2`) or *steamers* (`metal_ship:0.25`, four
   times the capacity).
+
+### Past coal
+
+Steam ships burn coal every week (*steel trawlers* 0.06, *steamers* 0.4). Technology takes them past it: with
+`diesel_engine` a fishery can fish from *diesel trawlers* (twice the catch of boats, 0.55 the hands, `oil:0.04`) and a port
+can run *motor ships* (six times the capacity, `oil:0.25`). Oil is worth more than coal, so a diesel ship burns a good deal
+less fuel for more work. These are ways of working on the same `vessel` axis, so a building is switched between them like
+any other way.
+
+The dry dock moves off coal too. Hull-forging burns a fuel (`fuels` in the recipe), and a dry dock set to metal ships has
+the same fuel ways as a smelter: charcoal, gas, oil or electricity, each as much as gives the coal's heat (`fuels.csv`).
+Nothing here is yet specific to nuclear or electric ships; the axis has room for them.
 - **The very rich** buy ships for pleasure. Needs now have two new columns in `needs.csv`: `tier`, the lowest income
   tier (1 to 9) whose people want it at all, and `requires`, a technology. *Pleasure craft* (tier 8, either ship) and
   *yachts* (tier 9, mostly metal ships) are bought by the richest few, as luxuries, after everything else.
@@ -52,7 +64,8 @@ value it. How a port is rewarded for the trade it enables is the next piece of w
 
 `tools/build-start-industry.py` gives each country with a fishing industry dry docks beside its fisheries, sized to the
 boats they use (a fifth over). Countries with a middle income or better (over ten thousand dollars a head) that mine
-both iron and coal fish from steel trawlers and build metal ships; everyone else fishes from wooden boats. No ports stand
+iron and a fuel fish from trawlers (diesel where they mine oil, steam on coal otherwise) and build metal ships, forging
+the hulls with oil where there is no coal; everyone else fishes from wooden boats. No ports stand
 at the start.
 
 ## The country AI

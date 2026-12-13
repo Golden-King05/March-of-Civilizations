@@ -218,3 +218,81 @@ fn a_port_short_of_ships_moves_less_than_one_with_all_it_wants() {
     let many = average_capacity(&catalogue, &coast(&catalogue, 0, 6, 12, 8));
     assert!(many > few, "{many} against {few}");
 }
+
+fn inputs_of(
+    catalogue: &Catalogue,
+    building: Building,
+    good: &str,
+    modes: &str,
+) -> Vec<(String, f32)> {
+    let operation =
+        moc_core::market::unit_operation(catalogue, building, id(catalogue, good), modes)
+            .unwrap_or_else(|| panic!("{building:?} on {good} with {modes:?}"));
+    operation
+        .inputs
+        .iter()
+        .map(|(good, amount)| (catalogue.goods()[good.index()].key.clone(), *amount))
+        .collect()
+}
+
+fn takes(inputs: &[(String, f32)], good: &str) -> f32 {
+    inputs
+        .iter()
+        .find(|(key, _)| key == good)
+        .map_or(0.0, |(_, amount)| *amount)
+}
+
+#[test]
+fn steam_ships_burn_coal_and_diesel_ships_burn_oil_instead() {
+    let catalogue = catalogue();
+    for (building, good, steam, diesel) in [
+        (
+            Building::Fishery,
+            "fish",
+            "steel_trawlers",
+            "diesel_trawlers",
+        ),
+        (Building::Port, "trade_capacity", "steamers", "motor_ships"),
+    ] {
+        let by_steam = inputs_of(&catalogue, building, good, steam);
+        let by_diesel = inputs_of(&catalogue, building, good, diesel);
+        assert!(takes(&by_steam, "coal") > 0.0, "{steam}");
+        assert_eq!(takes(&by_steam, "oil"), 0.0, "{steam}");
+        assert!(takes(&by_diesel, "oil") > 0.0, "{diesel}");
+        assert_eq!(takes(&by_diesel, "coal"), 0.0, "{diesel}");
+        // Both are metal hulls.
+        assert!(takes(&by_steam, "metal_ship") > 0.0);
+        assert!(takes(&by_diesel, "metal_ship") > 0.0);
+    }
+}
+
+#[test]
+fn diesel_ships_wait_for_the_diesel_engine() {
+    let catalogue = catalogue();
+    for (building, good, mode) in [
+        (Building::Fishery, "fish", "diesel_trawlers"),
+        (Building::Port, "trade_capacity", "motor_ships"),
+    ] {
+        let mode = catalogue
+            .mode(building, id(&catalogue, good), mode)
+            .unwrap();
+        assert_eq!(mode.requires.as_deref(), Some("diesel_engine"));
+    }
+}
+
+#[test]
+fn a_dry_dock_can_forge_hulls_with_oil_instead_of_coal() {
+    let catalogue = catalogue();
+    let by_coal = inputs_of(&catalogue, Building::DryDock, "metal_ship", "");
+    let by_oil = inputs_of(&catalogue, Building::DryDock, "metal_ship", "oil_fired");
+    assert!(takes(&by_coal, "coal") > 0.0);
+    assert_eq!(takes(&by_oil, "coal"), 0.0);
+    // Oil is worth more than coal, so less of it does the same work.
+    assert!(
+        takes(&by_oil, "oil") > 0.0 && takes(&by_oil, "oil") < takes(&by_coal, "coal"),
+        "{by_oil:?} against {by_coal:?}"
+    );
+    // A wooden ship burns nothing.
+    let wooden = inputs_of(&catalogue, Building::DryDock, "wooden_ship", "");
+    assert_eq!(takes(&wooden, "coal") + takes(&wooden, "oil"), 0.0);
+}

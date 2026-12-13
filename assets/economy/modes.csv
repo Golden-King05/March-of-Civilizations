@@ -126,6 +126,13 @@ smelter,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"An arc or 
 # carries more than a barque. They are on an axis of their own (`vessel`), and are the same whichever of the two a country
 # builds.
 fishery,,wooden_boats,Wooden boats,,1,1,wooden_ship:0.03,,"Smacks, luggers and dories: the boats fishermen have worked from for thousands of years, built of wood and replaced when they are lost.",vessel,,
-fishery,,steel_trawlers,Steel trawlers,steam_shipping_lines,1.7,0.7,metal_ship:0.04,,"Iron and steel trawlers with a winch and a steam or diesel engine: more fish out of the sea for fewer hands, at the cost of a dearer hull.",vessel,,
+fishery,,steel_trawlers,Steel trawlers,steam_shipping_lines,1.7,0.7,metal_ship:0.04 coal:0.06,,"Iron and steel trawlers with a winch and a steam engine under the deck, burning coal: more fish out of the sea for fewer hands, at the cost of a dearer hull and a bunker to fill.",vessel,,
+fishery,,diesel_trawlers,Diesel trawlers,diesel_engine,2.0,0.55,metal_ship:0.04 oil:0.04,,"Trawlers with a diesel engine: no stokers, a fuel that goes further in the tank and a longer time at sea. Coal is behind them.",vessel,,
 port,,wooden_merchantmen,Wooden merchant ships,,1,1,wooden_ship:0.2,,"Barques, brigs and schooners: what carried the world's trade under sail, and still carries a good deal of the poor world's.",vessel,,
-port,,steamers,Steamers,steam_shipping_lines,4,0.8,metal_ship:0.25,,"Iron and then steel hulls under steam: four times what a sailing ship carries, in a fraction of the time.",vessel,,
+port,,steamers,Steamers,steam_shipping_lines,4,0.8,metal_ship:0.25 coal:0.4,,"Iron and then steel hulls under steam: four times what a sailing ship carries, in a fraction of the time.",vessel,,
+port,,motor_ships,Motor ships,diesel_engine,6,0.7,metal_ship:0.25 oil:0.25,,"Diesel merchant ships: half the crew of a steamer, and the cargo of one and a half. A ship no longer needs a coaling station at every port of call.",vessel,,
+dry_dock,,usual_fuel,The usual fuel,,1,1,,,"The fuel the hull is forged and rolled with in the ordinary way: coal.",fuel,,
+dry_dock,,charcoal,Charcoal and cordwood,,1,1,,,"Wood in the forge where there is a forest and no coalfield. It takes five times as much of it as of coal.",fuel,,wood
+dry_dock,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Piped gas under the plate furnaces: the same heat from half the fuel.",fuel,,natural_gas
+dry_dock,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil in the furnaces and the riveters' heaters: more heat in a unit than coal, and no stokers.",fuel,,oil
+dry_dock,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"Electric heating for plate and rivet: clean and controllable, and a great deal of current.",fuel,,electricity
