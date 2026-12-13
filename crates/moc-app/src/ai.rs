@@ -1052,6 +1052,48 @@ mod tests {
             "AI TRADE capacity {capacity:.0}, {imports} imports and {exports} exports, {delivered:.0} units moved, {} goods priced on the world market",
             session.state.world_market.quotes().count()
         );
+        {
+            let (mut idle, mut working, mut people) = (0u32, 0u32, 0.0f64);
+            let (mut wood_dear, mut countries) = (0u32, 0u32);
+            let wood = session.catalogue().id_of("wood").unwrap();
+            for country in session.state.countries.values() {
+                let docks_idle: u32 = country
+                    .market
+                    .idle()
+                    .iter()
+                    .filter(|i| i.building == Building::DryDock)
+                    .map(|i| i.count)
+                    .sum();
+                let staffed: f64 = country
+                    .market
+                    .staffing()
+                    .iter()
+                    .filter(|s| s.building == Building::DryDock)
+                    .map(|s| s.workers)
+                    .sum();
+                if docks_idle > 0 || staffed > 0.0 {
+                    countries += 1;
+                }
+                idle += docks_idle;
+                people += staffed;
+                if staffed > 0.0 {
+                    working += 1;
+                }
+                if docks_idle > 0 && country.market.quote(wood).price > 50.0 {
+                    wood_dear += 1;
+                }
+            }
+            let standing: u32 = session
+                .state
+                .industry
+                .specialised()
+                .filter(|(_, b, _, _)| *b == Building::DryDock)
+                .map(|(_, _, _, n)| n)
+                .sum();
+            eprintln!(
+                "AI DOCKS standing {standing}; {countries} countries with any; idle docks {idle}; {working} countries staffed ({people:.0} workers); {wood_dear} idle where wood is over 50"
+            );
+        }
         for ship in ["wooden_ship", "metal_ship"] {
             let id = session.catalogue().id_of(ship).unwrap();
             let (mut supply, mut demand, mut short, mut dockless) = (0.0f32, 0.0f32, 0u32, 0u32);
