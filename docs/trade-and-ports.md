@@ -13,7 +13,7 @@ Two goods, both made by a **dry dock** (`recipes.csv`):
 | Wooden ship | wood | nothing; as old as boats |
 | Metal ship | iron and coal | `steam_shipping_lines` |
 
-A dry dock is set to one of them, like a press is set to an oil. Its jobs are high-school work (`jobs.csv`). A ship costs
+A dry dock is set to one of them, like a press is set to an oil. A wooden-ship yard employs ordinary workers; a metal-ship yard needs high-school graduates (`jobs.csv`). A ship costs
 more than anything else a country makes, so the price runs high until there are yards enough.
 
 ### Who uses ships
