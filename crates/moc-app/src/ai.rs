@@ -1052,6 +1052,24 @@ mod tests {
             "AI TRADE capacity {capacity:.0}, {imports} imports and {exports} exports, {delivered:.0} units moved, {} goods priced on the world market",
             session.state.world_market.quotes().count()
         );
+        for ship in ["wooden_ship", "metal_ship"] {
+            let id = session.catalogue().id_of(ship).unwrap();
+            let (mut supply, mut demand, mut short, mut dockless) = (0.0f32, 0.0f32, 0u32, 0u32);
+            for country in session.state.countries.values() {
+                let quote = country.market.quote(id);
+                supply += quote.supply;
+                demand += quote.demand;
+                if quote.demand > 0.0 && quote.supply < quote.demand * 0.5 {
+                    short += 1;
+                    if quote.supply == 0.0 {
+                        dockless += 1;
+                    }
+                }
+            }
+            eprintln!(
+                "AI SHIPS {ship}: supply {supply:.1} demand {demand:.1}; {short} countries short, {dockless} with none"
+            );
+        }
         let _ = CountryTag::new("USA");
         assert!(
             on_raised > off_raised,
