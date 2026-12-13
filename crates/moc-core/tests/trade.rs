@@ -296,3 +296,71 @@ fn a_dry_dock_can_forge_hulls_with_oil_instead_of_coal() {
     let wooden = inputs_of(&catalogue, Building::DryDock, "wooden_ship", "");
     assert_eq!(takes(&wooden, "coal") + takes(&wooden, "oil"), 0.0);
 }
+
+#[test]
+fn nuclear_and_electric_ships_are_there_but_far_off() {
+    let catalogue = catalogue();
+    let tree = moc_core::TechTree::load(std::path::Path::new("../../assets")).unwrap();
+    let year = |key: &str| {
+        let id = tree.by_key(key).unwrap_or_else(|| panic!("{key}"));
+        tree.get(id).unwrap().year
+    };
+    let fish = id(&catalogue, "fish");
+    let trade = catalogue.trade_capacity().unwrap();
+    let nuclear = catalogue
+        .mode(Building::Port, trade, "nuclear_freighters")
+        .unwrap();
+    let electric = catalogue
+        .mode(Building::Fishery, fish, "electric_trawlers")
+        .unwrap();
+    let electric_port = catalogue
+        .mode(Building::Port, trade, "electric_ships")
+        .unwrap();
+    assert_eq!(nuclear.requires.as_deref(), Some("civil_nuclear_shipping"));
+    assert_eq!(electric.requires.as_deref(), Some("electric_ships"));
+    assert_eq!(electric_port.requires.as_deref(), Some("electric_ships"));
+    // Nuclear is possible, in the 1960s; electric is a technology of the future.
+    assert!(year("civil_nuclear_shipping") < 1970);
+    assert!(year("electric_ships") > 2030, "{}", year("electric_ships"));
+}
+
+#[test]
+fn a_nuclear_ship_carries_most_and_costs_most() {
+    let catalogue = catalogue();
+    let trade = catalogue.trade_capacity().unwrap();
+    let hull = |way: &str| {
+        takes(
+            &inputs_of(&catalogue, Building::Port, "trade_capacity", way),
+            "metal_ship",
+        )
+    };
+    let capacity = |way: &str| {
+        moc_core::market::unit_operation(&catalogue, Building::Port, trade, way)
+            .unwrap()
+            .outputs[0]
+            .1
+    };
+    let nuclear = inputs_of(
+        &catalogue,
+        Building::Port,
+        "trade_capacity",
+        "nuclear_freighters",
+    );
+    assert!(takes(&nuclear, "uranium") > 0.0);
+    assert_eq!(takes(&nuclear, "coal") + takes(&nuclear, "oil"), 0.0);
+    // The most a hull can carry, for twice the hull of a steamer.
+    assert!(capacity("nuclear_freighters") > capacity("motor_ships"));
+    assert!(hull("nuclear_freighters") >= 2.0 * hull("steamers"));
+    // Electric ships burn current and nothing else.
+    let electric = inputs_of(
+        &catalogue,
+        Building::Port,
+        "trade_capacity",
+        "electric_ships",
+    );
+    assert!(takes(&electric, "electricity") > 0.0);
+    assert_eq!(
+        takes(&electric, "coal") + takes(&electric, "oil") + takes(&electric, "uranium"),
+        0.0
+    );
+}

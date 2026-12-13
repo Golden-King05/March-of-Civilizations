@@ -292,6 +292,7 @@ integrated_circuit,The Integrated Circuit,industry,1961,12,transistor,A whole ci
 space_flight,Space Flight,science,1961,18,rocketry,Orbit achieved and then survived by a human being.
 satellite_communications,Satellite Communications,industry,1962,9,space_flight,A relay above the horizon; intercontinental television and telephony.
 military_satellites,Military Satellites,military,1962,6,satellite_communications,Reconnaissance nobody can deny and nobody can stop.
+civil_nuclear_shipping,Civil Nuclear Shipping,industry,1962,18,nuclear_submarine nuclear_power,A reactor under a merchant hull. Savannah showed it could be done and that no one could afford to; nearly every reactor at sea since has worn a warship's colours.
 nuclear_triad,The Nuclear Triad,military,1962,6,intercontinental_missiles nuclear_submarine,Bombers missiles and submarines; no first strike can disarm all three.
 special_forces_doctrine,Special Forces Doctrine,military,1962,6,airborne_forces,Small units for tasks armies are too blunt to perform.
 second_wave_feminism,Second-Wave Feminism,society,1963,6,universal_suffrage,Equality pursued past the vote into work law and the household.
@@ -418,6 +419,7 @@ universal_basic_income,Universal Basic Income,society,2030,12,welfare_state adva
 brain_computer_interface,Brain-Computer Interface,science,2030,18,machine_learning medical_imaging,A direct channel between nervous system and machine.
 orbital_manufacturing,Orbital Manufacturing,industry,2035,24,reusable_launch,Production in vacuum and microgravity; things that cannot be made on Earth.
 fusion_power,Fusion Power,industry,2035,36,civil_nuclear_scaling high_temperature_superconductors,Net energy from fusion — the problem that was always thirty years away.
+electric_ships,Electric Ships,industry,2034,18,grid_scale_storage hydrogen_economy,Battery and fuel-cell hulls that cross a sea and then plug in: the engine room empties and the bunker goes with it.
 longevity_policy,Longevity Policy,society,2035,12,gene_therapy,Societies arranging themselves around lifespans nobody planned for.
 room_temperature_superconductors,Room-Temperature Superconductors,science,2035,24,high_temperature_superconductors nanotechnology,Zero resistance without cooling; the grid the motor and the magnet all change.
 crewed_mars_mission,Crewed Mars Mission,science,2035,36,reusable_launch orbital_manufacturing,People on another planet with no prospect of quick return.

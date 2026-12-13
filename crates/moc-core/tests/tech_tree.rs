@@ -1,7 +1,7 @@
 //! End-to-end checks against the technology tree the game actually ships.
 //!
 //! The unit tests work on three-row trees written into a temporary directory.
-//! These load the real 328-technology file and its starting levels, which is
+//! These load the real 330-technology file and its starting levels, which is
 //! the only way to catch the failures that only appear at scale: a prerequisite
 //! whose key was mistyped, a chain that cannot be completed, or a start date
 //! that leaves a nation holding something it has no foundation for.

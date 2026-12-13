@@ -97,7 +97,7 @@ The simulation itself is not written yet.
   tooltip of the country's name at the top.
 - **Population, on provinces.** Every province carries a head-count for each
   scenario, and every total above it is summed from those.
-- **A technology tree of 328 technologies**, one tree spanning 1836 to 2040,
+- **A technology tree of 330 technologies**, one tree spanning 1836 to 2040,
   with every nation starting at a different point on it and research that
   actually ticks.
 - **Provinces named after their largest city**, dynamically per scenario — the
@@ -433,7 +433,7 @@ cargo run --release --bin generate-population -- \
 
 ## The technology tree
 
-One tree, 328 technologies, from the eve of the industrial revolution to a
+One tree, 330 technologies, from the eve of the industrial revolution to a
 plausible 2040. A campaign starting in 2016 does not get a different tree from
 one starting in 1836 — it starts much further along the same one, which is what
 makes "the Victorian technology is already researched in the modern start" fall
@@ -479,8 +479,8 @@ that breaks it, along with duplicate keys, dangling prerequisites and cycles.
 `tech_levels.csv` gives each nation the year of technology it commands at each
 scenario's start; it begins holding everything dated at or before that year.
 Britain is the frontier in 1836 with 22 technologies; China has 9 and Somalia 7.
-In 2016 the United States, Japan and Germany hold 299 of 328, Russia 287,
-Nigeria 250 and Somalia 199.
+In 2016 the United States, Japan and Germany hold 300 of 330, Russia 288,
+Nigeria 251 and Somalia 199.
 
 One number per nation is a crude instrument, and the file says so at the top: it
 cannot express a country advanced in one field and backward in another, which is

@@ -34,7 +34,18 @@ any other way.
 
 The dry dock moves off coal too. Hull-forging burns a fuel (`fuels` in the recipe), and a dry dock set to metal ships has
 the same fuel ways as a smelter: charcoal, gas, oil or electricity, each as much as gives the coal's heat (`fuels.csv`).
-Nothing here is yet specific to nuclear or electric ships; the axis has room for them.
+### Nuclear and electric
+
+- **Nuclear merchant ships** (`civil_nuclear_shipping`, 1962, an expensive technology) are possible but out of reach for
+  nearly everyone, as in the world, where almost every reactor afloat is a warship's. A port can run *nuclear merchant
+  ships*: eight times a sailing ship's capacity, for a hull twice the price of a steamer's and a weekly
+  ration of uranium (`uranium:0.02`), which is among the dearest goods in the economy. A country without a uranium mine
+  of its own, a yard that can make metal ships, and a great deal of money does not run one. There is no nuclear trawler: a
+  reactor is not what a fishing fleet needs.
+- **Electric ships** (`electric_ships`, 2034) are a technology of the future, gated behind grid-scale storage and the
+  hydrogen economy. They run on electricity alone: *electric trawlers* (twice the catch and the least crew of any
+  way of fishing) and *electric ships* for a port (6.5, a little over a motor ship), whose electricity has to be made in the
+  port's own province, like the cobalt smelter's.
 - **The very rich** buy ships for pleasure. Needs now have two new columns in `needs.csv`: `tier`, the lowest income
   tier (1 to 9) whose people want it at all, and `requires`, a technology. *Pleasure craft* (tier 8, either ship) and
   *yachts* (tier 9, mostly metal ships) are bought by the richest few, as luxuries, after everything else.
