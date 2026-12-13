@@ -1832,7 +1832,22 @@ mod tests {
             "{}",
             last_line(&console)
         );
-        let tag = *session.state.countries.keys().next().unwrap();
+        let tag = moc_core::CountryTag::new("USA").unwrap();
+        session
+            .state
+            .countries
+            .entry(tag)
+            .or_insert_with(|| moc_core::Country::new(tag, "United States".to_owned()));
+        session
+            .state
+            .countries
+            .entry(moc_core::CountryTag::new("CAN").unwrap())
+            .or_insert_with(|| {
+                moc_core::Country::new(
+                    moc_core::CountryTag::new("CAN").unwrap(),
+                    "Canada".to_owned(),
+                )
+            });
         session.state.player = Some(tag);
         run(&mut console, &mut session, "trade list");
         assert!(
