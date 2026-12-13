@@ -67,6 +67,11 @@ pub struct GameState {
     /// Whether the countries nobody plays run their own economies. On unless the game was set up without.
     #[serde(default = "default_on")]
     pub ai_enabled: bool,
+    /// The standing orders to bring goods in and send them out, and the price of the world market they settle at.
+    #[serde(default)]
+    pub trades: crate::trade::TradeLedger,
+    #[serde(default)]
+    pub world_market: crate::trade::WorldMarket,
     pub countries: BTreeMap<CountryTag, Country>,
     /// Every country's extraction buildings.
     ///
@@ -220,6 +225,8 @@ impl GameState {
             taxes_enabled: true,
             expanded_goods: false,
             ai_enabled: true,
+            trades: crate::trade::TradeLedger::default(),
+            world_market: crate::trade::WorldMarket::default(),
             countries: BTreeMap::new(),
             industry: crate::industry::IndustryLedger::default(),
             days_elapsed: 0,
@@ -757,6 +764,7 @@ impl GameState {
             (crate::taste::Tastes::default(), Vec::new(), self.date)
         };
         let map = self.migration_map.take();
+        let mut moved = self.settle_trade();
         for (tag, operations) in all_operations {
             let links = self.power_links_of(tag);
             let Some(country) = self.countries.get_mut(&tag) else {
@@ -776,6 +784,10 @@ impl GameState {
                 crate::tax::Taxes::NONE
             };
             country.market.set_appetites(appetites);
+            // What trade brought in and took out this week, and the money for it.
+            let flows = moved.remove(&tag).unwrap_or_default();
+            country.treasury += crate::money::Money(flows.net().round() as i64);
+            country.market.set_trade(flows.imports, flows.exports);
             country
                 .market
                 .resolve(&operations, population, catalogue, &has, world);
@@ -807,6 +819,83 @@ impl GameState {
         self.migrate_abroad(catalogue, &mut week);
         self.record_week(&week);
         self.refresh_country_populations();
+    }
+
+    /// Settles this week's trades against what every market saw last week, and says what each country's market and
+    /// treasury have to take in.
+    fn settle_trade(&mut self) -> BTreeMap<CountryTag, crate::trade::Flows> {
+        let countries = &self.countries;
+        self.trades
+            .retain_countries(|tag| countries.contains_key(&tag));
+        if self.trades.all().is_empty() {
+            return BTreeMap::new();
+        }
+        let capacity = |tag: CountryTag| {
+            countries
+                .get(&tag)
+                .map_or(0.0, |country| country.market.trade_capacity_total())
+        };
+        let seen = |tag: CountryTag, good: crate::economy::GoodId| {
+            countries
+                .get(&tag)
+                .map_or(crate::trade::Seen::default(), |country| {
+                    let quote = country.market.quote(good);
+                    crate::trade::Seen {
+                        supply: quote.available(),
+                        price: quote.price,
+                    }
+                })
+        };
+        // What a good is worth around the world before the world market has priced it: the mean of what it
+        // fetches in the countries that have a price for it.
+        let reference = |good: crate::economy::GoodId| {
+            let (sum, count) = countries
+                .values()
+                .map(|country| country.market.quote(good).price)
+                .filter(|price| *price > 0.0)
+                .fold((0.0f32, 0u32), |(sum, count), price| {
+                    (sum + price, count + 1)
+                });
+            if count == 0 { 0.0 } else { sum / count as f32 }
+        };
+        crate::trade::settle(
+            &mut self.trades,
+            &mut self.world_market,
+            &capacity,
+            &seen,
+            &reference,
+        )
+    }
+
+    /// Puts a standing order in for a country.
+    pub fn add_trade(
+        &mut self,
+        country: CountryTag,
+        direction: crate::trade::Direction,
+        good: crate::economy::GoodId,
+        amount: f32,
+        partner: crate::trade::Partner,
+        catalogue: &crate::economy::Catalogue,
+    ) -> Result<u32, String> {
+        if !self.countries.contains_key(&country) {
+            return Err(format!("there is no country {country}"));
+        }
+        if let crate::trade::Partner::Country(other) = partner
+            && !self.countries.contains_key(&other)
+        {
+            return Err(format!("there is no country {other}"));
+        }
+        match catalogue.get(good) {
+            Some(found) if found.is_traded() && !catalogue.is_hidden(good) => {}
+            Some(found) => {
+                return Err(format!(
+                    "{} is not a good that is bought and sold",
+                    found.name
+                ));
+            }
+            None => return Err("there is no such good".to_owned()),
+        }
+        self.trades.add(country, direction, good, amount, partner)
     }
 
     /// Folds a week's births, deaths and moves into the running yearly figures.

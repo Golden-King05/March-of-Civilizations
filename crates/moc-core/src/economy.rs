@@ -429,6 +429,9 @@ pub const TRADE_CAPACITY: &str = "trade_capacity";
 pub const VESSEL_AXIS: &str = "vessel";
 
 /// The category of goods that are only a number kept somewhere (trade capacity).
+/// How much trade capacity a port makes in a week when it is worked the plain way: the goods that twenty ordinary
+/// buildings turn out in a week. The ways of working multiply it (a motor ship six times).
+pub const TRADE_CAPACITY_PER_PORT: f32 = 20.0;
 pub const TRADE_CATEGORY: &str = "trade";
 
 /// One extractable good.

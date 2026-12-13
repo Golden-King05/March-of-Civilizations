@@ -47,7 +47,7 @@ const BUTTON_WIDTH: f32 = 132.0;
 const PLACEHOLDER_PANEL_HEIGHT: f32 = 120.0;
 /// The Population panel has figures and bars to fit, and so is taller.
 const POPULATION_PANEL_HEIGHT: f32 = 190.0;
-const MARKET_PANEL_WIDTH: f32 = 460.0;
+pub(super) const MARKET_PANEL_WIDTH: f32 = 460.0;
 const BUTTON_HEIGHT: f32 = 38.0;
 /// The column down the left edge, and how far it clears the top bar.
 const SIDE_BUTTON_WIDTH: f32 = 104.0;
@@ -65,12 +65,16 @@ pub enum Panel {
     /// What the country produces. Opens down the left rather than along the
     /// bottom, because it is a list and a list wants height.
     Market,
+    /// What the country imports and exports, and what the world market is asking.
+    Trade,
 }
 
 /// The bar's own state: nothing but what it has open.
 #[derive(Debug, Clone, Default)]
 pub struct CommandBar {
     pub open: Panel,
+    /// The trade the player is drafting.
+    pub trade: super::trade::Draft,
 }
 
 impl CommandBar {
@@ -82,7 +86,7 @@ impl CommandBar {
             + match self.open {
                 Panel::Population => POPULATION_PANEL_HEIGHT,
                 Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
-                Panel::MapModes | Panel::None | Panel::Market => 0.0,
+                Panel::MapModes | Panel::None | Panel::Market | Panel::Trade => 0.0,
             }
     }
 
@@ -119,9 +123,12 @@ pub fn draw(
     if bar.open == Panel::Market {
         market_panel(ui, session, bar);
     }
+    if bar.open == Panel::Trade {
+        super::trade::panel(ui, session, bar, actions);
+    }
     match bar.open {
         // Map modes open above the circle rather than stacking below.
-        Panel::MapModes | Panel::None | Panel::Market => {}
+        Panel::MapModes | Panel::None | Panel::Market | Panel::Trade => {}
         Panel::Population => population_panel(ui, session, bar),
         other => placeholder_panel(ui, bar, other),
     }
@@ -392,6 +399,8 @@ fn side_column(ui: &mut egui::Ui, bar: &mut CommandBar) {
                 dock().show(ui, |ui| {
                     ui.vertical(|ui| {
                         side_slot(ui, bar, Panel::Market, "Market");
+                        ui.add_space(6.0);
+                        side_slot(ui, bar, Panel::Trade, "Trade");
                     });
                 });
             });

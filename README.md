@@ -35,8 +35,11 @@ The simulation itself is not written yet.
   (`docs/ores-and-smelting.md`).
 - **Ships, dry docks and ports.** A dry dock builds wooden or metal ships; fisheries and ports use them up every
   week, and the very richest buy them for pleasure. A port, which needs a coast, turns ships into trade capacity, a
-  number kept on its province and added up by state (`docs/trade-and-ports.md`). The first steps of trade between
-  countries.
+  number kept on its province and added up by state (`docs/trade-and-ports.md`).
+- **Trade between markets.** Standing orders to import and export, at the world market's price or a named country's,
+  all drawing on one pool of trade capacity (an import and an export both use it). The world market is a price for each
+  good that rises and falls with what is put in against what is taken out. A Trade screen under Market, console
+  commands, and countries that trade their own surpluses and shortages (`docs/trade-and-ports.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

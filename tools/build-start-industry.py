@@ -122,6 +122,13 @@ SMELTER_JOBS = 2500.0
 # A dry dock: the people it employs, the ships it launches in a week, and what a fishery asks of the yards.
 DRY_DOCK_JOBS = 1500.0
 SHIPS_PER_DOCK = 1.0
+# A port: the people it employs, the trade capacity it makes in a week the plain way (the game's
+# TRADE_CAPACITY_PER_PORT), how many times that its ways of working multiply it, the ships it wears out in a week,
+# and the share of what a country makes that crosses its borders, which is what its ports are sized to carry.
+PORT_JOBS = 800.0
+CAPACITY_PER_PORT = 20.0
+PORT_WAYS = {"": (1.0, 0.2), "steamers": (4.0, 0.25), "motor_ships": (6.0, 0.25)}
+TRADE_SHARE = 0.15
 BOATS_PER_FISHERY = 0.03
 TRAWLERS_PER_FISHERY = 0.04
 DIGGER_JOBS = {"surface_mine": 3000.0, "mineshaft": 4000.0, "oil_well": 800.0, "bore_well": 600.0, "quarry": 3000.0}
@@ -603,6 +610,13 @@ def main():
             jobs_left[hex_] -= count * jobs
             camps_total += count
 
+    def fleet(iso):
+        """What a country's ships are: whether they are steel, what drives them, how its yards forge hulls."""
+        coal = (iso, "coal") in mined_at
+        oil = (iso, "oil") in mined_at
+        steel = income.get(iso, 0.0) >= 10000 and (iso, "iron") in mined_at and (coal or oil)
+        return steel, oil, ("" if coal or not oil else "oil_fired")
+
     # ---- Fishing: the FAO's marine and inland capture in 2016 (tonnes), by country.
     capture = {}
     with open(fish_path, encoding="utf-8", newline="") as handle:
@@ -629,12 +643,9 @@ def main():
         caps = {hex_: min(marine[hex_], int(jobs_left[hex_] / FISHERY_JOBS)) for hex_ in hexes}
         # A fishery needs boats every week. The rich fish from trawlers if the country makes the iron for hulls and a
         # fuel to burn; everyone else from wooden boats, which are what a fishery is set to by default.
-        coal = (iso, "coal") in mined_at
-        oil = (iso, "oil") in mined_at
-        trawlers = income.get(iso, 0.0) >= 10000 and (iso, "iron") in mined_at and (coal or oil)
+        trawlers, oil, dock_modes = fleet(iso)
         # Diesel (and oil in the yard) where there is oil; steam on coal otherwise.
         modes = ("diesel_trawlers" if oil else "steel_trawlers") if trawlers else ""
-        dock_modes = "" if coal or not oil else "oil_fired"
         placed = allocate(wanted, weights, caps)
         for hex_, count in placed.items():
             rows.append((hex_, "fishery", "fish", count, modes, ""))
@@ -700,6 +711,41 @@ def main():
                 jobs_left[hex_] -= number_ * FIELD_JOBS
                 fields_total += number_
 
+    # ---- Ports: a country's trade capacity is sized to carry a share of what it makes, from its coast.
+    producing = {
+        "field", "pasture", "fishery", "hunting_post", "lumber_camp", "surface_mine", "mineshaft",
+        "bore_well", "oil_well", "quarry", "smelter", "oil_press",
+    }
+    made = collections.Counter()
+    for hex_, building, _good, count, _modes, _note in rows:
+        if building in producing:
+            made[country_tag(hex_)] += count
+    ports_total = collections.Counter()
+    for iso, units in sorted(made.items()):
+        hexes = coast_of.get(iso)
+        if not hexes:
+            continue
+        steel, oil, dock_modes = fleet(iso)
+        way = ("motor_ships" if oil else "steamers") if steel else ""
+        multiplier, wear = PORT_WAYS[way]
+        wanted = max(1, int(TRADE_SHARE * units / (CAPACITY_PER_PORT * multiplier) + 0.99))
+        weights = {hex_: marine[hex_] * (people.get(hex_, 0) + 2000) ** 0.2 for hex_ in hexes}
+        caps = {hex_: min((marine[hex_] + 1) // 2, int(jobs_left[hex_] / PORT_JOBS)) for hex_ in hexes}
+        placed = allocate(wanted, weights, caps)
+        for hex_, count in placed.items():
+            rows.append((hex_, "port", "trade_capacity", count, way, ""))
+            jobs_left[hex_] -= count * PORT_JOBS
+            ports_total["steel" if steel else "wooden"] += count
+        # Yards for the ships the ports wear out, beside them.
+        ship = "metal_ship" if steel else "wooden_ship"
+        docks = max(1, int(sum(placed.values()) * wear * 1.2 / SHIPS_PER_DOCK + 0.99)) if placed else 0
+        dock_weights = {hex_: float(count) for hex_, count in placed.items() if count}
+        dock_caps = {hex_: int(jobs_left[hex_] / DRY_DOCK_JOBS) for hex_ in dock_weights}
+        for hex_, count in allocate(docks, dock_weights, dock_caps).items():
+            rows.append((hex_, "dry_dock", ship, count, dock_modes if steel else "", ""))
+            jobs_left[hex_] -= count * DRY_DOCK_JOBS
+            docks_total[ship] += count
+
     # A province can hold plants the database files under two countries (a border, a shared dam): one row
     # for each building and product, within what the province can hold.
     merged = {}
@@ -734,7 +780,7 @@ def main():
             writer.writerow(row)
     print(
         f"{len(rows)} rows: {dict(power_total)} power buildings, {camps_total} lumber camps, "
-        f"{fisheries_total} fisheries, {dict(docks_total)} dry docks, {fields_total} fields ({lost_fields} short of room), "
+        f"{fisheries_total} fisheries, {dict(docks_total)} dry docks, {dict(ports_total)} ports, {fields_total} fields ({lost_fields} short of room), "
         f"{dict(mines_total)} mines, {sum(smelters_total.values())} smelters, {dict(plants_total)} burning plants -> {output}",
         file=sys.stderr,
     )

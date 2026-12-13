@@ -30,6 +30,7 @@ pub mod subdivision;
 pub mod taste;
 pub mod tax;
 pub mod tech;
+pub mod trade;
 pub mod vitals;
 
 pub use clock::{Clock, Speed};
@@ -56,6 +57,9 @@ pub use taste::{Appetites, Group, Kind as TasteKind, Tastes, Trend};
 pub use tax::{Raised, Taxes};
 pub use tech::{
     Era, Research, StartingLevels, TechCategory, TechError, TechId, TechSet, TechTree, Technology,
+};
+pub use trade::{
+    Direction as TradeDirection, Partner as TradePartner, Trade, TradeLedger, WorldMarket,
 };
 
 /// Version of the game, taken from the crate manifest.

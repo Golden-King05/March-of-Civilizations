@@ -359,6 +359,13 @@ pub struct Market {
     /// price: it is a number, and the state the province is in is the one it is kept for.
     #[serde(default)]
     trade: std::collections::BTreeMap<u32, f32>,
+    /// What came in from abroad this week, by good: supply at home that no building here made. Set by the
+    /// trade settlement before the week resolves and counted as the week's supply when it does.
+    #[serde(default)]
+    imported: std::collections::BTreeMap<GoodId, f32>,
+    /// What went out, by good: demand at home that no household here has.
+    #[serde(default)]
+    exported: std::collections::BTreeMap<GoodId, f32>,
     /// The share of the country's people whose homes were supplied with
     /// electricity last week. They bought none of the lamp goods.
     #[serde(default)]
@@ -1038,6 +1045,31 @@ impl Market {
         self.trade.get(&province).copied().unwrap_or(0.0)
     }
 
+    /// All the trade capacity the country's ports made last week: the one pool its imports and exports share.
+    pub fn trade_capacity_total(&self) -> f32 {
+        self.trade.values().sum()
+    }
+
+    /// Sets what trade brings in and takes out in the week about to be resolved.
+    pub fn set_trade(
+        &mut self,
+        imports: std::collections::BTreeMap<GoodId, f32>,
+        exports: std::collections::BTreeMap<GoodId, f32>,
+    ) {
+        self.imported = imports;
+        self.exported = exports;
+    }
+
+    /// Units of a good that trade brought in for the week just resolved.
+    pub fn imported(&self, good: GoodId) -> f32 {
+        self.imported.get(&good).copied().unwrap_or(0.0)
+    }
+
+    /// Units of a good that trade took out for the week just resolved.
+    pub fn exported(&self, good: GoodId) -> f32 {
+        self.exported.get(&good).copied().unwrap_or(0.0)
+    }
+
     /// Every province's trade capacity last week.
     pub fn trade_capacity(&self) -> impl Iterator<Item = (u32, f32)> + '_ {
         self.trade
@@ -1195,6 +1227,18 @@ impl Market {
             quote.supply = 0.0;
             quote.demand = 0.0;
         }
+        // Whatever trade brought in is on the shelves like anything made here, and whatever it takes out is
+        // wanted like anything a building would buy.
+        for (good, amount) in &self.imported {
+            if let Some(quote) = self.quotes.get_mut(good.index()) {
+                quote.supply += amount;
+            }
+        }
+        for (good, amount) in &self.exported {
+            if let Some(quote) = self.quotes.get_mut(good.index()) {
+                quote.demand += amount;
+            }
+        }
         self.sources.clear();
         for quote in self.power.values_mut() {
             quote.supply = 0.0;
@@ -1213,7 +1257,11 @@ impl Market {
                     *power_supply.entry(operation.province).or_default() += amount;
                 } else if trade_good == Some(*good) {
                     // Counted once the week's ships are all in: a port carries what its ships let it.
-                    ports.push((operation.province, *amount, operation.inputs.clone()));
+                    ports.push((
+                        operation.province,
+                        *amount * crate::economy::TRADE_CAPACITY_PER_PORT,
+                        operation.inputs.clone(),
+                    ));
                 } else if let Some(quote) = self.quotes.get_mut(good.index()) {
                     quote.supply += amount;
                     // Meat from a pasture of pigs is pork: the good is the same and sold at one price, but

@@ -309,6 +309,116 @@ impl GameSession {
         }
     }
 
+    /// Sells to the world market what the country makes more of than it wants, and buys from it what the country is
+    /// short of when the world sells it for less than it costs at home, within the trade capacity its ports make and
+    /// a share of its treasury. The orders are its own, are kept up to date week by week, and show in the trade
+    /// screen like anyone's.
+    fn trade_surplus_and_shortage(&mut self, tag: CountryTag) {
+        /// What it will not spend on imports in a week, as a share of what is in the treasury.
+        const SPEND: f64 = 0.02;
+        /// The most orders it keeps.
+        const MOST_ORDERS: usize = 24;
+        /// How much of a surplus or a shortage it moves, so it never quite empties a market.
+        const SHARE: f32 = 0.8;
+
+        let Some(country) = self.state.country(tag) else {
+            return;
+        };
+        let capacity = country.market.trade_capacity_total();
+        let mut wanted: Vec<(moc_core::TradeDirection, GoodId, f32, f32)> = Vec::new();
+        if capacity > 0.0 {
+            let market = &country.market;
+            for good in self.catalogue.goods() {
+                if !good.is_traded() || self.catalogue.is_hidden(good.id) {
+                    continue;
+                }
+                let quote = market.quote(good.id);
+                if quote.price <= 0.0 {
+                    continue;
+                }
+                let world = self.state.world_market.price(good.id);
+                let surplus = quote.unsold.max(quote.supply - quote.demand * 1.2);
+                let shortage = quote.demand - quote.supply * 1.2;
+                if surplus > 0.5 && world.is_none_or(|world| world >= quote.price * 0.5) {
+                    let price = world.unwrap_or(quote.price);
+                    wanted.push((
+                        moc_core::TradeDirection::Export,
+                        good.id,
+                        surplus * SHARE,
+                        surplus * SHARE * price,
+                    ));
+                } else if shortage > 0.5
+                    && let Some(world) = world
+                    && world < quote.price
+                {
+                    wanted.push((
+                        moc_core::TradeDirection::Import,
+                        good.id,
+                        shortage * SHARE,
+                        shortage * SHARE * (quote.price - world),
+                    ));
+                }
+            }
+        }
+        wanted.sort_by(|a, b| b.3.total_cmp(&a.3));
+        // The best of them that the ports can carry and the treasury can pay for.
+        let mut room = capacity;
+        let mut purse = (country.treasury.0.max(0) as f64 * SPEND) as f32;
+        let mut keep: Vec<(moc_core::TradeDirection, GoodId, f32)> = Vec::new();
+        for (direction, good, amount, _) in wanted {
+            if keep.len() >= MOST_ORDERS || room < 1.0 {
+                break;
+            }
+            let mut amount = amount.min(room);
+            if direction == moc_core::TradeDirection::Import {
+                let price = self
+                    .state
+                    .world_market
+                    .price(good)
+                    .unwrap_or(EQUILIBRIUM_PRICE);
+                amount = amount.min(purse / price.max(0.01));
+                purse -= amount * price;
+            }
+            if amount < 0.5 {
+                continue;
+            }
+            room -= amount;
+            keep.push((direction, good, amount));
+        }
+        // Bring its standing orders into line: change the ones it still wants, drop the ones it does not, add the rest.
+        let mine: Vec<(u32, moc_core::TradeDirection, GoodId)> = self
+            .state
+            .trades
+            .of(tag)
+            .map(|trade| (trade.id, trade.direction, trade.good))
+            .collect();
+        for (id, direction, good) in &mine {
+            match keep.iter().find(|(want_direction, want_good, _)| {
+                want_direction == direction && want_good == good
+            }) {
+                Some((_, _, amount)) => {
+                    let _ = self.state.trades.set_amount(*id, *amount);
+                }
+                None => {
+                    self.state.trades.remove(*id);
+                }
+            }
+        }
+        for (direction, good, amount) in keep {
+            if !mine.iter().any(|(_, have_direction, have_good)| {
+                *have_direction == direction && *have_good == good
+            }) {
+                let _ = self.state.trades.add(
+                    tag,
+                    direction,
+                    good,
+                    amount,
+                    moc_core::TradePartner::World,
+                );
+            }
+        }
+    }
+
     fn run_country_ai(&mut self, tag: CountryTag, provinces: &[u32], seen: Seen) {
         let Some(country) = self.state.country(tag) else {
             return;
@@ -318,6 +428,7 @@ impl GameSession {
         }
         let catalogue = std::sync::Arc::clone(&self.catalogue);
 
+        self.trade_surplus_and_shortage(tag);
         self.seat_every_state(provinces);
 
         // Where it looks this week: the next stretch of its provinces, round and round.
@@ -914,6 +1025,33 @@ mod tests {
             *histogram.entry(*count).or_insert(0u32) += 1;
         }
         eprintln!("AI switches per group: {histogram:?}");
+        let capacity: f32 = session
+            .state
+            .countries
+            .values()
+            .map(|country| country.market.trade_capacity_total())
+            .sum();
+        let delivered: f32 = session
+            .state
+            .trades
+            .all()
+            .iter()
+            .map(|t| t.last.delivered)
+            .sum();
+        let (imports, exports) =
+            session
+                .state
+                .trades
+                .all()
+                .iter()
+                .fold((0, 0), |(i, e), t| match t.direction {
+                    moc_core::TradeDirection::Import => (i + 1, e),
+                    moc_core::TradeDirection::Export => (i, e + 1),
+                });
+        eprintln!(
+            "AI TRADE capacity {capacity:.0}, {imports} imports and {exports} exports, {delivered:.0} units moved, {} goods priced on the world market",
+            session.state.world_market.quotes().count()
+        );
         let _ = CountryTag::new("USA");
         assert!(
             on_raised > off_raised,

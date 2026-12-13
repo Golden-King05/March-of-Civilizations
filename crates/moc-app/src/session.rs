@@ -957,6 +957,31 @@ impl GameSession {
         by_state.into_iter().collect()
     }
 
+    /// Puts a standing trade order in for a country.
+    pub fn add_trade(
+        &mut self,
+        country: CountryTag,
+        direction: moc_core::TradeDirection,
+        good: moc_core::economy::GoodId,
+        amount: f32,
+        partner: moc_core::TradePartner,
+    ) -> Result<u32, String> {
+        self.state
+            .add_trade(country, direction, good, amount, partner, &self.catalogue)
+    }
+
+    /// Changes how much a trade order asks for a week; zero cancels it. Only the player's own orders can be
+    /// touched.
+    pub fn set_trade_amount(&mut self, id: u32, amount: f32) -> Result<(), String> {
+        let Some(trade) = self.state.trades.get(id) else {
+            return Err(format!("there is no trade {id}"));
+        };
+        if Some(trade.country) != self.state.player {
+            return Err(format!("trade {id} is not your country's"));
+        }
+        self.state.trades.set_amount(id, amount)
+    }
+
     /// What a province's own port gives it, and what its whole state has to trade with.
     pub fn trade_here(&self, province: ProvinceId) -> Option<(f32, f32)> {
         let (state, holding) = self.holding_at(province)?;
@@ -1336,7 +1361,7 @@ impl GameSession {
     }
 
     /// A state's display name, or its key if the map is not loaded.
-    fn state_name(&self, state: moc_map::StateId) -> String {
+    pub fn state_name(&self, state: moc_map::StateId) -> String {
         self.world
             .provinces
             .as_ref()

@@ -13,6 +13,7 @@ pub mod hud;
 pub mod menus;
 pub mod nation_picker;
 pub mod tech;
+pub mod trade;
 pub mod widgets;
 
 use std::path::PathBuf;
@@ -88,6 +89,15 @@ pub enum Action {
     /// Work the buildings of one kind in a province that are set to a good in a
     /// different way: building, good key, mode key.
     SetMode(ProvinceId, moc_core::Building, String, String),
+    /// Put a standing trade order in for the player's country.
+    AddTrade(
+        moc_core::TradeDirection,
+        moc_core::economy::GoodId,
+        f32,
+        moc_core::TradePartner,
+    ),
+    /// Change how much a trade order asks for a week; zero cancels it.
+    SetTradeAmount(u32, f32),
     /// Give up placing a substation, or redirecting a line.
     CancelPlacing,
     /// Take out the line between a substation's province and a neighbour.

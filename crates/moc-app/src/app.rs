@@ -443,6 +443,25 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::AddTrade(direction, good, amount, partner) => {
+                if let Some(session) = &mut self.session {
+                    let result = match session.state.player {
+                        Some(tag) => session
+                            .add_trade(tag, direction, good, amount, partner)
+                            .map(|id| format!("Trade {id} is in.")),
+                        None => Err("Take a country first to trade for it.".to_owned()),
+                    };
+                    self.console.log_result(result);
+                }
+            }
+            Action::SetTradeAmount(id, amount) => {
+                if let Some(session) = &mut self.session {
+                    let result = session
+                        .set_trade_amount(id, amount)
+                        .map(|()| format!("Trade {id} changed."));
+                    self.console.log_result(result);
+                }
+            }
             Action::SetMode(province, building, good, mode) => {
                 if let Some(session) = &mut self.session {
                     let result = session.set_mode(province, building, &good, &mode);

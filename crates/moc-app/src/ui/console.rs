@@ -191,7 +191,8 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              disfavour <good> [group] [strength] — put a good out of fashion (strength 0.5 is half as much)\n\
              trends — list the fads and disfavours under way\n\
              tastes — list the taboos and fixations peoples and faiths have for good\n\
-             trade [tag] — each state's trade capacity: what its ports let it send out and take in\n\
+             trade capacity|list|world [tag|good] — trade capacity by state, your standing orders, the world market's prices\n\
+             trade import|export <good> <amount> [world|tag] — a standing order a week; `trade set <id> <amount>`, `trade cancel <id>`\n\
              ai [tag] — what the countries nobody plays have done: built, set, reworked, pulled down\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
@@ -323,17 +324,77 @@ fn run_ai(args: &[&str], session: &GameSession) -> Result<String, String> {
     }
 }
 
-/// `trade [tag]`: the trade capacity each state has from its ports, biggest first.
-fn run_trade(args: &[&str], session: &GameSession) -> Result<String, String> {
-    let tag = match args {
-        [] => session
+/// `trade ...`: trade capacity, standing orders and the world market.
+///
+/// - `trade` or `trade capacity [tag]`: what a country's ports let it carry, state by state.
+/// - `trade list [tag]`: the country's orders and what each earned or lost last week.
+/// - `trade import|export <good> <amount> [world|tag]`: puts an order in for the player's country.
+/// - `trade set <id> <amount>` and `trade cancel <id>`: changes or takes out an order.
+/// - `trade world [good]`: the world market's prices.
+fn run_trade(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    let owner = |session: &GameSession| {
+        session
             .state
             .player
-            .ok_or_else(|| "Name a country: `trade <tag>`.".to_owned())?,
-        [tag] => moc_core::CountryTag::new(&tag.to_ascii_uppercase())
-            .map_err(|_| format!("`{tag}` is not a country tag."))?,
-        _ => return Err("`trade` takes a country tag, or nothing.".to_owned()),
+            .ok_or_else(|| "Take a country first: `tag <tag>`.".to_owned())
     };
+    let tag_of = |text: &str| {
+        moc_core::CountryTag::new(&text.to_ascii_uppercase())
+            .map_err(|_| format!("`{text}` is not a country tag."))
+    };
+    match args {
+        [] | ["capacity"] => trade_capacity(session, owner(session)?),
+        ["capacity", tag] => trade_capacity(session, tag_of(tag)?),
+        ["list"] => trade_list(session, owner(session)?),
+        ["list", tag] => trade_list(session, tag_of(tag)?),
+        ["world"] => trade_world(session, None),
+        ["world", good] => trade_world(session, Some(good)),
+        [kind @ ("import" | "export"), good, amount, rest @ ..] if rest.len() <= 1 => {
+            let direction = if *kind == "import" {
+                moc_core::TradeDirection::Import
+            } else {
+                moc_core::TradeDirection::Export
+            };
+            let good = session
+                .catalogue()
+                .id_of(good)
+                .ok_or_else(|| format!("`{good}` is not a good."))?;
+            let amount: f32 = amount
+                .parse()
+                .map_err(|_| format!("`{amount}` is not an amount."))?;
+            let partner = match rest {
+                [] | ["world"] => moc_core::TradePartner::World,
+                [tag] => moc_core::TradePartner::Country(tag_of(tag)?),
+                _ => unreachable!("the pattern allows at most one"),
+            };
+            let tag = owner(session)?;
+            let id = session.add_trade(tag, direction, good, amount, partner)?;
+            Ok(format!("Trade {id} is in."))
+        }
+        ["set", id, amount] => {
+            let id: u32 = id.parse().map_err(|_| format!("`{id}` is not a trade."))?;
+            let amount: f32 = amount
+                .parse()
+                .map_err(|_| format!("`{amount}` is not an amount."))?;
+            session.set_trade_amount(id, amount)?;
+            Ok(if amount > 0.0 {
+                format!("Trade {id} is now for {amount} a week.")
+            } else {
+                format!("Trade {id} is cancelled.")
+            })
+        }
+        ["cancel", id] => {
+            let id: u32 = id.parse().map_err(|_| format!("`{id}` is not a trade."))?;
+            session.set_trade_amount(id, 0.0)?;
+            Ok(format!("Trade {id} is cancelled."))
+        }
+        _ => Err(
+            "`trade [capacity|list|world|import|export|set|cancel] ...`: see `help`.".to_owned(),
+        ),
+    }
+}
+
+fn trade_capacity(session: &GameSession, tag: moc_core::CountryTag) -> Result<String, String> {
     let mut states = session.trade_capacity_by_state(tag);
     if states.is_empty() {
         return Ok(format!(
@@ -342,8 +403,14 @@ fn run_trade(args: &[&str], session: &GameSession) -> Result<String, String> {
     }
     states.sort_by(|a, b| b.1.total_cmp(&a.1));
     let total: f32 = states.iter().map(|(_, capacity)| capacity).sum();
+    let used: f32 = session
+        .state
+        .trades
+        .of(tag)
+        .map(|trade| trade.last.delivered)
+        .sum();
     let mut lines = vec![format!(
-        "{tag}: {total:.1} trade capacity in {} states",
+        "{tag}: {used:.0} of {total:.0} trade capacity used, in {} states",
         states.len()
     )];
     lines.extend(
@@ -353,6 +420,82 @@ fn run_trade(args: &[&str], session: &GameSession) -> Result<String, String> {
             .map(|(state, capacity)| format!("  state {}: {capacity:.1}", state.0)),
     );
     Ok(lines.join("\n"))
+}
+
+fn trade_list(session: &GameSession, tag: moc_core::CountryTag) -> Result<String, String> {
+    let catalogue = session.catalogue();
+    let orders: Vec<_> = session.state.trades.of(tag).collect();
+    if orders.is_empty() {
+        return Ok(format!("{tag} has no trades."));
+    }
+    let mut net = 0.0;
+    let mut lines = Vec::new();
+    for trade in orders {
+        let name = catalogue
+            .get(trade.good)
+            .map_or("?", |good| good.name.as_str());
+        let partner = match trade.partner {
+            moc_core::TradePartner::World => "the world market".to_owned(),
+            moc_core::TradePartner::Country(other) => other.to_string(),
+        };
+        net += trade.profit();
+        lines.push(format!(
+            "{}: {} {} {name}, {} a week, {:.1} delivered at {:.1} (worth {:.1} at home), {:+.0}",
+            trade.id,
+            trade.direction.name(),
+            if trade.direction == moc_core::TradeDirection::Import {
+                "from"
+            } else {
+                "to"
+            },
+            trade.amount,
+            trade.last.delivered,
+            trade.last.price,
+            trade.last.domestic,
+            trade.profit(),
+        ) + &format!(" ({partner})"));
+    }
+    lines.push(format!(
+        "Against selling and buying at home: {net:+.0} a week."
+    ));
+    Ok(lines.join("\n"))
+}
+
+fn trade_world(session: &GameSession, good: Option<&&str>) -> Result<String, String> {
+    let catalogue = session.catalogue();
+    let name = |id| catalogue.get(id).map_or("?", |good| good.name.as_str());
+    let line = |id, quote: moc_core::trade::WorldQuote| {
+        format!(
+            "{}: {:.1} (began at {:.1}), {:.0} offered, {:.0} wanted",
+            name(id),
+            quote.price,
+            quote.anchor,
+            quote.offered,
+            quote.wanted
+        )
+    };
+    if let Some(key) = good {
+        let id = catalogue
+            .id_of(key)
+            .ok_or_else(|| format!("`{key}` is not a good."))?;
+        let quote = session.state.world_market.quote(id);
+        return Ok(if quote.price > 0.0 {
+            line(id, quote)
+        } else {
+            format!("{} has not been traded on the world market yet.", name(id))
+        });
+    }
+    let mut all: Vec<_> = session.state.world_market.quotes().collect();
+    if all.is_empty() {
+        return Ok("Nothing has been traded on the world market yet.".to_owned());
+    }
+    all.sort_by(|a, b| (b.1.offered + b.1.wanted).total_cmp(&(a.1.offered + a.1.wanted)));
+    Ok(all
+        .into_iter()
+        .take(15)
+        .map(|(id, quote)| line(id, quote))
+        .collect::<Vec<_>>()
+        .join("\n"))
 }
 
 /// `tastes`: the taboos and fixations peoples and faiths have for good.
@@ -1677,5 +1820,68 @@ mod tests {
             listed.contains("religion:old_order_amish will never consume electricity"),
             "{listed}"
         );
+    }
+
+    #[test]
+    fn trade_orders_go_in_and_out_through_the_console() {
+        let mut console = Console::default();
+        let mut session = shipped_session();
+        run(&mut console, &mut session, "trade list");
+        assert!(
+            last_line(&console).contains("Take a country first"),
+            "{}",
+            last_line(&console)
+        );
+        let tag = *session.state.countries.keys().next().unwrap();
+        session.state.player = Some(tag);
+        run(&mut console, &mut session, "trade list");
+        assert!(
+            last_line(&console).contains("no trades"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade import wheat 20");
+        assert!(
+            last_line(&console).contains("is in"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade export wheat 5 world");
+        assert!(
+            last_line(&console).contains("is in"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade list");
+        let listed = last_line(&console);
+        assert!(
+            listed.contains("Import") || console_has(&console, "Import"),
+            "{listed}"
+        );
+        run(&mut console, &mut session, "trade set 1 40");
+        assert!(
+            last_line(&console).contains("40"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade cancel 1");
+        assert!(
+            last_line(&console).contains("cancelled"),
+            "{}",
+            last_line(&console)
+        );
+        assert_eq!(session.state.trades.of(tag).count(), 1);
+        run(&mut console, &mut session, "trade export wheat 5 USA");
+        assert!(session.state.trades.of(tag).count() == 1);
+        run(&mut console, &mut session, "trade import notagood 5");
+        assert!(
+            last_line(&console).contains("not a good"),
+            "{}",
+            last_line(&console)
+        );
+    }
+
+    fn console_has(console: &Console, needle: &str) -> bool {
+        console.log.iter().any(|line| line.text.contains(needle))
     }
 }
