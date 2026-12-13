@@ -938,6 +938,38 @@ impl GameSession {
         self.state.country(tag).map(|country| &country.market)
     }
 
+    /// The trade capacity a country's ports gave it at the last weekly pulse, state by state: the number
+    /// of goods a state can send out or take in. It is kept on the province that made it and added up here,
+    /// because a province with no port has none and a state trades through whichever of its ports it has.
+    pub fn trade_capacity_by_state(&self, tag: CountryTag) -> Vec<(moc_map::StateId, f32)> {
+        let (Some(country), Some(provinces)) =
+            (self.state.country(tag), self.world.provinces.as_ref())
+        else {
+            return Vec::new();
+        };
+        let mut by_state: std::collections::BTreeMap<moc_map::StateId, f32> =
+            std::collections::BTreeMap::new();
+        for (province, capacity) in country.market.trade_capacity() {
+            if let Some(record) = provinces.hierarchy.province(ProvinceId(province)) {
+                *by_state.entry(record.state).or_default() += capacity;
+            }
+        }
+        by_state.into_iter().collect()
+    }
+
+    /// What a province's own port gives it, and what its whole state has to trade with.
+    pub fn trade_here(&self, province: ProvinceId) -> Option<(f32, f32)> {
+        let (state, holding) = self.holding_at(province)?;
+        let country = self.state.country(holding.owner)?;
+        let here = country.market.trade_capacity_in(province.0);
+        let whole = self
+            .trade_capacity_by_state(holding.owner)
+            .into_iter()
+            .find(|(id, _)| *id == state)
+            .map_or(0.0, |(_, capacity)| capacity);
+        Some((here, whole))
+    }
+
     /// The province the player has selected, if any.
     pub fn selected_province(&self) -> Option<ProvinceId> {
         self.selected
@@ -977,6 +1009,8 @@ impl GameSession {
             marine_space: provinces.resources.marine_space(province),
             wilderness: provinces.resources.wilderness(province),
             forest: provinces.resources.forest(province),
+            // A harbour is coast a ship can lie against: half the sea frontage, if any.
+            harbour: provinces.resources.marine_space(province).div_ceil(2),
             ..moc_core::Pools::default()
         }
         .with_deposits_by_access(

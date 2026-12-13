@@ -125,6 +125,9 @@ pub enum Resource {
     /// Standing forest, per province: the trees a lumber camp can fell, which the
     /// camps themselves can use up, and which grow back at a rate of their own.
     Forest,
+    /// A coast to put a quay on, per province: a port needs a province on the water, and only so many
+    /// can be built along the shore.
+    Harbour,
 }
 
 /// A generic extraction building, before it is specialised to a good.
@@ -190,6 +193,12 @@ pub enum Building {
     /// nothing: what it has is a number of units of electricity a week that can pass
     /// through its province, going out or coming in, and a few people to run it.
     Substation,
+    /// Where ships are built: of wood, until iron and steam make hulls of metal. It sells ships to whoever
+    /// wants one, which is chiefly the fishing fleets, the ports and, at the top of the scale, the very rich.
+    DryDock,
+    /// A quay on a coast, and the ships that keep it working. It sells nothing: what it makes is trade
+    /// capacity, a number kept for the state it stands in (see `docs/trade-and-ports.md`).
+    Port,
 }
 
 impl Building {
@@ -213,6 +222,8 @@ impl Building {
             Building::RenewablePowerPlant => "renewable_power_plant",
             Building::NuclearPowerPlant => "nuclear_power_plant",
             Building::Substation => "substation",
+            Building::DryDock => "dry_dock",
+            Building::Port => "port",
         }
     }
 
@@ -236,6 +247,8 @@ impl Building {
             Building::RenewablePowerPlant => "Renewable Power Plant",
             Building::NuclearPowerPlant => "Nuclear Power Plant",
             Building::Substation => "Substation",
+            Building::DryDock => "Dry Dock",
+            Building::Port => "Port",
         }
     }
 
@@ -260,6 +273,8 @@ impl Building {
             "renewable_power_plant" => Building::RenewablePowerPlant,
             "nuclear_power_plant" => Building::NuclearPowerPlant,
             "substation" => Building::Substation,
+            "dry_dock" => Building::DryDock,
+            "port" => Building::Port,
             _ => return None,
         })
     }
@@ -273,6 +288,7 @@ impl Building {
         match self {
             Building::Field | Building::Pasture => Resource::ProductiveLand,
             Building::Fishery => Resource::MarineSpace,
+            Building::Port => Resource::Harbour,
             Building::HuntingPost => Resource::Wilderness,
             Building::LumberCamp => Resource::Forest,
             Building::OilPress
@@ -282,7 +298,8 @@ impl Building {
             | Building::FossilPowerPlant
             | Building::RenewablePowerPlant
             | Building::NuclearPowerPlant
-            | Building::Substation => Resource::Inputs,
+            | Building::Substation
+            | Building::DryDock => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
             | Building::BoreWell
@@ -292,7 +309,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 18] = [
+    pub const ALL: [Building; 20] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -311,6 +328,8 @@ impl Building {
         Building::RenewablePowerPlant,
         Building::NuclearPowerPlant,
         Building::Substation,
+        Building::DryDock,
+        Building::Port,
     ];
 
     /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest
@@ -402,6 +421,15 @@ pub const ELECTRICITY: &str = "electricity";
 
 /// What a substation is set to: the one thing it does.
 pub const TRANSMISSION: &str = "power_transmission";
+
+/// What a port makes. Not a good anyone buys: a number kept for each state, the way money is kept for a country.
+pub const TRADE_CAPACITY: &str = "trade_capacity";
+
+/// The axis of ways of working that says which ships a fishery or a port uses.
+pub const VESSEL_AXIS: &str = "vessel";
+
+/// The category of goods that are only a number kept somewhere (trade capacity).
+pub const TRADE_CATEGORY: &str = "trade";
 
 /// One extractable good.
 #[derive(Debug, Clone, PartialEq)]
@@ -523,7 +551,7 @@ impl Good {
     pub fn is_traded(&self) -> bool {
         !matches!(
             self.category.as_str(),
-            "education" | "power" | "renewable" | HEAT_CATEGORY
+            "education" | "power" | "renewable" | HEAT_CATEGORY | TRADE_CATEGORY
         )
     }
 
@@ -830,6 +858,11 @@ pub struct Need {
     /// goods, wherever electricity is supplied to the people. A province that is
     /// lit buys no lamp oil.
     pub electric: Option<f32>,
+    /// The lowest income tier (1 to 9) whose people want this at all: the very rich buy yachts, and nobody else does.
+    /// Zero for everybody.
+    pub min_tier: u8,
+    /// The technology a country needs before its people want this: nobody wants a steel yacht before there is one.
+    pub requires: Option<String>,
 }
 
 /// One thing a specialised building produces.
@@ -1319,6 +1352,11 @@ impl Catalogue {
         self.by_key.get(ELECTRICITY).copied()
     }
 
+    /// The number a port makes, if this catalogue has ports.
+    pub fn trade_capacity(&self) -> Option<GoodId> {
+        self.by_key.get(TRADE_CAPACITY).copied()
+    }
+
     /// Everything made from something else.
     pub fn recipes(&self) -> &[Recipe] {
         &self.recipes
@@ -1577,7 +1615,8 @@ impl Catalogue {
                     && renewal == 0.0
                     && (output - 1.0).abs() < f32::EPSILON
                     && (jobs - 1.0).abs() < f32::EPSILON
-                    && inputs.is_empty()
+                    // A way of working may use goods the building cannot work without (a fishery's boats).
+                    && (inputs.is_empty() || axis == VESSEL_AXIS)
                     && outputs.is_empty()
                     && fuel.is_none();
                 if !plain {
@@ -2124,12 +2163,29 @@ impl Catalogue {
                     Some(amount)
                 }
             };
+            let min_tier = match field(&record, 5) {
+                "" => 0,
+                raw => raw
+                    .parse::<u8>()
+                    .ok()
+                    .filter(|tier| (1..=9).contains(tier))
+                    .ok_or_else(|| EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem: format!("`{raw}` is not an income tier from 1 to 9"),
+                    })?,
+            };
+            let requires = Some(field(&record, 6))
+                .filter(|key| !key.is_empty())
+                .map(str::to_owned);
             self.needs.push(Need {
                 key,
                 per_capita,
                 goods,
                 obsolete,
                 electric,
+                min_tier,
+                requires,
             });
         }
         Ok(())
@@ -2282,6 +2338,7 @@ impl Catalogue {
                     "stone",
                     "oil",
                     "oil_crop",
+                    "ship",
                     "stimulant",
                     "flower",
                     "industrial",

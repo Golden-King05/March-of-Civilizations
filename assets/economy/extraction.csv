@@ -308,3 +308,5 @@ wind,renewable_power_plant,1.0,renewable_power
 # A substation is set to nothing but the one thing it does. The building waits on
 # alternating current, so this row needs no gate of its own.
 power_transmission,substation,1.0
+# A port sets itself to the one thing it does, which is to be a way out for its state's goods.
+trade_capacity,port,1.0

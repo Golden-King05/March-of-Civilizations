@@ -72,9 +72,13 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
             assert_eq!(first.good, None, "{building:?}");
             assert!(first.requires.is_none());
             assert_eq!((first.output, first.jobs), (1.0, 1.0));
-            assert!(first.inputs.is_empty() && first.outputs.is_empty());
+            // The ships a fishery or a port wears out are the one thing a plain way may use.
+            assert!(first.outputs.is_empty());
+            assert!(first.inputs.is_empty() || first.axis == "vessel");
             assert_eq!(first.renewal, 0.0);
-            assert_eq!(first.summary(&catalogue), "the plain way");
+            if first.inputs.is_empty() {
+                assert_eq!(first.summary(&catalogue), "the plain way");
+            }
         }
     }
     // Every upgrade waits on a technology that is in the tree.
@@ -98,6 +102,7 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
             .filter(|mode| mode.axis != "harvest" && mode.key != "hand_tools")
             // Nor is the fuel a smelter burns: cordwood is what there was before coal.
             .filter(|mode| mode.fuel.is_none() && mode.key != "usual_fuel")
+            .filter(|mode| mode.key != "wooden_boats" && mode.key != "wooden_merchantmen")
             .all(|mode| mode.requires.is_some())
     );
 }
@@ -116,6 +121,8 @@ fn the_ladder_does_more_makes_new_things_or_needs_fewer_people() {
         .filter(|mode| mode.axis != "harvest")
         // A fuel is a choice, not an upgrade: it changes what is burned and nothing else.
         .filter(|mode| mode.axis != "fuel")
+        // Which ships are used up is the same: the plain way is the wooden ship.
+        .filter(|mode| mode.axis != "vessel")
         .skip(1)
     {
         more += usize::from(mode.output > 1.0);

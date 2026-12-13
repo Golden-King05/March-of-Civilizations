@@ -355,6 +355,10 @@ pub struct Market {
     /// there, and what it is worth there.
     #[serde(default)]
     power: std::collections::BTreeMap<u32, Quote>,
+    /// Trade capacity, province by province: what the ports there made last week. It is not a good and has no
+    /// price: it is a number, and the state the province is in is the one it is kept for.
+    #[serde(default)]
+    trade: std::collections::BTreeMap<u32, f32>,
     /// The share of the country's people whose homes were supplied with
     /// electricity last week. They bought none of the lamp goods.
     #[serde(default)]
@@ -1028,6 +1032,19 @@ impl Market {
 
     /// Electricity in one province: made there, wanted there, and priced there.
     /// All zeroes for a province that has neither a plant nor a customer.
+    /// What the ports of a province made last week in trade capacity: how much it could ship, if there were
+    /// anything to ship and anywhere to send it.
+    pub fn trade_capacity_in(&self, province: u32) -> f32 {
+        self.trade.get(&province).copied().unwrap_or(0.0)
+    }
+
+    /// Every province's trade capacity last week.
+    pub fn trade_capacity(&self) -> impl Iterator<Item = (u32, f32)> + '_ {
+        self.trade
+            .iter()
+            .map(|(province, capacity)| (*province, *capacity))
+    }
+
     pub fn power_quote(&self, province: u32) -> Quote {
         self.power.get(&province).copied().unwrap_or_default()
     }
@@ -1185,12 +1202,18 @@ impl Market {
         }
         // Electricity is made and used where it stands, so it is tallied by
         // province and never goes into the country's books.
+        self.trade.clear();
+        let trade_good = catalogue.trade_capacity();
+        let mut ports: Vec<(u32, f32, Vec<(GoodId, f32)>)> = Vec::new();
         let mut power_supply = std::collections::BTreeMap::<u32, f32>::new();
         let mut power_demand = std::collections::BTreeMap::<u32, f32>::new();
         for operation in &running {
             for (good, amount) in &operation.outputs {
                 if self.electricity == Some(*good) {
                     *power_supply.entry(operation.province).or_default() += amount;
+                } else if trade_good == Some(*good) {
+                    // Counted once the week's ships are all in: a port carries what its ships let it.
+                    ports.push((operation.province, *amount, operation.inputs.clone()));
                 } else if let Some(quote) = self.quotes.get_mut(good.index()) {
                     quote.supply += amount;
                     // Meat from a pasture of pigs is pork: the good is the same and sold at one price, but
@@ -1212,6 +1235,17 @@ impl Market {
                     quote.demand += amount;
                 }
             }
+        }
+        // A port can move only as much as the ships it was supplied with: when the yards turn out
+        // half of what the ports and the fishermen want, each gets half.
+        for (province, amount, inputs) in ports {
+            let fill = inputs
+                .iter()
+                .filter_map(|(good, _)| self.quotes.get(good.index()))
+                .filter(|quote| quote.demand > 0.0)
+                .map(|quote| (quote.supply / quote.demand).min(1.0))
+                .fold(1.0f32, f32::min);
+            *self.trade.entry(province).or_default() += amount * fill;
         }
         self.settle_power(
             power_supply,
@@ -2539,7 +2573,8 @@ impl Market {
             // profit.
             // A substation is public too: it moves power and sells none, so nothing
             // it earns says whether it should be staffed.
-            let public = school.is_some() || operation.building == Building::Substation;
+            let public = school.is_some()
+                || matches!(operation.building, Building::Substation | Building::Port);
             let productive = public || untried || f64::from(at_full) > wages + bosses;
             places.push(Place {
                 province: operation.province,
@@ -3218,7 +3253,7 @@ impl Market {
                 continue;
             }
             let people = plan.headcount as f32;
-            let (basic, luxuries) = self.needs_plan(people, catalogue, has_technology);
+            let (basic, luxuries) = self.needs_plan(people, plan.tier, catalogue, has_technology);
             let mut left = plan.budget * people;
             // What a class eats is what its money reaches, at today's prices. It
             // takes the widest diet that still leaves enough for the other needs:
@@ -3473,6 +3508,7 @@ impl Market {
     fn needs_plan(
         &self,
         people: f32,
+        tier: u8,
         catalogue: &Catalogue,
         has_technology: &dyn Fn(&str) -> bool,
     ) -> (Vec<f32>, Vec<f32>) {
@@ -3485,7 +3521,16 @@ impl Market {
             if has_diet && need.key == "food" {
                 continue;
             }
-            let is_luxury = need.key == LUXURY_NEED;
+            // Some things only the better off want at all, and only once there is such a thing to want.
+            if need.min_tier > tier
+                || need
+                    .requires
+                    .as_deref()
+                    .is_some_and(|technology| !has_technology(technology))
+            {
+                continue;
+            }
+            let is_luxury = need.key == LUXURY_NEED || need.min_tier > 0;
             // Where the people are wired they buy electricity and no lamp goods, so
             // only the share that is not lit asks for any.
             let unlit = if need.electric.is_some() {
@@ -3984,12 +4029,15 @@ pub fn operations_with_stocks(
         .map(|schooling| schooling.good);
     // And a substation has only the one thing to do.
     let default_substation = catalogue.id_of(crate::economy::TRANSMISSION);
+    // And so has a port: to be the one that carries trade.
+    let default_port = catalogue.trade_capacity();
     let unset = industry
         .idle()
         .filter(|(plot, ..)| plot.owner == owner)
         .filter_map(|(plot, building, count)| match building {
             Building::School => Some((plot, building, default_school?, count)),
             Building::Substation => Some((plot, building, default_substation?, count)),
+            Building::Port => Some((plot, building, default_port?, count)),
             _ => None,
         });
     // A product's buildings can be in several groups worked different ways: three logging

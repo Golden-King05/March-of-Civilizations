@@ -87,6 +87,12 @@ A mine digs ore, and a smelter makes the metal from it (`docs/ores-and-smelting.
 own mines dig, one smelter to what a building makes of the ore in a week: about 1,000 in all, six in ten of them for
 iron. They stand beside the mines, except cobalt, which draws electricity and stands beside a power plant.
 
+### Dry docks
+
+Every fishery needs boats each week, so each country with fisheries has dry docks beside them (`docs/trade-and-ports.md`),
+a fifth more than the week's boats need. Countries with a middle income or better that mine both iron and coal fish from
+steel trawlers, with docks that build metal ships; everyone else from wooden boats.
+
 ### The plants that burn what they dig
 
 The real coal, gas and oil plants and reactors of the Global Power Plant Database, scaled to each country's

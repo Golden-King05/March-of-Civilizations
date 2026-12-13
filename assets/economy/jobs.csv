@@ -55,3 +55,6 @@ fossil_power_plant,,,high_school
 renewable_power_plant,,,high_school
 nuclear_power_plant,,,college
 substation,,,high_school
+dry_dock,,,high_school
+port,,,uneducated
+port,,container_shipping,high_school

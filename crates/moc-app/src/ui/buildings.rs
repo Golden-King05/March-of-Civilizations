@@ -481,12 +481,31 @@ fn build_infos(
                     Some((standing, capacity)),
                 )
             }
+            // A port is limited by the harbour: how much coast a ship can tie up to.
+            Building::Port => {
+                let harbour = industry.pools.harbour;
+                let standing_here = standing;
+                (
+                    harbour.saturating_sub(standing_here),
+                    if harbour == 0 {
+                        "no harbour here: a port needs a coast".to_owned()
+                    } else {
+                        let (here, whole) =
+                            session.trade_here(details.province).unwrap_or_default();
+                        format!(
+                            "{standing_here} of {harbour} berths used \u{b7} {here:.1} trade capacity here, {whole:.1} in the state"
+                        )
+                    },
+                    Some((standing_here, harbour)),
+                )
+            }
             // These run on what is brought to them, not on anything the map has, so there
             // is no ceiling to show. What stops a thousandth is the price.
             Building::OilPress
             | Building::PublicWorks
             | Building::School
             | Building::Smelter
+            | Building::DryDock
             | Building::FossilPowerPlant
             | Building::RenewablePowerPlant
             | Building::NuclearPowerPlant

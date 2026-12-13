@@ -299,3 +299,12 @@ nickel_ore,Nickel Ore,ore,"Sulphide and laterite ores, a few parts in a hundred 
 gold_ore,Gold Ore,ore,"Quartz reefs and placer sand, with a few grams of gold to the tonne."
 silver_ore,Silver Ore,ore,"Argentite and silver-bearing lead, from the Potosí to the Comstock."
 cobalt_ore,Cobalt Ore,ore,"A by-product of the copper and nickel belts, dug out as an ore of its own wherever the rock is rich enough."
+
+# --- Ships and trade ---------------------------------------------------------------
+# What a dry dock builds (`recipes.csv`). A fishing fleet needs a boat every week or so, a port needs the ships
+# that call there, and the very rich want one to sit on.
+wooden_ship,Wooden Ship,ship,"Oak and pine hulls: every boat that fished, carried or sailed for pleasure until iron and steam made them of metal, and still the boat of most of the world's small fleets."
+metal_ship,Metal Ship,ship,"An iron or steel hull: a trawler, a steamer, a yacht. Bigger and longer-lived than any wooden ship, and a ship fit to carry a country's trade."
+# What a port makes. It is not a good: it is never bought or sold and has no price. It is a number kept for the state
+# the port stands in, as money is kept for a country.
+trade_capacity,Trade Capacity,trade,"How much a state could ship, if there were anything to ship and anywhere to send it: the sum of what its ports can load."

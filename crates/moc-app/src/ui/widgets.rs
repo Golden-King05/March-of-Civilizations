@@ -127,13 +127,14 @@ pub fn category(building: Building) -> (&'static str, Color32) {
         | Building::BoreWell
         | Building::OilWell
         | Building::Quarry => ("Ground", Color32::from_rgb(184, 146, 104)),
-        Building::OilPress | Building::Smelter | Building::PublicWorks => {
+        Building::OilPress | Building::Smelter | Building::DryDock | Building::PublicWorks => {
             ("Industry", Color32::from_rgb(208, 128, 72))
         }
         Building::FossilPowerPlant
         | Building::RenewablePowerPlant
         | Building::NuclearPowerPlant
         | Building::Substation => ("Power", Color32::from_rgb(226, 198, 84)),
+        Building::Port => ("Trade", Color32::from_rgb(92, 150, 196)),
         Building::School => ("Learning", Color32::from_rgb(156, 124, 204)),
     }
 }
@@ -159,6 +160,8 @@ pub fn blurb(building: Building) -> &'static str {
         Building::PublicWorks => "Adds construction labour to the whole state.",
         Building::School => "Teaches people the next level up.",
         Building::Smelter => "Turns ore into metal, burning fuel to do it.",
+        Building::DryDock => "Builds ships, wooden or metal, for fishing, trade and the very rich.",
+        Building::Port => "A quay on the coast: ships come in, trade capacity goes out.",
         Building::FossilPowerPlant => "Burns coal, oil, gas or wood to make electricity.",
         Building::RenewablePowerPlant => "Makes electricity from water, sun, wind or heat.",
         Building::NuclearPowerPlant => "Splits atoms for a great deal of power.",

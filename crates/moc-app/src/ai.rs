@@ -28,7 +28,7 @@ use crate::session::GameSession;
 
 /// What a country's AI builds. Everything that earns by making or digging something, and nothing a government
 /// builds for its own sake: schools, public works, power and substations are a player's to decide.
-const BUILDINGS: [Building; 12] = [
+const BUILDINGS: [Building; 13] = [
     Building::Field,
     Building::Pasture,
     Building::Fishery,
@@ -41,6 +41,7 @@ const BUILDINGS: [Building; 12] = [
     Building::Quarry,
     Building::OilPress,
     Building::Smelter,
+    Building::DryDock,
 ];
 
 /// How many of a country's provinces it looks at in a week.

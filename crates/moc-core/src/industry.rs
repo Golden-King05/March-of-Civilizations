@@ -68,6 +68,9 @@ pub struct Pools {
     pub bore_well: u32,
     pub oil_well: u32,
     pub quarry: u32,
+    /// Room for ports along the province's coast: none if it is not on the water.
+    #[serde(default)]
+    pub harbour: u32,
 }
 
 impl Pools {
@@ -76,6 +79,7 @@ impl Pools {
         match building {
             Building::Field | Building::Pasture => self.productive_land,
             Building::Fishery => self.marine_space,
+            Building::Port => self.harbour,
             Building::HuntingPost => self.wilderness,
             Building::LumberCamp => self.forest,
             // A press is limited by what arrives at its door, and the map has
@@ -88,7 +92,8 @@ impl Pools {
             | Building::FossilPowerPlant
             | Building::RenewablePowerPlant
             | Building::NuclearPowerPlant
-            | Building::Substation => 0,
+            | Building::Substation
+            | Building::DryDock => 0,
             // Mines and quarries are limited by the deposits they can work.
             Building::SurfaceMine => self.surface_mine,
             Building::Mineshaft => self.mineshaft,

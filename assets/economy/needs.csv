@@ -34,7 +34,7 @@
 #               power is on. The share of a province's people that are lit is the
 #               share of its electricity demand that was met.
 
-need,per_capita,goods,obsolete,electricity
+need,per_capita,goods,obsolete,electricity,tier,requires
 
 # Food is not here. What people eat is worked out from what each good delivers
 # (see `nutrition.csv` and `diet.csv`): energy, and the carbohydrate, protein, fat
@@ -65,3 +65,11 @@ luxuries,0.000002,tea coffee cacao tobacco tulips musk ivory gemstones diamonds 
 # which is the whole story of the metal. These are the metals, not the ores:
 # a mine digs ore, and a smelter makes the metal from it (`recipes.csv`).
 metalware,0.000004,iron copper zinc aluminium,
+
+# What only the very rich want. The last two columns say who: the lowest income tier whose people want it at all, and the
+# invention without which there is nothing to want. A wooden yacht is for the rich (tier 8), and a metal one for the
+# wealthiest of all (tier 9), who are very few, so these are small numbers against large populations. Billionaires and
+# multimillionaires buy ships for the same reason they buy anything else: they can. Either kind will do for either need,
+# and the dearer is taken when it is not too dear, which is why the rich buy wooden ones and the wealthiest metal.
+pleasure_craft,0.00000002,wooden_ship metal_ship,,,8,
+yachts,0.00000001,metal_ship wooden_ship,,,9,

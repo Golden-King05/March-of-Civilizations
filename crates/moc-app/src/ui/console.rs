@@ -172,6 +172,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "trends" => run_trends(&args, session),
         "tastes" => run_tastes(&args, session),
         "ai" => run_ai(&args, session),
+        "trade" => run_trade(&args, session),
         "error" => run_error(&args),
         "copyerrorlog" => run_copyerrorlog(console, &args),
         "clearerrorlog" => run_clearerrorlog(&args),
@@ -190,6 +191,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              disfavour <good> [group] [strength] — put a good out of fashion (strength 0.5 is half as much)\n\
              trends — list the fads and disfavours under way\n\
              tastes — list the taboos and fixations peoples and faiths have for good\n\
+             trade [tag] — each state's trade capacity: what its ports let it send out and take in\n\
              ai [tag] — what the countries nobody plays have done: built, set, reworked, pulled down\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
@@ -319,6 +321,38 @@ fn run_ai(args: &[&str], session: &GameSession) -> Result<String, String> {
         }
         _ => Err("`ai` takes a country tag, or nothing.".to_owned()),
     }
+}
+
+/// `trade [tag]`: the trade capacity each state has from its ports, biggest first.
+fn run_trade(args: &[&str], session: &GameSession) -> Result<String, String> {
+    let tag = match args {
+        [] => session
+            .state
+            .player
+            .ok_or_else(|| "Name a country: `trade <tag>`.".to_owned())?,
+        [tag] => moc_core::CountryTag::new(&tag.to_ascii_uppercase())
+            .map_err(|_| format!("`{tag}` is not a country tag."))?,
+        _ => return Err("`trade` takes a country tag, or nothing.".to_owned()),
+    };
+    let mut states = session.trade_capacity_by_state(tag);
+    if states.is_empty() {
+        return Ok(format!(
+            "{tag} has no trade capacity: no port has run yet. A port needs a coast and ships to run on."
+        ));
+    }
+    states.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let total: f32 = states.iter().map(|(_, capacity)| capacity).sum();
+    let mut lines = vec![format!(
+        "{tag}: {total:.1} trade capacity in {} states",
+        states.len()
+    )];
+    lines.extend(
+        states
+            .into_iter()
+            .take(10)
+            .map(|(state, capacity)| format!("  state {}: {capacity:.1}", state.0)),
+    );
+    Ok(lines.join("\n"))
 }
 
 /// `tastes`: the taboos and fixations peoples and faiths have for good.

@@ -119,6 +119,11 @@ URANIUM_UTILISATION = 0.5
 FUEL_TO_POWER = 0.5
 DIGGERS = ("surface_mine", "mineshaft", "oil_well", "bore_well", "quarry")
 SMELTER_JOBS = 2500.0
+# A dry dock: the people it employs, the ships it launches in a week, and what a fishery asks of the yards.
+DRY_DOCK_JOBS = 1500.0
+SHIPS_PER_DOCK = 1.0
+BOATS_PER_FISHERY = 0.03
+TRAWLERS_PER_FISHERY = 0.04
 DIGGER_JOBS = {"surface_mine": 3000.0, "mineshaft": 4000.0, "oil_well": 800.0, "bore_well": 600.0, "quarry": 3000.0}
 # What each reaches: a deposit that says how it can be got at (surface, underground) or does not (blank).
 REACH = {
@@ -612,6 +617,7 @@ def main():
         if marine[hex_] > 0 and hex_ in provinces:
             coast_of[country_tag(hex_)].append(hex_)
     fisheries_total = 0
+    docks_total = collections.Counter()
     for iso, tonnes in sorted(capture.items()):
         hexes = coast_of.get(iso)
         if not hexes:
@@ -621,10 +627,30 @@ def main():
             continue
         weights = {hex_: marine[hex_] * (people.get(hex_, 0) + 2000) ** 0.2 for hex_ in hexes}
         caps = {hex_: min(marine[hex_], int(jobs_left[hex_] / FISHERY_JOBS)) for hex_ in hexes}
-        for hex_, count in allocate(wanted, weights, caps).items():
-            rows.append((hex_, "fishery", "fish", count, "", ""))
+        # A fishery needs boats every week. The rich fish from steel trawlers if the country makes the iron and the
+        # coal for hulls; everyone else from wooden boats, which are what a fishery is set to by default.
+        trawlers = (
+            income.get(iso, 0.0) >= 10000
+            and (iso, "iron") in mined_at
+            and (iso, "coal") in mined_at
+        )
+        modes = "steel_trawlers" if trawlers else ""
+        placed = allocate(wanted, weights, caps)
+        for hex_, count in placed.items():
+            rows.append((hex_, "fishery", "fish", count, modes, ""))
             jobs_left[hex_] -= count * FISHERY_JOBS
             fisheries_total += count
+        # Dry docks beside the fisheries they serve, a fifth more than the week's boats need so a dock being
+        # restocked does not stall a fleet.
+        ship = "metal_ship" if trawlers else "wooden_ship"
+        demand = sum(placed.values()) * (TRAWLERS_PER_FISHERY if trawlers else BOATS_PER_FISHERY)
+        docks = max(1, int(demand * 1.2 / SHIPS_PER_DOCK + 0.99))
+        dock_weights = {hex_: float(count) for hex_, count in placed.items() if count}
+        dock_caps = {hex_: int(jobs_left[hex_] / DRY_DOCK_JOBS) for hex_ in dock_weights}
+        for hex_, count in allocate(docks, dock_weights, dock_caps).items():
+            rows.append((hex_, "dry_dock", ship, count, "", ""))
+            jobs_left[hex_] -= count * DRY_DOCK_JOBS
+            docks_total[ship] += count
 
     # ---- Farming: the FAO's area harvested in 2016 for each crop the game has, by country.
     area = collections.defaultdict(lambda: collections.defaultdict(float))
@@ -708,7 +734,7 @@ def main():
             writer.writerow(row)
     print(
         f"{len(rows)} rows: {dict(power_total)} power buildings, {camps_total} lumber camps, "
-        f"{fisheries_total} fisheries, {fields_total} fields ({lost_fields} short of room), "
+        f"{fisheries_total} fisheries, {dict(docks_total)} dry docks, {fields_total} fields ({lost_fields} short of room), "
         f"{dict(mines_total)} mines, {sum(smelters_total.values())} smelters, {dict(plants_total)} burning plants -> {output}",
         file=sys.stderr,
     )
@@ -734,6 +760,10 @@ HEADER = """# The buildings a 2016 campaign begins with, modelled on real indust
 # ten thousand dollars a head) cut with chainsaws and manage the forest for the next generation (regenerative
 # forestry); poorer ones use axes and saws and replant only part (semi-harvesting). Camps are limited to what the forest of a province carries without being
 # worn down below two fifths, and to what its people could staff.
+#
+# Fishing: the FAO's capture for 2016, one fishery to about 12,000 tonnes. Each needs boats every week, so each country
+# gets dry docks beside its fisheries to build them: wooden boats for most, steel trawlers (metal ships) for a country
+# with a middle income or better that mines the iron and the coal to make hulls.
 #
 # Mines dig ore, and the metal is made from it by a smelter set to that metal (recipes.csv). Each country smelts what its
 # own mines dig, one smelter to what a building makes of the ore in a week: beside the mines for the metals that burn

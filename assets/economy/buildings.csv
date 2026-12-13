@@ -111,3 +111,9 @@ fossil_power_plant,900,45,electric_power_grid,1200,30
 renewable_power_plant,1400,40,hydroelectric_power,700,14
 nuclear_power_plant,6000,250,nuclear_power,2500,80
 substation,250,10,alternating_current,150,3
+
+# Where ships are built, and where they come in to. A dry dock is a yard and a slip and a great many shipwrights; a port is a quay
+# and the people who work it, and the ships that call there are what it uses up. Neither needs anything but money and people, and a
+# port needs a coast (`docs/trade-and-ports.md`).
+dry_dock,1200,40,,1500,30
+port,900,30,,800,16

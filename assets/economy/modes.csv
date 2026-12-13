@@ -117,3 +117,15 @@ smelter,,charcoal,Charcoal and cordwood,,1,1,,,"Wood burned in a heap or a furna
 smelter,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Natural gas piped to the furnace: the same heat from half the fuel and none of the soot.",fuel,,natural_gas
 smelter,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil under the furnace: more heat in a unit than coal, and a pipe in place of a stoker.",fuel,,oil
 smelter,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"An arc or an induction furnace: clean, hot and easily controlled, and a great deal of current. It needs a power plant in its own province.",fuel,,electricity
+
+# --- Fishery and port: the ships they use up ------------------------------------------
+# A fishing fleet and a quay both wear out ships: a boat is lost to a storm or a reef or simply broken up, and one has to be
+# built to take its place. So the plain way of working each of them is the wooden ship, and the plain way *does* use something
+# (the one exception to the plain way costing nothing, because there is no fishery that needs no boat). A way that uses metal
+# ships instead waits on the steamship, and makes more of its building: a trawler takes more fish than a smack, and a steamer
+# carries more than a barque. They are on an axis of their own (`vessel`), and are the same whichever of the two a country
+# builds.
+fishery,,wooden_boats,Wooden boats,,1,1,wooden_ship:0.03,,"Smacks, luggers and dories: the boats fishermen have worked from for thousands of years, built of wood and replaced when they are lost.",vessel,,
+fishery,,steel_trawlers,Steel trawlers,steam_shipping_lines,1.7,0.7,metal_ship:0.04,,"Iron and steel trawlers with a winch and a steam or diesel engine: more fish out of the sea for fewer hands, at the cost of a dearer hull.",vessel,,
+port,,wooden_merchantmen,Wooden merchant ships,,1,1,wooden_ship:0.2,,"Barques, brigs and schooners: what carried the world's trade under sail, and still carries a good deal of the poor world's.",vessel,,
+port,,steamers,Steamers,steam_shipping_lines,4,0.8,metal_ship:0.25,,"Iron and then steel hulls under steam: four times what a sailing ship carries, in a fraction of the time.",vessel,,
