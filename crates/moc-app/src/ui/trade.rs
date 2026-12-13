@@ -75,6 +75,7 @@ pub fn panel(
             egui::ScrollArea::vertical().show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 12.0);
                 capacity(ui, session, tag);
+                lands(ui, session, tag);
                 ui.add_space(10.0);
                 form(ui, session, tag, &mut bar.trade, actions);
                 ui.add_space(10.0);
@@ -90,7 +91,11 @@ fn capacity(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
     let total = session
         .state
         .country(tag)
-        .map_or(0.0, |country| country.market.trade_capacity_total());
+        .map_or(0.0, |country| country.market.trade_capacity_free());
+    let shipping = session
+        .state
+        .country(tag)
+        .map_or(0.0, |country| country.market.shipping_used());
     let asked: f32 = session.state.trades.of(tag).map(|trade| trade.amount).sum();
     let used: f32 = session
         .state
@@ -109,7 +114,12 @@ fn capacity(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
         egui::RichText::new(if total > 0.0 {
             format!(
                 "{used:.0} of {total:.0} used last week \u{b7} {asked:.0} asked for. Imports and exports share it: \
-                 every unit either way uses one."
+                 every unit either way uses one.{}",
+                if shipping > 0.0 {
+                    format!(" {shipping:.0} more is spent carrying goods between your separated lands.")
+                } else {
+                    String::new()
+                }
             )
         } else {
             "None. A country needs a port to trade: it makes trade capacity from ships, and a province needs a coast \
@@ -445,6 +455,68 @@ fn world(ui: &mut egui::Ui, session: &GameSession) {
                     .size(11.0)
                     .color(theme::TEXT_DIM),
                 );
+            });
+        });
+    }
+}
+
+/// The parts of the country the sea divides, if there are any, and whether its ports can carry what they need.
+fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
+    let Some(reports) = session.state.lands.get(&tag) else {
+        return;
+    };
+    ui.add_space(10.0);
+    super::widgets::caption(ui, "SEPARATED LANDS");
+    ui.label(
+        egui::RichText::new(
+            "What a part of the country that does not touch the rest makes beyond what it uses has to be carried out, \
+             and what it lacks carried in. That takes trade capacity: its own ports, and the home ports, which are \
+             shared. What cannot be carried is lost, or goes without.",
+        )
+        .size(12.0)
+        .color(theme::TEXT_DIM)
+        .italics(),
+    );
+    for report in reports {
+        let place = session.land_name(report);
+        ui.horizontal(|ui| {
+            ui.label(
+                egui::RichText::new(format!(
+                    "{place}{}",
+                    if report.home { " (home)" } else { "" }
+                ))
+                .size(13.0)
+                .color(theme::TEXT),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if report.home {
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "{:.0} capacity \u{b7} {:.0} carried for the rest",
+                            report.port, report.need
+                        ))
+                        .size(12.0)
+                        .color(theme::TEXT_DIM),
+                    );
+                } else {
+                    let colour = if report.need <= 0.0 || report.served >= 0.999 {
+                        theme::ACCENT
+                    } else if report.served > 0.0 {
+                        theme::WARN
+                    } else {
+                        theme::DANGER
+                    };
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "{:.0}% served \u{b7} needs {:.0} \u{b7} {:.0} capacity",
+                            report.served * 100.0,
+                            report.need,
+                            report.port
+                        ))
+                        .size(12.0)
+                        .color(colour),
+                    );
+                }
             });
         });
     }

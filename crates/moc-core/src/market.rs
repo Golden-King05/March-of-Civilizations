@@ -366,6 +366,13 @@ pub struct Market {
     /// What went out, by good: demand at home that no household here has.
     #[serde(default)]
     exported: std::collections::BTreeMap<GoodId, f32>,
+    /// Trade capacity the country's own shipping between its separated lands is using this week.
+    #[serde(default)]
+    shipping: f32,
+    /// What the households of separated lands could not have brought in this week: not wanted, as far as the
+    /// market is concerned, because nobody there can buy it.
+    #[serde(default)]
+    unreached: std::collections::BTreeMap<GoodId, f32>,
     /// The share of the country's people whose homes were supplied with
     /// electricity last week. They bought none of the lamp goods.
     #[serde(default)]
@@ -1050,6 +1057,24 @@ impl Market {
         self.trade.values().sum()
     }
 
+    /// What is left of the trade capacity after the country's own ships have carried what its separated lands
+    /// need: what its trade with other countries can use.
+    pub fn trade_capacity_free(&self) -> f32 {
+        (self.trade_capacity_total() - self.shipping).max(0.0)
+    }
+
+    /// Sets what the country's shipping between its separated lands uses of its capacity this week, and what
+    /// could not be carried to the lands that wanted it.
+    pub fn set_shipping(&mut self, used: f32, unreached: std::collections::BTreeMap<GoodId, f32>) {
+        self.shipping = used.max(0.0);
+        self.unreached = unreached;
+    }
+
+    /// Trade capacity the country's own shipping used in the week.
+    pub fn shipping_used(&self) -> f32 {
+        self.shipping
+    }
+
     /// Sets what trade brings in and takes out in the week about to be resolved.
     pub fn set_trade(
         &mut self,
@@ -1347,6 +1372,14 @@ impl Market {
         } else {
             Vec::new()
         };
+
+        // What the separated lands could not be sent is not wanted, as far as the market goes: their households
+        // cannot buy it.
+        for (good, amount) in &self.unreached {
+            if let Some(quote) = self.quotes.get_mut(good.index()) {
+                quote.demand = (quote.demand - amount).max(0.0);
+            }
+        }
 
         // --- 3. Prices --------------------------------------------------------
         // Scarcity, and nothing else. What a good is worth is how much of it

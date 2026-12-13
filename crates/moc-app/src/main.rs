@@ -10,6 +10,7 @@
 //! together: it finds the game's data, opens the window and runs the event loop.
 
 mod ai;
+mod ai_trade;
 mod app;
 mod assets;
 mod culture_labels;

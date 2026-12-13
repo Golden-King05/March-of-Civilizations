@@ -982,6 +982,23 @@ impl GameSession {
         self.state.trades.set_amount(id, amount)
     }
 
+    /// A name for a separated land: the state of its most populous province, and how many provinces it has.
+    pub fn land_name(&self, report: &moc_core::lands::LandReport) -> String {
+        let biggest = report
+            .provinces
+            .iter()
+            .copied()
+            .max_by_key(|province| self.state.province_population(*province));
+        let place = biggest
+            .and_then(|province| self.holding_at(ProvinceId(province)))
+            .map_or("somewhere".to_owned(), |(state, _)| self.state_name(state));
+        if report.provinces.len() > 1 {
+            format!("{place} and {} more", report.provinces.len() - 1)
+        } else {
+            place
+        }
+    }
+
     /// What a province's own port gives it, and what its whole state has to trade with.
     pub fn trade_here(&self, province: ProvinceId) -> Option<(f32, f32)> {
         let (state, holding) = self.holding_at(province)?;

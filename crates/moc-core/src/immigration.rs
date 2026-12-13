@@ -271,6 +271,22 @@ impl MigrationMap {
     /// Builds the map. `owners` and `people` are by province index: who holds it now, and how many live
     /// there. A country's own people are those of the provinces it holds, weighted by how many live
     /// there.
+    /// A map that knows only which provinces touch which: for the parts of the game that need the shape of the
+    /// land and nothing about its peoples.
+    pub fn from_neighbours(neighbours: Vec<Vec<u32>>) -> MigrationMap {
+        MigrationMap {
+            neighbours,
+            ..MigrationMap::default()
+        }
+    }
+
+    /// The provinces that touch a province.
+    pub fn neighbours_of(&self, province: u32) -> &[u32] {
+        self.neighbours
+            .get(province as usize)
+            .map_or(&[], Vec::as_slice)
+    }
+
     pub fn build(
         input: MapInput,
         diaspora: &Diaspora,

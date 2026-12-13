@@ -84,9 +84,29 @@ the **world market** or (for an import) a named country. Put it in from the **Tr
 
 Imports and exports share the country's trade capacity, and every unit that crosses uses one of it, either way. A country
 that imports to its limit has nothing left to export. Orders are served oldest first, so an old import can starve a new
-export, and the screen says how much of the pool is spoken for. Capacity counts country-wide for now; the state it is
-made in is kept (`trade [capacity]`), because carrying goods between parts of one country that the sea divides (Alaska,
-Hawaii, Puerto Rico) will draw on the ports of the states concerned.
+export, and the screen says how much of the pool is spoken for. Capacity counts country-wide, with one cost taken out first: what it takes to carry goods between a country's separated
+lands (below). Whatever is left is what imports and exports share.
+
+### Separated lands
+
+A country is not always in one piece: Alaska, Hawaii, Puerto Rico and Guam are the United States and none of them touch
+the rest of it. A **land** is a set of one country's provinces that touch one another; the one with the most people is
+the **home** land and the rest ship to and from it (`crates/moc-core/src/lands.rs`).
+
+Each week, for each land that is not the home land, for each good: what its buildings make, less what they use, less its
+share of what the country's households want (by its share of the people), is surplus to carry out (if above zero) or
+a want to carry in (below). All of it that has to cross is what the land **needs** carried. It is carried as far as the
+trade capacity allows: its own ports', and the home land's, which every separated land shares. What cannot be carried is
+lost (the surplus: the land made it and nobody has it) or goes without (the want: what the households there would have
+bought is not bought). What is carried uses up capacity at both ends, so the country has that much less to trade with other
+countries.
+
+So a land with no port of its own gets nothing carried: Hawaii with no port cannot be fed from the mainland nor sell its
+sugar there. Put one up there, and ships to run it, and the share served climbs. The Trade screen lists the lands, how
+much each needs and how much is served, and `trade lands [tag]` does the same.
+
+The household demand a land has is an estimate (its share of the country's, by people), and its households going
+without is not yet shown in what they eat: the country's nutrition is still worked out as one.
 
 ### The world market
 
@@ -120,16 +140,28 @@ was paid, an export what it fetched less the home price. Imported beef at 20 tha
 
 ### The country AI
 
-A country the player does not hold trades by itself: each week it exports to the world market the surplus its market has
-(what goes unsold, or is made beyond what is wanted) and imports from it what it is short of, when the world sells for
-less than the good costs at home, within its capacity and a small share of its treasury. Its orders are ordinary orders
-and show in the screen. It does not yet build ports for the sake of trade.
+A country the player does not hold trades by itself, with a **personality**: one of three, fixed by its tag (about a third
+of the countries each), shown by the console's `ai <tag>`. They all reason from the same picture of each good (what its
+market made and wanted last week, what it fetched, what the world market asks), and all are held to the capacity its ports
+make left over from shipping, and a share of its treasury. Their orders are ordinary orders and show in the Trade screen.
+The reasoning is `crates/moc-app/src/ai_trade.rs`.
+
+- **Conservative** sells as little as it has to. It buys what it is short of, whatever the treasury says, and sells only
+  as much of its spare as pays for that, the best-fetching first; when its treasury can carry the bill (two percent of it a
+  week), it sells nothing at all.
+- **Frugal** wastes nothing. It sells four fifths of everything it has beyond what its people and buildings want, and buys
+  four fifths of what it is short of when the world sells it for less than it costs at home.
+- **Protective** wants prices at home low. It buys what is dear at home (over a tenth above the ordinary price) up to what
+  it is short of and a fifth of what it makes besides, even when the world asks up to half as much again as home does: that
+  is a subsidy, and its treasury (up to eight percent of it a week) pays. It sells abroad only what is cheap and plentiful at
+  home, since selling raises the price of what is left.
+
+None of them buys and sells the same good, and none builds ports for the sake of trade yet.
 
 ### Not yet
 
-Landlocked countries have no ports and so no capacity; land routes are not modelled. Nothing carries goods between the
-parts of a country the sea divides. A country cannot refuse a trade a named buyer sets up with it. There are no tariffs,
-embargoes or shipping lanes.
+Landlocked countries have no ports and so no capacity; land routes are not modelled. A country cannot refuse a trade a named
+buyer sets up with it. There are no tariffs, embargoes or shipping lanes, and the AI does not build ports.
 
 ## Starting position (2016)
 

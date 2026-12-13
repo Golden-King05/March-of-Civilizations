@@ -17,6 +17,7 @@ pub mod economy;
 pub mod grid;
 pub mod immigration;
 pub mod industry;
+pub mod lands;
 pub mod market;
 pub mod migration;
 pub mod money;

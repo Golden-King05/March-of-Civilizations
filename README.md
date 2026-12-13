@@ -39,7 +39,9 @@ The simulation itself is not written yet.
 - **Trade between markets.** Standing orders to import and export, at the world market's price or a named country's,
   all drawing on one pool of trade capacity (an import and an export both use it). The world market is a price for each
   good that rises and falls with what is put in against what is taken out. A Trade screen under Market, console
-  commands, and countries that trade their own surpluses and shortages (`docs/trade-and-ports.md`).
+  commands, and countries that trade by a personality: conservative (sells as little as it must), frugal (sells all its
+  spare) or protective (buys to keep prices down). Parts of a country the sea divides (Alaska, Hawaii) need ports to move
+  goods to and from the rest, out of the same trade capacity (`docs/trade-and-ports.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

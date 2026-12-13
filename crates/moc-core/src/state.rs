@@ -72,6 +72,10 @@ pub struct GameState {
     pub trades: crate::trade::TradeLedger,
     #[serde(default)]
     pub world_market: crate::trade::WorldMarket,
+    /// What each country with separated lands needs carried between them, and how much of it gets carried, as
+    /// last worked out. Worked out afresh each week, so it is not saved.
+    #[serde(skip)]
+    pub lands: BTreeMap<CountryTag, Vec<crate::lands::LandReport>>,
     pub countries: BTreeMap<CountryTag, Country>,
     /// Every country's extraction buildings.
     ///
@@ -227,6 +231,7 @@ impl GameState {
             ai_enabled: true,
             trades: crate::trade::TradeLedger::default(),
             world_market: crate::trade::WorldMarket::default(),
+            lands: BTreeMap::new(),
             countries: BTreeMap::new(),
             industry: crate::industry::IndustryLedger::default(),
             days_elapsed: 0,
@@ -763,6 +768,7 @@ impl GameState {
         } else {
             (crate::taste::Tastes::default(), Vec::new(), self.date)
         };
+        self.ship_between_lands(&mut all_operations, &populations, catalogue);
         let map = self.migration_map.take();
         let mut moved = self.settle_trade();
         for (tag, operations) in all_operations {
@@ -821,6 +827,143 @@ impl GameState {
         self.refresh_country_populations();
     }
 
+    /// Works out what the separated parts of each country need carried between them, how much of it their ports can
+    /// carry (`docs/trade-and-ports.md`), and takes what could not be carried out of the week's supply and demand.
+    fn ship_between_lands(
+        &mut self,
+        all_operations: &mut [(CountryTag, Vec<crate::market::Operation>)],
+        populations: &BTreeMap<CountryTag, crate::market::Population>,
+        catalogue: &crate::economy::Catalogue,
+    ) {
+        self.lands.clear();
+        let Some(map) = self.migration_map.as_ref() else {
+            return;
+        };
+        let pieces = crate::lands::lands_of(&self.province_owners, |province| {
+            map.neighbours_of(province)
+        });
+        let electricity = catalogue.electricity();
+        let trade_good = catalogue.trade_capacity();
+        for (tag, operations) in all_operations.iter_mut() {
+            let Some(country) = self.countries.get_mut(tag) else {
+                continue;
+            };
+            let Some(parts) = pieces.get(tag).filter(|parts| parts.len() > 1) else {
+                country.market.set_shipping(0.0, BTreeMap::new());
+                continue;
+            };
+            let land_of: BTreeMap<u32, usize> = parts
+                .iter()
+                .enumerate()
+                .flat_map(|(index, provinces)| {
+                    provinces.iter().map(move |province| (*province, index))
+                })
+                .collect();
+            let people = populations.get(tag);
+            let mut books: Vec<crate::lands::LandBooks> = parts
+                .iter()
+                .map(|provinces| crate::lands::LandBooks {
+                    provinces: provinces.clone(),
+                    people: people.map_or(0.0, |people| {
+                        provinces
+                            .iter()
+                            .map(|province| people.in_province(*province) as f64)
+                            .sum()
+                    }),
+                    ..crate::lands::LandBooks::default()
+                })
+                .collect();
+            for (province, capacity) in country.market.trade_capacity() {
+                if let Some(index) = land_of.get(&province) {
+                    books[*index].port += capacity;
+                }
+            }
+            let mut used_everywhere: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
+            for operation in operations.iter() {
+                let Some(index) = land_of.get(&operation.province) else {
+                    continue;
+                };
+                for (good, amount) in &operation.outputs {
+                    if Some(*good) != electricity && Some(*good) != trade_good {
+                        *books[*index].made.entry(*good).or_default() += amount;
+                    }
+                }
+                for (good, amount) in &operation.inputs {
+                    if Some(*good) != electricity {
+                        *books[*index].used.entry(*good).or_default() += amount;
+                        *used_everywhere.entry(*good).or_default() += amount;
+                    }
+                }
+            }
+            // What the households of the whole country want: what the market wanted of a good last week, less what
+            // buildings use and what trade sent out.
+            let mut household: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
+            for good in catalogue.goods() {
+                if !good.is_traded() || Some(good.id) == electricity {
+                    continue;
+                }
+                let wanted = country.market.quote(good.id).demand
+                    - country.market.exported(good.id)
+                    - used_everywhere.get(&good.id).copied().unwrap_or(0.0);
+                if wanted > 0.0 {
+                    household.insert(good.id, wanted);
+                }
+            }
+            let reports = crate::lands::ship(books, &household);
+            // What a land could not send is lost: its buildings' output of the good is less by that much.
+            let mut lost_share: BTreeMap<(usize, crate::economy::GoodId), f32> = BTreeMap::new();
+            let order: Vec<usize> = reports
+                .iter()
+                .map(|report| {
+                    report
+                        .provinces
+                        .first()
+                        .and_then(|province| land_of.get(province))
+                        .copied()
+                        .unwrap_or(0)
+                })
+                .collect();
+            let mut made_in: BTreeMap<(usize, crate::economy::GoodId), f32> = BTreeMap::new();
+            for operation in operations.iter() {
+                if let Some(index) = land_of.get(&operation.province) {
+                    for (good, amount) in &operation.outputs {
+                        *made_in.entry((*index, *good)).or_default() += amount;
+                    }
+                }
+            }
+            let mut unreached: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
+            let mut carried = 0.0f32;
+            for (report, index) in reports.iter().zip(&order) {
+                if report.home {
+                    continue;
+                }
+                carried += report.carried();
+                for (good, lost) in &report.lost {
+                    let made = made_in.get(&(*index, *good)).copied().unwrap_or(0.0);
+                    if made > 0.0 {
+                        lost_share.insert((*index, *good), (1.0 - lost / made).clamp(0.0, 1.0));
+                    }
+                }
+                for (good, wanted) in &report.unmet {
+                    *unreached.entry(*good).or_default() += wanted;
+                }
+            }
+            for operation in operations.iter_mut() {
+                let Some(index) = land_of.get(&operation.province) else {
+                    continue;
+                };
+                for (good, amount) in operation.outputs.iter_mut() {
+                    if let Some(share) = lost_share.get(&(*index, *good)) {
+                        *amount *= share;
+                    }
+                }
+            }
+            // The capacity of the ports at both ends is spent on what is carried.
+            country.market.set_shipping(carried * 2.0, unreached);
+            self.lands.insert(*tag, reports);
+        }
+    }
+
     /// Settles this week's trades against what every market saw last week, and says what each country's market and
     /// treasury have to take in.
     fn settle_trade(&mut self) -> BTreeMap<CountryTag, crate::trade::Flows> {
@@ -833,7 +976,7 @@ impl GameState {
         let capacity = |tag: CountryTag| {
             countries
                 .get(&tag)
-                .map_or(0.0, |country| country.market.trade_capacity_total())
+                .map_or(0.0, |country| country.market.trade_capacity_free())
         };
         let seen = |tag: CountryTag, good: crate::economy::GoodId| {
             countries

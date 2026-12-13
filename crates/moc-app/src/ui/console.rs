@@ -191,6 +191,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              disfavour <good> [group] [strength] — put a good out of fashion (strength 0.5 is half as much)\n\
              trends — list the fads and disfavours under way\n\
              tastes — list the taboos and fixations peoples and faiths have for good\n\
+             trade lands [tag] — the parts of a country the sea divides, and whether its ports can carry what they need\n\
              trade capacity|list|world [tag|good] — trade capacity by state, your standing orders, the world market's prices\n\
              trade import|export <good> <amount> [world|tag] — a standing order a week; `trade set <id> <amount>`, `trade cancel <id>`\n\
              ai [tag] — what the countries nobody plays have done: built, set, reworked, pulled down\n\
@@ -290,8 +291,12 @@ fn run_trends(args: &[&str], session: &GameSession) -> Result<String, String> {
 fn run_ai(args: &[&str], session: &GameSession) -> Result<String, String> {
     let line = |tag: moc_core::CountryTag, tally: crate::ai::Tally| {
         format!(
-            "{tag}: built {}, set {}, reworked {}, pulled down {}",
-            tally.built, tally.set, tally.reworked, tally.demolished
+            "{tag} ({}): built {}, set {}, reworked {}, pulled down {}",
+            crate::ai_trade::Personality::of(tag).name(),
+            tally.built,
+            tally.set,
+            tally.reworked,
+            tally.demolished
         )
     };
     if !session.state.ai_enabled {
@@ -318,7 +323,13 @@ fn run_ai(args: &[&str], session: &GameSession) -> Result<String, String> {
         [tag] => {
             let tag = moc_core::CountryTag::new(&tag.to_ascii_uppercase())
                 .map_err(|_| format!("`{tag}` is not a country tag."))?;
-            Ok(line(tag, session.ai.tally(tag)))
+            let personality = crate::ai_trade::Personality::of(tag);
+            Ok(format!(
+                "{}\nIn trade it is {}: it {}.",
+                line(tag, session.ai.tally(tag)),
+                personality.name(),
+                personality.describe()
+            ))
         }
         _ => Err("`ai` takes a country tag, or nothing.".to_owned()),
     }
@@ -345,6 +356,8 @@ fn run_trade(args: &[&str], session: &mut GameSession) -> Result<String, String>
     match args {
         [] | ["capacity"] => trade_capacity(session, owner(session)?),
         ["capacity", tag] => trade_capacity(session, tag_of(tag)?),
+        ["lands"] => trade_lands(session, owner(session)?),
+        ["lands", tag] => trade_lands(session, tag_of(tag)?),
         ["list"] => trade_list(session, owner(session)?),
         ["list", tag] => trade_list(session, tag_of(tag)?),
         ["world"] => trade_world(session, None),
@@ -392,6 +405,33 @@ fn run_trade(args: &[&str], session: &mut GameSession) -> Result<String, String>
             "`trade [capacity|list|world|import|export|set|cancel] ...`: see `help`.".to_owned(),
         ),
     }
+}
+
+fn trade_lands(session: &GameSession, tag: moc_core::CountryTag) -> Result<String, String> {
+    let Some(reports) = session.state.lands.get(&tag) else {
+        return Ok(format!(
+            "{tag} is all in one piece: nothing has to be carried between its parts."
+        ));
+    };
+    let mut lines = vec![format!("{tag} is in {} pieces:", reports.len())];
+    for report in reports {
+        let place = session.land_name(report);
+        lines.push(if report.home {
+            format!(
+                "  {place} (home): {:.0} people, {:.0} trade capacity, {:.0} carried for the rest",
+                report.people, report.port, report.need
+            )
+        } else {
+            format!(
+                "  {place}: {:.0} people, {:.0} trade capacity of its own; needs {:.0} carried a week, {:.0}% of it served",
+                report.people,
+                report.port,
+                report.need,
+                report.served * 100.0
+            )
+        });
+    }
+    Ok(lines.join("\n"))
 }
 
 fn trade_capacity(session: &GameSession, tag: moc_core::CountryTag) -> Result<String, String> {

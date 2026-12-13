@@ -76,3 +76,8 @@ and pulled down.
 - It does not look ahead: a building is judged at today's prices and the price the building itself would leave.
   It has no idea what its neighbours will do, because there is no trade to depend on yet.
 - It has no memory but a count of idle weeks: a loaded game starts it fresh.
+
+## Trade
+
+A country the player does not hold also trades, by a personality (conservative, frugal or protective) fixed by its tag: see
+`docs/trade-and-ports.md`.
