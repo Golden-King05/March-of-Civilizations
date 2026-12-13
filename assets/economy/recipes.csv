@@ -104,8 +104,8 @@ smelter,cobalt,cobalt_ore,0.25,electric_power_grid,electricity,6.0
 # A wooden ship is five parts of timber for each part that floats. A metal one is two of iron, and a good deal of coal
 # under the plates and the rivets; and it waits on the steamship, which is what an iron hull was for. A dry dock makes one a
 # week, which is a fleet's worth: fishing boats and ships for ports are a small number of ships in the great scale.
-dry_dock,wooden_ship,wood,0.5,
-dry_dock,metal_ship,iron,1.0,steam_shipping_lines,coal,1.0,wood natural_gas oil electricity
+dry_dock,wooden_ship,wood,1.0,
+dry_dock,metal_ship,iron,4.0,steam_shipping_lines,coal,0.25,wood natural_gas oil electricity
 
 # --- Power plants ---------------------------------------------------------------
 # What a plant burns, and how much of it, to be set to each fuel. One over
