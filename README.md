@@ -44,6 +44,10 @@ The simulation itself is not written yet.
   goods to and from the rest, out of the same trade capacity, and so does a province made of several islands (the map
   marks them), between its own. Every cut-off island starts with a port, and a port can be worked with *personal boats*
   that need no ships (up to five to a province) for the smallest places (`docs/trade-and-ports.md`).
+- **Diplomacy: transit access.** Click another country: a panel opens down the left with Info and Diplomacy tabs. A country
+  with no coast can ask one with ports for a share of its trade capacity, for a price a week, and the two negotiate (accept,
+  reject, or counter with new terms); the share is then the requester's to trade with. Countries nobody plays answer by
+  their personality and ask for access themselves when they have no ports.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

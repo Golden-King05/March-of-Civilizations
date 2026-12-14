@@ -173,6 +173,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "tastes" => run_tastes(&args, session),
         "ai" => run_ai(&args, session),
         "trade" => run_trade(&args, session),
+        "diplomacy" => run_diplomacy(&args, session),
         "error" => run_error(&args),
         "copyerrorlog" => run_copyerrorlog(console, &args),
         "clearerrorlog" => run_clearerrorlog(&args),
@@ -194,6 +195,8 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              trade lands [tag] — the parts of a country the sea divides, and whether its ports can carry what they need\n\
              trade capacity|list|world [tag|good] — trade capacity by state, your standing orders, the world market's prices\n\
              trade import|export <good> <amount> [world|tag] — a standing order a week; `trade set <id> <amount>`, `trade cancel <id>`\n\
+             diplomacy [list|notices] — your agreements and offers; `diplomacy request <tag> <share%> <payment>` asks a country for\n\
+             a share of its ports, `diplomacy accept|reject|end <id>`, `diplomacy counter <id> <share%> <payment>`\n\
              ai [tag] — what the countries nobody plays have done: built, set, reworked, pulled down\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
@@ -536,6 +539,101 @@ fn trade_world(session: &GameSession, good: Option<&&str>) -> Result<String, Str
         .map(|(id, quote)| line(id, quote))
         .collect::<Vec<_>>()
         .join("\n"))
+}
+
+/// `diplomacy ...`: transit access agreements and the offers that lead to them.
+fn run_diplomacy(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    let share_of = |text: &str| -> Result<f32, String> {
+        text.trim_end_matches('%')
+            .parse::<f32>()
+            .map(|percent| percent / 100.0)
+            .map_err(|_| format!("`{text}` is not a share: say 20 for 20%."))
+    };
+    let id_of = |text: &str| -> Result<u32, String> {
+        text.parse()
+            .map_err(|_| format!("`{text}` is not an agreement."))
+    };
+    match args {
+        [] | ["list"] => {
+            let player = session
+                .state
+                .player
+                .ok_or_else(|| "Take a country first: `tag <tag>`.".to_owned())?;
+            let all: Vec<_> = session.state.diplomacy.of(player).collect();
+            if all.is_empty() {
+                return Ok("No agreements and no offers.".to_owned());
+            }
+            Ok(all
+                .into_iter()
+                .map(|transit| {
+                    let other = transit.other(player);
+                    let role = if transit.requester == player {
+                        "you use their ports"
+                    } else {
+                        "they use yours"
+                    };
+                    let state = if transit.is_active() {
+                        "in force".to_owned()
+                    } else if transit.awaits(player) {
+                        "waiting for YOUR answer".to_owned()
+                    } else {
+                        "waiting for their answer".to_owned()
+                    };
+                    format!(
+                        "{}: {other}, {role}, {:.0}% of the ports for {} GSC a week, {state}",
+                        transit.id,
+                        transit.share * 100.0,
+                        transit.payment
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("\n"))
+        }
+        ["notices"] => {
+            let player = session
+                .state
+                .player
+                .ok_or_else(|| "Take a country first: `tag <tag>`.".to_owned())?;
+            let notices: Vec<_> = session.state.diplomacy.notices_for(player).collect();
+            if notices.is_empty() {
+                return Ok("Nothing to report.".to_owned());
+            }
+            Ok(notices
+                .iter()
+                .rev()
+                .take(10)
+                .map(|notice| notice.text.clone())
+                .collect::<Vec<_>>()
+                .join("\n"))
+        }
+        ["request", tag, share, payment] => {
+            let grantor = moc_core::CountryTag::new(&tag.to_ascii_uppercase())
+                .map_err(|_| format!("`{tag}` is not a country tag."))?;
+            let payment: i64 = payment
+                .parse()
+                .map_err(|_| format!("`{payment}` is not a price."))?;
+            session.request_transit(grantor, share_of(share)?, payment)
+        }
+        ["accept", id] => session.answer_transit(id_of(id)?, moc_core::TransitReply::Accept),
+        ["reject", id] => session.answer_transit(id_of(id)?, moc_core::TransitReply::Reject),
+        ["end", id] => session.end_transit(id_of(id)?),
+        ["counter", id, share, payment] => {
+            let payment: i64 = payment
+                .parse()
+                .map_err(|_| format!("`{payment}` is not a price."))?;
+            session.answer_transit(
+                id_of(id)?,
+                moc_core::TransitReply::Counter {
+                    share: share_of(share)?,
+                    payment,
+                },
+            )
+        }
+        _ => Err(
+            "`diplomacy [list|notices|request|accept|reject|counter|end] ...`: see `help`."
+                .to_owned(),
+        ),
+    }
 }
 
 /// `tastes`: the taboos and fixations peoples and faiths have for good.
@@ -1938,5 +2036,91 @@ mod tests {
 
     fn console_has(console: &Console, needle: &str) -> bool {
         console.log.iter().any(|line| line.text.contains(needle))
+    }
+    #[test]
+    fn transit_talks_go_through_the_console() {
+        let mut console = Console::default();
+        let mut session = shipped_session();
+        let (swiss, italy) = (
+            moc_core::CountryTag::new("CHE").unwrap(),
+            moc_core::CountryTag::new("ITA").unwrap(),
+        );
+        for tag in [swiss, italy] {
+            session
+                .state
+                .countries
+                .entry(tag)
+                .or_insert_with(|| moc_core::Country::new(tag, tag.to_string()));
+        }
+        run(&mut console, &mut session, "diplomacy list");
+        assert!(
+            last_line(&console).contains("Take a country first"),
+            "{}",
+            last_line(&console)
+        );
+        session.state.player = Some(swiss);
+        run(&mut console, &mut session, "diplomacy request ita 20 500");
+        assert!(
+            last_line(&console).contains("is with ITA"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "diplomacy list");
+        assert!(
+            last_line(&console).contains("waiting for their answer"),
+            "{}",
+            last_line(&console)
+        );
+        // It is Italy's turn, not ours.
+        run(&mut console, &mut session, "diplomacy accept 1");
+        assert!(
+            last_kind(&console) == LineKind::Error,
+            "{}",
+            last_line(&console)
+        );
+        // Italy counters; now it is ours.
+        session
+            .state
+            .answer_transit(
+                1,
+                italy,
+                moc_core::TransitReply::Counter {
+                    share: 0.1,
+                    payment: 900,
+                },
+            )
+            .unwrap();
+        assert_eq!(session.offers_waiting(), 1);
+        run(&mut console, &mut session, "diplomacy list");
+        assert!(
+            last_line(&console).contains("waiting for YOUR answer"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "diplomacy counter 1 15 700");
+        assert!(
+            last_line(&console).contains("with them"),
+            "{}",
+            last_line(&console)
+        );
+        assert_eq!(session.offers_waiting(), 0);
+        session
+            .state
+            .answer_transit(1, italy, moc_core::TransitReply::Accept)
+            .unwrap();
+        run(&mut console, &mut session, "diplomacy list");
+        assert!(
+            last_line(&console).contains("in force"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "diplomacy end 1");
+        assert!(
+            last_line(&console).contains("ended"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "diplomacy notices");
+        assert!(!last_line(&console).is_empty());
     }
 }

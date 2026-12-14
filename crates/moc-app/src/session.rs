@@ -1001,6 +1001,73 @@ impl GameSession {
         }
     }
 
+    /// The country that holds the selected province.
+    pub fn selection_owner(&self) -> Option<CountryTag> {
+        self.selected.and_then(|id| self.effective_owner(id))
+    }
+
+    /// The country the player has clicked, if it is one other than their own. With no country of one's own there is
+    /// nobody to treat with.
+    pub fn foreign_selection(&self) -> Option<CountryTag> {
+        let player = self.state.player?;
+        self.selection_owner().filter(|owner| *owner != player)
+    }
+
+    /// The player asks another country for transit access, offering a share of its ports and a price a week.
+    pub fn request_transit(
+        &mut self,
+        grantor: CountryTag,
+        share: f32,
+        payment: i64,
+    ) -> Result<String, String> {
+        let player = self
+            .state
+            .player
+            .ok_or_else(|| "Take a country first.".to_owned())?;
+        self.state
+            .request_transit(player, grantor, share, payment)
+            .map(|id| format!("Request {id} is with {grantor}."))
+    }
+
+    /// The player answers the terms in front of them.
+    pub fn answer_transit(
+        &mut self,
+        id: u32,
+        reply: moc_core::TransitReply,
+    ) -> Result<String, String> {
+        let player = self
+            .state
+            .player
+            .ok_or_else(|| "Take a country first.".to_owned())?;
+        self.state.answer_transit(id, player, reply)?;
+        Ok(match reply {
+            moc_core::TransitReply::Accept => format!("Agreement {id} is in force."),
+            moc_core::TransitReply::Reject => format!("Talks {id} are over."),
+            moc_core::TransitReply::Counter { .. } => format!("Your terms for {id} are with them."),
+        })
+    }
+
+    /// The player ends an agreement or takes back an offer.
+    pub fn end_transit(&mut self, id: u32) -> Result<String, String> {
+        let player = self
+            .state
+            .player
+            .ok_or_else(|| "Take a country first.".to_owned())?;
+        self.state.end_transit(id, player)?;
+        Ok(format!("Agreement {id} is ended."))
+    }
+
+    /// How many offers are waiting for the player's answer.
+    pub fn offers_waiting(&self) -> usize {
+        self.state.player.map_or(0, |player| {
+            self.state
+                .diplomacy
+                .of(player)
+                .filter(|transit| transit.awaits(player))
+                .count()
+        })
+    }
+
     /// What a province's own port gives it, and what its whole state has to trade with.
     pub fn trade_here(&self, province: ProvinceId) -> Option<(f32, f32)> {
         let (state, holding) = self.holding_at(province)?;

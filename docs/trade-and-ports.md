@@ -172,10 +172,45 @@ The reasoning is `crates/moc-app/src/ai_trade.rs`.
 
 None of them buys and sells the same good. A country builds ports only for a cut-off land or a province of several islands whose ports cannot carry what it needs, one at a time, and for no other reason.
 
+### Transit access
+
+A country with no coast has no ports and no trade capacity, and cannot trade. It can ask a country that has ports to carry
+its goods: **request transit access** names a **share of the other country's trade capacity** and a **price in GSC a week**.
+The share is the requester's to use, in the same pool its own imports and exports share (the Trade screen counts it), for as
+long as the agreement stands; it is that much less for the owner of the ports. The code is `crates/moc-core/src/diplomacy.rs`.
+
+It is the first thing one country can ask of another, and it is **negotiated**, a turn at a time. Whoever asks makes the
+first offer; the other country then has three answers and nothing else:
+
+- **Accept**: the agreement is in force.
+- **Reject**: the talks are over. Nothing is held against either country; a new request may be made.
+- **Counter**: new terms (a different share, a different price) that the first country answers in the same three ways.
+
+Nobody answers their own offer, so a country can only wait while the other thinks, or take the offer back. Talks that go
+round six times end. Each week, before trade is settled, the payment goes from the requester's treasury to the grantor's; if the
+requester cannot pay, the agreement lapses and both are told. Either country can end an agreement at any time. A country never
+lends more than nine tenths of its ports in all.
+
+**In the game.** Click a province of another country: the left panel is that country's, with **Info**, **Diplomacy** and a
+third tab that is empty for now. Diplomacy has the request form (the share, the price, and what a fair price would be) and,
+once there are talks, the terms on the table with the answers open to you. The **Diplomacy** button on the left edge lists every
+agreement and offer you are party to, with a count of the ones waiting on you, so that an offer someone makes you can be
+found and answered wherever you are looking. By console: `diplomacy request <tag> <share%> <payment>`, `diplomacy list`,
+`diplomacy accept|reject|end <id>`, `diplomacy counter <id> <share%> <payment>`, `diplomacy notices`.
+
+**The country AI** answers requests, by its personality (`crates/moc-app/src/ai_trade.rs`). A country values a unit of its
+capacity at 2 GSC a week and asks that for the share it lends, over it by how much it is willing to bargain (the protective
+ask 1.6 times, the conservative 1.3, the frugal exactly), and more if lending it would take capacity its own trade is using.
+It lends no more of its ports to one other than its personality allows (the protective 15%, the conservative 25%, the
+frugal 40%). An offer that meets its price is accepted; one that offers at least a quarter of it is countered at its price
+(with a smaller share if the share was too large); anything lower, or from a country that has no ports to lend, is rejected. A country that has no ports and
+no talks asks, every eight weeks or so, the neighbour with the most ports for a fifth of them at a fair price, if it can
+afford twenty weeks of it. When the terms are put to it, it accepts what it can afford up to what it is willing to pay
+(the protective will pay the most), and counters or rejects otherwise.
+
 ### Not yet
 
-Landlocked countries have no ports and so no capacity; land routes are not modelled. A country cannot refuse a trade a named
-buyer sets up with it. There are no tariffs, embargoes or shipping lanes, and the AI builds a port for a cut-off land or an island province that cannot carry what it needs, and no other.
+Landlocked countries get to the sea by transit access, and by nothing else; land routes are not modelled. A country cannot refuse a trade a named buyer sets up with it. There are no tariffs, embargoes or shipping lanes, and the AI builds a port for a cut-off land or an island province that cannot carry what it needs, and no other.
 
 ### Personal boats
 

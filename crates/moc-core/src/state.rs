@@ -72,6 +72,9 @@ pub struct GameState {
     pub trades: crate::trade::TradeLedger,
     #[serde(default)]
     pub world_market: crate::trade::WorldMarket,
+    /// The agreements between countries, and the offers on the table.
+    #[serde(default)]
+    pub diplomacy: crate::diplomacy::Diplomacy,
     /// What each country with separated lands needs carried between them, and how much of it gets carried, as
     /// last worked out. Worked out afresh each week, so it is not saved.
     #[serde(skip)]
@@ -238,6 +241,7 @@ impl GameState {
             ai_enabled: true,
             trades: crate::trade::TradeLedger::default(),
             world_market: crate::trade::WorldMarket::default(),
+            diplomacy: crate::diplomacy::Diplomacy::default(),
             lands: BTreeMap::new(),
             islands: BTreeMap::new(),
             archipelagos: BTreeMap::new(),
@@ -777,6 +781,7 @@ impl GameState {
         } else {
             (crate::taste::Tastes::default(), Vec::new(), self.date)
         };
+        self.apply_transit_agreements();
         self.ship_between_lands(&mut all_operations, &populations, catalogue);
         let map = self.migration_map.take();
         let mut moved = self.settle_trade();
@@ -834,6 +839,91 @@ impl GameState {
         self.migrate_abroad(catalogue, &mut week);
         self.record_week(&week);
         self.refresh_country_populations();
+    }
+
+    /// Carries out the week's transit agreements: the payment from each requester to its grantor, and the share of the
+    /// grantor's trade capacity that is the requester's to use. One that cannot be paid for lapses.
+    fn apply_transit_agreements(&mut self) {
+        let today = self.days_elapsed;
+        let countries = &self.countries;
+        self.diplomacy
+            .retain_countries(|tag| countries.contains_key(&tag));
+        let active: Vec<crate::diplomacy::Transit> = self
+            .diplomacy
+            .transits()
+            .iter()
+            .filter(|transit| transit.is_active())
+            .cloned()
+            .collect();
+        let mut lent_out: BTreeMap<CountryTag, f32> = BTreeMap::new();
+        let mut borrowed: BTreeMap<CountryTag, f32> = BTreeMap::new();
+        for transit in active {
+            let paying = self
+                .countries
+                .get(&transit.requester)
+                .is_some_and(|country| country.treasury.0 >= transit.payment);
+            if !paying {
+                self.diplomacy
+                    .lapse(transit.id, "the money to pay for it ran out", today);
+                continue;
+            }
+            let Some(total) = self
+                .countries
+                .get(&transit.grantor)
+                .map(|country| country.market.trade_capacity_total())
+            else {
+                continue;
+            };
+            if let Some(requester) = self.countries.get_mut(&transit.requester) {
+                requester.treasury -= crate::money::Money(transit.payment);
+            }
+            if let Some(grantor) = self.countries.get_mut(&transit.grantor) {
+                grantor.treasury += crate::money::Money(transit.payment);
+            }
+            *lent_out.entry(transit.grantor).or_default() += transit.share * total;
+            *borrowed.entry(transit.requester).or_default() += transit.share * total;
+        }
+        for (tag, country) in self.countries.iter_mut() {
+            country.market.set_leased(
+                lent_out.get(tag).copied().unwrap_or(0.0),
+                borrowed.get(tag).copied().unwrap_or(0.0),
+            );
+        }
+    }
+
+    /// A country asks another for transit access (`docs/trade-and-ports.md`).
+    pub fn request_transit(
+        &mut self,
+        requester: CountryTag,
+        grantor: CountryTag,
+        share: f32,
+        payment: i64,
+    ) -> Result<u32, String> {
+        for tag in [requester, grantor] {
+            if !self.countries.contains_key(&tag) {
+                return Err(format!("there is no country {tag}"));
+            }
+        }
+        let day = self.days_elapsed;
+        self.diplomacy
+            .request(requester, grantor, share, payment, day)
+    }
+
+    /// A country answers the terms in front of it: accept, reject, or offer others.
+    pub fn answer_transit(
+        &mut self,
+        id: u32,
+        by: CountryTag,
+        reply: crate::diplomacy::Reply,
+    ) -> Result<(), String> {
+        let day = self.days_elapsed;
+        self.diplomacy.answer(id, by, reply, day)
+    }
+
+    /// A country ends an agreement or takes back its offer.
+    pub fn end_transit(&mut self, id: u32, by: CountryTag) -> Result<(), String> {
+        let day = self.days_elapsed;
+        self.diplomacy.end(id, by, day)
     }
 
     /// Works out what the separated parts of each country need carried between them, and what a province of several

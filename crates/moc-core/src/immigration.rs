@@ -446,6 +446,15 @@ impl MigrationMap {
     }
 
     /// Whether two countries share a border.
+    /// The countries one touches, by land.
+    pub fn borders_of(&self, tag: CountryTag) -> Vec<CountryTag> {
+        self.borders
+            .iter()
+            .filter(|(from, _)| *from == tag)
+            .map(|(_, to)| *to)
+            .collect()
+    }
+
     pub fn borders(&self, a: CountryTag, b: CountryTag) -> bool {
         self.borders.contains(&(a, b))
     }

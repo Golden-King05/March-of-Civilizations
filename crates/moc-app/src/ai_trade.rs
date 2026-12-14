@@ -18,8 +18,9 @@
 //!
 //! See `docs/country-ai.md`.
 
+use moc_core::diplomacy::{LEAST_SHARE, MOST_LENT, fair_payment};
 use moc_core::market::EQUILIBRIUM_PRICE;
-use moc_core::{CountryTag, GoodId, TradeDirection, TradePartner};
+use moc_core::{CountryTag, GoodId, TradeDirection, TradePartner, Transit, TransitReply};
 
 use crate::session::GameSession;
 
@@ -338,7 +339,149 @@ fn protective(positions: &[Position], limits: Limits) -> Vec<Order> {
     fit(wants, limits.capacity, purse, price_in(positions))
 }
 
+/// What a country with these ports and this personality answers to a request for transit access. `total` is its trade
+/// capacity, `used` how much of it its own trade is using, `lent` the share it has lent already.
+pub fn grantor_reply(
+    personality: Personality,
+    transit: &Transit,
+    total: f32,
+    used: f32,
+    lent: f32,
+) -> TransitReply {
+    // The most of its ports a country lends to one other, and what it asks over what a share is worth.
+    let (most, markup) = match personality {
+        Personality::Conservative => (0.25, 1.3),
+        Personality::Frugal => (0.4, 1.0),
+        Personality::Protective => (0.15, 1.6),
+    };
+    let most = (MOST_LENT - lent).min(most);
+    if total < 1.0 || most < LEAST_SHARE {
+        return TransitReply::Reject;
+    }
+    let share = transit.share.min(most);
+    let lend = share * total;
+    // What is lent it cannot use: what its own trade loses by that is part of the price.
+    let squeezed = (used + lend - total).max(0.0) / lend.max(1.0);
+    let ask = (fair_payment(total, share) as f32 * markup * (1.0 + squeezed)).round() as i64;
+    if transit.share <= most + 1e-4 && transit.payment >= ask {
+        TransitReply::Accept
+    } else if transit.payment * 4 < ask || (transit.rounds >= 4 && transit.payment * 2 < ask) {
+        TransitReply::Reject
+    } else {
+        TransitReply::Counter {
+            share,
+            payment: ask,
+        }
+    }
+}
+
+/// What a country asking for ports, with this personality and this much in the treasury, answers to the terms the
+/// owner of the ports has named. `fair` is what the share is worth.
+pub fn requester_reply(
+    personality: Personality,
+    transit: &Transit,
+    treasury: i64,
+    fair: i64,
+) -> TransitReply {
+    // What it will pay over what a share is worth: the protective want the access most.
+    let ceiling = match personality {
+        Personality::Conservative => 1.3,
+        Personality::Frugal => 1.6,
+        Personality::Protective => 2.0,
+    };
+    let most = (fair as f32 * ceiling).round() as i64;
+    let affordable = treasury >= transit.payment * 20;
+    if transit.payment <= most && affordable {
+        TransitReply::Accept
+    } else if !affordable || transit.rounds >= 5 {
+        TransitReply::Reject
+    } else {
+        TransitReply::Counter {
+            share: transit.share,
+            payment: most,
+        }
+    }
+}
+
 impl GameSession {
+    /// A country nobody plays answers the offers waiting on it, and, if it has no ports and no talks, asks a
+    /// neighbour that has them for a share.
+    pub(crate) fn run_country_diplomacy(&mut self, tag: CountryTag) {
+        let personality = Personality::of(tag);
+        let waiting: Vec<Transit> = self
+            .state
+            .diplomacy
+            .of(tag)
+            .filter(|transit| transit.awaits(tag))
+            .cloned()
+            .collect();
+        for transit in waiting {
+            let reply = if transit.grantor == tag {
+                let (lent, _) = self.state.diplomacy.lent(tag);
+                let Some(country) = self.state.country(tag) else {
+                    continue;
+                };
+                let total = country.market.trade_capacity_total();
+                let used: f32 = self
+                    .state
+                    .trades
+                    .of(tag)
+                    .map(|trade| trade.last.delivered)
+                    .sum();
+                grantor_reply(personality, &transit, total, used, lent)
+            } else {
+                let treasury = self
+                    .state
+                    .country(tag)
+                    .map_or(0, |country| country.treasury.0);
+                let total = self
+                    .state
+                    .country(transit.grantor)
+                    .map_or(0.0, |country| country.market.trade_capacity_total());
+                requester_reply(
+                    personality,
+                    &transit,
+                    treasury,
+                    fair_payment(total, transit.share),
+                )
+            };
+            let _ = self.state.answer_transit(transit.id, tag, reply);
+        }
+        // Asks, now and again, if it has no ports and nobody to ask yet.
+        let weeks = self.state.days_elapsed / 7;
+        if weeks % 8 != crate::ai::country_day(tag) % 8 {
+            return;
+        }
+        let Some(country) = self.state.country(tag) else {
+            return;
+        };
+        if country.market.trade_capacity_total() > 0.0
+            || self.state.diplomacy.of(tag).next().is_some()
+        {
+            return;
+        }
+        let treasury = country.treasury.0;
+        let Some(map) = self.state.migration_map.as_ref() else {
+            return;
+        };
+        let best = map
+            .borders_of(tag)
+            .into_iter()
+            .filter_map(|other| {
+                let total = self.state.country(other)?.market.trade_capacity_total();
+                (total >= 20.0).then_some((other, total))
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1));
+        let Some((grantor, total)) = best else {
+            return;
+        };
+        let share = 0.2;
+        let payment = fair_payment(total, share);
+        if treasury >= payment * 20 {
+            let _ = self.state.request_transit(tag, grantor, share, payment);
+        }
+    }
+
     /// Sets the standing trade orders of a country nobody plays, by its personality, and keeps them up to date:
     /// the ones it still wants are changed, the ones it does not are taken out, the rest are put in.
     pub(crate) fn run_country_trade(&mut self, tag: CountryTag) {
@@ -596,5 +739,135 @@ mod tests {
                 }
             }
         }
+    }
+    fn offer(share: f32, payment: i64, rounds: u32) -> Transit {
+        let (requester, grantor) = (
+            CountryTag::new("CHE").unwrap(),
+            CountryTag::new("ITA").unwrap(),
+        );
+        let mut talks = moc_core::Diplomacy::default();
+        let id = talks
+            .request(requester, grantor, share, payment, 0)
+            .unwrap();
+        let mut transit = talks.get(id).unwrap().clone();
+        transit.rounds = rounds;
+        transit
+    }
+
+    #[test]
+    fn a_grantor_takes_a_fair_price_and_asks_for_more_when_it_is_short() {
+        let total = 500.0;
+        let fair = fair_payment(total, 0.2);
+        // The frugal take a fair price.
+        assert_eq!(
+            grantor_reply(Personality::Frugal, &offer(0.2, fair, 1), total, 0.0, 0.0),
+            TransitReply::Accept
+        );
+        // And counter at a fair price when offered a little less.
+        let reply = grantor_reply(
+            Personality::Frugal,
+            &offer(0.2, fair / 2, 1),
+            total,
+            0.0,
+            0.0,
+        );
+        assert_eq!(
+            reply,
+            TransitReply::Counter {
+                share: 0.2,
+                payment: fair
+            }
+        );
+        // The protective ask more than the frugal.
+        let TransitReply::Counter { payment, .. } = grantor_reply(
+            Personality::Protective,
+            &offer(0.15, 100, 1),
+            total,
+            0.0,
+            0.0,
+        ) else {
+            panic!(
+                "a token offer is not an insult to a country that wants to bargain: it is countered"
+            );
+        };
+        let TransitReply::Counter {
+            payment: frugal, ..
+        } = grantor_reply(Personality::Frugal, &offer(0.15, 100, 1), total, 0.0, 0.0)
+        else {
+            panic!("countered");
+        };
+        assert!(payment > frugal, "{payment} against {frugal}");
+    }
+
+    #[test]
+    fn a_grantor_that_would_have_to_give_up_what_it_uses_asks_for_it() {
+        let total = 500.0;
+        let idle = fair_payment(total, 0.2);
+        let busy = grantor_reply(Personality::Frugal, &offer(0.2, idle, 1), total, 480.0, 0.0);
+        assert!(
+            matches!(busy, TransitReply::Counter { payment, .. } if payment > idle),
+            "{busy:?}"
+        );
+    }
+
+    #[test]
+    fn a_grantor_lends_no_more_than_it_is_willing_to_and_rejects_the_absurd() {
+        let total = 500.0;
+        // The protective will lend 15% of their ports at most: asked for half, the answer is a smaller share.
+        let reply = grantor_reply(
+            Personality::Protective,
+            &offer(0.5, fair_payment(total, 0.5) * 3, 1),
+            total,
+            0.0,
+            0.0,
+        );
+        assert!(
+            matches!(reply, TransitReply::Counter { share, .. } if (share - 0.15).abs() < 1e-4),
+            "{reply:?}"
+        );
+        // A pittance is refused outright, and so is a request to a country with no ports at all.
+        assert_eq!(
+            grantor_reply(Personality::Frugal, &offer(0.2, 1, 1), total, 0.0, 0.0),
+            TransitReply::Reject
+        );
+        assert_eq!(
+            grantor_reply(Personality::Frugal, &offer(0.2, 100, 1), 0.0, 0.0, 0.0),
+            TransitReply::Reject
+        );
+        // And one that has lent nine tenths already has nothing more to lend.
+        assert_eq!(
+            grantor_reply(Personality::Frugal, &offer(0.2, 10_000, 1), total, 0.0, 0.9),
+            TransitReply::Reject
+        );
+    }
+
+    #[test]
+    fn a_country_asking_for_ports_pays_what_it_can_afford_and_a_fair_price_or_a_little_over() {
+        let fair = 200;
+        let name_price = |payment| offer(0.2, payment, 2);
+        assert_eq!(
+            requester_reply(Personality::Frugal, &name_price(220), 1_000_000, fair),
+            TransitReply::Accept
+        );
+        // Too dear: it names its own price.
+        let reply = requester_reply(Personality::Conservative, &name_price(900), 1_000_000, fair);
+        assert!(
+            matches!(reply, TransitReply::Counter { payment, .. } if payment == 260),
+            "{reply:?}"
+        );
+        // The protective will pay more than the conservative.
+        assert_eq!(
+            requester_reply(Personality::Protective, &name_price(380), 1_000_000, fair),
+            TransitReply::Accept
+        );
+        assert!(!matches!(
+            requester_reply(Personality::Conservative, &name_price(380), 1_000_000, fair),
+            TransitReply::Accept
+        ));
+        // And it cannot pay for what it cannot afford.
+        assert_eq!(
+            requester_reply(Personality::Frugal, &name_price(220), 1_000, fair),
+            TransitReply::Reject
+        );
     }
 }

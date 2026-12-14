@@ -8,6 +8,7 @@
 pub mod buildings;
 pub mod commandbar;
 pub mod console;
+pub mod country;
 pub mod demography;
 pub mod hud;
 pub mod menus;
@@ -98,6 +99,12 @@ pub enum Action {
     ),
     /// Change how much a trade order asks for a week; zero cancels it.
     SetTradeAmount(u32, f32),
+    /// Ask a country for transit access: a share of its ports, and a price a week.
+    TransitRequest(CountryTag, f32, i64),
+    /// Answer the terms of a transit agreement waiting on the player.
+    TransitAnswer(u32, moc_core::TransitReply),
+    /// End a transit agreement, or take back an offer.
+    TransitEnd(u32),
     /// Give up placing a substation, or redirecting a line.
     CancelPlacing,
     /// Take out the line between a substation's province and a neighbour.

@@ -67,6 +67,8 @@ pub enum Panel {
     Market,
     /// What the country imports and exports, and what the world market is asking.
     Trade,
+    /// The agreements the country has and the offers on its table.
+    Diplomacy,
 }
 
 /// The bar's own state: nothing but what it has open.
@@ -75,6 +77,8 @@ pub struct CommandBar {
     pub open: Panel,
     /// The trade the player is drafting.
     pub trade: super::trade::Draft,
+    /// What the Diplomacy panel remembers: the counter-offers being typed.
+    pub diplomacy: super::country::CountryPanel,
 }
 
 impl CommandBar {
@@ -86,7 +90,9 @@ impl CommandBar {
             + match self.open {
                 Panel::Population => POPULATION_PANEL_HEIGHT,
                 Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
-                Panel::MapModes | Panel::None | Panel::Market | Panel::Trade => 0.0,
+                Panel::MapModes | Panel::None | Panel::Market | Panel::Trade | Panel::Diplomacy => {
+                    0.0
+                }
             }
     }
 
@@ -126,14 +132,17 @@ pub fn draw(
     if bar.open == Panel::Trade {
         super::trade::panel(ui, session, bar, actions);
     }
+    if bar.open == Panel::Diplomacy {
+        diplomacy_panel(ui, session, bar, actions);
+    }
     match bar.open {
         // Map modes open above the circle rather than stacking below.
-        Panel::MapModes | Panel::None | Panel::Market | Panel::Trade => {}
+        Panel::MapModes | Panel::None | Panel::Market | Panel::Trade | Panel::Diplomacy => {}
         Panel::Population => population_panel(ui, session, bar),
         other => placeholder_panel(ui, bar, other),
     }
 
-    side_column(ui, bar);
+    side_column(ui, session, bar);
     bar_row(ui, session, bar, buildings_active, actions);
     if bar.open == Panel::MapModes {
         map_mode_panel(ui, session, bar, actions);
@@ -388,7 +397,7 @@ fn building_button(ui: &mut egui::Ui, active: bool, actions: &mut Vec<Action>) {
 /// A transparent panel for the same reason the bottom row is one: a floating
 /// area does not take its own clicks in this build, so every press would land
 /// on the map behind it and deselect whatever the player had just chosen.
-fn side_column(ui: &mut egui::Ui, bar: &mut CommandBar) {
+fn side_column(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
     egui::Panel::left("side column")
         .exact_size(SIDE_BUTTON_WIDTH + SIDE_MARGIN * 2.0 + DOCK_MARGIN * 2.0)
         .frame(egui::Frame::NONE)
@@ -401,6 +410,18 @@ fn side_column(ui: &mut egui::Ui, bar: &mut CommandBar) {
                         side_slot(ui, bar, Panel::Market, "Market");
                         ui.add_space(6.0);
                         side_slot(ui, bar, Panel::Trade, "Trade");
+                        ui.add_space(6.0);
+                        let waiting = session.offers_waiting();
+                        side_slot(
+                            ui,
+                            bar,
+                            Panel::Diplomacy,
+                            &if waiting > 0 {
+                                format!("Diplomacy ({waiting})")
+                            } else {
+                                "Diplomacy".to_owned()
+                            },
+                        );
                     });
                 });
             });
@@ -559,6 +580,43 @@ fn map_mode_panel(
 /// what it is for, and what would have to be built and specialised to get it.
 /// That is the part worth checking now, and it is what a quantity column will
 /// hang off when there is anything to count.
+/// The agreements the player has and the offers waiting on them.
+fn diplomacy_panel(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    bar: &mut CommandBar,
+    actions: &mut Vec<Action>,
+) {
+    egui::Panel::left("diplomacy panel")
+        .exact_size(MARKET_PANEL_WIDTH)
+        .frame(
+            egui::Frame::new()
+                .fill(theme::PANEL)
+                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .inner_margin(egui::Margin::symmetric(18, 14)),
+        )
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new("Diplomacy")
+                        .size(15.0)
+                        .color(theme::TEXT)
+                        .strong(),
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.button("Close").clicked() {
+                        bar.close();
+                    }
+                });
+            });
+            ui.add_space(6.0);
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                ui.set_max_width(ui.available_width() - 12.0);
+                super::country::inbox(ui, &mut bar.diplomacy, session, actions);
+            });
+        });
+}
+
 fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
     egui::Panel::left("market panel")
         .exact_size(MARKET_PANEL_WIDTH)

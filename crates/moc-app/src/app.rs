@@ -454,6 +454,24 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::TransitRequest(grantor, share, payment) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.request_transit(grantor, share, payment);
+                    self.console.log_result(result);
+                }
+            }
+            Action::TransitAnswer(id, reply) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.answer_transit(id, reply);
+                    self.console.log_result(result);
+                }
+            }
+            Action::TransitEnd(id) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.end_transit(id);
+                    self.console.log_result(result);
+                }
+            }
             Action::SetTradeAmount(id, amount) => {
                 if let Some(session) = &mut self.session {
                     let result = session

@@ -33,6 +33,8 @@ pub struct Sidebar {
     buildings: BuildingState,
     /// What has been typed into the lookup on the Stats tab.
     lookup: String,
+    /// The panel a foreign country opens.
+    pub country: super::country::CountryPanel,
 }
 
 /// The three tabs of the province panel.
@@ -126,7 +128,12 @@ pub fn draw(
     // or a central panel too, and a `CentralPanel` — which the tech screen
     // is — must always be the last one added.
     super::console::draw(ui, console, actions);
-    if let Some(details) = session.selection_details() {
+    if let Some(country) = session.foreign_selection() {
+        // Another country was clicked: its panel, not the province's.
+        sidebar.cancel_edit();
+        let width = sidebar_width(ui.max_rect().width());
+        super::country::panel(ui, &mut sidebar.country, session, country, width, actions);
+    } else if let Some(details) = session.selection_details() {
         province_sidebar(ui, sidebar, session, &details, actions);
     } else {
         // Nothing selected: drop any half-finished rename rather than having it

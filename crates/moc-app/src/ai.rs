@@ -371,6 +371,7 @@ impl GameSession {
         let catalogue = std::sync::Arc::clone(&self.catalogue);
 
         self.run_country_trade(tag);
+        self.run_country_diplomacy(tag);
         self.seat_every_state(provinces);
 
         // Where it looks this week: the next stretch of its provinces, round and round.
@@ -1164,6 +1165,15 @@ mod tests {
             }
             eprintln!(
                 "AI SHIPS {ship}: supply {supply:.1} demand {demand:.1}; {short} countries short, {dockless} with none"
+            );
+        }
+        {
+            let transits = session.state.diplomacy.transits();
+            let active = transits.iter().filter(|t| t.is_active()).count();
+            eprintln!(
+                "AI DIPLOMACY {} agreements or offers: {active} in force, {} still being talked over",
+                transits.len(),
+                transits.len() - active
             );
         }
         let _ = CountryTag::new("USA");

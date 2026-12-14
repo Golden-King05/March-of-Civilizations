@@ -369,6 +369,12 @@ pub struct Market {
     /// Trade capacity the country's own shipping between its separated lands is using this week.
     #[serde(default)]
     shipping: f32,
+    /// Trade capacity lent to other countries this week under transit agreements, and borrowed from them
+    /// (`docs/trade-and-ports.md`).
+    #[serde(default)]
+    leased_out: f32,
+    #[serde(default)]
+    leased_in: f32,
     /// What the households of separated lands could not have brought in this week: not wanted, as far as the
     /// market is concerned, because nobody there can buy it.
     #[serde(default)]
@@ -1060,7 +1066,18 @@ impl Market {
     /// What is left of the trade capacity after the country's own ships have carried what its separated lands
     /// need: what its trade with other countries can use.
     pub fn trade_capacity_free(&self) -> f32 {
-        (self.trade_capacity_total() - self.shipping).max(0.0)
+        (self.trade_capacity_total() - self.shipping - self.leased_out + self.leased_in).max(0.0)
+    }
+
+    /// Sets what the country lends and borrows of trade capacity this week under its transit agreements.
+    pub fn set_leased(&mut self, out: f32, borrowed: f32) {
+        self.leased_out = out.max(0.0);
+        self.leased_in = borrowed.max(0.0);
+    }
+
+    /// Trade capacity lent to other countries this week, and borrowed from them.
+    pub fn leased(&self) -> (f32, f32) {
+        (self.leased_out, self.leased_in)
     }
 
     /// Sets what the country's shipping between its separated lands uses of its capacity this week, and what
