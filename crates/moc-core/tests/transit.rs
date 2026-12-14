@@ -75,7 +75,7 @@ fn a_country_with_no_ports_has_no_trade_capacity_until_it_is_lent_some() {
     assert_eq!(state.countries[&aut].market.trade_capacity_free(), 0.0);
 
     // Austria asks for a fifth of Italy's ports, and Italy says yes.
-    let id = state.request_transit(aut, ita, 0.2, 100).unwrap();
+    let id = state.request_transit(aut, ita, 0.2, 100, false).unwrap();
     state.answer_transit(id, ita, TransitReply::Accept).unwrap();
     state
         .add_trade(
@@ -119,7 +119,7 @@ fn the_rent_is_paid_every_week_and_an_agreement_that_cannot_be_paid_for_lapses()
     let mut state = alps(&catalogue);
     run_weeks(&mut state, 5, &catalogue);
     state.countries.get_mut(&aut).unwrap().treasury = moc_core::Money(250);
-    let id = state.request_transit(aut, ita, 0.2, 100).unwrap();
+    let id = state.request_transit(aut, ita, 0.2, 100, false).unwrap();
     state.answer_transit(id, ita, TransitReply::Accept).unwrap();
     // The first week costs a hundred; with only 250 and the economy's own ups and downs, a long run empties it.
     for _ in 0..40 {
@@ -147,12 +147,12 @@ fn talks_in_the_game_state_need_both_countries_to_exist() {
     let mut state = alps(&catalogue);
     assert!(
         state
-            .request_transit(tag("AUT"), tag("XXX"), 0.2, 1)
+            .request_transit(tag("AUT"), tag("XXX"), 0.2, 1, false)
             .is_err()
     );
     assert!(
         state
-            .request_transit(tag("AUT"), tag("ITA"), 0.2, 1)
+            .request_transit(tag("AUT"), tag("ITA"), 0.2, 1, false)
             .is_ok()
     );
 }

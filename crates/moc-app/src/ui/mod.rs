@@ -99,8 +99,21 @@ pub enum Action {
     ),
     /// Change how much a trade order asks for a week; zero cancels it.
     SetTradeAmount(u32, f32),
-    /// Ask a country for transit access: a share of its ports, and a price a week.
-    TransitRequest(CountryTag, f32, i64),
+    /// Ask a country for transit access: a share of its ports, a price a week, and whether the player's trade through
+    /// them obeys its embargoes.
+    TransitRequest(CountryTag, f32, i64, bool),
+    /// Embargo a country: it sells nothing to it, buys nothing from it, or both.
+    Embargo(CountryTag, bool, bool),
+    /// Lift the player's own embargo on a country.
+    LiftEmbargo(CountryTag),
+    /// Work on a country's opinion of the player, or stop.
+    Campaign(CountryTag, Option<moc_core::Campaign>),
+    /// Offer a country money and a promise (in days) to have its embargo on the player lifted.
+    ProposeRelease(CountryTag, i64, u32),
+    /// Answer an offer about an embargo.
+    ReleaseAnswer(u32, moc_core::ReleaseReply),
+    /// Take back an offer about an embargo.
+    ReleaseEnd(u32),
     /// Answer the terms of a transit agreement waiting on the player.
     TransitAnswer(u32, moc_core::TransitReply),
     /// End a transit agreement, or take back an offer.

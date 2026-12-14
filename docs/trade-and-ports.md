@@ -208,9 +208,47 @@ no talks asks, every eight weeks or so, the neighbour with the most ports for a 
 afford twenty weeks of it. When the terms are put to it, it accepts what it can afford up to what it is willing to pay
 (the protective will pay the most), and counters or rejects otherwise.
 
+### Opinion
+
+Every country has an **opinion of the player** (-100 to +100); the player has no opinion of anyone. It is shown on the
+country's Diplomacy tab as a meter with a word beside it. It drifts back toward neutral by 0.05 a week, and three things move it:
+
+- **A campaign**, chosen on the tab: *Improve* adds 0.15 a week while it runs, *Worsen* takes 0.25. It runs until you stop it.
+- **An embargo** against them costs 10 at the start for one direction, 25 for both, and then 0.05 or 0.15 a week while it stands.
+- **A transit agreement** in force adds 0.03 a week.
+
+### Embargoes
+
+An embargo has two directions, chosen when it is laid: **they cannot trade to you**, **you cannot trade to them**, or both.
+It cuts the world market between the two countries in that direction (a named-country order is cut as well), ends any
+transit agreement between them, and neither may ask the other for transit while it stands. The AI lays one on a country it
+thinks of at -60 or worse when there is something in it (the other leans on its ports, or its own trade is so small that it
+loses little), both ways at -80; and it lets one go once its opinion has recovered to -20.
+
+If it is only yours, **lift** it and it is gone. If they laid one on you, lifting yours does not lift theirs: you ask them to
+**release** it, in talks like the transit ones (Accept, Reject, Counter). The terms are **money paid to them** and a **guarantee**
+of a number of days (up to twenty years) in which you promise not to embargo them. A country will not talk while it thinks
+too badly of you (-30 for the conservative, -40 for the protective, -50 for the frugal): raise its opinion first. The price
+it asks falls as its opinion rises and as the promise lengthens, and it wants a promise of at least a year. If it accepts,
+the money moves (you must be able to pay it), the embargo is lifted and the guarantee is recorded, so that you cannot embargo
+them until it runs out.
+
+### Trade restrictions on transit
+
+A transit request can ask for **trade restrictions applied**. With them, the requester's trade through the host is bound by
+the host's own embargoes in proportion to the share of ports it borrows: if Kenya embargoes Saudi Arabia and Uganda trades
+through Kenya under restrictions, Uganda cannot trade with Saudi Arabia (without them it can). A port country uses this to
+keep a landlocked neighbour from dealing with its enemies, so the price balances: a host that has embargoes asks two to three
+times as much to leave the restrictions off (the protective most), and a country asked to pay for access under restrictions
+offers about 40% less. The usual outcome is access without restrictions at a much higher yearly price.
+
+By console: `diplomacy embargo <tag> to|from|both`, `diplomacy lift <tag>`, `diplomacy improve|worsen|stop <tag>`,
+`diplomacy opinion <tag>`, `diplomacy release <tag> <payment> <days>`, `diplomacy counter-release <id> <payment> <days>`,
+and `restricted` after a `request` or `counter` for trade restrictions.
+
 ### Not yet
 
-Landlocked countries get to the sea by transit access, and by nothing else; land routes are not modelled. A country cannot refuse a trade a named buyer sets up with it. There are no tariffs, embargoes or shipping lanes, and the AI builds a port for a cut-off land or an island province that cannot carry what it needs, and no other.
+Landlocked countries get to the sea by transit access, and by nothing else; land routes are not modelled. A country cannot refuse a trade a named buyer sets up with it. There are no tariffs or shipping lanes, and the AI builds a port for a cut-off land or an island province that cannot carry what it needs, and no other.
 
 ### Personal boats
 

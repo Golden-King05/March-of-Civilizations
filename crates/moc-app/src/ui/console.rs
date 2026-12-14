@@ -195,8 +195,10 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              trade lands [tag] — the parts of a country the sea divides, and whether its ports can carry what they need\n\
              trade capacity|list|world [tag|good] — trade capacity by state, your standing orders, the world market's prices\n\
              trade import|export <good> <amount> [world|tag] — a standing order a week; `trade set <id> <amount>`, `trade cancel <id>`\n\
-             diplomacy [list|notices] — your agreements and offers; `diplomacy request <tag> <share%> <payment>` asks a country for\n\
-             a share of its ports, `diplomacy accept|reject|end <id>`, `diplomacy counter <id> <share%> <payment>`\n\
+             diplomacy [list|notices] — your agreements and offers; `diplomacy request <tag> <share%> <payment> [restricted]` asks\n\
+             a country for a share of its ports, `diplomacy accept|reject|end <id>`, `diplomacy counter <id> <share%> <payment>`\n\
+             diplomacy embargo <tag> to|from|both, `lift <tag>`, `release <tag> <payment> <days>` (offer money and a promise to have\n\
+             an embargo lifted), `improve|worsen|stop <tag>` (their opinion of you), `opinion <tag>`\n\
              ai [tag] — what the countries nobody plays have done: built, set, reworked, pulled down\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
@@ -549,6 +551,10 @@ fn run_diplomacy(args: &[&str], session: &mut GameSession) -> Result<String, Str
             .map(|percent| percent / 100.0)
             .map_err(|_| format!("`{text}` is not a share: say 20 for 20%."))
     };
+    let tag_of = |text: &str| -> Result<moc_core::CountryTag, String> {
+        moc_core::CountryTag::new(&text.to_ascii_uppercase())
+            .map_err(|_| format!("`{text}` is not a country tag."))
+    };
     let id_of = |text: &str| -> Result<u32, String> {
         text.parse()
             .map_err(|_| format!("`{text}` is not an agreement."))
@@ -606,28 +612,112 @@ fn run_diplomacy(args: &[&str], session: &mut GameSession) -> Result<String, Str
                 .collect::<Vec<_>>()
                 .join("\n"))
         }
-        ["request", tag, share, payment] => {
-            let grantor = moc_core::CountryTag::new(&tag.to_ascii_uppercase())
-                .map_err(|_| format!("`{tag}` is not a country tag."))?;
+        ["request", tag, share, payment, rest @ ..] if rest.len() <= 1 => {
+            let grantor = tag_of(tag)?;
             let payment: i64 = payment
                 .parse()
                 .map_err(|_| format!("`{payment}` is not a price."))?;
-            session.request_transit(grantor, share_of(share)?, payment)
+            let restricted = match rest {
+                [] | ["free"] => false,
+                ["restricted"] => true,
+                [other] => {
+                    return Err(format!(
+                        "`{other}`: say `restricted` or `free` (the default)."
+                    ));
+                }
+                _ => unreachable!("the pattern allows at most one"),
+            };
+            session.request_transit(grantor, share_of(share)?, payment, restricted)
         }
-        ["accept", id] => session.answer_transit(id_of(id)?, moc_core::TransitReply::Accept),
-        ["reject", id] => session.answer_transit(id_of(id)?, moc_core::TransitReply::Reject),
-        ["end", id] => session.end_transit(id_of(id)?),
-        ["counter", id, share, payment] => {
+        ["accept", id] => {
+            let id = id_of(id)?;
+            if session.state.diplomacy.release(id).is_some() {
+                session.answer_release(id, moc_core::ReleaseReply::Accept)
+            } else {
+                session.answer_transit(id, moc_core::TransitReply::Accept)
+            }
+        }
+        ["reject", id] => {
+            let id = id_of(id)?;
+            if session.state.diplomacy.release(id).is_some() {
+                session.answer_release(id, moc_core::ReleaseReply::Reject)
+            } else {
+                session.answer_transit(id, moc_core::TransitReply::Reject)
+            }
+        }
+        ["end", id] => {
+            let id = id_of(id)?;
+            if session.state.diplomacy.release(id).is_some() {
+                session.end_release(id)
+            } else {
+                session.end_transit(id)
+            }
+        }
+        ["counter", id, share, payment, rest @ ..] if rest.len() <= 1 => {
             let payment: i64 = payment
                 .parse()
                 .map_err(|_| format!("`{payment}` is not a price."))?;
+            let restricted = matches!(rest, ["restricted"]);
             session.answer_transit(
                 id_of(id)?,
                 moc_core::TransitReply::Counter {
                     share: share_of(share)?,
                     payment,
+                    restricted,
                 },
             )
+        }
+        // Talks about an embargo: `counter <id> <payment> <days>` has no share.
+        ["counter-release", id, payment, days] => {
+            let payment: i64 = payment
+                .parse()
+                .map_err(|_| format!("`{payment}` is not a price."))?;
+            let guarantee_days: u32 = days
+                .parse()
+                .map_err(|_| format!("`{days}` is not a number of days."))?;
+            session.answer_release(
+                id_of(id)?,
+                moc_core::ReleaseReply::Counter {
+                    payment,
+                    guarantee_days,
+                },
+            )
+        }
+        ["embargo", tag, how] => {
+            let (to_them, from_them) = match *how {
+                "to" => (true, false),
+                "from" => (false, true),
+                "both" => (true, true),
+                other => {
+                    return Err(format!(
+                        "`{other}`: `to` (you sell them nothing), `from` (they sell you nothing) or `both`."
+                    ));
+                }
+            };
+            session.embargo(tag_of(tag)?, to_them, from_them)
+        }
+        ["lift", tag] => session.lift_embargo(tag_of(tag)?),
+        ["improve", tag] => session.campaign(tag_of(tag)?, Some(moc_core::Campaign::Improve)),
+        ["worsen", tag] => session.campaign(tag_of(tag)?, Some(moc_core::Campaign::Worsen)),
+        ["stop", tag] => session.campaign(tag_of(tag)?, None),
+        ["release", tag, payment, days] => {
+            let payment: i64 = payment
+                .parse()
+                .map_err(|_| format!("`{payment}` is not a price."))?;
+            let days: u32 = days
+                .parse()
+                .map_err(|_| format!("`{days}` is not a number of days."))?;
+            session.propose_release(tag_of(tag)?, payment, days)
+        }
+        ["opinion", tag] => {
+            let tag = tag_of(tag)?;
+            let value = session
+                .opinion_of_player(tag)
+                .ok_or_else(|| "Take a country first.".to_owned())?;
+            Ok(format!(
+                "{tag} thinks of you: {} ({value:+.1}).",
+                moc_core::diplomacy::describe_opinion(value)
+            ))
         }
         _ => Err(
             "`diplomacy [list|notices|request|accept|reject|counter|end] ...`: see `help`."
@@ -2087,6 +2177,7 @@ mod tests {
                 moc_core::TransitReply::Counter {
                     share: 0.1,
                     payment: 900,
+                    restricted: false,
                 },
             )
             .unwrap();
@@ -2122,5 +2213,73 @@ mod tests {
         );
         run(&mut console, &mut session, "diplomacy notices");
         assert!(!last_line(&console).is_empty());
+    }
+
+    #[test]
+    fn embargoes_opinions_and_releases_go_through_the_console() {
+        let mut console = Console::default();
+        let mut session = shipped_session();
+        let (swiss, italy) = (
+            moc_core::CountryTag::new("CHE").unwrap(),
+            moc_core::CountryTag::new("ITA").unwrap(),
+        );
+        for tag in [swiss, italy] {
+            session
+                .state
+                .countries
+                .entry(tag)
+                .or_insert_with(|| moc_core::Country::new(tag, tag.to_string()));
+        }
+        session.state.player = Some(swiss);
+        session.state.countries.get_mut(&swiss).unwrap().treasury = moc_core::Money(1_000_000);
+        run(&mut console, &mut session, "diplomacy opinion ita");
+        assert!(
+            last_line(&console).contains("thinks of you"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "diplomacy worsen ita");
+        assert!(
+            last_kind(&console) != LineKind::Error,
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "diplomacy stop ita");
+        run(&mut console, &mut session, "diplomacy embargo ita sideways");
+        assert!(last_kind(&console) == LineKind::Error);
+        run(&mut console, &mut session, "diplomacy embargo ita both");
+        assert!(session.state.diplomacy.blocked(swiss, italy));
+        assert!(session.state.diplomacy.blocked(italy, swiss));
+        // Our own embargo: we can just let it go.
+        run(&mut console, &mut session, "diplomacy lift ita");
+        assert!(!session.state.diplomacy.blocked(swiss, italy));
+        // Theirs: lifting ours does not lift theirs; we negotiate.
+        session
+            .state
+            .impose_embargo(italy, swiss, true, true)
+            .unwrap();
+        run(&mut console, &mut session, "diplomacy lift ita");
+        assert!(
+            last_kind(&console) == LineKind::Error,
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "diplomacy release ita 5000 730");
+        assert!(
+            last_kind(&console) != LineKind::Error,
+            "{}",
+            last_line(&console)
+        );
+        session
+            .state
+            .answer_release(1, italy, moc_core::ReleaseReply::Accept)
+            .unwrap();
+        assert!(!session.state.diplomacy.blocked(italy, swiss));
+        assert!(
+            session
+                .state
+                .impose_embargo(swiss, italy, true, false)
+                .is_err()
+        );
     }
 }

@@ -454,9 +454,45 @@ impl App {
                     self.console.log_result(result);
                 }
             }
-            Action::TransitRequest(grantor, share, payment) => {
+            Action::TransitRequest(grantor, share, payment, restricted) => {
                 if let Some(session) = &mut self.session {
-                    let result = session.request_transit(grantor, share, payment);
+                    let result = session.request_transit(grantor, share, payment, restricted);
+                    self.console.log_result(result);
+                }
+            }
+            Action::Embargo(against, to_them, from_them) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.embargo(against, to_them, from_them);
+                    self.console.log_result(result);
+                }
+            }
+            Action::LiftEmbargo(against) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.lift_embargo(against);
+                    self.console.log_result(result);
+                }
+            }
+            Action::Campaign(target, kind) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.campaign(target, kind);
+                    self.console.log_result(result);
+                }
+            }
+            Action::ProposeRelease(holder, payment, days) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.propose_release(holder, payment, days);
+                    self.console.log_result(result);
+                }
+            }
+            Action::ReleaseAnswer(id, reply) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.answer_release(id, reply);
+                    self.console.log_result(result);
+                }
+            }
+            Action::ReleaseEnd(id) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.end_release(id);
                     self.console.log_result(result);
                 }
             }

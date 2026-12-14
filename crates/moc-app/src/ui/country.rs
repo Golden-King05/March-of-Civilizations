@@ -10,8 +10,11 @@
 
 use std::collections::BTreeMap;
 
-use moc_core::diplomacy::{CAPACITY_VALUE, LEAST_SHARE, MOST_LENT, Transit, fair_payment};
-use moc_core::{CountryTag, TransitReply};
+use moc_core::diplomacy::{
+    CAPACITY_VALUE, EMBARGO_HIT, EMBARGO_HIT_BOTH, LEAST_SHARE, MOST_LENT, Release, Transit,
+    describe_opinion, fair_payment,
+};
+use moc_core::{Campaign, CountryTag, ReleaseReply, TransitReply};
 
 use super::{Action, theme, widgets};
 use crate::session::GameSession;
@@ -49,7 +52,32 @@ pub struct CountryPanel {
     draft_for: Option<CountryTag>,
     /// Counter-offers being drafted, by agreement.
     counters: BTreeMap<u32, (f32, i64)>,
+    /// Whether the request being drafted is to be under the host's trade restrictions.
+    restricted: bool,
+    /// The embargo being drafted: whether it stops what the other sells to us, and what we sell to them.
+    embargo_from: bool,
+    embargo_to: bool,
+    /// The offer being drafted to have an embargo lifted: what to pay, and the promise in months.
+    release: Option<(i64, u32)>,
+    /// Counter-offers to talks about an embargo, by id.
+    release_counters: BTreeMap<u32, (i64, u32)>,
+    /// Whether a counter-offer to a transit agreement is to be under the host's trade restrictions, by id.
+    restricted_counters: BTreeMap<u32, bool>,
 }
+
+impl CountryPanel {
+    /// Whether a counter-offer to this agreement is, as drafted, to be under trade restrictions: as the terms stand
+    /// until the player says otherwise.
+    fn restricted_counter(&self, transit: &Transit) -> bool {
+        self.restricted_counters
+            .get(&transit.id)
+            .copied()
+            .unwrap_or(transit.restricted)
+    }
+}
+
+/// Days in a month, for a promise named in months.
+const MONTH: u32 = 30;
 
 /// The panel itself, drawn into the left side.
 pub fn panel(
@@ -217,6 +245,10 @@ fn diplomacy_tab(
         return;
     };
     ui.add_space(6.0);
+    relations_section(ui, panel, session, player, other, actions);
+    ui.add_space(10.0);
+    embargo_section(ui, panel, session, player, other, actions);
+    ui.add_space(10.0);
     widgets::caption(ui, "TRANSIT ACCESS");
     ui.label(
         egui::RichText::new(
@@ -341,8 +373,21 @@ fn request_form(
                 .color(theme::TEXT_DIM)
                 .italics(),
             );
+            ui.checkbox(
+                &mut panel.restricted,
+                "Under their trade restrictions",
+            )
+            .on_hover_text(
+                "Your trade through their ports obeys their embargoes: you cannot trade with whoever they embargo. \
+                 They will ask less, if they have embargoes to protect.",
+            );
             if ui.button("Send the request").clicked() {
-                actions.push(Action::TransitRequest(other, share / 100.0, payment));
+                actions.push(Action::TransitRequest(
+                    other,
+                    share / 100.0,
+                    payment,
+                    panel.restricted,
+                ));
             }
         });
     if edited_share || edited_payment {
@@ -397,6 +442,15 @@ pub fn agreement_card(
                 ))
                 .size(13.0)
                 .color(theme::TEXT),
+            );
+            ui.label(
+                egui::RichText::new(if transit.restricted {
+                    "Under the host's trade restrictions: its embargoes bind the trade that goes through its ports."
+                } else {
+                    "No trade restrictions: its embargoes do not bind the trade that goes through its ports."
+                })
+                .size(12.0)
+                .color(theme::TEXT_DIM),
             );
             if transit.is_active() {
                 ui.label(
@@ -458,10 +512,18 @@ pub fn agreement_card(
                             TransitReply::Counter {
                                 share: share / 100.0,
                                 payment,
+                                restricted: panel.restricted_counter(transit),
                             },
                         ));
                     }
                 });
+                let mut restricted = panel.restricted_counter(transit);
+                if ui
+                    .checkbox(&mut restricted, "Under the host's trade restrictions")
+                    .changed()
+                {
+                    panel.restricted_counters.insert(transit.id, restricted);
+                }
                 if changed {
                     panel.counters.insert(transit.id, (share, payment));
                 }
@@ -498,7 +560,58 @@ pub fn inbox(
     };
     let mut all: Vec<&Transit> = session.state.diplomacy.of(player).collect();
     all.sort_by_key(|transit| (!transit.awaits(player), transit.id));
-    if all.is_empty() {
+    let releases: Vec<&Release> = session.state.diplomacy.releases_of(player).collect();
+    let embargoes: Vec<&moc_core::Embargo> = session
+        .state
+        .diplomacy
+        .embargoes()
+        .iter()
+        .filter(|embargo| embargo.by == player || embargo.against == player)
+        .collect();
+    if !embargoes.is_empty() {
+        widgets::caption(ui, "EMBARGOES");
+        for embargo in &embargoes {
+            let (other, mine) = if embargo.by == player {
+                (embargo.against, true)
+            } else {
+                (embargo.by, false)
+            };
+            let name = session
+                .state
+                .country(other)
+                .map_or(other.to_string(), |country| country.name.clone());
+            let how = match (embargo.to_them, embargo.from_them) {
+                (true, true) => "both ways",
+                (true, false) => {
+                    if mine {
+                        "you sell them nothing"
+                    } else {
+                        "they sell you nothing"
+                    }
+                }
+                _ => {
+                    if mine {
+                        "you buy nothing from them"
+                    } else {
+                        "they buy nothing from you"
+                    }
+                }
+            };
+            ui.label(
+                egui::RichText::new(format!(
+                    "{} {name}: {how}",
+                    if mine { "Yours on" } else { "Theirs on you:" }
+                ))
+                .size(13.0)
+                .color(if mine { theme::WARN } else { theme::DANGER }),
+            );
+        }
+        ui.add_space(6.0);
+    }
+    for release in &releases {
+        release_card(ui, panel, release, player, session, actions);
+    }
+    if all.is_empty() && releases.is_empty() && embargoes.is_empty() {
         ui.label(
             egui::RichText::new(
                 "No agreements and no offers. Click another country on the map and open its Diplomacy tab to ask it for \
@@ -524,4 +637,317 @@ pub fn inbox(
             );
         }
     }
+}
+
+/// How they stand with the player, and the means to work on it.
+fn relations_section(
+    ui: &mut egui::Ui,
+    _panel: &mut CountryPanel,
+    session: &GameSession,
+    player: CountryTag,
+    other: CountryTag,
+    actions: &mut Vec<Action>,
+) {
+    widgets::caption(ui, "RELATIONS");
+    let value = session.state.diplomacy.opinion(other, player);
+    ui.label(
+        egui::RichText::new(format!(
+            "Their opinion of you: {} ({value:+.0})",
+            describe_opinion(value)
+        ))
+        .size(13.0)
+        .color(theme::TEXT),
+    );
+    // -100 to 100 as a bar, hostile red to devoted green.
+    let fraction = (value + 100.0) / 200.0;
+    widgets::meter(
+        ui,
+        fraction,
+        if value <= -20.0 {
+            theme::DANGER
+        } else if value < 20.0 {
+            theme::WARN
+        } else {
+            theme::ACCENT
+        },
+    );
+    ui.label(
+        egui::RichText::new(
+            "It moves slowly: a campaign to improve it gains a little over seven points a year, and what you do, an \
+             embargo above all, moves it at once. It drifts back towards nothing by itself.",
+        )
+        .size(12.0)
+        .color(theme::TEXT_DIM)
+        .italics(),
+    );
+    let running = session.state.diplomacy.campaign_of(player, other);
+    ui.horizontal(|ui| {
+        for (kind, label) in [
+            (Campaign::Improve, "Improve relations"),
+            (Campaign::Worsen, "Worsen relations"),
+        ] {
+            let on = running == Some(kind);
+            let button = egui::Button::new(egui::RichText::new(label).color(if on {
+                theme::BACKGROUND
+            } else {
+                theme::TEXT
+            }))
+            .fill(if on {
+                theme::ACCENT
+            } else {
+                theme::PANEL_RAISED
+            });
+            if ui.add(button).clicked() {
+                actions.push(Action::Campaign(other, if on { None } else { Some(kind) }));
+            }
+        }
+        if running.is_some() && ui.button("Stop").clicked() {
+            actions.push(Action::Campaign(other, None));
+        }
+    });
+}
+
+/// What each has embargoed of the other, and the means to lay one, lift one or negotiate one away.
+fn embargo_section(
+    ui: &mut egui::Ui,
+    panel: &mut CountryPanel,
+    session: &GameSession,
+    player: CountryTag,
+    other: CountryTag,
+    actions: &mut Vec<Action>,
+) {
+    widgets::caption(ui, "EMBARGO");
+    let words = |embargo: &moc_core::Embargo, by_player: bool| -> String {
+        match (embargo.to_them, embargo.from_them, by_player) {
+            (true, true, true) => "You and they trade nothing with each other.".to_owned(),
+            (true, true, false) => "They and you trade nothing with each other.".to_owned(),
+            (true, false, true) => "You sell them nothing.".to_owned(),
+            (false, true, true) => "You buy nothing from them.".to_owned(),
+            (true, false, false) => "They sell you nothing.".to_owned(),
+            (false, true, false) => "They buy nothing from you.".to_owned(),
+            (false, false, _) => String::new(),
+        }
+    };
+    let mine = session.state.diplomacy.embargo(player, other).copied();
+    let theirs = session.state.diplomacy.embargo(other, player).copied();
+    if let Some(embargo) = mine {
+        ui.label(
+            egui::RichText::new(format!("Your embargo: {}", words(&embargo, true)))
+                .size(13.0)
+                .color(theme::WARN),
+        );
+        if ui.button("Lift your embargo").clicked() {
+            actions.push(Action::LiftEmbargo(other));
+        }
+        if theirs.is_some() {
+            ui.label(
+                egui::RichText::new("Theirs stands whatever you do: negotiate it below.")
+                    .size(12.0)
+                    .color(theme::TEXT_DIM)
+                    .italics(),
+            );
+        }
+    } else {
+        egui::Frame::new()
+            .fill(theme::PANEL_RAISED)
+            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+            .corner_radius(6.0)
+            .inner_margin(egui::Margin::symmetric(12, 10))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.checkbox(&mut panel.embargo_from, "They cannot trade to us");
+                ui.checkbox(&mut panel.embargo_to, "We cannot trade to them");
+                let hit = match (panel.embargo_from, panel.embargo_to) {
+                    (true, true) => Some(EMBARGO_HIT_BOTH),
+                    (false, false) => None,
+                    _ => Some(EMBARGO_HIT),
+                };
+                ui.label(
+                    egui::RichText::new(match hit {
+                        Some(hit) => format!(
+                            "Their opinion of you falls by {hit:.0} at once, and keeps falling while it stands."
+                        ),
+                        None => "Choose what the embargo stops.".to_owned(),
+                    })
+                    .size(12.0)
+                    .color(theme::TEXT_DIM)
+                    .italics(),
+                );
+                ui.add_enabled_ui(hit.is_some(), |ui| {
+                    if ui.button("Impose an embargo").clicked() {
+                        actions.push(Action::Embargo(other, panel.embargo_to, panel.embargo_from));
+                    }
+                });
+            });
+    }
+    if let Some(embargo) = theirs {
+        ui.add_space(4.0);
+        ui.label(
+            egui::RichText::new(format!("Their embargo: {}", words(&embargo, false)))
+                .size(13.0)
+                .color(theme::DANGER),
+        );
+        if let Some(release) = session.state.diplomacy.release_between(player, other) {
+            release_card(ui, panel, release, player, session, actions);
+        } else {
+            release_form(ui, panel, player, other, actions);
+        }
+    }
+}
+
+/// The form to offer money and a promise to have their embargo lifted.
+fn release_form(
+    ui: &mut egui::Ui,
+    panel: &mut CountryPanel,
+    _player: CountryTag,
+    other: CountryTag,
+    actions: &mut Vec<Action>,
+) {
+    let (mut payment, mut months) = panel.release.unwrap_or((1_000, 24));
+    let mut changed = false;
+    egui::Frame::new()
+        .fill(theme::PANEL_RAISED)
+        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .corner_radius(6.0)
+        .inner_margin(egui::Margin::symmetric(12, 10))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(
+                egui::RichText::new(
+                    "Offer them money, once, and your word not to embargo them for a time. They may not talk at \
+                     all while they think badly of you: win them round first.",
+                )
+                .size(12.0)
+                .color(theme::TEXT_DIM)
+                .italics(),
+            );
+            ui.horizontal(|ui| {
+                ui.label("You pay");
+                changed |= ui
+                    .add(
+                        egui::DragValue::new(&mut payment)
+                            .range(0..=i64::MAX / 4)
+                            .speed(25.0)
+                            .suffix(" GSC"),
+                    )
+                    .changed();
+            });
+            ui.horizontal(|ui| {
+                ui.label("And promise not to embargo them for");
+                changed |= ui
+                    .add(
+                        egui::DragValue::new(&mut months)
+                            .range(0..=240)
+                            .suffix(" months"),
+                    )
+                    .changed();
+            });
+            if ui.button("Negotiate the embargo").clicked() {
+                actions.push(Action::ProposeRelease(other, payment, months * MONTH));
+            }
+        });
+    if changed {
+        panel.release = Some((payment, months));
+    }
+}
+
+/// Talks about an embargo, and the answers open to the player.
+pub fn release_card(
+    ui: &mut egui::Ui,
+    panel: &mut CountryPanel,
+    release: &Release,
+    player: CountryTag,
+    session: &GameSession,
+    actions: &mut Vec<Action>,
+) {
+    let other = release.other(player);
+    let name = session
+        .state
+        .country(other)
+        .map_or(other.to_string(), |country| country.name.clone());
+    egui::Frame::new()
+        .fill(theme::PANEL_RAISED)
+        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .corner_radius(6.0)
+        .inner_margin(egui::Margin::symmetric(12, 10))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            let headline = if release.payer == player {
+                format!("You ask {name} to lift its embargo")
+            } else {
+                format!("{name} asks you to lift your embargo")
+            };
+            ui.label(
+                egui::RichText::new(headline)
+                    .size(13.0)
+                    .color(theme::TEXT)
+                    .strong(),
+            );
+            ui.label(
+                egui::RichText::new(format!(
+                    "{} GSC once, and a promise of {} months not to embargo",
+                    release.payment,
+                    release.guarantee_days / MONTH
+                ))
+                .size(13.0)
+                .color(theme::TEXT),
+            );
+            if release.awaits(player) {
+                ui.horizontal(|ui| {
+                    if ui.button("Accept").clicked() {
+                        actions.push(Action::ReleaseAnswer(release.id, ReleaseReply::Accept));
+                    }
+                    if ui.button("Reject").clicked() {
+                        actions.push(Action::ReleaseAnswer(release.id, ReleaseReply::Reject));
+                    }
+                });
+                let (mut payment, mut months) = panel
+                    .release_counters
+                    .get(&release.id)
+                    .copied()
+                    .unwrap_or((release.payment, release.guarantee_days / MONTH));
+                let mut changed = false;
+                ui.horizontal(|ui| {
+                    ui.label("Or offer");
+                    changed |= ui
+                        .add(
+                            egui::DragValue::new(&mut payment)
+                                .range(0..=i64::MAX / 4)
+                                .speed(25.0)
+                                .suffix(" GSC"),
+                        )
+                        .changed();
+                    changed |= ui
+                        .add(
+                            egui::DragValue::new(&mut months)
+                                .range(0..=240)
+                                .suffix(" months"),
+                        )
+                        .changed();
+                    if ui.button("Counter").clicked() {
+                        actions.push(Action::ReleaseAnswer(
+                            release.id,
+                            ReleaseReply::Counter {
+                                payment,
+                                guarantee_days: months * MONTH,
+                            },
+                        ));
+                    }
+                });
+                if changed {
+                    panel.release_counters.insert(release.id, (payment, months));
+                }
+            } else {
+                ui.label(
+                    egui::RichText::new(format!("Waiting for {name} to answer."))
+                        .size(12.0)
+                        .color(theme::TEXT_DIM)
+                        .italics(),
+                );
+                if ui.button("Withdraw").clicked() {
+                    actions.push(Action::ReleaseEnd(release.id));
+                }
+            }
+        });
+    ui.add_space(4.0);
 }

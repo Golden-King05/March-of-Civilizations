@@ -20,7 +20,9 @@
 
 use moc_core::diplomacy::{LEAST_SHARE, MOST_LENT, fair_payment};
 use moc_core::market::EQUILIBRIUM_PRICE;
-use moc_core::{CountryTag, GoodId, TradeDirection, TradePartner, Transit, TransitReply};
+use moc_core::{
+    CountryTag, GoodId, Release, ReleaseReply, TradeDirection, TradePartner, Transit, TransitReply,
+};
 
 use crate::session::GameSession;
 
@@ -347,12 +349,13 @@ pub fn grantor_reply(
     total: f32,
     used: f32,
     lent: f32,
+    embargoes: usize,
 ) -> TransitReply {
     // The most of its ports a country lends to one other, and what it asks over what a share is worth.
-    let (most, markup) = match personality {
-        Personality::Conservative => (0.25, 1.3),
-        Personality::Frugal => (0.4, 1.0),
-        Personality::Protective => (0.15, 1.6),
+    let (most, markup, unrestricted) = match personality {
+        Personality::Conservative => (0.25, 1.3, 2.5),
+        Personality::Frugal => (0.4, 1.0, 2.0),
+        Personality::Protective => (0.15, 1.6, 3.0),
     };
     let most = (MOST_LENT - lent).min(most);
     if total < 1.0 || most < LEAST_SHARE {
@@ -362,7 +365,12 @@ pub fn grantor_reply(
     let lend = share * total;
     // What is lent it cannot use: what its own trade loses by that is part of the price.
     let squeezed = (used + lend - total).max(0.0) / lend.max(1.0);
-    let ask = (fair_payment(total, share) as f32 * markup * (1.0 + squeezed)).round() as i64;
+    let mut ask = fair_payment(total, share) as f32 * markup * (1.0 + squeezed);
+    // A country with embargoes to keep wants a good deal more to let another's goods through its ports unchecked.
+    if !transit.restricted && embargoes > 0 {
+        ask *= unrestricted;
+    }
+    let ask = ask.round() as i64;
     if transit.share <= most + 1e-4 && transit.payment >= ask {
         TransitReply::Accept
     } else if transit.payment * 4 < ask || (transit.rounds >= 4 && transit.payment * 2 < ask) {
@@ -371,6 +379,7 @@ pub fn grantor_reply(
         TransitReply::Counter {
             share,
             payment: ask,
+            restricted: transit.restricted,
         }
     }
 }
@@ -382,6 +391,7 @@ pub fn requester_reply(
     transit: &Transit,
     treasury: i64,
     fair: i64,
+    host_has_embargoes: bool,
 ) -> TransitReply {
     // What it will pay over what a share is worth: the protective want the access most.
     let ceiling = match personality {
@@ -389,7 +399,14 @@ pub fn requester_reply(
         Personality::Frugal => 1.6,
         Personality::Protective => 2.0,
     };
-    let most = (fair as f32 * ceiling).round() as i64;
+    // Trade restrictions are a cost to a country that wants its goods to reach everybody: it will pay a good deal less
+    // for ports it cannot use freely, when the host has embargoes that would bind it.
+    let restriction = if transit.restricted && host_has_embargoes {
+        0.6
+    } else {
+        1.0
+    };
+    let most = (fair as f32 * ceiling * restriction).round() as i64;
     let affordable = treasury >= transit.payment * 20;
     if transit.payment <= most && affordable {
         TransitReply::Accept
@@ -399,8 +416,88 @@ pub fn requester_reply(
         TransitReply::Counter {
             share: transit.share,
             payment: most,
+            restricted: transit.restricted,
         }
     }
+}
+
+/// What an opinion of another country this low makes a country think of an embargo.
+pub const EMBARGO_AT: f32 = -60.0;
+/// The opinion at which a country that has embargoed another lets it go, if nothing else has done so.
+pub const LIFTS_AT: f32 = -20.0;
+
+/// Whether a country that thinks this badly of another lays an embargo on it, and which: `(they_sell_nothing_to_them,
+/// they_buy_nothing_from_them)` read from the embargoing country's side as (to_them, from_them).
+///
+/// It does so only when there is something in it for it: the other leans on its ports (`leverage`), so that cutting
+/// it off hurts the other worse, or it has so little trade (`dependence`, the share of its capacity its trade uses)
+/// that the loss is slight.
+pub fn embargo_plan(opinion: f32, leverage: bool, dependence: f32) -> Option<(bool, bool)> {
+    if opinion > EMBARGO_AT {
+        return None;
+    }
+    if !(leverage || dependence < 0.25) {
+        return None;
+    }
+    if opinion <= -80.0 {
+        Some((true, true))
+    } else if leverage {
+        // Stopping what it sells them is what hurts them, when they lean on it.
+        Some((true, false))
+    } else {
+        Some((false, true))
+    }
+}
+
+/// What the country holding an embargo answers to an offer to lift it. `opinion` is what it thinks of the one asking
+/// and `income` what it raises in taxes a week, which is how it judges a sum.
+pub fn holder_reply(
+    personality: Personality,
+    release: &Release,
+    opinion: f32,
+    income: f32,
+) -> ReleaseReply {
+    // How badly a country can think of another and still talk, and how dear it makes the lifting.
+    let (talks_to, dearness) = match personality {
+        Personality::Conservative => (-30.0, 1.5),
+        Personality::Frugal => (-50.0, 1.0),
+        Personality::Protective => (-40.0, 2.0),
+    };
+    if opinion < talks_to {
+        return ReleaseReply::Reject;
+    }
+    // A fortnight and a half of its income for every four points short of liking them, less for a long promise.
+    let weeks = ((30.0 - opinion) * 0.25).max(1.0);
+    let promise = 1.0 - (release.guarantee_days as f32 / 365.0).min(10.0) * 0.04;
+    let ask = (weeks * income.max(100.0) * dearness * promise).round() as i64;
+    let at_least = 365;
+    if release.payment >= ask && release.guarantee_days >= at_least {
+        ReleaseReply::Accept
+    } else if (release.payment as f32) < ask as f32 * 0.4 {
+        ReleaseReply::Reject
+    } else {
+        ReleaseReply::Counter {
+            payment: ask,
+            guarantee_days: release.guarantee_days.max(at_least),
+        }
+    }
+}
+
+/// What a country that asked to have an embargo lifted answers to the terms the holder names: it pays what it can
+/// afford, within reason.
+pub fn payer_release_reply(release: &Release, treasury: i64, income: f32) -> ReleaseReply {
+    let reasonable = release.payment as f32 <= 40.0 * income.max(100.0);
+    if treasury >= release.payment * 2 && reasonable {
+        ReleaseReply::Accept
+    } else {
+        ReleaseReply::Reject
+    }
+}
+
+/// What a country that has been embargoed offers to have it lifted, if it can offer anything.
+pub fn release_offer(treasury: i64, income: f32) -> Option<(i64, u32)> {
+    let payment = (treasury / 20).min((income * 15.0) as i64);
+    (payment >= 50).then_some((payment, 730))
 }
 
 impl GameSession {
@@ -428,7 +525,14 @@ impl GameSession {
                     .of(tag)
                     .map(|trade| trade.last.delivered)
                     .sum();
-                grantor_reply(personality, &transit, total, used, lent)
+                let embargoes = self
+                    .state
+                    .diplomacy
+                    .embargoes()
+                    .iter()
+                    .filter(|embargo| embargo.by == tag)
+                    .count();
+                grantor_reply(personality, &transit, total, used, lent, embargoes)
             } else {
                 let treasury = self
                     .state
@@ -438,15 +542,23 @@ impl GameSession {
                     .state
                     .country(transit.grantor)
                     .map_or(0.0, |country| country.market.trade_capacity_total());
+                let host_has_embargoes = self
+                    .state
+                    .diplomacy
+                    .embargoes()
+                    .iter()
+                    .any(|embargo| embargo.by == transit.grantor);
                 requester_reply(
                     personality,
                     &transit,
                     treasury,
                     fair_payment(total, transit.share),
+                    host_has_embargoes,
                 )
             };
             let _ = self.state.answer_transit(transit.id, tag, reply);
         }
+        self.run_country_embargoes(tag, personality);
         // Asks, now and again, if it has no ports and nobody to ask yet.
         let weeks = self.state.days_elapsed / 7;
         if weeks % 8 != crate::ai::country_day(tag) % 8 {
@@ -478,7 +590,104 @@ impl GameSession {
         let share = 0.2;
         let payment = fair_payment(total, share);
         if treasury >= payment * 20 {
-            let _ = self.state.request_transit(tag, grantor, share, payment);
+            let _ = self
+                .state
+                .request_transit(tag, grantor, share, payment, false);
+        }
+    }
+
+    /// A country nobody plays deals with the embargoes it has and is under: it answers offers to lift them, lifts its
+    /// own when it has come round, lays new ones on countries it thinks badly of when it is in its interest, and
+    /// offers money to have those on it lifted.
+    fn run_country_embargoes(&mut self, tag: CountryTag, personality: Personality) {
+        let Some(country) = self.state.country(tag) else {
+            return;
+        };
+        let income = country.market.raised().total() as f32;
+        let treasury = country.treasury.0;
+        let capacity = country.market.trade_capacity_total();
+        // Offers waiting on it.
+        let waiting: Vec<Release> = self
+            .state
+            .diplomacy
+            .releases_of(tag)
+            .filter(|release| release.awaits(tag))
+            .cloned()
+            .collect();
+        for release in waiting {
+            let reply = if release.holder == tag {
+                holder_reply(
+                    personality,
+                    &release,
+                    self.state.diplomacy.opinion(tag, release.payer),
+                    income,
+                )
+            } else {
+                payer_release_reply(&release, treasury, income)
+            };
+            let _ = self.state.answer_release(release.id, tag, reply);
+        }
+        // The rest is thought about once a month or so.
+        let weeks = self.state.days_elapsed / 7;
+        if weeks % 4 != crate::ai::country_day(tag) % 4 {
+            return;
+        }
+        // Lifts what it has come round on.
+        let mine: Vec<CountryTag> = self
+            .state
+            .diplomacy
+            .embargoes()
+            .iter()
+            .filter(|embargo| embargo.by == tag)
+            .map(|embargo| embargo.against)
+            .collect();
+        for against in mine {
+            if self.state.diplomacy.opinion(tag, against) >= LIFTS_AT {
+                let _ = self.state.lift_embargo(tag, against);
+            }
+        }
+        // Lays new ones where it thinks badly enough of a country to, and it is in its interest.
+        let used: f32 = self
+            .state
+            .trades
+            .of(tag)
+            .map(|trade| trade.last.delivered)
+            .sum();
+        let dependence = if capacity > 0.0 { used / capacity } else { 0.0 };
+        let hated: Vec<CountryTag> = self
+            .state
+            .diplomacy
+            .opinions_of(tag)
+            .filter(|opinion| opinion.value <= EMBARGO_AT)
+            .map(|opinion| opinion.of)
+            .collect();
+        for target in hated {
+            if self.state.diplomacy.embargo(tag, target).is_some() {
+                continue;
+            }
+            let leverage = self.state.diplomacy.transits().iter().any(|transit| {
+                transit.is_active() && transit.grantor == tag && transit.requester == target
+            });
+            let opinion = self.state.diplomacy.opinion(tag, target);
+            if let Some((to_them, from_them)) = embargo_plan(opinion, leverage, dependence) {
+                let _ = self.state.impose_embargo(tag, target, to_them, from_them);
+            }
+        }
+        // And, under an embargo itself, offers money and a promise to have it lifted, now and again.
+        if weeks % 12 == crate::ai::country_day(tag) % 12
+            && let Some((payment, days)) = release_offer(treasury, income)
+        {
+            let embargoing: Vec<CountryTag> = self
+                .state
+                .diplomacy
+                .embargoes()
+                .iter()
+                .filter(|embargo| embargo.against == tag)
+                .map(|embargo| embargo.by)
+                .collect();
+            for holder in embargoing {
+                let _ = self.state.propose_release(tag, holder, payment, days);
+            }
         }
     }
 
@@ -747,7 +956,7 @@ mod tests {
         );
         let mut talks = moc_core::Diplomacy::default();
         let id = talks
-            .request(requester, grantor, share, payment, 0)
+            .request(requester, grantor, share, payment, false, 0)
             .unwrap();
         let mut transit = talks.get(id).unwrap().clone();
         transit.rounds = rounds;
@@ -760,7 +969,14 @@ mod tests {
         let fair = fair_payment(total, 0.2);
         // The frugal take a fair price.
         assert_eq!(
-            grantor_reply(Personality::Frugal, &offer(0.2, fair, 1), total, 0.0, 0.0),
+            grantor_reply(
+                Personality::Frugal,
+                &offer(0.2, fair, 1),
+                total,
+                0.0,
+                0.0,
+                0
+            ),
             TransitReply::Accept
         );
         // And counter at a fair price when offered a little less.
@@ -770,12 +986,14 @@ mod tests {
             total,
             0.0,
             0.0,
+            0,
         );
         assert_eq!(
             reply,
             TransitReply::Counter {
                 share: 0.2,
-                payment: fair
+                payment: fair,
+                restricted: false
             }
         );
         // The protective ask more than the frugal.
@@ -785,6 +1003,7 @@ mod tests {
             total,
             0.0,
             0.0,
+            0,
         ) else {
             panic!(
                 "a token offer is not an insult to a country that wants to bargain: it is countered"
@@ -792,7 +1011,14 @@ mod tests {
         };
         let TransitReply::Counter {
             payment: frugal, ..
-        } = grantor_reply(Personality::Frugal, &offer(0.15, 100, 1), total, 0.0, 0.0)
+        } = grantor_reply(
+            Personality::Frugal,
+            &offer(0.15, 100, 1),
+            total,
+            0.0,
+            0.0,
+            0,
+        )
         else {
             panic!("countered");
         };
@@ -803,7 +1029,14 @@ mod tests {
     fn a_grantor_that_would_have_to_give_up_what_it_uses_asks_for_it() {
         let total = 500.0;
         let idle = fair_payment(total, 0.2);
-        let busy = grantor_reply(Personality::Frugal, &offer(0.2, idle, 1), total, 480.0, 0.0);
+        let busy = grantor_reply(
+            Personality::Frugal,
+            &offer(0.2, idle, 1),
+            total,
+            480.0,
+            0.0,
+            0,
+        );
         assert!(
             matches!(busy, TransitReply::Counter { payment, .. } if payment > idle),
             "{busy:?}"
@@ -820,6 +1053,7 @@ mod tests {
             total,
             0.0,
             0.0,
+            0,
         );
         assert!(
             matches!(reply, TransitReply::Counter { share, .. } if (share - 0.15).abs() < 1e-4),
@@ -827,16 +1061,23 @@ mod tests {
         );
         // A pittance is refused outright, and so is a request to a country with no ports at all.
         assert_eq!(
-            grantor_reply(Personality::Frugal, &offer(0.2, 1, 1), total, 0.0, 0.0),
+            grantor_reply(Personality::Frugal, &offer(0.2, 1, 1), total, 0.0, 0.0, 0),
             TransitReply::Reject
         );
         assert_eq!(
-            grantor_reply(Personality::Frugal, &offer(0.2, 100, 1), 0.0, 0.0, 0.0),
+            grantor_reply(Personality::Frugal, &offer(0.2, 100, 1), 0.0, 0.0, 0.0, 0),
             TransitReply::Reject
         );
         // And one that has lent nine tenths already has nothing more to lend.
         assert_eq!(
-            grantor_reply(Personality::Frugal, &offer(0.2, 10_000, 1), total, 0.0, 0.9),
+            grantor_reply(
+                Personality::Frugal,
+                &offer(0.2, 10_000, 1),
+                total,
+                0.0,
+                0.9,
+                0
+            ),
             TransitReply::Reject
         );
     }
@@ -846,28 +1087,238 @@ mod tests {
         let fair = 200;
         let name_price = |payment| offer(0.2, payment, 2);
         assert_eq!(
-            requester_reply(Personality::Frugal, &name_price(220), 1_000_000, fair),
+            requester_reply(
+                Personality::Frugal,
+                &name_price(220),
+                1_000_000,
+                fair,
+                false
+            ),
             TransitReply::Accept
         );
         // Too dear: it names its own price.
-        let reply = requester_reply(Personality::Conservative, &name_price(900), 1_000_000, fair);
+        let reply = requester_reply(
+            Personality::Conservative,
+            &name_price(900),
+            1_000_000,
+            fair,
+            false,
+        );
         assert!(
             matches!(reply, TransitReply::Counter { payment, .. } if payment == 260),
             "{reply:?}"
         );
         // The protective will pay more than the conservative.
         assert_eq!(
-            requester_reply(Personality::Protective, &name_price(380), 1_000_000, fair),
+            requester_reply(
+                Personality::Protective,
+                &name_price(380),
+                1_000_000,
+                fair,
+                false
+            ),
             TransitReply::Accept
         );
         assert!(!matches!(
-            requester_reply(Personality::Conservative, &name_price(380), 1_000_000, fair),
+            requester_reply(
+                Personality::Conservative,
+                &name_price(380),
+                1_000_000,
+                fair,
+                false
+            ),
             TransitReply::Accept
         ));
         // And it cannot pay for what it cannot afford.
         assert_eq!(
-            requester_reply(Personality::Frugal, &name_price(220), 1_000, fair),
+            requester_reply(Personality::Frugal, &name_price(220), 1_000, fair, false),
             TransitReply::Reject
+        );
+    }
+    #[test]
+    fn a_country_embargoes_only_what_it_thinks_very_badly_of_and_only_to_its_gain() {
+        // Not badly enough.
+        assert_eq!(embargo_plan(-40.0, true, 0.0), None);
+        // Badly enough, but it would lose as much as it costs the other.
+        assert_eq!(embargo_plan(-70.0, false, 0.6), None);
+        // The other leans on its ports: it stops selling to them.
+        assert_eq!(embargo_plan(-70.0, true, 0.9), Some((true, false)));
+        // It has little trade to lose: it will not buy from them.
+        assert_eq!(embargo_plan(-70.0, false, 0.1), Some((false, true)));
+        // And the worse it thinks of them, the more it cuts.
+        assert_eq!(embargo_plan(-90.0, false, 0.1), Some((true, true)));
+    }
+
+    fn release_for(payment: i64, days: u32) -> Release {
+        let (payer, holder) = (
+            CountryTag::new("CAN").unwrap(),
+            CountryTag::new("USA").unwrap(),
+        );
+        let mut talks = moc_core::Diplomacy::default();
+        talks.impose_embargo(holder, payer, true, true, 0).unwrap();
+        let id = talks
+            .propose_release(payer, holder, payment, days, 0)
+            .unwrap();
+        talks.release(id).unwrap().clone()
+    }
+
+    #[test]
+    fn a_country_will_not_talk_while_it_thinks_too_badly_of_the_other_and_charges_more_the_worse() {
+        let income = 1_000.0;
+        // Too hostile to talk, whatever is offered.
+        assert_eq!(
+            holder_reply(
+                Personality::Frugal,
+                &release_for(1_000_000, 3650),
+                -70.0,
+                income
+            ),
+            ReleaseReply::Reject
+        );
+        // Once round enough, it names a price, and the worse it thinks of them the dearer.
+        let ask_at = |opinion: f32| match holder_reply(
+            Personality::Frugal,
+            &release_for(8_000, 730),
+            opinion,
+            income,
+        ) {
+            ReleaseReply::Counter { payment, .. } => payment,
+            other => panic!("{other:?}"),
+        };
+        assert!(
+            ask_at(-40.0) > ask_at(-10.0),
+            "{} against {}",
+            ask_at(-40.0),
+            ask_at(-10.0)
+        );
+        // A token sum is not even countered.
+        assert_eq!(
+            holder_reply(Personality::Frugal, &release_for(1, 730), -10.0, income),
+            ReleaseReply::Reject
+        );
+    }
+
+    #[test]
+    fn a_country_that_wants_a_long_promise_wants_less_for_it_and_always_wants_a_year() {
+        let income = 1_000.0;
+        let short = holder_reply(
+            Personality::Frugal,
+            &release_for(100_000, 365),
+            -10.0,
+            income,
+        );
+        let long = holder_reply(
+            Personality::Frugal,
+            &release_for(100_000, 3650),
+            -10.0,
+            income,
+        );
+        assert_eq!(short, ReleaseReply::Accept);
+        assert_eq!(long, ReleaseReply::Accept);
+        // Under a year is not enough, however much is offered: it asks for a year.
+        let reply = holder_reply(
+            Personality::Frugal,
+            &release_for(100_000, 30),
+            -10.0,
+            income,
+        );
+        assert!(
+            matches!(reply, ReleaseReply::Counter { guarantee_days, .. } if guarantee_days >= 365),
+            "{reply:?}"
+        );
+    }
+
+    #[test]
+    fn the_protective_charge_more_to_lift_an_embargo_than_the_frugal() {
+        let income = 1_000.0;
+        let ask =
+            |personality| match holder_reply(personality, &release_for(12_000, 730), -10.0, income)
+            {
+                ReleaseReply::Counter { payment, .. } => payment,
+                ReleaseReply::Accept => 0,
+                ReleaseReply::Reject => i64::MAX,
+            };
+        assert!(ask(Personality::Protective) > ask(Personality::Frugal));
+    }
+
+    #[test]
+    fn a_country_embargoed_offers_what_it_can_spare_and_pays_what_it_can_afford() {
+        assert_eq!(release_offer(10, 1_000.0), None);
+        let (payment, days) = release_offer(100_000, 1_000.0).unwrap();
+        assert_eq!(payment, 5_000);
+        assert_eq!(days, 730);
+        let terms = release_for(3_000, 365);
+        assert_eq!(
+            payer_release_reply(&terms, 100_000, 1_000.0),
+            ReleaseReply::Accept
+        );
+        assert_eq!(
+            payer_release_reply(&terms, 4_000, 1_000.0),
+            ReleaseReply::Reject
+        );
+    }
+
+    #[test]
+    fn a_host_with_embargoes_asks_more_for_ports_its_embargoes_do_not_bind_and_a_requester_pays_less_for_bound_ones()
+     {
+        let total = 500.0;
+        let free = offer(0.2, 1, 1); // not restricted
+        let ask_of =
+            |embargoes| match grantor_reply(Personality::Frugal, &free, total, 0.0, 0.0, embargoes)
+            {
+                TransitReply::Counter { payment, .. } => payment,
+                TransitReply::Accept => 0,
+                TransitReply::Reject => i64::MAX,
+            };
+        // A token offer is rejected, so offer a decent one and read the counter.
+        let mut decent = offer(0.2, fair_payment(total, 0.2) / 2, 1);
+        decent.restricted = false;
+        let counter = |embargoes| match grantor_reply(
+            Personality::Frugal,
+            &decent,
+            total,
+            0.0,
+            0.0,
+            embargoes,
+        ) {
+            TransitReply::Counter { payment, .. } => payment,
+            other => panic!("{other:?}"),
+        };
+        let _ = ask_of;
+        assert!(
+            counter(3) > counter(0),
+            "{} against {}",
+            counter(3),
+            counter(0)
+        );
+        // With restrictions applied it is not dearer for having embargoes.
+        let mut bound = decent.clone();
+        bound.restricted = true;
+        let TransitReply::Counter {
+            payment: restricted,
+            ..
+        } = grantor_reply(Personality::Frugal, &bound, total, 0.0, 0.0, 3)
+        else {
+            panic!("countered")
+        };
+        assert_eq!(restricted, counter(0));
+        // A requester will pay less for ports under the host's restrictions, when the host has embargoes.
+        let fair = 200;
+        let unbound = offer(0.2, 300, 2);
+        assert_eq!(
+            requester_reply(Personality::Frugal, &unbound, 1_000_000, fair, true),
+            TransitReply::Accept
+        );
+        let mut bound = offer(0.2, 300, 2);
+        bound.restricted = true;
+        assert!(!matches!(
+            requester_reply(Personality::Frugal, &bound, 1_000_000, fair, true),
+            TransitReply::Accept
+        ));
+        assert_eq!(
+            requester_reply(Personality::Frugal, &bound, 1_000_000, fair, false),
+            TransitReply::Accept,
+            "with no embargoes to bind it the restriction costs it nothing"
         );
     }
 }

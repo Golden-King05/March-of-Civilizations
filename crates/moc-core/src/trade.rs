@@ -293,6 +293,8 @@ pub struct Seen {
 /// - `capacity` is what each country's ports made.
 /// - `seen` is what a country's market saw of a good.
 /// - `reference` is what a good is worth around the world before the world market has priced it.
+/// - `access` is how much of what one country makes may be sold into another's market, from 0 (embargoed) to 1: it
+///   is what an embargo does, to the world market's meeting of offers and wants as to a trade between two countries.
 ///
 /// Updates the orders' last-week record and the world prices, and returns what each country's market and treasury
 /// have to take in.
@@ -302,6 +304,7 @@ pub fn settle(
     capacity: &dyn Fn(CountryTag) -> f32,
     seen: &dyn Fn(CountryTag, GoodId) -> Seen,
     reference: &dyn Fn(GoodId) -> f32,
+    access: &dyn Fn(CountryTag, CountryTag) -> f32,
 ) -> BTreeMap<CountryTag, Flows> {
     let mut flows: BTreeMap<CountryTag, Flows> = BTreeMap::new();
     let mut room: BTreeMap<CountryTag, f32> = BTreeMap::new();
@@ -339,7 +342,8 @@ pub fn settle(
         };
         *side.entry(trade.good).or_default() += asked[index];
     }
-    let mut paid: BTreeMap<GoodId, (f32, f32, f32)> = BTreeMap::new();
+    let mut world_delivered = vec![0.0f32; ledger.trades.len()];
+    let mut world_price: BTreeMap<GoodId, f32> = BTreeMap::new();
     let goods: Vec<GoodId> = offered
         .keys()
         .chain(wanted.keys())
@@ -370,22 +374,81 @@ pub fn settle(
             quote.price = (price * (1.0 + WORLD_STEP * imbalance))
                 .clamp(quote.anchor / WORLD_BAND, quote.anchor * WORLD_BAND);
         }
-        paid.insert(
-            good,
-            (
-                price,
-                if put > 0.0 { matched / put } else { 0.0 },
-                if asked_for > 0.0 {
-                    matched / asked_for
+        world_price.insert(good, price);
+        // Who gets what from whom: each importer asks the exporters it may buy from in proportion to what they offer,
+        // and an exporter asked for more than it has gives every asker the same share of it. With no embargo anywhere
+        // that is the same as everybody sharing alike in what was matched.
+        let exporters: Vec<(usize, CountryTag)> = ledger
+            .trades
+            .iter()
+            .enumerate()
+            .filter(|(index, trade)| {
+                trade.partner == Partner::World
+                    && trade.direction == Direction::Export
+                    && trade.good == good
+                    && asked[*index] > 0.0
+            })
+            .map(|(index, trade)| (index, trade.country))
+            .collect();
+        let importers: Vec<(usize, CountryTag)> = ledger
+            .trades
+            .iter()
+            .enumerate()
+            .filter(|(index, trade)| {
+                trade.partner == Partner::World
+                    && trade.direction == Direction::Import
+                    && trade.good == good
+                    && asked[*index] > 0.0
+            })
+            .map(|(index, trade)| (index, trade.country))
+            .collect();
+        let mut requested: Vec<Vec<f32>> = Vec::with_capacity(importers.len());
+        let mut asked_of = vec![0.0f32; exporters.len()];
+        for (want_index, buyer) in &importers {
+            let visible: Vec<f32> = exporters
+                .iter()
+                .map(|(offer_index, seller)| {
+                    asked[*offer_index]
+                        * if seller == buyer {
+                            0.0
+                        } else {
+                            access(*seller, *buyer).clamp(0.0, 1.0)
+                        }
+                })
+                .collect();
+            let total: f32 = visible.iter().sum();
+            let want = asked[*want_index].min(total);
+            let row: Vec<f32> = visible
+                .iter()
+                .map(|seen| {
+                    if total > 0.0 {
+                        want * seen / total
+                    } else {
+                        0.0
+                    }
+                })
+                .collect();
+            for (slot, part) in asked_of.iter_mut().zip(&row) {
+                *slot += part;
+            }
+            requested.push(row);
+        }
+        for (row, (want_index, _)) in requested.iter().zip(&importers) {
+            for (i, part) in row.iter().enumerate() {
+                let offer_index = exporters[i].0;
+                let scale = if asked_of[i] > asked[offer_index] {
+                    asked[offer_index] / asked_of[i]
                 } else {
-                    0.0
-                },
-            ),
-        );
+                    1.0
+                };
+                world_delivered[*want_index] += part * scale;
+                world_delivered[offer_index] += part * scale;
+            }
+        }
     }
     // A good nobody traded this week shows no activity.
     for (good, quote) in world.quotes.iter_mut() {
-        if !paid.contains_key(good) {
+        if !world_price.contains_key(good) {
             quote.offered = 0.0;
             quote.wanted = 0.0;
             quote.sold = 0.0;
@@ -396,15 +459,11 @@ pub fn settle(
     let mut delivered = vec![0.0f32; ledger.trades.len()];
     let mut prices = vec![0.0f32; ledger.trades.len()];
     for (index, trade) in ledger.trades.iter().enumerate() {
-        if let Partner::World = trade.partner {
-            if let Some((price, sell_through, fill)) = paid.get(&trade.good) {
-                let share = match trade.direction {
-                    Direction::Export => *sell_through,
-                    Direction::Import => *fill,
-                };
-                delivered[index] = asked[index] * share;
-                prices[index] = *price;
-            }
+        if let Partner::World = trade.partner
+            && let Some(price) = world_price.get(&trade.good)
+        {
+            delivered[index] = world_delivered[index];
+            prices[index] = *price;
         }
     }
     // A country that is asked for goods sells out of its own market, from what is left of its capacity and supply
@@ -418,7 +477,10 @@ pub fn settle(
         let had = stock
             .entry((seller, trade.good))
             .or_insert_with(|| seen(seller, trade.good).supply.max(0.0));
-        let give = asked[index].min(left).min(*had).max(0.0);
+        let give = (asked[index] * access(seller, trade.country).clamp(0.0, 1.0))
+            .min(left)
+            .min(*had)
+            .max(0.0);
         if price <= 0.0 || give <= 0.0 {
             continue;
         }
@@ -483,6 +545,7 @@ mod tests {
                 price: 12.0,
             },
             &|_| 10.0,
+            &|_, _| 1.0,
         )
     }
 
@@ -619,6 +682,7 @@ mod tests {
                 price: 12.0,
             },
             &|_| 10.0,
+            &|_, _| 1.0,
         );
         // Only five were there to send, and with nobody buying none leave.
         assert!(!flows.contains_key(&usa) || flows[&usa].exports.is_empty());
@@ -642,6 +706,7 @@ mod tests {
                 price: if tag == can { 7.0 } else { 12.0 },
             },
             &|_| 10.0,
+            &|_, _| 1.0,
         );
         // Canada can only carry eight.
         assert!((flows[&usa].imports[&BEEF] - 8.0).abs() < 1e-3);
@@ -652,5 +717,81 @@ mod tests {
         let trade = &ledger.all()[0];
         assert!((trade.profit() - 40.0).abs() < 1e-3, "{}", trade.profit());
         assert!((trade.cash() + 56.0).abs() < 1e-3);
+    }
+    fn embargoed(
+        ledger: &mut TradeLedger,
+        world: &mut WorldMarket,
+        blocked: (CountryTag, CountryTag),
+    ) -> BTreeMap<CountryTag, Flows> {
+        settle(
+            ledger,
+            world,
+            &|_| 1000.0,
+            &|_, _| Seen {
+                supply: 1000.0,
+                price: 12.0,
+            },
+            &|_| 10.0,
+            &|from, to| if (from, to) == blocked { 0.0 } else { 1.0 },
+        )
+    }
+
+    #[test]
+    fn an_embargo_keeps_one_countrys_goods_out_of_anothers_hands_but_not_everybody_elses() {
+        let (usa, can, mex) = (tag("USA"), tag("CAN"), tag("MEX"));
+        let mut ledger = TradeLedger::default();
+        let mut world = WorldMarket::default();
+        // Canada and Mexico both sell wood to the world; the United States wants thirty, and cannot buy Canada's.
+        ledger
+            .add(can, Direction::Export, WOOD, 40.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(mex, Direction::Export, WOOD, 40.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(usa, Direction::Import, WOOD, 30.0, Partner::World)
+            .unwrap();
+        let flows = embargoed(&mut ledger, &mut world, (can, usa));
+        assert!(
+            (flows[&usa].imports[&WOOD] - 30.0).abs() < 1e-3,
+            "{:?}",
+            flows[&usa]
+        );
+        assert!(
+            (flows[&mex].exports[&WOOD] - 30.0).abs() < 1e-3,
+            "all of it came from Mexico"
+        );
+        assert!(!flows.contains_key(&can) || flows[&can].exports.is_empty());
+    }
+
+    #[test]
+    fn an_embargo_leaves_nothing_to_buy_when_the_only_seller_is_embargoed() {
+        let (usa, can) = (tag("USA"), tag("CAN"));
+        let mut ledger = TradeLedger::default();
+        let mut world = WorldMarket::default();
+        ledger
+            .add(can, Direction::Export, WOOD, 40.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(usa, Direction::Import, WOOD, 30.0, Partner::World)
+            .unwrap();
+        let flows = embargoed(&mut ledger, &mut world, (can, usa));
+        assert!(!flows.contains_key(&usa) || flows[&usa].imports.is_empty());
+        assert_eq!(ledger.all()[1].last.delivered, 0.0);
+    }
+
+    #[test]
+    fn an_embargo_stops_a_trade_with_a_named_country_too() {
+        let (usa, can) = (tag("USA"), tag("CAN"));
+        let mut ledger = TradeLedger::default();
+        let mut world = WorldMarket::default();
+        ledger
+            .add(usa, Direction::Import, BEEF, 20.0, Partner::Country(can))
+            .unwrap();
+        let flows = embargoed(&mut ledger, &mut world, (can, usa));
+        assert!(!flows.contains_key(&usa) || flows[&usa].imports.is_empty());
+        // The other way round, nothing in the way.
+        let flows = embargoed(&mut ledger, &mut world, (usa, can));
+        assert!((flows[&usa].imports[&BEEF] - 20.0).abs() < 1e-3);
     }
 }

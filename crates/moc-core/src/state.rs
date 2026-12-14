@@ -848,6 +848,7 @@ impl GameState {
         let countries = &self.countries;
         self.diplomacy
             .retain_countries(|tag| countries.contains_key(&tag));
+        self.diplomacy.tick_week(today);
         let active: Vec<crate::diplomacy::Transit> = self
             .diplomacy
             .transits()
@@ -898,6 +899,7 @@ impl GameState {
         grantor: CountryTag,
         share: f32,
         payment: i64,
+        restricted: bool,
     ) -> Result<u32, String> {
         for tag in [requester, grantor] {
             if !self.countries.contains_key(&tag) {
@@ -906,7 +908,96 @@ impl GameState {
         }
         let day = self.days_elapsed;
         self.diplomacy
-            .request(requester, grantor, share, payment, day)
+            .request(requester, grantor, share, payment, restricted, day)
+    }
+
+    /// A country embargoes another (`docs/trade-and-ports.md`): it sells nothing to it, buys nothing from it, or both.
+    pub fn impose_embargo(
+        &mut self,
+        by: CountryTag,
+        against: CountryTag,
+        to_them: bool,
+        from_them: bool,
+    ) -> Result<(), String> {
+        for tag in [by, against] {
+            if !self.countries.contains_key(&tag) {
+                return Err(format!("there is no country {tag}"));
+            }
+        }
+        let day = self.days_elapsed;
+        self.diplomacy
+            .impose_embargo(by, against, to_them, from_them, day)
+    }
+
+    /// A country lifts its own embargo.
+    pub fn lift_embargo(&mut self, by: CountryTag, against: CountryTag) -> Result<(), String> {
+        let day = self.days_elapsed;
+        self.diplomacy.lift_embargo(by, against, day)
+    }
+
+    /// A country starts, changes or stops working on what another thinks of it.
+    pub fn set_campaign(
+        &mut self,
+        actor: CountryTag,
+        target: CountryTag,
+        kind: Option<crate::diplomacy::Campaign>,
+    ) -> Result<(), String> {
+        if actor == target {
+            return Err("a country does not work on its own opinion of itself".to_owned());
+        }
+        if !self.countries.contains_key(&target) {
+            return Err(format!("there is no country {target}"));
+        }
+        self.diplomacy.campaign(actor, target, kind);
+        Ok(())
+    }
+
+    /// The embargoed country offers money and a promise to have an embargo lifted.
+    pub fn propose_release(
+        &mut self,
+        payer: CountryTag,
+        holder: CountryTag,
+        payment: i64,
+        guarantee_days: u32,
+    ) -> Result<u32, String> {
+        let day = self.days_elapsed;
+        self.diplomacy
+            .propose_release(payer, holder, payment, guarantee_days, day)
+    }
+
+    /// A country answers an offer to have an embargo lifted. Accepting needs the payer to be able to pay, and moves
+    /// the money.
+    pub fn answer_release(
+        &mut self,
+        id: u32,
+        by: CountryTag,
+        reply: crate::diplomacy::ReleaseReply,
+    ) -> Result<(), String> {
+        if reply == crate::diplomacy::ReleaseReply::Accept
+            && let Some(release) = self.diplomacy.release(id)
+            && self
+                .countries
+                .get(&release.payer)
+                .is_none_or(|country| country.treasury.0 < release.payment)
+        {
+            return Err("the country that would pay cannot afford it".to_owned());
+        }
+        let day = self.days_elapsed;
+        if let Some(paid) = self.diplomacy.answer_release(id, by, reply, day)? {
+            if let Some(payer) = self.countries.get_mut(&paid.payer) {
+                payer.treasury -= crate::money::Money(paid.payment);
+            }
+            if let Some(holder) = self.countries.get_mut(&paid.holder) {
+                holder.treasury += crate::money::Money(paid.payment);
+            }
+        }
+        Ok(())
+    }
+
+    /// A country takes back an offer to have an embargo lifted.
+    pub fn end_release(&mut self, id: u32, by: CountryTag) -> Result<(), String> {
+        let day = self.days_elapsed;
+        self.diplomacy.end_release(id, by, day)
     }
 
     /// A country answers the terms in front of it: accept, reject, or offer others.
@@ -1197,12 +1288,56 @@ impl GameState {
                 });
             if count == 0 { 0.0 } else { sum / count as f32 }
         };
+        // What an embargo keeps out of whose hands. Goods go through ports: a country that trades through another's
+        // (a transit agreement under its trade restrictions) is bound by that country's embargoes in proportion to how
+        // much of what it can trade goes that way.
+        let diplomacy = &self.diplomacy;
+        let mut routes: BTreeMap<CountryTag, Vec<(CountryTag, f32)>> = BTreeMap::new();
+        for transit in diplomacy
+            .transits()
+            .iter()
+            .filter(|transit| transit.is_active() && transit.restricted)
+        {
+            let (Some(requester), Some(grantor)) = (
+                countries.get(&transit.requester),
+                countries.get(&transit.grantor),
+            ) else {
+                continue;
+            };
+            let borrowed = requester.market.leased().1;
+            let all = requester.market.trade_capacity_total() + borrowed;
+            if all > 0.0 {
+                let lent = transit.share * grantor.market.trade_capacity_total();
+                routes
+                    .entry(transit.requester)
+                    .or_default()
+                    .push((transit.grantor, (lent / all).clamp(0.0, 1.0)));
+            }
+        }
+        let access = |exporter: CountryTag, importer: CountryTag| -> f32 {
+            if diplomacy.blocked(exporter, importer) {
+                return 0.0;
+            }
+            let mut stopped = 0.0f32;
+            for (host, share) in routes.get(&exporter).into_iter().flatten() {
+                if diplomacy.blocked(*host, importer) {
+                    stopped += share;
+                }
+            }
+            for (host, share) in routes.get(&importer).into_iter().flatten() {
+                if diplomacy.blocked(exporter, *host) {
+                    stopped += share;
+                }
+            }
+            (1.0 - stopped).clamp(0.0, 1.0)
+        };
         crate::trade::settle(
             &mut self.trades,
             &mut self.world_market,
             &capacity,
             &seen,
             &reference,
+            &access,
         )
     }
 

@@ -1019,14 +1019,101 @@ impl GameSession {
         grantor: CountryTag,
         share: f32,
         payment: i64,
+        restricted: bool,
     ) -> Result<String, String> {
         let player = self
             .state
             .player
             .ok_or_else(|| "Take a country first.".to_owned())?;
         self.state
-            .request_transit(player, grantor, share, payment)
+            .request_transit(player, grantor, share, payment, restricted)
             .map(|id| format!("Request {id} is with {grantor}."))
+    }
+
+    fn player_tag(&self) -> Result<CountryTag, String> {
+        self.state
+            .player
+            .ok_or_else(|| "Take a country first.".to_owned())
+    }
+
+    /// The player embargoes another country.
+    pub fn embargo(
+        &mut self,
+        against: CountryTag,
+        to_them: bool,
+        from_them: bool,
+    ) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state
+            .impose_embargo(player, against, to_them, from_them)?;
+        Ok(format!("You have embargoed {against}."))
+    }
+
+    /// The player lifts their own embargo.
+    pub fn lift_embargo(&mut self, against: CountryTag) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state.lift_embargo(player, against)?;
+        Ok(format!("Your embargo on {against} is lifted."))
+    }
+
+    /// The player starts, changes or stops working on another country's opinion of them.
+    pub fn campaign(
+        &mut self,
+        target: CountryTag,
+        kind: Option<moc_core::Campaign>,
+    ) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state.set_campaign(player, target, kind)?;
+        Ok(match kind {
+            Some(moc_core::Campaign::Improve) => format!("You are working to win {target} over."),
+            Some(moc_core::Campaign::Worsen) => {
+                format!("You are working against {target}'s opinion of you.")
+            }
+            None => format!("You have stopped working on {target}'s opinion."),
+        })
+    }
+
+    /// What `holder` thinks of the player: the only opinion anybody has of them that is kept.
+    pub fn opinion_of_player(&self, holder: CountryTag) -> Option<f32> {
+        let player = self.state.player?;
+        Some(self.state.diplomacy.opinion(holder, player))
+    }
+
+    /// The player offers money and a promise to have an embargo on them lifted.
+    pub fn propose_release(
+        &mut self,
+        holder: CountryTag,
+        payment: i64,
+        guarantee_days: u32,
+    ) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state
+            .propose_release(player, holder, payment, guarantee_days)
+            .map(|id| format!("Your offer {id} is with {holder}."))
+    }
+
+    /// The player answers an offer about an embargo.
+    pub fn answer_release(
+        &mut self,
+        id: u32,
+        reply: moc_core::ReleaseReply,
+    ) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state.answer_release(id, player, reply)?;
+        Ok(match reply {
+            moc_core::ReleaseReply::Accept => {
+                format!("Agreed: the embargo of talks {id} is lifted.")
+            }
+            moc_core::ReleaseReply::Reject => format!("Talks {id} are over."),
+            moc_core::ReleaseReply::Counter { .. } => format!("Your terms for {id} are with them."),
+        })
+    }
+
+    /// The player takes back an offer about an embargo.
+    pub fn end_release(&mut self, id: u32) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state.end_release(id, player)?;
+        Ok(format!("Your offer {id} is withdrawn."))
     }
 
     /// The player answers the terms in front of them.
@@ -1065,6 +1152,12 @@ impl GameSession {
                 .of(player)
                 .filter(|transit| transit.awaits(player))
                 .count()
+                + self
+                    .state
+                    .diplomacy
+                    .releases_of(player)
+                    .filter(|release| release.awaits(player))
+                    .count()
         })
     }
 

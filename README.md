@@ -48,6 +48,11 @@ The simulation itself is not written yet.
   with no coast can ask one with ports for a share of its trade capacity, for a price a week, and the two negotiate (accept,
   reject, or counter with new terms); the share is then the requester's to trade with. Countries nobody plays answer by
   their personality and ask for access themselves when they have no ports.
+- **Diplomacy: opinion, embargoes, trade restrictions.** Every country has an opinion of you, which you can campaign to
+  raise or lower. You can embargo a country (they cannot trade to you, you cannot trade to them, or both), at a cost to
+  its opinion, and a country that thinks badly enough of you may do the same. Lifting your own embargo is free; getting
+  one lifted that they laid means paying them and promising not to embargo them for a time. A transit agreement can apply
+  trade restrictions, so that the goods of a country using another's ports are bound by the host's embargoes.
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

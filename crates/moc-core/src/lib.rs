@@ -41,7 +41,9 @@ pub use country::{Color, Country, CountryTag, TagError};
 pub use culture::{Culture, CultureError, CultureId, Cultures, Language, LanguageId};
 pub use date::Date;
 pub use demography::{Flow, PopulationChange, VitalSigns};
-pub use diplomacy::{Diplomacy, Reply as TransitReply, Transit};
+pub use diplomacy::{
+    Campaign, Diplomacy, Embargo, Release, ReleaseReply, Reply as TransitReply, Transit,
+};
 pub use economy::{
     Access, Building, Catalogue, EconomyError, Education, Good, GoodId, Level, Method, Mode,
     Output, Recipe, Resource, Schooling, StartBuilding,
