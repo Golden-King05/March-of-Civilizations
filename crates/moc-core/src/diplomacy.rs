@@ -54,6 +54,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::country::CountryTag;
+use crate::economy::GoodId;
 
 /// What a unit of trade capacity is worth a week, in GSC: a fifth of what a unit of goods fetches, which is about what
 /// carrying it earns over the cost of doing so.
@@ -201,6 +202,20 @@ pub struct Guarantee {
     pub until: u64,
 }
 
+/// Why a country laid an embargo, when it was not the player's to say.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum Reason {
+    /// Nothing was said: a player's embargo.
+    #[default]
+    Unstated,
+    /// Bad blood: it thinks too badly of the other to trade with it.
+    Spite,
+    /// The other's goods were undercutting one of its main industries.
+    Protect(GoodId),
+    /// The other leans on what it sells, so cutting it off hurts the other more than it.
+    Leverage,
+}
+
 /// One country's embargo on another.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Embargo {
@@ -212,6 +227,9 @@ pub struct Embargo {
     pub from_them: bool,
     /// The day of the game it was laid.
     pub since: u64,
+    /// Why, if the country that laid it is one nobody plays.
+    #[serde(default)]
+    pub reason: Reason,
 }
 
 impl Embargo {
@@ -301,7 +319,28 @@ pub const WORSEN_RATE: f32 = 0.25;
 /// How far an opinion drifts back towards nothing in a week.
 pub const DRIFT: f32 = 0.05;
 /// What a transit agreement that is kept warms each country's opinion of the other, a week.
-pub const GOODWILL: f32 = 0.03;
+pub const GOODWILL: f32 = 0.08;
+/// What trade between two countries warms each one's opinion of the other, a week: the least, for any trade at all
+/// (less than they forget by), and the most, for a great deal of it.
+pub const TRADE_GOODWILL_LEAST: f32 = 0.06;
+pub const TRADE_GOODWILL_MOST: f32 = 0.14;
+/// The units a week of trade between two countries that count as a great deal.
+pub const GREAT_TRADE: f32 = 40.0;
+/// The most that goods undercutting its industries sour a country's opinion of their maker, a week.
+pub const FRICTION: f32 = 0.3;
+/// How much of what a country thinks of another it lets show in what it will sell it: nothing above neutral, and
+/// below it the share it will deal falls to [`LEAST_DEALT`] at -68 and worse.
+pub const LEAST_DEALT: f32 = 0.15;
+
+/// How willing a country is to do business with one it thinks this much of, from [`LEAST_DEALT`] to 1: a country does
+/// not refuse its goods to those it dislikes (that is an embargo) but it gives them the leavings.
+pub fn dealings(opinion: f32) -> f32 {
+    if opinion >= 0.0 {
+        1.0
+    } else {
+        (1.0 + opinion / 80.0).clamp(LEAST_DEALT, 1.0)
+    }
+}
 /// The longest guarantee, in days: twenty years.
 pub const LONGEST_GUARANTEE: u32 = 20 * 365;
 
@@ -608,6 +647,17 @@ impl Diplomacy {
         }
     }
 
+    /// The countries `actor` is running a campaign on, with what kind.
+    pub fn campaigns_of(
+        &self,
+        actor: CountryTag,
+    ) -> impl Iterator<Item = (CountryTag, Campaign)> + '_ {
+        self.campaigns
+            .iter()
+            .filter(move |run| run.actor == actor)
+            .map(|run| (run.target, run.kind))
+    }
+
     /// What `actor` is doing to `target`'s opinion of it, if anything.
     pub fn campaign_of(&self, actor: CountryTag, target: CountryTag) -> Option<Campaign> {
         self.campaigns
@@ -662,6 +712,21 @@ impl Diplomacy {
         from_them: bool,
         day: u64,
     ) -> Result<(), String> {
+        self.impose_embargo_because(by, against, to_them, from_them, day, Reason::Unstated, "")
+    }
+
+    /// As [`impose_embargo`](Self::impose_embargo), for a reason the embargoed country is told (`note` is the reason in
+    /// words, to go in its notice).
+    pub fn impose_embargo_because(
+        &mut self,
+        by: CountryTag,
+        against: CountryTag,
+        to_them: bool,
+        from_them: bool,
+        day: u64,
+        reason: Reason,
+        note: &str,
+    ) -> Result<(), String> {
         if by == against {
             return Err("a country cannot embargo itself".to_owned());
         }
@@ -685,6 +750,13 @@ impl Diplomacy {
             to_them: to_them || before.is_some_and(|old| old.to_them),
             from_them: from_them || before.is_some_and(|old| old.from_them),
             since: before.map_or(day, |old| old.since),
+            reason: before.map_or(reason, |old| {
+                if old.reason == Reason::Unstated {
+                    reason
+                } else {
+                    old.reason
+                }
+            }),
         };
         if before == Some(new) {
             return Err("that embargo is in force already".to_owned());
@@ -714,7 +786,11 @@ impl Diplomacy {
                     (true, false) => "it will not sell to you",
                     _ => "you cannot sell to it",
                 }
-            ),
+            ) + &if note.is_empty() {
+                String::new()
+            } else {
+                format!(" It says {note}.")
+            },
         );
         Ok(())
     }
@@ -897,6 +973,26 @@ impl Diplomacy {
         self.releases.retain(|each| each.id != id);
         self.tell(release.other(by), day, format!("{by} withdraws the offer."));
         Ok(())
+    }
+
+    // ---- Trade and what it does to opinions -------------------------------------------------------------------
+
+    /// Two countries traded `units` between them this week, in one direction or both: each thinks the better of the
+    /// other for it, a little for a little trade and more for a great deal.
+    pub fn trade_tie(&mut self, a: CountryTag, b: CountryTag, units: f32) {
+        if units <= 0.0 {
+            return;
+        }
+        let warmth = TRADE_GOODWILL_LEAST
+            + (TRADE_GOODWILL_MOST - TRADE_GOODWILL_LEAST) * (units / GREAT_TRADE).clamp(0.0, 1.0);
+        self.shift_opinion(a, b, warmth);
+        self.shift_opinion(b, a, warmth);
+    }
+
+    /// `holder`'s goods of its own are being undercut by `of`'s, with this much pain (see [`crate::competition`]): it
+    /// thinks the worse of `of` for it, up to [`FRICTION`] a week at a pain of one.
+    pub fn friction(&mut self, holder: CountryTag, of: CountryTag, pain: f32) {
+        self.shift_opinion(holder, of, -FRICTION * pain.clamp(0.0, 1.0));
     }
 
     // ---- A week -----------------------------------------------------------------------------------------------
@@ -1260,5 +1356,58 @@ mod tests {
         let id = talks.propose_release(can, usa, 100, 365, 2).unwrap();
         assert!(talks.end_release(id, usa, 2).is_err());
         talks.end_release(id, can, 2).unwrap();
+    }
+    #[test]
+    fn dislike_cuts_what_a_country_will_deal_and_like_adds_nothing() {
+        assert_eq!(dealings(50.0), 1.0);
+        assert_eq!(dealings(0.0), 1.0);
+        assert!((dealings(-40.0) - 0.5).abs() < 1e-6);
+        assert_eq!(dealings(-100.0), LEAST_DEALT);
+        assert!(dealings(-10.0) > dealings(-30.0));
+    }
+
+    #[test]
+    fn trade_warms_and_competition_sours_and_embargoes_say_why() {
+        let (usa, can) = (tag("USA"), tag("CAN"));
+        let mut talks = Diplomacy::default();
+        // A little trade is forgotten, a great deal of it is not.
+        for week in 0..52 {
+            talks.trade_tie(usa, can, 5.0);
+            talks.tick_week(week * 7);
+        }
+        let little = talks.opinion(can, usa);
+        let mut talks = Diplomacy::default();
+        for week in 0..52 {
+            talks.trade_tie(usa, can, 400.0);
+            talks.tick_week(week * 7);
+        }
+        let lots = talks.opinion(can, usa);
+        assert!(lots > little + 2.0, "{little} {lots}");
+        assert_eq!(talks.opinion(usa, can), lots, "it warms both");
+        // Goods that hurt sour only the one that is hurt.
+        talks.friction(can, usa, 1.0);
+        assert!(talks.opinion(can, usa) < lots - 0.2);
+        assert_eq!(talks.opinion(usa, can), lots);
+        // An embargo that says why keeps it, and says it in the notice.
+        talks
+            .impose_embargo_because(
+                usa,
+                can,
+                false,
+                true,
+                0,
+                Reason::Protect(GoodId(3)),
+                "to protect its wheat",
+            )
+            .unwrap();
+        assert_eq!(
+            talks.embargo(usa, can).unwrap().reason,
+            Reason::Protect(GoodId(3))
+        );
+        assert!(
+            talks
+                .notices_for(can)
+                .any(|notice| notice.text.contains("to protect its wheat"))
+        );
     }
 }

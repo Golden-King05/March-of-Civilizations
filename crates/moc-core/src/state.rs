@@ -72,6 +72,9 @@ pub struct GameState {
     pub trades: crate::trade::TradeLedger,
     #[serde(default)]
     pub world_market: crate::trade::WorldMarket,
+    /// Whose goods went into whose market in the week just settled.
+    #[serde(default)]
+    pub pair_flows: Vec<crate::trade::PairFlow>,
     /// The agreements between countries, and the offers on the table.
     #[serde(default)]
     pub diplomacy: crate::diplomacy::Diplomacy,
@@ -241,6 +244,7 @@ impl GameState {
             ai_enabled: true,
             trades: crate::trade::TradeLedger::default(),
             world_market: crate::trade::WorldMarket::default(),
+            pair_flows: Vec::new(),
             diplomacy: crate::diplomacy::Diplomacy::default(),
             lands: BTreeMap::new(),
             islands: BTreeMap::new(),
@@ -785,6 +789,7 @@ impl GameState {
         self.ship_between_lands(&mut all_operations, &populations, catalogue);
         let map = self.migration_map.take();
         let mut moved = self.settle_trade();
+        self.sour_on_competition(catalogue);
         for (tag, operations) in all_operations {
             let links = self.power_links_of(tag);
             let Some(country) = self.countries.get_mut(&tag) else {
@@ -927,6 +932,26 @@ impl GameState {
         let day = self.days_elapsed;
         self.diplomacy
             .impose_embargo(by, against, to_them, from_them, day)
+    }
+
+    /// A country nobody plays embargoes another for a reason it states (`note` is in words, for the notice).
+    pub fn impose_embargo_because(
+        &mut self,
+        by: CountryTag,
+        against: CountryTag,
+        to_them: bool,
+        from_them: bool,
+        reason: crate::diplomacy::Reason,
+        note: &str,
+    ) -> Result<(), String> {
+        for tag in [by, against] {
+            if !self.countries.contains_key(&tag) {
+                return Err(format!("there is no country {tag}"));
+            }
+        }
+        let day = self.days_elapsed;
+        self.diplomacy
+            .impose_embargo_because(by, against, to_them, from_them, day, reason, note)
     }
 
     /// A country lifts its own embargo.
@@ -1258,6 +1283,7 @@ impl GameState {
         self.trades
             .retain_countries(|tag| countries.contains_key(&tag));
         if self.trades.all().is_empty() {
+            self.pair_flows.clear();
             return BTreeMap::new();
         }
         let capacity = |tag: CountryTag| {
@@ -1318,6 +1344,10 @@ impl GameState {
             if diplomacy.blocked(exporter, importer) {
                 return 0.0;
             }
+            // Short of an embargo, a country gives the goods it makes to those it likes first and buys by preference
+            // from those it likes: dislike on either side is a share of the trade that does not happen.
+            let liking = crate::diplomacy::dealings(diplomacy.opinion(exporter, importer))
+                * crate::diplomacy::dealings(diplomacy.opinion(importer, exporter));
             let mut stopped = 0.0f32;
             for (host, share) in routes.get(&exporter).into_iter().flatten() {
                 if diplomacy.blocked(*host, importer) {
@@ -1329,16 +1359,60 @@ impl GameState {
                     stopped += share;
                 }
             }
-            (1.0 - stopped).clamp(0.0, 1.0)
+            (1.0 - stopped).clamp(0.0, 1.0) * liking
         };
-        crate::trade::settle(
+        let flows = crate::trade::settle(
             &mut self.trades,
             &mut self.world_market,
             &capacity,
             &seen,
             &reference,
             &access,
-        )
+        );
+        // Who sent what to whom, and what it does to what each thinks of the other.
+        self.pair_flows.clear();
+        for (importer, flow) in &flows {
+            for ((exporter, good), units) in &flow.imports_from {
+                self.pair_flows.push(crate::trade::PairFlow {
+                    exporter: *exporter,
+                    importer: *importer,
+                    good: *good,
+                    units: *units,
+                });
+            }
+        }
+        let mut between: BTreeMap<(CountryTag, CountryTag), f32> = BTreeMap::new();
+        for pair in &self.pair_flows {
+            let key = if pair.exporter < pair.importer {
+                (pair.exporter, pair.importer)
+            } else {
+                (pair.importer, pair.exporter)
+            };
+            *between.entry(key).or_default() += pair.units;
+        }
+        for ((a, b), units) in between {
+            self.diplomacy.trade_tie(a, b, units);
+        }
+        flows
+    }
+
+    /// Goods that undercut a country's main industries sour what it thinks of the countries that make them
+    /// ([`crate::competition`]). Done once the week's trade is in the books.
+    fn sour_on_competition(&mut self, catalogue: &crate::economy::Catalogue) {
+        let importers: std::collections::BTreeSet<CountryTag> =
+            self.pair_flows.iter().map(|pair| pair.importer).collect();
+        let mut sours: Vec<(CountryTag, CountryTag, f32)> = Vec::new();
+        for tag in importers {
+            let Some(country) = self.countries.get(&tag) else {
+                continue;
+            };
+            for harm in crate::competition::harms(country, catalogue, &self.pair_flows) {
+                sours.push((tag, harm.exporter, harm.pain()));
+            }
+        }
+        for (holder, of, pain) in sours {
+            self.diplomacy.friction(holder, of, pain);
+        }
     }
 
     /// Puts a standing order in for a country.

@@ -605,6 +605,9 @@ pub fn inbox(
                 .size(13.0)
                 .color(if mine { theme::WARN } else { theme::DANGER }),
             );
+            if let Some(why) = embargo_reason(session, embargo) {
+                ui.label(egui::RichText::new(why).size(12.0).color(theme::TEXT_DIM));
+            }
         }
         ui.add_space(6.0);
     }
@@ -707,6 +710,26 @@ fn relations_section(
     });
 }
 
+/// Why a country nobody plays laid an embargo, in words, if it said.
+fn embargo_reason(session: &GameSession, embargo: &moc_core::Embargo) -> Option<String> {
+    match embargo.reason {
+        moc_core::EmbargoReason::Unstated => None,
+        moc_core::EmbargoReason::Spite => {
+            Some("Why: it thinks too ill of the other to trade.".to_owned())
+        }
+        moc_core::EmbargoReason::Leverage => {
+            Some("Why: to press a country that leans on what it sells.".to_owned())
+        }
+        moc_core::EmbargoReason::Protect(good) => Some(format!(
+            "Why: to protect its {} industry from the other's goods.",
+            session
+                .catalogue()
+                .get(good)
+                .map_or("own".to_owned(), |good| good.name.to_lowercase())
+        )),
+    }
+}
+
 /// What each has embargoed of the other, and the means to lay one, lift one or negotiate one away.
 fn embargo_section(
     ui: &mut egui::Ui,
@@ -787,6 +810,9 @@ fn embargo_section(
                 .size(13.0)
                 .color(theme::DANGER),
         );
+        if let Some(why) = embargo_reason(session, &embargo) {
+            ui.label(egui::RichText::new(why).size(12.0).color(theme::TEXT_DIM));
+        }
         if let Some(release) = session.state.diplomacy.release_between(player, other) {
             release_card(ui, panel, release, player, session, actions);
         } else {

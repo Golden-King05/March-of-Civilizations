@@ -21,7 +21,8 @@
 use moc_core::diplomacy::{LEAST_SHARE, MOST_LENT, fair_payment};
 use moc_core::market::EQUILIBRIUM_PRICE;
 use moc_core::{
-    CountryTag, GoodId, Release, ReleaseReply, TradeDirection, TradePartner, Transit, TransitReply,
+    CountryTag, EmbargoReason, GoodId, Release, ReleaseReply, TradeDirection, TradePartner,
+    Transit, TransitReply,
 };
 
 use crate::session::GameSession;
@@ -343,6 +344,7 @@ fn protective(positions: &[Position], limits: Limits) -> Vec<Order> {
 
 /// What a country with these ports and this personality answers to a request for transit access. `total` is its trade
 /// capacity, `used` how much of it its own trade is using, `lent` the share it has lent already.
+#[cfg(test)]
 pub fn grantor_reply(
     personality: Personality,
     transit: &Transit,
@@ -351,6 +353,26 @@ pub fn grantor_reply(
     lent: f32,
     embargoes: usize,
 ) -> TransitReply {
+    grantor_reply_to(personality, transit, total, used, lent, embargoes, 0.0)
+}
+
+/// The opinion at which a country will not lend its ports to another at any price.
+pub const WILL_NOT_LEND: f32 = -40.0;
+
+/// As [`grantor_reply`], by what the grantor thinks of the one asking: it will not lend to one it despises, charges one it
+/// dislikes more, and a friend less.
+pub fn grantor_reply_to(
+    personality: Personality,
+    transit: &Transit,
+    total: f32,
+    used: f32,
+    lent: f32,
+    embargoes: usize,
+    opinion: f32,
+) -> TransitReply {
+    if opinion <= WILL_NOT_LEND {
+        return TransitReply::Reject;
+    }
     // The most of its ports a country lends to one other, and what it asks over what a share is worth.
     let (most, markup, unrestricted) = match personality {
         Personality::Conservative => (0.25, 1.3, 2.5),
@@ -365,7 +387,14 @@ pub fn grantor_reply(
     let lend = share * total;
     // What is lent it cannot use: what its own trade loses by that is part of the price.
     let squeezed = (used + lend - total).max(0.0) / lend.max(1.0);
-    let mut ask = fair_payment(total, share) as f32 * markup * (1.0 + squeezed);
+    // Friends get a better price (down to four fifths at +50 and over), the disliked a worse (up to two fifths more
+    // at -40).
+    let regard = if opinion >= 0.0 {
+        1.0 - opinion.min(50.0) / 250.0
+    } else {
+        1.0 - opinion / 100.0
+    };
+    let mut ask = fair_payment(total, share) as f32 * markup * (1.0 + squeezed) * regard;
     // A country with embargoes to keep wants a good deal more to let another's goods through its ports unchecked.
     if !transit.restricted && embargoes > 0 {
         ask *= unrestricted;
@@ -421,31 +450,139 @@ pub fn requester_reply(
     }
 }
 
-/// What an opinion of another country this low makes a country think of an embargo.
+/// What an opinion of another country this low makes a country think of an embargo for spite.
 pub const EMBARGO_AT: f32 = -60.0;
-/// The opinion at which a country that has embargoed another lets it go, if nothing else has done so.
+/// The opinion at which a country that has embargoed another for spite or leverage lets it go.
 pub const LIFTS_AT: f32 = -20.0;
+/// What a country lays an embargo to press a country that leans on it needs at the least of that country's opinion.
+pub const PRESSES_AT: f32 = -30.0;
+/// How well a host must think of a country before it asks it for ports: below it, it works on its opinion first.
+pub const ASKS_AT: f32 = -10.0;
+/// How far over its holder's threshold of listening a country wants an opinion before it offers to buy an embargo off.
+pub const LISTENS_MARGIN: f32 = 5.0;
+/// The most embargoes a country keeps at once.
+pub const MOST_EMBARGOES: usize = 3;
 
-/// Whether a country that thinks this badly of another lays an embargo on it, and which: `(they_sell_nothing_to_them,
-/// they_buy_nothing_from_them)` read from the embargoing country's side as (to_them, from_them).
+/// What a country knows of another when it thinks of an embargo.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Grievance {
+    /// What it thinks of the other.
+    pub opinion: f32,
+    /// The worst harm the other's goods do to one of its main industries: the good, the pain (see
+    /// `moc_core::competition`), and how much of what it wants of the good its own makers cover.
+    pub harm: Option<(GoodId, f32, f32)>,
+    /// The share of what the other imports that comes from it.
+    pub reliance: f32,
+    /// It has lent the other its ports.
+    pub leverage: bool,
+    /// The share of its own trade capacity its trade uses: little means it has little to lose.
+    pub dependence: f32,
+}
+
+/// An embargo a country has decided on, and why.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Verdict {
+    pub to_them: bool,
+    pub from_them: bool,
+    pub reason: EmbargoReason,
+}
+
+/// How much pain to a main industry a country with this personality takes before it keeps the goods out. A friend is
+/// given more benefit of the doubt, and an enemy less.
+pub fn pain_it_takes(personality: Personality, opinion: f32) -> f32 {
+    let base = match personality {
+        Personality::Protective => 0.12,
+        Personality::Conservative => 0.25,
+        Personality::Frugal => 0.5,
+    };
+    base * (1.0 + opinion / 50.0).clamp(0.4, 2.0)
+}
+
+/// Whether a country lays an embargo on another, which, and why. Three motives, in order:
 ///
-/// It does so only when there is something in it for it: the other leans on its ports (`leverage`), so that cutting
-/// it off hurts the other worse, or it has so little trade (`dependence`, the share of its capacity its trade uses)
-/// that the loss is slight.
-pub fn embargo_plan(opinion: f32, leverage: bool, dependence: f32) -> Option<(bool, bool)> {
-    if opinion > EMBARGO_AT {
-        return None;
+/// 1. **To protect an industry**: the other's goods are undercutting one of its main industries, it could do without
+///    them, and the pain is more than its personality takes. It stops buying from them (the protective soonest, the
+///    frugal, who live by trade, hardly ever, and a friend gets longer).
+/// 2. **To press them**: it thinks ill of them (-30 or worse; the frugal -50) and they lean on what it sells, so
+///    that it hurts them more than it does it. It stops selling to them.
+/// 3. **For spite**: it thinks very badly of them (-60 or worse) and either has them leaning on its ports or has so
+///    little trade that it loses little by it; at -80 it cuts both ways.
+pub fn embargo_plan(personality: Personality, grievance: &Grievance) -> Option<Verdict> {
+    if let Some((good, pain, cover)) = grievance.harm
+        && cover >= 0.5
+        && pain >= pain_it_takes(personality, grievance.opinion)
+    {
+        return Some(Verdict {
+            to_them: false,
+            from_them: true,
+            reason: EmbargoReason::Protect(good),
+        });
     }
-    if !(leverage || dependence < 0.25) {
-        return None;
-    }
-    if opinion <= -80.0 {
-        Some((true, true))
-    } else if leverage {
-        // Stopping what it sells them is what hurts them, when they lean on it.
-        Some((true, false))
+    let presses_at = if personality == Personality::Frugal {
+        -50.0
     } else {
-        Some((false, true))
+        PRESSES_AT
+    };
+    if grievance.opinion <= presses_at && grievance.reliance >= 0.3 {
+        return Some(Verdict {
+            to_them: true,
+            from_them: false,
+            reason: EmbargoReason::Leverage,
+        });
+    }
+    if grievance.opinion > EMBARGO_AT {
+        return None;
+    }
+    if !(grievance.leverage || grievance.dependence < 0.25) {
+        return None;
+    }
+    let (to_them, from_them) = if grievance.opinion <= -80.0 {
+        (true, true)
+    } else if grievance.leverage {
+        (true, false)
+    } else {
+        (false, true)
+    };
+    Some(Verdict {
+        to_them,
+        from_them,
+        reason: EmbargoReason::Spite,
+    })
+}
+
+/// Whether a country lets go of an embargo it laid, `held` days after.
+///
+/// One laid to protect an industry stands for years (three for the protective, two for the conservative, one for the
+/// frugal) and then goes if the world sells the good for as much as it fetches at home, or the other has become a
+/// friend; the rest go once it has come round to the other (see [`LIFTS_AT`]), after a year.
+pub fn lifts_embargo(
+    personality: Personality,
+    reason: EmbargoReason,
+    held: u64,
+    opinion: f32,
+    home: f32,
+    world: Option<f32>,
+) -> bool {
+    match reason {
+        EmbargoReason::Protect(_) => {
+            let years = match personality {
+                Personality::Protective => 3,
+                Personality::Conservative => 2,
+                Personality::Frugal => 1,
+            };
+            held >= years * 365
+                && (opinion >= 40.0 || world.is_none_or(|price| price >= home * 0.85))
+        }
+        _ => held >= 365 && opinion >= LIFTS_AT,
+    }
+}
+
+/// How willing a country with this personality is to talk to one it thinks this badly of about an embargo it holds.
+pub fn talks_to(personality: Personality) -> f32 {
+    match personality {
+        Personality::Conservative => -30.0,
+        Personality::Frugal => -50.0,
+        Personality::Protective => -40.0,
     }
 }
 
@@ -458,12 +595,12 @@ pub fn holder_reply(
     income: f32,
 ) -> ReleaseReply {
     // How badly a country can think of another and still talk, and how dear it makes the lifting.
-    let (talks_to, dearness) = match personality {
-        Personality::Conservative => (-30.0, 1.5),
-        Personality::Frugal => (-50.0, 1.0),
-        Personality::Protective => (-40.0, 2.0),
+    let dearness = match personality {
+        Personality::Conservative => 1.5,
+        Personality::Frugal => 1.0,
+        Personality::Protective => 2.0,
     };
-    if opinion < talks_to {
+    if opinion < talks_to(personality) {
         return ReleaseReply::Reject;
     }
     // A fortnight and a half of its income for every four points short of liking them, less for a long promise.
@@ -532,7 +669,8 @@ impl GameSession {
                     .iter()
                     .filter(|embargo| embargo.by == tag)
                     .count();
-                grantor_reply(personality, &transit, total, used, lent, embargoes)
+                let opinion = self.state.diplomacy.opinion(tag, transit.requester);
+                grantor_reply_to(personality, &transit, total, used, lent, embargoes, opinion)
             } else {
                 let treasury = self
                     .state
@@ -559,40 +697,105 @@ impl GameSession {
             let _ = self.state.answer_transit(transit.id, tag, reply);
         }
         self.run_country_embargoes(tag, personality);
+        // What it needs a friend for: a host for its trade if it has no ports, and the countries that have embargoed
+        // it and will not yet listen. It works at what they think of it, and asks when they are willing.
+        let host = self.transit_host(tag);
+        let mut courting: std::collections::BTreeSet<CountryTag> =
+            self.release_holders_to_court(tag, personality);
+        if let Some((grantor, _, opinion)) = host
+            && opinion < ASKS_AT
+        {
+            courting.insert(grantor);
+        }
+        self.set_courtships(tag, &courting);
         // Asks, now and again, if it has no ports and nobody to ask yet.
         let weeks = self.state.days_elapsed / 7;
         if weeks % 8 != crate::ai::country_day(tag) % 8 {
             return;
         }
-        let Some(country) = self.state.country(tag) else {
+        let Some((grantor, total, opinion)) = host else {
             return;
         };
-        if country.market.trade_capacity_total() > 0.0
-            || self.state.diplomacy.of(tag).next().is_some()
-        {
+        if opinion < ASKS_AT {
             return;
         }
-        let treasury = country.treasury.0;
-        let Some(map) = self.state.migration_map.as_ref() else {
-            return;
-        };
-        let best = map
-            .borders_of(tag)
-            .into_iter()
-            .filter_map(|other| {
-                let total = self.state.country(other)?.market.trade_capacity_total();
-                (total >= 20.0).then_some((other, total))
-            })
-            .max_by(|a, b| a.1.total_cmp(&b.1));
-        let Some((grantor, total)) = best else {
-            return;
-        };
+        let treasury = self
+            .state
+            .country(tag)
+            .map_or(0, |country| country.treasury.0);
         let share = 0.2;
         let payment = fair_payment(total, share);
         if treasury >= payment * 20 {
             let _ = self
                 .state
                 .request_transit(tag, grantor, share, payment, false);
+        }
+    }
+
+    /// The neighbour a country with no ports would ask for a share of its ports, if it needs one and has none asked yet:
+    /// the one that has the most to lend, as it is willing to lend to a country it thinks so of. With the neighbour's
+    /// capacity and what the neighbour thinks of the asker.
+    fn transit_host(&self, tag: CountryTag) -> Option<(CountryTag, f32, f32)> {
+        let country = self.state.country(tag)?;
+        if country.market.trade_capacity_total() > 0.0
+            || self.state.diplomacy.of(tag).next().is_some()
+        {
+            return None;
+        }
+        let map = self.state.migration_map.as_ref()?;
+        map.borders_of(tag)
+            .into_iter()
+            .filter_map(|other| {
+                let total = self.state.country(other)?.market.trade_capacity_total();
+                if total < 20.0 || self.state.diplomacy.embargo_between(tag, other) {
+                    return None;
+                }
+                let opinion = self.state.diplomacy.opinion(other, tag);
+                (opinion > WILL_NOT_LEND).then_some((other, total, opinion))
+            })
+            .max_by(|a, b| {
+                (a.1 * moc_core::diplomacy::dealings(a.2))
+                    .total_cmp(&(b.1 * moc_core::diplomacy::dealings(b.2)))
+            })
+    }
+
+    /// The countries that hold an embargo on this one and think too badly of it to talk yet.
+    fn release_holders_to_court(
+        &self,
+        tag: CountryTag,
+        personality: Personality,
+    ) -> std::collections::BTreeSet<CountryTag> {
+        self.state
+            .diplomacy
+            .embargoes()
+            .iter()
+            .filter(|embargo| embargo.against == tag)
+            .filter(|embargo| {
+                self.state.diplomacy.opinion(embargo.by, tag)
+                    < talks_to(personality) + LISTENS_MARGIN
+            })
+            .map(|embargo| embargo.by)
+            .collect()
+    }
+
+    /// Has a country run campaigns to better what exactly these countries think of it, and none other.
+    fn set_courtships(&mut self, tag: CountryTag, wanted: &std::collections::BTreeSet<CountryTag>) {
+        let running: Vec<(CountryTag, moc_core::Campaign)> =
+            self.state.diplomacy.campaigns_of(tag).collect();
+        for (target, _) in &running {
+            if !wanted.contains(target) {
+                let _ = self.state.set_campaign(tag, *target, None);
+            }
+        }
+        for target in wanted {
+            if !running
+                .iter()
+                .any(|(other, kind)| other == target && *kind == moc_core::Campaign::Improve)
+            {
+                let _ = self
+                    .state
+                    .set_campaign(tag, *target, Some(moc_core::Campaign::Improve));
+            }
         }
     }
 
@@ -632,21 +835,42 @@ impl GameSession {
         if weeks % 4 != crate::ai::country_day(tag) % 4 {
             return;
         }
-        // Lifts what it has come round on.
-        let mine: Vec<CountryTag> = self
+        let today = self.state.days_elapsed;
+        // Lets go of the ones it has come round on.
+        let mine: Vec<moc_core::Embargo> = self
             .state
             .diplomacy
             .embargoes()
             .iter()
             .filter(|embargo| embargo.by == tag)
-            .map(|embargo| embargo.against)
+            .copied()
             .collect();
-        for against in mine {
-            if self.state.diplomacy.opinion(tag, against) >= LIFTS_AT {
-                let _ = self.state.lift_embargo(tag, against);
+        for embargo in &mine {
+            let (home, world) = match embargo.reason {
+                EmbargoReason::Protect(good) => (
+                    self.state
+                        .country(tag)
+                        .map_or(0.0, |country| country.market.quote(good).price),
+                    self.state.world_market.price(good),
+                ),
+                _ => (0.0, None),
+            };
+            if lifts_embargo(
+                personality,
+                embargo.reason,
+                today.saturating_sub(embargo.since),
+                self.state.diplomacy.opinion(tag, embargo.against),
+                home,
+                world,
+            ) {
+                let _ = self.state.lift_embargo(tag, embargo.against);
             }
         }
-        // Lays new ones where it thinks badly enough of a country to, and it is in its interest.
+        // Lays new ones where it has cause: goods that undercut what it lives by, a country that leans on what it
+        // sells and that it thinks ill of, or plain bad blood.
+        if mine.len() >= MOST_EMBARGOES {
+            return;
+        }
         let used: f32 = self
             .state
             .trades
@@ -654,26 +878,70 @@ impl GameSession {
             .map(|trade| trade.last.delivered)
             .sum();
         let dependence = if capacity > 0.0 { used / capacity } else { 0.0 };
-        let hated: Vec<CountryTag> = self
-            .state
-            .diplomacy
-            .opinions_of(tag)
-            .filter(|opinion| opinion.value <= EMBARGO_AT)
-            .map(|opinion| opinion.of)
+        let harms = self.state.country(tag).map_or_else(Vec::new, |country| {
+            moc_core::competition::harms(country, &self.catalogue, &self.state.pair_flows)
+        });
+        let mut targets: std::collections::BTreeSet<CountryTag> = harms
+            .iter()
+            .map(|harm| harm.exporter)
+            .chain(
+                self.state
+                    .diplomacy
+                    .opinions_of(tag)
+                    .filter(|opinion| opinion.value <= PRESSES_AT)
+                    .map(|opinion| opinion.of),
+            )
             .collect();
-        for target in hated {
-            if self.state.diplomacy.embargo(tag, target).is_some() {
-                continue;
+        targets.retain(|target| self.state.diplomacy.embargo(tag, *target).is_none());
+        let mut laid = mine.len();
+        for target in targets {
+            if laid >= MOST_EMBARGOES {
+                break;
             }
-            let leverage = self.state.diplomacy.transits().iter().any(|transit| {
-                transit.is_active() && transit.grantor == tag && transit.requester == target
-            });
-            let opinion = self.state.diplomacy.opinion(tag, target);
-            if let Some((to_them, from_them)) = embargo_plan(opinion, leverage, dependence) {
-                let _ = self.state.impose_embargo(tag, target, to_them, from_them);
+            let grievance = Grievance {
+                opinion: self.state.diplomacy.opinion(tag, target),
+                harm: harms
+                    .iter()
+                    .find(|harm| harm.exporter == target)
+                    .map(|harm| (harm.good, harm.pain(), harm.cover)),
+                reliance: self.reliance_of(target, tag),
+                leverage: self.state.diplomacy.transits().iter().any(|transit| {
+                    transit.is_active() && transit.grantor == tag && transit.requester == target
+                }),
+                dependence,
+            };
+            let Some(verdict) = embargo_plan(personality, &grievance) else {
+                continue;
+            };
+            let note = match verdict.reason {
+                EmbargoReason::Protect(good) => format!(
+                    "to protect its {} industry",
+                    self.catalogue
+                        .get(good)
+                        .map_or("own", |good| good.name.as_str())
+                        .to_lowercase()
+                ),
+                EmbargoReason::Leverage => "it means to press you".to_owned(),
+                EmbargoReason::Spite => "it thinks too ill of you to trade".to_owned(),
+                EmbargoReason::Unstated => String::new(),
+            };
+            if self
+                .state
+                .impose_embargo_because(
+                    tag,
+                    target,
+                    verdict.to_them,
+                    verdict.from_them,
+                    verdict.reason,
+                    &note,
+                )
+                .is_ok()
+            {
+                laid += 1;
             }
         }
-        // And, under an embargo itself, offers money and a promise to have it lifted, now and again.
+        // And, under an embargo itself, offers money and a promise to have it lifted, now and again, to those who will
+        // listen.
         if weeks % 12 == crate::ai::country_day(tag) % 12
             && let Some((payment, days)) = release_offer(treasury, income)
         {
@@ -684,11 +952,32 @@ impl GameSession {
                 .iter()
                 .filter(|embargo| embargo.against == tag)
                 .map(|embargo| embargo.by)
+                .filter(|holder| {
+                    self.state.diplomacy.opinion(*holder, tag)
+                        >= talks_to(personality) + LISTENS_MARGIN
+                })
                 .collect();
             for holder in embargoing {
                 let _ = self.state.propose_release(tag, holder, payment, days);
             }
         }
+    }
+
+    /// The share of what `buyer` imports that comes from `seller`, from last week's trade.
+    fn reliance_of(&self, buyer: CountryTag, seller: CountryTag) -> f32 {
+        let (mut all, mut mine) = (0.0f32, 0.0f32);
+        for pair in self
+            .state
+            .pair_flows
+            .iter()
+            .filter(|pair| pair.importer == buyer)
+        {
+            all += pair.units;
+            if pair.exporter == seller {
+                mine += pair.units;
+            }
+        }
+        if all > 0.0 { mine / all } else { 0.0 }
     }
 
     /// Sets the standing trade orders of a country nobody plays, by its personality, and keeps them up to date:
@@ -1135,18 +1424,210 @@ mod tests {
             TransitReply::Reject
         );
     }
+    fn grievance() -> Grievance {
+        Grievance {
+            opinion: 0.0,
+            harm: None,
+            reliance: 0.0,
+            leverage: false,
+            dependence: 0.5,
+        }
+    }
+
     #[test]
-    fn a_country_embargoes_only_what_it_thinks_very_badly_of_and_only_to_its_gain() {
+    fn a_country_embargoes_for_spite_only_what_it_thinks_very_badly_of_and_only_to_its_gain() {
+        let spite = |opinion, leverage, dependence| {
+            embargo_plan(
+                Personality::Conservative,
+                &Grievance {
+                    opinion,
+                    leverage,
+                    dependence,
+                    ..grievance()
+                },
+            )
+            .map(|verdict| (verdict.to_them, verdict.from_them, verdict.reason))
+        };
         // Not badly enough.
-        assert_eq!(embargo_plan(-40.0, true, 0.0), None);
+        assert_eq!(spite(-40.0, true, 0.0), None);
         // Badly enough, but it would lose as much as it costs the other.
-        assert_eq!(embargo_plan(-70.0, false, 0.6), None);
+        assert_eq!(spite(-70.0, false, 0.6), None);
         // The other leans on its ports: it stops selling to them.
-        assert_eq!(embargo_plan(-70.0, true, 0.9), Some((true, false)));
+        assert_eq!(
+            spite(-70.0, true, 0.9),
+            Some((true, false, EmbargoReason::Spite))
+        );
         // It has little trade to lose: it will not buy from them.
-        assert_eq!(embargo_plan(-70.0, false, 0.1), Some((false, true)));
+        assert_eq!(
+            spite(-70.0, false, 0.1),
+            Some((false, true, EmbargoReason::Spite))
+        );
         // And the worse it thinks of them, the more it cuts.
-        assert_eq!(embargo_plan(-90.0, false, 0.1), Some((true, true)));
+        assert_eq!(
+            spite(-90.0, false, 0.1),
+            Some((true, true, EmbargoReason::Spite))
+        );
+    }
+
+    #[test]
+    fn goods_that_undercut_a_main_industry_are_kept_out_by_how_much_the_country_will_take() {
+        let wheat = GoodId(4);
+        let hurt = |personality, opinion, pain, cover| {
+            embargo_plan(
+                personality,
+                &Grievance {
+                    opinion,
+                    harm: Some((wheat, pain, cover)),
+                    ..grievance()
+                },
+            )
+        };
+        // A pain of 0.2: the protective will not take it, the conservative just will, the frugal take far more.
+        let verdict = hurt(Personality::Protective, 0.0, 0.2, 1.0).unwrap();
+        assert!(!verdict.to_them && verdict.from_them);
+        assert_eq!(verdict.reason, EmbargoReason::Protect(wheat));
+        assert_eq!(hurt(Personality::Conservative, 0.0, 0.2, 1.0), None);
+        assert!(hurt(Personality::Conservative, 0.0, 0.3, 1.0).is_some());
+        assert_eq!(hurt(Personality::Frugal, 0.0, 0.4, 1.0), None);
+        assert!(hurt(Personality::Frugal, 0.0, 0.6, 1.0).is_some());
+        // Opinion matters: a friend is forgiven what an enemy is not.
+        assert_eq!(hurt(Personality::Protective, 50.0, 0.2, 1.0), None);
+        assert!(hurt(Personality::Protective, -50.0, 0.06, 1.0).is_some());
+        // A country that needs the goods does not shut them out.
+        assert_eq!(hurt(Personality::Protective, 0.0, 0.9, 0.2), None);
+    }
+
+    #[test]
+    fn a_country_presses_one_it_dislikes_that_leans_on_what_it_sells() {
+        let press = |personality, opinion, reliance| {
+            embargo_plan(
+                personality,
+                &Grievance {
+                    opinion,
+                    reliance,
+                    ..grievance()
+                },
+            )
+        };
+        let verdict = press(Personality::Protective, -35.0, 0.5).unwrap();
+        assert!(verdict.to_them && !verdict.from_them);
+        assert_eq!(verdict.reason, EmbargoReason::Leverage);
+        // They do not lean on it, or it does not mind them enough.
+        assert_eq!(press(Personality::Protective, -35.0, 0.1), None);
+        assert_eq!(press(Personality::Protective, -10.0, 0.9), None);
+        // The frugal live by selling, and press only the ones they cannot abide.
+        assert_eq!(press(Personality::Frugal, -35.0, 0.5), None);
+        assert!(press(Personality::Frugal, -55.0, 0.5).is_some());
+    }
+
+    #[test]
+    fn embargoes_are_let_go_when_the_cause_is_gone() {
+        let year = 365;
+        let wheat = EmbargoReason::Protect(GoodId(4));
+        // A protective embargo stands three years for the protective, then goes when the world's price is no longer a threat.
+        assert!(!lifts_embargo(
+            Personality::Protective,
+            wheat,
+            2 * year,
+            0.0,
+            10.0,
+            Some(20.0)
+        ));
+        assert!(!lifts_embargo(
+            Personality::Protective,
+            wheat,
+            4 * year,
+            0.0,
+            10.0,
+            Some(5.0)
+        ));
+        assert!(lifts_embargo(
+            Personality::Protective,
+            wheat,
+            4 * year,
+            0.0,
+            10.0,
+            Some(9.0)
+        ));
+        // The frugal let go after a year; a friend is let off at any time past the term.
+        assert!(lifts_embargo(
+            Personality::Frugal,
+            wheat,
+            year,
+            0.0,
+            10.0,
+            None
+        ));
+        assert!(lifts_embargo(
+            Personality::Conservative,
+            wheat,
+            3 * year,
+            45.0,
+            10.0,
+            Some(1.0)
+        ));
+        // Spite and pressure go when the other has been won over, after a year.
+        for reason in [EmbargoReason::Spite, EmbargoReason::Leverage] {
+            assert!(!lifts_embargo(
+                Personality::Frugal,
+                reason,
+                100,
+                0.0,
+                0.0,
+                None
+            ));
+            assert!(!lifts_embargo(
+                Personality::Frugal,
+                reason,
+                year,
+                -30.0,
+                0.0,
+                None
+            ));
+            assert!(lifts_embargo(
+                Personality::Frugal,
+                reason,
+                year,
+                -10.0,
+                0.0,
+                None
+            ));
+        }
+    }
+
+    #[test]
+    fn a_grantor_thinks_of_the_one_asking() {
+        let total = 100.0;
+        let fair = moc_core::diplomacy::fair_payment(total, 0.2);
+        let ask = |opinion: f32| match grantor_reply_to(
+            Personality::Frugal,
+            &offer(0.2, fair / 2, 1),
+            total,
+            0.0,
+            0.0,
+            0,
+            opinion,
+        ) {
+            TransitReply::Counter { payment, .. } => Some(payment),
+            _ => None,
+        };
+        // What a stranger is asked, and a friend is asked less and an enemy more.
+        assert_eq!(ask(0.0), Some(fair));
+        assert!(ask(50.0).unwrap() < fair);
+        assert!(ask(-30.0).unwrap() > fair);
+        // One it despises it will not lend to at any price.
+        assert_eq!(
+            grantor_reply_to(
+                Personality::Frugal,
+                &offer(0.2, fair * 10, 1),
+                total,
+                0.0,
+                0.0,
+                0,
+                -45.0
+            ),
+            TransitReply::Reject
+        );
     }
 
     fn release_for(payment: i64, days: u32) -> Release {

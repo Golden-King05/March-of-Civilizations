@@ -237,3 +237,117 @@ fn paying_for_a_release_moves_the_money_and_lifts_the_embargo() {
             .is_err()
     );
 }
+
+#[test]
+fn what_the_exporter_thinks_of_the_buyer_decides_how_much_it_sells_it() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let (buy, oth) = (tag("BUY"), tag("OTH"));
+    let mut state = world(&catalogue);
+    run_weeks(&mut state, 30, &catalogue);
+    state
+        .add_trade(
+            oth,
+            TradeDirection::Export,
+            wheat,
+            10.0,
+            TradePartner::World,
+            &catalogue,
+        )
+        .unwrap();
+    state
+        .add_trade(
+            buy,
+            TradeDirection::Import,
+            wheat,
+            10.0,
+            TradePartner::World,
+            &catalogue,
+        )
+        .unwrap();
+    run_weeks(&mut state, 2, &catalogue);
+    let liked = state.countries[&buy].market.imported(wheat);
+    assert!(liked > 0.0);
+    // OTH has come to despise BUY: no embargo, but it sells it the leavings.
+    state.diplomacy.shift_opinion(oth, buy, -60.0);
+    run_weeks(&mut state, 2, &catalogue);
+    let disliked = state.countries[&buy].market.imported(wheat);
+    assert!(disliked < liked * 0.5, "{liked} then {disliked}");
+    assert!(disliked > 0.0, "it is not an embargo");
+}
+
+#[test]
+fn trade_that_goes_on_makes_friends() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let (buy, oth) = (tag("BUY"), tag("OTH"));
+    let mut state = world(&catalogue);
+    run_weeks(&mut state, 30, &catalogue);
+    state
+        .add_trade(
+            oth,
+            TradeDirection::Export,
+            wheat,
+            10.0,
+            TradePartner::World,
+            &catalogue,
+        )
+        .unwrap();
+    state
+        .add_trade(
+            buy,
+            TradeDirection::Import,
+            wheat,
+            10.0,
+            TradePartner::World,
+            &catalogue,
+        )
+        .unwrap();
+    run_weeks(&mut state, 52, &catalogue);
+    // (Some weeks nothing moves; what is asked is that it goes on.)
+    assert!(state.diplomacy.opinion(buy, oth) > 0.0);
+    // Each is the warmer to the other, and neither has been asked for anything.
+    assert!(state.diplomacy.opinion(buy, oth) > 0.0);
+    assert!(state.diplomacy.opinion(oth, buy) > 0.0);
+}
+
+#[test]
+fn goods_that_flood_a_main_industry_are_a_harm_and_sour_the_buyer() {
+    let catalogue = catalogue();
+    let wood = catalogue.id_of("wood").unwrap();
+    let (buy, oth) = (tag("BUY"), tag("OTH"));
+    let mut state = world(&catalogue);
+    run_weeks(&mut state, 30, &catalogue);
+    // OTH sends BUY a great deal of the wood BUY's own camps make.
+    state
+        .add_trade(
+            oth,
+            TradeDirection::Export,
+            wood,
+            400.0,
+            TradePartner::World,
+            &catalogue,
+        )
+        .unwrap();
+    state
+        .add_trade(
+            buy,
+            TradeDirection::Import,
+            wood,
+            400.0,
+            TradePartner::World,
+            &catalogue,
+        )
+        .unwrap();
+    run_weeks(&mut state, 3, &catalogue);
+    let harms = moc_core::competition::harms(&state.countries[&buy], &catalogue, &state.pair_flows);
+    let harm = harms
+        .iter()
+        .find(|harm| harm.good == wood && harm.exporter == oth);
+    assert!(harm.is_some_and(|harm| harm.pain() > 0.0), "{harms:?}");
+    // Their own makers are not hurt by what they send the other way.
+    assert!(
+        moc_core::competition::harms(&state.countries[&oth], &catalogue, &state.pair_flows)
+            .is_empty()
+    );
+}

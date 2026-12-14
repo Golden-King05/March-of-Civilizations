@@ -272,6 +272,10 @@ pub struct Flows {
     pub earned: f64,
     /// Trade capacity used.
     pub used: f32,
+    /// Units that came in, by where they came from and what they were.
+    pub imports_from: BTreeMap<(CountryTag, GoodId), f32>,
+    /// Units that went out, by where they went and what they were.
+    pub exports_to: BTreeMap<(CountryTag, GoodId), f32>,
 }
 
 impl Flows {
@@ -279,6 +283,15 @@ impl Flows {
     pub fn net(&self) -> f64 {
         self.earned - self.spent
     }
+}
+
+/// One country's goods that went into another's market in the week just settled.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct PairFlow {
+    pub exporter: CountryTag,
+    pub importer: CountryTag,
+    pub good: GoodId,
+    pub units: f32,
 }
 
 /// What a market saw last week of one good: what it had to sell, and what it set the price at.
@@ -343,6 +356,8 @@ pub fn settle(
         *side.entry(trade.good).or_default() += asked[index];
     }
     let mut world_delivered = vec![0.0f32; ledger.trades.len()];
+    // Who sent what to whom on the world market: (exporter, importer, good, units).
+    let mut world_pairs: Vec<(CountryTag, CountryTag, GoodId, f32)> = Vec::new();
     let mut world_price: BTreeMap<GoodId, f32> = BTreeMap::new();
     let goods: Vec<GoodId> = offered
         .keys()
@@ -433,7 +448,7 @@ pub fn settle(
             }
             requested.push(row);
         }
-        for (row, (want_index, _)) in requested.iter().zip(&importers) {
+        for (row, (want_index, buyer)) in requested.iter().zip(&importers) {
             for (i, part) in row.iter().enumerate() {
                 let offer_index = exporters[i].0;
                 let scale = if asked_of[i] > asked[offer_index] {
@@ -443,6 +458,9 @@ pub fn settle(
                 };
                 world_delivered[*want_index] += part * scale;
                 world_delivered[offer_index] += part * scale;
+                if part * scale > 0.0 {
+                    world_pairs.push((exporters[i].1, *buyer, good, part * scale));
+                }
             }
         }
     }
@@ -492,6 +510,31 @@ pub fn settle(
         *sold.exports.entry(trade.good).or_default() += give;
         sold.earned += f64::from(give) * f64::from(price);
         sold.used += give;
+        *sold
+            .exports_to
+            .entry((trade.country, trade.good))
+            .or_default() += give;
+        flows
+            .entry(trade.country)
+            .or_default()
+            .imports_from
+            .entry((seller, trade.good))
+            .and_modify(|units| *units += give)
+            .or_insert(give);
+    }
+    for (seller, buyer, good, units) in world_pairs {
+        *flows
+            .entry(seller)
+            .or_default()
+            .exports_to
+            .entry((buyer, good))
+            .or_default() += units;
+        *flows
+            .entry(buyer)
+            .or_default()
+            .imports_from
+            .entry((seller, good))
+            .or_default() += units;
     }
     for (index, trade) in ledger.trades.iter_mut().enumerate() {
         let units = delivered[index];
@@ -793,5 +836,32 @@ mod tests {
         // The other way round, nothing in the way.
         let flows = embargoed(&mut ledger, &mut world, (usa, can));
         assert!((flows[&usa].imports[&BEEF] - 20.0).abs() < 1e-3);
+    }
+    #[test]
+    fn flows_say_where_goods_came_from_and_went() {
+        let mut ledger = TradeLedger::default();
+        let mut world = WorldMarket::default();
+        let (usa, can, mex) = (tag("USA"), tag("CAN"), tag("MEX"));
+        ledger
+            .add(usa, Direction::Export, WOOD, 10.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(can, Direction::Export, WOOD, 10.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(mex, Direction::Import, WOOD, 10.0, Partner::World)
+            .unwrap();
+        let flows = run(&mut ledger, &mut world, 100.0);
+        let from_usa = flows[&mex].imports_from[&(usa, WOOD)];
+        let from_can = flows[&mex].imports_from[&(can, WOOD)];
+        assert!((from_usa - 5.0).abs() < 1e-4 && (from_can - 5.0).abs() < 1e-4);
+        assert!((flows[&usa].exports_to[&(mex, WOOD)] - 5.0).abs() < 1e-4);
+        // A named import is from the one named.
+        ledger
+            .add(usa, Direction::Import, BEEF, 4.0, Partner::Country(can))
+            .unwrap();
+        let flows = run(&mut ledger, &mut world, 100.0);
+        assert!((flows[&usa].imports_from[&(can, BEEF)] - 4.0).abs() < 1e-4);
+        assert!((flows[&can].exports_to[&(usa, BEEF)] - 4.0).abs() < 1e-4);
     }
 }

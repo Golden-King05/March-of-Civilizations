@@ -8,6 +8,7 @@
 
 pub mod attainment;
 pub mod clock;
+pub mod competition;
 pub mod construction;
 pub mod country;
 pub mod culture;
@@ -42,7 +43,8 @@ pub use culture::{Culture, CultureError, CultureId, Cultures, Language, Language
 pub use date::Date;
 pub use demography::{Flow, PopulationChange, VitalSigns};
 pub use diplomacy::{
-    Campaign, Diplomacy, Embargo, Release, ReleaseReply, Reply as TransitReply, Transit,
+    Campaign, Diplomacy, Embargo, Reason as EmbargoReason, Release, ReleaseReply,
+    Reply as TransitReply, Transit,
 };
 pub use economy::{
     Access, Building, Catalogue, EconomyError, Education, Good, GoodId, Level, Method, Mode,

@@ -1176,6 +1176,84 @@ mod tests {
                 transits.len() - active
             );
         }
+        {
+            // Why countries are cut off from one another, and who thinks what of whom.
+            let diplomacy = &session.state.diplomacy;
+            let mut by_reason: std::collections::BTreeMap<String, u32> = Default::default();
+            let mut by_personality: std::collections::BTreeMap<&str, u32> = Default::default();
+            for embargo in diplomacy.embargoes() {
+                let reason = match embargo.reason {
+                    moc_core::EmbargoReason::Protect(_) => "protect",
+                    moc_core::EmbargoReason::Leverage => "leverage",
+                    moc_core::EmbargoReason::Spite => "spite",
+                    moc_core::EmbargoReason::Unstated => "unstated",
+                };
+                *by_reason.entry(reason.to_owned()).or_default() += 1;
+                *by_personality
+                    .entry(crate::ai_trade::Personality::of(embargo.by).name())
+                    .or_default() += 1;
+            }
+            eprintln!(
+                "AI EMBARGOES {} standing; by reason {by_reason:?}; by personality {by_personality:?}; {} release talks",
+                diplomacy.embargoes().len(),
+                diplomacy.releases().len()
+            );
+            let (mut friends, mut foes, mut total) = (0u32, 0u32, 0u32);
+            let (mut best, mut worst) = (0.0f32, 0.0f32);
+            for country in session.state.countries.keys() {
+                for opinion in diplomacy.opinions_of(*country) {
+                    total += 1;
+                    friends += u32::from(opinion.value >= 10.0);
+                    foes += u32::from(opinion.value <= -10.0);
+                    best = best.max(opinion.value);
+                    worst = worst.min(opinion.value);
+                }
+            }
+            let harmed = session
+                .state
+                .countries
+                .values()
+                .filter(|country| {
+                    !moc_core::competition::harms(
+                        country,
+                        session.catalogue(),
+                        &session.state.pair_flows,
+                    )
+                    .is_empty()
+                })
+                .count();
+            let courting: usize = session
+                .state
+                .countries
+                .keys()
+                .map(|tag| diplomacy.campaigns_of(*tag).count())
+                .sum();
+            eprintln!(
+                "AI OPINIONS {total} held; {friends} of 10 or more, {foes} of -10 or less; best {best:.1}, worst {worst:.1}; {harmed} countries have a main industry being undercut; {courting} campaigns running; {} pair flows last week",
+                session.state.pair_flows.len()
+            );
+            let (mut no_port, mut no_port_short, mut with_port, mut with_port_short) =
+                (0u32, 0u32, 0u32, 0u32);
+            for report in session
+                .state
+                .lands
+                .values()
+                .flat_map(|reports| reports.iter())
+                .filter(|report| !report.home && report.need > 0.0)
+            {
+                let short = report.served < 0.5;
+                if report.port <= 0.0 {
+                    no_port += 1;
+                    no_port_short += u32::from(short);
+                } else {
+                    with_port += 1;
+                    with_port_short += u32::from(short);
+                }
+            }
+            eprintln!(
+                "AI LANDS BY PORT: without a port {no_port_short}/{no_port} under half served; with a port {with_port_short}/{with_port}"
+            );
+        }
         let _ = CountryTag::new("USA");
         assert!(
             on_raised > off_raised,

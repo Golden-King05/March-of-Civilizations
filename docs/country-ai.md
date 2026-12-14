@@ -63,6 +63,16 @@ themselves were raising about eleven per cent more in taxes a week at the end of
 having spent the year building: about 48,000 buildings in all, mostly fields, hunting posts, pastures and lumber
 camps. A group's way of working changed at most eight times in the year, and mostly once or twice.
 
+## Diplomacy
+
+Countries nobody plays also trade *with an eye on one another*, in the ways laid out in `docs/trade-and-ports.md`: they
+keep opinions of each other (warmed by steady trade, soured by goods that undercut their main industries, hit by
+embargoes), they lay embargoes to protect an industry, to press a country that leans on what they sell, or out of spite, and
+they let them go when the cause has passed; they answer and ask for transit by what the other thinks of them; and they work on
+the opinion of a country they need with a campaign, then ask. What a country thinks of another also decides how much it will
+sell it and buy from it. A personality says how far each goes: the protective take the least pain before they embargo, the
+frugal the most.
+
 ## Seeing it
 
 `ai` in the console lists the ten countries that have done the most; `ai USA` says what one has built, set, reworked

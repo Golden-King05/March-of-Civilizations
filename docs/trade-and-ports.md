@@ -208,22 +208,63 @@ no talks asks, every eight weeks or so, the neighbour with the most ports for a 
 afford twenty weeks of it. When the terms are put to it, it accepts what it can afford up to what it is willing to pay
 (the protective will pay the most), and counters or rejects otherwise.
 
+**What it thinks of you counts.** A country will not lend its ports to one it thinks of at -40 or worse; it asks a stranger
+the price above, a friend up to a fifth less (at +50), one it dislikes up to two fifths more (at -40). A country that needs
+a host asks the neighbour that has the most ports to lend *as it is willing to lend to it* (capacity weighted by how much
+that neighbour will deal with it), and when that neighbour thinks less than -10 of it, it first runs an *Improve* campaign
+on its opinion and asks when it has come up. The same goes for an embargo on it: it does not offer money to be let off
+while the holder will not talk; it works on the holder's opinion until it will, and then offers (a twentieth of its
+treasury, or at most fifteen weeks of its income, with a two-year promise).
+
 ### Opinion
 
-Every country has an **opinion of the player** (-100 to +100); the player has no opinion of anyone. It is shown on the
-country's Diplomacy tab as a meter with a word beside it. It drifts back toward neutral by 0.05 a week, and three things move it:
+Every country has an **opinion of every other** (-100 to +100), nothing until something moves it; the player has no
+opinion of anyone. The player sees what each country thinks of them, as a meter with a word beside it, on the country's
+Diplomacy tab. An opinion drifts back toward neutral by 0.05 a week, and these move it:
 
-- **A campaign**, chosen on the tab: *Improve* adds 0.15 a week while it runs, *Worsen* takes 0.25. It runs until you stop it.
-- **An embargo** against them costs 10 at the start for one direction, 25 for both, and then 0.05 or 0.15 a week while it stands.
-- **A transit agreement** in force adds 0.03 a week.
+- **A campaign**, chosen on the tab: *Improve* adds 0.15 a week while it runs, *Worsen* takes 0.25. It runs until stopped.
+  The AI runs them too, to win round a country it needs (below).
+- **An embargo** against them costs 10 at the start for one direction, 25 for both, and then 0.05 or 0.15 a week while it
+  stands (what the *embargoed* country thinks of the one that laid it).
+- **A transit agreement** in force adds 0.08 a week each way.
+- **Trade that goes on**: two countries that trade with each other, by the world market or by named orders, each think the
+  better of the other, 0.06 a week for the least trade and 0.14 for forty units a week or more. Incidental trade is forgotten
+  (it is under the 0.05 drift where it is little); steady trade makes friends over years.
+- **Goods that undercut a main industry** sour the importer's opinion of the exporter, up to 0.3 a week
+  (`crates/moc-core/src/competition.rs`, below).
+
+What a country thinks of another also **changes what it will deal**, short of any embargo: it sells to those it likes
+first and buys by preference from them, so that at -40 only half the trade between two countries happens, and at -68 or
+worse about a seventh. Liking adds nothing above the ordinary; the cost is in disliking.
+
+### Main industries and the pain imports cause
+
+A country's **main industries** are the goods that make up a fair part of what it produces (a twentieth by value and up).
+When another country's goods come into its market they are extra supply on the shelves, the price falls and its makers
+earn less. For each exporter and good the game works out the share of the market they took and how much of a living the
+good is, and calls the product the **pain** (a tenth of the market of a good that is a twentieth of the output is 0.1; a
+third of a market that is a sixth of the output is 1.0). Every week the game keeps who sent what to whom,
+world market and named orders alike (`GameState::pair_flows`).
 
 ### Embargoes
 
 An embargo has two directions, chosen when it is laid: **they cannot trade to you**, **you cannot trade to them**, or both.
 It cuts the world market between the two countries in that direction (a named-country order is cut as well), ends any
-transit agreement between them, and neither may ask the other for transit while it stands. The AI lays one on a country it
-thinks of at -60 or worse when there is something in it (the other leans on its ports, or its own trade is so small that it
-loses little), both ways at -80; and it lets one go once its opinion has recovered to -20.
+transit agreement between them, and neither may ask the other for transit while it stands.
+
+A country nobody plays lays one for one of three reasons, and says which in the notice the other country gets and on the
+Diplomacy tab. A country keeps at most three at a time.
+
+1. **To protect an industry.** The other's goods are undercutting one of its main industries and it could do without them
+   (its own makers cover at least half of what it wants). It stops buying from them once the pain passes what its personality
+   takes: 0.12 for the protective, 0.25 for the conservative, 0.5 for the frugal (who live by trade). Opinion moves that bar:
+   a friend (+50) is given twice as much latitude, an enemy (-50) less than half. It stands for three years (protective), two
+   (conservative) or one (frugal), and then goes when the world price of the good is no longer under four fifths of the price
+   at home, or the other has become a friend (+40). Tariffs, when they come, are the gentler way to do this.
+2. **To press them.** It thinks ill of them (-30 or worse; the frugal -50) and they lean on what it sells (it sends them
+   three tenths or more of what they import). It sells them nothing. It goes when it has come round, to -20, after a year.
+3. **For spite.** It thinks of them at -60 or worse and either has them leaning on its ports or has so little trade that it
+   loses little; at -80 it cuts both ways. It lets go at -20, after a year.
 
 If it is only yours, **lift** it and it is gone. If they laid one on you, lifting yours does not lift theirs: you ask them to
 **release** it, in talks like the transit ones (Accept, Reject, Counter). The terms are **money paid to them** and a **guarantee**
