@@ -37,7 +37,9 @@ of working burns coal) is only built where what it eats is plainly there to be h
 - **How to work.** For each choice a group of buildings has (a mine's tool, a smelter's fuel), the way that adds the
   most, if it is more than five per cent better than the way it is worked now, and not again for eight weeks (a price
   that swings must not swing the country). A way that waits on a technology the
-  country does not have is not considered. Fewer workers is worth what those workers could earn; a way that burns a
+  country does not have is not considered, nor is one whose inputs are not to be had (a port "worked" as nuclear freighters
+  with no freighters or uranium to be had carries nothing, however well it would pay on paper), and a group worked a way
+  that is not fed is moved to one that can run and pays, at once. Fewer workers is worth what those workers could earn; a way that burns a
   scarce fuel is dear because the fuel is.
 - **What to pull down.** What the market could not staff, or nobody set to anything, for a year running, and that would
   lose money at today's prices. It is set to idle first and then demolished. (Stone has almost no buyers yet, so a

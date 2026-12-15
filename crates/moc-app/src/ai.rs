@@ -699,6 +699,9 @@ impl GameSession {
                     continue;
                 };
                 let now = prices.net(&current, plot.province, count, Some(&current));
+                // A way of working whose inputs are not there to be had does not run, however well it would pay:
+                // ports "worked" as nuclear freighters, with no freighters or uranium to be had, carry nothing.
+                let running = prices.fed(&current, plot.province, count);
                 let mut best: Option<(f32, &str)> = None;
                 for (position, way) in ways.iter().enumerate() {
                     // Game and trees are taken no faster than they come back.
@@ -722,6 +725,9 @@ impl GameSession {
                     else {
                         continue;
                     };
+                    if !prices.fed(&operation, plot.province, count) {
+                        continue;
+                    }
                     let net = prices.net(&operation, plot.province, count, Some(&current));
                     if best.is_none_or(|(was, _)| net > was) {
                         best = Some((net, way.key.as_str()));
@@ -730,7 +736,10 @@ impl GameSession {
                 let Some((net, way)) = best else {
                     continue;
                 };
-                let better = if now > 0.0 {
+                let better = if !running {
+                    // What is worked now makes nothing: anything that can run and pays is better.
+                    net > 0.0
+                } else if now > 0.0 {
                     net > now * WORTH_CHANGING
                 } else {
                     net > now + now.abs() * (WORTH_CHANGING - 1.0) + 1e-4
@@ -1252,6 +1261,106 @@ mod tests {
             }
             eprintln!(
                 "AI LANDS BY PORT: without a port {no_port_short}/{no_port} under half served; with a port {with_port_short}/{with_port}"
+            );
+            // Of the lands with no port capacity: do they have port buildings at all, and are they set to anything?
+            let (mut none_built, mut built_unset, mut built_set, mut building) =
+                (0u32, 0u32, 0u32, 0u32);
+            let port_good = session.catalogue().trade_capacity();
+            for report in session
+                .state
+                .lands
+                .values()
+                .flat_map(|reports| reports.iter())
+                .filter(|report| !report.home && report.need > 0.0 && report.port <= 0.0)
+            {
+                let (mut unset, mut set, mut site) = (0u32, 0u32, false);
+                for province in &report.provinces {
+                    let id = moc_map::ProvinceId(*province);
+                    if let Some(plot) = session.plot_at(id) {
+                        if let Some(industry) =
+                            session.state.industry.get(plot, moc_core::Building::Port)
+                        {
+                            unset += industry.unassigned;
+                            set += industry.assigned.values().sum::<u32>();
+                        }
+                        site |= !session
+                            .under_construction(plot, moc_core::Building::Port)
+                            .is_empty();
+                    }
+                }
+                if set > 0 {
+                    built_set += 1;
+                } else if unset > 0 {
+                    built_unset += 1;
+                } else if site {
+                    building += 1;
+                } else {
+                    none_built += 1;
+                }
+            }
+            let _ = port_good;
+            let ship = session.catalogue().id_of("wooden_ship").unwrap();
+            let mut shown = 0;
+            let mut modes: std::collections::BTreeMap<String, u32> = Default::default();
+            let mut staffed_ports = 0u32;
+            let mut unstaffed_ports = 0u32;
+            for (tag, reports) in &session.state.lands {
+                for report in reports
+                    .iter()
+                    .filter(|r| !r.home && r.need > 0.0 && r.port <= 0.0)
+                {
+                    let Some(country) = session.state.countries.get(tag) else {
+                        continue;
+                    };
+                    for province in &report.provinces {
+                        let Some(plot) = session.plot_at(moc_map::ProvinceId(*province)) else {
+                            continue;
+                        };
+                        let Some(industry) =
+                            session.state.industry.get(plot, moc_core::Building::Port)
+                        else {
+                            continue;
+                        };
+                        let chosen = session
+                            .state
+                            .industry
+                            .modes_chosen(plot, moc_core::Building::Port, port_good.unwrap())
+                            .join(",");
+                        *modes.entry(chosen.clone()).or_default() += 1;
+                        let workers: f64 = country
+                            .market
+                            .staffing()
+                            .iter()
+                            .filter(|s| {
+                                s.province == *province && s.building == moc_core::Building::Port
+                            })
+                            .map(|s| s.workers)
+                            .sum();
+                        if workers > 0.0 {
+                            staffed_ports += 1;
+                        } else {
+                            unstaffed_ports += 1;
+                        }
+                        if shown < 8 {
+                            shown += 1;
+                            let quote = country.market.quote(ship);
+                            eprintln!(
+                                "AI NOCAP {tag} province {province}: ports {:?} mode `{chosen}` workers {workers:.1} capacity there {:.2}; ship supply {:.2} demand {:.2} price {:.1}",
+                                industry.assigned.values().sum::<u32>(),
+                                country.market.trade_capacity_in(*province),
+                                quote.supply,
+                                quote.demand,
+                                quote.price
+                            );
+                        }
+                    }
+                }
+            }
+            eprintln!(
+                "AI NOCAP modes {modes:?}; ports staffed {staffed_ports}, unstaffed {unstaffed_ports}"
+            );
+            eprintln!(
+                "AI LANDS NO CAPACITY: no port building {none_built}; port building unset {built_unset}; port building set to work {built_set}; one being built {building}"
             );
         }
         let _ = CountryTag::new("USA");
