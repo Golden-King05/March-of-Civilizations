@@ -1145,6 +1145,19 @@ mod tests {
             eprintln!(
                 "AI TRADE by personality (imports, exports, units moved): {by_personality:?}"
             );
+            let (mut named, mut friends, mut foes, mut delivered) = (0u32, 0u32, 0u32, 0.0f32);
+            for trade in session.state.trades.all() {
+                if let moc_core::TradePartner::Country(seller) = trade.partner {
+                    named += 1;
+                    delivered += trade.last.delivered;
+                    let opinion = session.state.diplomacy.opinion(trade.country, seller);
+                    friends += u32::from(opinion > 0.0);
+                    foes += u32::from(opinion < 0.0);
+                }
+            }
+            eprintln!(
+                "AI TRADE named-country imports {named} ({delivered:.0} units a week): {friends} from countries it likes, {foes} from ones it dislikes"
+            );
             let cut_off = session
                 .state
                 .lands

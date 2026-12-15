@@ -208,6 +208,16 @@ no talks asks, every eight weeks or so, the neighbour with the most ports for a 
 afford twenty weeks of it. When the terms are put to it, it accepts what it can afford up to what it is willing to pay
 (the protective will pay the most), and counters or rejects otherwise.
 
+**Who it buys from: friends, and the cheapest.** A country that needs to import a good does not just use the world market.
+It looks at every country with some to spare and ports to send it by, and weighs each seller's price by what it thinks of
+the seller (`regard`): a friend's price is worth up to a quarter less (at +100), and a country it dislikes costs more, half
+again at -33, two and a half times at -100. It takes the one that looks best, if that beats the world market by a margin
+(and keeps its seller unless another is five per cent better). So a buyer leans to the countries it likes, passes over a
+friend that asks too much, and gives in and buys from one it cannot stand when nobody else sells so cheap. How much the
+grudge counts depends on the personality: the conservative feel it most, the protective less, the frugal least (money
+first). A country that has embargoed it, or that thinks too ill of it to deal, is not considered. (There are no alliances
+yet; a good opinion stands in for one.)
+
 **What it thinks of you counts.** A country will not lend its ports to one it thinks of at -40 or worse; it asks a stranger
 the price above, a friend up to a fifth less (at +50), one it dislikes up to two fifths more (at -40). A country that needs
 a host asks the neighbour that has the most ports to lend *as it is willing to lend to it* (capacity weighted by how much
@@ -256,11 +266,13 @@ A country nobody plays lays one for one of three reasons, and says which in the 
 Diplomacy tab. A country keeps at most three at a time.
 
 1. **To protect an industry.** The other's goods are undercutting one of its main industries and it could do without them
-   (its own makers cover at least half of what it wants). It stops buying from them once the pain passes what its personality
-   takes: 0.12 for the protective, 0.25 for the conservative, 0.5 for the frugal (who live by trade). Opinion moves that bar:
-   a friend (+50) is given twice as much latitude, an enemy (-50) less than half. It stands for three years (protective), two
-   (conservative) or one (frugal), and then goes when the world price of the good is no longer under four fifths of the price
-   at home, or the other has become a friend (+40). Tariffs, when they come, are the gentler way to do this.
+   (its own makers cover four fifths of what it wants). It stops buying from them once the pain passes what its personality
+   takes: 0.3 for the conservative, who guard their own makers most, 0.5 for the frugal, 0.8 for the protective, who want
+   prices low at home and would sooner have the cheap goods. Opinion moves that bar: a friend (+50) is given twice as much
+   latitude, an enemy (-50) less than half. It stands for two years (conservative), one (frugal) or three (protective), and
+   then goes when the world price of the good is no longer under four fifths of the price at home, or the other has become a
+   friend (+40). Tariffs, when they come, are the gentler way to do this. (Goods only come in because a country orders them,
+   so for now this is mostly a country finding that what it bought has hurt its own makers.)
 2. **To press them.** It thinks ill of them (-30 or worse; the frugal -50) and they lean on what it sells (it sends them
    three tenths or more of what they import). It sells them nothing. It goes when it has come round, to -20, after a year.
 3. **For spite.** It thinks of them at -60 or worse and either has them leaning on its ports or has so little trade that it

@@ -342,6 +342,79 @@ fn protective(positions: &[Position], limits: Limits) -> Vec<Order> {
     fit(wants, limits.capacity, purse, price_in(positions))
 }
 
+/// How much of what it thinks of a seller a country lets show in what it will pay: the frugal put money first, the
+/// protective (who want low prices above all) a little less, and the conservative, who like to know who they deal with,
+/// most.
+fn grudge(personality: Personality) -> f32 {
+    match personality {
+        Personality::Conservative => 1.0,
+        Personality::Protective => 0.7,
+        Personality::Frugal => 0.5,
+    }
+}
+
+/// What a price is worth to a buyer who thinks this of the seller: the price times this. A friend is worth a discount
+/// (up to a quarter at +100), a country it dislikes costs a premium (a half again at -33, two and a half times at -100),
+/// so that a seller it hates has to be a good deal cheaper to be bought from at all, and a friend has to be a good deal
+/// dearer to be passed over.
+pub fn regard(personality: Personality, opinion: f32) -> f32 {
+    let x = (opinion / 100.0).clamp(-1.0, 1.0);
+    let weight = grudge(personality);
+    if x >= 0.0 {
+        1.0 - 0.25 * x * weight
+    } else {
+        1.0 + 1.5 * -x * weight
+    }
+}
+
+/// A country that has some of a good to sell, as a buyer sees it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Seller {
+    pub country: CountryTag,
+    /// What a unit costs at the seller's.
+    pub price: f32,
+    /// What the buyer thinks of it.
+    pub opinion: f32,
+    /// Units it could spare.
+    pub spare: f32,
+}
+
+/// How much cheaper than the next best way a seller has to be before a buyer changes to it.
+const SWITCH_MARGIN: f32 = 0.05;
+
+/// Which country to buy a good from, if any beats the world market: the one whose price, once what the buyer thinks of
+/// it is counted (see [`regard`]), is lowest, and under what the world market asks by more than a margin (a buyer
+/// keeps the seller it has unless another is that much better). With the amount it can have there.
+///
+/// So a buyer leans to its friends and away from those it dislikes, and still buys from the ones it dislikes when no one
+/// else sells so cheap: a friend that asks too much is passed over, and a country it cannot stand that sells for half
+/// as much is not.
+pub fn pick_seller(
+    personality: Personality,
+    world: f32,
+    wanted: f32,
+    sellers: &[Seller],
+    current: Option<CountryTag>,
+) -> Option<(CountryTag, f32)> {
+    let worth = |seller: &Seller| {
+        let bonus = if Some(seller.country) == current {
+            1.0 - SWITCH_MARGIN
+        } else {
+            1.0
+        };
+        seller.price * regard(personality, seller.opinion) * bonus
+    };
+    let best = sellers
+        .iter()
+        .filter(|seller| seller.price > 0.0 && seller.spare >= LEAST)
+        .min_by(|a, b| worth(a).total_cmp(&worth(b)))?;
+    // It has to beat the anonymous world market, which costs the going rate and asks nobody's leave.
+    if worth(best) >= world * (1.0 - SWITCH_MARGIN) {
+        return None;
+    }
+    Some((best.country, wanted.min(best.spare)))
+}
+
 /// What a country with these ports and this personality answers to a request for transit access. `total` is its trade
 /// capacity, `used` how much of it its own trade is using, `lent` the share it has lent already.
 #[cfg(test)]
@@ -490,10 +563,11 @@ pub struct Verdict {
 /// How much pain to a main industry a country with this personality takes before it keeps the goods out. A friend is
 /// given more benefit of the doubt, and an enemy less.
 pub fn pain_it_takes(personality: Personality, opinion: f32) -> f32 {
+    // The conservative guard their own makers most; the protective, who want prices low at home, least of all.
     let base = match personality {
-        Personality::Protective => 0.12,
-        Personality::Conservative => 0.25,
+        Personality::Conservative => 0.3,
         Personality::Frugal => 0.5,
+        Personality::Protective => 0.8,
     };
     base * (1.0 + opinion / 50.0).clamp(0.4, 2.0)
 }
@@ -501,15 +575,16 @@ pub fn pain_it_takes(personality: Personality, opinion: f32) -> f32 {
 /// Whether a country lays an embargo on another, which, and why. Three motives, in order:
 ///
 /// 1. **To protect an industry**: the other's goods are undercutting one of its main industries, it could do without
-///    them, and the pain is more than its personality takes. It stops buying from them (the protective soonest, the
-///    frugal, who live by trade, hardly ever, and a friend gets longer).
+///    them (its own makers cover four fifths of what it wants), and the pain is more than its personality takes. It
+///    stops buying from them (the conservative soonest, the protective, who want prices low at home, hardly ever, and a
+///    friend gets longer).
 /// 2. **To press them**: it thinks ill of them (-30 or worse; the frugal -50) and they lean on what it sells, so
 ///    that it hurts them more than it does it. It stops selling to them.
 /// 3. **For spite**: it thinks very badly of them (-60 or worse) and either has them leaning on its ports or has so
 ///    little trade that it loses little by it; at -80 it cuts both ways.
 pub fn embargo_plan(personality: Personality, grievance: &Grievance) -> Option<Verdict> {
     if let Some((good, pain, cover)) = grievance.harm
-        && cover >= 0.5
+        && cover >= 0.8
         && pain >= pain_it_takes(personality, grievance.opinion)
     {
         return Some(Verdict {
@@ -1013,18 +1088,30 @@ impl GameSession {
                 treasury: country.treasury.0 as f64,
             },
         );
-        let mine: Vec<(u32, TradeDirection, GoodId)> = self
+        // Where to buy what it buys: the world market, or a country it likes the price of, by what it thinks of it.
+        let personality = Personality::of(tag);
+        let wanted: Vec<(Order, TradePartner)> = wanted
+            .into_iter()
+            .map(|order| {
+                if order.direction == TradeDirection::Import
+                    && let Some((seller, amount)) = self.import_partner(tag, personality, &order)
+                {
+                    return (Order { amount, ..order }, TradePartner::Country(seller));
+                }
+                (order, TradePartner::World)
+            })
+            .collect();
+        let mine: Vec<(u32, TradeDirection, GoodId, TradePartner)> = self
             .state
             .trades
             .of(tag)
-            .map(|trade| (trade.id, trade.direction, trade.good))
+            .map(|trade| (trade.id, trade.direction, trade.good, trade.partner))
             .collect();
-        for (id, direction, good) in &mine {
-            match wanted
-                .iter()
-                .find(|order| order.direction == *direction && order.good == *good)
-            {
-                Some(order) => {
+        for (id, direction, good, partner) in &mine {
+            match wanted.iter().find(|(order, wanted_partner)| {
+                order.direction == *direction && order.good == *good && wanted_partner == partner
+            }) {
+                Some((order, _)) => {
                     let _ = self.state.trades.set_amount(*id, order.amount);
                 }
                 None => {
@@ -1032,20 +1119,71 @@ impl GameSession {
                 }
             }
         }
-        for order in wanted {
-            if !mine
-                .iter()
-                .any(|(_, direction, good)| *direction == order.direction && *good == order.good)
-            {
-                let _ = self.state.trades.add(
-                    tag,
-                    order.direction,
-                    order.good,
-                    order.amount,
-                    TradePartner::World,
-                );
+        for (order, partner) in wanted {
+            if !mine.iter().any(|(_, direction, good, mine_partner)| {
+                *direction == order.direction && *good == order.good && *mine_partner == partner
+            }) {
+                let _ =
+                    self.state
+                        .trades
+                        .add(tag, order.direction, order.good, order.amount, partner);
             }
         }
+    }
+
+    /// The country a buyer would take a good from rather than the world market, if there is one: among those that have
+    /// some to spare and ports to send it by, the one that is cheapest once what the buyer thinks of it is counted
+    /// ([`pick_seller`]). Not one that has embargoed it or that it has embargoed, and not one that thinks too ill of it to
+    /// deal.
+    fn import_partner(
+        &self,
+        tag: CountryTag,
+        personality: Personality,
+        order: &Order,
+    ) -> Option<(CountryTag, f32)> {
+        let world = self.state.world_market.price(order.good)?;
+        let own = self.state.country(tag)?.market.quote(order.good).price;
+        let diplomacy = &self.state.diplomacy;
+        let current = self
+            .state
+            .trades
+            .of(tag)
+            .find(|trade| trade.direction == TradeDirection::Import && trade.good == order.good)
+            .and_then(|trade| match trade.partner {
+                TradePartner::Country(seller) => Some(seller),
+                TradePartner::World => None,
+            });
+        let sellers: Vec<Seller> = self
+            .state
+            .countries
+            .iter()
+            .filter(|(other, _)| **other != tag)
+            .filter_map(|(other, country)| {
+                if diplomacy.embargo_between(tag, *other)
+                    || moc_core::diplomacy::dealings(diplomacy.opinion(*other, tag)) < 0.5
+                {
+                    return None;
+                }
+                let quote = country.market.quote(order.good);
+                // What it has beyond its own wants, of which a buyer asks for half, since others may too.
+                let spare = (quote.available() - quote.demand * 1.1).max(0.0) * 0.5;
+                if quote.price <= 0.0
+                    || spare < LEAST
+                    || country.market.trade_capacity_free() < order.amount.min(spare)
+                    // A buyer does not pay a seller more than a subsidy would be worth at home.
+                    || (own > 0.0 && quote.price > own * 1.5)
+                {
+                    return None;
+                }
+                Some(Seller {
+                    country: *other,
+                    price: quote.price,
+                    opinion: diplomacy.opinion(tag, *other),
+                    spare,
+                })
+            })
+            .collect();
+        pick_seller(personality, world, order.amount, &sellers, current)
     }
 }
 
@@ -1482,19 +1620,20 @@ mod tests {
                 },
             )
         };
-        // A pain of 0.2: the protective will not take it, the conservative just will, the frugal take far more.
-        let verdict = hurt(Personality::Protective, 0.0, 0.2, 1.0).unwrap();
+        // The conservative will not take a pain of 0.35, the frugal will take it, the protective take far more.
+        let verdict = hurt(Personality::Conservative, 0.0, 0.35, 1.0).unwrap();
         assert!(!verdict.to_them && verdict.from_them);
         assert_eq!(verdict.reason, EmbargoReason::Protect(wheat));
-        assert_eq!(hurt(Personality::Conservative, 0.0, 0.2, 1.0), None);
-        assert!(hurt(Personality::Conservative, 0.0, 0.3, 1.0).is_some());
-        assert_eq!(hurt(Personality::Frugal, 0.0, 0.4, 1.0), None);
+        assert_eq!(hurt(Personality::Conservative, 0.0, 0.25, 1.0), None);
+        assert_eq!(hurt(Personality::Frugal, 0.0, 0.45, 1.0), None);
         assert!(hurt(Personality::Frugal, 0.0, 0.6, 1.0).is_some());
+        assert_eq!(hurt(Personality::Protective, 0.0, 0.7, 1.0), None);
+        assert!(hurt(Personality::Protective, 0.0, 0.9, 1.0).is_some());
         // Opinion matters: a friend is forgiven what an enemy is not.
-        assert_eq!(hurt(Personality::Protective, 50.0, 0.2, 1.0), None);
-        assert!(hurt(Personality::Protective, -50.0, 0.06, 1.0).is_some());
+        assert_eq!(hurt(Personality::Conservative, 50.0, 0.35, 1.0), None);
+        assert!(hurt(Personality::Conservative, -50.0, 0.13, 1.0).is_some());
         // A country that needs the goods does not shut them out.
-        assert_eq!(hurt(Personality::Protective, 0.0, 0.9, 0.2), None);
+        assert_eq!(hurt(Personality::Conservative, 0.0, 0.9, 0.5), None);
     }
 
     #[test]
@@ -1801,5 +1940,109 @@ mod tests {
             TransitReply::Accept,
             "with no embargoes to bind it the restriction costs it nothing"
         );
+    }
+    fn seller(code: &str, price: f32, opinion: f32) -> Seller {
+        Seller {
+            country: CountryTag::new(code).unwrap(),
+            price,
+            opinion,
+            spare: 50.0,
+        }
+    }
+
+    #[test]
+    fn a_buyer_discounts_its_friends_and_marks_up_those_it_dislikes() {
+        for personality in [
+            Personality::Conservative,
+            Personality::Frugal,
+            Personality::Protective,
+        ] {
+            assert_eq!(regard(personality, 0.0), 1.0);
+            assert!(regard(personality, 60.0) < 1.0);
+            assert!(regard(personality, -60.0) > 1.0);
+            assert!(regard(personality, -90.0) > regard(personality, -30.0));
+        }
+        // The conservative feel it most; the frugal put money first.
+        assert!(regard(Personality::Conservative, -50.0) > regard(Personality::Protective, -50.0));
+        assert!(regard(Personality::Protective, -50.0) > regard(Personality::Frugal, -50.0));
+        assert!(regard(Personality::Conservative, 80.0) < regard(Personality::Frugal, 80.0));
+    }
+
+    #[test]
+    fn a_buyer_leans_to_a_friend_unless_the_friend_asks_too_much_and_a_hated_seller_is_cheap_enough()
+     {
+        let world = 10.0;
+        let pick = |personality, sellers: &[Seller]| {
+            pick_seller(personality, world, 20.0, sellers, None).map(|(who, _)| who.to_string())
+        };
+        let friend = |price| seller("FRN", price, 60.0);
+        let foe = |price| seller("FOE", price, -60.0);
+        // Friend and foe ask the same: the friend.
+        assert_eq!(
+            pick(Personality::Conservative, &[foe(8.0), friend(8.0)]),
+            Some("FRN".to_owned())
+        );
+        // The friend asks a little more: still the friend.
+        assert_eq!(
+            pick(Personality::Conservative, &[foe(6.0), friend(8.5)]),
+            Some("FRN".to_owned())
+        );
+        // The friend asks far more, and the foe sells for less than half: it gives in and buys from the foe.
+        assert_eq!(
+            pick(Personality::Conservative, &[foe(4.0), friend(9.9)]),
+            Some("FOE".to_owned())
+        );
+        // A foe who is only a little cheaper is not enough.
+        assert_eq!(pick(Personality::Conservative, &[foe(8.5)]), None);
+        // The frugal give in sooner than the conservative to the same offer.
+        let offer = [foe(5.5), friend(9.5)];
+        assert_eq!(
+            pick(Personality::Conservative, &offer),
+            Some("FRN".to_owned())
+        );
+        assert_eq!(pick(Personality::Frugal, &offer), Some("FOE".to_owned()));
+        // Nobody beats the world market, or has any to spare: it buys at the world price.
+        assert_eq!(
+            pick(Personality::Frugal, &[seller("NEU", 10.0, 0.0), foe(10.0)]),
+            None
+        );
+        // (A friend who asks no more than the world does is still preferred to it.)
+        assert_eq!(
+            pick(Personality::Frugal, &[friend(10.0)]),
+            Some("FRN".to_owned())
+        );
+        assert_eq!(pick(Personality::Frugal, &[]), None);
+        let mut empty = friend(2.0);
+        empty.spare = 0.0;
+        assert_eq!(pick(Personality::Frugal, &[empty]), None);
+    }
+
+    #[test]
+    fn a_buyer_keeps_the_seller_it_has_unless_another_is_clearly_better() {
+        let world = 10.0;
+        let (a, b) = (seller("AAA", 7.0, 0.0), seller("BBB", 6.8, 0.0));
+        let who = |current: Option<&str>| {
+            pick_seller(
+                Personality::Frugal,
+                world,
+                10.0,
+                &[a, b],
+                current.map(|code| CountryTag::new(code).unwrap()),
+            )
+            .map(|(country, _)| country.to_string())
+        };
+        // Close: whichever it has already.
+        assert_eq!(who(Some("AAA")), Some("AAA".to_owned()));
+        assert_eq!(who(Some("BBB")), Some("BBB".to_owned()));
+        // And it takes only what the seller can spare.
+        let (_, amount) = pick_seller(
+            Personality::Frugal,
+            world,
+            100.0,
+            &[Seller { spare: 12.0, ..a }],
+            None,
+        )
+        .unwrap();
+        assert_eq!(amount, 12.0);
     }
 }
