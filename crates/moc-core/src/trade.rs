@@ -272,6 +272,8 @@ pub struct Flows {
     pub earned: f64,
     /// Trade capacity used.
     pub used: f32,
+    /// What the country's tariffs raised on what came in.
+    pub duties: f64,
     /// Units that came in, by where they came from and what they were.
     pub imports_from: BTreeMap<(CountryTag, GoodId), f32>,
     /// Units that went out, by where they went and what they were.
@@ -281,7 +283,7 @@ pub struct Flows {
 impl Flows {
     /// What the treasury gains in the week, negative when imports cost more than exports fetched.
     pub fn net(&self) -> f64 {
-        self.earned - self.spent
+        self.earned - self.spent + self.duties
     }
 }
 
@@ -308,6 +310,8 @@ pub struct Seen {
 /// - `reference` is what a good is worth around the world before the world market has priced it.
 /// - `access` is how much of what one country makes may be sold into another's market, from 0 (embargoed) to 1: it
 ///   is what an embargo does, to the world market's meeting of offers and wants as to a trade between two countries.
+/// - `tariff` is what the importing country (first) charges on a good from the exporting one (second), as a share of
+///   the price: it keeps out part of what would come in ([`crate::tariff::wedge`]) and raises a duty on what does.
 ///
 /// Updates the orders' last-week record and the world prices, and returns what each country's market and treasury
 /// have to take in.
@@ -318,6 +322,7 @@ pub fn settle(
     seen: &dyn Fn(CountryTag, GoodId) -> Seen,
     reference: &dyn Fn(GoodId) -> f32,
     access: &dyn Fn(CountryTag, CountryTag) -> f32,
+    tariff: &dyn Fn(CountryTag, CountryTag, GoodId) -> f32,
 ) -> BTreeMap<CountryTag, Flows> {
     let mut flows: BTreeMap<CountryTag, Flows> = BTreeMap::new();
     let mut room: BTreeMap<CountryTag, f32> = BTreeMap::new();
@@ -358,6 +363,8 @@ pub fn settle(
     let mut world_delivered = vec![0.0f32; ledger.trades.len()];
     // Who sent what to whom on the world market: (exporter, importer, good, units).
     let mut world_pairs: Vec<(CountryTag, CountryTag, GoodId, f32)> = Vec::new();
+    // What tariffs raised, by the country that charged them.
+    let mut duties: BTreeMap<CountryTag, f64> = BTreeMap::new();
     let mut world_price: BTreeMap<GoodId, f32> = BTreeMap::new();
     let goods: Vec<GoodId> = offered
         .keys()
@@ -456,10 +463,18 @@ pub fn settle(
                 } else {
                     1.0
                 };
-                world_delivered[*want_index] += part * scale;
-                world_delivered[offer_index] += part * scale;
-                if part * scale > 0.0 {
-                    world_pairs.push((exporters[i].1, *buyer, good, part * scale));
+                // What the importer's tariff keeps out of it, and the duty on what is let in.
+                let rate = tariff(*buyer, exporters[i].1, good);
+                let kept =
+                    part * scale * crate::tariff::wedge(rate, price, seen(*buyer, good).price);
+                world_delivered[*want_index] += kept;
+                world_delivered[offer_index] += kept;
+                if kept > 0.0 {
+                    world_pairs.push((exporters[i].1, *buyer, good, kept));
+                    if rate > 0.0 {
+                        *duties.entry(*buyer).or_default() +=
+                            f64::from(kept) * f64::from(price) * f64::from(rate);
+                    }
                 }
             }
         }
@@ -495,15 +510,22 @@ pub fn settle(
         let had = stock
             .entry((seller, trade.good))
             .or_insert_with(|| seen(seller, trade.good).supply.max(0.0));
-        let give = (asked[index] * access(seller, trade.country).clamp(0.0, 1.0))
-            .min(left)
-            .min(*had)
-            .max(0.0);
+        let rate = tariff(trade.country, seller, trade.good);
+        let give = (asked[index]
+            * access(seller, trade.country).clamp(0.0, 1.0)
+            * crate::tariff::wedge(rate, price, seen(trade.country, trade.good).price))
+        .min(left)
+        .min(*had)
+        .max(0.0);
         if price <= 0.0 || give <= 0.0 {
             continue;
         }
         *had -= give;
         *room.entry(seller).or_default() -= give;
+        if rate > 0.0 {
+            *duties.entry(trade.country).or_default() +=
+                f64::from(give) * f64::from(price) * f64::from(rate);
+        }
         delivered[index] = give;
         prices[index] = price;
         let sold = flows.entry(seller).or_default();
@@ -560,6 +582,9 @@ pub fn settle(
             }
         }
     }
+    for (importer, duty) in duties {
+        flows.entry(importer).or_default().duties += duty;
+    }
     flows
 }
 
@@ -589,6 +614,7 @@ mod tests {
             },
             &|_| 10.0,
             &|_, _| 1.0,
+            &|_, _, _| 0.0,
         )
     }
 
@@ -726,6 +752,7 @@ mod tests {
             },
             &|_| 10.0,
             &|_, _| 1.0,
+            &|_, _, _| 0.0,
         );
         // Only five were there to send, and with nobody buying none leave.
         assert!(!flows.contains_key(&usa) || flows[&usa].exports.is_empty());
@@ -750,6 +777,7 @@ mod tests {
             },
             &|_| 10.0,
             &|_, _| 1.0,
+            &|_, _, _| 0.0,
         );
         // Canada can only carry eight.
         assert!((flows[&usa].imports[&BEEF] - 8.0).abs() < 1e-3);
@@ -776,6 +804,7 @@ mod tests {
             },
             &|_| 10.0,
             &|from, to| if (from, to) == blocked { 0.0 } else { 1.0 },
+            &|_, _, _| 0.0,
         )
     }
 
@@ -863,5 +892,62 @@ mod tests {
         let flows = run(&mut ledger, &mut world, 100.0);
         assert!((flows[&usa].imports_from[&(can, BEEF)] - 4.0).abs() < 1e-4);
         assert!((flows[&can].exports_to[&(usa, BEEF)] - 4.0).abs() < 1e-4);
+    }
+    #[test]
+    fn a_tariff_keeps_out_part_of_what_comes_in_and_pays_a_duty_on_the_rest() {
+        let (usa, can, mex) = (tag("USA"), tag("CAN"), tag("MEX"));
+        let build = || {
+            let mut ledger = TradeLedger::default();
+            ledger
+                .add(usa, Direction::Export, WOOD, 10.0, Partner::World)
+                .unwrap();
+            ledger
+                .add(can, Direction::Export, WOOD, 10.0, Partner::World)
+                .unwrap();
+            ledger
+                .add(mex, Direction::Import, WOOD, 20.0, Partner::World)
+                .unwrap();
+            ledger
+        };
+        // Price 10 at the world market, 12 at home (`run` says so).
+        let go = |rate_on_usa: f32| {
+            let mut ledger = build();
+            let mut world = WorldMarket::default();
+            settle(
+                &mut ledger,
+                &mut world,
+                &|_| 100.0,
+                &|_, _| Seen {
+                    supply: 100.0,
+                    price: 12.0,
+                },
+                &|_| 10.0,
+                &|_, _| 1.0,
+                &|importer, exporter, _| {
+                    if importer == mex && exporter == usa {
+                        rate_on_usa
+                    } else {
+                        0.0
+                    }
+                },
+            )
+        };
+        let free = go(0.0);
+        let taxed = go(0.5);
+        // Without it: 10 from each, no duty.
+        assert!((free[&mex].imports_from[&(usa, WOOD)] - 10.0).abs() < 1e-3);
+        assert_eq!(free[&mex].duties, 0.0);
+        // With 50% on the USA's wood: landed at 15 against 12 at home, so four fifths of it gets in; Canada's is untouched.
+        assert!((taxed[&mex].imports_from[&(usa, WOOD)] - 8.0).abs() < 1e-3);
+        assert!((taxed[&mex].imports_from[&(can, WOOD)] - 10.0).abs() < 1e-3);
+        // The duty is half the price of what got in, and the treasury has it: the bill is less by that.
+        assert!((taxed[&mex].duties - 8.0 * 10.0 * 0.5).abs() < 1e-3);
+        assert!(
+            (taxed[&mex].net() - (-(18.0 * 10.0) + 40.0)).abs() < 1e-2,
+            "{}",
+            taxed[&mex].net()
+        );
+        // The seller sells only what got in.
+        assert!((taxed[&usa].exports[&WOOD] - 8.0).abs() < 1e-3);
     }
 }

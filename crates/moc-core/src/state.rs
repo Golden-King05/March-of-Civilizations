@@ -72,6 +72,12 @@ pub struct GameState {
     pub trades: crate::trade::TradeLedger,
     #[serde(default)]
     pub world_market: crate::trade::WorldMarket,
+    /// What each country charges on what comes in.
+    #[serde(default)]
+    pub tariffs: crate::tariff::TariffBook,
+    /// The buildings each government pays toward the output of.
+    #[serde(default)]
+    pub subsidies: crate::subsidy::SubsidyBook,
     /// Whose goods went into whose market in the week just settled.
     #[serde(default)]
     pub pair_flows: Vec<crate::trade::PairFlow>,
@@ -244,6 +250,8 @@ impl GameState {
             ai_enabled: true,
             trades: crate::trade::TradeLedger::default(),
             world_market: crate::trade::WorldMarket::default(),
+            tariffs: crate::tariff::TariffBook::default(),
+            subsidies: crate::subsidy::SubsidyBook::default(),
             pair_flows: Vec::new(),
             diplomacy: crate::diplomacy::Diplomacy::default(),
             lands: BTreeMap::new(),
@@ -790,6 +798,7 @@ impl GameState {
         let map = self.migration_map.take();
         let mut moved = self.settle_trade();
         self.sour_on_competition(catalogue);
+        let mut supports = self.supports_this_week(catalogue);
         for (tag, operations) in all_operations {
             let links = self.power_links_of(tag);
             let Some(country) = self.countries.get_mut(&tag) else {
@@ -812,6 +821,10 @@ impl GameState {
             // What trade brought in and took out this week, and the money for it.
             let flows = moved.remove(&tag).unwrap_or_default();
             country.treasury += crate::money::Money(flows.net().round() as i64);
+            country
+                .market
+                .set_supports(supports.remove(&tag).unwrap_or_default());
+            country.market.set_duties(flows.duties);
             country.market.set_trade(flows.imports, flows.exports);
             country
                 .market
@@ -854,6 +867,17 @@ impl GameState {
         self.diplomacy
             .retain_countries(|tag| countries.contains_key(&tag));
         self.diplomacy.tick_week(today);
+        // A tariff aimed at one country rankles it, a little, every week.
+        let aimed: Vec<(CountryTag, CountryTag, f32)> = self
+            .tariffs
+            .all()
+            .iter()
+            .filter_map(|tariff| Some((tariff.on?, tariff.by, tariff.rate)))
+            .collect();
+        for (target, by, rate) in aimed {
+            self.diplomacy
+                .shift_opinion(target, by, -crate::tariff::OPINION_DRAG * rate.min(1.0));
+        }
         let active: Vec<crate::diplomacy::Transit> = self
             .diplomacy
             .transits()
@@ -952,6 +976,51 @@ impl GameState {
         let day = self.days_elapsed;
         self.diplomacy
             .impose_embargo_because(by, against, to_them, from_them, day, reason, note)
+    }
+
+    /// A country charges a tariff on what comes in (`docs/trade-and-ports.md`): `good` or every good, from `on` or from
+    /// everywhere, `rate` of the price on top. One aimed at a country costs that country's opinion of it. Returns the
+    /// tariff's id.
+    pub fn set_tariff(
+        &mut self,
+        by: CountryTag,
+        good: Option<crate::economy::GoodId>,
+        on: Option<CountryTag>,
+        rate: f32,
+    ) -> Result<u32, String> {
+        for tag in [Some(by), on].into_iter().flatten() {
+            if !self.countries.contains_key(&tag) {
+                return Err(format!("there is no country {tag}"));
+            }
+        }
+        let day = self.days_elapsed;
+        let (id, was) = self.tariffs.set(by, good, on, rate, day)?;
+        if let Some(target) = on
+            && rate > was
+        {
+            // What the one it falls on thinks of it: the more it is raised, the more it stings.
+            let hit = (rate.min(1.0) - was.min(1.0)) * crate::tariff::OPINION_HIT;
+            self.diplomacy.shift_opinion(target, by, -hit);
+            self.diplomacy.tell(
+                target,
+                day,
+                format!(
+                    "{by} puts a tariff of {:.0}% on {} from you.",
+                    rate * 100.0,
+                    if good.is_some() {
+                        "goods"
+                    } else {
+                        "everything"
+                    }
+                ),
+            );
+        }
+        Ok(id)
+    }
+
+    /// A country takes a tariff of its own off.
+    pub fn lift_tariff(&mut self, by: CountryTag, id: u32) -> Result<(), String> {
+        self.tariffs.remove(id, by).map(|_| ())
     }
 
     /// A country lifts its own embargo.
@@ -1282,6 +1351,8 @@ impl GameState {
         let countries = &self.countries;
         self.trades
             .retain_countries(|tag| countries.contains_key(&tag));
+        self.tariffs
+            .retain_countries(|tag| countries.contains_key(&tag));
         if self.trades.all().is_empty() {
             self.pair_flows.clear();
             return BTreeMap::new();
@@ -1361,6 +1432,10 @@ impl GameState {
             }
             (1.0 - stopped).clamp(0.0, 1.0) * liking
         };
+        let tariffs = &self.tariffs;
+        let tariff = |importer: CountryTag, exporter: CountryTag, good: crate::economy::GoodId| {
+            tariffs.rate(importer, exporter, good)
+        };
         let flows = crate::trade::settle(
             &mut self.trades,
             &mut self.world_market,
@@ -1368,6 +1443,7 @@ impl GameState {
             &seen,
             &reference,
             &access,
+            &tariff,
         );
         // Who sent what to whom, and what it does to what each thinks of the other.
         self.pair_flows.clear();
@@ -1394,6 +1470,93 @@ impl GameState {
             self.diplomacy.trade_tie(a, b, units);
         }
         flows
+    }
+
+    /// What each government pays toward its buildings' output this week, from the subsidies it has set: the ones that
+    /// still have buildings to cover, and only where the treasury has something to pay with.
+    fn supports_this_week(
+        &mut self,
+        catalogue: &crate::economy::Catalogue,
+    ) -> BTreeMap<CountryTag, Vec<crate::market::Support>> {
+        if self.subsidies.all().is_empty() {
+            return BTreeMap::new();
+        }
+        let countries = &self.countries;
+        self.subsidies
+            .retain_countries(|tag| countries.contains_key(&tag));
+        let industry = &self.industry;
+        self.subsidies.trim(|entry| {
+            industry
+                .groups(entry.plot, entry.building, entry.good)
+                .iter()
+                .find(|(modes, _)| *modes == entry.modes)
+                .map_or(0, |(_, count)| *count)
+        });
+        let mut by_owner: BTreeMap<CountryTag, Vec<crate::market::Support>> = BTreeMap::new();
+        for entry in self.subsidies.all() {
+            let owner = entry.plot.owner;
+            if self
+                .countries
+                .get(&owner)
+                .is_none_or(|country| country.treasury.0 <= 0)
+            {
+                continue;
+            }
+            let Some(unit) =
+                crate::market::unit_operation(catalogue, entry.building, entry.good, &entry.modes)
+            else {
+                continue;
+            };
+            let outputs: Vec<(crate::economy::GoodId, f32)> = unit
+                .outputs
+                .iter()
+                .map(|(good, amount)| (*good, amount * entry.count as f32 * entry.rate))
+                .collect();
+            by_owner
+                .entry(owner)
+                .or_default()
+                .push(crate::market::Support {
+                    province: entry.plot.province,
+                    building: entry.building,
+                    product: entry.good,
+                    outputs,
+                });
+        }
+        by_owner
+    }
+
+    /// A government pays toward `count` of a group of its buildings' output, at `rate` of its value (`docs/trade-and-ports.md`).
+    /// Zero buildings takes the subsidy off.
+    pub fn set_subsidy(
+        &mut self,
+        by: CountryTag,
+        plot: crate::industry::Plot,
+        building: crate::economy::Building,
+        good: crate::economy::GoodId,
+        modes: &str,
+        count: u32,
+        rate: f32,
+    ) -> Result<(), String> {
+        if plot.owner != by {
+            return Err("those buildings are not your country's".to_owned());
+        }
+        let modes = crate::industry::normalize_modes(modes);
+        if count > 0 {
+            let have = self
+                .industry
+                .groups(plot, building, good)
+                .iter()
+                .find(|(ways, _)| *ways == modes)
+                .map_or(0, |(_, have)| *have);
+            if have == 0 {
+                return Err("there is no such group of buildings there".to_owned());
+            }
+            if count > have {
+                return Err(format!("only {have} of them stand there"));
+            }
+        }
+        self.subsidies
+            .set(plot, building, good, &modes, count, rate)
     }
 
     /// Goods that undercut a country's main industries sour what it thinks of the countries that make them

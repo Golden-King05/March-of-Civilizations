@@ -23,6 +23,8 @@ pub struct BuildingState {
     groups_open: Option<Building>,
     /// A split being set up: some of a group moving to another thing or way.
     split: Option<SplitDraft>,
+    /// The share of the value of what a group makes that a new subsidy pays, in percent (25 until it is changed).
+    subsidy_percent: Option<f32>,
 }
 
 impl BuildingState {
@@ -1108,6 +1110,9 @@ fn groups_panel(
                         ));
                     }
                 }
+                if group.good.is_some() && session.state.player.is_some() {
+                    subsidy_controls(ui, session, state, actions, province, building, group);
+                }
                 let splitting = state
                     .split
                     .as_ref()
@@ -1300,6 +1305,91 @@ fn groups_panel(
     });
     if close_split {
         state.split = None;
+    }
+}
+
+/// What the government pays toward a group: how many of its buildings are covered, one more or one fewer, and the rate.
+fn subsidy_controls(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    state: &mut BuildingState,
+    actions: &mut Vec<Action>,
+    province: moc_map::ProvinceId,
+    building: Building,
+    group: &crate::session::BuildingGroup,
+) {
+    let here = group.at();
+    let (covered, rate) = session
+        .subsidy_on(province, building, &here)
+        .unwrap_or((0, 0.0));
+    let percent = state.subsidy_percent.get_or_insert(25.0);
+    ui.label(
+        egui::RichText::new(if covered == 0 {
+            "no subsidy".to_owned()
+        } else {
+            format!(
+                "{covered} of {} subsidised at {:.0}%",
+                group.count,
+                rate * 100.0
+            )
+        })
+        .size(11.0)
+        .color(if covered == 0 {
+            theme::TEXT_DIM
+        } else {
+            theme::GOOD
+        }),
+    );
+    if ui
+        .add_enabled(covered > 0, egui::Button::new("\u{2212}$").small())
+        .on_hover_text("Subsidise one building fewer in this group")
+        .clicked()
+    {
+        actions.push(Action::SetSubsidy(
+            province,
+            building,
+            here.clone(),
+            covered - 1,
+            rate,
+        ));
+    }
+    if ui
+        .add_enabled(covered < group.count, egui::Button::new("+$").small())
+        .on_hover_text(
+            "Have the treasury pay a share of the value of what one more building here makes. \
+             It helps people (dearer to run, cheaper to buy) and costs the treasury.",
+        )
+        .clicked()
+    {
+        let rate = if covered > 0 { rate } else { *percent / 100.0 };
+        actions.push(Action::SetSubsidy(
+            province,
+            building,
+            here.clone(),
+            covered + 1,
+            rate,
+        ));
+    }
+    ui.add(
+        egui::DragValue::new(percent)
+            .range(1.0..=100.0)
+            .suffix("%")
+            .speed(0.5),
+    )
+    .on_hover_text("The share of the value of what they make that the treasury pays");
+    if covered > 0
+        && ui
+            .small_button("Set rate")
+            .on_hover_text("Change the rate on those already subsidised")
+            .clicked()
+    {
+        actions.push(Action::SetSubsidy(
+            province,
+            building,
+            here,
+            covered,
+            *percent / 100.0,
+        ));
     }
 }
 

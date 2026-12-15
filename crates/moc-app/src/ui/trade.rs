@@ -1,4 +1,4 @@
-//! The Trade screen: what the country brings in and sends out, and what the world market is asking.
+//! The Trade screen (with its tariffs): what the country brings in and sends out, and what the world market is asking.
 //!
 //! It opens down the left under Market. From the top: how much of the country's trade capacity is spoken for, a form
 //! to put a new order in, the orders the country has (each with what it earned or lost against buying and selling at
@@ -21,6 +21,12 @@ pub struct Draft {
     pub partner: Option<CountryTag>,
     /// What has been typed to narrow the list of goods.
     pub filter: String,
+    /// The tariff being drafted: the good (`None` is every good), the country it falls on (`None` is everybody) and
+    /// the percentage of the price.
+    pub tariff_good: Option<GoodId>,
+    pub tariff_on: Option<CountryTag>,
+    pub tariff_percent: f32,
+    pub tariff_filter: String,
 }
 
 impl Default for Draft {
@@ -31,6 +37,10 @@ impl Default for Draft {
             amount: 10.0,
             partner: None,
             filter: String::new(),
+            tariff_good: None,
+            tariff_on: None,
+            tariff_percent: 20.0,
+            tariff_filter: String::new(),
         }
     }
 }
@@ -80,6 +90,8 @@ pub fn panel(
                 form(ui, session, tag, &mut bar.trade, actions);
                 ui.add_space(10.0);
                 orders(ui, session, tag, actions);
+                ui.add_space(10.0);
+                tariffs(ui, session, tag, &mut bar.trade, actions);
                 ui.add_space(10.0);
                 world(ui, session);
             });
@@ -408,6 +420,167 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
                 );
             });
     }
+}
+
+/// The country's tariffs, the ones that fall on it, and a form for a new one.
+fn tariffs(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    tag: CountryTag,
+    draft: &mut Draft,
+    actions: &mut Vec<Action>,
+) {
+    let catalogue = session.catalogue();
+    super::widgets::caption(ui, "TARIFFS");
+    let name_of = |good: Option<GoodId>| {
+        good.and_then(|good| catalogue.get(good))
+            .map_or("everything".to_owned(), |good| good.name.to_lowercase())
+    };
+    let country_name = |other: CountryTag| {
+        session
+            .state
+            .country(other)
+            .map_or(other.to_string(), |country| country.name.clone())
+    };
+    let raised = session
+        .state
+        .country(tag)
+        .map_or(0.0, |country| country.market.duties());
+    ui.label(
+        egui::RichText::new(
+            "A tariff makes what comes in dearer by a share of its price. Less of it gets in, if it would no longer \
+             undercut the price at home, and the treasury has the duty on what does. It protects your own makers, \
+             and costs your people the dearer goods.",
+        )
+        .size(12.0)
+        .color(theme::TEXT_DIM)
+        .italics(),
+    );
+    ui.label(
+        egui::RichText::new(format!("Raised last week: {raised:.0}"))
+            .size(12.0)
+            .color(theme::TEXT),
+    );
+    let mine: Vec<_> = session.state.tariffs.of(tag).copied().collect();
+    for tariff in &mine {
+        ui.horizontal(|ui| {
+            ui.label(
+                egui::RichText::new(format!(
+                    "{:.0}% on {} from {}",
+                    tariff.rate * 100.0,
+                    name_of(tariff.good),
+                    tariff.on.map_or("everywhere".to_owned(), country_name)
+                ))
+                .size(13.0)
+                .color(theme::TEXT),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.small_button("Lift").clicked() {
+                    actions.push(Action::LiftTariff(tariff.id));
+                }
+            });
+        });
+    }
+    for tariff in session.state.tariffs.against(tag) {
+        ui.label(
+            egui::RichText::new(format!(
+                "{} charges {:.0}% on your {}",
+                country_name(tariff.by),
+                tariff.rate * 100.0,
+                name_of(tariff.good)
+            ))
+            .size(12.0)
+            .color(theme::DANGER),
+        );
+    }
+    egui::Frame::new()
+        .fill(theme::PANEL_RAISED)
+        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .corner_radius(6.0)
+        .inner_margin(egui::Margin::symmetric(12, 10))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.label("On");
+                let chosen = name_of(draft.tariff_good);
+                egui::ComboBox::from_id_salt("tariff good")
+                    .selected_text(chosen)
+                    .width(190.0)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut draft.tariff_good, None, "Everything");
+                        ui.add(
+                            egui::TextEdit::singleline(&mut draft.tariff_filter)
+                                .hint_text("search\u{2026}")
+                                .desired_width(170.0),
+                        );
+                        let needle = draft.tariff_filter.to_lowercase();
+                        egui::ScrollArea::vertical()
+                            .max_height(260.0)
+                            .show(ui, |ui| {
+                                for good in catalogue.goods() {
+                                    if !good.is_traded()
+                                        || catalogue.is_hidden(good.id)
+                                        || !good.name.to_lowercase().contains(&needle)
+                                    {
+                                        continue;
+                                    }
+                                    ui.selectable_value(
+                                        &mut draft.tariff_good,
+                                        Some(good.id),
+                                        &good.name,
+                                    );
+                                }
+                            });
+                    });
+            });
+            ui.horizontal(|ui| {
+                ui.label("From");
+                let chosen = draft
+                    .tariff_on
+                    .map_or("Everywhere (global)".to_owned(), country_name);
+                egui::ComboBox::from_id_salt("tariff country")
+                    .selected_text(chosen)
+                    .width(220.0)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut draft.tariff_on, None, "Everywhere (global)");
+                        for (other, country) in &session.state.countries {
+                            if *other != tag {
+                                ui.selectable_value(
+                                    &mut draft.tariff_on,
+                                    Some(*other),
+                                    &country.name,
+                                );
+                            }
+                        }
+                    });
+            });
+            ui.horizontal(|ui| {
+                ui.label("Of the price");
+                ui.add(
+                    egui::DragValue::new(&mut draft.tariff_percent)
+                        .range(1.0..=300.0)
+                        .suffix("%")
+                        .speed(0.5),
+                );
+            });
+            if draft.tariff_on.is_some() {
+                ui.label(
+                    egui::RichText::new(
+                        "Aimed at one country, it sours what that country thinks of you.",
+                    )
+                    .size(12.0)
+                    .color(theme::WARN)
+                    .italics(),
+                );
+            }
+            if ui.button("Charge it").clicked() {
+                actions.push(Action::SetTariff(
+                    draft.tariff_good,
+                    draft.tariff_on,
+                    draft.tariff_percent / 100.0,
+                ));
+            }
+        });
 }
 
 /// The world market's prices, the busiest goods first.

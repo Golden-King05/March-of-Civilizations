@@ -94,6 +94,9 @@ pub struct Raised {
     pub wages: f64,
     /// From the profit of buildings.
     pub profits: f64,
+    /// What the treasury paid in subsidies to the buildings it covers (see [`crate::subsidy`]).
+    #[serde(default)]
+    pub subsidies: f64,
     /// Which workplaces paid it. Not kept in a save: the next week works it out again.
     #[serde(skip)]
     pub sources: Vec<Source>,
@@ -105,9 +108,9 @@ impl Raised {
         self.wages + self.profits
     }
 
-    /// Everything raised, as money for the treasury.
+    /// What the treasury gets for the week: everything raised, less the subsidies it paid.
     pub fn money(&self) -> Money {
-        Money(self.total().round() as i64)
+        Money((self.total() - self.subsidies).round() as i64)
     }
 
     /// Adds one workplace's taxes.
@@ -163,9 +166,17 @@ mod tests {
         let raised = Raised {
             wages: 10.4,
             profits: 5.3,
+            subsidies: 0.0,
             sources: Vec::new(),
         };
         assert_eq!(raised.money(), Money(16));
+        // What was paid out in subsidies comes off it.
+        let paying = Raised {
+            subsidies: 6.0,
+            ..raised
+        };
+        assert_eq!(paying.money(), Money(10));
+        assert_eq!(paying.total(), 15.7, "what was raised is not what was kept");
     }
 
     #[test]

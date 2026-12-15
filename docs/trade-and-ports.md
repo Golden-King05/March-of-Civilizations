@@ -299,9 +299,63 @@ By console: `diplomacy embargo <tag> to|from|both`, `diplomacy lift <tag>`, `dip
 `diplomacy opinion <tag>`, `diplomacy release <tag> <payment> <days>`, `diplomacy counter-release <id> <payment> <days>`,
 and `restricted` after a `request` or `counter` for trade restrictions.
 
+### Tariffs
+
+A **tariff** puts a price increase on what comes into a country: a share of the seller's price (up to 300%) on **one good or
+every good**, from **one country or from everywhere**. So "a tariff on ship imports", "a tariff on everything from one
+country that is flooding the market" and "a tariff on everything" are all the same thing with different targets; where more
+than one covers a trade, the highest counts. The player sets them on the Trade screen (Tariffs) or with
+`trade tariff <good|all> <country|all> <percent>`, `trade tariffs [tag]` and `trade untariff <id>`.
+
+What it does, in the weekly settlement of trade:
+
+- **Less comes in.** Goods have to be worth their *landed cost*, `price x (1 + tariff)`, against what they fetch at home
+  (or the price paid, if that is higher). A tariff low enough that the goods still undercut the home price costs nothing in
+  volume; past that, only the share the home price leaves room for gets through. A heavy tariff keeps the goods out, and so
+  protects the country's own makers.
+- **The treasury has the duty**, the tariff on the price of what does come in. It shows as income on the treasury readout.
+  The people pay it in dearer and scarcer goods.
+- **A tariff aimed at one country** costs that country's opinion of you: up to 6 at once for a tariff of 100% or more, and
+  0.15 a week while it stands. It is told. A tariff on a good from everywhere costs nothing in opinion.
+
+### Subsidies
+
+A **subsidy** is the other side of the coin: where a tariff fills the treasury at the people's cost, a subsidy empties it for
+their benefit, to prop up the country's own makers without keeping anyone's goods out. It names a **group of buildings** (the
+groups the Building panel lists: buildings of one kind in one province, set to one product and worked one way) and says
+**how many** of them it covers and at **what rate**. Five fields of wheat can have all five subsidised, or four; a field worked
+two ways has two groups, either of which can be covered, or some of each.
+
+Every week the treasury pays each covered building the rate times the value of what it makes, at today's prices. It is added to
+what the building adds to the economy, so it pays the workers more, shows as profit (and is taxed), and can make a building
+worth staffing that was not. When the treasury is empty the subsidies stop, and they follow the buildings: pull some down
+and the cover shrinks. On the Building panel each group has `+$` and `-$` for one more or fewer covered, and a rate; by
+console `subsidy <building> <good> <count> <percent> [ways]` in the selected province, and `subsidy list`. The treasury
+readout counts them as expenses. (Subsidies on imports, the opposite of tariffs, are not in.)
+
+### How the country AI uses them
+
+Tariffs come first, subsidies after, an embargo last (`crates/moc-app/src/ai_trade.rs`).
+
+- **Tariffs** against goods that undercut a main industry: from a pain (see above) of 0.1 for the conservative, 0.15 for the
+  frugal (a duty is revenue), 0.4 for the protective (who want cheap goods and would sooner pay their makers), moved by
+  opinion like the embargo bar. The rate is about the pain and a third again, between 10% and 60%; on the country that sends
+  six tenths of the good if one does, otherwise on the good from everywhere. Not on what the country could not do without.
+  It lifts them after a year once the goods are not hurting and the world's price is no longer well under home.
+- **Hitting back:** a country that has been put under a tariff, and has come to think ill of the other for it, answers with a
+  tariff on all of its goods, as high as the other's and no higher than 30% (the frugal, who live by trade, do not). It keeps it
+  while the other's stands.
+- **Subsidies** for the groups that make a good being undercut: the protective at a pain of 0.08, the conservative only
+  when a tariff of 30% has not been enough (a quarter), the frugal never. The rate is about three quarters of the pain, between
+  10% and 50%; only while what it pays is under a tenth of what it raises, and not for goods it makes next to none of. It stops
+  when the good is no longer hurting.
+- **Embargo** to protect an industry only once a tariff of at least 40% on the good from that country has not been enough.
+- A buyer counts the tariff in what a seller costs, and the world market's price with any tariff on it, when it chooses whom
+  to buy from.
+
 ### Not yet
 
-Landlocked countries get to the sea by transit access, and by nothing else; land routes are not modelled. A country cannot refuse a trade a named buyer sets up with it. There are no tariffs or shipping lanes, and the AI builds a port for a cut-off land or an island province that cannot carry what it needs, and no other.
+Landlocked countries get to the sea by transit access, and by nothing else; land routes are not modelled. A country cannot refuse a trade a named buyer sets up with it. There are no shipping lanes, and the AI builds a port for a cut-off land or an island province that cannot carry what it needs, and no other.
 
 ### Personal boats
 

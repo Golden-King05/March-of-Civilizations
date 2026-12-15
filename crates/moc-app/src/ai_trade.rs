@@ -377,6 +377,8 @@ pub struct Seller {
     pub opinion: f32,
     /// Units it could spare.
     pub spare: f32,
+    /// The tariff the buyer charges on its goods, as a share of the price.
+    pub tariff: f32,
 }
 
 /// How much cheaper than the next best way a seller has to be before a buyer changes to it.
@@ -402,7 +404,7 @@ pub fn pick_seller(
         } else {
             1.0
         };
-        seller.price * regard(personality, seller.opinion) * bonus
+        seller.price * (1.0 + seller.tariff) * regard(personality, seller.opinion) * bonus
     };
     let best = sellers
         .iter()
@@ -535,6 +537,10 @@ pub const ASKS_AT: f32 = -10.0;
 pub const LISTENS_MARGIN: f32 = 5.0;
 /// The most embargoes a country keeps at once.
 pub const MOST_EMBARGOES: usize = 3;
+/// The most tariffs a country charges at once on its own account.
+pub const MOST_TARIFFS: usize = 6;
+/// The most groups of buildings a country subsidises for one good.
+pub const MOST_SUBSIDISED_GROUPS: usize = 8;
 
 /// What a country knows of another when it thinks of an embargo.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -550,6 +556,8 @@ pub struct Grievance {
     pub leverage: bool,
     /// The share of its own trade capacity its trade uses: little means it has little to lose.
     pub dependence: f32,
+    /// What it already charges on that good from the other (a tariff comes before an embargo).
+    pub tariff: f32,
 }
 
 /// An embargo a country has decided on, and why.
@@ -574,7 +582,7 @@ pub fn pain_it_takes(personality: Personality, opinion: f32) -> f32 {
 
 /// Whether a country lays an embargo on another, which, and why. Three motives, in order:
 ///
-/// 1. **To protect an industry**: the other's goods are undercutting one of its main industries, it could do without
+/// 1. **To protect an industry** (once a tariff of at least [`TARIFF_FIRST`] has not been enough): the other's goods are undercutting one of its main industries, it could do without
 ///    them (its own makers cover four fifths of what it wants), and the pain is more than its personality takes. It
 ///    stops buying from them (the conservative soonest, the protective, who want prices low at home, hardly ever, and a
 ///    friend gets longer).
@@ -585,6 +593,7 @@ pub fn pain_it_takes(personality: Personality, opinion: f32) -> f32 {
 pub fn embargo_plan(personality: Personality, grievance: &Grievance) -> Option<Verdict> {
     if let Some((good, pain, cover)) = grievance.harm
         && cover >= 0.8
+        && grievance.tariff >= TARIFF_FIRST
         && pain >= pain_it_takes(personality, grievance.opinion)
     {
         return Some(Verdict {
@@ -624,6 +633,84 @@ pub fn embargo_plan(personality: Personality, grievance: &Grievance) -> Option<V
         reason: EmbargoReason::Spite,
     })
 }
+
+/// A tariff comes before an embargo: a country does not cut a country off over an industry until it has charged at
+/// least this much on its goods and they still hurt.
+pub const TARIFF_FIRST: f32 = 0.4;
+
+/// The most a country that is guarding its makers charges on its own initiative.
+const MOST_TARIFF: f32 = 0.6;
+/// The least tariff worth the name.
+const LEAST_TARIFF: f32 = 0.1;
+
+/// How much pain to a main industry a country takes before it charges a tariff against the goods that cause it. A
+/// tariff is a gentler thing than an embargo, so it is charged much sooner: the conservative, who guard their makers,
+/// and the frugal, to whom a duty is revenue, soonest; the protective, who want cheap goods at home, last. Opinion
+/// moves it as it does the embargo bar: a friend is let off more.
+pub fn pain_before_tariff(personality: Personality, opinion: f32) -> f32 {
+    let base = match personality {
+        Personality::Conservative => 0.1,
+        Personality::Frugal => 0.15,
+        Personality::Protective => 0.4,
+    };
+    base * (1.0 + opinion / 50.0).clamp(0.4, 2.0)
+}
+
+/// The tariff a country wants on a good that is hurting one of its main industries, if any: it grows with the pain
+/// (a rate about a third as much again as the pain, so that the tariff keeps out about what it hurts by), between a tenth and
+/// three fifths. Not on what it could not do without (its own makers cover less than half of what it wants).
+pub fn tariff_wanted(personality: Personality, opinion: f32, pain: f32, cover: f32) -> Option<f32> {
+    if cover < 0.5 || pain < pain_before_tariff(personality, opinion) {
+        return None;
+    }
+    Some((pain * 1.3).clamp(LEAST_TARIFF, MOST_TARIFF))
+}
+
+/// Whether a country takes a tariff off, `held` days after setting it: after a year, once the goods are not hurting
+/// (the pain is under half what it takes) and the world's price of the good is no longer well under the price at home.
+pub fn lifts_tariff(
+    personality: Personality,
+    held: u64,
+    opinion: f32,
+    pain: f32,
+    home: f32,
+    world: Option<f32>,
+) -> bool {
+    held >= 365
+        && pain < pain_before_tariff(personality, opinion) * 0.5
+        && world.is_none_or(|price| price >= home * 0.85)
+}
+
+/// Whether, and how hard, a country hits back at one that has put a tariff on it specifically: the frugal live by trade
+/// and do not; the rest, if they have come to think ill of the other for it (-5 or worse), answer with a tariff on all
+/// of its goods, as high as its own and no higher than 30%.
+pub fn retaliation(personality: Personality, opinion: f32, their_rate: f32) -> Option<f32> {
+    if personality == Personality::Frugal || opinion > -5.0 {
+        return None;
+    }
+    Some(their_rate.clamp(LEAST_TARIFF, 0.3))
+}
+
+/// The rate at which a country with this personality props up its own makers of a good that is being undercut, if it
+/// does: the protective, who want cheap goods at home and would sooner pay their makers than keep the goods out, at a
+/// pain of a twelfth; the conservative, only when a tariff of a third has not been enough (pain a quarter or more); the
+/// frugal, who mind the treasury, never. The rate follows the pain: about three quarters of it, between a tenth and a half.
+pub fn subsidy_wanted(personality: Personality, pain: f32, tariff: f32, cover: f32) -> Option<f32> {
+    // Unlike a tariff, a subsidy can help makers that cover little of what is wanted grow; it is not for ones with
+    // next to nothing to prop up.
+    if cover < 0.2 {
+        return None;
+    }
+    let bar = match personality {
+        Personality::Protective => 0.08,
+        Personality::Conservative if tariff >= 0.3 => 0.25,
+        _ => return None,
+    };
+    (pain >= bar).then(|| (pain * 0.75).clamp(0.1, 0.5))
+}
+
+/// The most of a country's income the subsidies it pays may come to before it adds any: a tenth.
+pub const SUBSIDY_BUDGET: f32 = 0.10;
 
 /// Whether a country lets go of an embargo it laid, `held` days after.
 ///
@@ -911,6 +998,9 @@ impl GameSession {
             return;
         }
         let today = self.state.days_elapsed;
+        // A tariff is the gentler thing, and comes first; a subsidy props up what the goods are hurting.
+        self.run_country_tariffs(tag, personality);
+        self.run_country_support(tag, personality);
         // Lets go of the ones it has come round on.
         let mine: Vec<moc_core::Embargo> = self
             .state
@@ -984,6 +1074,10 @@ impl GameSession {
                     transit.is_active() && transit.grantor == tag && transit.requester == target
                 }),
                 dependence,
+                tariff: harms
+                    .iter()
+                    .find(|harm| harm.exporter == target)
+                    .map_or(0.0, |harm| self.state.tariffs.rate(tag, target, harm.good)),
             };
             let Some(verdict) = embargo_plan(personality, &grievance) else {
                 continue;
@@ -1038,6 +1132,184 @@ impl GameSession {
         }
     }
 
+    /// A country nobody plays charges, changes and lifts tariffs: against goods that undercut its main industries, on the
+    /// country that sends most of them if one does and on the good from everywhere if not (`pain_before_tariff`,
+    /// `tariff_wanted`), and against a country that has put a tariff on it (`retaliation`).
+    fn run_country_tariffs(&mut self, tag: CountryTag, personality: Personality) {
+        let today = self.state.days_elapsed;
+        let harms = self.state.country(tag).map_or_else(Vec::new, |country| {
+            moc_core::competition::harms(country, &self.catalogue, &self.state.pair_flows)
+        });
+        let pain_of = |good: GoodId, on: Option<CountryTag>| {
+            harms
+                .iter()
+                .filter(|harm| harm.good == good && on.is_none_or(|on| on == harm.exporter))
+                .map(|harm| harm.pain())
+                .fold(0.0f32, f32::max)
+        };
+        // Lets go of what has done its work.
+        let mine: Vec<moc_core::Tariff> = self.state.tariffs.of(tag).copied().collect();
+        for tariff in &mine {
+            let held = today.saturating_sub(tariff.since);
+            let lift = match (tariff.good, tariff.on) {
+                (Some(good), on) => {
+                    let home = self
+                        .state
+                        .country(tag)
+                        .map_or(0.0, |country| country.market.quote(good).price);
+                    let opinion = on.map_or(0.0, |on| self.state.diplomacy.opinion(tag, on));
+                    lifts_tariff(
+                        personality,
+                        held,
+                        opinion,
+                        pain_of(good, on),
+                        home,
+                        self.state.world_market.price(good),
+                    )
+                }
+                // Hitting back: it stays while the other's tariff on it does.
+                (None, Some(on)) => {
+                    held >= 182 && !self.state.tariffs.of(on).any(|rule| rule.on == Some(tag))
+                }
+                (None, None) => false,
+            };
+            if lift {
+                let _ = self.state.lift_tariff(tag, tariff.id);
+            }
+        }
+        // Charges new ones, the worst first, a few at a time.
+        let mut set = 0;
+        for harm in &harms {
+            if set >= 3 || self.state.tariffs.of(tag).count() >= MOST_TARIFFS {
+                break;
+            }
+            let opinion = self.state.diplomacy.opinion(tag, harm.exporter);
+            let Some(rate) = tariff_wanted(personality, opinion, harm.pain(), harm.cover) else {
+                continue;
+            };
+            if self.state.tariffs.rate(tag, harm.exporter, harm.good) >= rate * 0.9 {
+                continue;
+            }
+            // On the country that sends most of it, or on the good from everywhere when it comes from many.
+            let imported = self
+                .state
+                .country(tag)
+                .map_or(0.0, |country| country.market.imported(harm.good));
+            let on = (imported > 0.0 && harm.units / imported >= 0.6).then_some(harm.exporter);
+            if self
+                .state
+                .set_tariff(tag, Some(harm.good), on, rate)
+                .is_ok()
+            {
+                set += 1;
+            }
+        }
+        // Answers a tariff aimed at it, once, if it has come to think ill of the country for it.
+        let aimed: Vec<moc_core::Tariff> = self.state.tariffs.against(tag).copied().collect();
+        for tariff in aimed {
+            if self
+                .state
+                .tariffs
+                .of(tag)
+                .any(|rule| rule.on == Some(tariff.by))
+            {
+                continue;
+            }
+            let opinion = self.state.diplomacy.opinion(tag, tariff.by);
+            if let Some(rate) = retaliation(personality, opinion, tariff.rate) {
+                let _ = self.state.set_tariff(tag, None, Some(tariff.by), rate);
+            }
+        }
+    }
+
+    /// A country nobody plays pays toward its own makers of a good that is being undercut, if its personality does it
+    /// (`subsidy_wanted`) and the subsidies it pays are under a tenth of what it raises; and stops once the goods are
+    /// not hurting.
+    fn run_country_support(&mut self, tag: CountryTag, personality: Personality) {
+        let Some(country) = self.state.country(tag) else {
+            return;
+        };
+        let income = country.market.raised().total() as f32;
+        let paying = country.market.raised().subsidies as f32;
+        let harms = moc_core::competition::harms(country, &self.catalogue, &self.state.pair_flows);
+        let worst = |good: GoodId| {
+            harms
+                .iter()
+                .filter(|harm| harm.good == good)
+                .map(|harm| (harm.pain(), harm.cover))
+                .fold(
+                    (0.0f32, 1.0f32),
+                    |best, now| if now.0 > best.0 { now } else { best },
+                )
+        };
+        // Stops paying toward what is no longer hurting.
+        let mine: Vec<moc_core::Subsidy> = self.state.subsidies.of(tag).cloned().collect();
+        for subsidy in &mine {
+            if worst(subsidy.good).0 < 0.04 {
+                let _ = self.state.set_subsidy(
+                    tag,
+                    subsidy.plot,
+                    subsidy.building,
+                    subsidy.good,
+                    &subsidy.modes,
+                    0,
+                    subsidy.rate,
+                );
+            }
+        }
+        if paying > 0.0 && paying >= income * SUBSIDY_BUDGET {
+            return;
+        }
+        // Pays toward the groups that make the goods being undercut.
+        let mut done = 0;
+        for harm in harms.iter().take(2) {
+            let tariff = self
+                .state
+                .tariffs
+                .rate(tag, harm.exporter, harm.good)
+                .max(self.state.tariffs.rate_from_anywhere(tag, harm.good));
+            let Some(rate) = subsidy_wanted(personality, harm.pain(), tariff, harm.cover) else {
+                continue;
+            };
+            // The groups that make the good: set to it, or to something that yields it (pastures set to cattle make meat).
+            let catalogue = &self.catalogue;
+            let groups: Vec<_> = self
+                .state
+                .industry
+                .working_groups()
+                .filter(|(plot, building, product, _, _)| {
+                    plot.owner == tag
+                        && (*product == harm.good
+                            || catalogue
+                                .outputs_of(*product, *building)
+                                .iter()
+                                .any(|output| output.good == harm.good))
+                })
+                .take(MOST_SUBSIDISED_GROUPS)
+                .collect();
+            for (plot, building, good, modes, count) in groups {
+                if self
+                    .state
+                    .subsidies
+                    .on(plot, building, good, &modes)
+                    .is_some_and(|have| have.count >= count && have.rate >= rate * 0.9)
+                {
+                    continue;
+                }
+                if self
+                    .state
+                    .set_subsidy(tag, plot, building, good, &modes, count, rate)
+                    .is_ok()
+                {
+                    done += 1;
+                }
+            }
+            if done > 0 {
+                break;
+            }
+        }
+    }
+
     /// The share of what `buyer` imports that comes from `seller`, from last week's trade.
     fn reliance_of(&self, buyer: CountryTag, seller: CountryTag) -> f32 {
         let (mut all, mut mine) = (0.0f32, 0.0f32);
@@ -1077,7 +1349,10 @@ impl GameSession {
                 supply: quote.supply,
                 demand: quote.demand,
                 unsold: quote.unsold,
-                world: self.state.world_market.price(good.id),
+                // What it costs to land the world's goods here, tariff and all.
+                world: self.state.world_market.price(good.id).map(|price| {
+                    price * (1.0 + self.state.tariffs.rate_from_anywhere(tag, good.id))
+                }),
             });
         }
         let wanted = plan(
@@ -1141,7 +1416,8 @@ impl GameSession {
         personality: Personality,
         order: &Order,
     ) -> Option<(CountryTag, f32)> {
-        let world = self.state.world_market.price(order.good)?;
+        let world = self.state.world_market.price(order.good)?
+            * (1.0 + self.state.tariffs.rate_from_anywhere(tag, order.good));
         let own = self.state.country(tag)?.market.quote(order.good).price;
         let diplomacy = &self.state.diplomacy;
         let current = self
@@ -1180,6 +1456,7 @@ impl GameSession {
                     price: quote.price,
                     opinion: diplomacy.opinion(tag, *other),
                     spare,
+                    tariff: self.state.tariffs.rate(tag, *other, order.good),
                 })
             })
             .collect();
@@ -1569,6 +1846,8 @@ mod tests {
             reliance: 0.0,
             leverage: false,
             dependence: 0.5,
+            // A tariff has been tried already.
+            tariff: 0.5,
         }
     }
 
@@ -1947,6 +2226,7 @@ mod tests {
             price,
             opinion,
             spare: 50.0,
+            tariff: 0.0,
         }
     }
 
@@ -2044,5 +2324,123 @@ mod tests {
         )
         .unwrap();
         assert_eq!(amount, 12.0);
+    }
+    #[test]
+    fn a_country_charges_a_tariff_much_sooner_than_it_embargoes_and_by_personality() {
+        // The conservative guard their makers soonest, the frugal next (a duty is revenue), the protective last.
+        let bar = |personality| pain_before_tariff(personality, 0.0);
+        assert!(bar(Personality::Conservative) < bar(Personality::Frugal));
+        assert!(bar(Personality::Frugal) < bar(Personality::Protective));
+        // And a tariff comes much sooner than an embargo does.
+        for personality in [
+            Personality::Conservative,
+            Personality::Frugal,
+            Personality::Protective,
+        ] {
+            assert!(bar(personality) < pain_it_takes(personality, 0.0));
+        }
+        // It grows with the pain, between a tenth and three fifths.
+        let want = |pain| tariff_wanted(Personality::Conservative, 0.0, pain, 1.0);
+        assert_eq!(want(0.05), None);
+        assert_eq!(want(0.1), Some(0.13));
+        assert!(want(0.3).unwrap() > want(0.15).unwrap());
+        assert_eq!(want(2.0), Some(0.6));
+        // A friend is let off more; an enemy less.
+        assert_eq!(
+            tariff_wanted(Personality::Conservative, 50.0, 0.15, 1.0),
+            None
+        );
+        assert!(tariff_wanted(Personality::Conservative, -50.0, 0.05, 1.0).is_some());
+        // Not on what it could not do without.
+        assert_eq!(
+            tariff_wanted(Personality::Conservative, 0.0, 0.9, 0.3),
+            None
+        );
+    }
+
+    #[test]
+    fn a_tariff_is_lifted_after_a_year_once_it_has_done_its_work() {
+        let lifts = |held, pain, home, world| {
+            lifts_tariff(Personality::Conservative, held, 0.0, pain, home, world)
+        };
+        assert!(!lifts(100, 0.0, 10.0, Some(10.0)), "not before a year");
+        assert!(lifts(400, 0.0, 10.0, Some(10.0)));
+        assert!(lifts(400, 0.0, 10.0, None));
+        assert!(!lifts(400, 0.1, 10.0, Some(10.0)), "still hurting");
+        assert!(
+            !lifts(400, 0.0, 10.0, Some(5.0)),
+            "the world still undercuts"
+        );
+    }
+
+    #[test]
+    fn a_tariff_aimed_at_a_country_is_answered_unless_it_lives_by_trade() {
+        assert_eq!(retaliation(Personality::Frugal, -30.0, 0.2), None);
+        // It has not come to think ill of them for it yet.
+        assert_eq!(retaliation(Personality::Conservative, -2.0, 0.2), None);
+        assert_eq!(retaliation(Personality::Conservative, -8.0, 0.2), Some(0.2));
+        // Never above 30%, never below a tenth.
+        assert_eq!(retaliation(Personality::Protective, -8.0, 0.9), Some(0.3));
+        assert_eq!(retaliation(Personality::Protective, -8.0, 0.02), Some(0.1));
+    }
+
+    #[test]
+    fn the_protective_subsidise_early_the_conservative_only_after_a_tariff_and_the_frugal_never() {
+        let want = |personality, pain, tariff| subsidy_wanted(personality, pain, tariff, 1.0);
+        assert_eq!(want(Personality::Frugal, 0.9, 0.5), None);
+        assert!(want(Personality::Protective, 0.1, 0.0).is_some());
+        assert_eq!(want(Personality::Protective, 0.05, 0.0), None);
+        // The conservative want a tariff of a third in place, and a quarter of pain.
+        assert_eq!(want(Personality::Conservative, 0.5, 0.1), None);
+        assert_eq!(want(Personality::Conservative, 0.2, 0.4), None);
+        assert!(want(Personality::Conservative, 0.3, 0.4).is_some());
+        // The rate follows the pain, between a tenth and a half.
+        assert_eq!(want(Personality::Protective, 0.1, 0.0), Some(0.1));
+        assert!(want(Personality::Protective, 0.4, 0.0).unwrap() > 0.25);
+        assert_eq!(want(Personality::Protective, 5.0, 0.0), Some(0.5));
+        // Not for what it hardly makes at all.
+        assert_eq!(subsidy_wanted(Personality::Protective, 0.5, 0.0, 0.1), None);
+    }
+
+    #[test]
+    fn an_embargo_to_protect_an_industry_waits_for_a_tariff_to_fail() {
+        let wheat = GoodId(4);
+        let with_tariff = |tariff| {
+            embargo_plan(
+                Personality::Conservative,
+                &Grievance {
+                    harm: Some((wheat, 0.9, 1.0)),
+                    tariff,
+                    ..grievance()
+                },
+            )
+        };
+        assert_eq!(with_tariff(0.0), None);
+        assert_eq!(with_tariff(0.3), None);
+        assert!(with_tariff(TARIFF_FIRST).is_some());
+    }
+
+    #[test]
+    fn a_buyer_counts_the_tariff_in_what_a_seller_costs() {
+        let world = 10.0;
+        let sellers = [
+            Seller {
+                tariff: 0.5,
+                ..seller("DEA", 6.5, 0.0)
+            },
+            seller("DRE", 8.0, 0.0),
+        ];
+        // The cheaper seller is dearer once the tariff on it is counted.
+        let (who, _) = pick_seller(Personality::Frugal, world, 10.0, &sellers, None).unwrap();
+        assert_eq!(who.to_string(), "DRE");
+        // And one a tariff makes no cheaper than the world's price is passed by.
+        let only = [Seller {
+            tariff: 0.6,
+            ..seller("DEA", 6.5, 0.0)
+        }];
+        assert_eq!(
+            pick_seller(Personality::Frugal, world, 10.0, &only, None),
+            None
+        );
     }
 }

@@ -75,6 +75,10 @@ the opinion of a country they need with a campaign, then ask. What a country thi
 sell it and buy from it. A personality says how far each goes: the protective take the least pain before they embargo, the
 frugal the most.
 
+A country that finds another's goods undercutting its main industries answers, in order, with a **tariff**, a **subsidy**
+to its own makers, and last an **embargo**; it hits back at a tariff aimed at it, and counts the tariff in what a seller costs
+when it chooses whom to buy from. See the tariffs and subsidies sections of `docs/trade-and-ports.md`.
+
 ## Seeing it
 
 `ai` in the console lists the ten countries that have done the most; `ai USA` says what one has built, set, reworked

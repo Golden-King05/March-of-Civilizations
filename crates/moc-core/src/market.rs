@@ -363,6 +363,12 @@ pub struct Market {
     /// trade settlement before the week resolves and counted as the week's supply when it does.
     #[serde(default)]
     imported: std::collections::BTreeMap<GoodId, f32>,
+    /// What tariffs raised on last week's imports.
+    #[serde(default)]
+    duties: f64,
+    /// What the government pays toward its buildings' output this week. Set before the week resolves.
+    #[serde(skip)]
+    supports: Vec<Support>,
     /// What went out, by good: demand at home that no household here has.
     #[serde(default)]
     exported: std::collections::BTreeMap<GoodId, f32>,
@@ -1004,6 +1010,16 @@ struct Plan {
     spent: f32,
 }
 
+/// What the government pays toward one workplace's output, in units of each good a week at full staffing
+/// (already multiplied by the rate and the share of the buildings it covers). See [`crate::subsidy`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Support {
+    pub province: u32,
+    pub building: Building,
+    pub product: GoodId,
+    pub outputs: Vec<(GoodId, f32)>,
+}
+
 /// What one specialised group of buildings would do in a week.
 ///
 /// Assembled by the caller, which is the only part of the game that knows who
@@ -1100,6 +1116,35 @@ impl Market {
     ) {
         self.imported = imports;
         self.exported = exports;
+    }
+
+    /// Sets what the country's tariffs raised on the week's imports (the treasury has it already; this is to be seen).
+    pub fn set_duties(&mut self, duties: f64) {
+        self.duties = duties.max(0.0);
+    }
+
+    /// What the country's tariffs raised last week.
+    pub fn duties(&self) -> f64 {
+        self.duties
+    }
+
+    /// Sets what the government pays toward its buildings' output for the week about to resolve.
+    pub fn set_supports(&mut self, supports: Vec<Support>) {
+        self.supports = supports;
+    }
+
+    /// What the government pays this workplace in a week at full staffing, at today's prices.
+    fn support_value(&self, operation: &Operation) -> f32 {
+        self.supports
+            .iter()
+            .filter(|support| {
+                support.building == operation.building
+                    && support.product == operation.product
+                    && (operation.province == NATIONAL || support.province == operation.province)
+            })
+            .flat_map(|support| support.outputs.iter())
+            .map(|(good, amount)| amount * self.price_or_assumed_in(*good, operation.province))
+            .sum()
     }
 
     /// Units of a good that trade brought in for the week just resolved.
@@ -2340,6 +2385,7 @@ impl Market {
             };
             let share = (workers / capacity * managed) as f32;
             let added = self.added_by(operation, share);
+            raised.subsidies += f64::from(self.support_value(operation) * share);
             let pay = if school_level(operation, catalogue).is_some() {
                 income.subsistence * income.teacher_pay
             } else if added > 0.0 {
@@ -2516,7 +2562,7 @@ impl Market {
             .iter()
             .map(|(good, amount)| amount * self.price_or_assumed_in(*good, operation.province))
             .sum();
-        (sold - bought) * share - operation.overhead
+        (sold - bought + self.support_value(operation)) * share - operation.overhead
     }
 
     /// What one worker at this workplace is paid, with `workers` of them and

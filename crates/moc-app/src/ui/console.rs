@@ -173,6 +173,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "tastes" => run_tastes(&args, session),
         "ai" => run_ai(&args, session),
         "trade" => run_trade(&args, session),
+        "subsidy" => run_subsidy(&args, session),
         "diplomacy" => run_diplomacy(&args, session),
         "error" => run_error(&args),
         "copyerrorlog" => run_copyerrorlog(console, &args),
@@ -194,6 +195,8 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              tastes — list the taboos and fixations peoples and faiths have for good\n\
              trade lands [tag] — the parts of a country the sea divides, and whether its ports can carry what they need\n\
              trade capacity|list|world [tag|good] — trade capacity by state, your standing orders, the world market's prices\n\
+             subsidy [list] | subsidy <building> <good> <count> <percent> [ways] — pay toward a group's output in the selected province\n\
+             trade tariffs [tag], `trade tariff <good|all> <country|all> <percent>`, `trade untariff <id>` — what a country charges on imports\n\
              trade import|export <good> <amount> [world|tag] — a standing order a week; `trade set <id> <amount>`, `trade cancel <id>`\n\
              diplomacy [list|notices] — your agreements and offers; `diplomacy request <tag> <share%> <payment> [restricted]` asks\n\
              a country for a share of its ports, `diplomacy accept|reject|end <id>`, `diplomacy counter <id> <share%> <payment>`\n\
@@ -406,10 +409,158 @@ fn run_trade(args: &[&str], session: &mut GameSession) -> Result<String, String>
             session.set_trade_amount(id, 0.0)?;
             Ok(format!("Trade {id} is cancelled."))
         }
+        ["tariffs"] => trade_tariffs(session, owner(session)?),
+        ["tariffs", tag] => trade_tariffs(session, tag_of(tag)?),
+        // `trade tariff <good|all> <country|all> <percent>`
+        ["tariff", good, on, percent] => {
+            let good = if *good == "all" {
+                None
+            } else {
+                Some(
+                    session
+                        .catalogue()
+                        .id_of(good)
+                        .ok_or_else(|| format!("`{good}` is not a good."))?,
+                )
+            };
+            let on = if *on == "all" { None } else { Some(tag_of(on)?) };
+            let rate: f32 = percent
+                .trim_end_matches('%')
+                .parse::<f32>()
+                .map_err(|_| format!("`{percent}` is not a percentage."))?
+                / 100.0;
+            session.set_tariff(good, on, rate)
+        }
+        ["untariff", id] => {
+            let id: u32 = id.parse().map_err(|_| format!("`{id}` is not a tariff."))?;
+            session.lift_tariff(id)
+        }
         _ => Err(
-            "`trade [capacity|list|world|import|export|set|cancel] ...`: see `help`.".to_owned(),
+            "`trade [capacity|list|world|import|export|set|cancel|tariffs|tariff|untariff] ...`: see `help`."
+                .to_owned(),
         ),
     }
+}
+
+/// `subsidy ...`: what the government pays toward its buildings' output.
+///
+/// - `subsidy` or `subsidy list`: every subsidy the player's country pays.
+/// - `subsidy <building> <good> <count> <percent> [way,way]`: in the selected province, pay `percent` of the value of what
+///   `count` of the buildings of that group make (zero stops it).
+fn run_subsidy(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    let player = session
+        .state
+        .player
+        .ok_or_else(|| "Take a country first: `tag <tag>`.".to_owned())?;
+    if args.is_empty() || args == ["list"] {
+        let catalogue = session.catalogue();
+        let lines: Vec<String> = session
+            .state
+            .subsidies
+            .of(player)
+            .map(|subsidy| {
+                format!(
+                    "  province {}: {} of {} {} ({}) at {:.0}%",
+                    subsidy.plot.province,
+                    subsidy.count,
+                    subsidy.building.key(),
+                    catalogue
+                        .get(subsidy.good)
+                        .map_or("?".to_owned(), |good| good.key.clone()),
+                    if subsidy.modes.is_empty() {
+                        "plain"
+                    } else {
+                        &subsidy.modes
+                    },
+                    subsidy.rate * 100.0
+                )
+            })
+            .collect();
+        let paid = session
+            .state
+            .country(player)
+            .map_or(0.0, |country| country.market.raised().subsidies);
+        return Ok(if lines.is_empty() {
+            "You pay no subsidies.".to_owned()
+        } else {
+            format!("Subsidies paid last week: {paid:.0}.\n{}", lines.join("\n"))
+        });
+    }
+    let [kind, good, count, percent, rest @ ..] = args else {
+        return Err(
+            "Usage: subsidy <building> <good> <count> <percent> [ways], in the selected province."
+                .to_owned(),
+        );
+    };
+    let Some(building) = moc_core::Building::ALL
+        .into_iter()
+        .find(|building| building.key() == kind.to_ascii_lowercase())
+    else {
+        return Err(format!("`{kind}` is not a building."));
+    };
+    let count: u32 = count
+        .parse()
+        .map_err(|_| format!("`{count}` is not a number."))?;
+    let rate: f32 = percent
+        .trim_end_matches('%')
+        .parse::<f32>()
+        .map_err(|_| format!("`{percent}` is not a percentage."))?
+        / 100.0;
+    let province = session
+        .selected
+        .ok_or_else(|| "Select a province first.".to_owned())?;
+    let group = crate::session::GroupRef {
+        good: Some((*good).to_owned()),
+        modes: moc_core::industry::normalize_modes(rest.first().copied().unwrap_or("")),
+    };
+    session.set_subsidy(province, building, &group, count, rate)
+}
+
+/// The tariffs a country charges, and the ones that fall on it.
+fn trade_tariffs(session: &GameSession, tag: moc_core::CountryTag) -> Result<String, String> {
+    let catalogue = session.catalogue();
+    let name_of = |good: Option<moc_core::economy::GoodId>| {
+        good.and_then(|good| catalogue.get(good))
+            .map_or("everything".to_owned(), |good| good.name.to_lowercase())
+    };
+    let mut lines = Vec::new();
+    for tariff in session.state.tariffs.of(tag) {
+        lines.push(format!(
+            "  {}: {:.0}% on {} from {}",
+            tariff.id,
+            tariff.rate * 100.0,
+            name_of(tariff.good),
+            tariff
+                .on
+                .map_or("everywhere".to_owned(), |on| on.to_string())
+        ));
+    }
+    let mut against = Vec::new();
+    for tariff in session.state.tariffs.against(tag) {
+        against.push(format!(
+            "  {} charges {:.0}% on your {}",
+            tariff.by,
+            tariff.rate * 100.0,
+            name_of(tariff.good)
+        ));
+    }
+    let raised = session
+        .state
+        .country(tag)
+        .map_or(0.0, |country| country.market.duties());
+    if lines.is_empty() && against.is_empty() {
+        return Ok(format!("{tag} charges no tariffs, and none fall on it."));
+    }
+    let mut text = format!("{tag}'s tariffs raised {raised:.0} last week.");
+    if !lines.is_empty() {
+        text.push_str("\nIt charges:\n");
+        text.push_str(&lines.join("\n"));
+    }
+    if !against.is_empty() {
+        text.push_str("\nFalling on it:\n");
+        text.push_str(&against.join("\n"));
+    }
+    Ok(text)
 }
 
 fn trade_lands(session: &GameSession, tag: moc_core::CountryTag) -> Result<String, String> {
@@ -2281,5 +2432,73 @@ mod tests {
                 .impose_embargo(swiss, italy, true, false)
                 .is_err()
         );
+    }
+    #[test]
+    fn tariffs_go_through_the_console() {
+        let mut console = Console::default();
+        let mut session = shipped_session();
+        let (swiss, italy) = (
+            moc_core::CountryTag::new("CHE").unwrap(),
+            moc_core::CountryTag::new("ITA").unwrap(),
+        );
+        for tag in [swiss, italy] {
+            session
+                .state
+                .countries
+                .entry(tag)
+                .or_insert_with(|| moc_core::Country::new(tag, tag.to_string()));
+        }
+        session.state.player = Some(swiss);
+        run(&mut console, &mut session, "trade tariffs");
+        assert!(
+            last_line(&console).contains("no tariffs"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade tariff wheat all 25");
+        assert!(
+            last_kind(&console) != LineKind::Error,
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade tariff all ita 10%");
+        assert!(
+            last_kind(&console) != LineKind::Error,
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade tariffs");
+        assert!(
+            last_line(&console).contains("25%"),
+            "{}",
+            last_line(&console)
+        );
+        assert!(
+            last_line(&console).contains("from ITA"),
+            "{}",
+            last_line(&console)
+        );
+        // It falls on Italy, which sees it.
+        run(&mut console, &mut session, "trade tariffs ita");
+        assert!(
+            last_line(&console).contains("CHE charges 10%"),
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade tariff steel all 400");
+        assert!(
+            last_kind(&console) == LineKind::Error,
+            "{}",
+            last_line(&console)
+        );
+        run(&mut console, &mut session, "trade tariff nonsense all 10");
+        assert!(last_kind(&console) == LineKind::Error);
+        run(&mut console, &mut session, "trade untariff 1");
+        assert!(
+            last_kind(&console) != LineKind::Error,
+            "{}",
+            last_line(&console)
+        );
+        assert_eq!(session.state.tariffs.of(swiss).count(), 1);
     }
 }

@@ -929,6 +929,80 @@ mod tests {
     }
 
     #[test]
+    fn a_player_subsidises_part_of_a_group_and_the_session_says_so() {
+        let mut session = real_world(false, 0);
+        let province = (0..session.state.province_owners.len() as u32)
+            .find(|province| {
+                session.state.province_owner(*province).is_some()
+                    && session.plot_at(ProvinceId(*province)).is_some()
+            })
+            .expect("somewhere somebody holds");
+        let id = ProvinceId(province);
+        let plot = session.plot_at(id).unwrap();
+        session.state.player = Some(plot.owner);
+        let wheat = session.catalogue.id_of("wheat").unwrap();
+        session.state.industry.place(plot, Building::Field, 6);
+        session
+            .state
+            .industry
+            .assign(plot, Building::Field, wheat, 6);
+        let group = crate::session::GroupRef {
+            good: Some("wheat".to_owned()),
+            modes: String::new(),
+        };
+        assert_eq!(session.subsidy_on(id, Building::Field, &group), None);
+        // Four of the six.
+        assert!(
+            session
+                .set_subsidy(id, Building::Field, &group, 4, 0.3)
+                .is_ok()
+        );
+        assert_eq!(
+            session.subsidy_on(id, Building::Field, &group),
+            Some((4, 0.3))
+        );
+        // More than stand, nonsense rates, and idle buildings are refused.
+        assert!(
+            session
+                .set_subsidy(id, Building::Field, &group, 9, 0.3)
+                .is_err()
+        );
+        assert!(
+            session
+                .set_subsidy(id, Building::Field, &group, 2, 4.0)
+                .is_err()
+        );
+        let idle = crate::session::GroupRef::default();
+        assert!(
+            session
+                .set_subsidy(id, Building::Field, &idle, 1, 0.3)
+                .is_err()
+        );
+        // Another country's buildings are not the player's to pay for.
+        let other = session
+            .state
+            .countries
+            .keys()
+            .copied()
+            .find(|tag| *tag != plot.owner)
+            .unwrap();
+        session.state.player = Some(other);
+        assert!(
+            session
+                .set_subsidy(id, Building::Field, &group, 1, 0.3)
+                .is_err()
+        );
+        // None takes it off.
+        session.state.player = Some(plot.owner);
+        assert!(
+            session
+                .set_subsidy(id, Building::Field, &group, 0, 0.3)
+                .is_ok()
+        );
+        assert_eq!(session.subsidy_on(id, Building::Field, &group), None);
+    }
+
+    #[test]
     fn a_province_can_work_only_five_ports_with_personal_boats() {
         let mut session = real_world(false, 0);
         // Any province somebody holds, with six ports put up in it free.
@@ -1254,6 +1328,82 @@ mod tests {
                 "AI OPINIONS {total} held; {friends} of 10 or more, {foes} of -10 or less; best {best:.1}, worst {worst:.1}; {harmed} countries have a main industry being undercut; {courting} campaigns running; {} pair flows last week",
                 session.state.pair_flows.len()
             );
+            {
+                let book = &session.state.tariffs;
+                let (mut global_on_good, mut specific, mut retaliation, mut everything) =
+                    (0u32, 0u32, 0u32, 0u32);
+                for tariff in book.all() {
+                    match (tariff.good, tariff.on) {
+                        (Some(_), None) => global_on_good += 1,
+                        (Some(_), Some(_)) => specific += 1,
+                        (None, Some(_)) => retaliation += 1,
+                        (None, None) => everything += 1,
+                    }
+                }
+                let duties: f64 = session
+                    .state
+                    .countries
+                    .values()
+                    .map(|country| country.market.duties())
+                    .sum();
+                let paid: f64 = session
+                    .state
+                    .countries
+                    .values()
+                    .map(|country| country.market.raised().subsidies)
+                    .sum();
+                let paying = session
+                    .state
+                    .countries
+                    .values()
+                    .filter(|country| country.market.raised().subsidies > 0.0)
+                    .count();
+                let mut by_personality: std::collections::BTreeMap<&str, (u32, u32)> =
+                    Default::default();
+                for tariff in book.all() {
+                    by_personality
+                        .entry(crate::ai_trade::Personality::of(tariff.by).name())
+                        .or_default()
+                        .0 += 1;
+                }
+                for subsidy in session.state.subsidies.all() {
+                    by_personality
+                        .entry(crate::ai_trade::Personality::of(subsidy.plot.owner).name())
+                        .or_default()
+                        .1 += 1;
+                }
+                {
+                    // Who is being hurt, and how much: (countries with any harm, worst pain) by personality.
+                    let mut hurt: std::collections::BTreeMap<&str, (u32, f32, u32)> =
+                        Default::default();
+                    for (tag, country) in &session.state.countries {
+                        let harms = moc_core::competition::harms(
+                            country,
+                            session.catalogue(),
+                            &session.state.pair_flows,
+                        );
+                        let entry = hurt
+                            .entry(crate::ai_trade::Personality::of(*tag).name())
+                            .or_default();
+                        if let Some(worst) = harms.first() {
+                            entry.0 += 1;
+                            entry.1 = entry.1.max(worst.pain());
+                            entry.2 += u32::from(worst.cover >= 0.2);
+                        }
+                    }
+                    eprintln!(
+                        "AI HURT (countries with a harm, worst pain, with cover over 0.2) {hurt:?}"
+                    );
+                }
+                eprintln!(
+                    "AI TARIFFS {} standing: {global_on_good} on a good from everywhere, {specific} on a good from one country, {retaliation} in reply, {everything} on everything; {duties:.0} raised last week",
+                    book.all().len()
+                );
+                eprintln!(
+                    "AI SUBSIDIES {} groups covered in {paying} countries paying {paid:.0} last week; (tariffs, subsidies) by personality {by_personality:?}",
+                    session.state.subsidies.all().len()
+                );
+            }
             let (mut no_port, mut no_port_short, mut with_port, mut with_port_short) =
                 (0u32, 0u32, 0u32, 0u32);
             for report in session

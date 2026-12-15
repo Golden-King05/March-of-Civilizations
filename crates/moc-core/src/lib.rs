@@ -30,6 +30,8 @@ pub mod settings;
 pub mod state;
 pub mod stock;
 pub mod subdivision;
+pub mod subsidy;
+pub mod tariff;
 pub mod taste;
 pub mod tax;
 pub mod tech;
@@ -60,6 +62,8 @@ pub use save::{SaveCompat, SaveError, SaveManager, SaveMetadata, SaveSlot, data_
 pub use scenario::{ScenarioDef, ScenarioId};
 pub use settings::Setting;
 pub use state::{GameState, Split};
+pub use subsidy::{Subsidy, SubsidyBook};
+pub use tariff::{Tariff, TariffBook};
 pub use taste::{Appetites, Group, Kind as TasteKind, Tastes, Trend};
 pub use tax::{Raised, Taxes};
 pub use tech::{

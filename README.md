@@ -53,6 +53,10 @@ The simulation itself is not written yet.
   its opinion, and a country that thinks badly enough of you may do the same. Lifting your own embargo is free; getting
   one lifted that they laid means paying them and promising not to embargo them for a time. A transit agreement can apply
   trade restrictions, so that the goods of a country using another's ports are bound by the host's embargoes.
+- **Tariffs and subsidies.** A country can put a tariff (a share of the price, up to 300%) on one good or every good, from
+  one country or everywhere: less comes in, the treasury has the duty, and the people pay in dearer goods. Subsidies are the
+  other side of the coin: the treasury pays toward the output of some or all of a group of buildings, helping people and
+  costing the treasury. The AI uses both, and a tariff before it will embargo (`docs/trade-and-ports.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

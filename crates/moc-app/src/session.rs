@@ -664,10 +664,10 @@ impl GameSession {
         let country = self.state.player_country()?;
         let raised = country.market.raised();
         let money = |amount: f64| moc_core::Money(amount.round() as i64);
-        let income = raised.money();
-        // Nothing is spent from the treasury week by week yet: no upkeep, no services, no
-        // interest. When something is, it goes here and the surplus follows from it.
-        let expenses = moc_core::Money::ZERO;
+        // What the tariffs raised on imports comes in with the taxes; the one thing the treasury pays out week by
+        // week so far is the subsidies. (No upkeep, services or interest yet: when there are, they go here.)
+        let income = money(raised.total() + country.market.duties());
+        let expenses = money(raised.subsidies);
         Some(TreasuryReport {
             balance: country.treasury,
             income,
@@ -1034,6 +1034,78 @@ impl GameSession {
         self.state
             .player
             .ok_or_else(|| "Take a country first.".to_owned())
+    }
+
+    /// What the government pays toward a group of buildings in a province: how many of them it covers and at what rate.
+    pub fn subsidy_on(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        group: &GroupRef,
+    ) -> Option<(u32, f32)> {
+        let plot = self.plot_at(province)?;
+        let good = self.catalogue.id_of(group.good.as_deref()?)?;
+        self.state
+            .subsidies
+            .on(plot, building, good, &group.modes)
+            .map(|subsidy| (subsidy.count, subsidy.rate))
+    }
+
+    /// The player pays toward `count` of a group of buildings' output at `rate` of its value; zero buildings stops it.
+    pub fn set_subsidy(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        group: &GroupRef,
+        count: u32,
+        rate: f32,
+    ) -> Result<String, String> {
+        let player = self.player_tag()?;
+        let Some(plot) = self.plot_at(province) else {
+            return Err("That province belongs to nobody.".to_owned());
+        };
+        let Some(key) = group.good.as_deref() else {
+            return Err("Idle buildings make nothing to subsidise.".to_owned());
+        };
+        let Some(good) = self.catalogue.id_of(key) else {
+            return Err(format!("There is no good called `{key}`."));
+        };
+        self.state
+            .set_subsidy(player, plot, building, good, &group.modes, count, rate)?;
+        Ok(if count == 0 {
+            "The subsidy is taken off.".to_owned()
+        } else {
+            format!(
+                "The treasury pays {:.0}% of what {count} of them make.",
+                rate * 100.0
+            )
+        })
+    }
+
+    /// The player charges a tariff: `rate` (a share of the price) on `good` or every good, from `on` or from everywhere.
+    pub fn set_tariff(
+        &mut self,
+        good: Option<moc_core::economy::GoodId>,
+        on: Option<CountryTag>,
+        rate: f32,
+    ) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state.set_tariff(player, good, on, rate)?;
+        let what = good
+            .and_then(|good| self.catalogue.get(good))
+            .map_or("everything".to_owned(), |good| good.name.to_lowercase());
+        Ok(format!(
+            "Tariff of {:.0}% on {what} from {}.",
+            rate * 100.0,
+            on.map_or("everywhere".to_owned(), |on| on.to_string())
+        ))
+    }
+
+    /// The player takes a tariff of theirs off.
+    pub fn lift_tariff(&mut self, id: u32) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state.lift_tariff(player, id)?;
+        Ok(format!("Tariff {id} is lifted."))
     }
 
     /// The player embargoes another country.

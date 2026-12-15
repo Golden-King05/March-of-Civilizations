@@ -400,7 +400,7 @@ impl Diplomacy {
         self.notices.iter().filter(move |notice| notice.to == tag)
     }
 
-    fn tell(&mut self, to: CountryTag, day: u64, text: String) {
+    pub fn tell(&mut self, to: CountryTag, day: u64, text: String) {
         self.notices.push(Notice { to, day, text });
         if self.notices.len() > KEPT {
             self.notices.remove(0);

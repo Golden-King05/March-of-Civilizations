@@ -460,6 +460,18 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::SetTariff(good, on, rate) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.set_tariff(good, on, rate);
+                    self.console.log_result(result);
+                }
+            }
+            Action::LiftTariff(id) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.lift_tariff(id);
+                    self.console.log_result(result);
+                }
+            }
             Action::Embargo(against, to_them, from_them) => {
                 if let Some(session) = &mut self.session {
                     let result = session.embargo(against, to_them, from_them);
@@ -555,6 +567,12 @@ impl App {
             Action::MoveBuildings(province, building, from, to, count) => {
                 if let Some(session) = &mut self.session {
                     let result = session.move_buildings(province, building, &from, &to, count);
+                    self.console.log_result(result);
+                }
+            }
+            Action::SetSubsidy(province, building, group, count, rate) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.set_subsidy(province, building, &group, count, rate);
                     self.console.log_result(result);
                 }
             }

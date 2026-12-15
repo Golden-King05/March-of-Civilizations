@@ -80,6 +80,14 @@ pub enum Action {
         crate::session::GroupRef,
         u32,
     ),
+    /// Pay toward the output of some of a group of buildings: how many, and the share of its value (zero buildings stops it).
+    SetSubsidy(
+        ProvinceId,
+        moc_core::Building,
+        crate::session::GroupRef,
+        u32,
+        f32,
+    ),
     /// Show a tab of the province panel (the Building button opens its Buildings tab).
     ShowSidebarTab(hud::SidebarTab),
     /// Make a province the selection and bring it into view: what the lookup does.
@@ -102,6 +110,10 @@ pub enum Action {
     /// Ask a country for transit access: a share of its ports, a price a week, and whether the player's trade through
     /// them obeys its embargoes.
     TransitRequest(CountryTag, f32, i64, bool),
+    /// Charge a tariff on a good (or every good) from a country (or everywhere): the share of the price on top.
+    SetTariff(Option<moc_core::economy::GoodId>, Option<CountryTag>, f32),
+    /// Take one of the player's tariffs off.
+    LiftTariff(u32),
     /// Embargo a country: it sells nothing to it, buys nothing from it, or both.
     Embargo(CountryTag, bool, bool),
     /// Lift the player's own embargo on a country.
