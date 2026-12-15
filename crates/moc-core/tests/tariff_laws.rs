@@ -45,6 +45,28 @@ fn nearly_every_country_has_a_schedule_and_every_rate_is_a_share_of_the_price() 
 }
 
 #[test]
+fn only_a_handful_of_countries_are_guessed_and_each_figure_says_where_it_came_from() {
+    let text = std::fs::read_to_string("../../assets/economy/tariffs_2016.csv").unwrap();
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.starts_with("tag,"))
+        .map(|line| line.split(',').collect())
+        .collect();
+    assert!(rows.len() > 220);
+    assert!(rows.iter().all(|row| row.len() == 4 && !row[3].is_empty()));
+    let guessed: Vec<&str> = rows
+        .iter()
+        .filter(|row| row[3] == "estimate")
+        .map(|row| row[0])
+        .collect();
+    assert!(guessed.len() <= 8, "{guessed:?}");
+    // The ones that were found are not guessed.
+    for found in ["TWN", "KOS", "ERI", "TKM", "LBY", "IRQ", "GNQ"] {
+        assert!(!guessed.contains(&found), "{found}");
+    }
+}
+
+#[test]
 fn the_schedules_say_what_the_world_really_charged() {
     let catalogue = catalogue();
     let statutes = catalogue.tariff_statutes();

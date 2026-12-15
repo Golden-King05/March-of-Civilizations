@@ -67,7 +67,7 @@ DOM,10.12,7.14,worldbank:2016
 DZA,14.61,12.00,worldbank:2016
 ECU,8.27,11.16,worldbank:2016
 EGY,29.55,5.34,worldbank:2016
-ERI,8.49,6.47,estimate
+ERI,9.24,9.56,worldbank:2006:all-products
 ESP,5.32,1.75,worldbank:2016
 EST,5.32,1.75,worldbank:2016
 ETH,18.53,17.81,worldbank:2015
@@ -85,7 +85,7 @@ GHA,15.23,11.82,worldbank:2016
 GIN,15.65,13.25,worldbank:2012
 GMB,15.77,15.57,worldbank:2013
 GNB,15.53,12.99,worldbank:2014
-GNQ,8.49,6.47,estimate
+GNQ,22.93,18.34,bloc:CMR
 GRC,5.32,1.75,worldbank:2016
 GRD,15.08,10.01,worldbank:2016
 GRL,5.32,1.75,territory:DNK
@@ -103,7 +103,7 @@ IND,16.64,7.84,worldbank:2016
 IOA,1.33,2.46,territory:AUS
 IRL,5.32,1.75,worldbank:2016
 IRN,16.64,21.41,worldbank:2011
-IRQ,8.49,6.47,estimate
+IRQ,5.00,5.00,iraq:flat-5
 ISL,8.95,0.56,worldbank:2016
 ISR,6.13,3.52,worldbank:2016
 ITA,5.32,1.75,worldbank:2016
@@ -118,12 +118,12 @@ KHM,15.13,12.00,worldbank:2016
 KIR,8.49,6.47,estimate
 KNA,12.59,11.43,worldbank:2016
 KOR,31.29,7.29,worldbank:2016
-KOS,8.49,6.47,estimate
+KOS,5.30,5.30,kosovo:2013:average
 KWT,3.22,3.97,worldbank:2016
 LAO,2.44,1.96,worldbank:2016
 LBN,12.18,4.16,worldbank:2016
 LBR,9.31,9.74,worldbank:2014
-LBY,8.49,6.47,estimate
+LBY,4.50,4.50,wto:2024:all-products
 LCA,13.89,7.77,worldbank:2016
 LKA,12.89,7.29,worldbank:2015
 LSO,1.87,3.38,worldbank:2016
@@ -210,13 +210,13 @@ TCD,20.66,17.94,worldbank:2016
 TGO,14.73,11.62,worldbank:2016
 THA,12.21,7.28,worldbank:2015
 TJK,5.20,5.22,worldbank:2016
-TKM,8.49,6.47,estimate
+TKM,14.73,5.35,worldbank:2002:all-products
 TLS,2.50,2.50,worldbank:2016
 TON,10.55,11.21,worldbank:2016
 TTO,17.40,10.55,worldbank:2013
 TUN,19.53,9.32,worldbank:2016
 TUR,14.46,1.07,worldbank:2016
-TWN,8.49,6.47,estimate
+TWN,10.81,4.54,wto:2015:converted
 TZA,16.96,11.59,worldbank:2016
 UGA,15.69,11.22,worldbank:2016
 UKR,5.67,4.32,worldbank:2016

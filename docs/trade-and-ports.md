@@ -327,9 +327,15 @@ A 2016 game starts with every country charging what it really did, from three fi
   Bank's figures for the simple mean of the country's applied most-favoured-nation tariff in 2016 (the latest year up to 2016
   where 2016 is missing), which come from WTO and UNCTAD data; `tools/build-tariffs.py` builds the file. The United States
   charges about 2.4% on primary and 2.8% on manufactured goods, Singapore next to nothing, India 16.6% on primary, Egypt
-  29.6%. A territory takes its sovereign's schedule (Puerto Rico the United States', New Caledonia France's), and the
-  few independent places the Bank has no figure for (Taiwan, North Korea, Iraq, Libya and a dozen more) take the median of
-  the rest and are marked `estimate` in the file: those are guesses.
+  29.6%. A territory takes its sovereign's schedule (Puerto Rico the
+  United States', New Caledonia France's). A few places the Bank has no recent figure for are filled from other published
+  numbers, each marked in the file's `basis` column: Taiwan from the WTO's 2015 profile (agricultural and non-agricultural
+  means, scaled to the Bank's two classes by the median ratio between them for the countries both publish), Kosovo from its
+  flat 10% duty (an average of about 5.3%), Eritrea and Turkmenistan from the Bank's last figures (2006 and 2002), Libya from
+  the WTO's later mean of 4.5%, Iraq at the flat 5% it charged until its 2016 reform (published sources differ), and
+  Equatorial Guinea from Cameroon, which shares its customs union's tariff. Seven small or closed places have nothing to go
+  on (Micronesia, Kiribati, the Marshall Islands, North Korea, South Sudan, Somaliland and Somalia) and take the median of the
+  rest, marked `estimate`: those are guesses.
 - **`tariff_specials.csv`: sector rules** where a country charges far more on one good than its average, as the ad valorem
   equivalent of the real rule: Japan's and South Korea's rice (held at the game's most, 300%; the real figures are 780% and
   513%), Canada's dairy (240%), China's over-quota wheat, rice and corn (65%) and cotton (40%). Only well-known, lasting rules

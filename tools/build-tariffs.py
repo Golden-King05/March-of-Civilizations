@@ -8,6 +8,8 @@ taken. No other dataset is needed; the sector-specific rules (`tariff_specials.c
 areas (`trade_blocs.csv`) are written by hand beside it.
 
 Countries the World Bank has no figure for:
+  * a few are filled from other published figures (`FOUND`: Taiwan, Kosovo, Eritrea, Turkmenistan, Libya, Iraq), and
+    Equatorial Guinea takes its customs union's (Cameroon's);
   * territories take their sovereign's schedule (`territory:XXX` in the basis column);
   * independent states with no figure take the median of the countries that have one (`estimate`), which is a guess and
     says so.
@@ -34,6 +36,30 @@ TERRITORY = {
     "COK": "NZL", "NIU": "NZL", "IOA": "AUS", "NFK": "AUS", "AND": "FRA", "LUX": "DEU", "PSX": "PSE",
     "SAH": "MAR", "CYN": "TUR",
 }
+# Countries the World Bank series has nothing recent for, filled from other published figures. Each is
+# (primary %, manufactured %, basis). Where only one figure was found, it stands for both, and the basis says so.
+FOUND = {
+    # WTO World Tariff Profiles 2016: Chinese Taipei's applied MFN means in 2015 were 15.9% on agricultural and 4.8% on
+    # non-agricultural goods. The World Bank's primary and manufactured classes are not the WTO's, so they are scaled by the
+    # median ratio between the two for the ~50 countries both publish (primary / agricultural 0.68, manufactured /
+    # non-agricultural 0.945): 15.9 x 0.68 and 4.8 x 0.945.
+    "TWN": (10.81, 4.54, "wto:2015:converted"),
+    # Kosovo charged a flat 10% on most goods, with CEFTA trade free: an average applied rate of about 5.3% (Global Trade and
+    # Customs Journal, 2013; the same figure stands for both).
+    "KOS": (5.30, 5.30, "kosovo:2013:average"),
+    # Eritrea and Turkmenistan: the World Bank's last figures, 2006 and 2002 (primary products, and all products for the
+    # manufactured rate, which was not published separately).
+    "ERI": (9.24, 9.56, "worldbank:2006:all-products"),
+    "TKM": (14.73, 5.35, "worldbank:2002:all-products"),
+    # Libya: the WTO's applied MFN mean (all products), 4.5%, the nearest published (2024; Libya's schedule changed little).
+    "LBY": (4.50, 4.50, "wto:2024:all-products"),
+    # Iraq charged a flat 5% reconstruction tariff until the 2016 multi-rate schedule (published sources differ on what
+    # applied in 2016, so this is approximate).
+    "IRQ": (5.00, 5.00, "iraq:flat-5"),
+}
+# Equatorial Guinea is in the Central African customs union (CEMAC), whose members share one external tariff: it takes
+# Cameroon's schedule.
+FOLLOWS = {"GNQ": "CMR"}
 # Uninhabited or disputed places with nobody to charge anything.
 SKIP = {"WLD", "ATA", "ATF", "HMD", "CLP", "KAB", "KAS", "PGA"}
 
@@ -70,6 +96,14 @@ def main():
         have = tag in data["primary"] and tag in data["manufactured"]
         source = tag
         basis = "worldbank"
+        if not have and tag in FOUND:
+            primary, manufactured, basis = FOUND[tag]
+            rows.append((tag, f"{primary:.2f}", f"{manufactured:.2f}", basis))
+            continue
+        if not have and tag in FOLLOWS:
+            source = FOLLOWS[tag]
+            basis = f"bloc:{source}"
+            have = source in data["primary"] and source in data["manufactured"]
         if not have and tag in TERRITORY:
             source = TERRITORY[tag]
             basis = f"territory:{source}"
