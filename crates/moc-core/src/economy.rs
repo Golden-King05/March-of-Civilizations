@@ -63,6 +63,12 @@ pub const JOBS_FILE: &str = "jobs.csv";
 /// How fast people move between provinces. Optional: without it nobody moves.
 pub const MIGRATION_FILE: &str = "migration.csv";
 pub const START_INDUSTRY_FILE: &str = "start_industry_2016.csv";
+/// What each country charged on imports in 2016, as the primary and the manufactured general rates.
+pub const TARIFFS_FILE: &str = "tariffs_2016.csv";
+/// Goods a country charges more on than its general rate.
+pub const TARIFF_SPECIALS_FILE: &str = "tariff_specials.csv";
+/// The customs unions and free-trade areas whose members charge each other nothing.
+pub const TRADE_BLOCS_FILE: &str = "trade_blocs.csv";
 /// Self-sufficient people and how a population grows. Optional: without it
 /// everyone is reliant and populations hold still.
 pub const SELF_SUFFICIENCY_FILE: &str = "self_sufficiency.csv";
@@ -971,6 +977,8 @@ pub struct Catalogue {
     immigration: Option<crate::immigration::Settings>,
     /// The buildings a 2016 campaign begins with, province by province.
     start_industry: Vec<StartBuilding>,
+    /// The world's tariff laws at the start of a 2016 game.
+    statutes: crate::tariff::Statutes,
     /// Self-sufficient people and how a population grows, if the catalogue says.
     homestead: Option<Homestead>,
     /// What a substation can move, if this catalogue has power grids.
@@ -1314,6 +1322,11 @@ impl Catalogue {
         &self.start_industry
     }
 
+    /// The tariff laws a 2016 campaign begins with: each country's schedule, its sector rules, and the blocs.
+    pub fn tariff_statutes(&self) -> &crate::tariff::Statutes {
+        &self.statutes
+    }
+
     /// How people move between countries, if the catalogue says.
     pub fn immigration(&self) -> Option<&crate::immigration::Settings> {
         self.immigration.as_ref()
@@ -1427,8 +1440,112 @@ impl Catalogue {
         catalogue.read_modes(&directory.join(MODES_FILE))?;
         catalogue.read_stocks(&directory.join(STOCKS_FILE))?;
         catalogue.read_start_industry(&directory.join(START_INDUSTRY_FILE))?;
+        catalogue.read_statutes(
+            &directory.join(TARIFFS_FILE),
+            &directory.join(TARIFF_SPECIALS_FILE),
+            &directory.join(TRADE_BLOCS_FILE),
+        )?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
         Ok(catalogue)
+    }
+
+    /// Reads the world's tariff laws: every country's general rates, its rules for single goods, and the blocs. A
+    /// row that names a good that does not exist, or a rate that is not a share of the price, is an error.
+    fn read_statutes(&mut self, schedules: &Path, specials: &Path, blocs: &Path) -> Result<()> {
+        use crate::country::CountryTag;
+        use crate::tariff::{MANUFACTURED, Schedule, Special};
+        let mut statutes = crate::tariff::Statutes::default();
+        let tag_of = |path: &Path, line: u64, text: &str| -> Result<CountryTag> {
+            CountryTag::new(text).map_err(|_| EconomyError::Malformed {
+                path: path.to_owned(),
+                line,
+                problem: format!("`{text}` is not a country tag"),
+            })
+        };
+        let percent = |path: &Path, line: u64, text: &str| -> Result<f32> {
+            text.parse::<f32>()
+                .ok()
+                .filter(|value| value.is_finite() && (0.0..=1000.0).contains(value))
+                .map(|value| value / 100.0)
+                .ok_or_else(|| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{text}` is not a tariff in percent"),
+                })
+        };
+        if schedules.exists() {
+            let mut reader = csv_reader(schedules)?;
+            for (index, record) in reader.records().enumerate() {
+                let line = index as u64 + 2;
+                let record = record.map_err(|source| EconomyError::Csv {
+                    path: schedules.to_owned(),
+                    source,
+                })?;
+                if field(&record, 0).is_empty() {
+                    continue;
+                }
+                statutes.schedules.insert(
+                    tag_of(schedules, line, field(&record, 0))?,
+                    Schedule {
+                        primary: percent(schedules, line, field(&record, 1))?,
+                        manufactured: percent(schedules, line, field(&record, 2))?,
+                    },
+                );
+            }
+        }
+        if specials.exists() {
+            let mut reader = csv_reader(specials)?;
+            for (index, record) in reader.records().enumerate() {
+                let line = index as u64 + 2;
+                let record = record.map_err(|source| EconomyError::Csv {
+                    path: specials.to_owned(),
+                    source,
+                })?;
+                if field(&record, 0).is_empty() {
+                    continue;
+                }
+                let good =
+                    self.id_of(field(&record, 1))
+                        .ok_or_else(|| EconomyError::Malformed {
+                            path: specials.to_owned(),
+                            line,
+                            problem: format!("`{}` is not a good", field(&record, 1)),
+                        })?;
+                statutes.specials.push(Special {
+                    country: tag_of(specials, line, field(&record, 0))?,
+                    good,
+                    rate: percent(specials, line, field(&record, 2))?,
+                });
+            }
+        }
+        if blocs.exists() {
+            let mut reader = csv_reader(blocs)?;
+            for (index, record) in reader.records().enumerate() {
+                let line = index as u64 + 2;
+                let record = record.map_err(|source| EconomyError::Csv {
+                    path: blocs.to_owned(),
+                    source,
+                })?;
+                if field(&record, 0).is_empty() {
+                    continue;
+                }
+                let mut members = Vec::new();
+                for text in field(&record, 1).split_whitespace() {
+                    members.push(tag_of(blocs, line, text)?);
+                }
+                statutes.blocs.push((field(&record, 0).to_owned(), members));
+            }
+        }
+        // Every good is primary but the few manufactured ones (a small catalogue may have none of them).
+        statutes.primary = self
+            .goods
+            .iter()
+            .filter(|good| !MANUFACTURED.contains(&good.key.as_str()))
+            .map(|good| good.id)
+            .collect();
+        statutes.primary.sort();
+        self.statutes = statutes;
+        Ok(())
     }
 
     /// Reads the buildings a 2016 campaign begins with, checking each against the goods and the ways
@@ -2977,6 +3094,7 @@ impl Catalogue {
             vitals: None,
             immigration: None,
             start_industry: Vec::new(),
+            statutes: crate::tariff::Statutes::default(),
             homestead: None,
             grid: None,
             modes: Vec::new(),

@@ -1,0 +1,15 @@
+# Tariffs that are not the general rate: goods a country charges more on than its average, by law, in 2016. Each is the
+# *ad valorem equivalent* of the real rule (a tariff-rate quota's over-quota rate, or a specific duty turned into a share of
+# the price), in percent, rounded; a rule over 300% is the most the game charges, so it is held there. They come on top of
+# nothing: where one covers a good it replaces the country's general rate for that good, if it is higher.
+#
+# Sources: the WTO's World Tariff Profiles 2016 and members' Schedules of Concessions (over-quota rates), and the
+# agricultural market-access tables of the WTO (AVEs). Only rules that are well known and lasting are here.
+tag,good,rate,note
+JPN,rice,300,"Out-of-quota rice: 341 yen a kilo, about 780% of the price; the game charges at most 300%"
+KOR,rice,300,"Out-of-quota rice: 513% under the 2015 tariffication, held at the game's most"
+CAN,milk,240,"Dairy supply management: over-quota rates of 245% on cheese to 300% on butter"
+CHN,wheat,65,"Over-quota rate on wheat under China's tariff-rate quota (1% in quota)"
+CHN,rice,65,"Over-quota rate on rice under China's tariff-rate quota (1% in quota)"
+CHN,corn,65,"Over-quota rate on corn under China's tariff-rate quota (1% in quota)"
+CHN,cotton,40,"Over-quota rate on cotton under China's tariff-rate quota (1% in quota)"

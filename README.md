@@ -56,7 +56,9 @@ The simulation itself is not written yet.
 - **Tariffs and subsidies.** A country can put a tariff (a share of the price, up to 300%) on one good or every good, from
   one country or everywhere: less comes in, the treasury has the duty, and the people pay in dearer goods. Subsidies are the
   other side of the coin: the treasury pays toward the output of some or all of a group of buildings, helping people and
-  costing the treasury. The AI uses both, and a tariff before it will embargo (`docs/trade-and-ports.md`).
+  costing the treasury. A 2016 game starts with every country charging what it really did (the World Bank's applied
+  tariff means, sector rules such as Japan's rice, and the customs unions that trade free: the EU, NAFTA, ASEAN and more).
+  The AI uses both, and a tariff before it will embargo (`docs/trade-and-ports.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

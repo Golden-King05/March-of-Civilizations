@@ -318,6 +318,32 @@ What it does, in the weekly settlement of trade:
 - **A tariff aimed at one country** costs that country's opinion of you: up to 6 at once for a tariff of 100% or more, and
   0.15 a week while it stands. It is told. A tariff on a good from everywhere costs nothing in opinion.
 
+#### What countries charge by law (2016)
+
+A 2016 game starts with every country charging what it really did, from three files in `assets/economy/`:
+
+- **`tariffs_2016.csv`: a general rate for each country**, one on **primary goods** (food, raw materials, fuels, ores and
+  metals: every good but the next few) and one on **manufactured goods** (ships, building work and iron). They are the World
+  Bank's figures for the simple mean of the country's applied most-favoured-nation tariff in 2016 (the latest year up to 2016
+  where 2016 is missing), which come from WTO and UNCTAD data; `tools/build-tariffs.py` builds the file. The United States
+  charges about 2.4% on primary and 2.8% on manufactured goods, Singapore next to nothing, India 16.6% on primary, Egypt
+  29.6%. A territory takes its sovereign's schedule (Puerto Rico the United States', New Caledonia France's), and the
+  few independent places the Bank has no figure for (Taiwan, North Korea, Iraq, Libya and a dozen more) take the median of
+  the rest and are marked `estimate` in the file: those are guesses.
+- **`tariff_specials.csv`: sector rules** where a country charges far more on one good than its average, as the ad valorem
+  equivalent of the real rule: Japan's and South Korea's rice (held at the game's most, 300%; the real figures are 780% and
+  513%), Canada's dairy (240%), China's over-quota wheat, rice and corn (65%) and cotton (40%). Only well-known, lasting rules
+  are in; add more by adding rows.
+- **`trade_blocs.csv`: blocs whose members charge each other nothing**: the EU (28 members in 2016), NAFTA, ASEAN, Mercosur,
+  the Eurasian Economic Union, the Gulf Cooperation Council, CARICOM, the Southern African Customs Union, the East African
+  Community, ECOWAS, CEMAC, the Andean Community and the Central American common market. A country's general rate and its sector
+  rules do not fall on a fellow member; a tariff aimed at that member in particular still does. Other deals (bilateral
+  free-trade agreements, EFTA's with the EU, preferences for poor countries) are not in.
+
+A country's general rate is not a tariff rule you can lift: it is its law, shown on the Trade screen as "By law". Its sector
+rules are statutory tariffs, marked `(law)`: the country AI never lifts them, and the player can change their own.
+The country AI counts the general rate when it decides whether more is needed, and in what a seller costs.
+
 ### Subsidies
 
 A **subsidy** is the other side of the coin: where a tariff fills the treasury at the people's cost, a subsidy empties it for

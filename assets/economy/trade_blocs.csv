@@ -1,0 +1,20 @@
+# Customs unions and free-trade areas whose members charge each other nothing, in 2016. A country's general tariff and its
+# sector rules do not apply to goods from a fellow member (a tariff aimed at one country in particular still does).
+# The members are as they stood on 1 January 2016, and only the areas whose goods trade is substantially free are here:
+# the EU single market, NAFTA, ASEAN's AFTA, Mercosur, the Eurasian Economic Union, the Gulf Cooperation Council, CARICOM,
+# the Southern African Customs Union, the East African Community, ECOWAS, the Central African customs union (CEMAC), the
+# Andean Community and the Central American common market. Deeper or newer deals (and every bilateral one) are not.
+bloc,members
+EU,AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE GBR
+NAFTA,USA CAN MEX
+ASEAN,BRN KHM IDN LAO MYS MMR PHL SGP THA VNM
+MERCOSUR,ARG BRA PRY URY
+EAEU,RUS BLR KAZ ARM KGZ
+GCC,SAU ARE KWT QAT BHR OMN
+CARICOM,ATG BRB BLZ DMA GRD GUY HTI JAM KNA LCA VCT SUR TTO
+SACU,ZAF BWA LSO NAM SWZ
+EAC,KEN UGA TZA RWA BDI
+ECOWAS,BEN BFA CPV CIV GMB GHA GIN GNB LBR MLI NER NGA SEN SLE TGO
+CEMAC,CMR CAF TCD COG GAB GNQ
+ANDEAN,BOL COL ECU PER
+CACM,CRI SLV GTM HND NIC

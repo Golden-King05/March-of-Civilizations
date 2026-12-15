@@ -417,6 +417,10 @@ impl WorldMap {
             return 0;
         };
         self.seed_islands(state);
+        // The tariffs each country really charged.
+        state
+            .tariffs
+            .adopt(catalogue.tariff_statutes(), state.days_elapsed);
         let mut placed = 0;
         for row in catalogue.start_industry() {
             let Some(id) = moc_map::hierarchy::Rgb::parse_hex(&row.hex)

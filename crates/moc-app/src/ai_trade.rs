@@ -1150,6 +1150,10 @@ impl GameSession {
         // Lets go of what has done its work.
         let mine: Vec<moc_core::Tariff> = self.state.tariffs.of(tag).copied().collect();
         for tariff in &mine {
+            // The country's law, from the start of the game, is not the AI's to lift.
+            if tariff.statutory {
+                continue;
+            }
             let held = today.saturating_sub(tariff.since);
             let lift = match (tariff.good, tariff.on) {
                 (Some(good), on) => {

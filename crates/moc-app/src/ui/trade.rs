@@ -461,15 +461,35 @@ fn tariffs(
             .size(12.0)
             .color(theme::TEXT),
     );
+    // What the country charges by law, and who it trades freely with.
+    if let Some(schedule) = session.state.tariffs.schedule_of(tag) {
+        let bloc = session
+            .state
+            .tariffs
+            .bloc_of(tag)
+            .map_or(String::new(), |bloc| {
+                format!(" Nothing on the other members of the {bloc}.")
+            });
+        ui.label(
+            egui::RichText::new(format!(
+                "By law: {:.1}% on primary goods (food, raw materials, fuels, metals) and {:.1}% on manufactured ones.{bloc}",
+                schedule.primary * 100.0,
+                schedule.manufactured * 100.0
+            ))
+            .size(12.0)
+            .color(theme::TEXT),
+        );
+    }
     let mine: Vec<_> = session.state.tariffs.of(tag).copied().collect();
     for tariff in &mine {
         ui.horizontal(|ui| {
             ui.label(
                 egui::RichText::new(format!(
-                    "{:.0}% on {} from {}",
+                    "{:.0}% on {} from {}{}",
                     tariff.rate * 100.0,
                     name_of(tariff.good),
-                    tariff.on.map_or("everywhere".to_owned(), country_name)
+                    tariff.on.map_or("everywhere".to_owned(), country_name),
+                    if tariff.statutory { " (law)" } else { "" }
                 ))
                 .size(13.0)
                 .color(theme::TEXT),

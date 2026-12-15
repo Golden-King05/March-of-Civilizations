@@ -929,6 +929,40 @@ mod tests {
     }
 
     #[test]
+    fn a_2016_game_starts_with_each_countrys_real_tariffs_and_the_ai_keeps_them() {
+        let mut session = real_world(true, 0);
+        let tag = |text: &str| CountryTag::new(text).unwrap();
+        let rice = session.catalogue.id_of("rice").unwrap();
+        let wheat = session.catalogue.id_of("wheat").unwrap();
+        let book = &session.state.tariffs;
+        // Japan keeps rice out; the EU's members trade freely and charge outsiders the same; NAFTA is free.
+        assert!(book.rate(tag("JPN"), tag("USA"), rice) >= 2.9);
+        assert_eq!(book.rate(tag("DEU"), tag("FRA"), wheat), 0.0);
+        assert!(book.rate(tag("DEU"), tag("USA"), wheat) > 0.0);
+        assert_eq!(book.rate(tag("MEX"), tag("USA"), wheat), 0.0);
+        // The player sees it too.
+        assert!(book.schedule_of(tag("USA")).is_some());
+        let laws = book.all().iter().filter(|rule| rule.statutory).count();
+        assert!(laws >= 5, "{laws} sector laws");
+        // Run a month: the AI thinks, and neither lifts a country's law nor loses the schedules.
+        session.state.clock.set_speed(moc_core::Speed::Speed1);
+        for _ in 0..4 * 7 {
+            session.update(1.0);
+        }
+        assert_eq!(
+            session
+                .state
+                .tariffs
+                .all()
+                .iter()
+                .filter(|rule| rule.statutory)
+                .count(),
+            laws
+        );
+        assert!(session.state.tariffs.rate(tag("JPN"), tag("USA"), rice) >= 2.9);
+    }
+
+    #[test]
     fn a_player_subsidises_part_of_a_group_and_the_session_says_so() {
         let mut session = real_world(false, 0);
         let province = (0..session.state.province_owners.len() as u32)

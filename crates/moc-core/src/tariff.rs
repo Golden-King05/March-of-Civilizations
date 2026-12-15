@@ -13,6 +13,15 @@
 //!   treasury. See [`crate::subsidy`].)
 //!
 //! Where more than one rule covers a trade, the highest rate counts.
+//!
+//! **By law.** A 2016 game starts with every country charging what it really did (`tariffs_2016.csv`): a **schedule**,
+//! one general rate for primary goods (food, raw materials, fuels, ores and metals) and one for manufactured goods
+//! (ships, building work and iron), the World Bank's figures for the simple mean of its applied tariff; **sector rules**
+//! where a country charges much more on one good (Japan's rice, Canada's milk); and **blocs**, the customs unions and
+//! free-trade areas whose members charge each other nothing (the EU, NAFTA, ASEAN and the like). These are the country's
+//! *statutory* tariffs. Neither the AI nor another country lifts one; the player can change their own.
+
+use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
@@ -42,6 +51,39 @@ pub struct Tariff {
     pub rate: f32,
     /// The day of the game it was set.
     pub since: u64,
+    /// Whether it is the country's law from the start of the game (a sector rule), which the country AI does not lift.
+    #[serde(default)]
+    pub statutory: bool,
+}
+
+/// What a country charges in general: one rate for primary goods and one for manufactured goods, as shares of the price.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Schedule {
+    pub primary: f32,
+    pub manufactured: f32,
+}
+
+/// The goods whose general rate is the manufactured one; every other good is primary (see [`Schedule`]).
+pub const MANUFACTURED: [&str; 4] = ["wooden_ship", "metal_ship", "construction", "iron"];
+
+/// A country that charges more on one good than its general rate.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Special {
+    pub country: CountryTag,
+    pub good: GoodId,
+    pub rate: f32,
+}
+
+/// What the catalogue holds of the world's tariff laws: schedules, sector rules and blocs. Loaded from
+/// `tariffs_2016.csv`, `tariff_specials.csv` and `trade_blocs.csv`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Statutes {
+    pub schedules: BTreeMap<CountryTag, Schedule>,
+    pub specials: Vec<Special>,
+    /// Each bloc's name and its members.
+    pub blocs: Vec<(String, Vec<CountryTag>)>,
+    /// The goods whose general rate is the primary one, in order.
+    pub primary: Vec<GoodId>,
 }
 
 impl Tariff {
@@ -58,6 +100,15 @@ impl Tariff {
 pub struct TariffBook {
     next: u32,
     tariffs: Vec<Tariff>,
+    /// What each country charges in general, by law.
+    #[serde(default)]
+    schedules: BTreeMap<CountryTag, Schedule>,
+    /// The goods the schedules' primary rate applies to (sorted); every other good takes the manufactured rate.
+    #[serde(default)]
+    primary: Vec<GoodId>,
+    /// The blocs whose members charge each other nothing.
+    #[serde(default)]
+    blocs: Vec<(String, Vec<CountryTag>)>,
 }
 
 impl TariffBook {
@@ -83,17 +134,26 @@ impl TariffBook {
             .filter(move |tariff| tariff.on == Some(exporter))
     }
 
-    /// What `importer` charges on `good` from `exporter`: the highest of the rules that cover it, or nothing.
+    /// What `importer` charges on `good` from `exporter`: the highest of its general rate by law (nothing from a fellow
+    /// member of a bloc) and the rules that cover it, or nothing.
     pub fn rate(&self, importer: CountryTag, exporter: CountryTag, good: GoodId) -> f32 {
+        let together = self.in_bloc(importer, exporter);
+        let general = if together {
+            0.0
+        } else {
+            self.general_rate(importer, good)
+        };
         self.tariffs
             .iter()
             .filter(|tariff| tariff.covers(importer, exporter, good))
+            // What is charged on everybody does not fall on a fellow member of a bloc; a tariff aimed at one does.
+            .filter(|tariff| !(together && tariff.on.is_none()))
             .map(|tariff| tariff.rate)
-            .fold(0.0, f32::max)
+            .fold(general, f32::max)
     }
 
-    /// What `importer` charges on `good` from anyone it has not singled out: the highest rule that is not about one
-    /// country.
+    /// What `importer` charges on `good` from anyone it has not singled out: its general rate and its highest rule that is
+    /// not about one country. (It cannot know about blocs: it does not say who sells.)
     pub fn rate_from_anywhere(&self, importer: CountryTag, good: GoodId) -> f32 {
         self.tariffs
             .iter()
@@ -103,7 +163,63 @@ impl TariffBook {
                     && tariff.good.is_none_or(|only| only == good)
             })
             .map(|tariff| tariff.rate)
-            .fold(0.0, f32::max)
+            .fold(self.general_rate(importer, good), f32::max)
+    }
+
+    /// A country's general rate by law on a good: its schedule's primary or manufactured rate.
+    pub fn general_rate(&self, importer: CountryTag, good: GoodId) -> f32 {
+        let Some(schedule) = self.schedules.get(&importer) else {
+            return 0.0;
+        };
+        if self.primary.binary_search(&good).is_ok() {
+            schedule.primary
+        } else {
+            schedule.manufactured
+        }
+    }
+
+    /// What a country charges in general, by law, if it has a schedule.
+    pub fn schedule_of(&self, importer: CountryTag) -> Option<Schedule> {
+        self.schedules.get(&importer).copied()
+    }
+
+    /// Whether two countries are in one bloc, and charge each other nothing.
+    pub fn in_bloc(&self, a: CountryTag, b: CountryTag) -> bool {
+        a != b
+            && self
+                .blocs
+                .iter()
+                .any(|(_, members)| members.contains(&a) && members.contains(&b))
+    }
+
+    /// The name of the bloc a country is in, if it is in one.
+    pub fn bloc_of(&self, country: CountryTag) -> Option<&str> {
+        self.blocs
+            .iter()
+            .find(|(_, members)| members.contains(&country))
+            .map(|(name, _)| name.as_str())
+    }
+
+    /// Sets down the laws a 2016 game begins with: every country's schedule, the blocs, and the sector rules (as
+    /// statutory tariffs). Replaces whatever was there.
+    pub fn adopt(&mut self, statutes: &Statutes, day: u64) {
+        self.schedules = statutes.schedules.clone();
+        self.primary = statutes.primary.clone();
+        self.primary.sort();
+        self.blocs = statutes.blocs.clone();
+        self.tariffs.retain(|tariff| !tariff.statutory);
+        for special in &statutes.specials {
+            self.next += 1;
+            self.tariffs.push(Tariff {
+                id: self.next,
+                by: special.country,
+                good: Some(special.good),
+                on: None,
+                rate: special.rate.min(MOST),
+                since: day,
+                statutory: true,
+            });
+        }
     }
 
     /// Sets a tariff, replacing the rule of the same kind (same country, good and target) if there is one. Returns its
@@ -145,6 +261,7 @@ impl TariffBook {
             on,
             rate,
             since: day,
+            statutory: false,
         });
         Ok((self.next, 0.0))
     }
@@ -166,6 +283,10 @@ impl TariffBook {
     pub fn retain_countries(&mut self, keep: impl Fn(CountryTag) -> bool) {
         self.tariffs
             .retain(|tariff| keep(tariff.by) && tariff.on.is_none_or(&keep));
+        self.schedules.retain(|tag, _| keep(*tag));
+        for (_, members) in &mut self.blocs {
+            members.retain(|tag| keep(*tag));
+        }
     }
 }
 
@@ -275,5 +396,112 @@ mod tests {
         assert_eq!(book.all().len(), 1);
         assert_eq!(book.all()[0].by, can);
         assert_eq!(book.against(chn).count(), 0);
+    }
+    fn statutes() -> Statutes {
+        Statutes {
+            schedules: [
+                (
+                    tag("USA"),
+                    Schedule {
+                        primary: 0.03,
+                        manufactured: 0.02,
+                    },
+                ),
+                (
+                    tag("DEU"),
+                    Schedule {
+                        primary: 0.05,
+                        manufactured: 0.02,
+                    },
+                ),
+                (
+                    tag("FRA"),
+                    Schedule {
+                        primary: 0.05,
+                        manufactured: 0.02,
+                    },
+                ),
+                (
+                    tag("JPN"),
+                    Schedule {
+                        primary: 0.10,
+                        manufactured: 0.02,
+                    },
+                ),
+            ]
+            .into_iter()
+            .collect(),
+            specials: vec![Special {
+                country: tag("JPN"),
+                good: WHEAT,
+                rate: 3.0,
+            }],
+            blocs: vec![("EU".to_owned(), vec![tag("DEU"), tag("FRA")])],
+            // Ships are manufactured; wheat is primary.
+            primary: vec![WHEAT],
+        }
+    }
+
+    #[test]
+    fn a_country_charges_its_general_rate_by_law_by_the_kind_of_good() {
+        let mut book = TariffBook::default();
+        book.adopt(&statutes(), 0);
+        let (usa, jpn, chn) = (tag("USA"), tag("JPN"), tag("CHN"));
+        // Primary and manufactured.
+        assert_eq!(book.rate(usa, chn, WHEAT), 0.03);
+        assert_eq!(book.rate(usa, chn, SHIPS), 0.02);
+        // A sector rule is higher than the general rate, and replaces it for that good.
+        assert_eq!(book.rate(jpn, chn, WHEAT), 3.0);
+        assert_eq!(book.rate(jpn, chn, SHIPS), 0.02);
+        // A country with no schedule charges nothing, and another's schedule is its own.
+        assert_eq!(book.rate(chn, usa, WHEAT), 0.0);
+        assert_eq!(book.schedule_of(chn), None);
+        assert_eq!(book.schedule_of(usa).unwrap().primary, 0.03);
+        // A rule of the country's own on top is the highest that counts.
+        book.set(usa, Some(WHEAT), None, 0.2, 5).unwrap();
+        assert_eq!(book.rate(usa, chn, WHEAT), 0.2);
+        assert_eq!(book.rate_from_anywhere(usa, WHEAT), 0.2);
+        assert_eq!(book.rate_from_anywhere(usa, SHIPS), 0.02);
+    }
+
+    #[test]
+    fn members_of_a_bloc_charge_each_other_nothing_unless_one_is_singled_out() {
+        let mut book = TariffBook::default();
+        book.adopt(&statutes(), 0);
+        let (deu, fra, usa) = (tag("DEU"), tag("FRA"), tag("USA"));
+        assert_eq!(book.rate(deu, fra, WHEAT), 0.0);
+        assert_eq!(book.rate(deu, usa, WHEAT), 0.05);
+        assert_eq!(book.rate(fra, deu, SHIPS), 0.0);
+        assert!(book.in_bloc(deu, fra));
+        assert!(!book.in_bloc(deu, usa));
+        assert!(!book.in_bloc(deu, deu));
+        assert_eq!(book.bloc_of(deu), Some("EU"));
+        assert_eq!(book.bloc_of(usa), None);
+        // A tariff for everybody does not fall on a fellow member; one aimed at it does.
+        book.set(deu, Some(WHEAT), None, 0.5, 1).unwrap();
+        assert_eq!(book.rate(deu, fra, WHEAT), 0.0);
+        assert_eq!(book.rate(deu, usa, WHEAT), 0.5);
+        book.set(deu, None, Some(fra), 0.3, 2).unwrap();
+        assert_eq!(book.rate(deu, fra, WHEAT), 0.3);
+    }
+
+    #[test]
+    fn the_laws_are_a_countrys_own_and_adopting_them_again_replaces_them() {
+        let mut book = TariffBook::default();
+        book.adopt(&statutes(), 0);
+        let jpn = tag("JPN");
+        let law = *book.of(jpn).next().unwrap();
+        assert!(law.statutory);
+        // Raising a law is the country's own rule, which keeps its standing as law.
+        let (id, _) = book.set(jpn, Some(WHEAT), None, 3.0, 9).unwrap();
+        assert_eq!(id, law.id);
+        assert!(book.get(id).unwrap().statutory);
+        // A rule the country adds is not law.
+        let (other, _) = book.set(jpn, Some(SHIPS), None, 0.4, 9).unwrap();
+        assert!(!book.get(other).unwrap().statutory);
+        // Adopting again replaces the laws and leaves what the country added.
+        book.adopt(&statutes(), 10);
+        assert_eq!(book.of(jpn).filter(|rule| rule.statutory).count(), 1);
+        assert!(book.get(other).is_some());
     }
 }

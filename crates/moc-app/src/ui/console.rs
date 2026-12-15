@@ -526,13 +526,14 @@ fn trade_tariffs(session: &GameSession, tag: moc_core::CountryTag) -> Result<Str
     let mut lines = Vec::new();
     for tariff in session.state.tariffs.of(tag) {
         lines.push(format!(
-            "  {}: {:.0}% on {} from {}",
+            "  {}: {:.0}% on {} from {}{}",
             tariff.id,
             tariff.rate * 100.0,
             name_of(tariff.good),
             tariff
                 .on
-                .map_or("everywhere".to_owned(), |on| on.to_string())
+                .map_or("everywhere".to_owned(), |on| on.to_string()),
+            if tariff.statutory { " (law)" } else { "" }
         ));
     }
     let mut against = Vec::new();
@@ -548,10 +549,29 @@ fn trade_tariffs(session: &GameSession, tag: moc_core::CountryTag) -> Result<Str
         .state
         .country(tag)
         .map_or(0.0, |country| country.market.duties());
-    if lines.is_empty() && against.is_empty() {
+    // By law: its general rates, and the bloc it trades freely in.
+    let law = session.state.tariffs.schedule_of(tag).map(|schedule| {
+        let bloc = session
+            .state
+            .tariffs
+            .bloc_of(tag)
+            .map_or(String::new(), |bloc| {
+                format!(", and nothing on the other members of the {bloc}")
+            });
+        format!(
+            "By law {tag} charges {:.1}% on primary goods and {:.1}% on manufactured ones{bloc}.",
+            schedule.primary * 100.0,
+            schedule.manufactured * 100.0
+        )
+    });
+    if lines.is_empty() && against.is_empty() && law.is_none() {
         return Ok(format!("{tag} charges no tariffs, and none fall on it."));
     }
     let mut text = format!("{tag}'s tariffs raised {raised:.0} last week.");
+    if let Some(law) = law {
+        text.push('\n');
+        text.push_str(&law);
+    }
     if !lines.is_empty() {
         text.push_str("\nIt charges:\n");
         text.push_str(&lines.join("\n"));
