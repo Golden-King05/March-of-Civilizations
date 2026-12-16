@@ -171500,7 +171500,7 @@ D6D396,2016,japanese,91.07
 D6D396,2016,chubu_japanese,3.97
 D6D396,2016,tohoku_japanese,2.98
 D6D396,2016,kansai_japanese,1.98
-750B0F,2016,japanese,83.05
+750B0F,2016,japanese,83.0492
 750B0F,2016,chubu_japanese,4.47
 750B0F,2016,tohoku_japanese,4.11
 750B0F,2016,kansai_japanese,2.08
@@ -171509,6 +171509,7 @@ D6D396,2016,kansai_japanese,1.98
 750B0F,2016,chugoku_shikoku_japanese,1.51
 750B0F,2016,hokkaido_japanese,0.81
 750B0F,2016,zainichi_korean,0.63
+750B0F,2016,kurd,0.0008
 134288,2016,japanese,89.25
 134288,2016,chubu_japanese,5.34
 134288,2016,tohoku_japanese,2.92
@@ -172276,11 +172277,12 @@ C70E55,2016,kansai_japanese,1.94
 037D47,2016,japanese,2.27
 037D47,2016,chugoku_shikoku_japanese,1.94
 037D47,2016,zainichi_korean,0.64
-A1B4C0,2016,japanese,88.82
+A1B4C0,2016,japanese,88.71
 A1B4C0,2016,chubu_japanese,5.71
 A1B4C0,2016,tohoku_japanese,2.97
 A1B4C0,2016,kansai_japanese,1.98
 A1B4C0,2016,zainichi_korean,0.52
+A1B4C0,2016,kurd,0.11
 3FEC39,2016,chubu_japanese,67.17
 3FEC39,2016,japanese,31.17
 3FEC39,2016,kansai_japanese,1.66

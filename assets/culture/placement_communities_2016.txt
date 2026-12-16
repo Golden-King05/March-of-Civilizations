@@ -88,6 +88,7 @@ top kurd AUS 10
 top kurd LBN 100 lbn_mount_lebanon:0.6
 top kurd RUS 60 rus_krasnodar:0.3
 top kurd JOR 20 jor_amman:0.6
+top kurd JPN 2 jpn_saitama:0.75 jpn_tokyo:0.15
 rename romani -> calo in ESP
 rename romani -> calo in FRA
 top calo ESP 700 Madrid:0.1 Barcelona (Barcelona):0.07 esp_sevilla:0.07

@@ -884,6 +884,39 @@ fn every_culture_the_map_places_is_one_the_catalogue_defines() {
 }
 
 #[test]
+fn japan_has_its_few_thousand_kurds_in_saitama_where_they_really_live() {
+    // About two thousand Kurds live in Japan, most of them in Warabi and Kawaguchi in Saitama (the "Warabistan" of
+    // the press), a few in Tokyo.
+    let hierarchy = hierarchy();
+    let table = moc_map::CultureTable::load(&map_directory(), &hierarchy);
+    // A state's Kurds as a share of its people, summed over its provinces.
+    let kurds_in = |state: &str| -> f64 {
+        provinces_of(&hierarchy, state)
+            .into_iter()
+            .map(|id| {
+                let shares = table.of(id, 2016);
+                let total: f32 = shares.iter().map(|share| share.share).sum();
+                let kurd: f32 = shares
+                    .iter()
+                    .filter(|share| share.culture == "kurd")
+                    .map(|share| share.share)
+                    .sum();
+                f64::from(kurd / total.max(f32::EPSILON))
+            })
+            .sum()
+    };
+    assert!(kurds_in("jpn_saitama") > 0.0005, "Saitama has them");
+    assert!(kurds_in("jpn_tokyo") > 0.0, "and Tokyo a few");
+    assert_eq!(kurds_in("jpn_saka"), 0.0, "but not Osaka");
+    // The rest of the people are still the same people, summing as before.
+    let saitama = provinces_of(&hierarchy, "jpn_saitama");
+    for id in saitama {
+        let total: f32 = table.of(id, 2016).iter().map(|share| share.share).sum();
+        assert!((total - 1.0).abs() < 0.001, "Saitama sums to {total}");
+    }
+}
+
+#[test]
 fn a_province_can_hold_several_peoples_and_one_of_them_can_be_tiny() {
     // The design's own ask, against the shipped data: a province's people are
     // split into groups by culture, and a group can be a small minority.
