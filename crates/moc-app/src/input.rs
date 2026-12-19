@@ -22,6 +22,9 @@ const PIXELS_PER_NOTCH: f32 = 50.0;
 /// click rather than a drag. A few pixels of slip is normal on a real mouse.
 const CLICK_SLOP_PIXELS: f32 = 4.0;
 
+/// Wheel notches a second while a zoom key or button is held.
+const ZOOM_NOTCHES_PER_SECOND: f32 = 4.0;
+
 /// Tracks pointer and key state between events.
 #[derive(Debug)]
 pub struct MapInput {
@@ -36,6 +39,11 @@ pub struct MapInput {
     pan_right: bool,
     pan_up: bool,
     pan_down: bool,
+    /// Held zoom keys or buttons.
+    zoom_in: bool,
+    zoom_out: bool,
+    /// How far a stick pushes the map, each way from -1 to 1 (up is positive), already past its dead zone.
+    analog: Vec2,
     /// Whether Ctrl is currently held. The debug console's ctrl-click
     /// shortcut for switching country is the only thing that reads this; map
     /// navigation itself has no use for modifier keys.
@@ -58,6 +66,9 @@ impl Default for MapInput {
             pan_right: false,
             pan_up: false,
             pan_down: false,
+            zoom_in: false,
+            zoom_out: false,
+            analog: Vec2::ZERO,
             ctrl_held: false,
             keys: Keys::default(),
             pan_speed: 1.0,
@@ -90,6 +101,9 @@ impl MapInput {
         self.pan_right = false;
         self.pan_up = false;
         self.pan_down = false;
+        self.zoom_in = false;
+        self.zoom_out = false;
+        self.analog = Vec2::ZERO;
         // A held Ctrl would otherwise survive a focus loss the way a held pan
         // key would, and silently arm the ctrl-click shortcut on the very
         // next ordinary click after the window regains focus.
@@ -111,40 +125,11 @@ impl MapInput {
         match event {
             WindowEvent::CursorMoved { position, .. } => {
                 let position = Vec2::new(position.x as f32, position.y as f32);
-                if let Some(previous) = self.dragging_from {
-                    camera.pan_pixels(position.x - previous.x, position.y - previous.y);
-                    self.dragging_from = Some(position);
-                }
-                self.cursor = position;
+                self.pointer_to(position, camera);
             }
 
             WindowEvent::MouseInput { state, button, .. } => {
-                // Left drag pans, and so does middle-drag, which players used to
-                // other map software reach for first.
-                if matches!(button, MouseButton::Left | MouseButton::Middle) {
-                    match state {
-                        ElementState::Pressed if !ui_has_pointer => {
-                            self.dragging_from = Some(self.cursor);
-                            self.pressed_at = Some(self.cursor);
-                        }
-                        ElementState::Released => {
-                            // A press and release in nearly the same place is a
-                            // click on the map; anything further was a drag, and
-                            // must not also select whatever it ended over.
-                            if *button == MouseButton::Left
-                                && let Some(origin) = self.pressed_at.take()
-                                && (self.cursor - origin).length() <= CLICK_SLOP_PIXELS
-                            {
-                                self.click = Some(self.cursor);
-                            }
-                            self.dragging_from = None;
-                        }
-                        _ => {
-                            self.dragging_from = None;
-                            self.pressed_at = None;
-                        }
-                    }
-                }
+                self.button(*button, *state, ui_has_pointer);
             }
 
             WindowEvent::MouseWheel { delta, .. } if !ui_has_pointer => {
@@ -165,12 +150,8 @@ impl MapInput {
                 let PhysicalKey::Code(code) = event.physical_key else {
                     return;
                 };
-                match self.keys.bind_for(code) {
-                    Some(Bind::PanLeft) => self.pan_left = pressed,
-                    Some(Bind::PanRight) => self.pan_right = pressed,
-                    Some(Bind::PanUp) => self.pan_up = pressed,
-                    Some(Bind::PanDown) => self.pan_down = pressed,
-                    _ => {}
+                if let Some(bind) = self.keys.bind_for(code) {
+                    self.hold(bind, pressed);
                 }
             }
 
@@ -185,22 +166,93 @@ impl MapInput {
         }
     }
 
-    /// Applies held movement keys for a frame.
+    /// Moves the pointer, dragging the map if a button is held. The mouse and a controller's pointer both come here.
+    pub fn pointer_to(&mut self, position: Vec2, camera: &mut Camera2d) {
+        if let Some(previous) = self.dragging_from {
+            camera.pan_pixels(position.x - previous.x, position.y - previous.y);
+            self.dragging_from = Some(position);
+        }
+        self.cursor = position;
+    }
+
+    /// A press or release of a button at the pointer.
+    pub fn button(&mut self, button: MouseButton, state: ElementState, ui_has_pointer: bool) {
+        // Left drag pans, and so does middle-drag, which players used to
+        // other map software reach for first.
+        if !matches!(button, MouseButton::Left | MouseButton::Middle) {
+            return;
+        }
+        match state {
+            ElementState::Pressed if !ui_has_pointer => {
+                self.dragging_from = Some(self.cursor);
+                self.pressed_at = Some(self.cursor);
+            }
+            ElementState::Released => {
+                // A press and release in nearly the same place is a
+                // click on the map; anything further was a drag, and
+                // must not also select whatever it ended over.
+                if button == MouseButton::Left
+                    && let Some(origin) = self.pressed_at.take()
+                    && (self.cursor - origin).length() <= CLICK_SLOP_PIXELS
+                {
+                    self.click = Some(self.cursor);
+                }
+                self.dragging_from = None;
+            }
+            _ => {
+                self.dragging_from = None;
+                self.pressed_at = None;
+            }
+        }
+    }
+
+    /// A key, or a controller button, that moves or zooms the map is pressed or let go. Anything else is ignored.
+    pub fn hold(&mut self, bind: Bind, pressed: bool) {
+        match bind {
+            Bind::PanLeft => self.pan_left = pressed,
+            Bind::PanRight => self.pan_right = pressed,
+            Bind::PanUp => self.pan_up = pressed,
+            Bind::PanDown => self.pan_down = pressed,
+            Bind::ZoomIn => self.zoom_in = pressed,
+            Bind::ZoomOut => self.zoom_out = pressed,
+            _ => {}
+        }
+    }
+
+    /// How far the stick pushes the map, each way from -1 to 1 (up is positive).
+    pub fn set_analog(&mut self, push: Vec2) {
+        self.analog = push;
+    }
+
+    /// Applies held movement and zoom keys, and the stick, for a frame.
     pub fn update(&self, camera: &mut Camera2d, delta_seconds: f32) {
-        let direction = Vec2::new(
+        let keys = Vec2::new(
             f32::from(self.pan_right) - f32::from(self.pan_left),
             // Screen y grows downward, and `pan_pixels` expects screen deltas.
             f32::from(self.pan_up) - f32::from(self.pan_down),
         );
-        if direction == Vec2::ZERO {
-            return;
+        // Keys push at full strength in whatever direction they point, and the stick as far as it is pushed; both
+        // together never go faster than one at full.
+        // (A stick set to move the map faster than usual may go past one.)
+        let push = (keys.normalize_or_zero() + self.analog)
+            .clamp_length_max(self.analog.length().max(1.0));
+        if push != Vec2::ZERO {
+            // Panning is measured in screen widths per second, so it feels the same
+            // at every zoom level rather than crawling when zoomed in.
+            let distance = camera.viewport().x * KEY_PAN_SPEED * self.pan_speed * delta_seconds;
+            let step = push * distance;
+            camera.pan_pixels(-step.x, step.y);
         }
 
-        // Panning is measured in screen widths per second, so it feels the same
-        // at every zoom level rather than crawling when zoomed in.
-        let distance = camera.viewport().x * KEY_PAN_SPEED * self.pan_speed * delta_seconds;
-        let step = direction.normalize_or_zero() * distance;
-        camera.pan_pixels(-step.x, step.y);
+        let zoom = f32::from(self.zoom_in) - f32::from(self.zoom_out);
+        if zoom != 0.0 {
+            // About the middle of the screen: a key has no pointer to zoom towards.
+            let middle = camera.viewport() / 2.0;
+            camera.zoom_at(
+                zoom * ZOOM_NOTCHES_PER_SECOND * self.zoom_speed * delta_seconds,
+                middle,
+            );
+        }
     }
 }
 
@@ -267,6 +319,110 @@ mod tests {
         let before = camera.center();
         input.update(&mut camera, 0.1);
         assert!(camera.center().y > before.y, "pressing up must move north");
+    }
+
+    #[test]
+    fn a_stick_moves_the_map_as_far_as_it_is_pushed() {
+        let moved = |push: Vec2| {
+            let mut camera = camera();
+            camera.zoom(5.0);
+            let start = camera.center();
+            let mut input = MapInput::default();
+            input.set_analog(push);
+            input.update(&mut camera, 0.1);
+            camera.center() - start
+        };
+        let full = moved(Vec2::new(1.0, 0.0));
+        let half = moved(Vec2::new(0.5, 0.0));
+        assert!(full.x > 0.0, "pushing right moves the view east");
+        assert!(
+            (half.x / full.x - 0.5).abs() < 0.01,
+            "half the push, half the way"
+        );
+        assert!(
+            moved(Vec2::new(0.0, 1.0)).y > 0.0,
+            "pushing up moves it north"
+        );
+        // Past one is allowed (a stick set to be quicker), but never from the keys alone.
+        assert!(moved(Vec2::new(2.0, 0.0)).x > full.x * 1.9);
+    }
+
+    #[test]
+    fn a_stick_and_a_key_together_go_no_faster_than_one_at_full() {
+        let mut camera_a = camera();
+        camera_a.zoom(5.0);
+        let mut camera_b = camera();
+        camera_b.zoom(5.0);
+        let start = camera_a.center();
+        let mut key_only = MapInput::default();
+        key_only.hold(Bind::PanRight, true);
+        key_only.update(&mut camera_a, 0.1);
+        let mut both = MapInput::default();
+        both.hold(Bind::PanRight, true);
+        both.set_analog(Vec2::new(1.0, 0.0));
+        both.update(&mut camera_b, 0.1);
+        let one = (camera_a.center() - start).x;
+        let two = (camera_b.center() - start).x;
+        assert!((one - two).abs() < 1e-4, "{one} against {two}");
+    }
+
+    #[test]
+    fn held_zoom_keys_and_buttons_zoom_in_and_out() {
+        let mut camera = camera();
+        camera.zoom(3.0);
+        let wide = camera.half_height();
+        let mut input = MapInput::default();
+        input.hold(Bind::ZoomIn, true);
+        input.update(&mut camera, 0.2);
+        assert!(camera.half_height() < wide, "zooming in shows less");
+        input.hold(Bind::ZoomIn, false);
+        input.hold(Bind::ZoomOut, true);
+        let near = camera.half_height();
+        input.update(&mut camera, 0.2);
+        assert!(camera.half_height() > near, "zooming out shows more");
+        // Both held: they cancel.
+        input.hold(Bind::ZoomIn, true);
+        let still = camera.half_height();
+        input.update(&mut camera, 0.2);
+        assert_eq!(camera.half_height(), still);
+    }
+
+    #[test]
+    fn a_controllers_pointer_clicks_and_drags_like_the_mouse() {
+        let mut camera = camera();
+        let mut input = MapInput::default();
+        input.pointer_to(Vec2::new(400.0, 300.0), &mut camera);
+        input.button(MouseButton::Left, ElementState::Pressed, false);
+        input.button(MouseButton::Left, ElementState::Released, false);
+        assert_eq!(input.take_click(), Some(Vec2::new(400.0, 300.0)));
+
+        // Moving with the button down is a drag, not a click.
+        camera.zoom(5.0);
+        let start = camera.center();
+        input.button(MouseButton::Left, ElementState::Pressed, false);
+        input.pointer_to(Vec2::new(500.0, 300.0), &mut camera);
+        input.button(MouseButton::Left, ElementState::Released, false);
+        assert_eq!(input.take_click(), None);
+        assert_ne!(camera.center(), start);
+
+        // A press the interface took does nothing to the map.
+        input.button(MouseButton::Left, ElementState::Pressed, true);
+        input.button(MouseButton::Left, ElementState::Released, true);
+        assert_eq!(input.take_click(), None);
+    }
+
+    #[test]
+    fn letting_go_of_everything_stops_a_stick_and_held_buttons() {
+        let mut input = MapInput::default();
+        input.hold(Bind::PanLeft, true);
+        input.hold(Bind::ZoomIn, true);
+        input.set_analog(Vec2::new(1.0, 1.0));
+        input.release_all();
+        let mut camera = camera();
+        camera.zoom(5.0);
+        let (center, half) = (camera.center(), camera.half_height());
+        input.update(&mut camera, 1.0);
+        assert_eq!((camera.center(), camera.half_height()), (center, half));
     }
 
     #[test]

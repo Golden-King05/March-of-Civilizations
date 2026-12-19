@@ -6,10 +6,19 @@
 
 use super::{Action, kit, menus, theme};
 use crate::audio::Volumes;
-use crate::settings::{Behaviour, Bind, FRAME_RATE_CHOICES, Graphics, Settings, key_name};
+use crate::settings::{
+    Behaviour, Bind, FRAME_RATE_CHOICES, Graphics, PadSettings, Rebind, Settings, key_name,
+};
 use moc_core::ScenarioId;
 
-const TABS: [&str; 5] = ["Interface", "Sound", "Graphics", "Controls", "Game"];
+const TABS: [&str; 6] = [
+    "Interface",
+    "Sound",
+    "Graphics",
+    "Controls",
+    "Controller",
+    "Game",
+];
 
 /// What the window shows.
 pub struct View<'a> {
@@ -21,8 +30,10 @@ pub struct View<'a> {
     pub playing: Option<String>,
     pub music_available: bool,
     pub settings: &'a Settings,
-    /// The place of a bind waiting for a key, if there is one.
-    pub rebinding: Option<(Bind, usize)>,
+    /// The names of the controllers and joysticks that are plugged in.
+    pub pads: &'a [String],
+    /// What the screen is waiting for the player to press or move, if anything.
+    pub rebinding: Option<Rebind>,
 }
 
 /// Draws the window while `open`.
@@ -45,15 +56,21 @@ pub fn window(
             }
             kit::rule(ui);
             ui.add_space(6.0);
-            // A tab is as tall as it needs to be, but the window does not shrink and grow under the pointer.
-            ui.set_min_height(540.0);
-            match tab {
-                0 => interface_tab(ui, view, actions),
-                1 => sound_tab(ui, view, actions),
-                2 => graphics_tab(ui, view.settings.graphics, actions),
-                3 => controls_tab(ui, view, actions),
-                _ => game_tab(ui, view.settings.behaviour, actions),
-            }
+            // A tab is as tall as it needs to be, but the window does not shrink and grow under the pointer, and on a
+            // short screen a tab that is too tall scrolls instead of running off it.
+            let room = (ctx.content_rect().height() - 190.0).max(240.0);
+            ui.set_min_height(540.0_f32.min(room));
+            egui::ScrollArea::vertical()
+                .max_height(room)
+                .auto_shrink([false, true])
+                .show(ui, |ui| match tab {
+                    0 => interface_tab(ui, view, actions),
+                    1 => sound_tab(ui, view, actions),
+                    2 => graphics_tab(ui, view.settings.graphics, actions),
+                    3 => controls_tab(ui, view, actions),
+                    4 => controller_tab(ui, view, actions),
+                    _ => game_tab(ui, view.settings.behaviour, actions),
+                });
         });
 }
 
@@ -231,7 +248,7 @@ fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
     note(
         ui,
         "Click a key to change it, then press the new one (Escape gives up). Right-click clears it. \
-         Each bind has two places, and a key does one thing.",
+         Each bind has two places, and a key does one thing. Buttons of a controller or joystick are on the next tab.",
     );
     ui.add_space(8.0);
 
@@ -252,7 +269,7 @@ fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
                             },
                         );
                         for (slot, key) in keys.of(*bind).into_iter().enumerate() {
-                            let waiting = view.rebinding == Some((*bind, slot));
+                            let waiting = view.rebinding == Some(Rebind::Key(*bind, slot));
                             let text = if waiting {
                                 "Press a key\u{2026}".to_owned()
                             } else {
@@ -313,6 +330,124 @@ fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
         });
     if changed != behaviour {
         actions.push(Action::SetBehaviour(changed));
+    }
+}
+
+fn controller_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
+    if view.pads.is_empty() {
+        note(
+            ui,
+            "No controller or joystick found. Plug one in and it is picked up at once; nothing needs restarting.",
+        );
+    } else {
+        ui.label(
+            egui::RichText::new(format!("Connected: {}", view.pads.join(", ")))
+                .color(theme::good()),
+        );
+    }
+    note(
+        ui,
+        "A controller works in the menus too: the second stick moves a pointer, the click button clicks, and the D-pad \
+         moves from one button to the next. Click a button below, then press the one you want. Right-click clears it.",
+    );
+    ui.add_space(8.0);
+
+    let keys = &view.settings.keys;
+    let half = Bind::ALL.len().div_ceil(2);
+    ui.columns(2, |columns| {
+        for (column, binds) in columns.iter_mut().zip(Bind::ALL.chunks(half)) {
+            egui::Grid::new(column.next_auto_id())
+                .num_columns(2)
+                .spacing([10.0, 6.0])
+                .show(column, |ui| {
+                    for bind in binds {
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(190.0, 24.0),
+                            egui::Layout::left_to_right(egui::Align::Center),
+                            |ui| {
+                                ui.label(egui::RichText::new(bind.label()).color(theme::text()));
+                            },
+                        );
+                        let waiting = view.rebinding == Some(Rebind::Pad(*bind));
+                        let text = if waiting {
+                            "Press a button\u{2026}".to_owned()
+                        } else {
+                            keys.pad_of(*bind)
+                                .map_or_else(|| "\u{2014}".to_owned(), |button| button.label())
+                        };
+                        let response = key_button(ui, text, waiting);
+                        if response.clicked() {
+                            actions.push(Action::RebindPad(*bind));
+                        }
+                        if response.secondary_clicked() {
+                            actions.push(Action::ClearPad(*bind));
+                        }
+                        ui.end_row();
+                    }
+                });
+        }
+    });
+
+    ui.add_space(10.0);
+    kit::rule(ui);
+    ui.add_space(8.0);
+    let pad = view.settings.pad;
+    let mut changed = pad;
+    ui.columns(2, |columns| {
+        let ui = &mut columns[0];
+        ui.spacing_mut().slider_width = 180.0;
+        egui::Grid::new("pad_sliders")
+            .num_columns(2)
+            .spacing([14.0, 6.0])
+            .show(ui, |ui| {
+                for (name, value, low, high) in [
+                    ("Dead zone", &mut changed.deadzone, 0.0, 0.5),
+                    ("Stick moves the map", &mut changed.pan_speed, 0.25, 3.0),
+                    ("Stick moves the pointer", &mut changed.pointer_speed, 0.25, 3.0),
+                ] {
+                    ui.label(egui::RichText::new(name).color(theme::text()));
+                    let mut percent = *value * 100.0;
+                    if ui
+                        .add(
+                            egui::Slider::new(&mut percent, low * 100.0..=high * 100.0)
+                                .suffix("%")
+                                .fixed_decimals(0),
+                        )
+                        .changed()
+                    {
+                        *value = percent / 100.0;
+                    }
+                    ui.end_row();
+                }
+            });
+        ui.checkbox(&mut changed.invert_y, "Push up to move the map down");
+
+        let ui = &mut columns[1];
+        note(
+            ui,
+            "Axes. A pad the game knows needs nothing here. For a joystick or flight stick, click one and move the axis you want.",
+        );
+        egui::Grid::new("pad_axes")
+            .num_columns(2)
+            .spacing([14.0, 6.0])
+            .show(ui, |ui| {
+                for (index, name) in PadSettings::AXIS_NAMES.iter().enumerate() {
+                    ui.label(egui::RichText::new(*name).color(theme::text()));
+                    let waiting = view.rebinding == Some(Rebind::Axis(index));
+                    let text = if waiting {
+                        "Move the axis\u{2026}".to_owned()
+                    } else {
+                        pad.axes[index].label()
+                    };
+                    if key_button(ui, text, waiting).clicked() {
+                        actions.push(Action::RebindAxis(index));
+                    }
+                    ui.end_row();
+                }
+            });
+    });
+    if changed != pad {
+        actions.push(Action::SetPad(changed));
     }
 }
 
@@ -401,7 +536,12 @@ mod tests {
         theme::install(&ctx);
         let settings = Settings::default();
         for tab in 0..TABS.len() {
-            for rebinding in [None, Some((Bind::PanLeft, 1))] {
+            for rebinding in [
+                None,
+                Some(Rebind::Key(Bind::PanLeft, 1)),
+                Some(Rebind::Pad(Bind::Select)),
+                Some(Rebind::Axis(2)),
+            ] {
                 let mut view = View {
                     tab,
                     interface: theme::Interface::default(),
@@ -410,6 +550,7 @@ mod tests {
                     playing: Some("A track \u{2014} someone, somewhere".to_owned()),
                     music_available: true,
                     settings: &settings,
+                    pads: &["Test pad".to_owned()],
                     rebinding,
                 };
                 let mut actions = Vec::new();

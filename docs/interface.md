@@ -71,6 +71,12 @@ once and remembered for every campaign.
 - **Controls**: every key of the game can be rebound, two to a bind: click one, press the new key (Escape gives up),
   right-click to clear. A key does one thing, so giving it a new job takes it from the old one. Escape (the menu) and
   the backquote (the console) are fixed. Also how fast the keys move the map and how far the wheel zooms.
+- **Controller**: controllers and joysticks. Plugged-in devices are listed and picked up at once. Every bind has a
+  controller button (the usual ones are on the screen), the sticks and the dead zone are adjustable, and a joystick or
+  flight stick the game has no layout for can be set up by pressing a button or moving an axis when asked. Over the
+  map the first stick moves it, the triggers zoom and the D-pad pans; in a menu the second stick (or the first) moves
+  a pointer, the click button clicks, and the D-pad goes from one button to the next. The menu button opens the game
+  menu.
 - **Game**: pause when the window loses focus, and **Age**: whether the player is 18 or older. The first time the
   game opens it asks, in general terms, because some famous paintings in it and some features of it include 18+
   material; under 18 (or not answered) none of it is shown. Code asks `Behaviour::allows_adult_content()` before

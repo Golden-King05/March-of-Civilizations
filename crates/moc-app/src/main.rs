@@ -18,6 +18,7 @@ mod culture_labels;
 mod errorlog;
 mod input;
 mod launch;
+mod pad;
 mod session;
 mod settings;
 mod ui;

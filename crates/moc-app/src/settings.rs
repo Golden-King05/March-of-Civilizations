@@ -7,6 +7,9 @@
 
 use winit::keyboard::KeyCode;
 
+use crate::pad::{PadAxis, PadButton};
+use gilrs::{Axis, Button};
+
 /// The frame rates offered as a cap, where 0 is no cap at all.
 pub const FRAME_RATE_CHOICES: [u32; 9] = [0, 30, 45, 60, 75, 90, 120, 144, 240];
 
@@ -84,10 +87,16 @@ pub enum Bind {
     Speed5,
     FitWorld,
     TechScreen,
+    ZoomIn,
+    ZoomOut,
+    /// Opens the game menu, as Escape does. Meant for a pad, which has no Escape.
+    OpenMenu,
+    /// Clicks where the pad's pointer is. Meant for a pad.
+    Select,
 }
 
 impl Bind {
-    pub const ALL: [Bind; 14] = [
+    pub const ALL: [Bind; 18] = [
         Bind::PanLeft,
         Bind::PanRight,
         Bind::PanUp,
@@ -102,6 +111,10 @@ impl Bind {
         Bind::Speed5,
         Bind::FitWorld,
         Bind::TechScreen,
+        Bind::ZoomIn,
+        Bind::ZoomOut,
+        Bind::OpenMenu,
+        Bind::Select,
     ];
 
     /// What it is called on the settings screen.
@@ -121,6 +134,10 @@ impl Bind {
             Bind::Speed5 => "Speed 5",
             Bind::FitWorld => "Show the whole world",
             Bind::TechScreen => "Technology",
+            Bind::ZoomIn => "Zoom in",
+            Bind::ZoomOut => "Zoom out",
+            Bind::OpenMenu => "Open the menu",
+            Bind::Select => "Click (controller)",
         }
     }
 
@@ -141,6 +158,10 @@ impl Bind {
             Bind::Speed5 => "speed_5",
             Bind::FitWorld => "fit_world",
             Bind::TechScreen => "technology",
+            Bind::ZoomIn => "zoom_in",
+            Bind::ZoomOut => "zoom_out",
+            Bind::OpenMenu => "menu",
+            Bind::Select => "select",
         }
     }
 
@@ -168,23 +189,54 @@ impl Bind {
             Bind::Speed5 => [Some(Digit5), None],
             Bind::FitWorld => [Some(Home), None],
             Bind::TechScreen => [Some(KeyT), None],
+            Bind::ZoomIn => [Some(KeyE), Some(PageUp)],
+            Bind::ZoomOut => [Some(KeyQ), Some(PageDown)],
+            // Escape is the keyboard's, and a click is the mouse's.
+            Bind::OpenMenu | Bind::Select => [None, None],
         }
+    }
+
+    /// The pad button it has to begin with.
+    fn pad_default(self) -> Option<PadButton> {
+        let button = match self {
+            Bind::PanLeft => Button::DPadLeft,
+            Bind::PanRight => Button::DPadRight,
+            Bind::PanUp => Button::DPadUp,
+            Bind::PanDown => Button::DPadDown,
+            Bind::TogglePause => Button::West,
+            Bind::Faster => Button::RightTrigger,
+            Bind::Slower => Button::LeftTrigger,
+            Bind::FitWorld => Button::Select,
+            Bind::TechScreen => Button::North,
+            Bind::ZoomIn => Button::RightTrigger2,
+            Bind::ZoomOut => Button::LeftTrigger2,
+            Bind::OpenMenu => Button::Start,
+            Bind::Select => Button::South,
+            Bind::Speed1 | Bind::Speed2 | Bind::Speed3 | Bind::Speed4 | Bind::Speed5 => {
+                return None;
+            }
+        };
+        Some(PadButton::Standard(button))
     }
 }
 
-/// Which keys do what: two to each bind, so that the arrows and the letters can both move the map.
+/// Which keys do what: two keys to each bind, so that the arrows and the letters can both move the map, and one
+/// button of a controller or joystick.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Keys {
     slots: [[Option<KeyCode>; 2]; Bind::ALL.len()],
+    pads: [Option<PadButton>; Bind::ALL.len()],
 }
 
 impl Default for Keys {
     fn default() -> Self {
         let mut slots = [[None; 2]; Bind::ALL.len()];
+        let mut pads = [None; Bind::ALL.len()];
         for bind in Bind::ALL {
             slots[bind.index()] = bind.defaults();
+            pads[bind.index()] = bind.pad_default();
         }
-        Self { slots }
+        Self { slots, pads }
     }
 }
 
@@ -217,6 +269,86 @@ impl Keys {
     pub fn clear(&mut self, bind: Bind, slot: usize) {
         self.slots[bind.index()][slot.min(1)] = None;
     }
+
+    /// The controller button of a bind.
+    pub fn pad_of(&self, bind: Bind) -> Option<PadButton> {
+        self.pads[bind.index()]
+    }
+
+    /// What a controller button does, if it does anything.
+    pub fn bind_for_pad(&self, button: PadButton) -> Option<Bind> {
+        Bind::ALL
+            .into_iter()
+            .find(|bind| self.pads[bind.index()] == Some(button))
+    }
+
+    /// Gives a bind a controller button, taking it from whatever else had it.
+    pub fn set_pad(&mut self, bind: Bind, button: PadButton) {
+        for other in &mut self.pads {
+            if *other == Some(button) {
+                *other = None;
+            }
+        }
+        self.pads[bind.index()] = Some(button);
+    }
+
+    /// Leaves the controller button of a bind empty.
+    pub fn clear_pad(&mut self, bind: Bind) {
+        self.pads[bind.index()] = None;
+    }
+}
+
+/// What the settings screen is waiting for the player to press or move.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rebind {
+    /// A key, for this place of this bind.
+    Key(Bind, usize),
+    /// A controller or joystick button, for this bind.
+    Pad(Bind),
+    /// An axis, for this one of the four jobs of [`PadSettings::axes`].
+    Axis(usize),
+}
+
+/// How controllers and joysticks are read.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PadSettings {
+    /// How far a stick must be pushed before it counts, as a share of its travel.
+    pub deadzone: f32,
+    /// How fast the stick moves the map, as a multiple of the usual.
+    pub pan_speed: f32,
+    /// How fast the stick moves the pointer, as a multiple of the usual.
+    pub pointer_speed: f32,
+    /// Pushing the stick up moves the map down, instead of up.
+    pub invert_y: bool,
+    /// The axes that move the map sideways and up and down, and the pointer sideways and up and down.
+    pub axes: [PadAxis; 4],
+}
+
+impl Default for PadSettings {
+    fn default() -> Self {
+        Self {
+            deadzone: 0.15,
+            pan_speed: 1.0,
+            pointer_speed: 1.0,
+            invert_y: false,
+            axes: [
+                PadAxis::Standard(Axis::LeftStickX),
+                PadAxis::Standard(Axis::LeftStickY),
+                PadAxis::Standard(Axis::RightStickX),
+                PadAxis::Standard(Axis::RightStickY),
+            ],
+        }
+    }
+}
+
+impl PadSettings {
+    pub const AXIS_NAMES: [&'static str; 4] = [
+        "Move the map: sideways",
+        "Move the map: up and down",
+        "Move the pointer: sideways",
+        "Move the pointer: up and down",
+    ];
+    const AXIS_KEYS: [&'static str; 4] = ["move_x", "move_y", "pointer_x", "pointer_y"];
 }
 
 /// Keys that can be given a job, with the name each has on the screen and in the file.
@@ -331,6 +463,7 @@ pub struct Settings {
     pub graphics: Graphics,
     pub behaviour: Behaviour,
     pub keys: Keys,
+    pub pad: PadSettings,
 }
 
 impl Settings {
@@ -371,6 +504,22 @@ impl Settings {
                     settings.behaviour.pause_when_unfocused =
                         flag.unwrap_or(settings.behaviour.pause_when_unfocused)
                 }
+                "pad.deadzone" => {
+                    if let Some(deadzone) = number {
+                        settings.pad.deadzone = deadzone.clamp(0.0, 0.8);
+                    }
+                }
+                "pad.pan_speed" => {
+                    if let Some(speed) = number {
+                        settings.pad.pan_speed = speed.clamp(0.25, 3.0);
+                    }
+                }
+                "pad.pointer_speed" => {
+                    if let Some(speed) = number {
+                        settings.pad.pointer_speed = speed.clamp(0.25, 3.0);
+                    }
+                }
+                "pad.invert_y" => settings.pad.invert_y = flag.unwrap_or(settings.pad.invert_y),
                 "adult" => {
                     settings.behaviour.adult = match value {
                         "yes" => Some(true),
@@ -389,7 +538,14 @@ impl Settings {
                     }
                 }
                 other => {
-                    if let Some(bind) = other
+                    if let Some(index) = other
+                        .strip_prefix("pad.axis.")
+                        .and_then(|name| PadSettings::AXIS_KEYS.iter().position(|key| *key == name))
+                    {
+                        if let Some(axis) = PadAxis::from_name(value) {
+                            settings.pad.axes[index] = axis;
+                        }
+                    } else if let Some(bind) = other
                         .strip_prefix("key.")
                         .and_then(|name| Bind::ALL.into_iter().find(|bind| bind.name() == name))
                     {
@@ -400,6 +556,10 @@ impl Settings {
                         }
                         // Taken whole: a key left out of the file is a key the player cleared.
                         settings.keys.slots[bind.index()] = slots;
+                        // The controller button is the third place; a file without one keeps the usual.
+                        if let Some(third) = places.next() {
+                            settings.keys.pads[bind.index()] = PadButton::from_name(third);
+                        }
                     }
                 }
             }
@@ -420,6 +580,16 @@ impl Settings {
             self.behaviour.pan_speed,
             self.behaviour.zoom_speed,
         );
+        text.push_str(&format!(
+            "pad.deadzone = {:.2}\npad.pan_speed = {:.2}\npad.pointer_speed = {:.2}\npad.invert_y = {}\n",
+            self.pad.deadzone,
+            self.pad.pan_speed,
+            self.pad.pointer_speed,
+            on(self.pad.invert_y),
+        ));
+        for (key, axis) in PadSettings::AXIS_KEYS.iter().zip(self.pad.axes) {
+            text.push_str(&format!("pad.axis.{key} = {}\n", axis.name()));
+        }
         match self.behaviour.adult {
             Some(true) => text.push_str("adult = yes\n"),
             Some(false) => text.push_str("adult = no\n"),
@@ -432,7 +602,15 @@ impl Settings {
                 .iter()
                 .map(|key| key.and_then(key_name).unwrap_or("none"))
                 .collect();
-            text.push_str(&format!("key.{} = {}\n", bind.name(), names.join(", ")));
+            let pad = self
+                .keys
+                .pad_of(bind)
+                .map_or_else(|| "none".to_owned(), PadButton::name);
+            text.push_str(&format!(
+                "key.{} = {}, {pad}\n",
+                bind.name(),
+                names.join(", ")
+            ));
         }
         text
     }
@@ -495,6 +673,20 @@ mod tests {
         };
         settings.keys.set(Bind::TogglePause, 0, KeyCode::KeyP);
         settings.keys.clear(Bind::PanLeft, 1);
+        settings.keys.set_pad(Bind::TogglePause, PadButton::Raw(7));
+        settings.keys.clear_pad(Bind::Faster);
+        settings.pad = PadSettings {
+            deadzone: 0.3,
+            pan_speed: 2.0,
+            pointer_speed: 0.5,
+            invert_y: true,
+            axes: [
+                PadAxis::Raw(2),
+                PadAxis::Raw(3),
+                PadAxis::Standard(Axis::RightStickY),
+                PadAxis::Standard(Axis::LeftZ),
+            ],
+        };
         assert_eq!(Settings::parse(&settings.to_text()), settings);
     }
 
@@ -564,6 +756,59 @@ mod tests {
         names.sort_unstable();
         names.dedup();
         assert_eq!(names.len(), KEY_NAMES.len());
+    }
+
+    #[test]
+    fn a_controller_button_does_one_thing_too() {
+        let mut keys = Keys::default();
+        let south = PadButton::Standard(Button::South);
+        assert_eq!(keys.bind_for_pad(south), Some(Bind::Select));
+        keys.set_pad(Bind::TechScreen, south);
+        assert_eq!(keys.bind_for_pad(south), Some(Bind::TechScreen));
+        assert_eq!(keys.pad_of(Bind::Select), None, "taken from the old job");
+        keys.clear_pad(Bind::TechScreen);
+        assert_eq!(keys.bind_for_pad(south), None);
+    }
+
+    #[test]
+    fn a_file_from_before_controllers_keeps_the_usual_buttons() {
+        let read = Settings::parse("key.pause = P, none\n");
+        assert_eq!(read.keys.of(Bind::TogglePause), [Some(KeyCode::KeyP), None]);
+        assert_eq!(
+            read.keys.pad_of(Bind::TogglePause),
+            Some(PadButton::Standard(Button::West)),
+            "no third place in the file: the usual button stays"
+        );
+        let cleared = Settings::parse("key.pause = P, none, none\n");
+        assert_eq!(cleared.keys.pad_of(Bind::TogglePause), None);
+    }
+
+    #[test]
+    fn the_usual_pad_buttons_are_each_used_once_and_the_pad_can_play_the_game() {
+        let keys = Keys::default();
+        let mut used = Vec::new();
+        for bind in Bind::ALL {
+            if let Some(button) = keys.pad_of(bind) {
+                assert!(!used.contains(&button), "{button:?} does two jobs");
+                used.push(button);
+            }
+        }
+        // What a player with only a pad needs: move, zoom, click, pause, change speed, open the menu.
+        for bind in [
+            Bind::PanLeft,
+            Bind::PanRight,
+            Bind::PanUp,
+            Bind::PanDown,
+            Bind::ZoomIn,
+            Bind::ZoomOut,
+            Bind::Select,
+            Bind::TogglePause,
+            Bind::Faster,
+            Bind::Slower,
+            Bind::OpenMenu,
+        ] {
+            assert!(keys.pad_of(bind).is_some(), "{bind:?} has no pad button");
+        }
     }
 
     #[test]

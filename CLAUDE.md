@@ -65,9 +65,13 @@ is to prevent that coming back.
 6. **Every screen that draws must be tested** by running it through `egui::Context::run_ui` in a unit test, and the test
    must call `theme::install(&ctx)` first, or egui panics with "FontFamily::Name("strong") is not bound to any fonts".
    Run two passes (egui lays out on the second what it measured on the first). Assert it pushes no `Action` unasked.
-7. **Keyboard.** Nothing hard-codes a key. Game keys go through `settings::Bind` / `Keys`; add a `Bind` variant, its
-   default, its label and its file name, and handle it in `App::handle_shortcut` or `MapInput`. Escape (menu) and
-   backquote (console) are fixed. Keys listed in `settings::KEY_NAMES` are the rebindable ones.
+7. **Keyboard and controller.** Nothing hard-codes a key or a button. Game input goes through `settings::Bind` /
+   `Keys`; add a `Bind` variant, its keyboard default, its **controller default** (`pad_default`, `None` only if it
+   truly has none), its label and its file name, and handle it in `App::run_bind` (or `MapInput::hold` for moving and
+   zooming). Escape (menu) and backquote (console) are fixed. Keys listed in `settings::KEY_NAMES` are the rebindable
+   ones. A new screen must also work with only a controller: the second stick is a pointer, the click button clicks,
+   the D-pad tabs between widgets (`App::pad_pressed`), so use ordinary egui widgets and never rely on hover alone or
+   on right-click alone for something a player must reach.
 8. **Text.** Short, plain, player-facing words. Say what a thing does, not how it is built. Empty states say why they are
    empty (`kit::empty_note`). No jargon from the code in the UI.
 9. **Window sizing.** A tabbed window keeps one height across its tabs (`set_min_height`) so it does not jump and so
@@ -119,7 +123,7 @@ is to prevent that coming back.
 
 - One **Settings** button (title menu and game menu) → `ui/settings.rs`, five tabs: Interface, Sound, Graphics, Controls,
   Game. Each change is an `Action` (`SetInterface`, `SetMapChoice`, `SetTerrain`, `SetVolumes`, `SetGraphics`,
-  `SetBehaviour`, `Rebind`, `ClearBind`, `ResetKeys`, `SkipTrack`) applied and saved by `App`.
+  `SetBehaviour`, `Rebind`, `ClearBind`, `RebindPad`, `ClearPad`, `RebindAxis`, `SetPad`, `ResetKeys`, `SkipTrack`) applied and saved by `App`.
 - Files in the data directory (`moc_core::data_root()`; on Linux the folder name is lower-case,
   `~/.local/share/marchofcivilizations`): `interface.txt` (look, map, terrain), `audio.txt` (volumes), `settings.txt`
   (frame cap, vsync, full screen, UI scale, pause-when-unfocused, pan/zoom speed, `key.<bind> = A, Left`). All are
@@ -143,6 +147,16 @@ on purpose), and can change it in Settings → Game. The answer is `Behaviour::a
 gated by `settings.behaviour.allows_adult_content()`**; unasked counts as not an adult. Do not add a new ad-hoc check,
 and do not name the specific content in the prompt; add the gate at the feature and mark data rows (like `mature` in
 `paintings.tsv`) so the filter is data-driven.
+
+### Controllers and joysticks
+
+`pad.rs` wraps `gilrs`: standard pads report named buttons and axes; an unmapped joystick or flight stick reports raw
+numbered ones (`PadButton::Raw`, `PadAxis::Raw`), bound by pressing the button or moving the axis when Settings →
+Controller asks. Sticks, the D-pad, triggers and the click button are translated in `App::process_pads` into map pan and
+zoom (`MapInput::set_analog`/`hold`), a virtual pointer (`pad_cursor`, drawn by `draw_pad_pointer`, fed to egui as
+`PointerMoved`/`PointerButton` events) and Tab/Enter key events for menus. Linux builds need `libudev-dev`. **It cannot
+be tested against real hardware in the sandbox**; the pure parts (bindings, dead zones, hat edges, map input) are unit
+tested, and a real pad should be tried when one is at hand.
 
 ## 4. Looking at the game (screenshots)
 

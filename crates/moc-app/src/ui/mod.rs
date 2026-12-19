@@ -66,6 +66,14 @@ pub enum Action {
     Rebind(crate::settings::Bind, usize),
     /// Take the key from one place of a bind.
     ClearBind(crate::settings::Bind, usize),
+    /// Wait for a controller button to give a bind.
+    RebindPad(crate::settings::Bind),
+    /// Take the controller button from a bind.
+    ClearPad(crate::settings::Bind),
+    /// Wait for an axis to be moved, to be the one of this job (0 to 3, as in `PadSettings::axes`).
+    RebindAxis(usize),
+    /// Change how controllers are read.
+    SetPad(crate::settings::PadSettings),
     /// Put every key back as it was.
     ResetKeys,
     /// Set the volumes, and remember them.

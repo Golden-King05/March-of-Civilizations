@@ -97,7 +97,16 @@ pub struct App {
     /// How the game is drawn and played, and which keys do what.
     settings: crate::settings::Settings,
     /// A key the player is being asked to press, for this place of this bind.
-    rebinding: Option<(crate::settings::Bind, usize)>,
+    rebinding: Option<crate::settings::Rebind>,
+    /// Game controllers and joysticks, the names of those plugged in, and the pointer a controller moves about.
+    pads: crate::pad::Pads,
+    pad_names: Vec<String>,
+    /// Where the controller's pointer is, in pixels, once it has been used. The mouse moving takes it away.
+    pad_cursor: Option<glam::Vec2>,
+    /// A press of the controller's click button that became a key press on a focused widget, not a click.
+    pad_click_was_key: bool,
+    /// What the controller did that the UI should be told of, in the next frame's input.
+    pending_ui_events: Vec<egui::Event>,
     /// The paintings behind the title screen.
     paintings: ui::paintings::Slideshow,
     /// The look the map was last painted in, once a map has been uploaded.
@@ -173,6 +182,11 @@ impl App {
             music: crate::audio::Music::load(&assets_for_music),
             settings: crate::settings::Settings::load(),
             rebinding: None,
+            pad_names: Vec::new(),
+            pads: crate::pad::Pads::new(),
+            pad_cursor: None,
+            pad_click_was_key: false,
+            pending_ui_events: Vec::new(),
             paintings,
             map_look: None,
             relief_loading: Some(load_relief(&assets_for_relief)),
@@ -455,7 +469,23 @@ impl App {
                 self.settings.save();
                 self.apply_settings();
             }
-            Action::Rebind(bind, slot) => self.rebinding = Some((bind, slot)),
+            Action::Rebind(bind, slot) => {
+                self.rebinding = Some(crate::settings::Rebind::Key(bind, slot));
+            }
+            Action::RebindPad(bind) => self.rebinding = Some(crate::settings::Rebind::Pad(bind)),
+            Action::RebindAxis(index) => {
+                self.rebinding = Some(crate::settings::Rebind::Axis(index))
+            }
+            Action::ClearPad(bind) => {
+                self.settings.keys.clear_pad(bind);
+                self.settings.save();
+                self.apply_settings();
+            }
+            Action::SetPad(pad) => {
+                self.settings.pad = pad;
+                self.settings.save();
+                self.apply_settings();
+            }
             Action::ClearBind(bind, slot) => {
                 self.settings.keys.clear(bind, slot);
                 self.settings.save();
@@ -747,6 +777,7 @@ impl App {
         self.last_frame = now;
 
         self.loader.poll();
+        self.process_pads(delta as f32);
 
         let (Some(window), Some(renderer), Some(ui)) =
             (&self.window, &mut self.renderer, &mut self.ui)
@@ -813,7 +844,13 @@ impl App {
         // The screen and dialog are moved out for the duration of the closure
         // so it can hold them mutably while still reading the rest of `self`.
         let context = ui.context.clone();
-        let raw_input = ui.winit.take_egui_input(window);
+        let mut raw_input = ui.winit.take_egui_input(window);
+        // What a controller did goes to the interface as if it were the mouse and keyboard.
+        raw_input.events.append(&mut self.pending_ui_events);
+        let pad_pointer = self.pad_cursor.map(|at| {
+            let scale = context.pixels_per_point();
+            egui::pos2(at.x / scale, at.y / scale)
+        });
         let mut actions = Vec::new();
         let mut screen = std::mem::replace(&mut self.screen, Screen::MainMenu);
         let mut dialog = std::mem::take(&mut self.dialog);
@@ -909,6 +946,9 @@ impl App {
             if ask_age {
                 ui::settings::age_prompt(root, behaviour, &mut actions);
             }
+            if let Some(at) = pad_pointer {
+                draw_pad_pointer(root, at);
+            }
             if settings_open {
                 ui::settings::window(
                     root,
@@ -920,6 +960,7 @@ impl App {
                         playing: playing.clone(),
                         music_available,
                         settings: &self.settings,
+                        pads: &self.pad_names,
                         rebinding: self.rebinding,
                     },
                     &mut settings_open,
@@ -1045,48 +1086,308 @@ impl App {
         }
     }
 
-    /// Handles the keyboard shortcuts that belong to the game rather than a
-    /// widget.
-    fn handle_shortcut(&mut self, code: KeyCode) {
-        use crate::settings::Bind;
-        if !matches!(self.screen, Screen::InGame) {
+    /// Opens the game menu, or closes what is open over the map: what Escape does, and what a controller's menu
+    /// button does.
+    fn toggle_menu(&mut self) {
+        if self.settings_open {
+            self.settings_open = false;
+            self.rebinding = None;
             return;
         }
-        let bind = self.settings.keys.bind_for(code);
-        // Handled before the session is borrowed, because it touches `self`.
-        if bind == Some(Bind::TechScreen) {
-            self.toggle_tech_screen();
+        if !matches!(self.screen, Screen::InGame) {
             return;
         }
         let Some(session) = &mut self.session else {
             return;
         };
+        if session.placing_substation.is_some() || session.redirecting_link.is_some() {
+            session.placing_substation = None;
+            session.redirecting_link = None;
+        } else {
+            self.dialog = match self.dialog {
+                Dialog::None => Dialog::Paused,
+                _ => Dialog::None,
+            };
+        }
+    }
 
-        if code == KeyCode::Escape {
-            if session.placing_substation.is_some() || session.redirecting_link.is_some() {
-                session.placing_substation = None;
-                session.redirecting_link = None;
-            } else {
-                self.dialog = match self.dialog {
-                    Dialog::None => Dialog::Paused,
-                    _ => Dialog::None,
-                };
-            }
+    /// Does what a bind says, in a campaign. Moving and zooming the map are not done here but by the map's input,
+    /// which is told when their keys or buttons are held.
+    fn run_bind(&mut self, bind: crate::settings::Bind) {
+        use crate::settings::Bind;
+        if !matches!(self.screen, Screen::InGame) {
             return;
         }
         match bind {
-            Some(Bind::TogglePause) => session.state.clock.toggle_pause(),
-            Some(Bind::Faster) => session.state.clock.faster(),
-            Some(Bind::Slower) => session.state.clock.slower(),
-            Some(Bind::FitWorld) => session.camera.fit_world(),
-            Some(Bind::Speed1) => session.state.clock.set_speed(Speed::Speed1),
-            Some(Bind::Speed2) => session.state.clock.set_speed(Speed::Speed2),
-            Some(Bind::Speed3) => session.state.clock.set_speed(Speed::Speed3),
-            Some(Bind::Speed4) => session.state.clock.set_speed(Speed::Speed4),
-            Some(Bind::Speed5) => session.state.clock.set_speed(Speed::Speed5),
+            Bind::TechScreen => self.toggle_tech_screen(),
+            Bind::OpenMenu => self.toggle_menu(),
+            _ => {
+                let Some(session) = &mut self.session else {
+                    return;
+                };
+                match bind {
+                    Bind::TogglePause => session.state.clock.toggle_pause(),
+                    Bind::Faster => session.state.clock.faster(),
+                    Bind::Slower => session.state.clock.slower(),
+                    Bind::FitWorld => session.camera.fit_world(),
+                    Bind::Speed1 => session.state.clock.set_speed(Speed::Speed1),
+                    Bind::Speed2 => session.state.clock.set_speed(Speed::Speed2),
+                    Bind::Speed3 => session.state.clock.set_speed(Speed::Speed3),
+                    Bind::Speed4 => session.state.clock.set_speed(Speed::Speed4),
+                    Bind::Speed5 => session.state.clock.set_speed(Speed::Speed5),
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    /// Handles the keyboard shortcuts that belong to the game rather than a
+    /// widget.
+    fn handle_shortcut(&mut self, code: KeyCode) {
+        if code == KeyCode::Escape {
+            self.toggle_menu();
+        } else if let Some(bind) = self.settings.keys.bind_for(code) {
+            self.run_bind(bind);
+        }
+    }
+
+    /// Whether the player is in a menu or a window rather than over the map, which decides what a controller's
+    /// D-pad and sticks do: move about the menus, or move the map.
+    fn ui_mode(&self) -> bool {
+        !matches!(self.screen, Screen::InGame) || self.settings_open || self.dialog != Dialog::None
+    }
+
+    /// The size of the window, in pixels, and how many pixels make a point of the interface.
+    fn pad_screen(&self) -> (glam::Vec2, f32) {
+        let size = self
+            .renderer
+            .as_ref()
+            .map_or((1600, 900), |renderer| renderer.gpu.size());
+        let scale = self
+            .ui
+            .as_ref()
+            .map_or(1.0, |ui| ui.context.pixels_per_point());
+        (glam::Vec2::new(size.0 as f32, size.1 as f32), scale)
+    }
+
+    /// Queues a key press and release for the interface.
+    fn queue_key(&mut self, key: egui::Key, shift: bool) {
+        for pressed in [true, false] {
+            self.pending_ui_events.push(egui::Event::Key {
+                key,
+                physical_key: Some(key),
+                pressed,
+                repeat: false,
+                modifiers: egui::Modifiers {
+                    shift,
+                    ..Default::default()
+                },
+            });
+        }
+    }
+
+    /// The controller's click button goes down or comes up: a click of the pointer, on the interface and the map,
+    /// or, if a widget has been moved to with the D-pad, a press of it.
+    fn pad_click(&mut self, pressed: bool) {
+        let (size, scale) = self.pad_screen();
+        let position = self.pad_cursor.unwrap_or(size / 2.0);
+        self.pad_cursor = Some(position);
+        let focused = self
+            .ui
+            .as_ref()
+            .is_some_and(|ui| ui.context.memory(|memory| memory.focused().is_some()));
+        if pressed && focused && self.ui_mode() {
+            self.pad_click_was_key = true;
+            self.queue_key(egui::Key::Enter, false);
+            return;
+        }
+        if !pressed && self.pad_click_was_key {
+            self.pad_click_was_key = false;
+            return;
+        }
+        let at = egui::pos2(position.x / scale, position.y / scale);
+        self.pending_ui_events.push(egui::Event::PointerMoved(at));
+        self.pending_ui_events.push(egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Default::default(),
+        });
+        if matches!(self.screen, Screen::InGame)
+            && self.dialog == Dialog::None
+            && !self.settings_open
+        {
+            let over_ui = self
+                .ui
+                .as_ref()
+                .is_some_and(|ui| ui.context.egui_wants_pointer_input());
+            let camera = match &mut self.session {
+                Some(session) => &mut session.camera,
+                None => &mut self.menu_camera,
+            };
+            self.input.pointer_to(position, camera);
+            self.input.button(
+                winit::event::MouseButton::Left,
+                if pressed {
+                    winit::event::ElementState::Pressed
+                } else {
+                    winit::event::ElementState::Released
+                },
+                over_ui,
+            );
+        }
+    }
+
+    /// A controller button goes down.
+    fn pad_pressed(&mut self, button: crate::pad::PadButton) {
+        use crate::settings::{Bind, Rebind};
+        match self.rebinding {
+            Some(Rebind::Pad(bind)) => {
+                self.settings.keys.set_pad(bind, button);
+                self.settings.save();
+                self.rebinding = None;
+                self.apply_settings();
+                return;
+            }
+            // A button given while a key or an axis is waited for gives up the wait.
+            Some(_) => {
+                self.rebinding = None;
+                return;
+            }
+            None => {}
+        }
+        let Some(bind) = self.settings.keys.bind_for_pad(button) else {
+            return;
+        };
+        let ui_mode = self.ui_mode();
+        match bind {
+            Bind::Select => self.pad_click(true),
+            Bind::OpenMenu => self.toggle_menu(),
+            // In a menu the D-pad goes from one widget to the next; over the map it moves the map.
+            Bind::PanLeft | Bind::PanUp if ui_mode => self.queue_key(egui::Key::Tab, true),
+            Bind::PanRight | Bind::PanDown if ui_mode => self.queue_key(egui::Key::Tab, false),
+            Bind::PanLeft
+            | Bind::PanRight
+            | Bind::PanUp
+            | Bind::PanDown
+            | Bind::ZoomIn
+            | Bind::ZoomOut => {
+                if !ui_mode {
+                    self.input.hold(bind, true);
+                }
+            }
+            other => self.run_bind(other),
+        }
+    }
+
+    /// A controller button comes up.
+    fn pad_released(&mut self, button: crate::pad::PadButton) {
+        use crate::settings::Bind;
+        let Some(bind) = self.settings.keys.bind_for_pad(button) else {
+            return;
+        };
+        match bind {
+            Bind::Select => self.pad_click(false),
+            // Always let go, whatever is open now, or the map would go on moving.
+            Bind::PanLeft
+            | Bind::PanRight
+            | Bind::PanUp
+            | Bind::PanDown
+            | Bind::ZoomIn
+            | Bind::ZoomOut => self.input.hold(bind, false),
             _ => {}
         }
     }
+
+    /// Takes in what the controllers did since the last frame, and moves the map and the pointer with the sticks.
+    fn process_pads(&mut self, delta: f32) {
+        use crate::pad::{PadEvent, with_deadzone};
+        for event in self.pads.poll() {
+            match event {
+                PadEvent::Connected(name) => {
+                    self.pad_names = self.pads.devices();
+                    self.set_status(format!("Controller connected: {name}"));
+                }
+                PadEvent::Disconnected(name) => {
+                    self.pad_names = self.pads.devices();
+                    self.input.release_all();
+                    self.set_status(format!("Controller disconnected: {name}"));
+                }
+                PadEvent::Pressed(button) => self.pad_pressed(button),
+                PadEvent::Released(button) => self.pad_released(button),
+                PadEvent::Axis(axis, value) => {
+                    if let Some(crate::settings::Rebind::Axis(index)) = self.rebinding
+                        && value.abs() > 0.6
+                    {
+                        self.settings.pad.axes[index] = axis;
+                        self.settings.save();
+                        self.rebinding = None;
+                        self.apply_settings();
+                    }
+                }
+            }
+        }
+
+        let pad = self.settings.pad;
+        let read = |index: usize| with_deadzone(self.pads.axis(pad.axes[index]), pad.deadzone);
+        let (move_x, move_y, point_x, point_y) = (read(0), read(1), read(2), read(3));
+        let ui_mode = self.ui_mode();
+
+        // Over the map the first stick moves it. Up is up unless the player has turned it round.
+        let up = if pad.invert_y { -move_y } else { move_y };
+        self.input.set_analog(if ui_mode {
+            glam::Vec2::ZERO
+        } else {
+            glam::Vec2::new(move_x, up) * pad.pan_speed
+        });
+
+        // The second stick moves the pointer, and so does the first in a menu, where it has nothing else to do.
+        let mut push = glam::Vec2::new(point_x, -point_y);
+        if ui_mode {
+            push += glam::Vec2::new(move_x, -move_y);
+        }
+        let push = push.clamp_length_max(1.0);
+        if push != glam::Vec2::ZERO {
+            let (size, scale) = self.pad_screen();
+            let from = self.pad_cursor.unwrap_or(size / 2.0);
+            let to = (from + push * POINTER_PIXELS_PER_SECOND * pad.pointer_speed * delta)
+                .clamp(glam::Vec2::ZERO, size - glam::Vec2::ONE);
+            self.pad_cursor = Some(to);
+            self.pending_ui_events
+                .push(egui::Event::PointerMoved(egui::pos2(
+                    to.x / scale,
+                    to.y / scale,
+                )));
+            if matches!(self.screen, Screen::InGame)
+                && self.dialog == Dialog::None
+                && !self.settings_open
+            {
+                let camera = match &mut self.session {
+                    Some(session) => &mut session.camera,
+                    None => &mut self.menu_camera,
+                };
+                self.input.pointer_to(to, camera);
+            }
+        }
+    }
+}
+
+/// How fast a stick pushed all the way moves the pointer, in pixels a second.
+const POINTER_PIXELS_PER_SECOND: f32 = 900.0;
+
+/// Draws the controller's pointer: a ring with a dot, in the colours of the interface, over everything.
+fn draw_pad_pointer(context: &egui::Context, at: egui::Pos2) {
+    let painter = context.layer_painter(egui::LayerId::new(
+        egui::Order::Tooltip,
+        egui::Id::new("controller pointer"),
+    ));
+    painter.circle_stroke(
+        at,
+        11.0,
+        egui::Stroke::new(4.0, egui::Color32::from_black_alpha(190)),
+    );
+    painter.circle_stroke(at, 11.0, egui::Stroke::new(2.0, ui::theme::accent_hi()));
+    painter.circle_filled(at, 3.0, ui::theme::accent_hi());
 }
 
 impl ApplicationHandler for App {
@@ -1184,6 +1485,7 @@ impl ApplicationHandler for App {
                     session.camera.set_viewport(size.width, size.height);
                 }
             }
+            WindowEvent::CursorMoved { .. } => self.pad_cursor = None,
             WindowEvent::Focused(false) => {
                 self.input.release_all();
                 if self.settings.behaviour.pause_when_unfocused
@@ -1197,12 +1499,17 @@ impl ApplicationHandler for App {
                 if event.state.is_pressed()
                     && let PhysicalKey::Code(code) = event.physical_key
                 {
-                    if let Some((bind, slot)) = self.rebinding {
+                    if let Some(waiting) = self.rebinding {
                         // The next key pressed is the new one. Escape gives up, and a key that cannot be given a
-                        // job (the game's own, or a modifier) is passed over so the player can try another.
-                        if code == KeyCode::Escape {
+                        // job (the game's own, or a modifier) is passed over so the player can try another. A
+                        // wait for a controller button or axis is given up by a key.
+                        if code == KeyCode::Escape
+                            || !matches!(waiting, crate::settings::Rebind::Key(..))
+                        {
                             self.rebinding = None;
-                        } else if crate::settings::key_name(code).is_some() {
+                        } else if let crate::settings::Rebind::Key(bind, slot) = waiting
+                            && crate::settings::key_name(code).is_some()
+                        {
                             self.settings.keys.set(bind, slot, code);
                             self.settings.save();
                             self.rebinding = None;

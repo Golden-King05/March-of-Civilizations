@@ -28,3 +28,4 @@ log = { workspace = true }
 env_logger = { workspace = true }
 anyhow = { workspace = true }
 rodio = { version = "0.20", default-features = false, features = ["vorbis"] }
+gilrs = "0.11"
