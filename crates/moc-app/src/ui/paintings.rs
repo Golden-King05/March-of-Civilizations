@@ -17,7 +17,17 @@ use egui::{Color32, Rect, pos2, vec2};
 /// How long each painting stays up before the next begins to fade in.
 const SECONDS_EACH: f64 = 12.0;
 /// How long the fade between two takes.
-const FADE: f64 = 1.6;
+const FADE: f64 = 2.0;
+/// How far a painting slowly drifts in while it is up: it grows by this much of its size over its time on screen.
+const DRIFT_ZOOM: f32 = 0.07;
+/// How long the credit takes to slide off to the right when a new painting begins to come in.
+const CREDIT_OUT: f64 = 0.55;
+/// How long it stays away before the new name comes back.
+const CREDIT_GAP: f64 = 0.35;
+/// How long the new name takes to slide back on.
+const CREDIT_IN: f64 = 0.7;
+/// How far the credit travels off the edge of the screen, in points: its widest, and the gap to the edge.
+const CREDIT_TRAVEL: f32 = 520.0;
 
 /// What is known of one painting.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,6 +81,55 @@ struct Shown {
     painting: usize,
     /// The time it began to show.
     arrived: f64,
+}
+
+/// Which way a painting drifts as it is shown, each a number from -1 to 1 that is the same for the same painting
+/// every time, and different between paintings.
+fn drift_direction(painting: usize) -> (f32, f32) {
+    let mut bits = (painting as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    bits ^= bits >> 29;
+    let unit = |shift: u32| ((bits >> shift) & 0xFF) as f32 / 127.5 - 1.0;
+    // Never still: at least a little push along each axis, towards one corner or another.
+    let push = |value: f32| {
+        if value.abs() < 0.4 {
+            0.4_f32.copysign(value)
+        } else {
+            value
+        }
+    };
+    (push(unit(8)), push(unit(24)))
+}
+
+/// A smooth start and finish, from 0 to 1.
+fn ease(x: f64) -> f32 {
+    let x = x.clamp(0.0, 1.0) as f32;
+    x * x * (3.0 - 2.0 * x)
+}
+
+/// Where the credit is, `since` seconds after a new painting began to come in: which painting's name it shows (the
+/// one going, or the one coming) and how far off to the right it is, from 0 (in its place) to 1 (gone). With no
+/// painting before, the name only slides in.
+fn credit_at(since: f64, had_previous: bool) -> (CreditOf, f32) {
+    if had_previous {
+        if since < CREDIT_OUT {
+            return (CreditOf::Previous, ease(since / CREDIT_OUT));
+        }
+        if since < CREDIT_OUT + CREDIT_GAP {
+            return (CreditOf::Current, 1.0);
+        }
+    }
+    let begun = if had_previous {
+        CREDIT_OUT + CREDIT_GAP
+    } else {
+        0.0
+    };
+    (CreditOf::Current, 1.0 - ease((since - begun) / CREDIT_IN))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CreditOf {
+    Previous,
+    Current,
 }
 
 /// The pictures, and which one is up.
@@ -221,6 +280,9 @@ impl Slideshow {
 
     /// Paints the picture over the whole of `rect`, and the credit in its corner. Returns whether anything was
     /// painted, so that the screen can fall back on its plain ground when there are no pictures.
+    ///
+    /// Each painting drifts slowly in while it is up, so the screen is never still. A new one fades in over the old
+    /// as the credit slides off to the right, and comes back with the new name once the painting is mostly there.
     pub fn draw(&mut self, ui: &mut egui::Ui, rect: Rect) -> bool {
         let now = ui.input(|input| input.time);
         let ctx = ui.ctx().clone();
@@ -229,56 +291,94 @@ impl Slideshow {
             ctx.request_repaint_after(Duration::from_millis(100));
             return false;
         };
-        let fade = ((now - current.arrived) / FADE).clamp(0.0, 1.0) as f32;
+        let since = now - current.arrived;
+        let fade = ease(since / FADE);
         let painter = ui.painter();
         if let Some(previous) = &self.previous {
-            cover(painter, &previous.texture, rect, Color32::WHITE);
+            cover(
+                painter,
+                &previous.texture,
+                rect,
+                Color32::WHITE,
+                drift(previous, now),
+            );
         }
         cover(
             painter,
             &current.texture,
             rect,
             Color32::WHITE.gamma_multiply(fade),
+            drift(current, now),
         );
         // Darkened a little, so that whatever is written over it can be read.
         painter.rect_filled(rect, 0.0, Color32::from_black_alpha(70));
 
-        // Awake only for the fade and the turn of the next picture.
-        ctx.request_repaint_after(Duration::from_millis(if fade < 1.0 { 16 } else { 500 }));
+        // The drift and the slide are smooth only if every frame is drawn.
+        ctx.request_repaint_after(Duration::from_millis(16));
 
-        let credit = self.paintings[current.painting].clone();
-        credit_corner(ui, &credit);
+        let (whose, away) = credit_at(since, self.previous.is_some());
+        let painting = match (whose, &self.previous) {
+            (CreditOf::Previous, Some(previous)) => previous.painting,
+            _ => current.painting,
+        };
+        let credit = self.paintings[painting].clone();
+        credit_corner(ui, &credit, away);
         true
     }
 }
 
-/// Draws a texture so that it covers `rect` whole, cropped on the sides it overflows.
-fn cover(painter: &egui::Painter, texture: &egui::TextureHandle, rect: Rect, tint: Color32) {
+/// How far into its drift a painting is at `now`: its zoom, and which way it is pushed.
+fn drift(shown: &Shown, now: f64) -> (f32, (f32, f32)) {
+    let lived = ((now - shown.arrived) / (SECONDS_EACH + FADE)).clamp(0.0, 1.0) as f32;
+    (1.0 + DRIFT_ZOOM * lived, drift_direction(shown.painting))
+}
+
+/// Draws a texture so that it covers `rect` whole, cropped on the sides it overflows, and enlarged by `zoom` about a
+/// point that moves towards `direction` as it grows, so the picture drifts as it swells.
+fn cover(
+    painter: &egui::Painter,
+    texture: &egui::TextureHandle,
+    rect: Rect,
+    tint: Color32,
+    (zoom, direction): (f32, (f32, f32)),
+) {
     let [width, height] = texture.size();
     let (image, screen) = (
         width as f32 / height.max(1) as f32,
         rect.width() / rect.height().max(1.0),
     );
-    let uv = if image > screen {
-        let shown = screen / image;
-        Rect::from_min_max(
-            pos2((1.0 - shown) / 2.0, 0.0),
-            pos2((1.0 + shown) / 2.0, 1.0),
-        )
+    // The part of the picture that fills the screen at rest, as fractions of it.
+    let (shown_x, shown_y) = if image > screen {
+        (screen / image, 1.0)
     } else {
-        let shown = image / screen;
-        Rect::from_min_max(
-            pos2(0.0, (1.0 - shown) / 2.0),
-            pos2(1.0, (1.0 + shown) / 2.0),
-        )
+        (1.0, image / screen)
     };
+    // Zooming in shows less of it, and what is left over can be moved about in without leaving the picture.
+    let (view_x, view_y) = (shown_x / zoom, shown_y / zoom);
+    let (room_x, room_y) = ((1.0 - view_x) / 2.0, (1.0 - view_y) / 2.0);
+    let (centre_x, centre_y) = (
+        0.5 + direction.0 * (room_x - (1.0 - shown_x) / 2.0).max(0.0),
+        0.5 + direction.1 * (room_y - (1.0 - shown_y) / 2.0).max(0.0),
+    );
+    let uv = Rect::from_min_max(
+        pos2(centre_x - view_x / 2.0, centre_y - view_y / 2.0),
+        pos2(centre_x + view_x / 2.0, centre_y + view_y / 2.0),
+    );
     painter.image(texture.id(), rect, uv, tint);
 }
 
 /// The title of the painting, its painter and its year, in the bottom right corner: a link to its page.
-fn credit_corner(ui: &mut egui::Ui, painting: &Painting) {
+///
+/// `away` is how far it has slid off to the right: 0 in its place, 1 gone.
+fn credit_corner(ui: &mut egui::Ui, painting: &Painting, away: f32) {
+    if away >= 1.0 {
+        return;
+    }
     egui::Area::new(egui::Id::new("painting credit"))
-        .anchor(egui::Align2::RIGHT_BOTTOM, vec2(-18.0, -16.0))
+        .anchor(
+            egui::Align2::RIGHT_BOTTOM,
+            vec2(-18.0 + away * CREDIT_TRAVEL, -16.0),
+        )
         .order(egui::Order::Foreground)
         .show(ui.ctx(), |ui| {
             let response = egui::Frame::new()
@@ -400,6 +500,57 @@ mod tests {
                 assert!(painting.mature, "{known} shows nudity");
             }
         }
+    }
+
+    #[test]
+    fn the_credit_slides_off_then_back_on_with_the_new_name() {
+        // Before anything: the first painting's name slides in from the right.
+        let (whose, away) = credit_at(0.0, false);
+        assert_eq!(whose, CreditOf::Current);
+        assert_eq!(away, 1.0);
+        assert_eq!(credit_at(10.0, false).1, 0.0, "and then it stays put");
+
+        // A new painting begins to arrive: the old name goes off to the right...
+        assert_eq!(credit_at(0.0, true), (CreditOf::Previous, 0.0));
+        let (whose, halfway) = credit_at(CREDIT_OUT / 2.0, true);
+        assert_eq!(whose, CreditOf::Previous);
+        assert!(halfway > 0.0 && halfway < 1.0);
+        // ...stays away a moment...
+        assert_eq!(credit_at(CREDIT_OUT + CREDIT_GAP / 2.0, true).1, 1.0);
+        // ...and the new one comes back, to rest in its place.
+        let (whose, coming) = credit_at(CREDIT_OUT + CREDIT_GAP + CREDIT_IN / 2.0, true);
+        assert_eq!(whose, CreditOf::Current);
+        assert!(coming > 0.0 && coming < 1.0);
+        assert_eq!(
+            credit_at(CREDIT_OUT + CREDIT_GAP + CREDIT_IN + 1.0, true).1,
+            0.0
+        );
+        // It is never in two places at once: the name never jumps while it is on screen.
+        let mut last = credit_at(0.0, true);
+        for step in 1..=400 {
+            let now = credit_at(f64::from(step) * 0.005, true);
+            if now.0 != last.0 {
+                assert!(
+                    last.1 > 0.99,
+                    "the name changes only while it is off screen"
+                );
+            }
+            last = now;
+        }
+    }
+
+    #[test]
+    fn every_painting_drifts_somewhere_and_never_out_of_its_picture() {
+        for painting in 0..60 {
+            let (x, y) = drift_direction(painting);
+            assert!(x.abs() >= 0.4 && x.abs() <= 1.0, "{painting}: {x}");
+            assert!(y.abs() >= 0.4 && y.abs() <= 1.0, "{painting}: {y}");
+            assert_eq!(drift_direction(painting), (x, y), "the same every time");
+        }
+        assert_ne!(drift_direction(0), drift_direction(1));
+        assert_eq!(ease(0.0), 0.0);
+        assert_eq!(ease(1.0), 1.0);
+        assert!((ease(0.5) - 0.5).abs() < 1e-6);
     }
 
     #[test]

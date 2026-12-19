@@ -79,3 +79,12 @@ once and remembered for every campaign.
 Everything but the look and the volumes is in `settings.txt` in the data directory, a `name = value` to a line (the
 keys as `key.pause = Space, none`). A missing or unreadable line keeps its default, so a hand-edited file never
 stops the game from starting.
+
+## Title screen paintings
+
+The menus sit over a slideshow of public-domain paintings (`assets/paintings`, listed in `paintings.tsv`). Each stays
+up for twelve seconds and drifts slowly in as it is shown, so the screen is never still. A new one fades in over the old
+with an eased two-second crossfade; as it begins, the credit in the bottom right corner slides off to the right, and
+once the painting is mostly there it slides back on with the new title and painter. Clicking the credit opens the
+painting's Wikipedia page. Paintings marked `mature` in the list are shown only to a player who has said they are 18
+or older.
