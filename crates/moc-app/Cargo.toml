@@ -19,6 +19,7 @@ moc-render = { workspace = true }
 winit = { workspace = true }
 wgpu = { workspace = true }
 egui = { workspace = true }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
 egui-wgpu = { workspace = true }
 egui-winit = { workspace = true }
 glam = { workspace = true }

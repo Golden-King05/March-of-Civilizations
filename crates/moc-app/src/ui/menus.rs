@@ -6,48 +6,74 @@ use super::{Action, card, format_playtime, format_timestamp, kit, menu_button, t
 use crate::world::WorldLoader;
 
 /// Draws the main menu.
-pub fn main_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>, has_saves: bool) {
+pub fn main_menu(
+    ui: &mut egui::Ui,
+    actions: &mut Vec<Action>,
+    has_saves: bool,
+    paintings: &mut super::paintings::Slideshow,
+) {
     egui::CentralPanel::default()
         .frame(egui::Frame::new().fill(theme::background()))
         .show(ui, |ui| {
+            // A painting behind everything, if there are any; the words then sit on a card of their own.
+            let behind = paintings.draw(ui, ui.max_rect());
             ui.vertical_centered(|ui| {
-                ui.add_space(ui.available_height() * 0.16);
-                ui.label(
-                    egui::RichText::new("MARCH OF CIVILIZATIONS")
-                        .font(theme::display(58.0))
-                        .color(theme::text()),
-                );
-                ui.add_space(6.0);
-                ui.allocate_ui(egui::vec2(420.0, 12.0), |ui| kit::rule(ui));
-                ui.label(
-                    egui::RichText::new("A grand strategy of industry, politics and empire")
-                        .font(theme::prose(18.0))
-                        .color(theme::text_dim())
-                        .italics(),
-                );
-                ui.add_space(44.0);
+                ui.add_space(ui.available_height() * 0.12);
+                egui::Frame::new()
+                    .fill(if behind {
+                        theme::panel().gamma_multiply(0.9)
+                    } else {
+                        egui::Color32::TRANSPARENT
+                    })
+                    .stroke(if behind {
+                        egui::Stroke::new(1.0, theme::border_strong())
+                    } else {
+                        egui::Stroke::NONE
+                    })
+                    .corner_radius(egui::CornerRadius::same(theme::rounding() + 4))
+                    .inner_margin(egui::Margin::symmetric(56, 34))
+                    .show(ui, |ui| {
+                        // A card of its own width, not the whole of the screen's.
+                        ui.set_width(660.0);
+                        ui.label(
+                            egui::RichText::new("MARCH OF CIVILIZATIONS")
+                                .font(theme::display(58.0))
+                                .color(theme::text()),
+                        );
+                        ui.add_space(6.0);
+                        ui.allocate_ui(egui::vec2(420.0, 12.0), |ui| kit::rule(ui));
+                        ui.label(
+                            egui::RichText::new(
+                                "A grand strategy of industry, politics and empire",
+                            )
+                            .font(theme::prose(18.0))
+                            .color(theme::text_dim())
+                            .italics(),
+                        );
+                        ui.add_space(44.0);
 
-                if menu_button(ui, "New Game").clicked() {
-                    actions.push(Action::ShowNewGame);
-                }
+                        if menu_button(ui, "New Game").clicked() {
+                            actions.push(Action::ShowNewGame);
+                        }
 
-                // Disabled rather than hidden: a missing button reads as a bug,
-                // a greyed one explains itself.
-                let load = ui.add_enabled_ui(has_saves, |ui| menu_button(ui, "Load Game"));
-                if load.inner.clicked() {
-                    actions.push(Action::ShowLoadGame);
-                }
-                if !has_saves {
-                    load.response.on_hover_text("No saved campaigns yet");
-                }
+                        // Disabled rather than hidden: a missing button reads as a bug,
+                        // a greyed one explains itself.
+                        let load = ui.add_enabled_ui(has_saves, |ui| menu_button(ui, "Load Game"));
+                        if load.inner.clicked() {
+                            actions.push(Action::ShowLoadGame);
+                        }
+                        if !has_saves {
+                            load.response.on_hover_text("No saved campaigns yet");
+                        }
 
-                if menu_button(ui, "Interface").clicked() {
-                    actions.push(Action::ToggleInterface);
-                }
+                        if menu_button(ui, "Interface").clicked() {
+                            actions.push(Action::ToggleInterface);
+                        }
 
-                if menu_button(ui, "Quit").clicked() {
-                    actions.push(Action::Quit);
-                }
+                        if menu_button(ui, "Quit").clicked() {
+                            actions.push(Action::Quit);
+                        }
+                    });
             });
 
             // Version in the corner, where a build number belongs.

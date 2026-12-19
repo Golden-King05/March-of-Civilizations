@@ -16,6 +16,7 @@ pub mod icons;
 pub mod kit;
 pub mod menus;
 pub mod nation_picker;
+pub mod paintings;
 pub mod tech;
 pub mod theme;
 pub mod trade;

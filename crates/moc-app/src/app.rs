@@ -90,6 +90,8 @@ pub struct App {
     /// Which look the player asked for, and whether the window to change it is open.
     interface: ui::theme::Choice,
     interface_open: bool,
+    /// The paintings behind the title screen.
+    paintings: ui::paintings::Slideshow,
     /// The look the map was last painted in, once a map has been uploaded.
     map_look: Option<ui::theme::Kind>,
 }
@@ -100,6 +102,7 @@ impl App {
         let (tech, tech_levels) = load_technology(&assets);
         let catalogue = Arc::new(load_catalogue(&assets));
         let cultures = Arc::new(load_cultures(&assets));
+        let paintings = ui::paintings::Slideshow::load(&assets);
         Self {
             loader: WorldLoader::spawn(assets.clone()),
             tech: Arc::new(tech),
@@ -127,6 +130,7 @@ impl App {
             last_frame: Instant::now(),
             interface: ui::theme::Choice::load(),
             interface_open: false,
+            paintings,
             map_look: None,
         }
     }
@@ -727,7 +731,9 @@ impl App {
 
         let output = context.run_ui(raw_input, |root| {
             match &mut screen {
-                Screen::MainMenu => ui::menus::main_menu(root, &mut actions, self.has_saves),
+                Screen::MainMenu => {
+                    ui::menus::main_menu(root, &mut actions, self.has_saves, &mut self.paintings)
+                }
                 Screen::NewGame(state) => {
                     ui::menus::new_game(root, state, &self.loader, &mut actions);
                 }
