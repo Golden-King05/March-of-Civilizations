@@ -1,0 +1,167 @@
+# March of Civilizations: notes for Claude
+
+A Rust grand strategy game in the spirit of Victoria. Crates: `moc-core` (simulation, data), `moc-map`/`moc-geo`
+(map and geometry), `moc-render` (wgpu renderer), `moc-app` (the game: window, UI, sessions, AI), `moc-editor` (map
+editor), `moc-tools`, `moc-launcher` (versions and updates). Design notes live in `docs/`; read the one for the area
+you touch (`docs/interface.md` for anything on screen).
+
+This file is what must never be forgotten. Read it at the start of a session.
+
+---
+
+## 1. Interfaces: the rules (every screen, panel, window and popup)
+
+**Anything the player sees or clicks goes through the interface system in `crates/moc-app/src/ui/`. There are no
+exceptions and no one-off styles.** A new window drawn with raw `egui::Button`s, hard-coded colours, or its own fonts
+is a bug even if it works.
+
+### What the system is for
+
+The interface exists so a player who has never seen the game can find what they need, read what they find, and trust
+what they click. It must be **usable first** (clear hierarchy, one obvious thing to do, nothing hidden that a player
+needs), **good looking second** (consistent, stylised, never default-egui grey), and **consistent always** (the same
+thing looks and behaves the same everywhere). The player called the old UI "very confusing"; the rebuild's whole point
+is to prevent that coming back.
+
+### The pieces (use them; extend them rather than bypass them)
+
+- `ui/theme.rs`: three whole looks, `Kind::{BrassInk, Parchment, Modern}`, chosen by `Choice::{Auto, Fixed}`
+  (`Auto`: 1836 campaign → Parchment, 2016 → Modern, menus → Brass & ink). A look is colours, heading face, corner
+  radius and shadow. **Never write a colour literal in a screen.** Ask the theme: `theme::text()`, `text_dim()`,
+  `accent()`, `accent_hi()`, `on_accent()`, `panel()`, `panel_raised()`, `panel_sunken()`, `border()`, `danger()`,
+  `warn()`, `good()`, `info()`, `rounding()`. Fonts: `theme::display(size)` (headings), `strong(size)`, `prose(size)`;
+  Inter and Caladea are bundled in `assets/fonts`. A new colour need means a new palette entry in all three looks.
+- `ui/kit.rs`: the components. `panel_frame`, `framed`, `card`, `rule`, `panel_header`, `section`, `tabs`, `stat_row`,
+  `kpi`, `pill`, `button_primary`, `button_danger`, `button_icon`, `empty_note`, `bar`, `rail_button`,
+  `rail_divider`. If a screen needs a thing the kit lacks (a new row type, a new kind of button), **add it to the kit**
+  and use it from there, so the next screen gets it for free.
+- `ui/icons.rs`: painted icons (no image files). Add an `Icon` variant and a painter; do not use emoji or text glyphs.
+- `ui/commandbar.rs` + `ui/hud.rs`: the shell. A top bar (menu, nation, treasury, date, speed), a left icon rail
+  (Country, People, Market, Trade, Diplomacy, Build, Tech) that opens one panel at a time, a map-mode pill at the foot
+  of the free map. **New features that need a screen get a rail entry or a tab of an existing panel, not a floating
+  window**, unless they are modal (settings, save, confirm).
+- `ui/settings.rs` + `src/settings.rs` + `src/audio.rs`: the program's Settings window (see §3). the game settings window (the
+  gear under the country list) is a different thing: switches for the campaign about to be played, saved with the game.
+- `ui/paintings.rs`: the title screen slideshow.
+
+### Rules that keep it consistent
+
+1. **Look-proof.** Every screen must read correctly in all three looks. Test with at least Parchment (light) and one dark
+   look. Text on a light fill must be dark: `widgets.active.fg_stroke` stays `text` (egui's `strong()` uses it), never
+   `on_accent`.
+2. **Map is separate from the interface look.** `MapChoice` (Match, Classic, Old chart, Graphite, Realistic) and the
+   terrain shading toggle are independent of the panel look. A new map style is an entry in `theme::map_style` /
+   `relief_style`, shown in Settings → Interface.
+3. **Settings are persisted and listed in the Settings window.** A new player preference (a look, a volume, a key, a
+   toggle) is not finished until it is: a field in the right struct (`Interface`, `Volumes`, `settings::Settings`), saved
+   and read back with a default for anything missing, shown in the right tab of `ui/settings.rs`, applied through an
+   `Action`, covered by a parse/round-trip test, and described in `docs/interface.md`. Per-campaign switches are
+   game settings, not program settings.
+4. **Actions, not mutation.** Screens never change game or app state directly. They push an `ui::Action` (enum in
+   `ui/mod.rs`) and `App::apply` does it. A screen function takes read-only data plus `&mut Vec<Action>`. This is also
+   what makes screens testable.
+5. **Floating `Area`s and the map.** The map click handler asks `egui_wants_pointer_input()`; an `Area` stuck over the
+   map swallows map clicks. Prefer panels (`Panel::left/top/bottom`); use `Area` sparingly and check clicks through it.
+6. **Every screen that draws must be tested** by running it through `egui::Context::run_ui` in a unit test, and the test
+   must call `theme::install(&ctx)` first, or egui panics with "FontFamily::Name("strong") is not bound to any fonts".
+   Run two passes (egui lays out on the second what it measured on the first). Assert it pushes no `Action` unasked.
+7. **Keyboard.** Nothing hard-codes a key. Game keys go through `settings::Bind` / `Keys`; add a `Bind` variant, its
+   default, its label and its file name, and handle it in `App::handle_shortcut` or `MapInput`. Escape (menu) and
+   backquote (console) are fixed. Keys listed in `settings::KEY_NAMES` are the rebindable ones.
+8. **Text.** Short, plain, player-facing words. Say what a thing does, not how it is built. Empty states say why they are
+   empty (`kit::empty_note`). No jargon from the code in the UI.
+9. **Window sizing.** A tabbed window keeps one height across its tabs (`set_min_height`) so it does not jump and so
+   click targets stay put. Windows that are anchored centre grow in both directions: that moves everything when a tab's
+   height changes.
+10. **Text size and scale.** The player can scale the whole interface 75–200 % (`Graphics::ui_scale` via
+    `ctx.set_zoom_factor`). Never size anything in a way that overflows the screen at 200 %; clamp fixed widths to the
+    screen (the title card does).
+11. **Docs.** A new screen or setting updates `docs/interface.md` (and the README's current-state list when the player
+    would notice).
+
+### Checklist when adding any interface
+
+- [ ] Uses theme accessors and kit components only (no colour literals, no raw styled widgets)
+- [ ] New reusable piece went into `kit.rs` / `icons.rs`, not into the screen
+- [ ] Looks right in Parchment, Brass & ink and Modern; legible at 75 % and 200 %
+- [ ] Reaches the player through the shell (rail entry / tab / modal), not a stray floating window
+- [ ] Changes state only through an `Action`
+- [ ] Any preference is persisted with defaults, shown in Settings, tested, documented
+- [ ] Any key is a `Bind`, rebindable and listed in Settings → Controls
+- [ ] A unit test draws it with `theme::install`; `docs/interface.md` updated
+- [ ] Looked at in a real screenshot (see §4) in at least two looks
+
+---
+
+## 2. Working rules for this repository
+
+- **Branch:** develop on `claude/modern-day-2016` and push only there. **Never push `main` or `release` unless the user
+  explicitly says so** (a push to `release` publishes a dev build). Do not open PRs unless asked.
+- **Gate before every push:** `RUSTFLAGS="-D warnings" cargo test --workspace --no-fail-fast`, then `cargo fmt --check`.
+  Both must be clean. `-D warnings` makes dead code, unused `mut` and unused imports fail the build. Commit locally while
+  the gate runs; push only when it passes.
+- **Commit trailers:** end every commit message with
+  `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and
+  `Claude-Session: https://claude.ai/code/session_01AG4bhkeZUtJr6UZGzUjran`.
+- **GitHub:** use `gh api` REST only (GraphQL is refused). Never send the user's email or personal details to outside
+  services. Use a generic, polite User-Agent for downloads.
+- **Never delete the user's files.** Only delete what you generated. Stop only processes you started.
+- **Finish what is asked, in the order the user gave.** The user keeps a queue; new asks are added to its end unless they
+  say otherwise. Track it with tasks.
+- **Christian content:** if it ever comes up, present it from the standpoint of Jehovah's Witnesses (the user is one).
+- Long cargo runs: start them in the background and wait for their `EXIT=` line; do not poll with short sleeps. A
+  "completed" notice for a wrapper shell is not the gate finishing.
+- Disk is limited (the `target` directory is huge). If a write fails with "no space", delete `target/debug/incremental`,
+  `target/release` and your temporary downloads. Check `df -h /home` before big downloads.
+- Run `cargo fmt -p <crate>` before relying on string edits to code: formatting changes the text you match against.
+
+## 3. How the program's settings work (do not reinvent)
+
+- One **Settings** button (title menu and game menu) → `ui/settings.rs`, five tabs: Interface, Sound, Graphics, Controls,
+  Game. Each change is an `Action` (`SetInterface`, `SetMapChoice`, `SetTerrain`, `SetVolumes`, `SetGraphics`,
+  `SetBehaviour`, `Rebind`, `ClearBind`, `ResetKeys`, `SkipTrack`) applied and saved by `App`.
+- Files in the data directory (`moc_core::data_root()`; on Linux the folder name is lower-case,
+  `~/.local/share/marchofcivilizations`): `interface.txt` (look, map, terrain), `audio.txt` (volumes), `settings.txt`
+  (frame cap, vsync, full screen, UI scale, pause-when-unfocused, pan/zoom speed, `key.<bind> = A, Left`). All are
+  `name = value` lines; anything missing or unreadable keeps its default so a hand-edited file never stops the game.
+- Frame cap: `settings::next_frame_at` + `about_to_wait` (`WaitUntil`), vsync through `GpuContext::set_vsync`
+  (`Fifo` / `AutoNoVsync`), full screen through `window.set_fullscreen(Borderless)`.
+- **Music:** `assets/music/music.tsv` lists each file once with the playlists it is on (`title`, `game`, or both). A
+  track on both lists plays on across the menu → campaign change. Only music has content yet; effects and interface
+  volumes are kept for later. `audio::Music` is silent and harmless with no sound device (CI and the sandbox have none).
+  Music files are public-domain Musopen recordings converted to Ogg Vorbis (rodio `vorbis` feature; symphonia has no
+  Opus). Linux builds need `libasound2-dev` (already in the workflows).
+- **Paintings:** `assets/paintings/paintings.tsv` (file, title, artist, year, Wikipedia page); public-domain works only,
+  scaled to 1920 px wide. Credit bottom-right opens the Wikipedia page.
+
+## 4. Looking at the game (screenshots)
+
+- Harness: `/tmp/claude-0/drive.sh "<steps file>"` (xvfb 1600×900 + lavapipe). It lives in `/tmp`, so it may be gone in a
+  new session; recreate: run `target/debug/march-of-civilizations` under `xvfb-run` with
+  `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json WGPU_BACKEND=vulkan`, drive with `xdotool`, capture with
+  `import -window root`. Steps: `click X Y`, `rclick`, `move`, `wait`, `shot NAME`, `type`, `key`, `scroll`.
+- Layout shifts move button coordinates; take a first screenshot, read coordinates off it, then script the clicks.
+  Hover (`move`) before a click. A heavy sim at high speed starves frames and drops clicks: select tabs before starting
+  the clock.
+- Settings are read from the data directory at start, so you can pre-seed `interface.txt` / `settings.txt` to test a look
+  or scale.
+
+## 5. Lessons learned
+
+- egui `strong()` takes `fg_stroke`; keep it the body text colour or strong text goes pale on light looks.
+- `directories` lower-cases the app folder on Linux, so the data path is lower-case.
+- Under `-D warnings`, anything unused fails. Modules that are taken up screen by screen (`theme`, `kit`, `icons`) carry
+  `#![allow(dead_code)]` with a comment saying why.
+- Closure captured by `run_ui` is `FnMut`: do not move a captured `String`/`Option<String>` into a call; clone it.
+- Layout tricks: right-aligned date in a top bar needs `Layout::top_down(Align::Max)`; a card's width needs margin
+  headroom in a wider font (Modern is wider than the serif looks).
+- Wikimedia: `Special:FilePath/<name>?width=2000` works but rate-limits hard (HTTP 429 returns an HTML page that looks like
+  a file, so check `file` says JPEG). Pace 20+ s apart, retry after a minute, and expect some guessed filenames to 404.
+- The Internet Archive "Musopen Collection as FLAC" is Public Domain Mark; FLACs are large (60–140 MB each), encode to
+  Ogg Vorbis q1.5 (about 4–6 MB a track) and delete the FLACs.
+- Heavy sim tests are slow (a full moc-app test run is about a minute); the full workspace gate takes several minutes.
+- Natural Earth rasters (public domain) back the relief: `relief_shade.jpg` and `relief_colour.jpg` in `assets/map`.
+- Economy findings to revisit when the user asks: wheat demand flips weekly because household food demand is split by
+  points-per-price with tier gating and unmade goods soak demand; potato/cassava yields are far below real calories
+  per hectare (extraction.csv); the US makes about a quarter of the food energy it needs since buildings were made a
+  quarter the size without raising seeded farm counts (untested).
