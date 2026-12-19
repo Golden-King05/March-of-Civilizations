@@ -172,9 +172,9 @@ fn top_bar(
         .exact_size(58.0)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
+                .fill(theme::panel())
                 .inner_margin(egui::Margin::symmetric(14, 6))
-                .stroke(egui::Stroke::new(1.0, theme::BORDER)),
+                .stroke(egui::Stroke::new(1.0, theme::border())),
         )
         .show(ui, |ui| {
             ui.horizontal_centered(|ui| {
@@ -224,9 +224,9 @@ fn treasury_readout(ui: &mut egui::Ui, session: &GameSession) -> bool {
     };
     let net = report.net();
     let colour = match net.0.cmp(&0) {
-        std::cmp::Ordering::Greater => theme::GOOD,
-        std::cmp::Ordering::Less => theme::DANGER,
-        std::cmp::Ordering::Equal => theme::TEXT_DIM,
+        std::cmp::Ordering::Greater => theme::good(),
+        std::cmp::Ordering::Less => theme::danger(),
+        std::cmp::Ordering::Equal => theme::text_dim(),
     };
     let sign = if net.0 > 0 { "+" } else { "" };
     let readout = ui
@@ -236,9 +236,9 @@ fn treasury_readout(ui: &mut egui::Ui, session: &GameSession) -> bool {
                 egui::RichText::new(report.balance.to_string())
                     .size(18.0)
                     .color(if report.balance.is_negative() {
-                        theme::DANGER
+                        theme::danger()
                     } else {
-                        theme::ACCENT
+                        theme::accent()
                     })
                     .strong(),
             );
@@ -268,9 +268,9 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
             format!("A deficit of {} a week", -net)
         })
         .color(if net.0 >= 0 {
-            theme::GOOD
+            theme::good()
         } else {
-            theme::DANGER
+            theme::danger()
         })
         .strong(),
     );
@@ -287,16 +287,16 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
 
     ui.label(
         egui::RichText::new(format!("Coming in: {}", report.income))
-            .color(theme::GOOD)
+            .color(theme::good())
             .strong(),
     );
-    row(ui, "  Tax on wages", report.wages, theme::TEXT);
-    row(ui, "  Tax on profit", report.profits, theme::TEXT);
+    row(ui, "  Tax on wages", report.wages, theme::text());
+    row(ui, "  Tax on profit", report.profits, theme::text());
     if !report.by_building.is_empty() {
         ui.add_space(4.0);
-        ui.label(egui::RichText::new("Paid by").color(theme::TEXT_DIM));
+        ui.label(egui::RichText::new("Paid by").color(theme::text_dim()));
         for (building, amount) in &report.by_building {
-            row(ui, &format!("  {building}"), *amount, theme::TEXT);
+            row(ui, &format!("  {building}"), *amount, theme::text());
         }
     }
     if !report.by_province.is_empty() {
@@ -311,10 +311,10 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
                     "s"
                 }
             ))
-            .color(theme::TEXT_DIM),
+            .color(theme::text_dim()),
         );
         for (province, amount) in &report.by_province {
-            row(ui, &format!("  {province}"), *amount, theme::TEXT);
+            row(ui, &format!("  {province}"), *amount, theme::text());
         }
         if report.provinces_paying > report.by_province.len() {
             ui.label(
@@ -322,7 +322,7 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
                     "  and {} more",
                     report.provinces_paying - report.by_province.len()
                 ))
-                .color(theme::TEXT_DIM),
+                .color(theme::text_dim()),
             );
         }
     }
@@ -331,23 +331,23 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
     ui.label(
         egui::RichText::new(format!("Going out: {}", report.expenses))
             .color(if report.expenses.0 > 0 {
-                theme::DANGER
+                theme::danger()
             } else {
-                theme::TEXT_DIM
+                theme::text_dim()
             })
             .strong(),
     );
     if report.expenses.0 == 0 {
         ui.label(
             egui::RichText::new("  Nothing is spent yet: no upkeep, wages or services.")
-                .color(theme::TEXT_DIM),
+                .color(theme::text_dim()),
         );
     }
     ui.add_space(2.0);
     ui.label(
         egui::RichText::new("Last week's figures")
             .size(11.0)
-            .color(theme::TEXT_DIM),
+            .color(theme::text_dim()),
     );
 }
 
@@ -388,9 +388,9 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
                 })
                 .size(17.0)
                 .color(if session.choosing_nation {
-                    theme::ACCENT
+                    theme::accent()
                 } else {
-                    theme::TEXT_DIM
+                    theme::text_dim()
                 })
                 .italics(),
             );
@@ -407,7 +407,7 @@ fn date_readout(ui: &mut egui::Ui, session: &GameSession) {
         ui.label(
             egui::RichText::new(date.to_long_string())
                 .size(18.0)
-                .color(theme::ACCENT)
+                .color(theme::accent())
                 .strong(),
         );
         ui.label(
@@ -417,7 +417,7 @@ fn date_readout(ui: &mut egui::Ui, session: &GameSession) {
                 super::format_playtime(session.state.days_elapsed)
             })
             .size(12.0)
-            .color(theme::TEXT_DIM),
+            .color(theme::text_dim()),
         );
     });
 }
@@ -474,9 +474,9 @@ fn province_sidebar(
         .exact_size(width)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
+                .fill(theme::panel())
                 .inner_margin(egui::Margin::symmetric(16, 14))
-                .stroke(egui::Stroke::new(1.0, theme::BORDER)),
+                .stroke(egui::Stroke::new(1.0, theme::border())),
         )
         .show(ui, |ui| {
             // A building's page takes the place of the header and tabs: it is one level
@@ -565,7 +565,7 @@ fn sidebar_header(
         ui.label(
             egui::RichText::new(details.name)
                 .size(25.0)
-                .color(theme::TEXT)
+                .color(theme::text())
                 .strong(),
         );
         if ui
@@ -584,7 +584,7 @@ fn sidebar_header(
                 details.original
             ))
             .size(12.0)
-            .color(theme::TEXT_DIM)
+            .color(theme::text_dim())
             .italics(),
         );
     }
@@ -606,24 +606,24 @@ fn sidebar_header(
     ui.horizontal_wrapped(|ui| {
         let industry = &details.industry;
         match (industry.country_capital, industry.state_capital) {
-            (true, _) => widgets::chip(ui, "National capital", theme::ACCENT),
-            (false, true) => widgets::chip(ui, "State capital", theme::ACCENT),
+            (true, _) => widgets::chip(ui, "National capital", theme::accent()),
+            (false, true) => widgets::chip(ui, "State capital", theme::accent()),
             _ => {}
         }
         if !details.is_water {
             if industry.pools.marine_space > 0 {
-                widgets::chip(ui, "Coastal", theme::INFO);
+                widgets::chip(ui, "Coastal", theme::info());
             }
             if !industry.climate.is_empty() {
                 widgets::chip(
                     ui,
                     &format!("Climate {}", industry.climate.replace(' ', " \u{b7} ")),
-                    theme::TEXT_DIM,
+                    theme::text_dim(),
                 );
             }
         }
         if details.work.uncontacted > 0 {
-            widgets::chip(ui, "Uncontacted people", theme::WARN);
+            widgets::chip(ui, "Uncontacted people", theme::warn());
         }
     });
 }
@@ -691,17 +691,17 @@ fn tab_row(ui: &mut egui::Ui, sidebar: &mut Sidebar) {
             let active = sidebar.tab == tab;
             let button = egui::Button::new(egui::RichText::new(tab.label()).size(14.0).color(
                 if active {
-                    theme::BACKGROUND
+                    theme::background()
                 } else {
-                    theme::TEXT
+                    theme::text()
                 },
             ))
             .fill(if active {
-                theme::ACCENT
+                theme::accent()
             } else {
-                theme::PANEL_RAISED
+                theme::panel_raised()
             })
-            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+            .stroke(egui::Stroke::new(1.0, theme::border()))
             .min_size(egui::vec2(each, 30.0));
             if ui.add(button).clicked() {
                 sidebar.tab = tab;
@@ -788,7 +788,7 @@ fn stats_tab(
                     widgets::dot(
                         ui,
                         if share.placeholder {
-                            theme::TEXT_DIM
+                            theme::text_dim()
                         } else {
                             widgets::rgb(share.color)
                         },
@@ -803,7 +803,7 @@ fn stats_tab(
                         ui.label(
                             egui::RichText::new(format_population(share.people))
                                 .size(12.0)
-                                .color(theme::TEXT_DIM),
+                                .color(theme::text_dim()),
                         );
                     });
                 });
@@ -844,7 +844,7 @@ fn lookup(ui: &mut egui::Ui, text: &mut String, session: &GameSession, actions: 
         let response = ui
             .add(
                 egui::Button::new(egui::RichText::new(&hit.name).size(14.0))
-                    .fill(theme::PANEL_RAISED)
+                    .fill(theme::panel_raised())
                     .min_size(egui::vec2(ui.available_width(), 28.0)),
             )
             .on_hover_text("Select it and go there");
@@ -876,8 +876,8 @@ fn lookup(ui: &mut egui::Ui, text: &mut String, session: &GameSession, actions: 
 fn population_card(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     let people = details.population;
     let response = egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(14, 10))
         .show(ui, |ui| {
@@ -886,7 +886,7 @@ fn population_card(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
             ui.label(
                 egui::RichText::new(format_population(people.province))
                     .size(32.0)
-                    .color(theme::TEXT)
+                    .color(theme::text())
                     .strong(),
             );
             if people.province == 0 {
@@ -925,7 +925,7 @@ fn population_card(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
             ui.label(
                 egui::RichText::new("Share of")
                     .size(13.0)
-                    .color(theme::ACCENT),
+                    .color(theme::accent()),
             );
             for (name, whole) in [
                 (details.state, Some(people.state)),
@@ -958,7 +958,7 @@ fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>, shown: usize) {
     let total = details.population.province.max(1) as f32;
     let color_of = |placeholder: bool, color: moc_core::Color| {
         if placeholder {
-            theme::TEXT_DIM
+            theme::text_dim()
         } else {
             widgets::rgb(color)
         }
@@ -985,9 +985,9 @@ fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>, shown: usize) {
                     // The placeholder is dimmed and named for what it is, so
                     // nobody mistakes "Unwritten" for a people.
                     .color(if share.placeholder {
-                        theme::TEXT_DIM
+                        theme::text_dim()
                     } else {
-                        theme::TEXT
+                        theme::text()
                     }),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -999,7 +999,7 @@ fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>, shown: usize) {
                 ui.label(
                     egui::RichText::new(format_population(share.people))
                         .size(12.0)
-                        .color(theme::TEXT_DIM),
+                        .color(theme::text_dim()),
                 );
             });
         });
@@ -1028,7 +1028,7 @@ fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>, shown: usize) {
         ui.horizontal_wrapped(|ui| {
             for share in details.languages.iter().take(6) {
                 let color = if share.placeholder {
-                    theme::TEXT_DIM
+                    theme::text_dim()
                 } else {
                     widgets::rgb(share.color)
                 };
@@ -1077,7 +1077,7 @@ fn schooling(ui: &mut egui::Ui, details: &SelectionDetails<'_>, detailed: bool) 
                             (share * details.population.province as f64).round() as u64,
                         ))
                         .size(12.0)
-                        .color(theme::TEXT_DIM),
+                        .color(theme::text_dim()),
                     );
                 }
             });
@@ -1124,9 +1124,9 @@ fn work(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
             ui,
             filled,
             if filled < 0.5 {
-                theme::WARN
+                theme::warn()
             } else {
-                theme::GOOD
+                theme::good()
             },
         );
         ui.add_space(4.0);
@@ -1193,7 +1193,7 @@ fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
                 ui.label(
                     egui::RichText::new(format!("{used} of {total} used"))
                         .size(13.0)
-                        .color(theme::TEXT_DIM),
+                        .color(theme::text_dim()),
                 );
             });
         });
@@ -1231,9 +1231,9 @@ fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     // What has been used up.
     for (name, level) in &industry.stocks {
         let color = if *level < 0.25 {
-            theme::DANGER
+            theme::danger()
         } else {
-            theme::WARN
+            theme::warn()
         };
         ui.horizontal(|ui| {
             ui.label(
@@ -1274,13 +1274,13 @@ fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
             ui.label(egui::RichText::new(pretty(good)).size(13.5));
             // How it lies decides which mine can work it, so it is worth saying.
             match access.as_str() {
-                "surface" => widgets::chip(ui, "surface", theme::INFO),
-                "underground" => widgets::chip(ui, "underground", theme::INFO),
+                "surface" => widgets::chip(ui, "surface", theme::info()),
+                "underground" => widgets::chip(ui, "underground", theme::info()),
                 _ => {}
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // A pip for each unit of size: how many mines it can feed.
-                widgets::pips(ui, usize::from(*size).min(10), theme::ACCENT);
+                widgets::pips(ui, usize::from(*size).min(10), theme::accent());
             });
         });
     }
@@ -1344,8 +1344,8 @@ fn status_toast(ctx: &egui::Context, message: &str) {
         .interactable(false)
         .show(ctx, |ui| {
             egui::Frame::new()
-                .fill(theme::PANEL_RAISED)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel_raised())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .corner_radius(egui::CornerRadius::same(6))
                 .inner_margin(egui::Margin::symmetric(16, 10))
                 .show(ui, |ui| {
@@ -1386,12 +1386,18 @@ fn pause_menu(ctx: &egui::Context, dialog: &mut Dialog, actions: &mut Vec<Action
                 {
                     actions.push(Action::ShowLoadGame);
                 }
+                if ui
+                    .add_sized([220.0, 38.0], egui::Button::new("Interface"))
+                    .clicked()
+                {
+                    actions.push(Action::ToggleInterface);
+                }
                 ui.add_space(8.0);
                 if ui
                     .add_sized(
                         [220.0, 38.0],
                         egui::Button::new(
-                            egui::RichText::new("Abandon Campaign").color(theme::DANGER),
+                            egui::RichText::new("Abandon Campaign").color(theme::danger()),
                         ),
                     )
                     .on_hover_text("Return to the main menu. Unsaved progress is lost.")
@@ -1454,12 +1460,12 @@ fn save_dialog(
             // enforces, so an invalid name is caught before the write.
             let validity = save::sanitize_name(name);
             if let Err(problem) = &validity {
-                ui.colored_label(theme::DANGER, problem.to_string());
+                ui.colored_label(theme::danger(), problem.to_string());
             } else {
                 ui.label(
                     egui::RichText::new("Overwrites any existing save with the same name.")
                         .size(12.0)
-                        .color(theme::TEXT_DIM),
+                        .color(theme::text_dim()),
                 );
             }
 

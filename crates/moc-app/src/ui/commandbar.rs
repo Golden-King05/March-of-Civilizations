@@ -167,15 +167,15 @@ fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) 
         .order(egui::Order::Foreground)
         .show(ui.ctx(), |ui| {
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .inner_margin(egui::Margin::symmetric(10, 8))
                 .corner_radius(6.0)
                 .show(ui, |ui| {
                     ui.label(
                         egui::RichText::new(format!("{}: share of people", level.name()))
                             .size(13.0)
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                     );
                     let (rect, _) =
                         ui.allocate_exact_size(egui::vec2(180.0, 12.0), egui::Sense::hover());
@@ -200,13 +200,13 @@ fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) 
                         ui.label(
                             egui::RichText::new(format!("{:.0}%", low * 100.0))
                                 .size(12.0)
-                                .color(theme::TEXT),
+                                .color(theme::text()),
                         );
                         ui.add_space((rect.width() - 64.0).max(0.0));
                         ui.label(
                             egui::RichText::new(format!("{:.0}%", high * 100.0))
                                 .size(12.0)
-                                .color(theme::TEXT),
+                                .color(theme::text()),
                         );
                     });
                 });
@@ -248,12 +248,12 @@ fn flow_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) {
         .order(egui::Order::Foreground)
         .show(ui.ctx(), |ui| {
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .inner_margin(egui::Margin::symmetric(10, 8))
                 .corner_radius(6.0)
                 .show(ui, |ui| {
-                    ui.label(egui::RichText::new(title).size(13.0).color(theme::TEXT));
+                    ui.label(egui::RichText::new(title).size(13.0).color(theme::text()));
                     let (rect, _) =
                         ui.allocate_exact_size(egui::vec2(200.0, 12.0), egui::Sense::hover());
                     const STEPS: usize = 40;
@@ -277,7 +277,7 @@ fn flow_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) {
                         );
                     }
                     let text = |ui: &mut egui::Ui, text: String| {
-                        ui.label(egui::RichText::new(text).size(12.0).color(theme::TEXT));
+                        ui.label(egui::RichText::new(text).size(12.0).color(theme::text()));
                     };
                     ui.horizontal(|ui| {
                         if signed {
@@ -353,8 +353,8 @@ fn bar_row(
 /// The backing behind a group of floating controls: a raised, rounded panel.
 fn dock() -> egui::Frame {
     egui::Frame::new()
-        .fill(theme::PANEL.gamma_multiply(0.96))
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel().gamma_multiply(0.96))
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(10.0)
         .shadow(egui::epaint::Shadow {
             offset: [0, 3],
@@ -372,16 +372,16 @@ const DOCK_MARGIN: f32 = 8.0;
 /// panel of the bar's own.
 fn building_button(ui: &mut egui::Ui, active: bool, actions: &mut Vec<Action>) {
     let button = egui::Button::new(egui::RichText::new("Building").size(14.0).color(if active {
-        theme::BACKGROUND
+        theme::background()
     } else {
-        theme::TEXT
+        theme::text()
     }))
     .fill(if active {
-        theme::ACCENT
+        theme::accent()
     } else {
-        theme::PANEL_RAISED
+        theme::panel_raised()
     })
-    .stroke(egui::Stroke::new(1.0, theme::BORDER))
+    .stroke(egui::Stroke::new(1.0, theme::border()))
     .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT));
     if ui
         .add(button)
@@ -432,16 +432,16 @@ fn side_column(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
 fn side_slot(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel, label: &str) {
     let open = bar.open == panel;
     let button = egui::Button::new(egui::RichText::new(label).size(14.0).color(if open {
-        theme::BACKGROUND
+        theme::background()
     } else {
-        theme::TEXT
+        theme::text()
     }))
     .fill(if open {
-        theme::ACCENT
+        theme::accent()
     } else {
-        theme::PANEL_RAISED
+        theme::panel_raised()
     })
-    .stroke(egui::Stroke::new(1.0, theme::BORDER))
+    .stroke(egui::Stroke::new(1.0, theme::border()))
     .min_size(egui::vec2(SIDE_BUTTON_WIDTH, BUTTON_HEIGHT));
 
     if ui.add(button).clicked() {
@@ -453,16 +453,16 @@ fn side_slot(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel, label: &str)
 fn slot(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel, label: &str) {
     let open = bar.open == panel;
     let button = egui::Button::new(egui::RichText::new(label).size(14.0).color(if open {
-        theme::BACKGROUND
+        theme::background()
     } else {
-        theme::TEXT
+        theme::text()
     }))
     .fill(if open {
-        theme::ACCENT
+        theme::accent()
     } else {
-        theme::PANEL_RAISED
+        theme::panel_raised()
     })
-    .stroke(egui::Stroke::new(1.0, theme::BORDER))
+    .stroke(egui::Stroke::new(1.0, theme::border()))
     .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT));
 
     if ui.add(button).clicked() {
@@ -481,21 +481,25 @@ fn map_mode_button(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBa
 
     let open = bar.open == Panel::MapModes;
     let fill = if open {
-        theme::ACCENT
+        theme::accent()
     } else if response.hovered() {
-        theme::BORDER
+        theme::border()
     } else {
-        theme::PANEL_RAISED
+        theme::panel_raised()
     };
     let painter = ui.painter();
     painter.circle_filled(centre, radius, fill);
-    painter.circle_stroke(centre, radius, egui::Stroke::new(1.5, theme::BORDER));
+    painter.circle_stroke(centre, radius, egui::Stroke::new(1.5, theme::border()));
     painter.text(
         centre,
         egui::Align2::CENTER_CENTER,
         session.map_mode.label(),
         egui::FontId::proportional(13.0),
-        if open { theme::BACKGROUND } else { theme::TEXT },
+        if open {
+            theme::background()
+        } else {
+            theme::text()
+        },
     );
 
     if response.clicked() {
@@ -526,8 +530,8 @@ fn map_mode_panel(
         .order(egui::Order::Foreground)
         .show(ui.ctx(), |ui| {
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .inner_margin(egui::Margin::symmetric(10, 10))
                 .corner_radius(6.0)
                 .show(ui, |ui| {
@@ -544,16 +548,16 @@ fn map_mode_panel(
                                     egui::Button::new(
                                         egui::RichText::new(mode.label()).size(14.0).color(
                                             if selected {
-                                                theme::BACKGROUND
+                                                theme::background()
                                             } else {
-                                                theme::TEXT
+                                                theme::text()
                                             },
                                         ),
                                     )
                                     .fill(if selected {
-                                        theme::ACCENT
+                                        theme::accent()
                                     } else {
-                                        theme::PANEL_RAISED
+                                        theme::panel_raised()
                                     })
                                     .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT)),
                                 );
@@ -591,8 +595,8 @@ fn diplomacy_panel(
         .exact_size(MARKET_PANEL_WIDTH)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .inner_margin(egui::Margin::symmetric(18, 14)),
         )
         .show(ui, |ui| {
@@ -600,7 +604,7 @@ fn diplomacy_panel(
                 ui.label(
                     egui::RichText::new("Diplomacy")
                         .size(15.0)
-                        .color(theme::TEXT)
+                        .color(theme::text())
                         .strong(),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -622,8 +626,8 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
         .exact_size(MARKET_PANEL_WIDTH)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .inner_margin(egui::Margin::symmetric(18, 14)),
         )
         .show(ui, |ui| {
@@ -631,7 +635,7 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                 ui.label(
                     egui::RichText::new("Market")
                         .size(15.0)
-                        .color(theme::TEXT)
+                        .color(theme::text())
                         .strong(),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -651,7 +655,7 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                      nothing has been made or wanted."
                 })
                 .size(12.0)
-                .color(theme::TEXT_DIM)
+                .color(theme::text_dim())
                 .italics(),
             );
 
@@ -672,7 +676,7 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                             idled.building.name()
                         ))
                         .size(11.0)
-                        .color(theme::DANGER),
+                        .color(theme::danger()),
                     );
                 }
             }
@@ -717,7 +721,7 @@ fn market_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) 
                         ui.label(
                             egui::RichText::new(category.replace('_', " ").to_uppercase())
                                 .size(11.0)
-                                .color(theme::ACCENT)
+                                .color(theme::accent())
                                 .strong(),
                         );
                         ui.add_space(2.0);
@@ -741,11 +745,11 @@ fn diet_summary(ui: &mut egui::Ui, market: &moc_core::Market) {
     ui.add_space(6.0);
     let hunger = (1.0 - nutrition.energy).clamp(0.0, 1.0);
     let (text, colour) = if hunger < 0.02 {
-        ("Fed".to_owned(), theme::ACCENT)
+        ("Fed".to_owned(), theme::accent())
     } else {
         (
             format!("{:.0}% of people go hungry", hunger * 100.0),
-            theme::DANGER,
+            theme::danger(),
         )
     };
     ui.label(
@@ -769,7 +773,7 @@ fn diet_summary(ui: &mut egui::Ui, market: &moc_core::Market) {
         ui.label(
             egui::RichText::new(format!("Short of: {}", short.join(", ")))
                 .size(11.0)
-                .color(theme::DANGER),
+                .color(theme::danger()),
         );
     }
     income_classes(ui, market);
@@ -794,7 +798,7 @@ fn schooling_summary(
     ui.label(
         egui::RichText::new(format!("Schooling — {}", text.join(", ")))
             .size(11.0)
-            .color(theme::TEXT_DIM),
+            .color(theme::text_dim()),
     );
 }
 
@@ -813,7 +817,7 @@ fn income_classes(ui: &mut egui::Ui, market: &moc_core::Market) {
     ui.label(
         egui::RichText::new("Income — home tier / world tier")
             .size(11.0)
-            .color(theme::TEXT_DIM),
+            .color(theme::text_dim()),
     );
     for class in classes {
         let share = if people == 0 {
@@ -823,9 +827,9 @@ fn income_classes(ui: &mut egui::Ui, market: &moc_core::Market) {
         };
         let hungry = class.nutrition.hungry();
         let colour = if hungry >= 0.02 {
-            theme::DANGER
+            theme::danger()
         } else {
-            theme::TEXT
+            theme::text()
         };
         ui.label(
             egui::RichText::new(format!(
@@ -865,7 +869,7 @@ fn market_row(
         ui.label(
             egui::RichText::new(&good.name)
                 .size(13.0)
-                .color(theme::TEXT),
+                .color(theme::text()),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             match market.filter(|market| market.has_run()) {
@@ -876,13 +880,13 @@ fn market_row(
                     // the good is scarce here, below it there is more than
                     // anyone wants.
                     let colour = if !quote.traded() {
-                        theme::TEXT_DIM
+                        theme::text_dim()
                     } else if quote.price > moc_core::market::EQUILIBRIUM_PRICE * 1.25 {
-                        theme::DANGER
+                        theme::danger()
                     } else if quote.price < moc_core::market::EQUILIBRIUM_PRICE * 0.8 {
-                        theme::ACCENT
+                        theme::accent()
                     } else {
-                        theme::TEXT
+                        theme::text()
                     };
                     ui.label(
                         egui::RichText::new(if quote.traded() {
@@ -902,8 +906,11 @@ fn market_row(
                     } else {
                         format!("{:.1} / {:.1}", quote.supply, quote.demand)
                     };
-                    let label =
-                        ui.label(egui::RichText::new(flow).size(11.0).color(theme::TEXT_DIM));
+                    let label = ui.label(
+                        egui::RichText::new(flow)
+                            .size(11.0)
+                            .color(theme::text_dim()),
+                    );
                     // What it was made from, where that is more than one thing: the pork and the
                     // beef in the meat, which sell at one price.
                     let made = market.sources_of(good.id);
@@ -931,7 +938,11 @@ fn market_row(
                     } else {
                         "nothing yet".to_owned()
                     };
-                    ui.label(egui::RichText::new(note).size(11.0).color(theme::TEXT_DIM));
+                    ui.label(
+                        egui::RichText::new(note)
+                            .size(11.0)
+                            .color(theme::text_dim()),
+                    );
                 }
             }
         });
@@ -992,8 +1003,8 @@ fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandB
         .exact_size(POPULATION_PANEL_HEIGHT)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .inner_margin(egui::Margin::symmetric(20, 14)),
         )
         .show(ui, |ui| {
@@ -1015,7 +1026,7 @@ fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandB
                             ui.label(
                                 egui::RichText::new("Population")
                                     .size(15.0)
-                                    .color(theme::TEXT)
+                                    .color(theme::text())
                                     .strong(),
                             );
                             ui.add_space(8.0);
@@ -1053,8 +1064,8 @@ fn placeholder_panel(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel) {
         .exact_size(PLACEHOLDER_PANEL_HEIGHT)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .inner_margin(egui::Margin::symmetric(20, 14)),
         )
         .show(ui, |ui| {
@@ -1062,7 +1073,7 @@ fn placeholder_panel(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel) {
                 ui.label(
                     egui::RichText::new(title)
                         .size(15.0)
-                        .color(theme::TEXT)
+                        .color(theme::text())
                         .strong(),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1075,14 +1086,14 @@ fn placeholder_panel(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel) {
             ui.label(
                 egui::RichText::new(blurb)
                     .size(14.0)
-                    .color(theme::TEXT_DIM)
+                    .color(theme::text_dim())
                     .italics(),
             );
             ui.add_space(8.0);
             ui.label(
                 egui::RichText::new("Not built yet.")
                     .size(13.0)
-                    .color(theme::ACCENT),
+                    .color(theme::accent()),
             );
         });
 }

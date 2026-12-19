@@ -46,8 +46,8 @@ pub fn banner(ctx: &egui::Context, actions: &mut Vec<Action>) {
         .order(egui::Order::Middle)
         .show(ctx, |ui| {
             egui::Frame::new()
-                .fill(theme::PANEL.gamma_multiply(0.94))
-                .stroke(egui::Stroke::new(1.0, theme::ACCENT))
+                .fill(theme::panel().gamma_multiply(0.94))
+                .stroke(egui::Stroke::new(1.0, theme::accent()))
                 .corner_radius(egui::CornerRadius::same(8))
                 .inner_margin(egui::Margin::symmetric(20, 12))
                 .show(ui, |ui| {
@@ -55,7 +55,7 @@ pub fn banner(ctx: &egui::Context, actions: &mut Vec<Action>) {
                         ui.label(
                             egui::RichText::new("Choose your nation")
                                 .size(20.0)
-                                .color(theme::ACCENT)
+                                .color(theme::accent())
                                 .strong(),
                         );
                         ui.label(
@@ -63,7 +63,7 @@ pub fn banner(ctx: &egui::Context, actions: &mut Vec<Action>) {
                                 "Click any country on the map, or find it in the list at the top right.",
                             )
                             .size(14.0)
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                         );
                         ui.add_space(4.0);
                         if ui
@@ -131,8 +131,8 @@ pub fn list(
         .order(egui::Order::Middle)
         .show(ctx, |ui| {
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .corner_radius(egui::CornerRadius::same(8))
                 .inner_margin(egui::Margin::same(12))
                 .show(ui, |ui| {
@@ -164,7 +164,7 @@ pub fn list(
                             if shown.is_empty() {
                                 ui.label(
                                     egui::RichText::new("No country matches that search.")
-                                        .color(theme::TEXT_DIM)
+                                        .color(theme::text_dim())
                                         .italics(),
                                 );
                             }
@@ -173,7 +173,7 @@ pub fn list(
                     ui.label(
                         egui::RichText::new(format!("{} of {} countries", shown.len(), all.len()))
                             .size(11.0)
-                            .color(theme::TEXT_DIM),
+                            .color(theme::text_dim()),
                     );
                     ui.add_space(6.0);
                     ui.separator();
@@ -198,13 +198,17 @@ fn footer(ui: &mut egui::Ui, picker: &mut NationPicker) {
             let built = slot == 1;
             let active = built && picker.settings_open;
             let fill = if active {
-                theme::ACCENT.gamma_multiply(0.3)
+                theme::accent().gamma_multiply(0.3)
             } else if built && response.hovered() {
-                theme::PANEL_RAISED
+                theme::panel_raised()
             } else {
-                theme::PANEL_RAISED.gamma_multiply(0.55)
+                theme::panel_raised().gamma_multiply(0.55)
             };
-            let line = if built { theme::ACCENT } else { theme::BORDER };
+            let line = if built {
+                theme::accent()
+            } else {
+                theme::border()
+            };
             ui.painter().circle(
                 rect.center(),
                 size / 2.0,
@@ -212,7 +216,7 @@ fn footer(ui: &mut egui::Ui, picker: &mut NationPicker) {
                 egui::Stroke::new(1.0, line),
             );
             if built {
-                paint_gear(ui.painter(), rect.center(), theme::TEXT);
+                paint_gear(ui.painter(), rect.center(), theme::text());
                 if response
                     .on_hover_text("Game settings")
                     .on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -221,8 +225,11 @@ fn footer(ui: &mut egui::Ui, picker: &mut NationPicker) {
                     picker.settings_open = !picker.settings_open;
                 }
             } else {
-                ui.painter()
-                    .circle_filled(rect.center(), 3.0, theme::TEXT_DIM.gamma_multiply(0.7));
+                ui.painter().circle_filled(
+                    rect.center(),
+                    3.0,
+                    theme::text_dim().gamma_multiply(0.7),
+                );
                 response.on_hover_text("Not built yet");
             }
         }
@@ -241,7 +248,7 @@ fn paint_gear(painter: &egui::Painter, centre: egui::Pos2, colour: egui::Color32
         );
     }
     painter.circle_filled(centre, 9.0, colour);
-    painter.circle_filled(centre, 3.5, theme::PANEL);
+    painter.circle_filled(centre, 3.5, theme::panel());
 }
 
 /// The game settings window: over everything in the middle of the screen, with the world behind it dimmed
@@ -262,8 +269,8 @@ pub fn settings_window(
         .backdrop_color(egui::Color32::from_black_alpha(170))
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .corner_radius(egui::CornerRadius::same(10))
                 .inner_margin(egui::Margin::same(24)),
         )
@@ -272,13 +279,13 @@ pub fn settings_window(
             ui.label(
                 egui::RichText::new("Game settings")
                     .size(26.0)
-                    .color(theme::TEXT)
+                    .color(theme::text())
                     .strong(),
             );
             ui.label(
                 egui::RichText::new("For the game you are about to play, not for the program.")
                     .size(14.0)
-                    .color(theme::TEXT_DIM),
+                    .color(theme::text_dim()),
             );
             ui.add_space(12.0);
             egui::ScrollArea::vertical()
@@ -318,15 +325,15 @@ fn setting_row(
     let mut on = session.state.setting(setting);
     let was = on;
     // So that an empty box is still a box against the dark window.
-    ui.visuals_mut().widgets.inactive.bg_stroke = egui::Stroke::new(1.0, theme::TEXT_DIM);
-    ui.visuals_mut().widgets.inactive.bg_fill = theme::PANEL_RAISED;
+    ui.visuals_mut().widgets.inactive.bg_stroke = egui::Stroke::new(1.0, theme::text_dim());
+    ui.visuals_mut().widgets.inactive.bg_fill = theme::panel_raised();
     ui.add_enabled_ui(!locked, |ui| match setting.modes() {
         // A choice between two ways of playing, not a switch.
         Some((off, on_name)) => {
             ui.label(
                 egui::RichText::new(setting.label())
                     .size(17.0)
-                    .color(theme::TEXT),
+                    .color(theme::text()),
             );
             ui.horizontal(|ui| {
                 ui.radio_value(&mut on, false, egui::RichText::new(off).size(15.0));
@@ -339,14 +346,14 @@ fn setting_row(
                 &mut on,
                 egui::RichText::new(setting.label())
                     .size(17.0)
-                    .color(theme::TEXT),
+                    .color(theme::text()),
             );
         }
     });
     ui.label(
         egui::RichText::new(setting.description())
             .size(13.0)
-            .color(theme::TEXT_DIM),
+            .color(theme::text_dim()),
     );
     if setting.is_fixed_once_begun() {
         ui.label(
@@ -356,7 +363,7 @@ fn setting_row(
                 "Changing it builds the world again."
             })
             .size(12.0)
-            .color(theme::WARN)
+            .color(theme::warn())
             .italics(),
         );
     }
@@ -373,7 +380,7 @@ fn row(ui: &mut egui::Ui, entry: &Entry, picker: &mut NationPicker, actions: &mu
     );
     if response.hovered() {
         ui.painter()
-            .rect_filled(rect, egui::CornerRadius::same(4), theme::PANEL_RAISED);
+            .rect_filled(rect, egui::CornerRadius::same(4), theme::panel_raised());
     }
     let [r, g, b] = entry.color;
     let swatch = egui::Rect::from_min_size(
@@ -390,7 +397,7 @@ fn row(ui: &mut egui::Ui, entry: &Entry, picker: &mut NationPicker, actions: &mu
         egui::Align2::LEFT_CENTER,
         &entry.name,
         egui::FontId::proportional(14.0),
-        theme::TEXT,
+        theme::text(),
     );
     if entry.people > 0 {
         ui.painter().text(
@@ -398,7 +405,7 @@ fn row(ui: &mut egui::Ui, entry: &Entry, picker: &mut NationPicker, actions: &mu
             egui::Align2::RIGHT_CENTER,
             format_population(entry.people),
             egui::FontId::proportional(12.0),
-            theme::TEXT_DIM,
+            theme::text_dim(),
         );
     }
     if response.clicked() {

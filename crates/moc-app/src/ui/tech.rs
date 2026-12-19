@@ -15,7 +15,7 @@ use crate::session::GameSession;
 
 /// Fill for a technology the nation already holds.
 ///
-/// Deliberately lighter than [`theme::PANEL_RAISED`], which was the first
+/// Deliberately lighter than [`theme::panel_raised()`], which was the first
 /// choice and turned out to be indistinguishable from an ordinary chip at a
 /// glance.
 const HELD_FILL: egui::Color32 = egui::Color32::from_rgb(56, 68, 82);
@@ -70,16 +70,16 @@ pub fn draw(
     egui::CentralPanel::default()
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
+                .fill(theme::panel())
                 .inner_margin(egui::Margin::same(16))
-                .stroke(egui::Stroke::new(1.0, theme::BORDER)),
+                .stroke(egui::Stroke::new(1.0, theme::border())),
         )
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(
                     egui::RichText::new("Technology")
                         .size(24.0)
-                        .color(theme::TEXT)
+                        .color(theme::text())
                         .strong(),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -108,7 +108,7 @@ fn body(ui: &mut egui::Ui, session: &GameSession, screen: &mut TechScreen) {
             egui::RichText::new(
                 "No technology tree is loaded. Check that assets/tech/technologies.csv exists.",
             )
-            .color(theme::TEXT_DIM)
+            .color(theme::text_dim())
             .italics(),
         );
         return;
@@ -175,7 +175,7 @@ fn summary(
         ui.label(
             egui::RichText::new(format!("{held} of {} technologies", tree.len()))
                 .size(14.0)
-                .color(theme::TEXT_DIM),
+                .color(theme::text_dim()),
         );
     });
 
@@ -188,7 +188,7 @@ fn summary(
             ui.add(
                 egui::ProgressBar::new(research.fraction())
                     .desired_height(18.0)
-                    .fill(theme::ACCENT.gamma_multiply(0.6))
+                    .fill(theme::accent().gamma_multiply(0.6))
                     .text(
                         egui::RichText::new(format!(
                             "Researching {name} — {} days remaining",
@@ -202,7 +202,7 @@ fn summary(
             ui.label(
                 egui::RichText::new("Nothing left to research.")
                     .size(13.0)
-                    .color(theme::TEXT_DIM)
+                    .color(theme::text_dim())
                     .italics(),
             );
         }
@@ -210,7 +210,7 @@ fn summary(
             ui.label(
                 egui::RichText::new("Observing — pick a nation to have a tree of your own.")
                     .size(13.0)
-                    .color(theme::TEXT_DIM)
+                    .color(theme::text_dim())
                     .italics(),
             );
         }
@@ -219,7 +219,11 @@ fn summary(
 
 fn filters(ui: &mut egui::Ui, screen: &mut TechScreen) {
     ui.horizontal_wrapped(|ui| {
-        ui.label(egui::RichText::new("Era").size(13.0).color(theme::TEXT_DIM));
+        ui.label(
+            egui::RichText::new("Era")
+                .size(13.0)
+                .color(theme::text_dim()),
+        );
         for era in Era::ALL {
             let (first, last) = era.years();
             if ui
@@ -235,7 +239,7 @@ fn filters(ui: &mut egui::Ui, screen: &mut TechScreen) {
         ui.label(
             egui::RichText::new("Field")
                 .size(13.0)
-                .color(theme::TEXT_DIM),
+                .color(theme::text_dim()),
         );
         if ui
             .add(egui::Button::selectable(screen.category.is_none(), "All"))
@@ -269,7 +273,7 @@ fn grid(
     ui.label(
         egui::RichText::new(format!("{} — {first} to {last}", screen.era.name()))
             .size(17.0)
-            .color(theme::ACCENT)
+            .color(theme::accent())
             .strong(),
     );
     ui.add_space(6.0);
@@ -299,7 +303,7 @@ fn grid(
                 of_category.len()
             ))
             .size(14.0)
-            .color(theme::TEXT_DIM),
+            .color(theme::text_dim()),
         );
 
         ui.horizontal_wrapped(|ui| {
@@ -327,7 +331,7 @@ fn grid(
         ui.label(
             egui::RichText::new("Nothing in this era for that field.")
                 .size(13.0)
-                .color(theme::TEXT_DIM)
+                .color(theme::text_dim())
                 .italics(),
         );
     }
@@ -350,13 +354,13 @@ fn chip(
     // also carry a tick, which is the only marker that survives being looked at
     // quickly.
     let (text_colour, background) = if researched {
-        (theme::TEXT, HELD_FILL)
+        (theme::text(), HELD_FILL)
     } else if researching {
-        (theme::BACKGROUND, theme::ACCENT)
+        (theme::background(), theme::accent())
     } else if available {
-        (theme::TEXT, theme::BACKGROUND)
+        (theme::text(), theme::background())
     } else {
-        (theme::TEXT_DIM, theme::BACKGROUND)
+        (theme::text_dim(), theme::background())
     };
 
     let label = egui::RichText::new(if researched {
@@ -371,9 +375,9 @@ fn chip(
         .stroke(egui::Stroke::new(
             if selected { 2.0 } else { 1.0 },
             if selected {
-                theme::ACCENT
+                theme::accent()
             } else {
-                theme::BORDER
+                theme::border()
             },
         ))
         .min_size(egui::vec2(150.0, 26.0));
@@ -414,7 +418,7 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
         ui.label(
             egui::RichText::new("Select a technology to read about it.")
                 .size(13.0)
-                .color(theme::TEXT_DIM)
+                .color(theme::text_dim())
                 .italics(),
         );
         return;
@@ -427,7 +431,7 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
             ui.label(
                 egui::RichText::new(&technology.name)
                     .size(19.0)
-                    .color(theme::TEXT)
+                    .color(theme::text())
                     .strong(),
             );
             ui.label(
@@ -438,7 +442,7 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
                     technology.months
                 ))
                 .size(12.0)
-                .color(theme::TEXT_DIM),
+                .color(theme::text_dim()),
             );
             ui.add_space(8.0);
             ui.label(egui::RichText::new(&technology.description).size(14.0));
@@ -454,7 +458,7 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
             ui.label(
                 egui::RichText::new(status)
                     .size(13.0)
-                    .color(theme::ACCENT)
+                    .color(theme::accent())
                     .strong(),
             );
 
@@ -463,7 +467,7 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
                 ui.label(
                     egui::RichText::new("Requires")
                         .size(13.0)
-                        .color(theme::TEXT_DIM),
+                        .color(theme::text_dim()),
                 );
                 for &prerequisite in &technology.requires {
                     let Some(needed) = tree.get(prerequisite) else {
@@ -478,9 +482,9 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
                         ))
                         .size(13.0)
                         .color(if done {
-                            theme::TEXT
+                            theme::text()
                         } else {
-                            theme::TEXT_DIM
+                            theme::text_dim()
                         }),
                     );
                 }
@@ -498,13 +502,13 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
                 ui.label(
                     egui::RichText::new("Leads to")
                         .size(13.0)
-                        .color(theme::TEXT_DIM),
+                        .color(theme::text_dim()),
                 );
                 for other in unlocks {
                     ui.label(
                         egui::RichText::new(format!("· {} ({})", other.name, other.year))
                             .size(13.0)
-                            .color(theme::TEXT_DIM),
+                            .color(theme::text_dim()),
                     );
                 }
             }

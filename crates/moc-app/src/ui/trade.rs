@@ -55,8 +55,8 @@ pub fn panel(
         .exact_size(MARKET_PANEL_WIDTH + 80.0)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
-                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
                 .inner_margin(egui::Margin::symmetric(18, 14)),
         )
         .show(ui, |ui| {
@@ -64,7 +64,7 @@ pub fn panel(
                 ui.label(
                     egui::RichText::new("Trade")
                         .size(15.0)
-                        .color(theme::TEXT)
+                        .color(theme::text())
                         .strong(),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -77,7 +77,7 @@ pub fn panel(
                 ui.label(
                     egui::RichText::new("Take charge of a country to trade for it.")
                         .size(12.0)
-                        .color(theme::TEXT_DIM)
+                        .color(theme::text_dim())
                         .italics(),
                 );
                 return;
@@ -139,7 +139,7 @@ fn capacity(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
                 .to_owned()
         })
         .size(12.0)
-        .color(theme::TEXT_DIM)
+        .color(theme::text_dim())
         .italics(),
     );
     let states = session.trade_capacity_by_state(tag);
@@ -149,14 +149,14 @@ fn capacity(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
         egui::CollapsingHeader::new(
             egui::RichText::new(format!("{} states with a port", states.len()))
                 .size(12.0)
-                .color(theme::TEXT_DIM),
+                .color(theme::text_dim()),
         )
         .show(ui, |ui| {
             for (state, capacity) in states {
                 ui.label(
                     egui::RichText::new(format!("{}: {capacity:.0}", session.state_name(state)))
                         .size(12.0)
-                        .color(theme::TEXT),
+                        .color(theme::text()),
                 );
             }
         });
@@ -174,8 +174,8 @@ fn form(
     let catalogue = session.catalogue();
     super::widgets::caption(ui, "NEW TRADE");
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(12, 10))
         .show(ui, |ui| {
@@ -236,7 +236,7 @@ fn form(
                         .map_or(other.to_string(), |country| country.name.clone()),
                 };
                 if draft.direction == TradeDirection::Export {
-                    ui.label(egui::RichText::new("The world market").color(theme::TEXT));
+                    ui.label(egui::RichText::new("The world market").color(theme::text()));
                 } else {
                     egui::ComboBox::from_id_salt("trade partner")
                         .selected_text(name)
@@ -287,7 +287,7 @@ fn form(
                 ui.label(
                     egui::RichText::new(note)
                         .size(12.0)
-                        .color(theme::TEXT_DIM)
+                        .color(theme::text_dim())
                         .italics(),
                 );
             }
@@ -320,7 +320,7 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
                  sells what your market makes at the world price.",
             )
             .size(12.0)
-            .color(theme::TEXT_DIM)
+            .color(theme::text_dim())
             .italics(),
         );
         return;
@@ -331,7 +331,7 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
         ui.label(
             egui::RichText::new(format!("{cash:+.0} GSC a week through the treasury"))
                 .size(12.0)
-                .color(theme::TEXT),
+                .color(theme::text()),
         );
         ui.label(
             egui::RichText::new(format!(
@@ -339,9 +339,9 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
             ))
             .size(12.0)
             .color(if net >= 0.0 {
-                theme::ACCENT
+                theme::accent()
             } else {
-                theme::DANGER
+                theme::danger()
             }),
         );
     });
@@ -358,8 +358,8 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
         };
         let profit = trade.profit();
         egui::Frame::new()
-            .fill(theme::PANEL_RAISED)
-            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+            .fill(theme::panel_raised())
+            .stroke(egui::Stroke::new(1.0, theme::border()))
             .corner_radius(6.0)
             .inner_margin(egui::Margin::symmetric(12, 8))
             .show(ui, |ui| {
@@ -376,7 +376,7 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
                             }
                         ))
                         .size(13.0)
-                        .color(theme::TEXT)
+                        .color(theme::text())
                         .strong(),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -411,11 +411,11 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
                     egui::RichText::new(line)
                         .size(12.0)
                         .color(if delivered <= 0.0 {
-                            theme::TEXT_DIM
+                            theme::text_dim()
                         } else if profit >= 0.0 {
-                            theme::ACCENT
+                            theme::accent()
                         } else {
-                            theme::DANGER
+                            theme::danger()
                         }),
                 );
             });
@@ -453,13 +453,13 @@ fn tariffs(
              and costs your people the dearer goods.",
         )
         .size(12.0)
-        .color(theme::TEXT_DIM)
+        .color(theme::text_dim())
         .italics(),
     );
     ui.label(
         egui::RichText::new(format!("Raised last week: {raised:.0}"))
             .size(12.0)
-            .color(theme::TEXT),
+            .color(theme::text()),
     );
     // What the country charges by law, and who it trades freely with.
     if let Some(schedule) = session.state.tariffs.schedule_of(tag) {
@@ -477,7 +477,7 @@ fn tariffs(
                 schedule.manufactured * 100.0
             ))
             .size(12.0)
-            .color(theme::TEXT),
+            .color(theme::text()),
         );
     }
     let mine: Vec<_> = session.state.tariffs.of(tag).copied().collect();
@@ -492,7 +492,7 @@ fn tariffs(
                     if tariff.statutory { " (law)" } else { "" }
                 ))
                 .size(13.0)
-                .color(theme::TEXT),
+                .color(theme::text()),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.small_button("Lift").clicked() {
@@ -510,12 +510,12 @@ fn tariffs(
                 name_of(tariff.good)
             ))
             .size(12.0)
-            .color(theme::DANGER),
+            .color(theme::danger()),
         );
     }
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(12, 10))
         .show(ui, |ui| {
@@ -589,7 +589,7 @@ fn tariffs(
                         "Aimed at one country, it sours what that country thinks of you.",
                     )
                     .size(12.0)
-                    .color(theme::WARN)
+                    .color(theme::warn())
                     .italics(),
                 );
             }
@@ -615,7 +615,7 @@ fn world(ui: &mut egui::Ui, session: &GameSession) {
                  for each good, set by what is put in against what is taken out.",
             )
             .size(12.0)
-            .color(theme::TEXT_DIM)
+            .color(theme::text_dim())
             .italics(),
         );
         return;
@@ -624,15 +624,15 @@ fn world(ui: &mut egui::Ui, session: &GameSession) {
     for (good, quote) in quotes.into_iter().take(40) {
         let name = catalogue.get(good).map_or("?", |good| good.name.as_str());
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new(name).size(13.0).color(theme::TEXT));
+            ui.label(egui::RichText::new(name).size(13.0).color(theme::text()));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // Above where it began, there is not enough of it; below, too much.
                 let colour = if quote.price > quote.anchor * 1.05 {
-                    theme::DANGER
+                    theme::danger()
                 } else if quote.price < quote.anchor * 0.95 {
-                    theme::ACCENT
+                    theme::accent()
                 } else {
-                    theme::TEXT
+                    theme::text()
                 };
                 ui.label(
                     egui::RichText::new(format!("{:.2}", quote.price))
@@ -646,7 +646,7 @@ fn world(ui: &mut egui::Ui, session: &GameSession) {
                         quote.offered, quote.wanted
                     ))
                     .size(11.0)
-                    .color(theme::TEXT_DIM),
+                    .color(theme::text_dim()),
                 );
             });
         });
@@ -667,7 +667,7 @@ fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
              shared. What cannot be carried is lost, or goes without.",
         )
         .size(12.0)
-        .color(theme::TEXT_DIM)
+        .color(theme::text_dim())
         .italics(),
     );
     for report in reports {
@@ -679,7 +679,7 @@ fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
                     if report.home { " (home)" } else { "" }
                 ))
                 .size(13.0)
-                .color(theme::TEXT),
+                .color(theme::text()),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if report.home {
@@ -689,15 +689,15 @@ fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
                             report.port, report.need
                         ))
                         .size(12.0)
-                        .color(theme::TEXT_DIM),
+                        .color(theme::text_dim()),
                     );
                 } else {
                     let colour = if report.need <= 0.0 || report.served >= 0.999 {
-                        theme::ACCENT
+                        theme::accent()
                     } else if report.served > 0.0 {
-                        theme::WARN
+                        theme::warn()
                     } else {
-                        theme::DANGER
+                        theme::danger()
                     };
                     ui.label(
                         egui::RichText::new(format!(

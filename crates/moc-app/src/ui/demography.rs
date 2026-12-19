@@ -37,11 +37,11 @@ pub fn signed_percent(percent: f64) -> String {
 /// What colour a change reads in: good news green, bad red, and nothing in the middle.
 fn tone(people: f64) -> egui::Color32 {
     if people.round() > 0.0 {
-        theme::GOOD
+        theme::good()
     } else if people.round() < 0.0 {
-        theme::DANGER
+        theme::danger()
     } else {
-        theme::TEXT_DIM
+        theme::text_dim()
     }
 }
 
@@ -50,11 +50,11 @@ fn verdict(change: &PopulationChange) -> (&'static str, egui::Color32) {
     // Within a twentieth of a per cent is steady: a few weeks of births and deaths do not make a trend.
     let growth = change.growth_percent();
     if growth > 0.05 {
-        ("growing", theme::GOOD)
+        ("growing", theme::good())
     } else if growth < -0.05 {
-        ("shrinking", theme::DANGER)
+        ("shrinking", theme::danger())
     } else {
-        ("steady", theme::TEXT_DIM)
+        ("steady", theme::text_dim())
     }
 }
 
@@ -72,8 +72,8 @@ pub fn growth_card(ui: &mut egui::Ui, change: &PopulationChange) {
         return;
     }
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(14, 10))
         .show(ui, |ui| {
@@ -109,8 +109,8 @@ pub fn growth_card(ui: &mut egui::Ui, change: &PopulationChange) {
 /// Where the change comes from, a line each: births, deaths, and migration.
 fn sources(ui: &mut egui::Ui, change: &PopulationChange) {
     for (label, people, colour) in [
-        ("Births", f64::from(change.flow.births), theme::GOOD),
-        ("Deaths", -f64::from(change.flow.deaths), theme::DANGER),
+        ("Births", f64::from(change.flow.births), theme::good()),
+        ("Deaths", -f64::from(change.flow.deaths), theme::danger()),
         (
             "Migration",
             change.net_migration(),
@@ -118,7 +118,11 @@ fn sources(ui: &mut egui::Ui, change: &PopulationChange) {
         ),
     ] {
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new(label).size(13.0).color(theme::TEXT_DIM));
+            ui.label(
+                egui::RichText::new(label)
+                    .size(13.0)
+                    .color(theme::text_dim()),
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
                     egui::RichText::new(signed_people(people))
@@ -136,16 +140,20 @@ fn rates(ui: &mut egui::Ui, change: &PopulationChange) {
     // One scale for both, so the longer bar is the larger rate, with a little room over the top.
     let scale = births.max(deaths).max(1.0) * 1.2;
     for (label, rate, colour) in [
-        ("Birth rate", births, theme::GOOD),
-        ("Death rate", deaths, theme::DANGER),
+        ("Birth rate", births, theme::good()),
+        ("Death rate", deaths, theme::danger()),
     ] {
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new(label).size(13.0).color(theme::TEXT_DIM));
+            ui.label(
+                egui::RichText::new(label)
+                    .size(13.0)
+                    .color(theme::text_dim()),
+            );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
                     egui::RichText::new(format!("{rate:.1} per 1,000"))
                         .size(14.0)
-                        .color(theme::TEXT),
+                        .color(theme::text()),
                 );
             });
         });
@@ -164,19 +172,19 @@ fn signs(ui: &mut egui::Ui, signs: Option<&VitalSigns>) {
         ui,
         "Children per woman",
         &format!("{:.2}", signs.children_per_woman),
-        theme::TEXT,
+        theme::text(),
     );
     row(
         ui,
         "Life expectancy",
         &format!("{:.1} years", signs.life_expectancy),
-        theme::TEXT,
+        theme::text(),
     );
     row(
         ui,
         "Median age",
         &format!("{:.1} years", signs.median_age),
-        theme::TEXT,
+        theme::text(),
     );
     ui.add_space(4.0);
 }
@@ -251,7 +259,11 @@ pub fn detail(ui: &mut egui::Ui, change: &PopulationChange, vitals: Option<&Vita
 /// A label on the left and a coloured figure on the right.
 fn row(ui: &mut egui::Ui, label: &str, value: &str, colour: egui::Color32) {
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new(label).size(13.0).color(theme::TEXT_DIM));
+        ui.label(
+            egui::RichText::new(label)
+                .size(13.0)
+                .color(theme::text_dim()),
+        );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(egui::RichText::new(value).size(14.0).color(colour));
         });
@@ -269,7 +281,7 @@ pub fn country_panel_contents(
         ui.label(
             egui::RichText::new(format!("Population of {name}"))
                 .size(15.0)
-                .color(theme::TEXT)
+                .color(theme::text())
                 .strong(),
         );
     });
@@ -278,7 +290,7 @@ pub fn country_panel_contents(
         columns[0].label(
             egui::RichText::new(format_population(change.people))
                 .size(30.0)
-                .color(theme::TEXT)
+                .color(theme::text())
                 .strong(),
         );
         if change.measured {

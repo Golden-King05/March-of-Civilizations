@@ -92,9 +92,9 @@ pub fn panel(
         .exact_size(width)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
+                .fill(theme::panel())
                 .inner_margin(egui::Margin::symmetric(16, 14))
-                .stroke(egui::Stroke::new(1.0, theme::BORDER)),
+                .stroke(egui::Stroke::new(1.0, theme::border())),
         )
         .show(ui, |ui| {
             let Some(found) = session.state.country(country) else {
@@ -111,7 +111,7 @@ pub fn panel(
             ui.label(
                 egui::RichText::new(&found.name)
                     .size(22.0)
-                    .color(theme::TEXT)
+                    .color(theme::text())
                     .strong(),
             );
             ui.add_space(2.0);
@@ -133,7 +133,7 @@ pub fn panel(
                             ui.label(
                                 egui::RichText::new("Nothing here yet.")
                                     .size(12.0)
-                                    .color(theme::TEXT_DIM)
+                                    .color(theme::text_dim())
                                     .italics(),
                             );
                         }
@@ -150,19 +150,19 @@ fn tab_row(ui: &mut egui::Ui, panel: &mut CountryPanel) {
             let active = panel.tab == tab;
             let button = egui::Button::new(egui::RichText::new(tab.label()).size(14.0).color(
                 if active {
-                    theme::BACKGROUND
+                    theme::background()
                 } else if tab == CountryTab::Blank {
-                    theme::TEXT_DIM
+                    theme::text_dim()
                 } else {
-                    theme::TEXT
+                    theme::text()
                 },
             ))
             .fill(if active {
-                theme::ACCENT
+                theme::accent()
             } else {
-                theme::PANEL_RAISED
+                theme::panel_raised()
             })
-            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+            .stroke(egui::Stroke::new(1.0, theme::border()))
             .min_size(egui::vec2(each, 30.0));
             if ui.add(button).clicked() {
                 panel.tab = tab;
@@ -228,7 +228,7 @@ fn info_tab(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
                 personality.describe()
             ))
             .size(13.0)
-            .color(theme::TEXT),
+            .color(theme::text()),
         );
     }
 }
@@ -256,7 +256,7 @@ fn diplomacy_tab(
              for a price every week.",
         )
         .size(12.0)
-        .color(theme::TEXT_DIM)
+        .color(theme::text_dim())
         .italics(),
     );
     ui.add_space(6.0);
@@ -279,7 +279,7 @@ fn diplomacy_tab(
             ui.label(
                 egui::RichText::new(&notice.text)
                     .size(12.0)
-                    .color(theme::TEXT_DIM),
+                    .color(theme::text_dim()),
             );
         }
     }
@@ -314,7 +314,7 @@ fn request_form(
                     .map_or("They", |c| c.name.as_str())
             ))
             .size(13.0)
-            .color(theme::DANGER),
+            .color(theme::danger()),
         );
         return;
     }
@@ -325,8 +325,8 @@ fn request_form(
     let mut edited_share = false;
     let mut edited_payment = false;
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(12, 10))
         .show(ui, |ui| {
@@ -348,7 +348,7 @@ fn request_form(
                     total * share / 100.0
                 ))
                 .size(12.0)
-                .color(theme::TEXT_DIM),
+                .color(theme::text_dim()),
             );
             if edited_share && panel.request.is_none() {
                 payment = fair_payment(total, share / 100.0);
@@ -370,7 +370,7 @@ fn request_form(
                     "A fair price would be about {fair} (a unit of capacity is worth {CAPACITY_VALUE:.0} a week)."
                 ))
                 .size(12.0)
-                .color(theme::TEXT_DIM)
+                .color(theme::text_dim())
                 .italics(),
             );
             ui.checkbox(
@@ -416,8 +416,8 @@ pub fn agreement_card(
         .country(transit.grantor)
         .map_or(0.0, |country| country.market.trade_capacity_total());
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(12, 10))
         .show(ui, |ui| {
@@ -430,7 +430,7 @@ pub fn agreement_card(
             ui.label(
                 egui::RichText::new(headline)
                     .size(13.0)
-                    .color(theme::TEXT)
+                    .color(theme::text())
                     .strong(),
             );
             ui.label(
@@ -441,7 +441,7 @@ pub fn agreement_card(
                     transit.payment
                 ))
                 .size(13.0)
-                .color(theme::TEXT),
+                .color(theme::text()),
             );
             ui.label(
                 egui::RichText::new(if transit.restricted {
@@ -450,13 +450,13 @@ pub fn agreement_card(
                     "No trade restrictions: its embargoes do not bind the trade that goes through its ports."
                 })
                 .size(12.0)
-                .color(theme::TEXT_DIM),
+                .color(theme::text_dim()),
             );
             if transit.is_active() {
                 ui.label(
                     egui::RichText::new("In force.")
                         .size(12.0)
-                        .color(theme::ACCENT),
+                        .color(theme::accent()),
                 );
                 if ui.button("End the agreement").clicked() {
                     actions.push(Action::TransitEnd(transit.id));
@@ -472,7 +472,7 @@ pub fn agreement_card(
                         }
                     ))
                     .size(12.0)
-                    .color(theme::WARN),
+                    .color(theme::warn()),
                 );
                 ui.horizontal(|ui| {
                     if ui.button("Accept").clicked() {
@@ -531,7 +531,7 @@ pub fn agreement_card(
                 ui.label(
                     egui::RichText::new(format!("Waiting for {name} to answer."))
                         .size(12.0)
-                        .color(theme::TEXT_DIM)
+                        .color(theme::text_dim())
                         .italics(),
                 );
                 if ui.button("Withdraw").clicked() {
@@ -553,7 +553,7 @@ pub fn inbox(
         ui.label(
             egui::RichText::new("Take charge of a country to treat with others.")
                 .size(12.0)
-                .color(theme::TEXT_DIM)
+                .color(theme::text_dim())
                 .italics(),
         );
         return;
@@ -603,10 +603,10 @@ pub fn inbox(
                     if mine { "Yours on" } else { "Theirs on you:" }
                 ))
                 .size(13.0)
-                .color(if mine { theme::WARN } else { theme::DANGER }),
+                .color(if mine { theme::warn() } else { theme::danger() }),
             );
             if let Some(why) = embargo_reason(session, embargo) {
-                ui.label(egui::RichText::new(why).size(12.0).color(theme::TEXT_DIM));
+                ui.label(egui::RichText::new(why).size(12.0).color(theme::text_dim()));
             }
         }
         ui.add_space(6.0);
@@ -621,7 +621,7 @@ pub fn inbox(
                  the use of its ports.",
             )
             .size(12.0)
-            .color(theme::TEXT_DIM)
+            .color(theme::text_dim())
             .italics(),
         );
     }
@@ -636,7 +636,7 @@ pub fn inbox(
             ui.label(
                 egui::RichText::new(&notice.text)
                     .size(12.0)
-                    .color(theme::TEXT_DIM),
+                    .color(theme::text_dim()),
             );
         }
     }
@@ -659,7 +659,7 @@ fn relations_section(
             describe_opinion(value)
         ))
         .size(13.0)
-        .color(theme::TEXT),
+        .color(theme::text()),
     );
     // -100 to 100 as a bar, hostile red to devoted green.
     let fraction = (value + 100.0) / 200.0;
@@ -667,11 +667,11 @@ fn relations_section(
         ui,
         fraction,
         if value <= -20.0 {
-            theme::DANGER
+            theme::danger()
         } else if value < 20.0 {
-            theme::WARN
+            theme::warn()
         } else {
-            theme::ACCENT
+            theme::accent()
         },
     );
     ui.label(
@@ -680,7 +680,7 @@ fn relations_section(
              embargo above all, moves it at once. It drifts back towards nothing by itself.",
         )
         .size(12.0)
-        .color(theme::TEXT_DIM)
+        .color(theme::text_dim())
         .italics(),
     );
     let running = session.state.diplomacy.campaign_of(player, other);
@@ -691,14 +691,14 @@ fn relations_section(
         ] {
             let on = running == Some(kind);
             let button = egui::Button::new(egui::RichText::new(label).color(if on {
-                theme::BACKGROUND
+                theme::background()
             } else {
-                theme::TEXT
+                theme::text()
             }))
             .fill(if on {
-                theme::ACCENT
+                theme::accent()
             } else {
-                theme::PANEL_RAISED
+                theme::panel_raised()
             });
             if ui.add(button).clicked() {
                 actions.push(Action::Campaign(other, if on { None } else { Some(kind) }));
@@ -757,7 +757,7 @@ fn embargo_section(
         ui.label(
             egui::RichText::new(format!("Your embargo: {}", words(&embargo, true)))
                 .size(13.0)
-                .color(theme::WARN),
+                .color(theme::warn()),
         );
         if ui.button("Lift your embargo").clicked() {
             actions.push(Action::LiftEmbargo(other));
@@ -766,14 +766,14 @@ fn embargo_section(
             ui.label(
                 egui::RichText::new("Theirs stands whatever you do: negotiate it below.")
                     .size(12.0)
-                    .color(theme::TEXT_DIM)
+                    .color(theme::text_dim())
                     .italics(),
             );
         }
     } else {
         egui::Frame::new()
-            .fill(theme::PANEL_RAISED)
-            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+            .fill(theme::panel_raised())
+            .stroke(egui::Stroke::new(1.0, theme::border()))
             .corner_radius(6.0)
             .inner_margin(egui::Margin::symmetric(12, 10))
             .show(ui, |ui| {
@@ -793,7 +793,7 @@ fn embargo_section(
                         None => "Choose what the embargo stops.".to_owned(),
                     })
                     .size(12.0)
-                    .color(theme::TEXT_DIM)
+                    .color(theme::text_dim())
                     .italics(),
                 );
                 ui.add_enabled_ui(hit.is_some(), |ui| {
@@ -808,10 +808,10 @@ fn embargo_section(
         ui.label(
             egui::RichText::new(format!("Their embargo: {}", words(&embargo, false)))
                 .size(13.0)
-                .color(theme::DANGER),
+                .color(theme::danger()),
         );
         if let Some(why) = embargo_reason(session, &embargo) {
-            ui.label(egui::RichText::new(why).size(12.0).color(theme::TEXT_DIM));
+            ui.label(egui::RichText::new(why).size(12.0).color(theme::text_dim()));
         }
         if let Some(release) = session.state.diplomacy.release_between(player, other) {
             release_card(ui, panel, release, player, session, actions);
@@ -832,8 +832,8 @@ fn release_form(
     let (mut payment, mut months) = panel.release.unwrap_or((1_000, 24));
     let mut changed = false;
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(12, 10))
         .show(ui, |ui| {
@@ -844,7 +844,7 @@ fn release_form(
                      all while they think badly of you: win them round first.",
                 )
                 .size(12.0)
-                .color(theme::TEXT_DIM)
+                .color(theme::text_dim())
                 .italics(),
             );
             ui.horizontal(|ui| {
@@ -892,8 +892,8 @@ pub fn release_card(
         .country(other)
         .map_or(other.to_string(), |country| country.name.clone());
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(12, 10))
         .show(ui, |ui| {
@@ -906,7 +906,7 @@ pub fn release_card(
             ui.label(
                 egui::RichText::new(headline)
                     .size(13.0)
-                    .color(theme::TEXT)
+                    .color(theme::text())
                     .strong(),
             );
             ui.label(
@@ -916,7 +916,7 @@ pub fn release_card(
                     release.guarantee_days / MONTH
                 ))
                 .size(13.0)
-                .color(theme::TEXT),
+                .color(theme::text()),
             );
             if release.awaits(player) {
                 ui.horizontal(|ui| {
@@ -967,7 +967,7 @@ pub fn release_card(
                 ui.label(
                     egui::RichText::new(format!("Waiting for {name} to answer."))
                         .size(12.0)
-                        .color(theme::TEXT_DIM)
+                        .color(theme::text_dim())
                         .italics(),
                 );
                 if ui.button("Withdraw").clicked() {

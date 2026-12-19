@@ -1,0 +1,617 @@
+//! The look of the game: three themes, the fonts they share, and the colours every screen draws with.
+//!
+//! A [`Kind`] is a whole look, not just a palette: colours, the heading face, how round the corners are and how heavy the
+//! shadows. The three are
+//!
+//! - **Brass & ink**: dark navy panels with brass trim and a serif for headings, the war-room look of the game's own
+//!   century and a half;
+//! - **Parchment**: cream paper, sepia ink and oxblood, laid out like a ledger, for the 1836 campaign;
+//! - **Modern**: flat graphite with a blue accent and a sans-serif throughout, for dense economy screens, the 2016 campaign.
+//!
+//! Which one a game shows is the player's [`Choice`]: one of the three, or `Auto`, which picks by the campaign's period.
+//! Screens never name a colour: they ask the theme (`theme::text()`, `theme::accent()` and so on) and so change with it.
+#![allow(dead_code)] // the palette and faces are taken up screen by screen as the interface is rebuilt
+
+use std::sync::atomic::{AtomicU8, Ordering};
+
+use egui::{Color32, FontFamily, FontId};
+
+/// One of the three looks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    BrassInk,
+    Parchment,
+    Modern,
+}
+
+impl Kind {
+    pub const ALL: [Kind; 3] = [Kind::BrassInk, Kind::Parchment, Kind::Modern];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Kind::BrassInk => "brass",
+            Kind::Parchment => "parchment",
+            Kind::Modern => "modern",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::BrassInk => "Brass & ink",
+            Kind::Parchment => "Parchment",
+            Kind::Modern => "Modern",
+        }
+    }
+
+    pub fn blurb(self) -> &'static str {
+        match self {
+            Kind::BrassInk => "Dark navy panels with brass trim and a serif for headings.",
+            Kind::Parchment => "Cream paper, sepia ink and oxblood, laid out like a ledger.",
+            Kind::Modern => "Flat graphite and blue, clean type, built for dense tables.",
+        }
+    }
+
+    fn from_key(key: &str) -> Option<Kind> {
+        Kind::ALL.into_iter().find(|kind| kind.key() == key)
+    }
+
+    fn index(self) -> u8 {
+        match self {
+            Kind::BrassInk => 0,
+            Kind::Parchment => 1,
+            Kind::Modern => 2,
+        }
+    }
+
+    fn from_index(index: u8) -> Kind {
+        match index {
+            1 => Kind::Parchment,
+            2 => Kind::Modern,
+            _ => Kind::BrassInk,
+        }
+    }
+
+    /// Whether panels are dark.
+    pub fn is_dark(self) -> bool {
+        self != Kind::Parchment
+    }
+
+    /// Whether the headings are in the serif face.
+    pub fn has_serif_headings(self) -> bool {
+        self != Kind::Modern
+    }
+}
+
+/// What the player asked for: a fixed look, or the one that suits the campaign's period.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Choice {
+    Auto,
+    Fixed(Kind),
+}
+
+impl Choice {
+    pub fn key(self) -> &'static str {
+        match self {
+            Choice::Auto => "auto",
+            Choice::Fixed(kind) => kind.key(),
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Choice::Auto => "By period",
+            Choice::Fixed(kind) => kind.name(),
+        }
+    }
+
+    /// The look this choice comes to in a campaign of the given scenario, or in the menus if there is none.
+    pub fn resolve(self, scenario: Option<moc_core::ScenarioId>) -> Kind {
+        match self {
+            Choice::Fixed(kind) => kind,
+            Choice::Auto => match scenario {
+                Some(moc_core::ScenarioId::GrandCampaign1836) => Kind::Parchment,
+                Some(moc_core::ScenarioId::ModernDay2016) => Kind::Modern,
+                None => Kind::BrassInk,
+            },
+        }
+    }
+
+    /// Reads a saved choice: `theme = auto|brass|parchment|modern`. Anything else is `Auto`.
+    pub fn parse(text: &str) -> Choice {
+        for line in text.lines() {
+            let Some((name, value)) = line.split_once('=') else {
+                continue;
+            };
+            if name.trim() == "theme" {
+                let value = value.trim();
+                return Kind::from_key(value).map_or(Choice::Auto, Choice::Fixed);
+            }
+        }
+        Choice::Auto
+    }
+
+    pub fn to_text(self) -> String {
+        format!("theme = {}\n", self.key())
+    }
+
+    /// Reads the choice saved in the player's data directory, if there is one.
+    pub fn load() -> Choice {
+        interface_file()
+            .and_then(|path| std::fs::read_to_string(path).ok())
+            .map_or(Choice::Auto, |text| Choice::parse(&text))
+    }
+
+    /// Saves the choice. A failure to is not worth interrupting the game for.
+    pub fn save(self) {
+        if let Some(path) = interface_file() {
+            if let Some(directory) = path.parent() {
+                let _ = std::fs::create_dir_all(directory);
+            }
+            let _ = std::fs::write(path, self.to_text());
+        }
+    }
+}
+
+fn interface_file() -> Option<std::path::PathBuf> {
+    moc_core::data_root().map(|root| root.join("interface.txt"))
+}
+
+/// The colours and shapes of a look.
+#[derive(Debug, Clone, Copy)]
+pub struct Palette {
+    pub background: Color32,
+    pub panel: Color32,
+    pub panel_raised: Color32,
+    pub panel_sunken: Color32,
+    pub border: Color32,
+    /// The trim: a brass or sepia line that frames the things that matter.
+    pub border_strong: Color32,
+    pub text: Color32,
+    pub text_dim: Color32,
+    pub accent: Color32,
+    /// The accent when it is pointed at or lit.
+    pub accent_hi: Color32,
+    /// Writing on top of an accent fill.
+    pub on_accent: Color32,
+    pub danger: Color32,
+    pub warn: Color32,
+    pub good: Color32,
+    pub info: Color32,
+    /// How round corners are.
+    pub rounding: u8,
+    /// The strength of shadows, from 0 to 255.
+    pub shadow: u8,
+}
+
+const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
+    Color32::from_rgb(r, g, b)
+}
+
+pub fn palette_of(kind: Kind) -> Palette {
+    match kind {
+        Kind::BrassInk => Palette {
+            background: rgb(13, 19, 26),
+            panel: rgb(21, 29, 39),
+            panel_raised: rgb(31, 41, 53),
+            panel_sunken: rgb(15, 22, 30),
+            border: rgb(47, 61, 76),
+            border_strong: rgb(122, 106, 68),
+            text: rgb(234, 227, 210),
+            text_dim: rgb(154, 163, 173),
+            accent: rgb(212, 169, 90),
+            accent_hi: rgb(242, 203, 126),
+            on_accent: rgb(26, 20, 8),
+            danger: rgb(208, 100, 90),
+            warn: rgb(227, 154, 71),
+            good: rgb(130, 190, 140),
+            info: rgb(116, 165, 221),
+            rounding: 4,
+            shadow: 150,
+        },
+        Kind::Parchment => Palette {
+            background: rgb(244, 235, 214),
+            panel: rgb(232, 220, 191),
+            panel_raised: rgb(243, 233, 208),
+            panel_sunken: rgb(220, 207, 173),
+            border: rgb(176, 154, 108),
+            border_strong: rgb(122, 92, 46),
+            text: rgb(42, 32, 22),
+            text_dim: rgb(107, 91, 69),
+            accent: rgb(140, 47, 27),
+            accent_hi: rgb(168, 69, 43),
+            on_accent: rgb(246, 235, 210),
+            danger: rgb(158, 43, 37),
+            warn: rgb(178, 106, 28),
+            good: rgb(63, 107, 58),
+            info: rgb(47, 92, 138),
+            rounding: 2,
+            shadow: 70,
+        },
+        Kind::Modern => Palette {
+            background: rgb(15, 18, 23),
+            panel: rgb(23, 27, 34),
+            panel_raised: rgb(31, 36, 45),
+            panel_sunken: rgb(18, 21, 27),
+            border: rgb(42, 49, 60),
+            border_strong: rgb(59, 69, 84),
+            text: rgb(231, 234, 240),
+            text_dim: rgb(142, 152, 168),
+            accent: rgb(79, 155, 255),
+            accent_hi: rgb(125, 181, 255),
+            on_accent: rgb(7, 16, 31),
+            danger: rgb(240, 87, 95),
+            warn: rgb(243, 163, 59),
+            good: rgb(70, 194, 138),
+            info: rgb(127, 156, 245),
+            rounding: 7,
+            shadow: 120,
+        },
+    }
+}
+
+static SELECTED: AtomicU8 = AtomicU8::new(0);
+static APPLIED: AtomicU8 = AtomicU8::new(u8::MAX);
+
+/// The look in use.
+pub fn kind() -> Kind {
+    Kind::from_index(SELECTED.load(Ordering::Relaxed))
+}
+
+/// Switches the look. It takes effect for the style at the next [`refresh`].
+pub fn set_kind(kind: Kind) {
+    SELECTED.store(kind.index(), Ordering::Relaxed);
+}
+
+pub fn palette() -> Palette {
+    palette_of(kind())
+}
+
+pub fn background() -> Color32 {
+    palette().background
+}
+pub fn panel() -> Color32 {
+    palette().panel
+}
+pub fn panel_raised() -> Color32 {
+    palette().panel_raised
+}
+pub fn panel_sunken() -> Color32 {
+    palette().panel_sunken
+}
+pub fn border() -> Color32 {
+    palette().border
+}
+pub fn border_strong() -> Color32 {
+    palette().border_strong
+}
+pub fn text() -> Color32 {
+    palette().text
+}
+pub fn text_dim() -> Color32 {
+    palette().text_dim
+}
+pub fn accent() -> Color32 {
+    palette().accent
+}
+pub fn accent_hi() -> Color32 {
+    palette().accent_hi
+}
+pub fn on_accent() -> Color32 {
+    palette().on_accent
+}
+pub fn danger() -> Color32 {
+    palette().danger
+}
+/// A warning short of danger: nearly full, or running short.
+pub fn warn() -> Color32 {
+    palette().warn
+}
+/// Something going well.
+pub fn good() -> Color32 {
+    palette().good
+}
+/// A fact about the place rather than a state of play.
+pub fn info() -> Color32 {
+    palette().info
+}
+pub fn rounding() -> u8 {
+    palette().rounding
+}
+
+/// The colour a menu screen clears the frame to, matched to the panels so the GPU clear and the egui panel are one.
+pub fn menu_clear() -> moc_core::Color {
+    let background = match kind() {
+        // The parchment look keeps a dark desk under the paper.
+        Kind::Parchment => rgb(36, 28, 20),
+        _ => palette().background,
+    };
+    moc_core::Color([background.r(), background.g(), background.b()])
+}
+
+// ---- Fonts ---------------------------------------------------------------------------------------------------------
+
+const INTER_REGULAR: &[u8] = include_bytes!("../../../../assets/fonts/Inter-Regular.otf");
+const INTER_SEMIBOLD: &[u8] = include_bytes!("../../../../assets/fonts/Inter-SemiBold.otf");
+const CALADEA_REGULAR: &[u8] = include_bytes!("../../../../assets/fonts/Caladea-Regular.ttf");
+const CALADEA_BOLD: &[u8] = include_bytes!("../../../../assets/fonts/Caladea-Bold.ttf");
+
+/// The face headings and titles are set in: a serif in two of the looks, a heavy sans in the third.
+pub fn display_family() -> FontFamily {
+    if kind().has_serif_headings() {
+        FontFamily::Name("display".into())
+    } else {
+        FontFamily::Name("strong".into())
+    }
+}
+
+/// A heading: titles of panels and screens.
+pub fn display(size: f32) -> FontId {
+    FontId::new(size, display_family())
+}
+
+/// The semibold interface face: labels that need to stand out from their neighbours.
+pub fn strong(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("strong".into()))
+}
+
+/// The serif regular face, for quotations and descriptions that read as prose.
+pub fn prose(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("prose".into()))
+}
+
+fn font_definitions() -> egui::FontDefinitions {
+    let mut fonts = egui::FontDefinitions::default();
+    for (name, bytes) in [
+        ("Inter", INTER_REGULAR),
+        ("Inter-SemiBold", INTER_SEMIBOLD),
+        ("Caladea", CALADEA_REGULAR),
+        ("Caladea-Bold", CALADEA_BOLD),
+    ] {
+        fonts.font_data.insert(
+            name.to_owned(),
+            std::sync::Arc::new(egui::FontData::from_static(bytes)),
+        );
+    }
+    // What a face has no glyph for (symbols, other scripts) falls through to egui's own fonts.
+    let fallback: Vec<String> = fonts
+        .families
+        .get(&FontFamily::Proportional)
+        .cloned()
+        .unwrap_or_default();
+    let with = |first: &str| {
+        let mut list = vec![first.to_owned()];
+        list.extend(fallback.iter().cloned());
+        list
+    };
+    fonts
+        .families
+        .insert(FontFamily::Proportional, with("Inter"));
+    fonts
+        .families
+        .insert(FontFamily::Name("strong".into()), with("Inter-SemiBold"));
+    fonts
+        .families
+        .insert(FontFamily::Name("display".into()), with("Caladea-Bold"));
+    fonts
+        .families
+        .insert(FontFamily::Name("prose".into()), with("Caladea"));
+    fonts
+}
+
+// ---- Applying a look -----------------------------------------------------------------------------------------------
+
+/// Installs the fonts and the current look. Call once at startup.
+pub fn install(ctx: &egui::Context) {
+    ctx.set_fonts(font_definitions());
+    apply(ctx);
+}
+
+/// Re-applies the look if it has changed since it was last applied. Cheap to call every frame.
+pub fn refresh(ctx: &egui::Context) {
+    if APPLIED.load(Ordering::Relaxed) != SELECTED.load(Ordering::Relaxed) {
+        apply(ctx);
+    }
+}
+
+fn apply(ctx: &egui::Context) {
+    let kind = kind();
+    let palette = palette_of(kind);
+    ctx.set_theme(if kind.is_dark() {
+        egui::ThemePreference::Dark
+    } else {
+        egui::ThemePreference::Light
+    });
+    ctx.all_styles_mut(|style| apply_style(style, kind, &palette));
+    APPLIED.store(kind.index(), Ordering::Relaxed);
+}
+
+fn apply_style(style: &mut egui::Style, kind: Kind, palette: &Palette) {
+    use egui::TextStyle;
+
+    style.text_styles = [
+        (TextStyle::Heading, display(27.0)),
+        (TextStyle::Body, FontId::new(15.0, FontFamily::Proportional)),
+        (TextStyle::Button, strong(15.0)),
+        (
+            TextStyle::Small,
+            FontId::new(12.5, FontFamily::Proportional),
+        ),
+        (
+            TextStyle::Monospace,
+            FontId::new(14.0, FontFamily::Monospace),
+        ),
+    ]
+    .into();
+
+    let round = egui::CornerRadius::same(palette.rounding);
+    let mut visuals = if kind.is_dark() {
+        egui::Visuals::dark()
+    } else {
+        egui::Visuals::light()
+    };
+    visuals.dark_mode = kind.is_dark();
+    visuals.override_text_color = None;
+    visuals.panel_fill = palette.panel;
+    visuals.window_fill = palette.panel;
+    visuals.extreme_bg_color = palette.panel_sunken;
+    visuals.faint_bg_color = palette.panel_raised;
+    visuals.code_bg_color = palette.panel_sunken;
+    visuals.window_stroke = egui::Stroke::new(1.0, palette.border_strong);
+    visuals.window_corner_radius = egui::CornerRadius::same(palette.rounding + 2);
+    visuals.menu_corner_radius = round;
+    visuals.hyperlink_color = palette.accent_hi;
+    visuals.warn_fg_color = palette.warn;
+    visuals.error_fg_color = palette.danger;
+    visuals.selection.bg_fill = palette.accent.gamma_multiply(0.38);
+    visuals.selection.stroke = egui::Stroke::new(1.0, palette.accent_hi);
+    let shadow = |blur: u8, offset: i8| egui::Shadow {
+        offset: [0, offset],
+        blur,
+        spread: 0,
+        color: Color32::from_black_alpha(palette.shadow),
+    };
+    visuals.window_shadow = shadow(24, 8);
+    visuals.popup_shadow = shadow(14, 4);
+
+    let w = &mut visuals.widgets;
+    w.noninteractive.bg_fill = palette.panel;
+    w.noninteractive.weak_bg_fill = palette.panel;
+    w.noninteractive.bg_stroke = egui::Stroke::new(1.0, palette.border);
+    w.noninteractive.fg_stroke = egui::Stroke::new(1.0, palette.text);
+    w.noninteractive.corner_radius = round;
+
+    w.inactive.bg_fill = palette.panel_raised;
+    w.inactive.weak_bg_fill = palette.panel_raised;
+    w.inactive.bg_stroke = egui::Stroke::new(1.0, palette.border);
+    w.inactive.fg_stroke = egui::Stroke::new(1.0, palette.text);
+    w.inactive.corner_radius = round;
+
+    let lit = palette.panel_raised.lerp_to_gamma(palette.accent, 0.20);
+    w.hovered.bg_fill = lit;
+    w.hovered.weak_bg_fill = lit;
+    w.hovered.bg_stroke = egui::Stroke::new(1.0, palette.accent);
+    w.hovered.fg_stroke = egui::Stroke::new(1.5, palette.text);
+    w.hovered.corner_radius = round;
+    w.hovered.expansion = 0.0;
+
+    w.active.bg_fill = palette.accent;
+    w.active.weak_bg_fill = palette.accent;
+    w.active.bg_stroke = egui::Stroke::new(1.0, palette.accent_hi);
+    w.active.fg_stroke = egui::Stroke::new(1.5, palette.on_accent);
+    w.active.corner_radius = round;
+    w.active.expansion = 0.0;
+
+    w.open.bg_fill = lit;
+    w.open.weak_bg_fill = lit;
+    w.open.bg_stroke = egui::Stroke::new(1.0, palette.accent);
+    w.open.fg_stroke = egui::Stroke::new(1.0, palette.text);
+    w.open.corner_radius = round;
+
+    style.visuals = visuals;
+    style.spacing.item_spacing = egui::vec2(8.0, 8.0);
+    style.spacing.button_padding = egui::vec2(12.0, 6.0);
+    style.spacing.interact_size.y = 28.0;
+    style.spacing.scroll = egui::style::ScrollStyle::floating();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_choice_is_read_and_written_as_one_line() {
+        assert_eq!(
+            Choice::parse("theme = parchment\n"),
+            Choice::Fixed(Kind::Parchment)
+        );
+        assert_eq!(
+            Choice::parse("# a comment\ntheme=modern"),
+            Choice::Fixed(Kind::Modern)
+        );
+        assert_eq!(Choice::parse("theme = auto"), Choice::Auto);
+        // Nothing, or nonsense, is the default.
+        assert_eq!(Choice::parse(""), Choice::Auto);
+        assert_eq!(Choice::parse("theme = neon"), Choice::Auto);
+        for choice in [
+            Choice::Auto,
+            Choice::Fixed(Kind::BrassInk),
+            Choice::Fixed(Kind::Parchment),
+            Choice::Fixed(Kind::Modern),
+        ] {
+            assert_eq!(Choice::parse(&choice.to_text()), choice);
+        }
+    }
+
+    #[test]
+    fn by_period_picks_parchment_for_1836_and_modern_for_2016() {
+        use moc_core::ScenarioId;
+        assert_eq!(
+            Choice::Auto.resolve(Some(ScenarioId::GrandCampaign1836)),
+            Kind::Parchment
+        );
+        assert_eq!(
+            Choice::Auto.resolve(Some(ScenarioId::ModernDay2016)),
+            Kind::Modern
+        );
+        assert_eq!(Choice::Auto.resolve(None), Kind::BrassInk);
+        // A fixed look is the same in any period.
+        assert_eq!(
+            Choice::Fixed(Kind::BrassInk).resolve(Some(ScenarioId::ModernDay2016)),
+            Kind::BrassInk
+        );
+    }
+
+    #[test]
+    fn every_look_has_readable_text_on_its_panels() {
+        // Contrast in the WCAG sense: text on panel at least 7:1, dim text at least 3.5:1, writing on the accent 4.5:1.
+        fn luminance(color: Color32) -> f32 {
+            let channel = |value: u8| {
+                let v = f32::from(value) / 255.0;
+                if v <= 0.03928 {
+                    v / 12.92
+                } else {
+                    ((v + 0.055) / 1.055).powf(2.4)
+                }
+            };
+            0.2126 * channel(color.r()) + 0.7152 * channel(color.g()) + 0.0722 * channel(color.b())
+        }
+        fn contrast(a: Color32, b: Color32) -> f32 {
+            let (a, b) = (luminance(a), luminance(b));
+            (a.max(b) + 0.05) / (a.min(b) + 0.05)
+        }
+        for kind in Kind::ALL {
+            let p = palette_of(kind);
+            assert!(contrast(p.text, p.panel) >= 7.0, "{}: text", kind.name());
+            assert!(
+                contrast(p.text, p.panel_raised) >= 7.0,
+                "{}: text on raised",
+                kind.name()
+            );
+            assert!(
+                contrast(p.text_dim, p.panel) >= 3.5,
+                "{}: dim text",
+                kind.name()
+            );
+            assert!(
+                contrast(p.on_accent, p.accent) >= 4.5,
+                "{}: on accent",
+                kind.name()
+            );
+            for (name, colour) in [("danger", p.danger), ("good", p.good), ("accent", p.accent)] {
+                assert!(
+                    contrast(colour, p.panel) >= 3.0,
+                    "{}: {name} on panel",
+                    kind.name()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_kinds_round_trip_through_their_index_and_key() {
+        for kind in Kind::ALL {
+            assert_eq!(Kind::from_index(kind.index()), kind);
+            assert_eq!(Kind::from_key(kind.key()), Some(kind));
+        }
+    }
+}

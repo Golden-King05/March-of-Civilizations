@@ -1240,9 +1240,9 @@ fn panel(ui: &mut egui::Ui, console: &mut Console, actions: &mut Vec<Action>) {
         .exact_size((ui.available_height() * 0.4).clamp(220.0, 420.0))
         .frame(
             egui::Frame::new()
-                .fill(theme::BACKGROUND.gamma_multiply(0.97))
+                .fill(theme::background().gamma_multiply(0.97))
                 .inner_margin(egui::Margin::symmetric(14, 10))
-                .stroke(egui::Stroke::new(1.0, theme::BORDER)),
+                .stroke(egui::Stroke::new(1.0, theme::border())),
         )
         .show(ui, |ui| {
             egui::ScrollArea::vertical()
@@ -1255,15 +1255,15 @@ fn panel(ui: &mut egui::Ui, console: &mut Console, actions: &mut Vec<Action>) {
                         ui.label(
                             egui::RichText::new("Type `help` for a list of commands.")
                                 .size(13.0)
-                                .color(theme::TEXT_DIM)
+                                .color(theme::text_dim())
                                 .italics(),
                         );
                     }
                     for line in &console.log {
                         let color = match line.kind {
-                            LineKind::Command => theme::TEXT_DIM,
-                            LineKind::Info => theme::TEXT,
-                            LineKind::Error => theme::DANGER,
+                            LineKind::Command => theme::text_dim(),
+                            LineKind::Info => theme::text(),
+                            LineKind::Error => theme::danger(),
                         };
                         ui.label(
                             egui::RichText::new(&line.text)
@@ -1303,9 +1303,9 @@ fn selector_bar(ui: &mut egui::Ui, console: &mut Console) {
         .exact_size(48.0)
         .frame(
             egui::Frame::new()
-                .fill(theme::PANEL)
+                .fill(theme::panel())
                 .inner_margin(egui::Margin::symmetric(14, 8))
-                .stroke(egui::Stroke::new(1.0, theme::BORDER)),
+                .stroke(egui::Stroke::new(1.0, theme::border())),
         )
         .show(ui, |ui| {
             ui.horizontal_centered(|ui| {

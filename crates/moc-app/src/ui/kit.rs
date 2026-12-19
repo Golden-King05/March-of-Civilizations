@@ -1,0 +1,331 @@
+//! The building blocks every screen is made of: panel frames and headers, tabs, section titles, figure rows, cards and
+//! buttons. They read the colours and fonts from the [`theme`](super::theme), so a screen built from them changes with the
+//! look, and every screen shares one rhythm.
+#![allow(dead_code)] // adopted screen by screen as the interface is rebuilt
+
+use egui::{Color32, CornerRadius, Margin, Response, RichText, Sense, Stroke, Ui, vec2};
+
+use super::icons::{self, Icon};
+use super::theme;
+
+fn round() -> CornerRadius {
+    CornerRadius::same(theme::rounding())
+}
+
+/// The frame of a side panel: the panel colour, a trim along the edge it meets the map on, and room inside.
+pub fn panel_frame() -> egui::Frame {
+    egui::Frame::new()
+        .fill(theme::panel())
+        .stroke(Stroke::new(1.0, theme::border_strong()))
+        .inner_margin(Margin::symmetric(16, 14))
+}
+
+/// A framed block of content with a second thin rule inside the first, the way a printed page is bordered. Modern
+/// is flat, with only the one line.
+pub fn framed<R>(ui: &mut Ui, add_contents: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
+    let response = egui::Frame::new()
+        .fill(theme::panel_raised())
+        .stroke(Stroke::new(1.0, theme::border_strong()))
+        .corner_radius(round())
+        .inner_margin(Margin::symmetric(14, 12))
+        .show(ui, add_contents);
+    if theme::kind() != theme::Kind::Modern {
+        ui.painter().rect_stroke(
+            response.response.rect.shrink(3.0),
+            round(),
+            Stroke::new(1.0, theme::border().gamma_multiply(0.7)),
+            egui::StrokeKind::Inside,
+        );
+    }
+    response
+}
+
+/// A card: a raised block that groups a few related figures. `lit` marks the one that is selected.
+pub fn card<R>(
+    ui: &mut Ui,
+    lit: bool,
+    add_contents: impl FnOnce(&mut Ui) -> R,
+) -> egui::InnerResponse<R> {
+    egui::Frame::new()
+        .fill(if lit {
+            theme::panel_raised().lerp_to_gamma(theme::accent(), 0.12)
+        } else {
+            theme::panel_raised()
+        })
+        .stroke(Stroke::new(
+            1.0,
+            if lit {
+                theme::accent()
+            } else {
+                theme::border()
+            },
+        ))
+        .corner_radius(round())
+        .inner_margin(Margin::symmetric(12, 10))
+        .show(ui, add_contents)
+}
+
+/// A divider: a fine rule with a small diamond in the middle in the serif looks, a plain line in Modern.
+pub fn rule(ui: &mut Ui) {
+    let width = ui.available_width();
+    let (rect, _) = ui.allocate_exact_size(vec2(width, 10.0), Sense::hover());
+    let painter = ui.painter();
+    let y = rect.center().y;
+    if theme::kind() == theme::Kind::Modern {
+        painter.hline(rect.x_range(), y, Stroke::new(1.0, theme::border()));
+        return;
+    }
+    let mid = rect.center().x;
+    let gap = 9.0;
+    let trim = Stroke::new(1.0, theme::border_strong());
+    painter.hline(rect.left()..=mid - gap, y, trim);
+    painter.hline(mid + gap..=rect.right(), y, trim);
+    painter.add(egui::Shape::convex_polygon(
+        vec![
+            egui::pos2(mid, y - 4.0),
+            egui::pos2(mid + 4.0, y),
+            egui::pos2(mid, y + 4.0),
+            egui::pos2(mid - 4.0, y),
+        ],
+        theme::accent(),
+        Stroke::NONE,
+    ));
+}
+
+/// The head of a panel: an icon, the title in the display face, a line of what it is for, and a close button on the
+/// right. Returns whether close was pressed.
+pub fn panel_header(ui: &mut Ui, icon: Option<Icon>, title: &str, subtitle: Option<&str>) -> bool {
+    let mut closed = false;
+    ui.horizontal(|ui| {
+        if let Some(icon) = icon {
+            icons::icon(ui, icon, 26.0, theme::accent());
+        }
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 1.0;
+            ui.label(
+                RichText::new(title)
+                    .font(theme::display(24.0))
+                    .color(theme::text()),
+            );
+            if let Some(subtitle) = subtitle {
+                ui.label(RichText::new(subtitle).size(12.5).color(theme::text_dim()));
+            }
+        });
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::TOP), |ui| {
+            if button_icon(ui, Icon::Close, "Close").clicked() {
+                closed = true;
+            }
+        });
+    });
+    ui.add_space(2.0);
+    rule(ui);
+    closed
+}
+
+/// A heading for a group of figures: small capitals in the accent colour, with a rule that runs on to the edge.
+pub fn section<R>(ui: &mut Ui, title: &str, add_contents: impl FnOnce(&mut Ui) -> R) -> R {
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new(title.to_uppercase())
+                .font(theme::strong(12.0))
+                .color(theme::accent()),
+        );
+        let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 12.0), Sense::hover());
+        ui.painter().hline(
+            rect.x_range(),
+            rect.center().y,
+            Stroke::new(1.0, theme::border()),
+        );
+    });
+    ui.add_space(2.0);
+    add_contents(ui)
+}
+
+/// A strip of tabs. The one in use is lit with an accent line under it. Returns whether another was picked.
+pub fn tabs(ui: &mut Ui, current: &mut usize, labels: &[&str]) -> bool {
+    let mut changed = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        for (index, label) in labels.iter().enumerate() {
+            let selected = *current == index;
+            let font = theme::strong(14.0);
+            let galley = ui.painter().layout_no_wrap(
+                (*label).to_owned(),
+                font,
+                if selected {
+                    theme::accent_hi()
+                } else {
+                    theme::text_dim()
+                },
+            );
+            let size = vec2(galley.size().x + 22.0, 30.0);
+            let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+            if ui.is_rect_visible(rect) {
+                if response.hovered() && !selected {
+                    ui.painter().rect_filled(
+                        rect,
+                        CornerRadius::same(theme::rounding()),
+                        theme::panel_raised(),
+                    );
+                }
+                let colour = if selected {
+                    theme::accent_hi()
+                } else if response.hovered() {
+                    theme::text()
+                } else {
+                    theme::text_dim()
+                };
+                ui.painter().galley(
+                    egui::pos2(
+                        rect.center().x - galley.size().x / 2.0,
+                        rect.center().y - galley.size().y / 2.0,
+                    ),
+                    galley,
+                    colour,
+                );
+                if selected {
+                    ui.painter().hline(
+                        rect.x_range(),
+                        rect.bottom() - 1.0,
+                        Stroke::new(2.0, theme::accent()),
+                    );
+                }
+            }
+            if response.clicked() && !selected {
+                *current = index;
+                changed = true;
+            }
+        }
+    });
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
+    ui.painter().hline(
+        rect.x_range(),
+        rect.center().y,
+        Stroke::new(1.0, theme::border()),
+    );
+    changed
+}
+
+/// A figure with its name: the name dim on the left, the figure on the right.
+pub fn stat_row(ui: &mut Ui, label: &str, value: impl Into<String>) {
+    stat_row_in(ui, label, value, theme::text());
+}
+
+/// [`stat_row`] with the figure in a colour: good, warning or danger.
+pub fn stat_row_in(ui: &mut Ui, label: &str, value: impl Into<String>, colour: Color32) {
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(label).color(theme::text_dim()));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.label(
+                RichText::new(value.into())
+                    .font(theme::strong(15.0))
+                    .color(colour),
+            );
+        });
+    });
+}
+
+/// A big figure over its label, for the numbers a panel is about.
+pub fn kpi(ui: &mut Ui, label: &str, value: impl Into<String>, colour: Color32) {
+    ui.vertical(|ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        ui.label(RichText::new(label).size(12.0).color(theme::text_dim()));
+        ui.label(
+            RichText::new(value.into())
+                .font(theme::display(26.0))
+                .color(colour),
+        );
+    });
+}
+
+/// A small label in a tinted pill.
+pub fn pill(ui: &mut Ui, text: &str, colour: Color32) {
+    let font = theme::strong(12.0);
+    let galley = ui.painter().layout_no_wrap(text.to_owned(), font, colour);
+    let (rect, _) = ui.allocate_exact_size(galley.size() + vec2(14.0, 6.0), Sense::hover());
+    ui.painter().rect(
+        rect,
+        CornerRadius::same(99),
+        colour.gamma_multiply(0.16),
+        Stroke::new(1.0, colour.gamma_multiply(0.6)),
+        egui::StrokeKind::Inside,
+    );
+    ui.painter()
+        .galley(rect.center() - galley.size() / 2.0, galley, colour);
+}
+
+/// The button for the main thing to do on a panel: filled with the accent.
+pub fn button_primary(ui: &mut Ui, text: &str) -> Response {
+    ui.add(
+        egui::Button::new(
+            RichText::new(text)
+                .font(theme::strong(15.0))
+                .color(theme::on_accent()),
+        )
+        .fill(theme::accent())
+        .stroke(Stroke::new(1.0, theme::accent_hi()))
+        .min_size(vec2(0.0, 30.0)),
+    )
+}
+
+/// A button for something destructive: outlined in the danger colour.
+pub fn button_danger(ui: &mut Ui, text: &str) -> Response {
+    ui.add(
+        egui::Button::new(
+            RichText::new(text)
+                .font(theme::strong(15.0))
+                .color(theme::danger()),
+        )
+        .stroke(Stroke::new(1.0, theme::danger().gamma_multiply(0.7)))
+        .min_size(vec2(0.0, 30.0)),
+    )
+}
+
+/// A square button with an icon in it and a tooltip to say what it does.
+pub fn button_icon(ui: &mut Ui, icon: Icon, tooltip: &str) -> Response {
+    let (rect, response) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
+    if ui.is_rect_visible(rect) {
+        if response.hovered() {
+            ui.painter().rect_filled(
+                rect,
+                round(),
+                theme::panel_raised().lerp_to_gamma(theme::accent(), 0.2),
+            );
+        }
+        icons::paint(
+            ui.painter(),
+            rect.shrink(6.0),
+            icon,
+            if response.hovered() {
+                theme::accent_hi()
+            } else {
+                theme::text_dim()
+            },
+        );
+    }
+    response.on_hover_text(tooltip)
+}
+
+/// A line of dim italic text for a place with nothing in it.
+pub fn empty_note(ui: &mut Ui, text: &str) {
+    ui.label(
+        RichText::new(text)
+            .italics()
+            .size(13.0)
+            .color(theme::text_dim()),
+    );
+}
+
+/// A horizontal bar, `fraction` full, in `colour`, on a sunken track.
+pub fn bar(ui: &mut Ui, fraction: f32, colour: Color32) {
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 8.0), Sense::hover());
+    let radius = CornerRadius::same(4);
+    ui.painter()
+        .rect_filled(rect, radius, theme::panel_sunken());
+    let mut fill = rect;
+    fill.set_width(
+        (rect.width() * fraction.clamp(0.0, 1.0)).max(if fraction > 0.0 { 4.0 } else { 0.0 }),
+    );
+    ui.painter().rect_filled(fill, radius, colour);
+}

@@ -87,6 +87,9 @@ pub struct App {
     status: Option<(String, Instant)>,
     has_saves: bool,
     last_frame: Instant,
+    /// Which look the player asked for, and whether the window to change it is open.
+    interface: ui::theme::Choice,
+    interface_open: bool,
 }
 
 impl App {
@@ -120,6 +123,8 @@ impl App {
             status: None,
             has_saves,
             last_frame: Instant::now(),
+            interface: ui::theme::Choice::load(),
+            interface_open: false,
         }
     }
 
@@ -347,6 +352,11 @@ impl App {
                 } else {
                     Screen::MainMenu
                 };
+            }
+            Action::ToggleInterface => self.interface_open = !self.interface_open,
+            Action::SetInterface(choice) => {
+                self.interface = choice;
+                choice.save();
             }
             Action::ShowNewGame => self.screen = Screen::NewGame(NewGameScreen::default()),
             Action::ShowLoadGame => {
@@ -691,30 +701,53 @@ impl App {
         let mut nation_picker = std::mem::take(&mut self.nation_picker);
         let status = active_status(&self.status).map(str::to_owned);
 
-        let output = context.run_ui(raw_input, |root| match &mut screen {
-            Screen::MainMenu => ui::menus::main_menu(root, &mut actions, self.has_saves),
-            Screen::NewGame(state) => {
-                ui::menus::new_game(root, state, &self.loader, &mut actions);
-            }
-            Screen::LoadGame(state) => ui::menus::load_game(root, state, &mut actions),
-            Screen::InGame => {
-                if let Some(session) = &self.session {
-                    ui::hud::draw(
-                        root,
-                        session,
-                        &mut dialog,
-                        &mut sidebar,
-                        &mut tech_screen,
-                        &mut console,
-                        &mut command_bar,
-                        &mut nation_picker,
-                        status.as_deref(),
-                        &mut actions,
-                    );
+        // The look: the player's choice, or by the period of the campaign (the one being picked on the new game
+        // screen, if that is where they are).
+        let scenario = match &screen {
+            Screen::NewGame(state) => state.scenario,
+            _ => self.session.as_ref().map(|session| session.state.scenario),
+        };
+        ui::theme::set_kind(self.interface.resolve(scenario));
+        ui::theme::refresh(&context);
+        let mut interface_open = self.interface_open;
+        let interface = self.interface;
+
+        let output = context.run_ui(raw_input, |root| {
+            match &mut screen {
+                Screen::MainMenu => ui::menus::main_menu(root, &mut actions, self.has_saves),
+                Screen::NewGame(state) => {
+                    ui::menus::new_game(root, state, &self.loader, &mut actions);
                 }
+                Screen::LoadGame(state) => ui::menus::load_game(root, state, &mut actions),
+                Screen::InGame => {
+                    if let Some(session) = &self.session {
+                        ui::hud::draw(
+                            root,
+                            session,
+                            &mut dialog,
+                            &mut sidebar,
+                            &mut tech_screen,
+                            &mut console,
+                            &mut command_bar,
+                            &mut nation_picker,
+                            status.as_deref(),
+                            &mut actions,
+                        );
+                    }
+                }
+            }
+            if interface_open {
+                ui::menus::interface_window(
+                    root,
+                    interface,
+                    scenario,
+                    &mut interface_open,
+                    &mut actions,
+                );
             }
         });
 
+        self.interface_open = interface_open;
         self.screen = screen;
         self.dialog = dialog;
         self.sidebar = sidebar;
@@ -769,7 +802,7 @@ impl App {
             }
         };
 
-        renderer.draw_world(&mut frame, camera, ui::theme::MENU_CLEAR);
+        renderer.draw_world(&mut frame, camera, ui::theme::menu_clear());
 
         for (id, delta) in &output.textures_delta.set {
             ui.renderer
@@ -900,7 +933,7 @@ impl ApplicationHandler for App {
         };
 
         let context = egui::Context::default();
-        ui::install_theme(&context);
+        ui::theme::install(&context);
         let winit_state = egui_winit::State::new(
             context.clone(),
             egui::ViewportId::ROOT,

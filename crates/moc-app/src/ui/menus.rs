@@ -8,20 +8,20 @@ use crate::world::WorldLoader;
 /// Draws the main menu.
 pub fn main_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>, has_saves: bool) {
     egui::CentralPanel::default()
-        .frame(egui::Frame::new().fill(theme::BACKGROUND))
+        .frame(egui::Frame::new().fill(theme::background()))
         .show(ui, |ui| {
             ui.vertical_centered(|ui| {
                 ui.add_space(ui.available_height() * 0.16);
                 ui.label(
                     egui::RichText::new("MARCH OF CIVILIZATIONS")
                         .size(46.0)
-                        .color(theme::TEXT)
+                        .color(theme::text())
                         .strong(),
                 );
                 ui.label(
                     egui::RichText::new("A grand strategy of industry, politics and empire")
                         .size(16.0)
-                        .color(theme::TEXT_DIM)
+                        .color(theme::text_dim())
                         .italics(),
                 );
                 ui.add_space(48.0);
@@ -40,6 +40,10 @@ pub fn main_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>, has_saves: bool) 
                     load.response.on_hover_text("No saved campaigns yet");
                 }
 
+                if menu_button(ui, "Interface").clicked() {
+                    actions.push(Action::ToggleInterface);
+                }
+
                 if menu_button(ui, "Quit").clicked() {
                     actions.push(Action::Quit);
                 }
@@ -50,7 +54,7 @@ pub fn main_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>, has_saves: bool) 
                 ui.label(
                     egui::RichText::new(format!("version {}", moc_core::VERSION))
                         .size(12.0)
-                        .color(theme::TEXT_DIM),
+                        .color(theme::text_dim()),
                 );
             });
         });
@@ -84,7 +88,7 @@ pub fn new_game(
     actions: &mut Vec<Action>,
 ) {
     egui::CentralPanel::default()
-        .frame(egui::Frame::new().fill(theme::BACKGROUND))
+        .frame(egui::Frame::new().fill(theme::background()))
         .show(ui, |ui| {
             let area = ui.max_rect();
             let picked = screen.scenario;
@@ -111,7 +115,7 @@ pub fn new_game(
                     ui.label(
                         egui::RichText::new("Choose a time period")
                             .size(34.0)
-                            .color(theme::TEXT)
+                            .color(theme::text())
                             .strong(),
                     );
                 });
@@ -197,13 +201,17 @@ fn period_cards(ui: &mut egui::Ui, area: egui::Rect, screen: &mut NewGameScreen,
         card.set_opacity(alpha);
         egui::Frame::new()
             .fill(if chosen {
-                theme::ACCENT.gamma_multiply(0.22)
+                theme::accent().gamma_multiply(0.22)
             } else {
-                theme::PANEL_RAISED
+                theme::panel_raised()
             })
             .stroke(egui::Stroke::new(
                 if chosen { 2.0 } else { 1.0 },
-                if chosen { theme::ACCENT } else { theme::BORDER },
+                if chosen {
+                    theme::accent()
+                } else {
+                    theme::border()
+                },
             ))
             .corner_radius(egui::CornerRadius::same(8))
             .inner_margin(egui::Margin::same(16))
@@ -214,13 +222,13 @@ fn period_cards(ui: &mut egui::Ui, area: egui::Rect, screen: &mut NewGameScreen,
                     ui.label(
                         egui::RichText::new(definition.title)
                             .size(24.0 - 3.0 * up)
-                            .color(theme::TEXT)
+                            .color(theme::text())
                             .strong(),
                     );
                     ui.label(
                         egui::RichText::new(definition.summary)
                             .size(15.0)
-                            .color(theme::ACCENT),
+                            .color(theme::accent()),
                     );
                 });
             });
@@ -260,7 +268,7 @@ fn situation(
         ui.label(
             egui::RichText::new(definition.description)
                 .size(19.0)
-                .color(theme::TEXT),
+                .color(theme::text()),
         );
         ui.add_space(30.0);
         // The world must be tessellated before a campaign can start, so the
@@ -284,13 +292,17 @@ fn situation(
         if !ready {
             if let Some(error) = loader.error() {
                 ui.add_space(8.0);
-                ui.colored_label(theme::DANGER, "The world map could not be loaded.");
-                ui.label(egui::RichText::new(error).size(13.0).color(theme::TEXT_DIM));
+                ui.colored_label(theme::danger(), "The world map could not be loaded.");
+                ui.label(
+                    egui::RichText::new(error)
+                        .size(13.0)
+                        .color(theme::text_dim()),
+                );
             } else {
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(egui::RichText::new("Preparing the world…").color(theme::TEXT_DIM));
+                    ui.label(egui::RichText::new("Preparing the world…").color(theme::text_dim()));
                 });
             }
         }
@@ -320,7 +332,7 @@ pub fn load_game(ui: &mut egui::Ui, screen: &mut LoadGameScreen, actions: &mut V
     egui::Panel::bottom("load game footer")
         .frame(
             egui::Frame::new()
-                .fill(theme::BACKGROUND)
+                .fill(theme::background())
                 .inner_margin(egui::Margin::symmetric(28, 14)),
         )
         .show(ui, |ui| {
@@ -335,7 +347,7 @@ pub fn load_game(ui: &mut egui::Ui, screen: &mut LoadGameScreen, actions: &mut V
     egui::CentralPanel::default()
         .frame(
             egui::Frame::new()
-                .fill(theme::BACKGROUND)
+                .fill(theme::background())
                 .inner_margin(egui::Margin::symmetric(28, 22)),
         )
         .show(ui, |ui| {
@@ -347,7 +359,7 @@ pub fn load_game(ui: &mut egui::Ui, screen: &mut LoadGameScreen, actions: &mut V
                     ui.set_width(ui.available_width());
                     ui.label(
                         egui::RichText::new("No saved campaigns were found.")
-                            .color(theme::TEXT_DIM),
+                            .color(theme::text_dim()),
                     );
                 });
             } else {
@@ -398,13 +410,13 @@ fn save_row(
     let newer = slot.compat == moc_core::SaveCompat::Newer;
 
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
+        .fill(theme::panel_raised())
         .stroke(egui::Stroke::new(
             1.0,
             if is_confirming {
-                theme::DANGER
+                theme::danger()
             } else {
-                theme::BORDER
+                theme::border()
             },
         ))
         .corner_radius(egui::CornerRadius::same(6))
@@ -421,7 +433,7 @@ fn save_row(
                                  opened here; your world is untouched.",
                                 slot.format
                             ))
-                            .color(theme::DANGER)
+                            .color(theme::danger())
                             .size(13.0),
                         );
                     }
@@ -431,7 +443,7 @@ fn save_row(
                             metadata.scenario.title(),
                             metadata.date.to_long_string()
                         ))
-                        .color(theme::ACCENT)
+                        .color(theme::accent())
                         .size(14.0),
                     );
 
@@ -445,7 +457,7 @@ fn save_row(
                             format_playtime(metadata.days_elapsed),
                             format_timestamp(metadata.saved_at)
                         ))
-                        .color(theme::TEXT_DIM)
+                        .color(theme::text_dim())
                         .size(13.0),
                     );
                 });
@@ -501,7 +513,7 @@ fn take_confirmed_delete(
                     cancelled = true;
                 }
                 if ui
-                    .button(egui::RichText::new("Delete").color(theme::DANGER))
+                    .button(egui::RichText::new("Delete").color(theme::danger()))
                     .clicked()
                 {
                     confirmed = true;
@@ -517,4 +529,110 @@ fn take_confirmed_delete(
         return Some(pending);
     }
     None
+}
+
+/// The window to pick the look of the game: three looks and "by period", with a swatch of each.
+pub fn interface_window(
+    ctx: &egui::Context,
+    choice: theme::Choice,
+    scenario: Option<ScenarioId>,
+    open: &mut bool,
+    actions: &mut Vec<Action>,
+) {
+    egui::Window::new("Interface")
+        .collapsible(false)
+        .resizable(false)
+        .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+        .open(open)
+        .show(ctx, |ui| {
+            ui.set_width(460.0);
+            ui.label(
+                egui::RichText::new("How the game looks. It is remembered for every campaign.")
+                    .color(theme::text_dim()),
+            );
+            ui.add_space(6.0);
+            let in_use = choice.resolve(scenario);
+            let options = [
+                theme::Choice::Auto,
+                theme::Choice::Fixed(theme::Kind::BrassInk),
+                theme::Choice::Fixed(theme::Kind::Parchment),
+                theme::Choice::Fixed(theme::Kind::Modern),
+            ];
+            for option in options {
+                let picked = option == choice;
+                let (title, blurb, kind) = match option {
+                    theme::Choice::Auto => (
+                        "By period".to_owned(),
+                        "Parchment for the 1836 campaign, Modern for 2016, Brass & ink in the menus.".to_owned(),
+                        in_use,
+                    ),
+                    theme::Choice::Fixed(kind) => {
+                        (kind.name().to_owned(), kind.blurb().to_owned(), kind)
+                    }
+                };
+                let swatch = theme::palette_of(kind);
+                let response = egui::Frame::new()
+                    .fill(if picked {
+                        theme::panel_raised()
+                    } else {
+                        theme::panel_sunken()
+                    })
+                    .stroke(egui::Stroke::new(
+                        if picked { 1.5 } else { 1.0 },
+                        if picked {
+                            theme::accent()
+                        } else {
+                            theme::border()
+                        },
+                    ))
+                    .corner_radius(egui::CornerRadius::same(theme::rounding()))
+                    .inner_margin(egui::Margin::symmetric(12, 10))
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.horizontal(|ui| {
+                            for colour in [
+                                swatch.panel,
+                                swatch.panel_raised,
+                                swatch.accent,
+                                swatch.text,
+                            ] {
+                                let (rect, _) = ui.allocate_exact_size(
+                                    egui::vec2(18.0, 34.0),
+                                    egui::Sense::hover(),
+                                );
+                                ui.painter()
+                                    .rect_filled(rect, egui::CornerRadius::same(3), colour);
+                                ui.painter().rect_stroke(
+                                    rect,
+                                    egui::CornerRadius::same(3),
+                                    egui::Stroke::new(1.0, theme::border()),
+                                    egui::StrokeKind::Inside,
+                                );
+                            }
+                            ui.add_space(6.0);
+                            ui.vertical(|ui| {
+                                ui.label(
+                                    egui::RichText::new(title).font(theme::strong(16.0)).color(
+                                        if picked {
+                                            theme::accent_hi()
+                                        } else {
+                                            theme::text()
+                                        },
+                                    ),
+                                );
+                                ui.label(
+                                    egui::RichText::new(blurb)
+                                        .size(13.0)
+                                        .color(theme::text_dim()),
+                                );
+                            });
+                        });
+                    })
+                    .response
+                    .interact(egui::Sense::click());
+                if response.clicked() {
+                    actions.push(Action::SetInterface(option));
+                }
+            }
+        });
 }

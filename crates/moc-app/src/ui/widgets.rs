@@ -20,7 +20,7 @@ pub fn section(ui: &mut Ui, id: &str, title: &str, open: bool, add_contents: imp
     egui::CollapsingHeader::new(
         RichText::new(title.to_uppercase())
             .size(12.0)
-            .color(theme::ACCENT)
+            .color(theme::accent())
             .strong(),
     )
     .id_salt(id)
@@ -34,16 +34,20 @@ pub fn section(ui: &mut Ui, id: &str, title: &str, open: bool, add_contents: imp
 /// A label on the left and its value on the right.
 pub fn stat(ui: &mut Ui, label: &str, value: impl Into<String>) {
     ui.horizontal(|ui| {
-        ui.label(RichText::new(label).size(13.0).color(theme::TEXT_DIM));
+        ui.label(RichText::new(label).size(13.0).color(theme::text_dim()));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(RichText::new(value.into()).size(14.0).color(theme::TEXT));
+            ui.label(RichText::new(value.into()).size(14.0).color(theme::text()));
         });
     });
 }
 
 /// Small dim text, for the line under a figure.
 pub fn caption(ui: &mut Ui, text: impl Into<String>) {
-    ui.label(RichText::new(text.into()).size(12.0).color(theme::TEXT_DIM));
+    ui.label(
+        RichText::new(text.into())
+            .size(12.0)
+            .color(theme::text_dim()),
+    );
 }
 
 /// A filled dot, as a key to a colour.
@@ -67,7 +71,7 @@ pub fn meter(ui: &mut Ui, fraction: f32, fill: Color32) {
     let width = ui.available_width();
     let (rect, _) = ui.allocate_exact_size(vec2(width, 8.0), Sense::hover());
     let round = CornerRadius::same(4);
-    ui.painter().rect_filled(rect, round, theme::BACKGROUND);
+    ui.painter().rect_filled(rect, round, theme::background());
     let fraction = fraction.clamp(0.0, 1.0);
     if fraction > 0.0 {
         let filled = Rect::from_min_size(
@@ -83,7 +87,7 @@ pub fn split_bar(ui: &mut Ui, parts: &[(f32, Color32)]) {
     let width = ui.available_width();
     let (rect, _) = ui.allocate_exact_size(vec2(width, 12.0), Sense::hover());
     let round = CornerRadius::same(5);
-    ui.painter().rect_filled(rect, round, theme::BACKGROUND);
+    ui.painter().rect_filled(rect, round, theme::background());
     let total: f32 = parts.iter().map(|(weight, _)| weight.max(0.0)).sum();
     if total <= 0.0 {
         return;
@@ -172,11 +176,11 @@ pub fn blurb(building: Building) -> &'static str {
 /// The colour a meter takes as it fills: calm, then a warning, then red.
 pub fn fill_color(fraction: f32) -> Color32 {
     if fraction >= 1.0 {
-        theme::DANGER
+        theme::danger()
     } else if fraction >= 0.85 {
-        theme::WARN
+        theme::warn()
     } else {
-        theme::ACCENT
+        theme::accent()
     }
 }
 
@@ -194,8 +198,8 @@ mod tests {
 
     #[test]
     fn meters_warn_before_they_are_full() {
-        assert_eq!(fill_color(0.2), theme::ACCENT);
-        assert_eq!(fill_color(0.9), theme::WARN);
-        assert_eq!(fill_color(1.0), theme::DANGER);
+        assert_eq!(fill_color(0.2), theme::accent());
+        assert_eq!(fill_color(0.9), theme::warn());
+        assert_eq!(fill_color(1.0), theme::danger());
     }
 }

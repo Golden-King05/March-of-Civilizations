@@ -62,32 +62,32 @@ pub fn tab(
             ui,
             &format!("Treasury {}", details.industry.treasury),
             if details.industry.treasury.is_negative() {
-                theme::DANGER
+                theme::danger()
             } else {
-                theme::ACCENT
+                theme::accent()
             },
         );
         if !details.industry.taxes.is_zero() {
             widgets::chip(
                 ui,
                 &format!("Taxes +{} a week", details.industry.taxes),
-                theme::INFO,
+                theme::info(),
             );
         }
         if labour <= 0.0 {
             widgets::chip(
                 ui,
                 "no construction: no capital or public works",
-                theme::DANGER,
+                theme::danger(),
             );
         } else if details.industry.sites > 0 {
             widgets::chip(
                 ui,
                 &format!("{labour:.0} labour across {} sites", details.industry.sites),
-                theme::INFO,
+                theme::info(),
             );
         } else {
-            widgets::chip(ui, &format!("{labour:.0} labour"), theme::INFO);
+            widgets::chip(ui, &format!("{labour:.0} labour"), theme::info());
         }
     });
     ui.add_space(6.0);
@@ -172,7 +172,11 @@ fn building_row(
         0.0,
         egui::TextFormat {
             font_id: egui::FontId::proportional(15.0),
-            color: if dim { theme::TEXT_DIM } else { theme::TEXT },
+            color: if dim {
+                theme::text_dim()
+            } else {
+                theme::text()
+            },
             ..Default::default()
         },
     );
@@ -189,7 +193,7 @@ fn building_row(
         0.0,
         egui::TextFormat {
             font_id: egui::FontId::proportional(12.0),
-            color: theme::TEXT_DIM,
+            color: theme::text_dim(),
             ..Default::default()
         },
     );
@@ -204,13 +208,13 @@ fn building_row(
                 egui::RichText::new(right)
                     .size(14.0)
                     .color(if info.standing > 0 {
-                        theme::TEXT
+                        theme::text()
                     } else {
-                        theme::TEXT_DIM
+                        theme::text_dim()
                     }),
             )
-            .fill(theme::PANEL_RAISED)
-            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+            .fill(theme::panel_raised())
+            .stroke(egui::Stroke::new(1.0, theme::border()))
             .corner_radius(6.0)
             .min_size(egui::vec2(ui.available_width(), 50.0)),
     );
@@ -251,7 +255,7 @@ pub fn page(
         ui.label(
             egui::RichText::new(building.name())
                 .size(22.0)
-                .color(theme::TEXT)
+                .color(theme::text())
                 .strong(),
         );
         widgets::chip(ui, category, color);
@@ -259,7 +263,7 @@ pub fn page(
     ui.label(
         egui::RichText::new(widgets::blurb(building))
             .size(13.0)
-            .color(theme::TEXT_DIM),
+            .color(theme::text_dim()),
     );
     ui.add_space(8.0);
     // What is standing comes first, since that is what is being run; building more is below.
@@ -581,8 +585,8 @@ fn build_card(
     let building = info.building;
 
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(14, 12))
         .show(ui, |ui| {
@@ -598,7 +602,7 @@ fn build_card(
             ui.label(
                 egui::RichText::new(&info.note)
                     .size(12.5)
-                    .color(theme::TEXT_DIM)
+                    .color(theme::text_dim())
                     .italics(),
             );
             if info.beyond > 0 {
@@ -609,7 +613,7 @@ fn build_card(
                         format!("{} more, against the herd", info.beyond)
                     })
                     .size(12.5)
-                    .color(theme::DANGER),
+                    .color(theme::danger()),
                 );
             }
             // What is already on the way: the difference between "nothing here" and
@@ -628,7 +632,7 @@ fn build_card(
                             best * 100.0
                         ))
                         .size(12.5)
-                        .color(theme::ACCENT),
+                        .color(theme::accent()),
                     );
                 }
             }
@@ -637,22 +641,22 @@ fn build_card(
             let most = info.most(treasury);
             let affordable_one = treasury.covers(info.price);
             let (word, word_color) = if info.room == u32::MAX {
-                ("no limit".to_owned(), theme::TEXT_DIM)
+                ("no limit".to_owned(), theme::text_dim())
             } else if info.room > 0 {
-                (format!("room for {}", info.room), theme::GOOD)
+                (format!("room for {}", info.room), theme::good())
             } else if info.beyond > 0 {
-                ("at the safe limit".to_owned(), theme::WARN)
+                ("at the safe limit".to_owned(), theme::warn())
             } else {
-                ("no room".to_owned(), theme::DANGER)
+                ("no room".to_owned(), theme::danger())
             };
             ui.horizontal(|ui| {
                 ui.label(
                     egui::RichText::new(format!("{} each", info.price))
                         .size(14.0)
                         .color(if affordable_one {
-                            theme::TEXT
+                            theme::text()
                         } else {
-                            theme::DANGER
+                            theme::danger()
                         })
                         .strong(),
                 );
@@ -715,9 +719,9 @@ fn build_card(
                         .strong(),
                 )
                 .fill(if reason.is_none() {
-                    theme::ACCENT.gamma_multiply(0.55)
+                    theme::accent().gamma_multiply(0.55)
                 } else {
-                    theme::PANEL
+                    theme::panel()
                 })
                 .min_size(egui::vec2(ui.available_width(), 36.0)),
             );
@@ -725,7 +729,11 @@ fn build_card(
                 actions.push(Action::Build(province, building, count));
             }
             if let Some(reason) = reason {
-                ui.label(egui::RichText::new(reason).size(12.5).color(theme::DANGER));
+                ui.label(
+                    egui::RichText::new(reason)
+                        .size(12.5)
+                        .color(theme::danger()),
+                );
             }
         });
 }
@@ -734,16 +742,16 @@ fn build_card(
 /// plain button is never the same colour as the card behind it.
 fn card_buttons(ui: &mut egui::Ui) {
     let widgets = &mut ui.visuals_mut().widgets;
-    widgets.inactive.weak_bg_fill = theme::PANEL;
-    widgets.inactive.bg_stroke = egui::Stroke::new(1.0, theme::BORDER);
+    widgets.inactive.weak_bg_fill = theme::panel();
+    widgets.inactive.bg_stroke = egui::Stroke::new(1.0, theme::border());
 }
 
 /// A small button that stands out from the raised card it sits on.
 fn raised_button(label: String) -> egui::Button<'static> {
     egui::Button::new(label)
         .small()
-        .fill(theme::PANEL)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
 }
 
 /// A substation is built toward a neighbour, so it has its own pair of buttons.
@@ -762,7 +770,7 @@ fn substation_buttons(
             ui.label(
                 egui::RichText::new("Click a neighbouring province on the map")
                     .size(13.0)
-                    .color(theme::ACCENT),
+                    .color(theme::accent()),
             );
             if ui.button("Cancel").clicked() {
                 actions.push(Action::CancelPlacing);
@@ -792,7 +800,7 @@ fn substation_buttons(
         ui.label(
             egui::RichText::new(format!("One costs {}.", info.price))
                 .size(12.5)
-                .color(theme::DANGER),
+                .color(theme::danger()),
         );
     }
 }
@@ -810,8 +818,8 @@ fn standing_card(
     let building = info.building;
     let (_, color) = widgets::category(building);
     egui::Frame::new()
-        .fill(theme::PANEL_RAISED)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(6.0)
         .inner_margin(egui::Margin::symmetric(12, 10))
         .show(ui, |ui| {
@@ -823,7 +831,7 @@ fn standing_card(
                     ui.label(
                         egui::RichText::new(format!("\u{d7} {}", info.standing))
                             .size(16.0)
-                            .color(theme::TEXT)
+                            .color(theme::text())
                             .strong(),
                     );
                 });
@@ -835,11 +843,11 @@ fn standing_card(
             for group in &groups {
                 ui.horizontal(|ui| {
                     if group.good.is_none() {
-                        widgets::dot(ui, theme::TEXT_DIM);
+                        widgets::dot(ui, theme::text_dim());
                         ui.label(
                             egui::RichText::new(format!("{} idle", group.count))
                                 .size(13.0)
-                                .color(theme::TEXT_DIM),
+                                .color(theme::text_dim()),
                         );
                         widgets::caption(ui, "not set to anything yet");
                     } else {
@@ -849,7 +857,7 @@ fn standing_card(
                                 .size(13.0),
                         );
                         if !group.ways.is_empty() {
-                            widgets::chip(ui, &group.ways, theme::INFO);
+                            widgets::chip(ui, &group.ways, theme::info());
                         }
                     }
                 });
@@ -1019,7 +1027,7 @@ fn substation_lines(
                 ui.label(
                     egui::RichText::new("click a province")
                         .size(12.0)
-                        .color(theme::ACCENT),
+                        .color(theme::accent()),
                 );
                 if ui.small_button("Cancel").clicked() {
                     actions.push(Action::CancelPlacing);
@@ -1179,8 +1187,8 @@ fn groups_panel(
                 draft.count = draft.count.clamp(1, group.count);
                 // Stacked, a line to each choice, so nothing runs off the panel.
                 egui::Frame::new()
-                    .fill(theme::PANEL)
-                    .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                    .fill(theme::panel())
+                    .stroke(egui::Stroke::new(1.0, theme::border()))
                     .corner_radius(6.0)
                     .inner_margin(egui::Margin::same(8))
                     .show(ui, |ui| {
@@ -1335,9 +1343,9 @@ fn subsidy_controls(
         })
         .size(11.0)
         .color(if covered == 0 {
-            theme::TEXT_DIM
+            theme::text_dim()
         } else {
-            theme::GOOD
+            theme::good()
         }),
     );
     if ui
