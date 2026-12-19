@@ -19,9 +19,8 @@ pub fn section(ui: &mut Ui, id: &str, title: &str, open: bool, add_contents: imp
     ui.add_space(4.0);
     egui::CollapsingHeader::new(
         RichText::new(title.to_uppercase())
-            .size(12.0)
-            .color(theme::accent())
-            .strong(),
+            .font(theme::strong(12.0))
+            .color(theme::accent()),
     )
     .id_salt(id)
     .default_open(open)
@@ -114,7 +113,13 @@ pub fn chip(ui: &mut Ui, text: &str, color: Color32) {
         .corner_radius(CornerRadius::same(9))
         .inner_margin(Margin::symmetric(8, 2))
         .show(ui, |ui| {
-            ui.label(RichText::new(text).size(11.5).color(color));
+            // On a light look the tint is too pale to read as writing: darken it toward the ink.
+            let ink = if theme::kind().is_dark() {
+                color
+            } else {
+                color.lerp_to_gamma(theme::text(), 0.55)
+            };
+            ui.label(RichText::new(text).font(theme::strong(11.5)).color(ink));
         });
 }
 

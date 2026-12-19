@@ -559,12 +559,7 @@ fn province_sidebar(
 
     egui::Panel::left("province sidebar")
         .exact_size(width)
-        .frame(
-            egui::Frame::new()
-                .fill(theme::panel())
-                .inner_margin(egui::Margin::symmetric(16, 14))
-                .stroke(egui::Stroke::new(1.0, theme::border())),
-        )
+        .frame(kit::panel_frame())
         .show(ui, |ui| {
             // A building's page takes the place of the header and tabs: it is one level
             // down, and the back bar is the way up.
@@ -621,23 +616,17 @@ fn sidebar_header(
     actions: &mut Vec<Action>,
 ) {
     ui.horizontal(|ui| {
-        widgets::caption(
-            ui,
-            if details.is_water {
+        ui.label(
+            egui::RichText::new(if details.is_water {
                 "WATER"
             } else {
                 "PROVINCE"
-            },
+            })
+            .font(theme::strong(12.0))
+            .color(theme::accent()),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            // Plain words rather than symbols: egui's bundled fonts do not
-            // cover most of the icon glyphs, and a missing one renders as an
-            // empty box.
-            if ui
-                .add_sized([60.0, 24.0], egui::Button::new("Close"))
-                .on_hover_text("Close the province panel")
-                .clicked()
-            {
+            if kit::button_icon(ui, Icon::Close, "Close the province panel").clicked() {
                 actions.push(Action::ClearSelection);
             }
         });
@@ -651,9 +640,8 @@ fn sidebar_header(
     ui.horizontal_wrapped(|ui| {
         ui.label(
             egui::RichText::new(details.name)
-                .size(25.0)
-                .color(theme::text())
-                .strong(),
+                .font(theme::display(27.0))
+                .color(theme::text()),
         );
         if ui
             .add_sized([64.0, 24.0], egui::Button::new("Rename"))
@@ -713,6 +701,7 @@ fn sidebar_header(
             widgets::chip(ui, "Uncontacted people", theme::warn());
         }
     });
+    kit::rule(ui);
 }
 
 /// The name field shown while renaming.
@@ -769,32 +758,16 @@ fn rename_editor(
     }
 }
 
-/// The three tab buttons under the name.
+/// The tabs under the name.
 fn tab_row(ui: &mut egui::Ui, sidebar: &mut Sidebar) {
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
-        let each = (ui.available_width() - 8.0) / 3.0;
-        for tab in SidebarTab::ALL {
-            let active = sidebar.tab == tab;
-            let button = egui::Button::new(egui::RichText::new(tab.label()).size(14.0).color(
-                if active {
-                    theme::background()
-                } else {
-                    theme::text()
-                },
-            ))
-            .fill(if active {
-                theme::accent()
-            } else {
-                theme::panel_raised()
-            })
-            .stroke(egui::Stroke::new(1.0, theme::border()))
-            .min_size(egui::vec2(each, 30.0));
-            if ui.add(button).clicked() {
-                sidebar.tab = tab;
-            }
-        }
-    });
+    let labels: Vec<&str> = SidebarTab::ALL.iter().map(|tab| tab.label()).collect();
+    let mut index = SidebarTab::ALL
+        .iter()
+        .position(|tab| *tab == sidebar.tab)
+        .unwrap_or(0);
+    if kit::tabs(ui, &mut index, &labels) {
+        sidebar.tab = SidebarTab::ALL[index];
+    }
 }
 
 /// The quick view: the headline figure, then a short section for each kind of fact.

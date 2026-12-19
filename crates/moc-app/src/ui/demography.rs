@@ -96,9 +96,8 @@ pub fn growth_card(ui: &mut egui::Ui, change: &PopulationChange) {
                     "{} a year",
                     signed_percent(change.growth_percent())
                 ))
-                .size(24.0)
-                .color(tone(change.net()))
-                .strong(),
+                .font(theme::display(26.0))
+                .color(tone(change.net())),
             );
             widgets::caption(ui, format!("{} people a year", signed_people(change.net())));
             ui.add_space(4.0);
@@ -385,6 +384,8 @@ mod tests {
     #[test]
     fn the_cards_draw_with_and_without_a_measurement() {
         let ctx = egui::Context::default();
+        // The cards use the game's own faces, which the game installs before it draws anything.
+        theme::install(&ctx);
         let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
             growth_card(ui, &change(1200.0, 1000.0, 50.0));
             growth_card(

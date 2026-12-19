@@ -79,9 +79,8 @@ pub fn draw(
             ui.horizontal(|ui| {
                 ui.label(
                     egui::RichText::new("Technology")
-                        .size(24.0)
-                        .color(theme::text())
-                        .strong(),
+                        .font(theme::display(28.0))
+                        .color(theme::text()),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui

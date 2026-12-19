@@ -254,9 +254,8 @@ pub fn page(
     ui.horizontal(|ui| {
         ui.label(
             egui::RichText::new(building.name())
-                .size(22.0)
-                .color(theme::text())
-                .strong(),
+                .font(theme::display(25.0))
+                .color(theme::text()),
         );
         widgets::chip(ui, category, color);
     });
@@ -1088,227 +1087,271 @@ fn groups_panel(
     ui.scope(|ui| {
         for group in &groups {
             let here = group.at();
-            ui.horizontal(|ui| {
-                ui.label(egui::RichText::new(label_of(group)).size(12.0).strong());
-                if group.good.is_some() {
-                    if ui
-                        .small_button("\u{2212}")
-                        .on_hover_text("Take one out of this group, to idle")
-                        .clicked()
-                    {
-                        actions.push(Action::MoveBuildings(
-                            province,
-                            building,
-                            here.clone(),
-                            GroupRef::default(),
-                            1,
-                        ));
-                    }
-                    if ui
-                        .add_enabled(idle > 0, egui::Button::new("+").small())
-                        .on_hover_text("Put one idle building into this group")
-                        .clicked()
-                    {
-                        actions.push(Action::MoveBuildings(
-                            province,
-                            building,
-                            GroupRef::default(),
-                            here.clone(),
-                            1,
-                        ));
-                    }
-                }
-                if group.good.is_some() && session.state.player.is_some() {
-                    subsidy_controls(ui, session, state, actions, province, building, group);
-                }
-                let splitting = state
-                    .split
-                    .as_ref()
-                    .is_some_and(|draft| draft.building == building && draft.from == here);
-                let label = if splitting { "Cancel" } else { "Split\u{2026}" };
-                if ui
-                    .small_button(label)
-                    .on_hover_text("Move some of these to something else, or work them another way")
-                    .clicked()
-                {
-                    state.split = (!splitting).then(|| SplitDraft {
-                        building,
-                        from: here.clone(),
-                        count: 1,
-                        to: group.good.clone(),
-                        ways: here
-                            .modes
-                            .split(',')
-                            .filter(|key| !key.is_empty())
-                            .map(str::to_owned)
-                            .collect(),
-                    });
-                }
-                let others: Vec<_> = groups
-                    .iter()
-                    .filter(|other| other.good.is_some() && other.at() != here)
-                    .collect();
-                if group.good.is_some() && !others.is_empty() {
-                    egui::ComboBox::from_id_salt((
-                        "merge",
-                        building.key(),
-                        &here.good,
-                        &here.modes,
-                    ))
-                    .selected_text("Merge into\u{2026}")
-                    .show_ui(ui, |ui| {
-                        for other in others {
+            // One card to a group, its controls stacked a row to each, so nothing runs off the panel.
+            egui::Frame::new()
+                .fill(theme::panel_sunken())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
+                .corner_radius(egui::CornerRadius::same(theme::rounding()))
+                .inner_margin(egui::Margin::symmetric(10, 8))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.spacing_mut().item_spacing.y = 5.0;
+                    ui.label(
+                        egui::RichText::new(label_of(group))
+                            .font(theme::strong(14.0))
+                            .color(theme::text()),
+                    );
+                    if group.good.is_some() {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new("In this group")
+                                    .size(12.5)
+                                    .color(theme::text_dim()),
+                            );
                             if ui
-                                .selectable_label(false, label_of(other))
-                                .on_hover_text(
-                                    "Move every building of this group there, to be worked \
-                                             as that group is",
-                                )
+                                .add(egui::Button::new("\u{2212}").min_size(egui::vec2(28.0, 24.0)))
+                                .on_hover_text("Take one out of this group, to idle")
                                 .clicked()
                             {
                                 actions.push(Action::MoveBuildings(
                                     province,
                                     building,
                                     here.clone(),
-                                    other.at(),
-                                    group.count,
+                                    GroupRef::default(),
+                                    1,
                                 ));
                             }
-                        }
-                    });
-                }
-            });
-            // The split being set up for this group: how many, to what, and how worked.
-            if let Some(draft) = state
-                .split
-                .as_mut()
-                .filter(|draft| draft.building == building && draft.from == here)
-            {
-                draft.count = draft.count.clamp(1, group.count);
-                // Stacked, a line to each choice, so nothing runs off the panel.
-                egui::Frame::new()
-                    .fill(theme::panel())
-                    .stroke(egui::Stroke::new(1.0, theme::border()))
-                    .corner_radius(6.0)
-                    .inner_margin(egui::Margin::same(8))
-                    .show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.horizontal(|ui| {
-                            ui.label("Move");
-                            ui.add(egui::DragValue::new(&mut draft.count).range(1..=group.count));
-                            ui.label("to");
-                            let chosen = match &draft.to {
-                                Some(key) => options
-                                    .iter()
-                                    .find(|(candidate, _)| candidate == key)
-                                    .map_or_else(|| key.clone(), |(_, name)| name.clone()),
-                                None => "Idle".to_owned(),
-                            };
-                            let before = draft.to.clone();
-                            egui::ComboBox::from_id_salt(("split to", building.key()))
-                                .selected_text(chosen)
-                                .show_ui(ui, |ui| {
-                                    if group.good.is_some() {
-                                        ui.selectable_value(&mut draft.to, None, "Idle");
-                                    }
-                                    for (key, name) in &options {
-                                        ui.selectable_value(&mut draft.to, Some(key.clone()), name);
-                                    }
-                                });
-                            // A different thing starts worked the plain way.
-                            if draft.to != before {
-                                draft.ways.clear();
+                            if ui
+                                .add_enabled(
+                                    idle > 0,
+                                    egui::Button::new("+").min_size(egui::vec2(28.0, 24.0)),
+                                )
+                                .on_hover_text("Put one idle building into this group")
+                                .clicked()
+                            {
+                                actions.push(Action::MoveBuildings(
+                                    province,
+                                    building,
+                                    GroupRef::default(),
+                                    here.clone(),
+                                    1,
+                                ));
                             }
                         });
-                        // How they are worked there: one choice for each way the building has.
-                        if let Some(good) = draft.to.clone() {
-                            for axis in session.ways_for(province, building, &good) {
-                                if axis.options.len() < 2 {
-                                    continue;
-                                }
-                                let keys: Vec<&str> =
-                                    axis.options.iter().map(|o| o.key.as_str()).collect();
-                                let in_use = axis
-                                    .options
-                                    .iter()
-                                    .find(|option| draft.ways.contains(&option.key))
-                                    .unwrap_or(&axis.options[0]);
-                                ui.horizontal(|ui| {
-                                    ui.label(if axis.axis.is_empty() {
-                                        "worked by"
-                                    } else {
-                                        &axis.axis
-                                    });
-                                    egui::ComboBox::from_id_salt((
-                                        "split ways",
-                                        building.key(),
-                                        &axis.axis,
-                                    ))
-                                    .selected_text(in_use.name.clone())
-                                    .show_ui(ui, |ui| {
-                                        for (index, option) in axis.options.iter().enumerate() {
-                                            let picked = option.key == in_use.key;
-                                            let hover = match &option.needs {
-                                                Some(tech) => format!(
-                                                    "{}\n{}\nNeeds {tech}",
-                                                    option.description, option.summary
-                                                ),
-                                                None => {
-                                                    format!(
-                                                        "{}\n{}",
-                                                        option.description, option.summary
-                                                    )
-                                                }
-                                            };
-                                            let response = ui
-                                                .add_enabled(
-                                                    option.needs.is_none(),
-                                                    egui::Button::selectable(
-                                                        picked,
-                                                        option.name.clone(),
-                                                    ),
-                                                )
-                                                .on_hover_text(hover)
-                                                .on_disabled_hover_text(format!(
-                                                    "Needs {}",
-                                                    option.needs.clone().unwrap_or_default()
-                                                ));
-                                            if response.clicked() {
-                                                draft
-                                                    .ways
-                                                    .retain(|key| !keys.contains(&key.as_str()));
-                                                if index > 0 {
-                                                    draft.ways.push(option.key.clone());
-                                                }
-                                            }
-                                        }
-                                    });
-                                });
-                            }
-                        }
-                        // Moving a group to exactly where it already is, or idle ones to
-                        // idle, is nothing at all.
-                        let target = draft.target();
-                        let ready = target != here && !(group.good.is_none() && draft.to.is_none());
+                    }
+                    if group.good.is_some() && session.state.player.is_some() {
+                        subsidy_controls(ui, session, state, actions, province, building, group);
+                    }
+                    ui.horizontal_wrapped(|ui| {
+                        let splitting = state
+                            .split
+                            .as_ref()
+                            .is_some_and(|draft| draft.building == building && draft.from == here);
+                        let label = if splitting { "Cancel" } else { "Split\u{2026}" };
                         if ui
-                            .add_enabled(
-                                ready,
-                                egui::Button::new("Move")
-                                    .min_size(egui::vec2(ui.available_width(), 28.0)),
+                            .add(raised_button(label.to_owned()))
+                            .on_hover_text(
+                                "Move some of these to something else, or work them another way",
                             )
                             .clicked()
                         {
-                            actions.push(Action::MoveBuildings(
-                                province,
+                            state.split = (!splitting).then(|| SplitDraft {
                                 building,
-                                here.clone(),
-                                target,
-                                draft.count,
-                            ));
-                            close_split = true;
+                                from: here.clone(),
+                                count: 1,
+                                to: group.good.clone(),
+                                ways: here
+                                    .modes
+                                    .split(',')
+                                    .filter(|key| !key.is_empty())
+                                    .map(str::to_owned)
+                                    .collect(),
+                            });
+                        }
+                        let others: Vec<_> = groups
+                            .iter()
+                            .filter(|other| other.good.is_some() && other.at() != here)
+                            .collect();
+                        if group.good.is_some() && !others.is_empty() {
+                            egui::ComboBox::from_id_salt((
+                                "merge",
+                                building.key(),
+                                &here.good,
+                                &here.modes,
+                            ))
+                            .selected_text("Merge into\u{2026}")
+                            .show_ui(ui, |ui| {
+                                for other in others {
+                                    if ui
+                                        .selectable_label(false, label_of(other))
+                                        .on_hover_text(
+                                            "Move every building of this group there, to be worked \
+                                             as that group is",
+                                        )
+                                        .clicked()
+                                    {
+                                        actions.push(Action::MoveBuildings(
+                                            province,
+                                            building,
+                                            here.clone(),
+                                            other.at(),
+                                            group.count,
+                                        ));
+                                    }
+                                }
+                            });
                         }
                     });
-            }
+                    // The split being set up for this group: how many, to what, and how worked.
+                    if let Some(draft) = state
+                        .split
+                        .as_mut()
+                        .filter(|draft| draft.building == building && draft.from == here)
+                    {
+                        draft.count = draft.count.clamp(1, group.count);
+                        // Stacked, a line to each choice, so nothing runs off the panel.
+                        egui::Frame::new()
+                            .fill(theme::panel())
+                            .stroke(egui::Stroke::new(1.0, theme::border()))
+                            .corner_radius(6.0)
+                            .inner_margin(egui::Margin::same(8))
+                            .show(ui, |ui| {
+                                ui.set_width(ui.available_width());
+                                ui.horizontal(|ui| {
+                                    ui.label("Move");
+                                    ui.add(
+                                        egui::DragValue::new(&mut draft.count)
+                                            .range(1..=group.count),
+                                    );
+                                    ui.label("to");
+                                    let chosen = match &draft.to {
+                                        Some(key) => options
+                                            .iter()
+                                            .find(|(candidate, _)| candidate == key)
+                                            .map_or_else(|| key.clone(), |(_, name)| name.clone()),
+                                        None => "Idle".to_owned(),
+                                    };
+                                    let before = draft.to.clone();
+                                    egui::ComboBox::from_id_salt(("split to", building.key()))
+                                        .selected_text(chosen)
+                                        .show_ui(ui, |ui| {
+                                            if group.good.is_some() {
+                                                ui.selectable_value(&mut draft.to, None, "Idle");
+                                            }
+                                            for (key, name) in &options {
+                                                ui.selectable_value(
+                                                    &mut draft.to,
+                                                    Some(key.clone()),
+                                                    name,
+                                                );
+                                            }
+                                        });
+                                    // A different thing starts worked the plain way.
+                                    if draft.to != before {
+                                        draft.ways.clear();
+                                    }
+                                });
+                                // How they are worked there: one choice for each way the building has.
+                                if let Some(good) = draft.to.clone() {
+                                    for axis in session.ways_for(province, building, &good) {
+                                        if axis.options.len() < 2 {
+                                            continue;
+                                        }
+                                        let keys: Vec<&str> =
+                                            axis.options.iter().map(|o| o.key.as_str()).collect();
+                                        let in_use = axis
+                                            .options
+                                            .iter()
+                                            .find(|option| draft.ways.contains(&option.key))
+                                            .unwrap_or(&axis.options[0]);
+                                        ui.horizontal(|ui| {
+                                            ui.label(if axis.axis.is_empty() {
+                                                "worked by"
+                                            } else {
+                                                &axis.axis
+                                            });
+                                            egui::ComboBox::from_id_salt((
+                                                "split ways",
+                                                building.key(),
+                                                &axis.axis,
+                                            ))
+                                            .selected_text(in_use.name.clone())
+                                            .show_ui(
+                                                ui,
+                                                |ui| {
+                                                    for (index, option) in
+                                                        axis.options.iter().enumerate()
+                                                    {
+                                                        let picked = option.key == in_use.key;
+                                                        let hover = match &option.needs {
+                                                            Some(tech) => format!(
+                                                                "{}\n{}\nNeeds {tech}",
+                                                                option.description, option.summary
+                                                            ),
+                                                            None => {
+                                                                format!(
+                                                                    "{}\n{}",
+                                                                    option.description,
+                                                                    option.summary
+                                                                )
+                                                            }
+                                                        };
+                                                        let response = ui
+                                                            .add_enabled(
+                                                                option.needs.is_none(),
+                                                                egui::Button::selectable(
+                                                                    picked,
+                                                                    option.name.clone(),
+                                                                ),
+                                                            )
+                                                            .on_hover_text(hover)
+                                                            .on_disabled_hover_text(format!(
+                                                                "Needs {}",
+                                                                option
+                                                                    .needs
+                                                                    .clone()
+                                                                    .unwrap_or_default()
+                                                            ));
+                                                        if response.clicked() {
+                                                            draft.ways.retain(|key| {
+                                                                !keys.contains(&key.as_str())
+                                                            });
+                                                            if index > 0 {
+                                                                draft.ways.push(option.key.clone());
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                            );
+                                        });
+                                    }
+                                }
+                                // Moving a group to exactly where it already is, or idle ones to
+                                // idle, is nothing at all.
+                                let target = draft.target();
+                                let ready =
+                                    target != here && !(group.good.is_none() && draft.to.is_none());
+                                if ui
+                                    .add_enabled(
+                                        ready,
+                                        egui::Button::new("Move")
+                                            .min_size(egui::vec2(ui.available_width(), 28.0)),
+                                    )
+                                    .clicked()
+                                {
+                                    actions.push(Action::MoveBuildings(
+                                        province,
+                                        building,
+                                        here.clone(),
+                                        target,
+                                        draft.count,
+                                    ));
+                                    close_split = true;
+                                }
+                            });
+                    }
+                });
+            ui.add_space(6.0);
         }
     });
     if close_split {
@@ -1331,74 +1374,83 @@ fn subsidy_controls(
         .subsidy_on(province, building, &here)
         .unwrap_or((0, 0.0));
     let percent = state.subsidy_percent.get_or_insert(25.0);
-    ui.label(
-        egui::RichText::new(if covered == 0 {
-            "no subsidy".to_owned()
-        } else {
-            format!(
-                "{covered} of {} subsidised at {:.0}%",
-                group.count,
-                rate * 100.0
+    ui.horizontal_wrapped(|ui| {
+        ui.label(
+            egui::RichText::new("Subsidy")
+                .size(12.5)
+                .color(theme::text_dim()),
+        );
+        ui.label(
+            egui::RichText::new(if covered == 0 {
+                "none".to_owned()
+            } else {
+                format!("{covered} of {} paid {:.0}%", group.count, rate * 100.0)
+            })
+            .font(theme::strong(13.0))
+            .color(if covered == 0 {
+                theme::text_dim()
+            } else {
+                theme::good()
+            }),
+        );
+        if ui
+            .add_enabled(
+                covered > 0,
+                egui::Button::new("\u{2212}$").min_size(egui::vec2(34.0, 24.0)),
             )
-        })
-        .size(11.0)
-        .color(if covered == 0 {
-            theme::text_dim()
-        } else {
-            theme::good()
-        }),
-    );
-    if ui
-        .add_enabled(covered > 0, egui::Button::new("\u{2212}$").small())
-        .on_hover_text("Subsidise one building fewer in this group")
-        .clicked()
-    {
-        actions.push(Action::SetSubsidy(
-            province,
-            building,
-            here.clone(),
-            covered - 1,
-            rate,
-        ));
-    }
-    if ui
-        .add_enabled(covered < group.count, egui::Button::new("+$").small())
-        .on_hover_text(
-            "Have the treasury pay a share of the value of what one more building here makes. \
-             It helps people (dearer to run, cheaper to buy) and costs the treasury.",
-        )
-        .clicked()
-    {
-        let rate = if covered > 0 { rate } else { *percent / 100.0 };
-        actions.push(Action::SetSubsidy(
-            province,
-            building,
-            here.clone(),
-            covered + 1,
-            rate,
-        ));
-    }
-    ui.add(
-        egui::DragValue::new(percent)
-            .range(1.0..=100.0)
-            .suffix("%")
-            .speed(0.5),
-    )
-    .on_hover_text("The share of the value of what they make that the treasury pays");
-    if covered > 0
-        && ui
-            .small_button("Set rate")
-            .on_hover_text("Change the rate on those already subsidised")
+            .on_hover_text("Subsidise one building fewer in this group")
             .clicked()
-    {
-        actions.push(Action::SetSubsidy(
-            province,
-            building,
-            here,
-            covered,
-            *percent / 100.0,
-        ));
-    }
+        {
+            actions.push(Action::SetSubsidy(
+                province,
+                building,
+                here.clone(),
+                covered - 1,
+                rate,
+            ));
+        }
+        if ui
+            .add_enabled(
+                covered < group.count,
+                egui::Button::new("+$").min_size(egui::vec2(34.0, 24.0)),
+            )
+            .on_hover_text(
+                "Have the treasury pay a share of the value of what one more building here makes. \
+                 It helps people (dearer to run, cheaper to buy) and costs the treasury.",
+            )
+            .clicked()
+        {
+            let rate = if covered > 0 { rate } else { *percent / 100.0 };
+            actions.push(Action::SetSubsidy(
+                province,
+                building,
+                here.clone(),
+                covered + 1,
+                rate,
+            ));
+        }
+        ui.add(
+            egui::DragValue::new(percent)
+                .range(1.0..=100.0)
+                .suffix("%")
+                .speed(0.5),
+        )
+        .on_hover_text("The share of the value of what they make that the treasury pays");
+        if covered > 0
+            && ui
+                .add(raised_button("Set rate".to_owned()))
+                .on_hover_text("Change the rate on those already subsidised")
+                .clicked()
+        {
+            actions.push(Action::SetSubsidy(
+                province,
+                building,
+                here,
+                covered,
+                *percent / 100.0,
+            ));
+        }
+    });
 }
 
 /// Part of a group of buildings on its way to being set to something else, or worked another
