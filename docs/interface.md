@@ -71,7 +71,10 @@ once and remembered for every campaign.
 - **Controls**: every key of the game can be rebound, two to a bind: click one, press the new key (Escape gives up),
   right-click to clear. A key does one thing, so giving it a new job takes it from the old one. Escape (the menu) and
   the backquote (the console) are fixed. Also how fast the keys move the map and how far the wheel zooms.
-- **Game**: pause when the window loses focus.
+- **Game**: pause when the window loses focus, and **Age**: whether the player is 18 or older. The first time the
+  game opens it asks, in general terms, because some famous paintings in it and some features of it include 18+
+  material; under 18 (or not answered) none of it is shown. Code asks `Behaviour::allows_adult_content()` before
+  showing anything for adults; paintings with nudity carry `mature` in `assets/paintings/paintings.tsv`.
 
 Everything but the look and the volumes is in `settings.txt` in the data directory, a `name = value` to a line (the
 keys as `key.pause = Space, none`). A missing or unreadable line keeps its default, so a hand-edited file never

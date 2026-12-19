@@ -27,30 +27,35 @@ pub struct Painting {
     pub artist: String,
     pub year: String,
     pub url: String,
+    /// Shows nudity, so it is for those who have said they are eighteen or older.
+    pub mature: bool,
 }
 
-/// Reads `paintings.tsv`: lines of file, title, artist, year and page, separated by tabs. Blank lines and lines
-/// beginning with `#` are skipped, and so is a line without all five.
+/// Reads `paintings.tsv`: lines of file, title, artist, year and page, separated by tabs, and after them, if the
+/// painting shows nudity, the word `mature`. Blank lines and lines beginning with `#` are skipped, and so is a line
+/// without the first five.
 pub fn parse(text: &str) -> Vec<Painting> {
     text.lines()
         .filter(|line| !line.trim().is_empty() && !line.trim_start().starts_with('#'))
         .filter_map(|line| {
             let mut fields = line.split('\t').map(str::trim);
-            let painting = Painting {
+            let mut painting = Painting {
                 file: fields.next()?.to_owned(),
                 title: fields.next()?.to_owned(),
                 artist: fields.next()?.to_owned(),
                 year: fields.next()?.to_owned(),
                 url: fields.next()?.to_owned(),
+                mature: false,
             };
+            painting.mature = fields.next() == Some("mature");
             (!painting.file.is_empty() && painting.url.starts_with("https://")).then_some(painting)
         })
         .collect()
 }
 
-/// Shuffles `0..count` with a small generator, so the order differs from one start to the next.
-fn shuffled(count: usize, mut seed: u64) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..count).collect();
+/// Shuffles the given indexes with a small generator, so the order differs from one start to the next.
+fn shuffle(mut order: Vec<usize>, mut seed: u64) -> Vec<usize> {
+    let count = order.len();
     seed |= 1;
     for index in (1..count).rev() {
         seed ^= seed << 13;
@@ -79,6 +84,9 @@ pub struct Slideshow {
     pending: Option<Receiver<Option<egui::ColorImage>>>,
     /// Which painting the pending read is for.
     pending_for: usize,
+    /// Whether the player has said they are eighteen or older, which lets the paintings with nudity in.
+    adult: bool,
+    seed: u64,
 }
 
 impl Slideshow {
@@ -88,11 +96,16 @@ impl Slideshow {
         let paintings = std::fs::read_to_string(folder.join("paintings.tsv"))
             .map(|text| parse(&text))
             .unwrap_or_default();
+        // For taking pictures of the title screen: `MOC_PAINTING=name.jpg` keeps the one painting up.
+        let mut paintings = paintings;
+        if let Ok(only) = std::env::var("MOC_PAINTING") {
+            paintings.retain(|painting| painting.file == only);
+        }
         let seed = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0x9E37_79B9_7F4A_7C15, |elapsed| elapsed.as_nanos() as u64);
-        Self {
-            order: shuffled(paintings.len(), seed),
+        let mut slideshow = Self {
+            order: Vec::new(),
             folder,
             paintings,
             cursor: 0,
@@ -100,6 +113,38 @@ impl Slideshow {
             previous: None,
             pending: None,
             pending_for: 0,
+            adult: false,
+            seed,
+        };
+        slideshow.rebuild_order();
+        slideshow
+    }
+
+    /// The paintings that may be shown, in a shuffled order.
+    fn rebuild_order(&mut self) {
+        let allowed: Vec<usize> = (0..self.paintings.len())
+            .filter(|&index| self.adult || !self.paintings[index].mature)
+            .collect();
+        self.order = shuffle(allowed, self.seed);
+        self.cursor = 0;
+    }
+
+    /// Lets the paintings with nudity in, or keeps them out. A painting of that kind that is up when they are
+    /// shut out gives way at once to another.
+    pub fn set_adult(&mut self, adult: bool) {
+        if self.adult == adult {
+            return;
+        }
+        self.adult = adult;
+        self.rebuild_order();
+        let shut_out = |shown: &Shown| !adult && self.paintings[shown.painting].mature;
+        if self.current.as_ref().is_some_and(shut_out)
+            || self.previous.as_ref().is_some_and(shut_out)
+            || (self.pending.is_some() && !adult && self.paintings[self.pending_for].mature)
+        {
+            self.current = None;
+            self.previous = None;
+            self.pending = None;
         }
     }
 
@@ -125,7 +170,7 @@ impl Slideshow {
 
     /// Moves things along: takes in a painting that has been read, and starts reading the next when it is time.
     fn advance(&mut self, ctx: &egui::Context, now: f64) {
-        if self.paintings.is_empty() {
+        if self.order.is_empty() {
             return;
         }
         if let Some(receiver) = &self.pending {
@@ -148,7 +193,7 @@ impl Slideshow {
                 Ok(None) | Err(TryRecvError::Disconnected) => {
                     self.pending = None;
                     self.cursor = (self.cursor + 1) % self.order.len();
-                    if self.paintings.len() > 1 {
+                    if self.order.len() > 1 {
                         self.start_reading(self.order[self.cursor]);
                     }
                 }
@@ -158,7 +203,7 @@ impl Slideshow {
         if self.pending.is_none() {
             match &self.current {
                 None => self.start_reading(self.order[self.cursor]),
-                Some(shown) if now - shown.arrived >= SECONDS_EACH && self.paintings.len() > 1 => {
+                Some(shown) if now - shown.arrived >= SECONDS_EACH && self.order.len() > 1 => {
                     self.cursor = (self.cursor + 1) % self.order.len();
                     self.start_reading(self.order[self.cursor]);
                 }
@@ -301,6 +346,63 @@ mod tests {
     }
 
     #[test]
+    fn a_painting_with_nudity_is_marked_and_the_rest_are_not() {
+        let text = "a.jpg\tVenus\tBotticelli\t1485\thttps://en.wikipedia.org/wiki/The_Birth_of_Venus\tmature\n\
+                    b.jpg\tHay\tConstable\t1821\thttps://en.wikipedia.org/wiki/The_Hay_Wain\n";
+        let paintings = parse(text);
+        assert!(paintings[0].mature);
+        assert!(!paintings[1].mature);
+    }
+
+    #[test]
+    fn those_under_eighteen_or_unasked_never_see_a_painting_with_nudity() {
+        let mut show = Slideshow {
+            folder: PathBuf::new(),
+            paintings: parse(
+                "a.jpg\tA\tX\t1\thttps://e.org/a\tmature\nb.jpg\tB\tX\t1\thttps://e.org/b\n\
+                 c.jpg\tC\tX\t1\thttps://e.org/c\tmature\nd.jpg\tD\tX\t1\thttps://e.org/d\n",
+            ),
+            order: Vec::new(),
+            cursor: 0,
+            current: None,
+            previous: None,
+            pending: None,
+            pending_for: 0,
+            adult: false,
+            seed: 7,
+        };
+        show.rebuild_order();
+        let mut kept = show.order.clone();
+        kept.sort_unstable();
+        assert_eq!(kept, vec![1, 3]);
+        show.set_adult(true);
+        let mut all = show.order.clone();
+        all.sort_unstable();
+        assert_eq!(all, vec![0, 1, 2, 3]);
+        show.set_adult(false);
+        assert_eq!(show.order.len(), 2);
+    }
+
+    #[test]
+    fn the_bundled_list_marks_the_paintings_that_show_nudity() {
+        let list = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/paintings/paintings.tsv"),
+        )
+        .expect("the list of paintings");
+        let paintings = parse(&list);
+        assert!(paintings.iter().any(|painting| painting.mature));
+        assert!(
+            paintings.iter().filter(|painting| !painting.mature).count() >= 8,
+            "enough remain for those who have not said they are adults"
+        );
+        for known in ["Liberty Leading the People", "The Birth of Venus"] {
+            if let Some(painting) = paintings.iter().find(|painting| painting.title == known) {
+                assert!(painting.mature, "{known} shows nudity");
+            }
+        }
+    }
+
+    #[test]
     fn a_page_that_is_not_secure_is_not_taken() {
         assert!(parse("a.jpg\tT\tA\t1\thttp://example.com\n").is_empty());
     }
@@ -308,11 +410,11 @@ mod tests {
     #[test]
     fn the_shuffle_visits_each_painting_once() {
         for seed in [1, 2, 99, 0xDEAD_BEEF] {
-            let mut order = shuffled(13, seed);
+            let mut order = shuffle((0..13).collect(), seed);
             order.sort_unstable();
             assert_eq!(order, (0..13).collect::<Vec<_>>());
         }
-        assert!(shuffled(0, 5).is_empty());
-        assert_eq!(shuffled(1, 5), vec![0]);
+        assert!(shuffle(Vec::new(), 5).is_empty());
+        assert_eq!(shuffle(vec![0], 5), vec![0]);
     }
 }

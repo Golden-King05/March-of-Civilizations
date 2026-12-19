@@ -1,4 +1,4 @@
-# file	title	artist	year	page
+# file	title	artist	year	page	(mature, if it shows nudity: shown only to those who say they are 18 or older)
 # The paintings behind the title screen. One line to each, the columns separated by tabs.
 bruegel_babel.jpg	The Tower of Babel	Pieter Bruegel the Elder	1563	https://en.wikipedia.org/wiki/The_Tower_of_Babel_(Bruegel)
 rembrandt_nightwatch.jpg	The Night Watch	Rembrandt van Rijn	1642	https://en.wikipedia.org/wiki/The_Night_Watch
@@ -10,3 +10,15 @@ bierstadt_rockies.jpg	The Rocky Mountains, Lander's Peak	Albert Bierstadt	1863	h
 monet_impression.jpg	Impression, Sunrise	Claude Monet	1872	https://en.wikipedia.org/wiki/Impression,_Sunrise
 seurat_grande_jatte.jpg	A Sunday Afternoon on the Island of La Grande Jatte	Georges Seurat	1884–86	https://en.wikipedia.org/wiki/A_Sunday_Afternoon_on_the_Island_of_La_Grande_Jatte
 vangogh_starry.jpg	The Starry Night	Vincent van Gogh	1889	https://en.wikipedia.org/wiki/The_Starry_Night
+vermeer_delft.jpg	View of Delft	Johannes Vermeer	c. 1660–61	https://en.wikipedia.org/wiki/View_of_Delft
+botticelli_venus.jpg	The Birth of Venus	Sandro Botticelli	c. 1485	https://en.wikipedia.org/wiki/The_Birth_of_Venus	mature
+bruegel_hunters.jpg	Hunters in the Snow	Pieter Bruegel the Elder	1565	https://en.wikipedia.org/wiki/Hunters_in_the_Snow
+goya_third_may.jpg	The Third of May 1808	Francisco Goya	1814	https://en.wikipedia.org/wiki/The_Third_of_May_1808
+delacroix_liberty.jpg	Liberty Leading the People	Eugène Delacroix	1830	https://en.wikipedia.org/wiki/Liberty_Leading_the_People	mature
+gericault_medusa.jpg	The Raft of the Medusa	Théodore Géricault	1818–19	https://en.wikipedia.org/wiki/The_Raft_of_the_Medusa	mature
+courbet_ornans.jpg	A Burial at Ornans	Gustave Courbet	1849–50	https://en.wikipedia.org/wiki/A_Burial_at_Ornans
+millet_gleaners.jpg	The Gleaners	Jean-François Millet	1857	https://en.wikipedia.org/wiki/The_Gleaners
+leutze_delaware.jpg	Washington Crossing the Delaware	Emanuel Leutze	1851	https://en.wikipedia.org/wiki/Washington_Crossing_the_Delaware
+repin_barge.jpg	Barge Haulers on the Volga	Ilya Repin	1870–73	https://en.wikipedia.org/wiki/Barge_Haulers_on_the_Volga
+turner_rain.jpg	Rain, Steam and Speed	J. M. W. Turner	1844	https://en.wikipedia.org/wiki/Rain,_Steam_and_Speed_%E2%80%93_The_Great_Western_Railway
+homer_gulfstream.jpg	The Gulf Stream	Winslow Homer	1899	https://en.wikipedia.org/wiki/The_Gulf_Stream_(painting)

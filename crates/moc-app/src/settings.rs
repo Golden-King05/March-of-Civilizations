@@ -43,6 +43,17 @@ pub struct Behaviour {
     pub pan_speed: f32,
     /// How far each turn of the wheel zooms, as a multiple of the usual.
     pub zoom_speed: f32,
+    /// Whether the player has said they are eighteen or older (`Some(true)`), not (`Some(false)`), or has not been
+    /// asked yet (`None`). Anything for adults only is behind [`Behaviour::allows_adult_content`].
+    pub adult: Option<bool>,
+}
+
+impl Behaviour {
+    /// Whether 18+ content may be shown. **Every feature that has such content must ask this**: a player who has not
+    /// answered counts as not an adult.
+    pub fn allows_adult_content(&self) -> bool {
+        self.adult == Some(true)
+    }
 }
 
 impl Default for Behaviour {
@@ -51,6 +62,7 @@ impl Default for Behaviour {
             pause_when_unfocused: false,
             pan_speed: 1.0,
             zoom_speed: 1.0,
+            adult: None,
         }
     }
 }
@@ -359,6 +371,13 @@ impl Settings {
                     settings.behaviour.pause_when_unfocused =
                         flag.unwrap_or(settings.behaviour.pause_when_unfocused)
                 }
+                "adult" => {
+                    settings.behaviour.adult = match value {
+                        "yes" => Some(true),
+                        "no" => Some(false),
+                        _ => None,
+                    }
+                }
                 "pan_speed" => {
                     if let Some(speed) = number {
                         settings.behaviour.pan_speed = speed.clamp(0.25, 3.0);
@@ -401,6 +420,11 @@ impl Settings {
             self.behaviour.pan_speed,
             self.behaviour.zoom_speed,
         );
+        match self.behaviour.adult {
+            Some(true) => text.push_str("adult = yes\n"),
+            Some(false) => text.push_str("adult = no\n"),
+            None => {}
+        }
         for bind in Bind::ALL {
             let names: Vec<&str> = self
                 .keys
@@ -467,6 +491,7 @@ mod tests {
             pause_when_unfocused: true,
             pan_speed: 1.5,
             zoom_speed: 0.5,
+            adult: Some(true),
         };
         settings.keys.set(Bind::TogglePause, 0, KeyCode::KeyP);
         settings.keys.clear(Bind::PanLeft, 1);

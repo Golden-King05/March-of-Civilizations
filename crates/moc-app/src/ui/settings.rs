@@ -324,10 +324,71 @@ fn game_tab(ui: &mut egui::Ui, behaviour: Behaviour, actions: &mut Vec<Action>) 
         &mut changed.pause_when_unfocused,
         "Pause when the window loses focus",
     )
-    .on_hover_text("The clock stops when you switch to another program, so nothing happens while you are away.");
+    .on_hover_text(
+        "The clock stops when you switch to another program, so nothing happens while you are away.",
+    );
+    ui.add_space(14.0);
+    kit::rule(ui);
+    ui.add_space(8.0);
+    ui.label(egui::RichText::new("Age").strong());
+    let mut adult = behaviour.adult == Some(true);
+    if ui
+        .checkbox(&mut adult, "I am 18 or older: show 18+ content")
+        .changed()
+    {
+        changed.adult = Some(adult);
+    }
+    note(
+        ui,
+        "Some famous paintings in the game, and some features of it, include material for adults. Leave this off \
+         and none of it is shown.",
+    );
     if changed != behaviour {
         actions.push(Action::SetBehaviour(changed));
     }
+}
+
+/// Asked once, the first time the game is opened: whether the player is an adult, which decides if the title screen
+/// may show paintings with nudity. The answer is kept, and can be changed in Settings.
+pub fn age_prompt(ctx: &egui::Context, behaviour: Behaviour, actions: &mut Vec<Action>) {
+    egui::Window::new("Before you begin")
+        .collapsible(false)
+        .resizable(false)
+        .title_bar(true)
+        .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+        .show(ctx, |ui| {
+            ui.set_width(480.0);
+            ui.label(
+                egui::RichText::new(
+                    "Some of the famous paintings in this game, and some of its features, include 18+ material. \
+                     If you are 18 or older, you can choose to see it. If you would rather not, or if you are \
+                     under 18, choose under 18 and it will not be shown.",
+                )
+                .color(theme::text()),
+            );
+            ui.add_space(8.0);
+            ui.label(
+                egui::RichText::new("Are you 18 or older?")
+                    .font(theme::strong(16.0))
+                    .color(theme::text()),
+            );
+            note(ui, "You can change your answer later in Settings, under Game.");
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                if kit::button_primary(ui, "I am 18 or older").clicked() {
+                    actions.push(Action::SetBehaviour(Behaviour {
+                        adult: Some(true),
+                        ..behaviour
+                    }));
+                }
+                if ui.button("I am under 18").clicked() {
+                    actions.push(Action::SetBehaviour(Behaviour {
+                        adult: Some(false),
+                        ..behaviour
+                    }));
+                }
+            });
+        });
 }
 
 #[cfg(test)]

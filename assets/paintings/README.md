@@ -7,3 +7,6 @@ Wikimedia Commons and scaled to 1920 pixels across.
 
 `paintings.tsv` lists them, a line to each: file, title, artist, year and the Wikipedia page the credit in the corner of
 the screen opens. To add one, put the picture here and add a line.
+
+A painting that shows nudity carries the word `mature` after its page. The title screen shows those only to a player
+who has said, on first start or in Settings → Game, that they are 18 or older (`Behaviour::allows_adult_content`).

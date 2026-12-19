@@ -869,6 +869,11 @@ impl App {
         } else {
             crate::audio::Setting::Title
         });
+        // Paintings with nudity are 18+ content, shown only to those who have said they are adults.
+        self.paintings
+            .set_adult(self.settings.behaviour.allows_adult_content());
+        let ask_age = self.settings.behaviour.adult.is_none() && matches!(screen, Screen::MainMenu);
+        let behaviour = self.settings.behaviour;
         let mut settings_open = self.settings_open;
         let settings_tab = self.settings_tab;
         let volumes = self.music.volumes();
@@ -900,6 +905,9 @@ impl App {
                         );
                     }
                 }
+            }
+            if ask_age {
+                ui::settings::age_prompt(root, behaviour, &mut actions);
             }
             if settings_open {
                 ui::settings::window(

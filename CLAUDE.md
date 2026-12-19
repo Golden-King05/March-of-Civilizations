@@ -131,8 +131,18 @@ is to prevent that coming back.
   volumes are kept for later. `audio::Music` is silent and harmless with no sound device (CI and the sandbox have none).
   Music files are public-domain Musopen recordings converted to Ogg Vorbis (rodio `vorbis` feature; symphonia has no
   Opus). Linux builds need `libasound2-dev` (already in the workflows).
-- **Paintings:** `assets/paintings/paintings.tsv` (file, title, artist, year, Wikipedia page); public-domain works only,
-  scaled to 1920 px wide. Credit bottom-right opens the Wikipedia page.
+- **Paintings:** `assets/paintings/paintings.tsv` (file, title, artist, year, Wikipedia page, optional `mature`);
+  public-domain works only, scaled to 1920 px wide. Credit bottom-right opens the Wikipedia page. **A painting that
+  shows nudity must be marked `mature`**. See the age gate just below. `MOC_PAINTING=<file>` pins one painting for screenshots.
+
+### The age gate (18+ content)
+
+The player is asked once, on first start, "Are you 18 or older?" (`ui::settings::age_prompt`, worded in general terms
+on purpose), and can change it in Settings → Game. The answer is `Behaviour::adult` (`Some(true)`, `Some(false)` or
+`None` for unasked). **Anything meant for adults only (nudity in art, and any future mature feature or text) must be
+gated by `settings.behaviour.allows_adult_content()`**; unasked counts as not an adult. Do not add a new ad-hoc check,
+and do not name the specific content in the prompt; add the gate at the feature and mark data rows (like `mature` in
+`paintings.tsv`) so the filter is data-driven.
 
 ## 4. Looking at the game (screenshots)
 
