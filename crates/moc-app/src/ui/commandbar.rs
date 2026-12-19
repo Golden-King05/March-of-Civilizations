@@ -1,57 +1,41 @@
-//! The command bar along the bottom of the screen.
-//!
-//! Five controls: four square panels and a round one in the middle, which
-//! stands proud of the row and is deliberately the largest of them, because map
-//! modes are what a player reaches for most.
+//! The controls over the map: a rail of icons down the left edge, and a switcher for the map's mode.
 //!
 //! ```text
-//!     [ Population ] [ Budget ]  ( ◯ )  [ Production ] [ Building ]
-//!                              map modes
+//!   ┌──────┐
+//!   │ Country   │                        ( Terrain  ⌄ )
+//!   │ People    │
+//!   │ Market    │                    the map-mode switcher
+//!   │ Trade     │                    floats at the foot of the map
+//!   │ Diplomacy │
+//!   │ Tech      │
+//!   │ Build     │
+//!   └──────┘
 //! ```
 //!
-//! The row itself floats over the map rather than sitting in a bar of its own,
-//! so there is no permanent strip across the bottom and the map runs to the
-//! edge of the window behind it.
+//! Everything a player asks about their own country is one button on the rail, with its name under it, so
+//! none of it has to be remembered or hunted for; what a button opens is a real panel beside the rail. The
+//! switcher is the only thing that floats. Map modes are about what the map shows, not about the country, and
+//! one click on the pill shows them all.
 //!
-//! What opens *is* a real panel, though, and deliberately so. A floating area
-//! is laid out unbounded in egui, which makes it claim a rectangle far larger
-//! than it draws — large enough to swallow clicks meant for the map on the
-//! other side of the screen. A panel reports an honest rect, so the map stays
-//! clickable everywhere the panel is not. The floating row is simply lifted
-//! clear of whichever panel is showing.
-//!
-//! There is a second, smaller row down the **left** edge, for the things that
-//! are about the country rather than about the map: Market is the first of
-//! them. It is a column rather than more buttons on the bottom row because the
-//! bottom row is already the width of the circle plus four, and because these
-//! belong to a different question — what do I *have*, rather than what am I
-//! looking at.
-//!
-//! Map modes are the exception: a short column above the circle, since the
-//! choice is one click and belongs next to the control that opened it. Building
-//! takes the full width, because it is a working panel rather than a menu — it
-//! has to show every kind of building, what room is left, and eventually what
-//! each one costs.
+//! What opens *is* a real panel, and deliberately so. A floating area is laid out unbounded in egui, which makes
+//! it claim a rectangle far larger than it draws — large enough to swallow clicks meant for the map on the other
+//! side of the screen. A panel reports an honest rect, so the map stays clickable everywhere the panel is not.
+//! The switcher sits in the middle of the map that the panels leave free.
 
-use super::{Action, theme};
+use super::icons::{self, Icon};
+use super::{Action, kit, theme};
 use crate::session::{GameSession, MapMode};
 
-/// How far the row of controls floats above the bottom of the screen.
-const BAR_MARGIN: f32 = 10.0;
-/// Diameter of the map-mode button. Larger than the bar is tall, which is what
-/// makes it sit proud of it.
-const CIRCLE_DIAMETER: f32 = 76.0;
-const BUTTON_WIDTH: f32 = 132.0;
-/// Heights of the panels that open along the bottom. The floating row is
-/// lifted clear of whichever is showing.
-const PLACEHOLDER_PANEL_HEIGHT: f32 = 120.0;
-/// The Population panel has figures and bars to fit, and so is taller.
+/// How far the map-mode switcher floats above the bottom of the screen, or of the panel there.
+const BAR_MARGIN: f32 = 14.0;
+/// The Population panel has figures and bars to fit.
 const POPULATION_PANEL_HEIGHT: f32 = 190.0;
 pub(super) const MARKET_PANEL_WIDTH: f32 = 460.0;
-const BUTTON_HEIGHT: f32 = 38.0;
-/// The column down the left edge, and how far it clears the top bar.
-const SIDE_BUTTON_WIDTH: f32 = 104.0;
-const SIDE_MARGIN: f32 = 10.0;
+/// The rail down the left edge.
+pub(super) const RAIL_WIDTH: f32 = 78.0;
+/// A map mode's button in the switcher's list.
+const MODE_BUTTON_WIDTH: f32 = 150.0;
+const PILL_HEIGHT: f32 = 38.0;
 
 /// Which panel the bar currently has open.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -60,8 +44,8 @@ pub enum Panel {
     None,
     MapModes,
     Population,
-    Budget,
-    Production,
+    /// The player's own country.
+    Country,
     /// What the country produces. Opens down the left rather than along the
     /// bottom, because it is a list and a list wants height.
     Market,
@@ -77,25 +61,11 @@ pub struct CommandBar {
     pub open: Panel,
     /// The trade the player is drafting.
     pub trade: super::trade::Draft,
-    /// What the Diplomacy panel remembers: the counter-offers being typed.
+    /// What the Diplomacy and Country panels remember: the tab and the counter-offers being typed.
     pub diplomacy: super::country::CountryPanel,
 }
 
 impl CommandBar {
-    /// How far above the bottom of the screen the row of controls sits, which
-    /// is what anything opening out of it has to clear.
-    fn lift(&self) -> f32 {
-        CIRCLE_DIAMETER
-            + BAR_MARGIN * 2.0
-            + match self.open {
-                Panel::Population => POPULATION_PANEL_HEIGHT,
-                Panel::Budget | Panel::Production => PLACEHOLDER_PANEL_HEIGHT,
-                Panel::MapModes | Panel::None | Panel::Market | Panel::Trade | Panel::Diplomacy => {
-                    0.0
-                }
-            }
-    }
-
     /// Opens a panel, or closes it if it was already open.
     fn toggle(&mut self, panel: Panel) {
         self.open = if self.open == panel {
@@ -110,58 +80,63 @@ impl CommandBar {
     }
 }
 
-/// Draws the bar and whatever it has open.
+/// Draws the rail, the switcher, and whatever the bar has open.
 ///
 /// `buildings_active` is whether the province panel is showing its Buildings tab, which is
-/// what the Building button opens.
+/// what the Building button opens; `tech_open` whether the technology screen is up.
 pub fn draw(
     ui: &mut egui::Ui,
     session: &GameSession,
     bar: &mut CommandBar,
+    tech_open: bool,
     buildings_active: bool,
     actions: &mut Vec<Action>,
 ) {
-    // The opened panel is added first so it takes the very bottom of the
-    // screen; the row is added after and so sits above it.
-    // The left panel is added before the bottom ones so it takes the full
-    // height of the window and they sit across its foot, rather than the other
-    // way round — a market list wants every pixel of height it can get.
-    if bar.open == Panel::Market {
-        market_panel(ui, session, bar);
-    }
-    if bar.open == Panel::Trade {
-        super::trade::panel(ui, session, bar, actions);
-    }
-    if bar.open == Panel::Diplomacy {
-        diplomacy_panel(ui, session, bar, actions);
-    }
+    // The rail goes in first so it takes the full height of the window and runs up to the top bar; panels
+    // that open beside it follow, and the bottom ones sit across the foot of what is left.
+    rail(ui, session, bar, tech_open, buildings_active, actions);
     match bar.open {
-        // Map modes open above the circle rather than stacking below.
-        Panel::MapModes | Panel::None | Panel::Market | Panel::Trade | Panel::Diplomacy => {}
+        Panel::Market => market_panel(ui, session, bar),
+        Panel::Trade => super::trade::panel(ui, session, bar, actions),
+        Panel::Diplomacy => diplomacy_panel(ui, session, bar, actions),
+        Panel::Country => own_country_panel(ui, session, bar, actions),
         Panel::Population => population_panel(ui, session, bar),
-        other => placeholder_panel(ui, bar, other),
+        // The mode list opens above the switcher rather than stacking below.
+        Panel::MapModes | Panel::None => {}
     }
+}
 
-    side_column(ui, session, bar);
-    bar_row(ui, session, bar, buildings_active, actions);
-    if bar.open == Panel::MapModes {
-        map_mode_panel(ui, session, bar, actions);
+/// What floats over the map: the switcher and the key to the map's colours. Drawn once every panel is in, so
+/// that they sit in the middle of the map that is left rather than the middle of the window.
+pub fn floating(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    bar: &mut CommandBar,
+    tech_open: bool,
+    actions: &mut Vec<Action>,
+) {
+    // The technology screen covers the whole map.
+    if tech_open {
+        return;
     }
-    schooling_legend(ui, session, bar);
-    flow_legend(ui, session, bar);
+    let free = ui.available_rect_before_wrap();
+    map_switcher(ui, session, bar, free);
+    if bar.open == Panel::MapModes {
+        map_mode_panel(ui, session, bar, free, actions);
+    }
+    schooling_legend(ui, session, free);
+    flow_legend(ui, session, free);
 }
 
 /// The key to the schooling maps: the shade from the fewest to the most, and the shares they
-/// stand for. Down in the right-hand corner, clear of the map mode list and the circle.
-fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) {
+/// stand for. Down in the right-hand corner, clear of the map mode list and the switcher.
+fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, free: egui::Rect) {
     let Some((level, low, high)) = session.schooling_legend() else {
         return;
     };
     egui::Area::new(egui::Id::new("schooling legend"))
-        .anchor(
-            egui::Align2::RIGHT_BOTTOM,
-            egui::vec2(-14.0, -(bar.lift() + 14.0)),
-        )
+        .pivot(egui::Align2::RIGHT_BOTTOM)
+        .fixed_pos(free.right_bottom() - egui::vec2(14.0, BAR_MARGIN))
         .movable(false)
         .interactable(false)
         .order(egui::Order::Foreground)
@@ -215,7 +190,7 @@ fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) 
 
 /// The key to the migration, birth rate, death rate and growth maps: the colours from one end of the scale
 /// to the other, and the rates they stand for, a year per thousand people.
-fn flow_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) {
+fn flow_legend(ui: &mut egui::Ui, session: &GameSession, free: egui::Rect) {
     let mode = session.map_mode;
     if !mode.is_flow() {
         return;
@@ -239,10 +214,8 @@ fn flow_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) {
         ),
     };
     egui::Area::new(egui::Id::new("flow legend"))
-        .anchor(
-            egui::Align2::RIGHT_BOTTOM,
-            egui::vec2(-14.0, -(bar.lift() + 14.0)),
-        )
+        .pivot(egui::Align2::RIGHT_BOTTOM)
+        .fixed_pos(free.right_bottom() - egui::vec2(14.0, BAR_MARGIN))
         .movable(false)
         .interactable(false)
         .order(egui::Order::Foreground)
@@ -307,283 +280,299 @@ fn flow_legend(ui: &mut egui::Ui, session: &GameSession, bar: &CommandBar) {
         });
 }
 
-/// The row of controls, and the circle seated in the middle of it.
+/// The rail: one button for each thing a player asks about their country, in the order they are asked.
 ///
-/// A panel with a transparent frame rather than a floating area. There is no
-/// bar drawn — the map runs to the bottom edge behind it — but a panel is what
-/// makes the controls actually take their own clicks. A floating area does not
-/// register for egui's hit test here, so every press on a button went through
-/// to the map underneath as well: opening Building would deselect whatever
-/// province had just been clicked, because the same press landed on the sea.
-///
-/// The panel is tall enough to hold the circle whole, which is what lets the
-/// circle stand proud of the row without being clipped.
-fn bar_row(
+/// A panel, not a floating area, for the reason in the module's head: a panel is what makes the buttons take
+/// their own clicks instead of letting them through to the map.
+fn rail(
     ui: &mut egui::Ui,
     session: &GameSession,
     bar: &mut CommandBar,
+    tech_open: bool,
     buildings_active: bool,
     actions: &mut Vec<Action>,
 ) {
-    egui::Panel::bottom("command bar")
-        .exact_size(CIRCLE_DIAMETER + BAR_MARGIN * 2.0)
-        .frame(egui::Frame::NONE)
+    let has_country = session.state.player.is_some();
+    let has_selection = session.selected_province().is_some();
+    let waiting = session.offers_waiting();
+    egui::Panel::left("rail")
+        .exact_size(RAIL_WIDTH)
+        .resizable(false)
+        .frame(
+            egui::Frame::new()
+                .fill(theme::panel())
+                .stroke(egui::Stroke::new(1.0, theme::border()))
+                .inner_margin(egui::Margin::symmetric(6, 8)),
+        )
         .show(ui, |ui| {
-            ui.horizontal_centered(|ui| {
-                let full = ui.available_width();
-                let sides = BUTTON_WIDTH * 2.0 + ui.spacing().item_spacing.x * 2.0;
-                let margin = ((full - sides * 2.0 - CIRCLE_DIAMETER) * 0.5 - DOCK_MARGIN).max(0.0);
-                ui.add_space(margin);
-
-                // The controls sit on a dock of their own, so they read against any map
-                // behind them rather than floating over it.
-                dock().show(ui, |ui| {
-                    ui.horizontal_centered(|ui| {
-                        slot(ui, bar, Panel::Population, "Population");
-                        slot(ui, bar, Panel::Budget, "Budget");
-                        map_mode_button(ui, session, bar);
-                        slot(ui, bar, Panel::Production, "Production");
-                        building_button(ui, buildings_active, actions);
-                    });
-                });
-            });
+            ui.spacing_mut().item_spacing.y = 2.0;
+            if kit::rail_button(
+                ui,
+                Icon::Country,
+                "Country",
+                bar.open == Panel::Country,
+                has_country,
+                0,
+                if has_country {
+                    "Your country"
+                } else {
+                    "Take a country first"
+                },
+            )
+            .clicked()
+            {
+                bar.toggle(Panel::Country);
+            }
+            if kit::rail_button(
+                ui,
+                Icon::Population,
+                "People",
+                bar.open == Panel::Population,
+                true,
+                0,
+                "Population: growth, births and deaths",
+            )
+            .clicked()
+            {
+                bar.toggle(Panel::Population);
+            }
+            kit::rail_divider(ui);
+            if kit::rail_button(
+                ui,
+                Icon::Economy,
+                "Market",
+                bar.open == Panel::Market,
+                true,
+                0,
+                "The market: supply, demand and prices",
+            )
+            .clicked()
+            {
+                bar.toggle(Panel::Market);
+            }
+            if kit::rail_button(
+                ui,
+                Icon::Trade,
+                "Trade",
+                bar.open == Panel::Trade,
+                true,
+                0,
+                "Imports, exports and tariffs",
+            )
+            .clicked()
+            {
+                bar.toggle(Panel::Trade);
+            }
+            if kit::rail_button(
+                ui,
+                Icon::Diplomacy,
+                "Diplomacy",
+                bar.open == Panel::Diplomacy,
+                true,
+                waiting,
+                if waiting > 0 {
+                    "Agreements, embargoes, and offers waiting for an answer"
+                } else {
+                    "Agreements and embargoes"
+                },
+            )
+            .clicked()
+            {
+                bar.toggle(Panel::Diplomacy);
+            }
+            kit::rail_divider(ui);
+            if kit::rail_button(
+                ui,
+                Icon::Building,
+                "Build",
+                buildings_active,
+                has_selection,
+                0,
+                if has_selection {
+                    "Build in the selected province"
+                } else {
+                    "Select a province to build in"
+                },
+            )
+            .clicked()
+            {
+                actions.push(Action::ShowSidebarTab(super::hud::SidebarTab::Buildings));
+            }
+            if kit::rail_button(ui, Icon::Tech, "Tech", tech_open, true, 0, "Technology (T)")
+                .clicked()
+            {
+                actions.push(Action::ToggleTechScreen);
+            }
         });
 }
 
-/// The backing behind a group of floating controls: a raised, rounded panel.
-fn dock() -> egui::Frame {
-    egui::Frame::new()
-        .fill(theme::panel().gamma_multiply(0.96))
-        .stroke(egui::Stroke::new(1.0, theme::border()))
-        .corner_radius(10.0)
-        .shadow(egui::epaint::Shadow {
-            offset: [0, 3],
-            blur: 12,
-            spread: 0,
-            color: egui::Color32::from_black_alpha(90),
-        })
-        .inner_margin(egui::Margin::same(DOCK_MARGIN as i8))
-}
-
-/// How far the controls sit in from the edge of their dock.
-const DOCK_MARGIN: f32 = 8.0;
-
-/// The Building control: it opens the Buildings tab of the province panel, so it is not a
-/// panel of the bar's own.
-fn building_button(ui: &mut egui::Ui, active: bool, actions: &mut Vec<Action>) {
-    let button = egui::Button::new(egui::RichText::new("Building").size(14.0).color(if active {
-        theme::background()
-    } else {
-        theme::text()
-    }))
-    .fill(if active {
-        theme::accent()
-    } else {
-        theme::panel_raised()
-    })
-    .stroke(egui::Stroke::new(1.0, theme::border()))
-    .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT));
-    if ui
-        .add(button)
-        .on_hover_text("Build in the selected province")
-        .clicked()
-    {
-        actions.push(Action::ShowSidebarTab(super::hud::SidebarTab::Buildings));
-    }
-}
-
-/// The column of controls down the left edge.
-///
-/// A transparent panel for the same reason the bottom row is one: a floating
-/// area does not take its own clicks in this build, so every press would land
-/// on the map behind it and deselect whatever the player had just chosen.
-fn side_column(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
-    egui::Panel::left("side column")
-        .exact_size(SIDE_BUTTON_WIDTH + SIDE_MARGIN * 2.0 + DOCK_MARGIN * 2.0)
-        .frame(egui::Frame::NONE)
-        .show(ui, |ui| {
-            ui.add_space(SIDE_MARGIN);
-            ui.horizontal(|ui| {
-                ui.add_space(SIDE_MARGIN);
-                dock().show(ui, |ui| {
-                    ui.vertical(|ui| {
-                        side_slot(ui, bar, Panel::Market, "Market");
-                        ui.add_space(6.0);
-                        side_slot(ui, bar, Panel::Trade, "Trade");
-                        ui.add_space(6.0);
-                        let waiting = session.offers_waiting();
-                        side_slot(
-                            ui,
-                            bar,
-                            Panel::Diplomacy,
-                            &if waiting > 0 {
-                                format!("Diplomacy ({waiting})")
-                            } else {
-                                "Diplomacy".to_owned()
-                            },
-                        );
-                    });
-                });
-            });
-        });
-}
-
-/// One control in the left column.
-fn side_slot(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel, label: &str) {
-    let open = bar.open == panel;
-    let button = egui::Button::new(egui::RichText::new(label).size(14.0).color(if open {
-        theme::background()
-    } else {
-        theme::text()
-    }))
-    .fill(if open {
-        theme::accent()
-    } else {
-        theme::panel_raised()
-    })
-    .stroke(egui::Stroke::new(1.0, theme::border()))
-    .min_size(egui::vec2(SIDE_BUTTON_WIDTH, BUTTON_HEIGHT));
-
-    if ui.add(button).clicked() {
-        bar.toggle(panel);
-    }
-}
-
-/// One of the four square controls.
-fn slot(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel, label: &str) {
-    let open = bar.open == panel;
-    let button = egui::Button::new(egui::RichText::new(label).size(14.0).color(if open {
-        theme::background()
-    } else {
-        theme::text()
-    }))
-    .fill(if open {
-        theme::accent()
-    } else {
-        theme::panel_raised()
-    })
-    .stroke(egui::Stroke::new(1.0, theme::border()))
-    .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT));
-
-    if ui.add(button).clicked() {
-        bar.toggle(panel);
-    }
-}
-
-/// The round map-mode control in the middle of the row.
-fn map_mode_button(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
-    let (rect, response) = ui.allocate_exact_size(
-        egui::vec2(CIRCLE_DIAMETER, CIRCLE_DIAMETER),
-        egui::Sense::click(),
-    );
-    let centre = rect.center();
-    let radius = CIRCLE_DIAMETER * 0.5;
-
+/// The pill at the foot of the map that names the map's mode, and opens the list of them.
+fn map_switcher(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar, free: egui::Rect) {
     let open = bar.open == Panel::MapModes;
-    let fill = if open {
-        theme::accent()
-    } else if response.hovered() {
-        theme::border()
-    } else {
-        theme::panel_raised()
-    };
-    let painter = ui.painter();
-    painter.circle_filled(centre, radius, fill);
-    painter.circle_stroke(centre, radius, egui::Stroke::new(1.5, theme::border()));
-    painter.text(
-        centre,
-        egui::Align2::CENTER_CENTER,
-        session.map_mode.label(),
-        egui::FontId::proportional(13.0),
-        if open {
-            theme::background()
-        } else {
-            theme::text()
-        },
-    );
-
-    if response.clicked() {
-        bar.toggle(Panel::MapModes);
-    }
+    let label = session.map_mode.label();
+    egui::Area::new(egui::Id::new("map switcher"))
+        .pivot(egui::Align2::CENTER_BOTTOM)
+        .fixed_pos(egui::pos2(free.center().x, free.bottom() - BAR_MARGIN))
+        .movable(false)
+        .order(egui::Order::Foreground)
+        .show(ui.ctx(), |ui| {
+            let font = theme::strong(14.0);
+            let galley = ui
+                .painter()
+                .layout_no_wrap(label.to_owned(), font, theme::text());
+            let size = egui::vec2(galley.size().x + 74.0, PILL_HEIGHT);
+            let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+            let hovered = response.hovered();
+            let painter = ui.painter();
+            painter.rect(
+                rect,
+                egui::CornerRadius::same((PILL_HEIGHT / 2.0) as u8),
+                if open || hovered {
+                    theme::panel_raised()
+                } else {
+                    theme::panel()
+                },
+                egui::Stroke::new(
+                    1.0,
+                    if open {
+                        theme::accent()
+                    } else {
+                        theme::border_strong()
+                    },
+                ),
+                egui::StrokeKind::Inside,
+            );
+            icons::paint(
+                painter,
+                egui::Rect::from_center_size(
+                    egui::pos2(rect.left() + 24.0, rect.center().y),
+                    egui::vec2(18.0, 18.0),
+                ),
+                Icon::Terrain,
+                theme::accent(),
+            );
+            painter.galley(
+                egui::pos2(rect.left() + 42.0, rect.center().y - galley.size().y / 2.0),
+                galley,
+                theme::text(),
+            );
+            icons::paint(
+                painter,
+                egui::Rect::from_center_size(
+                    egui::pos2(rect.right() - 18.0, rect.center().y),
+                    egui::vec2(12.0, 12.0),
+                ),
+                if open {
+                    Icon::ChevronDown
+                } else {
+                    Icon::ChevronRight
+                },
+                theme::text_dim(),
+            );
+            if response
+                .on_hover_text("Change what the map shows")
+                .clicked()
+            {
+                bar.toggle(Panel::MapModes);
+            }
+        });
 }
 
-/// The map-mode list, expanding upward out of the circle.
+/// The map-mode list, opening upward out of the pill.
 ///
-/// A floating column above the circle rather than a bar across the screen: the
-/// choice is one click and belongs next to the control that opened it, and a
-/// full-width strip for six short labels would be mostly empty.
+/// A floating block above the pill: the choice is one click and belongs next to the control that opened it.
 fn map_mode_panel(
     ui: &mut egui::Ui,
     session: &GameSession,
     bar: &mut CommandBar,
+    free: egui::Rect,
     actions: &mut Vec<Action>,
 ) {
     // The hierarchy modes need the province layer; without it they would show
     // an empty overlay, so they are disabled rather than silently doing
     // nothing.
     let has_provinces = session.world.provinces.is_some();
-    let lift = bar.lift() + 6.0;
 
     egui::Area::new(egui::Id::new("map mode list"))
-        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -lift))
+        .pivot(egui::Align2::CENTER_BOTTOM)
+        .fixed_pos(egui::pos2(
+            free.center().x,
+            free.bottom() - BAR_MARGIN - PILL_HEIGHT - 8.0,
+        ))
         .movable(false)
         .order(egui::Order::Foreground)
         .show(ui.ctx(), |ui| {
-            egui::Frame::new()
-                .fill(theme::panel())
-                .stroke(egui::Stroke::new(1.0, theme::border()))
-                .inner_margin(egui::Margin::symmetric(10, 10))
-                .corner_radius(6.0)
-                .show(ui, |ui| {
-                    // Sixteen modes in two columns, so the list stays within the screen.
-                    egui::Grid::new("map modes")
-                        .num_columns(2)
-                        .spacing(egui::vec2(6.0, 6.0))
-                        .show(ui, |ui| {
-                            for (index, mode) in MapMode::ALL.into_iter().enumerate() {
-                                let available = has_provinces || !mode.uses_overlay();
-                                let selected = session.map_mode == mode;
-                                let response = ui.add_enabled(
-                                    available,
-                                    egui::Button::new(
-                                        egui::RichText::new(mode.label()).size(14.0).color(
-                                            if selected {
-                                                theme::background()
-                                            } else {
-                                                theme::text()
-                                            },
-                                        ),
-                                    )
-                                    .fill(if selected {
-                                        theme::accent()
-                                    } else {
-                                        theme::panel_raised()
-                                    })
-                                    .min_size(egui::vec2(BUTTON_WIDTH, BUTTON_HEIGHT)),
-                                );
-                                if response.clicked() {
-                                    actions.push(Action::SetMapMode(mode));
-                                    bar.close();
-                                }
-                                if !available {
-                                    response.on_hover_text("No province map is loaded");
-                                }
-                                if index % 2 == 1 {
-                                    ui.end_row();
-                                }
+            kit::framed(ui, |ui| {
+                ui.label(
+                    egui::RichText::new("Map mode")
+                        .font(theme::display(18.0))
+                        .color(theme::text()),
+                );
+                ui.add_space(4.0);
+                // Many modes in columns, so the list stays within the screen.
+                egui::Grid::new("map modes")
+                    .num_columns(3)
+                    .spacing(egui::vec2(6.0, 6.0))
+                    .show(ui, |ui| {
+                        for (index, mode) in MapMode::ALL.into_iter().enumerate() {
+                            let available = has_provinces || !mode.uses_overlay();
+                            let selected = session.map_mode == mode;
+                            let response = ui.add_enabled(
+                                available,
+                                egui::Button::new(
+                                    egui::RichText::new(mode.label())
+                                        .font(theme::strong(14.0))
+                                        .color(if selected {
+                                            theme::on_accent()
+                                        } else {
+                                            theme::text()
+                                        }),
+                                )
+                                .fill(if selected {
+                                    theme::accent()
+                                } else {
+                                    theme::panel_sunken()
+                                })
+                                .min_size(egui::vec2(MODE_BUTTON_WIDTH, 32.0)),
+                            );
+                            if response.clicked() {
+                                actions.push(Action::SetMapMode(mode));
+                                bar.close();
                             }
-                        });
-                });
+                            if !available {
+                                response.on_hover_text("No province map is loaded");
+                            }
+                            if index % 3 == 2 {
+                                ui.end_row();
+                            }
+                        }
+                    });
+            });
         });
 }
 
-/// What the country can produce, and what makes each of it.
-///
-/// Nothing is produced yet — no building ticks — so this deliberately shows the
-/// *shape* of the economy rather than invented numbers: every good, grouped by
-/// what it is for, and what would have to be built and specialised to get it.
-/// That is the part worth checking now, and it is what a quantity column will
-/// hang off when there is anything to count.
+/// The player's own country, in the panel a foreign one opens in.
+fn own_country_panel(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    bar: &mut CommandBar,
+    actions: &mut Vec<Action>,
+) {
+    let Some(player) = session.state.player else {
+        return;
+    };
+    if super::country::panel(
+        ui,
+        &mut bar.diplomacy,
+        session,
+        player,
+        MARKET_PANEL_WIDTH,
+        actions,
+    ) {
+        bar.close();
+    }
+}
+
 /// The agreements the player has and the offers waiting on them.
 fn diplomacy_panel(
     ui: &mut egui::Ui,
@@ -1041,63 +1030,6 @@ fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandB
         });
 }
 
-/// A panel that is only a label so far.
-///
-/// Shown rather than left out so the bar's proportions can be judged with all
-/// five controls doing something, and so it is obvious which are still empty.
-fn placeholder_panel(ui: &mut egui::Ui, bar: &mut CommandBar, panel: Panel) {
-    let (title, blurb) = match panel {
-        Panel::Budget => (
-            "Budget",
-            "Treasury, income and spending. This is what will give a building a cost, \
-             and so make putting one up a decision rather than a formality.",
-        ),
-        Panel::Production => (
-            "Production",
-            "What the buildings make, and what the country consumes. The other half of \
-             Building: allocate a pool there, see what comes out here.",
-        ),
-        _ => ("", ""),
-    };
-
-    egui::Panel::bottom("placeholder panel")
-        .exact_size(PLACEHOLDER_PANEL_HEIGHT)
-        .frame(
-            egui::Frame::new()
-                .fill(theme::panel())
-                .stroke(egui::Stroke::new(1.0, theme::border()))
-                .inner_margin(egui::Margin::symmetric(20, 14)),
-        )
-        .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new(title)
-                        .size(15.0)
-                        .color(theme::text())
-                        .strong(),
-                );
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button("Close").clicked() {
-                        bar.close();
-                    }
-                });
-            });
-            ui.add_space(10.0);
-            ui.label(
-                egui::RichText::new(blurb)
-                    .size(14.0)
-                    .color(theme::text_dim())
-                    .italics(),
-            );
-            ui.add_space(8.0);
-            ui.label(
-                egui::RichText::new("Not built yet.")
-                    .size(13.0)
-                    .color(theme::accent()),
-            );
-        });
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1110,9 +1042,9 @@ mod tests {
     #[test]
     fn clicking_the_open_panel_again_closes_it() {
         let mut bar = CommandBar::default();
-        bar.toggle(Panel::Budget);
-        assert_eq!(bar.open, Panel::Budget);
-        bar.toggle(Panel::Budget);
+        bar.toggle(Panel::Trade);
+        assert_eq!(bar.open, Panel::Trade);
+        bar.toggle(Panel::Trade);
         assert_eq!(bar.open, Panel::None);
     }
 
@@ -1121,7 +1053,7 @@ mod tests {
         // Only one can be open: they all occupy the same strip above the bar,
         // so two at once would stack and push the bar off the screen.
         let mut bar = CommandBar::default();
-        bar.toggle(Panel::Budget);
+        bar.toggle(Panel::Trade);
         bar.toggle(Panel::MapModes);
         assert_eq!(bar.open, Panel::MapModes);
     }
@@ -1129,7 +1061,7 @@ mod tests {
     #[test]
     fn closing_works_from_any_panel() {
         let mut bar = CommandBar::default();
-        bar.toggle(Panel::Production);
+        bar.toggle(Panel::Diplomacy);
         bar.close();
         assert_eq!(bar.open, Panel::None);
     }

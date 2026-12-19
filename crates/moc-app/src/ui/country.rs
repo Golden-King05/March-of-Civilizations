@@ -1,7 +1,7 @@
-//! The country panel: what opens down the left when the player clicks another country.
+//! The country panel: what opens down the left when the player clicks a country, their own from the rail or another
+//! from the map.
 //!
-//! It is the province sidebar's cousin, with tabs of its own: **Info**, **Diplomacy**, and a third that is empty for
-//! now. Diplomacy holds the first thing one country can ask of another, **transit access** (`docs/trade-and-ports.md`):
+//! It is the province sidebar's cousin, with tabs of its own: **Info** and **Diplomacy**. Diplomacy holds the first thing one country can ask of another, **transit access** (`docs/trade-and-ports.md`):
 //! the form to ask for a share of its ports and name a price a week, and, once there are talks, the terms on the
 //! table and the answers open to the player.
 //!
@@ -16,7 +16,8 @@ use moc_core::diplomacy::{
 };
 use moc_core::{Campaign, CountryTag, ReleaseReply, TransitReply};
 
-use super::{Action, theme, widgets};
+use super::icons::Icon;
+use super::{Action, kit, theme, widgets};
 use crate::session::GameSession;
 
 /// The tabs of the country panel.
@@ -25,20 +26,6 @@ pub enum CountryTab {
     #[default]
     Info,
     Diplomacy,
-    /// Nothing yet.
-    Blank,
-}
-
-impl CountryTab {
-    pub const ALL: [CountryTab; 3] = [CountryTab::Info, CountryTab::Diplomacy, CountryTab::Blank];
-
-    pub fn label(self) -> &'static str {
-        match self {
-            CountryTab::Info => "Info",
-            CountryTab::Diplomacy => "Diplomacy",
-            CountryTab::Blank => "\u{2014}",
-        }
-    }
 }
 
 /// What the panel remembers between frames: its tab, and the terms being typed.
@@ -79,7 +66,10 @@ impl CountryPanel {
 /// Days in a month, for a promise named in months.
 const MONTH: u32 = 30;
 
-/// The panel itself, drawn into the left side.
+/// The panel itself, drawn into the left side. Returns whether it was closed.
+///
+/// Another country's has an Info tab and a Diplomacy tab; the player's own has only what is known of it, since
+/// there is nobody to treat with.
 pub fn panel(
     ui: &mut egui::Ui,
     panel: &mut CountryPanel,
@@ -87,88 +77,49 @@ pub fn panel(
     country: CountryTag,
     width: f32,
     actions: &mut Vec<Action>,
-) {
+) -> bool {
+    let mut closed = false;
     egui::Panel::left("country panel")
         .exact_size(width)
-        .frame(
-            egui::Frame::new()
-                .fill(theme::panel())
-                .inner_margin(egui::Margin::symmetric(16, 14))
-                .stroke(egui::Stroke::new(1.0, theme::border())),
-        )
+        .frame(kit::panel_frame())
         .show(ui, |ui| {
             let Some(found) = session.state.country(country) else {
                 return;
             };
-            ui.horizontal(|ui| {
-                widgets::caption(ui, "COUNTRY");
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button("Close").clicked() {
-                        actions.push(Action::ClearSelection);
-                    }
-                });
-            });
-            ui.label(
-                egui::RichText::new(&found.name)
-                    .size(22.0)
-                    .color(theme::text())
-                    .strong(),
+            let own = session.state.player == Some(country);
+            closed = kit::panel_header(
+                ui,
+                Some(Icon::Country),
+                &found.name,
+                Some(if own { "Your country" } else { "Country" }),
             );
-            ui.add_space(2.0);
-            tab_row(ui, panel);
+            if !own {
+                let mut index = usize::from(panel.tab == CountryTab::Diplomacy);
+                if kit::tabs(ui, &mut index, &["Info", "Diplomacy"]) {
+                    panel.tab = if index == 1 {
+                        CountryTab::Diplomacy
+                    } else {
+                        CountryTab::Info
+                    };
+                }
+            }
             ui.add_space(2.0);
             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
             egui::ScrollArea::vertical()
                 .auto_shrink([false, false])
-                .id_salt(("country", panel.tab.label()))
+                .id_salt(("country", own, panel.tab == CountryTab::Diplomacy))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     match panel.tab {
+                        _ if own => info_tab(ui, session, country),
                         CountryTab::Info => info_tab(ui, session, country),
                         CountryTab::Diplomacy => {
                             diplomacy_tab(ui, panel, session, country, actions)
                         }
-                        CountryTab::Blank => {
-                            ui.add_space(8.0);
-                            ui.label(
-                                egui::RichText::new("Nothing here yet.")
-                                    .size(12.0)
-                                    .color(theme::text_dim())
-                                    .italics(),
-                            );
-                        }
                     }
                 });
         });
-}
-
-fn tab_row(ui: &mut egui::Ui, panel: &mut CountryPanel) {
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
-        let each = (ui.available_width() - 8.0) / 3.0;
-        for tab in CountryTab::ALL {
-            let active = panel.tab == tab;
-            let button = egui::Button::new(egui::RichText::new(tab.label()).size(14.0).color(
-                if active {
-                    theme::background()
-                } else if tab == CountryTab::Blank {
-                    theme::text_dim()
-                } else {
-                    theme::text()
-                },
-            ))
-            .fill(if active {
-                theme::accent()
-            } else {
-                theme::panel_raised()
-            })
-            .stroke(egui::Stroke::new(1.0, theme::border()))
-            .min_size(egui::vec2(each, 30.0));
-            if ui.add(button).clicked() {
-                panel.tab = tab;
-            }
-        }
-    });
+    closed
 }
 
 /// What is known of the country.

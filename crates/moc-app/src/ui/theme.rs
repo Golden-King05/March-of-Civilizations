@@ -494,10 +494,13 @@ fn apply_style(style: &mut egui::Style, kind: Kind, palette: &Palette) {
     w.hovered.corner_radius = round;
     w.hovered.expansion = 0.0;
 
-    w.active.bg_fill = palette.accent;
-    w.active.weak_bg_fill = palette.accent;
+    // While pressed. The text stays the ordinary colour: egui takes "strong" text from this state, so a text
+    // colour made for sitting on a solid accent would turn every strong label pale on a light look.
+    let pressed = palette.panel_raised.lerp_to_gamma(palette.accent, 0.45);
+    w.active.bg_fill = pressed;
+    w.active.weak_bg_fill = pressed;
     w.active.bg_stroke = egui::Stroke::new(1.0, palette.accent_hi);
-    w.active.fg_stroke = egui::Stroke::new(1.5, palette.on_accent);
+    w.active.fg_stroke = egui::Stroke::new(1.5, palette.text);
     w.active.corner_radius = round;
     w.active.expansion = 0.0;
 

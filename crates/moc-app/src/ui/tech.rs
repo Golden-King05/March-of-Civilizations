@@ -15,10 +15,11 @@ use crate::session::GameSession;
 
 /// Fill for a technology the nation already holds.
 ///
-/// Deliberately lighter than [`theme::panel_raised()`], which was the first
-/// choice and turned out to be indistinguishable from an ordinary chip at a
-/// glance.
-const HELD_FILL: egui::Color32 = egui::Color32::from_rgb(56, 68, 82);
+/// Lighter than a plain raised panel, which was the first choice and turned out to be indistinguishable
+/// from an ordinary chip at a glance.
+fn held_fill() -> egui::Color32 {
+    theme::panel_raised().lerp_to_gamma(theme::accent(), 0.22)
+}
 
 /// Transient state of the technology screen.
 #[derive(Debug)]
@@ -354,7 +355,7 @@ fn chip(
     // also carry a tick, which is the only marker that survives being looked at
     // quickly.
     let (text_colour, background) = if researched {
-        (theme::text(), HELD_FILL)
+        (theme::text(), held_fill())
     } else if researching {
         (theme::background(), theme::accent())
     } else if available {

@@ -5,7 +5,8 @@ use moc_map::ProvinceId;
 
 use super::buildings::{self, BuildingState};
 use super::demography;
-use super::{Action, format_population, theme, widgets};
+use super::icons::{self, Icon};
+use super::{Action, format_population, kit, theme, widgets};
 use crate::session::{GameSession, SelectionDetails};
 
 /// Share of the window width the province sidebar takes.
@@ -114,13 +115,17 @@ pub fn draw(
     // First, so the names sit on the background layer under every panel.
     crate::culture_labels::draw(&ctx, session);
     top_bar(ui, session, dialog, picker, actions);
-    // Before the sidebar: the bar and anything it has open are bottom panels,
-    // and a side panel added first would run the full height of the window and
-    // sit over them.
+    // A foreign country has opened its own panel in the same place: the player's can wait.
+    if session.foreign_selection().is_some() && bar.open == super::commandbar::Panel::Country {
+        bar.close();
+    }
+    // Before the sidebar: the rail and anything it opens are side panels that run the height of the window, and
+    // the bottom ones sit across their foot.
     super::commandbar::draw(
         ui,
         session,
         bar,
+        tech_screen.open,
         sidebar.tab == SidebarTab::Buildings && session.selected_province().is_some(),
         actions,
     );
@@ -132,7 +137,9 @@ pub fn draw(
         // Another country was clicked: its panel, not the province's.
         sidebar.cancel_edit();
         let width = sidebar_width(ui.max_rect().width());
-        super::country::panel(ui, &mut sidebar.country, session, country, width, actions);
+        if super::country::panel(ui, &mut sidebar.country, session, country, width, actions) {
+            actions.push(Action::ClearSelection);
+        }
     } else if let Some(details) = session.selection_details() {
         province_sidebar(ui, sidebar, session, &details, actions);
     } else {
@@ -140,6 +147,8 @@ pub fn draw(
         // reappear against the next province clicked.
         sidebar.cancel_edit();
     }
+    // With every panel in, so the switcher sits in the middle of the map that is left.
+    super::commandbar::floating(ui, session, bar, tech_screen.open, actions);
     super::tech::draw(ui, session, tech_screen, actions);
     // A campaign that has just opened: the player has yet to choose a nation.
     if session.choosing_nation {
@@ -166,53 +175,52 @@ fn top_bar(
     picker: &mut super::nation_picker::NationPicker,
     actions: &mut Vec<Action>,
 ) {
-    // Tall enough for the two-line date readout: the date at 18pt over the
-    // campaign length at 12pt, plus the frame's margins.
+    // Tall enough for the two-line readouts: a figure at 22pt over a line at 12pt, plus the frame's margins.
     egui::Panel::top("top bar")
-        .exact_size(58.0)
+        .exact_size(60.0)
         .frame(
             egui::Frame::new()
                 .fill(theme::panel())
                 .inner_margin(egui::Margin::symmetric(14, 6))
-                .stroke(egui::Stroke::new(1.0, theme::border())),
+                .stroke(egui::Stroke::new(1.0, theme::border_strong())),
         )
         .show(ui, |ui| {
             ui.horizontal_centered(|ui| {
-                // First on the bar: what the country has and which way it is going.
-                if treasury_readout(ui, session) {
-                    ui.separator();
-                }
-                if ui
-                    .add_sized([40.0, 34.0], egui::Button::new("☰"))
-                    .on_hover_text("Menu (Esc)")
-                    .clicked()
-                {
+                if kit::button_icon(ui, Icon::Menu, "Menu (Esc)").clicked() {
                     *dialog = Dialog::Paused;
                 }
-
-                ui.separator();
+                bar_rule(ui);
                 nation_readout(ui, session);
-                ui.separator();
-                if ui
-                    .add_sized([44.0, 30.0], egui::Button::new("Tech"))
-                    .on_hover_text("Technology (T)")
-                    .clicked()
-                {
-                    actions.push(Action::ToggleTechScreen);
+                // What the country has and which way it is going.
+                if session.treasury_report().is_some() {
+                    bar_rule(ui);
+                    treasury_readout(ui, session);
                 }
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     // Furthest right, where it can be found: every country, searchable.
                     if session.choosing_nation {
                         super::nation_picker::button(ui, picker);
-                        ui.separator();
+                        bar_rule(ui);
                     }
                     speed_controls(ui, session, actions);
-                    ui.separator();
+                    bar_rule(ui);
                     date_readout(ui, session);
                 });
             });
         });
+}
+
+/// A fine upright line between the top bar's readouts.
+fn bar_rule(ui: &mut egui::Ui) {
+    ui.add_space(6.0);
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(1.0, 32.0), egui::Sense::hover());
+    ui.painter().vline(
+        rect.center().x,
+        rect.y_range(),
+        egui::Stroke::new(1.0, theme::border()),
+    );
+    ui.add_space(6.0);
 }
 
 /// The treasury: the balance, and under it the week's surplus or deficit. Hovering shows where the money
@@ -234,13 +242,12 @@ fn treasury_readout(ui: &mut egui::Ui, session: &GameSession) -> bool {
             ui.spacing_mut().item_spacing.y = 0.0;
             ui.label(
                 egui::RichText::new(report.balance.to_string())
-                    .size(18.0)
+                    .font(theme::display(22.0))
                     .color(if report.balance.is_negative() {
                         theme::danger()
                     } else {
-                        theme::accent()
-                    })
-                    .strong(),
+                        theme::accent_hi()
+                    }),
             );
             ui.label(
                 egui::RichText::new(format!("{sign}{} a week", net.digits()))
@@ -357,27 +364,45 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
             let [r, g, b] = country.color.0;
             // A colour swatch matching the country's map colour, so the top bar
             // and the political map agree at a glance.
-            let (rect, _) = ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::hover());
-            ui.painter().rect_filled(
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(20.0, 20.0), egui::Sense::hover());
+            ui.painter().rect(
                 rect,
-                egui::CornerRadius::same(3),
+                egui::CornerRadius::same(4),
                 egui::Color32::from_rgb(r, g, b),
+                egui::Stroke::new(1.0, theme::border_strong()),
+                egui::StrokeKind::Inside,
             );
             let growth = session.state.country_change(country.tag);
-            ui.label(egui::RichText::new(&country.name).size(17.0).strong())
-                .on_hover_text(format!(
-                    "{}\nPopulation {}{}",
-                    country.tag,
-                    format_population(country.population),
-                    if growth.measured {
-                        format!(
-                            "\nGrowth {} a year",
-                            demography::signed_percent(growth.growth_percent())
-                        )
-                    } else {
-                        String::new()
-                    }
-                ));
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 0.0;
+                ui.label(
+                    egui::RichText::new(&country.name)
+                        .font(theme::display(22.0))
+                        .color(theme::text()),
+                );
+                ui.label(
+                    egui::RichText::new(format!(
+                        "{} people",
+                        format_population(country.population)
+                    ))
+                    .size(12.0)
+                    .color(theme::text_dim()),
+                );
+            })
+            .response
+            .on_hover_text(format!(
+                "{}\nPopulation {}{}",
+                country.tag,
+                format_population(country.population),
+                if growth.measured {
+                    format!(
+                        "\nGrowth {} a year",
+                        demography::signed_percent(growth.growth_percent())
+                    )
+                } else {
+                    String::new()
+                }
+            ));
         }
         None => {
             ui.label(
@@ -386,13 +411,12 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
                 } else {
                     "Observer"
                 })
-                .size(17.0)
+                .font(theme::display(20.0))
                 .color(if session.choosing_nation {
                     theme::accent()
                 } else {
                     theme::text_dim()
-                })
-                .italics(),
+                }),
             );
         }
     }
@@ -400,15 +424,16 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
 
 fn date_readout(ui: &mut egui::Ui, session: &GameSession) {
     let date = session.state.date;
-    ui.vertical(|ui| {
+    // Right-aligned: this sits in a right-to-left row, where a plain column would claim the whole width left over
+    // and put the date at the far end of it.
+    ui.with_layout(egui::Layout::top_down(egui::Align::Max), |ui| {
         // The two lines are one readout, so they sit tight against each other
         // rather than taking the default gap between separate widgets.
         ui.spacing_mut().item_spacing.y = 0.0;
         ui.label(
             egui::RichText::new(date.to_long_string())
-                .size(18.0)
-                .color(theme::accent())
-                .strong(),
+                .font(theme::display(22.0))
+                .color(theme::text()),
         );
         ui.label(
             egui::RichText::new(if session.state.is_finished() {
@@ -422,33 +447,95 @@ fn date_readout(ui: &mut egui::Ui, session: &GameSession) {
     });
 }
 
+/// Pause, and the five speeds, as a row of cells. Laid out right to left, so the row reads
+/// pause, 1, 2, 3, 4, 5 on screen.
 fn speed_controls(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Action>) {
     let clock = &session.state.clock;
+    ui.spacing_mut().item_spacing.x = 3.0;
 
     // Highest speed on the right, matching the direction the numbers run.
     for level in (1..=5u8).rev() {
         let speed = Speed::from_level(level);
-        let active = clock.speed() == speed;
-        if ui
-            .add_sized(
-                [30.0, 30.0],
-                egui::Button::selectable(active, level.to_string()),
-            )
-            .on_hover_text(format!("Speed {level}"))
-            .clicked()
-        {
+        let active = !clock.is_paused() && clock.speed() == speed;
+        let (rect, response) = ui.allocate_exact_size(egui::vec2(30.0, 32.0), egui::Sense::click());
+        let hovered = response.hovered();
+        ui.painter().rect(
+            rect,
+            egui::CornerRadius::same(theme::rounding()),
+            if active {
+                theme::accent()
+            } else if hovered {
+                theme::panel_raised().lerp_to_gamma(theme::accent(), 0.2)
+            } else {
+                theme::panel_raised()
+            },
+            egui::Stroke::new(
+                1.0,
+                if active {
+                    theme::accent_hi()
+                } else {
+                    theme::border()
+                },
+            ),
+            egui::StrokeKind::Inside,
+        );
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            level.to_string(),
+            theme::strong(15.0),
+            if active {
+                theme::on_accent()
+            } else if hovered {
+                theme::text()
+            } else {
+                theme::text_dim()
+            },
+        );
+        if response.on_hover_text(format!("Speed {level}")).clicked() {
             actions.push(Action::SetSpeed(speed));
         }
     }
 
-    let (glyph, tooltip) = if clock.is_paused() {
-        ("▶", "Resume (Space)")
-    } else {
-        ("⏸", "Pause (Space)")
-    };
-    if ui
-        .add_sized([40.0, 32.0], egui::Button::new(glyph))
-        .on_hover_text(tooltip)
+    // Pause is lit while the clock is stopped, so a held game is never mistaken for a slow one.
+    let paused = clock.is_paused();
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(38.0, 32.0), egui::Sense::click());
+    ui.painter().rect(
+        rect,
+        egui::CornerRadius::same(theme::rounding()),
+        if paused {
+            theme::warn()
+        } else if response.hovered() {
+            theme::panel_raised().lerp_to_gamma(theme::accent(), 0.2)
+        } else {
+            theme::panel_raised()
+        },
+        egui::Stroke::new(
+            1.0,
+            if paused {
+                theme::warn()
+            } else {
+                theme::border()
+            },
+        ),
+        egui::StrokeKind::Inside,
+    );
+    icons::paint(
+        ui.painter(),
+        egui::Rect::from_center_size(rect.center(), egui::vec2(16.0, 16.0)),
+        if paused { Icon::Play } else { Icon::Pause },
+        if paused {
+            theme::on_accent()
+        } else {
+            theme::text()
+        },
+    );
+    if response
+        .on_hover_text(if paused {
+            "Resume (Space)"
+        } else {
+            "Pause (Space)"
+        })
         .clicked()
     {
         actions.push(Action::TogglePause);

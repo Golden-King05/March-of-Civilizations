@@ -329,3 +329,85 @@ pub fn bar(ui: &mut Ui, fraction: f32, colour: Color32) {
     );
     ui.painter().rect_filled(fill, radius, colour);
 }
+
+/// One button of the rail down the left edge: an icon over a short name. The one in use is lit with an accent bar
+/// down its side; one with something waiting on it wears a count.
+pub fn rail_button(
+    ui: &mut Ui,
+    icon: Icon,
+    label: &str,
+    active: bool,
+    enabled: bool,
+    badge: usize,
+    tooltip: &str,
+) -> Response {
+    let size = vec2(ui.available_width(), 58.0);
+    let (rect, response) = ui.allocate_exact_size(
+        size,
+        if enabled {
+            Sense::click()
+        } else {
+            Sense::hover()
+        },
+    );
+    if ui.is_rect_visible(rect) {
+        let hovered = response.hovered() && enabled;
+        let colour = if !enabled {
+            theme::text_dim().gamma_multiply(0.45)
+        } else if active {
+            theme::accent_hi()
+        } else if hovered {
+            theme::text()
+        } else {
+            theme::text_dim()
+        };
+        let painter = ui.painter();
+        if active {
+            painter.rect_filled(rect, round(), theme::accent().gamma_multiply(0.16));
+            painter.rect_filled(
+                egui::Rect::from_min_size(
+                    rect.left_top() + vec2(0.0, 10.0),
+                    vec2(3.0, rect.height() - 20.0),
+                ),
+                CornerRadius::same(2),
+                theme::accent(),
+            );
+        } else if hovered {
+            painter.rect_filled(rect, round(), theme::panel_raised());
+        }
+        let icon_rect = egui::Rect::from_center_size(
+            egui::pos2(rect.center().x, rect.top() + 20.0),
+            vec2(24.0, 24.0),
+        );
+        icons::paint(painter, icon_rect, icon, colour);
+        painter.text(
+            egui::pos2(rect.center().x, rect.bottom() - 13.0),
+            egui::Align2::CENTER_CENTER,
+            label,
+            theme::strong(11.5),
+            colour,
+        );
+        if badge > 0 {
+            let centre = egui::pos2(rect.center().x + 14.0, rect.top() + 9.0);
+            painter.circle_filled(centre, 8.0, theme::danger());
+            painter.text(
+                centre,
+                egui::Align2::CENTER_CENTER,
+                badge.min(99).to_string(),
+                theme::strong(10.0),
+                Color32::WHITE,
+            );
+        }
+    }
+    response.on_hover_text(tooltip)
+}
+
+/// A fine line between groups of rail buttons.
+pub fn rail_divider(ui: &mut Ui) {
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 9.0), Sense::hover());
+    ui.painter().hline(
+        rect.left() + 10.0..=rect.right() - 10.0,
+        rect.center().y,
+        Stroke::new(1.0, theme::border()),
+    );
+}
