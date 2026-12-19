@@ -1447,16 +1447,10 @@ fn pause_menu(ctx: &egui::Context, dialog: &mut Dialog, actions: &mut Vec<Action
                     actions.push(Action::ShowLoadGame);
                 }
                 if ui
-                    .add_sized([220.0, 38.0], egui::Button::new("Interface"))
+                    .add_sized([220.0, 38.0], egui::Button::new("Settings"))
                     .clicked()
                 {
-                    actions.push(Action::ToggleInterface);
-                }
-                if ui
-                    .add_sized([220.0, 38.0], egui::Button::new("Sound"))
-                    .clicked()
-                {
-                    actions.push(Action::ToggleSound);
+                    actions.push(Action::ToggleSettings);
                 }
                 ui.add_space(8.0);
                 if ui

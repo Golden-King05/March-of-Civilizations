@@ -17,6 +17,7 @@ pub mod kit;
 pub mod menus;
 pub mod nation_picker;
 pub mod paintings;
+pub mod settings;
 pub mod tech;
 pub mod theme;
 pub mod trade;
@@ -53,10 +54,20 @@ pub enum Action {
     Observe,
     /// Turn one of this game's settings on or off.
     SetSetting(moc_core::Setting, bool),
-    /// Open or close the interface settings (the look of the game).
-    ToggleInterface,
-    /// Open or close the sound settings.
-    ToggleSound,
+    /// Open or close the settings window.
+    ToggleSettings,
+    /// Show another tab of it.
+    SetSettingsTab(usize),
+    /// Change how the game is drawn.
+    SetGraphics(crate::settings::Graphics),
+    /// Change how the game behaves.
+    SetBehaviour(crate::settings::Behaviour),
+    /// Wait for a key to give one place of a bind.
+    Rebind(crate::settings::Bind, usize),
+    /// Take the key from one place of a bind.
+    ClearBind(crate::settings::Bind, usize),
+    /// Put every key back as it was.
+    ResetKeys,
     /// Set the volumes, and remember them.
     SetVolumes(crate::audio::Volumes),
     /// Go on to the next track of the music.

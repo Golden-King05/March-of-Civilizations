@@ -7,7 +7,9 @@
 use glam::Vec2;
 use moc_render::Camera2d;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
-use winit::keyboard::{KeyCode, PhysicalKey};
+use winit::keyboard::PhysicalKey;
+
+use crate::settings::{Bind, Keys};
 
 /// Screen widths panned per second when holding a movement key.
 const KEY_PAN_SPEED: f32 = 1.1;
@@ -21,7 +23,7 @@ const PIXELS_PER_NOTCH: f32 = 50.0;
 const CLICK_SLOP_PIXELS: f32 = 4.0;
 
 /// Tracks pointer and key state between events.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct MapInput {
     cursor: Vec2,
     /// Set while a drag is in progress, holding the last cursor position.
@@ -38,6 +40,30 @@ pub struct MapInput {
     /// shortcut for switching country is the only thing that reads this; map
     /// navigation itself has no use for modifier keys.
     ctrl_held: bool,
+    /// Which keys move the map. Set from the player's settings.
+    pub keys: Keys,
+    /// How fast the keys move the map, and how far a turn of the wheel zooms, as multiples of the usual.
+    pub pan_speed: f32,
+    pub zoom_speed: f32,
+}
+
+impl Default for MapInput {
+    fn default() -> Self {
+        Self {
+            cursor: Vec2::ZERO,
+            dragging_from: None,
+            pressed_at: None,
+            click: None,
+            pan_left: false,
+            pan_right: false,
+            pan_up: false,
+            pan_down: false,
+            ctrl_held: false,
+            keys: Keys::default(),
+            pan_speed: 1.0,
+            zoom_speed: 1.0,
+        }
+    }
 }
 
 impl MapInput {
@@ -122,7 +148,7 @@ impl MapInput {
             }
 
             WindowEvent::MouseWheel { delta, .. } if !ui_has_pointer => {
-                camera.zoom_at(notches_from_scroll(*delta), self.cursor);
+                camera.zoom_at(notches_from_scroll(*delta) * self.zoom_speed, self.cursor);
             }
 
             // Tracked unconditionally, ignoring `ui_has_keyboard`: a menu or
@@ -139,11 +165,11 @@ impl MapInput {
                 let PhysicalKey::Code(code) = event.physical_key else {
                     return;
                 };
-                match code {
-                    KeyCode::KeyA | KeyCode::ArrowLeft => self.pan_left = pressed,
-                    KeyCode::KeyD | KeyCode::ArrowRight => self.pan_right = pressed,
-                    KeyCode::KeyW | KeyCode::ArrowUp => self.pan_up = pressed,
-                    KeyCode::KeyS | KeyCode::ArrowDown => self.pan_down = pressed,
+                match self.keys.bind_for(code) {
+                    Some(Bind::PanLeft) => self.pan_left = pressed,
+                    Some(Bind::PanRight) => self.pan_right = pressed,
+                    Some(Bind::PanUp) => self.pan_up = pressed,
+                    Some(Bind::PanDown) => self.pan_down = pressed,
                     _ => {}
                 }
             }
@@ -172,7 +198,7 @@ impl MapInput {
 
         // Panning is measured in screen widths per second, so it feels the same
         // at every zoom level rather than crawling when zoomed in.
-        let distance = camera.viewport().x * KEY_PAN_SPEED * delta_seconds;
+        let distance = camera.viewport().x * KEY_PAN_SPEED * self.pan_speed * delta_seconds;
         let step = direction.normalize_or_zero() * distance;
         camera.pan_pixels(-step.x, step.y);
     }

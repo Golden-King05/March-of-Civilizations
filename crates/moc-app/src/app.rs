@@ -89,10 +89,15 @@ pub struct App {
     last_frame: Instant,
     /// Which look the player asked for, and whether the window to change it is open.
     interface: ui::theme::Interface,
-    interface_open: bool,
-    /// The music, and the volumes, and whether the window to change them is open.
+    /// The settings window: whether it is open, and which of its tabs.
+    settings_open: bool,
+    settings_tab: usize,
+    /// The music, and the volumes.
     music: crate::audio::Music,
-    sound_open: bool,
+    /// How the game is drawn and played, and which keys do what.
+    settings: crate::settings::Settings,
+    /// A key the player is being asked to press, for this place of this bind.
+    rebinding: Option<(crate::settings::Bind, usize)>,
     /// The paintings behind the title screen.
     paintings: ui::paintings::Slideshow,
     /// The look the map was last painted in, once a map has been uploaded.
@@ -163,14 +168,38 @@ impl App {
             has_saves,
             last_frame: Instant::now(),
             interface: ui::theme::Interface::load(),
-            interface_open: false,
+            settings_open: false,
+            settings_tab: 0,
             music: crate::audio::Music::load(&assets_for_music),
-            sound_open: false,
+            settings: crate::settings::Settings::load(),
+            rebinding: None,
             paintings,
             map_look: None,
             relief_loading: Some(load_relief(&assets_for_relief)),
             relief_images: None,
         }
+    }
+
+    /// Puts the settings into effect: the window, the screen's timing, the size of the interface and the map's input.
+    fn apply_settings(&mut self) {
+        let graphics = self.settings.graphics;
+        if let Some(window) = &self.window {
+            let fullscreen = graphics
+                .fullscreen
+                .then_some(winit::window::Fullscreen::Borderless(None));
+            if window.fullscreen().is_some() != fullscreen.is_some() {
+                window.set_fullscreen(fullscreen);
+            }
+        }
+        if let Some(renderer) = &mut self.renderer {
+            renderer.gpu.set_vsync(graphics.vsync);
+        }
+        if let Some(ui) = &self.ui {
+            ui.context.set_zoom_factor(graphics.ui_scale);
+        }
+        self.input.keys = self.settings.keys.clone();
+        self.input.pan_speed = self.settings.behaviour.pan_speed;
+        self.input.zoom_speed = self.settings.behaviour.zoom_speed;
     }
 
     /// Opens the technology screen, or closes it if it is already open.
@@ -408,8 +437,36 @@ impl App {
                     Screen::MainMenu
                 };
             }
-            Action::ToggleInterface => self.interface_open = !self.interface_open,
-            Action::ToggleSound => self.sound_open = !self.sound_open,
+            Action::ToggleSettings => {
+                self.settings_open = !self.settings_open;
+                self.rebinding = None;
+            }
+            Action::SetSettingsTab(tab) => {
+                self.settings_tab = tab;
+                self.rebinding = None;
+            }
+            Action::SetGraphics(graphics) => {
+                self.settings.graphics = graphics;
+                self.settings.save();
+                self.apply_settings();
+            }
+            Action::SetBehaviour(behaviour) => {
+                self.settings.behaviour = behaviour;
+                self.settings.save();
+                self.apply_settings();
+            }
+            Action::Rebind(bind, slot) => self.rebinding = Some((bind, slot)),
+            Action::ClearBind(bind, slot) => {
+                self.settings.keys.clear(bind, slot);
+                self.settings.save();
+                self.apply_settings();
+            }
+            Action::ResetKeys => {
+                self.settings.keys = crate::settings::Keys::default();
+                self.rebinding = None;
+                self.settings.save();
+                self.apply_settings();
+            }
             Action::SetVolumes(volumes) => self.music.set_volumes(volumes),
             Action::SkipTrack => self.music.skip(),
             Action::SetInterface(choice) => {
@@ -805,7 +862,6 @@ impl App {
             }
             self.map_look = Some(look);
         }
-        let mut interface_open = self.interface_open;
         let interface = self.interface;
         // The music follows the player: one list for the menus and another for a campaign.
         self.music.update(if matches!(screen, Screen::InGame) {
@@ -813,7 +869,8 @@ impl App {
         } else {
             crate::audio::Setting::Title
         });
-        let mut sound_open = self.sound_open;
+        let mut settings_open = self.settings_open;
+        let settings_tab = self.settings_tab;
         let volumes = self.music.volumes();
         let playing = self.music.now_playing().map(|track| track.credit());
         let music_available = self.music.is_available();
@@ -844,29 +901,26 @@ impl App {
                     }
                 }
             }
-            if interface_open {
-                ui::menus::interface_window(
+            if settings_open {
+                ui::settings::window(
                     root,
-                    interface,
-                    scenario,
-                    &mut interface_open,
-                    &mut actions,
-                );
-            }
-            if sound_open {
-                ui::menus::sound_window(
-                    root,
-                    volumes,
-                    playing.clone(),
-                    music_available,
-                    &mut sound_open,
+                    &mut ui::settings::View {
+                        tab: settings_tab,
+                        interface,
+                        scenario,
+                        volumes,
+                        playing: playing.clone(),
+                        music_available,
+                        settings: &self.settings,
+                        rebinding: self.rebinding,
+                    },
+                    &mut settings_open,
                     &mut actions,
                 );
             }
         });
 
-        self.interface_open = interface_open;
-        self.sound_open = sound_open;
+        self.settings_open = settings_open;
         self.screen = screen;
         self.dialog = dialog;
         self.sidebar = sidebar;
@@ -973,7 +1027,10 @@ impl App {
         }
 
         renderer.finish(frame);
-        window.request_redraw();
+        // With a cap on the frame rate the next frame is asked for by `about_to_wait`, when it is due.
+        if self.settings.graphics.max_fps == 0 {
+            window.request_redraw();
+        }
 
         for action in actions {
             self.apply(action, event_loop);
@@ -983,11 +1040,13 @@ impl App {
     /// Handles the keyboard shortcuts that belong to the game rather than a
     /// widget.
     fn handle_shortcut(&mut self, code: KeyCode) {
+        use crate::settings::Bind;
         if !matches!(self.screen, Screen::InGame) {
             return;
         }
+        let bind = self.settings.keys.bind_for(code);
         // Handled before the session is borrowed, because it touches `self`.
-        if code == KeyCode::KeyT {
+        if bind == Some(Bind::TechScreen) {
             self.toggle_tech_screen();
             return;
         }
@@ -995,28 +1054,28 @@ impl App {
             return;
         };
 
-        match code {
-            KeyCode::Escape
-                if session.placing_substation.is_some() || session.redirecting_link.is_some() =>
-            {
+        if code == KeyCode::Escape {
+            if session.placing_substation.is_some() || session.redirecting_link.is_some() {
                 session.placing_substation = None;
                 session.redirecting_link = None;
-            }
-            KeyCode::Escape => {
+            } else {
                 self.dialog = match self.dialog {
                     Dialog::None => Dialog::Paused,
                     _ => Dialog::None,
                 };
             }
-            KeyCode::Space => session.state.clock.toggle_pause(),
-            KeyCode::Equal | KeyCode::NumpadAdd => session.state.clock.faster(),
-            KeyCode::Minus | KeyCode::NumpadSubtract => session.state.clock.slower(),
-            KeyCode::Home => session.camera.fit_world(),
-            KeyCode::Digit1 => session.state.clock.set_speed(Speed::Speed1),
-            KeyCode::Digit2 => session.state.clock.set_speed(Speed::Speed2),
-            KeyCode::Digit3 => session.state.clock.set_speed(Speed::Speed3),
-            KeyCode::Digit4 => session.state.clock.set_speed(Speed::Speed4),
-            KeyCode::Digit5 => session.state.clock.set_speed(Speed::Speed5),
+            return;
+        }
+        match bind {
+            Some(Bind::TogglePause) => session.state.clock.toggle_pause(),
+            Some(Bind::Faster) => session.state.clock.faster(),
+            Some(Bind::Slower) => session.state.clock.slower(),
+            Some(Bind::FitWorld) => session.camera.fit_world(),
+            Some(Bind::Speed1) => session.state.clock.set_speed(Speed::Speed1),
+            Some(Bind::Speed2) => session.state.clock.set_speed(Speed::Speed2),
+            Some(Bind::Speed3) => session.state.clock.set_speed(Speed::Speed3),
+            Some(Bind::Speed4) => session.state.clock.set_speed(Speed::Speed4),
+            Some(Bind::Speed5) => session.state.clock.set_speed(Speed::Speed5),
             _ => {}
         }
     }
@@ -1082,6 +1141,7 @@ impl ApplicationHandler for App {
         });
         self.window = Some(window);
         self.last_frame = Instant::now();
+        self.apply_settings();
 
         log::info!("assets loaded from {}", self.assets.display());
         log::info!("saves stored in {}", self.saves.directory().display());
@@ -1116,12 +1176,31 @@ impl ApplicationHandler for App {
                     session.camera.set_viewport(size.width, size.height);
                 }
             }
-            WindowEvent::Focused(false) => self.input.release_all(),
+            WindowEvent::Focused(false) => {
+                self.input.release_all();
+                if self.settings.behaviour.pause_when_unfocused
+                    && let Some(session) = &mut self.session
+                    && matches!(self.screen, Screen::InGame)
+                {
+                    session.state.clock.set_speed(Speed::Paused);
+                }
+            }
             WindowEvent::KeyboardInput { event, .. } => {
                 if event.state.is_pressed()
                     && let PhysicalKey::Code(code) = event.physical_key
                 {
-                    if code == KeyCode::Backquote {
+                    if let Some((bind, slot)) = self.rebinding {
+                        // The next key pressed is the new one. Escape gives up, and a key that cannot be given a
+                        // job (the game's own, or a modifier) is passed over so the player can try another.
+                        if code == KeyCode::Escape {
+                            self.rebinding = None;
+                        } else if crate::settings::key_name(code).is_some() {
+                            self.settings.keys.set(bind, slot, code);
+                            self.settings.save();
+                            self.rebinding = None;
+                            self.apply_settings();
+                        }
+                    } else if code == KeyCode::Backquote {
                         // Bypasses the `ui_has_keyboard` gate below on
                         // purpose: this is what closes the console again
                         // while its own input field holds focus.
@@ -1155,9 +1234,23 @@ impl ApplicationHandler for App {
         }
     }
 
-    fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
-        if let Some(window) = &self.window {
-            window.request_redraw();
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        let Some(window) = &self.window else {
+            return;
+        };
+        match crate::settings::next_frame_at(
+            self.last_frame,
+            self.settings.graphics.max_fps,
+            Instant::now(),
+        ) {
+            // Too soon: sleep until the frame is due rather than spin.
+            Some(due) => {
+                event_loop.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(due))
+            }
+            None => {
+                event_loop.set_control_flow(winit::event_loop::ControlFlow::Wait);
+                window.request_redraw();
+            }
         }
     }
 }

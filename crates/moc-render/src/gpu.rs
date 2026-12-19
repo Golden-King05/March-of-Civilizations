@@ -195,6 +195,20 @@ impl GpuContext {
         self.stencil_view = create_stencil_view(&self.device, &self.config, self.sample_count);
     }
 
+    /// Waits for the screen before showing a frame (`true`), or shows it at once, which can tear but answers
+    /// sooner. The frame rate is capped by the screen only in the first case.
+    pub fn set_vsync(&mut self, vsync: bool) {
+        let mode = if vsync {
+            wgpu::PresentMode::Fifo
+        } else {
+            wgpu::PresentMode::AutoNoVsync
+        };
+        if self.config.present_mode != mode {
+            self.config.present_mode = mode;
+            self.surface.configure(&self.device, &self.config);
+        }
+    }
+
     /// Re-applies the current configuration, used to recover from a lost
     /// surface.
     pub fn reconfigure(&mut self) {

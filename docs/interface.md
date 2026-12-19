@@ -53,14 +53,26 @@ multiplied over the land the countries are painted on.
 In the map editor the base maps include **Terrain** (Esri's shaded relief) and **Topographic**, read live like the
 satellite picture, to draw provinces along the ridges and valleys that really divide them.
 
-## Sound
+## Settings
 
-The **Sound** window (on the title menu and the game menu) has four sliders: master, music, sound effects and
-interface. Only the music has anything to play yet; the others are kept for when the game has sounds. The volumes
-are remembered in `audio.txt` in the data directory.
+One **Settings** button (on the title menu and the game menu) opens a window of five tabs. Each change is saved at
+once and remembered for every campaign.
 
-Music comes from two playlists, one for the menus and one for a campaign, listed in `assets/music/music.tsv`. A track
-that is on both lists is one file: going from the menu into a campaign, it plays on rather than starting over, and
-only a track that is not on the new list fades out for one that is. Tracks come in a shuffled order and none twice
-running. All of it is public-domain classical (see `assets/music/README.md`). A machine with no sound device, or a
-bundle without music, is silent and nothing else changes.
+- **Interface**: the look of the panels and of the map, as above.
+- **Sound**: master, music, sound effects and interface volumes (`audio.txt`), what is playing, and a next-track
+  button. Only the music has anything to play yet; the others are kept for when the game has sounds. Music comes
+  from two playlists, one for the menus and one for a campaign, listed in `assets/music/music.tsv`. A track on both
+  lists is one file: going from the menu into a campaign it plays on rather than starting over, and only a track that
+  is not on the new list fades out for one that is. Tracks come in a shuffled order and none twice running. All of it
+  is public-domain classical (see `assets/music/README.md`). A machine with no sound device, or a bundle without
+  music, is silent and nothing else changes.
+- **Graphics**: a cap on the frame rate (unlimited, 30 to 240), vertical sync, full screen and the size of the
+  interface (75% to 200%).
+- **Controls**: every key of the game can be rebound, two to a bind: click one, press the new key (Escape gives up),
+  right-click to clear. A key does one thing, so giving it a new job takes it from the old one. Escape (the menu) and
+  the backquote (the console) are fixed. Also how fast the keys move the map and how far the wheel zooms.
+- **Game**: pause when the window loses focus.
+
+Everything but the look and the volumes is in `settings.txt` in the data directory, a `name = value` to a line (the
+keys as `key.pause = Space, none`). A missing or unreadable line keeps its default, so a hand-edited file never
+stops the game from starting.

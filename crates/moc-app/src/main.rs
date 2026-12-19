@@ -19,6 +19,7 @@ mod errorlog;
 mod input;
 mod launch;
 mod session;
+mod settings;
 mod ui;
 mod water;
 mod world;
