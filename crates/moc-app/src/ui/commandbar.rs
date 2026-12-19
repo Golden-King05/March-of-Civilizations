@@ -582,34 +582,28 @@ fn diplomacy_panel(
     bar: &mut CommandBar,
     actions: &mut Vec<Action>,
 ) {
+    let mut closed = false;
     egui::Panel::left("diplomacy panel")
         .exact_size(MARKET_PANEL_WIDTH)
-        .frame(
-            egui::Frame::new()
-                .fill(theme::panel())
-                .stroke(egui::Stroke::new(1.0, theme::border()))
-                .inner_margin(egui::Margin::symmetric(18, 14)),
-        )
+        .frame(kit::panel_frame())
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new("Diplomacy")
-                        .size(15.0)
-                        .color(theme::text())
-                        .strong(),
-                );
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button("Close").clicked() {
-                        bar.close();
-                    }
+            closed = kit::panel_header(
+                ui,
+                Some(Icon::Diplomacy),
+                "Diplomacy",
+                Some("Agreements, embargoes and the offers waiting for an answer"),
+            );
+            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+            egui::ScrollArea::vertical()
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    super::country::inbox(ui, &mut bar.diplomacy, session, actions);
                 });
-            });
-            ui.add_space(6.0);
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.set_max_width(ui.available_width() - 12.0);
-                super::country::inbox(ui, &mut bar.diplomacy, session, actions);
-            });
         });
+    if closed {
+        bar.close();
+    }
 }
 
 /// The country's population: how many, how fast they are growing, births against deaths, and where
@@ -617,15 +611,10 @@ fn diplomacy_panel(
 fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
     egui::Panel::bottom("population panel")
         .exact_size(POPULATION_PANEL_HEIGHT)
-        .frame(
-            egui::Frame::new()
-                .fill(theme::panel())
-                .stroke(egui::Stroke::new(1.0, theme::border()))
-                .inner_margin(egui::Margin::symmetric(20, 14)),
-        )
+        .frame(kit::panel_frame())
         .show(ui, |ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::TOP), |ui| {
-                if ui.button("Close").clicked() {
+                if kit::button_icon(ui, Icon::Close, "Close").clicked() {
                     bar.close();
                 }
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {

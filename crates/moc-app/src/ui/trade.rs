@@ -8,7 +8,8 @@ use moc_core::economy::GoodId;
 use moc_core::{CountryTag, TradeDirection, TradePartner};
 
 use super::commandbar::{CommandBar, MARKET_PANEL_WIDTH};
-use super::{Action, theme};
+use super::icons::Icon;
+use super::{Action, kit, theme};
 use crate::session::GameSession;
 
 /// An order being drafted.
@@ -27,6 +28,8 @@ pub struct Draft {
     pub tariff_on: Option<CountryTag>,
     pub tariff_percent: f32,
     pub tariff_filter: String,
+    /// The tab: 0 orders, 1 tariffs, 2 the world market.
+    pub tab: usize,
 }
 
 impl Default for Draft {
@@ -41,6 +44,7 @@ impl Default for Draft {
             tariff_on: None,
             tariff_percent: 20.0,
             tariff_filter: String::new(),
+            tab: 0,
         }
     }
 }
@@ -51,51 +55,51 @@ pub fn panel(
     bar: &mut CommandBar,
     actions: &mut Vec<Action>,
 ) {
+    let mut closed = false;
     egui::Panel::left("trade panel")
         .exact_size(MARKET_PANEL_WIDTH + 80.0)
-        .frame(
-            egui::Frame::new()
-                .fill(theme::panel())
-                .stroke(egui::Stroke::new(1.0, theme::border()))
-                .inner_margin(egui::Margin::symmetric(18, 14)),
-        )
+        .frame(kit::panel_frame())
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new("Trade")
-                        .size(15.0)
-                        .color(theme::text())
-                        .strong(),
-                );
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button("Close").clicked() {
-                        bar.close();
-                    }
-                });
-            });
+            closed = kit::panel_header(
+                ui,
+                Some(Icon::Trade),
+                "Trade",
+                Some("What comes in and goes out, the duties on it, and what the world is asking"),
+            );
             let Some(tag) = session.state.player else {
-                ui.label(
-                    egui::RichText::new("Take charge of a country to trade for it.")
-                        .size(12.0)
-                        .color(theme::text_dim())
-                        .italics(),
-                );
+                kit::empty_note(ui, "Take charge of a country to trade for it.");
                 return;
             };
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.set_max_width(ui.available_width() - 12.0);
-                capacity(ui, session, tag);
-                lands(ui, session, tag);
-                ui.add_space(10.0);
-                form(ui, session, tag, &mut bar.trade, actions);
-                ui.add_space(10.0);
-                orders(ui, session, tag, actions);
-                ui.add_space(10.0);
-                tariffs(ui, session, tag, &mut bar.trade, actions);
-                ui.add_space(10.0);
-                world(ui, session);
-            });
+            kit::tabs(
+                ui,
+                &mut bar.trade.tab,
+                &["Orders", "Tariffs", "World market"],
+            );
+            ui.add_space(4.0);
+            let draft = &mut bar.trade;
+            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+            egui::ScrollArea::vertical()
+                .auto_shrink([false, false])
+                .id_salt(("trade", draft.tab))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    match draft.tab {
+                        0 => {
+                            capacity(ui, session, tag);
+                            lands(ui, session, tag);
+                            ui.add_space(10.0);
+                            form(ui, session, tag, draft, actions);
+                            ui.add_space(10.0);
+                            orders(ui, session, tag, actions);
+                        }
+                        1 => tariffs(ui, session, tag, draft, actions),
+                        _ => world(ui, session),
+                    }
+                });
         });
+    if closed {
+        bar.close();
+    }
 }
 
 /// How much of the pool the orders use, and where the ports are.

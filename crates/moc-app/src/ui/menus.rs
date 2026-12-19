@@ -2,7 +2,7 @@
 
 use moc_core::{SaveSlot, ScenarioId};
 
-use super::{Action, card, format_playtime, format_timestamp, menu_button, theme};
+use super::{Action, card, format_playtime, format_timestamp, kit, menu_button, theme};
 use crate::world::WorldLoader;
 
 /// Draws the main menu.
@@ -14,17 +14,18 @@ pub fn main_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>, has_saves: bool) 
                 ui.add_space(ui.available_height() * 0.16);
                 ui.label(
                     egui::RichText::new("MARCH OF CIVILIZATIONS")
-                        .size(46.0)
-                        .color(theme::text())
-                        .strong(),
+                        .font(theme::display(58.0))
+                        .color(theme::text()),
                 );
+                ui.add_space(6.0);
+                ui.allocate_ui(egui::vec2(420.0, 12.0), |ui| kit::rule(ui));
                 ui.label(
                     egui::RichText::new("A grand strategy of industry, politics and empire")
-                        .size(16.0)
+                        .font(theme::prose(18.0))
                         .color(theme::text_dim())
                         .italics(),
                 );
-                ui.add_space(48.0);
+                ui.add_space(44.0);
 
                 if menu_button(ui, "New Game").clicked() {
                     actions.push(Action::ShowNewGame);
@@ -114,9 +115,8 @@ pub fn new_game(
                 heading.vertical_centered(|ui| {
                     ui.label(
                         egui::RichText::new("Choose a time period")
-                            .size(34.0)
-                            .color(theme::text())
-                            .strong(),
+                            .font(theme::display(38.0))
+                            .color(theme::text()),
                     );
                 });
             }
@@ -221,9 +221,8 @@ fn period_cards(ui: &mut egui::Ui, area: egui::Rect, screen: &mut NewGameScreen,
                 ui.vertical_centered(|ui| {
                     ui.label(
                         egui::RichText::new(definition.title)
-                            .size(24.0 - 3.0 * up)
-                            .color(theme::text())
-                            .strong(),
+                            .font(theme::display(28.0 - 4.0 * up))
+                            .color(theme::text()),
                     );
                     ui.label(
                         egui::RichText::new(definition.summary)
@@ -277,8 +276,14 @@ fn situation(
         let ready = loader.ready().is_some();
         let start = ui.add_enabled(
             ready,
-            egui::Button::new(egui::RichText::new("Start").size(22.0).strong())
-                .min_size(egui::vec2(240.0, 52.0)),
+            egui::Button::new(
+                egui::RichText::new("Start")
+                    .font(theme::strong(21.0))
+                    .color(theme::on_accent()),
+            )
+            .fill(theme::accent())
+            .stroke(egui::Stroke::new(1.0, theme::accent_hi()))
+            .min_size(egui::vec2(240.0, 52.0)),
         );
         if start.clicked() {
             actions.push(Action::StartGame {
@@ -351,7 +356,11 @@ pub fn load_game(ui: &mut egui::Ui, screen: &mut LoadGameScreen, actions: &mut V
                 .inner_margin(egui::Margin::symmetric(28, 22)),
         )
         .show(ui, |ui| {
-            ui.label(egui::RichText::new("Load Game").size(34.0).strong());
+            ui.label(
+                egui::RichText::new("Load Game")
+                    .font(theme::display(38.0))
+                    .color(theme::text()),
+            );
             ui.add_space(12.0);
 
             if screen.slots.is_empty() {

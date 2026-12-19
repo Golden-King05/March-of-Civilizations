@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use moc_core::{SaveManager, Speed, StartingLevels, TechTree};
-use moc_render::{Camera2d, GpuContext, MapStyle, OverlayStyle, Renderer};
+use moc_render::{Camera2d, GpuContext, OverlayStyle, Renderer};
 use winit::application::ApplicationHandler;
 use winit::event::WindowEvent;
 use winit::event_loop::ActiveEventLoop;
@@ -90,6 +90,8 @@ pub struct App {
     /// Which look the player asked for, and whether the window to change it is open.
     interface: ui::theme::Choice,
     interface_open: bool,
+    /// The look the map was last painted in, once a map has been uploaded.
+    map_look: Option<ui::theme::Kind>,
 }
 
 impl App {
@@ -125,6 +127,7 @@ impl App {
             last_frame: Instant::now(),
             interface: ui::theme::Choice::load(),
             interface_open: false,
+            map_look: None,
         }
     }
 
@@ -170,7 +173,8 @@ impl App {
 
     fn start_session(&mut self, session: GameSession) {
         if let Some(renderer) = &mut self.renderer {
-            renderer.set_map(&session.world.geometry, MapStyle::default());
+            renderer.set_map(&session.world.geometry, ui::theme::map_style());
+            self.map_look = Some(ui::theme::kind());
             if let Some(provinces) = &session.world.provinces {
                 renderer.set_provinces(&provinces.overlay, OverlayStyle::default());
                 if let Some(overlay) = &provinces.sub_overlay {
@@ -709,6 +713,15 @@ impl App {
         };
         ui::theme::set_kind(self.interface.resolve(scenario));
         ui::theme::refresh(&context);
+        // The map takes on the look too, once there is one.
+        let look = ui::theme::kind();
+        if self.map_look.is_some_and(|applied| applied != look) {
+            renderer.set_map_style(ui::theme::map_style());
+            if let Some(session) = &mut self.session {
+                session.mark_colors_dirty();
+            }
+            self.map_look = Some(look);
+        }
         let mut interface_open = self.interface_open;
         let interface = self.interface;
 

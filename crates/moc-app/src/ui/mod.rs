@@ -152,7 +152,7 @@ pub enum Action {
 pub fn menu_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
     ui.add_sized(
         [260.0, 44.0],
-        egui::Button::new(egui::RichText::new(label).size(18.0)),
+        egui::Button::new(egui::RichText::new(label).font(theme::strong(18.0))),
     )
 }
 

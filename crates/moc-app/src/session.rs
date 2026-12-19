@@ -541,6 +541,12 @@ impl GameSession {
     /// through this session's own state, the same way selecting a province or
     /// switching map mode already does internally. The debug console's
     /// province selector is the one example today.
+    pub fn mark_colors_dirty(&mut self) {
+        self.colors_dirty = true;
+        self.province_colors_dirty = true;
+    }
+
+    /// Asks for the province colours alone to be applied again.
     pub fn mark_province_colors_dirty(&mut self) {
         self.province_colors_dirty = true;
     }

@@ -58,6 +58,14 @@ impl Renderer {
         self.map = Some(MapRenderer::new(&self.gpu, geometry, style));
     }
 
+    /// Changes the colours of the map already uploaded: the sea, the border lines and the neutral land. The land
+    /// is only repainted when its colours are next applied.
+    pub fn set_map_style(&mut self, style: MapStyle) {
+        if let Some(map) = &mut self.map {
+            map.set_style(&self.gpu.queue, style);
+        }
+    }
+
     /// Uploads the province overlay drawn on top of the base map.
     pub fn set_provinces(&mut self, overlay: &ProvinceOverlay, style: OverlayStyle) {
         self.provinces = Some(ProvinceLayer::new(&self.gpu, overlay, style));

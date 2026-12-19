@@ -328,6 +328,27 @@ pub fn menu_clear() -> moc_core::Color {
     moc_core::Color([background.r(), background.g(), background.b()])
 }
 
+/// The map's own colours for this look: the sea, the neutral land and the borders. Parchment is an old chart, a pale
+/// wash of sea round cream land with sepia lines; Modern a cool grey chart on a deep ground; Brass & ink the
+/// original slate sea and paper land.
+pub fn map_style() -> moc_render::MapStyle {
+    let mut style = moc_render::MapStyle::default();
+    match kind() {
+        Kind::BrassInk => {}
+        Kind::Parchment => {
+            style.ocean = moc_core::Color([160, 180, 184]);
+            style.land = moc_core::Color([234, 221, 188]);
+            style.border = moc_core::Color([96, 62, 40]);
+        }
+        Kind::Modern => {
+            style.ocean = moc_core::Color([16, 25, 38]);
+            style.land = moc_core::Color([176, 185, 198]);
+            style.border = moc_core::Color([38, 46, 60]);
+        }
+    }
+    style
+}
+
 // ---- Fonts ---------------------------------------------------------------------------------------------------------
 
 const INTER_REGULAR: &[u8] = include_bytes!("../../../../assets/fonts/Inter-Regular.otf");

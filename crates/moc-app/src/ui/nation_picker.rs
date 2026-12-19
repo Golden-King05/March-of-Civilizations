@@ -4,7 +4,7 @@
 //! clicking any country on the map, or opens the list from the button at the top right, whose search box sits at
 //! the very top of it, and clicks a name there. Either way the campaign carries on as that country.
 
-use super::{Action, format_population, theme};
+use super::{Action, format_population, kit, theme};
 use crate::session::GameSession;
 
 /// The country list: whether it is open, and what is typed in its search box.
@@ -47,16 +47,15 @@ pub fn banner(ctx: &egui::Context, actions: &mut Vec<Action>) {
         .show(ctx, |ui| {
             egui::Frame::new()
                 .fill(theme::panel().gamma_multiply(0.94))
-                .stroke(egui::Stroke::new(1.0, theme::accent()))
-                .corner_radius(egui::CornerRadius::same(8))
-                .inner_margin(egui::Margin::symmetric(20, 12))
+                .stroke(egui::Stroke::new(1.0, theme::border_strong()))
+                .corner_radius(egui::CornerRadius::same(theme::rounding() + 2))
+                .inner_margin(egui::Margin::symmetric(24, 14))
                 .show(ui, |ui| {
                     ui.vertical_centered(|ui| {
                         ui.label(
                             egui::RichText::new("Choose your nation")
-                                .size(20.0)
-                                .color(theme::accent())
-                                .strong(),
+                                .font(theme::display(26.0))
+                                .color(theme::accent_hi()),
                         );
                         ui.label(
                             egui::RichText::new(
@@ -270,17 +269,16 @@ pub fn settings_window(
         .frame(
             egui::Frame::new()
                 .fill(theme::panel())
-                .stroke(egui::Stroke::new(1.0, theme::border()))
-                .corner_radius(egui::CornerRadius::same(10))
+                .stroke(egui::Stroke::new(1.0, theme::border_strong()))
+                .corner_radius(egui::CornerRadius::same(theme::rounding() + 4))
                 .inner_margin(egui::Margin::same(24)),
         )
         .show(ctx, |ui| {
             ui.set_width(480.0);
             ui.label(
                 egui::RichText::new("Game settings")
-                    .size(26.0)
-                    .color(theme::text())
-                    .strong(),
+                    .font(theme::display(30.0))
+                    .color(theme::text()),
             );
             ui.label(
                 egui::RichText::new("For the game you are about to play, not for the program.")
@@ -302,9 +300,7 @@ pub fn settings_window(
             ui.add_space(6.0);
             let mut done = false;
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                done = ui
-                    .add_sized([110.0, 34.0], egui::Button::new("Done"))
-                    .clicked();
+                done = kit::button_primary(ui, "Done").clicked();
             });
             done
         });
@@ -442,6 +438,7 @@ mod tests {
     #[test]
     fn the_picker_draws_open_and_empty() {
         let ctx = egui::Context::default();
+        theme::install(&ctx);
         let mut picker = NationPicker::default();
         let mut actions = Vec::new();
         let _ = ctx.run_ui(egui::RawInput::default(), |ui| {

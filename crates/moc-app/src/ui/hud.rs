@@ -1581,6 +1581,7 @@ mod tests {
     #[test]
     fn the_treasury_breakdown_draws_for_a_surplus_a_deficit_and_an_empty_week() {
         let ctx = egui::Context::default();
+        theme::install(&ctx);
         let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
             treasury_breakdown(ui, &report(24_000, 0));
             treasury_breakdown(ui, &report(1_000, 5_000));
