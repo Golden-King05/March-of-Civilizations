@@ -43,6 +43,11 @@ pub enum TileSource {
     Satellite,
     /// Esri World Street Map: a labelled reference map.
     Labelled,
+    /// Esri World Shaded Relief: the land's mountains and valleys shaded in grey, to see where the ridges and
+    /// valleys run when drawing a province along them.
+    Relief,
+    /// Esri World Topographic Map: the relief, the rivers, the forests and the names together.
+    Topographic,
 }
 
 impl TileSource {
@@ -50,6 +55,8 @@ impl TileSource {
         match self {
             TileSource::Satellite => "World_Imagery",
             TileSource::Labelled => "World_Street_Map",
+            TileSource::Relief => "World_Shaded_Relief",
+            TileSource::Topographic => "World_Topo_Map",
         }
     }
 
@@ -65,7 +72,8 @@ impl TileSource {
     pub fn attribution(self) -> &'static str {
         match self {
             TileSource::Satellite => "Esri, Maxar, Earthstar Geographics, and the GIS community",
-            TileSource::Labelled => "Esri and its data providers",
+            TileSource::Labelled | TileSource::Topographic => "Esri and its data providers",
+            TileSource::Relief => "Esri, USGS, NOAA",
         }
     }
 }

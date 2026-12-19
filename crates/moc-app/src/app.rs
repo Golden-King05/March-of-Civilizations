@@ -88,12 +88,41 @@ pub struct App {
     has_saves: bool,
     last_frame: Instant,
     /// Which look the player asked for, and whether the window to change it is open.
-    interface: ui::theme::Choice,
+    interface: ui::theme::Interface,
     interface_open: bool,
     /// The paintings behind the title screen.
     paintings: ui::paintings::Slideshow,
     /// The look the map was last painted in, once a map has been uploaded.
-    map_look: Option<ui::theme::Kind>,
+    map_look: Option<(ui::theme::Kind, ui::theme::MapChoice, bool)>,
+    /// The relief pictures being read, and once read, waiting for a map to go on.
+    relief_loading: Option<std::sync::mpsc::Receiver<moc_render::ReliefImages>>,
+    relief_images: Option<moc_render::ReliefImages>,
+}
+
+/// Reads the two pictures of the earth's relief on a thread of their own, so the game does not wait for them.
+fn load_relief(assets: &std::path::Path) -> std::sync::mpsc::Receiver<moc_render::ReliefImages> {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let folder = assets.join("map");
+    std::thread::spawn(move || {
+        let shade = image::open(folder.join("relief_shade.jpg"))
+            .ok()
+            .map(|picture| picture.into_luma8())
+            .map(|picture| moc_render::GrayImage {
+                width: picture.width(),
+                height: picture.height(),
+                pixels: picture.into_raw(),
+            });
+        let colour = image::open(folder.join("relief_colour.jpg"))
+            .ok()
+            .map(|picture| picture.into_rgba8())
+            .map(|picture| moc_render::RgbaImage {
+                width: picture.width(),
+                height: picture.height(),
+                pixels: picture.into_raw(),
+            });
+        let _ = sender.send(moc_render::ReliefImages { shade, colour });
+    });
+    receiver
 }
 
 impl App {
@@ -103,6 +132,7 @@ impl App {
         let catalogue = Arc::new(load_catalogue(&assets));
         let cultures = Arc::new(load_cultures(&assets));
         let paintings = ui::paintings::Slideshow::load(&assets);
+        let assets_for_relief = assets.clone();
         Self {
             loader: WorldLoader::spawn(assets.clone()),
             tech: Arc::new(tech),
@@ -128,10 +158,12 @@ impl App {
             status: None,
             has_saves,
             last_frame: Instant::now(),
-            interface: ui::theme::Choice::load(),
+            interface: ui::theme::Interface::load(),
             interface_open: false,
             paintings,
             map_look: None,
+            relief_loading: Some(load_relief(&assets_for_relief)),
+            relief_images: None,
         }
     }
 
@@ -177,8 +209,17 @@ impl App {
 
     fn start_session(&mut self, session: GameSession) {
         if let Some(renderer) = &mut self.renderer {
-            renderer.set_map(&session.world.geometry, ui::theme::map_style());
-            self.map_look = Some(ui::theme::kind());
+            let look = (
+                ui::theme::kind(),
+                self.interface.map,
+                self.interface.terrain,
+            );
+            renderer.set_map(
+                &session.world.geometry,
+                ui::theme::map_style(look.0, look.1),
+            );
+            renderer.set_relief_style(ui::theme::relief_style(look.1, look.2));
+            self.map_look = Some(look);
             if let Some(provinces) = &session.world.provinces {
                 renderer.set_provinces(&provinces.overlay, OverlayStyle::default());
                 if let Some(overlay) = &provinces.sub_overlay {
@@ -363,8 +404,16 @@ impl App {
             }
             Action::ToggleInterface => self.interface_open = !self.interface_open,
             Action::SetInterface(choice) => {
-                self.interface = choice;
-                choice.save();
+                self.interface.theme = choice;
+                self.interface.save();
+            }
+            Action::SetMapChoice(choice) => {
+                self.interface.map = choice;
+                self.interface.save();
+            }
+            Action::SetTerrain(on) => {
+                self.interface.terrain = on;
+                self.interface.save();
             }
             Action::ShowNewGame => self.screen = Screen::NewGame(NewGameScreen::default()),
             Action::ShowLoadGame => {
@@ -715,12 +764,33 @@ impl App {
             Screen::NewGame(state) => state.scenario,
             _ => self.session.as_ref().map(|session| session.state.scenario),
         };
-        ui::theme::set_kind(self.interface.resolve(scenario));
+        ui::theme::set_kind(self.interface.theme.resolve(scenario));
         ui::theme::refresh(&context);
         // The map takes on the look too, once there is one.
-        let look = ui::theme::kind();
+        let look = (
+            ui::theme::kind(),
+            self.interface.map,
+            self.interface.terrain,
+        );
+        // The relief pictures are read in the background and go up once there is a map for them to go on.
+        if !renderer.has_relief() {
+            if let Some(receiver) = &self.relief_loading
+                && let Ok(images) = receiver.try_recv()
+            {
+                self.relief_loading = None;
+                self.relief_images = Some(images);
+            }
+            if let Some(images) = &self.relief_images {
+                renderer.set_relief(images);
+                if renderer.has_relief() {
+                    self.relief_images = None;
+                    renderer.set_relief_style(ui::theme::relief_style(look.1, look.2));
+                }
+            }
+        }
         if self.map_look.is_some_and(|applied| applied != look) {
-            renderer.set_map_style(ui::theme::map_style());
+            renderer.set_map_style(ui::theme::map_style(look.0, look.1));
+            renderer.set_relief_style(ui::theme::relief_style(look.1, look.2));
             if let Some(session) = &mut self.session {
                 session.mark_colors_dirty();
             }

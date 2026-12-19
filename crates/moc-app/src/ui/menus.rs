@@ -34,7 +34,7 @@ pub fn main_menu(
                     .inner_margin(egui::Margin::symmetric(56, 34))
                     .show(ui, |ui| {
                         // A card of its own width, not the whole of the screen's.
-                        ui.set_width(660.0);
+                        ui.set_width(800.0);
                         ui.label(
                             egui::RichText::new("MARCH OF CIVILIZATIONS")
                                 .font(theme::display(58.0))
@@ -569,7 +569,7 @@ fn take_confirmed_delete(
 /// The window to pick the look of the game: three looks and "by period", with a swatch of each.
 pub fn interface_window(
     ctx: &egui::Context,
-    choice: theme::Choice,
+    interface: theme::Interface,
     scenario: Option<ScenarioId>,
     open: &mut bool,
     actions: &mut Vec<Action>,
@@ -580,94 +580,155 @@ pub fn interface_window(
         .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
         .open(open)
         .show(ctx, |ui| {
-            ui.set_width(460.0);
+            ui.set_width(900.0);
             ui.label(
                 egui::RichText::new("How the game looks. It is remembered for every campaign.")
                     .color(theme::text_dim()),
             );
-            ui.add_space(6.0);
-            let in_use = choice.resolve(scenario);
-            let options = [
-                theme::Choice::Auto,
-                theme::Choice::Fixed(theme::Kind::BrassInk),
-                theme::Choice::Fixed(theme::Kind::Parchment),
-                theme::Choice::Fixed(theme::Kind::Modern),
-            ];
-            for option in options {
-                let picked = option == choice;
-                let (title, blurb, kind) = match option {
-                    theme::Choice::Auto => (
-                        "By period".to_owned(),
-                        "Parchment for the 1836 campaign, Modern for 2016, Brass & ink in the menus.".to_owned(),
-                        in_use,
-                    ),
-                    theme::Choice::Fixed(kind) => {
-                        (kind.name().to_owned(), kind.blurb().to_owned(), kind)
-                    }
-                };
-                let swatch = theme::palette_of(kind);
-                let response = egui::Frame::new()
-                    .fill(if picked {
-                        theme::panel_raised()
-                    } else {
-                        theme::panel_sunken()
-                    })
-                    .stroke(egui::Stroke::new(
-                        if picked { 1.5 } else { 1.0 },
-                        if picked {
-                            theme::accent()
-                        } else {
-                            theme::border()
-                        },
-                    ))
-                    .corner_radius(egui::CornerRadius::same(theme::rounding()))
-                    .inner_margin(egui::Margin::symmetric(12, 10))
-                    .show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.horizontal(|ui| {
-                            for colour in [
-                                swatch.panel,
-                                swatch.panel_raised,
-                                swatch.accent,
-                                swatch.text,
-                            ] {
-                                let (rect, _) = ui.allocate_exact_size(
-                                    egui::vec2(18.0, 34.0),
-                                    egui::Sense::hover(),
-                                );
-                                ui.painter()
-                                    .rect_filled(rect, egui::CornerRadius::same(3), colour);
-                                ui.painter().rect_stroke(
-                                    rect,
-                                    egui::CornerRadius::same(3),
-                                    egui::Stroke::new(1.0, theme::border()),
-                                    egui::StrokeKind::Inside,
-                                );
-                            }
-                            ui.add_space(6.0);
-                            ui.vertical(|ui| {
-                                ui.label(
-                                    egui::RichText::new(title).font(theme::strong(16.0)).color(
-                                        if picked {
-                                            theme::accent_hi()
-                                        } else {
-                                            theme::text()
-                                        },
-                                    ),
-                                );
-                                ui.label(
-                                    egui::RichText::new(blurb)
-                                        .size(13.0)
-                                        .color(theme::text_dim()),
-                                );
-                            });
-                        });
-                    })
-                    .response
-                    .interact(egui::Sense::click());
-                if response.clicked() {
-                    actions.push(Action::SetInterface(option));
-                }
-            }
+            ui.add_space(8.0);
+            ui.columns(2, |columns| {
+                look_column(&mut columns[0], interface, scenario, actions);
+                map_column(&mut columns[1], interface, actions);
+            });
         });
+}
+
+/// A card to pick from: filled and outlined when it is the one in use. Returns whether it was clicked.
+fn option_card(ui: &mut egui::Ui, picked: bool, add_contents: impl FnOnce(&mut egui::Ui)) -> bool {
+    egui::Frame::new()
+        .fill(if picked {
+            theme::panel_raised()
+        } else {
+            theme::panel_sunken()
+        })
+        .stroke(egui::Stroke::new(
+            if picked { 1.5 } else { 1.0 },
+            if picked {
+                theme::accent()
+            } else {
+                theme::border()
+            },
+        ))
+        .corner_radius(egui::CornerRadius::same(theme::rounding()))
+        .inner_margin(egui::Margin::symmetric(12, 10))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            add_contents(ui);
+        })
+        .response
+        .interact(egui::Sense::click())
+        .clicked()
+}
+
+/// The looks of the interface.
+fn look_column(
+    ui: &mut egui::Ui,
+    interface: theme::Interface,
+    scenario: Option<ScenarioId>,
+    actions: &mut Vec<Action>,
+) {
+    ui.label(
+        egui::RichText::new("Panels")
+            .font(theme::display(22.0))
+            .color(theme::text()),
+    );
+    ui.add_space(4.0);
+    let choice = interface.theme;
+    let in_use = choice.resolve(scenario);
+    let options = [
+        theme::Choice::Auto,
+        theme::Choice::Fixed(theme::Kind::BrassInk),
+        theme::Choice::Fixed(theme::Kind::Parchment),
+        theme::Choice::Fixed(theme::Kind::Modern),
+    ];
+    for option in options {
+        let picked = option == choice;
+        let (title, blurb, kind) = match option {
+            theme::Choice::Auto => (
+                "By period".to_owned(),
+                "Parchment for the 1836 campaign, Modern for 2016, Brass & ink in the menus."
+                    .to_owned(),
+                in_use,
+            ),
+            theme::Choice::Fixed(kind) => (kind.name().to_owned(), kind.blurb().to_owned(), kind),
+        };
+        let swatch = theme::palette_of(kind);
+        if option_card(ui, picked, |ui| {
+            ui.horizontal(|ui| {
+                for colour in [
+                    swatch.panel,
+                    swatch.panel_raised,
+                    swatch.accent,
+                    swatch.text,
+                ] {
+                    let (rect, _) =
+                        ui.allocate_exact_size(egui::vec2(18.0, 34.0), egui::Sense::hover());
+                    ui.painter()
+                        .rect_filled(rect, egui::CornerRadius::same(3), colour);
+                    ui.painter().rect_stroke(
+                        rect,
+                        egui::CornerRadius::same(3),
+                        egui::Stroke::new(1.0, theme::border()),
+                        egui::StrokeKind::Inside,
+                    );
+                }
+                ui.add_space(6.0);
+                ui.vertical(|ui| {
+                    ui.label(egui::RichText::new(title).font(theme::strong(16.0)).color(
+                        if picked {
+                            theme::accent_hi()
+                        } else {
+                            theme::text()
+                        },
+                    ));
+                    ui.label(
+                        egui::RichText::new(blurb)
+                            .size(13.0)
+                            .color(theme::text_dim()),
+                    );
+                });
+            });
+        }) {
+            actions.push(Action::SetInterface(option));
+        }
+    }
+}
+
+/// The look of the map, which is its own choice, and the terrain on it.
+fn map_column(ui: &mut egui::Ui, interface: theme::Interface, actions: &mut Vec<Action>) {
+    ui.label(
+        egui::RichText::new("Map")
+            .font(theme::display(22.0))
+            .color(theme::text()),
+    );
+    ui.add_space(4.0);
+    for option in theme::MapChoice::ALL {
+        let picked = option == interface.map;
+        if option_card(ui, picked, |ui| {
+            ui.label(
+                egui::RichText::new(option.name())
+                    .font(theme::strong(16.0))
+                    .color(if picked {
+                        theme::accent_hi()
+                    } else {
+                        theme::text()
+                    }),
+            );
+            ui.label(
+                egui::RichText::new(option.blurb())
+                    .size(13.0)
+                    .color(theme::text_dim()),
+            );
+        }) {
+            actions.push(Action::SetMapChoice(option));
+        }
+    }
+    ui.add_space(6.0);
+    let mut terrain = interface.terrain;
+    if ui
+        .checkbox(&mut terrain, "Shade the mountains and valleys on the map")
+        .changed()
+    {
+        actions.push(Action::SetTerrain(terrain));
+    }
 }

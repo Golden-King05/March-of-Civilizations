@@ -27,3 +27,28 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
 - **Panels**: Economy (Goods, People, Budget), Trade (Orders, Tariffs, World market), Diplomacy, the player's Country,
   and the province panel (Overview, Buildings, Stats).
 - **Map mode** is the pill at the foot of the free map; it opens the list of modes.
+
+## The map
+
+The map has a look of its own, picked apart from the interface's in the Interface window (`map = auto | classic |
+chart | graphite | realistic` in `interface.txt`):
+
+| Map | |
+|---|---|
+| Match the interface | Classic for Brass & ink, Old chart for Parchment, Graphite for Modern. |
+| Classic | Slate blue sea round paper-coloured land. |
+| Old chart | A pale wash of sea round cream land, ruled in sepia. |
+| Graphite | Cool grey land on a deep ground. |
+| Realistic | The earth as it looks from above, with the countries tinted over it. |
+
+**Shade the mountains and valleys** (`terrain = on | off`) lays the earth's relief over the land of any of them, so
+that mountains can be seen where they are, and the rivers and valleys with them.
+
+The pictures are `assets/map/relief_shade.jpg` (shaded relief, grey) and `assets/map/relief_colour.jpg` (the earth,
+with its water), from [Natural Earth](https://www.naturalearthdata.com/) (*Shaded Relief* and *Natural Earth I with
+Shaded Relief and Water*, 1:50m), which is in the public domain. They are in the map's own projection, so that they
+line up with the countries; `moc-render` draws them as one picture over the whole world (`relief.rs`), the shading
+multiplied over the land the countries are painted on.
+
+In the map editor the base maps include **Terrain** (Esri's shaded relief) and **Topographic**, read live like the
+satellite picture, to draw provinces along the ridges and valleys that really divide them.

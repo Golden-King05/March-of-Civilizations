@@ -57,6 +57,10 @@ pub enum Action {
     ToggleInterface,
     /// Pick the look of the game, and remember it.
     SetInterface(theme::Choice),
+    /// Pick the look of the map, which is kept apart from the look of the interface.
+    SetMapChoice(theme::MapChoice),
+    /// Show the mountains shaded on the map, or not.
+    SetTerrain(bool),
     LoadSave(PathBuf),
     DeleteSave(PathBuf),
     SaveGame(String),

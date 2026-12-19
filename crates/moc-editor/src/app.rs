@@ -1105,6 +1105,8 @@ impl EditorApp {
                 (BaseMapKind::StateBoundaries, "State boundaries"),
                 (BaseMapKind::Satellite, "Satellite"),
                 (BaseMapKind::Labelled, "Labelled map"),
+                (BaseMapKind::Relief, "Terrain"),
+                (BaseMapKind::Topographic, "Topographic"),
                 (BaseMapKind::Custom, "Custom image"),
             ] {
                 if ui
@@ -1157,12 +1159,15 @@ impl EditorApp {
                      reassigning states — it does not update on its own.",
                 );
             }
-            BaseMapKind::Satellite | BaseMapKind::Labelled => {
-                let source = if self.base_maps.active == BaseMapKind::Satellite {
-                    TileSource::Satellite
-                } else {
-                    TileSource::Labelled
-                };
+            BaseMapKind::Satellite
+            | BaseMapKind::Labelled
+            | BaseMapKind::Relief
+            | BaseMapKind::Topographic => {
+                let source = self
+                    .base_maps
+                    .active
+                    .tile_source()
+                    .unwrap_or(TileSource::Satellite);
                 ui.add(
                     egui::Slider::new(&mut self.base_maps.tile_opacity, 0.0..=1.0).text("opacity"),
                 );
@@ -2084,11 +2089,13 @@ impl EditorApp {
         );
 
         match self.base_maps.active {
-            BaseMapKind::Satellite => {
-                self.draw_tile_layer(&ctx, &painter, canvas_rect, TileSource::Satellite)
-            }
-            BaseMapKind::Labelled => {
-                self.draw_tile_layer(&ctx, &painter, canvas_rect, TileSource::Labelled)
+            BaseMapKind::Satellite
+            | BaseMapKind::Labelled
+            | BaseMapKind::Relief
+            | BaseMapKind::Topographic => {
+                if let Some(source) = self.base_maps.active.tile_source() {
+                    self.draw_tile_layer(&ctx, &painter, canvas_rect, source)
+                }
             }
             _ => {
                 if let Some(layer) = self.base_maps.active_layer() {

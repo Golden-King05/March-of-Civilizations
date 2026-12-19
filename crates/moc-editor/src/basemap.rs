@@ -33,7 +33,7 @@ use std::path::Path;
 use eframe::egui;
 
 use crate::content::{self, Content};
-use crate::tiles::TileCache;
+use crate::tiles::{TileCache, TileSource};
 
 const TRANSPARENT: image::Rgba<u8> = image::Rgba([0, 0, 0, 0]);
 const COUNTRY_LINE: image::Rgba<u8> = image::Rgba([255, 0, 220, 255]);
@@ -47,7 +47,24 @@ pub enum BaseMapKind {
     StateBoundaries,
     Satellite,
     Labelled,
+    /// Shaded relief: mountains and valleys.
+    Relief,
+    /// A topographic map: relief, rivers, forests and names.
+    Topographic,
     Custom,
+}
+
+impl BaseMapKind {
+    /// The live tile service this base map reads, if it is one of those.
+    pub fn tile_source(self) -> Option<TileSource> {
+        match self {
+            BaseMapKind::Satellite => Some(TileSource::Satellite),
+            BaseMapKind::Labelled => Some(TileSource::Labelled),
+            BaseMapKind::Relief => Some(TileSource::Relief),
+            BaseMapKind::Topographic => Some(TileSource::Topographic),
+            _ => None,
+        }
+    }
 }
 
 pub struct Layer {
@@ -170,7 +187,11 @@ impl BaseMaps {
     /// return here.
     pub fn active_layer(&self) -> Option<&Layer> {
         match self.active {
-            BaseMapKind::None | BaseMapKind::Satellite | BaseMapKind::Labelled => None,
+            BaseMapKind::None
+            | BaseMapKind::Satellite
+            | BaseMapKind::Labelled
+            | BaseMapKind::Relief
+            | BaseMapKind::Topographic => None,
             BaseMapKind::Countries => self.countries.as_ref(),
             BaseMapKind::StateBoundaries => self.state_boundaries.as_ref(),
             BaseMapKind::Custom => self.custom.as_ref(),

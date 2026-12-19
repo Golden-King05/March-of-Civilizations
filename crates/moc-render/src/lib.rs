@@ -9,12 +9,14 @@ pub mod camera;
 pub mod gpu;
 pub mod map;
 pub mod province;
+pub mod relief;
 pub mod water;
 
 pub use camera::Camera2d;
 pub use gpu::{FrameSkipped, GpuContext, GpuError};
 pub use map::{MapRenderer, MapStyle};
 pub use province::{OverlayStyle, ProvinceLayer};
+pub use relief::{GrayImage, Relief, ReliefImages, ReliefStyle, RgbaImage};
 pub use water::{WaterGeometry, WaterLayer, WaterStyle};
 
 use moc_core::Color;
@@ -40,6 +42,7 @@ pub struct Renderer {
     /// The sub-province map, drawn over the provinces while it is the map being looked at.
     subprovinces: Option<ProvinceLayer>,
     water: Option<WaterLayer>,
+    relief: Option<Relief>,
 }
 
 impl Renderer {
@@ -50,6 +53,7 @@ impl Renderer {
             provinces: None,
             subprovinces: None,
             water: None,
+            relief: None,
         }
     }
 
@@ -63,6 +67,34 @@ impl Renderer {
     pub fn set_map_style(&mut self, style: MapStyle) {
         if let Some(map) = &mut self.map {
             map.set_style(&self.gpu.queue, style);
+        }
+    }
+
+    /// Uploads the relief pictures, which need the map to be there. Replaces any uploaded before.
+    pub fn set_relief(&mut self, images: &ReliefImages) {
+        let Some(map) = &self.map else {
+            return;
+        };
+        let style = self.relief.as_ref().map(Relief::style).unwrap_or_default();
+        let mut relief = Relief::new(
+            &self.gpu,
+            map.camera_layout(),
+            images,
+            [-180.0, -90.0, 180.0, 90.0],
+        );
+        relief.set_style(&self.gpu.queue, style);
+        self.relief = Some(relief);
+    }
+
+    /// Whether the relief pictures have been uploaded.
+    pub fn has_relief(&self) -> bool {
+        self.relief.is_some()
+    }
+
+    /// Chooses what of the relief is drawn.
+    pub fn set_relief_style(&mut self, style: ReliefStyle) {
+        if let Some(relief) = &mut self.relief {
+            relief.set_style(&self.gpu.queue, style);
         }
     }
 
@@ -204,7 +236,15 @@ impl Renderer {
         // Land first, so it writes the mask. Then provinces over it. Country
         // borders last, so they stay the heaviest line rather than being
         // washed out by the overlay.
+        // The realistic picture of the earth, if that is the map, goes down first, and the land over it; the
+        // shading of the mountains goes over the land.
+        if let Some(relief) = &self.relief {
+            relief.draw_base(&mut pass, map.camera_bind_group());
+        }
         map.draw_land(&mut pass);
+        if let Some(relief) = &self.relief {
+            relief.draw_shade(&mut pass, map.camera_bind_group());
+        }
         if let Some(provinces) = &self.provinces {
             provinces.draw(&mut pass);
         }
@@ -261,6 +301,11 @@ mod shader_tests {
             "province_fill.wgsl",
             include_str!("shaders/province_fill.wgsl"),
         );
+    }
+
+    #[test]
+    fn relief_shader_compiles() {
+        validate("relief.wgsl", include_str!("shaders/relief.wgsl"));
     }
 
     #[test]

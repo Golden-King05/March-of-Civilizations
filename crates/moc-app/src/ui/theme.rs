@@ -133,15 +133,135 @@ impl Choice {
     pub fn to_text(self) -> String {
         format!("theme = {}\n", self.key())
     }
+}
 
-    /// Reads the choice saved in the player's data directory, if there is one.
-    pub fn load() -> Choice {
-        interface_file()
-            .and_then(|path| std::fs::read_to_string(path).ok())
-            .map_or(Choice::Auto, |text| Choice::parse(&text))
+fn interface_file() -> Option<std::path::PathBuf> {
+    moc_core::data_root().map(|root| root.join("interface.txt"))
+}
+
+/// How the map looks, apart from how the panels do: the player's own pick, or whatever goes with the look.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MapChoice {
+    /// The map of whichever look the interface has.
+    Auto,
+    /// Slate sea and paper land.
+    Classic,
+    /// An old chart: a pale wash of sea round cream land, with sepia lines.
+    Chart,
+    /// A cool grey map on a deep ground.
+    Graphite,
+    /// The earth as it is, with the countries tinted over it.
+    Realistic,
+}
+
+impl MapChoice {
+    pub const ALL: [MapChoice; 5] = [
+        MapChoice::Auto,
+        MapChoice::Classic,
+        MapChoice::Chart,
+        MapChoice::Graphite,
+        MapChoice::Realistic,
+    ];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            MapChoice::Auto => "auto",
+            MapChoice::Classic => "classic",
+            MapChoice::Chart => "chart",
+            MapChoice::Graphite => "graphite",
+            MapChoice::Realistic => "realistic",
+        }
     }
 
-    /// Saves the choice. A failure to is not worth interrupting the game for.
+    pub fn name(self) -> &'static str {
+        match self {
+            MapChoice::Auto => "Match the interface",
+            MapChoice::Classic => "Classic",
+            MapChoice::Chart => "Old chart",
+            MapChoice::Graphite => "Graphite",
+            MapChoice::Realistic => "Realistic",
+        }
+    }
+
+    pub fn blurb(self) -> &'static str {
+        match self {
+            MapChoice::Auto => "Whichever of the maps below goes with the look of the interface.",
+            MapChoice::Classic => "Slate blue sea round paper-coloured land.",
+            MapChoice::Chart => "A pale wash of sea round cream land, ruled in sepia.",
+            MapChoice::Graphite => "Cool grey land on a deep ground.",
+            MapChoice::Realistic => {
+                "The earth as it looks from above, the countries tinted over it."
+            }
+        }
+    }
+
+    fn from_key(key: &str) -> Option<MapChoice> {
+        MapChoice::ALL
+            .into_iter()
+            .find(|choice| choice.key() == key)
+    }
+}
+
+/// Everything about how the game looks that the player chooses, and that is kept from one game to the next.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Interface {
+    pub theme: Choice,
+    pub map: MapChoice,
+    /// Whether the mountains are shaded over the land.
+    pub terrain: bool,
+}
+
+impl Default for Interface {
+    fn default() -> Self {
+        Self {
+            theme: Choice::Auto,
+            map: MapChoice::Auto,
+            terrain: true,
+        }
+    }
+}
+
+impl Interface {
+    /// Reads what was saved: lines of `theme = …`, `map = …` and `terrain = on|off`. What is missing or
+    /// unrecognised is left as it is by default.
+    pub fn parse(text: &str) -> Interface {
+        let mut interface = Interface {
+            theme: Choice::parse(text),
+            ..Interface::default()
+        };
+        for line in text.lines() {
+            let Some((name, value)) = line.split_once('=') else {
+                continue;
+            };
+            let value = value.trim();
+            match name.trim() {
+                "map" => {
+                    interface.map = MapChoice::from_key(value).unwrap_or(MapChoice::Auto);
+                }
+                "terrain" => interface.terrain = value != "off",
+                _ => {}
+            }
+        }
+        interface
+    }
+
+    pub fn to_text(self) -> String {
+        format!(
+            "{}map = {}\nterrain = {}\n",
+            self.theme.to_text(),
+            self.map.key(),
+            if self.terrain { "on" } else { "off" }
+        )
+    }
+
+    /// Reads what is saved in the player's data directory, if anything is.
+    pub fn load() -> Interface {
+        interface_file()
+            .and_then(|path| std::fs::read_to_string(path).ok())
+            .map_or_else(Interface::default, |text| Interface::parse(&text))
+    }
+
+    /// Saves it. A failure to is not worth interrupting the game for.
     pub fn save(self) {
         if let Some(path) = interface_file() {
             if let Some(directory) = path.parent() {
@@ -150,10 +270,6 @@ impl Choice {
             let _ = std::fs::write(path, self.to_text());
         }
     }
-}
-
-fn interface_file() -> Option<std::path::PathBuf> {
-    moc_core::data_root().map(|root| root.join("interface.txt"))
 }
 
 /// The colours and shapes of a look.
@@ -328,25 +444,53 @@ pub fn menu_clear() -> moc_core::Color {
     moc_core::Color([background.r(), background.g(), background.b()])
 }
 
-/// The map's own colours for this look: the sea, the neutral land and the borders. Parchment is an old chart, a pale
-/// wash of sea round cream land with sepia lines; Modern a cool grey chart on a deep ground; Brass & ink the
-/// original slate sea and paper land.
-pub fn map_style() -> moc_render::MapStyle {
+/// The map's own colours: the sea, the neutral land and the borders, for the map the player chose, or for the look of
+/// the interface if they chose to match it.
+pub fn map_style(look: Kind, choice: MapChoice) -> moc_render::MapStyle {
     let mut style = moc_render::MapStyle::default();
-    match kind() {
-        Kind::BrassInk => {}
-        Kind::Parchment => {
+    let choice = match choice {
+        MapChoice::Auto => match look {
+            Kind::BrassInk => MapChoice::Classic,
+            Kind::Parchment => MapChoice::Chart,
+            Kind::Modern => MapChoice::Graphite,
+        },
+        other => other,
+    };
+    match choice {
+        MapChoice::Auto | MapChoice::Classic => {}
+        MapChoice::Chart => {
             style.ocean = moc_core::Color([160, 180, 184]);
             style.land = moc_core::Color([234, 221, 188]);
             style.border = moc_core::Color([96, 62, 40]);
         }
-        Kind::Modern => {
+        MapChoice::Graphite => {
             style.ocean = moc_core::Color([16, 25, 38]);
             style.land = moc_core::Color([176, 185, 198]);
             style.border = moc_core::Color([38, 46, 60]);
         }
+        MapChoice::Realistic => {
+            // The sea and the land are in the picture; what is laid over it is only a tint.
+            style.ocean = moc_core::Color([104, 150, 190]);
+            style.land = moc_core::Color([210, 200, 170]);
+            style.border = moc_core::Color([58, 48, 40]);
+            style.neutral_opacity = 0.0;
+            style.tint_opacity = 0.55;
+        }
     }
     style
+}
+
+/// What of the relief is drawn for these choices.
+pub fn relief_style(choice: MapChoice, terrain: bool) -> moc_render::ReliefStyle {
+    moc_render::ReliefStyle {
+        terrain,
+        strength: if choice == MapChoice::Realistic {
+            0.55
+        } else {
+            1.0
+        },
+        realistic: choice == MapChoice::Realistic,
+    }
 }
 
 // ---- Fonts ---------------------------------------------------------------------------------------------------------
@@ -629,6 +773,25 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn the_interface_is_read_and_written_whole() {
+        let saved = Interface {
+            theme: Choice::Fixed(Kind::Parchment),
+            map: MapChoice::Realistic,
+            terrain: false,
+        };
+        assert_eq!(Interface::parse(&saved.to_text()), saved);
+        // An old file with only the look still reads, and the rest is as by default.
+        assert_eq!(
+            Interface::parse("theme = modern\n"),
+            Interface {
+                theme: Choice::Fixed(Kind::Modern),
+                ..Interface::default()
+            }
+        );
+        assert_eq!(Interface::parse("map = nonsense\n").map, MapChoice::Auto);
     }
 
     #[test]

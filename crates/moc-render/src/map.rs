@@ -85,6 +85,11 @@ pub struct MapStyle {
     pub ocean: Color,
     pub land: Color,
     pub border: Color,
+    /// How much of itself the neutral land fill lays over what is under it: all of it for a flat map, none for one
+    /// drawn over a picture of the earth.
+    pub neutral_opacity: f32,
+    /// The same for a country's colour or any other colour put on the land.
+    pub tint_opacity: f32,
     /// Border thickness in physical pixels, constant at every zoom level.
     pub border_width: f32,
 }
@@ -98,6 +103,8 @@ impl Default for MapStyle {
             ocean: Color([28, 44, 62]),
             land: Color([206, 199, 182]),
             border: Color([54, 48, 42]),
+            neutral_opacity: 1.0,
+            tint_opacity: 1.0,
             border_width: 1.25,
         }
     }
@@ -108,6 +115,7 @@ pub struct MapRenderer {
     land_pipeline: wgpu::RenderPipeline,
     border_pipeline: wgpu::RenderPipeline,
 
+    camera_layout: wgpu::BindGroupLayout,
     camera_buffer: wgpu::Buffer,
     camera_bind_group: wgpu::BindGroup,
 
@@ -167,7 +175,7 @@ impl MapRenderer {
         // --- Per-feature colours -------------------------------------------
         // Start every feature on the neutral land colour; the game recolours
         // them once countries exist.
-        let land_linear = to_linear_rgba(style.land);
+        let land_linear = to_linear_rgba(style.land, style.neutral_opacity);
         // A zero-length storage buffer is invalid, so an empty map still gets
         // one entry.
         let feature_colors = vec![land_linear; geometry.features.len().max(1)];
@@ -223,7 +231,7 @@ impl MapRenderer {
 
         let border_color_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("border colour"),
-            contents: bytemuck::cast_slice(&[to_linear_rgba(style.border)]),
+            contents: bytemuck::cast_slice(&[to_linear_rgba(style.border, 1.0)]),
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
 
@@ -382,6 +390,7 @@ impl MapRenderer {
         Self {
             land_pipeline,
             border_pipeline,
+            camera_layout,
             camera_buffer,
             camera_bind_group,
             feature_colors,
@@ -399,6 +408,15 @@ impl MapRenderer {
         }
     }
 
+    /// What the relief pass has to match to read the same camera.
+    pub(crate) fn camera_layout(&self) -> &wgpu::BindGroupLayout {
+        &self.camera_layout
+    }
+
+    pub(crate) fn camera_bind_group(&self) -> &wgpu::BindGroup {
+        &self.camera_bind_group
+    }
+
     pub fn style(&self) -> &MapStyle {
         &self.style
     }
@@ -408,7 +426,7 @@ impl MapRenderer {
         queue.write_buffer(
             &self.border_color_buffer,
             0,
-            bytemuck::cast_slice(&[to_linear_rgba(style.border)]),
+            bytemuck::cast_slice(&[to_linear_rgba(style.border, 1.0)]),
         );
         self.style = style;
     }
@@ -441,14 +459,14 @@ impl MapRenderer {
 
     /// The colour used to clear the frame, i.e. the ocean.
     pub fn clear_color(&self) -> wgpu::Color {
-        let [r, g, b, a] = to_linear_rgba(self.style.ocean).map(f64::from);
+        let [r, g, b, a] = to_linear_rgba(self.style.ocean, 1.0).map(f64::from);
         wgpu::Color { r, g, b, a }
     }
 
     /// Sets one feature's fill colour. Takes effect on the next frame.
     pub fn set_feature_color(&mut self, feature: usize, color: Color) {
         if let Some(slot) = self.feature_colors.get_mut(feature) {
-            let linear = to_linear_rgba(color);
+            let linear = to_linear_rgba(color, self.style.tint_opacity);
             if *slot != linear {
                 *slot = linear;
                 self.feature_colors_dirty = true;
@@ -458,7 +476,7 @@ impl MapRenderer {
 
     /// Resets every feature to the neutral land colour.
     pub fn reset_feature_colors(&mut self) {
-        let land = to_linear_rgba(self.style.land);
+        let land = to_linear_rgba(self.style.land, self.style.neutral_opacity);
         self.feature_colors.fill(land);
         self.feature_colors_dirty = true;
     }
@@ -515,9 +533,9 @@ impl MapRenderer {
     }
 }
 
-fn to_linear_rgba(color: Color) -> [f32; 4] {
+fn to_linear_rgba(color: Color, alpha: f32) -> [f32; 4] {
     let [r, g, b] = color.to_linear_rgb();
-    [r, g, b, 1.0]
+    [r, g, b, alpha]
 }
 
 #[cfg(test)]
@@ -547,7 +565,7 @@ mod tests {
         let style = MapStyle::default();
         let expected = style.ocean.to_linear_rgb();
         // Reproduce what `clear_color` does without needing a GPU context.
-        let [r, g, b, _] = to_linear_rgba(style.ocean);
+        let [r, g, b, _] = to_linear_rgba(style.ocean, 1.0);
         assert_eq!([r, g, b], expected);
         assert!(r < 0.2 && g < 0.2 && b < 0.2, "ocean should be dark");
     }
