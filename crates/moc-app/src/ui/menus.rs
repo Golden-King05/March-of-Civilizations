@@ -70,6 +70,10 @@ pub fn main_menu(
                             actions.push(Action::ToggleInterface);
                         }
 
+                        if menu_button(ui, "Sound").clicked() {
+                            actions.push(Action::ToggleSound);
+                        }
+
                         if menu_button(ui, "Quit").clicked() {
                             actions.push(Action::Quit);
                         }
@@ -590,6 +594,90 @@ pub fn interface_window(
                 look_column(&mut columns[0], interface, scenario, actions);
                 map_column(&mut columns[1], interface, actions);
             });
+        });
+}
+
+/// The volumes, and what is playing.
+pub fn sound_window(
+    ctx: &egui::Context,
+    volumes: crate::audio::Volumes,
+    playing: Option<String>,
+    available: bool,
+    open: &mut bool,
+    actions: &mut Vec<Action>,
+) {
+    egui::Window::new("Sound")
+        .collapsible(false)
+        .resizable(false)
+        .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+        .open(open)
+        .show(ctx, |ui| {
+            ui.set_width(460.0);
+            ui.label(
+                egui::RichText::new("How loud the game is. It is remembered for every campaign.")
+                    .color(theme::text_dim()),
+            );
+            ui.add_space(8.0);
+
+            let mut changed = volumes;
+            ui.spacing_mut().slider_width = 220.0;
+            egui::Grid::new("sound_volumes")
+                .num_columns(2)
+                .spacing([14.0, 6.0])
+                .show(ui, |ui| {
+                    let row = |ui: &mut egui::Ui, name: &str, value: &mut f32, note: Option<&str>| {
+                        ui.label(egui::RichText::new(name).color(theme::text()));
+                        ui.vertical(|ui| {
+                            let mut percent = *value * 100.0;
+                            if ui
+                                .add(egui::Slider::new(&mut percent, 0.0..=100.0).suffix("%"))
+                                .changed()
+                            {
+                                *value = percent / 100.0;
+                            }
+                            if let Some(note) = note {
+                                ui.label(egui::RichText::new(note).small().color(theme::text_dim()));
+                            }
+                        });
+                        ui.end_row();
+                    };
+                    row(ui, "Master", &mut changed.master, None);
+                    row(ui, "Music", &mut changed.music, None);
+                    row(
+                        ui,
+                        "Sound effects",
+                        &mut changed.effects,
+                        Some("Nothing makes a sound yet; kept for when it does."),
+                    );
+                    row(
+                        ui,
+                        "Interface",
+                        &mut changed.interface,
+                        Some("Clicks and chimes of the menus, likewise."),
+                    );
+                });
+            if changed != volumes {
+                actions.push(Action::SetVolumes(changed));
+            }
+
+            ui.add_space(10.0);
+            ui.separator();
+            ui.add_space(6.0);
+            if !available {
+                ui.label(
+                    egui::RichText::new("There is no music to play: no sound device was found, or no tracks are installed.")
+                        .color(theme::text_dim()),
+                );
+            } else if let Some(credit) = playing {
+                ui.label(egui::RichText::new("Now playing").small().color(theme::text_dim()));
+                ui.label(egui::RichText::new(credit).color(theme::text()));
+                ui.add_space(4.0);
+                if ui.button("Next track").clicked() {
+                    actions.push(Action::SkipTrack);
+                }
+            } else {
+                ui.label(egui::RichText::new("Starting the next track\u{2026}").color(theme::text_dim()));
+            }
         });
 }
 

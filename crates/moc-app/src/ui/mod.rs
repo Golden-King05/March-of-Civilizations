@@ -55,6 +55,12 @@ pub enum Action {
     SetSetting(moc_core::Setting, bool),
     /// Open or close the interface settings (the look of the game).
     ToggleInterface,
+    /// Open or close the sound settings.
+    ToggleSound,
+    /// Set the volumes, and remember them.
+    SetVolumes(crate::audio::Volumes),
+    /// Go on to the next track of the music.
+    SkipTrack,
     /// Pick the look of the game, and remember it.
     SetInterface(theme::Choice),
     /// Pick the look of the map, which is kept apart from the look of the interface.

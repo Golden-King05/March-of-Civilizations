@@ -52,3 +52,15 @@ multiplied over the land the countries are painted on.
 
 In the map editor the base maps include **Terrain** (Esri's shaded relief) and **Topographic**, read live like the
 satellite picture, to draw provinces along the ridges and valleys that really divide them.
+
+## Sound
+
+The **Sound** window (on the title menu and the game menu) has four sliders: master, music, sound effects and
+interface. Only the music has anything to play yet; the others are kept for when the game has sounds. The volumes
+are remembered in `audio.txt` in the data directory.
+
+Music comes from two playlists, one for the menus and one for a campaign, listed in `assets/music/music.tsv`. A track
+that is on both lists is one file: going from the menu into a campaign, it plays on rather than starting over, and
+only a track that is not on the new list fades out for one that is. Tracks come in a shuffled order and none twice
+running. All of it is public-domain classical (see `assets/music/README.md`). A machine with no sound device, or a
+bundle without music, is silent and nothing else changes.

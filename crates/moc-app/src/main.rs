@@ -13,6 +13,7 @@ mod ai;
 mod ai_trade;
 mod app;
 mod assets;
+mod audio;
 mod culture_labels;
 mod errorlog;
 mod input;

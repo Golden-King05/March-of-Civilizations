@@ -1,0 +1,13 @@
+# The game's music: one file a track, however many lists it is on.
+# file	title	composer	performer	lists (title, game, or both)
+goldberg_aria.ogg	Goldberg Variations, Aria	J. S. Bach	Shelley Katz	title
+magic_flute.ogg	The Magic Flute, Overture	W. A. Mozart	Czech National Symphony Orchestra	title
+suk_meditation.ogg	Meditation	Josef Suk	Musopen String Quartet	title
+vltava.ogg	Vltava (Má vlast)	Bedřich Smetana	Czech National Symphony Orchestra	title,game
+hebrides.ogg	The Hebrides Overture (Fingal's Cave)	Felix Mendelssohn	Czech National Symphony Orchestra	title,game
+steppes.ogg	In the Steppes of Central Asia	Alexander Borodin	Czech National Symphony Orchestra	title,game
+egmont.ogg	Egmont Overture	Ludwig van Beethoven	Czech National Symphony Orchestra	game
+coriolan.ogg	Coriolan Overture	Ludwig van Beethoven	Czech National Symphony Orchestra	game
+peer_gynt_morning.ogg	Peer Gynt, Morning Mood	Edvard Grieg	Czech National Symphony Orchestra	game
+peer_gynt_anitra.ogg	Peer Gynt, Anitra's Dance	Edvard Grieg	Czech National Symphony Orchestra	game
+brahms_tragic.ogg	Tragic Overture	Johannes Brahms	Czech National Symphony Orchestra	game

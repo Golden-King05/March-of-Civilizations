@@ -1452,6 +1452,12 @@ fn pause_menu(ctx: &egui::Context, dialog: &mut Dialog, actions: &mut Vec<Action
                 {
                     actions.push(Action::ToggleInterface);
                 }
+                if ui
+                    .add_sized([220.0, 38.0], egui::Button::new("Sound"))
+                    .clicked()
+                {
+                    actions.push(Action::ToggleSound);
+                }
                 ui.add_space(8.0);
                 if ui
                     .add_sized(

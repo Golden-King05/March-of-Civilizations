@@ -90,6 +90,9 @@ pub struct App {
     /// Which look the player asked for, and whether the window to change it is open.
     interface: ui::theme::Interface,
     interface_open: bool,
+    /// The music, and the volumes, and whether the window to change them is open.
+    music: crate::audio::Music,
+    sound_open: bool,
     /// The paintings behind the title screen.
     paintings: ui::paintings::Slideshow,
     /// The look the map was last painted in, once a map has been uploaded.
@@ -133,6 +136,7 @@ impl App {
         let cultures = Arc::new(load_cultures(&assets));
         let paintings = ui::paintings::Slideshow::load(&assets);
         let assets_for_relief = assets.clone();
+        let assets_for_music = assets.clone();
         Self {
             loader: WorldLoader::spawn(assets.clone()),
             tech: Arc::new(tech),
@@ -160,6 +164,8 @@ impl App {
             last_frame: Instant::now(),
             interface: ui::theme::Interface::load(),
             interface_open: false,
+            music: crate::audio::Music::load(&assets_for_music),
+            sound_open: false,
             paintings,
             map_look: None,
             relief_loading: Some(load_relief(&assets_for_relief)),
@@ -403,6 +409,9 @@ impl App {
                 };
             }
             Action::ToggleInterface => self.interface_open = !self.interface_open,
+            Action::ToggleSound => self.sound_open = !self.sound_open,
+            Action::SetVolumes(volumes) => self.music.set_volumes(volumes),
+            Action::SkipTrack => self.music.skip(),
             Action::SetInterface(choice) => {
                 self.interface.theme = choice;
                 self.interface.save();
@@ -798,6 +807,16 @@ impl App {
         }
         let mut interface_open = self.interface_open;
         let interface = self.interface;
+        // The music follows the player: one list for the menus and another for a campaign.
+        self.music.update(if matches!(screen, Screen::InGame) {
+            crate::audio::Setting::Game
+        } else {
+            crate::audio::Setting::Title
+        });
+        let mut sound_open = self.sound_open;
+        let volumes = self.music.volumes();
+        let playing = self.music.now_playing().map(|track| track.credit());
+        let music_available = self.music.is_available();
 
         let output = context.run_ui(raw_input, |root| {
             match &mut screen {
@@ -834,9 +853,20 @@ impl App {
                     &mut actions,
                 );
             }
+            if sound_open {
+                ui::menus::sound_window(
+                    root,
+                    volumes,
+                    playing.clone(),
+                    music_available,
+                    &mut sound_open,
+                    &mut actions,
+                );
+            }
         });
 
         self.interface_open = interface_open;
+        self.sound_open = sound_open;
         self.screen = screen;
         self.dialog = dialog;
         self.sidebar = sidebar;
