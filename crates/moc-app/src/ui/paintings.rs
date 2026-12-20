@@ -18,6 +18,8 @@ use egui::{Color32, Rect, pos2, vec2};
 const SECONDS_EACH: f64 = 12.0;
 /// How long the fade between two takes.
 const FADE: f64 = 2.0;
+/// How long a painting stays after the menu comes back, whatever time it has been up.
+const HOLD_AFTER_MENU: f64 = 8.0;
 /// How far a painting slowly drifts in while it is up: it grows by this much of its size over its time on screen.
 const DRIFT_ZOOM: f32 = 0.07;
 /// How long the credit takes to slide off to the right when a new painting begins to come in.
@@ -100,6 +102,18 @@ fn drift_direction(painting: usize) -> (f32, f32) {
     (push(unit(8)), push(unit(24)))
 }
 
+/// The time before which the painting is not changed, given whether the menu is out of the way, the time it was held
+/// to before and the time now: for ever while the menu is away, and for a few seconds once it is back.
+fn hold_until(menu_hidden: bool, held: f64, now: f64) -> f64 {
+    if menu_hidden {
+        f64::INFINITY
+    } else if held.is_infinite() {
+        now + HOLD_AFTER_MENU
+    } else {
+        held
+    }
+}
+
 /// A smooth start and finish, from 0 to 1.
 fn ease(x: f64) -> f32 {
     let x = x.clamp(0.0, 1.0) as f32;
@@ -148,6 +162,9 @@ pub struct Slideshow {
     seed: u64,
     /// The menu is out of the way, to see the painting. Right-clicking the credit toggles it.
     menu_hidden: bool,
+    /// The time before which the painting is not changed: always, while the menu is out of the way, and for a few
+    /// seconds after it comes back, so that a painting being looked at is not whisked away.
+    hold_until: f64,
 }
 
 impl Slideshow {
@@ -177,6 +194,7 @@ impl Slideshow {
             adult: false,
             seed,
             menu_hidden: false,
+            hold_until: 0.0,
         };
         slideshow.rebuild_order();
         slideshow
@@ -275,7 +293,11 @@ impl Slideshow {
         if self.pending.is_none() {
             match &self.current {
                 None => self.start_reading(self.order[self.cursor]),
-                Some(shown) if now - shown.arrived >= SECONDS_EACH && self.order.len() > 1 => {
+                Some(shown)
+                    if now - shown.arrived >= SECONDS_EACH
+                        && now >= self.hold_until
+                        && self.order.len() > 1 =>
+                {
                     self.cursor = (self.cursor + 1) % self.order.len();
                     self.start_reading(self.order[self.cursor]);
                 }
@@ -338,6 +360,8 @@ impl Slideshow {
         if credit_corner(ui, &credit, away, self.menu_hidden) {
             self.menu_hidden = !self.menu_hidden;
         }
+        // The painting stays while the menu is out of the way, and a while after it comes back.
+        self.hold_until = hold_until(self.menu_hidden, self.hold_until, now);
         true
     }
 }
@@ -479,6 +503,19 @@ mod tests {
     }
 
     #[test]
+    fn a_painting_stays_while_the_menu_is_away_and_a_while_after() {
+        // Menu away: held for ever, however long it has been up.
+        assert_eq!(hold_until(true, 0.0, 100.0), f64::INFINITY);
+        assert_eq!(hold_until(true, f64::INFINITY, 500.0), f64::INFINITY);
+        // The moment it comes back, a few seconds' grace begin, and are not restarted by later frames.
+        let back = hold_until(false, f64::INFINITY, 500.0);
+        assert_eq!(back, 500.0 + HOLD_AFTER_MENU);
+        assert_eq!(hold_until(false, back, 503.0), back);
+        // Never hidden: nothing holds it.
+        assert_eq!(hold_until(false, 0.0, 12.0), 0.0);
+    }
+
+    #[test]
     fn the_menu_can_be_put_away_and_brought_back() {
         let ctx = egui::Context::default();
         super::super::theme::install(&ctx);
@@ -494,6 +531,7 @@ mod tests {
             adult: false,
             seed: 1,
             menu_hidden: false,
+            hold_until: 0.0,
         };
         assert!(!show.menu_hidden());
         show.set_menu_hidden(true);
@@ -525,6 +563,7 @@ mod tests {
             adult: false,
             seed: 7,
             menu_hidden: false,
+            hold_until: 0.0,
         };
         show.rebuild_order();
         let mut kept = show.order.clone();

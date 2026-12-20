@@ -97,5 +97,5 @@ up for twelve seconds and drifts slowly in as it is shown, so the screen is neve
 with an eased two-second crossfade; as it begins, the credit in the bottom right corner slides off to the right, and
 once the painting is mostly there it slides back on with the new title and painter. Clicking the credit opens the
 painting's Wikipedia page, and right-clicking it puts the menu out of the way to see the whole painting; right-click
-again to bring it back (it also comes back when you leave the title screen). Paintings marked `mature` in the list are shown only to a player who has said they are 18
+again to bring it back (it also comes back when you leave the title screen). While the menu is away the painting stays up, and for a few seconds after it returns, so one being admired is not whisked off. Paintings marked `mature` in the list are shown only to a player who has said they are 18
 or older.
