@@ -1238,7 +1238,7 @@ mod tests {
             );
         }
         {
-            let mut by_personality: std::collections::BTreeMap<&str, (u32, u32, f32)> =
+            let mut by_personality: std::collections::BTreeMap<String, (u32, u32, f32)> =
                 Default::default();
             for trade in session.state.trades.all() {
                 let entry = by_personality
@@ -1310,7 +1310,7 @@ mod tests {
             // Why countries are cut off from one another, and who thinks what of whom.
             let diplomacy = &session.state.diplomacy;
             let mut by_reason: std::collections::BTreeMap<String, u32> = Default::default();
-            let mut by_personality: std::collections::BTreeMap<&str, u32> = Default::default();
+            let mut by_personality: std::collections::BTreeMap<String, u32> = Default::default();
             for embargo in diplomacy.embargoes() {
                 let reason = match embargo.reason {
                     moc_core::EmbargoReason::Protect(_) => "protect",
@@ -1392,7 +1392,7 @@ mod tests {
                     .values()
                     .filter(|country| country.market.raised().subsidies > 0.0)
                     .count();
-                let mut by_personality: std::collections::BTreeMap<&str, (u32, u32)> =
+                let mut by_personality: std::collections::BTreeMap<String, (u32, u32)> =
                     Default::default();
                 for tariff in book.all() {
                     by_personality
@@ -1408,7 +1408,7 @@ mod tests {
                 }
                 {
                     // Who is being hurt, and how much: (countries with any harm, worst pain) by personality.
-                    let mut hurt: std::collections::BTreeMap<&str, (u32, f32, u32)> =
+                    let mut hurt: std::collections::BTreeMap<String, (u32, f32, u32)> =
                         Default::default();
                     for (tag, country) in &session.state.countries {
                         let harms = moc_core::competition::harms(

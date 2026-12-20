@@ -62,7 +62,7 @@ pub struct Provinces {
 /// are always distinct polygons, in every scenario. What changes is whether
 /// [`GameState::disputed_countries_enabled`] is off, in which case each one
 /// is folded into its claimant instead of starting as its own nation.
-const DISPUTED_CLAIMANTS: &[(&str, &str)] = &[("SOL", "SOM"), ("KOS", "SRB"), ("PSX", "ISR")];
+const DISPUTED_CLAIMANTS: &[(&str, &str)] = &[("SOL", "SOM"), ("KOS", "SRB"), ("PSX", "ISR")]; // no-tr: log text or a country code
 
 /// The claimant a disputed country joins when disputed countries are
 /// disabled, or `None` if the tag is not one of the disputed ones.
@@ -764,7 +764,7 @@ impl WorldMap {
                 state.insert_country(country);
             }
             log::info!(
-                "seeded {} with a world population of {}",
+                "seeded {} with a world population of {}", // no-tr: log text or a country code
                 year,
                 state.world_population()
             );
@@ -874,7 +874,7 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
 
     let counts = hierarchy.counts();
     log::info!(
-        "province layer ready: {} provinces, {} states, {} regions, {} continents",
+        "province layer ready: {} provinces, {} states, {} regions, {} continents", // no-tr: log text or a country code
         counts.provinces,
         counts.states,
         counts.regions,
@@ -1158,7 +1158,7 @@ impl WorldLoader {
             Ok(Err(error)) => Self::Failed(error.to_string()),
             // A panicked worker must surface as a message rather than take the
             // whole game down with it.
-            Err(_) => Self::Failed("the world loader thread panicked".to_owned()),
+            Err(_) => Self::Failed("the world loader thread panicked".to_owned()), // no-tr: log text or a country code
         };
     }
 

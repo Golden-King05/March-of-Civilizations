@@ -8,6 +8,7 @@
 //! player's nation holds each technology, because the two questions this screen
 //! exists to answer are "how far along am I" and "what can I take next".
 
+use moc_core::tr;
 use moc_core::{Era, GameState, Research, TechCategory, TechId, TechTree, Technology};
 
 use super::{Action, theme};
@@ -78,14 +79,14 @@ pub fn draw(
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(
-                    egui::RichText::new("Technology")
+                    egui::RichText::new(tr!("tech.draw.technology"))
                         .font(theme::display(28.0))
                         .color(theme::text()),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
-                        .add_sized([64.0, 26.0], egui::Button::new("Close"))
-                        .on_hover_text("Close the technology screen (T)")
+                        .add_sized([64.0, 26.0], egui::Button::new(tr!("tech.draw.close")))
+                        .on_hover_text(tr!("tech.draw.close_technology_screen_t"))
                         .clicked()
                     {
                         screen.open = false;
@@ -105,11 +106,9 @@ fn body(ui: &mut egui::Ui, session: &GameSession, screen: &mut TechScreen) {
     let tree = &*session.tech;
     if tree.is_empty() {
         ui.label(
-            egui::RichText::new(
-                "No technology tree is loaded. Check that assets/tech/technologies.csv exists.",
-            )
-            .color(theme::text_dim())
-            .italics(),
+            egui::RichText::new(tr!("tech.body.no_technology_tree_loaded_check"))
+                .color(theme::text_dim())
+                .italics(),
         );
         return;
     }
@@ -167,15 +166,19 @@ fn summary(
     let nation = session
         .state
         .player_country()
-        .map(|country| country.name.as_str())
-        .unwrap_or("Observer");
+        .map(|country| country.name.clone())
+        .unwrap_or_else(|| tr!("tech.summary.observer"));
 
     ui.horizontal(|ui| {
         ui.label(egui::RichText::new(nation).size(20.0).strong());
         ui.label(
-            egui::RichText::new(format!("{held} of {} technologies", tree.len()))
-                .size(14.0)
-                .color(theme::text_dim()),
+            egui::RichText::new(tr!(
+                "tech.summary.held_tree_technologies",
+                held = held,
+                tree = tree.len()
+            ))
+            .size(14.0)
+            .color(theme::text_dim()),
         );
     });
 
@@ -184,15 +187,16 @@ fn summary(
             let name = tree
                 .get(research.tech)
                 .map(|t| t.name.as_str())
-                .unwrap_or("something");
+                .map_or_else(|| tr!("tech.something"), str::to_owned);
             ui.add(
                 egui::ProgressBar::new(research.fraction())
                     .desired_height(18.0)
                     .fill(theme::accent().gamma_multiply(0.6))
                     .text(
-                        egui::RichText::new(format!(
-                            "Researching {name} — {} days remaining",
-                            research.days_remaining()
+                        egui::RichText::new(tr!(
+                            "tech.summary.researching_name_days_remaining_days",
+                            name = name,
+                            days_remaining = research.days_remaining()
                         ))
                         .size(13.0),
                     ),
@@ -200,7 +204,7 @@ fn summary(
         }
         None if session.state.player_country().is_some() => {
             ui.label(
-                egui::RichText::new("Nothing left to research.")
+                egui::RichText::new(tr!("tech.summary.nothing_left_research"))
                     .size(13.0)
                     .color(theme::text_dim())
                     .italics(),
@@ -208,7 +212,7 @@ fn summary(
         }
         None => {
             ui.label(
-                egui::RichText::new("Observing — pick a nation to have a tree of your own.")
+                egui::RichText::new(tr!("tech.summary.observing_pick_nation_have_tree"))
                     .size(13.0)
                     .color(theme::text_dim())
                     .italics(),
@@ -220,7 +224,7 @@ fn summary(
 fn filters(ui: &mut egui::Ui, screen: &mut TechScreen) {
     ui.horizontal_wrapped(|ui| {
         ui.label(
-            egui::RichText::new("Era")
+            egui::RichText::new(tr!("tech.filters.era"))
                 .size(13.0)
                 .color(theme::text_dim()),
         );
@@ -237,12 +241,15 @@ fn filters(ui: &mut egui::Ui, screen: &mut TechScreen) {
     });
     ui.horizontal_wrapped(|ui| {
         ui.label(
-            egui::RichText::new("Field")
+            egui::RichText::new(tr!("tech.filters.field"))
                 .size(13.0)
                 .color(theme::text_dim()),
         );
         if ui
-            .add(egui::Button::selectable(screen.category.is_none(), "All"))
+            .add(egui::Button::selectable(
+                screen.category.is_none(),
+                &tr!("tech.filters.all"),
+            ))
             .clicked()
         {
             screen.category = None;
@@ -271,10 +278,15 @@ fn grid(
 ) {
     let (first, last) = screen.era.years();
     ui.label(
-        egui::RichText::new(format!("{} — {first} to {last}", screen.era.name()))
-            .size(17.0)
-            .color(theme::accent())
-            .strong(),
+        egui::RichText::new(tr!(
+            "tech.grid.era_first_last",
+            era = screen.era.name(),
+            value1 = first,
+            value2 = last
+        ))
+        .size(17.0)
+        .color(theme::accent())
+        .strong(),
     );
     ui.add_space(6.0);
 
@@ -297,10 +309,11 @@ fn grid(
         let have = of_category.iter().filter(|&&id| held.contains(id)).count();
         ui.add_space(4.0);
         ui.label(
-            egui::RichText::new(format!(
-                "{}  ({have}/{})",
-                category.name(),
-                of_category.len()
+            egui::RichText::new(tr!(
+                "tech.grid.category_have_category",
+                category = category.name(),
+                value1 = have,
+                value2 = of_category.len()
             ))
             .size(14.0)
             .color(theme::text_dim()),
@@ -329,7 +342,7 @@ fn grid(
 
     if drawn == 0 {
         ui.label(
-            egui::RichText::new("Nothing in this era for that field.")
+            egui::RichText::new(tr!("tech.grid.nothing_this_era_that_field"))
                 .size(13.0)
                 .color(theme::text_dim())
                 .italics(),
@@ -387,13 +400,13 @@ fn chip(
 }
 
 fn hover(technology: &Technology, tree: &TechTree, held: &moc_core::TechSet) -> String {
-    let mut text = format!(
-        "{}\n{} · {} · {} months\n\n{}",
-        technology.name,
-        technology.category.name(),
-        technology.year,
-        technology.months,
-        technology.description
+    let mut text = tr!(
+        "tech.hover.technology_category_year_months_months",
+        technology = technology.name,
+        category = technology.category.name(),
+        year = technology.year,
+        months = technology.months,
+        description = technology.description
     );
     if !technology.requires.is_empty() {
         text.push_str("\n\nRequires:");
@@ -406,7 +419,11 @@ fn hover(technology: &Technology, tree: &TechTree, held: &moc_core::TechSet) -> 
             } else {
                 "·"
             };
-            text.push_str(&format!("\n  {mark} {}", needed.name));
+            text.push_str(&tr!(
+                "tech.hover.mark_needed",
+                value1 = mark,
+                needed = needed.name
+            ));
         }
     }
     text
@@ -416,7 +433,7 @@ fn hover(technology: &Technology, tree: &TechTree, held: &moc_core::TechSet) -> 
 fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_core::TechSet) {
     let Some(technology) = screen.selected.and_then(|id| tree.get(id)) else {
         ui.label(
-            egui::RichText::new("Select a technology to read about it.")
+            egui::RichText::new(tr!("tech.detail.select_technology_read_about_it"))
                 .size(13.0)
                 .color(theme::text_dim())
                 .italics(),
@@ -435,11 +452,11 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
                     .strong(),
             );
             ui.label(
-                egui::RichText::new(format!(
-                    "{} · {} · {} months",
-                    technology.category.name(),
-                    technology.year,
-                    technology.months
+                egui::RichText::new(tr!(
+                    "tech.detail.category_year_months_months",
+                    category = technology.category.name(),
+                    year = technology.year,
+                    months = technology.months
                 ))
                 .size(12.0)
                 .color(theme::text_dim()),
@@ -449,11 +466,11 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
             ui.add_space(10.0);
 
             let status = if held.contains(technology.id) {
-                "Researched"
+                tr!("tech.detail.researched")
             } else if tree.prerequisites_met(technology.id, held) {
-                "Available"
+                tr!("tech.detail.available")
             } else {
-                "Prerequisites not met"
+                tr!("tech.detail.prerequisites_not_met")
             };
             ui.label(
                 egui::RichText::new(status)
@@ -465,7 +482,7 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
             if !technology.requires.is_empty() {
                 ui.add_space(8.0);
                 ui.label(
-                    egui::RichText::new("Requires")
+                    egui::RichText::new(tr!("tech.detail.requires"))
                         .size(13.0)
                         .color(theme::text_dim()),
                 );
@@ -500,7 +517,7 @@ fn detail(ui: &mut egui::Ui, tree: &TechTree, screen: &TechScreen, held: &moc_co
             if !unlocks.is_empty() {
                 ui.add_space(8.0);
                 ui.label(
-                    egui::RichText::new("Leads to")
+                    egui::RichText::new(tr!("tech.detail.leads"))
                         .size(13.0)
                         .color(theme::text_dim()),
                 );

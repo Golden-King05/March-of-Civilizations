@@ -10,6 +10,7 @@
 //! links when the hierarchy is assembled, which makes it impossible to express a
 //! province that belongs to two states.
 
+use moc_core::tr;
 use std::collections::HashMap;
 use std::fmt;
 
@@ -121,19 +122,19 @@ impl Continent {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Continent::Europe => "Europe",
-            Continent::NorthAmerica => "North America",
-            Continent::SouthAmerica => "South America",
-            Continent::Africa => "Africa",
-            Continent::Asia => "Asia",
-            Continent::MiddleEast => "Middle East",
-            Continent::India => "India",
-            Continent::CentralAsia => "Central Asia",
-            Continent::Siberia => "Siberia",
-            Continent::Oceania => "Oceania",
-            Continent::Antarctica => "Antarctica",
+            Continent::Europe => tr!("continent.europe"),
+            Continent::NorthAmerica => tr!("continent.north_america"),
+            Continent::SouthAmerica => tr!("continent.south_america"),
+            Continent::Africa => tr!("continent.africa"),
+            Continent::Asia => tr!("continent.asia"),
+            Continent::MiddleEast => tr!("continent.middle_east"),
+            Continent::India => tr!("continent.india"),
+            Continent::CentralAsia => tr!("continent.central_asia"),
+            Continent::Siberia => tr!("continent.siberia"),
+            Continent::Oceania => tr!("continent.oceania"),
+            Continent::Antarctica => tr!("continent.antarctica"),
         }
     }
 

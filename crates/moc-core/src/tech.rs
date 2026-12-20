@@ -29,6 +29,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use crate::tr;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// Where the technology files live inside the assets directory.
@@ -86,12 +87,12 @@ impl TechCategory {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            TechCategory::Industry => "Industry",
-            TechCategory::Military => "Military",
-            TechCategory::Society => "Society",
-            TechCategory::Science => "Science",
+            TechCategory::Industry => tr!("tech.category.industry"),
+            TechCategory::Military => tr!("tech.category.military"),
+            TechCategory::Society => tr!("tech.category.society"),
+            TechCategory::Science => tr!("tech.category.science"),
         }
     }
 
@@ -145,16 +146,16 @@ impl Era {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Era::Foundations => "Foundations",
-            Era::IndustrialDawn => "The Industrial Dawn",
-            Era::AgeOfSteel => "The Age of Steel",
-            Era::MachineAge => "The Machine Age",
-            Era::AtomicAge => "The Atomic Age",
-            Era::InformationAge => "The Information Age",
-            Era::DigitalAge => "The Digital Age",
-            Era::NearFuture => "The Near Future",
+            Era::Foundations => tr!("tech.era.foundations"),
+            Era::IndustrialDawn => tr!("tech.era.industrial_dawn"),
+            Era::AgeOfSteel => tr!("tech.era.age_of_steel"),
+            Era::MachineAge => tr!("tech.era.machine_age"),
+            Era::AtomicAge => tr!("tech.era.atomic_age"),
+            Era::InformationAge => tr!("tech.era.information_age"),
+            Era::DigitalAge => tr!("tech.era.digital_age"),
+            Era::NearFuture => tr!("tech.era.near_future"),
         }
     }
 
@@ -381,12 +382,18 @@ impl TechTree {
             technologies.push(Technology {
                 id: TechId(index as u16),
                 key: key.clone(),
-                name: row.fields[1].clone(),
+                name: crate::i18n::data(
+                    &format!("tech.{}.name", crate::i18n::slug(&key)),
+                    &row.fields[1],
+                ),
                 category,
                 year,
                 months,
                 requires,
-                description: row.fields[6].clone(),
+                description: crate::i18n::data(
+                    &format!("tech.{}.description", crate::i18n::slug(&key)),
+                    &row.fields[6],
+                ),
             });
         }
 

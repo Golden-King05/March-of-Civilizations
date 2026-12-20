@@ -71,9 +71,9 @@ fn main() -> Result<()> {
     )?;
 
     let saves = SaveManager::with_platform_directory()
-        .context("could not determine where to store save files")?;
+        .context("could not determine where to store save files")?; // no-tr: start-up error for the log
 
-    let event_loop = EventLoop::new().context("could not create the event loop")?;
+    let event_loop = EventLoop::new().context("could not create the event loop")?; // no-tr: start-up error for the log
     // Poll rather than Wait: the simulation advances every frame, and the
     // swapchain's vsync is what actually paces the loop.
     event_loop.set_control_flow(ControlFlow::Poll);
@@ -81,7 +81,7 @@ fn main() -> Result<()> {
     let mut app = app::App::new(assets, saves);
     event_loop
         .run_app(&mut app)
-        .context("the game exited with an error")?;
+        .context("the game exited with an error")?; // no-tr: start-up error for the log
 
     Ok(())
 }

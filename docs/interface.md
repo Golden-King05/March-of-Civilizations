@@ -129,4 +129,8 @@ and a label on the one in use. English is the language the game is written in an
 changes the language at once; phrases a language lacks show in English. The choice is the `language` line of
 `settings.txt` (a language code, `en` by default; a code the game does not have means English) and is applied through
 `Action::SetLanguage`. With `MOC_PSEUDO=1` a test language is offered too. How text is kept and translated is in
-`docs/translation.md`: every word a player can read is a phrase in `assets/lang/en.tsv`.
+`docs/translation.md`: every word a player can read is a phrase in `assets/lang/en.tsv`, and the names and descriptions
+from the data files are phrases in the generated `assets/lang/en_data.tsv`. The coverage on each card counts both. The
+interface changes language at once; data names (goods, technologies, peoples) are read again for campaigns started or
+loaded afterwards. Numbers and dates follow the language (decimal and group separators, month names). The console, logs
+and developer tools are English only, in every language.

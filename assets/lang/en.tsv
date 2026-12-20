@@ -216,3 +216,761 @@ settings.language.outdated	Settings window: Language tab: how many phrases of a 
 settings.language.original	Settings window: Language tab: note on the language the game is written in	The language the game is written in.
 settings.language.only_english	Settings window: Language tab: note shown while English is the only language	English is the only language so far. More will be added.
 settings.language.testing	Settings window: Language tab: name of the language used for testing, which is English with every letter marked; shown only to those who ask for it	Test language (marked English)
+date.month.1	The name of a month, as part of a date written out (campaign date, save list)	January
+date.month.2	The name of a month, as part of a date written out (campaign date, save list)	February
+date.month.3	The name of a month, as part of a date written out (campaign date, save list)	March
+date.month.4	The name of a month, as part of a date written out (campaign date, save list)	April
+date.month.5	The name of a month, as part of a date written out (campaign date, save list)	May
+date.month.6	The name of a month, as part of a date written out (campaign date, save list)	June
+date.month.7	The name of a month, as part of a date written out (campaign date, save list)	July
+date.month.8	The name of a month, as part of a date written out (campaign date, save list)	August
+date.month.9	The name of a month, as part of a date written out (campaign date, save list)	September
+date.month.10	The name of a month, as part of a date written out (campaign date, save list)	October
+date.month.11	The name of a month, as part of a date written out (campaign date, save list)	November
+date.month.12	The name of a month, as part of a date written out (campaign date, save list)	December
+date.long	A date written out: {day} is the day of the month, {month} the name of the month, {year} the year. Put them in the order the language writes dates	{day} {month} {year}
+number.percent	A percentage; {n} is the number already written for the language. Languages that put a space before the sign, or the sign first, change it here	{n}%
+trade.direction.import	Name of the direction of a trade: Import	Import
+trade.direction.export	Name of the direction of a trade: Export	Export
+building.field	Name of a kind of building: Field	Field
+building.pasture	Name of a kind of building: Pasture	Pasture
+building.fishery	Name of a kind of building: Fishery	Fishery
+building.surface_mine	Name of a kind of building: Surface Mine	Surface Mine
+building.mineshaft	Name of a kind of building: Mineshaft	Mineshaft
+building.bore_well	Name of a kind of building: Bore Well	Bore Well
+building.oil_well	Name of a kind of building: Oil Well	Oil Well
+building.quarry	Name of a kind of building: Quarry	Quarry
+building.hunting_post	Name of a kind of building: Hunting Post	Hunting Post
+building.lumber_camp	Name of a kind of building: Lumber Camp	Lumber Camp
+building.oil_press	Name of a kind of building: Oil Press	Oil Press
+building.public_works	Name of a kind of building: Public Works	Public Works
+building.school	Name of a kind of building: School	School
+building.smelter	Name of a kind of building: Smelter	Smelter
+building.fossil_power_plant	Name of a kind of building: Fossil Fuel Power Plant	Fossil Fuel Power Plant
+building.renewable_power_plant	Name of a kind of building: Renewable Power Plant	Renewable Power Plant
+building.nuclear_power_plant	Name of a kind of building: Nuclear Power Plant	Nuclear Power Plant
+building.substation	Name of a kind of building: Substation	Substation
+building.dry_dock	Name of a kind of building: Dry Dock	Dry Dock
+building.port	Name of a kind of building: Port	Port
+nutrient.carbs	Name of a nutrient in food: Carbohydrate	Carbohydrate
+nutrient.protein	Name of a nutrient in food: Protein	Protein
+nutrient.fats	Name of a nutrient in food: Fat	Fat
+nutrient.fibre	Name of a nutrient in food: Fibre	Fibre
+education.uneducated	Name of a level of schooling: Uneducated	Uneducated
+education.high_school	Name of a level of schooling: High School	High School
+education.college	Name of a level of schooling: College	College
+education.university	Name of a level of schooling: University	University
+tech.category.industry	Name of a branch of technology: Industry	Industry
+tech.category.military	Name of a branch of technology: Military	Military
+tech.category.society	Name of a branch of technology: Society	Society
+tech.category.science	Name of a branch of technology: Science	Science
+tech.era.foundations	Name of a technology era: Foundations	Foundations
+tech.era.industrial_dawn	Name of a technology era: The Industrial Dawn	The Industrial Dawn
+tech.era.age_of_steel	Name of a technology era: The Age of Steel	The Age of Steel
+tech.era.machine_age	Name of a technology era: The Machine Age	The Machine Age
+tech.era.atomic_age	Name of a technology era: The Atomic Age	The Atomic Age
+tech.era.information_age	Name of a technology era: The Information Age	The Information Age
+tech.era.digital_age	Name of a technology era: The Digital Age	The Digital Age
+tech.era.near_future	Name of a technology era: The Near Future	The Near Future
+game_setting.end_date	Game settings window: name of a switch for the campaign: The campaign ends on its end date	The campaign ends on its end date
+game_setting.disputed_countries	Game settings window: name of a switch for the campaign: Disputed countries	Disputed countries
+game_setting.tastes	Game settings window: name of a switch for the campaign: Tastes: taboos, fixations and fads	Tastes: taboos, fixations and fads
+game_setting.taxes	Game settings window: name of a switch for the campaign: Taxes	Taxes
+game_setting.expanded_goods	Game settings window: name of a switch for the campaign: Goods	Goods
+game_setting.country_ai	Game settings window: name of a switch for the campaign: Country AI	Country AI
+game_setting.description.end_date	Game settings window: what a switch does. Text begins: On, the campaign stops at the scenario's own end date. Off, it keeps running past it.	On, the campaign stops at the scenario's own end date. Off, it keeps running past it.
+game_setting.description.disputed_countries	Game settings window: what a switch does. Text begins: On, Somaliland, Kosovo and Palestine start as countries of their own. Off, each is folded into the country that claims it: Somalia, Serbia and Israel.	On, Somaliland, Kosovo and Palestine start as countries of their own. Off, each is folded into the country that claims it: Somalia, Serbia and Israel.
+game_setting.description.tastes	Game settings window: what a switch does. Text begins: On, peoples and faiths refuse some goods and crave others, and crazes come and go: the Amish keep their lamps. Off, everyone buys alike.	On, peoples and faiths refuse some goods and crave others, and crazes come and go: the Amish keep their lamps. Off, everyone buys alike.
+game_setting.description.taxes	Game settings window: what a switch does. Text begins: On, every country takes a share of every wage and every building's profit into its treasury. Off, it takes nothing.	On, every country takes a share of every wage and every building's profit into its treasury. Off, it takes nothing.
+game_setting.description.country_ai	Game settings window: what a switch does. Text begins: On, every country nobody plays runs its own economy: it builds what will earn the most, sets what each building makes and how it is worked, and pulls down what loses money. Off, they only keep what they have.	On, every country nobody plays runs its own economy: it builds what will earn the most, sets what each building makes and how it is worked, and pulls down what loses money. Off, they only keep what they have.
+game_setting.description.expanded_goods	Game settings window: what a switch does. Text begins: Good types (the default): a select number of goods, each of which comes in types: there is meat, and some of it is pork. Expanded goods: every type is a good of its own, so there is beef, pork, chicken, venison and turkey, each with its own price. It is realistic, and it means producing them all to keep their prices steady.	Good types (the default): a select number of goods, each of which comes in types: there is meat, and some of it is pork. Expanded goods: every type is a good of its own, so there is beef, pork, chicken, venison and turkey, each with its own price. It is realistic, and it means producing them all to keep their prices steady.
+game_setting.goods_off	Game settings window: the name of the Goods switch when it is off (the default)	Good types
+game_setting.goods_on	Game settings window: the name of the Goods switch when it is on	Expanded goods
+scenario.grand_campaign_1836.title	Name of the 1836 start scenario, on its card in the new game screen and in the save list	The Grand Campaign
+scenario.grand_campaign_1836.summary	One line under the 1836 scenario's name; {date} is its start date, already written out	{date} - the dawn of the industrial age.
+scenario.grand_campaign_1836.description	Paragraph about the 1836 scenario, shown once it is picked on the new game screen	Steam and steel are remaking the world. Empires stand at their height, revolutions simmer beneath them, and the factory is about to overturn an order that has stood for centuries. Guide your nation from the age of sail to the modern world.
+scenario.modern_day_2016.title	Name of the 2016 start scenario, on its card in the new game screen and in the save list	Modern Day
+scenario.modern_day_2016.summary	One line under the 2016 scenario's name; {date} is its start date, already written out	{date} - a world on the edge of upheaval.
+scenario.modern_day_2016.description	Paragraph about the 2016 scenario, shown once it is picked on the new game screen	The post-war order is fraying. Populist movements are gathering across the democracies, great power rivalry has returned, and a decade of shocks lies just over the horizon. History from here is unwritten.
+continent.europe	Name of a continent or large region of the world: Europe	Europe
+continent.north_america	Name of a continent or large region of the world: North America	North America
+continent.south_america	Name of a continent or large region of the world: South America	South America
+continent.africa	Name of a continent or large region of the world: Africa	Africa
+continent.asia	Name of a continent or large region of the world: Asia	Asia
+continent.middle_east	Name of a continent or large region of the world: Middle East	Middle East
+continent.india	Name of a continent or large region of the world: India	India
+continent.central_asia	Name of a continent or large region of the world: Central Asia	Central Asia
+continent.siberia	Name of a continent or large region of the world: Siberia	Siberia
+continent.oceania	Name of a continent or large region of the world: Oceania	Oceania
+continent.antarctica	Name of a continent or large region of the world: Antarctica	Antarctica
+personality.conservative	How a country's trading style is called: conservative	conservative
+personality.frugal	How a country's trading style is called: frugal	frugal
+personality.protective	How a country's trading style is called: protective	protective
+personality.describe.conservative	What a country's trading style means, in a phrase that follows its name: sells as little as it needs to, to pay for what it must buy	sells as little as it needs to, to pay for what it must buy
+personality.describe.frugal	What a country's trading style means, in a phrase that follows its name: sells everything it has beyond its own wants	sells everything it has beyond its own wants
+personality.describe.protective	What a country's trading style means, in a phrase that follows its name: buys and sells to keep prices at home low	buys and sells to keep prices at home low
+sidebar.tab.overview	Province panel: name of a tab: Overview	Overview
+sidebar.tab.buildings	Province panel: name of a tab: Buildings	Buildings
+sidebar.tab.stats	Province panel: name of a tab: Stats	Stats
+map_mode.blank	Name of a map mode, in the pill at the foot of the map: Terrain	Terrain
+map_mode.political	Name of a map mode, in the pill at the foot of the map: Political	Political
+map_mode.province	Name of a map mode, in the pill at the foot of the map: Provinces	Provinces
+map_mode.state	Name of a map mode, in the pill at the foot of the map: States	States
+map_mode.region	Name of a map mode, in the pill at the foot of the map: Regions	Regions
+map_mode.continent	Name of a map mode, in the pill at the foot of the map: Continents	Continents
+map_mode.culture	Name of a map mode, in the pill at the foot of the map: Cultures	Cultures
+map_mode.language	Name of a map mode, in the pill at the foot of the map: Languages	Languages
+map_mode.schooling_uneducated	Name of a map mode, in the pill at the foot of the map: Uneducated	Uneducated
+map_mode.schooling_high_school	Name of a map mode, in the pill at the foot of the map: High School	High School
+map_mode.schooling_college	Name of a map mode, in the pill at the foot of the map: College	College
+map_mode.schooling_university	Name of a map mode, in the pill at the foot of the map: University	University
+map_mode.migration	Name of a map mode, in the pill at the foot of the map: Migration	Migration
+map_mode.birth_rate	Name of a map mode, in the pill at the foot of the map: Birth rate	Birth rate
+map_mode.death_rate	Name of a map mode, in the pill at the foot of the map: Death rate	Death rate
+map_mode.growth	Name of a map mode, in the pill at the foot of the map: Growth	Growth
+map_mode.subprovinces	Name of a map mode, in the pill at the foot of the map: Sub-provinces	Sub-provinces
+country.panel.your_country	Country panel, in `panel`: text	Your country
+country.panel.country	Country panel, in `panel`: text	Country
+country.panel.info	Country panel, in `panel`: text	Info
+country.panel.diplomacy	Country panel, in `panel`: text	Diplomacy
+country.info_tab.tag	Country panel, in `info_tab`: text	Tag
+country.info_tab.people	Country panel, in `info_tab`: text	People
+country.info_tab.provinces	Country panel, in `info_tab`: text	Provinces
+country.info_tab.capital	Country panel, in `info_tab`: text	Capital
+country.info_tab.trade_capacity	Country panel, in `info_tab`: text	Trade capacity
+country.info_tab.capacity_week	Country panel, in `info_tab`: text built from values. Values: {capacity}	{capacity} a week
+country.info_tab.none_no_ports	Country panel, in `info_tab`: text	none: no ports
+country.info_tab.lent_others	Country panel, in `info_tab`: text	Lent to others
+country.info_tab.lent_its_ports	Country panel, in `info_tab`: text built from values. Values: {lent}	{lent}% of its ports
+country.info_tab.borrowed_from_others	Country panel, in `info_tab`: text	Borrowed from others
+country.info_tab.borrowed_their_ports	Country panel, in `info_tab`: text built from values. Values: {borrowed}	{borrowed}% of their ports
+country.info_tab.trade_it	Country panel, in `info_tab`: text	IN TRADE IT
+country.info_tab.personality_it_describe	Country panel, in `info_tab`: text built from values. Values: {personality}, {describe}	is {personality}: it {describe}.
+country.diplomacy_tab.transit_access	Country panel, in `diplomacy_tab`: text	TRANSIT ACCESS
+country.diplomacy_tab.country_with_no_ports_can	Country panel, in `diplomacy_tab`: text	A country with no ports can ask one that has them to carry its goods: a share of its trade capacity, for a price every week.
+country.request_form.name_has_no_ports_so	Country panel, in `request_form`: text built from values. Values: {name}	{name} has no ports, so it has no trade capacity to share.
+country.request_form.share_their_trade_capacity	Country panel, in `request_form`: label	Share of their trade capacity
+country.request_form.share_total_week_their_ports	Country panel, in `request_form`: text built from values. Values: {share}, {total}	{share} of the {total} a week their ports make
+country.request_form.you_pay_them	Country panel, in `request_form`: label	You pay them
+country.request_form.gsc_week	Country panel, in `request_form`: unit after a number	 GSC a week
+country.request_form.fair_price_would_be_about	Country panel, in `request_form`: text built from values. Values: {fair}, {CAPACITY_VALUE}	A fair price would be about {fair} (a unit of capacity is worth {CAPACITY_VALUE} a week).
+country.request_form.under_their_trade_restrictions	Country panel, in `request_form`: text	Under their trade restrictions
+country.request_form.your_trade_through_their_ports	Country panel, in `request_form`: tooltip	Your trade through their ports obeys their embargoes: you cannot trade with whoever they embargo. They will ask less, if they have embargoes to protect.
+country.request_form.send_request	Country panel, in `request_form`: button	Send the request
+country.agreement_card.you_use_name_s_ports	Country panel, in `agreement_card`: text built from values. Values: {name}	You use {name}'s ports
+country.agreement_card.name_uses_your_ports	Country panel, in `agreement_card`: text built from values. Values: {name}	{name} uses your ports
+country.agreement_card.share_ports_total_week_payment	Country panel, in `agreement_card`: text built from values. Values: {share}, {total}, {payment}	{share}% of the ports ({total} a week) for {payment} GSC a week
+country.agreement_card.under_host_s_trade_restrictions	Country panel, in `agreement_card`: text	Under the host's trade restrictions: its embargoes bind the trade that goes through its ports.
+country.agreement_card.no_trade_restrictions_its_embargoes	Country panel, in `agreement_card`: text	No trade restrictions: its embargoes do not bind the trade that goes through its ports.
+country.agreement_card.force	Country panel, in `agreement_card`: text	In force.
+country.agreement_card.end_agreement	Country panel, in `agreement_card`: button	End the agreement
+country.agreement_card.name_these_terms_your_answer	Country panel, in `agreement_card`: text built from values. Values: {name}, {value1}	{name} {value1} these terms: your answer.
+country.agreement_card.accept	Country panel, in `agreement_card`: button	Accept
+country.agreement_card.reject	Country panel, in `agreement_card`: button	Reject
+country.agreement_card.or_offer	Country panel, in `agreement_card`: label	Or offer
+country.agreement_card.week	Country panel, in `agreement_card`: unit after a number	 a week
+country.agreement_card.counter	Country panel, in `agreement_card`: button	Counter
+country.agreement_card.under_host_s_trade_restrictions_2	Country panel, in `agreement_card`: text	Under the host's trade restrictions
+country.agreement_card.waiting_name_answer	Country panel, in `agreement_card`: text built from values. Values: {name}	Waiting for {name} to answer.
+country.agreement_card.withdraw	Country panel, in `agreement_card`: button	Withdraw
+country.inbox.take_charge_country_treat_with	Country panel, in `inbox`: text	Take charge of a country to treat with others.
+country.inbox.both_ways	Country panel, in `inbox`: text	both ways
+country.inbox.you_sell_them_nothing	Country panel, in `inbox`: text	you sell them nothing
+country.inbox.they_sell_you_nothing	Country panel, in `inbox`: text	they sell you nothing
+country.inbox.you_buy_nothing_from_them	Country panel, in `inbox`: text	you buy nothing from them
+country.inbox.they_buy_nothing_from_you	Country panel, in `inbox`: text	they buy nothing from you
+country.inbox.you_name_how	Country panel, in `inbox`: text built from values. Values: {value1}, {name}, {value2}	{value1} {name}: {value2}
+country.inbox.no_agreements_no_offers_click	Country panel, in `inbox`: text	No agreements and no offers. Click another country on the map and open its Diplomacy tab to ask it for the use of its ports.
+country.relations_section.it_moves_slowly_campaign_improve	Country panel, in `relations_section`: text	It moves slowly: a campaign to improve it gains a little over seven points a year, and what you do, an embargo above all, moves it at once. It drifts back towards nothing by itself.
+country.relations_section.improve_relations	Country panel, in `relations_section`: text	Improve relations
+country.relations_section.worsen_relations	Country panel, in `relations_section`: text	Worsen relations
+country.relations_section.stop	Country panel, in `relations_section`: button	Stop
+country.embargo_reason.why_it_thinks_too_ill	Country panel, in `embargo_reason`: text	Why: it thinks too ill of the other to trade.
+country.embargo_reason.why_press_country_that_leans	Country panel, in `embargo_reason`: text	Why: to press a country that leans on what it sells.
+country.embargo_reason.why_protect_its_lowercase_industry	Country panel, in `embargo_reason`: text built from values. Values: {value1}	Why: to protect its {value1} industry from the other's goods.
+country.embargo_section.you_they_trade_nothing_with	Country panel, in `embargo_section`: text	You and they trade nothing with each other.
+country.embargo_section.they_you_trade_nothing_with	Country panel, in `embargo_section`: text	They and you trade nothing with each other.
+country.embargo_section.you_sell_them_nothing	Country panel, in `embargo_section`: text	You sell them nothing.
+country.embargo_section.you_buy_nothing_from_them	Country panel, in `embargo_section`: text	You buy nothing from them.
+country.embargo_section.they_sell_you_nothing	Country panel, in `embargo_section`: text	They sell you nothing.
+country.embargo_section.they_buy_nothing_from_you	Country panel, in `embargo_section`: text	They buy nothing from you.
+country.embargo_section.your_embargo_true	Country panel, in `embargo_section`: text built from values. Values: {value1}	Your embargo: {value1}
+country.embargo_section.lift_your_embargo	Country panel, in `embargo_section`: button	Lift your embargo
+country.embargo_section.theirs_stands_whatever_you_do	Country panel, in `embargo_section`: text	Theirs stands whatever you do: negotiate it below.
+country.embargo_section.they_cannot_trade_us	Country panel, in `embargo_section`: text	They cannot trade to us
+country.embargo_section.we_cannot_trade_them	Country panel, in `embargo_section`: text	We cannot trade to them
+country.embargo_section.their_opinion_you_falls_by	Country panel, in `embargo_section`: text built from values. Values: {hit}	Their opinion of you falls by {hit} at once, and keeps falling while it stands.
+country.embargo_section.choose_what_embargo_stops	Country panel, in `embargo_section`: text	Choose what the embargo stops.
+country.embargo_section.impose_embargo	Country panel, in `embargo_section`: button	Impose an embargo
+country.embargo_section.their_embargo_false	Country panel, in `embargo_section`: text built from values. Values: {value1}	Their embargo: {value1}
+country.release_form.offer_them_money_once_your	Country panel, in `release_form`: text	Offer them money, once, and your word not to embargo them for a time. They may not talk at all while they think badly of you: win them round first.
+country.release_form.you_pay	Country panel, in `release_form`: label	You pay
+country.release_form.gsc	Country panel, in `release_form`: unit after a number	 GSC
+country.release_form.promise_not_embargo_them	Country panel, in `release_form`: label	And promise not to embargo them for
+country.release_form.months	Country panel, in `release_form`: unit after a number	 months
+country.release_form.negotiate_embargo	Country panel, in `release_form`: button	Negotiate the embargo
+country.release_card.you_ask_name_lift_its	Country panel, in `release_card`: text built from values. Values: {name}	You ask {name} to lift its embargo
+country.release_card.name_asks_you_lift_your	Country panel, in `release_card`: text built from values. Values: {name}	{name} asks you to lift your embargo
+country.release_card.payment_gsc_once_promise_month	Country panel, in `release_card`: text built from values. Values: {payment}, {month}	{payment} GSC once, and a promise of {month} months not to embargo
+country.release_card.accept	Country panel, in `release_card`: button	Accept
+country.release_card.reject	Country panel, in `release_card`: button	Reject
+country.release_card.or_offer	Country panel, in `release_card`: label	Or offer
+country.release_card.gsc	Country panel, in `release_card`: unit after a number	 GSC
+country.release_card.months	Country panel, in `release_card`: unit after a number	 months
+country.release_card.counter	Country panel, in `release_card`: button	Counter
+country.release_card.waiting_name_answer	Country panel, in `release_card`: text built from values. Values: {name}	Waiting for {name} to answer.
+country.release_card.withdraw	Country panel, in `release_card`: button	Withdraw
+hud.top_bar.menu_esc	HUD, in `top_bar`: text	Menu (Esc)
+hud.treasury_readout.sign_digits_week	HUD, in `treasury_readout`: text built from values. Values: {sign}, {digits}	{sign}{digits} a week
+hud.treasury_breakdown.treasury	HUD, in `treasury_breakdown`: text	Treasury
+hud.treasury_breakdown.balance_treasury	HUD, in `treasury_breakdown`: text built from values. Values: {balance}	{balance} in the treasury
+hud.treasury_breakdown.surplus_net_week	HUD, in `treasury_breakdown`: text built from values. Values: {net}	A surplus of {net} a week
+hud.treasury_breakdown.deficit_net_week	HUD, in `treasury_breakdown`: text built from values. Values: {net}	A deficit of {net} a week
+hud.treasury_breakdown.coming_income	HUD, in `treasury_breakdown`: text built from values. Values: {income}	Coming in: {income}
+hud.treasury_breakdown.tax_wages	HUD, in `treasury_breakdown`: text	  Tax on wages
+hud.treasury_breakdown.tax_profit	HUD, in `treasury_breakdown`: text	  Tax on profit
+hud.treasury_breakdown.paid_by	HUD, in `treasury_breakdown`: text	Paid by
+hud.treasury_breakdown.building	HUD, in `treasury_breakdown`: text built from values. Values: {building}	  {building}
+hud.treasury_breakdown.raised_provinces_paying_province_s	HUD, in `treasury_breakdown`: text built from values. Values: {provinces_paying}, {value1}	Raised in {provinces_paying} province{value1}
+hud.treasury_breakdown.province	HUD, in `treasury_breakdown`: text built from values. Values: {province}	  {province}
+hud.treasury_breakdown.by_province_more	HUD, in `treasury_breakdown`: text built from values. Values: {by_province}	  and {by_province} more
+hud.treasury_breakdown.going_out_expenses	HUD, in `treasury_breakdown`: text built from values. Values: {expenses}	Going out: {expenses}
+hud.treasury_breakdown.nothing_spent_yet_no_upkeep	HUD, in `treasury_breakdown`: text	  Nothing is spent yet: no upkeep, wages or services.
+hud.treasury_breakdown.last_week_s_figures	HUD, in `treasury_breakdown`: text	Last week's figures
+hud.nation_readout.population_people	HUD, in `nation_readout`: text built from values. Values: {population}	{population} people
+hud.nation_readout.tag_population_population_new	HUD, in `nation_readout`: text built from values. Values: {tag}, {population}, {value1}	{tag}\nPopulation {population}{value1}
+hud.nation_readout.choose_your_nation	HUD, in `nation_readout`: text	Choose your nation
+hud.nation_readout.observer	HUD, in `nation_readout`: text	Observer
+hud.date_readout.campaign_ended	HUD, in `date_readout`: text	Campaign ended
+hud.speed_controls.speed_level	HUD, in `speed_controls`: text built from values. Values: {level}	Speed {level}
+hud.speed_controls.resume_space	HUD, in `speed_controls`: text	Resume (Space)
+hud.speed_controls.pause_space	HUD, in `speed_controls`: text	Pause (Space)
+hud.sidebar_header.close_province_panel	HUD, in `sidebar_header`: text	Close the province panel
+hud.sidebar_header.rename	HUD, in `sidebar_header`: text	Rename
+hud.sidebar_header.give_this_province_name_this	HUD, in `sidebar_header`: tooltip	Give this province a name for this campaign
+hud.sidebar_header.renamed_this_campaign_was_original	HUD, in `sidebar_header`: text built from values. Values: {original}	Renamed this campaign — was “{original}”
+hud.sidebar_header.country_state_region	HUD, in `sidebar_header`: text built from values. Values: {country}, {state}, {region}	{country}  ·  {state}  ·  {region}
+hud.sidebar_header.national_capital	HUD, in `sidebar_header`: text	National capital
+hud.sidebar_header.state_capital	HUD, in `sidebar_header`: text	State capital
+hud.sidebar_header.coastal	HUD, in `sidebar_header`: text	Coastal
+hud.sidebar_header.climate_b7	HUD, in `sidebar_header`: text built from values. Values: {value1}	Climate {value1}
+hud.sidebar_header.uncontacted_people	HUD, in `sidebar_header`: text	Uncontacted people
+hud.rename_editor.province_name	HUD, in `rename_editor`: grey hint inside a text box	Province name
+hud.rename_editor.save	HUD, in `rename_editor`: button	Save
+hud.rename_editor.cancel	HUD, in `rename_editor`: button	Cancel
+hud.rename_editor.reset	HUD, in `rename_editor`: button	Reset
+hud.rename_editor.restore_map_s_own_name	HUD, in `rename_editor`: tooltip	Restore the map's own name
+hud.overview_tab.state	HUD, in `overview_tab`: text	State
+hud.overview_tab.state_2	HUD, in `overview_tab`: text	State
+hud.overview_tab.people_state	HUD, in `overview_tab`: text	People in the state
+hud.overview_tab.country	HUD, in `overview_tab`: text	Country
+hud.overview_tab.region	HUD, in `overview_tab`: text	Region
+hud.overview_tab.people	HUD, in `overview_tab`: text	People
+hud.overview_tab.schooling	HUD, in `overview_tab`: text	Schooling
+hud.overview_tab.work	HUD, in `overview_tab`: text	Work
+hud.overview_tab.land_resources	HUD, in `overview_tab`: text	Land and resources
+hud.stats_tab.population_context	HUD, in `stats_tab`: text	Population in context
+hud.stats_tab.this_province	HUD, in `stats_tab`: text	This province
+hud.stats_tab.its_country	HUD, in `stats_tab`: text	its country
+hud.stats_tab.world	HUD, in `stats_tab`: text	the world
+hud.stats_tab.f64_name	HUD, in `stats_tab`: text built from values. Values: {value1}, {name}	{value1} of {name}
+hud.stats_tab.population_change	HUD, in `stats_tab`: text	Population change
+hud.stats_tab.every_people	HUD, in `stats_tab`: text	Every people
+hud.stats_tab.every_language	HUD, in `stats_tab`: text	Every language
+hud.stats_tab.schooling_detail	HUD, in `stats_tab`: text	Schooling in detail
+hud.stats_tab.work_detail	HUD, in `stats_tab`: text	Work in detail
+hud.stats_tab.land_resources	HUD, in `stats_tab`: text	Land and resources
+hud.stats_tab.geography	HUD, in `stats_tab`: text	Geography
+hud.stats_tab.look_up_province	HUD, in `stats_tab`: text	Look up a province
+hud.lookup.type_province_s_name	HUD, in `lookup`: grey hint inside a text box	Type a province's name
+hud.lookup.two_letters_or_more	HUD, in `lookup`: text	Two letters or more.
+hud.lookup.no_province_by_that_name	HUD, in `lookup`: text	No province by that name.
+hud.lookup.select_it_go_there	HUD, in `lookup`: tooltip	Select it and go there
+hud.lookup.state_country	HUD, in `lookup`: text built from values. Values: {state}, {country}	{state} · {country}
+hud.lookup.detail_population_people	HUD, in `lookup`: text built from values. Values: {detail}, {population}	{detail} · {population} people
+hud.population_card.nobody_lives_at_sea	HUD, in `population_card`: text	Nobody lives at sea.
+hud.population_card.uninhabited_this_map	HUD, in `population_card`: text	Uninhabited on this map.
+hud.population_card.f64_state	HUD, in `population_card`: text built from values. Values: {value1}, {state}	{value1} of {state}
+hud.population_card.f64_country	HUD, in `population_card`: text built from values. Values: {value1}, {country}	{value1} of {country}
+hud.population_card.share	HUD, in `population_card`: text	Share of
+hud.population_card.its_country_2	HUD, in `population_card`: text	its country
+hud.population_card.world	HUD, in `population_card`: text	the world
+hud.population_card.f64_name	HUD, in `population_card`: text built from values. Values: {value1}, {name}	{value1} of {name}
+hud.cultures.shown_smaller_peoples_rest_people	HUD, in `cultures`: text built from values. Values: {shown}, {rest}	and {shown} smaller peoples, {rest} people (all of them under Stats)
+hud.schooling.nobody_here_has_been_counted	HUD, in `schooling`: text	Nobody here has been counted yet.
+hud.schooling.level_school_u64_students_u643	HUD, in `schooling`: text built from values. Values: {level}, {value1}, {value2}, {value3}, {efficiency}	{level} school: {value1} students, {value2} of {value3} teachers, {efficiency}% efficient
+hud.work.jobs_filled	HUD, in `work`: text	Jobs filled
+hud.work.u64_u642	HUD, in `work`: text built from values. Values: {value1}, {value2}	{value1} of {value2}
+hud.work.self_sufficient	HUD, in `work`: text	Self-sufficient
+hud.work.self_sufficient_people_homesteads_homesteads	HUD, in `work`: text built from values. Values: {self_sufficient}, {on_homesteads}	{self_sufficient}% of people, {on_homesteads} on homesteads
+hud.work.self_sufficient_people	HUD, in `work`: text built from values. Values: {self_sufficient}	{self_sufficient}% of people
+hud.work.semi_contacted	HUD, in `work`: text	Semi-contacted
+hud.work.self_sufficient_they_sell_what	HUD, in `work`: text	Self-sufficient, and they sell what they grow.
+hud.work.uncontacted	HUD, in `work`: text	Uncontacted
+hud.work.self_sufficient_outside_economy	HUD, in `work`: text	Self-sufficient and outside the economy.
+hud.work.no_jobs_here_yet_build	HUD, in `work`: text	No jobs here yet. Build something.
+hud.land.used_total_used	HUD, in `land`: text built from values. Values: {used}, {total}	{used} of {total} used
+hud.land.farmland	HUD, in `land`: text	Farmland
+hud.land.coast	HUD, in `land`: text	Coast
+hud.land.wild_country	HUD, in `land`: text	Wild country
+hud.land.forest	HUD, in `land`: text	Forest
+hud.land.name_left	HUD, in `land`: text built from values. Values: {name}	{name} left
+hud.land.can_grow_crops_crops_keep	HUD, in `land`: text built from values. Values: {crops}, {pastures}	Can grow {crops} crops and keep {pastures} kinds of herd.
+hud.land.under_ground	HUD, in `land`: text	UNDER THE GROUND
+hud.land.nothing_worth_digging	HUD, in `land`: text	Nothing worth digging.
+hud.place.state	HUD, in `place`: text	State
+hud.place.region	HUD, in `place`: text	Region
+hud.place.continent	HUD, in `place`: text	Continent
+hud.place.country	HUD, in `place`: text	Country
+hud.place.terrain	HUD, in `place`: text	Terrain
+hud.place.water	HUD, in `place`: text	Water
+hud.place.land	HUD, in `place`: text	Land
+hud.place.position	HUD, in `place`: text	Position
+hud.place.borders	HUD, in `place`: text	Borders
+hud.pause_menu.menu	HUD, in `pause_menu`: text	Menu
+hud.pause_menu.resume	HUD, in `pause_menu`: text	Resume
+hud.pause_menu.save_game	HUD, in `pause_menu`: text	Save Game
+hud.pause_menu.load_game	HUD, in `pause_menu`: text	Load Game
+hud.pause_menu.settings	HUD, in `pause_menu`: text	Settings
+hud.pause_menu.abandon_campaign	HUD, in `pause_menu`: text	Abandon Campaign
+hud.pause_menu.return_main_menu_unsaved_progress	HUD, in `pause_menu`: tooltip	Return to the main menu. Unsaved progress is lost.
+hud.pause_menu.quit_desktop	HUD, in `pause_menu`: text	Quit to Desktop
+hud.save_dialog.save_campaign	HUD, in `save_dialog`: text	Save Campaign
+hud.save_dialog.save_name	HUD, in `save_dialog`: label	Save name
+hud.save_dialog.campaign_name	HUD, in `save_dialog`: grey hint inside a text box	Campaign name
+hud.save_dialog.overwrites_any_existing_save_with	HUD, in `save_dialog`: text	Overwrites any existing save with the same name.
+hud.save_dialog.cancel	HUD, in `save_dialog`: button	Cancel
+hud.save_dialog.save	HUD, in `save_dialog`: text	Save
+buildings.tab.treasury_treasury	Buildings panel, in `tab`: text built from values. Values: {treasury}	Treasury {treasury}
+buildings.tab.taxes_taxes_week	Buildings panel, in `tab`: text built from values. Values: {taxes}	Taxes +{taxes} a week
+buildings.tab.no_construction_no_capital_or	Buildings panel, in `tab`: text	no construction: no capital or public works
+buildings.tab.labour_labour_across_sites_sites	Buildings panel, in `tab`: text built from values. Values: {labour}, {sites}	{labour} labour across {sites} sites
+buildings.tab.labour_labour	Buildings panel, in `tab`: text built from values. Values: {labour}	{labour} labour
+buildings.tab.built_here	Buildings panel, in `tab`: text	BUILT HERE
+buildings.tab.can_build	Buildings panel, in `tab`: text	CAN BUILD
+buildings.tab.no_room_here	Buildings panel, in `tab`: text	NO ROOM HERE
+buildings.tab.nothing_built_here_yet_pick	Buildings panel, in `tab`: text	Nothing built here yet. Pick a building to put one up.
+buildings.building_row.group_idle	Buildings panel, in `building_row`: text built from values. Values: {group}	{group} idle
+buildings.building_row.no_limit_here	Buildings panel, in `building_row`: text	no limit here
+buildings.building_row.room_room	Buildings panel, in `building_row`: text built from values. Values: {room}	room for {room}
+buildings.building_row.at_safe_limit	Buildings panel, in `building_row`: text	at the safe limit
+buildings.back_bar.buildings	Buildings panel, in `back_bar`: text	< Buildings
+buildings.back_bar.back_list_buildings	Buildings panel, in `back_bar`: tooltip	Back to the list of buildings
+buildings.back_bar.overview	Buildings panel, in `back_bar`: text	Overview
+buildings.back_bar.back_province_name	Buildings panel, in `back_bar`: text built from values. Values: {province_name}	Back to {province_name}
+buildings.build_infos.land_used_productive_land_farmland	Buildings panel, in `build_infos`: text built from values. Values: {land_used}, {productive_land}	{land_used} of {productive_land} farmland used
+buildings.build_infos.landlocked_nowhere_fish	Buildings panel, in `build_infos`: text	landlocked: nowhere to fish
+buildings.build_infos.marine_used_marine_space_coast	Buildings panel, in `build_infos`: text built from values. Values: {marine_used}, {marine_space}	{marine_used} of {marine_space} coast used
+buildings.build_infos.nothing_worth_hunting_here	Buildings panel, in `build_infos`: text	nothing worth hunting here
+buildings.build_infos.wilderness_used_wilderness_sustainable_name	Buildings panel, in `build_infos`: text built from values. Values: {wilderness_used}, {wilderness}, {name}, {level}	{wilderness_used} of {wilderness} sustainable · {name} down to {level}%
+buildings.build_infos.over_hunting_posts_over_what	Buildings panel, in `build_infos`: text built from values. Values: {over_hunting}	{over_hunting} posts over what the land bears · the game here is being hunted out
+buildings.build_infos.wilderness_used_wilderness_sustainable_game	Buildings panel, in `build_infos`: text built from values. Values: {wilderness_used}, {wilderness}, {game}	{wilderness_used} of {wilderness} sustainable · {game} species
+buildings.build_infos.no_forest_here	Buildings panel, in `build_infos`: text	no forest here
+buildings.build_infos.standing_forest_forest_used_level	Buildings panel, in `build_infos`: text built from values. Values: {standing}, {forest}, {level}	{standing} of {forest} forest used · {level}% of the trees left
+buildings.build_infos.standing_forest_forest_used	Buildings panel, in `build_infos`: text built from values. Values: {standing}, {forest}	{standing} of {forest} forest used
+buildings.build_infos.nothing_here_this_can_work	Buildings panel, in `build_infos`: text	nothing here this can work
+buildings.build_infos.standing_capacity_deposit_slots_used	Buildings panel, in `build_infos`: text built from values. Values: {standing}, {capacity}	{standing} of {capacity} deposit slots used
+buildings.build_infos.no_harbour_here_port_needs	Buildings panel, in `build_infos`: text	no harbour here: a port needs a coast
+buildings.build_infos.standing_here_harbour_berths_used	Buildings panel, in `build_infos`: text built from values. Values: {standing_here}, {harbour}, {here}, {whole}	{standing_here} of {harbour} berths used · {here} trade capacity here, {whole} in the state
+buildings.build_infos.adds_labour_whole_state	Buildings panel, in `build_infos`: text	adds labour to the whole state
+buildings.build_infos.teaches_whoever_level_below	Buildings panel, in `build_infos`: text	teaches whoever is a level below
+buildings.build_infos.levels_levels_pass_capacity_week	Buildings panel, in `build_infos`: text built from values. Values: {levels}, {capacity}, {value1}	{levels} levels pass {capacity} a week; wired to {value1}
+buildings.build_infos.electricity_here_price_unit_wanted	Buildings panel, in `build_infos`: text built from values. Values: {price}, {wanted}, {value1}	electricity here {price} a unit; {wanted} wanted, {value1} to use
+buildings.build_infos.limited_by_its_inputs_not	Buildings panel, in `build_infos`: text	limited by its inputs, not the map
+buildings.build_infos.limited_by_its_inputs_not_2	Buildings panel, in `build_infos`: text	limited by its inputs, not the map
+buildings.build_card.build_more	Buildings panel, in `build_card`: text	BUILD MORE
+buildings.build_card.then_beyond_more_against_herd	Buildings panel, in `build_card`: text built from values. Values: {beyond}	then {beyond} more, against the herd
+buildings.build_card.beyond_more_against_herd	Buildings panel, in `build_card`: text built from values. Values: {beyond}	{beyond} more, against the herd
+buildings.build_card.under_way_being_built_nearest	Buildings panel, in `build_card`: text built from values. Values: {under_way}, {value1}	{under_way} being built, the nearest {value1}% done
+buildings.build_card.no_limit	Buildings panel, in `build_card`: text	no limit
+buildings.build_card.room_room	Buildings panel, in `build_card`: text built from values. Values: {room}	room for {room}
+buildings.build_card.at_safe_limit	Buildings panel, in `build_card`: text	at the safe limit
+buildings.build_card.no_room	Buildings panel, in `build_card`: text	no room
+buildings.build_card.price_each	Buildings panel, in `build_card`: text built from values. Values: {price}	{price} each
+buildings.build_card.how_many	Buildings panel, in `build_card`: label	How many
+buildings.build_card.drag_or_click_type	Buildings panel, in `build_card`: tooltip	Drag, or click and type
+buildings.build_card.build_jump	Buildings panel, in `build_card`: text built from values. Values: {jump}	Build {jump}
+buildings.build_card.max	Buildings panel, in `build_card`: text	Max
+buildings.build_card.as_many_as_there_room	Buildings panel, in `build_card`: tooltip	As many as there is room and money for
+buildings.build_card.one_costs_price_treasury_has	Buildings panel, in `build_card`: text built from values. Values: {price}, {treasury}	One costs {price}, and the treasury has {treasury}.
+buildings.build_card.build_count_total	Buildings panel, in `build_card`: text built from values. Values: {count}, {total}	Build {count}  ·  {total}
+buildings.substation_buttons.click_neighbouring_province_map	Buildings panel, in `substation_buttons`: text	Click a neighbouring province on the map
+buildings.substation_buttons.cancel	Buildings panel, in `substation_buttons`: button	Cancel
+buildings.substation_buttons.wire_neighbour	Buildings panel, in `substation_buttons`: text	Wire to a neighbour…
+buildings.substation_buttons.choose_neighbouring_province_wire_it	Buildings panel, in `substation_buttons`: tooltip	Choose the neighbouring province to wire it to
+buildings.substation_buttons.add_level	Buildings panel, in `substation_buttons`: text	Add a level
+buildings.substation_buttons.another_level_lines_already_here	Buildings panel, in `substation_buttons`: tooltip	Another level on the lines already here
+buildings.substation_buttons.one_costs_price	Buildings panel, in `substation_buttons`: text built from values. Values: {price}	One costs {price}.
+buildings.standing_card.standing_here	Buildings panel, in `standing_card`: text	STANDING HERE
+buildings.standing_card.group_idle	Buildings panel, in `standing_card`: text built from values. Values: {group}	{group} idle
+buildings.standing_card.not_set_anything_yet	Buildings panel, in `standing_card`: text	not set to anything yet
+buildings.standing_card.set_idle_idle	Buildings panel, in `standing_card`: text built from values. Values: {idle}	Set {idle} idle
+buildings.standing_card.choose_what_idle_ones_make	Buildings panel, in `standing_card`: tooltip	Choose what the idle ones make
+buildings.standing_card.groups	Buildings panel, in `standing_card`: text	Groups
+buildings.standing_card.split_these_buildings_between_things	Buildings panel, in `standing_card`: tooltip	Split these buildings between things or ways of working, adjust them or merge them
+buildings.standing_card.ways_working	Buildings panel, in `standing_card`: text	Ways of working
+buildings.standing_card.how_all_these_buildings_are	Buildings panel, in `standing_card`: tooltip	How all of these buildings are worked
+buildings.set_list.nothing_this_ground_will_give	Buildings panel, in `set_list`: text	Nothing this ground will give.
+buildings.set_list.set_all_idle_idle	Buildings panel, in `set_list`: text built from values. Values: {idle}	Set all {idle} idle to:
+buildings.set_list.set_idle_idle_ones_name	Buildings panel, in `set_list`: text built from values. Values: {idle}, {name}	Set the {idle} idle ones to {name}
+buildings.modes_list.worked_differently_pick_one_make	Buildings panel, in `modes_list`: text	worked differently: pick one to make them alike
+buildings.modes_list.description_summary_needs_tech	Buildings panel, in `modes_list`: text built from values. Values: {description}, {summary}, {tech}	{description}\n{summary}\nNeeds {tech}
+buildings.substation_lines.wired_unwrap_or	Buildings panel, in `substation_lines`: text built from values. Values: {value1}	wired to {value1}
+buildings.substation_lines.click_province	Buildings panel, in `substation_lines`: text	click a province
+buildings.substation_lines.cancel	Buildings panel, in `substation_lines`: text	Cancel
+buildings.substation_lines.redirect	Buildings panel, in `substation_lines`: text	Redirect
+buildings.substation_lines.run_this_line_another_neighbouring	Buildings panel, in `substation_lines`: tooltip	Run this line to another neighbouring province
+buildings.substation_lines.remove	Buildings panel, in `substation_lines`: text	Remove
+buildings.substation_lines.take_this_line_out_grid	Buildings panel, in `substation_lines`: tooltip	Take this line out of the grid
+buildings.groups_panel.this_group	Buildings panel, in `groups_panel`: text	In this group
+buildings.groups_panel.take_one_out_this_group	Buildings panel, in `groups_panel`: tooltip	Take one out of this group, to idle
+buildings.groups_panel.put_one_idle_building_into	Buildings panel, in `groups_panel`: tooltip	Put one idle building into this group
+buildings.groups_panel.cancel	Buildings panel, in `groups_panel`: text	Cancel
+buildings.groups_panel.split	Buildings panel, in `groups_panel`: text	Split…
+buildings.groups_panel.move_some_these_something_else	Buildings panel, in `groups_panel`: tooltip	Move some of these to something else, or work them another way
+buildings.groups_panel.merge_into	Buildings panel, in `groups_panel`: text	Merge into…
+buildings.groups_panel.move_every_building_this_group	Buildings panel, in `groups_panel`: tooltip	Move every building of this group there, to be worked as that group is
+buildings.groups_panel.move	Buildings panel, in `groups_panel`: label	Move
+buildings.groups_panel.idle	Buildings panel, in `groups_panel`: text	Idle
+buildings.groups_panel.idle_2	Buildings panel, in `groups_panel`: text	Idle
+buildings.groups_panel.worked_by	Buildings panel, in `groups_panel`: text	worked by
+buildings.groups_panel.description_summary_needs_tech	Buildings panel, in `groups_panel`: text built from values. Values: {description}, {summary}, {tech}	{description}\n{summary}\nNeeds {tech}
+buildings.groups_panel.needs_unwrap_or_default	Buildings panel, in `groups_panel`: text built from values. Values: {value1}	Needs {value1}
+buildings.groups_panel.move_2	Buildings panel, in `groups_panel`: text	Move
+buildings.subsidy_controls.subsidy	Buildings panel, in `subsidy_controls`: text	Subsidy
+buildings.subsidy_controls.covered_group_paid_rate	Buildings panel, in `subsidy_controls`: text built from values. Values: {covered}, {group}, {rate}	{covered} of {group} paid {rate}%
+buildings.subsidy_controls.subsidise_one_building_fewer_this	Buildings panel, in `subsidy_controls`: tooltip	Subsidise one building fewer in this group
+buildings.subsidy_controls.have_treasury_pay_share_value	Buildings panel, in `subsidy_controls`: tooltip	Have the treasury pay a share of the value of what one more building here makes. It helps people (dearer to run, cheaper to buy) and costs the treasury.
+buildings.subsidy_controls.share_value_what_they_make	Buildings panel, in `subsidy_controls`: tooltip	The share of the value of what they make that the treasury pays
+buildings.subsidy_controls.set_rate	Buildings panel, in `subsidy_controls`: text	Set rate
+buildings.subsidy_controls.change_rate_those_already_subsidised	Buildings panel, in `subsidy_controls`: tooltip	Change the rate on those already subsidised
+trade.panel.trade	Trade screen, in `panel`: text	Trade
+trade.panel.what_comes_goes_out_duties	Trade screen, in `panel`: text	What comes in and goes out, the duties on it, and what the world is asking
+trade.panel.take_charge_country_trade_it	Trade screen, in `panel`: text	Take charge of a country to trade for it.
+trade.panel.orders	Trade screen, in `panel`: text	Orders
+trade.panel.tariffs	Trade screen, in `panel`: text	Tariffs
+trade.panel.world_market	Trade screen, in `panel`: text	World market
+trade.capacity.trade_capacity	Trade screen, in `capacity`: text	TRADE CAPACITY
+trade.capacity.used_total_used_last_week	Trade screen, in `capacity`: text built from values. Values: {used}, {total}, {asked}, {value1}	{used} of {total} used last week · {asked} asked for. Imports and exports share it: every unit either way uses one.{value1}
+trade.capacity.states_states_with_port	Trade screen, in `capacity`: text built from values. Values: {states}	{states} states with a port
+trade.capacity.state_capacity	Trade screen, in `capacity`: text built from values. Values: {state}, {capacity}	{state}: {capacity}
+trade.form.new_trade	Trade screen, in `form`: text	NEW TRADE
+trade.form.import	Trade screen, in `form`: text	Import
+trade.form.export	Trade screen, in `form`: text	Export
+trade.form.good	Trade screen, in `form`: label	Good
+trade.form.choose_good	Trade screen, in `form`: text	Choose a good
+trade.form.week	Trade screen, in `form`: label	a week
+trade.form.from	Trade screen, in `form`: text	From
+trade.form.to	Trade screen, in `form`: text	To
+trade.form.world_market	Trade screen, in `form`: text	The world market
+trade.form.world_market_2	Trade screen, in `form`: text	The world market
+trade.form.world_market_3	Trade screen, in `form`: text	The world market
+trade.form.home_at_home_nobody_has	Trade screen, in `form`: text built from values. Values: {home}	{home} at home; nobody has priced it abroad yet
+trade.form.put_trade	Trade screen, in `form`: button	Put the trade in
+trade.orders.your_trades	Trade screen, in `orders`: text	YOUR TRADES
+trade.orders.none_yet_import_pays_going	Trade screen, in `orders`: text	None yet. An import pays the going price every week for as many units as you ask for; an export sells what your market makes at the world price.
+trade.orders.world_market	Trade screen, in `orders`: text	the world market
+trade.orders.cancel	Trade screen, in `orders`: button	Cancel
+trade.orders.week	Trade screen, in `orders`: unit after a number	 a week
+trade.tariffs.tariff_makes_what_comes_dearer	Trade screen, in `tariffs`: text	A tariff makes what comes in dearer by a share of its price. Less of it gets in, if it would no longer undercut the price at home, and the treasury has the duty on what does. It protects your own makers, and costs your people the dearer goods.
+trade.tariffs.raised_last_week_raised	Trade screen, in `tariffs`: text built from values. Values: {raised}	Raised last week: {raised}
+trade.tariffs.nothing_other_members_bloc	Trade screen, in `tariffs`: text built from values. Values: {bloc}	 Nothing on the other members of the {bloc}.
+trade.tariffs.by_law_primary_primary_goods	Trade screen, in `tariffs`: text built from values. Values: {primary}, {manufactured}, {bloc}	By law: {primary}% on primary goods (food, raw materials, fuels, metals) and {manufactured}% on manufactured ones.{bloc}
+trade.tariffs.rate_good_from_country_name	Trade screen, in `tariffs`: text built from values. Values: {rate}, {good}, {country_name}, {value1}	{rate}% on {good} from {country_name}{value1}
+trade.tariffs.lift	Trade screen, in `tariffs`: text	Lift
+trade.tariffs.by_charges_rate_your_good	Trade screen, in `tariffs`: text built from values. Values: {value1}, {rate}, {good}	{value1} charges {rate}% on your {good}
+trade.tariffs.on	Trade screen, in `tariffs`: label	On
+trade.tariffs.everything	Trade screen, in `tariffs`: text	Everything
+trade.tariffs.from	Trade screen, in `tariffs`: label	From
+trade.tariffs.everywhere_global	Trade screen, in `tariffs`: text	Everywhere (global)
+trade.tariffs.everywhere_global_2	Trade screen, in `tariffs`: text	Everywhere (global)
+trade.tariffs.price	Trade screen, in `tariffs`: label	Of the price
+trade.tariffs.aimed_at_one_country_it	Trade screen, in `tariffs`: text	Aimed at one country, it sours what that country thinks of you.
+trade.tariffs.charge_it	Trade screen, in `tariffs`: button	Charge it
+trade.world.world_market	Trade screen, in `world`: text	THE WORLD MARKET
+trade.world.nothing_has_been_traded_it	Trade screen, in `world`: text	Nothing has been traded on it yet. Nobody lives there and nobody consumes anything: it is a price for each good, set by what is put in against what is taken out.
+trade.world.offered_wanted_out	Trade screen, in `world`: text built from values. Values: {offered}, {wanted}	{offered} in / {wanted} out
+trade.lands.separated_lands	Trade screen, in `lands`: text	SEPARATED LANDS
+trade.lands.what_part_country_that_does	Trade screen, in `lands`: text	What a part of the country that does not touch the rest makes beyond what it uses has to be carried out, and what it lacks carried in. That takes trade capacity: its own ports, and the home ports, which are shared. What cannot be carried is lost, or goes without.
+trade.lands.home	Trade screen, in `lands`: text	 (home)
+trade.lands.port_capacity_need_carried_rest	Trade screen, in `lands`: text built from values. Values: {port}, {need}	{port} capacity · {need} carried for the rest
+trade.lands.served_served_needs_need_port	Trade screen, in `lands`: text built from values. Values: {served}, {need}, {port}	{served}% served · needs {need} · {port} capacity
+economy.panel.economy	Market screen, in `panel`: text	Economy
+economy.panel.week_just_closed_what_prices	Market screen, in `panel`: text	The week just closed, and what the prices did about it
+economy.panel.no_week_has_closed_yet	Market screen, in `panel`: text	No week has closed yet: every price is a starting price
+economy.panel.goods	Market screen, in `panel`: text	Goods
+economy.panel.people	Market screen, in `panel`: text	People
+economy.panel.budget	Market screen, in `panel`: text	Budget
+economy.goods_tab.buildings_buildings_are_idle_because	Market screen, in `goods_tab`: text built from values. Values: {buildings}	{buildings} buildings are idle because they would not pay their way
+economy.goods_tab.idled_building_making_product	Market screen, in `goods_tab`: text built from values. Values: {idled}, {building}, {product}	{idled} × {building} making {product}
+economy.goods_tab.search_goods	Market screen, in `goods_tab`: grey hint inside a text box	Search goods
+economy.goods_tab.only_goods_play	Market screen, in `goods_tab`: text	Only goods in play
+economy.goods_tab.leave_out_goods_nobody_making	Market screen, in `goods_tab`: tooltip	Leave out the goods nobody is making or wanting this week
+economy.goods_tab.nothing_being_made_or_wanted	Market screen, in `goods_tab`: text	Nothing is being made or wanted yet.
+economy.goods_tab.no_good_by_that_name	Market screen, in `goods_tab`: text	No good by that name.
+economy.column_heads.made_by	Market screen, in `column_heads`: text	MADE BY
+economy.good_row.more	Market screen, in `good_row`: text built from values. Values: {more}	 +{more}
+economy.good_row.nothing_yet	Market screen, in `good_row`: text	nothing yet
+economy.source_note.made_supply_from	Market screen, in `source_note`: text built from values. Values: {supply}	Made {supply}, from:
+economy.source_note.name_amount	Market screen, in `source_note`: text built from values. Values: {name}, {amount}	  {name}: {amount}
+economy.source_note.unsold_could_not_be_sold	Market screen, in `source_note`: text built from values. Values: {unsold}	{unsold} could not be sold: some buyers will not take some of what it is made from.
+economy.people_tab.nothing_show_until_week_has	Market screen, in `people_tab`: text	Nothing to show until a week has closed.
+economy.diet.diet	Market screen, in `diet`: text	Diet
+economy.diet.fed	Market screen, in `diet`: text	Fed
+economy.diet.hunger_people_go_hungry	Market screen, in `diet`: text built from values. Values: {hunger}	{hunger}% of people go hungry
+economy.diet.every_nutrient_covered	Market screen, in `diet`: text	Every nutrient is covered.
+economy.diet.short	Market screen, in `diet`: text	Short of
+economy.income.income_tiers	Market screen, in `income`: text	Income tiers
+economy.income.tier_at_home_tier_world	Market screen, in `income`: text	Tier at home, and tier in the world: 1 is poorest, 5 the middle, 9 richest.
+economy.income.tier_tier	Market screen, in `income`: text built from values. Values: {tier}	Tier {tier}
+economy.income.world_global_tier	Market screen, in `income`: text built from values. Values: {global_tier}	world {global_tier}
+economy.income.share_people	Market screen, in `income`: text built from values. Values: {share}	{share}% of people
+economy.income.income_gsc_week_each	Market screen, in `income`: text built from values. Values: {income}	{income} GSC a week each
+economy.income.hungry_hungry	Market screen, in `income`: text built from values. Values: {hungry}	{hungry}% hungry
+economy.schooling.schooling	Market screen, in `schooling`: text	Schooling
+economy.budget_tab.observer_game_has_no_treasury	Market screen, in `budget_tab`: text	An observer game has no treasury.
+economy.budget_tab.treasury	Market screen, in `budget_tab`: text	In the treasury
+economy.budget_tab.surplus_week	Market screen, in `budget_tab`: text	A surplus a week
+economy.budget_tab.deficit_week	Market screen, in `budget_tab`: text	A deficit a week
+economy.budget_tab.coming	Market screen, in `budget_tab`: text	Coming in
+economy.budget_tab.tax_wages	Market screen, in `budget_tab`: text	Tax on wages
+economy.budget_tab.tax_profit	Market screen, in `budget_tab`: text	Tax on profit
+economy.budget_tab.everything	Market screen, in `budget_tab`: text	Everything
+economy.budget_tab.paid_by	Market screen, in `budget_tab`: text	Paid by
+economy.budget_tab.raised_provinces_paying_province_s	Market screen, in `budget_tab`: text built from values. Values: {provinces_paying}, {value1}	Raised in {provinces_paying} province{value1}
+economy.budget_tab.by_province_more	Market screen, in `budget_tab`: text built from values. Values: {by_province}	and {by_province} more
+economy.budget_tab.going_out	Market screen, in `budget_tab`: text	Going out
+economy.budget_tab.everything_2	Market screen, in `budget_tab`: text	Everything
+economy.budget_tab.nothing_spent_yet_no_upkeep	Market screen, in `budget_tab`: text	Nothing is spent yet: no upkeep, wages or services.
+economy.budget_tab.last_week_s_figures	Market screen, in `budget_tab`: text	Last week's figures
+commandbar.schooling_legend.level_share_people	Top bar, in `schooling_legend`: text built from values. Values: {level}	{level}: share of people
+commandbar.flow_legend.migration_people_year_per_1	Top bar, in `flow_legend`: text	Migration: people a year per 1,000
+commandbar.flow_legend.births_year_per_1_000	Top bar, in `flow_legend`: text	Births a year per 1,000
+commandbar.flow_legend.deaths_year_per_1_000	Top bar, in `flow_legend`: text	Deaths a year per 1,000
+commandbar.flow_legend.growth_people_year_per_1	Top bar, in `flow_legend`: text	Growth: people a year per 1,000
+commandbar.rail.country	Top bar, in `rail`: text	Country
+commandbar.rail.your_country	Top bar, in `rail`: text	Your country
+commandbar.rail.take_country_first	Top bar, in `rail`: text	Take a country first
+commandbar.rail.people	Top bar, in `rail`: text	People
+commandbar.rail.population_growth_births_deaths	Top bar, in `rail`: text	Population: growth, births and deaths
+commandbar.rail.market	Top bar, in `rail`: text	Market
+commandbar.rail.market_supply_demand_prices	Top bar, in `rail`: text	The market: supply, demand and prices
+commandbar.rail.trade	Top bar, in `rail`: text	Trade
+commandbar.rail.imports_exports_tariffs	Top bar, in `rail`: text	Imports, exports and tariffs
+commandbar.rail.diplomacy	Top bar, in `rail`: text	Diplomacy
+commandbar.rail.agreements_embargoes_offers_waiting_answer	Top bar, in `rail`: text	Agreements, embargoes, and offers waiting for an answer
+commandbar.rail.agreements_embargoes	Top bar, in `rail`: text	Agreements and embargoes
+commandbar.rail.build	Top bar, in `rail`: text	Build
+commandbar.rail.build_selected_province	Top bar, in `rail`: text	Build in the selected province
+commandbar.rail.select_province_build	Top bar, in `rail`: text	Select a province to build in
+commandbar.rail.tech	Top bar, in `rail`: text	Tech
+commandbar.rail.technology_t	Top bar, in `rail`: text	Technology (T)
+commandbar.map_switcher.change_what_map_shows	Top bar, in `map_switcher`: tooltip	Change what the map shows
+commandbar.map_mode_panel.map_mode	Top bar, in `map_mode_panel`: text	Map mode
+commandbar.map_mode_panel.no_province_map_loaded	Top bar, in `map_mode_panel`: tooltip	No province map is loaded
+commandbar.diplomacy_panel.diplomacy	Top bar, in `diplomacy_panel`: text	Diplomacy
+commandbar.diplomacy_panel.agreements_embargoes_offers_waiting_answer	Top bar, in `diplomacy_panel`: text	Agreements, embargoes and the offers waiting for an answer
+commandbar.population_panel.close	Top bar, in `population_panel`: text	Close
+commandbar.population_panel.population	Top bar, in `population_panel`: text	Population
+commandbar.population_panel.observer_game_has_no_country	Top bar, in `population_panel`: text	An observer game has no country of its own: pick a province to see its people.
+demography.unmeasured.not_measured_yet_births_deaths	People panel, in `unmeasured`: text	Not measured yet: births, deaths and moves are counted as weeks pass.
+demography.growth_card.growth_percent_year	People panel, in `growth_card`: text built from values. Values: {growth_percent}	{growth_percent} a year
+demography.growth_card.net_people_year	People panel, in `growth_card`: text built from values. Values: {net}	{net} people a year
+demography.sources.births	People panel, in `sources`: text	Births
+demography.sources.deaths	People panel, in `sources`: text	Deaths
+demography.sources.migration	People panel, in `sources`: text	Migration
+demography.rates.birth_rate	People panel, in `rates`: text	Birth rate
+demography.rates.death_rate	People panel, in `rates`: text	Death rate
+demography.rates.rate_per_1_000	People panel, in `rates`: text built from values. Values: {rate}	{rate} per 1,000
+demography.signs.children_per_woman	People panel, in `signs`: text	Children per woman
+demography.signs.life_expectancy	People panel, in `signs`: text	Life expectancy
+demography.signs.life_expectancy_years	People panel, in `signs`: text built from values. Values: {life_expectancy}	{life_expectancy} years
+demography.signs.median_age	People panel, in `signs`: text	Median age
+demography.signs.median_age_years	People panel, in `signs`: text built from values. Values: {median_age}	{median_age} years
+demography.detail.nobody_lives_here	People panel, in `detail`: text	Nobody lives here.
+demography.detail.natural_increase	People panel, in `detail`: text	Natural increase
+demography.detail.natural_increase_year	People panel, in `detail`: text built from values. Values: {natural_increase}	{natural_increase} a year
+demography.detail.migration_year	People panel, in `detail`: text	MIGRATION A YEAR
+demography.detail.came_from_other_provinces	People panel, in `detail`: text	Came from other provinces
+demography.detail.went_other_provinces	People panel, in `detail`: text	Went to other provinces
+demography.detail.came_from_abroad	People panel, in `detail`: text	Came from abroad
+demography.detail.left_country	People panel, in `detail`: text	Left the country
+demography.detail.net_migration	People panel, in `detail`: text	Net migration
+demography.detail.total_growth	People panel, in `detail`: text	Total growth
+demography.country_panel_contents.population_name	People panel, in `country_panel_contents`: text built from values. Values: {name}	Population of {name}
+demography.country_panel_contents.growth_percent_year	People panel, in `country_panel_contents`: text built from values. Values: {growth_percent}	{growth_percent} a year
+demography.country_panel_contents.net_people_year	People panel, in `country_panel_contents`: text built from values. Values: {net}	{net} people a year
+demography.country_panel_contents.children_per_woman_children_per	People panel, in `country_panel_contents`: text built from values. Values: {children_per_woman}, {life_expectancy}, {median_age}	{children_per_woman} children per woman  ·  lives to {life_expectancy}  ·  median age {median_age}
+demography.country_panel_contents.natural_increase_natural_increase_year	People panel, in `country_panel_contents`: text built from values. Values: {natural_increase}	Natural increase {natural_increase} a year
+demography.country_panel_contents.u64_came_from_abroad_u642	People panel, in `country_panel_contents`: text built from values. Values: {value1}, {value2}	{value1} came from abroad  ·  {value2} left
+tech.draw.technology	Technology screen, in `draw`: text	Technology
+tech.draw.close	Technology screen, in `draw`: text	Close
+tech.draw.close_technology_screen_t	Technology screen, in `draw`: tooltip	Close the technology screen (T)
+tech.body.no_technology_tree_loaded_check	Technology screen, in `body`: text	No technology tree is loaded. Check that assets/tech/technologies.csv exists.
+tech.summary.observer	Technology screen, in `summary`: text	Observer
+tech.summary.held_tree_technologies	Technology screen, in `summary`: text built from values. Values: {held}, {tree}	{held} of {tree} technologies
+tech.summary.researching_name_days_remaining_days	Technology screen, in `summary`: text built from values. Values: {name}, {days_remaining}	Researching {name} — {days_remaining} days remaining
+tech.summary.nothing_left_research	Technology screen, in `summary`: text	Nothing left to research.
+tech.summary.observing_pick_nation_have_tree	Technology screen, in `summary`: text	Observing — pick a nation to have a tree of your own.
+tech.filters.era	Technology screen, in `filters`: text	Era
+tech.filters.field	Technology screen, in `filters`: text	Field
+tech.filters.all	Technology screen, in `filters`: text	All
+tech.grid.era_first_last	Technology screen, in `grid`: text built from values. Values: {era}, {value1}, {value2}	{era} — {value1} to {value2}
+tech.grid.category_have_category	Technology screen, in `grid`: text built from values. Values: {category}, {value1}, {value2}	{category}  ({value1}/{value2})
+tech.grid.nothing_this_era_that_field	Technology screen, in `grid`: text	Nothing in this era for that field.
+tech.hover.technology_category_year_months_months	Technology screen, in `hover`: text built from values. Values: {technology}, {category}, {year}, {months}, {description}	{technology}\n{category} · {year} · {months} months\n\n{description}
+tech.hover.mark_needed	Technology screen, in `hover`: text built from values. Values: {value1}, {needed}	\n  {value1} {needed}
+tech.detail.select_technology_read_about_it	Technology screen, in `detail`: text	Select a technology to read about it.
+tech.detail.category_year_months_months	Technology screen, in `detail`: text built from values. Values: {category}, {year}, {months}	{category} · {year} · {months} months
+tech.detail.researched	Technology screen, in `detail`: text	Researched
+tech.detail.available	Technology screen, in `detail`: text	Available
+tech.detail.prerequisites_not_met	Technology screen, in `detail`: text	Prerequisites not met
+tech.detail.requires	Technology screen, in `detail`: text	Requires
+tech.detail.leads	Technology screen, in `detail`: text	Leads to
+widgets.category.land	Shared widgets, in `category`: text	Land
+widgets.category.ground	Shared widgets, in `category`: text	Ground
+widgets.category.industry	Shared widgets, in `category`: text	Industry
+widgets.category.power	Shared widgets, in `category`: text	Power
+widgets.category.trade	Shared widgets, in `category`: text	Trade
+widgets.category.learning	Shared widgets, in `category`: text	Learning
+widgets.blurb.grows_crops_province_s_farmland	Shared widgets, in `blurb`: text	Grows crops on the province's farmland.
+widgets.blurb.raises_herds_grazing_land	Shared widgets, in `blurb`: text	Raises herds on grazing land.
+widgets.blurb.fishes_coast_needs_coastline	Shared widgets, in `blurb`: text	Fishes the coast. Needs a coastline.
+widgets.blurb.takes_wild_game_hunt_harder	Shared widgets, in `blurb`: text	Takes wild game. Hunt harder than the herd breeds and it is gone.
+widgets.blurb.fells_wood_from_standing_forest	Shared widgets, in `blurb`: text	Fells wood from standing forest. Cut harder than it regrows and it is gone.
+widgets.blurb.digs_ore_from_surface	Shared widgets, in `blurb`: text	Digs ore from the surface.
+widgets.blurb.follows_ore_underground	Shared widgets, in `blurb`: text	Follows ore underground.
+widgets.blurb.pumps_brine_other_liquids_up	Shared widgets, in `blurb`: text	Pumps brine and other liquids up from shallow wells.
+widgets.blurb.drills_petroleum_gas	Shared widgets, in `blurb`: text	Drills for petroleum and gas.
+widgets.blurb.cuts_bulk_stone	Shared widgets, in `blurb`: text	Cuts bulk stone.
+widgets.blurb.presses_crops_into_oil_limited	Shared widgets, in `blurb`: text	Presses crops into oil. Limited by supply, not by land.
+widgets.blurb.adds_construction_labour_whole_state	Shared widgets, in `blurb`: text	Adds construction labour to the whole state.
+widgets.blurb.teaches_people_next_level_up	Shared widgets, in `blurb`: text	Teaches people the next level up.
+widgets.blurb.turns_ore_into_metal_burning	Shared widgets, in `blurb`: text	Turns ore into metal, burning fuel to do it.
+widgets.blurb.builds_ships_wooden_or_metal	Shared widgets, in `blurb`: text	Builds ships, wooden or metal, for fishing, trade and the very rich.
+widgets.blurb.quay_coast_ships_come_trade	Shared widgets, in `blurb`: text	A quay on the coast: ships come in, trade capacity goes out.
+widgets.blurb.burns_coal_oil_gas_or	Shared widgets, in `blurb`: text	Burns coal, oil, gas or wood to make electricity.
+widgets.blurb.makes_electricity_from_water_sun	Shared widgets, in `blurb`: text	Makes electricity from water, sun, wind or heat.
+widgets.blurb.splits_atoms_great_deal_power	Shared widgets, in `blurb`: text	Splits atoms for a great deal of power.
+widgets.blurb.joins_this_province_its_neighbours	Shared widgets, in `blurb`: text	Joins this province to its neighbours in a power grid.
+nation_picker.button.countries	Nation picker, in `button`: text	Countries
+nation_picker.button.every_country_with_search	Nation picker, in `button`: tooltip	Every country, with a search
+nation_picker.banner.choose_your_nation	Nation picker, in `banner`: text	Choose your nation
+nation_picker.banner.click_any_country_map_or	Nation picker, in `banner`: text	Click any country on the map, or find it in the list at the top right.
+nation_picker.banner.just_watch_without_nation	Nation picker, in `banner`: text	Just watch, without a nation
+nation_picker.banner.observe_campaign_without_country_your	Nation picker, in `banner`: tooltip	Observe the campaign without a country of your own
+nation_picker.list.search_country	Nation picker, in `list`: grey hint inside a text box	Search for a country
+nation_picker.list.no_country_matches_that_search	Nation picker, in `list`: text	No country matches that search.
+nation_picker.list.shown_all_countries	Nation picker, in `list`: text built from values. Values: {shown}, {value1}	{shown} of {value1} countries
+nation_picker.footer.game_settings	Nation picker, in `footer`: tooltip	Game settings
+nation_picker.footer.not_built_yet	Nation picker, in `footer`: tooltip	Not built yet
+nation_picker.settings_window.game_settings	Nation picker, in `settings_window`: text	Game settings
+nation_picker.settings_window.game_you_are_about_play	Nation picker, in `settings_window`: text	For the game you are about to play, not for the program.
+nation_picker.settings_window.done	Nation picker, in `settings_window`: text	Done
+nation_picker.setting_row.fixed_campaign_has_begun	Nation picker, in `setting_row`: text	Fixed: the campaign has begun.
+nation_picker.setting_row.changing_it_builds_world_again	Nation picker, in `setting_row`: text	Changing it builds the world again.
+status.load_save.world_map_still_loading	Status messages, in `load_save`: text	The world map is still loading.
+status.load_save.loaded_name	Status messages, in `load_save`: text built from values. Values: {name}	Loaded “{name}”.
+status.load_save.could_not_load_that_save	Status messages, in `load_save`: text built from values. Values: {error}	Could not load that save: {error}
+status.save_game.saved_name	Status messages, in `save_game`: text built from values. Values: {name}	Saved “{name}”.
+status.save_game.could_not_save_error	Status messages, in `save_game`: text built from values. Values: {error}	Could not save: {error}
+status.apply_setting.that_cannot_be_changed_once	Status messages, in `apply_setting`: text	That cannot be changed once the campaign has begun.
+status.catalogue_for.could_not_load_expanded_goods	Status messages, in `catalogue_for`: text built from values. Values: {error}	Could not load the expanded goods: {error}
+status.apply.world_map_still_loading	Status messages, in `apply`: text	The world map is still loading.
+status.apply.could_not_delete_that_save	Status messages, in `apply`: text built from values. Values: {error}	Could not delete that save: {error}
+status.apply.select_province_map_first	Status messages, in `apply`: text	Select a province on the map first.
+status.process_pads.controller_connected_name	Status messages, in `process_pads`: text built from values. Values: {name}	Controller connected: {name}
+status.process_pads.controller_disconnected_name	Status messages, in `process_pads`: text built from values. Values: {name}	Controller disconnected: {name}
+common.count_times_name	A number of things and what they are, e.g. "3 × Farms"; {count} is the number, {name} what they are	{count} × {name}
+common.count_times_name_detail	A number of things, what they are and a detail, e.g. "3 × Wheat · irrigated"	{count} × {name} · {detail}
+buildings.standing_times	Buildings panel: how many of a building stand here, e.g. "× 4"	× {count}
+buildings.power_lines.nothing_yet	Buildings panel, power grid: what is shown when a substation is wired to nothing yet	nothing yet
+country.notices.recently	Country panel: small heading over the list of recent events (agreements, offers) with this country	RECENTLY
+country.embargoes.heading	Country panel: small heading over the list of embargoes involving the player	EMBARGOES
+country.embargo_form.heading	Country panel, diplomacy: small heading over the form for placing an embargo	EMBARGO
+demography.growth.heading	People panel: small heading over the population growth figures	GROWTH
+hud.population_card.heading	Province panel: small heading over the population of the province	POPULATION
+hud.languages.heading	Province panel: small heading over the languages spoken in the province	SPEAKING
+trade.tariffs.heading	Trade screen: small heading over the tariffs section	TARIFFS
+country.notices.they	Country panel: how a country is called in a notice when its name is not known	They
+country.agreement_card.waits_on	Country panel, an agreement: what it waits on (the word before the reason it is not yet in force)	waits on
+country.agreement_card.offers	Country panel, an agreement: who offered the terms (the word before the reason)	offers
+country.inbox.yours_on	Country panel, embargo list: the start of a line about an embargo the player placed	Yours on
+country.inbox.theirs_on_you	Country panel, embargo list: the start of a line about an embargo placed on the player	Theirs on you:
+country.relations.their_opinion	Country panel, relations: what the other country thinks of the player; {opinion} is a word for how they feel, {value} the figure with its sign	Their opinion of you: {opinion} ({value})
+demography.detail.net_migration_value	People panel: net migration; {people} is the signed number of people, {rate} the signed rate per 1,000 people	{people}  ({rate} per 1,000)
+economy.column_heads.good	Market screen: heading of the column of goods (capital letters)	GOOD
+economy.column_heads.made	Market screen: heading of the column of how much was made (capital letters)	MADE
+economy.column_heads.wanted	Market screen: heading of the column of how much was wanted (capital letters)	WANTED
+economy.column_heads.price	Market screen: heading of the column of prices (capital letters)	PRICE
+hud.nation_readout.growth_a_year	Top bar, hover over the nation: a line after the population; {growth} is the signed yearly growth	\nGrowth {growth} a year
+hud.sidebar_header.water	Province panel: small heading when the selection is water (capital letters)	WATER
+hud.sidebar_header.province	Province panel: small heading when the selection is land (capital letters)	PROVINCE
+hud.population_card.its_country	Province panel: how the country is called in a share line when its name is not known	its country
+trade.capacity.shipping_between_lands	Trade screen: a sentence added to the capacity line; {shipping} is how much a week	{shipping} more is spent carrying goods between your separated lands.
+trade.summary.through_treasury	Trade screen: money a week that goes through the treasury; {cash} is the signed amount	{cash} GSC a week through the treasury
+trade.summary.against_home	Trade screen: what trading gains or loses against buying and selling at home; {net} is the signed amount	· {net} against buying and selling at home
+trade.row.moved_last_week	Trade screen: what one trade did last week; {delivered} units moved at {price} a unit, worth {domestic} at home, a profit of {profit}	{delivered} moved last week at {price} a unit, worth {domestic} at home: {profit}
+trade.row.nothing_moved	Trade screen: shown for a trade that has moved nothing yet	Nothing has moved yet: it is waiting on capacity, or on something to buy or sell.
+commandbar.flow_legend.leaving	Map legend for a flow map mode: the low end of the migration scale: people leaving	leaving
+commandbar.flow_legend.level	Map legend for a flow map mode: the middle of a scale that runs from negative to positive: no change	level
+commandbar.flow_legend.arriving	Map legend for a flow map mode: the high end of the migration scale: people arriving	arriving
+commandbar.flow_legend.few	Map legend for a flow map mode: the low end of the birth and death rate scales	few
+commandbar.flow_legend.many	Map legend for a flow map mode: the high end of the birth and death rate scales	many
+commandbar.flow_legend.shrinking	Map legend for a flow map mode: the low end of the growth scale: a population getting smaller	shrinking
+commandbar.flow_legend.growing	Map legend for a flow map mode: the high end of the growth scale: a population getting larger	growing
+country.embargo_reason.own	Country panel: stands in for the name of a good in "to protect its {good} industry" when no good is named	own
+demography.verdict.growing	People panel: the verdict on a population that is getting larger	growing
+demography.verdict.shrinking	People panel: the verdict on a population that is getting smaller	shrinking
+demography.verdict.steady	People panel: the verdict on a population that is not changing much	steady
+economy.something	Market screen: stands in for the name of a good that is not known	something
+economy.untraded	Market screen: shown in place of a price when a good is not traded	untraded
+economy.homesteads	Market screen: label on a row of people who are self-sufficient (they live on their own homesteads)	homesteads
+hud.land.none	Province panel, land and resources: shown when a province has none of that kind of land	none
+hud.land.landlocked	Province panel, land and resources: shown for the coast of a province with no coast	landlocked
+hud.deposit.surface	Province panel: label on a mineral deposit that lies at the surface	surface
+hud.deposit.underground	Province panel: label on a mineral deposit that lies underground	underground
+tech.something	Technology screen: stands in for the name of a technology that is not known	something
+buildings.subsidy_controls.none	Buildings panel, subsidy: shown when no building of the group is subsidised	none
+trade.orders.import_from	Trade screen: a standing order to import; {name} is the good, {partner} who it is bought from	Import {name} from {partner}
+trade.orders.export_to	Trade screen: a standing order to export; {name} is the good, {partner} who it is sold to	Export {name} to {partner}
+trade.tariffs.everything_lower	Trade screen: stands in for the name of a good when a tariff is on everything (in the middle of a sentence)	everything
+key.left	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the left arrow	Left
+key.right	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the right arrow	Right
+key.up	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the up arrow	Up
+key.down	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the down arrow	Down
+key.space	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the space bar	Space
+key.tab	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the Tab key	Tab
+key.enter	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the Enter or Return key	Enter
+key.backspace	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the Backspace key	Backspace
+key.home	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the Home key	Home
+key.end	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the End key	End
+key.page_up	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the Page Up key	Page Up
+key.page_down	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the Page Down key	Page Down
+key.insert	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the Insert key	Insert
+key.delete	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): the Delete key	Delete
+key.numpad	Name of a keyboard key, shown on the button that rebinds it (Settings, Controls): a key of the number pad; {key} is what is printed on it (a digit or a sign)	Num {key}
+pad.back	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the Back or Select button	Back
+pad.guide	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the central Guide or Home button	Guide
+pad.dpad_up	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the d-pad pressed up	D-pad up
+pad.dpad_down	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the d-pad pressed down	D-pad down
+pad.dpad_left	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the d-pad pressed left	D-pad left
+pad.dpad_right	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the d-pad pressed right	D-pad right
+pad.left_stick_x	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the left stick moved sideways	Left stick, sideways
+pad.left_stick_y	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the left stick moved up and down	Left stick, up and down
+pad.right_stick_x	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the right stick moved sideways	Right stick, sideways
+pad.right_stick_y	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the right stick moved up and down	Right stick, up and down
+pad.left_trigger	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the left trigger	Left trigger
+pad.right_trigger	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the right trigger	Right trigger
+pad.dpad_x	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the d-pad as an axis, sideways	D-pad, sideways
+pad.dpad_y	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): the d-pad as an axis, up and down	D-pad, up and down
+pad.raw_button	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): a button of a joystick that has no standard name; {code} is its number	Button {code}
+pad.raw_axis	Name of a controller button or axis, shown on the button that rebinds it (Settings, Controller): an axis of a joystick that has no standard name; {code} is its number	Axis {code}
+session.province_number	A province that has no name of its own, called by its number; {province} is the number	Province {province}
+session.idle	Province panel, buildings: the name of the group of buildings that are standing idle	Idle
+session.this_state	Stands in for the name of a state when it is not known	this state
+session.somewhere	Stands in for the name of a place when it is not known	somewhere
+session.place_and_more	Treasury tooltip: a place and how many more places besides; {place} is the name, {count} the number	{place} and {count} more
+country.relations.heading	Country panel, diplomacy: small heading over the relations section (capital letters)	RELATIONS
+trade.tariffs.everywhere_lower	Trade screen: stands in for a country when a tariff applies everywhere (in the middle of a sentence)	everywhere
+trade.tariffs.law_suffix	Trade screen: added after a tariff that is set by law, with a space in front	 (law)

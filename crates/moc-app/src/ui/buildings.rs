@@ -3,6 +3,7 @@
 //! dividing and working what is standing.
 
 use moc_core::Building;
+use moc_core::tr;
 
 use super::{Action, theme, widgets};
 use crate::session::{GameSession, GroupRef};
@@ -60,7 +61,10 @@ pub fn tab(
         ui.spacing_mut().item_spacing.x = 8.0;
         widgets::chip(
             ui,
-            &format!("Treasury {}", details.industry.treasury),
+            &tr!(
+                "buildings.tab.treasury_treasury",
+                treasury = details.industry.treasury
+            ),
             if details.industry.treasury.is_negative() {
                 theme::danger()
             } else {
@@ -70,24 +74,38 @@ pub fn tab(
         if !details.industry.taxes.is_zero() {
             widgets::chip(
                 ui,
-                &format!("Taxes +{} a week", details.industry.taxes),
+                &tr!(
+                    "buildings.tab.taxes_taxes_week",
+                    taxes = details.industry.taxes
+                ),
                 theme::info(),
             );
         }
         if labour <= 0.0 {
             widgets::chip(
                 ui,
-                "no construction: no capital or public works",
+                &tr!("buildings.tab.no_construction_no_capital_or"),
                 theme::danger(),
             );
         } else if details.industry.sites > 0 {
             widgets::chip(
                 ui,
-                &format!("{labour:.0} labour across {} sites", details.industry.sites),
+                &tr!(
+                    "buildings.tab.labour_labour_across_sites_sites",
+                    labour = moc_core::i18n::number((labour) as f64, 0),
+                    sites = details.industry.sites
+                ),
                 theme::info(),
             );
         } else {
-            widgets::chip(ui, &format!("{labour:.0} labour"), theme::info());
+            widgets::chip(
+                ui,
+                &tr!(
+                    "buildings.tab.labour_labour",
+                    labour = moc_core::i18n::number((labour) as f64, 0)
+                ),
+                theme::info(),
+            );
         }
     });
     ui.add_space(6.0);
@@ -96,18 +114,18 @@ pub fn tab(
     let province = details.province;
     let sections: [(&str, Vec<&BuildInfo>); 3] = [
         (
-            "BUILT HERE",
+            &tr!("buildings.tab.built_here"),
             infos.iter().filter(|info| info.standing > 0).collect(),
         ),
         (
-            "CAN BUILD",
+            &tr!("buildings.tab.can_build"),
             infos
                 .iter()
                 .filter(|info| info.standing == 0 && info.usable())
                 .collect(),
         ),
         (
-            "NO ROOM HERE",
+            &tr!("buildings.tab.no_room_here"),
             infos
                 .iter()
                 .filter(|info| info.standing == 0 && !info.usable())
@@ -130,7 +148,7 @@ pub fn tab(
     }
     if infos.iter().all(|info| info.standing == 0) {
         ui.add_space(8.0);
-        widgets::caption(ui, "Nothing built here yet. Pick a building to put one up.");
+        widgets::caption(ui, &tr!("buildings.tab.nothing_built_here_yet_pick"));
     }
 }
 
@@ -150,25 +168,29 @@ fn building_row(
             .iter()
             .map(|group| {
                 if group.good.is_none() {
-                    format!("{} idle", group.count)
+                    tr!("buildings.building_row.group_idle", group = group.count)
                 } else {
-                    format!("{} \u{d7} {}", group.count, group.name)
+                    tr!(
+                        "common.count_times_name",
+                        count = group.count,
+                        name = group.name
+                    )
                 }
             })
             .collect();
         parts.join("  \u{b7}  ")
     } else if info.room == u32::MAX {
-        "no limit here".to_owned()
+        tr!("buildings.building_row.no_limit_here")
     } else if info.room > 0 {
-        format!("room for {}", info.room)
+        tr!("buildings.building_row.room_room", room = info.room)
     } else if info.beyond > 0 {
-        "at the safe limit".to_owned()
+        tr!("buildings.building_row.at_safe_limit")
     } else {
         info.note.clone()
     };
     let mut job = egui::text::LayoutJob::default();
     job.append(
-        info.building.name(),
+        &info.building.name(),
         0.0,
         egui::TextFormat {
             font_id: egui::FontId::proportional(15.0),
@@ -198,7 +220,7 @@ fn building_row(
         },
     );
     let right = if info.standing > 0 {
-        format!("\u{d7} {}", info.standing)
+        tr!("buildings.standing_times", count = info.standing)
     } else {
         info.price.to_string()
     };
@@ -257,7 +279,7 @@ pub fn page(
                 .font(theme::display(25.0))
                 .color(theme::text()),
         );
-        widgets::chip(ui, category, color);
+        widgets::chip(ui, &category, color);
     });
     ui.label(
         egui::RichText::new(widgets::blurb(building))
@@ -278,16 +300,25 @@ pub fn back_bar(ui: &mut egui::Ui, state: &mut BuildingState, province_name: &st
     let mut to = BackTo::Stay;
     ui.horizontal(|ui| {
         if ui
-            .add_sized([110.0, 26.0], egui::Button::new("< Buildings"))
-            .on_hover_text("Back to the list of buildings")
+            .add_sized(
+                [110.0, 26.0],
+                egui::Button::new(tr!("buildings.back_bar.buildings")),
+            )
+            .on_hover_text(tr!("buildings.back_bar.back_list_buildings"))
             .clicked()
         {
             state.close();
             to = BackTo::List;
         }
         if ui
-            .add_sized([84.0, 26.0], egui::Button::new("Overview"))
-            .on_hover_text(format!("Back to {province_name}"))
+            .add_sized(
+                [84.0, 26.0],
+                egui::Button::new(tr!("buildings.back_bar.overview")),
+            )
+            .on_hover_text(tr!(
+                "buildings.back_bar.back_province_name",
+                province_name = province_name
+            ))
             .clicked()
         {
             state.close();
@@ -391,20 +422,22 @@ fn build_infos(
         let (room, note, meter) = match building {
             Building::Field | Building::Pasture => (
                 land_free,
-                format!(
-                    "{} of {} farmland used",
-                    industry.land_used, industry.pools.productive_land
+                tr!(
+                    "buildings.build_infos.land_used_productive_land_farmland",
+                    land_used = industry.land_used,
+                    productive_land = industry.pools.productive_land
                 ),
                 Some((industry.land_used, industry.pools.productive_land)),
             ),
             Building::Fishery => (
                 marine_free,
                 if industry.pools.marine_space == 0 {
-                    "landlocked: nowhere to fish".to_owned()
+                    tr!("buildings.build_infos.landlocked_nowhere_fish")
                 } else {
-                    format!(
-                        "{} of {} coast used",
-                        industry.marine_used, industry.pools.marine_space
+                    tr!(
+                        "buildings.build_infos.marine_used_marine_space_coast",
+                        marine_used = industry.marine_used,
+                        marine_space = industry.pools.marine_space
                     )
                 },
                 Some((industry.marine_used, industry.pools.marine_space)),
@@ -416,29 +449,32 @@ fn build_infos(
                 let thinned = industry
                     .stocks
                     .iter()
-                    .find(|(name, level)| name != "Wood" && *level < 0.6);
+                    .find(|(name, level)| name != "Wood" && *level < 0.6); // no-tr: a key into the stocks
                 (
                     // Empty country is not huntable country. A post with nothing in range
                     // would be buildable and impossible to specialise to anything.
                     if industry.game == 0 { 0 } else { wild_free },
                     if industry.game == 0 {
-                        "nothing worth hunting here".to_owned()
+                        tr!("buildings.build_infos.nothing_worth_hunting_here")
                     } else if let Some((name, level)) = thinned {
-                        format!(
-                            "{} of {} sustainable \u{b7} {name} down to {:.0}%",
-                            industry.wilderness_used,
-                            industry.pools.wilderness,
-                            level * 100.0
+                        tr!(
+                            "buildings.build_infos.wilderness_used_wilderness_sustainable_name",
+                            wilderness_used = industry.wilderness_used,
+                            wilderness = industry.pools.wilderness,
+                            name = name,
+                            level = moc_core::i18n::number((level * 100.0) as f64, 0)
                         )
                     } else if industry.over_hunting > 0 {
-                        format!(
-                            "{} posts over what the land bears \u{b7} the game here is being hunted out",
-                            industry.over_hunting
+                        tr!(
+                            "buildings.build_infos.over_hunting_posts_over_what",
+                            over_hunting = industry.over_hunting
                         )
                     } else {
-                        format!(
-                            "{} of {} sustainable \u{b7} {} species",
-                            industry.wilderness_used, industry.pools.wilderness, industry.game
+                        tr!(
+                            "buildings.build_infos.wilderness_used_wilderness_sustainable_game",
+                            wilderness_used = industry.wilderness_used,
+                            wilderness = industry.pools.wilderness,
+                            game = industry.game
                         )
                     },
                     Some((industry.wilderness_used, industry.pools.wilderness)),
@@ -451,19 +487,25 @@ fn build_infos(
                 let left = industry
                     .stocks
                     .iter()
-                    .find(|(name, _)| name == "Wood")
+                    .find(|(name, _)| name == "Wood") // no-tr: a key into the stocks
                     .map(|(_, level)| *level);
                 (
                     forest.saturating_sub(standing),
                     if forest == 0 {
-                        "no forest here".to_owned()
+                        tr!("buildings.build_infos.no_forest_here")
                     } else if let Some(level) = left {
-                        format!(
-                            "{standing} of {forest} forest used \u{b7} {:.0}% of the trees left",
-                            level * 100.0
+                        tr!(
+                            "buildings.build_infos.standing_forest_forest_used_level",
+                            standing = standing,
+                            forest = forest,
+                            level = moc_core::i18n::number((level * 100.0) as f64, 0)
                         )
                     } else {
-                        format!("{standing} of {forest} forest used")
+                        tr!(
+                            "buildings.build_infos.standing_forest_forest_used",
+                            standing = standing,
+                            forest = forest
+                        )
                     },
                     Some((standing, forest)),
                 )
@@ -479,9 +521,13 @@ fn build_infos(
                 (
                     capacity.saturating_sub(standing),
                     if capacity == 0 {
-                        "nothing here this can work".to_owned()
+                        tr!("buildings.build_infos.nothing_here_this_can_work")
                     } else {
-                        format!("{standing} of {capacity} deposit slots used")
+                        tr!(
+                            "buildings.build_infos.standing_capacity_deposit_slots_used",
+                            standing = standing,
+                            capacity = capacity
+                        )
                     },
                     Some((standing, capacity)),
                 )
@@ -493,12 +539,16 @@ fn build_infos(
                 (
                     harbour.saturating_sub(standing_here),
                     if harbour == 0 {
-                        "no harbour here: a port needs a coast".to_owned()
+                        tr!("buildings.build_infos.no_harbour_here_port_needs")
                     } else {
                         let (here, whole) =
                             session.trade_here(details.province).unwrap_or_default();
-                        format!(
-                            "{standing_here} of {harbour} berths used \u{b7} {here:.1} trade capacity here, {whole:.1} in the state"
+                        tr!(
+                            "buildings.build_infos.standing_here_harbour_berths_used",
+                            standing_here = standing_here,
+                            harbour = harbour,
+                            here = moc_core::i18n::number((here) as f64, 1),
+                            whole = moc_core::i18n::number((whole) as f64, 1)
                         )
                     },
                     Some((standing_here, harbour)),
@@ -517,16 +567,16 @@ fn build_infos(
             | Building::Substation => (
                 u32::MAX,
                 match building {
-                    Building::PublicWorks => "adds labour to the whole state".to_owned(),
-                    Building::School => "teaches whoever is a level below".to_owned(),
+                    Building::PublicWorks => tr!("buildings.build_infos.adds_labour_whole_state"),
+                    Building::School => tr!("buildings.build_infos.teaches_whoever_level_below"),
                     Building::Substation => {
                         let power = session.power_here(details.province);
-                        format!(
-                            "{} levels pass {:.0} a week; wired to {}",
-                            power.levels,
-                            power.capacity,
-                            if power.links.is_empty() {
-                                "nothing yet".to_owned()
+                        tr!(
+                            "buildings.build_infos.levels_levels_pass_capacity_week",
+                            levels = power.levels,
+                            capacity = moc_core::i18n::number((power.capacity) as f64, 0),
+                            value1 = if power.links.is_empty() {
+                                tr!("buildings.power_lines.nothing_yet")
                             } else {
                                 power.links.join(", ")
                             }
@@ -537,15 +587,17 @@ fn build_infos(
                     | Building::NuclearPowerPlant => {
                         let power = session.power_here(details.province);
                         if power.price > 0.0 {
-                            format!(
-                                "electricity here {:.1} a unit; {:.0} wanted, {:.0} to use",
-                                power.price, power.wanted, power.made
+                            tr!(
+                                "buildings.build_infos.electricity_here_price_unit_wanted",
+                                price = moc_core::i18n::number((power.price) as f64, 1),
+                                wanted = moc_core::i18n::number((power.wanted) as f64, 0),
+                                value1 = moc_core::i18n::number((power.made) as f64, 0)
                             )
                         } else {
-                            "limited by its inputs, not the map".to_owned()
+                            tr!("buildings.build_infos.limited_by_its_inputs_not")
                         }
                     }
-                    _ => "limited by its inputs, not the map".to_owned(),
+                    _ => tr!("buildings.build_infos.limited_by_its_inputs_not_2"),
                 },
                 None,
             ),
@@ -591,7 +643,7 @@ fn build_card(
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             card_buttons(ui);
-            widgets::caption(ui, "BUILD MORE");
+            widgets::caption(ui, &tr!("buildings.build_card.build_more"));
             // How much of the pool it draws on is already used.
             ui.add_space(6.0);
             if let Some((used, total)) = info.meter.filter(|(_, total)| *total > 0) {
@@ -607,9 +659,15 @@ fn build_card(
             if info.beyond > 0 {
                 ui.label(
                     egui::RichText::new(if info.room > 0 {
-                        format!("then {} more, against the herd", info.beyond)
+                        tr!(
+                            "buildings.build_card.then_beyond_more_against_herd",
+                            beyond = info.beyond
+                        )
                     } else {
-                        format!("{} more, against the herd", info.beyond)
+                        tr!(
+                            "buildings.build_card.beyond_more_against_herd",
+                            beyond = info.beyond
+                        )
                     })
                     .size(12.5)
                     .color(theme::danger()),
@@ -625,10 +683,10 @@ fn build_card(
                 if !under_way.is_empty() {
                     let best = under_way.iter().cloned().fold(0.0f32, f32::max);
                     ui.label(
-                        egui::RichText::new(format!(
-                            "{} being built, the nearest {:.0}% done",
-                            under_way.len(),
-                            best * 100.0
+                        egui::RichText::new(tr!(
+                            "buildings.build_card.under_way_being_built_nearest",
+                            under_way = under_way.len(),
+                            value1 = moc_core::i18n::number((best * 100.0) as f64, 0)
                         ))
                         .size(12.5)
                         .color(theme::accent()),
@@ -640,17 +698,20 @@ fn build_card(
             let most = info.most(treasury);
             let affordable_one = treasury.covers(info.price);
             let (word, word_color) = if info.room == u32::MAX {
-                ("no limit".to_owned(), theme::text_dim())
+                (tr!("buildings.build_card.no_limit"), theme::text_dim())
             } else if info.room > 0 {
-                (format!("room for {}", info.room), theme::good())
+                (
+                    tr!("buildings.build_card.room_room", room = info.room),
+                    theme::good(),
+                )
             } else if info.beyond > 0 {
-                ("at the safe limit".to_owned(), theme::warn())
+                (tr!("buildings.build_card.at_safe_limit"), theme::warn())
             } else {
-                ("no room".to_owned(), theme::danger())
+                (tr!("buildings.build_card.no_room"), theme::danger())
             };
             ui.horizontal(|ui| {
                 ui.label(
-                    egui::RichText::new(format!("{} each", info.price))
+                    egui::RichText::new(tr!("buildings.build_card.price_each", price = info.price))
                         .size(14.0)
                         .color(if affordable_one {
                             theme::text()
@@ -672,26 +733,26 @@ fn build_card(
             // How many: a number to type or drag, and the usual ones to jump to.
             state.quantity = state.quantity.clamp(1, most.max(1));
             ui.horizontal(|ui| {
-                ui.label("How many");
+                ui.label(tr!("buildings.build_card.how_many"));
                 ui.add(
                     egui::DragValue::new(&mut state.quantity)
                         .range(1..=most.max(1))
                         .speed(0.2)
-                        .suffix(" \u{d7}"),
+                        .suffix(" \u{d7}"), // no-tr: a sign, not words
                 )
-                .on_hover_text("Drag, or click and type");
+                .on_hover_text(tr!("buildings.build_card.drag_or_click_type"));
                 for jump in [5u32, 10] {
                     if ui
                         .add_enabled(most >= jump, raised_button(jump.to_string()))
-                        .on_hover_text(format!("Build {jump}"))
+                        .on_hover_text(tr!("buildings.build_card.build_jump", jump = jump))
                         .clicked()
                     {
                         state.quantity = jump;
                     }
                 }
                 if ui
-                    .add_enabled(most > 1, raised_button("Max".to_owned()))
-                    .on_hover_text("As many as there is room and money for")
+                    .add_enabled(most > 1, raised_button(tr!("buildings.build_card.max")))
+                    .on_hover_text(tr!("buildings.build_card.as_many_as_there_room"))
                     .clicked()
                 {
                     state.quantity = most;
@@ -702,9 +763,10 @@ fn build_card(
             let reason = if !info.usable() {
                 Some(info.note.clone())
             } else if !affordable_one {
-                Some(format!(
-                    "One costs {}, and the treasury has {treasury}.",
-                    info.price
+                Some(tr!(
+                    "buildings.build_card.one_costs_price_treasury_has",
+                    price = info.price,
+                    treasury = treasury
                 ))
             } else {
                 None
@@ -713,9 +775,13 @@ fn build_card(
             let build = ui.add_enabled(
                 reason.is_none(),
                 egui::Button::new(
-                    egui::RichText::new(format!("Build {count}  \u{b7}  {total}"))
-                        .size(16.0)
-                        .strong(),
+                    egui::RichText::new(tr!(
+                        "buildings.build_card.build_count_total",
+                        count = count,
+                        total = total
+                    ))
+                    .size(16.0)
+                    .strong(),
                 )
                 .fill(if reason.is_none() {
                     theme::accent().gamma_multiply(0.55)
@@ -767,11 +833,16 @@ fn substation_buttons(
     if session.placing_substation == Some(province) {
         ui.horizontal(|ui| {
             ui.label(
-                egui::RichText::new("Click a neighbouring province on the map")
-                    .size(13.0)
-                    .color(theme::accent()),
+                egui::RichText::new(tr!(
+                    "buildings.substation_buttons.click_neighbouring_province_map"
+                ))
+                .size(13.0)
+                .color(theme::accent()),
             );
-            if ui.button("Cancel").clicked() {
+            if ui
+                .button(tr!("buildings.substation_buttons.cancel"))
+                .clicked()
+            {
                 actions.push(Action::CancelPlacing);
             }
         });
@@ -779,8 +850,13 @@ fn substation_buttons(
     }
     ui.horizontal(|ui| {
         if ui
-            .add_enabled(buildable, egui::Button::new("Wire to a neighbour\u{2026}"))
-            .on_hover_text("Choose the neighbouring province to wire it to")
+            .add_enabled(
+                buildable,
+                egui::Button::new(tr!("buildings.substation_buttons.wire_neighbour")),
+            )
+            .on_hover_text(tr!(
+                "buildings.substation_buttons.choose_neighbouring_province_wire_it"
+            ))
             .clicked()
         {
             actions.push(Action::PlaceSubstation(province));
@@ -788,8 +864,13 @@ fn substation_buttons(
         // Capacity on a line that is already there needs no new direction.
         if !session.power_neighbours(province).is_empty()
             && ui
-                .add_enabled(buildable, egui::Button::new("Add a level"))
-                .on_hover_text("Another level on the lines already here")
+                .add_enabled(
+                    buildable,
+                    egui::Button::new(tr!("buildings.substation_buttons.add_level")),
+                )
+                .on_hover_text(tr!(
+                    "buildings.substation_buttons.another_level_lines_already_here"
+                ))
                 .clicked()
         {
             actions.push(Action::Build(province, Building::Substation, 1));
@@ -797,9 +878,12 @@ fn substation_buttons(
     });
     if !affordable {
         ui.label(
-            egui::RichText::new(format!("One costs {}.", info.price))
-                .size(12.5)
-                .color(theme::danger()),
+            egui::RichText::new(tr!(
+                "buildings.substation_buttons.one_costs_price",
+                price = info.price
+            ))
+            .size(12.5)
+            .color(theme::danger()),
         );
     }
 }
@@ -825,10 +909,10 @@ fn standing_card(
             ui.set_width(ui.available_width());
             card_buttons(ui);
             ui.horizontal(|ui| {
-                widgets::caption(ui, "STANDING HERE");
+                widgets::caption(ui, &tr!("buildings.standing_card.standing_here"));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(
-                        egui::RichText::new(format!("\u{d7} {}", info.standing))
+                        egui::RichText::new(tr!("buildings.standing_times", count = info.standing))
                             .size(16.0)
                             .color(theme::text())
                             .strong(),
@@ -844,16 +928,23 @@ fn standing_card(
                     if group.good.is_none() {
                         widgets::dot(ui, theme::text_dim());
                         ui.label(
-                            egui::RichText::new(format!("{} idle", group.count))
-                                .size(13.0)
-                                .color(theme::text_dim()),
+                            egui::RichText::new(tr!(
+                                "buildings.standing_card.group_idle",
+                                group = group.count
+                            ))
+                            .size(13.0)
+                            .color(theme::text_dim()),
                         );
-                        widgets::caption(ui, "not set to anything yet");
+                        widgets::caption(ui, &tr!("buildings.standing_card.not_set_anything_yet"));
                     } else {
                         widgets::dot(ui, color);
                         ui.label(
-                            egui::RichText::new(format!("{} \u{d7} {}", group.count, group.name))
-                                .size(13.0),
+                            egui::RichText::new(tr!(
+                                "common.count_times_name",
+                                count = group.count,
+                                name = group.name
+                            ))
+                            .size(13.0),
                         );
                         if !group.ways.is_empty() {
                             widgets::chip(ui, &group.ways, theme::info());
@@ -873,8 +964,11 @@ fn standing_card(
                 // skips it entirely. This is the control that makes it a wheat field.
                 if idle > 0
                     && ui
-                        .add(raised_button(format!("Set {idle} idle")))
-                        .on_hover_text("Choose what the idle ones make")
+                        .add(raised_button(tr!(
+                            "buildings.standing_card.set_idle_idle",
+                            idle = idle
+                        )))
+                        .on_hover_text(tr!("buildings.standing_card.choose_what_idle_ones_make"))
                         .clicked()
                 {
                     state.expanded = (state.expanded != Some(building)).then_some(building);
@@ -884,11 +978,10 @@ fn standing_card(
                 if building != Building::Substation
                     && !groups.is_empty()
                     && ui
-                        .add(raised_button("Groups".to_owned()))
-                        .on_hover_text(
-                            "Split these buildings between things or ways of working, adjust \
-                             them or merge them",
-                        )
+                        .add(raised_button(tr!("buildings.standing_card.groups")))
+                        .on_hover_text(tr!(
+                            "buildings.standing_card.split_these_buildings_between_things"
+                        ))
                         .clicked()
                 {
                     state.groups_open = (state.groups_open != Some(building)).then_some(building);
@@ -897,8 +990,8 @@ fn standing_card(
                 // How the buildings are worked, for the kinds that have more than one way.
                 if !session.mode_groups(province, building).is_empty()
                     && ui
-                        .add(raised_button("Ways of working".to_owned()))
-                        .on_hover_text("How all of these buildings are worked")
+                        .add(raised_button(tr!("buildings.standing_card.ways_working")))
+                        .on_hover_text(tr!("buildings.standing_card.how_all_these_buildings_are"))
                         .clicked()
                 {
                     state.modes_open = (state.modes_open != Some(building)).then_some(building);
@@ -934,16 +1027,20 @@ fn set_list(
 ) {
     let options = session.options_for(province, building);
     if options.is_empty() {
-        widgets::caption(ui, "Nothing this ground will give.");
+        widgets::caption(ui, &tr!("buildings.set_list.nothing_this_ground_will_give"));
         return;
     }
-    widgets::caption(ui, format!("Set all {idle} idle to:"));
+    widgets::caption(ui, tr!("buildings.set_list.set_all_idle_idle", idle = idle));
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
         for (key, name) in options {
             if ui
                 .add(raised_button(name.clone()))
-                .on_hover_text(format!("Set the {idle} idle ones to {name}"))
+                .on_hover_text(tr!(
+                    "buildings.set_list.set_idle_idle_ones_name",
+                    idle = idle,
+                    name = name
+                ))
                 .clicked()
             {
                 actions.push(Action::Specialise(province, building, key, idle));
@@ -962,16 +1059,25 @@ fn modes_list(
 ) {
     for group in session.mode_groups(province, building) {
         let base = if group.axis.is_empty() {
-            format!("{} \u{d7} {}", group.count, group.good_name)
+            tr!(
+                "common.count_times_name",
+                count = group.count,
+                name = group.good_name
+            )
         } else {
-            format!(
-                "{} \u{d7} {} \u{b7} {}",
-                group.count, group.good_name, group.axis
+            tr!(
+                "common.count_times_name_detail",
+                count = group.count,
+                name = group.good_name,
+                detail = group.axis
             )
         };
         ui.label(egui::RichText::new(base).size(13.0).strong());
         if group.mixed {
-            widgets::caption(ui, "worked differently: pick one to make them alike");
+            widgets::caption(
+                ui,
+                &tr!("buildings.modes_list.worked_differently_pick_one_make"),
+            );
         }
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
@@ -982,7 +1088,12 @@ fn modes_list(
                 );
                 let hover = match &option.needs {
                     Some(tech) => {
-                        format!("{}\n{}\nNeeds {tech}", option.description, option.summary)
+                        tr!(
+                            "buildings.modes_list.description_summary_needs_tech",
+                            description = option.description,
+                            summary = option.summary,
+                            tech = tech
+                        )
                     }
                     None => format!("{}\n{}", option.description, option.summary),
                 };
@@ -1016,32 +1127,37 @@ fn substation_lines(
     for other in session.power_neighbours(province) {
         ui.horizontal(|ui| {
             ui.label(
-                egui::RichText::new(format!(
-                    "wired to {}",
-                    session.province_name(other).unwrap_or("?")
+                egui::RichText::new(tr!(
+                    "buildings.substation_lines.wired_unwrap_or",
+                    value1 = session.province_name(other).unwrap_or("?")
                 ))
                 .size(13.0),
             );
             if redirecting == Some((province, other)) {
                 ui.label(
-                    egui::RichText::new("click a province")
+                    egui::RichText::new(tr!("buildings.substation_lines.click_province"))
                         .size(12.0)
                         .color(theme::accent()),
                 );
-                if ui.small_button("Cancel").clicked() {
+                if ui
+                    .small_button(tr!("buildings.substation_lines.cancel"))
+                    .clicked()
+                {
                     actions.push(Action::CancelPlacing);
                 }
             } else {
                 if ui
-                    .small_button("Redirect")
-                    .on_hover_text("Run this line to another neighbouring province")
+                    .small_button(tr!("buildings.substation_lines.redirect"))
+                    .on_hover_text(tr!(
+                        "buildings.substation_lines.run_this_line_another_neighbouring"
+                    ))
                     .clicked()
                 {
                     actions.push(Action::RedirectLink(province, other));
                 }
                 if ui
-                    .small_button("Remove")
-                    .on_hover_text("Take this line out of the grid")
+                    .small_button(tr!("buildings.substation_lines.remove"))
+                    .on_hover_text(tr!("buildings.substation_lines.take_this_line_out_grid"))
                     .clicked()
                 {
                     actions.push(Action::RemoveLink(province, other));
@@ -1074,11 +1190,17 @@ fn groups_panel(
         .map_or(0, |group| group.count);
     let label_of = |group: &crate::session::BuildingGroup| {
         if group.ways.is_empty() {
-            format!("{} \u{d7} {}", group.count, group.name)
+            tr!(
+                "common.count_times_name",
+                count = group.count,
+                name = group.name
+            )
         } else {
-            format!(
-                "{} \u{d7} {} \u{b7} {}",
-                group.count, group.name, group.ways
+            tr!(
+                "common.count_times_name_detail",
+                count = group.count,
+                name = group.name,
+                detail = group.ways
             )
         }
     };
@@ -1104,13 +1226,13 @@ fn groups_panel(
                     if group.good.is_some() {
                         ui.horizontal(|ui| {
                             ui.label(
-                                egui::RichText::new("In this group")
+                                egui::RichText::new(tr!("buildings.groups_panel.this_group"))
                                     .size(12.5)
                                     .color(theme::text_dim()),
                             );
                             if ui
                                 .add(egui::Button::new("\u{2212}").min_size(egui::vec2(28.0, 24.0)))
-                                .on_hover_text("Take one out of this group, to idle")
+                                .on_hover_text(tr!("buildings.groups_panel.take_one_out_this_group"))
                                 .clicked()
                             {
                                 actions.push(Action::MoveBuildings(
@@ -1126,7 +1248,7 @@ fn groups_panel(
                                     idle > 0,
                                     egui::Button::new("+").min_size(egui::vec2(28.0, 24.0)),
                                 )
-                                .on_hover_text("Put one idle building into this group")
+                                .on_hover_text(tr!("buildings.groups_panel.put_one_idle_building_into"))
                                 .clicked()
                             {
                                 actions.push(Action::MoveBuildings(
@@ -1147,11 +1269,11 @@ fn groups_panel(
                             .split
                             .as_ref()
                             .is_some_and(|draft| draft.building == building && draft.from == here);
-                        let label = if splitting { "Cancel" } else { "Split\u{2026}" };
+                        let label = if splitting { tr!("buildings.groups_panel.cancel") } else { tr!("buildings.groups_panel.split") };
                         if ui
                             .add(raised_button(label.to_owned()))
                             .on_hover_text(
-                                "Move some of these to something else, or work them another way",
+                                tr!("buildings.groups_panel.move_some_these_something_else"),
                             )
                             .clicked()
                         {
@@ -1179,14 +1301,13 @@ fn groups_panel(
                                 &here.good,
                                 &here.modes,
                             ))
-                            .selected_text("Merge into\u{2026}")
+                            .selected_text(tr!("buildings.groups_panel.merge_into"))
                             .show_ui(ui, |ui| {
                                 for other in others {
                                     if ui
                                         .selectable_label(false, label_of(other))
                                         .on_hover_text(
-                                            "Move every building of this group there, to be worked \
-                                             as that group is",
+                                            tr!("buildings.groups_panel.move_every_building_this_group"),
                                         )
                                         .clicked()
                                     {
@@ -1218,7 +1339,7 @@ fn groups_panel(
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
                                 ui.horizontal(|ui| {
-                                    ui.label("Move");
+                                    ui.label(tr!("buildings.groups_panel.move"));
                                     ui.add(
                                         egui::DragValue::new(&mut draft.count)
                                             .range(1..=group.count),
@@ -1229,14 +1350,14 @@ fn groups_panel(
                                             .iter()
                                             .find(|(candidate, _)| candidate == key)
                                             .map_or_else(|| key.clone(), |(_, name)| name.clone()),
-                                        None => "Idle".to_owned(),
+                                        None => tr!("buildings.groups_panel.idle"),
                                     };
                                     let before = draft.to.clone();
                                     egui::ComboBox::from_id_salt(("split to", building.key()))
                                         .selected_text(chosen)
                                         .show_ui(ui, |ui| {
                                             if group.good.is_some() {
-                                                ui.selectable_value(&mut draft.to, None, "Idle");
+                                                ui.selectable_value(&mut draft.to, None, tr!("buildings.groups_panel.idle_2"));
                                             }
                                             for (key, name) in &options {
                                                 ui.selectable_value(
@@ -1266,12 +1387,12 @@ fn groups_panel(
                                             .unwrap_or(&axis.options[0]);
                                         ui.horizontal(|ui| {
                                             ui.label(if axis.axis.is_empty() {
-                                                "worked by"
+                                                tr!("buildings.groups_panel.worked_by")
                                             } else {
-                                                &axis.axis
+                                                axis.axis.clone()
                                             });
                                             egui::ComboBox::from_id_salt((
-                                                "split ways",
+                                                "split ways", // no-tr: a sign, not words
                                                 building.key(),
                                                 &axis.axis,
                                             ))
@@ -1284,10 +1405,7 @@ fn groups_panel(
                                                     {
                                                         let picked = option.key == in_use.key;
                                                         let hover = match &option.needs {
-                                                            Some(tech) => format!(
-                                                                "{}\n{}\nNeeds {tech}",
-                                                                option.description, option.summary
-                                                            ),
+                                                            Some(tech) => tr!("buildings.groups_panel.description_summary_needs_tech", description = option.description, summary = option.summary, tech = tech),
                                                             None => {
                                                                 format!(
                                                                     "{}\n{}",
@@ -1305,13 +1423,10 @@ fn groups_panel(
                                                                 ),
                                                             )
                                                             .on_hover_text(hover)
-                                                            .on_disabled_hover_text(format!(
-                                                                "Needs {}",
-                                                                option
+                                                            .on_disabled_hover_text(tr!("buildings.groups_panel.needs_unwrap_or_default", value1 = option
                                                                     .needs
                                                                     .clone()
-                                                                    .unwrap_or_default()
-                                                            ));
+                                                                    .unwrap_or_default()));
                                                         if response.clicked() {
                                                             draft.ways.retain(|key| {
                                                                 !keys.contains(&key.as_str())
@@ -1334,7 +1449,7 @@ fn groups_panel(
                                 if ui
                                     .add_enabled(
                                         ready,
-                                        egui::Button::new("Move")
+                                        egui::Button::new(tr!("buildings.groups_panel.move_2"))
                                             .min_size(egui::vec2(ui.available_width(), 28.0)),
                                     )
                                     .clicked()
@@ -1376,15 +1491,20 @@ fn subsidy_controls(
     let percent = state.subsidy_percent.get_or_insert(25.0);
     ui.horizontal_wrapped(|ui| {
         ui.label(
-            egui::RichText::new("Subsidy")
+            egui::RichText::new(tr!("buildings.subsidy_controls.subsidy"))
                 .size(12.5)
                 .color(theme::text_dim()),
         );
         ui.label(
             egui::RichText::new(if covered == 0 {
-                "none".to_owned()
+                tr!("buildings.subsidy_controls.none")
             } else {
-                format!("{covered} of {} paid {:.0}%", group.count, rate * 100.0)
+                tr!(
+                    "buildings.subsidy_controls.covered_group_paid_rate",
+                    covered = covered,
+                    group = group.count,
+                    rate = moc_core::i18n::number((rate * 100.0) as f64, 0)
+                )
             })
             .font(theme::strong(13.0))
             .color(if covered == 0 {
@@ -1398,7 +1518,9 @@ fn subsidy_controls(
                 covered > 0,
                 egui::Button::new("\u{2212}$").min_size(egui::vec2(34.0, 24.0)),
             )
-            .on_hover_text("Subsidise one building fewer in this group")
+            .on_hover_text(tr!(
+                "buildings.subsidy_controls.subsidise_one_building_fewer_this"
+            ))
             .clicked()
         {
             actions.push(Action::SetSubsidy(
@@ -1414,10 +1536,9 @@ fn subsidy_controls(
                 covered < group.count,
                 egui::Button::new("+$").min_size(egui::vec2(34.0, 24.0)),
             )
-            .on_hover_text(
-                "Have the treasury pay a share of the value of what one more building here makes. \
-                 It helps people (dearer to run, cheaper to buy) and costs the treasury.",
-            )
+            .on_hover_text(tr!(
+                "buildings.subsidy_controls.have_treasury_pay_share_value"
+            ))
             .clicked()
         {
             let rate = if covered > 0 { rate } else { *percent / 100.0 };
@@ -1435,11 +1556,13 @@ fn subsidy_controls(
                 .suffix("%")
                 .speed(0.5),
         )
-        .on_hover_text("The share of the value of what they make that the treasury pays");
+        .on_hover_text(tr!("buildings.subsidy_controls.share_value_what_they_make"));
         if covered > 0
             && ui
-                .add(raised_button("Set rate".to_owned()))
-                .on_hover_text("Change the rate on those already subsidised")
+                .add(raised_button(tr!("buildings.subsidy_controls.set_rate")))
+                .on_hover_text(tr!(
+                    "buildings.subsidy_controls.change_rate_those_already_subsidised"
+                ))
                 .clicked()
         {
             actions.push(Action::SetSubsidy(

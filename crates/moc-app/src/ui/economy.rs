@@ -8,6 +8,7 @@
 //! - **People**: how well they ate, what each income tier earns, and how far through school they are.
 //! - **Budget**: what came into the treasury last week, from what, and what went out.
 
+use moc_core::tr;
 use moc_core::{Good, Market};
 
 use super::commandbar::{CommandBar, MARKET_PANEL_WIDTH};
@@ -52,15 +53,23 @@ pub fn panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
             closed = kit::panel_header(
                 ui,
                 Some(Icon::Economy),
-                "Economy",
-                Some(if running {
-                    "The week just closed, and what the prices did about it"
+                &tr!("economy.panel.economy"),
+                Some(&if running {
+                    tr!("economy.panel.week_just_closed_what_prices")
                 } else {
-                    "No week has closed yet: every price is a starting price"
+                    tr!("economy.panel.no_week_has_closed_yet")
                 }),
             );
             let state = &mut bar.economy;
-            kit::tabs(ui, &mut state.tab, &["Goods", "People", "Budget"]);
+            kit::tabs(
+                ui,
+                &mut state.tab,
+                &[
+                    &tr!("economy.panel.goods"),
+                    &tr!("economy.panel.people"),
+                    &tr!("economy.panel.budget"),
+                ],
+            );
             ui.add_space(4.0);
             match state.tab {
                 0 => goods_tab(ui, session, state, market),
@@ -91,8 +100,9 @@ fn goods_tab(
         if !idle.is_empty() {
             let buildings: u32 = idle.iter().map(|idled| idled.count).sum();
             egui::CollapsingHeader::new(
-                egui::RichText::new(format!(
-                    "{buildings} buildings are idle because they would not pay their way"
+                egui::RichText::new(tr!(
+                    "economy.goods_tab.buildings_buildings_are_idle_because",
+                    buildings = buildings
                 ))
                 .font(theme::strong(13.0))
                 .color(theme::danger()),
@@ -103,12 +113,13 @@ fn goods_tab(
                 for idled in idle {
                     let product = catalogue
                         .get(idled.product)
-                        .map_or("something", |good| good.name.as_str());
+                        .map_or_else(|| tr!("economy.something"), |good| good.name.clone());
                     ui.label(
-                        egui::RichText::new(format!(
-                            "{} \u{d7} {} making {product}",
-                            idled.count,
-                            idled.building.name()
+                        egui::RichText::new(tr!(
+                            "economy.goods_tab.idled_building_making_product",
+                            idled = idled.count,
+                            building = idled.building.name(),
+                            product = product
                         ))
                         .size(12.5)
                         .color(theme::text_dim()),
@@ -121,12 +132,15 @@ fn goods_tab(
     ui.horizontal(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut state.search)
-                .hint_text("Search goods")
+                .hint_text(tr!("economy.goods_tab.search_goods"))
                 .desired_width(190.0),
         );
         if running {
-            ui.checkbox(&mut state.only_active, "Only goods in play")
-                .on_hover_text("Leave out the goods nobody is making or wanting this week");
+            ui.checkbox(
+                &mut state.only_active,
+                tr!("economy.goods_tab.only_goods_play"),
+            )
+            .on_hover_text(tr!("economy.goods_tab.leave_out_goods_nobody_making"));
         }
     });
     ui.add_space(2.0);
@@ -175,10 +189,10 @@ fn goods_tab(
                 ui.add_space(8.0);
                 kit::empty_note(
                     ui,
-                    if only_active && query.is_empty() {
-                        "Nothing is being made or wanted yet."
+                    &if only_active && query.is_empty() {
+                        tr!("economy.goods_tab.nothing_being_made_or_wanted")
                     } else {
-                        "No good by that name."
+                        tr!("economy.goods_tab.no_good_by_that_name")
                     },
                 );
             }
@@ -189,9 +203,16 @@ fn goods_tab(
                     category = &good.category;
                     ui.add_space(10.0);
                     ui.label(
-                        egui::RichText::new(category.replace('_', " ").to_uppercase())
-                            .font(theme::strong(11.5))
-                            .color(theme::accent()),
+                        egui::RichText::new(
+                            moc_core::i18n::data(
+                                &format!("good_category.{}", moc_core::i18n::slug(category)),
+                                category,
+                            )
+                            .replace('_', " ")
+                            .to_uppercase(),
+                        )
+                        .font(theme::strong(11.5))
+                        .color(theme::accent()),
                     );
                     ui.add_space(2.0);
                     band = false;
@@ -211,7 +232,7 @@ fn column_heads(ui: &mut egui::Ui, width: f32, running: bool) {
     painter.text(
         rect.left_center() + egui::vec2(18.0, 0.0),
         egui::Align2::LEFT_CENTER,
-        "GOOD",
+        tr!("economy.column_heads.good"),
         font.clone(),
         dim,
     );
@@ -222,21 +243,21 @@ fn column_heads(ui: &mut egui::Ui, width: f32, running: bool) {
                 rect.center().y,
             ),
             egui::Align2::RIGHT_CENTER,
-            "MADE",
+            tr!("economy.column_heads.made"),
             font.clone(),
             dim,
         );
         painter.text(
             egui::pos2(rect.right() - PRICE_WIDTH - 8.0, rect.center().y),
             egui::Align2::RIGHT_CENTER,
-            "WANTED",
+            tr!("economy.column_heads.wanted"),
             font.clone(),
             dim,
         );
         painter.text(
             egui::pos2(rect.right() - 6.0, rect.center().y),
             egui::Align2::RIGHT_CENTER,
-            "PRICE",
+            tr!("economy.column_heads.price"),
             font,
             dim,
         );
@@ -244,7 +265,7 @@ fn column_heads(ui: &mut egui::Ui, width: f32, running: bool) {
         painter.text(
             egui::pos2(rect.right() - 6.0, rect.center().y),
             egui::Align2::RIGHT_CENTER,
-            "MADE BY",
+            tr!("economy.column_heads.made_by"),
             font,
             dim,
         );
@@ -344,7 +365,7 @@ fn good_row(
                 if quote.traded() {
                     format!("{:.2}", quote.price)
                 } else {
-                    "untraded".to_owned()
+                    tr!("economy.untraded")
                 },
                 small,
                 price_colour,
@@ -372,7 +393,7 @@ fn good_row(
                 let more = sources.len() - listed.len();
                 let mut text = listed.join(", ");
                 if more > 0 {
-                    text.push_str(&format!(" +{more}"));
+                    text.push_str(&tr!("economy.good_row.more", more = more));
                 }
                 text
             } else if !good.methods.is_empty() {
@@ -382,7 +403,7 @@ fn good_row(
                     .collect::<Vec<_>>()
                     .join(", ")
             } else {
-                "nothing yet".to_owned()
+                tr!("economy.good_row.nothing_yet")
             };
             painter.text(
                 egui::pos2(rect.right() - 6.0, centre),
@@ -424,17 +445,24 @@ fn source_note(
     made: &[(moc_core::GoodId, f32)],
     quote: &moc_core::market::Quote,
 ) -> String {
-    let mut lines = vec![format!("Made {:.1}, from:", quote.supply)];
+    let mut lines = vec![tr!(
+        "economy.source_note.made_supply_from",
+        supply = moc_core::i18n::number((quote.supply) as f64, 1)
+    )];
     for (source, amount) in made {
         let name = catalogue
             .get(*source)
-            .map_or("something", |good| good.name.as_str());
-        lines.push(format!("  {name}: {amount:.1}"));
+            .map_or_else(|| tr!("economy.something"), |good| good.name.clone());
+        lines.push(tr!(
+            "economy.source_note.name_amount",
+            name = name,
+            amount = moc_core::i18n::number(*(amount) as f64, 1)
+        ));
     }
     if quote.unsold > 0.0 {
-        lines.push(format!(
-            "{:.1} could not be sold: some buyers will not take some of what it is made from.",
-            quote.unsold
+        lines.push(tr!(
+            "economy.source_note.unsold_could_not_be_sold",
+            unsold = moc_core::i18n::number((quote.unsold) as f64, 1)
         ));
     }
     lines.join("\n")
@@ -475,7 +503,7 @@ fn people_tab(ui: &mut egui::Ui, session: &GameSession, market: Option<&Market>)
             ui.set_width(ui.available_width());
             let Some(market) = market.filter(|market| market.has_run()) else {
                 ui.add_space(8.0);
-                kit::empty_note(ui, "Nothing to show until a week has closed.");
+                kit::empty_note(ui, &tr!("economy.people_tab.nothing_show_until_week_has"));
                 return;
             };
             diet(ui, market);
@@ -493,13 +521,16 @@ fn diet(ui: &mut egui::Ui, market: &Market) {
     if !nutrition.measured {
         return;
     }
-    kit::section(ui, "Diet", |ui| {
+    kit::section(ui, &tr!("economy.diet.diet"), |ui| {
         let hunger = (1.0 - nutrition.energy).clamp(0.0, 1.0);
         let (text, colour) = if hunger < 0.02 {
-            ("Fed".to_owned(), theme::good())
+            (tr!("economy.diet.fed"), theme::good())
         } else {
             (
-                format!("{:.0}% of people go hungry", hunger * 100.0),
+                tr!(
+                    "economy.diet.hunger_people_go_hungry",
+                    hunger = moc_core::i18n::number((hunger * 100.0) as f64, 0)
+                ),
                 theme::danger(),
             )
         };
@@ -522,10 +553,10 @@ fn diet(ui: &mut egui::Ui, market: &Market) {
             })
             .collect();
         if short.is_empty() {
-            kit::empty_note(ui, "Every nutrient is covered.");
+            kit::empty_note(ui, &tr!("economy.diet.every_nutrient_covered"));
         } else {
             ui.horizontal_wrapped(|ui| {
-                ui.label(egui::RichText::new("Short of").color(theme::text_dim()));
+                ui.label(egui::RichText::new(tr!("economy.diet.short")).color(theme::text_dim()));
                 for item in &short {
                     kit::pill(ui, item, theme::danger());
                 }
@@ -544,14 +575,12 @@ fn income(ui: &mut egui::Ui, market: &Market) {
         return;
     }
     let people: u64 = classes.iter().map(|class| class.headcount).sum();
-    kit::section(ui, "Income tiers", |ui| {
+    kit::section(ui, &tr!("economy.income.income_tiers"), |ui| {
         ui.label(
-            egui::RichText::new(
-                "Tier at home, and tier in the world: 1 is poorest, 5 the middle, 9 richest.",
-            )
-            .size(12.0)
-            .italics()
-            .color(theme::text_dim()),
+            egui::RichText::new(tr!("economy.income.tier_at_home_tier_world"))
+                .size(12.0)
+                .italics()
+                .color(theme::text_dim()),
         );
         ui.add_space(4.0);
         for class in classes {
@@ -565,37 +594,49 @@ fn income(ui: &mut egui::Ui, market: &Market) {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     ui.label(
-                        egui::RichText::new(format!("Tier {}", class.tier))
+                        egui::RichText::new(tr!("economy.income.tier_tier", tier = class.tier))
                             .font(theme::strong(14.0))
                             .color(theme::text()),
                     );
                     ui.label(
-                        egui::RichText::new(format!("world {}", class.global_tier))
-                            .size(12.5)
-                            .color(theme::text_dim()),
+                        egui::RichText::new(tr!(
+                            "economy.income.world_global_tier",
+                            global_tier = class.global_tier
+                        ))
+                        .size(12.5)
+                        .color(theme::text_dim()),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
-                            egui::RichText::new(format!("{:.0}% of people", share * 100.0))
-                                .font(theme::strong(13.0)),
+                            egui::RichText::new(tr!(
+                                "economy.income.share_people",
+                                share = moc_core::i18n::number((share * 100.0) as f64, 0)
+                            ))
+                            .font(theme::strong(13.0)),
                         );
                     });
                 });
                 kit::bar(ui, share as f32, theme::accent());
                 ui.horizontal_wrapped(|ui| {
                     ui.label(
-                        egui::RichText::new(format!("{:.5} GSC a week each", class.income))
-                            .size(12.5)
-                            .color(theme::text_dim()),
+                        egui::RichText::new(tr!(
+                            "economy.income.income_gsc_week_each",
+                            income = moc_core::i18n::number((class.income) as f64, 5)
+                        ))
+                        .size(12.5)
+                        .color(theme::text_dim()),
                     );
                     if hungry >= 0.02 {
                         kit::pill(
                             ui,
-                            &format!("{:.0}% hungry", hungry * 100.0),
+                            &tr!(
+                                "economy.income.hungry_hungry",
+                                hungry = moc_core::i18n::number((hungry * 100.0) as f64, 0)
+                            ),
                             theme::danger(),
                         );
                     } else if class.self_sufficient {
-                        kit::pill(ui, "homesteads", theme::info());
+                        kit::pill(ui, &tr!("economy.homesteads"), theme::info());
                     }
                 });
             });
@@ -617,11 +658,11 @@ fn schooling(ui: &mut egui::Ui, market: &Market, catalogue: &moc_core::Catalogue
     if shown.is_empty() {
         return;
     }
-    kit::section(ui, "Schooling", |ui| {
+    kit::section(ui, &tr!("economy.schooling.schooling"), |ui| {
         for level in shown {
             kit::stat_row(
                 ui,
-                level.name(),
+                &level.name(),
                 format!("{:.1}%", share[level.index()] * 100.0),
             );
             kit::bar(ui, share[level.index()] as f32, theme::info());
@@ -641,7 +682,7 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
             ui.set_width(ui.available_width());
             let Some(report) = session.treasury_report() else {
                 ui.add_space(8.0);
-                kit::empty_note(ui, "An observer game has no treasury.");
+                kit::empty_note(ui, &tr!("economy.budget_tab.observer_game_has_no_treasury"));
                 return;
             };
             let net = report.net();
@@ -653,7 +694,7 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
             ui.horizontal(|ui| {
                 kit::kpi(
                     ui,
-                    "In the treasury",
+                    &tr!("economy.budget_tab.treasury"),
                     report.balance.to_string(),
                     if report.balance.is_negative() {
                         theme::danger()
@@ -664,24 +705,39 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
                 ui.add_space(24.0);
                 kit::kpi(
                     ui,
-                    if net.0 >= 0 {
-                        "A surplus a week"
+                    &if net.0 >= 0 {
+                        tr!("economy.budget_tab.surplus_week")
                     } else {
-                        "A deficit a week"
+                        tr!("economy.budget_tab.deficit_week")
                     },
                     format!("{}{}", if net.0 > 0 { "+" } else { "" }, net.digits()),
                     good_or_bad,
                 );
             });
 
-            kit::section(ui, "Coming in", |ui| {
-                kit::stat_row_in(ui, "Tax on wages", report.wages.digits(), theme::text());
-                kit::stat_row_in(ui, "Tax on profit", report.profits.digits(), theme::text());
-                kit::stat_row_in(ui, "Everything", report.income.digits(), theme::good());
+            kit::section(ui, &tr!("economy.budget_tab.coming"), |ui| {
+                kit::stat_row_in(
+                    ui,
+                    &tr!("economy.budget_tab.tax_wages"),
+                    report.wages.digits(),
+                    theme::text(),
+                );
+                kit::stat_row_in(
+                    ui,
+                    &tr!("economy.budget_tab.tax_profit"),
+                    report.profits.digits(),
+                    theme::text(),
+                );
+                kit::stat_row_in(
+                    ui,
+                    &tr!("economy.budget_tab.everything"),
+                    report.income.digits(),
+                    theme::good(),
+                );
             });
 
             if !report.by_building.is_empty() {
-                kit::section(ui, "Paid by", |ui| {
+                kit::section(ui, &tr!("economy.budget_tab.paid_by"), |ui| {
                     for (building, amount) in &report.by_building {
                         kit::stat_row(ui, building, amount.digits());
                     }
@@ -690,10 +746,10 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
             if !report.by_province.is_empty() {
                 kit::section(
                     ui,
-                    &format!(
-                        "Raised in {} province{}",
-                        report.provinces_paying,
-                        if report.provinces_paying == 1 {
+                    &tr!(
+                        "economy.budget_tab.raised_provinces_paying_province_s",
+                        provinces_paying = report.provinces_paying,
+                        value1 = if report.provinces_paying == 1 {
                             ""
                         } else {
                             "s"
@@ -706,9 +762,10 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
                         if report.provinces_paying > report.by_province.len() {
                             kit::empty_note(
                                 ui,
-                                &format!(
-                                    "and {} more",
-                                    report.provinces_paying - report.by_province.len()
+                                &tr!(
+                                    "economy.budget_tab.by_province_more",
+                                    by_province =
+                                        report.provinces_paying - report.by_province.len()
                                 ),
                             );
                         }
@@ -716,10 +773,10 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
                 );
             }
 
-            kit::section(ui, "Going out", |ui| {
+            kit::section(ui, &tr!("economy.budget_tab.going_out"), |ui| {
                 kit::stat_row_in(
                     ui,
-                    "Everything",
+                    &tr!("economy.budget_tab.everything_2"),
                     report.expenses.digits(),
                     if report.expenses.0 > 0 {
                         theme::danger()
@@ -728,10 +785,10 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
                     },
                 );
                 if report.expenses.0 == 0 {
-                    kit::empty_note(ui, "Nothing is spent yet: no upkeep, wages or services.");
+                    kit::empty_note(ui, &tr!("economy.budget_tab.nothing_spent_yet_no_upkeep"));
                 }
             });
             ui.add_space(4.0);
-            widgets::caption(ui, "Last week's figures");
+            widgets::caption(ui, &tr!("economy.budget_tab.last_week_s_figures"));
         });
 }

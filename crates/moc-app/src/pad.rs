@@ -8,6 +8,7 @@
 //!
 //! No pad, or no way to read pads on this machine, is no trouble: the game simply has no pad events.
 
+use moc_core::tr;
 use std::collections::HashMap;
 
 use gilrs::{Axis, Button, EventType, Gilrs};
@@ -63,6 +64,35 @@ const AXES: &[(Axis, &str, &str)] = &[
     (Axis::DPadY, "DPadY", "D-pad, up and down"),
 ];
 
+/// What a standard button is called on screen: the letters printed on most pads stay as they are, and the words are
+/// translated.
+fn button_label(label: &str) -> String {
+    match label {
+        "Back" => tr!("pad.back"),
+        "Guide" => tr!("pad.guide"),
+        "D-pad up" => tr!("pad.dpad_up"),
+        "D-pad down" => tr!("pad.dpad_down"),
+        "D-pad left" => tr!("pad.dpad_left"),
+        "D-pad right" => tr!("pad.dpad_right"),
+        other => other.to_owned(),
+    }
+}
+
+/// What a standard axis is called on screen.
+fn axis_label(label: &str) -> String {
+    match label {
+        "Left stick, sideways" => tr!("pad.left_stick_x"),
+        "Left stick, up and down" => tr!("pad.left_stick_y"),
+        "Right stick, sideways" => tr!("pad.right_stick_x"),
+        "Right stick, up and down" => tr!("pad.right_stick_y"),
+        "Left trigger" => tr!("pad.left_trigger"),
+        "Right trigger" => tr!("pad.right_trigger"),
+        "D-pad, sideways" => tr!("pad.dpad_x"),
+        "D-pad, up and down" => tr!("pad.dpad_y"),
+        other => other.to_owned(),
+    }
+}
+
 impl PadButton {
     /// The name in the settings file.
     pub fn name(self) -> String {
@@ -81,8 +111,8 @@ impl PadButton {
             PadButton::Standard(button) => BUTTONS
                 .iter()
                 .find(|(known, _, _)| *known == button)
-                .map_or_else(|| "?".to_owned(), |(_, _, label)| (*label).to_owned()),
-            PadButton::Raw(code) => format!("Button {code}"),
+                .map_or_else(|| "?".to_owned(), |(_, _, label)| button_label(label)),
+            PadButton::Raw(code) => tr!("pad.raw_button", code = code),
         }
     }
 
@@ -113,8 +143,8 @@ impl PadAxis {
             PadAxis::Standard(axis) => AXES
                 .iter()
                 .find(|(known, _, _)| *known == axis)
-                .map_or_else(|| "?".to_owned(), |(_, _, label)| (*label).to_owned()),
-            PadAxis::Raw(code) => format!("Axis {code}"),
+                .map_or_else(|| "?".to_owned(), |(_, _, label)| axis_label(label)),
+            PadAxis::Raw(code) => tr!("pad.raw_axis", code = code),
         }
     }
 

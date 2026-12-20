@@ -134,7 +134,7 @@ impl Choice {
     }
 
     pub fn to_text(self) -> String {
-        format!("theme = {}\n", self.key())
+        format!("theme = {}\n", self.key()) // no-tr: file format or font name
     }
 }
 
@@ -268,7 +268,7 @@ impl Interface {
 
     pub fn to_text(self) -> String {
         format!(
-            "{}map = {}\nterrain = {}\ncolourblind = {}\ncolour_vision = {}\n",
+            "{}map = {}\nterrain = {}\ncolourblind = {}\ncolour_vision = {}\n", // no-tr: file format or font name
             self.theme.to_text(),
             self.map.key(),
             if self.terrain { "on" } else { "off" },
@@ -622,10 +622,10 @@ pub fn prose(size: f32) -> FontId {
 fn font_definitions() -> egui::FontDefinitions {
     let mut fonts = egui::FontDefinitions::default();
     for (name, bytes) in [
-        ("Inter", INTER_REGULAR),
-        ("Inter-SemiBold", INTER_SEMIBOLD),
-        ("Caladea", CALADEA_REGULAR),
-        ("Caladea-Bold", CALADEA_BOLD),
+        ("Inter", INTER_REGULAR),           // no-tr: file format or font name
+        ("Inter-SemiBold", INTER_SEMIBOLD), // no-tr: file format or font name
+        ("Caladea", CALADEA_REGULAR),       // no-tr: file format or font name
+        ("Caladea-Bold", CALADEA_BOLD),     // no-tr: file format or font name
     ] {
         fonts.font_data.insert(
             name.to_owned(),

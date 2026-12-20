@@ -13,12 +13,13 @@ use std::path::{Path, PathBuf};
 pub fn find_assets_directory() -> Option<PathBuf> {
     // An explicit override wins, for unusual installs and for testing.
     if let Some(path) = std::env::var_os("MOC_ASSETS") {
+        // no-tr: an environment variable
         let path = PathBuf::from(path);
         if path.is_dir() {
             return Some(path);
         }
         log::warn!(
-            "MOC_ASSETS points at `{}`, which is not a directory",
+            "MOC_ASSETS points at `{}`, which is not a directory", // no-tr: error text for the person who sets the game up
             path.display()
         );
     }

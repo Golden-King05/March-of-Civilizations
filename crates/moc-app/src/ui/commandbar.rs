@@ -25,6 +25,7 @@
 use super::icons::{self, Icon};
 use super::{Action, kit, theme};
 use crate::session::{GameSession, MapMode};
+use moc_core::tr;
 
 /// How far the map-mode switcher floats above the bottom of the screen, or of the panel there.
 const BAR_MARGIN: f32 = 14.0;
@@ -150,9 +151,12 @@ fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, free: egui::Rect) 
                 .corner_radius(6.0)
                 .show(ui, |ui| {
                     ui.label(
-                        egui::RichText::new(format!("{}: share of people", level.name()))
-                            .size(13.0)
-                            .color(theme::text()),
+                        egui::RichText::new(tr!(
+                            "commandbar.schooling_legend.level_share_people",
+                            level = level.name()
+                        ))
+                        .size(13.0)
+                        .color(theme::text()),
                     );
                     let (rect, _) =
                         ui.allocate_exact_size(egui::vec2(180.0, 12.0), egui::Sense::hover());
@@ -205,18 +209,28 @@ fn flow_legend(ui: &mut egui::Ui, session: &GameSession, free: egui::Rect) {
     let signed = mode.flow_is_signed();
     let (title, low, middle, high) = match mode {
         MapMode::Migration => (
-            "Migration: people a year per 1,000",
-            "leaving",
-            "level",
-            "arriving",
+            tr!("commandbar.flow_legend.migration_people_year_per_1"),
+            tr!("commandbar.flow_legend.leaving"),
+            tr!("commandbar.flow_legend.level"),
+            tr!("commandbar.flow_legend.arriving"),
         ),
-        MapMode::BirthRate => ("Births a year per 1,000", "few", "", "many"),
-        MapMode::DeathRate => ("Deaths a year per 1,000", "few", "", "many"),
+        MapMode::BirthRate => (
+            tr!("commandbar.flow_legend.births_year_per_1_000"),
+            tr!("commandbar.flow_legend.few"),
+            String::new(),
+            tr!("commandbar.flow_legend.many"),
+        ),
+        MapMode::DeathRate => (
+            tr!("commandbar.flow_legend.deaths_year_per_1_000"),
+            tr!("commandbar.flow_legend.few"),
+            String::new(),
+            tr!("commandbar.flow_legend.many"),
+        ),
         _ => (
-            "Growth: people a year per 1,000",
-            "shrinking",
-            "level",
-            "growing",
+            tr!("commandbar.flow_legend.growth_people_year_per_1"),
+            tr!("commandbar.flow_legend.shrinking"),
+            tr!("commandbar.flow_legend.level"),
+            tr!("commandbar.flow_legend.growing"),
         ),
     };
     egui::Area::new(egui::Id::new("flow legend"))
@@ -319,14 +333,14 @@ fn rail(
             if kit::rail_button(
                 ui,
                 Icon::Country,
-                "Country",
+                &tr!("commandbar.rail.country"),
                 bar.open == Panel::Country,
                 has_country,
                 0,
-                if has_country {
-                    "Your country"
+                &if has_country {
+                    tr!("commandbar.rail.your_country")
                 } else {
-                    "Take a country first"
+                    tr!("commandbar.rail.take_country_first")
                 },
             )
             .clicked()
@@ -336,11 +350,11 @@ fn rail(
             if kit::rail_button(
                 ui,
                 Icon::Population,
-                "People",
+                &tr!("commandbar.rail.people"),
                 bar.open == Panel::Population,
                 true,
                 0,
-                "Population: growth, births and deaths",
+                &tr!("commandbar.rail.population_growth_births_deaths"),
             )
             .clicked()
             {
@@ -350,11 +364,11 @@ fn rail(
             if kit::rail_button(
                 ui,
                 Icon::Economy,
-                "Market",
+                &tr!("commandbar.rail.market"),
                 bar.open == Panel::Market,
                 true,
                 0,
-                "The market: supply, demand and prices",
+                &tr!("commandbar.rail.market_supply_demand_prices"),
             )
             .clicked()
             {
@@ -363,11 +377,11 @@ fn rail(
             if kit::rail_button(
                 ui,
                 Icon::Trade,
-                "Trade",
+                &tr!("commandbar.rail.trade"),
                 bar.open == Panel::Trade,
                 true,
                 0,
-                "Imports, exports and tariffs",
+                &tr!("commandbar.rail.imports_exports_tariffs"),
             )
             .clicked()
             {
@@ -376,14 +390,14 @@ fn rail(
             if kit::rail_button(
                 ui,
                 Icon::Diplomacy,
-                "Diplomacy",
+                &tr!("commandbar.rail.diplomacy"),
                 bar.open == Panel::Diplomacy,
                 true,
                 waiting,
-                if waiting > 0 {
-                    "Agreements, embargoes, and offers waiting for an answer"
+                &if waiting > 0 {
+                    tr!("commandbar.rail.agreements_embargoes_offers_waiting_answer")
                 } else {
-                    "Agreements and embargoes"
+                    tr!("commandbar.rail.agreements_embargoes")
                 },
             )
             .clicked()
@@ -394,22 +408,30 @@ fn rail(
             if kit::rail_button(
                 ui,
                 Icon::Building,
-                "Build",
+                &tr!("commandbar.rail.build"),
                 buildings_active,
                 has_selection,
                 0,
-                if has_selection {
-                    "Build in the selected province"
+                &if has_selection {
+                    tr!("commandbar.rail.build_selected_province")
                 } else {
-                    "Select a province to build in"
+                    tr!("commandbar.rail.select_province_build")
                 },
             )
             .clicked()
             {
                 actions.push(Action::ShowSidebarTab(super::hud::SidebarTab::Buildings));
             }
-            if kit::rail_button(ui, Icon::Tech, "Tech", tech_open, true, 0, "Technology (T)")
-                .clicked()
+            if kit::rail_button(
+                ui,
+                Icon::Tech,
+                &tr!("commandbar.rail.tech"),
+                tech_open,
+                true,
+                0,
+                &tr!("commandbar.rail.technology_t"),
+            )
+            .clicked()
             {
                 actions.push(Action::ToggleTechScreen);
             }
@@ -480,7 +502,7 @@ fn map_switcher(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar, 
                 theme::text_dim(),
             );
             if response
-                .on_hover_text("Change what the map shows")
+                .on_hover_text(tr!("commandbar.map_switcher.change_what_map_shows"))
                 .clicked()
             {
                 bar.toggle(Panel::MapModes);
@@ -514,7 +536,7 @@ fn map_mode_panel(
         .show(ui.ctx(), |ui| {
             kit::framed(ui, |ui| {
                 ui.label(
-                    egui::RichText::new("Map mode")
+                    egui::RichText::new(tr!("commandbar.map_mode_panel.map_mode"))
                         .font(theme::display(18.0))
                         .color(theme::text()),
                 );
@@ -550,7 +572,9 @@ fn map_mode_panel(
                                 bar.close();
                             }
                             if !available {
-                                response.on_hover_text("No province map is loaded");
+                                response.on_hover_text(tr!(
+                                    "commandbar.map_mode_panel.no_province_map_loaded"
+                                ));
                             }
                             if index % 3 == 2 {
                                 ui.end_row();
@@ -598,8 +622,10 @@ fn diplomacy_panel(
             closed = kit::panel_header(
                 ui,
                 Some(Icon::Diplomacy),
-                "Diplomacy",
-                Some("Agreements, embargoes and the offers waiting for an answer"),
+                &tr!("commandbar.diplomacy_panel.diplomacy"),
+                Some(&tr!(
+                    "commandbar.diplomacy_panel.agreements_embargoes_offers_waiting_answer"
+                )),
             );
             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
             egui::ScrollArea::vertical()
@@ -622,7 +648,9 @@ fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandB
         .frame(kit::panel_frame())
         .show(ui, |ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::TOP), |ui| {
-                if kit::button_icon(ui, Icon::Close, "Close").clicked() {
+                if kit::button_icon(ui, Icon::Close, &tr!("commandbar.population_panel.close"))
+                    .clicked()
+                {
                     bar.close();
                 }
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
@@ -637,7 +665,7 @@ fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandB
                         }
                         None => {
                             ui.label(
-                                egui::RichText::new("Population")
+                                egui::RichText::new(tr!("commandbar.population_panel.population"))
                                     .size(15.0)
                                     .color(theme::text())
                                     .strong(),
@@ -645,7 +673,7 @@ fn population_panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandB
                             ui.add_space(8.0);
                             super::widgets::caption(
                                 ui,
-                                "An observer game has no country of its own: pick a province to see its people.",
+                                &tr!("commandbar.population_panel.observer_game_has_no_country"),
                             );
                         }
                     });

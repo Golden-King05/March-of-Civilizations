@@ -213,7 +213,7 @@ pub fn format_timestamp(seconds_since_epoch: u64) -> String {
     let seconds_today = seconds_since_epoch % 86_400;
     let date = moc_core::Date::from_days(days);
     format!(
-        "{date} {:02}:{:02}",
+        "{date} {:02}:{:02}", // no-tr: ISO date and time in the save list
         seconds_today / 3600,
         seconds_today % 3600 / 60
     )
@@ -238,15 +238,7 @@ pub fn format_population(population: u64) -> String {
     if population == 0 {
         return "—".to_owned();
     }
-    let digits = population.to_string();
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(digit);
-    }
-    out
+    moc_core::i18n::count(population)
 }
 
 #[cfg(test)]

@@ -352,8 +352,14 @@ impl Tastes {
                 return Err(bad(path, line, format!("`{key}` is defined twice")));
             }
             self.religions.push(Religion {
-                name: field(&record, 1).to_owned(),
-                description: field(&record, 2).to_owned(),
+                name: crate::i18n::data(
+                    &format!("religion.{}.name", crate::i18n::slug(&key)),
+                    field(&record, 1),
+                ),
+                description: crate::i18n::data(
+                    &format!("religion.{}.description", crate::i18n::slug(&key)),
+                    field(&record, 2),
+                ),
                 key,
             });
         }
@@ -474,7 +480,16 @@ impl Tastes {
                     .filter(|value| value.is_finite() && *value >= 0.0)
                     .ok_or_else(|| bad(path, line, format!("`{raw}` is not a valid {what}")))
             };
-            let note = field(&record, 9).to_owned();
+            let note = crate::i18n::data(
+                &format!(
+                    "taste.{}.{}.{}.{}.note",
+                    crate::i18n::slug(field(&record, 0)),
+                    crate::i18n::slug(field(&record, 1)),
+                    crate::i18n::slug(field(&record, 2)),
+                    crate::i18n::slug(field(&record, 3))
+                ),
+                field(&record, 9),
+            );
             if kind == Kind::Taboo {
                 self.rules.push(Rule {
                     kind,

@@ -1,6 +1,7 @@
 //! The application shell: window, event loop, screen transitions and frame
 //! composition.
 
+use moc_core::tr;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -156,6 +157,10 @@ fn load_relief(assets: &std::path::Path) -> std::sync::mpsc::Receiver<moc_render
 impl App {
     pub fn new(assets: PathBuf, saves: SaveManager) -> Self {
         let has_saves = !saves.list().is_empty();
+        // The language comes first: the names and descriptions in the data are read in it.
+        let settings = crate::settings::Settings::load();
+        let translations = load_translations(&assets);
+        use_language(&translations, &settings.language);
         let (tech, tech_levels) = load_technology(&assets);
         let catalogue = Arc::new(load_catalogue(&assets));
         let cultures = Arc::new(load_cultures(&assets));
@@ -164,7 +169,6 @@ impl App {
         paintings.set_preferred(ui::paintings::last_region());
         let assets_for_relief = assets.clone();
         let assets_for_music = assets.clone();
-        let translations = load_translations(&assets);
         let app = Self {
             loader: WorldLoader::spawn(assets.clone()),
             tech: Arc::new(tech),
@@ -172,7 +176,7 @@ impl App {
             catalogue,
             expanded_catalogue: None,
             cultures,
-            assets,
+            assets: assets.clone(),
             saves,
             window: None,
             renderer: None,
@@ -194,7 +198,7 @@ impl App {
             settings_open: false,
             settings_tab: 0,
             music: crate::audio::Music::load(&assets_for_music),
-            settings: crate::settings::Settings::load(),
+            settings,
             rebinding: None,
             pad_names: Vec::new(),
             pads: crate::pad::Pads::new(),
@@ -206,23 +210,21 @@ impl App {
             map_look: None,
             relief_loading: Some(load_relief(&assets_for_relief)),
             relief_images: None,
-            language_rows: language_rows(&translations),
+            language_rows: language_rows(&assets, &translations),
             translations,
         };
-        app.activate_language();
         app
     }
 
-    /// Shows the game in the language the settings name, or in English if the game has no such language.
-    fn activate_language(&self) {
-        let code = self.settings.language.as_str();
-        if code == moc_core::i18n::PSEUDO && pseudo_language_wanted() {
-            moc_core::i18n::use_pseudo();
-        } else if let Some(language) = self.translations.get(code) {
-            moc_core::i18n::use_language(language.clone());
-        } else {
-            moc_core::i18n::use_english();
-        }
+    /// Shows the game in the language the settings name, and reads again what the data says in it (the names of goods,
+    /// technologies and peoples), for the campaigns that begin or are loaded from now on.
+    fn change_language(&mut self) {
+        use_language(&self.translations, &self.settings.language);
+        let (tech, tech_levels) = load_technology(&self.assets);
+        self.tech = Arc::new(tech);
+        self.tech_levels = tech_levels;
+        self.catalogue = Arc::new(load_catalogue(&self.assets));
+        self.cultures = Arc::new(load_cultures(&self.assets));
     }
 
     /// Puts the settings into effect: the window, the screen's timing, the size of the interface and the map's input.
@@ -355,7 +357,7 @@ impl App {
 
     fn load_save(&mut self, path: &std::path::Path) {
         let Some(world) = self.loader.ready().cloned() else {
-            self.set_status("The world map is still loading.");
+            self.set_status(tr!("status.load_save.world_map_still_loading"));
             return;
         };
         match self.saves.load(path) {
@@ -375,11 +377,14 @@ impl App {
                 if let Some(session) = &mut self.session {
                     session.save_name = name.clone();
                 }
-                self.set_status(format!("Loaded “{name}”."));
+                self.set_status(tr!("status.load_save.loaded_name", name = name));
             }
             Err(error) => {
                 log::error!("failed to load save: {error}");
-                self.set_status(format!("Could not load that save: {error}"));
+                self.set_status(tr!(
+                    "status.load_save.could_not_load_that_save",
+                    error = error
+                ));
             }
         }
     }
@@ -393,11 +398,11 @@ impl App {
                 session.save_name = name.to_owned();
                 self.has_saves = true;
                 log::info!("saved to {}", path.display());
-                self.set_status(format!("Saved “{name}”."));
+                self.set_status(tr!("status.save_game.saved_name", name = name));
             }
             Err(error) => {
                 log::error!("failed to save: {error}");
-                self.set_status(format!("Could not save: {error}"));
+                self.set_status(tr!("status.save_game.could_not_save_error", error = error));
             }
         }
     }
@@ -420,7 +425,7 @@ impl App {
             return;
         }
         if !old.choosing_nation {
-            self.set_status("That cannot be changed once the campaign has begun.");
+            self.set_status(tr!("status.apply_setting.that_cannot_be_changed_once"));
             return;
         }
         // Both of these decide how the world is built, so changing either builds it again with the other as
@@ -480,7 +485,10 @@ impl App {
                 }
                 Err(error) => {
                     log::error!("could not load the expanded goods: {error}");
-                    self.set_status(format!("Could not load the expanded goods: {error}"));
+                    self.set_status(tr!(
+                        "status.catalogue_for.could_not_load_expanded_goods",
+                        error = error
+                    ));
                     return Arc::clone(&self.catalogue);
                 }
             }
@@ -520,7 +528,7 @@ impl App {
             Action::SetLanguage(code) => {
                 self.settings.language = code;
                 self.settings.save();
-                self.activate_language();
+                self.change_language();
             }
             Action::SetBehaviour(behaviour) => {
                 self.settings.behaviour = behaviour;
@@ -590,7 +598,7 @@ impl App {
                 enable_disputed_countries,
             } => {
                 let Some(world) = self.loader.ready().cloned() else {
-                    self.set_status("The world map is still loading.");
+                    self.set_status(tr!("status.apply.world_map_still_loading"));
                     return;
                 };
                 let session = GameSession::start(
@@ -628,7 +636,10 @@ impl App {
             Action::DeleteSave(path) => {
                 if let Err(error) = self.saves.delete(&path) {
                     log::error!("failed to delete save: {error}");
-                    self.set_status(format!("Could not delete that save: {error}"));
+                    self.set_status(tr!(
+                        "status.apply.could_not_delete_that_save",
+                        error = error
+                    ));
                 }
                 let from_game = matches!(&self.screen, Screen::LoadGame(s) if s.from_game);
                 self.show_load_game(from_game);
@@ -677,8 +688,8 @@ impl App {
                     let result = match session.state.player {
                         Some(tag) => session
                             .add_trade(tag, direction, good, amount, partner)
-                            .map(|id| format!("Trade {id} is in.")),
-                        None => Err("Take a country first to trade for it.".to_owned()),
+                            .map(|id| format!("Trade {id} is in.")), // no-tr: console reply or log text
+                        None => Err("Take a country first to trade for it.".to_owned()), // no-tr: console reply or log text
                     };
                     self.console.log_result(result);
                 }
@@ -753,7 +764,7 @@ impl App {
                 if let Some(session) = &mut self.session {
                     let result = session
                         .set_trade_amount(id, amount)
-                        .map(|()| format!("Trade {id} changed."));
+                        .map(|()| format!("Trade {id} changed.")); // no-tr: console reply or log text
                     self.console.log_result(result);
                 }
             }
@@ -813,7 +824,7 @@ impl App {
                     .as_ref()
                     .is_some_and(|session| session.selected_province().is_none())
                 {
-                    self.set_status("Select a province on the map first.");
+                    self.set_status(tr!("status.apply.select_province_map_first"));
                 }
             }
             Action::SelectProvince(province) => {
@@ -1382,12 +1393,18 @@ impl App {
             match event {
                 PadEvent::Connected(name) => {
                     self.pad_names = self.pads.devices();
-                    self.set_status(format!("Controller connected: {name}"));
+                    self.set_status(tr!(
+                        "status.process_pads.controller_connected_name",
+                        name = name
+                    ));
                 }
                 PadEvent::Disconnected(name) => {
                     self.pad_names = self.pads.devices();
                     self.input.release_all();
-                    self.set_status(format!("Controller disconnected: {name}"));
+                    self.set_status(tr!(
+                        "status.process_pads.controller_disconnected_name",
+                        name = name
+                    ));
                 }
                 PadEvent::Pressed(button) => self.pad_pressed(button),
                 PadEvent::Released(button) => self.pad_released(button),
@@ -1679,7 +1696,7 @@ fn load_cultures(assets: &std::path::Path) -> moc_core::Cultures {
     match moc_core::Cultures::load(assets) {
         Ok(cultures) => {
             log::info!(
-                "loaded {} cultures speaking {} languages",
+                "loaded {} cultures speaking {} languages", // no-tr: console reply or log text
                 cultures.cultures().len(),
                 cultures.languages().len()
             );
@@ -1719,7 +1736,7 @@ fn load_technology(assets: &std::path::Path) -> (TechTree, StartingLevels) {
 /// Whether the test language (English with every letter marked) is offered: only to those who ask, with
 /// `MOC_PSEUDO=1`.
 fn pseudo_language_wanted() -> bool {
-    std::env::var_os("MOC_PSEUDO").is_some()
+    std::env::var_os("MOC_PSEUDO").is_some() // no-tr: console reply or log text
 }
 
 /// Reads the languages: those that come with the game in `assets/lang`, and any a player has added to a `lang` folder
@@ -1729,10 +1746,26 @@ fn load_translations(assets: &std::path::Path) -> moc_core::i18n::Catalogue {
     moc_core::i18n::Catalogue::load(&assets.join("lang"), extra.as_deref())
 }
 
-/// The rows of the Language tab: English first, then each language with how much of the game it has translated.
-fn language_rows(translations: &moc_core::i18n::Catalogue) -> Vec<ui::settings::LanguageRow> {
+/// Shows the game in a language, by its code: that one if the game has it, the test language if it was asked for, and
+/// English otherwise.
+fn use_language(translations: &moc_core::i18n::Catalogue, code: &str) {
+    if code == moc_core::i18n::PSEUDO && pseudo_language_wanted() {
+        moc_core::i18n::use_pseudo();
+    } else if let Some(language) = translations.get(code) {
+        moc_core::i18n::use_language(language.clone());
+    } else {
+        moc_core::i18n::use_english();
+    }
+}
+
+/// The rows of the Language tab: English first, then each language with how much of the game it has translated: the
+/// interface and the data text together.
+fn language_rows(
+    assets: &std::path::Path,
+    translations: &moc_core::i18n::Catalogue,
+) -> Vec<ui::settings::LanguageRow> {
     use moc_core::i18n;
-    let registry = i18n::registry();
+    let registry = &i18n::load_full_registry(assets);
     let everything = i18n::Coverage {
         total: registry.len(),
         translated: registry.len(),

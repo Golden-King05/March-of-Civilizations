@@ -326,10 +326,16 @@ impl Cultures {
             self.by_language.insert(key.clone(), id);
             self.languages.push(Language {
                 id,
-                name: field(&record, 1).to_owned(),
+                name: crate::i18n::data(
+                    &format!("language.{}.name", crate::i18n::slug(&key)),
+                    field(&record, 1),
+                ),
                 color: language_color(&key, field(&record, 2)),
                 family: field(&record, 2).to_owned(),
-                description: field(&record, 3).to_owned(),
+                description: crate::i18n::data(
+                    &format!("language.{}.description", crate::i18n::slug(&key)),
+                    field(&record, 3),
+                ),
                 key,
             });
         }
@@ -472,10 +478,16 @@ impl Cultures {
             self.cultures.push(Culture {
                 id,
                 key,
-                name: field(&record, 1).to_owned(),
+                name: crate::i18n::data(
+                    &format!("culture.{}.name", crate::i18n::slug(&key_text)),
+                    field(&record, 1),
+                ),
                 primary,
                 secondary,
-                description: field(&record, 4).to_owned(),
+                description: crate::i18n::data(
+                    &format!("culture.{}.description", crate::i18n::slug(&key_text)),
+                    field(&record, 4),
+                ),
                 color: parse_color(field(&record, 5)).unwrap_or_else(|| fallback_color(&key_text)),
             });
         }

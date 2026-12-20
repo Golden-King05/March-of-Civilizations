@@ -1,5 +1,10 @@
 //! A game in progress: simulation state, the loaded world and the view onto it.
+//!
+//! i18n-exempt: the replies of orders and commands (the `Result<String, String>` an order returns) are written to the
+//! developer console, which is English only. The few words here that a player reads on screen (map mode names, the
+//! idle group, a province's number) are phrases in the registry all the same.
 
+use moc_core::tr;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -89,25 +94,25 @@ impl MapMode {
         MapMode::Subprovinces,
     ];
 
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            MapMode::Blank => "Terrain",
-            MapMode::Political => "Political",
-            MapMode::Province => "Provinces",
-            MapMode::State => "States",
-            MapMode::Region => "Regions",
-            MapMode::Continent => "Continents",
-            MapMode::Culture => "Cultures",
-            MapMode::Language => "Languages",
-            MapMode::Schooling(Level::Uneducated) => "Uneducated",
-            MapMode::Schooling(Level::HighSchool) => "High School",
-            MapMode::Schooling(Level::College) => "College",
-            MapMode::Schooling(Level::University) => "University",
-            MapMode::Migration => "Migration",
-            MapMode::BirthRate => "Birth rate",
-            MapMode::DeathRate => "Death rate",
-            MapMode::Growth => "Growth",
-            MapMode::Subprovinces => "Sub-provinces",
+            MapMode::Blank => tr!("map_mode.blank"),
+            MapMode::Political => tr!("map_mode.political"),
+            MapMode::Province => tr!("map_mode.province"),
+            MapMode::State => tr!("map_mode.state"),
+            MapMode::Region => tr!("map_mode.region"),
+            MapMode::Continent => tr!("map_mode.continent"),
+            MapMode::Culture => tr!("map_mode.culture"),
+            MapMode::Language => tr!("map_mode.language"),
+            MapMode::Schooling(Level::Uneducated) => tr!("map_mode.schooling_uneducated"),
+            MapMode::Schooling(Level::HighSchool) => tr!("map_mode.schooling_high_school"),
+            MapMode::Schooling(Level::College) => tr!("map_mode.schooling_college"),
+            MapMode::Schooling(Level::University) => tr!("map_mode.schooling_university"),
+            MapMode::Migration => tr!("map_mode.migration"),
+            MapMode::BirthRate => tr!("map_mode.birth_rate"),
+            MapMode::DeathRate => tr!("map_mode.death_rate"),
+            MapMode::Growth => tr!("map_mode.growth"),
+            MapMode::Subprovinces => tr!("map_mode.subprovinces"),
         }
     }
 
@@ -691,9 +696,10 @@ impl GameSession {
                 .into_iter()
                 .take(SHOWN)
                 .map(|(province, amount)| {
-                    let name = self
-                        .province_name(ProvinceId(province))
-                        .map_or_else(|| format!("Province {province}"), str::to_owned);
+                    let name = self.province_name(ProvinceId(province)).map_or_else(
+                        || tr!("session.province_number", province = province),
+                        str::to_owned,
+                    );
                     (name, money(amount))
                 })
                 .collect(),
@@ -999,9 +1005,16 @@ impl GameSession {
             .max_by_key(|province| self.state.province_population(*province));
         let place = biggest
             .and_then(|province| self.holding_at(ProvinceId(province)))
-            .map_or("somewhere".to_owned(), |(state, _)| self.state_name(state));
+            .map_or_else(
+                || tr!("session.somewhere"),
+                |(state, _)| self.state_name(state),
+            );
         if report.provinces.len() > 1 {
-            format!("{place} and {} more", report.provinces.len() - 1)
+            tr!(
+                "session.place_and_more",
+                place = place,
+                count = report.provinces.len() - 1
+            )
         } else {
             place
         }
@@ -1638,7 +1651,7 @@ impl GameSession {
             .as_ref()
             .and_then(|provinces| provinces.hierarchy.state(state))
             .map(|state| state.name.clone())
-            .unwrap_or_else(|| "this state".to_owned())
+            .unwrap_or_else(|| tr!("session.this_state"))
     }
 
     /// Whether whoever holds this province has the technology a key names.
@@ -2269,7 +2282,7 @@ impl GameSession {
             groups.push(BuildingGroup {
                 good: None,
                 modes: String::new(),
-                name: "Idle".to_owned(),
+                name: tr!("session.idle"),
                 ways: String::new(),
                 count: industry.unassigned,
             });
@@ -3186,7 +3199,7 @@ pub struct SelectionDetails<'a> {
     /// The colour the country is drawn in on the political map.
     pub country_color: Option<moc_core::Color>,
     pub region: &'a str,
-    pub continent: &'a str,
+    pub continent: String,
     pub is_water: bool,
     /// Centre in world degrees, shown as coordinates.
     pub center: [f32; 2],

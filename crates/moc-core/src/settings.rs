@@ -4,6 +4,8 @@
 //! state, saved with it, and a different game can have it the other way. The list here is what the game
 //! settings window shows; each one says what it is and whether it can be changed once the campaign has begun.
 
+use crate::tr;
+
 /// One thing that can be turned on or off for a game.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Setting {
@@ -33,55 +35,37 @@ impl Setting {
     ];
 
     /// The words the settings window uses.
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Setting::EndDate => "The campaign ends on its end date",
-            Setting::DisputedCountries => "Disputed countries",
-            Setting::Tastes => "Tastes: taboos, fixations and fads",
-            Setting::Taxes => "Taxes",
-            Setting::ExpandedGoods => "Goods",
-            Setting::CountryAi => "Country AI",
+            Setting::EndDate => tr!("game_setting.end_date"),
+            Setting::DisputedCountries => tr!("game_setting.disputed_countries"),
+            Setting::Tastes => tr!("game_setting.tastes"),
+            Setting::Taxes => tr!("game_setting.taxes"),
+            Setting::ExpandedGoods => tr!("game_setting.expanded_goods"),
+            Setting::CountryAi => tr!("game_setting.country_ai"),
         }
     }
 
     /// For a setting that is a choice between two modes rather than a switch: what each is called, as
     /// (when off, when on).
-    pub fn modes(self) -> Option<(&'static str, &'static str)> {
+    pub fn modes(self) -> Option<(String, String)> {
         match self {
-            Setting::ExpandedGoods => Some(("Good types", "Expanded goods")),
+            Setting::ExpandedGoods => {
+                Some((tr!("game_setting.goods_off"), tr!("game_setting.goods_on")))
+            }
             _ => None,
         }
     }
 
     /// What turning it on does, and what turning it off does instead.
-    pub fn description(self) -> &'static str {
+    pub fn description(self) -> String {
         match self {
-            Setting::EndDate => {
-                "On, the campaign stops at the scenario's own end date. Off, it keeps running past it."
-            }
-            Setting::DisputedCountries => {
-                "On, Somaliland, Kosovo and Palestine start as countries of their own. Off, each is folded \
-                 into the country that claims it: Somalia, Serbia and Israel."
-            }
-            Setting::Tastes => {
-                "On, peoples and faiths refuse some goods and crave others, and crazes come and go: the \
-                 Amish keep their lamps. Off, everyone buys alike."
-            }
-            Setting::Taxes => {
-                "On, every country takes a share of every wage and every building's profit into its \
-                 treasury. Off, it takes nothing."
-            }
-            Setting::CountryAi => {
-                "On, every country nobody plays runs its own economy: it builds what will earn the most, \
-                 sets what each building makes and how it is worked, and pulls down what loses money. Off, \
-                 they only keep what they have."
-            }
-            Setting::ExpandedGoods => {
-                "Good types (the default): a select number of goods, each of which comes in types: there is \
-                 meat, and some of it is pork. Expanded goods: every type is a good of its own, so there is \
-                 beef, pork, chicken, venison and turkey, each with its own price. It is realistic, and it \
-                 means producing them all to keep their prices steady."
-            }
+            Setting::EndDate => tr!("game_setting.description.end_date"),
+            Setting::DisputedCountries => tr!("game_setting.description.disputed_countries"),
+            Setting::Tastes => tr!("game_setting.description.tastes"),
+            Setting::Taxes => tr!("game_setting.description.taxes"),
+            Setting::CountryAi => tr!("game_setting.description.country_ai"),
+            Setting::ExpandedGoods => tr!("game_setting.description.expanded_goods"),
         }
     }
 
@@ -101,7 +85,7 @@ mod tests {
             assert!(!setting.label().is_empty());
             assert!(setting.description().len() > 20, "{setting:?}");
         }
-        let mut labels: Vec<&str> = Setting::ALL.iter().map(|s| s.label()).collect();
+        let mut labels: Vec<String> = Setting::ALL.iter().map(|s| s.label()).collect();
         labels.sort_unstable();
         labels.dedup();
         assert_eq!(labels.len(), Setting::ALL.len(), "no two share a label");

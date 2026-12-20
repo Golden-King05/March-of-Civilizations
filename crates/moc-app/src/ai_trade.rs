@@ -20,6 +20,7 @@
 
 use moc_core::diplomacy::{LEAST_SHARE, MOST_LENT, fair_payment};
 use moc_core::market::EQUILIBRIUM_PRICE;
+use moc_core::tr;
 use moc_core::{
     CountryTag, EmbargoReason, GoodId, Release, ReleaseReply, TradeDirection, TradePartner,
     Transit, TransitReply,
@@ -52,21 +53,19 @@ impl Personality {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Personality::Conservative => "conservative",
-            Personality::Frugal => "frugal",
-            Personality::Protective => "protective",
+            Personality::Conservative => tr!("personality.conservative"),
+            Personality::Frugal => tr!("personality.frugal"),
+            Personality::Protective => tr!("personality.protective"),
         }
     }
 
-    pub fn describe(self) -> &'static str {
+    pub fn describe(self) -> String {
         match self {
-            Personality::Conservative => {
-                "sells as little as it needs to, to pay for what it must buy"
-            }
-            Personality::Frugal => "sells everything it has beyond its own wants",
-            Personality::Protective => "buys and sells to keep prices at home low",
+            Personality::Conservative => tr!("personality.describe.conservative"),
+            Personality::Frugal => tr!("personality.describe.frugal"),
+            Personality::Protective => tr!("personality.describe.protective"),
         }
     }
 }

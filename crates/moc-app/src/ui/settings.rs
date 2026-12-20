@@ -7,7 +7,7 @@
 use super::{Action, kit, menus, theme};
 use crate::audio::Volumes;
 use crate::settings::{
-    Behaviour, Bind, FRAME_RATE_CHOICES, Graphics, PadSettings, Rebind, Settings, key_name,
+    Behaviour, Bind, FRAME_RATE_CHOICES, Graphics, PadSettings, Rebind, Settings, key_label,
 };
 use moc_core::{ScenarioId, tr};
 
@@ -320,7 +320,7 @@ fn language_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
                 );
                 let reread = coverage.outdated + coverage.invalid;
                 if reread > 0 {
-                    line.push_str(" \u{b7} ");
+                    line.push_str(" \u{b7} "); // no-tr: a separator
                     line.push_str(&tr!("settings.language.outdated", n = reread));
                 }
                 note(ui, &line);
@@ -433,7 +433,8 @@ fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
                             let text = if waiting {
                                 tr!("settings.controls.press_key")
                             } else {
-                                key.and_then(key_name).unwrap_or("\u{2014}").to_owned()
+                                key.and_then(key_label)
+                                    .unwrap_or_else(|| "\u{2014}".to_owned())
                             };
                             let response = key_button(ui, text, waiting);
                             if response.clicked() {

@@ -34,6 +34,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::tr;
 use serde::{Deserialize, Serialize};
 
 use crate::country::CountryTag;
@@ -54,10 +55,10 @@ pub enum Direction {
 }
 
 impl Direction {
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Direction::Import => "Import",
-            Direction::Export => "Export",
+            Direction::Import => tr!("trade.direction.import"),
+            Direction::Export => tr!("trade.direction.export"),
         }
     }
 }

@@ -193,6 +193,16 @@ impl Registry {
         &self.phrases
     }
 
+    /// Adds the phrases of another registry that this one does not have.
+    pub fn extend(&mut self, other: Registry) {
+        for phrase in other.phrases {
+            if !self.index.contains_key(&phrase.id) {
+                self.index.insert(phrase.id.clone(), self.phrases.len());
+                self.phrases.push(phrase);
+            }
+        }
+    }
+
     pub fn get(&self, id: &str) -> Option<&Phrase> {
         self.index.get(id).map(|&index| &self.phrases[index])
     }
@@ -230,6 +240,41 @@ pub fn registry() -> &'static Registry {
         }
         registry
     })
+}
+
+/// The file of phrases generated from the game's data (names and descriptions of goods, technologies, peoples ...).
+pub const DATA_REGISTRY_FILE: &str = "en_data.tsv";
+
+/// An id for a piece of text from a data file: `slug("Cooking oil")` is `cooking_oil`. Lower case, with every run of
+/// anything else made one underscore. The tool that writes the data registry and the code that loads the data both use
+/// it, so they agree on the ids.
+pub fn slug(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.ends_with('_') && !out.is_empty() {
+            out.push('_');
+        }
+    }
+    while out.ends_with('_') {
+        out.pop();
+    }
+    out
+}
+
+/// The English registry together with the phrases generated from the data files: all there is to translate. The data
+/// file is read from `assets/lang` and is missing in a copy of the game that has not got it, which is no matter.
+pub fn load_full_registry(assets: &Path) -> Registry {
+    let mut registry = registry().clone();
+    if let Ok(text) = std::fs::read_to_string(assets.join("lang").join(DATA_REGISTRY_FILE)) {
+        let (data, problems) = Registry::parse(&text);
+        for problem in problems {
+            log::warn!("{DATA_REGISTRY_FILE}: {problem}");
+        }
+        registry.extend(data);
+    }
+    registry
 }
 
 /// How a language counts: which form of a plural phrase goes with a number.
@@ -328,6 +373,10 @@ pub struct LanguageInfo {
     /// The language's name in itself: `Deutsch`.
     pub name: String,
     pub plural: Plural,
+    /// What stands between the whole part of a number and the fraction: `.` in English, `,` in German.
+    pub decimal: String,
+    /// What groups the digits of a large number in threes: `,` in English, `.` in German, a thin space in French.
+    pub group: String,
 }
 
 impl LanguageInfo {
@@ -336,20 +385,41 @@ impl LanguageInfo {
             code: ENGLISH.to_owned(),
             name: "English".to_owned(),
             plural: Plural::OneOther,
+            decimal: ".".to_owned(),
+            group: ",".to_owned(),
         }
     }
 }
 
-/// Reads `languages.tsv`: a line to each language, `code`, its name in itself and its plural rule.
+/// Reads `languages.tsv`: a line to each language, `code`, its name in itself, its plural rule and, if it differs from
+/// English, the decimal separator and the digit grouping (`.` and `,` when left out; write `none` for no grouping).
 pub fn parse_languages(text: &str) -> Vec<LanguageInfo> {
     text.lines()
         .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
         .filter_map(|line| {
-            let mut fields = line.split('\t').map(str::trim);
-            let code = fields.next()?.to_owned();
-            let name = fields.next()?.to_owned();
-            let plural = Plural::from_key(fields.next()?)?;
-            (!code.is_empty() && !name.is_empty()).then_some(LanguageInfo { code, name, plural })
+            let mut fields = line.trim_end_matches(['\r', '\n']).split('\t');
+            let code = fields.next()?.trim().to_owned();
+            let name = fields.next()?.trim().to_owned();
+            let plural = Plural::from_key(fields.next()?.trim())?;
+            let decimal = fields
+                .next()
+                .map(str::trim)
+                .filter(|f| !f.is_empty())
+                .unwrap_or(".")
+                .to_owned();
+            // The grouping is often a space of some kind, so it is not trimmed.
+            let group = match fields.next().filter(|f| !f.is_empty()) {
+                Some("none") => String::new(),
+                Some(other) => other.to_owned(),
+                None => ",".to_owned(),
+            };
+            (!code.is_empty() && !name.is_empty()).then_some(LanguageInfo {
+                code,
+                name,
+                plural,
+                decimal,
+                group,
+            })
         })
         .collect()
 }
@@ -483,6 +553,13 @@ impl Translation {
         registry
             .get(&format!("{base}.other"))
             .map(|p| p.english.as_str())
+    }
+
+    /// The translation of a piece of text from a data file, for which the registry holds no copy in the program: it can be
+    /// used if it holds the same `{placeholders}` as the English that was passed in.
+    pub fn data_text(&self, id: &str, english: &str) -> Option<&str> {
+        let entry = self.entries.get(id)?;
+        same_placeholders(&entry.text, english).then_some(entry.text.as_str())
     }
 
     /// The text to show for a phrase, if this language has one that can be used.
@@ -759,6 +836,103 @@ pub fn pseudo(english: &str) -> String {
     out
 }
 
+/// The decimal separator and the digit grouping of the language in use.
+fn separators() -> (String, String) {
+    match &*active().read().unwrap_or_else(|e| e.into_inner()) {
+        Active::English | Active::Pseudo => (".".to_owned(), ",".to_owned()),
+        Active::Language(translation) => (
+            translation.info.decimal.clone(),
+            translation.info.group.clone(),
+        ),
+    }
+}
+
+/// A number with `decimals` places after the point, written as the language in use writes it: the digits of a large
+/// one grouped in threes, and the point as that language has it (`1,234.5` in English, `1.234,5` in German).
+pub fn number(value: f64, decimals: usize) -> String {
+    let (decimal, group) = separators();
+    format_number(value, decimals, &decimal, &group)
+}
+
+/// A whole number, written as the language in use writes it.
+pub fn integer(value: i64) -> String {
+    number(value as f64, 0)
+}
+
+/// A whole number that is never negative, written as the language in use writes it.
+pub fn count(value: u64) -> String {
+    let (_, group) = separators();
+    group_digits(&value.to_string(), &group)
+}
+
+/// [`number`] with a sign in front of anything above nothing: `+3.5`, `0.0`, `-2.0`.
+pub fn signed(value: f64, decimals: usize) -> String {
+    let text = number(value, decimals);
+    if value.is_finite()
+        && !text.starts_with('-')
+        && text.chars().any(|c| c.is_ascii_digit() && c != '0')
+    {
+        format!("+{text}")
+    } else {
+        text
+    }
+}
+
+/// A share written as a percentage: `percent(12.5, 1)` is `12.5%` in English. How the sign is set against the number
+/// is the phrase `number.percent`'s to say.
+pub fn percent(value: f64, decimals: usize) -> String {
+    tr_args("number.percent", &[("n", &number(value, decimals))])
+}
+
+fn group_digits(digits: &str, group: &str) -> String {
+    if group.is_empty() {
+        return digits.to_owned();
+    }
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3 * group.len());
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index) % 3 == 0 {
+            out.push_str(group);
+        }
+        out.push(digit);
+    }
+    out
+}
+
+/// [`number`] with the separators given.
+pub fn format_number(value: f64, decimals: usize, decimal: &str, group: &str) -> String {
+    if !value.is_finite() {
+        return "\u{2014}".to_owned();
+    }
+    let text = format!("{:.*}", decimals, value.abs());
+    let (whole, fraction) = text.split_once('.').unwrap_or((&text, ""));
+    let mut out = String::new();
+    // A number that rounds to nothing has no sign.
+    if value < 0.0 && text.chars().any(|c| c.is_ascii_digit() && c != '0') {
+        out.push('-');
+    }
+    out.push_str(&group_digits(whole, group));
+    if !fraction.is_empty() {
+        out.push_str(decimal);
+        out.push_str(fraction);
+    }
+    out
+}
+
+/// A date written out as the language in use writes it: `1 January 1836` in English. The order of day, month and year
+/// and the names of the months are phrases (`date.long`, `date.month.1` to `date.month.12`).
+pub fn date_long(date: crate::date::Date) -> String {
+    let (year, month, day) = date.ymd_parts();
+    let month_name = tr(&format!("date.month.{month}"));
+    tr_args(
+        "date.long",
+        &[
+            ("day", &day.to_string()),
+            ("month", &month_name),
+            ("year", &year.to_string()),
+        ],
+    )
+}
+
 /// The text of a phrase in the language in use: its translation, or the English when that language has none, or the
 /// id itself if no such phrase is in the registry (which a test catches).
 pub fn tr(id: &str) -> String {
@@ -779,6 +953,20 @@ pub fn tr(id: &str) -> String {
                 State::Invalid | State::Missing => english(),
             }
         }
+    }
+}
+
+/// A piece of text that comes from a data file (the name of a good, the description of a technology): its translation in
+/// the language in use, or `english`, which is what the file says. `id` is made of the kind of thing and its key, as
+/// the data registry has it (`good.wheat.name`); [`slug`] makes the key. The data is read once, so this is asked when
+/// it is loaded, and a language chosen later shows in what is loaded after.
+pub fn data(id: &str, english: &str) -> String {
+    match &*active().read().unwrap_or_else(|e| e.into_inner()) {
+        Active::English => english.to_owned(),
+        Active::Pseudo => pseudo(english),
+        Active::Language(translation) => translation
+            .data_text(id, english)
+            .map_or_else(|| english.to_owned(), str::to_owned),
     }
 }
 
@@ -862,6 +1050,8 @@ mod tests {
             code: "de".into(),
             name: "Deutsch".into(),
             plural: Plural::OneOther,
+            decimal: ",".into(),
+            group: ".".into(),
         }
     }
 
@@ -973,11 +1163,15 @@ mod tests {
             code: "ja".into(),
             name: "日本語".into(),
             plural: Plural::Other,
+            decimal: ".".into(),
+            group: ",".into(),
         });
         let russian = Translation::new(LanguageInfo {
             code: "ru".into(),
             name: "Русский".into(),
             plural: Plural::Slavic,
+            decimal: ",".into(),
+            group: "\u{a0}".into(),
         });
         let people = |t: &Translation| {
             t.required(&registry)
@@ -1034,6 +1228,56 @@ mod tests {
         let again = Translation::parse(german(), &template);
         assert_eq!(again.state(&registry, "menu.new"), State::Translated);
         assert_eq!(again.state(&registry, "menu.quit"), State::Missing);
+    }
+
+    #[test]
+    fn numbers_are_grouped_and_pointed_as_the_language_writes_them() {
+        assert_eq!(format_number(1234567.891, 1, ".", ","), "1,234,567.9");
+        assert_eq!(format_number(1234567.891, 2, ",", "."), "1.234.567,89");
+        assert_eq!(format_number(1234.0, 0, ",", "\u{a0}"), "1\u{a0}234");
+        assert_eq!(format_number(999.0, 0, ".", ","), "999");
+        assert_eq!(format_number(1000.0, 0, ".", ""), "1000");
+        assert_eq!(format_number(-12.5, 1, ".", ","), "-12.5");
+        assert_eq!(
+            format_number(-0.04, 1, ".", ","),
+            "0.0",
+            "no minus on nothing"
+        );
+        assert_eq!(format_number(f64::NAN, 1, ".", ","), "\u{2014}");
+        assert_eq!(group_digits("1234567", ","), "1,234,567");
+    }
+
+    #[test]
+    fn language_files_may_say_how_they_write_numbers() {
+        let list = parse_languages(
+            "de\tDeutsch\tone_other\t,\t.\nfr\tFran\u{e7}ais\tfrench\t,\t\u{202f}\nja\t\u{65e5}\u{672c}\u{8a9e}\tother\n",
+        );
+        assert_eq!(
+            (list[0].decimal.as_str(), list[0].group.as_str()),
+            (",", ".")
+        );
+        assert_eq!(list[1].group, "\u{202f}");
+        assert_eq!(
+            (list[2].decimal.as_str(), list[2].group.as_str()),
+            (".", ",")
+        );
+    }
+
+    #[test]
+    fn data_text_is_translated_by_id_and_falls_back_to_the_file() {
+        assert_eq!(slug("Cooking oil"), "cooking_oil");
+        assert_eq!(slug("meat:pigs"), "meat_pigs");
+        assert_eq!(slug("  A -- B  "), "a_b");
+        let mut de = Translation::new(german());
+        de.set("good.wheat.name", "Weizen", "Wheat");
+        assert_eq!(de.data_text("good.wheat.name", "Wheat"), Some("Weizen"));
+        assert_eq!(de.data_text("good.rye.name", "Rye"), None);
+        de.set("good.oats.name", "Hafer {x}", "Oats");
+        assert_eq!(
+            de.data_text("good.oats.name", "Oats"),
+            None,
+            "other placeholders: not used"
+        );
     }
 
     #[test]

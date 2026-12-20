@@ -152,7 +152,7 @@ pub fn load(directory: &Path) -> Option<Source> {
         }
     };
     log::info!(
-        "read {} water features and {} attribute rows",
+        "read {} water features and {} attribute rows", // no-tr: log text
         features.len(),
         bodies.len()
     );
@@ -195,7 +195,7 @@ impl Source {
             if !body.exists_in(year) {
                 if skipped < 5 {
                     log::debug!(
-                        "{} is not there yet in {year}; built {}",
+                        "{} is not there yet in {year}; built {}", // no-tr: log text
                         body.describe(),
                         body.from_year.unwrap_or_default()
                     );

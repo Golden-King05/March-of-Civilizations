@@ -5,6 +5,7 @@
 //! home, so the good deals and the bad ones can be told apart), and the world market's prices.
 
 use moc_core::economy::GoodId;
+use moc_core::tr;
 use moc_core::{CountryTag, TradeDirection, TradePartner};
 
 use super::commandbar::{CommandBar, MARKET_PANEL_WIDTH};
@@ -63,17 +64,21 @@ pub fn panel(
             closed = kit::panel_header(
                 ui,
                 Some(Icon::Trade),
-                "Trade",
-                Some("What comes in and goes out, the duties on it, and what the world is asking"),
+                &tr!("trade.panel.trade"),
+                Some(&tr!("trade.panel.what_comes_goes_out_duties")),
             );
             let Some(tag) = session.state.player else {
-                kit::empty_note(ui, "Take charge of a country to trade for it.");
+                kit::empty_note(ui, &tr!("trade.panel.take_charge_country_trade_it"));
                 return;
             };
             kit::tabs(
                 ui,
                 &mut bar.trade.tab,
-                &["Orders", "Tariffs", "World market"],
+                &[
+                    &tr!("trade.panel.orders"),
+                    &tr!("trade.panel.tariffs"),
+                    &tr!("trade.panel.world_market"),
+                ],
             );
             ui.add_space(4.0);
             let draft = &mut bar.trade;
@@ -119,7 +124,7 @@ fn capacity(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
         .of(tag)
         .map(|trade| trade.last.delivered)
         .sum();
-    super::widgets::caption(ui, "TRADE CAPACITY");
+    super::widgets::caption(ui, &tr!("trade.capacity.trade_capacity"));
     let fraction = if total > 0.0 {
         (asked / total).min(1.0)
     } else {
@@ -128,15 +133,11 @@ fn capacity(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
     super::widgets::meter(ui, fraction, super::widgets::fill_color(fraction));
     ui.label(
         egui::RichText::new(if total > 0.0 {
-            format!(
-                "{used:.0} of {total:.0} used last week \u{b7} {asked:.0} asked for. Imports and exports share it: \
-                 every unit either way uses one.{}",
-                if shipping > 0.0 {
-                    format!(" {shipping:.0} more is spent carrying goods between your separated lands.")
+            tr!("trade.capacity.used_total_used_last_week", used = moc_core::i18n::number((used) as f64, 0), total = moc_core::i18n::number((total) as f64, 0), asked = moc_core::i18n::number((asked) as f64, 0), value1 = if shipping > 0.0 {
+                    tr!("trade.capacity.shipping_between_lands", shipping = moc_core::i18n::number(f64::from(shipping), 0))
                 } else {
                     String::new()
-                }
-            )
+                })
         } else {
             "None. A country needs a port to trade: it makes trade capacity from ships, and a province needs a coast \
              to have one."
@@ -151,16 +152,23 @@ fn capacity(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
         let mut states = states;
         states.sort_by(|a, b| b.1.total_cmp(&a.1));
         egui::CollapsingHeader::new(
-            egui::RichText::new(format!("{} states with a port", states.len()))
-                .size(12.0)
-                .color(theme::text_dim()),
+            egui::RichText::new(tr!(
+                "trade.capacity.states_states_with_port",
+                states = states.len()
+            ))
+            .size(12.0)
+            .color(theme::text_dim()),
         )
         .show(ui, |ui| {
             for (state, capacity) in states {
                 ui.label(
-                    egui::RichText::new(format!("{}: {capacity:.0}", session.state_name(state)))
-                        .size(12.0)
-                        .color(theme::text()),
+                    egui::RichText::new(tr!(
+                        "trade.capacity.state_capacity",
+                        state = session.state_name(state),
+                        capacity = moc_core::i18n::number((capacity) as f64, 0)
+                    ))
+                    .size(12.0)
+                    .color(theme::text()),
                 );
             }
         });
@@ -176,7 +184,7 @@ fn form(
     actions: &mut Vec<Action>,
 ) {
     let catalogue = session.catalogue();
-    super::widgets::caption(ui, "NEW TRADE");
+    super::widgets::caption(ui, &tr!("trade.form.new_trade"));
     egui::Frame::new()
         .fill(theme::panel_raised())
         .stroke(egui::Stroke::new(1.0, theme::border()))
@@ -185,18 +193,18 @@ fn form(
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut draft.direction, TradeDirection::Import, "Import");
-                ui.selectable_value(&mut draft.direction, TradeDirection::Export, "Export");
+                ui.selectable_value(&mut draft.direction, TradeDirection::Import, tr!("trade.form.import"));
+                ui.selectable_value(&mut draft.direction, TradeDirection::Export, tr!("trade.form.export"));
                 if draft.direction == TradeDirection::Export {
                     draft.partner = None;
                 }
             });
             ui.horizontal(|ui| {
-                ui.label("Good");
+                ui.label(tr!("trade.form.good"));
                 let chosen = draft
                     .good
                     .and_then(|good| catalogue.get(good))
-                    .map_or("Choose a good".to_owned(), |good| good.name.clone());
+                    .map_or(tr!("trade.form.choose_good"), |good| good.name.clone());
                 egui::ComboBox::from_id_salt("trade good")
                     .selected_text(chosen)
                     .width(190.0)
@@ -219,7 +227,7 @@ fn form(
                             }
                         });
                     });
-                ui.label("a week");
+                ui.label(tr!("trade.form.week"));
                 ui.add(
                     egui::DragValue::new(&mut draft.amount)
                         .range(1.0..=100_000.0)
@@ -228,25 +236,25 @@ fn form(
             });
             ui.horizontal(|ui| {
                 ui.label(if draft.direction == TradeDirection::Import {
-                    "From"
+                    tr!("trade.form.from")
                 } else {
-                    "To"
+                    tr!("trade.form.to")
                 });
                 let name = match draft.partner {
-                    None => "The world market".to_owned(),
+                    None => tr!("trade.form.world_market"),
                     Some(other) => session
                         .state
                         .country(other)
                         .map_or(other.to_string(), |country| country.name.clone()),
                 };
                 if draft.direction == TradeDirection::Export {
-                    ui.label(egui::RichText::new("The world market").color(theme::text()));
+                    ui.label(egui::RichText::new(tr!("trade.form.world_market_2")).color(theme::text()));
                 } else {
                     egui::ComboBox::from_id_salt("trade partner")
                         .selected_text(name)
                         .width(220.0)
                         .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut draft.partner, None, "The world market");
+                            ui.selectable_value(&mut draft.partner, None, tr!("trade.form.world_market_3"));
                             for (other, country) in &session.state.countries {
                                 if *other != tag {
                                     ui.selectable_value(
@@ -286,7 +294,7 @@ fn form(
                             per_unit * draft.amount
                         )
                     }
-                    None => format!("{home:.2} at home; nobody has priced it abroad yet"),
+                    None => tr!("trade.form.home_at_home_nobody_has", home = moc_core::i18n::number((home) as f64, 2)),
                 };
                 ui.label(
                     egui::RichText::new(note)
@@ -296,7 +304,7 @@ fn form(
                 );
             }
             ui.add_enabled_ui(draft.good.is_some(), |ui| {
-                if ui.button("Put the trade in").clicked()
+                if ui.button(tr!("trade.form.put_trade")).clicked()
                     && let Some(good) = draft.good
                 {
                     actions.push(Action::AddTrade(
@@ -315,17 +323,14 @@ fn form(
 /// The country's orders, each with what it made or lost.
 fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &mut Vec<Action>) {
     let catalogue = session.catalogue();
-    super::widgets::caption(ui, "YOUR TRADES");
+    super::widgets::caption(ui, &tr!("trade.orders.your_trades"));
     let all: Vec<_> = session.state.trades.of(tag).collect();
     if all.is_empty() {
         ui.label(
-            egui::RichText::new(
-                "None yet. An import pays the going price every week for as many units as you ask for; an export \
-                 sells what your market makes at the world price.",
-            )
-            .size(12.0)
-            .color(theme::text_dim())
-            .italics(),
+            egui::RichText::new(tr!("trade.orders.none_yet_import_pays_going"))
+                .size(12.0)
+                .color(theme::text_dim())
+                .italics(),
         );
         return;
     }
@@ -333,13 +338,17 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
     let cash: f32 = all.iter().map(|trade| trade.cash()).sum();
     ui.horizontal(|ui| {
         ui.label(
-            egui::RichText::new(format!("{cash:+.0} GSC a week through the treasury"))
-                .size(12.0)
-                .color(theme::text()),
+            egui::RichText::new(tr!(
+                "trade.summary.through_treasury",
+                cash = moc_core::i18n::signed(f64::from(cash), 0)
+            ))
+            .size(12.0)
+            .color(theme::text()),
         );
         ui.label(
-            egui::RichText::new(format!(
-                "\u{b7} {net:+.0} against buying and selling at home"
+            egui::RichText::new(tr!(
+                "trade.summary.against_home",
+                net = moc_core::i18n::signed(f64::from(net), 0)
             ))
             .size(12.0)
             .color(if net >= 0.0 {
@@ -354,7 +363,7 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
             .get(trade.good)
             .map_or("?", |good| good.name.as_str());
         let partner = match trade.partner {
-            TradePartner::World => "the world market".to_owned(),
+            TradePartner::World => tr!("trade.orders.world_market"),
             TradePartner::Country(other) => session
                 .state
                 .country(other)
@@ -370,21 +379,17 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     ui.label(
-                        egui::RichText::new(format!(
-                            "{} {name} {} {partner}",
-                            trade.direction.name(),
-                            if trade.direction == TradeDirection::Import {
-                                "from"
-                            } else {
-                                "to"
-                            }
-                        ))
+                        egui::RichText::new(if trade.direction == TradeDirection::Import {
+                            tr!("trade.orders.import_from", name = name, partner = partner)
+                        } else {
+                            tr!("trade.orders.export_to", name = name, partner = partner)
+                        })
                         .size(13.0)
                         .color(theme::text())
                         .strong(),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button("Cancel").clicked() {
+                        if ui.button(tr!("trade.orders.cancel")).clicked() {
                             actions.push(Action::SetTradeAmount(trade.id, 0.0));
                         }
                         let mut amount = trade.amount;
@@ -393,7 +398,7 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
                                 egui::DragValue::new(&mut amount)
                                     .range(1.0..=100_000.0)
                                     .speed(0.5)
-                                    .suffix(" a week"),
+                                    .suffix(tr!("trade.orders.week")),
                             )
                             .changed()
                         {
@@ -403,13 +408,15 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
                 });
                 let delivered = trade.last.delivered;
                 let line = if delivered > 0.0 {
-                    format!(
-                        "{delivered:.0} moved last week at {:.2} a unit, worth {:.2} at home: {profit:+.0}",
-                        trade.last.price, trade.last.domestic
+                    tr!(
+                        "trade.row.moved_last_week",
+                        delivered = moc_core::i18n::number(f64::from(delivered), 0),
+                        price = moc_core::i18n::number(f64::from(trade.last.price), 2),
+                        domestic = moc_core::i18n::number(f64::from(trade.last.domestic), 2),
+                        profit = moc_core::i18n::signed(f64::from(profit), 0)
                     )
                 } else {
-                    "Nothing has moved yet: it is waiting on capacity, or on something to buy or sell."
-                        .to_owned()
+                    tr!("trade.row.nothing_moved")
                 };
                 ui.label(
                     egui::RichText::new(line)
@@ -435,10 +442,12 @@ fn tariffs(
     actions: &mut Vec<Action>,
 ) {
     let catalogue = session.catalogue();
-    super::widgets::caption(ui, "TARIFFS");
+    super::widgets::caption(ui, &tr!("trade.tariffs.heading"));
     let name_of = |good: Option<GoodId>| {
-        good.and_then(|good| catalogue.get(good))
-            .map_or("everything".to_owned(), |good| good.name.to_lowercase())
+        good.and_then(|good| catalogue.get(good)).map_or_else(
+            || tr!("trade.tariffs.everything_lower"),
+            |good| good.name.to_lowercase(),
+        )
     };
     let country_name = |other: CountryTag| {
         session
@@ -451,19 +460,18 @@ fn tariffs(
         .country(tag)
         .map_or(0.0, |country| country.market.duties());
     ui.label(
-        egui::RichText::new(
-            "A tariff makes what comes in dearer by a share of its price. Less of it gets in, if it would no longer \
-             undercut the price at home, and the treasury has the duty on what does. It protects your own makers, \
-             and costs your people the dearer goods.",
-        )
-        .size(12.0)
-        .color(theme::text_dim())
-        .italics(),
+        egui::RichText::new(tr!("trade.tariffs.tariff_makes_what_comes_dearer"))
+            .size(12.0)
+            .color(theme::text_dim())
+            .italics(),
     );
     ui.label(
-        egui::RichText::new(format!("Raised last week: {raised:.0}"))
-            .size(12.0)
-            .color(theme::text()),
+        egui::RichText::new(tr!(
+            "trade.tariffs.raised_last_week_raised",
+            raised = moc_core::i18n::number((raised) as f64, 0)
+        ))
+        .size(12.0)
+        .color(theme::text()),
     );
     // What the country charges by law, and who it trades freely with.
     if let Some(schedule) = session.state.tariffs.schedule_of(tag) {
@@ -472,13 +480,14 @@ fn tariffs(
             .tariffs
             .bloc_of(tag)
             .map_or(String::new(), |bloc| {
-                format!(" Nothing on the other members of the {bloc}.")
+                tr!("trade.tariffs.nothing_other_members_bloc", bloc = bloc)
             });
         ui.label(
-            egui::RichText::new(format!(
-                "By law: {:.1}% on primary goods (food, raw materials, fuels, metals) and {:.1}% on manufactured ones.{bloc}",
-                schedule.primary * 100.0,
-                schedule.manufactured * 100.0
+            egui::RichText::new(tr!(
+                "trade.tariffs.by_law_primary_primary_goods",
+                primary = moc_core::i18n::number((schedule.primary * 100.0) as f64, 1),
+                manufactured = moc_core::i18n::number((schedule.manufactured * 100.0) as f64, 1),
+                bloc = bloc
             ))
             .size(12.0)
             .color(theme::text()),
@@ -488,18 +497,24 @@ fn tariffs(
     for tariff in &mine {
         ui.horizontal(|ui| {
             ui.label(
-                egui::RichText::new(format!(
-                    "{:.0}% on {} from {}{}",
-                    tariff.rate * 100.0,
-                    name_of(tariff.good),
-                    tariff.on.map_or("everywhere".to_owned(), country_name),
-                    if tariff.statutory { " (law)" } else { "" }
+                egui::RichText::new(tr!(
+                    "trade.tariffs.rate_good_from_country_name",
+                    rate = moc_core::i18n::number((tariff.rate * 100.0) as f64, 0),
+                    good = name_of(tariff.good),
+                    country_name = tariff
+                        .on
+                        .map_or_else(|| tr!("trade.tariffs.everywhere_lower"), country_name),
+                    value1 = if tariff.statutory {
+                        tr!("trade.tariffs.law_suffix")
+                    } else {
+                        String::new()
+                    }
                 ))
                 .size(13.0)
                 .color(theme::text()),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.small_button("Lift").clicked() {
+                if ui.small_button(tr!("trade.tariffs.lift")).clicked() {
                     actions.push(Action::LiftTariff(tariff.id));
                 }
             });
@@ -507,11 +522,11 @@ fn tariffs(
     }
     for tariff in session.state.tariffs.against(tag) {
         ui.label(
-            egui::RichText::new(format!(
-                "{} charges {:.0}% on your {}",
-                country_name(tariff.by),
-                tariff.rate * 100.0,
-                name_of(tariff.good)
+            egui::RichText::new(tr!(
+                "trade.tariffs.by_charges_rate_your_good",
+                value1 = country_name(tariff.by),
+                rate = moc_core::i18n::number((tariff.rate * 100.0) as f64, 0),
+                good = name_of(tariff.good)
             ))
             .size(12.0)
             .color(theme::danger()),
@@ -525,13 +540,17 @@ fn tariffs(
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.label("On");
+                ui.label(tr!("trade.tariffs.on"));
                 let chosen = name_of(draft.tariff_good);
                 egui::ComboBox::from_id_salt("tariff good")
                     .selected_text(chosen)
                     .width(190.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut draft.tariff_good, None, "Everything");
+                        ui.selectable_value(
+                            &mut draft.tariff_good,
+                            None,
+                            tr!("trade.tariffs.everything"),
+                        );
                         ui.add(
                             egui::TextEdit::singleline(&mut draft.tariff_filter)
                                 .hint_text("search\u{2026}")
@@ -558,15 +577,19 @@ fn tariffs(
                     });
             });
             ui.horizontal(|ui| {
-                ui.label("From");
+                ui.label(tr!("trade.tariffs.from"));
                 let chosen = draft
                     .tariff_on
-                    .map_or("Everywhere (global)".to_owned(), country_name);
+                    .map_or(tr!("trade.tariffs.everywhere_global"), country_name);
                 egui::ComboBox::from_id_salt("tariff country")
                     .selected_text(chosen)
                     .width(220.0)
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut draft.tariff_on, None, "Everywhere (global)");
+                        ui.selectable_value(
+                            &mut draft.tariff_on,
+                            None,
+                            tr!("trade.tariffs.everywhere_global_2"),
+                        );
                         for (other, country) in &session.state.countries {
                             if *other != tag {
                                 ui.selectable_value(
@@ -579,7 +602,7 @@ fn tariffs(
                     });
             });
             ui.horizontal(|ui| {
-                ui.label("Of the price");
+                ui.label(tr!("trade.tariffs.price"));
                 ui.add(
                     egui::DragValue::new(&mut draft.tariff_percent)
                         .range(1.0..=300.0)
@@ -589,15 +612,13 @@ fn tariffs(
             });
             if draft.tariff_on.is_some() {
                 ui.label(
-                    egui::RichText::new(
-                        "Aimed at one country, it sours what that country thinks of you.",
-                    )
-                    .size(12.0)
-                    .color(theme::warn())
-                    .italics(),
+                    egui::RichText::new(tr!("trade.tariffs.aimed_at_one_country_it"))
+                        .size(12.0)
+                        .color(theme::warn())
+                        .italics(),
                 );
             }
-            if ui.button("Charge it").clicked() {
+            if ui.button(tr!("trade.tariffs.charge_it")).clicked() {
                 actions.push(Action::SetTariff(
                     draft.tariff_good,
                     draft.tariff_on,
@@ -610,17 +631,14 @@ fn tariffs(
 /// The world market's prices, the busiest goods first.
 fn world(ui: &mut egui::Ui, session: &GameSession) {
     let catalogue = session.catalogue();
-    super::widgets::caption(ui, "THE WORLD MARKET");
+    super::widgets::caption(ui, &tr!("trade.world.world_market"));
     let mut quotes: Vec<_> = session.state.world_market.quotes().collect();
     if quotes.is_empty() {
         ui.label(
-            egui::RichText::new(
-                "Nothing has been traded on it yet. Nobody lives there and nobody consumes anything: it is a price \
-                 for each good, set by what is put in against what is taken out.",
-            )
-            .size(12.0)
-            .color(theme::text_dim())
-            .italics(),
+            egui::RichText::new(tr!("trade.world.nothing_has_been_traded_it"))
+                .size(12.0)
+                .color(theme::text_dim())
+                .italics(),
         );
         return;
     }
@@ -645,9 +663,10 @@ fn world(ui: &mut egui::Ui, session: &GameSession) {
                 );
                 ui.add_space(8.0);
                 ui.label(
-                    egui::RichText::new(format!(
-                        "{:.0} in / {:.0} out",
-                        quote.offered, quote.wanted
+                    egui::RichText::new(tr!(
+                        "trade.world.offered_wanted_out",
+                        offered = moc_core::i18n::number((quote.offered) as f64, 0),
+                        wanted = moc_core::i18n::number((quote.wanted) as f64, 0)
                     ))
                     .size(11.0)
                     .color(theme::text_dim()),
@@ -663,16 +682,12 @@ fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
         return;
     };
     ui.add_space(10.0);
-    super::widgets::caption(ui, "SEPARATED LANDS");
+    super::widgets::caption(ui, &tr!("trade.lands.separated_lands"));
     ui.label(
-        egui::RichText::new(
-            "What a part of the country that does not touch the rest makes beyond what it uses has to be carried out, \
-             and what it lacks carried in. That takes trade capacity: its own ports, and the home ports, which are \
-             shared. What cannot be carried is lost, or goes without.",
-        )
-        .size(12.0)
-        .color(theme::text_dim())
-        .italics(),
+        egui::RichText::new(tr!("trade.lands.what_part_country_that_does"))
+            .size(12.0)
+            .color(theme::text_dim())
+            .italics(),
     );
     for report in reports {
         let place = session.land_name(report);
@@ -680,7 +695,11 @@ fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
             ui.label(
                 egui::RichText::new(format!(
                     "{place}{}",
-                    if report.home { " (home)" } else { "" }
+                    if report.home {
+                        tr!("trade.lands.home")
+                    } else {
+                        String::new()
+                    }
                 ))
                 .size(13.0)
                 .color(theme::text()),
@@ -688,9 +707,10 @@ fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if report.home {
                     ui.label(
-                        egui::RichText::new(format!(
-                            "{:.0} capacity \u{b7} {:.0} carried for the rest",
-                            report.port, report.need
+                        egui::RichText::new(tr!(
+                            "trade.lands.port_capacity_need_carried_rest",
+                            port = moc_core::i18n::number((report.port) as f64, 0),
+                            need = moc_core::i18n::number((report.need) as f64, 0)
                         ))
                         .size(12.0)
                         .color(theme::text_dim()),
@@ -704,11 +724,11 @@ fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
                         theme::danger()
                     };
                     ui.label(
-                        egui::RichText::new(format!(
-                            "{:.0}% served \u{b7} needs {:.0} \u{b7} {:.0} capacity",
-                            report.served * 100.0,
-                            report.need,
-                            report.port
+                        egui::RichText::new(tr!(
+                            "trade.lands.served_served_needs_need_port",
+                            served = moc_core::i18n::number((report.served * 100.0) as f64, 0),
+                            need = moc_core::i18n::number((report.need) as f64, 0),
+                            port = moc_core::i18n::number((report.port) as f64, 0)
                         ))
                         .size(12.0)
                         .color(colour),

@@ -6,6 +6,7 @@
 
 use egui::{Color32, CornerRadius, Margin, Rect, RichText, Sense, Stroke, Ui, vec2};
 use moc_core::Building;
+use moc_core::tr;
 
 use super::theme;
 
@@ -124,57 +125,73 @@ pub fn chip(ui: &mut Ui, text: &str, color: Color32) {
 }
 
 /// What kind of thing a building is, and the colour that stands for it.
-pub fn category(building: Building) -> (&'static str, Color32) {
+pub fn category(building: Building) -> (String, Color32) {
     match building {
         Building::Field
         | Building::Pasture
         | Building::Fishery
         | Building::HuntingPost
-        | Building::LumberCamp => ("Land", theme::adapt(Color32::from_rgb(120, 164, 98))),
+        | Building::LumberCamp => (
+            tr!("widgets.category.land"),
+            theme::adapt(Color32::from_rgb(120, 164, 98)),
+        ),
         Building::SurfaceMine
         | Building::Mineshaft
         | Building::BoreWell
         | Building::OilWell
-        | Building::Quarry => ("Ground", theme::adapt(Color32::from_rgb(184, 146, 104))),
-        Building::OilPress | Building::Smelter | Building::DryDock | Building::PublicWorks => {
-            ("Industry", theme::adapt(Color32::from_rgb(208, 128, 72)))
-        }
+        | Building::Quarry => (
+            tr!("widgets.category.ground"),
+            theme::adapt(Color32::from_rgb(184, 146, 104)),
+        ),
+        Building::OilPress | Building::Smelter | Building::DryDock | Building::PublicWorks => (
+            tr!("widgets.category.industry"),
+            theme::adapt(Color32::from_rgb(208, 128, 72)),
+        ),
         Building::FossilPowerPlant
         | Building::RenewablePowerPlant
         | Building::NuclearPowerPlant
-        | Building::Substation => ("Power", theme::adapt(Color32::from_rgb(226, 198, 84))),
-        Building::Port => ("Trade", theme::adapt(Color32::from_rgb(92, 150, 196))),
-        Building::School => ("Learning", theme::adapt(Color32::from_rgb(156, 124, 204))),
+        | Building::Substation => (
+            tr!("widgets.category.power"),
+            theme::adapt(Color32::from_rgb(226, 198, 84)),
+        ),
+        Building::Port => (
+            tr!("widgets.category.trade"),
+            theme::adapt(Color32::from_rgb(92, 150, 196)),
+        ),
+        Building::School => (
+            tr!("widgets.category.learning"),
+            theme::adapt(Color32::from_rgb(156, 124, 204)),
+        ),
     }
 }
 
 /// One line on what a building is for.
-pub fn blurb(building: Building) -> &'static str {
+pub fn blurb(building: Building) -> String {
     match building {
-        Building::Field => "Grows crops on the province's farmland.",
-        Building::Pasture => "Raises herds on grazing land.",
-        Building::Fishery => "Fishes the coast. Needs a coastline.",
+        Building::Field => tr!("widgets.blurb.grows_crops_province_s_farmland"),
+        Building::Pasture => tr!("widgets.blurb.raises_herds_grazing_land"),
+        Building::Fishery => tr!("widgets.blurb.fishes_coast_needs_coastline"),
         Building::HuntingPost => {
-            "Takes wild game. Hunt harder than the herd breeds and it is gone."
+            tr!("widgets.blurb.takes_wild_game_hunt_harder")
         }
         Building::LumberCamp => {
-            "Fells wood from standing forest. Cut harder than it regrows and it is gone."
+            tr!("widgets.blurb.fells_wood_from_standing_forest")
         }
-        Building::SurfaceMine => "Digs ore from the surface.",
-        Building::Mineshaft => "Follows ore underground.",
-        Building::BoreWell => "Pumps brine and other liquids up from shallow wells.",
-        Building::OilWell => "Drills for petroleum and gas.",
-        Building::Quarry => "Cuts bulk stone.",
-        Building::OilPress => "Presses crops into oil. Limited by supply, not by land.",
-        Building::PublicWorks => "Adds construction labour to the whole state.",
-        Building::School => "Teaches people the next level up.",
-        Building::Smelter => "Turns ore into metal, burning fuel to do it.",
-        Building::DryDock => "Builds ships, wooden or metal, for fishing, trade and the very rich.",
-        Building::Port => "A quay on the coast: ships come in, trade capacity goes out.",
-        Building::FossilPowerPlant => "Burns coal, oil, gas or wood to make electricity.",
-        Building::RenewablePowerPlant => "Makes electricity from water, sun, wind or heat.",
-        Building::NuclearPowerPlant => "Splits atoms for a great deal of power.",
-        Building::Substation => "Joins this province to its neighbours in a power grid.",
+        Building::SurfaceMine => tr!("widgets.blurb.digs_ore_from_surface"),
+        Building::Mineshaft => tr!("widgets.blurb.follows_ore_underground"),
+        Building::BoreWell => tr!("widgets.blurb.pumps_brine_other_liquids_up"),
+        Building::OilWell => tr!("widgets.blurb.drills_petroleum_gas"),
+        Building::Quarry => tr!("widgets.blurb.cuts_bulk_stone"),
+        Building::OilPress => tr!("widgets.blurb.presses_crops_into_oil_limited"),
+        Building::PublicWorks => tr!("widgets.blurb.adds_construction_labour_whole_state"),
+        Building::School => tr!("widgets.blurb.teaches_people_next_level_up"),
+        Building::Smelter => tr!("widgets.blurb.turns_ore_into_metal_burning"),
+        Building::DryDock => tr!("widgets.blurb.builds_ships_wooden_or_metal"),
+        Building::Port => tr!("widgets.blurb.quay_coast_ships_come_trade"),
+        Building::FossilPowerPlant => tr!("widgets.blurb.burns_coal_oil_gas_or"),
+        Building::RenewablePowerPlant => tr!("widgets.blurb.makes_electricity_from_water_sun"),
+        Building::NuclearPowerPlant => tr!("widgets.blurb.splits_atoms_great_deal_power"),
+        Building::Substation => tr!("widgets.blurb.joins_this_province_its_neighbours"),
     }
 }
 

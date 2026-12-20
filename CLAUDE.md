@@ -95,9 +95,13 @@ is to prevent that coming back.
     string literal in code, never glue sentences together from pieces (a translator needs the whole sentence with
     `{placeholders}`), never use a phrase's English as its key. The context column says where it is shown and what it
     does. Plural phrases are `id.one` + `id.other`. Run `cargo run -p moc-tools --bin i18n -- check` (the gate runs the
-    same check as a test) and `i18n audit` (lists literals not yet converted). Text for developers only (the console,
-    logs, panics) is exempt: a file says `//! i18n-exempt: why`, a line says `// no-tr: why`. Details in
-    `docs/translation.md`.
+    same check as a test) and `i18n audit` (lists literals not yet converted). **The console, its commands and
+    replies, logs, panics, the map editor and the developer tools are English only, always, like code: they are never
+    translated and never put in the registry**; a file says `//! i18n-exempt: why`, a line says `// no-tr: why`.
+    Numbers and dates a player reads go through `moc_core::i18n` (`number`, `integer`, `count`, `signed`, `percent`,
+    `date_long`), never `format!`. Names and descriptions in the data CSVs are phrases too, generated into
+    `assets/lang/en_data.tsv`: **after changing a name or description in a data file run
+    `cargo run -p moc-tools --bin i18n -- sync`** (`check` fails if it is stale). Details in `docs/translation.md`.
 
 ### Checklist when adding any interface
 

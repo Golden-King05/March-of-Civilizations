@@ -453,6 +453,51 @@ pub fn key_name(code: KeyCode) -> Option<&'static str> {
         .map(|(_, name)| *name)
 }
 
+/// What a key is called on screen, in the language in use. The keys with a name of their own (Space, Enter, the arrows)
+/// have it translated; a letter, a digit, a function key or a sign is as it is printed on the key.
+pub fn key_label(code: KeyCode) -> Option<String> {
+    let name = key_name(code)?;
+    let id = match name {
+        "Left" => "key.left",           // no-tr: a key token or file format
+        "Right" => "key.right",         // no-tr: a key token or file format
+        "Up" => "key.up",               // no-tr: a key token or file format
+        "Down" => "key.down",           // no-tr: a key token or file format
+        "Space" => "key.space",         // no-tr: a key token or file format
+        "Tab" => "key.tab",             // no-tr: a key token or file format
+        "Enter" => "key.enter",         // no-tr: a key token or file format
+        "Backspace" => "key.backspace", // no-tr: a key token or file format
+        "Home" => "key.home",           // no-tr: a key token or file format
+        "End" => "key.end",             // no-tr: a key token or file format
+        "Page Up" => "key.page_up",     // no-tr: a key token or file format
+        "Page Down" => "key.page_down", // no-tr: a key token or file format
+        "Insert" => "key.insert",       // no-tr: a key token or file format
+        "Delete" => "key.delete",       // no-tr: a key token or file format
+        _ => {
+            return Some(match name.strip_prefix("Num ") {
+                // no-tr: a key token or file format
+                Some(rest) => tr!("key.numpad", key = rest),
+                None => name.to_owned(),
+            });
+        }
+    };
+    Some(match id {
+        "key.left" => tr!("key.left"),
+        "key.right" => tr!("key.right"),
+        "key.up" => tr!("key.up"),
+        "key.down" => tr!("key.down"),
+        "key.space" => tr!("key.space"),
+        "key.tab" => tr!("key.tab"),
+        "key.enter" => tr!("key.enter"),
+        "key.backspace" => tr!("key.backspace"),
+        "key.home" => tr!("key.home"),
+        "key.end" => tr!("key.end"),
+        "key.page_up" => tr!("key.page_up"),
+        "key.page_down" => tr!("key.page_down"),
+        "key.insert" => tr!("key.insert"),
+        _ => tr!("key.delete"),
+    })
+}
+
 /// The key a name stands for.
 pub fn key_from_name(name: &str) -> Option<KeyCode> {
     KEY_NAMES
@@ -604,19 +649,19 @@ impl Settings {
             self.behaviour.zoom_speed,
         );
         text.push_str(&format!(
-            "pad.deadzone = {:.2}\npad.pan_speed = {:.2}\npad.pointer_speed = {:.2}\npad.invert_y = {}\n",
+            "pad.deadzone = {:.2}\npad.pan_speed = {:.2}\npad.pointer_speed = {:.2}\npad.invert_y = {}\n", // no-tr: a key token or file format
             self.pad.deadzone,
             self.pad.pan_speed,
             self.pad.pointer_speed,
             on(self.pad.invert_y),
         ));
         for (key, axis) in PadSettings::AXIS_KEYS.iter().zip(self.pad.axes) {
-            text.push_str(&format!("pad.axis.{key} = {}\n", axis.name()));
+            text.push_str(&format!("pad.axis.{key} = {}\n", axis.name())); // no-tr: a key token or file format
         }
-        text.push_str(&format!("language = {}\n", self.language));
+        text.push_str(&format!("language = {}\n", self.language)); // no-tr: a key token or file format
         match self.behaviour.adult {
-            Some(true) => text.push_str("adult = yes\n"),
-            Some(false) => text.push_str("adult = no\n"),
+            Some(true) => text.push_str("adult = yes\n"), // no-tr: a key token or file format
+            Some(false) => text.push_str("adult = no\n"), // no-tr: a key token or file format
             None => {}
         }
         for bind in Bind::ALL {
@@ -631,7 +676,7 @@ impl Settings {
                 .pad_of(bind)
                 .map_or_else(|| "none".to_owned(), PadButton::name);
             text.push_str(&format!(
-                "key.{} = {}, {pad}\n",
+                "key.{} = {}, {pad}\n", // no-tr: a key token or file format
                 bind.name(),
                 names.join(", ")
             ));

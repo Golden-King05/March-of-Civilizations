@@ -260,12 +260,12 @@ fn period_cards(ui: &mut egui::Ui, area: egui::Rect, screen: &mut NewGameScreen,
                 ui.set_max_size(size - egui::vec2(32.0, 32.0));
                 ui.vertical_centered(|ui| {
                     ui.label(
-                        egui::RichText::new(definition.title)
+                        egui::RichText::new(definition.title())
                             .font(theme::display(28.0 - 4.0 * up))
                             .color(theme::text()),
                     );
                     ui.label(
-                        egui::RichText::new(definition.summary)
+                        egui::RichText::new(definition.summary())
                             .size(15.0)
                             .color(theme::accent()),
                     );
@@ -305,7 +305,7 @@ fn situation(
     panel.set_opacity(arrive);
     panel.vertical_centered(|ui| {
         ui.label(
-            egui::RichText::new(definition.description)
+            egui::RichText::new(definition.description())
                 .size(19.0)
                 .color(theme::text()),
         );
@@ -485,7 +485,7 @@ fn save_row(
                         egui::RichText::new(format!(
                             "{} — {}",
                             metadata.scenario.title(),
-                            metadata.date.to_long_string()
+                            moc_core::i18n::date_long(metadata.date)
                         ))
                         .color(theme::accent())
                         .size(14.0),

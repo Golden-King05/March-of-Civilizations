@@ -12,6 +12,8 @@ use moc_core::i18n::{Catalogue, Registry};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Use {
     pub id: String,
+    /// The names of the values given, as in `tr!("x", name = value)`; `None` for a call that cannot be read this way.
+    pub args: Option<Vec<String>>,
     /// Asked for with `tr_plural!`, so it is a base with `.one` and `.other` forms.
     pub plural: bool,
     pub file: PathBuf,
@@ -64,6 +66,74 @@ fn literal(text: &str) -> Option<(&str, &str)> {
     None
 }
 
+/// The names of the values in the rest of a call, after its first argument: for `, name = a, other = b)` they are
+/// `name` and `other`. Reads as far as the bracket that closes the call.
+fn call_names(rest: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    let (mut depth, mut chars) = (0usize, rest.char_indices().peekable());
+    let mut token = String::new();
+    let mut at_start = true;
+    while let Some((index, c)) = chars.next() {
+        match c {
+            '"' => {
+                // Skip a string whole.
+                let mut escaped = false;
+                for (_, d) in chars.by_ref() {
+                    if d == '\\' && !escaped {
+                        escaped = true;
+                    } else if d == '"' && !escaped {
+                        break;
+                    } else {
+                        escaped = false;
+                    }
+                }
+                at_start = false;
+                token.clear();
+            }
+            '(' | '[' | '{' => {
+                depth += 1;
+                at_start = false;
+                token.clear();
+            }
+            ')' | ']' | '}' => {
+                if depth == 0 {
+                    break;
+                }
+                depth -= 1;
+                token.clear();
+            }
+            ',' if depth == 0 => {
+                at_start = true;
+                token.clear();
+            }
+            _ if c.is_whitespace() => {
+                if !token.is_empty() && at_start {
+                    // A name may be followed by a space before its `=`.
+                    let tail = rest[index..].trim_start();
+                    if tail.starts_with('=') && !tail.starts_with("==") {
+                        names.push(std::mem::take(&mut token));
+                        at_start = false;
+                    }
+                }
+            }
+            '=' if depth == 0 && at_start && !token.is_empty() => {
+                if !rest[index..].starts_with("==") {
+                    names.push(std::mem::take(&mut token));
+                }
+                at_start = false;
+            }
+            _ if at_start && depth == 0 && (c.is_alphanumeric() || c == '_') => token.push(c),
+            _ => {
+                if depth == 0 {
+                    at_start = false;
+                    token.clear();
+                }
+            }
+        }
+    }
+    names
+}
+
 /// Every `tr!("id")` and `tr_plural!("id", ..)` in the source.
 pub fn used_ids(root: &Path) -> Vec<Use> {
     let mut found = Vec::new();
@@ -82,7 +152,12 @@ pub fn used_ids(root: &Path) -> Vec<Use> {
             .map(|line| line.split("//").next().unwrap_or(line))
             .collect::<Vec<_>>()
             .join("\n");
-        for (name, plural) in [("tr!(", false), ("tr_plural!(", true)] {
+        for (name, plural, macro_call) in [
+            ("tr!(", false, true),
+            ("tr_plural!(", true, true),
+            ("tr_args(", false, false),
+            ("tr(", false, false),
+        ] {
             let mut from = 0;
             while let Some(at) = code[from..].find(name) {
                 let start = from + at;
@@ -90,14 +165,16 @@ pub fn used_ids(root: &Path) -> Vec<Use> {
                 if code[..start].chars().next_back().is_some_and(is_ident) {
                     continue;
                 }
-                if let Some((id, _)) = literal(code[from..].trim_start()) {
-                    found.push(Use {
-                        id: id.to_owned(),
-                        plural,
-                        file: file.clone(),
-                        line: code[..start].matches('\n').count() + 1,
-                    });
-                }
+                let Some((id, rest)) = literal(code[from..].trim_start()) else {
+                    continue;
+                };
+                found.push(Use {
+                    id: id.to_owned(),
+                    args: macro_call.then(|| call_names(rest)),
+                    plural,
+                    file: file.clone(),
+                    line: code[..start].matches('\n').count() + 1,
+                });
             }
         }
     }
@@ -120,6 +197,10 @@ pub fn read_registry(root: &Path) -> (Registry, Vec<String>) {
 /// Everything that is wrong between the registry, the code and the language files: ids the code asks for that the
 /// registry lacks, phrases in the registry that nothing asks for, plural phrases without both forms, and phrases in a
 /// language that the registry does not have. An empty list is a registry in step with the code.
+/// Phrases the code asks for by an id it builds at run time (`date.month.{n}`) or from inside the registry's own code
+/// (`date.long`, `number.percent`): never reported as unused.
+const DYNAMIC_PREFIXES: [&str; 2] = ["date.", "number."];
+
 pub fn check(root: &Path) -> Vec<String> {
     let (registry, mut problems) = read_registry(root);
     let used = used_ids(root);
@@ -134,35 +215,74 @@ pub fn check(root: &Path) -> Vec<String> {
                 .display(),
             found.line
         );
-        if found.plural {
-            for form in ["one", "other"] {
-                let id = format!("{}.{form}", found.id);
-                if registry.get(&id).is_none() {
-                    problems.push(format!(
-                        "{at}: tr_plural!(\"{}\") needs `{id}` in the registry",
-                        found.id
-                    ));
-                }
-                used_ids.push(id);
-            }
+        let ids: Vec<String> = if found.plural {
+            ["one", "other"]
+                .iter()
+                .map(|form| format!("{}.{form}", found.id))
+                .collect()
         } else {
-            if registry.get(&found.id).is_none() {
-                problems.push(format!("{at}: `{}` is not in the registry", found.id));
+            vec![found.id.clone()]
+        };
+        for id in ids {
+            match registry.get(&id) {
+                None => problems.push(format!("{at}: `{id}` is not in the registry")),
+                Some(phrase) => {
+                    // The values the call gives must be the placeholders the phrase has: a name that is not
+                    // there would be left in the text as it is written.
+                    if let Some(args) = &found.args {
+                        let mut wanted = moc_core::i18n::placeholders(&phrase.english);
+                        if found.plural {
+                            wanted.retain(|name| name != "n");
+                        }
+                        let mut given = args.clone();
+                        wanted.sort();
+                        given.sort();
+                        if wanted != given {
+                            problems.push(format!(
+                                "{at}: `{id}` has {} but the call gives {}",
+                                if wanted.is_empty() {
+                                    "no values".to_owned()
+                                } else {
+                                    format!("{{{}}}", wanted.join("}, {"))
+                                },
+                                if given.is_empty() {
+                                    "no values".to_owned()
+                                } else {
+                                    given.join(", ")
+                                }
+                            ));
+                        }
+                    }
+                }
             }
-            used_ids.push(found.id.clone());
+            used_ids.push(id);
         }
     }
     for phrase in registry.phrases() {
-        if !used_ids.iter().any(|id| *id == phrase.id) {
+        if !used_ids.iter().any(|id| *id == phrase.id)
+            && !DYNAMIC_PREFIXES
+                .iter()
+                .any(|prefix| phrase.id.starts_with(prefix))
+        {
             problems.push(format!(
                 "`{}` is in the registry but nothing asks for it",
                 phrase.id
             ));
         }
     }
+    let on_disk =
+        std::fs::read_to_string(lang_folder(root).join(moc_core::i18n::DATA_REGISTRY_FILE))
+            .unwrap_or_default();
+    if on_disk != data_registry_text(root) {
+        problems.push(
+            "assets/lang/en_data.tsv is out of date with the data files: run `cargo run -p moc-tools --bin i18n -- sync`"
+                .to_owned(),
+        );
+    }
+    let (full, _) = read_full_registry(root);
     let catalogue = Catalogue::load(&lang_folder(root), None);
     for language in catalogue.languages() {
-        for orphan in language.orphans(&registry) {
+        for orphan in language.orphans(&full) {
             problems.push(format!(
                 "{}.tsv: `{orphan}` is not in the registry",
                 language.info.code
@@ -180,8 +300,10 @@ pub struct Untranslated {
     pub text: String,
 }
 
-/// Which crates' text is meant for players. The editor and the tools are for the people who make the game.
-const PLAYER_CRATES: [&str; 2] = ["moc-app", "moc-launcher"];
+/// Which crates' text is meant for players and goes through the registry. The editor and the tools are for the people who
+/// make the game. The launcher is a separate program that never depends on the game's crates, so it cannot use the
+/// registry yet and stays English until it has a small translation module of its own.
+const PLAYER_CRATES: [&str; 1] = ["moc-app"];
 
 /// The marker a file carries to say that its text is not for translating: `//! i18n-exempt: why`.
 const EXEMPT_FILE: &str = "i18n-exempt:";
@@ -190,7 +312,20 @@ const EXEMPT_LINE: &str = "no-tr";
 
 /// Lines that hold a string which is not for the player, however much it looks like words: names of things for the
 /// program, messages for the log and for a programmer, paths.
-const NOT_SHOWN: [&str; 24] = [
+const NOT_SHOWN: [&str; 37] = [
+    "strip_prefix(",
+    "var_os(",
+    "(Button::",
+    "(Axis::",
+    "(KeyCode::",
+    "FontFamily::",
+    "Panel::left(",
+    "Panel::right(",
+    "Panel::top(",
+    "Panel::bottom(",
+    "load_texture(",
+    "Grid::new(",
+    "with_title(",
     "Id::new(",
     "id_salt(",
     "log::",
@@ -291,4 +426,264 @@ pub fn audit(root: &Path) -> Vec<Untranslated> {
         }
     }
     found
+}
+
+/// One kind of text that lives in a data file: which file, how its id is made from the row, and which columns hold
+/// words for the player.
+struct DataSource {
+    file: &'static str,
+    /// The id of a row: `good.{key}`. `{column}` is the row's value, slugged; `{column|all}` uses `all` when it is empty.
+    id: &'static str,
+    /// The columns that hold text: the column, the end of the id (`.name`) and what a translator is told.
+    texts: &'static [(&'static str, &'static str, &'static str)],
+}
+
+const DATA_SOURCES: &[DataSource] = &[
+    DataSource {
+        file: "economy/goods.csv",
+        id: "good.{key}",
+        texts: &[
+            (
+                "name",
+                ".name",
+                "Name of a good, shown wherever the good is (assets/economy/goods.csv)",
+            ),
+            (
+                "description",
+                ".description",
+                "What a good is, shown when the player points at it (assets/economy/goods.csv)",
+            ),
+        ],
+    },
+    DataSource {
+        file: "economy/goods.csv",
+        id: "good_category.{category}",
+        texts: &[(
+            "category",
+            "",
+            "Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)",
+        )],
+    },
+    DataSource {
+        file: "economy/expanded_goods.csv",
+        id: "expanded_good.{key}",
+        texts: &[
+            (
+                "name",
+                ".name",
+                "Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)",
+            ),
+            (
+                "description",
+                ".description",
+                "What an expanded good is (assets/economy/expanded_goods.csv)",
+            ),
+        ],
+    },
+    DataSource {
+        file: "economy/modes.csv",
+        id: "mode.{building}.{good|all}.{mode}",
+        texts: &[
+            (
+                "name",
+                ".name",
+                "Name of a way of working a building (assets/economy/modes.csv)",
+            ),
+            (
+                "description",
+                ".description",
+                "What a way of working a building does (assets/economy/modes.csv)",
+            ),
+        ],
+    },
+    DataSource {
+        file: "economy/income_tiers.csv",
+        id: "income_tier.{tier}",
+        texts: &[(
+            "name",
+            ".name",
+            "Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)",
+        )],
+    },
+    DataSource {
+        file: "tech/technologies.csv",
+        id: "tech.{key}",
+        texts: &[
+            (
+                "name",
+                ".name",
+                "Name of a technology (assets/tech/technologies.csv)",
+            ),
+            (
+                "description",
+                ".description",
+                "What a technology is and does (assets/tech/technologies.csv)",
+            ),
+        ],
+    },
+    DataSource {
+        file: "culture/cultures.csv",
+        id: "culture.{key}",
+        texts: &[
+            (
+                "name",
+                ".name",
+                "Name of a people (a culture), shown on the map and in the panels (assets/culture/cultures.csv)",
+            ),
+            (
+                "description",
+                ".description",
+                "A paragraph about a people (assets/culture/cultures.csv)",
+            ),
+        ],
+    },
+    DataSource {
+        file: "culture/languages.csv",
+        id: "language.{key}",
+        texts: &[
+            (
+                "name",
+                ".name",
+                "Name of a language (assets/culture/languages.csv)",
+            ),
+            (
+                "description",
+                ".description",
+                "A paragraph about a language (assets/culture/languages.csv)",
+            ),
+        ],
+    },
+    DataSource {
+        file: "culture/religions.csv",
+        id: "religion.{key}",
+        texts: &[
+            (
+                "name",
+                ".name",
+                "Name of a faith (assets/culture/religions.csv)",
+            ),
+            (
+                "description",
+                ".description",
+                "A paragraph about a faith and what it asks of those who follow it (assets/culture/religions.csv)",
+            ),
+        ],
+    },
+    DataSource {
+        file: "culture/tastes.csv",
+        id: "taste.{kind}.{scope}.{group}.{good}",
+        texts: &[(
+            "note",
+            ".note",
+            "The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)",
+        )],
+    },
+];
+
+/// Fills `{column}` and `{column|default}` in an id from a row.
+fn data_id(template: &str, row: &std::collections::HashMap<String, String>) -> Option<String> {
+    let mut out = String::new();
+    let mut rest = template;
+    while let Some(open) = rest.find('{') {
+        out.push_str(&rest[..open]);
+        let close = rest[open..].find('}')? + open;
+        let spec = &rest[open + 1..close];
+        let (column, default) = spec.split_once('|').unwrap_or((spec, ""));
+        let value = row.get(column).map_or("", |v| v.trim());
+        let part = moc_core::i18n::slug(if value.is_empty() { default } else { value });
+        if part.is_empty() {
+            return None;
+        }
+        out.push_str(&part);
+        rest = &rest[close + 1..];
+    }
+    out.push_str(rest);
+    Some(out)
+}
+
+/// The phrases that live in the game's data files, in the order of the files: what the data registry holds. Each row of
+/// text becomes one phrase; the same id twice (an expanded good listed for several sources) is one phrase.
+pub fn data_phrases(root: &Path) -> Vec<moc_core::i18n::Phrase> {
+    let mut phrases: Vec<moc_core::i18n::Phrase> = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for source in DATA_SOURCES {
+        let path = root.join("assets").join(source.file);
+        let Ok(mut reader) = csv::ReaderBuilder::new()
+            .comment(Some(b'#'))
+            .flexible(true)
+            .from_path(&path)
+        else {
+            continue;
+        };
+        let Ok(headers) = reader.headers().cloned() else {
+            continue;
+        };
+        for record in reader.records().flatten() {
+            let row: std::collections::HashMap<String, String> = headers
+                .iter()
+                .zip(record.iter())
+                .map(|(h, v)| (h.to_owned(), v.to_owned()))
+                .collect();
+            let Some(base) = data_id(source.id, &row) else {
+                continue;
+            };
+            for (column, suffix, context) in source.texts {
+                let text = row.get(*column).map_or("", |t| t.trim());
+                if text.is_empty() {
+                    continue;
+                }
+                let id = format!("{base}{suffix}");
+                if seen.insert(id.clone()) {
+                    phrases.push(moc_core::i18n::Phrase {
+                        id,
+                        context: (*context).to_owned(),
+                        english: text.to_owned(),
+                    });
+                }
+            }
+        }
+    }
+    phrases
+}
+
+/// The text of the data registry file as the data files make it now.
+pub fn data_registry_text(root: &Path) -> String {
+    let mut out = String::from(
+        "# GENERATED by `cargo run -p moc-tools --bin i18n -- sync` from the data files. Do not edit by hand: change the data file\n\
+         # and run it again. id\tcontext\tEnglish\n",
+    );
+    for phrase in data_phrases(root) {
+        out.push_str(&format!(
+            "{}\t{}\t{}\n",
+            phrase.id,
+            moc_core::i18n::escape(&phrase.context),
+            moc_core::i18n::escape(&phrase.english)
+        ));
+    }
+    out
+}
+
+/// Writes the data registry file. Returns whether it changed.
+pub fn sync_data_registry(root: &Path) -> std::io::Result<bool> {
+    let path = lang_folder(root).join(moc_core::i18n::DATA_REGISTRY_FILE);
+    let text = data_registry_text(root);
+    if std::fs::read_to_string(&path).is_ok_and(|current| current == text) {
+        return Ok(false);
+    }
+    std::fs::write(path, text)?;
+    Ok(true)
+}
+
+/// The registry of the interface and the data together, as it is on disk.
+pub fn read_full_registry(root: &Path) -> (Registry, Vec<String>) {
+    let (mut registry, mut problems) = read_registry(root);
+    match std::fs::read_to_string(lang_folder(root).join(moc_core::i18n::DATA_REGISTRY_FILE)) {
+        Ok(text) => {
+            let (data, more) = Registry::parse(&text);
+            problems.extend(more);
+            registry.extend(data);
+        }
+        Err(_) => problems.push("en_data.tsv is missing: run `i18n sync`".to_owned()),
+    }
+    (registry, problems)
 }

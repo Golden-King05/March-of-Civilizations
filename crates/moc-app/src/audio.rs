@@ -136,7 +136,7 @@ impl Volumes {
 
     pub fn to_text(self) -> String {
         format!(
-            "master = {:.0}\nmusic = {:.0}\neffects = {:.0}\ninterface = {:.0}\n",
+            "master = {:.0}\nmusic = {:.0}\neffects = {:.0}\ninterface = {:.0}\n", // no-tr: file format
             self.master * 100.0,
             self.music * 100.0,
             self.effects * 100.0,

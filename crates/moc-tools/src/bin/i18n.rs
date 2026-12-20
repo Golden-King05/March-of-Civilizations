@@ -5,6 +5,7 @@
 //! i18n check             whether the registry and the code agree (the gate runs the same check)
 //! i18n audit [--list]    text in the code that is not yet in the registry, by file (or each line)
 //! i18n template <code>   a file for a translator, with every phrase, its context and its English
+//! i18n sync              writes assets/lang/en_data.tsv from the data files (goods, technologies, peoples ...)
 //! ```
 //!
 //! Run from the root of the repository.
@@ -13,7 +14,7 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
 use moc_core::i18n::Catalogue;
-use moc_tools::i18n::{audit, check, lang_folder, read_registry};
+use moc_tools::i18n::{audit, check, lang_folder, read_full_registry, sync_data_registry};
 
 fn main() -> Result<()> {
     let root = PathBuf::from(".");
@@ -49,9 +50,21 @@ fn main() -> Result<()> {
             println!("{:5}  not yet in the registry", found.len());
             Ok(())
         }
+        Some("sync") => {
+            let changed = sync_data_registry(&root)?;
+            println!(
+                "{}",
+                if changed {
+                    "assets/lang/en_data.tsv written."
+                } else {
+                    "assets/lang/en_data.tsv is up to date."
+                }
+            );
+            Ok(())
+        }
         Some("template") => {
             let code = args.next().context("which language? `i18n template de`")?;
-            let (registry, _) = read_registry(&root);
+            let (registry, _) = read_full_registry(&root);
             let catalogue = Catalogue::load(&lang_folder(&root), None);
             let language = catalogue
                 .get(&code)
@@ -59,12 +72,12 @@ fn main() -> Result<()> {
             print!("{}", language.template(&registry));
             Ok(())
         }
-        _ => bail!("i18n report | check | audit [--list] | template <code>"),
+        _ => bail!("i18n report | check | audit [--list] | sync | template <code>"),
     }
 }
 
 fn report(root: &std::path::Path) -> Result<()> {
-    let (registry, problems) = read_registry(root);
+    let (registry, problems) = read_full_registry(root);
     for problem in problems {
         println!("registry: {problem}");
     }

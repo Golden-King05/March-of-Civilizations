@@ -36,6 +36,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use crate::tr;
 use serde::{Deserialize, Serialize};
 
 /// Where the economy files live inside the assets directory.
@@ -233,28 +234,28 @@ impl Building {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Building::Field => "Field",
-            Building::Pasture => "Pasture",
-            Building::Fishery => "Fishery",
-            Building::SurfaceMine => "Surface Mine",
-            Building::Mineshaft => "Mineshaft",
-            Building::BoreWell => "Bore Well",
-            Building::OilWell => "Oil Well",
-            Building::Quarry => "Quarry",
-            Building::HuntingPost => "Hunting Post",
-            Building::LumberCamp => "Lumber Camp",
-            Building::OilPress => "Oil Press",
-            Building::PublicWorks => "Public Works",
-            Building::School => "School",
-            Building::Smelter => "Smelter",
-            Building::FossilPowerPlant => "Fossil Fuel Power Plant",
-            Building::RenewablePowerPlant => "Renewable Power Plant",
-            Building::NuclearPowerPlant => "Nuclear Power Plant",
-            Building::Substation => "Substation",
-            Building::DryDock => "Dry Dock",
-            Building::Port => "Port",
+            Building::Field => tr!("building.field"),
+            Building::Pasture => tr!("building.pasture"),
+            Building::Fishery => tr!("building.fishery"),
+            Building::SurfaceMine => tr!("building.surface_mine"),
+            Building::Mineshaft => tr!("building.mineshaft"),
+            Building::BoreWell => tr!("building.bore_well"),
+            Building::OilWell => tr!("building.oil_well"),
+            Building::Quarry => tr!("building.quarry"),
+            Building::HuntingPost => tr!("building.hunting_post"),
+            Building::LumberCamp => tr!("building.lumber_camp"),
+            Building::OilPress => tr!("building.oil_press"),
+            Building::PublicWorks => tr!("building.public_works"),
+            Building::School => tr!("building.school"),
+            Building::Smelter => tr!("building.smelter"),
+            Building::FossilPowerPlant => tr!("building.fossil_power_plant"),
+            Building::RenewablePowerPlant => tr!("building.renewable_power_plant"),
+            Building::NuclearPowerPlant => tr!("building.nuclear_power_plant"),
+            Building::Substation => tr!("building.substation"),
+            Building::DryDock => tr!("building.dry_dock"),
+            Building::Port => tr!("building.port"),
         }
     }
 
@@ -500,12 +501,12 @@ impl Nutrient {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Nutrient::Carbs => "Carbohydrate",
-            Nutrient::Protein => "Protein",
-            Nutrient::Fats => "Fat",
-            Nutrient::Fibre => "Fibre",
+            Nutrient::Carbs => tr!("nutrient.carbs"),
+            Nutrient::Protein => tr!("nutrient.protein"),
+            Nutrient::Fats => tr!("nutrient.fats"),
+            Nutrient::Fibre => tr!("nutrient.fibre"),
         }
     }
 }
@@ -616,12 +617,12 @@ impl Level {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Level::Uneducated => "Uneducated",
-            Level::HighSchool => "High School",
-            Level::College => "College",
-            Level::University => "University",
+            Level::Uneducated => tr!("education.uneducated"),
+            Level::HighSchool => tr!("education.high_school"),
+            Level::College => tr!("education.college"),
+            Level::University => tr!("education.university"),
         }
     }
 
@@ -1668,7 +1669,17 @@ impl Catalogue {
                     format!("`{key}` is already a way of working a {building_key}"),
                 ));
             }
-            let name = field(&record, 3).to_owned();
+            let mode_id = format!(
+                "mode.{}.{}.{}",
+                crate::i18n::slug(field(&record, 0)),
+                if field(&record, 1).is_empty() {
+                    "all".to_owned()
+                } else {
+                    crate::i18n::slug(field(&record, 1))
+                },
+                crate::i18n::slug(field(&record, 2))
+            );
+            let name = crate::i18n::data(&format!("{mode_id}.name"), field(&record, 3));
             let requires = field(&record, 4);
             let requires = (!requires.is_empty()).then(|| requires.to_owned());
             let number = |column: usize, what: &str| -> Result<f32> {
@@ -1761,7 +1772,10 @@ impl Catalogue {
                 jobs,
                 inputs,
                 outputs,
-                description: field(&record, 9).to_owned(),
+                description: crate::i18n::data(
+                    &format!("{mode_id}.description"),
+                    field(&record, 9),
+                ),
                 axis,
                 renewal,
                 fuel,
@@ -2863,7 +2877,10 @@ impl Catalogue {
                     .map_err(|_| bad(tiers_path, line, format!("`{raw}` is not a number")))
             };
             let tier = IncomeTier {
-                name: field(&record, 1).to_owned(),
+                name: crate::i18n::data(
+                    &format!("income_tier.{}.name", crate::i18n::slug(field(&record, 0))),
+                    field(&record, 1),
+                ),
                 min_ratio: number(2)?,
                 savings: number(3)?,
             };
@@ -3206,12 +3223,13 @@ fn read_goods(path: &Path) -> Result<Vec<Good>> {
                 problem: format!("`{key}` ends in {last}, before it starts in {first}"),
             });
         }
+        let text_id = format!("good.{}", crate::i18n::slug(&key));
         goods.push(Good {
             id: GoodId(goods.len() as u16),
             key,
-            name: field(&record, 1).to_owned(),
+            name: crate::i18n::data(&format!("{text_id}.name"), field(&record, 1)),
             category: field(&record, 2).to_owned(),
-            description: field(&record, 3).to_owned(),
+            description: crate::i18n::data(&format!("{text_id}.description"), field(&record, 3)),
             from_year,
             until_year,
             methods: Vec::new(),
@@ -3352,12 +3370,16 @@ impl Catalogue {
             if source.is_empty() {
                 continue;
             }
+            let text_id = format!("expanded_good.{}", crate::i18n::slug(field(&record, 2)));
             let row = ExpansionRow {
                 source,
                 product: field(&record, 1).to_owned(),
                 key: field(&record, 2).to_owned(),
-                name: field(&record, 3).to_owned(),
-                description: field(&record, 4).to_owned(),
+                name: crate::i18n::data(&format!("{text_id}.name"), field(&record, 3)),
+                description: crate::i18n::data(
+                    &format!("{text_id}.description"),
+                    field(&record, 4),
+                ),
             };
             if row.key.is_empty() || row.name.is_empty() {
                 return Err(bad(line, "a good needs a key and a name".to_owned()));

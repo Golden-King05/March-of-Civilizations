@@ -4,6 +4,7 @@
 //! All of it reads a [`PopulationChange`]: the yearly births, deaths and moves the game keeps for
 //! every province and country. Nothing here works anything out beyond rates and signs.
 
+use moc_core::tr;
 use moc_core::{PopulationChange, VitalSigns};
 
 use super::{format_population, theme, widgets};
@@ -46,15 +47,15 @@ fn tone(people: f64) -> egui::Color32 {
 }
 
 /// One word for how a people is doing, and its colour.
-fn verdict(change: &PopulationChange) -> (&'static str, egui::Color32) {
+fn verdict(change: &PopulationChange) -> (String, egui::Color32) {
     // Within a twentieth of a per cent is steady: a few weeks of births and deaths do not make a trend.
     let growth = change.growth_percent();
     if growth > 0.05 {
-        ("growing", theme::good())
+        (tr!("demography.verdict.growing"), theme::good())
     } else if growth < -0.05 {
-        ("shrinking", theme::danger())
+        (tr!("demography.verdict.shrinking"), theme::danger())
     } else {
-        ("steady", theme::text_dim())
+        (tr!("demography.verdict.steady"), theme::text_dim())
     }
 }
 
@@ -62,7 +63,7 @@ fn verdict(change: &PopulationChange) -> (&'static str, egui::Color32) {
 pub fn unmeasured(ui: &mut egui::Ui) {
     widgets::caption(
         ui,
-        "Not measured yet: births, deaths and moves are counted as weeks pass.",
+        &tr!("demography.unmeasured.not_measured_yet_births_deaths"),
     );
 }
 
@@ -79,11 +80,11 @@ pub fn growth_card(ui: &mut egui::Ui, change: &PopulationChange) {
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                widgets::caption(ui, "GROWTH");
+                widgets::caption(ui, &tr!("demography.growth.heading"));
                 if change.measured {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let (word, colour) = verdict(change);
-                        widgets::chip(ui, word, colour);
+                        widgets::chip(ui, &word, colour);
                     });
                 }
             });
@@ -92,14 +93,20 @@ pub fn growth_card(ui: &mut egui::Ui, change: &PopulationChange) {
                 return;
             }
             ui.label(
-                egui::RichText::new(format!(
-                    "{} a year",
-                    signed_percent(change.growth_percent())
+                egui::RichText::new(tr!(
+                    "demography.growth_card.growth_percent_year",
+                    growth_percent = signed_percent(change.growth_percent())
                 ))
                 .font(theme::display(26.0))
                 .color(tone(change.net())),
             );
-            widgets::caption(ui, format!("{} people a year", signed_people(change.net())));
+            widgets::caption(
+                ui,
+                tr!(
+                    "demography.growth_card.net_people_year",
+                    net = signed_people(change.net())
+                ),
+            );
             ui.add_space(4.0);
             sources(ui, change);
         });
@@ -108,10 +115,18 @@ pub fn growth_card(ui: &mut egui::Ui, change: &PopulationChange) {
 /// Where the change comes from, a line each: births, deaths, and migration.
 fn sources(ui: &mut egui::Ui, change: &PopulationChange) {
     for (label, people, colour) in [
-        ("Births", f64::from(change.flow.births), theme::good()),
-        ("Deaths", -f64::from(change.flow.deaths), theme::danger()),
         (
-            "Migration",
+            tr!("demography.sources.births"),
+            f64::from(change.flow.births),
+            theme::good(),
+        ),
+        (
+            tr!("demography.sources.deaths"),
+            -f64::from(change.flow.deaths),
+            theme::danger(),
+        ),
+        (
+            tr!("demography.sources.migration"),
             change.net_migration(),
             tone(change.net_migration()),
         ),
@@ -139,8 +154,8 @@ fn rates(ui: &mut egui::Ui, change: &PopulationChange) {
     // One scale for both, so the longer bar is the larger rate, with a little room over the top.
     let scale = births.max(deaths).max(1.0) * 1.2;
     for (label, rate, colour) in [
-        ("Birth rate", births, theme::good()),
-        ("Death rate", deaths, theme::danger()),
+        (tr!("demography.rates.birth_rate"), births, theme::good()),
+        (tr!("demography.rates.death_rate"), deaths, theme::danger()),
     ] {
         ui.horizontal(|ui| {
             ui.label(
@@ -150,9 +165,12 @@ fn rates(ui: &mut egui::Ui, change: &PopulationChange) {
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
-                    egui::RichText::new(format!("{rate:.1} per 1,000"))
-                        .size(14.0)
-                        .color(theme::text()),
+                    egui::RichText::new(tr!(
+                        "demography.rates.rate_per_1_000",
+                        rate = moc_core::i18n::number((rate) as f64, 1)
+                    ))
+                    .size(14.0)
+                    .color(theme::text()),
                 );
             });
         });
@@ -169,20 +187,26 @@ fn signs(ui: &mut egui::Ui, signs: Option<&VitalSigns>) {
     };
     row(
         ui,
-        "Children per woman",
+        &tr!("demography.signs.children_per_woman"),
         &format!("{:.2}", signs.children_per_woman),
         theme::text(),
     );
     row(
         ui,
-        "Life expectancy",
-        &format!("{:.1} years", signs.life_expectancy),
+        &tr!("demography.signs.life_expectancy"),
+        &tr!(
+            "demography.signs.life_expectancy_years",
+            life_expectancy = moc_core::i18n::number((signs.life_expectancy) as f64, 1)
+        ),
         theme::text(),
     );
     row(
         ui,
-        "Median age",
-        &format!("{:.1} years", signs.median_age),
+        &tr!("demography.signs.median_age"),
+        &tr!(
+            "demography.signs.median_age_years",
+            median_age = moc_core::i18n::number((signs.median_age) as f64, 1)
+        ),
         theme::text(),
     );
     ui.add_space(4.0);
@@ -191,7 +215,7 @@ fn signs(ui: &mut egui::Ui, signs: Option<&VitalSigns>) {
 /// Everything: the rates, what they add up to, and each way people move. For the Stats tab.
 pub fn detail(ui: &mut egui::Ui, change: &PopulationChange, vitals: Option<&VitalSigns>) {
     if change.people == 0 {
-        widgets::caption(ui, "Nobody lives here.");
+        widgets::caption(ui, &tr!("demography.detail.nobody_lives_here"));
         return;
     }
     if !change.measured {
@@ -202,50 +226,53 @@ pub fn detail(ui: &mut egui::Ui, change: &PopulationChange, vitals: Option<&Vita
     rates(ui, change);
     row(
         ui,
-        "Natural increase",
-        &format!("{} a year", signed_people(change.natural_increase()),),
+        &tr!("demography.detail.natural_increase"),
+        &tr!(
+            "demography.detail.natural_increase_year",
+            natural_increase = signed_people(change.natural_increase())
+        ),
         tone(change.natural_increase()),
     );
     ui.add_space(4.0);
-    widgets::caption(ui, "MIGRATION A YEAR");
+    widgets::caption(ui, &tr!("demography.detail.migration_year"));
     row(
         ui,
-        "Came from other provinces",
+        &tr!("demography.detail.came_from_other_provinces"),
         &signed_people(f64::from(change.flow.moved_in)),
         tone(f64::from(change.flow.moved_in)),
     );
     row(
         ui,
-        "Went to other provinces",
+        &tr!("demography.detail.went_other_provinces"),
         &signed_people(-f64::from(change.flow.moved_out)),
         tone(-f64::from(change.flow.moved_out)),
     );
     row(
         ui,
-        "Came from abroad",
+        &tr!("demography.detail.came_from_abroad"),
         &signed_people(f64::from(change.flow.arrived)),
         tone(f64::from(change.flow.arrived)),
     );
     row(
         ui,
-        "Left the country",
+        &tr!("demography.detail.left_country"),
         &signed_people(-f64::from(change.flow.exits)),
         tone(-f64::from(change.flow.exits)),
     );
     row(
         ui,
-        "Net migration",
-        &format!(
-            "{}  ({:+.1} per 1,000)",
-            signed_people(change.net_migration()),
-            change.migration_rate()
+        &tr!("demography.detail.net_migration"),
+        &tr!(
+            "demography.detail.net_migration_value",
+            people = signed_people(change.net_migration()),
+            rate = moc_core::i18n::signed(f64::from(change.migration_rate()), 1)
         ),
         tone(change.net_migration()),
     );
     ui.add_space(4.0);
     row(
         ui,
-        "Total growth",
+        &tr!("demography.detail.total_growth"),
         &format!(
             "{}  ({})",
             signed_people(change.net()),
@@ -278,10 +305,13 @@ pub fn country_panel_contents(
 ) {
     ui.horizontal(|ui| {
         ui.label(
-            egui::RichText::new(format!("Population of {name}"))
-                .size(15.0)
-                .color(theme::text())
-                .strong(),
+            egui::RichText::new(tr!(
+                "demography.country_panel_contents.population_name",
+                name = name
+            ))
+            .size(15.0)
+            .color(theme::text())
+            .strong(),
         );
     });
     ui.add_space(6.0);
@@ -294,9 +324,9 @@ pub fn country_panel_contents(
         );
         if change.measured {
             columns[0].label(
-                egui::RichText::new(format!(
-                    "{} a year",
-                    signed_percent(change.growth_percent())
+                egui::RichText::new(tr!(
+                    "demography.country_panel_contents.growth_percent_year",
+                    growth_percent = signed_percent(change.growth_percent())
                 ))
                 .size(18.0)
                 .color(tone(change.net()))
@@ -304,7 +334,10 @@ pub fn country_panel_contents(
             );
             widgets::caption(
                 &mut columns[0],
-                format!("{} people a year", signed_people(change.net())),
+                tr!(
+                    "demography.country_panel_contents.net_people_year",
+                    net = signed_people(change.net())
+                ),
             );
         } else {
             unmeasured(&mut columns[0]);
@@ -312,9 +345,12 @@ pub fn country_panel_contents(
         if let Some(vitals) = vitals {
             widgets::caption(
                 &mut columns[0],
-                format!(
-                    "{:.2} children per woman  \u{b7}  lives to {:.0}  \u{b7}  median age {:.0}",
-                    vitals.children_per_woman, vitals.life_expectancy, vitals.median_age
+                tr!(
+                    "demography.country_panel_contents.children_per_woman_children_per",
+                    children_per_woman =
+                        moc_core::i18n::number((vitals.children_per_woman) as f64, 2),
+                    life_expectancy = moc_core::i18n::number((vitals.life_expectancy) as f64, 0),
+                    median_age = moc_core::i18n::number((vitals.median_age) as f64, 0)
                 ),
             );
         }
@@ -325,19 +361,19 @@ pub fn country_panel_contents(
             rates(&mut columns[1], change);
             widgets::caption(
                 &mut columns[1],
-                format!(
-                    "Natural increase {} a year",
-                    signed_people(change.natural_increase())
+                tr!(
+                    "demography.country_panel_contents.natural_increase_natural_increase_year",
+                    natural_increase = signed_people(change.natural_increase())
                 ),
             );
             sources(&mut columns[2], change);
             if change.flow.exits > 0.0 || change.flow.arrived > 0.0 {
                 widgets::caption(
                     &mut columns[2],
-                    format!(
-                        "{} came from abroad  \u{b7}  {} left",
-                        format_population(f64::from(change.flow.arrived).round() as u64),
-                        format_population(f64::from(change.flow.exits).round() as u64)
+                    tr!(
+                        "demography.country_panel_contents.u64_came_from_abroad_u642",
+                        value1 = format_population(f64::from(change.flow.arrived).round() as u64),
+                        value2 = format_population(f64::from(change.flow.exits).round() as u64)
                     ),
                 );
             }

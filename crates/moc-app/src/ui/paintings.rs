@@ -267,7 +267,7 @@ pub fn start_year(text: &str) -> Option<i32> {
         .take_while(char::is_ascii_digit)
         .collect();
     let year: i32 = digits.parse().ok()?;
-    let before_christ = text.to_ascii_uppercase().contains("BC");
+    let before_christ = text.to_ascii_uppercase().contains("BC"); // no-tr: a texture name or a data format
     Some(if before_christ { -year } else { year })
 }
 
@@ -594,7 +594,7 @@ impl Slideshow {
                 Ok(Some(image)) => {
                     let bars = bar_colour(&image);
                     let texture = ctx.load_texture(
-                        format!("painting {}", self.pending_for),
+                        format!("painting {}", self.pending_for), // no-tr: a texture name or a data format
                         image,
                         egui::TextureOptions::LINEAR,
                     );

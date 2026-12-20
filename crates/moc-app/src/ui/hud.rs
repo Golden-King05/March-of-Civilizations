@@ -1,5 +1,6 @@
 //! The in-game overlay: the top bar, the pause menu and the save dialog.
 
+use moc_core::tr;
 use moc_core::{Speed, save};
 use moc_map::ProvinceId;
 
@@ -57,11 +58,11 @@ impl SidebarTab {
         SidebarTab::Stats,
     ];
 
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            SidebarTab::Overview => "Overview",
-            SidebarTab::Buildings => "Buildings",
-            SidebarTab::Stats => "Stats",
+            SidebarTab::Overview => tr!("sidebar.tab.overview"),
+            SidebarTab::Buildings => tr!("sidebar.tab.buildings"),
+            SidebarTab::Stats => tr!("sidebar.tab.stats"),
         }
     }
 }
@@ -186,7 +187,7 @@ fn top_bar(
         )
         .show(ui, |ui| {
             ui.horizontal_centered(|ui| {
-                if kit::button_icon(ui, Icon::Menu, "Menu (Esc)").clicked() {
+                if kit::button_icon(ui, Icon::Menu, &tr!("hud.top_bar.menu_esc")).clicked() {
                     *dialog = Dialog::Paused;
                 }
                 bar_rule(ui);
@@ -250,9 +251,13 @@ fn treasury_readout(ui: &mut egui::Ui, session: &GameSession) -> bool {
                     }),
             );
             ui.label(
-                egui::RichText::new(format!("{sign}{} a week", net.digits()))
-                    .size(12.0)
-                    .color(colour),
+                egui::RichText::new(tr!(
+                    "hud.treasury_readout.sign_digits_week",
+                    sign = sign,
+                    digits = net.digits()
+                ))
+                .size(12.0)
+                .color(colour),
             );
         })
         .response
@@ -266,13 +271,20 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
     use moc_core::Money;
     let net = report.net();
     ui.set_min_width(260.0);
-    ui.label(egui::RichText::new("Treasury").size(16.0).strong());
-    ui.label(format!("{} in the treasury", report.balance));
+    ui.label(
+        egui::RichText::new(tr!("hud.treasury_breakdown.treasury"))
+            .size(16.0)
+            .strong(),
+    );
+    ui.label(tr!(
+        "hud.treasury_breakdown.balance_treasury",
+        balance = report.balance
+    ));
     ui.label(
         egui::RichText::new(if net.0 >= 0 {
-            format!("A surplus of {net} a week")
+            tr!("hud.treasury_breakdown.surplus_net_week", net = net)
         } else {
-            format!("A deficit of {} a week", -net)
+            tr!("hud.treasury_breakdown.deficit_net_week", net = -net)
         })
         .color(if net.0 >= 0 {
             theme::good()
@@ -293,26 +305,46 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
     };
 
     ui.label(
-        egui::RichText::new(format!("Coming in: {}", report.income))
-            .color(theme::good())
-            .strong(),
+        egui::RichText::new(tr!(
+            "hud.treasury_breakdown.coming_income",
+            income = report.income
+        ))
+        .color(theme::good())
+        .strong(),
     );
-    row(ui, "  Tax on wages", report.wages, theme::text());
-    row(ui, "  Tax on profit", report.profits, theme::text());
+    row(
+        ui,
+        &tr!("hud.treasury_breakdown.tax_wages"),
+        report.wages,
+        theme::text(),
+    );
+    row(
+        ui,
+        &tr!("hud.treasury_breakdown.tax_profit"),
+        report.profits,
+        theme::text(),
+    );
     if !report.by_building.is_empty() {
         ui.add_space(4.0);
-        ui.label(egui::RichText::new("Paid by").color(theme::text_dim()));
+        ui.label(
+            egui::RichText::new(tr!("hud.treasury_breakdown.paid_by")).color(theme::text_dim()),
+        );
         for (building, amount) in &report.by_building {
-            row(ui, &format!("  {building}"), *amount, theme::text());
+            row(
+                ui,
+                &tr!("hud.treasury_breakdown.building", building = building),
+                *amount,
+                theme::text(),
+            );
         }
     }
     if !report.by_province.is_empty() {
         ui.add_space(4.0);
         ui.label(
-            egui::RichText::new(format!(
-                "Raised in {} province{}",
-                report.provinces_paying,
-                if report.provinces_paying == 1 {
+            egui::RichText::new(tr!(
+                "hud.treasury_breakdown.raised_provinces_paying_province_s",
+                provinces_paying = report.provinces_paying,
+                value1 = if report.provinces_paying == 1 {
                     ""
                 } else {
                     "s"
@@ -321,13 +353,18 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
             .color(theme::text_dim()),
         );
         for (province, amount) in &report.by_province {
-            row(ui, &format!("  {province}"), *amount, theme::text());
+            row(
+                ui,
+                &tr!("hud.treasury_breakdown.province", province = province),
+                *amount,
+                theme::text(),
+            );
         }
         if report.provinces_paying > report.by_province.len() {
             ui.label(
-                egui::RichText::new(format!(
-                    "  and {} more",
-                    report.provinces_paying - report.by_province.len()
+                egui::RichText::new(tr!(
+                    "hud.treasury_breakdown.by_province_more",
+                    by_province = report.provinces_paying - report.by_province.len()
                 ))
                 .color(theme::text_dim()),
             );
@@ -336,23 +373,26 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
 
     ui.separator();
     ui.label(
-        egui::RichText::new(format!("Going out: {}", report.expenses))
-            .color(if report.expenses.0 > 0 {
-                theme::danger()
-            } else {
-                theme::text_dim()
-            })
-            .strong(),
+        egui::RichText::new(tr!(
+            "hud.treasury_breakdown.going_out_expenses",
+            expenses = report.expenses
+        ))
+        .color(if report.expenses.0 > 0 {
+            theme::danger()
+        } else {
+            theme::text_dim()
+        })
+        .strong(),
     );
     if report.expenses.0 == 0 {
         ui.label(
-            egui::RichText::new("  Nothing is spent yet: no upkeep, wages or services.")
+            egui::RichText::new(tr!("hud.treasury_breakdown.nothing_spent_yet_no_upkeep"))
                 .color(theme::text_dim()),
         );
     }
     ui.add_space(2.0);
     ui.label(
-        egui::RichText::new("Last week's figures")
+        egui::RichText::new(tr!("hud.treasury_breakdown.last_week_s_figures"))
             .size(11.0)
             .color(theme::text_dim()),
     );
@@ -381,23 +421,23 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
                         .color(theme::text()),
                 );
                 ui.label(
-                    egui::RichText::new(format!(
-                        "{} people",
-                        format_population(country.population)
+                    egui::RichText::new(tr!(
+                        "hud.nation_readout.population_people",
+                        population = format_population(country.population)
                     ))
                     .size(12.0)
                     .color(theme::text_dim()),
                 );
             })
             .response
-            .on_hover_text(format!(
-                "{}\nPopulation {}{}",
-                country.tag,
-                format_population(country.population),
-                if growth.measured {
-                    format!(
-                        "\nGrowth {} a year",
-                        demography::signed_percent(growth.growth_percent())
+            .on_hover_text(tr!(
+                "hud.nation_readout.tag_population_population_new",
+                tag = country.tag,
+                population = format_population(country.population),
+                value1 = if growth.measured {
+                    tr!(
+                        "hud.nation_readout.growth_a_year",
+                        growth = demography::signed_percent(growth.growth_percent())
                     )
                 } else {
                     String::new()
@@ -407,9 +447,9 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
         None => {
             ui.label(
                 egui::RichText::new(if session.choosing_nation {
-                    "Choose your nation"
+                    tr!("hud.nation_readout.choose_your_nation")
                 } else {
-                    "Observer"
+                    tr!("hud.nation_readout.observer")
                 })
                 .font(theme::display(20.0))
                 .color(if session.choosing_nation {
@@ -431,13 +471,13 @@ fn date_readout(ui: &mut egui::Ui, session: &GameSession) {
         // rather than taking the default gap between separate widgets.
         ui.spacing_mut().item_spacing.y = 0.0;
         ui.label(
-            egui::RichText::new(date.to_long_string())
+            egui::RichText::new(moc_core::i18n::date_long(date))
                 .font(theme::display(22.0))
                 .color(theme::text()),
         );
         ui.label(
             egui::RichText::new(if session.state.is_finished() {
-                "Campaign ended".to_owned()
+                tr!("hud.date_readout.campaign_ended")
             } else {
                 super::format_playtime(session.state.days_elapsed)
             })
@@ -492,7 +532,10 @@ fn speed_controls(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Ac
                 theme::text_dim()
             },
         );
-        if response.on_hover_text(format!("Speed {level}")).clicked() {
+        if response
+            .on_hover_text(tr!("hud.speed_controls.speed_level", level = level))
+            .clicked()
+        {
             actions.push(Action::SetSpeed(speed));
         }
     }
@@ -532,9 +575,9 @@ fn speed_controls(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Ac
     );
     if response
         .on_hover_text(if paused {
-            "Resume (Space)"
+            tr!("hud.speed_controls.resume_space")
         } else {
-            "Pause (Space)"
+            tr!("hud.speed_controls.pause_space")
         })
         .clicked()
     {
@@ -618,15 +661,21 @@ fn sidebar_header(
     ui.horizontal(|ui| {
         ui.label(
             egui::RichText::new(if details.is_water {
-                "WATER"
+                tr!("hud.sidebar_header.water")
             } else {
-                "PROVINCE"
+                tr!("hud.sidebar_header.province")
             })
             .font(theme::strong(12.0))
             .color(theme::accent()),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if kit::button_icon(ui, Icon::Close, "Close the province panel").clicked() {
+            if kit::button_icon(
+                ui,
+                Icon::Close,
+                &tr!("hud.sidebar_header.close_province_panel"),
+            )
+            .clicked()
+            {
                 actions.push(Action::ClearSelection);
             }
         });
@@ -644,8 +693,11 @@ fn sidebar_header(
                 .color(theme::text()),
         );
         if ui
-            .add_sized([64.0, 24.0], egui::Button::new("Rename"))
-            .on_hover_text("Give this province a name for this campaign")
+            .add_sized(
+                [64.0, 24.0],
+                egui::Button::new(tr!("hud.sidebar_header.rename")),
+            )
+            .on_hover_text(tr!("hud.sidebar_header.give_this_province_name_this"))
             .clicked()
         {
             sidebar.editing = Some((details.province, details.name.to_owned()));
@@ -654,9 +706,9 @@ fn sidebar_header(
 
     if details.renamed {
         ui.label(
-            egui::RichText::new(format!(
-                "Renamed this campaign — was “{}”",
-                details.original
+            egui::RichText::new(tr!(
+                "hud.sidebar_header.renamed_this_campaign_was_original",
+                original = details.original
             ))
             .size(12.0)
             .color(theme::text_dim())
@@ -671,7 +723,12 @@ fn sidebar_header(
             widgets::dot(ui, widgets::rgb(color));
         }
         let place = match details.country {
-            Some(country) => format!("{country}  ·  {}  ·  {}", details.state, details.region),
+            Some(country) => tr!(
+                "hud.sidebar_header.country_state_region",
+                country = country,
+                state = details.state,
+                region = details.region
+            ),
             None => format!("{}  ·  {}", details.state, details.region),
         };
         widgets::caption(ui, place);
@@ -681,24 +738,39 @@ fn sidebar_header(
     ui.horizontal_wrapped(|ui| {
         let industry = &details.industry;
         match (industry.country_capital, industry.state_capital) {
-            (true, _) => widgets::chip(ui, "National capital", theme::accent()),
-            (false, true) => widgets::chip(ui, "State capital", theme::accent()),
+            (true, _) => widgets::chip(
+                ui,
+                &tr!("hud.sidebar_header.national_capital"),
+                theme::accent(),
+            ),
+            (false, true) => widgets::chip(
+                ui,
+                &tr!("hud.sidebar_header.state_capital"),
+                theme::accent(),
+            ),
             _ => {}
         }
         if !details.is_water {
             if industry.pools.marine_space > 0 {
-                widgets::chip(ui, "Coastal", theme::info());
+                widgets::chip(ui, &tr!("hud.sidebar_header.coastal"), theme::info());
             }
             if !industry.climate.is_empty() {
                 widgets::chip(
                     ui,
-                    &format!("Climate {}", industry.climate.replace(' ', " \u{b7} ")),
+                    &tr!(
+                        "hud.sidebar_header.climate_b7",
+                        value1 = industry.climate.replace(' ', " \u{b7} ") // no-tr: a joiner
+                    ),
                     theme::text_dim(),
                 );
             }
         }
         if details.work.uncontacted > 0 {
-            widgets::chip(ui, "Uncontacted people", theme::warn());
+            widgets::chip(
+                ui,
+                &tr!("hud.sidebar_header.uncontacted_people"),
+                theme::warn(),
+            );
         }
     });
     kit::rule(ui);
@@ -720,7 +792,7 @@ fn rename_editor(
         egui::TextEdit::singleline(text)
             .desired_width(f32::INFINITY)
             .font(egui::FontId::proportional(22.0))
-            .hint_text("Province name"),
+            .hint_text(tr!("hud.rename_editor.province_name")),
     );
     // Focus the field the moment the editor opens, but only while nothing else
     // holds focus, or it would fight the buttons below for it.
@@ -733,17 +805,17 @@ fn rename_editor(
 
     let mut finish = None;
     ui.horizontal(|ui| {
-        if ui.button("Save").clicked() || submitted {
+        if ui.button(tr!("hud.rename_editor.save")).clicked() || submitted {
             finish = Some(Some(text.clone()));
         }
-        if ui.button("Cancel").clicked() || cancelled {
+        if ui.button(tr!("hud.rename_editor.cancel")).clicked() || cancelled {
             finish = Some(None);
         }
         // Only offered once a rename exists, so it is never a no-op button.
         if details.renamed
             && ui
-                .button("Reset")
-                .on_hover_text("Restore the map's own name")
+                .button(tr!("hud.rename_editor.reset"))
+                .on_hover_text(tr!("hud.rename_editor.restore_map_s_own_name"))
                 .clicked()
         {
             finish = Some(Some(String::new()));
@@ -760,7 +832,8 @@ fn rename_editor(
 
 /// The tabs under the name.
 fn tab_row(ui: &mut egui::Ui, sidebar: &mut Sidebar) {
-    let labels: Vec<&str> = SidebarTab::ALL.iter().map(|tab| tab.label()).collect();
+    let tab_names: Vec<String> = SidebarTab::ALL.iter().map(|tab| tab.label()).collect();
+    let labels: Vec<&str> = tab_names.iter().map(String::as_str).collect();
     let mut index = SidebarTab::ALL
         .iter()
         .position(|tab| *tab == sidebar.tab)
@@ -777,31 +850,47 @@ fn overview_tab(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     demography::growth_card(ui, &details.growth);
 
     // The state this province is part of: where it stands among its neighbours.
-    widgets::section(ui, "state", "State", true, |ui| {
-        widgets::stat(ui, "State", details.state);
+    widgets::section(ui, "state", &tr!("hud.overview_tab.state"), true, |ui| {
+        widgets::stat(ui, &tr!("hud.overview_tab.state_2"), details.state);
         if details.population.state > 0 {
             widgets::stat(
                 ui,
-                "People in the state",
+                &tr!("hud.overview_tab.people_state"),
                 format_population(details.population.state),
             );
         }
         if let Some(country) = details.country {
-            widgets::stat(ui, "Country", country);
+            widgets::stat(ui, &tr!("hud.overview_tab.country"), country);
         }
-        widgets::stat(ui, "Region", details.region);
+        widgets::stat(ui, &tr!("hud.overview_tab.region"), details.region);
     });
 
     if details.population.province > 0 {
-        widgets::section(ui, "people", "People", true, |ui| cultures(ui, details, 5));
-        widgets::section(ui, "schooling", "Schooling", true, |ui| {
-            schooling(ui, details, false);
+        widgets::section(ui, "people", &tr!("hud.overview_tab.people"), true, |ui| {
+            cultures(ui, details, 5)
         });
-        widgets::section(ui, "work", "Work", true, |ui| work(ui, details));
+        widgets::section(
+            ui,
+            "schooling",
+            &tr!("hud.overview_tab.schooling"),
+            true,
+            |ui| {
+                schooling(ui, details, false);
+            },
+        );
+        widgets::section(ui, "work", &tr!("hud.overview_tab.work"), true, |ui| {
+            work(ui, details)
+        });
     }
-    widgets::section(ui, "land", "Land and resources", true, |ui| {
-        land(ui, details);
-    });
+    widgets::section(
+        ui,
+        "land",
+        &tr!("hud.overview_tab.land_resources"),
+        true,
+        |ui| {
+            land(ui, details);
+        },
+    );
 }
 
 /// The deep view: every figure in full, and a lookup for any other province at the end.
@@ -813,74 +902,134 @@ fn stats_tab(
     actions: &mut Vec<Action>,
 ) {
     let people = details.population;
-    widgets::section(ui, "s-pop", "Population in context", true, |ui| {
-        widgets::stat(ui, "This province", format_population(people.province));
-        for (name, whole) in [
-            (details.state, Some(people.state)),
-            (details.country.unwrap_or("its country"), people.country),
-            (details.region, Some(people.region)),
-            (details.continent, Some(people.continent)),
-            ("the world", Some(people.world)),
-        ] {
-            if let Some(whole) = whole.filter(|whole| *whole > 0) {
-                widgets::stat(
-                    ui,
-                    &format!(
-                        "{} of {name}",
-                        percentage(people.province as f64 / whole as f64 * 100.0)
-                    ),
-                    format_population(whole),
-                );
-            }
-        }
-    });
-    widgets::section(ui, "s-growth", "Population change", true, |ui| {
-        demography::detail(ui, &details.growth, details.vitals.as_ref());
-    });
-    if people.province > 0 {
-        widgets::section(ui, "s-people", "Every people", true, |ui| {
-            cultures(ui, details, usize::MAX);
-        });
-        widgets::section(ui, "s-lang", "Every language", true, |ui| {
-            let total = people.province.max(1) as f64;
-            for share in &details.languages {
-                ui.horizontal(|ui| {
-                    widgets::dot(
+    widgets::section(
+        ui,
+        "s-pop",
+        &tr!("hud.stats_tab.population_context"),
+        true,
+        |ui| {
+            widgets::stat(
+                ui,
+                &tr!("hud.stats_tab.this_province"),
+                format_population(people.province),
+            );
+            for (name, whole) in [
+                (details.state, Some(people.state)),
+                (
+                    details.country.unwrap_or(&tr!("hud.stats_tab.its_country")),
+                    people.country,
+                ),
+                (details.region, Some(people.region)),
+                (&details.continent, Some(people.continent)),
+                (&tr!("hud.stats_tab.world"), Some(people.world)),
+            ] {
+                if let Some(whole) = whole.filter(|whole| *whole > 0) {
+                    widgets::stat(
                         ui,
-                        if share.placeholder {
-                            theme::text_dim()
-                        } else {
-                            widgets::rgb(share.color)
-                        },
+                        &tr!(
+                            "hud.stats_tab.f64_name",
+                            value1 = percentage(people.province as f64 / whole as f64 * 100.0),
+                            name = name
+                        ),
+                        format_population(whole),
                     );
-                    ui.label(egui::RichText::new(&share.name).size(13.5));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(
-                            egui::RichText::new(percentage(share.people as f64 / total * 100.0))
+                }
+            }
+        },
+    );
+    widgets::section(
+        ui,
+        "s-growth",
+        &tr!("hud.stats_tab.population_change"),
+        true,
+        |ui| {
+            demography::detail(ui, &details.growth, details.vitals.as_ref());
+        },
+    );
+    if people.province > 0 {
+        widgets::section(
+            ui,
+            "s-people",
+            &tr!("hud.stats_tab.every_people"),
+            true,
+            |ui| {
+                cultures(ui, details, usize::MAX);
+            },
+        );
+        widgets::section(
+            ui,
+            "s-lang",
+            &tr!("hud.stats_tab.every_language"),
+            true,
+            |ui| {
+                let total = people.province.max(1) as f64;
+                for share in &details.languages {
+                    ui.horizontal(|ui| {
+                        widgets::dot(
+                            ui,
+                            if share.placeholder {
+                                theme::text_dim()
+                            } else {
+                                widgets::rgb(share.color)
+                            },
+                        );
+                        ui.label(egui::RichText::new(&share.name).size(13.5));
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.label(
+                                egui::RichText::new(percentage(
+                                    share.people as f64 / total * 100.0,
+                                ))
                                 .size(13.5)
                                 .strong(),
-                        );
-                        ui.label(
-                            egui::RichText::new(format_population(share.people))
-                                .size(12.0)
-                                .color(theme::text_dim()),
-                        );
+                            );
+                            ui.label(
+                                egui::RichText::new(format_population(share.people))
+                                    .size(12.0)
+                                    .color(theme::text_dim()),
+                            );
+                        });
                     });
-                });
-            }
-        });
-        widgets::section(ui, "s-school", "Schooling in detail", true, |ui| {
-            schooling(ui, details, true);
-        });
-        widgets::section(ui, "s-work", "Work in detail", true, |ui| work(ui, details));
+                }
+            },
+        );
+        widgets::section(
+            ui,
+            "s-school",
+            &tr!("hud.stats_tab.schooling_detail"),
+            true,
+            |ui| {
+                schooling(ui, details, true);
+            },
+        );
+        widgets::section(
+            ui,
+            "s-work",
+            &tr!("hud.stats_tab.work_detail"),
+            true,
+            |ui| work(ui, details),
+        );
     }
-    widgets::section(ui, "s-land", "Land and resources", true, |ui| {
-        land(ui, details);
+    widgets::section(
+        ui,
+        "s-land",
+        &tr!("hud.stats_tab.land_resources"),
+        true,
+        |ui| {
+            land(ui, details);
+        },
+    );
+    widgets::section(ui, "s-place", &tr!("hud.stats_tab.geography"), true, |ui| {
+        place(ui, details)
     });
-    widgets::section(ui, "s-place", "Geography", true, |ui| place(ui, details));
-    widgets::section(ui, "s-lookup", "Look up a province", true, |ui| {
-        lookup(ui, lookup_text, session, actions);
-    });
+    widgets::section(
+        ui,
+        "s-lookup",
+        &tr!("hud.stats_tab.look_up_province"),
+        true,
+        |ui| {
+            lookup(ui, lookup_text, session, actions);
+        },
+    );
 }
 
 /// A box to type a province's name into, and the provinces that match: pick one to go there.
@@ -888,16 +1037,16 @@ fn lookup(ui: &mut egui::Ui, text: &mut String, session: &GameSession, actions: 
     ui.add(
         egui::TextEdit::singleline(text)
             .desired_width(f32::INFINITY)
-            .hint_text("Type a province's name"),
+            .hint_text(tr!("hud.lookup.type_province_s_name")),
     );
     let query = text.trim();
     if query.chars().count() < 2 {
-        widgets::caption(ui, "Two letters or more.");
+        widgets::caption(ui, &tr!("hud.lookup.two_letters_or_more"));
         return;
     }
     let hits = session.search_provinces(query, 10);
     if hits.is_empty() {
-        widgets::caption(ui, "No province by that name.");
+        widgets::caption(ui, &tr!("hud.lookup.no_province_by_that_name"));
         return;
     }
     for hit in hits {
@@ -907,18 +1056,23 @@ fn lookup(ui: &mut egui::Ui, text: &mut String, session: &GameSession, actions: 
                     .fill(theme::panel_raised())
                     .min_size(egui::vec2(ui.available_width(), 28.0)),
             )
-            .on_hover_text("Select it and go there");
+            .on_hover_text(tr!("hud.lookup.select_it_go_there"));
         let detail = match &hit.country {
-            Some(country) => format!("{} \u{b7} {country}", hit.state),
+            Some(country) => tr!(
+                "hud.lookup.state_country",
+                state = hit.state,
+                country = country
+            ),
             None => hit.state.clone(),
         };
         ui.horizontal(|ui| {
             ui.add_space(6.0);
             widgets::caption(
                 ui,
-                format!(
-                    "{detail} \u{b7} {} people",
-                    format_population(hit.population)
+                tr!(
+                    "hud.lookup.detail_population_people",
+                    detail = detail,
+                    population = format_population(hit.population)
                 ),
             );
         });
@@ -942,7 +1096,7 @@ fn population_card(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         .inner_margin(egui::Margin::symmetric(14, 10))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            widgets::caption(ui, "POPULATION");
+            widgets::caption(ui, &tr!("hud.population_card.heading"));
             ui.label(
                 egui::RichText::new(format_population(people.province))
                     .size(32.0)
@@ -953,26 +1107,28 @@ fn population_card(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
                 widgets::caption(
                     ui,
                     if details.is_water {
-                        "Nobody lives at sea."
+                        tr!("hud.population_card.nobody_lives_at_sea")
                     } else {
-                        "Uninhabited on this map."
+                        tr!("hud.population_card.uninhabited_this_map")
                     },
                 );
                 return;
             }
             let mut shares = Vec::new();
             if people.state > 0 {
-                shares.push(format!(
-                    "{} of {}",
-                    percentage(people.province as f64 / people.state as f64 * 100.0),
-                    details.state
+                shares.push(tr!(
+                    "hud.population_card.f64_state",
+                    value1 = percentage(people.province as f64 / people.state as f64 * 100.0),
+                    state = details.state
                 ));
             }
             if let Some(total) = people.country.filter(|total| *total > 0) {
-                shares.push(format!(
-                    "{} of {}",
-                    percentage(people.province as f64 / total as f64 * 100.0),
-                    details.country.unwrap_or("its country")
+                shares.push(tr!(
+                    "hud.population_card.f64_country",
+                    value1 = percentage(people.province as f64 / total as f64 * 100.0),
+                    country = details
+                        .country
+                        .map_or_else(|| tr!("hud.population_card.its_country"), str::to_owned)
                 ));
             }
             if !shares.is_empty() {
@@ -983,23 +1139,29 @@ fn population_card(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     if people.province > 0 {
         response.on_hover_ui(|ui| {
             ui.label(
-                egui::RichText::new("Share of")
+                egui::RichText::new(tr!("hud.population_card.share"))
                     .size(13.0)
                     .color(theme::accent()),
             );
             for (name, whole) in [
                 (details.state, Some(people.state)),
-                (details.country.unwrap_or("its country"), people.country),
+                (
+                    details
+                        .country
+                        .unwrap_or(&tr!("hud.population_card.its_country_2")),
+                    people.country,
+                ),
                 (details.region, Some(people.region)),
-                (details.continent, Some(people.continent)),
-                ("the world", Some(people.world)),
+                (&details.continent, Some(people.continent)),
+                (&tr!("hud.population_card.world"), Some(people.world)),
             ] {
                 if let Some(whole) = whole.filter(|whole| *whole > 0) {
                     widgets::stat(
                         ui,
-                        &format!(
-                            "{} of {name}",
-                            percentage(people.province as f64 / whole as f64 * 100.0)
+                        &tr!(
+                            "hud.population_card.f64_name",
+                            value1 = percentage(people.province as f64 / whole as f64 * 100.0),
+                            name = name
                         ),
                         format_population(whole),
                     );
@@ -1071,10 +1233,10 @@ fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>, shown: usize) {
             .sum();
         widgets::caption(
             ui,
-            format!(
-                "and {} smaller peoples, {} people (all of them under Stats)",
-                details.cultures.len() - shown,
-                format_population(rest)
+            tr!(
+                "hud.cultures.shown_smaller_peoples_rest_people",
+                shown = details.cultures.len() - shown,
+                rest = format_population(rest)
             ),
         );
     }
@@ -1084,7 +1246,7 @@ fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>, shown: usize) {
     // than those of the next.
     if !details.languages.is_empty() {
         ui.add_space(6.0);
-        widgets::caption(ui, "SPEAKING");
+        widgets::caption(ui, &tr!("hud.languages.heading"));
         ui.horizontal_wrapped(|ui| {
             for share in details.languages.iter().take(6) {
                 let color = if share.placeholder {
@@ -1109,7 +1271,7 @@ fn cultures(ui: &mut egui::Ui, details: &SelectionDetails<'_>, shown: usize) {
 /// How far through school the people are, in the same colours as the schooling maps.
 fn schooling(ui: &mut egui::Ui, details: &SelectionDetails<'_>, detailed: bool) {
     let Some(schooling) = &details.schooling else {
-        widgets::caption(ui, "Nobody here has been counted yet.");
+        widgets::caption(ui, &tr!("hud.schooling.nobody_here_has_been_counted"));
         return;
     };
     let level_color =
@@ -1147,13 +1309,13 @@ fn schooling(ui: &mut egui::Ui, details: &SelectionDetails<'_>, detailed: bool) 
         ui.add_space(2.0);
         widgets::caption(
             ui,
-            format!(
-                "{} school: {} students, {} of {} teachers, {:.0}% efficient",
-                school.level.name(),
-                format_population(school.students.round() as u64),
-                format_population(school.teachers.round() as u64),
-                format_population(school.required.round() as u64),
-                school.efficiency * 100.0
+            tr!(
+                "hud.schooling.level_school_u64_students_u643",
+                level = school.level.name(),
+                value1 = format_population(school.students.round() as u64),
+                value2 = format_population(school.teachers.round() as u64),
+                value3 = format_population(school.required.round() as u64),
+                efficiency = moc_core::i18n::number((school.efficiency * 100.0) as f64, 0)
             ),
         );
     }
@@ -1167,13 +1329,13 @@ fn work(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         said = true;
         let filled = (work.workers / work.jobs) as f32;
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Jobs filled").size(13.5));
+            ui.label(egui::RichText::new(tr!("hud.work.jobs_filled")).size(13.5));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
-                    egui::RichText::new(format!(
-                        "{} of {}",
-                        format_population(work.workers.round() as u64),
-                        format_population(work.jobs.round() as u64)
+                    egui::RichText::new(tr!(
+                        "hud.work.u64_u642",
+                        value1 = format_population(work.workers.round() as u64),
+                        value2 = format_population(work.jobs.round() as u64)
                     ))
                     .size(13.5)
                     .strong(),
@@ -1198,15 +1360,20 @@ fn work(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         let on_homesteads = work.homesteaders.round() as u64;
         widgets::stat(
             ui,
-            "Self-sufficient",
+            &tr!("hud.work.self_sufficient"),
             if on_homesteads > 0 {
-                format!(
-                    "{:.0}% of people, {} on homesteads",
-                    work.self_sufficient * 100.0,
-                    format_population(on_homesteads)
+                tr!(
+                    "hud.work.self_sufficient_people_homesteads_homesteads",
+                    self_sufficient =
+                        moc_core::i18n::number((work.self_sufficient * 100.0) as f64, 0),
+                    on_homesteads = format_population(on_homesteads)
                 )
             } else {
-                format!("{:.0}% of people", work.self_sufficient * 100.0)
+                tr!(
+                    "hud.work.self_sufficient_people",
+                    self_sufficient =
+                        moc_core::i18n::number((work.self_sufficient * 100.0) as f64, 0)
+                )
             },
         );
     }
@@ -1214,22 +1381,22 @@ fn work(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         said = true;
         widgets::stat(
             ui,
-            "Semi-contacted",
+            &tr!("hud.work.semi_contacted"),
             format_population(u64::from(work.semicontacted)),
         );
-        widgets::caption(ui, "Self-sufficient, and they sell what they grow.");
+        widgets::caption(ui, &tr!("hud.work.self_sufficient_they_sell_what"));
     }
     if work.uncontacted > 0 {
         said = true;
         widgets::stat(
             ui,
-            "Uncontacted",
+            &tr!("hud.work.uncontacted"),
             format_population(u64::from(work.uncontacted)),
         );
-        widgets::caption(ui, "Self-sufficient and outside the economy.");
+        widgets::caption(ui, &tr!("hud.work.self_sufficient_outside_economy"));
     }
     if !said {
-        widgets::caption(ui, "No jobs here yet. Build something.");
+        widgets::caption(ui, &tr!("hud.work.no_jobs_here_yet_build"));
     }
 }
 
@@ -1251,9 +1418,13 @@ fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
             ui.label(egui::RichText::new(label).size(13.5));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
-                    egui::RichText::new(format!("{used} of {total} used"))
-                        .size(13.0)
-                        .color(theme::text_dim()),
+                    egui::RichText::new(tr!(
+                        "hud.land.used_total_used",
+                        used = used,
+                        total = total
+                    ))
+                    .size(13.0)
+                    .color(theme::text_dim()),
                 );
             });
         });
@@ -1262,31 +1433,37 @@ fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     };
     pool(
         ui,
-        "Farmland",
+        &tr!("hud.land.farmland"),
         industry.land_used,
         industry.pools.productive_land,
-        "none",
+        &tr!("hud.land.none"),
     );
     pool(
         ui,
-        "Coast",
+        &tr!("hud.land.coast"),
         industry.marine_used,
         industry.pools.marine_space,
-        "landlocked",
+        &tr!("hud.land.landlocked"),
     );
     pool(
         ui,
-        "Wild country",
+        &tr!("hud.land.wild_country"),
         industry.wilderness_used,
         industry.pools.wilderness,
-        "none",
+        &tr!("hud.land.none"),
     );
     let camps = industry
         .standing
         .iter()
         .find(|(kind, _)| *kind == moc_core::Building::LumberCamp)
         .map_or(0, |(_, count)| *count);
-    pool(ui, "Forest", camps, industry.pools.forest, "none");
+    pool(
+        ui,
+        &tr!("hud.land.forest"),
+        camps,
+        industry.pools.forest,
+        &tr!("hud.land.none"),
+    );
 
     // What has been used up.
     for (name, level) in &industry.stocks {
@@ -1297,7 +1474,7 @@ fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
         };
         ui.horizontal(|ui| {
             ui.label(
-                egui::RichText::new(format!("{name} left"))
+                egui::RichText::new(tr!("hud.land.name_left", name = name))
                     .size(13.5)
                     .color(color),
             );
@@ -1317,25 +1494,26 @@ fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
     if industry.crops > 0 || industry.pastures > 0 {
         widgets::caption(
             ui,
-            format!(
-                "Can grow {} crops and keep {} kinds of herd.",
-                industry.crops, industry.pastures
+            tr!(
+                "hud.land.can_grow_crops_crops_keep",
+                crops = industry.crops,
+                pastures = industry.pastures
             ),
         );
     }
 
     ui.add_space(6.0);
-    widgets::caption(ui, "UNDER THE GROUND");
+    widgets::caption(ui, &tr!("hud.land.under_ground"));
     if industry.deposits.is_empty() {
-        widgets::caption(ui, "Nothing worth digging.");
+        widgets::caption(ui, &tr!("hud.land.nothing_worth_digging"));
     }
     for (good, size, access) in &industry.deposits {
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new(pretty(good)).size(13.5));
             // How it lies decides which mine can work it, so it is worth saying.
             match access.as_str() {
-                "surface" => widgets::chip(ui, "surface", theme::info()),
-                "underground" => widgets::chip(ui, "underground", theme::info()),
+                "surface" => widgets::chip(ui, &tr!("hud.deposit.surface"), theme::info()),
+                "underground" => widgets::chip(ui, &tr!("hud.deposit.underground"), theme::info()),
                 _ => {}
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1348,23 +1526,31 @@ fn land(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
 
 /// The facts that are rarely wanted, folded away by default.
 fn place(ui: &mut egui::Ui, details: &SelectionDetails<'_>) {
-    widgets::stat(ui, "State", details.state);
-    widgets::stat(ui, "Region", details.region);
-    widgets::stat(ui, "Continent", details.continent);
+    widgets::stat(ui, &tr!("hud.place.state"), details.state);
+    widgets::stat(ui, &tr!("hud.place.region"), details.region);
+    widgets::stat(ui, &tr!("hud.place.continent"), &details.continent);
     if let Some(country) = details.country {
-        widgets::stat(ui, "Country", country);
+        widgets::stat(ui, &tr!("hud.place.country"), country);
     }
     widgets::stat(
         ui,
-        "Terrain",
-        if details.is_water { "Water" } else { "Land" },
+        &tr!("hud.place.terrain"),
+        if details.is_water {
+            tr!("hud.place.water")
+        } else {
+            tr!("hud.place.land")
+        },
     );
     widgets::stat(
         ui,
-        "Position",
+        &tr!("hud.place.position"),
         format!("{:.2}°, {:.2}°", details.center[1], details.center[0]),
     );
-    widgets::stat(ui, "Borders", details.neighbours.to_string());
+    widgets::stat(
+        ui,
+        &tr!("hud.place.borders"),
+        details.neighbours.to_string(),
+    );
 }
 
 /// Turns a good's key into something readable, for a panel that has no
@@ -1417,7 +1603,7 @@ fn status_toast(ctx: &egui::Context, message: &str) {
 fn pause_menu(ctx: &egui::Context, dialog: &mut Dialog, actions: &mut Vec<Action>) {
     let mut close = false;
 
-    egui::Window::new("Menu")
+    egui::Window::new(tr!("hud.pause_menu.menu"))
         .collapsible(false)
         .resizable(false)
         .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
@@ -1425,13 +1611,19 @@ fn pause_menu(ctx: &egui::Context, dialog: &mut Dialog, actions: &mut Vec<Action
             ui.set_min_width(240.0);
             ui.vertical_centered_justified(|ui| {
                 if ui
-                    .add_sized([220.0, 38.0], egui::Button::new("Resume"))
+                    .add_sized(
+                        [220.0, 38.0],
+                        egui::Button::new(tr!("hud.pause_menu.resume")),
+                    )
                     .clicked()
                 {
                     close = true;
                 }
                 if ui
-                    .add_sized([220.0, 38.0], egui::Button::new("Save Game"))
+                    .add_sized(
+                        [220.0, 38.0],
+                        egui::Button::new(tr!("hud.pause_menu.save_game")),
+                    )
                     .clicked()
                 {
                     // An empty name means "prefill from the session", which the
@@ -1441,13 +1633,19 @@ fn pause_menu(ctx: &egui::Context, dialog: &mut Dialog, actions: &mut Vec<Action
                     };
                 }
                 if ui
-                    .add_sized([220.0, 38.0], egui::Button::new("Load Game"))
+                    .add_sized(
+                        [220.0, 38.0],
+                        egui::Button::new(tr!("hud.pause_menu.load_game")),
+                    )
                     .clicked()
                 {
                     actions.push(Action::ShowLoadGame);
                 }
                 if ui
-                    .add_sized([220.0, 38.0], egui::Button::new("Settings"))
+                    .add_sized(
+                        [220.0, 38.0],
+                        egui::Button::new(tr!("hud.pause_menu.settings")),
+                    )
                     .clicked()
                 {
                     actions.push(Action::ToggleSettings);
@@ -1457,16 +1655,20 @@ fn pause_menu(ctx: &egui::Context, dialog: &mut Dialog, actions: &mut Vec<Action
                     .add_sized(
                         [220.0, 38.0],
                         egui::Button::new(
-                            egui::RichText::new("Abandon Campaign").color(theme::danger()),
+                            egui::RichText::new(tr!("hud.pause_menu.abandon_campaign"))
+                                .color(theme::danger()),
                         ),
                     )
-                    .on_hover_text("Return to the main menu. Unsaved progress is lost.")
+                    .on_hover_text(tr!("hud.pause_menu.return_main_menu_unsaved_progress"))
                     .clicked()
                 {
                     actions.push(Action::AbandonGame);
                 }
                 if ui
-                    .add_sized([220.0, 38.0], egui::Button::new("Quit to Desktop"))
+                    .add_sized(
+                        [220.0, 38.0],
+                        egui::Button::new(tr!("hud.pause_menu.quit_desktop")),
+                    )
                     .clicked()
                 {
                     actions.push(Action::Quit);
@@ -1497,17 +1699,17 @@ fn save_dialog(
     let mut submit = false;
     let mut cancel = false;
 
-    egui::Window::new("Save Campaign")
+    egui::Window::new(tr!("hud.save_dialog.save_campaign"))
         .collapsible(false)
         .resizable(false)
         .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
         .show(ctx, |ui| {
             ui.set_min_width(340.0);
-            ui.label("Save name");
+            ui.label(tr!("hud.save_dialog.save_name"));
             let field = ui.add(
                 egui::TextEdit::singleline(name)
                     .desired_width(f32::INFINITY)
-                    .hint_text("Campaign name"),
+                    .hint_text(tr!("hud.save_dialog.campaign_name")),
             );
             // Focus the field when the dialog opens, but only while nothing
             // else holds focus — re-requesting it every frame would fight the
@@ -1523,7 +1725,7 @@ fn save_dialog(
                 ui.colored_label(theme::danger(), problem.to_string());
             } else {
                 ui.label(
-                    egui::RichText::new("Overwrites any existing save with the same name.")
+                    egui::RichText::new(tr!("hud.save_dialog.overwrites_any_existing_save_with"))
                         .size(12.0)
                         .color(theme::text_dim()),
                 );
@@ -1531,14 +1733,17 @@ fn save_dialog(
 
             ui.add_space(10.0);
             ui.horizontal(|ui| {
-                if ui.button("Cancel").clicked() {
+                if ui.button(tr!("hud.save_dialog.cancel")).clicked() {
                     cancel = true;
                 }
                 // Enter saves, as long as the name is one the save layer will
                 // accept.
                 let enter = ui.input(|input| input.key_pressed(egui::Key::Enter));
                 let clicked = ui
-                    .add_enabled(validity.is_ok(), egui::Button::new("Save"))
+                    .add_enabled(
+                        validity.is_ok(),
+                        egui::Button::new(tr!("hud.save_dialog.save")),
+                    )
                     .clicked();
                 if (clicked || enter) && validity.is_ok() {
                     submit = true;

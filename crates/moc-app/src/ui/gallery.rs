@@ -336,7 +336,7 @@ impl Gallery {
             .filter(|slot| matches!(slot, Slot::Loading(_)))
             .count();
         for (&index, slot) in &mut self.thumbs {
-            slot.poll(ctx, format!("gallery thumb {index}"));
+            slot.poll(ctx, format!("gallery thumb {index}")); // no-tr: a texture name
         }
         let mut picked = None;
         egui::ScrollArea::vertical()
@@ -454,7 +454,7 @@ impl Gallery {
             theme::panel_sunken(),
         );
         if let Some((_, slot)) = &mut self.full {
-            slot.poll(ctx, format!("gallery full {index}"));
+            slot.poll(ctx, format!("gallery full {index}")); // no-tr: a texture name
         }
         let texture = self
             .full

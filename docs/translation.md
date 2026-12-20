@@ -63,7 +63,7 @@ cargo run -p moc-tools --bin i18n -- template de       a file for a translator: 
 `check` fails if the code asks for an id the registry lacks, if a registry phrase is asked for by nothing (it is dead),
 if a plural phrase lacks a form, or if a language file names a phrase that is not in the registry.
 
-`audit` looks for strings in the player-facing crates (`moc-app`, `moc-launcher`) that read as words for a person and
+`audit` looks for strings in the player-facing crate (`moc-app`) that read as words for a person and
 are not routed through `tr!`. It is a net with holes; the rule is what matters. A file whose text is for developers
 (the console) says `//! i18n-exempt: why` at the top, and one line can say `// no-tr: why`.
 
@@ -73,17 +73,43 @@ Start the game with `MOC_PSEUDO=1` and choose **Test language (marked English)**
 the registry is shown with its letters marked and padded by a third (`[Nëw Gámé~~~]`), so text that is *not* marked has
 not been routed through the registry, and any layout that breaks on longer words shows up.
 
+## Names and descriptions (data text)
+
+The names and descriptions that come from the data files (goods and their kinds, expanded goods, how a building is set
+to work, income tiers, technologies, peoples, languages, religions, the notes on tastes) are phrases too. They are
+**generated** into `assets/lang/en_data.tsv` from the CSV files, with ids made from the data (`good.wheat.name`,
+`good.wheat.description`, `tech.<key>`, `good_category.grain`). Never edit that file by hand:
+
+```
+cargo run -p moc-tools --bin i18n -- sync     rewrite en_data.tsv after changing a name or description in a CSV
+```
+
+`check` fails if `en_data.tsv` is stale, and a test checks that the code asks for each kind of data text by the id the
+generator writes. The loaders ask `i18n::data(id, english)` as they read the files, so a translated name replaces the
+file's English; a phrase with no translation falls back to the file's English. Because the text is read when the data
+loads, changing the language shows the new names in the next campaign that is started or loaded. Coverage on the
+Language tab and in `i18n report` counts the interface and the data text together.
+
+## Numbers and dates
+
+Never format a number or a date by hand for a player. Ask `moc_core::i18n`: `number(value, decimals)`, `integer`,
+`count` (a whole number with grouping), `signed` (always with a sign), `percent`, and `date_long(date)` (the month's
+name comes from the `date.month.1` ... `date.month.12` phrases and the order from `date.long`). Each language says in
+`assets/lang/languages.tsv` which decimal separator and which group separator it uses (the group column is kept
+exactly, because it is often a thin or no-break space; `none` means no grouping). English is the default.
+
+## The console and developer tools are English only
+
+The developer console (the backquote), its commands and replies, the logs, panics, the map editor, the launcher's
+developer output and the tools in `moc-tools` are **always English**. They are for the people who make the game, as code
+is, and are never translated, so they are not in the registry. A file of such text says `//! i18n-exempt: why` at its
+top (`ui/console.rs`, `session.rs`), and a single line says `// no-tr: why`. What a player sees in the world (map-mode
+names, "Idle", province names) is still in the registry.
+
 ## What is not yet in the registry
 
-This is the first stage: the machinery, and the screens converted so far (the main menu, new game and load game, the
-Settings window, the age question, the Art Gallery, the painting credit). `i18n audit` lists the rest by file. Still to
-do after that:
-
-* **Data text**: names and descriptions that come from the data files and the rules (goods, buildings, technologies,
-  countries, peoples, languages, scenario descriptions). They will become phrases with ids generated from the data
-  (`good.wheat.name`).
-* **Dates and numbers**: month names, thousands separators and the like are formatted in code and need a rule for each
-  language.
+* **Country and province names**: they are proper names and are left as the data has them.
+* **The launcher** is a separate program that does not use the game's registry; it stays English for now.
 * **Fonts**: Inter and Caladea cover Latin, Greek and Cyrillic. Chinese, Japanese, Korean, Arabic, Hebrew, Thai and
   Indic scripts need fonts added and, for right-to-left languages, mirrored layouts.
-* The **map editor** and the **console** are for the people who make the game and stay in English.
+* Dates inside save files and timestamps are written in a fixed English/ISO form on purpose.

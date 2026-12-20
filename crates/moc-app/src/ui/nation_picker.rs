@@ -6,6 +6,7 @@
 
 use super::{Action, format_population, kit, theme};
 use crate::session::GameSession;
+use moc_core::tr;
 
 /// The country list: whether it is open, and what is typed in its search box.
 #[derive(Debug, Default)]
@@ -30,9 +31,12 @@ pub fn button(ui: &mut egui::Ui, picker: &mut NationPicker) {
     if ui
         .add_sized(
             [118.0, 32.0],
-            egui::Button::selectable(picker.open, egui::RichText::new("Countries").size(15.0)),
+            egui::Button::selectable(
+                picker.open,
+                egui::RichText::new(tr!("nation_picker.button.countries")).size(15.0),
+            ),
         )
-        .on_hover_text("Every country, with a search")
+        .on_hover_text(tr!("nation_picker.button.every_country_with_search"))
         .clicked()
     {
         picker.open = !picker.open;
@@ -53,21 +57,23 @@ pub fn banner(ctx: &egui::Context, actions: &mut Vec<Action>) {
                 .show(ui, |ui| {
                     ui.vertical_centered(|ui| {
                         ui.label(
-                            egui::RichText::new("Choose your nation")
+                            egui::RichText::new(tr!("nation_picker.banner.choose_your_nation"))
                                 .font(theme::display(26.0))
                                 .color(theme::accent_hi()),
                         );
                         ui.label(
-                            egui::RichText::new(
-                                "Click any country on the map, or find it in the list at the top right.",
-                            )
+                            egui::RichText::new(tr!(
+                                "nation_picker.banner.click_any_country_map_or"
+                            ))
                             .size(14.0)
                             .color(theme::text()),
                         );
                         ui.add_space(4.0);
                         if ui
-                            .small_button("Just watch, without a nation")
-                            .on_hover_text("Observe the campaign without a country of your own")
+                            .small_button(tr!("nation_picker.banner.just_watch_without_nation"))
+                            .on_hover_text(tr!(
+                                "nation_picker.banner.observe_campaign_without_country_your"
+                            ))
                             .clicked()
                         {
                             actions.push(Action::Observe);
@@ -138,7 +144,7 @@ pub fn list(
                     ui.set_width(330.0);
                     let search = ui.add(
                         egui::TextEdit::singleline(&mut picker.search)
-                            .hint_text("Search for a country")
+                            .hint_text(tr!("nation_picker.list.search_country"))
                             .desired_width(f32::INFINITY),
                     );
                     if picker.open && !search.has_focus() && picker.search.is_empty() {
@@ -162,17 +168,23 @@ pub fn list(
                             }
                             if shown.is_empty() {
                                 ui.label(
-                                    egui::RichText::new("No country matches that search.")
-                                        .color(theme::text_dim())
-                                        .italics(),
+                                    egui::RichText::new(tr!(
+                                        "nation_picker.list.no_country_matches_that_search"
+                                    ))
+                                    .color(theme::text_dim())
+                                    .italics(),
                                 );
                             }
                         });
                     ui.add_space(2.0);
                     ui.label(
-                        egui::RichText::new(format!("{} of {} countries", shown.len(), all.len()))
-                            .size(11.0)
-                            .color(theme::text_dim()),
+                        egui::RichText::new(tr!(
+                            "nation_picker.list.shown_all_countries",
+                            shown = shown.len(),
+                            value1 = all.len()
+                        ))
+                        .size(11.0)
+                        .color(theme::text_dim()),
                     );
                     ui.add_space(6.0);
                     ui.separator();
@@ -217,7 +229,7 @@ fn footer(ui: &mut egui::Ui, picker: &mut NationPicker) {
             if built {
                 paint_gear(ui.painter(), rect.center(), theme::text());
                 if response
-                    .on_hover_text("Game settings")
+                    .on_hover_text(tr!("nation_picker.footer.game_settings"))
                     .on_hover_cursor(egui::CursorIcon::PointingHand)
                     .clicked()
                 {
@@ -229,7 +241,7 @@ fn footer(ui: &mut egui::Ui, picker: &mut NationPicker) {
                     3.0,
                     theme::text_dim().gamma_multiply(0.7),
                 );
-                response.on_hover_text("Not built yet");
+                response.on_hover_text(tr!("nation_picker.footer.not_built_yet"));
             }
         }
     });
@@ -276,12 +288,12 @@ pub fn settings_window(
         .show(ctx, |ui| {
             ui.set_width(480.0);
             ui.label(
-                egui::RichText::new("Game settings")
+                egui::RichText::new(tr!("nation_picker.settings_window.game_settings"))
                     .font(theme::display(30.0))
                     .color(theme::text()),
             );
             ui.label(
-                egui::RichText::new("For the game you are about to play, not for the program.")
+                egui::RichText::new(tr!("nation_picker.settings_window.game_you_are_about_play"))
                     .size(14.0)
                     .color(theme::text_dim()),
             );
@@ -300,7 +312,8 @@ pub fn settings_window(
             ui.add_space(6.0);
             let mut done = false;
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                done = kit::button_primary(ui, "Done").clicked();
+                done =
+                    kit::button_primary(ui, &tr!("nation_picker.settings_window.done")).clicked();
             });
             done
         });
@@ -354,9 +367,9 @@ fn setting_row(
     if setting.is_fixed_once_begun() {
         ui.label(
             egui::RichText::new(if locked {
-                "Fixed: the campaign has begun."
+                tr!("nation_picker.setting_row.fixed_campaign_has_begun")
             } else {
-                "Changing it builds the world again."
+                tr!("nation_picker.setting_row.changing_it_builds_world_again")
             })
             .size(12.0)
             .color(theme::warn())
