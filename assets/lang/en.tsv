@@ -1,0 +1,218 @@
+# id	context	English
+# One line to a phrase, separated by tabs. The id says where it is: area.screen.thing (lower case). The context tells a translator where the phrase
+# is shown and what it does. Use {name} for a value the game fills in. Plural phrases have an id.one and an id.other.
+gallery.title	Art Gallery: window heading, and the chip under the painting's name that opens it	Art Gallery
+gallery.chip_hint	Art Gallery chip on the title screen: tooltip	See every painting, search them, and look at each whole
+gallery.count.one	Art Gallery heading: how many paintings there are ({n} is the number)	{n} painting
+gallery.count.other	Art Gallery heading: how many paintings there are ({n} is the number)	{n} paintings
+gallery.search_hint	Art Gallery: grey hint inside the search box	Search by title or painter
+gallery.sort	Art Gallery: label before the buttons that choose the order	Sort
+gallery.sort.year	Art Gallery: sort button, oldest painting first	Oldest first
+gallery.sort.title	Art Gallery: sort button, alphabetical by the painting's title	Title
+gallery.sort.artist	Art Gallery: sort button, alphabetical by the painter's name	Painter
+gallery.made	Art Gallery: label before the buttons that choose when a painting was made	Made
+gallery.any_time	Art Gallery: button that removes the "when it was made" filter	Any time
+gallery.style	Art Gallery: label before the buttons that choose a style of painting	Style
+gallery.any_style	Art Gallery: button that removes the style filter	Any style
+gallery.filtered	Art Gallery: how many paintings the search and filters leave, out of all of them	{shown} of {total} paintings
+gallery.none_found	Art Gallery: shown when no painting matches the search and filters	No painting matches. Try fewer words, or set the period and style back to any.
+gallery.back_hint	Art Gallery: tooltip of the back arrow when one painting is shown whole	Back to all the paintings
+gallery.all_paintings	Art Gallery: label next to the back arrow when one painting is shown whole	All paintings
+gallery.next_hint	Art Gallery: tooltip of the arrow that shows the next painting	The next painting
+gallery.previous_hint	Art Gallery: tooltip of the arrow that shows the painting before	The one before
+gallery.position	Art Gallery: which painting of the list is shown, e.g. "3 of 72"	{place} of {total}
+gallery.unreadable	Art Gallery: shown in place of a painting whose picture file could not be read	This picture could not be read
+gallery.opening	Art Gallery: shown while a painting is being loaded	Opening the painting…
+gallery.read_about	Art Gallery: button that opens the painting's Wikipedia page	Read about it
+gallery.no_picture	Art Gallery: shown on a card whose picture could not be read	No picture
+title.credit_hint	Title screen: tooltip of the painting's name and painter in the corner	Open its Wikipedia page\nRight-click to hide the menu and see the whole painting
+title.credit_hint_hidden	Title screen: tooltip of the painting's name when the menu is hidden	Open its Wikipedia page\nRight-click to bring the menu back
+region.europe	A part of the world a painting is from or shows (Art Gallery)	Europe
+region.north_america	A part of the world a painting is from or shows (Art Gallery)	North America
+region.south_america	A part of the world a painting is from or shows (Art Gallery)	South America
+region.africa	A part of the world a painting is from or shows (Art Gallery)	Africa
+region.asia	A part of the world a painting is from or shows (Art Gallery)	Asia
+region.oceania	A part of the world a painting is from or shows (Art Gallery)	Oceania
+style.renaissance	A style of painting (Art Gallery filter and label)	Renaissance
+style.baroque	A style of painting (Art Gallery filter and label)	Baroque
+style.neoclassical	A style of painting (Art Gallery filter and label)	Neoclassical
+style.romantic	A style of painting (Art Gallery filter and label)	Romantic
+style.hudson_river	A style of painting (Art Gallery filter and label)	Hudson River School
+style.realist	A style of painting (Art Gallery filter and label)	Realist
+style.academic	A style of painting (Art Gallery filter and label)	Academic
+style.orientalist	A style of painting (Art Gallery filter and label)	Orientalist
+style.impressionist	A style of painting (Art Gallery filter and label)	Impressionist
+style.post_impressionist	A style of painting (Art Gallery filter and label)	Post-Impressionist
+style.pre_raphaelite	A style of painting (Art Gallery filter and label)	Pre-Raphaelite
+style.ukiyo_e	A style of painting (Art Gallery filter and label)	Ukiyo-e
+style.ink	A style of painting (Art Gallery filter and label)	Ink painting
+style.ancient	A style of painting (Art Gallery filter and label)	Ancient
+style.print	A style of painting (Art Gallery filter and label)	Print and design
+period.before_1400	A stretch of years in which a painting was made (Art Gallery filter and label)	Before 1400
+period.y1400_1599	A stretch of years in which a painting was made (Art Gallery filter and label)	1400–1599
+period.y1600s	A stretch of years in which a painting was made (Art Gallery filter and label)	1600s
+period.y1700s	A stretch of years in which a painting was made (Art Gallery filter and label)	1700s
+period.early_1800s	A stretch of years in which a painting was made (Art Gallery filter and label)	1800–1849
+period.late_1800s	A stretch of years in which a painting was made (Art Gallery filter and label)	1850–1899
+period.from_1900	A stretch of years in which a painting was made (Art Gallery filter and label)	1900 and after
+common.close	Tooltip of the close button (x) at the top right of every panel and window	Close
+menu.title	Main menu: the name of the game, in large letters. Normally left as it is in every language	MARCH OF CIVILIZATIONS
+menu.tagline	Main menu: the line under the name of the game	A grand strategy of industry, politics and empire
+menu.new_game	Main menu: button that goes to choosing a time period and starting a new campaign	New Game
+menu.load_game	Main menu: button that opens the list of saved campaigns	Load Game
+menu.load_game_none	Main menu: tooltip of the greyed Load Game button when there are no saves	No saved campaigns yet
+menu.settings	Main menu: button that opens the Settings window	Settings
+menu.quit	Main menu: button that closes the game	Quit
+menu.version	Main menu: build number in the bottom left corner	version {version}
+newgame.choose_period	New game screen: heading above the time periods to pick from	Choose a time period
+newgame.back	New game screen: the back button at the top left (the arrow is part of the text)	‹  Back
+newgame.back_to_periods_hint	New game screen: tooltip of Back when a time period has been picked	See all the time periods
+newgame.back_to_menu_hint	New game screen: tooltip of Back when no period is picked	Back to the main menu
+newgame.start	New game screen: big button that starts the campaign of the chosen time period	Start
+newgame.world_failed	New game screen: error shown when the world map data could not be loaded; the technical reason follows under it	The world map could not be loaded.
+newgame.preparing	New game screen: shown beside a spinner while the world map loads in the background	Preparing the world…
+loadgame.title	Load game screen: heading	Load Game
+loadgame.back	Load game screen: button at the bottom that returns to the previous screen	Back
+loadgame.none	Load game screen: shown when there are no saved campaigns	No saved campaigns were found.
+loadgame.newer_save	Load game screen: warning on a save made by a newer version of the game ({format} is the save format number)	Made by a newer version of the game (save format {format}). It cannot be opened here; your world is untouched.
+loadgame.observer	Load game screen: who played the save, when the player watched without a country	Observer
+loadgame.details	Load game screen: a save's second line: who played it, how long the campaign has run, when it was saved	{who} · {played} · saved {saved}
+loadgame.delete_hint	Load game screen: tooltip of the bin button on a save	Delete this save
+loadgame.load	Load game screen: button that loads a save	Load
+loadgame.load_newer_hint	Load game screen: tooltip of the greyed Load button on a save made by a newer game	Made by a newer version of the game
+loadgame.this_save	Load game screen: how a save with no name is called in the delete question	this save
+loadgame.delete_title	Load game screen: heading of the delete confirmation window	Delete save
+loadgame.delete_ask	Load game screen: the question before a save is deleted ({name} is the save's name)	Permanently delete “{name}”?
+common.cancel	Cancel button of a confirmation window	Cancel
+common.delete	Delete button of a confirmation window	Delete
+time.just_started	A campaign that has run for no time at all	just started
+time.days.one	A length of campaign time in days ({n} is the number)	{n} day
+time.days.other	A length of campaign time in days ({n} is the number)	{n} days
+time.years.one	A length of campaign time in years ({n} is the number)	{n} year
+time.years.other	A length of campaign time in years ({n} is the number)	{n} years
+time.years_and_days	A length of campaign time in years and days; {years} and {days} are already worded, e.g. "2 years" and "5 days"	{years}, {days}
+look.panels	Interface settings: heading of the column that chooses the look of the panels	Panels
+look.by_period	Interface settings: the choice that picks the look of the panels by the time period of the campaign	By period
+look.by_period_blurb	Interface settings: explanation of the By period choice (the three names are the looks)	Parchment for the 1836 campaign, Modern for 2016, Brass & ink in the menus.
+look.brass	Interface settings: name of a look of the panels	Brass & ink
+look.parchment	Interface settings: name of a look of the panels	Parchment
+look.modern	Interface settings: name of a look of the panels	Modern
+look.brass_blurb	Interface settings: description of the Brass & ink look	Dark navy panels with brass trim and a serif for headings.
+look.parchment_blurb	Interface settings: description of the Parchment look	Cream paper, sepia ink and oxblood, laid out like a ledger.
+look.modern_blurb	Interface settings: description of the Modern look	Flat graphite and blue, clean type, built for dense tables.
+map.heading	Interface settings: heading of the column that chooses the look of the map	Map
+map.auto	Interface settings: the map look that goes with the look of the panels	Match the interface
+map.classic	Interface settings: name of a map look	Classic
+map.chart	Interface settings: name of a map look	Old chart
+map.graphite	Interface settings: name of a map look	Graphite
+map.realistic	Interface settings: name of a map look	Realistic
+map.auto_blurb	Interface settings: description of the Match the interface map look	Whichever of the maps below goes with the look of the interface.
+map.classic_blurb	Interface settings: description of the Classic map look	Slate blue sea round paper-coloured land.
+map.chart_blurb	Interface settings: description of the Old chart map look	A pale wash of sea round cream land, ruled in sepia.
+map.graphite_blurb	Interface settings: description of the Graphite map look	Cool grey land on a deep ground.
+map.realistic_blurb	Interface settings: description of the Realistic map look	The earth as it looks from above, the countries tinted over it.
+map.terrain	Interface settings: checkbox that shades mountains and valleys on the map	Shade the mountains and valleys on the map
+settings.title	Settings window: title, and the name of the button that opens it	Settings
+settings.tab.interface	Settings window: tab for how the interface and the map look	Interface
+settings.tab.sound	Settings window: tab for volumes	Sound
+settings.tab.graphics	Settings window: tab for frame rate, full screen and size of the interface	Graphics
+settings.tab.controls	Settings window: tab for keyboard keys	Controls
+settings.tab.controller	Settings window: tab for controller and joystick buttons	Controller
+settings.tab.accessibility	Settings window: tab for colourblind mode	Accessibility
+settings.tab.game	Settings window: tab for how the game runs and the age question	Game
+settings.tab.language	Settings window: tab for the language of the game	Language
+settings.interface.intro	Settings window: Interface tab: line at the top	How the game looks. It is remembered for every campaign.
+settings.accessibility.intro	Settings window: Accessibility tab: line at the top	Ways to make the game easier to see and use.
+settings.colourblind.heading	Settings window: Accessibility tab: heading of the colourblind section	Colourblind mode
+settings.colourblind.adapt	Settings window: Accessibility tab: checkbox that adapts colours for colour blindness	Adapt the colours of the interface and the map
+settings.colourblind.note	Settings window: Accessibility tab: explanation under the colourblind checkbox	Colours that look alike to you are pulled apart, on the map and in the panels. Choose the kind that fits you.
+settings.colourblind.as_they_are	Settings window: Accessibility tab: label of the row of sample colours shown unchanged	As they are
+settings.colourblind.as_shown	Settings window: Accessibility tab: label of the row of the same sample colours as adapted	As shown
+vision.normal	A kind of colour vision (colourblind mode)	Usual colour vision
+vision.protanopia	A kind of colour vision: red is not seen	Protanopia (no red)
+vision.deuteranopia	A kind of colour vision: green is not seen	Deuteranopia (no green)
+vision.tritanopia	A kind of colour vision: blue is not seen	Tritanopia (no blue)
+vision.achromatopsia	A kind of colour vision: no colour is seen	Achromatopsia (no colour)
+vision.normal_blurb	Description of usual colour vision	Colours are shown as they are.
+vision.protanopia_blurb	Description of protanopia	Reds look dark and are mistaken for greens and browns.
+vision.deuteranopia_blurb	Description of deuteranopia	The most common: reds and greens are mistaken for each other.
+vision.tritanopia_blurb	Description of tritanopia	Blues and greens, and yellows and violets, are mistaken.
+vision.achromatopsia_blurb	Description of achromatopsia	No colour is seen; hues are shown as different greys.
+vision.choice	Accessibility tab: one choice of colour vision, the name and then what it is; {name} and {blurb} are the two texts above	{name}: {blurb}
+settings.sound.intro	Settings window: Sound tab: line at the top	How loud the game is. It is remembered for every campaign.
+settings.sound.master	Settings window: Sound tab: volume slider for everything	Master
+settings.sound.music	Settings window: Sound tab: volume slider for music	Music
+settings.sound.effects	Settings window: Sound tab: volume slider for sound effects	Sound effects
+settings.sound.effects_note	Settings window: Sound tab: note under the effects slider	Nothing makes a sound yet; kept for when it does.
+settings.sound.interface	Settings window: Sound tab: volume slider for the clicks of menus and buttons	Interface
+settings.sound.interface_note	Settings window: Sound tab: note under the interface sounds slider	Clicks and chimes of the menus, likewise.
+settings.sound.no_music	Settings window: Sound tab: shown when no music can be played	There is no music to play: no sound device was found, or no tracks are installed.
+settings.sound.now_playing	Settings window: Sound tab: small label above the name of the track playing	Now playing
+settings.sound.next_track	Settings window: Sound tab: button that skips to the next music track	Next track
+settings.sound.starting	Settings window: Sound tab: shown between tracks	Starting the next track…
+settings.graphics.intro	Settings window: Graphics tab: line at the top	How the game is drawn. A lower frame rate cap saves power and keeps a laptop cool.
+settings.graphics.frame_cap	Settings window: Graphics tab: label of the buttons that choose the most frames per second	Frame rate cap
+settings.graphics.unlimited	Settings window: Graphics tab: the frame rate cap button for no cap	Unlimited
+settings.graphics.vsync	Settings window: Graphics tab: checkbox for vertical sync	Vertical sync
+settings.graphics.vsync_hint	Settings window: Graphics tab: tooltip of the vertical sync checkbox	Wait for the screen before showing a frame. It stops tearing and caps the frame rate at the screen's own; turn it off to draw as fast as the cap allows.
+settings.graphics.fullscreen	Settings window: Graphics tab: checkbox for full screen	Full screen
+settings.graphics.fullscreen_hint	Settings window: Graphics tab: tooltip of the full screen checkbox	Fill the screen without a window around the game.
+settings.graphics.ui_size	Settings window: Graphics tab: label of the buttons that choose how large the interface is	Size of the interface
+settings.graphics.ui_size_note	Settings window: Graphics tab: note under the interface size buttons	Larger is easier to read on a big or distant screen.
+settings.controls.intro	Settings window: Controls tab: line at the top	Click a key to change it, then press the new one (Escape gives up). Right-click clears it. Each bind has two places, and a key does one thing. Buttons of a controller or joystick are on the next tab.
+settings.controls.press_key	Settings window: Controls tab: shown on a key button while the game waits for a key to be pressed	Press a key…
+settings.controls.fixed	Settings window: Controls tab: note about the keys that cannot be changed; the backquote key is the one above Tab on many keyboards	Fixed: Escape opens the menu, and the backquote key (`) opens the console.
+settings.controls.reset	Settings window: Controls tab: button that puts every key back as it was	Reset keys to the usual
+settings.controls.map_speed	Settings window: Controls tab: slider for how fast the keys move the map	Map speed with the keys
+settings.controls.zoom_speed	Settings window: Controls tab: slider for how far the mouse wheel zooms	Zoom with the wheel
+settings.controller.none	Settings window: Controller tab: shown when no controller or joystick is connected	No controller or joystick found. Plug one in and it is picked up at once; nothing needs restarting.
+settings.controller.connected	Settings window: Controller tab: the controllers that are connected; {names} is their names, separated by commas	Connected: {names}
+settings.controller.intro	Settings window: Controller tab: how a controller works in the menus	A controller works in the menus too: the second stick moves a pointer, the click button clicks, and the D-pad moves from one button to the next. Click a button below, then press the one you want. Right-click clears it.
+settings.controller.press_button	Settings window: Controller tab: shown on a button while the game waits for a controller button to be pressed	Press a button…
+settings.controller.deadzone	Settings window: Controller tab: slider for how far a stick must move before it counts	Dead zone
+settings.controller.stick_map	Settings window: Controller tab: slider for how fast the stick moves the map	Stick moves the map
+settings.controller.stick_pointer	Settings window: Controller tab: slider for how fast the stick moves the pointer	Stick moves the pointer
+settings.controller.invert	Settings window: Controller tab: checkbox that reverses up and down on the stick	Push up to move the map down
+settings.controller.axes_note	Settings window: Controller tab: note about choosing which stick axis does what	Axes. A pad the game knows needs nothing here. For a joystick or flight stick, click one and move the axis you want.
+settings.controller.move_axis	Settings window: Controller tab: shown on an axis button while the game waits for the axis to be moved	Move the axis…
+settings.axis.move_x	Settings window: Controller tab: the axis that moves the map left and right	Move the map: sideways
+settings.axis.move_y	Settings window: Controller tab: the axis that moves the map up and down	Move the map: up and down
+settings.axis.pointer_x	Settings window: Controller tab: the axis that moves the pointer left and right	Move the pointer: sideways
+settings.axis.pointer_y	Settings window: Controller tab: the axis that moves the pointer up and down	Move the pointer: up and down
+settings.game.intro	Settings window: Game tab: line at the top	How the game runs.
+settings.game.pause_focus	Settings window: Game tab: checkbox that stops the clock when the window is not in front	Pause when the window loses focus
+settings.game.pause_focus_hint	Settings window: Game tab: tooltip of that checkbox	The clock stops when you switch to another program, so nothing happens while you are away.
+settings.game.age_heading	Settings window: Game tab: heading of the age section	Age
+settings.game.adult	Settings window: Game tab: checkbox for showing 18+ content	I am 18 or older: show 18+ content
+settings.game.adult_note	Settings window: Game tab: note under the age checkbox	Some famous paintings in the game, and some features of it, include material for adults. Leave this off and none of it is shown.
+age.title	Window asked once when the game is first opened: its title	Before you begin
+age.explain	Age window: explanation. Worded in general terms on purpose; keep it so	Some of the famous paintings in this game, and some of its features, include 18+ material. If you are 18 or older, you can choose to see it. If you would rather not, or if you are under 18, choose under 18 and it will not be shown.
+age.question	Age window: the question	Are you 18 or older?
+age.change_later	Age window: note that the answer can be changed	You can change your answer later in Settings, under Game.
+age.adult	Age window: button for adults	I am 18 or older
+age.minor	Age window: button for those under 18	I am under 18
+bind.pan_left	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Move the map left
+bind.pan_right	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Move the map right
+bind.pan_up	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Move the map up
+bind.pan_down	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Move the map down
+bind.toggle_pause	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Pause or resume
+bind.faster	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Faster
+bind.slower	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Slower
+bind.speed1	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Speed 1
+bind.speed2	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Speed 2
+bind.speed3	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Speed 3
+bind.speed4	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Speed 4
+bind.speed5	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Speed 5
+bind.fit_world	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Show the whole world
+bind.tech_screen	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Technology
+bind.zoom_in	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Zoom in
+bind.zoom_out	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Zoom out
+bind.open_menu	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Open the menu
+bind.select	Name of an action a key or a controller button can be given (Controls and Controller tabs of Settings)	Click (controller)
+settings.language.intro	Settings window: Language tab: line at the top	The language of the game. Anything that has not been translated yet is shown in English.
+settings.language.in_use	Settings window: Language tab: label on the language that is in use	In use
+settings.language.progress	Settings window: Language tab: how much of the game a language has translated; {percent} is a whole number	{percent}% translated: {translated} of {total} phrases
+settings.language.outdated	Settings window: Language tab: how many phrases of a language need to be read again because the English has changed	{n} to be read again
+settings.language.original	Settings window: Language tab: note on the language the game is written in	The language the game is written in.
+settings.language.only_english	Settings window: Language tab: note shown while English is the only language	English is the only language so far. More will be added.
+settings.language.testing	Settings window: Language tab: name of the language used for testing, which is English with every letter marked; shown only to those who ask for it	Test language (marked English)

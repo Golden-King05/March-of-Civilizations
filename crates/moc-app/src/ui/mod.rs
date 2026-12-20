@@ -26,7 +26,7 @@ pub mod widgets;
 
 use std::path::PathBuf;
 
-use moc_core::{CountryTag, ScenarioId, Speed};
+use moc_core::{CountryTag, ScenarioId, Speed, tr, tr_plural};
 use moc_map::ProvinceId;
 
 use crate::session::MapMode;
@@ -61,6 +61,8 @@ pub enum Action {
     SetSettingsTab(usize),
     /// Change how the game is drawn.
     SetGraphics(crate::settings::Graphics),
+    /// Show the game in another language (its code).
+    SetLanguage(String),
     /// Change how the game behaves.
     SetBehaviour(crate::settings::Behaviour),
     /// Wait for a key to give one place of a bind.
@@ -220,12 +222,14 @@ pub fn format_timestamp(seconds_since_epoch: u64) -> String {
 /// Formats a day count as years and days of campaign time.
 pub fn format_playtime(days: u64) -> String {
     match (days / 365, days % 365) {
-        (0, 0) => "just started".to_owned(),
-        (0, days) => format!("{days} days"),
-        (1, 0) => "1 year".to_owned(),
-        (years, 0) => format!("{years} years"),
-        (1, days) => format!("1 year, {days} days"),
-        (years, days) => format!("{years} years, {days} days"),
+        (0, 0) => tr!("time.just_started"),
+        (0, days) => tr_plural!("time.days", days),
+        (years, 0) => tr_plural!("time.years", years),
+        (years, days) => tr!(
+            "time.years_and_days",
+            years = tr_plural!("time.years", years),
+            days = tr_plural!("time.days", days)
+        ),
     }
 }
 

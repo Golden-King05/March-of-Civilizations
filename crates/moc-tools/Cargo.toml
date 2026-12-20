@@ -51,6 +51,10 @@ path = "src/bin/generate-water.rs"
 name = "generate-split-guide"
 path = "src/bin/generate-split-guide.rs"
 
+[[bin]]
+name = "i18n"
+path = "src/bin/i18n.rs"
+
 [dependencies]
 moc-core = { workspace = true }
 moc-geo = { workspace = true }

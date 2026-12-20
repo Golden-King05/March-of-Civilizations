@@ -92,6 +92,10 @@ pub struct App {
     /// The settings window: whether it is open, and which of its tabs.
     settings_open: bool,
     settings_tab: usize,
+    /// Every language the game has, with what each has translated.
+    translations: moc_core::i18n::Catalogue,
+    /// The same, for the Language tab of Settings.
+    language_rows: Vec<ui::settings::LanguageRow>,
     /// The music, and the volumes.
     music: crate::audio::Music,
     /// How the game is drawn and played, and which keys do what.
@@ -160,7 +164,8 @@ impl App {
         paintings.set_preferred(ui::paintings::last_region());
         let assets_for_relief = assets.clone();
         let assets_for_music = assets.clone();
-        Self {
+        let translations = load_translations(&assets);
+        let app = Self {
             loader: WorldLoader::spawn(assets.clone()),
             tech: Arc::new(tech),
             tech_levels,
@@ -201,6 +206,22 @@ impl App {
             map_look: None,
             relief_loading: Some(load_relief(&assets_for_relief)),
             relief_images: None,
+            language_rows: language_rows(&translations),
+            translations,
+        };
+        app.activate_language();
+        app
+    }
+
+    /// Shows the game in the language the settings name, or in English if the game has no such language.
+    fn activate_language(&self) {
+        let code = self.settings.language.as_str();
+        if code == moc_core::i18n::PSEUDO && pseudo_language_wanted() {
+            moc_core::i18n::use_pseudo();
+        } else if let Some(language) = self.translations.get(code) {
+            moc_core::i18n::use_language(language.clone());
+        } else {
+            moc_core::i18n::use_english();
         }
     }
 
@@ -495,6 +516,11 @@ impl App {
                 self.settings.graphics = graphics;
                 self.settings.save();
                 self.apply_settings();
+            }
+            Action::SetLanguage(code) => {
+                self.settings.language = code;
+                self.settings.save();
+                self.activate_language();
             }
             Action::SetBehaviour(behaviour) => {
                 self.settings.behaviour = behaviour;
@@ -1011,6 +1037,7 @@ impl App {
                         settings: &self.settings,
                         pads: &self.pad_names,
                         rebinding: self.rebinding,
+                        languages: &self.language_rows,
                     },
                     &mut settings_open,
                     &mut actions,
@@ -1687,4 +1714,51 @@ fn load_technology(assets: &std::path::Path) -> (TechTree, StartingLevels) {
         }
     };
     (tree, levels)
+}
+
+/// Whether the test language (English with every letter marked) is offered: only to those who ask, with
+/// `MOC_PSEUDO=1`.
+fn pseudo_language_wanted() -> bool {
+    std::env::var_os("MOC_PSEUDO").is_some()
+}
+
+/// Reads the languages: those that come with the game in `assets/lang`, and any a player has added to a `lang` folder
+/// in the data directory.
+fn load_translations(assets: &std::path::Path) -> moc_core::i18n::Catalogue {
+    let extra = moc_core::data_root().map(|root| root.join("lang"));
+    moc_core::i18n::Catalogue::load(&assets.join("lang"), extra.as_deref())
+}
+
+/// The rows of the Language tab: English first, then each language with how much of the game it has translated.
+fn language_rows(translations: &moc_core::i18n::Catalogue) -> Vec<ui::settings::LanguageRow> {
+    use moc_core::i18n;
+    let registry = i18n::registry();
+    let everything = i18n::Coverage {
+        total: registry.len(),
+        translated: registry.len(),
+        ..i18n::Coverage::default()
+    };
+    let mut rows = vec![ui::settings::LanguageRow {
+        code: i18n::ENGLISH.to_owned(),
+        name: "English".to_owned(), // no-tr: a language is named in itself
+        coverage: everything,
+    }];
+    rows.extend(
+        translations
+            .languages()
+            .iter()
+            .map(|language| ui::settings::LanguageRow {
+                code: language.info.code.clone(),
+                name: language.info.name.clone(),
+                coverage: language.coverage(registry),
+            }),
+    );
+    if pseudo_language_wanted() {
+        rows.push(ui::settings::LanguageRow {
+            code: i18n::PSEUDO.to_owned(),
+            name: moc_core::tr!("settings.language.testing"),
+            coverage: everything,
+        });
+    }
+    rows
 }

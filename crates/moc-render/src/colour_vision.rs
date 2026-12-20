@@ -59,24 +59,24 @@ impl Vision {
     }
 
     /// What it is called on screen.
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Vision::Normal => "Usual colour vision",
-            Vision::Protanopia => "Protanopia (no red)",
-            Vision::Deuteranopia => "Deuteranopia (no green)",
-            Vision::Tritanopia => "Tritanopia (no blue)",
-            Vision::Achromatopsia => "Achromatopsia (no colour)",
+            Vision::Normal => moc_core::tr!("vision.normal"),
+            Vision::Protanopia => moc_core::tr!("vision.protanopia"),
+            Vision::Deuteranopia => moc_core::tr!("vision.deuteranopia"),
+            Vision::Tritanopia => moc_core::tr!("vision.tritanopia"),
+            Vision::Achromatopsia => moc_core::tr!("vision.achromatopsia"),
         }
     }
 
     /// A line on what it is.
-    pub fn blurb(self) -> &'static str {
+    pub fn blurb(self) -> String {
         match self {
-            Vision::Normal => "Colours are shown as they are.",
-            Vision::Protanopia => "Reds look dark and are mistaken for greens and browns.",
-            Vision::Deuteranopia => "The most common: reds and greens are mistaken for each other.",
-            Vision::Tritanopia => "Blues and greens, and yellows and violets, are mistaken.",
-            Vision::Achromatopsia => "No colour is seen; hues are shown as different greys.",
+            Vision::Normal => moc_core::tr!("vision.normal_blurb"),
+            Vision::Protanopia => moc_core::tr!("vision.protanopia_blurb"),
+            Vision::Deuteranopia => moc_core::tr!("vision.deuteranopia_blurb"),
+            Vision::Tritanopia => moc_core::tr!("vision.tritanopia_blurb"),
+            Vision::Achromatopsia => moc_core::tr!("vision.achromatopsia_blurb"),
         }
     }
 

@@ -13,6 +13,7 @@ use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Duration;
 
 use egui::{Color32, Rect, pos2, vec2};
+use moc_core::tr;
 
 /// How long each painting stays up before the next begins to fade in.
 const SECONDS_EACH: f64 = 12.0;
@@ -66,14 +67,14 @@ impl Region {
     }
 
     /// The name a player reads.
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Region::Europe => "Europe",
-            Region::NorthAmerica => "North America",
-            Region::SouthAmerica => "South America",
-            Region::Africa => "Africa",
-            Region::Asia => "Asia",
-            Region::Oceania => "Oceania",
+            Region::Europe => tr!("region.europe"),
+            Region::NorthAmerica => tr!("region.north_america"),
+            Region::SouthAmerica => tr!("region.south_america"),
+            Region::Africa => tr!("region.africa"),
+            Region::Asia => tr!("region.asia"),
+            Region::Oceania => tr!("region.oceania"),
         }
     }
 
@@ -184,23 +185,23 @@ impl Style {
     }
 
     /// The name a player reads.
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Style::Renaissance => "Renaissance",
-            Style::Baroque => "Baroque",
-            Style::Neoclassical => "Neoclassical",
-            Style::Romantic => "Romantic",
-            Style::HudsonRiver => "Hudson River School",
-            Style::Realist => "Realist",
-            Style::Academic => "Academic",
-            Style::Orientalist => "Orientalist",
-            Style::Impressionist => "Impressionist",
-            Style::PostImpressionist => "Post-Impressionist",
-            Style::PreRaphaelite => "Pre-Raphaelite",
-            Style::UkiyoE => "Ukiyo-e",
-            Style::Ink => "Ink painting",
-            Style::Ancient => "Ancient",
-            Style::Print => "Print and design",
+            Style::Renaissance => tr!("style.renaissance"),
+            Style::Baroque => tr!("style.baroque"),
+            Style::Neoclassical => tr!("style.neoclassical"),
+            Style::Romantic => tr!("style.romantic"),
+            Style::HudsonRiver => tr!("style.hudson_river"),
+            Style::Realist => tr!("style.realist"),
+            Style::Academic => tr!("style.academic"),
+            Style::Orientalist => tr!("style.orientalist"),
+            Style::Impressionist => tr!("style.impressionist"),
+            Style::PostImpressionist => tr!("style.post_impressionist"),
+            Style::PreRaphaelite => tr!("style.pre_raphaelite"),
+            Style::UkiyoE => tr!("style.ukiyo_e"),
+            Style::Ink => tr!("style.ink"),
+            Style::Ancient => tr!("style.ancient"),
+            Style::Print => tr!("style.print"),
         }
     }
 
@@ -244,15 +245,15 @@ impl Period {
         }
     }
 
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Period::Before1400 => "Before 1400",
-            Period::Y1400To1599 => "1400\u{2013}1599",
-            Period::Y1600s => "1600s",
-            Period::Y1700s => "1700s",
-            Period::Early1800s => "1800\u{2013}1849",
-            Period::Late1800s => "1850\u{2013}1899",
-            Period::From1900 => "1900 and after",
+            Period::Before1400 => tr!("period.before_1400"),
+            Period::Y1400To1599 => tr!("period.y1400_1599"),
+            Period::Y1600s => tr!("period.y1600s"),
+            Period::Y1700s => tr!("period.y1700s"),
+            Period::Early1800s => tr!("period.early_1800s"),
+            Period::Late1800s => tr!("period.late_1800s"),
+            Period::From1900 => tr!("period.from_1900"),
         }
     }
 }
@@ -887,9 +888,9 @@ fn credit_corner(
                 }
                 clicks.toggled = response.secondary_clicked();
                 let hint = if menu_hidden {
-                    "Open its Wikipedia page\nRight-click to bring the menu back"
+                    tr!("title.credit_hint_hidden")
                 } else {
-                    "Open its Wikipedia page\nRight-click to hide the menu and see the whole painting"
+                    tr!("title.credit_hint")
                 };
                 if response.on_hover_text(hint).clicked() {
                     ui.ctx().open_url(egui::OpenUrl::new_tab(&painting.url));
@@ -918,7 +919,7 @@ fn credit_corner(
                                 Color32::from_rgb(244, 238, 224),
                             );
                             ui.label(
-                                egui::RichText::new("Art Gallery")
+                                egui::RichText::new(tr!("gallery.title"))
                                     .font(super::theme::strong(14.0))
                                     .color(Color32::from_rgb(244, 238, 224)),
                             );
@@ -935,10 +936,7 @@ fn credit_corner(
                         egui::StrokeKind::Inside,
                     );
                 }
-                if response
-                    .on_hover_text("See every painting, search them, and look at each whole")
-                    .clicked()
-                {
+                if response.on_hover_text(tr!("gallery.chip_hint")).clicked() {
                     clicks.gallery = true;
                 }
             });

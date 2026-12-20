@@ -16,6 +16,7 @@ use egui::{Color32, CornerRadius, Rect, Sense, Stroke, pos2, vec2};
 use super::icons::Icon;
 use super::paintings::{Painting, Period, Style, contain, start_year};
 use super::{kit, theme};
+use moc_core::{tr, tr_plural};
 
 /// The most pictures being read at once for the grid.
 const MAX_LOADING: usize = 4;
@@ -39,11 +40,11 @@ pub enum Sort {
 impl Sort {
     const ALL: [Sort; 3] = [Sort::Year, Sort::Title, Sort::Artist];
 
-    fn label(self) -> &'static str {
+    fn label(self) -> String {
         match self {
-            Sort::Year => "Oldest first",
-            Sort::Title => "Title",
-            Sort::Artist => "Painter",
+            Sort::Year => tr!("gallery.sort.year"),
+            Sort::Title => tr!("gallery.sort.title"),
+            Sort::Artist => tr!("gallery.sort.artist"),
         }
     }
 }
@@ -229,7 +230,7 @@ impl Gallery {
             .min(vec2(1500.0, 1000.0))
             .max(vec2(320.0, 260.0));
         let mut close = false;
-        egui::Window::new("Art Gallery")
+        egui::Window::new(tr!("gallery.title"))
             .title_bar(false)
             .collapsible(false)
             .resizable(false)
@@ -239,11 +240,16 @@ impl Gallery {
                 // The frame takes 32 across and 28 down of the room.
                 ui.set_min_size(size - vec2(32.0, 28.0));
                 ui.set_max_size(size - vec2(32.0, 28.0));
-                let subtitle = format!(
-                    "{} paintings",
+                let subtitle = tr_plural!(
+                    "gallery.count",
                     listing(paintings, adult, &Filter::default()).len()
                 );
-                if kit::panel_header(ui, Some(Icon::Gallery), "Art Gallery", Some(&subtitle)) {
+                if kit::panel_header(
+                    ui,
+                    Some(Icon::Gallery),
+                    &tr!("gallery.title"),
+                    Some(&subtitle),
+                ) {
                     close = true;
                 }
                 ui.add_space(6.0);
@@ -271,37 +277,37 @@ impl Gallery {
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.filter.query)
-                    .hint_text("Search by title or painter")
+                    .hint_text(tr!("gallery.search_hint"))
                     .desired_width(280.0),
             );
             ui.add_space(10.0);
-            ui.label(egui::RichText::new("Sort").color(theme::text_dim()));
+            ui.label(egui::RichText::new(tr!("gallery.sort")).color(theme::text_dim()));
             for sort in Sort::ALL {
-                if kit::chip(ui, sort.label(), self.filter.sort == sort).clicked() {
+                if kit::chip(ui, &sort.label(), self.filter.sort == sort).clicked() {
                     self.filter.sort = sort;
                 }
             }
         });
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
-            ui.label(egui::RichText::new("Made").color(theme::text_dim()));
-            if kit::chip(ui, "Any time", self.filter.period.is_none()).clicked() {
+            ui.label(egui::RichText::new(tr!("gallery.made")).color(theme::text_dim()));
+            if kit::chip(ui, &tr!("gallery.any_time"), self.filter.period.is_none()).clicked() {
                 self.filter.period = None;
             }
             for period in Period::ALL {
-                if kit::chip(ui, period.label(), self.filter.period == Some(period)).clicked() {
+                if kit::chip(ui, &period.label(), self.filter.period == Some(period)).clicked() {
                     self.filter.period = Some(period);
                 }
             }
         });
         ui.add_space(2.0);
         ui.horizontal_wrapped(|ui| {
-            ui.label(egui::RichText::new("Style").color(theme::text_dim()));
-            if kit::chip(ui, "Any style", self.filter.style.is_none()).clicked() {
+            ui.label(egui::RichText::new(tr!("gallery.style")).color(theme::text_dim()));
+            if kit::chip(ui, &tr!("gallery.any_style"), self.filter.style.is_none()).clicked() {
                 self.filter.style = None;
             }
             for style in Style::ALL {
-                if kit::chip(ui, style.label(), self.filter.style == Some(style)).clicked() {
+                if kit::chip(ui, &style.label(), self.filter.style == Some(style)).clicked() {
                     self.filter.style = Some(style);
                 }
             }
@@ -313,16 +319,13 @@ impl Gallery {
         let total = listing(paintings, adult, &Filter::default()).len();
         if found.len() != total {
             ui.label(
-                egui::RichText::new(format!("{} of {total} paintings", found.len()))
+                egui::RichText::new(tr!("gallery.filtered", shown = found.len(), total = total))
                     .size(12.5)
                     .color(theme::text_dim()),
             );
         }
         if found.is_empty() {
-            kit::empty_note(
-                ui,
-                "No painting matches. Try fewer words, or set the period and style back to any.",
-            );
+            kit::empty_note(ui, &tr!("gallery.none_found"));
             return;
         }
 
@@ -399,22 +402,27 @@ impl Gallery {
         let mut step: Option<isize> = None;
         let mut back = false;
         ui.horizontal(|ui| {
-            if kit::button_icon(ui, Icon::ChevronLeft, "Back to all the paintings").clicked() {
+            if kit::button_icon(ui, Icon::ChevronLeft, &tr!("gallery.back_hint")).clicked() {
                 back = true;
             }
-            ui.label(egui::RichText::new("All paintings").color(theme::text_dim()));
+            ui.label(egui::RichText::new(tr!("gallery.all_paintings")).color(theme::text_dim()));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if kit::button_icon(ui, Icon::ChevronRight, "The next painting").clicked() {
+                if kit::button_icon(ui, Icon::ChevronRight, &tr!("gallery.next_hint")).clicked() {
                     step = Some(1);
                 }
-                if kit::button_icon(ui, Icon::ChevronLeft, "The one before").clicked() {
+                if kit::button_icon(ui, Icon::ChevronLeft, &tr!("gallery.previous_hint")).clicked()
+                {
                     step = Some(-1);
                 }
                 if let Some(place) = place {
                     ui.label(
-                        egui::RichText::new(format!("{} of {}", place + 1, list.len()))
-                            .size(12.5)
-                            .color(theme::text_dim()),
+                        egui::RichText::new(tr!(
+                            "gallery.position",
+                            place = place + 1,
+                            total = list.len()
+                        ))
+                        .size(12.5)
+                        .color(theme::text_dim()),
                     );
                 }
             });
@@ -462,9 +470,9 @@ impl Gallery {
                     rect.center(),
                     egui::Align2::CENTER_CENTER,
                     if failed {
-                        "This picture could not be read"
+                        tr!("gallery.unreadable")
                     } else {
-                        "Opening the painting…"
+                        tr!("gallery.opening")
                     },
                     theme::prose(16.0),
                     theme::text_dim(),
@@ -489,18 +497,18 @@ impl Gallery {
                 ui.add_space(2.0);
                 ui.horizontal(|ui| {
                     if let Some(period) = painting.period() {
-                        kit::pill(ui, period.label(), theme::info());
+                        kit::pill(ui, &period.label(), theme::info());
                     }
                     if let Some(style) = painting.style {
-                        kit::pill(ui, style.label(), theme::accent());
+                        kit::pill(ui, &style.label(), theme::accent());
                     }
                     if let Some(region) = painting.region {
-                        kit::pill(ui, region.label(), theme::text_dim());
+                        kit::pill(ui, &region.label(), theme::text_dim());
                     }
                 });
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if kit::button_primary(ui, "Read about it").clicked() {
+                if kit::button_primary(ui, &tr!("gallery.read_about")).clicked() {
                     ctx.open_url(egui::OpenUrl::new_tab(&painting.url));
                 }
             });
@@ -556,9 +564,9 @@ fn draw_card(
                 picture.center(),
                 egui::Align2::CENTER_CENTER,
                 if matches!(slot, Some(Slot::Failed)) {
-                    "No picture"
+                    tr!("gallery.no_picture")
                 } else {
-                    "…"
+                    String::from("…")
                 },
                 theme::prose(14.0),
                 theme::text_dim(),

@@ -17,6 +17,7 @@ pub mod demography;
 pub mod diplomacy;
 pub mod economy;
 pub mod grid;
+pub mod i18n;
 pub mod immigration;
 pub mod industry;
 pub mod lands;

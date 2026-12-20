@@ -7,6 +7,7 @@ use egui::{Color32, CornerRadius, Margin, Response, RichText, Sense, Stroke, Ui,
 
 use super::icons::{self, Icon};
 use super::theme;
+use moc_core::tr;
 
 fn round() -> CornerRadius {
     CornerRadius::same(theme::rounding())
@@ -112,7 +113,7 @@ pub fn panel_header(ui: &mut Ui, icon: Option<Icon>, title: &str, subtitle: Opti
             }
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::TOP), |ui| {
-            if button_icon(ui, Icon::Close, "Close").clicked() {
+            if button_icon(ui, Icon::Close, &tr!("common.close")).clicked() {
                 closed = true;
             }
         });

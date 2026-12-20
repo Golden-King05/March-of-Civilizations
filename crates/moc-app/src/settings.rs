@@ -5,6 +5,7 @@
 //! by hand and edited wrongly, never stops the game from opening. The look of the interface is kept apart in
 //! `interface.txt` and the volumes in `audio.txt`; this is the rest.
 
+use moc_core::tr;
 use winit::keyboard::KeyCode;
 
 use crate::pad::{PadAxis, PadButton};
@@ -118,26 +119,26 @@ impl Bind {
     ];
 
     /// What it is called on the settings screen.
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Bind::PanLeft => "Move the map left",
-            Bind::PanRight => "Move the map right",
-            Bind::PanUp => "Move the map up",
-            Bind::PanDown => "Move the map down",
-            Bind::TogglePause => "Pause or resume",
-            Bind::Faster => "Faster",
-            Bind::Slower => "Slower",
-            Bind::Speed1 => "Speed 1",
-            Bind::Speed2 => "Speed 2",
-            Bind::Speed3 => "Speed 3",
-            Bind::Speed4 => "Speed 4",
-            Bind::Speed5 => "Speed 5",
-            Bind::FitWorld => "Show the whole world",
-            Bind::TechScreen => "Technology",
-            Bind::ZoomIn => "Zoom in",
-            Bind::ZoomOut => "Zoom out",
-            Bind::OpenMenu => "Open the menu",
-            Bind::Select => "Click (controller)",
+            Bind::PanLeft => tr!("bind.pan_left"),
+            Bind::PanRight => tr!("bind.pan_right"),
+            Bind::PanUp => tr!("bind.pan_up"),
+            Bind::PanDown => tr!("bind.pan_down"),
+            Bind::TogglePause => tr!("bind.toggle_pause"),
+            Bind::Faster => tr!("bind.faster"),
+            Bind::Slower => tr!("bind.slower"),
+            Bind::Speed1 => tr!("bind.speed1"),
+            Bind::Speed2 => tr!("bind.speed2"),
+            Bind::Speed3 => tr!("bind.speed3"),
+            Bind::Speed4 => tr!("bind.speed4"),
+            Bind::Speed5 => tr!("bind.speed5"),
+            Bind::FitWorld => tr!("bind.fit_world"),
+            Bind::TechScreen => tr!("bind.tech_screen"),
+            Bind::ZoomIn => tr!("bind.zoom_in"),
+            Bind::ZoomOut => tr!("bind.zoom_out"),
+            Bind::OpenMenu => tr!("bind.open_menu"),
+            Bind::Select => tr!("bind.select"),
         }
     }
 
@@ -342,13 +343,16 @@ impl Default for PadSettings {
 }
 
 impl PadSettings {
-    pub const AXIS_NAMES: [&'static str; 4] = [
-        "Move the map: sideways",
-        "Move the map: up and down",
-        "Move the pointer: sideways",
-        "Move the pointer: up and down",
-    ];
-    const AXIS_KEYS: [&'static str; 4] = ["move_x", "move_y", "pointer_x", "pointer_y"];
+    /// What each axis is called on the screen, in the order of [`PadSettings::axes`].
+    pub fn axis_name(index: usize) -> String {
+        match index {
+            0 => tr!("settings.axis.move_x"),
+            1 => tr!("settings.axis.move_y"),
+            2 => tr!("settings.axis.pointer_x"),
+            _ => tr!("settings.axis.pointer_y"),
+        }
+    }
+    pub const AXIS_KEYS: [&'static str; 4] = ["move_x", "move_y", "pointer_x", "pointer_y"];
 }
 
 /// Keys that can be given a job, with the name each has on the screen and in the file.
@@ -458,12 +462,26 @@ pub fn key_from_name(name: &str) -> Option<KeyCode> {
 }
 
 /// Everything in the settings file.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
     pub graphics: Graphics,
     pub behaviour: Behaviour,
     pub keys: Keys,
     pub pad: PadSettings,
+    /// The language the game is shown in: its code (`en`, `de`, ...), as in `assets/lang/languages.tsv`.
+    pub language: String,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            graphics: Graphics::default(),
+            behaviour: Behaviour::default(),
+            keys: Keys::default(),
+            pad: PadSettings::default(),
+            language: moc_core::i18n::ENGLISH.to_owned(),
+        }
+    }
 }
 
 impl Settings {
@@ -520,6 +538,11 @@ impl Settings {
                     }
                 }
                 "pad.invert_y" => settings.pad.invert_y = flag.unwrap_or(settings.pad.invert_y),
+                "language" => {
+                    if !value.is_empty() {
+                        settings.language = value.to_owned();
+                    }
+                }
                 "adult" => {
                     settings.behaviour.adult = match value {
                         "yes" => Some(true),
@@ -590,6 +613,7 @@ impl Settings {
         for (key, axis) in PadSettings::AXIS_KEYS.iter().zip(self.pad.axes) {
             text.push_str(&format!("pad.axis.{key} = {}\n", axis.name()));
         }
+        text.push_str(&format!("language = {}\n", self.language));
         match self.behaviour.adult {
             Some(true) => text.push_str("adult = yes\n"),
             Some(false) => text.push_str("adult = no\n"),
@@ -671,6 +695,7 @@ mod tests {
             zoom_speed: 0.5,
             adult: Some(true),
         };
+        settings.language = "pt-br".to_owned();
         settings.keys.set(Bind::TogglePause, 0, KeyCode::KeyP);
         settings.keys.clear(Bind::PanLeft, 1);
         settings.keys.set_pad(Bind::TogglePause, PadButton::Raw(7));

@@ -42,7 +42,7 @@ is to prevent that coming back.
   window**, unless they are modal (settings, save, confirm).
 - `ui/settings.rs` + `src/settings.rs` + `src/audio.rs`: the program's Settings window (see §3). the game settings window (the
   gear under the country list) is a different thing: switches for the campaign about to be played, saved with the game.
-- `ui/paintings.rs`: the title screen slideshow. `ui/gallery.rs`: the Art Gallery (search, period and style filters, whole-picture view) opened from the chip under the credit.
+- `ui/paintings.rs`: the title screen slideshow. `moc-core/src/i18n.rs` + `assets/lang/`: the translation registry (rule 13). `ui/gallery.rs`: the Art Gallery (search, period and style filters, whole-picture view) opened from the chip under the credit.
 
 ### Rules that keep it consistent
 
@@ -88,6 +88,16 @@ is to prevent that coming back.
     (a sign, a word, a shape, a label). New colour-coded features get a test or a look at all four kinds.
 12. **Docs.** A new screen or setting updates `docs/interface.md` (and the README's current-state list when the player
     would notice).
+13. **Text goes through the translation registry. No exceptions.** Every word a player can read (labels, buttons,
+    tooltips, notes, errors, names of things, enum names shown on screen) is a **whole phrase in `assets/lang/en.tsv`**
+    (id, context for the translator, English) and is asked for with `tr!("area.screen.thing")` /
+    `tr!("id", name = value)` / `tr_plural!("id", n)` (`use moc_core::{tr, tr_plural};`). Never write a player-facing
+    string literal in code, never glue sentences together from pieces (a translator needs the whole sentence with
+    `{placeholders}`), never use a phrase's English as its key. The context column says where it is shown and what it
+    does. Plural phrases are `id.one` + `id.other`. Run `cargo run -p moc-tools --bin i18n -- check` (the gate runs the
+    same check as a test) and `i18n audit` (lists literals not yet converted). Text for developers only (the console,
+    logs, panics) is exempt: a file says `//! i18n-exempt: why`, a line says `// no-tr: why`. Details in
+    `docs/translation.md`.
 
 ### Checklist when adding any interface
 
@@ -99,6 +109,7 @@ is to prevent that coming back.
 - [ ] Any preference is persisted with defaults, shown in Settings, tested, documented
 - [ ] Any key is a `Bind`, rebindable and listed in Settings → Controls
 - [ ] A unit test draws it with `theme::install`; `docs/interface.md` updated
+- [ ] Every player-visible word is a phrase in `assets/lang/en.tsv` with context, used through `tr!` (rule 13); `i18n check` is clean
 - [ ] Looked at in a real screenshot (see §4) in at least two looks
 
 ---
@@ -127,12 +138,12 @@ is to prevent that coming back.
 
 ## 3. How the program's settings work (do not reinvent)
 
-- One **Settings** button (title menu and game menu) → `ui/settings.rs`, five tabs: Interface, Sound, Graphics, Controls,
-  Game. Each change is an `Action` (`SetInterface`, `SetMapChoice`, `SetTerrain`, `SetVolumes`, `SetGraphics`,
-  `SetBehaviour`, `Rebind`, `ClearBind`, `RebindPad`, `ClearPad`, `RebindAxis`, `SetPad`, `ResetKeys`, `SkipTrack`) applied and saved by `App`.
+- One **Settings** button (title menu and game menu) → `ui/settings.rs`, eight tabs: Interface, Sound, Graphics, Controls,
+  Controller, Accessibility, Game, Language. Each change is an `Action` (`SetInterface`, `SetMapChoice`, `SetTerrain`, `SetVolumes`, `SetGraphics`,
+  `SetBehaviour`, `SetLanguage`, `Rebind`, `ClearBind`, `RebindPad`, `ClearPad`, `RebindAxis`, `SetPad`, `ResetKeys`, `SkipTrack`) applied and saved by `App`.
 - Files in the data directory (`moc_core::data_root()`; on Linux the folder name is lower-case,
   `~/.local/share/marchofcivilizations`): `interface.txt` (look, map, terrain), `audio.txt` (volumes), `settings.txt`
-  (frame cap, vsync, full screen, UI scale, pause-when-unfocused, pan/zoom speed, `key.<bind> = A, Left`). All are
+  (frame cap, vsync, full screen, UI scale, pause-when-unfocused, pan/zoom speed, `language = en`, `key.<bind> = A, Left`). All are
   `name = value` lines; anything missing or unreadable keeps its default so a hand-edited file never stops the game.
 - Frame cap: `settings::next_frame_at` + `about_to_wait` (`WaitUntil`), vsync through `GpuContext::set_vsync`
   (`Fifo` / `AutoNoVsync`), full screen through `window.set_fullscreen(Borderless)`.

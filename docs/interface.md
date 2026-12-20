@@ -119,3 +119,14 @@ right arrow keys) to step through the list as filtered. Escape goes back from a 
 the gallery. Pictures for the grid are read on background threads, a few at a time and only for the cards in view; the
 big picture is read when one is opened. While it is open the title screen's painting stays put. The credit's chip is
 reached with a right-click, so on a controller alone it is out of reach for now.
+
+## Language
+
+Settings has a **Language** tab, the last of eight (Interface, Sound, Graphics, Controls, Controller, Accessibility,
+Game, Language). Each language the game has is a card: its name in itself, how much of the game is translated into it
+(a bar, the percentage and the phrase counts, and how many phrases need reading again because the English changed since)
+and a label on the one in use. English is the language the game is written in and needs no figure. Clicking a card
+changes the language at once; phrases a language lacks show in English. The choice is the `language` line of
+`settings.txt` (a language code, `en` by default; a code the game does not have means English) and is applied through
+`Action::SetLanguage`. With `MOC_PSEUDO=1` a test language is offered too. How text is kept and translated is in
+`docs/translation.md`: every word a player can read is a phrase in `assets/lang/en.tsv`.

@@ -9,17 +9,24 @@ use crate::audio::Volumes;
 use crate::settings::{
     Behaviour, Bind, FRAME_RATE_CHOICES, Graphics, PadSettings, Rebind, Settings, key_name,
 };
-use moc_core::ScenarioId;
+use moc_core::{ScenarioId, tr};
 
-const TABS: [&str; 7] = [
-    "Interface",
-    "Sound",
-    "Graphics",
-    "Controls",
-    "Controller",
-    "Accessibility",
-    "Game",
-];
+/// How many tabs the window has.
+const TAB_COUNT: usize = 8;
+
+/// The names of the tabs, in the language in use.
+fn tab_labels() -> [String; TAB_COUNT] {
+    [
+        tr!("settings.tab.interface"),
+        tr!("settings.tab.sound"),
+        tr!("settings.tab.graphics"),
+        tr!("settings.tab.controls"),
+        tr!("settings.tab.controller"),
+        tr!("settings.tab.accessibility"),
+        tr!("settings.tab.game"),
+        tr!("settings.tab.language"),
+    ]
+}
 
 /// What the window shows.
 pub struct View<'a> {
@@ -35,6 +42,16 @@ pub struct View<'a> {
     pub pads: &'a [String],
     /// What the screen is waiting for the player to press or move, if anything.
     pub rebinding: Option<Rebind>,
+    /// The languages the game can be shown in, and how far each is translated.
+    pub languages: &'a [LanguageRow],
+}
+
+/// A language in the Language tab: its name in itself and how much of the game is translated into it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LanguageRow {
+    pub code: String,
+    pub name: String,
+    pub coverage: moc_core::i18n::Coverage,
 }
 
 /// Draws the window while `open`.
@@ -44,15 +61,17 @@ pub fn window(
     open: &mut bool,
     actions: &mut Vec<Action>,
 ) {
-    egui::Window::new("Settings")
+    egui::Window::new(tr!("settings.title"))
         .collapsible(false)
         .resizable(false)
         .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
         .open(open)
         .show(ctx, |ui| {
             ui.set_width(900.0);
-            let mut tab = view.tab.min(TABS.len() - 1);
-            if kit::tabs(ui, &mut tab, &TABS) {
+            let mut tab = view.tab.min(TAB_COUNT - 1);
+            let labels = tab_labels();
+            let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+            if kit::tabs(ui, &mut tab, &labels) {
                 actions.push(Action::SetSettingsTab(tab));
             }
             kit::rule(ui);
@@ -71,6 +90,7 @@ pub fn window(
                     3 => controls_tab(ui, view, actions),
                     4 => controller_tab(ui, view, actions),
                     5 => accessibility_tab(ui, view, actions),
+                    7 => language_tab(ui, view, actions),
                     _ => game_tab(ui, view.settings.behaviour, actions),
                 });
         });
@@ -81,10 +101,7 @@ fn note(ui: &mut egui::Ui, text: &str) {
 }
 
 fn interface_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
-    note(
-        ui,
-        "How the game looks. It is remembered for every campaign.",
-    );
+    note(ui, &tr!("settings.interface.intro"));
     ui.add_space(8.0);
     ui.columns(2, |columns| {
         menus::look_column(&mut columns[0], view.interface, view.scenario, actions);
@@ -93,7 +110,7 @@ fn interface_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) 
 }
 
 fn accessibility_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
-    note(ui, "Ways to make the game easier to see and use.");
+    note(ui, &tr!("settings.accessibility.intro"));
     ui.add_space(8.0);
     colour_vision_section(ui, view.interface, actions);
 }
@@ -107,28 +124,32 @@ fn colour_vision_section(
     use moc_render::colour_vision::{self, Vision};
 
     ui.label(
-        egui::RichText::new("Colourblind mode")
+        egui::RichText::new(tr!("settings.colourblind.heading"))
             .font(theme::display(20.0))
             .color(theme::text()),
     );
     ui.add_space(4.0);
     let mut on = interface.colourblind;
     if ui
-        .checkbox(&mut on, "Adapt the colours of the interface and the map")
+        .checkbox(&mut on, tr!("settings.colourblind.adapt"))
         .changed()
     {
         actions.push(Action::SetColourblind(on));
     }
-    note(
-        ui,
-        "Colours that look alike to you are pulled apart, on the map and in the panels. Choose the kind that fits you.",
-    );
+    note(ui, &tr!("settings.colourblind.note"));
     ui.add_space(6.0);
     ui.add_enabled_ui(interface.colourblind, |ui| {
         for vision in Vision::ALL {
             let picked = interface.vision == vision;
             if ui
-                .selectable_label(picked, format!("{}: {}", vision.name(), vision.blurb()))
+                .selectable_label(
+                    picked,
+                    tr!(
+                        "vision.choice",
+                        name = vision.name(),
+                        blurb = vision.blurb()
+                    ),
+                )
                 .clicked()
             {
                 actions.push(Action::SetVision(vision));
@@ -154,7 +175,7 @@ fn colour_vision_section(
             ui.add_sized(
                 [110.0, 20.0],
                 egui::Label::new(
-                    egui::RichText::new("As they are")
+                    egui::RichText::new(tr!("settings.colourblind.as_they_are"))
                         .small()
                         .color(theme::text_dim()),
                 ),
@@ -162,7 +183,7 @@ fn colour_vision_section(
             ui.add_sized(
                 [110.0, 20.0],
                 egui::Label::new(
-                    egui::RichText::new("As shown")
+                    egui::RichText::new(tr!("settings.colourblind.as_shown"))
                         .small()
                         .color(theme::text_dim()),
                 ),
@@ -191,10 +212,7 @@ fn colour_vision_section(
 }
 
 fn sound_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
-    note(
-        ui,
-        "How loud the game is. It is remembered for every campaign.",
-    );
+    note(ui, &tr!("settings.sound.intro"));
     ui.add_space(8.0);
     let volumes = view.volumes;
     let mut changed = volumes;
@@ -223,19 +241,19 @@ fn sound_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
                 });
                 ui.end_row();
             };
-            row(ui, "Master", &mut changed.master, None);
-            row(ui, "Music", &mut changed.music, None);
+            row(ui, &tr!("settings.sound.master"), &mut changed.master, None);
+            row(ui, &tr!("settings.sound.music"), &mut changed.music, None);
             row(
                 ui,
-                "Sound effects",
+                &tr!("settings.sound.effects"),
                 &mut changed.effects,
-                Some("Nothing makes a sound yet; kept for when it does."),
+                Some(&tr!("settings.sound.effects_note")),
             );
             row(
                 ui,
-                "Interface",
+                &tr!("settings.sound.interface"),
                 &mut changed.interface,
-                Some("Clicks and chimes of the menus, likewise."),
+                Some(&tr!("settings.sound.interface_note")),
             );
         });
     if changed != volumes {
@@ -246,43 +264,92 @@ fn sound_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
     kit::rule(ui);
     ui.add_space(8.0);
     if !view.music_available {
-        note(
-            ui,
-            "There is no music to play: no sound device was found, or no tracks are installed.",
-        );
+        note(ui, &tr!("settings.sound.no_music"));
     } else if let Some(credit) = &view.playing {
         ui.label(
-            egui::RichText::new("Now playing")
+            egui::RichText::new(tr!("settings.sound.now_playing"))
                 .small()
                 .color(theme::text_dim()),
         );
         ui.label(egui::RichText::new(credit).color(theme::text()));
         ui.add_space(4.0);
-        if ui.button("Next track").clicked() {
+        if ui.button(tr!("settings.sound.next_track")).clicked() {
             actions.push(Action::SkipTrack);
         }
     } else {
-        note(ui, "Starting the next track\u{2026}");
+        note(ui, &tr!("settings.sound.starting"));
+    }
+}
+
+/// The languages, each a card with how much of the game is translated into it. Choosing one changes the language at
+/// once; what a language has not translated yet is shown in English.
+fn language_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
+    note(ui, &tr!("settings.language.intro"));
+    ui.add_space(8.0);
+    for language in view.languages {
+        let picked = language.code == view.settings.language;
+        let coverage = language.coverage;
+        let clicked = menus::option_card(ui, picked, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new(&language.name)
+                        .font(theme::strong(17.0))
+                        .color(if picked {
+                            theme::accent_hi()
+                        } else {
+                            theme::text()
+                        }),
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if picked {
+                        kit::pill(ui, &tr!("settings.language.in_use"), theme::good());
+                    }
+                });
+            });
+            if language.code == moc_core::i18n::ENGLISH {
+                note(ui, &tr!("settings.language.original"));
+            } else {
+                ui.add_space(2.0);
+                kit::bar(ui, coverage.fraction(), theme::accent());
+                ui.add_space(2.0);
+                let mut line = tr!(
+                    "settings.language.progress",
+                    percent = coverage.percent(),
+                    translated = coverage.translated,
+                    total = coverage.total
+                );
+                let reread = coverage.outdated + coverage.invalid;
+                if reread > 0 {
+                    line.push_str(" \u{b7} ");
+                    line.push_str(&tr!("settings.language.outdated", n = reread));
+                }
+                note(ui, &line);
+            }
+        });
+        if clicked && !picked {
+            actions.push(Action::SetLanguage(language.code.clone()));
+        }
+    }
+    if view.languages.len() <= 1 {
+        ui.add_space(6.0);
+        note(ui, &tr!("settings.language.only_english"));
     }
 }
 
 fn frame_rate_label(fps: u32) -> String {
     if fps == 0 {
-        "Unlimited".to_owned()
+        tr!("settings.graphics.unlimited")
     } else {
         format!("{fps}")
     }
 }
 
 fn graphics_tab(ui: &mut egui::Ui, graphics: Graphics, actions: &mut Vec<Action>) {
-    note(
-        ui,
-        "How the game is drawn. A lower frame rate cap saves power and keeps a laptop cool.",
-    );
+    note(ui, &tr!("settings.graphics.intro"));
     ui.add_space(8.0);
     let mut changed = graphics;
 
-    ui.label(egui::RichText::new("Frame rate cap").strong());
+    ui.label(egui::RichText::new(tr!("settings.graphics.frame_cap")).strong());
     ui.horizontal_wrapped(|ui| {
         for fps in FRAME_RATE_CHOICES {
             if ui
@@ -295,16 +362,13 @@ fn graphics_tab(ui: &mut egui::Ui, graphics: Graphics, actions: &mut Vec<Action>
     });
     ui.add_space(10.0);
 
-    ui.checkbox(&mut changed.vsync, "Vertical sync")
-        .on_hover_text(
-            "Wait for the screen before showing a frame. It stops tearing and caps the frame rate at the screen's own; \
-             turn it off to draw as fast as the cap allows.",
-        );
-    ui.checkbox(&mut changed.fullscreen, "Full screen")
-        .on_hover_text("Fill the screen without a window around the game.");
+    ui.checkbox(&mut changed.vsync, tr!("settings.graphics.vsync"))
+        .on_hover_text(tr!("settings.graphics.vsync_hint"));
+    ui.checkbox(&mut changed.fullscreen, tr!("settings.graphics.fullscreen"))
+        .on_hover_text(tr!("settings.graphics.fullscreen_hint"));
     ui.add_space(10.0);
 
-    ui.label(egui::RichText::new("Size of the interface").strong());
+    ui.label(egui::RichText::new(tr!("settings.graphics.ui_size")).strong());
     ui.horizontal_wrapped(|ui| {
         for scale in [0.75_f32, 0.9, 1.0, 1.25, 1.5, 1.75, 2.0] {
             if ui
@@ -319,7 +383,7 @@ fn graphics_tab(ui: &mut egui::Ui, graphics: Graphics, actions: &mut Vec<Action>
         }
     });
     ui.add_space(4.0);
-    note(ui, "Larger is easier to read on a big or distant screen.");
+    note(ui, &tr!("settings.graphics.ui_size_note"));
 
     if changed != graphics {
         actions.push(Action::SetGraphics(changed));
@@ -345,11 +409,7 @@ fn key_button(ui: &mut egui::Ui, text: String, waiting: bool) -> egui::Response 
 }
 
 fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
-    note(
-        ui,
-        "Click a key to change it, then press the new one (Escape gives up). Right-click clears it. \
-         Each bind has two places, and a key does one thing. Buttons of a controller or joystick are on the next tab.",
-    );
+    note(ui, &tr!("settings.controls.intro"));
     ui.add_space(8.0);
 
     let keys = &view.settings.keys;
@@ -371,7 +431,7 @@ fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
                         for (slot, key) in keys.of(*bind).into_iter().enumerate() {
                             let waiting = view.rebinding == Some(Rebind::Key(*bind, slot));
                             let text = if waiting {
-                                "Press a key\u{2026}".to_owned()
+                                tr!("settings.controls.press_key")
                             } else {
                                 key.and_then(key_name).unwrap_or("\u{2014}").to_owned()
                             };
@@ -390,12 +450,9 @@ fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
     });
 
     ui.add_space(8.0);
-    note(
-        ui,
-        "Fixed: Escape opens the menu, and the backquote key (`) opens the console.",
-    );
+    note(ui, &tr!("settings.controls.fixed"));
     ui.add_space(6.0);
-    if ui.button("Reset keys to the usual").clicked() {
+    if ui.button(tr!("settings.controls.reset")).clicked() {
         actions.push(Action::ResetKeys);
     }
 
@@ -410,8 +467,8 @@ fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
         .spacing([18.0, 8.0])
         .show(ui, |ui| {
             for (name, value) in [
-                ("Map speed with the keys", &mut changed.pan_speed),
-                ("Zoom with the wheel", &mut changed.zoom_speed),
+                (tr!("settings.controls.map_speed"), &mut changed.pan_speed),
+                (tr!("settings.controls.zoom_speed"), &mut changed.zoom_speed),
             ] {
                 ui.label(egui::RichText::new(name).color(theme::text()));
                 let mut percent = *value * 100.0;
@@ -435,21 +492,17 @@ fn controls_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
 
 fn controller_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
     if view.pads.is_empty() {
-        note(
-            ui,
-            "No controller or joystick found. Plug one in and it is picked up at once; nothing needs restarting.",
-        );
+        note(ui, &tr!("settings.controller.none"));
     } else {
         ui.label(
-            egui::RichText::new(format!("Connected: {}", view.pads.join(", ")))
-                .color(theme::good()),
+            egui::RichText::new(tr!(
+                "settings.controller.connected",
+                names = view.pads.join(", ")
+            ))
+            .color(theme::good()),
         );
     }
-    note(
-        ui,
-        "A controller works in the menus too: the second stick moves a pointer, the click button clicks, and the D-pad \
-         moves from one button to the next. Click a button below, then press the one you want. Right-click clears it.",
-    );
+    note(ui, &tr!("settings.controller.intro"));
     ui.add_space(8.0);
 
     let keys = &view.settings.keys;
@@ -470,7 +523,7 @@ fn controller_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>)
                         );
                         let waiting = view.rebinding == Some(Rebind::Pad(*bind));
                         let text = if waiting {
-                            "Press a button\u{2026}".to_owned()
+                            tr!("settings.controller.press_button")
                         } else {
                             keys.pad_of(*bind)
                                 .map_or_else(|| "\u{2014}".to_owned(), |button| button.label())
@@ -501,9 +554,24 @@ fn controller_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>)
             .spacing([14.0, 6.0])
             .show(ui, |ui| {
                 for (name, value, low, high) in [
-                    ("Dead zone", &mut changed.deadzone, 0.0, 0.5),
-                    ("Stick moves the map", &mut changed.pan_speed, 0.25, 3.0),
-                    ("Stick moves the pointer", &mut changed.pointer_speed, 0.25, 3.0),
+                    (
+                        tr!("settings.controller.deadzone"),
+                        &mut changed.deadzone,
+                        0.0,
+                        0.5,
+                    ),
+                    (
+                        tr!("settings.controller.stick_map"),
+                        &mut changed.pan_speed,
+                        0.25,
+                        3.0,
+                    ),
+                    (
+                        tr!("settings.controller.stick_pointer"),
+                        &mut changed.pointer_speed,
+                        0.25,
+                        3.0,
+                    ),
                 ] {
                     ui.label(egui::RichText::new(name).color(theme::text()));
                     let mut percent = *value * 100.0;
@@ -520,22 +588,21 @@ fn controller_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>)
                     ui.end_row();
                 }
             });
-        ui.checkbox(&mut changed.invert_y, "Push up to move the map down");
+        ui.checkbox(&mut changed.invert_y, tr!("settings.controller.invert"));
 
         let ui = &mut columns[1];
-        note(
-            ui,
-            "Axes. A pad the game knows needs nothing here. For a joystick or flight stick, click one and move the axis you want.",
-        );
+        note(ui, &tr!("settings.controller.axes_note"));
         egui::Grid::new("pad_axes")
             .num_columns(2)
             .spacing([14.0, 6.0])
             .show(ui, |ui| {
-                for (index, name) in PadSettings::AXIS_NAMES.iter().enumerate() {
-                    ui.label(egui::RichText::new(*name).color(theme::text()));
+                for index in 0..PadSettings::AXIS_KEYS.len() {
+                    ui.label(
+                        egui::RichText::new(PadSettings::axis_name(index)).color(theme::text()),
+                    );
                     let waiting = view.rebinding == Some(Rebind::Axis(index));
                     let text = if waiting {
-                        "Move the axis\u{2026}".to_owned()
+                        tr!("settings.controller.move_axis")
                     } else {
                         pad.axes[index].label()
                     };
@@ -552,32 +619,26 @@ fn controller_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>)
 }
 
 fn game_tab(ui: &mut egui::Ui, behaviour: Behaviour, actions: &mut Vec<Action>) {
-    note(ui, "How the game runs.");
+    note(ui, &tr!("settings.game.intro"));
     ui.add_space(8.0);
     let mut changed = behaviour;
     ui.checkbox(
         &mut changed.pause_when_unfocused,
-        "Pause when the window loses focus",
+        tr!("settings.game.pause_focus"),
     )
-    .on_hover_text(
-        "The clock stops when you switch to another program, so nothing happens while you are away.",
-    );
+    .on_hover_text(tr!("settings.game.pause_focus_hint"));
     ui.add_space(14.0);
     kit::rule(ui);
     ui.add_space(8.0);
-    ui.label(egui::RichText::new("Age").strong());
+    ui.label(egui::RichText::new(tr!("settings.game.age_heading")).strong());
     let mut adult = behaviour.adult == Some(true);
     if ui
-        .checkbox(&mut adult, "I am 18 or older: show 18+ content")
+        .checkbox(&mut adult, tr!("settings.game.adult"))
         .changed()
     {
         changed.adult = Some(adult);
     }
-    note(
-        ui,
-        "Some famous paintings in the game, and some features of it, include material for adults. Leave this off \
-         and none of it is shown.",
-    );
+    note(ui, &tr!("settings.game.adult_note"));
     if changed != behaviour {
         actions.push(Action::SetBehaviour(changed));
     }
@@ -586,37 +647,30 @@ fn game_tab(ui: &mut egui::Ui, behaviour: Behaviour, actions: &mut Vec<Action>) 
 /// Asked once, the first time the game is opened: whether the player is an adult, which decides if the title screen
 /// may show paintings with nudity. The answer is kept, and can be changed in Settings.
 pub fn age_prompt(ctx: &egui::Context, behaviour: Behaviour, actions: &mut Vec<Action>) {
-    egui::Window::new("Before you begin")
+    egui::Window::new(tr!("age.title"))
         .collapsible(false)
         .resizable(false)
         .title_bar(true)
         .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
         .show(ctx, |ui| {
             ui.set_width(480.0);
-            ui.label(
-                egui::RichText::new(
-                    "Some of the famous paintings in this game, and some of its features, include 18+ material. \
-                     If you are 18 or older, you can choose to see it. If you would rather not, or if you are \
-                     under 18, choose under 18 and it will not be shown.",
-                )
-                .color(theme::text()),
-            );
+            ui.label(egui::RichText::new(tr!("age.explain")).color(theme::text()));
             ui.add_space(8.0);
             ui.label(
-                egui::RichText::new("Are you 18 or older?")
+                egui::RichText::new(tr!("age.question"))
                     .font(theme::strong(16.0))
                     .color(theme::text()),
             );
-            note(ui, "You can change your answer later in Settings, under Game.");
+            note(ui, &tr!("age.change_later"));
             ui.add_space(10.0);
             ui.horizontal(|ui| {
-                if kit::button_primary(ui, "I am 18 or older").clicked() {
+                if kit::button_primary(ui, &tr!("age.adult")).clicked() {
                     actions.push(Action::SetBehaviour(Behaviour {
                         adult: Some(true),
                         ..behaviour
                     }));
                 }
-                if ui.button("I am under 18").clicked() {
+                if ui.button(tr!("age.minor")).clicked() {
                     actions.push(Action::SetBehaviour(Behaviour {
                         adult: Some(false),
                         ..behaviour
@@ -635,7 +689,12 @@ mod tests {
         let ctx = egui::Context::default();
         theme::install(&ctx);
         let settings = Settings::default();
-        for tab in 0..TABS.len() {
+        let languages = [LanguageRow {
+            code: "en".into(),
+            name: "English".into(),
+            coverage: moc_core::i18n::Coverage::default(),
+        }];
+        for tab in 0..TAB_COUNT {
             for rebinding in [
                 None,
                 Some(Rebind::Key(Bind::PanLeft, 1)),
@@ -652,6 +711,7 @@ mod tests {
                     settings: &settings,
                     pads: &["Test pad".to_owned()],
                     rebinding,
+                    languages: &languages,
                 };
                 let mut actions = Vec::new();
                 let mut open = true;

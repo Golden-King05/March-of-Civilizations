@@ -1,6 +1,6 @@
 //! The out-of-game screens: main menu, new game and load game.
 
-use moc_core::{SaveSlot, ScenarioId};
+use moc_core::{SaveSlot, ScenarioId, tr};
 
 use super::{Action, card, format_playtime, format_timestamp, kit, menu_button, theme};
 use crate::world::WorldLoader;
@@ -41,42 +41,50 @@ pub fn main_menu(
                     .show(ui, |ui| {
                         // A card of its own width, not the whole of the screen's.
                         ui.set_width(800.0_f32.min(ui.ctx().content_rect().width() - 160.0));
+                        // A longer name in another language shrinks to fit the card instead of wrapping.
+                        let title = tr!("menu.title");
+                        let wide = ui
+                            .painter()
+                            .layout_no_wrap(title.clone(), theme::display(58.0), theme::text())
+                            .size()
+                            .x;
+                        let size = 58.0 * (ui.available_width() / wide.max(1.0)).min(1.0);
                         ui.label(
-                            egui::RichText::new("MARCH OF CIVILIZATIONS")
-                                .font(theme::display(58.0))
+                            egui::RichText::new(title)
+                                .font(theme::display(size))
                                 .color(theme::text()),
                         );
                         ui.add_space(6.0);
                         ui.allocate_ui(egui::vec2(420.0, 12.0), |ui| kit::rule(ui));
                         ui.label(
-                            egui::RichText::new(
-                                "A grand strategy of industry, politics and empire",
-                            )
-                            .font(theme::prose(18.0))
-                            .color(theme::text_dim())
-                            .italics(),
+                            egui::RichText::new(tr!("menu.tagline"))
+                                .font(theme::prose(18.0))
+                                .color(theme::text_dim())
+                                .italics(),
                         );
                         ui.add_space(44.0);
 
-                        if menu_button(ui, "New Game").clicked() {
+                        if menu_button(ui, &tr!("menu.new_game")).clicked() {
                             actions.push(Action::ShowNewGame);
                         }
 
                         // Disabled rather than hidden: a missing button reads as a bug,
                         // a greyed one explains itself.
-                        let load = ui.add_enabled_ui(has_saves, |ui| menu_button(ui, "Load Game"));
+                        let load = ui.add_enabled_ui(has_saves, |ui| {
+                            menu_button(ui, &tr!("menu.load_game"))
+                        });
                         if load.inner.clicked() {
                             actions.push(Action::ShowLoadGame);
                         }
                         if !has_saves {
-                            load.response.on_hover_text("No saved campaigns yet");
+                            load.response.on_hover_text(tr!("menu.load_game_none"));
                         }
 
-                        if menu_button(ui, "Settings").clicked() {
+                        if menu_button(ui, &tr!("menu.settings")).clicked() {
                             actions.push(Action::ToggleSettings);
                         }
 
-                        if menu_button(ui, "Quit").clicked() {
+                        if menu_button(ui, &tr!("menu.quit")).clicked() {
                             actions.push(Action::Quit);
                         }
                     });
@@ -85,7 +93,7 @@ pub fn main_menu(
             // Version in the corner, where a build number belongs.
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                 ui.label(
-                    egui::RichText::new(format!("version {}", moc_core::VERSION))
+                    egui::RichText::new(tr!("menu.version", version = moc_core::VERSION))
                         .size(12.0)
                         .color(theme::text_dim()),
                 );
@@ -146,7 +154,7 @@ pub fn new_game(
                 heading.set_opacity(1.0 - up);
                 heading.vertical_centered(|ui| {
                     ui.label(
-                        egui::RichText::new("Choose a time period")
+                        egui::RichText::new(tr!("newgame.choose_period"))
                             .font(theme::display(38.0))
                             .color(theme::text()),
                     );
@@ -178,17 +186,17 @@ fn top_row(
     let margin = 20.0;
     let back = egui::Rect::from_min_size(
         area.min + egui::vec2(margin, margin),
-        egui::vec2(96.0, 34.0),
+        egui::vec2(150.0, 34.0),
     );
     if ui
         .put(
             back,
-            egui::Button::new(egui::RichText::new("‹  Back").size(16.0)),
+            egui::Button::new(egui::RichText::new(tr!("newgame.back")).size(16.0)),
         )
         .on_hover_text(if screen.scenario.is_some() {
-            "See all the time periods"
+            tr!("newgame.back_to_periods_hint")
         } else {
-            "Back to the main menu"
+            tr!("newgame.back_to_menu_hint")
         })
         .clicked()
     {
@@ -309,7 +317,7 @@ fn situation(
         let start = ui.add_enabled(
             ready,
             egui::Button::new(
-                egui::RichText::new("Start")
+                egui::RichText::new(tr!("newgame.start"))
                     .font(theme::strong(21.0))
                     .color(theme::on_accent()),
             )
@@ -329,7 +337,7 @@ fn situation(
         if !ready {
             if let Some(error) = loader.error() {
                 ui.add_space(8.0);
-                ui.colored_label(theme::danger(), "The world map could not be loaded.");
+                ui.colored_label(theme::danger(), tr!("newgame.world_failed"));
                 ui.label(
                     egui::RichText::new(error)
                         .size(13.0)
@@ -339,7 +347,9 @@ fn situation(
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(egui::RichText::new("Preparing the world…").color(theme::text_dim()));
+                    ui.label(
+                        egui::RichText::new(tr!("newgame.preparing")).color(theme::text_dim()),
+                    );
                 });
             }
         }
@@ -374,7 +384,7 @@ pub fn load_game(ui: &mut egui::Ui, screen: &mut LoadGameScreen, actions: &mut V
         )
         .show(ui, |ui| {
             if ui
-                .add_sized([140.0, 40.0], egui::Button::new("Back"))
+                .add_sized([140.0, 40.0], egui::Button::new(tr!("loadgame.back")))
                 .clicked()
             {
                 actions.push(Action::ShowMainMenu);
@@ -389,7 +399,7 @@ pub fn load_game(ui: &mut egui::Ui, screen: &mut LoadGameScreen, actions: &mut V
         )
         .show(ui, |ui| {
             ui.label(
-                egui::RichText::new("Load Game")
+                egui::RichText::new(tr!("loadgame.title"))
                     .font(theme::display(38.0))
                     .color(theme::text()),
             );
@@ -398,10 +408,7 @@ pub fn load_game(ui: &mut egui::Ui, screen: &mut LoadGameScreen, actions: &mut V
             if screen.slots.is_empty() {
                 card(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(
-                        egui::RichText::new("No saved campaigns were found.")
-                            .color(theme::text_dim()),
-                    );
+                    ui.label(egui::RichText::new(tr!("loadgame.none")).color(theme::text_dim()));
                 });
             } else {
                 // Collected during the pass and applied afterwards, because the
@@ -469,13 +476,9 @@ fn save_row(
                     ui.label(egui::RichText::new(&metadata.name).size(19.0).strong());
                     if newer {
                         ui.label(
-                            egui::RichText::new(format!(
-                                "Made by a newer version of the game (save format {}). It cannot be \
-                                 opened here; your world is untouched.",
-                                slot.format
-                            ))
-                            .color(theme::danger())
-                            .size(13.0),
+                            egui::RichText::new(tr!("loadgame.newer_save", format = slot.format))
+                                .color(theme::danger())
+                                .size(13.0),
                         );
                     }
                     ui.label(
@@ -491,12 +494,13 @@ fn save_row(
                     let who = metadata
                         .player_name
                         .clone()
-                        .unwrap_or_else(|| "Observer".to_owned());
+                        .unwrap_or_else(|| tr!("loadgame.observer"));
                     ui.label(
-                        egui::RichText::new(format!(
-                            "{who} · {} · saved {}",
-                            format_playtime(metadata.days_elapsed),
-                            format_timestamp(metadata.saved_at)
+                        egui::RichText::new(tr!(
+                            "loadgame.details",
+                            who = who,
+                            played = format_playtime(metadata.days_elapsed),
+                            saved = format_timestamp(metadata.saved_at)
                         ))
                         .color(theme::text_dim())
                         .size(13.0),
@@ -506,7 +510,7 @@ fn save_row(
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
                         .add_sized([44.0, 32.0], egui::Button::new("🗑"))
-                        .on_hover_text("Delete this save")
+                        .on_hover_text(tr!("loadgame.delete_hint"))
                         .clicked()
                     {
                         *requested_delete = Some(slot.path.clone());
@@ -514,9 +518,10 @@ fn save_row(
                     if ui
                         .add_enabled(
                             !newer,
-                            egui::Button::new("Load").min_size(egui::vec2(100.0, 32.0)),
+                            egui::Button::new(tr!("loadgame.load"))
+                                .min_size(egui::vec2(100.0, 32.0)),
                         )
-                        .on_disabled_hover_text("Made by a newer version of the game")
+                        .on_disabled_hover_text(tr!("loadgame.load_newer_hint"))
                         .clicked()
                     {
                         actions.push(Action::LoadSave(slot.path.clone()));
@@ -537,24 +542,24 @@ fn take_confirmed_delete(
         .iter()
         .find(|slot| slot.path == pending)
         .map(|slot| slot.metadata.name.clone())
-        .unwrap_or_else(|| "this save".to_owned());
+        .unwrap_or_else(|| tr!("loadgame.this_save"));
 
     let mut confirmed = false;
     let mut cancelled = false;
 
-    egui::Window::new("Delete save")
+    egui::Window::new(tr!("loadgame.delete_title"))
         .collapsible(false)
         .resizable(false)
         .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
         .show(ctx, |ui| {
-            ui.label(format!("Permanently delete “{name}”?"));
+            ui.label(tr!("loadgame.delete_ask", name = name));
             ui.add_space(10.0);
             ui.horizontal(|ui| {
-                if ui.button("Cancel").clicked() {
+                if ui.button(tr!("common.cancel")).clicked() {
                     cancelled = true;
                 }
                 if ui
-                    .button(egui::RichText::new("Delete").color(theme::danger()))
+                    .button(egui::RichText::new(tr!("common.delete")).color(theme::danger()))
                     .clicked()
                 {
                     confirmed = true;
@@ -573,7 +578,11 @@ fn take_confirmed_delete(
 }
 
 /// A card to pick from: filled and outlined when it is the one in use. Returns whether it was clicked.
-fn option_card(ui: &mut egui::Ui, picked: bool, add_contents: impl FnOnce(&mut egui::Ui)) -> bool {
+pub(super) fn option_card(
+    ui: &mut egui::Ui,
+    picked: bool,
+    add_contents: impl FnOnce(&mut egui::Ui),
+) -> bool {
     egui::Frame::new()
         .fill(if picked {
             theme::panel_raised()
@@ -607,7 +616,7 @@ pub(super) fn look_column(
     actions: &mut Vec<Action>,
 ) {
     ui.label(
-        egui::RichText::new("Panels")
+        egui::RichText::new(tr!("look.panels"))
             .font(theme::display(22.0))
             .color(theme::text()),
     );
@@ -623,13 +632,8 @@ pub(super) fn look_column(
     for option in options {
         let picked = option == choice;
         let (title, blurb, kind) = match option {
-            theme::Choice::Auto => (
-                "By period".to_owned(),
-                "Parchment for the 1836 campaign, Modern for 2016, Brass & ink in the menus."
-                    .to_owned(),
-                in_use,
-            ),
-            theme::Choice::Fixed(kind) => (kind.name().to_owned(), kind.blurb().to_owned(), kind),
+            theme::Choice::Auto => (tr!("look.by_period"), tr!("look.by_period_blurb"), in_use),
+            theme::Choice::Fixed(kind) => (kind.name(), kind.blurb(), kind),
         };
         let swatch = theme::palette_of(kind);
         if option_card(ui, picked, |ui| {
@@ -680,7 +684,7 @@ pub(super) fn map_column(
     actions: &mut Vec<Action>,
 ) {
     ui.label(
-        egui::RichText::new("Map")
+        egui::RichText::new(tr!("map.heading"))
             .font(theme::display(22.0))
             .color(theme::text()),
     );
@@ -708,10 +712,7 @@ pub(super) fn map_column(
     }
     ui.add_space(6.0);
     let mut terrain = interface.terrain;
-    if ui
-        .checkbox(&mut terrain, "Shade the mountains and valleys on the map")
-        .changed()
-    {
+    if ui.checkbox(&mut terrain, tr!("map.terrain")).changed() {
         actions.push(Action::SetTerrain(terrain));
     }
 }

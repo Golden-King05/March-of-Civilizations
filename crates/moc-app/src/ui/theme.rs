@@ -14,6 +14,7 @@
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
+use moc_core::tr;
 use moc_render::colour_vision::{self, Vision};
 
 use egui::{Color32, FontFamily, FontId};
@@ -37,19 +38,19 @@ impl Kind {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Kind::BrassInk => "Brass & ink",
-            Kind::Parchment => "Parchment",
-            Kind::Modern => "Modern",
+            Kind::BrassInk => tr!("look.brass"),
+            Kind::Parchment => tr!("look.parchment"),
+            Kind::Modern => tr!("look.modern"),
         }
     }
 
-    pub fn blurb(self) -> &'static str {
+    pub fn blurb(self) -> String {
         match self {
-            Kind::BrassInk => "Dark navy panels with brass trim and a serif for headings.",
-            Kind::Parchment => "Cream paper, sepia ink and oxblood, laid out like a ledger.",
-            Kind::Modern => "Flat graphite and blue, clean type, built for dense tables.",
+            Kind::BrassInk => tr!("look.brass_blurb"),
+            Kind::Parchment => tr!("look.parchment_blurb"),
+            Kind::Modern => tr!("look.modern_blurb"),
         }
     }
 
@@ -99,9 +100,9 @@ impl Choice {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Choice::Auto => "By period",
+            Choice::Auto => tr!("look.by_period"),
             Choice::Fixed(kind) => kind.name(),
         }
     }
@@ -175,25 +176,23 @@ impl MapChoice {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            MapChoice::Auto => "Match the interface",
-            MapChoice::Classic => "Classic",
-            MapChoice::Chart => "Old chart",
-            MapChoice::Graphite => "Graphite",
-            MapChoice::Realistic => "Realistic",
+            MapChoice::Auto => tr!("map.auto"),
+            MapChoice::Classic => tr!("map.classic"),
+            MapChoice::Chart => tr!("map.chart"),
+            MapChoice::Graphite => tr!("map.graphite"),
+            MapChoice::Realistic => tr!("map.realistic"),
         }
     }
 
-    pub fn blurb(self) -> &'static str {
+    pub fn blurb(self) -> String {
         match self {
-            MapChoice::Auto => "Whichever of the maps below goes with the look of the interface.",
-            MapChoice::Classic => "Slate blue sea round paper-coloured land.",
-            MapChoice::Chart => "A pale wash of sea round cream land, ruled in sepia.",
-            MapChoice::Graphite => "Cool grey land on a deep ground.",
-            MapChoice::Realistic => {
-                "The earth as it looks from above, the countries tinted over it."
-            }
+            MapChoice::Auto => tr!("map.auto_blurb"),
+            MapChoice::Classic => tr!("map.classic_blurb"),
+            MapChoice::Chart => tr!("map.chart_blurb"),
+            MapChoice::Graphite => tr!("map.graphite_blurb"),
+            MapChoice::Realistic => tr!("map.realistic_blurb"),
         }
     }
 

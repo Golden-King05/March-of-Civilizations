@@ -1,6 +1,8 @@
 //! The debug console: a backtick-toggled command line for driving the
 //! simulation directly.
 //!
+//! i18n-exempt: a tool for the people who make the game, written in English only.
+//!
 //! Not part of the game as a player sees it — it exists for testing and
 //! content work, the same job a console serves in most engines. Commands so
 //! far:
