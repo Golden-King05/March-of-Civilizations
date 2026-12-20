@@ -42,7 +42,7 @@ is to prevent that coming back.
   window**, unless they are modal (settings, save, confirm).
 - `ui/settings.rs` + `src/settings.rs` + `src/audio.rs`: the program's Settings window (see §3). the game settings window (the
   gear under the country list) is a different thing: switches for the campaign about to be played, saved with the game.
-- `ui/paintings.rs`: the title screen slideshow.
+- `ui/paintings.rs`: the title screen slideshow. `ui/gallery.rs`: the Art Gallery (search, period and style filters, whole-picture view) opened from the chip under the credit.
 
 ### Rules that keep it consistent
 
@@ -161,7 +161,7 @@ is to prevent that coming back.
    (Bosch) need the middle panel cropped; a portrait (taller than the screen) needs `focus:` so the face shows.
 3. Scale to 1920 px wide (`convert ... -resize '1920x>' -strip -interlace Plane -quality 82`), put the file in
    `assets/paintings/`, and add a row to `paintings.tsv`: file, title, artist, year, Wikipedia page (check it returns
-   200; use the artist's page if the work has no article), then `region:<...>`, `mature` if it shows nudity, and
+   200; use the artist's page if the work has no article), then `region:<...>`, `style:<...>` (keys in `Style`, `ui/paintings.rs`; **every painting needs one**), `mature` if it shows nudity, and
    `focus:0.3` for portraits.
 4. Public domain only: the artist died over 100 years ago (or it is an old print, drawing or fresco). Twentieth-century
    artists (e.g. Japanese ink painters who died in the 1950s) are not.

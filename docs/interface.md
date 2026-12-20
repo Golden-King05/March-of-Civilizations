@@ -105,3 +105,17 @@ Asia, Oceania), at least five of each. The title screen leans a little towards t
 played in: the continent of the capital of the country they last played (the game's Middle East, India, Central Asia
 and Siberia all count as Asia) is remembered in `title_region.txt`, and paintings of that region are drawn about one and
 a half times as likely into the shuffled order. It is a leaning, not a rule, and not one a player is likely to notice.
+
+### The Art Gallery
+
+With the menu out of the way (right-click the credit), a small **Art Gallery** chip sits under the painting's name.
+It opens `ui/gallery.rs`: a window over the title screen with every painting the player may see (those marked `mature`
+only for a player who has said they are 18 or older), as cards that show each picture **whole**, not cropped to the
+screen. A search box finds by title or painter (every word must match, case and accents ignored), chips narrow by the
+period it was made in (`Period`, worked out from the year) and by style (`style:` in `paintings.tsv`, a `Style`), and
+the list sorts oldest first, by title or by painter. Picking a card shows that painting as large as the window allows,
+uncropped, with its period, style and part of the world, a button to its Wikipedia page, and arrows (or the left and
+right arrow keys) to step through the list as filtered. Escape goes back from a painting to the grid and then closes
+the gallery. Pictures for the grid are read on background threads, a few at a time and only for the cards in view; the
+big picture is read when one is opened. While it is open the title screen's painting stays put. The credit's chip is
+reached with a right-click, so on a controller alone it is out of reach for now.

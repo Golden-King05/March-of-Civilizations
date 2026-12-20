@@ -15,3 +15,6 @@ Every line also names the continent the scene belongs to, as `region:<europe|nor
 The title screen leans a little (not a guarantee) towards the region of the capital of the country last played. A
 portrait or tall picture can add `focus:<0..1>` (how far down the picture to look, 0 the top), so the face stays on
 screen. Fetch new ones with `tools/fetch-paintings.py` (see `CLAUDE.md`).
+
+Every line also names its manner as `style:<key>` (the keys are listed in `Style` in `paintings.rs`; the Art Gallery filters by it).
+The period shown in the gallery comes from the year, so keep it as a plain year (`1642`, `c. 1485`, `1884–86`, `c. 1275 BC`).

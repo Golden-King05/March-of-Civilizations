@@ -65,6 +65,18 @@ impl Region {
         }
     }
 
+    /// The name a player reads.
+    pub fn label(self) -> &'static str {
+        match self {
+            Region::Europe => "Europe",
+            Region::NorthAmerica => "North America",
+            Region::SouthAmerica => "South America",
+            Region::Africa => "Africa",
+            Region::Asia => "Asia",
+            Region::Oceania => "Oceania",
+        }
+    }
+
     pub fn from_key(key: &str) -> Option<Region> {
         Region::ALL.into_iter().find(|region| region.key() == key)
     }
@@ -110,6 +122,154 @@ pub fn remember_region(region: Region) {
     }
 }
 
+/// The manner a painting is made in, for finding paintings in the Art Gallery.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Style {
+    Renaissance,
+    Baroque,
+    Neoclassical,
+    Romantic,
+    HudsonRiver,
+    Realist,
+    Academic,
+    Orientalist,
+    Impressionist,
+    PostImpressionist,
+    PreRaphaelite,
+    UkiyoE,
+    Ink,
+    Ancient,
+    Print,
+}
+
+impl Style {
+    /// In the order they came, roughly, which is the order they are listed in.
+    pub const ALL: [Style; 15] = [
+        Style::Ancient,
+        Style::Ink,
+        Style::Renaissance,
+        Style::Baroque,
+        Style::Neoclassical,
+        Style::Romantic,
+        Style::HudsonRiver,
+        Style::Realist,
+        Style::Academic,
+        Style::Orientalist,
+        Style::UkiyoE,
+        Style::PreRaphaelite,
+        Style::Impressionist,
+        Style::PostImpressionist,
+        Style::Print,
+    ];
+
+    /// The name in `paintings.tsv`.
+    pub fn key(self) -> &'static str {
+        match self {
+            Style::Renaissance => "renaissance",
+            Style::Baroque => "baroque",
+            Style::Neoclassical => "neoclassical",
+            Style::Romantic => "romantic",
+            Style::HudsonRiver => "hudson_river",
+            Style::Realist => "realist",
+            Style::Academic => "academic",
+            Style::Orientalist => "orientalist",
+            Style::Impressionist => "impressionist",
+            Style::PostImpressionist => "post_impressionist",
+            Style::PreRaphaelite => "pre_raphaelite",
+            Style::UkiyoE => "ukiyo_e",
+            Style::Ink => "ink",
+            Style::Ancient => "ancient",
+            Style::Print => "print",
+        }
+    }
+
+    /// The name a player reads.
+    pub fn label(self) -> &'static str {
+        match self {
+            Style::Renaissance => "Renaissance",
+            Style::Baroque => "Baroque",
+            Style::Neoclassical => "Neoclassical",
+            Style::Romantic => "Romantic",
+            Style::HudsonRiver => "Hudson River School",
+            Style::Realist => "Realist",
+            Style::Academic => "Academic",
+            Style::Orientalist => "Orientalist",
+            Style::Impressionist => "Impressionist",
+            Style::PostImpressionist => "Post-Impressionist",
+            Style::PreRaphaelite => "Pre-Raphaelite",
+            Style::UkiyoE => "Ukiyo-e",
+            Style::Ink => "Ink painting",
+            Style::Ancient => "Ancient",
+            Style::Print => "Print and design",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Style> {
+        Style::ALL.into_iter().find(|style| style.key() == key)
+    }
+}
+
+/// When a painting was made, in stretches a player can pick from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Period {
+    Before1400,
+    Y1400To1599,
+    Y1600s,
+    Y1700s,
+    Early1800s,
+    Late1800s,
+    From1900,
+}
+
+impl Period {
+    pub const ALL: [Period; 7] = [
+        Period::Before1400,
+        Period::Y1400To1599,
+        Period::Y1600s,
+        Period::Y1700s,
+        Period::Early1800s,
+        Period::Late1800s,
+        Period::From1900,
+    ];
+
+    pub fn of_year(year: i32) -> Period {
+        match year {
+            ..=1399 => Period::Before1400,
+            1400..=1599 => Period::Y1400To1599,
+            1600..=1699 => Period::Y1600s,
+            1700..=1799 => Period::Y1700s,
+            1800..=1849 => Period::Early1800s,
+            1850..=1899 => Period::Late1800s,
+            _ => Period::From1900,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Period::Before1400 => "Before 1400",
+            Period::Y1400To1599 => "1400\u{2013}1599",
+            Period::Y1600s => "1600s",
+            Period::Y1700s => "1700s",
+            Period::Early1800s => "1800\u{2013}1849",
+            Period::Late1800s => "1850\u{2013}1899",
+            Period::From1900 => "1900 and after",
+        }
+    }
+}
+
+/// The year a date in `paintings.tsv` begins in: the first number of three or four digits in it, negative if it
+/// says BC (`c. 1275 BC` is -1275, `1884–86` is 1884).
+pub fn start_year(text: &str) -> Option<i32> {
+    let digits: String = text
+        .chars()
+        .skip_while(|c| !c.is_ascii_digit())
+        .take_while(char::is_ascii_digit)
+        .collect();
+    let year: i32 = digits.parse().ok()?;
+    let before_christ = text.to_ascii_uppercase().contains("BC");
+    Some(if before_christ { -year } else { year })
+}
+
 /// How much likelier a painting of the region the player last played in is to come up: a little, so that it is a
 /// leaning and not a rule, and not one a player would notice.
 const REGION_WEIGHT: f64 = 1.5;
@@ -126,14 +286,23 @@ pub struct Painting {
     pub mature: bool,
     /// The part of the world it is from or shows, if it is tied to one.
     pub region: Option<Region>,
+    /// The manner it is made in.
+    pub style: Option<Style>,
     /// How far down the picture (0 the top, 1 the bottom) to look when it is taller than the screen, so that a
     /// portrait shows its face and not its waistcoat. The middle if not given.
     pub focus: Option<f32>,
 }
 
+impl Painting {
+    /// When it was made, in a stretch a player can pick.
+    pub fn period(&self) -> Option<Period> {
+        start_year(&self.year).map(Period::of_year)
+    }
+}
+
 /// Reads `paintings.tsv`: lines of file, title, artist, year and page, separated by tabs, and after them, in any order,
 /// the word `mature` if the painting shows nudity, `region:africa` (or another region's key) if it belongs to a
-/// part of the world, and `focus:0.3` to look nearer the top of a picture taller than the screen. Blank lines and lines beginning with `#` are skipped, and so is a line
+/// part of the world, `style:baroque` (or another style's key) for its manner, and `focus:0.3` to look nearer the top of a picture taller than the screen. Blank lines and lines beginning with `#` are skipped, and so is a line
 /// without the first five.
 pub fn parse(text: &str) -> Vec<Painting> {
     text.lines()
@@ -148,6 +317,7 @@ pub fn parse(text: &str) -> Vec<Painting> {
                 url: fields.next()?.to_owned(),
                 mature: false,
                 region: None,
+                style: None,
                 focus: None,
             };
             for extra in fields {
@@ -155,6 +325,8 @@ pub fn parse(text: &str) -> Vec<Painting> {
                     painting.mature = true;
                 } else if let Some(key) = extra.strip_prefix("region:") {
                     painting.region = Region::from_key(key);
+                } else if let Some(key) = extra.strip_prefix("style:") {
+                    painting.style = Style::from_key(key);
                 } else if let Some(value) = extra.strip_prefix("focus:") {
                     painting.focus = value.parse::<f32>().ok().map(|y| y.clamp(0.0, 1.0));
                 }
@@ -274,6 +446,8 @@ pub struct Slideshow {
     /// The time before which the painting is not changed: always, while the menu is out of the way, and for a few
     /// seconds after it comes back, so that a painting being looked at is not whisked away.
     hold_until: f64,
+    /// The Art Gallery, which opens over the title screen from the credit when the menu is out of the way.
+    gallery: super::gallery::Gallery,
 }
 
 impl Slideshow {
@@ -305,6 +479,7 @@ impl Slideshow {
             preferred: None,
             menu_hidden: false,
             hold_until: 0.0,
+            gallery: super::gallery::Gallery::default(),
         };
         slideshow.rebuild_order();
         slideshow
@@ -347,9 +522,18 @@ impl Slideshow {
         self.menu_hidden
     }
 
-    /// Puts the menu back (or out of the way).
+    /// Puts the menu back (or out of the way). With the menu back, the gallery is put away too.
     pub fn set_menu_hidden(&mut self, hidden: bool) {
         self.menu_hidden = hidden;
+        if !hidden {
+            self.gallery.close();
+        }
+    }
+
+    /// Draws the Art Gallery, if it is open.
+    pub fn draw_gallery(&mut self, ctx: &egui::Context) {
+        self.gallery
+            .show(ctx, &self.paintings, &self.folder, self.adult);
     }
 
     /// Lets the paintings with nudity in, or keeps them out. A painting of that kind that is up when they are
@@ -490,8 +674,15 @@ impl Slideshow {
             _ => current.painting,
         };
         let credit = self.paintings[painting].clone();
-        if credit_corner(ui, &credit, away, self.menu_hidden) {
+        let clicks = credit_corner(ui, &credit, away, self.menu_hidden, self.gallery.is_open());
+        if clicks.toggled {
             self.menu_hidden = !self.menu_hidden;
+            if !self.menu_hidden {
+                self.gallery.close();
+            }
+        }
+        if clicks.gallery {
+            self.gallery.open();
         }
         // The painting stays while the menu is out of the way, and a while after it comes back.
         self.hold_until = hold_until(self.menu_hidden, self.hold_until, now);
@@ -557,74 +748,140 @@ fn cover(
     painter.image(texture.id(), rect, uv, tint);
 }
 
-/// The title of the painting, its painter and its year, in the bottom right corner: a link to its page.
+/// What was clicked in the corner.
+#[derive(Debug, Default, Clone, Copy)]
+struct CreditClicks {
+    /// The credit was right-clicked: the menu goes away, or comes back.
+    toggled: bool,
+    /// The Art Gallery was asked for.
+    gallery: bool,
+}
+
+/// How high the Art Gallery chip is with the gap above it, so that the credit can sit over it.
+const CHIP_ROOM: f32 = 38.0;
+
+/// The title of the painting, its painter and its year, in the bottom right corner: a link to its page. With the menu
+/// out of the way there is a chip under it that opens the Art Gallery.
 ///
-/// `away` is how far it has slid off to the right: 0 in its place, 1 gone. Returns whether it was right-clicked,
-/// which hides the menu, or brings it back.
-fn credit_corner(ui: &mut egui::Ui, painting: &Painting, away: f32, menu_hidden: bool) -> bool {
-    if away >= 1.0 {
-        return false;
+/// `away` is how far it has slid off to the right: 0 in its place, 1 gone.
+fn credit_corner(
+    ui: &mut egui::Ui,
+    painting: &Painting,
+    away: f32,
+    menu_hidden: bool,
+    gallery_open: bool,
+) -> CreditClicks {
+    let mut clicks = CreditClicks::default();
+    let chip = menu_hidden && !gallery_open;
+    if away < 1.0 && !gallery_open {
+        let lift = if chip { CHIP_ROOM } else { 0.0 };
+        egui::Area::new(egui::Id::new("painting credit"))
+            .anchor(
+                egui::Align2::RIGHT_BOTTOM,
+                vec2(-18.0 + away * CREDIT_TRAVEL, -16.0 - lift),
+            )
+            .order(egui::Order::Foreground)
+            .show(ui.ctx(), |ui| {
+                let response = egui::Frame::new()
+                    .fill(Color32::from_black_alpha(150))
+                    .corner_radius(egui::CornerRadius::same(6))
+                    .inner_margin(egui::Margin::symmetric(12, 8))
+                    .show(ui, |ui| {
+                        ui.vertical(|ui| {
+                            ui.set_max_width(460.0);
+                            ui.spacing_mut().item_spacing.y = 1.0;
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(&painting.title)
+                                        .font(super::theme::prose(16.0))
+                                        .italics()
+                                        .color(Color32::from_rgb(244, 238, 224)),
+                                )
+                                .extend(),
+                            );
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(format!(
+                                        "{}, {}",
+                                        painting.artist, painting.year
+                                    ))
+                                    .size(13.0)
+                                    .color(Color32::from_rgb(200, 194, 180)),
+                                )
+                                .extend(),
+                            );
+                        });
+                    })
+                    .response
+                    .interact(egui::Sense::click());
+                if response.hovered() {
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                    ui.painter().rect_stroke(
+                        response.rect,
+                        egui::CornerRadius::same(6),
+                        egui::Stroke::new(1.0, Color32::from_rgb(244, 238, 224)),
+                        egui::StrokeKind::Inside,
+                    );
+                }
+                clicks.toggled = response.secondary_clicked();
+                let hint = if menu_hidden {
+                    "Open its Wikipedia page\nRight-click to bring the menu back"
+                } else {
+                    "Open its Wikipedia page\nRight-click to hide the menu and see the whole painting"
+                };
+                if response.on_hover_text(hint).clicked() {
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(&painting.url));
+                }
+            });
     }
-    let mut toggled = false;
-    egui::Area::new(egui::Id::new("painting credit"))
-        .anchor(
-            egui::Align2::RIGHT_BOTTOM,
-            vec2(-18.0 + away * CREDIT_TRAVEL, -16.0),
-        )
-        .order(egui::Order::Foreground)
-        .show(ui.ctx(), |ui| {
-            let response = egui::Frame::new()
-                .fill(Color32::from_black_alpha(150))
-                .corner_radius(egui::CornerRadius::same(6))
-                .inner_margin(egui::Margin::symmetric(12, 8))
-                .show(ui, |ui| {
-                    ui.vertical(|ui| {
-                        ui.set_max_width(460.0);
-                        ui.spacing_mut().item_spacing.y = 1.0;
-                        ui.add(
-                            egui::Label::new(
-                                egui::RichText::new(&painting.title)
-                                    .font(super::theme::prose(16.0))
-                                    .italics()
+    if chip {
+        egui::Area::new(egui::Id::new("painting gallery chip"))
+            .anchor(
+                egui::Align2::RIGHT_BOTTOM,
+                vec2(-18.0 + away * CREDIT_TRAVEL, -16.0),
+            )
+            .order(egui::Order::Foreground)
+            .show(ui.ctx(), |ui| {
+                let response = egui::Frame::new()
+                    .fill(Color32::from_black_alpha(150))
+                    .corner_radius(egui::CornerRadius::same(6))
+                    .inner_margin(egui::Margin::symmetric(10, 5))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.0;
+                            super::icons::icon(
+                                ui,
+                                super::icons::Icon::Gallery,
+                                16.0,
+                                Color32::from_rgb(244, 238, 224),
+                            );
+                            ui.label(
+                                egui::RichText::new("Art Gallery")
+                                    .font(super::theme::strong(14.0))
                                     .color(Color32::from_rgb(244, 238, 224)),
-                            )
-                            .extend(),
-                        );
-                        ui.add(
-                            egui::Label::new(
-                                egui::RichText::new(format!(
-                                    "{}, {}",
-                                    painting.artist, painting.year
-                                ))
-                                .size(13.0)
-                                .color(Color32::from_rgb(200, 194, 180)),
-                            )
-                            .extend(),
-                        );
-                    });
-                })
-                .response
-                .interact(egui::Sense::click());
-            if response.hovered() {
-                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-                ui.painter().rect_stroke(
-                    response.rect,
-                    egui::CornerRadius::same(6),
-                    egui::Stroke::new(1.0, Color32::from_rgb(244, 238, 224)),
-                    egui::StrokeKind::Inside,
-                );
-            }
-            toggled = response.secondary_clicked();
-            let hint = if menu_hidden {
-                "Open its Wikipedia page\nRight-click to bring the menu back"
-            } else {
-                "Open its Wikipedia page\nRight-click to hide the menu and see the whole painting"
-            };
-            if response.on_hover_text(hint).clicked() {
-                ui.ctx().open_url(egui::OpenUrl::new_tab(&painting.url));
-            }
-        });
-    toggled
+                            );
+                        });
+                    })
+                    .response
+                    .interact(egui::Sense::click());
+                if response.hovered() {
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                    ui.painter().rect_stroke(
+                        response.rect,
+                        egui::CornerRadius::same(6),
+                        egui::Stroke::new(1.0, Color32::from_rgb(244, 238, 224)),
+                        egui::StrokeKind::Inside,
+                    );
+                }
+                if response
+                    .on_hover_text("See every painting, search them, and look at each whole")
+                    .clicked()
+                {
+                    clicks.gallery = true;
+                }
+            });
+    }
+    clicks
 }
 
 #[cfg(test)]
@@ -739,6 +996,7 @@ mod tests {
             preferred: None,
             menu_hidden: false,
             hold_until: 0.0,
+            gallery: Default::default(),
         };
         show.rebuild_order();
         show.set_preferred(Some(Region::Africa));
@@ -823,6 +1081,7 @@ mod tests {
             preferred: None,
             menu_hidden: false,
             hold_until: 0.0,
+            gallery: Default::default(),
         };
         assert!(!show.menu_hidden());
         show.set_menu_hidden(true);
@@ -856,6 +1115,7 @@ mod tests {
             preferred: None,
             menu_hidden: false,
             hold_until: 0.0,
+            gallery: Default::default(),
         };
         show.rebuild_order();
         let mut kept = show.order.clone();

@@ -30,6 +30,9 @@ pub enum Icon {
     Globe,
     Star,
     Settings,
+    /// A framed picture.
+    Gallery,
+    ChevronLeft,
 }
 
 /// Draws an icon filling `rect` (a square reads best) in `color`.
@@ -233,6 +236,30 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
                 })
                 .collect();
             closed(&points, soft);
+        }
+        Icon::Gallery => {
+            // A picture in a frame: a hill and a sun.
+            painter.rect(
+                Rect::from_min_max(at(0.12, 0.2), at(0.88, 0.8)),
+                egui::CornerRadius::same(1),
+                Color32::TRANSPARENT,
+                stroke,
+                egui::StrokeKind::Inside,
+            );
+            closed(
+                &[
+                    (0.18, 0.74),
+                    (0.42, 0.42),
+                    (0.6, 0.62),
+                    (0.7, 0.52),
+                    (0.82, 0.74),
+                ],
+                soft,
+            );
+            circle(0.7, 0.34, 0.06, color);
+        }
+        Icon::ChevronLeft => {
+            line(&[(0.62, 0.22), (0.36, 0.5), (0.62, 0.78)]);
         }
         Icon::Settings => {
             for y in [0.28, 0.5, 0.72] {

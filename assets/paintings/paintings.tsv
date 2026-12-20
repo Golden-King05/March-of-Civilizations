@@ -1,74 +1,74 @@
 # file	title	artist	year	page	(then, in any order: mature, if it shows nudity; region:<europe|north_america|south_america|africa|asia|oceania>)
 # The paintings behind the title screen. One line to each, the columns separated by tabs.
-bruegel_babel.jpg	The Tower of Babel	Pieter Bruegel the Elder	1563	https://en.wikipedia.org/wiki/The_Tower_of_Babel_(Bruegel)	region:europe
-rembrandt_nightwatch.jpg	The Night Watch	Rembrandt van Rijn	1642	https://en.wikipedia.org/wiki/The_Night_Watch	region:europe
-constable_haywain.jpg	The Hay Wain	John Constable	1821	https://en.wikipedia.org/wiki/The_Hay_Wain	region:europe
-friedrich_wanderer.jpg	Wanderer above the Sea of Fog	Caspar David Friedrich	c. 1818	https://en.wikipedia.org/wiki/Wanderer_above_the_Sea_of_Fog	region:europe
-hokusai_wave.jpg	The Great Wave off Kanagawa	Katsushika Hokusai	c. 1831	https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa	region:asia
-turner_temeraire.jpg	The Fighting Temeraire	J. M. W. Turner	1839	https://en.wikipedia.org/wiki/The_Fighting_Temeraire	region:europe
-bierstadt_rockies.jpg	The Rocky Mountains, Lander's Peak	Albert Bierstadt	1863	https://en.wikipedia.org/wiki/The_Rocky_Mountains,_Lander%27s_Peak	region:north_america
-monet_impression.jpg	Impression, Sunrise	Claude Monet	1872	https://en.wikipedia.org/wiki/Impression,_Sunrise	region:europe
-seurat_grande_jatte.jpg	A Sunday Afternoon on the Island of La Grande Jatte	Georges Seurat	1884–86	https://en.wikipedia.org/wiki/A_Sunday_Afternoon_on_the_Island_of_La_Grande_Jatte	region:europe
-vangogh_starry.jpg	The Starry Night	Vincent van Gogh	1889	https://en.wikipedia.org/wiki/The_Starry_Night	region:europe
-vermeer_delft.jpg	View of Delft	Johannes Vermeer	c. 1660–61	https://en.wikipedia.org/wiki/View_of_Delft	region:europe
-botticelli_venus.jpg	The Birth of Venus	Sandro Botticelli	c. 1485	https://en.wikipedia.org/wiki/The_Birth_of_Venus	mature	region:europe
-bruegel_hunters.jpg	Hunters in the Snow	Pieter Bruegel the Elder	1565	https://en.wikipedia.org/wiki/Hunters_in_the_Snow	region:europe
-goya_third_may.jpg	The Third of May 1808	Francisco Goya	1814	https://en.wikipedia.org/wiki/The_Third_of_May_1808	region:europe
-delacroix_liberty.jpg	Liberty Leading the People	Eugène Delacroix	1830	https://en.wikipedia.org/wiki/Liberty_Leading_the_People	mature	region:europe
-gericault_medusa.jpg	The Raft of the Medusa	Théodore Géricault	1818–19	https://en.wikipedia.org/wiki/The_Raft_of_the_Medusa	mature	region:europe
-courbet_ornans.jpg	A Burial at Ornans	Gustave Courbet	1849–50	https://en.wikipedia.org/wiki/A_Burial_at_Ornans	region:europe
-millet_gleaners.jpg	The Gleaners	Jean-François Millet	1857	https://en.wikipedia.org/wiki/The_Gleaners	region:europe
-leutze_delaware.jpg	Washington Crossing the Delaware	Emanuel Leutze	1851	https://en.wikipedia.org/wiki/Washington_Crossing_the_Delaware	region:north_america
-repin_barge.jpg	Barge Haulers on the Volga	Ilya Repin	1870–73	https://en.wikipedia.org/wiki/Barge_Haulers_on_the_Volga	region:europe
-turner_rain.jpg	Rain, Steam and Speed	J. M. W. Turner	1844	https://en.wikipedia.org/wiki/Rain,_Steam_and_Speed_%E2%80%93_The_Great_Western_Railway	region:europe
-homer_gulfstream.jpg	The Gulf Stream	Winslow Homer	1899	https://en.wikipedia.org/wiki/The_Gulf_Stream_(painting)	region:north_america
-creation_adam.jpg	The Creation of Adam	Michelangelo	c. 1512	https://en.wikipedia.org/wiki/The_Creation_of_Adam	mature	region:europe
-bosch_delights.jpg	The Garden of Earthly Delights	Hieronymus Bosch	c. 1490–1510	https://en.wikipedia.org/wiki/The_Garden_of_Earthly_Delights	mature	region:europe
-raphael_athens.jpg	The School of Athens	Raphael	1509–11	https://en.wikipedia.org/wiki/The_School_of_Athens	region:europe
-cole_oxbow.jpg	The Oxbow	Thomas Cole	1836	https://en.wikipedia.org/wiki/The_Oxbow	region:north_america
-last_supper.jpg	The Last Supper	Leonardo da Vinci	c. 1495–98	https://en.wikipedia.org/wiki/The_Last_Supper_(Leonardo)	region:europe
-napoleon_alps.jpg	Napoleon Crossing the Alps	Jacques-Louis David	1801	https://en.wikipedia.org/wiki/Napoleon_Crossing_the_Alps	region:europe	focus:0.3
-botticelli_hell.jpg	Map of Hell	Sandro Botticelli	c. 1480–95	https://en.wikipedia.org/wiki/Map_of_Hell	mature	region:europe
-hokusai_redfuji.jpg	Fine Wind, Clear Morning (Red Fuji)	Katsushika Hokusai	c. 1831	https://en.wikipedia.org/wiki/Fine_Wind,_Clear_Morning	region:asia
-hiroshige_atake.jpg	Sudden Shower over Shin-Ōhashi Bridge and Atake	Utagawa Hiroshige	1857	https://en.wikipedia.org/wiki/Sudden_Shower_over_Shin-%C5%8Chashi_bridge_and_Atake	region:asia	focus:0.35
-trumbull_declaration.jpg	Declaration of Independence	John Trumbull	1819	https://en.wikipedia.org/wiki/Declaration_of_Independence_(painting)	region:north_america
-church_niagara.jpg	Niagara Falls (Horseshoe Falls)	Frederic Edwin Church	c. 1844	https://en.wikipedia.org/wiki/Frederic_Edwin_Church	region:north_america
-roberts_shearing.jpg	Shearing the Rams	Tom Roberts	1890	https://en.wikipedia.org/wiki/Shearing_the_Rams	region:oceania
-church_andes.jpg	The Heart of the Andes	Frederic Edwin Church	1859	https://en.wikipedia.org/wiki/Heart_of_the_Andes	region:south_america
-tovar_carabobo.jpg	Battle of Carabobo	Martín Tovar y Tovar	1887	https://en.wikipedia.org/wiki/Battle_of_Carabobo	region:south_america
-americo_independencia.jpg	Independence or Death	Pedro Américo	1888	https://en.wikipedia.org/wiki/Independence_or_Death_(painting)	region:south_america
-meirelles_missa.jpg	First Mass in Brazil	Victor Meirelles	1861	https://en.wikipedia.org/wiki/First_Mass_in_Brazil	mature	region:south_america
-courbet_parrot.jpg	Woman with a Parrot	Gustave Courbet	1866	https://en.wikipedia.org/wiki/Woman_with_a_Parrot	mature	region:europe
-courbet_waves.jpg	The Woman in the Waves	Gustave Courbet	1868	https://en.wikipedia.org/wiki/The_Woman_in_the_Waves	mature	region:europe	focus:0.3
-durer_jerome.jpg	Saint Jerome in His Study	Albrecht Dürer	1514	https://en.wikipedia.org/wiki/Saint_Jerome_in_His_Study_(D%C3%BCrer)	region:europe
-homer_snapwhip.jpg	Snap the Whip	Winslow Homer	1872	https://en.wikipedia.org/wiki/Snap_the_Whip	region:north_america
-gentileschi_esther.jpg	Esther before Ahasuerus	Artemisia Gentileschi	c. 1628–35	https://en.wikipedia.org/wiki/Esther_before_Ahasuerus	region:europe
-gauguin_tahitian.jpg	Two Tahitian Women	Paul Gauguin	1899	https://en.wikipedia.org/wiki/Two_Tahitian_Women	mature	region:oceania	focus:0.3
-polk_washington.jpg	George Washington	Charles Peale Polk	c. 1790	https://en.wikipedia.org/wiki/Charles_Peale_Polk	region:north_america	focus:0.33
-gerome_mosque.jpg	Prayer in the Mosque	Jean-Léon Gérôme	1871	https://en.wikipedia.org/wiki/Prayer_in_the_Mosque	region:africa	focus:0.55
-bartholdi_liberty.jpg	Presentation Drawing of the Statue of Liberty	Frédéric-Auguste Bartholdi	1875	https://en.wikipedia.org/wiki/Statue_of_Liberty	region:north_america
-durand_banknote.jpg	Banknote Vignette with a Family in a Garden	Asher Brown Durand	c. 1824–37	https://en.wikipedia.org/wiki/Asher_Brown_Durand	region:north_america
-ginter_bantam.jpg	Gold-Laced Bantam	Allen & Ginter	1891	https://en.wikipedia.org/wiki/Allen_%26_Ginter	region:north_america
-bryullov_pompeii.jpg	The Last Day of Pompeii	Karl Bryullov	1830–33	https://en.wikipedia.org/wiki/The_Last_Day_of_Pompeii	mature	region:europe
-rubens_daniel.jpg	Daniel in the Lions' Den	Peter Paul Rubens	c. 1614–16	https://en.wikipedia.org/wiki/Daniel_in_the_Lions'_Den_(Rubens)	region:europe
-manet_luncheon.jpg	Luncheon on the Grass	Édouard Manet	1863	https://en.wikipedia.org/wiki/Le_D%C3%A9jeuner_sur_l'herbe	mature	region:europe
-rembrandt_galilee.jpg	The Storm on the Sea of Galilee	Rembrandt van Rijn	1633	https://en.wikipedia.org/wiki/The_Storm_on_the_Sea_of_Galilee	region:europe
-david_marat.jpg	The Death of Marat	Jacques-Louis David	1793	https://en.wikipedia.org/wiki/The_Death_of_Marat	region:europe	focus:0.45
-waterhouse_echo.jpg	Echo and Narcissus	John William Waterhouse	1903	https://en.wikipedia.org/wiki/John_William_Waterhouse	mature	region:europe
-vangogh_potato.jpg	The Potato Eaters	Vincent van Gogh	1885	https://en.wikipedia.org/wiki/The_Potato_Eaters	region:europe
-titian_urbino.jpg	Venus of Urbino	Titian	1538	https://en.wikipedia.org/wiki/Venus_of_Urbino	mature	region:europe
-bastille_1789.jpg	The Storming of the Bastille	Anonymous	1789	https://en.wikipedia.org/wiki/Storming_of_the_Bastille	region:europe
-giorgione_venus.jpg	Sleeping Venus	Giorgione	c. 1510	https://en.wikipedia.org/wiki/Sleeping_Venus	mature	region:europe
-malmstrom_fairies.jpg	Dancing Fairies	August Malmström	1866	https://en.wikipedia.org/wiki/Dancing_Fairies	region:europe
-delacroix_algiers.jpg	Women of Algiers in their Apartment	Eugène Delacroix	1834	https://en.wikipedia.org/wiki/Women_of_Algiers_in_their_Apartment	region:africa
-hunefer_dead.jpg	The Weighing of the Heart (Papyrus of Hunefer)	Scribe Hunefer	c. 1275 BC	https://en.wikipedia.org/wiki/Weighing_of_the_heart	region:africa
-guoxi_spring.jpg	Early Spring	Guo Xi	1072	https://en.wikipedia.org/wiki/Early_Spring_(painting)	region:asia	focus:0.5
-ravivarma_musicians.jpg	Galaxy of Musicians	Raja Ravi Varma	c. 1889	https://en.wikipedia.org/wiki/Galaxy_of_Musicians	region:asia
-hamdi_tortoise.jpg	The Tortoise Trainer	Osman Hamdi Bey	1906	https://en.wikipedia.org/wiki/The_Tortoise_Trainer	region:asia	focus:0.35
-streeton_golden.jpg	Golden Summer, Eaglemont	Arthur Streeton	1889	https://en.wikipedia.org/wiki/Golden_Summer,_Eaglemont	region:oceania
-gauguin_iaorana.jpg	Ia Orana Maria (Hail Mary)	Paul Gauguin	1891	https://en.wikipedia.org/wiki/Ia_Orana_Maria	mature	region:oceania
-gauguin_bathing.jpg	Tahitian Women Bathing	Paul Gauguin	1892	https://en.wikipedia.org/wiki/Paul_Gauguin	mature	region:oceania
-fromentin_ford.jpg	Arabs Crossing a Ford	Eugène Fromentin	1873	https://en.wikipedia.org/wiki/Eug%C3%A8ne_Fromentin	region:africa
-gerome_cafe.jpg	Cafe House, Cairo (Casting Bullets)	Jean-Léon Gérôme	1884	https://en.wikipedia.org/wiki/Jean-L%C3%A9on_G%C3%A9r%C3%B4me	region:africa
-sargent_nile.jpg	Egyptians Raising Water from the Nile	John Singer Sargent	1890–91	https://en.wikipedia.org/wiki/John_Singer_Sargent	region:africa
-church_cotopaxi.jpg	Cotopaxi	Frederic Edwin Church	1855	https://en.wikipedia.org/wiki/Frederic_Edwin_Church	region:south_america
+bruegel_babel.jpg	The Tower of Babel	Pieter Bruegel the Elder	1563	https://en.wikipedia.org/wiki/The_Tower_of_Babel_(Bruegel)	region:europe	style:renaissance
+rembrandt_nightwatch.jpg	The Night Watch	Rembrandt van Rijn	1642	https://en.wikipedia.org/wiki/The_Night_Watch	region:europe	style:baroque
+constable_haywain.jpg	The Hay Wain	John Constable	1821	https://en.wikipedia.org/wiki/The_Hay_Wain	region:europe	style:romantic
+friedrich_wanderer.jpg	Wanderer above the Sea of Fog	Caspar David Friedrich	c. 1818	https://en.wikipedia.org/wiki/Wanderer_above_the_Sea_of_Fog	region:europe	style:romantic
+hokusai_wave.jpg	The Great Wave off Kanagawa	Katsushika Hokusai	c. 1831	https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa	region:asia	style:ukiyo_e
+turner_temeraire.jpg	The Fighting Temeraire	J. M. W. Turner	1839	https://en.wikipedia.org/wiki/The_Fighting_Temeraire	region:europe	style:romantic
+bierstadt_rockies.jpg	The Rocky Mountains, Lander's Peak	Albert Bierstadt	1863	https://en.wikipedia.org/wiki/The_Rocky_Mountains,_Lander%27s_Peak	region:north_america	style:hudson_river
+monet_impression.jpg	Impression, Sunrise	Claude Monet	1872	https://en.wikipedia.org/wiki/Impression,_Sunrise	region:europe	style:impressionist
+seurat_grande_jatte.jpg	A Sunday Afternoon on the Island of La Grande Jatte	Georges Seurat	1884–86	https://en.wikipedia.org/wiki/A_Sunday_Afternoon_on_the_Island_of_La_Grande_Jatte	region:europe	style:post_impressionist
+vangogh_starry.jpg	The Starry Night	Vincent van Gogh	1889	https://en.wikipedia.org/wiki/The_Starry_Night	region:europe	style:post_impressionist
+vermeer_delft.jpg	View of Delft	Johannes Vermeer	c. 1660–61	https://en.wikipedia.org/wiki/View_of_Delft	region:europe	style:baroque
+botticelli_venus.jpg	The Birth of Venus	Sandro Botticelli	c. 1485	https://en.wikipedia.org/wiki/The_Birth_of_Venus	mature	region:europe	style:renaissance
+bruegel_hunters.jpg	Hunters in the Snow	Pieter Bruegel the Elder	1565	https://en.wikipedia.org/wiki/Hunters_in_the_Snow	region:europe	style:renaissance
+goya_third_may.jpg	The Third of May 1808	Francisco Goya	1814	https://en.wikipedia.org/wiki/The_Third_of_May_1808	region:europe	style:romantic
+delacroix_liberty.jpg	Liberty Leading the People	Eugène Delacroix	1830	https://en.wikipedia.org/wiki/Liberty_Leading_the_People	mature	region:europe	style:romantic
+gericault_medusa.jpg	The Raft of the Medusa	Théodore Géricault	1818–19	https://en.wikipedia.org/wiki/The_Raft_of_the_Medusa	mature	region:europe	style:romantic
+courbet_ornans.jpg	A Burial at Ornans	Gustave Courbet	1849–50	https://en.wikipedia.org/wiki/A_Burial_at_Ornans	region:europe	style:realist
+millet_gleaners.jpg	The Gleaners	Jean-François Millet	1857	https://en.wikipedia.org/wiki/The_Gleaners	region:europe	style:realist
+leutze_delaware.jpg	Washington Crossing the Delaware	Emanuel Leutze	1851	https://en.wikipedia.org/wiki/Washington_Crossing_the_Delaware	region:north_america	style:romantic
+repin_barge.jpg	Barge Haulers on the Volga	Ilya Repin	1870–73	https://en.wikipedia.org/wiki/Barge_Haulers_on_the_Volga	region:europe	style:realist
+turner_rain.jpg	Rain, Steam and Speed	J. M. W. Turner	1844	https://en.wikipedia.org/wiki/Rain,_Steam_and_Speed_%E2%80%93_The_Great_Western_Railway	region:europe	style:romantic
+homer_gulfstream.jpg	The Gulf Stream	Winslow Homer	1899	https://en.wikipedia.org/wiki/The_Gulf_Stream_(painting)	region:north_america	style:realist
+creation_adam.jpg	The Creation of Adam	Michelangelo	c. 1512	https://en.wikipedia.org/wiki/The_Creation_of_Adam	mature	region:europe	style:renaissance
+bosch_delights.jpg	The Garden of Earthly Delights	Hieronymus Bosch	c. 1490–1510	https://en.wikipedia.org/wiki/The_Garden_of_Earthly_Delights	mature	region:europe	style:renaissance
+raphael_athens.jpg	The School of Athens	Raphael	1509–11	https://en.wikipedia.org/wiki/The_School_of_Athens	region:europe	style:renaissance
+cole_oxbow.jpg	The Oxbow	Thomas Cole	1836	https://en.wikipedia.org/wiki/The_Oxbow	region:north_america	style:hudson_river
+last_supper.jpg	The Last Supper	Leonardo da Vinci	c. 1495–98	https://en.wikipedia.org/wiki/The_Last_Supper_(Leonardo)	region:europe	style:renaissance
+napoleon_alps.jpg	Napoleon Crossing the Alps	Jacques-Louis David	1801	https://en.wikipedia.org/wiki/Napoleon_Crossing_the_Alps	region:europe	focus:0.3	style:neoclassical
+botticelli_hell.jpg	Map of Hell	Sandro Botticelli	c. 1480–95	https://en.wikipedia.org/wiki/Map_of_Hell	mature	region:europe	style:renaissance
+hokusai_redfuji.jpg	Fine Wind, Clear Morning (Red Fuji)	Katsushika Hokusai	c. 1831	https://en.wikipedia.org/wiki/Fine_Wind,_Clear_Morning	region:asia	style:ukiyo_e
+hiroshige_atake.jpg	Sudden Shower over Shin-Ōhashi Bridge and Atake	Utagawa Hiroshige	1857	https://en.wikipedia.org/wiki/Sudden_Shower_over_Shin-%C5%8Chashi_bridge_and_Atake	region:asia	focus:0.35	style:ukiyo_e
+trumbull_declaration.jpg	Declaration of Independence	John Trumbull	1819	https://en.wikipedia.org/wiki/Declaration_of_Independence_(painting)	region:north_america	style:neoclassical
+church_niagara.jpg	Niagara Falls (Horseshoe Falls)	Frederic Edwin Church	c. 1844	https://en.wikipedia.org/wiki/Frederic_Edwin_Church	region:north_america	style:hudson_river
+roberts_shearing.jpg	Shearing the Rams	Tom Roberts	1890	https://en.wikipedia.org/wiki/Shearing_the_Rams	region:oceania	style:impressionist
+church_andes.jpg	The Heart of the Andes	Frederic Edwin Church	1859	https://en.wikipedia.org/wiki/Heart_of_the_Andes	region:south_america	style:hudson_river
+tovar_carabobo.jpg	Battle of Carabobo	Martín Tovar y Tovar	1887	https://en.wikipedia.org/wiki/Battle_of_Carabobo	region:south_america	style:academic
+americo_independencia.jpg	Independence or Death	Pedro Américo	1888	https://en.wikipedia.org/wiki/Independence_or_Death_(painting)	region:south_america	style:academic
+meirelles_missa.jpg	First Mass in Brazil	Victor Meirelles	1861	https://en.wikipedia.org/wiki/First_Mass_in_Brazil	mature	region:south_america	style:academic
+courbet_parrot.jpg	Woman with a Parrot	Gustave Courbet	1866	https://en.wikipedia.org/wiki/Woman_with_a_Parrot	mature	region:europe	style:realist
+courbet_waves.jpg	The Woman in the Waves	Gustave Courbet	1868	https://en.wikipedia.org/wiki/The_Woman_in_the_Waves	mature	region:europe	focus:0.3	style:realist
+durer_jerome.jpg	Saint Jerome in His Study	Albrecht Dürer	1514	https://en.wikipedia.org/wiki/Saint_Jerome_in_His_Study_(D%C3%BCrer)	region:europe	style:renaissance
+homer_snapwhip.jpg	Snap the Whip	Winslow Homer	1872	https://en.wikipedia.org/wiki/Snap_the_Whip	region:north_america	style:realist
+gentileschi_esther.jpg	Esther before Ahasuerus	Artemisia Gentileschi	c. 1628–35	https://en.wikipedia.org/wiki/Esther_before_Ahasuerus	region:europe	style:baroque
+gauguin_tahitian.jpg	Two Tahitian Women	Paul Gauguin	1899	https://en.wikipedia.org/wiki/Two_Tahitian_Women	mature	region:oceania	focus:0.3	style:post_impressionist
+polk_washington.jpg	George Washington	Charles Peale Polk	c. 1790	https://en.wikipedia.org/wiki/Charles_Peale_Polk	region:north_america	focus:0.33	style:neoclassical
+gerome_mosque.jpg	Prayer in the Mosque	Jean-Léon Gérôme	1871	https://en.wikipedia.org/wiki/Prayer_in_the_Mosque	region:africa	focus:0.55	style:orientalist
+bartholdi_liberty.jpg	Presentation Drawing of the Statue of Liberty	Frédéric-Auguste Bartholdi	1875	https://en.wikipedia.org/wiki/Statue_of_Liberty	region:north_america	style:print
+durand_banknote.jpg	Banknote Vignette with a Family in a Garden	Asher Brown Durand	c. 1824–37	https://en.wikipedia.org/wiki/Asher_Brown_Durand	region:north_america	style:print
+ginter_bantam.jpg	Gold-Laced Bantam	Allen & Ginter	1891	https://en.wikipedia.org/wiki/Allen_%26_Ginter	region:north_america	style:print
+bryullov_pompeii.jpg	The Last Day of Pompeii	Karl Bryullov	1830–33	https://en.wikipedia.org/wiki/The_Last_Day_of_Pompeii	mature	region:europe	style:romantic
+rubens_daniel.jpg	Daniel in the Lions' Den	Peter Paul Rubens	c. 1614–16	https://en.wikipedia.org/wiki/Daniel_in_the_Lions'_Den_(Rubens)	region:europe	style:baroque
+manet_luncheon.jpg	Luncheon on the Grass	Édouard Manet	1863	https://en.wikipedia.org/wiki/Le_D%C3%A9jeuner_sur_l'herbe	mature	region:europe	style:realist
+rembrandt_galilee.jpg	The Storm on the Sea of Galilee	Rembrandt van Rijn	1633	https://en.wikipedia.org/wiki/The_Storm_on_the_Sea_of_Galilee	region:europe	style:baroque
+david_marat.jpg	The Death of Marat	Jacques-Louis David	1793	https://en.wikipedia.org/wiki/The_Death_of_Marat	region:europe	focus:0.52	style:neoclassical
+waterhouse_echo.jpg	Echo and Narcissus	John William Waterhouse	1903	https://en.wikipedia.org/wiki/John_William_Waterhouse	mature	region:europe	style:pre_raphaelite
+vangogh_potato.jpg	The Potato Eaters	Vincent van Gogh	1885	https://en.wikipedia.org/wiki/The_Potato_Eaters	region:europe	style:post_impressionist
+titian_urbino.jpg	Venus of Urbino	Titian	1538	https://en.wikipedia.org/wiki/Venus_of_Urbino	mature	region:europe	style:renaissance
+bastille_1789.jpg	The Storming of the Bastille	Anonymous	1789	https://en.wikipedia.org/wiki/Storming_of_the_Bastille	region:europe	style:neoclassical
+giorgione_venus.jpg	Sleeping Venus	Giorgione	c. 1510	https://en.wikipedia.org/wiki/Sleeping_Venus	mature	region:europe	style:renaissance
+malmstrom_fairies.jpg	Dancing Fairies	August Malmström	1866	https://en.wikipedia.org/wiki/Dancing_Fairies	region:europe	style:romantic
+delacroix_algiers.jpg	Women of Algiers in their Apartment	Eugène Delacroix	1834	https://en.wikipedia.org/wiki/Women_of_Algiers_in_their_Apartment	region:africa	style:orientalist
+hunefer_dead.jpg	The Weighing of the Heart (Papyrus of Hunefer)	Scribe Hunefer	c. 1275 BC	https://en.wikipedia.org/wiki/Weighing_of_the_heart	region:africa	style:ancient
+guoxi_spring.jpg	Early Spring	Guo Xi	1072	https://en.wikipedia.org/wiki/Early_Spring_(painting)	region:asia	focus:0.5	style:ink
+ravivarma_musicians.jpg	Galaxy of Musicians	Raja Ravi Varma	c. 1889	https://en.wikipedia.org/wiki/Galaxy_of_Musicians	region:asia	style:academic
+hamdi_tortoise.jpg	The Tortoise Trainer	Osman Hamdi Bey	1906	https://en.wikipedia.org/wiki/The_Tortoise_Trainer	region:asia	focus:0.35	style:orientalist
+streeton_golden.jpg	Golden Summer, Eaglemont	Arthur Streeton	1889	https://en.wikipedia.org/wiki/Golden_Summer,_Eaglemont	region:oceania	style:impressionist
+gauguin_iaorana.jpg	Ia Orana Maria (Hail Mary)	Paul Gauguin	1891	https://en.wikipedia.org/wiki/Ia_Orana_Maria	mature	region:oceania	style:post_impressionist
+gauguin_bathing.jpg	Tahitian Women Bathing	Paul Gauguin	1892	https://en.wikipedia.org/wiki/Paul_Gauguin	mature	region:oceania	style:post_impressionist
+fromentin_ford.jpg	Arabs Crossing a Ford	Eugène Fromentin	1873	https://en.wikipedia.org/wiki/Eug%C3%A8ne_Fromentin	region:africa	style:orientalist
+gerome_cafe.jpg	Cafe House, Cairo (Casting Bullets)	Jean-Léon Gérôme	1884	https://en.wikipedia.org/wiki/Jean-L%C3%A9on_G%C3%A9r%C3%B4me	region:africa	style:orientalist
+sargent_nile.jpg	Egyptians Raising Water from the Nile	John Singer Sargent	1890–91	https://en.wikipedia.org/wiki/John_Singer_Sargent	region:africa	style:orientalist
+church_cotopaxi.jpg	Cotopaxi	Frederic Edwin Church	1855	https://en.wikipedia.org/wiki/Frederic_Edwin_Church	region:south_america	style:hudson_river

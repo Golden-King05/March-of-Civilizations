@@ -255,6 +255,55 @@ pub fn pill(ui: &mut Ui, text: &str, colour: Color32) {
         .galley(rect.center() - galley.size() / 2.0, galley, colour);
 }
 
+/// A small toggle in the shape of a pill, for choosing among a few things to filter by: lit when `selected`. Returns
+/// the response, which is clicked when it is picked.
+pub fn chip(ui: &mut Ui, text: &str, selected: bool) -> Response {
+    let colour = if selected {
+        theme::accent_hi()
+    } else {
+        theme::text_dim()
+    };
+    let galley = ui
+        .painter()
+        .layout_no_wrap(text.to_owned(), theme::strong(13.0), colour);
+    let (rect, response) = ui.allocate_exact_size(galley.size() + vec2(20.0, 10.0), Sense::click());
+    if ui.is_rect_visible(rect) {
+        let fill = if selected {
+            theme::panel_raised().lerp_to_gamma(theme::accent(), 0.25)
+        } else if response.hovered() {
+            theme::panel_raised()
+        } else {
+            theme::panel_sunken()
+        };
+        let line = if selected {
+            theme::accent()
+        } else if response.hovered() {
+            theme::border_strong()
+        } else {
+            theme::border()
+        };
+        ui.painter().rect(
+            rect,
+            CornerRadius::same(99),
+            fill,
+            Stroke::new(1.0, line),
+            egui::StrokeKind::Inside,
+        );
+        let colour = if selected || response.hovered() {
+            if selected {
+                theme::accent_hi()
+            } else {
+                theme::text()
+            }
+        } else {
+            theme::text_dim()
+        };
+        ui.painter()
+            .galley(rect.center() - galley.size() / 2.0, galley, colour);
+    }
+    response
+}
+
 /// The button for the main thing to do on a panel: filled with the accent.
 pub fn button_primary(ui: &mut Ui, text: &str) -> Response {
     ui.add(

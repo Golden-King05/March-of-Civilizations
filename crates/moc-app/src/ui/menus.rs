@@ -17,6 +17,8 @@ pub fn main_menu(
         .show(ui, |ui| {
             // A painting behind everything, if there are any; the words then sit on a card of their own.
             let behind = paintings.draw(ui, ui.max_rect());
+            // The Art Gallery, opened from the credit, goes over everything else.
+            paintings.draw_gallery(ui.ctx());
             // Right-clicking the painting's credit puts the menu away, to see the painting; again brings it back.
             if behind && paintings.menu_hidden() {
                 return;
