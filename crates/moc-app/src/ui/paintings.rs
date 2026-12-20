@@ -31,8 +31,91 @@ const CREDIT_IN: f64 = 0.7;
 /// How far the credit travels off the edge of the screen, in points: its widest, and the gap to the edge.
 const CREDIT_TRAVEL: f32 = 520.0;
 
+/// A part of the world a painting is from or shows. The title screen leans a little towards the part of the world
+/// the player last played in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Region {
+    Europe,
+    NorthAmerica,
+    SouthAmerica,
+    Africa,
+    Asia,
+    Oceania,
+}
+
+impl Region {
+    pub const ALL: [Region; 6] = [
+        Region::Europe,
+        Region::NorthAmerica,
+        Region::SouthAmerica,
+        Region::Africa,
+        Region::Asia,
+        Region::Oceania,
+    ];
+
+    /// The name in `paintings.tsv` and in the file that remembers where the player last was.
+    pub fn key(self) -> &'static str {
+        match self {
+            Region::Europe => "europe",
+            Region::NorthAmerica => "north_america",
+            Region::SouthAmerica => "south_america",
+            Region::Africa => "africa",
+            Region::Asia => "asia",
+            Region::Oceania => "oceania",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Region> {
+        Region::ALL.into_iter().find(|region| region.key() == key)
+    }
+
+    /// The region a continent of the game's map belongs to. The game splits Asia into several (the Middle East, India,
+    /// Central Asia, Siberia); here they are all Asia. Antarctica has no paintings.
+    pub fn of_continent(continent: moc_map::hierarchy::Continent) -> Option<Region> {
+        use moc_map::hierarchy::Continent;
+        match continent {
+            Continent::Europe => Some(Region::Europe),
+            Continent::NorthAmerica => Some(Region::NorthAmerica),
+            Continent::SouthAmerica => Some(Region::SouthAmerica),
+            Continent::Africa => Some(Region::Africa),
+            Continent::Asia
+            | Continent::MiddleEast
+            | Continent::India
+            | Continent::CentralAsia
+            | Continent::Siberia => Some(Region::Asia),
+            Continent::Oceania => Some(Region::Oceania),
+            Continent::Antarctica => None,
+        }
+    }
+}
+
+fn last_region_file() -> Option<PathBuf> {
+    moc_core::data_root().map(|root| root.join("title_region.txt"))
+}
+
+/// The part of the world the player last played in, as remembered from the last time.
+pub fn last_region() -> Option<Region> {
+    let text = std::fs::read_to_string(last_region_file()?).ok()?;
+    Region::from_key(text.trim())
+}
+
+/// Remembers the part of the world the player is playing in, for the next time the game opens. A failure to is not
+/// worth interrupting the game for.
+pub fn remember_region(region: Region) {
+    if let Some(path) = last_region_file() {
+        if let Some(directory) = path.parent() {
+            let _ = std::fs::create_dir_all(directory);
+        }
+        let _ = std::fs::write(path, format!("{}\n", region.key()));
+    }
+}
+
+/// How much likelier a painting of the region the player last played in is to come up: a little, so that it is a
+/// leaning and not a rule, and not one a player would notice.
+const REGION_WEIGHT: f64 = 1.5;
+
 /// What is known of one painting.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Painting {
     pub file: String,
     pub title: String,
@@ -41,10 +124,16 @@ pub struct Painting {
     pub url: String,
     /// Shows nudity, so it is for those who have said they are eighteen or older.
     pub mature: bool,
+    /// The part of the world it is from or shows, if it is tied to one.
+    pub region: Option<Region>,
+    /// How far down the picture (0 the top, 1 the bottom) to look when it is taller than the screen, so that a
+    /// portrait shows its face and not its waistcoat. The middle if not given.
+    pub focus: Option<f32>,
 }
 
-/// Reads `paintings.tsv`: lines of file, title, artist, year and page, separated by tabs, and after them, if the
-/// painting shows nudity, the word `mature`. Blank lines and lines beginning with `#` are skipped, and so is a line
+/// Reads `paintings.tsv`: lines of file, title, artist, year and page, separated by tabs, and after them, in any order,
+/// the word `mature` if the painting shows nudity, `region:africa` (or another region's key) if it belongs to a
+/// part of the world, and `focus:0.3` to look nearer the top of a picture taller than the screen. Blank lines and lines beginning with `#` are skipped, and so is a line
 /// without the first five.
 pub fn parse(text: &str) -> Vec<Painting> {
     text.lines()
@@ -58,24 +147,21 @@ pub fn parse(text: &str) -> Vec<Painting> {
                 year: fields.next()?.to_owned(),
                 url: fields.next()?.to_owned(),
                 mature: false,
+                region: None,
+                focus: None,
             };
-            painting.mature = fields.next() == Some("mature");
+            for extra in fields {
+                if extra == "mature" {
+                    painting.mature = true;
+                } else if let Some(key) = extra.strip_prefix("region:") {
+                    painting.region = Region::from_key(key);
+                } else if let Some(value) = extra.strip_prefix("focus:") {
+                    painting.focus = value.parse::<f32>().ok().map(|y| y.clamp(0.0, 1.0));
+                }
+            }
             (!painting.file.is_empty() && painting.url.starts_with("https://")).then_some(painting)
         })
         .collect()
-}
-
-/// Shuffles the given indexes with a small generator, so the order differs from one start to the next.
-fn shuffle(mut order: Vec<usize>, mut seed: u64) -> Vec<usize> {
-    let count = order.len();
-    seed |= 1;
-    for index in (1..count).rev() {
-        seed ^= seed << 13;
-        seed ^= seed >> 7;
-        seed ^= seed << 17;
-        order.swap(index, (seed % (index as u64 + 1)) as usize);
-    }
-    order
 }
 
 struct Shown {
@@ -112,6 +198,27 @@ fn hold_until(menu_hidden: bool, held: f64, now: f64) -> f64 {
     } else {
         held
     }
+}
+
+/// Puts `items` in a random order in which an item with a larger weight tends to come earlier (each is given the key
+/// `u^(1/weight)` for a random `u` between 0 and 1, and they are sorted by it, largest first). With equal weights it
+/// is an ordinary shuffle.
+fn weighted_shuffle(items: &[usize], weights: &[f64], mut seed: u64) -> Vec<usize> {
+    seed |= 1;
+    let mut keyed: Vec<(f64, usize)> = items
+        .iter()
+        .zip(weights)
+        .map(|(&item, &weight)| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            // Never exactly 0 or 1.
+            let unit = ((seed >> 11) as f64 + 0.5) / (1u64 << 53) as f64;
+            (unit.powf(1.0 / weight.max(1e-6)), item)
+        })
+        .collect();
+    keyed.sort_by(|a, b| b.0.total_cmp(&a.0));
+    keyed.into_iter().map(|(_, item)| item).collect()
 }
 
 /// A smooth start and finish, from 0 to 1.
@@ -160,6 +267,8 @@ pub struct Slideshow {
     /// Whether the player has said they are eighteen or older, which lets the paintings with nudity in.
     adult: bool,
     seed: u64,
+    /// The part of the world the player last played in, which the order leans towards.
+    preferred: Option<Region>,
     /// The menu is out of the way, to see the painting. Right-clicking the credit toggles it.
     menu_hidden: bool,
     /// The time before which the painting is not changed: always, while the menu is out of the way, and for a few
@@ -193,6 +302,7 @@ impl Slideshow {
             pending_for: 0,
             adult: false,
             seed,
+            preferred: None,
             menu_hidden: false,
             hold_until: 0.0,
         };
@@ -205,8 +315,31 @@ impl Slideshow {
         let allowed: Vec<usize> = (0..self.paintings.len())
             .filter(|&index| self.adult || !self.paintings[index].mature)
             .collect();
-        self.order = shuffle(allowed, self.seed);
+        let weights: Vec<f64> = allowed
+            .iter()
+            .map(|&index| {
+                if self.preferred.is_some() && self.paintings[index].region == self.preferred {
+                    REGION_WEIGHT
+                } else {
+                    1.0
+                }
+            })
+            .collect();
+        self.order = weighted_shuffle(&allowed, &weights, self.seed);
         self.cursor = 0;
+    }
+
+    /// Leans the order a little towards the paintings of a part of the world (or away from leaning, with `None`).
+    /// The painting that is up is left alone; the order of those to come is drawn again.
+    pub fn set_preferred(&mut self, region: Option<Region>) {
+        if self.preferred != region {
+            self.preferred = region;
+            self.rebuild_order();
+        }
+    }
+
+    fn focus_of(&self, shown: &Shown) -> f32 {
+        self.paintings[shown.painting].focus.unwrap_or(0.5)
     }
 
     /// Whether the player has put the menu out of the way to see the painting.
@@ -335,7 +468,7 @@ impl Slideshow {
                 &previous.texture,
                 rect,
                 Color32::WHITE,
-                drift(previous, now),
+                drift(previous, now, self.focus_of(previous)),
             );
         }
         cover(
@@ -343,7 +476,7 @@ impl Slideshow {
             &current.texture,
             rect,
             Color32::WHITE.gamma_multiply(fade),
-            drift(current, now),
+            drift(current, now, self.focus_of(current)),
         );
         // Darkened a little, so that whatever is written over it can be read.
         painter.rect_filled(rect, 0.0, Color32::from_black_alpha(70));
@@ -367,9 +500,22 @@ impl Slideshow {
 }
 
 /// How far into its drift a painting is at `now`: its zoom, and which way it is pushed.
-fn drift(shown: &Shown, now: f64) -> (f32, (f32, f32)) {
+fn drift(shown: &Shown, now: f64, focus: f32) -> Drift {
     let lived = ((now - shown.arrived) / (SECONDS_EACH + FADE)).clamp(0.0, 1.0) as f32;
-    (1.0 + DRIFT_ZOOM * lived, drift_direction(shown.painting))
+    Drift {
+        zoom: 1.0 + DRIFT_ZOOM * lived,
+        direction: drift_direction(shown.painting),
+        focus,
+    }
+}
+
+/// How a painting is placed on the screen at one moment.
+#[derive(Debug, Clone, Copy)]
+struct Drift {
+    zoom: f32,
+    direction: (f32, f32),
+    /// How far down the picture to look, when it is taller than the screen.
+    focus: f32,
 }
 
 /// Draws a texture so that it covers `rect` whole, cropped on the sides it overflows, and enlarged by `zoom` about a
@@ -379,7 +525,11 @@ fn cover(
     texture: &egui::TextureHandle,
     rect: Rect,
     tint: Color32,
-    (zoom, direction): (f32, (f32, f32)),
+    Drift {
+        zoom,
+        direction,
+        focus,
+    }: Drift,
 ) {
     let [width, height] = texture.size();
     let (image, screen) = (
@@ -394,11 +544,12 @@ fn cover(
     };
     // Zooming in shows less of it, and what is left over can be moved about in without leaving the picture.
     let (view_x, view_y) = (shown_x / zoom, shown_y / zoom);
-    let (room_x, room_y) = ((1.0 - view_x) / 2.0, (1.0 - view_y) / 2.0);
-    let (centre_x, centre_y) = (
-        0.5 + direction.0 * (room_x - (1.0 - shown_x) / 2.0).max(0.0),
-        0.5 + direction.1 * (room_y - (1.0 - shown_y) / 2.0).max(0.0),
-    );
+    // Where the view sits at rest: in the middle across, and where the painting asks to be looked at down.
+    let rest_y = focus.clamp(shown_y / 2.0, 1.0 - shown_y / 2.0);
+    let centre_x =
+        (0.5 + direction.0 * (shown_x - view_x) / 2.0).clamp(view_x / 2.0, 1.0 - view_x / 2.0);
+    let centre_y =
+        (rest_y + direction.1 * (shown_y - view_y) / 2.0).clamp(view_y / 2.0, 1.0 - view_y / 2.0);
     let uv = Rect::from_min_max(
         pos2(centre_x - view_x / 2.0, centre_y - view_y / 2.0),
         pos2(centre_x + view_x / 2.0, centre_y + view_y / 2.0),
@@ -503,6 +654,145 @@ mod tests {
     }
 
     #[test]
+    fn regions_are_read_from_the_list_and_every_continent_has_one_or_none() {
+        let paintings = parse(
+            "a.jpg\tA\tX\t1\thttps://e.org/a\tregion:africa\n\
+             b.jpg\tB\tX\t1\thttps://e.org/b\tmature\tregion:south_america\n\
+             c.jpg\tC\tX\t1\thttps://e.org/c\tregion:nowhere\n",
+        );
+        assert_eq!(paintings[0].region, Some(Region::Africa));
+        assert!(paintings[1].mature && paintings[1].region == Some(Region::SouthAmerica));
+        assert_eq!(paintings[2].region, None, "an unknown region is no region");
+        for region in Region::ALL {
+            assert_eq!(Region::from_key(region.key()), Some(region));
+        }
+        use moc_map::hierarchy::Continent;
+        for continent in Continent::ALL {
+            let region = Region::of_continent(continent);
+            assert_eq!(
+                region.is_none(),
+                continent == Continent::Antarctica,
+                "{continent:?}"
+            );
+        }
+        assert_eq!(
+            Region::of_continent(Continent::MiddleEast),
+            Some(Region::Asia)
+        );
+        assert_eq!(Region::of_continent(Continent::Siberia), Some(Region::Asia));
+    }
+
+    #[test]
+    fn the_last_region_played_is_leaned_towards_only_a_little() {
+        // Twelve paintings, three of them African.
+        let items: Vec<usize> = (0..12).collect();
+        let weights: Vec<f64> = items
+            .iter()
+            .map(|&i| if i < 3 { REGION_WEIGHT } else { 1.0 })
+            .collect();
+        let (mut leaning, mut plain) = (0.0, 0.0);
+        let rounds = 4000;
+        let mut african_first = 0;
+        for round in 0..rounds {
+            let seed = 0x9E37_79B9_7F4A_7C15_u64.wrapping_mul(round + 1);
+            let order = weighted_shuffle(&items, &weights, seed);
+            let even = weighted_shuffle(&items, &[1.0; 12], seed);
+            // A permutation either way.
+            let mut sorted = order.clone();
+            sorted.sort_unstable();
+            assert_eq!(sorted, items);
+            // How many of the first four are African.
+            leaning += order.iter().take(4).filter(|&&i| i < 3).count() as f64;
+            plain += even.iter().take(4).filter(|&&i| i < 3).count() as f64;
+            african_first += usize::from(order[0] < 3);
+        }
+        let (leaning, plain) = (leaning / rounds as f64, plain / rounds as f64);
+        assert!(
+            leaning > plain * 1.1,
+            "no leaning: {leaning} against {plain}"
+        );
+        assert!(
+            leaning < plain * 1.5,
+            "more than a leaning: {leaning} against {plain}"
+        );
+        // Nowhere near a guarantee: most of the time the first is not one of them.
+        assert!(african_first < rounds as usize / 2);
+    }
+
+    #[test]
+    fn changing_the_preferred_region_redraws_the_order_without_losing_any() {
+        let mut show = Slideshow {
+            folder: PathBuf::new(),
+            paintings: parse(
+                "a.jpg\tA\tX\t1\thttps://e.org/a\tregion:asia\n\
+                 b.jpg\tB\tX\t1\thttps://e.org/b\n\
+                 c.jpg\tC\tX\t1\thttps://e.org/c\tregion:africa\n",
+            ),
+            order: Vec::new(),
+            cursor: 0,
+            current: None,
+            previous: None,
+            pending: None,
+            pending_for: 0,
+            adult: false,
+            seed: 11,
+            preferred: None,
+            menu_hidden: false,
+            hold_until: 0.0,
+        };
+        show.rebuild_order();
+        show.set_preferred(Some(Region::Africa));
+        let mut order = show.order.clone();
+        order.sort_unstable();
+        assert_eq!(order, vec![0, 1, 2]);
+        show.set_preferred(None);
+        assert_eq!(show.order.len(), 3);
+    }
+
+    #[test]
+    fn every_region_has_at_least_five_paintings_in_the_bundled_list() {
+        let list = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/paintings/paintings.tsv"),
+        )
+        .expect("the list of paintings");
+        let paintings = parse(&list);
+        for region in Region::ALL {
+            let count = paintings
+                .iter()
+                .filter(|painting| painting.region == Some(region))
+                .count();
+            assert!(count >= 5, "{region:?} has only {count} paintings");
+        }
+        for painting in &paintings {
+            assert!(
+                painting.region.is_some(),
+                "{} has no region",
+                painting.title
+            );
+            let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../assets/paintings")
+                .join(&painting.file);
+            assert!(
+                path.exists(),
+                "{} is listed but is not there",
+                painting.file
+            );
+        }
+    }
+
+    #[test]
+    fn a_painting_can_ask_to_be_looked_at_nearer_the_top() {
+        let paintings = parse(
+            "a.jpg\tA\tX\t1\thttps://e.org/a\tfocus:0.25\tregion:europe\n\
+             b.jpg\tB\tX\t1\thttps://e.org/b\tfocus:7\n\
+             c.jpg\tC\tX\t1\thttps://e.org/c\n",
+        );
+        assert_eq!(paintings[0].focus, Some(0.25));
+        assert_eq!(paintings[1].focus, Some(1.0), "brought in");
+        assert_eq!(paintings[2].focus, None);
+    }
+
+    #[test]
     fn a_painting_stays_while_the_menu_is_away_and_a_while_after() {
         // Menu away: held for ever, however long it has been up.
         assert_eq!(hold_until(true, 0.0, 100.0), f64::INFINITY);
@@ -530,6 +820,7 @@ mod tests {
             pending_for: 0,
             adult: false,
             seed: 1,
+            preferred: None,
             menu_hidden: false,
             hold_until: 0.0,
         };
@@ -562,6 +853,7 @@ mod tests {
             pending_for: 0,
             adult: false,
             seed: 7,
+            preferred: None,
             menu_hidden: false,
             hold_until: 0.0,
         };
@@ -660,11 +952,12 @@ mod tests {
     #[test]
     fn the_shuffle_visits_each_painting_once() {
         for seed in [1, 2, 99, 0xDEAD_BEEF] {
-            let mut order = shuffle((0..13).collect(), seed);
+            let items: Vec<usize> = (0..13).collect();
+            let mut order = weighted_shuffle(&items, &[1.0; 13], seed);
             order.sort_unstable();
             assert_eq!(order, (0..13).collect::<Vec<_>>());
         }
-        assert!(shuffle(Vec::new(), 5).is_empty());
-        assert_eq!(shuffle(vec![0], 5), vec![0]);
+        assert!(weighted_shuffle(&[], &[], 5).is_empty());
+        assert_eq!(weighted_shuffle(&[0], &[1.0], 5), vec![0]);
     }
 }

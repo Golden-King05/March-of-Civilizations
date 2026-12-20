@@ -109,6 +109,8 @@ pub struct App {
     pending_ui_events: Vec<egui::Event>,
     /// The paintings behind the title screen.
     paintings: ui::paintings::Slideshow,
+    /// The country whose part of the world has been remembered for the title screen, so that it is written once.
+    remembered_player: Option<moc_core::CountryTag>,
     /// The look the map was last painted in, once a map has been uploaded.
     map_look: Option<(
         ui::theme::Kind,
@@ -153,7 +155,9 @@ impl App {
         let (tech, tech_levels) = load_technology(&assets);
         let catalogue = Arc::new(load_catalogue(&assets));
         let cultures = Arc::new(load_cultures(&assets));
-        let paintings = ui::paintings::Slideshow::load(&assets);
+        let mut paintings = ui::paintings::Slideshow::load(&assets);
+        // The title screen leans a little towards where the player last played.
+        paintings.set_preferred(ui::paintings::last_region());
         let assets_for_relief = assets.clone();
         let assets_for_music = assets.clone();
         Self {
@@ -193,6 +197,7 @@ impl App {
             pad_click_was_key: false,
             pending_ui_events: Vec::new(),
             paintings,
+            remembered_player: None,
             map_look: None,
             relief_loading: Some(load_relief(&assets_for_relief)),
             relief_images: None,
@@ -295,6 +300,27 @@ impl App {
         self.dialog = Dialog::None;
         self.nation_picker.reset();
         self.screen = Screen::InGame;
+    }
+
+    /// Notes the part of the world the player's country is in (its capital's continent), once for each country played, so
+    /// that the title screen can lean a little towards it the next time.
+    fn remember_where_the_player_is(&mut self) {
+        let Some(session) = &self.session else {
+            self.remembered_player = None;
+            return;
+        };
+        let player = session.state.player;
+        if player == self.remembered_player {
+            return;
+        }
+        self.remembered_player = player;
+        if let Some(region) = session
+            .player_continent()
+            .and_then(ui::paintings::Region::of_continent)
+        {
+            ui::paintings::remember_region(region);
+            self.paintings.set_preferred(Some(region));
+        }
     }
 
     fn abandon_session(&mut self) {
@@ -792,6 +818,7 @@ impl App {
 
         self.loader.poll();
         self.process_pads(delta as f32);
+        self.remember_where_the_player_is();
 
         let (Some(window), Some(renderer), Some(ui)) =
             (&self.window, &mut self.renderer, &mut self.ui)

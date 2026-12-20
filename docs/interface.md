@@ -99,3 +99,9 @@ once the painting is mostly there it slides back on with the new title and paint
 painting's Wikipedia page, and right-clicking it puts the menu out of the way to see the whole painting; right-click
 again to bring it back (it also comes back when you leave the title screen). While the menu is away the painting stays up, and for a few seconds after it returns, so one being admired is not whisked off. Paintings marked `mature` in the list are shown only to a player who has said they are 18
 or older.
+
+Every painting is tagged with the part of the world it is from or shows (Europe, North America, South America, Africa,
+Asia, Oceania), at least five of each. The title screen leans a little towards the part of the world the player last
+played in: the continent of the capital of the country they last played (the game's Middle East, India, Central Asia
+and Siberia all count as Asia) is remembered in `title_region.txt`, and paintings of that region are drawn about one and
+a half times as likely into the shuffled order. It is a leaning, not a rule, and not one a player is likely to notice.

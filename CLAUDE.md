@@ -141,9 +141,32 @@ is to prevent that coming back.
   volumes are kept for later. `audio::Music` is silent and harmless with no sound device (CI and the sandbox have none).
   Music files are public-domain Musopen recordings converted to Ogg Vorbis (rodio `vorbis` feature; symphonia has no
   Opus). Linux builds need `libasound2-dev` (already in the workflows).
-- **Paintings:** `assets/paintings/paintings.tsv` (file, title, artist, year, Wikipedia page, optional `mature`);
+- **Paintings:** `assets/paintings/paintings.tsv` (file, title, artist, year, Wikipedia page, then `mature` if it shows
+  nudity and `region:<europe|north_america|south_america|africa|asia|oceania>`, which **every painting needs**; a test
+  wants at least five of each region, and the title screen leans ×1.5 towards the region of the capital of the country
+  last played, remembered in `title_region.txt`);
   public-domain works only, scaled to 1920 px wide. Credit bottom-right opens the Wikipedia page. **A painting that
   shows nudity must be marked `mature`**. See the age gate just below. `MOC_PAINTING=<file>` pins one painting for screenshots.
+
+### Adding paintings (do it this way, it takes minutes, not hours)
+
+1. **Fetch with `tools/fetch-paintings.py`**, not by guessing Commons file names. `wiki` mode takes Wikipedia *article*
+   names (the lead image of the article is the painting) and downloads the 1920 px copy straight from
+   `upload.wikimedia.org/.../thumb/.../1920px-<file>` (instant). `met` mode searches the Met Open Access API
+   (`/public/collection/v1.1/search`; v1 was retired) for public-domain works and downloads the full image. Never use
+   `commons.wikimedia.org/wiki/Special:FilePath/...?width=` or the Commons search API in bulk: they answer 429 (as an HTML
+   page that looks like a file) after a few calls and made earlier batches take hours.
+2. **Look at every picture** (contact sheet with `montage`): a lead image is sometimes the painter's portrait or a
+   detail; Met scans often have a black or paper border (crop 3-8 %, `-gravity center -crop 95%x95%+0+0`); triptychs
+   (Bosch) need the middle panel cropped; a portrait (taller than the screen) needs `focus:` so the face shows.
+3. Scale to 1920 px wide (`convert ... -resize '1920x>' -strip -interlace Plane -quality 82`), put the file in
+   `assets/paintings/`, and add a row to `paintings.tsv`: file, title, artist, year, Wikipedia page (check it returns
+   200; use the artist's page if the work has no article), then `region:<...>`, `mature` if it shows nudity, and
+   `focus:0.3` for portraits.
+4. Public domain only: the artist died over 100 years ago (or it is an old print, drawing or fresco). Twentieth-century
+   artists (e.g. Japanese ink painters who died in the 1950s) are not.
+5. Run `cargo test -p moc-app -- paintings`: it checks every row has a region and a file, each region has at least five,
+   and the famous nudes are marked `mature`.
 
 ### The age gate (18+ content)
 

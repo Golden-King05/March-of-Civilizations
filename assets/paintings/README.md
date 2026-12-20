@@ -10,3 +10,8 @@ the screen opens. To add one, put the picture here and add a line.
 
 A painting that shows nudity carries the word `mature` after its page. The title screen shows those only to a player
 who has said, on first start or in Settings → Game, that they are 18 or older (`Behaviour::allows_adult_content`).
+
+Every line also names the continent the scene belongs to, as `region:<europe|north_america|south_america|africa|asia|oceania>`.
+The title screen leans a little (not a guarantee) towards the region of the capital of the country last played. A
+portrait or tall picture can add `focus:<0..1>` (how far down the picture to look, 0 the top), so the face stays on
+screen. Fetch new ones with `tools/fetch-paintings.py` (see `CLAUDE.md`).

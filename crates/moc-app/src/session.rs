@@ -1539,6 +1539,15 @@ impl GameSession {
             .collect()
     }
 
+    /// The continent of the capital of the country the player is playing, if they are playing one.
+    pub fn player_continent(&self) -> Option<moc_map::hierarchy::Continent> {
+        let capital = self.state.player_country()?.capital?;
+        let provinces = self.world.provinces.as_ref()?;
+        provinces
+            .hierarchy
+            .continent_of_province(ProvinceId(capital))
+    }
+
     /// Whether a province is the seat of its holding, its country, or both.
     pub fn capital_of(&self, province: ProvinceId) -> (bool, bool) {
         let state_seat = self
