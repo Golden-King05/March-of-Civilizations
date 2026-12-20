@@ -6,6 +6,7 @@
 //! layer can insert its own pass without this crate knowing anything about it.
 
 pub mod camera;
+pub mod colour_vision;
 pub mod gpu;
 pub mod map;
 pub mod province;
@@ -198,7 +199,8 @@ impl Renderer {
                 map.clear_color()
             }
             None => {
-                let [r, g, b] = fallback.to_linear_rgb().map(f64::from);
+                let [r, g, b] =
+                    colour_vision::adapt_linear(fallback.to_linear_rgb()).map(f64::from);
                 wgpu::Color { r, g, b, a: 1.0 }
             }
         };

@@ -146,6 +146,8 @@ pub struct Slideshow {
     /// Whether the player has said they are eighteen or older, which lets the paintings with nudity in.
     adult: bool,
     seed: u64,
+    /// The menu is out of the way, to see the painting. Right-clicking the credit toggles it.
+    menu_hidden: bool,
 }
 
 impl Slideshow {
@@ -174,6 +176,7 @@ impl Slideshow {
             pending_for: 0,
             adult: false,
             seed,
+            menu_hidden: false,
         };
         slideshow.rebuild_order();
         slideshow
@@ -186,6 +189,16 @@ impl Slideshow {
             .collect();
         self.order = shuffle(allowed, self.seed);
         self.cursor = 0;
+    }
+
+    /// Whether the player has put the menu out of the way to see the painting.
+    pub fn menu_hidden(&self) -> bool {
+        self.menu_hidden
+    }
+
+    /// Puts the menu back (or out of the way).
+    pub fn set_menu_hidden(&mut self, hidden: bool) {
+        self.menu_hidden = hidden;
     }
 
     /// Lets the paintings with nudity in, or keeps them out. A painting of that kind that is up when they are
@@ -322,7 +335,9 @@ impl Slideshow {
             _ => current.painting,
         };
         let credit = self.paintings[painting].clone();
-        credit_corner(ui, &credit, away);
+        if credit_corner(ui, &credit, away, self.menu_hidden) {
+            self.menu_hidden = !self.menu_hidden;
+        }
         true
     }
 }
@@ -369,11 +384,13 @@ fn cover(
 
 /// The title of the painting, its painter and its year, in the bottom right corner: a link to its page.
 ///
-/// `away` is how far it has slid off to the right: 0 in its place, 1 gone.
-fn credit_corner(ui: &mut egui::Ui, painting: &Painting, away: f32) {
+/// `away` is how far it has slid off to the right: 0 in its place, 1 gone. Returns whether it was right-clicked,
+/// which hides the menu, or brings it back.
+fn credit_corner(ui: &mut egui::Ui, painting: &Painting, away: f32, menu_hidden: bool) -> bool {
     if away >= 1.0 {
-        return;
+        return false;
     }
+    let mut toggled = false;
     egui::Area::new(egui::Id::new("painting credit"))
         .anchor(
             egui::Align2::RIGHT_BOTTOM,
@@ -422,10 +439,17 @@ fn credit_corner(ui: &mut egui::Ui, painting: &Painting, away: f32) {
                     egui::StrokeKind::Inside,
                 );
             }
-            if response.on_hover_text("Open its Wikipedia page").clicked() {
+            toggled = response.secondary_clicked();
+            let hint = if menu_hidden {
+                "Open its Wikipedia page\nRight-click to bring the menu back"
+            } else {
+                "Open its Wikipedia page\nRight-click to hide the menu and see the whole painting"
+            };
+            if response.on_hover_text(hint).clicked() {
                 ui.ctx().open_url(egui::OpenUrl::new_tab(&painting.url));
             }
         });
+    toggled
 }
 
 #[cfg(test)]
@@ -455,6 +479,36 @@ mod tests {
     }
 
     #[test]
+    fn the_menu_can_be_put_away_and_brought_back() {
+        let ctx = egui::Context::default();
+        super::super::theme::install(&ctx);
+        let mut show = Slideshow {
+            folder: PathBuf::new(),
+            paintings: parse("a.jpg\tA\tX\t1\thttps://e.org/a\n"),
+            order: vec![0],
+            cursor: 0,
+            current: None,
+            previous: None,
+            pending: None,
+            pending_for: 0,
+            adult: false,
+            seed: 1,
+            menu_hidden: false,
+        };
+        assert!(!show.menu_hidden());
+        show.set_menu_hidden(true);
+        assert!(show.menu_hidden());
+        // With no painting yet there is no credit to click, so drawing never toggles it.
+        let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let rect = ui.max_rect();
+            assert!(!show.draw(ui, rect));
+        });
+        assert!(show.menu_hidden());
+        show.set_menu_hidden(false);
+        assert!(!show.menu_hidden());
+    }
+
+    #[test]
     fn those_under_eighteen_or_unasked_never_see_a_painting_with_nudity() {
         let mut show = Slideshow {
             folder: PathBuf::new(),
@@ -470,6 +524,7 @@ mod tests {
             pending_for: 0,
             adult: false,
             seed: 7,
+            menu_hidden: false,
         };
         show.rebuild_order();
         let mut kept = show.order.clone();

@@ -386,7 +386,7 @@ fn row(ui: &mut egui::Ui, entry: &Entry, picker: &mut NationPicker, actions: &mu
     ui.painter().rect_filled(
         swatch,
         egui::CornerRadius::same(3),
-        egui::Color32::from_rgb(r, g, b),
+        theme::adapt(egui::Color32::from_rgb(r, g, b)),
     );
     ui.painter().text(
         rect.left_center() + egui::vec2(28.0, 0.0),

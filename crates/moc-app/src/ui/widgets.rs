@@ -11,7 +11,7 @@ use super::theme;
 
 /// A game colour as egui's.
 pub fn rgb(color: moc_core::Color) -> Color32 {
-    Color32::from_rgb(color.0[0], color.0[1], color.0[2])
+    theme::adapt(Color32::from_rgb(color.0[0], color.0[1], color.0[2]))
 }
 
 /// A collapsible section with a small accent heading.
@@ -130,21 +130,21 @@ pub fn category(building: Building) -> (&'static str, Color32) {
         | Building::Pasture
         | Building::Fishery
         | Building::HuntingPost
-        | Building::LumberCamp => ("Land", Color32::from_rgb(120, 164, 98)),
+        | Building::LumberCamp => ("Land", theme::adapt(Color32::from_rgb(120, 164, 98))),
         Building::SurfaceMine
         | Building::Mineshaft
         | Building::BoreWell
         | Building::OilWell
-        | Building::Quarry => ("Ground", Color32::from_rgb(184, 146, 104)),
+        | Building::Quarry => ("Ground", theme::adapt(Color32::from_rgb(184, 146, 104))),
         Building::OilPress | Building::Smelter | Building::DryDock | Building::PublicWorks => {
-            ("Industry", Color32::from_rgb(208, 128, 72))
+            ("Industry", theme::adapt(Color32::from_rgb(208, 128, 72)))
         }
         Building::FossilPowerPlant
         | Building::RenewablePowerPlant
         | Building::NuclearPowerPlant
-        | Building::Substation => ("Power", Color32::from_rgb(226, 198, 84)),
-        Building::Port => ("Trade", Color32::from_rgb(92, 150, 196)),
-        Building::School => ("Learning", Color32::from_rgb(156, 124, 204)),
+        | Building::Substation => ("Power", theme::adapt(Color32::from_rgb(226, 198, 84))),
+        Building::Port => ("Trade", theme::adapt(Color32::from_rgb(92, 150, 196))),
+        Building::School => ("Learning", theme::adapt(Color32::from_rgb(156, 124, 204))),
     }
 }
 

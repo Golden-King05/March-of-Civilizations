@@ -368,7 +368,7 @@ fn nation_readout(ui: &mut egui::Ui, session: &GameSession) {
             ui.painter().rect(
                 rect,
                 egui::CornerRadius::same(4),
-                egui::Color32::from_rgb(r, g, b),
+                theme::adapt(egui::Color32::from_rgb(r, g, b)),
                 egui::Stroke::new(1.0, theme::border_strong()),
                 egui::StrokeKind::Inside,
             );

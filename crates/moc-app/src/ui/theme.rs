@@ -14,6 +14,8 @@
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
+use moc_render::colour_vision::{self, Vision};
+
 use egui::{Color32, FontFamily, FontId};
 
 /// One of the three looks.
@@ -209,6 +211,9 @@ pub struct Interface {
     pub map: MapChoice,
     /// Whether the mountains are shaded over the land.
     pub terrain: bool,
+    /// Whether colours are adapted for a kind of colour blindness, and which kind.
+    pub colourblind: bool,
+    pub vision: Vision,
 }
 
 impl Default for Interface {
@@ -217,11 +222,22 @@ impl Default for Interface {
             theme: Choice::Auto,
             map: MapChoice::Auto,
             terrain: true,
+            colourblind: false,
+            vision: Vision::Deuteranopia,
         }
     }
 }
 
 impl Interface {
+    /// The kind of colour vision colours are adapted for: usual vision when colourblind mode is off.
+    pub fn effective_vision(self) -> Vision {
+        if self.colourblind {
+            self.vision
+        } else {
+            Vision::Normal
+        }
+    }
+
     /// Reads what was saved: lines of `theme = …`, `map = …` and `terrain = on|off`. What is missing or
     /// unrecognised is left as it is by default.
     pub fn parse(text: &str) -> Interface {
@@ -239,6 +255,12 @@ impl Interface {
                     interface.map = MapChoice::from_key(value).unwrap_or(MapChoice::Auto);
                 }
                 "terrain" => interface.terrain = value != "off",
+                "colourblind" => interface.colourblind = value == "on",
+                "colour_vision" => {
+                    if let Some(vision) = Vision::from_key(value).filter(|v| *v != Vision::Normal) {
+                        interface.vision = vision;
+                    }
+                }
                 _ => {}
             }
         }
@@ -247,10 +269,12 @@ impl Interface {
 
     pub fn to_text(self) -> String {
         format!(
-            "{}map = {}\nterrain = {}\n",
+            "{}map = {}\nterrain = {}\ncolourblind = {}\ncolour_vision = {}\n",
             self.theme.to_text(),
             self.map.key(),
-            if self.terrain { "on" } else { "off" }
+            if self.terrain { "on" } else { "off" },
+            if self.colourblind { "on" } else { "off" },
+            self.vision.key(),
         )
     }
 
@@ -379,7 +403,79 @@ pub fn set_kind(kind: Kind) {
 }
 
 pub fn palette() -> Palette {
-    palette_of(kind())
+    palette_for(kind(), colour_vision::current())
+}
+
+/// A colour as a person with the kind of colour vision in use is better shown it. Colours that come from the map
+/// (a country's, a people's) pass through this so that the interface agrees with the map.
+pub fn adapt(color: Color32) -> Color32 {
+    adapt_for(colour_vision::current(), color)
+}
+
+fn adapt_for(vision: Vision, color: Color32) -> Color32 {
+    if vision == Vision::Normal {
+        return color;
+    }
+    let [r, g, b, a] = color.to_srgba_unmultiplied();
+    let [r, g, b] = colour_vision::adapt_srgb8_for(vision, [r, g, b]);
+    Color32::from_rgba_unmultiplied(r, g, b, a)
+}
+
+/// The palette of a look for a kind of colour vision. Every colour is adapted, and the four that say how things are
+/// going (good, warning, danger, information) are chosen afresh from colours that stay apart for that vision: the
+/// Okabe-Ito set for red-green, and another for blue-yellow.
+pub fn palette_for(kind: Kind, vision: Vision) -> Palette {
+    let mut palette = palette_of(kind);
+    if vision == Vision::Normal {
+        return palette;
+    }
+    let adapt = |color: Color32| adapt_for(vision, color);
+    // With no colour at all the neutrals (panels, borders, writing) are grey to the person already, and turning
+    // their faint tints into lightness would only cost them contrast: leave them.
+    if vision != Vision::Achromatopsia {
+        palette.background = adapt(palette.background);
+        palette.panel = adapt(palette.panel);
+        palette.panel_raised = adapt(palette.panel_raised);
+        palette.panel_sunken = adapt(palette.panel_sunken);
+        palette.border = adapt(palette.border);
+        palette.border_strong = adapt(palette.border_strong);
+        palette.text = adapt(palette.text);
+        palette.text_dim = adapt(palette.text_dim);
+        palette.on_accent = adapt(palette.on_accent);
+    }
+    palette.accent = adapt(palette.accent);
+    palette.accent_hi = adapt(palette.accent_hi);
+    let status = match vision {
+        Vision::Protanopia | Vision::Deuteranopia => Some([
+            rgb(0, 114, 178),
+            rgb(240, 228, 66),
+            rgb(213, 94, 0),
+            rgb(86, 180, 233),
+        ]),
+        Vision::Tritanopia => Some([
+            rgb(0, 158, 115),
+            rgb(240, 160, 60),
+            rgb(213, 40, 50),
+            rgb(204, 121, 167),
+        ]),
+        // With no colour, the colours say nothing; the adapted ones are different greys.
+        _ => None,
+    };
+    match status {
+        Some([good, warn, danger, info]) => {
+            palette.good = good;
+            palette.warn = warn;
+            palette.danger = danger;
+            palette.info = info;
+        }
+        None => {
+            palette.good = adapt(palette.good);
+            palette.warn = adapt(palette.warn);
+            palette.danger = adapt(palette.danger);
+            palette.info = adapt(palette.info);
+        }
+    }
+    palette
 }
 
 pub fn background() -> Color32 {
@@ -573,21 +669,26 @@ pub fn install(ctx: &egui::Context) {
 
 /// Re-applies the look if it has changed since it was last applied. Cheap to call every frame.
 pub fn refresh(ctx: &egui::Context) {
-    if APPLIED.load(Ordering::Relaxed) != SELECTED.load(Ordering::Relaxed) {
+    if APPLIED.load(Ordering::Relaxed) != signature() {
         apply(ctx);
     }
 }
 
+/// The look and the colour vision in use, as one number, to tell when either has changed.
+fn signature() -> u8 {
+    SELECTED.load(Ordering::Relaxed) + 8 * colour_vision::current().index()
+}
+
 fn apply(ctx: &egui::Context) {
     let kind = kind();
-    let palette = palette_of(kind);
+    let palette = palette();
     ctx.set_theme(if kind.is_dark() {
         egui::ThemePreference::Dark
     } else {
         egui::ThemePreference::Light
     });
     ctx.all_styles_mut(|style| apply_style(style, kind, &palette));
-    APPLIED.store(kind.index(), Ordering::Relaxed);
+    APPLIED.store(signature(), Ordering::Relaxed);
 }
 
 fn apply_style(style: &mut egui::Style, kind: Kind, palette: &Palette) {
@@ -781,8 +882,12 @@ mod tests {
             theme: Choice::Fixed(Kind::Parchment),
             map: MapChoice::Realistic,
             terrain: false,
+            colourblind: true,
+            vision: Vision::Tritanopia,
         };
         assert_eq!(Interface::parse(&saved.to_text()), saved);
+        assert_eq!(saved.effective_vision(), Vision::Tritanopia);
+        assert_eq!(Interface::default().effective_vision(), Vision::Normal);
         // An old file with only the look still reads, and the rest is as by default.
         assert_eq!(
             Interface::parse("theme = modern\n"),
@@ -792,6 +897,70 @@ mod tests {
             }
         );
         assert_eq!(Interface::parse("map = nonsense\n").map, MapChoice::Auto);
+    }
+
+    #[test]
+    fn colourblind_mode_changes_every_look_and_keeps_the_status_colours_apart() {
+        for kind in Kind::ALL {
+            let usual = palette_for(kind, Vision::Normal);
+            assert_eq!(
+                usual.good,
+                palette_of(kind).good,
+                "usual vision changes nothing"
+            );
+            for vision in Vision::ALL {
+                let adapted = palette_for(kind, vision);
+                // Text must stay readable on the panel: its lightness against the panel's is kept.
+                let light = |c: Color32| {
+                    0.2126 * f32::from(c.r())
+                        + 0.7152 * f32::from(c.g())
+                        + 0.0722 * f32::from(c.b())
+                };
+                let before = (light(usual.text) - light(usual.panel)).abs();
+                let after = (light(adapted.text) - light(adapted.panel)).abs();
+                assert!(
+                    after > before * 0.7,
+                    "{kind:?}/{vision:?}: text lost its contrast"
+                );
+                // Good, warning and danger are three different colours.
+                let status = [adapted.good, adapted.warn, adapted.danger];
+                for (i, a) in status.iter().enumerate() {
+                    for b in &status[i + 1..] {
+                        assert_ne!(a, b, "{kind:?}/{vision:?}: two status colours are the same");
+                    }
+                }
+            }
+        }
+        // For red-green blindness, good and danger look different to the person: they are blue and orange-red, not
+        // green and red.
+        for vision in [Vision::Protanopia, Vision::Deuteranopia] {
+            let palette = palette_for(Kind::Modern, vision);
+            let seen = |c: Color32| {
+                colour_vision::simulate_linear(
+                    vision,
+                    [c.r(), c.g(), c.b()].map(|v| (f32::from(v) / 255.0).powf(2.2)),
+                )
+            };
+            let (good, danger) = (seen(palette.good), seen(palette.danger));
+            let apart = (good[0] - danger[0]).abs()
+                + (good[1] - danger[1]).abs()
+                + (good[2] - danger[2]).abs();
+            assert!(
+                apart > 0.25,
+                "{vision:?}: good and danger look alike ({apart})"
+            );
+        }
+    }
+
+    #[test]
+    fn colourblind_mode_is_read_from_an_old_file_as_off() {
+        let read = Interface::parse("theme = parchment\n");
+        assert!(!read.colourblind);
+        let on = Interface::parse("colourblind = on\ncolour_vision = protanopia\n");
+        assert_eq!(on.effective_vision(), Vision::Protanopia);
+        // "normal" is not a kind to choose: it would turn the mode on and do nothing.
+        let odd = Interface::parse("colourblind = on\ncolour_vision = normal\n");
+        assert_eq!(odd.vision, Interface::default().vision);
     }
 
     #[test]

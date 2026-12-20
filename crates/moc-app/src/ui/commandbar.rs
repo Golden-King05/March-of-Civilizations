@@ -170,7 +170,11 @@ fn schooling_legend(ui: &mut egui::Ui, session: &GameSession, free: egui::Rect) 
                                 egui::pos2(left + width + 0.5, rect.bottom()),
                             ),
                             0.0,
-                            egui::Color32::from_rgb(colour.0[0], colour.0[1], colour.0[2]),
+                            theme::adapt(egui::Color32::from_rgb(
+                                colour.0[0],
+                                colour.0[1],
+                                colour.0[2],
+                            )),
                         );
                     }
                     ui.horizontal(|ui| {
@@ -248,7 +252,11 @@ fn flow_legend(ui: &mut egui::Ui, session: &GameSession, free: egui::Rect) {
                                 egui::pos2(left + width + 0.5, rect.bottom()),
                             ),
                             0.0,
-                            egui::Color32::from_rgb(colour.0[0], colour.0[1], colour.0[2]),
+                            theme::adapt(egui::Color32::from_rgb(
+                                colour.0[0],
+                                colour.0[1],
+                                colour.0[2],
+                            )),
                         );
                     }
                     let text = |ui: &mut egui::Ui, text: String| {

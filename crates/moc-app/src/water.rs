@@ -244,8 +244,8 @@ impl Source {
 
 /// Blends a lake's colour from fresh toward the saline end of the palette.
 fn lake_color(style: &WaterStyle, salinity: Salinity) -> [f32; 4] {
-    let fresh = style.fresh.to_linear_rgb();
-    let saline = style.saline.to_linear_rgb();
+    let fresh = moc_render::colour_vision::adapt_linear(style.fresh.to_linear_rgb());
+    let saline = moc_render::colour_vision::adapt_linear(style.saline.to_linear_rgb());
     let t = salinity.deadness();
     [
         fresh[0] + (saline[0] - fresh[0]) * t,
@@ -306,7 +306,7 @@ mod tests {
         let dead = lake_color(&style, Salinity::Dead);
         assert_ne!(fresh, dead);
         // The Dead Sea should land on the saline colour exactly, not part way.
-        let saline = style.saline.to_linear_rgb();
+        let saline = moc_render::colour_vision::adapt_linear(style.saline.to_linear_rgb());
         assert!((dead[0] - saline[0]).abs() < 1e-6);
     }
 }

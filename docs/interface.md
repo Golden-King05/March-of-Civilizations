@@ -77,6 +77,10 @@ once and remembered for every campaign.
   map the first stick moves it, the triggers zoom and the D-pad pans; in a menu the second stick (or the first) moves
   a pointer, the click button clicks, and the D-pad goes from one button to the next. The menu button opens the game
   menu.
+- **Accessibility**: **colourblind mode**. Turn it on and pick protanopia, deuteranopia, tritanopia or achromatopsia;
+  colours that would look alike to that vision are pulled apart (daltonisation; for no colour vision, hue is turned
+  into lightness), in the panels, the status colours and everything the map draws. A strip shows eight colours as they
+  are and as they will be shown. Saved with the look in `interface.txt`.
 - **Game**: pause when the window loses focus, and **Age**: whether the player is 18 or older. The first time the
   game opens it asks, in general terms, because some famous paintings in it and some features of it include 18+
   material; under 18 (or not answered) none of it is shown. Code asks `Behaviour::allows_adult_content()` before
@@ -92,5 +96,6 @@ The menus sit over a slideshow of public-domain paintings (`assets/paintings`, l
 up for twelve seconds and drifts slowly in as it is shown, so the screen is never still. A new one fades in over the old
 with an eased two-second crossfade; as it begins, the credit in the bottom right corner slides off to the right, and
 once the painting is mostly there it slides back on with the new title and painter. Clicking the credit opens the
-painting's Wikipedia page. Paintings marked `mature` in the list are shown only to a player who has said they are 18
+painting's Wikipedia page, and right-clicking it puts the menu out of the way to see the whole painting; right-click
+again to bring it back (it also comes back when you leave the title screen). Paintings marked `mature` in the list are shown only to a player who has said they are 18
 or older.

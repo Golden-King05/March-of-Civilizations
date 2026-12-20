@@ -17,6 +17,10 @@ pub fn main_menu(
         .show(ui, |ui| {
             // A painting behind everything, if there are any; the words then sit on a card of their own.
             let behind = paintings.draw(ui, ui.max_rect());
+            // Right-clicking the painting's credit puts the menu away, to see the painting; again brings it back.
+            if behind && paintings.menu_hidden() {
+                return;
+            }
             ui.vertical_centered(|ui| {
                 ui.add_space(ui.available_height() * 0.12);
                 egui::Frame::new()

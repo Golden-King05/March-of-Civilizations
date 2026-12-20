@@ -486,7 +486,7 @@ fn plain(color: [f32; 4]) -> ProvinceColors {
 }
 
 fn to_rgba(color: Color, alpha: f32) -> [f32; 4] {
-    let [r, g, b] = color.to_linear_rgb();
+    let [r, g, b] = crate::colour_vision::adapt_linear(color.to_linear_rgb());
     [r, g, b, alpha]
 }
 

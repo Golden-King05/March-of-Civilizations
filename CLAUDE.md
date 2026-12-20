@@ -80,7 +80,13 @@ is to prevent that coming back.
 10. **Text size and scale.** The player can scale the whole interface 75–200 % (`Graphics::ui_scale` via
     `ctx.set_zoom_factor`). Never size anything in a way that overflows the screen at 200 %; clamp fixed widths to the
     screen (the title card does).
-11. **Docs.** A new screen or setting updates `docs/interface.md` (and the README's current-state list when the player
+11. **Colour is never the only signal, and colours are adapted.** Colourblind mode (Settings → Accessibility) adapts
+    every colour for protanopia, deuteranopia, tritanopia or achromatopsia (`moc_render::colour_vision`, daltonisation).
+    So: UI colours come from the theme (already adapted); a colour that comes from game data (a country's, a people's, a
+    category's) must go through `theme::adapt(...)`; any new GPU colour conversion must go through
+    `colour_vision::adapt_linear`; and a state shown by colour (good/bad, shortage, owner) also needs a second cue
+    (a sign, a word, a shape, a label). New colour-coded features get a test or a look at all four kinds.
+12. **Docs.** A new screen or setting updates `docs/interface.md` (and the README's current-state list when the player
     would notice).
 
 ### Checklist when adding any interface
@@ -147,6 +153,15 @@ on purpose), and can change it in Settings → Game. The answer is `Behaviour::a
 gated by `settings.behaviour.allows_adult_content()`**; unasked counts as not an adult. Do not add a new ad-hoc check,
 and do not name the specific content in the prompt; add the gate at the feature and mark data rows (like `mature` in
 `paintings.tsv`) so the filter is data-driven.
+
+### Colour vision
+
+`crates/moc-render/src/colour_vision.rs` holds the maths (Machado 2009 matrices, hue-to-lightness for achromatopsia) and
+the one global setting; `Interface { colourblind, vision }` persists it (`interface.txt`). The theme's `palette_for`
+adapts every palette colour and swaps the four status colours (good/warn/danger/info) for Okabe-Ito sets. Changing it
+re-uploads the map's colours (the `map_look` tuple in `App::redraw` includes the vision). The realistic map's photo
+raster is not adapted (only the tint over it is); that is a known gap, as is the lack of second cues in some older
+colour-only indicators (e.g. the shortage dots, the pause button's colour).
 
 ### Controllers and joysticks
 

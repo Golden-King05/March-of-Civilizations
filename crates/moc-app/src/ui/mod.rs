@@ -86,6 +86,10 @@ pub enum Action {
     SetMapChoice(theme::MapChoice),
     /// Show the mountains shaded on the map, or not.
     SetTerrain(bool),
+    /// Adapt colours for a kind of colour blindness, or stop.
+    SetColourblind(bool),
+    /// Pick the kind of colour blindness colours are adapted for.
+    SetVision(moc_render::colour_vision::Vision),
     LoadSave(PathBuf),
     DeleteSave(PathBuf),
     SaveGame(String),

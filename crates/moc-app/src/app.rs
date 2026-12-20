@@ -110,7 +110,12 @@ pub struct App {
     /// The paintings behind the title screen.
     paintings: ui::paintings::Slideshow,
     /// The look the map was last painted in, once a map has been uploaded.
-    map_look: Option<(ui::theme::Kind, ui::theme::MapChoice, bool)>,
+    map_look: Option<(
+        ui::theme::Kind,
+        ui::theme::MapChoice,
+        bool,
+        moc_render::colour_vision::Vision,
+    )>,
     /// The relief pictures being read, and once read, waiting for a map to go on.
     relief_loading: Option<std::sync::mpsc::Receiver<moc_render::ReliefImages>>,
     relief_images: Option<moc_render::ReliefImages>,
@@ -262,6 +267,7 @@ impl App {
                 ui::theme::kind(),
                 self.interface.map,
                 self.interface.terrain,
+                self.interface.effective_vision(),
             );
             renderer.set_map(
                 &session.world.geometry,
@@ -505,6 +511,14 @@ impl App {
             }
             Action::SetMapChoice(choice) => {
                 self.interface.map = choice;
+                self.interface.save();
+            }
+            Action::SetColourblind(on) => {
+                self.interface.colourblind = on;
+                self.interface.save();
+            }
+            Action::SetVision(vision) => {
+                self.interface.vision = vision;
                 self.interface.save();
             }
             Action::SetTerrain(on) => {
@@ -868,12 +882,16 @@ impl App {
             _ => self.session.as_ref().map(|session| session.state.scenario),
         };
         ui::theme::set_kind(self.interface.theme.resolve(scenario));
+        // Colours are adapted for the player's colour vision, if they have said it needs it: the interface's and
+        // the map's.
+        moc_render::colour_vision::set(self.interface.effective_vision());
         ui::theme::refresh(&context);
         // The map takes on the look too, once there is one.
         let look = (
             ui::theme::kind(),
             self.interface.map,
             self.interface.terrain,
+            self.interface.effective_vision(),
         );
         // The relief pictures are read in the background and go up once there is a map for them to go on.
         if !renderer.has_relief() {
@@ -909,6 +927,10 @@ impl App {
         // Paintings with nudity are 18+ content, shown only to those who have said they are adults.
         self.paintings
             .set_adult(self.settings.behaviour.allows_adult_content());
+        // The menu comes back whenever the player leaves the title screen.
+        if !matches!(screen, Screen::MainMenu) {
+            self.paintings.set_menu_hidden(false);
+        }
         let ask_age = self.settings.behaviour.adult.is_none() && matches!(screen, Screen::MainMenu);
         let behaviour = self.settings.behaviour;
         let mut settings_open = self.settings_open;

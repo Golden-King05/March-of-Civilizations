@@ -11,12 +11,13 @@ use crate::settings::{
 };
 use moc_core::ScenarioId;
 
-const TABS: [&str; 6] = [
+const TABS: [&str; 7] = [
     "Interface",
     "Sound",
     "Graphics",
     "Controls",
     "Controller",
+    "Accessibility",
     "Game",
 ];
 
@@ -69,6 +70,7 @@ pub fn window(
                     2 => graphics_tab(ui, view.settings.graphics, actions),
                     3 => controls_tab(ui, view, actions),
                     4 => controller_tab(ui, view, actions),
+                    5 => accessibility_tab(ui, view, actions),
                     _ => game_tab(ui, view.settings.behaviour, actions),
                 });
         });
@@ -87,6 +89,104 @@ fn interface_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) 
     ui.columns(2, |columns| {
         menus::look_column(&mut columns[0], view.interface, view.scenario, actions);
         menus::map_column(&mut columns[1], view.interface, actions);
+    });
+}
+
+fn accessibility_tab(ui: &mut egui::Ui, view: &View<'_>, actions: &mut Vec<Action>) {
+    note(ui, "Ways to make the game easier to see and use.");
+    ui.add_space(8.0);
+    colour_vision_section(ui, view.interface, actions);
+}
+
+/// Colourblind mode: a switch, the kind, and a strip showing how some colours are changed.
+fn colour_vision_section(
+    ui: &mut egui::Ui,
+    interface: theme::Interface,
+    actions: &mut Vec<Action>,
+) {
+    use moc_render::colour_vision::{self, Vision};
+
+    ui.label(
+        egui::RichText::new("Colourblind mode")
+            .font(theme::display(20.0))
+            .color(theme::text()),
+    );
+    ui.add_space(4.0);
+    let mut on = interface.colourblind;
+    if ui
+        .checkbox(&mut on, "Adapt the colours of the interface and the map")
+        .changed()
+    {
+        actions.push(Action::SetColourblind(on));
+    }
+    note(
+        ui,
+        "Colours that look alike to you are pulled apart, on the map and in the panels. Choose the kind that fits you.",
+    );
+    ui.add_space(6.0);
+    ui.add_enabled_ui(interface.colourblind, |ui| {
+        for vision in Vision::ALL {
+            let picked = interface.vision == vision;
+            if ui
+                .selectable_label(picked, format!("{}: {}", vision.name(), vision.blurb()))
+                .clicked()
+            {
+                actions.push(Action::SetVision(vision));
+            }
+        }
+    });
+
+    // The same colours, as they are (above) and as they are shown with this setting (below).
+    ui.add_space(8.0);
+    let samples: [[u8; 3]; 8] = [
+        [200, 40, 40],
+        [230, 140, 40],
+        [230, 210, 50],
+        [40, 160, 60],
+        [40, 150, 140],
+        [40, 80, 200],
+        [170, 60, 170],
+        [128, 128, 128],
+    ];
+    let shown = interface.effective_vision();
+    ui.horizontal(|ui| {
+        ui.vertical(|ui| {
+            ui.add_sized(
+                [110.0, 20.0],
+                egui::Label::new(
+                    egui::RichText::new("As they are")
+                        .small()
+                        .color(theme::text_dim()),
+                ),
+            );
+            ui.add_sized(
+                [110.0, 20.0],
+                egui::Label::new(
+                    egui::RichText::new("As shown")
+                        .small()
+                        .color(theme::text_dim()),
+                ),
+            );
+        });
+        for sample in samples {
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 2.0;
+                for adapted in [false, true] {
+                    let rgb = if adapted {
+                        colour_vision::adapt_srgb8_for(shown, sample)
+                    } else {
+                        sample
+                    };
+                    let (rect, _) =
+                        ui.allocate_exact_size(egui::vec2(46.0, 18.0), egui::Sense::hover());
+                    ui.painter().rect_filled(
+                        rect,
+                        egui::CornerRadius::same(3),
+                        egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]),
+                    );
+                }
+            });
+        }
     });
 }
 
