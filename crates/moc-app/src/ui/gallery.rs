@@ -14,7 +14,7 @@ use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use egui::{Color32, CornerRadius, Rect, Sense, Stroke, pos2, vec2};
 
 use super::icons::Icon;
-use super::paintings::{Painting, Period, Style, start_year};
+use super::paintings::{Painting, Period, Style, contain, start_year};
 use super::{kit, theme};
 
 /// The most pictures being read at once for the grid.
@@ -455,7 +455,7 @@ impl Gallery {
             .and_then(|(_, slot)| slot.texture())
             .or_else(|| self.thumbs.get(&index).and_then(Slot::texture));
         match texture {
-            Some(texture) => contain(ui.painter(), texture, rect.shrink(6.0)),
+            Some(texture) => contain(ui.painter(), texture, rect.shrink(6.0), Color32::WHITE),
             None => {
                 let failed = matches!(self.full, Some((_, Slot::Failed)));
                 ui.painter().text(
@@ -520,20 +520,6 @@ fn card_size() -> egui::Vec2 {
     vec2(THUMB_BOX.x + 16.0, THUMB_BOX.y + 16.0 + CARD_TEXT)
 }
 
-/// Draws a texture whole inside `rect`, as large as it will go without being cut or stretched.
-fn contain(painter: &egui::Painter, texture: &egui::TextureHandle, rect: Rect) {
-    let [width, height] = texture.size();
-    let scale = (rect.width() / width.max(1) as f32).min(rect.height() / height.max(1) as f32);
-    let shown = vec2(width as f32, height as f32) * scale;
-    let at = Rect::from_center_size(rect.center(), shown);
-    painter.image(
-        texture.id(),
-        at,
-        Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
-        Color32::WHITE,
-    );
-}
-
 /// One card of the grid: the painting whole in its box, then its name and painter.
 fn draw_card(
     ui: &mut egui::Ui,
@@ -564,7 +550,7 @@ fn draw_card(
     let picture = Rect::from_min_size(rect.min + vec2(8.0, 8.0), THUMB_BOX);
     painter.rect_filled(picture, CornerRadius::same(2), theme::panel_sunken());
     match slot.and_then(Slot::texture) {
-        Some(texture) => contain(&painter, texture, picture),
+        Some(texture) => contain(&painter, texture, picture, Color32::WHITE),
         None => {
             painter.text(
                 picture.center(),

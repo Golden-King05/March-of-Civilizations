@@ -161,8 +161,8 @@ is to prevent that coming back.
    (Bosch) need the middle panel cropped; a portrait (taller than the screen) needs `focus:` so the face shows.
 3. Scale to 1920 px wide (`convert ... -resize '1920x>' -strip -interlace Plane -quality 82`), put the file in
    `assets/paintings/`, and add a row to `paintings.tsv`: file, title, artist, year, Wikipedia page (check it returns
-   200; use the artist's page if the work has no article), then `region:<...>`, `style:<...>` (keys in `Style`, `ui/paintings.rs`; **every painting needs one**), `mature` if it shows nudity, and
-   `focus:0.3` for portraits.
+   200; use the artist's page if the work has no article), then `region:<...>`, `style:<...>` (keys in `Style`, `ui/paintings.rs`; **every painting needs one**), `mature` if it shows nudity,
+   `focus:0.3` for portraits, and `fit` for a very wide picture (a fresco) that must not be cropped: it is shown whole with bars.
 4. Public domain only: the artist died over 100 years ago (or it is an old print, drawing or fresco). Twentieth-century
    artists (e.g. Japanese ink painters who died in the 1950s) are not.
 5. Run `cargo test -p moc-app -- paintings`: it checks every row has a region and a file, each region has at least five,

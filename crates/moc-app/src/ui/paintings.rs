@@ -291,6 +291,9 @@ pub struct Painting {
     /// How far down the picture (0 the top, 1 the bottom) to look when it is taller than the screen, so that a
     /// portrait shows its face and not its waistcoat. The middle if not given.
     pub focus: Option<f32>,
+    /// Shown whole, with bars above and below (or at the sides), not cropped to fill the screen: for a picture whose
+    /// subject runs to its edges and would be cut off, like a very wide fresco.
+    pub fit: bool,
 }
 
 impl Painting {
@@ -301,7 +304,7 @@ impl Painting {
 }
 
 /// Reads `paintings.tsv`: lines of file, title, artist, year and page, separated by tabs, and after them, in any order,
-/// the word `mature` if the painting shows nudity, `region:africa` (or another region's key) if it belongs to a
+/// the word `mature` if the painting shows nudity, `fit` to show it whole with bars instead of cropped, `region:africa` (or another region's key) if it belongs to a
 /// part of the world, `style:baroque` (or another style's key) for its manner, and `focus:0.3` to look nearer the top of a picture taller than the screen. Blank lines and lines beginning with `#` are skipped, and so is a line
 /// without the first five.
 pub fn parse(text: &str) -> Vec<Painting> {
@@ -319,10 +322,13 @@ pub fn parse(text: &str) -> Vec<Painting> {
                 region: None,
                 style: None,
                 focus: None,
+                fit: false,
             };
             for extra in fields {
                 if extra == "mature" {
                     painting.mature = true;
+                } else if extra == "fit" {
+                    painting.fit = true;
                 } else if let Some(key) = extra.strip_prefix("region:") {
                     painting.region = Region::from_key(key);
                 } else if let Some(key) = extra.strip_prefix("style:") {
@@ -338,6 +344,8 @@ pub fn parse(text: &str) -> Vec<Painting> {
 
 struct Shown {
     texture: egui::TextureHandle,
+    /// The colour of the bars round a painting that is shown whole: the average of the picture, darkened.
+    bars: Color32,
     painting: usize,
     /// The time it began to show.
     arrived: f64,
@@ -583,6 +591,7 @@ impl Slideshow {
         if let Some(receiver) = &self.pending {
             match receiver.try_recv() {
                 Ok(Some(image)) => {
+                    let bars = bar_colour(&image);
                     let texture = ctx.load_texture(
                         format!("painting {}", self.pending_for),
                         image,
@@ -591,6 +600,7 @@ impl Slideshow {
                     self.previous = self.current.take();
                     self.current = Some(Shown {
                         texture,
+                        bars,
                         painting: self.pending_for,
                         arrived: now,
                     });
@@ -630,6 +640,26 @@ impl Slideshow {
         }
     }
 
+    /// Paints one painting over `rect`: cropped to fill it and drifting, or whole with bars if it asks to be.
+    fn paint(&self, painter: &egui::Painter, shown: &Shown, rect: Rect, tint: Color32, now: f64) {
+        if self.paintings[shown.painting].fit {
+            painter.rect_filled(
+                rect,
+                0.0,
+                shown.bars.gamma_multiply(tint.a() as f32 / 255.0),
+            );
+            contain(painter, &shown.texture, rect, tint);
+        } else {
+            cover(
+                painter,
+                &shown.texture,
+                rect,
+                tint,
+                drift(shown, now, self.focus_of(shown)),
+            );
+        }
+    }
+
     /// Paints the picture over the whole of `rect`, and the credit in its corner. Returns whether anything was
     /// painted, so that the screen can fall back on its plain ground when there are no pictures.
     ///
@@ -647,20 +677,14 @@ impl Slideshow {
         let fade = ease(since / FADE);
         let painter = ui.painter();
         if let Some(previous) = &self.previous {
-            cover(
-                painter,
-                &previous.texture,
-                rect,
-                Color32::WHITE,
-                drift(previous, now, self.focus_of(previous)),
-            );
+            self.paint(painter, previous, rect, Color32::WHITE, now);
         }
-        cover(
+        self.paint(
             painter,
-            &current.texture,
+            current,
             rect,
             Color32::WHITE.gamma_multiply(fade),
-            drift(current, now, self.focus_of(current)),
+            now,
         );
         // Darkened a little, so that whatever is written over it can be read.
         painter.rect_filled(rect, 0.0, Color32::from_black_alpha(70));
@@ -707,6 +731,44 @@ struct Drift {
     direction: (f32, f32),
     /// How far down the picture to look, when it is taller than the screen.
     focus: f32,
+}
+
+/// The colour for bars round a painting shown whole: the average colour of the picture, darkened a good deal so that
+/// the bars recede and the painting stays the thing to look at.
+fn bar_colour(image: &egui::ColorImage) -> Color32 {
+    let step = (image.pixels.len() / 4096).max(1);
+    let (mut red, mut green, mut blue, mut count) = (0u64, 0u64, 0u64, 0u64);
+    for pixel in image.pixels.iter().step_by(step) {
+        red += pixel.r() as u64;
+        green += pixel.g() as u64;
+        blue += pixel.b() as u64;
+        count += 1;
+    }
+    let count = count.max(1);
+    let average = |sum: u64| (sum / count) as f32 * 0.35;
+    Color32::from_rgb(
+        average(red) as u8,
+        average(green) as u8,
+        average(blue) as u8,
+    )
+}
+
+/// Draws a texture whole inside `rect`, as large as it will go without being cut or stretched, in the middle.
+pub(super) fn contain(
+    painter: &egui::Painter,
+    texture: &egui::TextureHandle,
+    rect: Rect,
+    tint: Color32,
+) {
+    let [width, height] = texture.size();
+    let scale = (rect.width() / width.max(1) as f32).min(rect.height() / height.max(1) as f32);
+    let at = Rect::from_center_size(rect.center(), vec2(width as f32, height as f32) * scale);
+    painter.image(
+        texture.id(),
+        at,
+        Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+        tint,
+    );
 }
 
 /// Draws a texture so that it covers `rect` whole, cropped on the sides it overflows, and enlarged by `zoom` about a
@@ -899,6 +961,34 @@ mod tests {
         assert_eq!(paintings.len(), 2);
         assert_eq!(paintings[0].title, "The Night Watch");
         assert_eq!(paintings[1].title, "Impression, Sunrise");
+    }
+
+    #[test]
+    fn a_painting_can_ask_to_be_shown_whole() {
+        let paintings = parse(
+            "a.jpg\tA\tX\t1\thttps://e.org/a\tfit\n\
+             b.jpg\tB\tX\t1\thttps://e.org/b\n",
+        );
+        assert!(paintings[0].fit && !paintings[1].fit);
+        // The bars are a darkened average of the picture.
+        let image = egui::ColorImage::filled([8, 8], Color32::from_rgb(200, 100, 50));
+        assert_eq!(bar_colour(&image), Color32::from_rgb(70, 35, 17));
+    }
+
+    #[test]
+    fn the_creation_of_adam_is_shown_whole() {
+        let text = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/paintings/paintings.tsv"),
+        )
+        .expect("the list of paintings");
+        let adam = parse(&text)
+            .into_iter()
+            .find(|painting| painting.file == "creation_adam.jpg")
+            .expect("the painting is in the list");
+        assert!(
+            adam.fit,
+            "its edges hold Adam and God and must not be cropped"
+        );
     }
 
     #[test]
