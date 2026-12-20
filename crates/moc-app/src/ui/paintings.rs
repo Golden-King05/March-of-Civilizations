@@ -589,7 +589,12 @@ mod tests {
             paintings.iter().filter(|painting| !painting.mature).count() >= 8,
             "enough remain for those who have not said they are adults"
         );
-        for known in ["Liberty Leading the People", "The Birth of Venus"] {
+        for known in [
+            "Liberty Leading the People",
+            "The Birth of Venus",
+            "The Creation of Adam",
+            "The Garden of Earthly Delights",
+        ] {
             if let Some(painting) = paintings.iter().find(|painting| painting.title == known) {
                 assert!(painting.mature, "{known} shows nudity");
             }
