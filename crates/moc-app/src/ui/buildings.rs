@@ -560,6 +560,10 @@ fn build_infos(
             | Building::TextileMill
             | Building::SpinningMill
             | Building::FlourMill
+            | Building::Bakery
+            | Building::IndustrialBakery
+            | Building::YeastPlant
+            | Building::CultureHouse
             | Building::PublicWorks
             | Building::School
             | Building::Smelter

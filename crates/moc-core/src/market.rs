@@ -3703,7 +3703,13 @@ impl Market {
             // else.
             let weights: Vec<f32> = goods
                 .iter()
-                .map(|good| 1.0 / self.price_or_assumed(*good))
+                .map(|good| {
+                    if self.not_yet_made(*good, catalogue) {
+                        0.0
+                    } else {
+                        1.0 / self.price_or_assumed(*good)
+                    }
+                })
                 .collect();
             let total: f32 = weights.iter().sum();
             if total <= 0.0 {
@@ -3821,6 +3827,17 @@ impl Market {
         }
     }
 
+    /// Whether a flour, bread or cloth has never been made or sold in this market: it is not an option for a
+    /// household until it is (`Catalogue::is_made_to_order`). Once it has a price it stays one, so a mill that
+    /// stops does not make the demand for its flour vanish with it.
+    fn not_yet_made(&self, good: GoodId, catalogue: &Catalogue) -> bool {
+        catalogue.is_made_to_order(good)
+            && self
+                .quotes
+                .get(good.index())
+                .is_none_or(|quote| quote.supply <= 0.0 && quote.price <= 0.0)
+    }
+
     /// A good's price, or what things cost where it has none.
     ///
     /// A good with no price yet is not free, it is unknown, and weighting it as
@@ -3887,6 +3904,10 @@ impl Market {
                 .filter_map(|good| {
                     let food = good.food?;
                     if food.share[nutrient.index()] < THRESHOLD[nutrient.index()] {
+                        return None;
+                    }
+                    // A bread nobody bakes is not on the table.
+                    if self.not_yet_made(good.id, catalogue) {
                         return None;
                     }
                     let price = self.price_or_assumed(good.id);

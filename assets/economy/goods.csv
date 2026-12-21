@@ -348,3 +348,31 @@ cotton_cloth,Cotton Cloth,textile,"Calico, muslin and denim: the cloth that made
 linen_cloth,Linen,textile,"Woven flax: sheets and shirts for four thousand years, and the cloth of every country too cold for cotton and too poor for wool."
 silk_cloth,Silk Cloth,textile,"Satin, brocade and taffeta: the oldest luxury on the trade routes, and a cloth that took a mill's worth of care to make."
 hemp_canvas,Hemp Canvas,textile,"Sailcloth, sacking, tents and tarpaulin: the cloth no ship, army or warehouse in the age of sail could do without."
+
+# --- Leavens ----------------------------------------------------------------------
+# What makes dough rise. A bakery uses a little of one for every loaf: yeast for the breads that are raised with it, and
+# a sourdough starter for their sourdough counterparts (`recipes.csv`, in the column that says what else a recipe uses up).
+yeast,Yeast,leaven,Baker's yeast: a single-celled fungus that eats sugar and makes bread rise. Brewers' barm once did the work; a yeast plant grows it by the ton.
+sourdough_starter,Sourdough Starter,leaven,"A living culture of wild yeast and bacteria in flour and water, fed and kept warm for years: the oldest leaven there is, and what gives sourdough its tang."
+
+# --- Bread ------------------------------------------------------------------------
+# What a bakery or an industrial bakery makes from flour (`recipes.csv`). Each bread is a good of its own, and each has a
+# sourdough counterpart, raised with a starter instead of yeast.
+loaf_bread,Loaf Bread,bread,"Sliced sandwich bread baked in a tin: soft, white and sold wrapped, the loaf an American makes a sandwich of."
+sourdough_loaf_bread,Sourdough Loaf Bread,bread,"Sliced sandwich bread baked in a tin: soft, white and sold wrapped, the loaf an American makes a sandwich of. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+baguette,Baguette,bread,"A long, thin loaf of flour, water, salt and leaven with a crisp crust: the French bread that is baked and eaten the same day."
+sourdough_baguette,Sourdough Baguette,bread,"A long, thin loaf of flour, water, salt and leaven with a crisp crust: the French bread that is baked and eaten the same day. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+croissant,Croissant,bread,"A crescent of dough folded with butter, again and again: flaky, rich and a great deal of energy in a small thing."
+sourdough_croissant,Sourdough Croissant,bread,"A crescent of dough folded with butter, again and again: flaky, rich and a great deal of energy in a small thing. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+flatbread,Flatbread,bread,"Pita, naan, chapati and lavash: bread baked flat on a stone, in a tandoor or on a griddle, from Morocco to Bengal."
+sourdough_flatbread,Sourdough Flatbread,bread,"Pita, naan, chapati and lavash: bread baked flat on a stone, in a tandoor or on a griddle, from Morocco to Bengal. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+rye_bread,Rye Bread,bread,"Dense, dark, sour bread: pumpernickel, black bread and the caraway loaf that kept the north of Europe fed through winters wheat could not survive."
+sourdough_rye_bread,Sourdough Rye Bread,bread,"Dense, dark, sour bread: pumpernickel, black bread and the caraway loaf that kept the north of Europe fed through winters wheat could not survive. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+cornbread,Cornbread,bread,"A quick bread of cornmeal baked in a skillet or a pan: tortilla's cousin in the American South, with a crumb and a golden crust."
+sourdough_cornbread,Sourdough Cornbread,bread,"A quick bread of cornmeal baked in a skillet or a pan: tortilla's cousin in the American South, with a crumb and a golden crust. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+barley_bread,Barley Bread,bread,"A heavy, moist, slightly sweet bread of barley meal: the poor man's loaf from the Roman legions to the Scottish Highlands."
+sourdough_barley_bread,Sourdough Barley Bread,bread,"A heavy, moist, slightly sweet bread of barley meal: the poor man's loaf from the Roman legions to the Scottish Highlands. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+oat_bread,Oat Bread,bread,"Oatcakes, bannocks and soda bread: the bread of the Scots and the Irish, baked on a griddle where there was no oven."
+sourdough_oat_bread,Sourdough Oat Bread,bread,"Oatcakes, bannocks and soda bread: the bread of the Scots and the Irish, baked on a griddle where there was no oven. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+millet_flatbread,Millet Flatbread,bread,"Roti, bhakri, injera and the thin cakes of the Sahel: a flat, fermented bread of millet baked on a griddle across the dry tropics."
+sourdough_millet_flatbread,Sourdough Millet Flatbread,bread,"Roti, bhakri, injera and the thin cakes of the Sahel: a flat, fermented bread of millet baked on a griddle across the dry tropics. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."

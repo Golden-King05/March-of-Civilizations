@@ -265,3 +265,25 @@ cobalt,mineshaft,cobalt_ore,1.0
 lithium,surface_mine,lithium_ore,1.0
 lithium,mineshaft,lithium_ore,1.0
 lithium,bore_well,lithium_ore,1.0
+
+# --- Industrial bakery ----------------------------------------------------------
+# An industrial bakery makes five times what a bakery does in a week: the same ovens and the same dough, on a scale that
+# a bakery serving one province cannot reach (`docs/bakeries.md`).
+loaf_bread,industrial_bakery,loaf_bread,5.0
+sourdough_loaf_bread,industrial_bakery,sourdough_loaf_bread,5.0
+baguette,industrial_bakery,baguette,5.0
+sourdough_baguette,industrial_bakery,sourdough_baguette,5.0
+croissant,industrial_bakery,croissant,5.0
+sourdough_croissant,industrial_bakery,sourdough_croissant,5.0
+flatbread,industrial_bakery,flatbread,5.0
+sourdough_flatbread,industrial_bakery,sourdough_flatbread,5.0
+rye_bread,industrial_bakery,rye_bread,5.0
+sourdough_rye_bread,industrial_bakery,sourdough_rye_bread,5.0
+cornbread,industrial_bakery,cornbread,5.0
+sourdough_cornbread,industrial_bakery,sourdough_cornbread,5.0
+barley_bread,industrial_bakery,barley_bread,5.0
+sourdough_barley_bread,industrial_bakery,sourdough_barley_bread,5.0
+oat_bread,industrial_bakery,oat_bread,5.0
+sourdough_oat_bread,industrial_bakery,sourdough_oat_bread,5.0
+millet_flatbread,industrial_bakery,millet_flatbread,5.0
+sourdough_millet_flatbread,industrial_bakery,sourdough_millet_flatbread,5.0

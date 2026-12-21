@@ -82,6 +82,9 @@ pub const MODES_FILE: &str = "modes.csv";
 pub const FUELS_FILE: &str = "fuels.csv";
 /// What each good made of several things becomes when goods are expanded.
 pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
+/// The categories of goods that are wanted only once something makes them (`Catalogue::is_made_to_order`).
+const MADE_TO_ORDER: &[&str] = &["flour", "bread", "textile"];
+
 /// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
 pub const KINDS_FILE: &str = "kinds.csv";
 /// How fast each stock that can be used up grows back.
@@ -217,6 +220,17 @@ pub enum Building {
     /// specialisation. A quern in a kitchen and a roller mill in a city make the same flour, and how it is made is the
     /// mill's way of working.
     FlourMill,
+    /// Bakes bread for the province it stands in, and the ones beside it: a brick oven, a baker and a few journeymen.
+    /// Set to one kind of bread, leavened with yeast or with a sourdough starter, each its own good.
+    Bakery,
+    /// A bread factory: ovens a hundred feet long and wrapped loaves on lorries to every shop in the country. It needs
+    /// a great deal of capital and the assembly line, and makes several times what a bakery does with the people.
+    IndustrialBakery,
+    /// Grows baker's yeast: a vat of sugar, a culture and air. Set to yeast; it makes the leaven the bakeries use.
+    YeastPlant,
+    /// Keeps a sourdough culture: flour and water, warmth and feeding. Set to starter; it makes the leaven the
+    /// bakeries use for sourdough bread.
+    CultureHouse,
 }
 
 impl Building {
@@ -245,6 +259,10 @@ impl Building {
             Building::TextileMill => "textile_mill",
             Building::SpinningMill => "spinning_mill",
             Building::FlourMill => "flour_mill",
+            Building::Bakery => "bakery",
+            Building::IndustrialBakery => "industrial_bakery",
+            Building::YeastPlant => "yeast_plant",
+            Building::CultureHouse => "culture_house",
         }
     }
 
@@ -273,6 +291,10 @@ impl Building {
             Building::TextileMill => tr!("building.textile_mill"),
             Building::SpinningMill => tr!("building.spinning_mill"),
             Building::FlourMill => tr!("building.flour_mill"),
+            Building::Bakery => tr!("building.bakery"),
+            Building::IndustrialBakery => tr!("building.industrial_bakery"),
+            Building::YeastPlant => tr!("building.yeast_plant"),
+            Building::CultureHouse => tr!("building.culture_house"),
         }
     }
 
@@ -302,6 +324,10 @@ impl Building {
             "textile_mill" => Building::TextileMill,
             "spinning_mill" => Building::SpinningMill,
             "flour_mill" => Building::FlourMill,
+            "bakery" => Building::Bakery,
+            "industrial_bakery" => Building::IndustrialBakery,
+            "yeast_plant" => Building::YeastPlant,
+            "culture_house" => Building::CultureHouse,
             _ => return None,
         })
     }
@@ -329,6 +355,10 @@ impl Building {
             | Building::TextileMill
             | Building::SpinningMill
             | Building::FlourMill
+            | Building::Bakery
+            | Building::IndustrialBakery
+            | Building::YeastPlant
+            | Building::CultureHouse
             | Building::DryDock => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
@@ -339,7 +369,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 23] = [
+    pub const ALL: [Building; 27] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -363,6 +393,10 @@ impl Building {
         Building::TextileMill,
         Building::SpinningMill,
         Building::FlourMill,
+        Building::Bakery,
+        Building::IndustrialBakery,
+        Building::YeastPlant,
+        Building::CultureHouse,
     ];
 
     /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest
@@ -1412,6 +1446,15 @@ impl Catalogue {
         self.recipes
             .iter()
             .find(|recipe| recipe.building == building && recipe.output == output)
+    }
+
+    /// Whether a good is one that households want only once somebody makes it: the flours, breads and cloths of the
+    /// mills and bakeries. Nobody wants "bread" in a country with no bakery in the way they want grain, because
+    /// there is none to want; if every one of these were counted as an option the moment the game began, the
+    /// dozens of them nobody makes would take most of what a household spends and leave the grain unsold.
+    pub fn is_made_to_order(&self, good: GoodId) -> bool {
+        self.get(good)
+            .is_some_and(|good| MADE_TO_ORDER.contains(&good.category.as_str()))
     }
 
     /// The technology a building waits on, if any. A country without it cannot

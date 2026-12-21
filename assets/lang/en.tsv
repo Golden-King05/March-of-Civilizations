@@ -255,6 +255,10 @@ building.port	Name of a kind of building: Port	Port
 building.textile_mill	Name of a kind of building: Textile Mill	Textile Mill
 building.spinning_mill	Name of a kind of building: Spinning Mill	Spinning Mill
 building.flour_mill	Name of a kind of building: Flour Mill	Flour Mill
+building.bakery	Name of a kind of building: Bakery	Bakery
+building.industrial_bakery	Name of a kind of building: Industrial Bakery	Industrial Bakery
+building.yeast_plant	Name of a kind of building: Yeast Plant	Yeast Plant
+building.culture_house	Name of a kind of building: Culture House, where sourdough starter is kept	Culture House
 nutrient.carbs	Name of a nutrient in food: Carbohydrate	Carbohydrate
 nutrient.protein	Name of a nutrient in food: Protein	Protein
 nutrient.fats	Name of a nutrient in food: Fat	Fat
@@ -850,6 +854,10 @@ widgets.blurb.presses_crops_into_oil_limited	Shared widgets, in `blurb`: text	Pr
 widgets.blurb.weaves_yarn_into_cloth_limited_supply	Shared widgets, in `blurb`: text	Weaves yarn into wool, cotton, linen, silk or hemp cloth. Limited by supply, not by land.
 widgets.blurb.spins_fibre_into_yarn_thread_or	Shared widgets, in `blurb`: text	Spins fibre into yarn, thread or twine. Limited by supply, not by land.
 widgets.blurb.grinds_grain_flour_limited_supply	Shared widgets, in `blurb`: text	Grinds grain and roots into flour. Limited by supply, not by land.
+widgets.blurb.bakes_bread_province_small_ovens	Shared widgets, in `blurb`: text	Bakes bread in small ovens for its own province and the ones beside it. Limited by supply, not by land.
+widgets.blurb.bakes_bread_whole_country_factory_ovens	Shared widgets, in `blurb`: text	Bakes bread in factory ovens, a great deal of it, for the whole country. Limited by supply, not by land.
+widgets.blurb.grows_yeast_bakeries_leaven_bread	Shared widgets, in `blurb`: text	Grows the yeast that bakeries leaven bread with. Limited by supply, not by land.
+widgets.blurb.keeps_sourdough_starter_bakeries_leaven_bread	Shared widgets, in `blurb`: text	Keeps the sourdough starter that bakeries leaven bread with. Limited by supply, not by land.
 widgets.blurb.adds_construction_labour_whole_state	Shared widgets, in `blurb`: text	Adds construction labour to the whole state.
 widgets.blurb.teaches_people_next_level_up	Shared widgets, in `blurb`: text	Teaches people the next level up.
 widgets.blurb.turns_ore_into_metal_burning	Shared widgets, in `blurb`: text	Turns ore into metal, burning fuel to do it.

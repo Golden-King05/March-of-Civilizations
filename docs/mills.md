@@ -48,6 +48,11 @@ Every mill has two choices, each with a plain way of its own:
 Some ways make something else besides: a saw gin sells the cotton seed for its oil, and a solvent plant turns soybeans
 into flour and cooking oil.
 
+## Wanted only once it is made
+
+Flours and cloths are wanted by households only once somebody makes or sells them in the country, so the ones nobody
+makes do not draw demand away from the grain and the raw fibre (`docs/bakeries.md`, "Wanted only once it is made").
+
 ## Not done yet
 
 * The 2016 start has none of these mills (nor oil presses): countries build them. The AI builds them.

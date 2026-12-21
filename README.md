@@ -62,6 +62,9 @@ The simulation itself is not written yet.
 - **Mills.** A flour mill grinds ten grains and roots into flours, a spinning mill spins six fibres into yarn, thread
   and twine, and a textile mill weaves five cloths from the yarn; each is set to one good and each good has ways of
   working of its own, from the quern and the hand loom to the robotic mill (`docs/mills.md`).
+- **Bakeries.** A bakery and an industrial bakery bake nine breads, each with a sourdough counterpart (baguette, loaf,
+  croissant, flatbread, rye, corn, barley, oat and millet), raised with yeast from a yeast plant or a starter from a
+  culture house; bread feeds more than the flour, and the flour more than the grain (`docs/bakeries.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

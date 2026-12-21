@@ -432,6 +432,46 @@ good.silk_cloth.name	Name of a good, shown wherever the good is (assets/economy/
 good.silk_cloth.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Satin, brocade and taffeta: the oldest luxury on the trade routes, and a cloth that took a mill's worth of care to make.
 good.hemp_canvas.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Hemp Canvas
 good.hemp_canvas.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sailcloth, sacking, tents and tarpaulin: the cloth no ship, army or warehouse in the age of sail could do without.
+good.yeast.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Yeast
+good.yeast.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Baker's yeast: a single-celled fungus that eats sugar and makes bread rise. Brewers' barm once did the work; a yeast plant grows it by the ton.
+good.sourdough_starter.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Starter
+good.sourdough_starter.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A living culture of wild yeast and bacteria in flour and water, fed and kept warm for years: the oldest leaven there is, and what gives sourdough its tang.
+good.loaf_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Loaf Bread
+good.loaf_bread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sliced sandwich bread baked in a tin: soft, white and sold wrapped, the loaf an American makes a sandwich of.
+good.sourdough_loaf_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Loaf Bread
+good.sourdough_loaf_bread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sliced sandwich bread baked in a tin: soft, white and sold wrapped, the loaf an American makes a sandwich of. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
+good.baguette.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Baguette
+good.baguette.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A long, thin loaf of flour, water, salt and leaven with a crisp crust: the French bread that is baked and eaten the same day.
+good.sourdough_baguette.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Baguette
+good.sourdough_baguette.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A long, thin loaf of flour, water, salt and leaven with a crisp crust: the French bread that is baked and eaten the same day. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
+good.croissant.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Croissant
+good.croissant.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A crescent of dough folded with butter, again and again: flaky, rich and a great deal of energy in a small thing.
+good.sourdough_croissant.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Croissant
+good.sourdough_croissant.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A crescent of dough folded with butter, again and again: flaky, rich and a great deal of energy in a small thing. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
+good.flatbread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Flatbread
+good.flatbread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Pita, naan, chapati and lavash: bread baked flat on a stone, in a tandoor or on a griddle, from Morocco to Bengal.
+good.sourdough_flatbread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Flatbread
+good.sourdough_flatbread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Pita, naan, chapati and lavash: bread baked flat on a stone, in a tandoor or on a griddle, from Morocco to Bengal. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
+good.rye_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Rye Bread
+good.rye_bread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Dense, dark, sour bread: pumpernickel, black bread and the caraway loaf that kept the north of Europe fed through winters wheat could not survive.
+good.sourdough_rye_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Rye Bread
+good.sourdough_rye_bread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Dense, dark, sour bread: pumpernickel, black bread and the caraway loaf that kept the north of Europe fed through winters wheat could not survive. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
+good.cornbread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cornbread
+good.cornbread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A quick bread of cornmeal baked in a skillet or a pan: tortilla's cousin in the American South, with a crumb and a golden crust.
+good.sourdough_cornbread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Cornbread
+good.sourdough_cornbread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A quick bread of cornmeal baked in a skillet or a pan: tortilla's cousin in the American South, with a crumb and a golden crust. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
+good.barley_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Barley Bread
+good.barley_bread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A heavy, moist, slightly sweet bread of barley meal: the poor man's loaf from the Roman legions to the Scottish Highlands.
+good.sourdough_barley_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Barley Bread
+good.sourdough_barley_bread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A heavy, moist, slightly sweet bread of barley meal: the poor man's loaf from the Roman legions to the Scottish Highlands. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
+good.oat_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Oat Bread
+good.oat_bread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Oatcakes, bannocks and soda bread: the bread of the Scots and the Irish, baked on a griddle where there was no oven.
+good.sourdough_oat_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Oat Bread
+good.sourdough_oat_bread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Oatcakes, bannocks and soda bread: the bread of the Scots and the Irish, baked on a griddle where there was no oven. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
+good.millet_flatbread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Millet Flatbread
+good.millet_flatbread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Roti, bhakri, injera and the thin cakes of the Sahel: a flat, fermented bread of millet baked on a griddle across the dry tropics.
+good.sourdough_millet_flatbread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Millet Flatbread
+good.sourdough_millet_flatbread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Roti, bhakri, injera and the thin cakes of the Sahel: a flat, fermented bread of millet baked on a griddle across the dry tropics. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -460,6 +500,8 @@ good_category.trade	Name of a group of goods, over its goods in the market scree
 good_category.flour	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	flour
 good_category.yarn	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	yarn
 good_category.textile	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	textile
+good_category.leaven	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	leaven
+good_category.bread	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	bread
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat
@@ -800,6 +842,206 @@ mode.textile_mill.hemp_canvas.duck_looms.name	Name of a way of working a buildin
 mode.textile_mill.hemp_canvas.duck_looms.description	What a way of working a building does (assets/economy/modes.csv)	Heavy looms weave the stiff sailcloth duck that a man at a hand loom wove a yard at a time.
 mode.textile_mill.hemp_canvas.canvas_proofing.name	Name of a way of working a building (assets/economy/modes.csv)	Canvas proofing
 mode.textile_mill.hemp_canvas.canvas_proofing.description	What a way of working a building does (assets/economy/modes.csv)	Oil and wax in the weave: tents and tarpaulins that keep the rain out.
+mode.bakery.all.brick_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Wood-fired brick oven
+mode.bakery.all.brick_ovens.description	What a way of working a building does (assets/economy/modes.csv)	A domed brick oven heated with a wood fire, raked out and loaded with a peel: the baker's oven for two thousand years.
+mode.bakery.all.coal_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Coal-fired ovens and mechanical kneaders
+mode.bakery.all.coal_ovens.description	What a way of working a building does (assets/economy/modes.csv)	An iron oven that holds its heat and a kneading trough turned by a steam engine: two men do the work of five.
+mode.bakery.all.gas_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Gas-fired ovens
+mode.bakery.all.gas_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Town gas under the oven floor: even heat, no ash and no waiting for the fire.
+mode.bakery.all.electric_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Electric mixers and ovens
+mode.bakery.all.electric_ovens.description	What a way of working a building does (assets/economy/modes.csv)	A motor to the mixer, the divider and the oven: a bakery that a family runs.
+mode.bakery.all.bakery_lines.name	Name of a way of working a building (assets/economy/modes.csv)	Automated bakery lines
+mode.bakery.all.bakery_lines.description	What a way of working a building does (assets/economy/modes.csv)	Dough divided, proved, baked and cooled on belts: a shop's bread without a baker's night shift.
+mode.bakery.all.robotic_bakery.name	Name of a way of working a building (assets/economy/modes.csv)	Robotic bakery
+mode.bakery.all.robotic_bakery.description	What a way of working a building does (assets/economy/modes.csv)	A few bakers and a floor of machines.
+mode.bakery.all.standard_dough.name	Name of a way of working a building (assets/economy/modes.csv)	Standard dough
+mode.bakery.all.standard_dough.description	What a way of working a building does (assets/economy/modes.csv)	Mixed, shaped and baked the way it always was.
+mode.industrial_bakery.all.batch_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Batch ovens and troughs
+mode.industrial_bakery.all.batch_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Rows of big ovens loaded in batches from troughs of dough: a bakery the size of a factory but worked the old way.
+mode.industrial_bakery.all.tunnel_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Tunnel ovens
+mode.industrial_bakery.all.tunnel_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Loaves ride a belt through a tunnel oven a hundred feet long: baked in a straight line from dough to cooling.
+mode.industrial_bakery.all.continuous_lines.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous mixing and proving
+mode.industrial_bakery.all.continuous_lines.description	What a way of working a building does (assets/economy/modes.csv)	Dough mixed continuously and proved on a conveyor: an hour from flour to wrapped loaf.
+mode.industrial_bakery.all.computer_lines.name	Name of a way of working a building (assets/economy/modes.csv)	Computer-controlled lines
+mode.industrial_bakery.all.computer_lines.description	What a way of working a building does (assets/economy/modes.csv)	Sensors adjust the oven, the proving and the slicing, loaf by loaf.
+mode.industrial_bakery.all.robotic_lines.name	Name of a way of working a building (assets/economy/modes.csv)	Robotic lines
+mode.industrial_bakery.all.robotic_lines.description	What a way of working a building does (assets/economy/modes.csv)	Robots lift, stack and load: a bakery with more machines than people.
+mode.industrial_bakery.all.standard_dough.name	Name of a way of working a building (assets/economy/modes.csv)	Standard dough
+mode.industrial_bakery.all.standard_dough.description	What a way of working a building does (assets/economy/modes.csv)	Mixed, shaped and baked the way it always was.
+mode.bakery.loaf_bread.sliced_and_wrapped.name	Name of a way of working a building (assets/economy/modes.csv)	Slicing and wrapping
+mode.bakery.loaf_bread.sliced_and_wrapped.description	What a way of working a building does (assets/economy/modes.csv)	A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.
+mode.bakery.loaf_bread.continuous_mixing.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous dough mixing
+mode.bakery.loaf_bread.continuous_mixing.description	What a way of working a building does (assets/economy/modes.csv)	Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.
+mode.bakery.sourdough_loaf_bread.sliced_and_wrapped_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Slicing and wrapping
+mode.bakery.sourdough_loaf_bread.sliced_and_wrapped_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.
+mode.bakery.sourdough_loaf_bread.continuous_mixing_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous dough mixing
+mode.bakery.sourdough_loaf_bread.continuous_mixing_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.
+mode.industrial_bakery.loaf_bread.sliced_and_wrapped.name	Name of a way of working a building (assets/economy/modes.csv)	Slicing and wrapping
+mode.industrial_bakery.loaf_bread.sliced_and_wrapped.description	What a way of working a building does (assets/economy/modes.csv)	A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.
+mode.industrial_bakery.loaf_bread.continuous_mixing.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous dough mixing
+mode.industrial_bakery.loaf_bread.continuous_mixing.description	What a way of working a building does (assets/economy/modes.csv)	Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.
+mode.industrial_bakery.sourdough_loaf_bread.sliced_and_wrapped_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Slicing and wrapping
+mode.industrial_bakery.sourdough_loaf_bread.sliced_and_wrapped_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.
+mode.industrial_bakery.sourdough_loaf_bread.continuous_mixing_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous dough mixing
+mode.industrial_bakery.sourdough_loaf_bread.continuous_mixing_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.
+mode.bakery.baguette.dough_dividers.name	Name of a way of working a building (assets/economy/modes.csv)	Mechanical dividers and moulders
+mode.bakery.baguette.dough_dividers.description	What a way of working a building does (assets/economy/modes.csv)	A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.
+mode.bakery.baguette.steam_deck_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-injected deck ovens
+mode.bakery.baguette.steam_deck_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Steam into the oven in the first minutes: the thin, blistered, crackling crust.
+mode.bakery.sourdough_baguette.dough_dividers_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Mechanical dividers and moulders
+mode.bakery.sourdough_baguette.dough_dividers_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.
+mode.bakery.sourdough_baguette.steam_deck_ovens_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-injected deck ovens
+mode.bakery.sourdough_baguette.steam_deck_ovens_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Steam into the oven in the first minutes: the thin, blistered, crackling crust.
+mode.industrial_bakery.baguette.dough_dividers.name	Name of a way of working a building (assets/economy/modes.csv)	Mechanical dividers and moulders
+mode.industrial_bakery.baguette.dough_dividers.description	What a way of working a building does (assets/economy/modes.csv)	A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.
+mode.industrial_bakery.baguette.steam_deck_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-injected deck ovens
+mode.industrial_bakery.baguette.steam_deck_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Steam into the oven in the first minutes: the thin, blistered, crackling crust.
+mode.industrial_bakery.sourdough_baguette.dough_dividers_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Mechanical dividers and moulders
+mode.industrial_bakery.sourdough_baguette.dough_dividers_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.
+mode.industrial_bakery.sourdough_baguette.steam_deck_ovens_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-injected deck ovens
+mode.industrial_bakery.sourdough_baguette.steam_deck_ovens_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Steam into the oven in the first minutes: the thin, blistered, crackling crust.
+mode.bakery.croissant.lamination_sheeters.name	Name of a way of working a building (assets/economy/modes.csv)	Lamination sheeters
+mode.bakery.croissant.lamination_sheeters.description	What a way of working a building does (assets/economy/modes.csv)	Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.
+mode.bakery.croissant.frozen_dough.name	Name of a way of working a building (assets/economy/modes.csv)	Deep-frozen dough
+mode.bakery.croissant.frozen_dough.description	What a way of working a building does (assets/economy/modes.csv)	Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.
+mode.bakery.sourdough_croissant.lamination_sheeters_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Lamination sheeters
+mode.bakery.sourdough_croissant.lamination_sheeters_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.
+mode.bakery.sourdough_croissant.frozen_dough_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Deep-frozen dough
+mode.bakery.sourdough_croissant.frozen_dough_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.
+mode.industrial_bakery.croissant.lamination_sheeters.name	Name of a way of working a building (assets/economy/modes.csv)	Lamination sheeters
+mode.industrial_bakery.croissant.lamination_sheeters.description	What a way of working a building does (assets/economy/modes.csv)	Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.
+mode.industrial_bakery.croissant.frozen_dough.name	Name of a way of working a building (assets/economy/modes.csv)	Deep-frozen dough
+mode.industrial_bakery.croissant.frozen_dough.description	What a way of working a building does (assets/economy/modes.csv)	Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.
+mode.industrial_bakery.sourdough_croissant.lamination_sheeters_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Lamination sheeters
+mode.industrial_bakery.sourdough_croissant.lamination_sheeters_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.
+mode.industrial_bakery.sourdough_croissant.frozen_dough_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Deep-frozen dough
+mode.industrial_bakery.sourdough_croissant.frozen_dough_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.
+mode.bakery.flatbread.conveyor_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Conveyor flatbread ovens
+mode.bakery.flatbread.conveyor_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.
+mode.bakery.flatbread.roll_sheeters.name	Name of a way of working a building (assets/economy/modes.csv)	Roll sheeters
+mode.bakery.flatbread.roll_sheeters.description	What a way of working a building does (assets/economy/modes.csv)	Rollers flatten the dough to a thickness no hand could keep.
+mode.bakery.sourdough_flatbread.conveyor_ovens_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Conveyor flatbread ovens
+mode.bakery.sourdough_flatbread.conveyor_ovens_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.
+mode.bakery.sourdough_flatbread.roll_sheeters_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Roll sheeters
+mode.bakery.sourdough_flatbread.roll_sheeters_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Rollers flatten the dough to a thickness no hand could keep.
+mode.industrial_bakery.flatbread.conveyor_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Conveyor flatbread ovens
+mode.industrial_bakery.flatbread.conveyor_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.
+mode.industrial_bakery.flatbread.roll_sheeters.name	Name of a way of working a building (assets/economy/modes.csv)	Roll sheeters
+mode.industrial_bakery.flatbread.roll_sheeters.description	What a way of working a building does (assets/economy/modes.csv)	Rollers flatten the dough to a thickness no hand could keep.
+mode.industrial_bakery.sourdough_flatbread.conveyor_ovens_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Conveyor flatbread ovens
+mode.industrial_bakery.sourdough_flatbread.conveyor_ovens_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.
+mode.industrial_bakery.sourdough_flatbread.roll_sheeters_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Roll sheeters
+mode.industrial_bakery.sourdough_flatbread.roll_sheeters_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Rollers flatten the dough to a thickness no hand could keep.
+mode.bakery.rye_bread.steam_pans.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-heated baking pans
+mode.bakery.rye_bread.steam_pans.description	What a way of working a building does (assets/economy/modes.csv)	Long, slow, steam-heated baking for a loaf that is more a block than a bread.
+mode.bakery.rye_bread.pumped_doughs.name	Name of a way of working a building (assets/economy/modes.csv)	Pump-fed rye doughs
+mode.bakery.rye_bread.pumped_doughs.description	What a way of working a building does (assets/economy/modes.csv)	Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.
+mode.bakery.sourdough_rye_bread.steam_pans_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-heated baking pans
+mode.bakery.sourdough_rye_bread.steam_pans_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Long, slow, steam-heated baking for a loaf that is more a block than a bread.
+mode.bakery.sourdough_rye_bread.pumped_doughs_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Pump-fed rye doughs
+mode.bakery.sourdough_rye_bread.pumped_doughs_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.
+mode.industrial_bakery.rye_bread.steam_pans.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-heated baking pans
+mode.industrial_bakery.rye_bread.steam_pans.description	What a way of working a building does (assets/economy/modes.csv)	Long, slow, steam-heated baking for a loaf that is more a block than a bread.
+mode.industrial_bakery.rye_bread.pumped_doughs.name	Name of a way of working a building (assets/economy/modes.csv)	Pump-fed rye doughs
+mode.industrial_bakery.rye_bread.pumped_doughs.description	What a way of working a building does (assets/economy/modes.csv)	Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.
+mode.industrial_bakery.sourdough_rye_bread.steam_pans_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-heated baking pans
+mode.industrial_bakery.sourdough_rye_bread.steam_pans_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Long, slow, steam-heated baking for a loaf that is more a block than a bread.
+mode.industrial_bakery.sourdough_rye_bread.pumped_doughs_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Pump-fed rye doughs
+mode.industrial_bakery.sourdough_rye_bread.pumped_doughs_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.
+mode.bakery.cornbread.cast_iron_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Cast-iron skillets and ovens
+mode.bakery.cornbread.cast_iron_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Cast-iron pans hold the heat and give the crust a bake no clay oven can.
+mode.bakery.cornbread.continuous_masa.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous masa lines
+mode.bakery.cornbread.continuous_masa.description	What a way of working a building does (assets/economy/modes.csv)	Masa is pressed, cut and baked in a line that runs all day.
+mode.bakery.sourdough_cornbread.cast_iron_ovens_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Cast-iron skillets and ovens
+mode.bakery.sourdough_cornbread.cast_iron_ovens_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Cast-iron pans hold the heat and give the crust a bake no clay oven can.
+mode.bakery.sourdough_cornbread.continuous_masa_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous masa lines
+mode.bakery.sourdough_cornbread.continuous_masa_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Masa is pressed, cut and baked in a line that runs all day.
+mode.industrial_bakery.cornbread.cast_iron_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Cast-iron skillets and ovens
+mode.industrial_bakery.cornbread.cast_iron_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Cast-iron pans hold the heat and give the crust a bake no clay oven can.
+mode.industrial_bakery.cornbread.continuous_masa.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous masa lines
+mode.industrial_bakery.cornbread.continuous_masa.description	What a way of working a building does (assets/economy/modes.csv)	Masa is pressed, cut and baked in a line that runs all day.
+mode.industrial_bakery.sourdough_cornbread.cast_iron_ovens_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Cast-iron skillets and ovens
+mode.industrial_bakery.sourdough_cornbread.cast_iron_ovens_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Cast-iron pans hold the heat and give the crust a bake no clay oven can.
+mode.industrial_bakery.sourdough_cornbread.continuous_masa_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous masa lines
+mode.industrial_bakery.sourdough_cornbread.continuous_masa_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Masa is pressed, cut and baked in a line that runs all day.
+mode.bakery.barley_bread.steamed_brick_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Brick ovens with steam
+mode.bakery.barley_bread.steamed_brick_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Steam from a boiler keeps the heavy crumb from drying out.
+mode.bakery.barley_bread.electric_dough_brakes.name	Name of a way of working a building (assets/economy/modes.csv)	Electric dough brakes
+mode.bakery.barley_bread.electric_dough_brakes.description	What a way of working a building does (assets/economy/modes.csv)	Rollers knead the barley dough that has little gluten to knead itself.
+mode.bakery.sourdough_barley_bread.steamed_brick_ovens_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Brick ovens with steam
+mode.bakery.sourdough_barley_bread.steamed_brick_ovens_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Steam from a boiler keeps the heavy crumb from drying out.
+mode.bakery.sourdough_barley_bread.electric_dough_brakes_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Electric dough brakes
+mode.bakery.sourdough_barley_bread.electric_dough_brakes_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Rollers knead the barley dough that has little gluten to knead itself.
+mode.industrial_bakery.barley_bread.steamed_brick_ovens.name	Name of a way of working a building (assets/economy/modes.csv)	Brick ovens with steam
+mode.industrial_bakery.barley_bread.steamed_brick_ovens.description	What a way of working a building does (assets/economy/modes.csv)	Steam from a boiler keeps the heavy crumb from drying out.
+mode.industrial_bakery.barley_bread.electric_dough_brakes.name	Name of a way of working a building (assets/economy/modes.csv)	Electric dough brakes
+mode.industrial_bakery.barley_bread.electric_dough_brakes.description	What a way of working a building does (assets/economy/modes.csv)	Rollers knead the barley dough that has little gluten to knead itself.
+mode.industrial_bakery.sourdough_barley_bread.steamed_brick_ovens_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Brick ovens with steam
+mode.industrial_bakery.sourdough_barley_bread.steamed_brick_ovens_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Steam from a boiler keeps the heavy crumb from drying out.
+mode.industrial_bakery.sourdough_barley_bread.electric_dough_brakes_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Electric dough brakes
+mode.industrial_bakery.sourdough_barley_bread.electric_dough_brakes_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Rollers knead the barley dough that has little gluten to knead itself.
+mode.bakery.oat_bread.griddle_ranges.name	Name of a way of working a building (assets/economy/modes.csv)	Gas griddle ranges
+mode.bakery.oat_bread.griddle_ranges.description	What a way of working a building does (assets/economy/modes.csv)	Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.
+mode.bakery.oat_bread.enzyme_improvers.name	Name of a way of working a building (assets/economy/modes.csv)	Enzyme improvers
+mode.bakery.oat_bread.enzyme_improvers.description	What a way of working a building does (assets/economy/modes.csv)	Enzymes in the dough give the low-gluten oats a lift and a crumb.
+mode.bakery.sourdough_oat_bread.griddle_ranges_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Gas griddle ranges
+mode.bakery.sourdough_oat_bread.griddle_ranges_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.
+mode.bakery.sourdough_oat_bread.enzyme_improvers_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Enzyme improvers
+mode.bakery.sourdough_oat_bread.enzyme_improvers_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Enzymes in the dough give the low-gluten oats a lift and a crumb.
+mode.industrial_bakery.oat_bread.griddle_ranges.name	Name of a way of working a building (assets/economy/modes.csv)	Gas griddle ranges
+mode.industrial_bakery.oat_bread.griddle_ranges.description	What a way of working a building does (assets/economy/modes.csv)	Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.
+mode.industrial_bakery.oat_bread.enzyme_improvers.name	Name of a way of working a building (assets/economy/modes.csv)	Enzyme improvers
+mode.industrial_bakery.oat_bread.enzyme_improvers.description	What a way of working a building does (assets/economy/modes.csv)	Enzymes in the dough give the low-gluten oats a lift and a crumb.
+mode.industrial_bakery.sourdough_oat_bread.griddle_ranges_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Gas griddle ranges
+mode.industrial_bakery.sourdough_oat_bread.griddle_ranges_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.
+mode.industrial_bakery.sourdough_oat_bread.enzyme_improvers_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Enzyme improvers
+mode.industrial_bakery.sourdough_oat_bread.enzyme_improvers_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	Enzymes in the dough give the low-gluten oats a lift and a crumb.
+mode.bakery.millet_flatbread.griddle_machines.name	Name of a way of working a building (assets/economy/modes.csv)	Griddle machines
+mode.bakery.millet_flatbread.griddle_machines.description	What a way of working a building does (assets/economy/modes.csv)	A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.
+mode.bakery.millet_flatbread.fermentation_tanks.name	Name of a way of working a building (assets/economy/modes.csv)	Fermentation tanks
+mode.bakery.millet_flatbread.fermentation_tanks.description	What a way of working a building does (assets/economy/modes.csv)	A controlled, warm batter ferments overnight in a tank instead of a household crock.
+mode.bakery.sourdough_millet_flatbread.griddle_machines_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Griddle machines
+mode.bakery.sourdough_millet_flatbread.griddle_machines_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.
+mode.bakery.sourdough_millet_flatbread.fermentation_tanks_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Fermentation tanks
+mode.bakery.sourdough_millet_flatbread.fermentation_tanks_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A controlled, warm batter ferments overnight in a tank instead of a household crock.
+mode.industrial_bakery.millet_flatbread.griddle_machines.name	Name of a way of working a building (assets/economy/modes.csv)	Griddle machines
+mode.industrial_bakery.millet_flatbread.griddle_machines.description	What a way of working a building does (assets/economy/modes.csv)	A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.
+mode.industrial_bakery.millet_flatbread.fermentation_tanks.name	Name of a way of working a building (assets/economy/modes.csv)	Fermentation tanks
+mode.industrial_bakery.millet_flatbread.fermentation_tanks.description	What a way of working a building does (assets/economy/modes.csv)	A controlled, warm batter ferments overnight in a tank instead of a household crock.
+mode.industrial_bakery.sourdough_millet_flatbread.griddle_machines_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Griddle machines
+mode.industrial_bakery.sourdough_millet_flatbread.griddle_machines_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.
+mode.industrial_bakery.sourdough_millet_flatbread.fermentation_tanks_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Fermentation tanks
+mode.industrial_bakery.sourdough_millet_flatbread.fermentation_tanks_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A controlled, warm batter ferments overnight in a tank instead of a household crock.
+mode.yeast_plant.all.open_vats.name	Name of a way of working a building (assets/economy/modes.csv)	Open vats and barm
+mode.yeast_plant.all.open_vats.description	What a way of working a building does (assets/economy/modes.csv)	Wort in open vats and the barm skimmed off the top: the way the brewer's trade made yeast before there was a yeast trade.
+mode.yeast_plant.all.aerated_fermenters.name	Name of a way of working a building (assets/economy/modes.csv)	Aerated fermenters
+mode.yeast_plant.all.aerated_fermenters.description	What a way of working a building does (assets/economy/modes.csv)	Air blown through the wort makes the yeast bud instead of brew: far more yeast and no beer.
+mode.yeast_plant.all.pressed_cakes.name	Name of a way of working a building (assets/economy/modes.csv)	Centrifuge and filter press
+mode.yeast_plant.all.pressed_cakes.description	What a way of working a building does (assets/economy/modes.csv)	A centrifuge draws the yeast off and a press squeezes it into cakes that keep a week in the cold.
+mode.yeast_plant.all.continuous_fermentation.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous fermentation
+mode.yeast_plant.all.continuous_fermentation.description	What a way of working a building does (assets/economy/modes.csv)	Wort fed in and yeast drawn off without a pause: a plant that runs for months.
+mode.yeast_plant.all.plain_feed.name	Name of a way of working a building (assets/economy/modes.csv)	Plain wort
+mode.yeast_plant.all.plain_feed.description	What a way of working a building does (assets/economy/modes.csv)	Grain mash and nothing else.
+mode.yeast_plant.yeast.molasses_feed.name	Name of a way of working a building (assets/economy/modes.csv)	Molasses-fed vats
+mode.yeast_plant.yeast.molasses_feed.description	What a way of working a building does (assets/economy/modes.csv)	Sugar-cane molasses in place of grain mash: the cheapest sugar there is, and the yeast does not care where it came from.
+mode.yeast_plant.yeast.beet_molasses.name	Name of a way of working a building (assets/economy/modes.csv)	Beet molasses
+mode.yeast_plant.yeast.beet_molasses.description	What a way of working a building does (assets/economy/modes.csv)	The waste of a beet sugar factory is a feed for a yeast plant: yeast where there is beet and no cane.
+mode.yeast_plant.yeast.dry_yeast.name	Name of a way of working a building (assets/economy/modes.csv)	Instant dry yeast
+mode.yeast_plant.yeast.dry_yeast.description	What a way of working a building does (assets/economy/modes.csv)	Dried to granules that keep for a year without a fridge: every kitchen can bake.
+mode.culture_house.all.hearth_crocks.name	Name of a way of working a building (assets/economy/modes.csv)	Crocks by the hearth
+mode.culture_house.all.hearth_crocks.description	What a way of working a building does (assets/economy/modes.csv)	A crock of flour and water kept near the oven and fed each day: every household's heirloom.
+mode.culture_house.all.warmed_rooms.name	Name of a way of working a building (assets/economy/modes.csv)	Warmed starter rooms
+mode.culture_house.all.warmed_rooms.description	What a way of working a building does (assets/economy/modes.csv)	A room kept warm all year by a stove: cultures that never sulk in winter.
+mode.culture_house.all.thermostat_rooms.name	Name of a way of working a building (assets/economy/modes.csv)	Thermostat-controlled rooms
+mode.culture_house.all.thermostat_rooms.description	What a way of working a building does (assets/economy/modes.csv)	A thermostat holds the starter at the temperature it likes best, day and night.
+mode.culture_house.all.controlled_fermenters.name	Name of a way of working a building (assets/economy/modes.csv)	Controlled fermenters
+mode.culture_house.all.controlled_fermenters.description	What a way of working a building does (assets/economy/modes.csv)	Stainless tanks feed and stir the culture on a clock: the same starter in every batch.
+mode.culture_house.all.as_fed.name	Name of a way of working a building (assets/economy/modes.csv)	Fed by hand
+mode.culture_house.all.as_fed.description	What a way of working a building does (assets/economy/modes.csv)	Flour and water added each day by the same person.
+mode.culture_house.sourdough_starter.rye_culture.name	Name of a way of working a building (assets/economy/modes.csv)	Rye culture
+mode.culture_house.sourdough_starter.rye_culture.description	What a way of working a building does (assets/economy/modes.csv)	A rye starter, the sourest and strongest of all, in place of wheat.
+mode.culture_house.sourdough_starter.freeze_dried_cultures.name	Name of a way of working a building (assets/economy/modes.csv)	Freeze-dried cultures
+mode.culture_house.sourdough_starter.freeze_dried_cultures.description	What a way of working a building does (assets/economy/modes.csv)	A culture dried and shipped to bakeries that no longer have to keep one alive.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

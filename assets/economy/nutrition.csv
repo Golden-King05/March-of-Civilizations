@@ -88,3 +88,25 @@ millet_flour,10,11,78,4,7
 cassava_flour,10,2,95,1,2
 soy_flour,13,38,30,20,12
 potato_flour,10,8,86,1,5
+
+# Bread: a unit has more energy than a unit of the flour it is baked from, which has more than a unit of the grain: the
+# bread is what is eaten, and most of what makes it digestible is in the baking. A sourdough counterpart has a little
+# more protein and fibre and a little less starch than its yeast bread, because a long, slow rise breaks the grain down.
+loaf_bread,13,12,80,4,4
+sourdough_loaf_bread,13,13,77,4,6
+baguette,13,12,84,1,3
+sourdough_baguette,13,13,81,1,5
+croissant,17,8,48,40,4
+sourdough_croissant,17,9,47,39,5
+flatbread,12,13,79,3,5
+sourdough_flatbread,12,14,76,3,7
+rye_bread,12,9,78,3,10
+sourdough_rye_bread,12,10,74,3,13
+cornbread,13,9,70,18,3
+sourdough_cornbread,13,10,67,18,5
+barley_bread,12,10,77,3,10
+sourdough_barley_bread,12,11,73,3,13
+oat_bread,13,13,66,12,9
+sourdough_oat_bread,13,14,63,12,11
+millet_flatbread,12,11,73,6,10
+sourdough_millet_flatbread,12,12,69,6,13
