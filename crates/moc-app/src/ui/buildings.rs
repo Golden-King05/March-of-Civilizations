@@ -561,7 +561,6 @@ fn build_infos(
             | Building::SpinningMill
             | Building::FlourMill
             | Building::Bakery
-            | Building::IndustrialBakery
             | Building::YeastPlant
             | Building::CultureHouse
             | Building::PublicWorks

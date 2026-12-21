@@ -228,9 +228,11 @@ textile_mill,hemp_canvas,duck_looms,Heavy duck looms,compound_steam_engine,1.4,0
 textile_mill,hemp_canvas,canvas_proofing,Canvas proofing,organic_chemistry,1.2,0.9,oil:0.1,,"Oil and wax in the weave: tents and tarpaulins that keep the rain out.",weave
 
 # --- Bakery ----------------------------------------------------------------------
-# Two choices. The first is what heats and works the dough, a ladder that is the history of the baker's trade: a brick
-# oven fired with wood, a coal oven, a gas oven, an electric oven, a line that runs by itself. It is the same for every
-# bread.
+# One building, three choices. The first is what heats and works the dough, a ladder that is the history of the baker's
+# trade: a brick oven fired with wood, a coal oven, a gas oven, an electric oven, a line that runs by itself. It is the same
+# for every bread. The second is how a bread is made (below, each its own). The third is the *type* of bakery: the
+# neighbourhood bakery that bakes for its street, and the industrial bakery that bakes for the country, which is the same
+# building worked as a factory (it wants the assembly line).
 bakery,,brick_ovens,Wood-fired brick oven,,1.0,1.0,,,"A domed brick oven heated with a wood fire, raked out and loaded with a peel: the baker's oven for two thousand years."
 bakery,,coal_ovens,Coal-fired ovens and mechanical kneaders,watt_engine,1.4,0.85,coal:0.4,,An iron oven that holds its heat and a kneading trough turned by a steam engine: two men do the work of five.
 bakery,,gas_ovens,Gas-fired ovens,gas_lighting,1.7,0.7,coal:0.3,,"Town gas under the oven floor: even heat, no ash and no waiting for the fire."
@@ -238,89 +240,47 @@ bakery,,electric_ovens,Electric mixers and ovens,electric_motors,2.0,0.55,electr
 bakery,,bakery_lines,Automated bakery lines,automated_machine_tools,2.6,0.35,electricity:3,,"Dough divided, proved, baked and cooled on belts: a shop's bread without a baker's night shift."
 bakery,,robotic_bakery,Robotic bakery,industrial_robotics,3.2,0.2,electricity:4,,A few bakers and a floor of machines.
 bakery,,standard_dough,Standard dough,,1.0,1.0,,,"Mixed, shaped and baked the way it always was.",craft
+bakery,,neighbourhood,Neighbourhood bakery,,1.0,1.0,,,"A baker, a few journeymen and an oven: bread for the street and the ones beside it.",type
+bakery,,industrial,Industrial bakery,assembly_line,4.0,2.0,electricity:2 iron:0.2,,"A bread factory: troughs and ovens in batches and wrapped loaves on lorries to every shop in the country. It makes four times what a neighbourhood bakery does with twice the people.",type
+bakery,,continuous_plant,Continuous-line industrial bakery,integrated_circuit,5.5,1.7,electricity:6 iron:0.2,,"Dough mixed and proved continuously and baked in a tunnel oven a hundred feet long: an hour from flour to wrapped loaf.",type
+bakery,,computerised_plant,Computer-controlled industrial bakery,microprocessor,7.0,1.5,electricity:8 iron:0.2,,"Sensors adjust the oven, the proving and the slicing, loaf by loaf, in a plant that bakes for a nation.",type
 
-# --- Industrial bakery -----------------------------------------------------------
-# The same two choices on a bigger scale. The ladder is of the factory: batch ovens, tunnel ovens, continuous mixing,
-# computer-controlled lines and robots.
-industrial_bakery,,batch_ovens,Batch ovens and troughs,,1.0,1.0,,,Rows of big ovens loaded in batches from troughs of dough: a bakery the size of a factory but worked the old way.
-industrial_bakery,,tunnel_ovens,Tunnel ovens,automated_machine_tools,1.5,0.7,electricity:6,,Loaves ride a belt through a tunnel oven a hundred feet long: baked in a straight line from dough to cooling.
-industrial_bakery,,continuous_lines,Continuous mixing and proving,integrated_circuit,2.0,0.5,electricity:8,,Dough mixed continuously and proved on a conveyor: an hour from flour to wrapped loaf.
-industrial_bakery,,computer_lines,Computer-controlled lines,microprocessor,2.6,0.3,electricity:10,,"Sensors adjust the oven, the proving and the slicing, loaf by loaf."
-industrial_bakery,,robotic_lines,Robotic lines,industrial_robotics,3.2,0.18,electricity:12,,"Robots lift, stack and load: a bakery with more machines than people."
-industrial_bakery,,standard_dough,Standard dough,,1.0,1.0,,,"Mixed, shaped and baked the way it always was.",craft
 bakery,loaf_bread,sliced_and_wrapped,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft
 bakery,loaf_bread,continuous_mixing,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:1,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft
 bakery,sourdough_loaf_bread,sliced_and_wrapped_sourdough,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft
 bakery,sourdough_loaf_bread,continuous_mixing_sourdough,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:1,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft
-industrial_bakery,loaf_bread,sliced_and_wrapped,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft
-industrial_bakery,loaf_bread,continuous_mixing,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:3,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft
-industrial_bakery,sourdough_loaf_bread,sliced_and_wrapped_sourdough,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft
-industrial_bakery,sourdough_loaf_bread,continuous_mixing_sourdough,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:3,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft
 bakery,baguette,dough_dividers,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.1,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft
 bakery,baguette,steam_deck_ovens,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.2,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft
 bakery,sourdough_baguette,dough_dividers_sourdough,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.1,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft
 bakery,sourdough_baguette,steam_deck_ovens_sourdough,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.2,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft
-industrial_bakery,baguette,dough_dividers,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.3,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft
-industrial_bakery,baguette,steam_deck_ovens,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.6,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft
-industrial_bakery,sourdough_baguette,dough_dividers_sourdough,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.3,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft
-industrial_bakery,sourdough_baguette,steam_deck_ovens_sourdough,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.6,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft
 bakery,croissant,lamination_sheeters,Lamination sheeters,electric_motors,1.3,0.8,electricity:2,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft
 bakery,croissant,frozen_dough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:2,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft
 bakery,sourdough_croissant,lamination_sheeters_sourdough,Lamination sheeters,electric_motors,1.3,0.8,electricity:2,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft
 bakery,sourdough_croissant,frozen_dough_sourdough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:2,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft
-industrial_bakery,croissant,lamination_sheeters,Lamination sheeters,electric_motors,1.3,0.8,electricity:6,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft
-industrial_bakery,croissant,frozen_dough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:6,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft
-industrial_bakery,sourdough_croissant,lamination_sheeters_sourdough,Lamination sheeters,electric_motors,1.3,0.8,electricity:6,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft
-industrial_bakery,sourdough_croissant,frozen_dough_sourdough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:6,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft
 bakery,flatbread,conveyor_ovens,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.2,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft
 bakery,flatbread,roll_sheeters,Roll sheeters,electric_motors,1.25,0.85,electricity:1,,Rollers flatten the dough to a thickness no hand could keep.,craft
 bakery,sourdough_flatbread,conveyor_ovens_sourdough,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.2,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft
 bakery,sourdough_flatbread,roll_sheeters_sourdough,Roll sheeters,electric_motors,1.25,0.85,electricity:1,,Rollers flatten the dough to a thickness no hand could keep.,craft
-industrial_bakery,flatbread,conveyor_ovens,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.6,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft
-industrial_bakery,flatbread,roll_sheeters,Roll sheeters,electric_motors,1.25,0.85,electricity:3,,Rollers flatten the dough to a thickness no hand could keep.,craft
-industrial_bakery,sourdough_flatbread,conveyor_ovens_sourdough,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.6,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft
-industrial_bakery,sourdough_flatbread,roll_sheeters_sourdough,Roll sheeters,electric_motors,1.25,0.85,electricity:3,,Rollers flatten the dough to a thickness no hand could keep.,craft
 bakery,rye_bread,steam_pans,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.2,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft
 bakery,rye_bread,pumped_doughs,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:1,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft
 bakery,sourdough_rye_bread,steam_pans_sourdough,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.2,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft
 bakery,sourdough_rye_bread,pumped_doughs_sourdough,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:1,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft
-industrial_bakery,rye_bread,steam_pans,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.6,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft
-industrial_bakery,rye_bread,pumped_doughs,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:3,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft
-industrial_bakery,sourdough_rye_bread,steam_pans_sourdough,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.6,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft
-industrial_bakery,sourdough_rye_bread,pumped_doughs_sourdough,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:3,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft
 bakery,cornbread,cast_iron_ovens,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.1,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft
 bakery,cornbread,continuous_masa,Continuous masa lines,assembly_line,1.35,0.75,coal:0.2,,"Masa is pressed, cut and baked in a line that runs all day.",craft
 bakery,sourdough_cornbread,cast_iron_ovens_sourdough,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.1,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft
 bakery,sourdough_cornbread,continuous_masa_sourdough,Continuous masa lines,assembly_line,1.35,0.75,coal:0.2,,"Masa is pressed, cut and baked in a line that runs all day.",craft
-industrial_bakery,cornbread,cast_iron_ovens,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.3,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft
-industrial_bakery,cornbread,continuous_masa,Continuous masa lines,assembly_line,1.35,0.75,coal:0.6,,"Masa is pressed, cut and baked in a line that runs all day.",craft
-industrial_bakery,sourdough_cornbread,cast_iron_ovens_sourdough,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.3,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft
-industrial_bakery,sourdough_cornbread,continuous_masa_sourdough,Continuous masa lines,assembly_line,1.35,0.75,coal:0.6,,"Masa is pressed, cut and baked in a line that runs all day.",craft
 bakery,barley_bread,steamed_brick_ovens,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.2,,Steam from a boiler keeps the heavy crumb from drying out.,craft
 bakery,barley_bread,electric_dough_brakes,Electric dough brakes,electric_motors,1.25,0.85,electricity:1,,Rollers knead the barley dough that has little gluten to knead itself.,craft
 bakery,sourdough_barley_bread,steamed_brick_ovens_sourdough,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.2,,Steam from a boiler keeps the heavy crumb from drying out.,craft
 bakery,sourdough_barley_bread,electric_dough_brakes_sourdough,Electric dough brakes,electric_motors,1.25,0.85,electricity:1,,Rollers knead the barley dough that has little gluten to knead itself.,craft
-industrial_bakery,barley_bread,steamed_brick_ovens,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.6,,Steam from a boiler keeps the heavy crumb from drying out.,craft
-industrial_bakery,barley_bread,electric_dough_brakes,Electric dough brakes,electric_motors,1.25,0.85,electricity:3,,Rollers knead the barley dough that has little gluten to knead itself.,craft
-industrial_bakery,sourdough_barley_bread,steamed_brick_ovens_sourdough,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.6,,Steam from a boiler keeps the heavy crumb from drying out.,craft
-industrial_bakery,sourdough_barley_bread,electric_dough_brakes_sourdough,Electric dough brakes,electric_motors,1.25,0.85,electricity:3,,Rollers knead the barley dough that has little gluten to knead itself.,craft
 bakery,oat_bread,griddle_ranges,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.2,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft
 bakery,oat_bread,enzyme_improvers,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft
 bakery,sourdough_oat_bread,griddle_ranges_sourdough,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.2,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft
 bakery,sourdough_oat_bread,enzyme_improvers_sourdough,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft
-industrial_bakery,oat_bread,griddle_ranges,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.6,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft
-industrial_bakery,oat_bread,enzyme_improvers,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft
-industrial_bakery,sourdough_oat_bread,griddle_ranges_sourdough,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.6,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft
-industrial_bakery,sourdough_oat_bread,enzyme_improvers_sourdough,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft
 bakery,millet_flatbread,griddle_machines,Griddle machines,watt_engine,1.2,0.9,coal:0.2,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft
 bakery,millet_flatbread,fermentation_tanks,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:1,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft
 bakery,sourdough_millet_flatbread,griddle_machines_sourdough,Griddle machines,watt_engine,1.2,0.9,coal:0.2,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft
 bakery,sourdough_millet_flatbread,fermentation_tanks_sourdough,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:1,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft
-industrial_bakery,millet_flatbread,griddle_machines,Griddle machines,watt_engine,1.2,0.9,coal:0.6,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft
-industrial_bakery,millet_flatbread,fermentation_tanks,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:3,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft
-industrial_bakery,sourdough_millet_flatbread,griddle_machines_sourdough,Griddle machines,watt_engine,1.2,0.9,coal:0.6,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft
-industrial_bakery,sourdough_millet_flatbread,fermentation_tanks_sourdough,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:3,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft
-
 # --- Yeast plant -------------------------------------------------------------------
 # Two choices, as in a mill. The first is what grows the culture: open vats, aerated tanks, centrifuges, continuous
 # fermenters. The second is what feeds it and how it is dried, which is the yeast's own.

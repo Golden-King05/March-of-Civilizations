@@ -220,12 +220,11 @@ pub enum Building {
     /// specialisation. A quern in a kitchen and a roller mill in a city make the same flour, and how it is made is the
     /// mill's way of working.
     FlourMill,
-    /// Bakes bread for the province it stands in, and the ones beside it: a brick oven, a baker and a few journeymen.
-    /// Set to one kind of bread, leavened with yeast or with a sourdough starter, each its own good.
+    /// Bakes bread. Set to one kind of bread, leavened with yeast or with a sourdough starter, each its own good.
+    /// What *type* of bakery it is is a choice of how it is worked: a neighbourhood bakery, a brick oven and a baker
+    /// feeding the street, or an industrial bakery, a bread factory that wants the assembly line and makes several
+    /// times as much with the people.
     Bakery,
-    /// A bread factory: ovens a hundred feet long and wrapped loaves on lorries to every shop in the country. It needs
-    /// a great deal of capital and the assembly line, and makes several times what a bakery does with the people.
-    IndustrialBakery,
     /// Grows baker's yeast: a vat of sugar, a culture and air. Set to yeast; it makes the leaven the bakeries use.
     YeastPlant,
     /// Keeps a sourdough culture: flour and water, warmth and feeding. Set to starter; it makes the leaven the
@@ -260,7 +259,6 @@ impl Building {
             Building::SpinningMill => "spinning_mill",
             Building::FlourMill => "flour_mill",
             Building::Bakery => "bakery",
-            Building::IndustrialBakery => "industrial_bakery",
             Building::YeastPlant => "yeast_plant",
             Building::CultureHouse => "culture_house",
         }
@@ -292,7 +290,6 @@ impl Building {
             Building::SpinningMill => tr!("building.spinning_mill"),
             Building::FlourMill => tr!("building.flour_mill"),
             Building::Bakery => tr!("building.bakery"),
-            Building::IndustrialBakery => tr!("building.industrial_bakery"),
             Building::YeastPlant => tr!("building.yeast_plant"),
             Building::CultureHouse => tr!("building.culture_house"),
         }
@@ -325,7 +322,6 @@ impl Building {
             "spinning_mill" => Building::SpinningMill,
             "flour_mill" => Building::FlourMill,
             "bakery" => Building::Bakery,
-            "industrial_bakery" => Building::IndustrialBakery,
             "yeast_plant" => Building::YeastPlant,
             "culture_house" => Building::CultureHouse,
             _ => return None,
@@ -356,7 +352,6 @@ impl Building {
             | Building::SpinningMill
             | Building::FlourMill
             | Building::Bakery
-            | Building::IndustrialBakery
             | Building::YeastPlant
             | Building::CultureHouse
             | Building::DryDock => Resource::Inputs,
@@ -369,7 +364,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 27] = [
+    pub const ALL: [Building; 26] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -394,7 +389,6 @@ impl Building {
         Building::SpinningMill,
         Building::FlourMill,
         Building::Bakery,
-        Building::IndustrialBakery,
         Building::YeastPlant,
         Building::CultureHouse,
     ];

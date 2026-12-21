@@ -66,7 +66,6 @@ spinning_mill,,automated_machine_tools,high_school
 textile_mill,,,uneducated
 textile_mill,,automated_machine_tools,high_school
 bakery,,,uneducated
-industrial_bakery,,,high_school
-industrial_bakery,,industrial_robotics,college
+bakery,,automated_machine_tools,high_school
 yeast_plant,,,high_school
 culture_house,,,uneducated

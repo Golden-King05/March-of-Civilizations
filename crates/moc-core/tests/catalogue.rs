@@ -526,10 +526,9 @@ fn a_press_is_limited_by_supply_rather_than_by_the_map() {
             "fossil_power_plant",
             "renewable_power_plant",
             "nuclear_power_plant",
-            "substation",
-            "industrial_bakery"
+            "substation"
         ],
-        "only the oil well, the power plants, the substation and the industrial bakery are gated behind a technology"
+        "only the oil well, the power plants and the substation are gated behind a technology"
     );
 }
 

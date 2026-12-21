@@ -1,12 +1,12 @@
 # Bakeries and bread
 
-Flour (`docs/mills.md`) becomes bread in a **bakery** or an **industrial bakery**, and what makes the dough rise is
-made in a **yeast plant** or a **culture house**.
+Flour (`docs/mills.md`) becomes bread in a **bakery**, and what makes the dough rise is made in a **yeast plant** or a
+**culture house**. A bakery is one building that comes in *types*: a neighbourhood bakery or an industrial bakery.
 
 ```text
 barley ──► yeast plant ──► yeast ───────────────┐
 wheat flour ──► culture house ──► sourdough starter ─┤ (a little for every loaf)
-flour ──────────────────────────────────────────────► bakery or industrial bakery ──► bread
+flour ──────────────────────────────────────────────► bakery (neighbourhood or industrial) ──► bread
 ```
 
 ## The breads
@@ -28,29 +28,31 @@ for each loaf, and every sourdough bread a little starter, so a bakery with no y
 grown by a **yeast plant** from barley; a sourdough starter is kept by a **culture house** from wheat flour. Neither needs
 a technology: the brewer's barm and the crock by the hearth were both there in 1836.
 
-## Bakery and industrial bakery
+## Types of bakery
 
-A **bakery** is cheap and employs a few hundred people, and a **bakery** bakes for its province and the ones beside it.
-An **industrial bakery** is the bread factory: it wants the assembly line, costs eight times as much, and makes five times
-the bread with the people (`outputs.csv`), so it is far more productive per worker and eats five times the flour and the
-leaven.
+A bakery is a single building, and what **type** of bakery it is is one of its ways of working, the way an oil press is
+one building set to different oils. The **neighbourhood bakery** is the plain way: a baker, a few journeymen and an
+oven, bread for the street and the ones beside it. The **industrial bakery** wants the assembly line and is the same
+building worked as a bread factory: four times the bread with twice the people, and it eats four times the flour and
+the leaven (and some electricity and iron to keep the plant going). Two more steps follow, the continuous-line
+and the computer-controlled plant, at about five and a half and seven times the bread.
 
 *The game's market is national*: a good has one price in a country wherever it was made. So the difference in reach, a
-bakery for a neighbourhood and a factory for the whole country, is shown by scale and cost and by what each wants, and
-not by where its bread may be sold. A local market for goods that do not travel (as electricity does not) would make
-it real, and is not built.
+bakery for a neighbourhood and a factory for the whole country, is shown by scale and by what each wants, and not by
+where its bread may be sold. A local market for goods that do not travel (as electricity does not) would make it
+real, and is not built. One cost is also shared: a factory costs what a neighbourhood bakery does to build, because
+a building has one price.
 
 ## Ways of working
 
-Every bakery has two choices, each with a plain way of its own:
+Every bakery has three choices, each with a plain way of its own:
 
 * **What heats and works the dough**, the same for every bread: a wood-fired brick oven, coal ovens with mechanical
-  kneaders, gas ovens, electric mixers and ovens, automated lines, a robotic bakery. The industrial bakery's ladder
-  is the factory's: batch ovens, tunnel ovens, continuous mixing and proving, computer-controlled lines, robotic lines.
+  kneaders, gas ovens, electric mixers and ovens, automated lines, a robotic bakery.
+* **The type of bakery**, the same for every bread: neighbourhood, industrial, continuous-line, computer-controlled.
 * **How the bread is made**, each its own: slicing and wrapping and continuous mixing for a loaf; mechanical dividers
   and steam-injected deck ovens for a baguette; lamination sheeters and deep-frozen dough for a croissant; conveyor
-  ovens and roll sheeters for a flatbread; and so on. Every bread, sourdough or not, has two of its own in each kind
-  of bakery.
+  ovens and roll sheeters for a flatbread; and so on. Every bread, sourdough or not, has two of its own.
 
 A **yeast plant** has a ladder of its own (open vats, aerated fermenters, centrifuge and press, continuous fermentation)
 and ways of feeding the yeast (molasses of cane or beet, instant dry yeast). A **culture house** has warmed rooms,

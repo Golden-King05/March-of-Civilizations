@@ -170,45 +170,26 @@ textile_mill,hemp_canvas,hemp_yarn,0.95,
 yeast_plant,yeast,barley,0.15,
 culture_house,sourdough_starter,wheat_flour,0.5,
 
-# --- Bakery and industrial bakery ----------------------------------------------------
+# --- Bakery ----------------------------------------------------
 # Flour goes in, bread comes out, and the dough takes up water on the way: `per_unit` is how much bread a unit of flour
 # makes. The column that elsewhere says what a furnace burns says here what raises the dough: yeast for a bread, a
-# sourdough starter for its sourdough counterpart, a little for each loaf. Both buildings make every bread; an industrial
-# bakery makes five times as much with the people (`outputs.csv`) and wants the assembly line; its rows say the same of
-# the building's week, so it eats five times the flour for five times the bread, and its `per_unit` is a fifth as large.
+# sourdough starter for its sourdough counterpart, a little for each loaf. A bakery is one building; an industrial one is a
+# way of working it that makes several times as much with the people (`modes.csv`), and it eats proportionally more flour.
 bakery,loaf_bread,wheat_flour,1.2,,yeast,0.03,
 bakery,sourdough_loaf_bread,wheat_flour,1.2,,sourdough_starter,0.08,
-industrial_bakery,loaf_bread,wheat_flour,0.24,,yeast,0.15,
-industrial_bakery,sourdough_loaf_bread,wheat_flour,0.24,,sourdough_starter,0.4,
 bakery,baguette,wheat_flour,1.2,,yeast,0.03,
 bakery,sourdough_baguette,wheat_flour,1.2,,sourdough_starter,0.08,
-industrial_bakery,baguette,wheat_flour,0.24,,yeast,0.15,
-industrial_bakery,sourdough_baguette,wheat_flour,0.24,,sourdough_starter,0.4,
 bakery,croissant,wheat_flour,1.1,,yeast,0.03,
 bakery,sourdough_croissant,wheat_flour,1.1,,sourdough_starter,0.08,
-industrial_bakery,croissant,wheat_flour,0.22,,yeast,0.15,
-industrial_bakery,sourdough_croissant,wheat_flour,0.22,,sourdough_starter,0.4,
 bakery,flatbread,wheat_flour,1.15,,yeast,0.03,
 bakery,sourdough_flatbread,wheat_flour,1.15,,sourdough_starter,0.08,
-industrial_bakery,flatbread,wheat_flour,0.23,,yeast,0.15,
-industrial_bakery,sourdough_flatbread,wheat_flour,0.23,,sourdough_starter,0.4,
 bakery,rye_bread,rye_flour,1.25,,yeast,0.03,
 bakery,sourdough_rye_bread,rye_flour,1.25,,sourdough_starter,0.08,
-industrial_bakery,rye_bread,rye_flour,0.25,,yeast,0.15,
-industrial_bakery,sourdough_rye_bread,rye_flour,0.25,,sourdough_starter,0.4,
 bakery,cornbread,corn_flour,1.2,,yeast,0.03,
 bakery,sourdough_cornbread,corn_flour,1.2,,sourdough_starter,0.08,
-industrial_bakery,cornbread,corn_flour,0.24,,yeast,0.15,
-industrial_bakery,sourdough_cornbread,corn_flour,0.24,,sourdough_starter,0.4,
 bakery,barley_bread,barley_flour,1.2,,yeast,0.03,
 bakery,sourdough_barley_bread,barley_flour,1.2,,sourdough_starter,0.08,
-industrial_bakery,barley_bread,barley_flour,0.24,,yeast,0.15,
-industrial_bakery,sourdough_barley_bread,barley_flour,0.24,,sourdough_starter,0.4,
 bakery,oat_bread,oatmeal,1.2,,yeast,0.03,
 bakery,sourdough_oat_bread,oatmeal,1.2,,sourdough_starter,0.08,
-industrial_bakery,oat_bread,oatmeal,0.24,,yeast,0.15,
-industrial_bakery,sourdough_oat_bread,oatmeal,0.24,,sourdough_starter,0.4,
 bakery,millet_flatbread,millet_flour,1.15,,yeast,0.03,
 bakery,sourdough_millet_flatbread,millet_flour,1.15,,sourdough_starter,0.08,
-industrial_bakery,millet_flatbread,millet_flour,0.23,,yeast,0.15,
-industrial_bakery,sourdough_millet_flatbread,millet_flour,0.23,,sourdough_starter,0.4,

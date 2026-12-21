@@ -126,9 +126,8 @@ spinning_mill,280,14,,1800,36
 textile_mill,320,16,,2200,44
 
 # Bakeries and what feeds them. A bakery is a brick oven and a few ovens beside it, so it is cheap and employs fewer
-# people than a mill; an industrial bakery wants the assembly line and a great deal of capital, and makes five times the
-# bread with the people; a yeast plant is a room of vats, and a culture house a warm room of crocks.
-bakery,180,9,,700,14
-industrial_bakery,1500,60,assembly_line,1600,32
+# people than a mill; the same building is a bread factory when it is worked that way (its type, in `modes.csv`); a yeast
+# plant is a room of vats, and a culture house a warm room of crocks.
+bakery,250,12,,800,16
 yeast_plant,420,21,,900,18
 culture_house,150,8,,400,8
