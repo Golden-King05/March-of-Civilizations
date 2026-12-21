@@ -59,3 +59,9 @@ dry_dock,,,uneducated
 dry_dock,metal_ship,,high_school
 port,,,uneducated
 port,,container_shipping,high_school
+flour_mill,,,uneducated
+flour_mill,,automated_machine_tools,high_school
+spinning_mill,,,uneducated
+spinning_mill,,automated_machine_tools,high_school
+textile_mill,,,uneducated
+textile_mill,,automated_machine_tools,high_school

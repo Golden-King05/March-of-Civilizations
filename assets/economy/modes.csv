@@ -142,3 +142,87 @@ dry_dock,,charcoal,Charcoal and cordwood,,1,1,,,"Wood in the forge where there i
 dry_dock,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Piped gas under the plate furnaces: the same heat from half the fuel.",fuel,,natural_gas
 dry_dock,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil in the furnaces and the riveters' heaters: more heat in a unit than coal, and no stokers.",fuel,,oil
 dry_dock,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"Electric heating for plate and rivet: clean and controllable, and a great deal of current.",fuel,,electricity
+
+# --- Flour mill ------------------------------------------------------------------
+# Two choices. The first is what turns the stones, a ladder that is the history of bread: a woman at a quern, a mill
+# on a stream, a steam engine, steel rollers, a motor. It is the same for every flour.
+flour_mill,,hand_querns,Querns and hand mills,,1.0,1.0,,,A saddle stone or a rotary quern turned by hand or by a donkey: a household trade for a thousand years.
+flour_mill,,water_mills,Water and wind mills,classical_mechanics,1.6,0.8,,,A wheel in a stream or sails on a hill turn the millstones: the miller who owns them is the most hated man in the village.
+flour_mill,,steam_mills,Steam-driven mills,watt_engine,2.0,0.6,coal:0.6,,"A steam engine turns the stones whatever the weather, and a mill can stand in a port instead of on a stream."
+flour_mill,,roller_mills,Roller mills,compound_steam_engine,2.5,0.45,coal:0.5 iron:0.2,,"Chilled steel rollers take the flour off in stages and sift it: whiter, finer and from far more grain than stones can grind."
+flour_mill,,electric_roller_mills,Electric roller mills,electric_motors,3.0,0.3,electricity:3,,A motor to every roller stand and pneumatic pipes between them: a mill that a few men run.
+flour_mill,,automated_mills,Automated mills,automated_machine_tools,3.8,0.15,electricity:4,,Sensors and computers set the rollers and the sieves: a mill that grinds a day and night with a handful of technicians.
+# The second is how each grain or root is treated, and it is different for each, because each has its own trouble: a hull
+# to be taken off, a germ that goes rancid, a poison to be pressed out. The first way is the plain one for all of them.
+flour_mill,,as_ground,Ground as it comes,,1.0,1.0,,,"Wholemeal: everything that was in the grain is in the flour.",milling
+flour_mill,wheat_flour,purifiers,Purifiers and sifters,compound_steam_engine,1.15,0.95,coal:0.2,,"Air currents and silk sieves take the bran and the middlings out of the flour: white bread for everyone who can pay.",milling
+flour_mill,wheat_flour,tempering,Tempering and conditioning,electric_motors,1.2,0.9,electricity:1,,"The wheat is damped and warmed before it is milled, so the bran comes away clean and the flour keeps.",milling
+flour_mill,rye_flour,steam_bolters,Steam-driven bolters,watt_engine,1.1,0.95,coal:0.2,,"Rotary sieves driven off the mill shaft grade the flour as fast as it is ground.",milling
+flour_mill,rye_flour,pneumatic_dressing,Pneumatic dressing,electric_motors,1.2,0.9,electricity:1,,"Air lifts and grades the flour from dark to light without a hand on it.",milling
+flour_mill,corn_flour,nixtamal_mills,Lime-cooked masa mills,chemical_elements,1.2,0.9,limestone:0.1,,"The corn is simmered in lime water before it is ground, as it was in Mesoamerica: more nourishing and easier to knead.",milling
+flour_mill,corn_flour,degerminators,Degerminating mills,compound_steam_engine,1.25,0.9,coal:0.2,,"The germ is taken out first, so the meal keeps for a year instead of a month.",milling
+flour_mill,rice_flour,rice_polishing,Hulling and polishing machines,watt_engine,1.2,0.85,coal:0.3,,"Steam-driven hullers and polishers strip the husk and the bran in a morning.",milling
+flour_mill,rice_flour,wet_milling,Parboiling and wet milling,electric_motors,1.3,0.8,electricity:2,,"Rice soaked and steamed before it is ground gives a fine flour with almost no breakage.",milling
+flour_mill,oatmeal,kilning,Kilning and rolling,watt_engine,1.2,0.9,coal:0.2,,"Oats dried in a kiln and rolled flat under steam-heated rollers: porridge in a few minutes.",milling
+flour_mill,oatmeal,steel_cutting,Steel-cut and rolled oats,compound_steam_engine,1.3,0.85,coal:0.2,,"Steel blades cut each groat the same, and steam-flaked oats keep for years.",milling
+flour_mill,barley_flour,pearling,Pearling machines,watt_engine,1.15,0.9,coal:0.2,,"Revolving drums rub off the husk and the outer layers: pearl barley and a finer meal.",milling
+flour_mill,barley_flour,barley_rollers,Barley rollers,compound_steam_engine,1.25,0.9,coal:0.2,,"Rollers flake and crack the grain for meal and for the brewer.",milling
+flour_mill,millet_flour,water_pestles,Water-driven pestles,canal_networks,1.2,0.9,,,"A trip-hammer on a water wheel pounds the grain in a mortar day and night, where women pounded it by hand.",milling
+flour_mill,millet_flour,hammer_mills,Hammer mills,electric_motors,1.4,0.7,electricity:2,,"Swinging steel hammers beat the grain to flour against a screen.",milling
+flour_mill,cassava_flour,graters_and_presses,Grating and pressing machines,watt_engine,1.3,0.8,coal:0.2,,"The root is grated and pressed by machine to squeeze the poison out, in an hour instead of a day.",milling
+flour_mill,cassava_flour,flash_drying,Flash drying,electric_motors,1.5,0.75,electricity:2,,"Hot air dries the starch in seconds instead of in the sun for days.",milling
+flour_mill,soy_flour,dehulling,Dehulling and cracking rolls,compound_steam_engine,1.2,0.9,coal:0.2,,"The beans are cracked and dehulled before grinding: a smoother, paler flour.",milling
+flour_mill,soy_flour,solvent_extraction,Solvent extraction plants,organic_chemistry,1.4,0.8,oil:0.1,cooking_oil:0.15,"A solvent washes the oil out of the beans, leaving a protein-rich flour and a great deal of cooking oil.",milling
+flour_mill,potato_flour,starch_washing,Rasping and starch washing,watt_engine,1.3,0.85,coal:0.2,,"Rasps tear the tubers and water washes the starch out of the pulp.",milling
+flour_mill,potato_flour,drum_dryers,Drum dryers,electric_motors,1.4,0.8,electricity:2,,"The mash is rolled onto a steam-heated drum and comes off dry as flakes and flour.",milling
+
+# --- Spinning mill ---------------------------------------------------------------
+# Two choices. The first is what drives the spindles, a ladder that is the whole story of spinning: a woman at a wheel,
+# a water wheel, a steam engine, a motor, a machine that runs by itself. It is the same for every fibre.
+spinning_mill,,hand_spinning,Spindle and spinning wheel,,1.0,1.0,,,"A drop spindle or a wheel: one woman, a day, a skein. It took ten spinners to keep one weaver at work."
+spinning_mill,,water_frames,Spinning jennies and water frames,water_frame,1.5,0.85,,,"Dozens of spindles on one frame, turned by a mill race: the first factories were built wherever a stream would turn a wheel."
+spinning_mill,,steam_mules,Steam-driven mules,mechanised_textiles,2.1,0.6,coal:0.8,,A self-acting mule draws and twists on its own: one minder tends thousands of spindles.
+spinning_mill,,electric_frames,Electric ring frames,electric_motors,2.6,0.4,electricity:3,,A motor to every frame and a continuous ring spindle: stronger yarn and no shafts and belts to stop the floor.
+spinning_mill,,automatic_spinning,Automatic spinning,automated_machine_tools,3.5,0.22,electricity:4 iron:0.1,,Machines that doff their own bobbins and piece their own broken ends.
+spinning_mill,,robotic_spinning,Robotic spinning,industrial_robotics,4.4,0.1,electricity:6 iron:0.1,,Fibre to package with no hand on the yarn: a few technicians on a floor of machines.
+# The second is how the fibre is prepared before it is spun, and it is different for each, because each has its own trouble:
+# cotton must be freed of its seed, wool of its grease, flax of its straw, silk unwound from a cocoon, hemp broken out of
+# its stalk and sisal scraped out of a leaf. The first way is the plain one for all of them.
+spinning_mill,,as_it_comes,Fibre as it comes,,1.0,1.0,,,"Prepared by hand the way it always was.",fibre
+spinning_mill,cotton_yarn,saw_gin,Saw gin and carding engine,interchangeable_parts,1.25,1.0,iron:0.1,cooking_oil:0.1,"A machine pulls the seed from the lint a hundred times faster than fingers; the seed is sold for its oil.",fibre
+spinning_mill,cotton_yarn,ring_spinning,Ring spinning,mechanised_textiles,1.35,0.85,coal:0.2,,"A continuous spindle that twists and winds at once: stronger yarn and fewer breaks.",fibre
+spinning_mill,cotton_yarn,rotor_spinning,Rotor spinning,automated_machine_tools,1.5,0.7,electricity:2,,"Open-end spinning with no spindle at all: several times as fast and half the people.",fibre
+spinning_mill,wool_yarn,worsted_combing,Worsted combing,mechanised_textiles,1.35,0.85,coal:0.3,,"Combing machines straighten the long fibres for a smooth, hard-wearing yarn.",fibre
+spinning_mill,wool_yarn,chemical_scouring,Chemical scouring and carbonising,organic_chemistry,1.5,0.8,sulphur:0.1,,"An acid bath burns the burrs out of the wool and a detergent takes the grease: far less is wasted.",fibre
+spinning_mill,linen_thread,retting_tanks,Retting tanks and scutching mills,canal_networks,1.2,0.9,,,"Flax is rotted in tanks of warm water instead of a pond, then beaten clean by water-driven scutchers.",fibre
+spinning_mill,linen_thread,wet_spinning,Wet spinning,mechanised_textiles,1.45,0.8,coal:0.3,,"Flax spun through hot water splits into fine fibres: a thread fine enough for lace and strong enough for sail.",fibre
+spinning_mill,linen_thread,controlled_retting,Controlled retting,organic_chemistry,1.6,0.75,electricity:1,,"Enzymes and heated vats rot the straw in a day, the same every time.",fibre
+spinning_mill,silk_thread,throwing_mills,Throwing mills,water_frame,1.25,0.85,,,"A water wheel turns the bobbins that twist raw silk into thread: the first factories in England were silk mills.",fibre
+spinning_mill,silk_thread,steam_filatures,Steam filatures,compound_steam_engine,1.5,0.8,coal:0.4,,"Cocoons are softened and reeled in steam-heated basins in a factory instead of a farmhouse.",fibre
+spinning_mill,hemp_yarn,hemp_breaking,Hemp breaking and hackling machines,interchangeable_parts,1.25,0.85,iron:0.1,,"Fluted rollers break the stalk and combs clean the fibre that men once beat out with mallets.",fibre
+spinning_mill,hemp_yarn,steam_ropewalks,Steam ropewalks,mechanised_textiles,1.35,0.8,coal:0.3,,"A steam engine spins and lays the yarn in a ropewalk a quarter of a mile long.",fibre
+spinning_mill,sisal_twine,decorticators,Steam decorticators,compound_steam_engine,1.5,0.75,coal:0.3,,"A drum of blades scrapes the pulp off the leaf and leaves the fibre, which a worker with a blunt knife once did a leaf at a time.",fibre
+spinning_mill,sisal_twine,binder_twine,Binder twine machines,mechanical_reaper,1.3,0.9,,,"Twine spun by the mile for the reaper-binder, which ties every sheaf of the harvest.",fibre
+
+# --- Textile mill ----------------------------------------------------------------
+# Two choices. The first is what drives the looms, a ladder that is the whole story of weaving: a hand loom in a cottage,
+# a water wheel, a steam engine, a motor, a machine that runs by itself. It is the same for every cloth.
+textile_mill,,hand_looms,Hand looms,,1.0,1.0,,,The cottage trade: cloth woven on a hand loom in a home or a small workshop.
+textile_mill,,water_looms,Water-powered looms,water_frame,1.5,0.85,,,Looms on a mill race: the first factories were built wherever a stream would turn a wheel.
+textile_mill,,steam_looms,Steam power looms,mechanised_textiles,2.1,0.6,coal:0.8,,A steam engine drives rows of looms from one shaft: a girl and a boy tend what a dozen weavers made.
+textile_mill,,electric_looms,Electric looms,electric_motors,2.6,0.4,electricity:3,,A motor to every loom: no shafts and belts to stop the whole floor when one thing breaks.
+textile_mill,,automatic_looms,Automatic shuttleless looms,automated_machine_tools,3.5,0.22,electricity:4 iron:0.1,,Air-jet and rapier looms that change their own bobbins and stop themselves when a thread breaks.
+textile_mill,,robotic_weaving,Robotic weaving,industrial_robotics,4.4,0.1,electricity:6 iron:0.1,,Warp to folded cloth without a hand on it: a few technicians on a floor of machines.
+# The second is how the cloth is woven and finished, and it is different for each: cotton is printed and bleached, wool
+# fulled, linen beetled, silk woven to a pattern and canvas made heavy. The first way is the plain one for all of them.
+textile_mill,,plain_weave,Plain weave,,1.0,1.0,,,"Woven and sold grey: the cloth as it came off the loom.",weave
+textile_mill,cotton_cloth,dobby_heads,Dobby and Jacquard heads,mechanised_textiles,1.2,0.9,iron:0.1,,"Heads on the loom lift the threads in patterns: stripes, checks and brocades from the same yarn.",weave
+textile_mill,cotton_cloth,bleaching_mercerising,Bleaching and mercerising,organic_chemistry,1.25,0.9,salt:0.1,,"Chlorine bleach and caustic soda make the cloth white, strong and glossy.",weave
+textile_mill,wool_cloth,fulling_mills,Fulling and shearing mills,water_frame,1.2,0.9,,,"Water-driven hammers felt the cloth and rotating blades shear it, which the fullers once did with their feet and their shears.",weave
+textile_mill,wool_cloth,chemical_finishing,Chemical finishing,organic_chemistry,1.2,0.9,sulphur:0.05,,"Acid and steam set the weave and kill the moths: wool that keeps its shape for a lifetime.",weave
+textile_mill,linen_cloth,beetling,Beetling and bleaching grounds,canal_networks,1.15,0.95,,,"Water-driven beetles pound the cloth smooth and the sun bleaches it white on the grass.",weave
+textile_mill,linen_cloth,chlorine_bleach,Chlorine bleaching,chemical_elements,1.25,0.9,salt:0.1,,"A bath of bleaching powder does in a day what a summer on the grass did.",weave
+textile_mill,silk_cloth,jacquard_looms,Jacquard looms,mechanised_textiles,1.4,0.8,iron:0.1,,"A chain of punched cards weaves any pattern: the first machine that was programmed.",weave
+textile_mill,silk_cloth,synthetic_dyeing,Synthetic dyeing,synthetic_dyes,1.2,0.9,,,"Aniline colours in place of cochineal and murex: brighter, cheaper and fast in the wash.",weave
+textile_mill,hemp_canvas,duck_looms,Heavy duck looms,compound_steam_engine,1.4,0.8,coal:0.3 iron:0.1,,"Heavy looms weave the stiff sailcloth duck that a man at a hand loom wove a yard at a time.",weave
+textile_mill,hemp_canvas,canvas_proofing,Canvas proofing,organic_chemistry,1.2,0.9,oil:0.1,,"Oil and wax in the weave: tents and tarpaulins that keep the rain out.",weave

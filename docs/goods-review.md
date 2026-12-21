@@ -2,7 +2,8 @@
 
 *Since this was written, four goods from the "raw goods the catalogue lacks" list have been added: **bananas** (a food
 crop), **guano** (scraped from dry coasts and islands), **sand** (quarried almost everywhere) and **lithium** (dug as ore
-and smelted on electricity like cobalt). Guano, sand and lithium have no buyer until the processing chain below exists.*
+and smelted on electricity like cobalt). Guano, sand and lithium have no buyer until the processing chain below exists. The first part of that chain now exists too:
+three mills make flours, yarns and cloths (`docs/mills.md`).*
 
 A read of `assets/economy/` (goods, needs, nutrition, recipes, buildings) against the two start dates. Figures about the
 real world are rounded from general knowledge, not looked up; treat them as the order of magnitude, not as data to copy.

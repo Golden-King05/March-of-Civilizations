@@ -143,7 +143,13 @@ pub fn category(building: Building) -> (String, Color32) {
             tr!("widgets.category.ground"),
             theme::adapt(Color32::from_rgb(184, 146, 104)),
         ),
-        Building::OilPress | Building::Smelter | Building::DryDock | Building::PublicWorks => (
+        Building::OilPress
+        | Building::TextileMill
+        | Building::SpinningMill
+        | Building::FlourMill
+        | Building::Smelter
+        | Building::DryDock
+        | Building::PublicWorks => (
             tr!("widgets.category.industry"),
             theme::adapt(Color32::from_rgb(208, 128, 72)),
         ),
@@ -183,6 +189,9 @@ pub fn blurb(building: Building) -> String {
         Building::OilWell => tr!("widgets.blurb.drills_petroleum_gas"),
         Building::Quarry => tr!("widgets.blurb.cuts_bulk_stone"),
         Building::OilPress => tr!("widgets.blurb.presses_crops_into_oil_limited"),
+        Building::TextileMill => tr!("widgets.blurb.weaves_yarn_into_cloth_limited_supply"),
+        Building::SpinningMill => tr!("widgets.blurb.spins_fibre_into_yarn_thread_or"),
+        Building::FlourMill => tr!("widgets.blurb.grinds_grain_flour_limited_supply"),
         Building::PublicWorks => tr!("widgets.blurb.adds_construction_labour_whole_state"),
         Building::School => tr!("widgets.blurb.teaches_people_next_level_up"),
         Building::Smelter => tr!("widgets.blurb.turns_ore_into_metal_burning"),

@@ -129,3 +129,37 @@ fossil_power_plant,gas_fired,natural_gas,0.1667,natural_gas_pipelines
 # grid on a mine that would not feed one coal plant. Thorium is better again.
 nuclear_power_plant,uranium_fuelled,uranium,1.0,nuclear_power
 nuclear_power_plant,thorium_fuelled,thorium,1.4,civil_nuclear_scaling
+
+# --- Flour mill -----------------------------------------------------------------
+# A grain goes in, flour comes out, and the hull, the bran and the germ stay behind: `per_unit` is how much flour a unit
+# of grain makes. A root is mostly water, so a unit of cassava or potato makes a good deal less. The mill burns nothing in
+# the plain way: querns were turned by hand or by a donkey, and power is a way of working (`modes.csv`).
+flour_mill,wheat_flour,wheat,0.75,
+flour_mill,rye_flour,rye,0.75,
+flour_mill,barley_flour,barley,0.7,
+flour_mill,oatmeal,oats,0.65,
+flour_mill,corn_flour,corn,0.8,
+flour_mill,rice_flour,rice,0.7,
+flour_mill,millet_flour,millet,0.75,
+flour_mill,cassava_flour,cassava,0.28,
+flour_mill,soy_flour,soybeans,0.85,
+flour_mill,potato_flour,potatoes,0.18,
+
+# --- Spinning mill ----------------------------------------------------------------
+# A fibre goes in, yarn comes out, and a good deal is lost on the way: the grease and dirt washed out of a fleece, the seed
+# and the short fibre taken off cotton, the woody straw knocked off flax. `per_unit` is how much yarn a unit of fibre
+# makes. Nothing is burned in the plain way: a wheel turned by hand is the oldest machine there is.
+spinning_mill,wool_yarn,wool,0.6,
+spinning_mill,cotton_yarn,cotton,0.85,
+spinning_mill,linen_thread,flax,0.5,
+spinning_mill,silk_thread,silk,0.75,
+spinning_mill,hemp_yarn,hemp,0.75,
+spinning_mill,sisal_twine,agave,0.15,
+
+# --- Textile mill -----------------------------------------------------------------
+# Yarn goes in, cloth comes out, and a little is lost in the loom. A hand loom and a power loom weave the same cloth.
+textile_mill,wool_cloth,wool_yarn,0.9,
+textile_mill,cotton_cloth,cotton_yarn,0.95,
+textile_mill,linen_cloth,linen_thread,0.9,
+textile_mill,silk_cloth,silk_thread,0.95,
+textile_mill,hemp_canvas,hemp_yarn,0.95,

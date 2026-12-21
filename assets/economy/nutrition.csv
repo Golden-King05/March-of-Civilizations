@@ -75,3 +75,16 @@ lobster,2,85,5,10,0
 shrimp,2,85,5,10,0
 crabs,2,85,5,10,0
 shellfish,2,70,20,10,0
+
+# Flour: the grain without its hull, bran and germ, so a unit has a little more energy than a unit of the grain it comes
+# from and a little less fibre. The flour mill (`recipes.csv`) makes them.
+wheat_flour,11,12,84,2,2
+rye_flour,10,11,80,2,7
+barley_flour,10,10,83,2,5
+oatmeal,11,14,66,9,11
+corn_flour,11,9,80,5,6
+rice_flour,11,7,90,1,2
+millet_flour,10,11,78,4,7
+cassava_flour,10,2,95,1,2
+soy_flour,13,38,30,20,12
+potato_flour,10,8,86,1,5

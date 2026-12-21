@@ -43,7 +43,7 @@ need,per_capita,goods,obsolete,electricity,tier,requires
 # Cloth and boots. Wool and cotton do the work; leather and silk are the same
 # need answered at very different prices, which is what makes the inverse-price
 # split do something interesting here.
-clothing,0.000006,wool cotton flax hemp leather silk furs feathers,
+clothing,0.000006,wool cotton flax hemp leather silk furs feathers wool_cloth cotton_cloth linen_cloth silk_cloth hemp_canvas,
 # Heat. Coal and peat in the grate, oil and gas in the stove, and wood wherever
 # there is a tree. This is the part of the old fuel need that was never light.
 heating,0.000005,coal peat wood oil natural_gas,

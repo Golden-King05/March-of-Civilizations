@@ -117,3 +117,10 @@ substation,250,10,alternating_current,150,3
 # port needs a coast (`docs/trade-and-ports.md`).
 dry_dock,1200,40,,1500,30
 port,900,30,,800,16
+
+# Mills that make one thing out of another. Each is a shed and a source of power, so each costs about what an oil press
+# does; a textile mill employs the most of any building that makes something out of what is brought to it, and a flour
+# mill the fewest.
+flour_mill,260,13,,1200,24
+spinning_mill,280,14,,1800,36
+textile_mill,320,16,,2200,44

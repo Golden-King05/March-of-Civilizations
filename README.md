@@ -59,6 +59,9 @@ The simulation itself is not written yet.
   costing the treasury. A 2016 game starts with every country charging what it really did (the World Bank's applied
   tariff means, sector rules such as Japan's rice, and the customs unions that trade free: the EU, NAFTA, ASEAN and more).
   The AI uses both, and a tariff before it will embargo (`docs/trade-and-ports.md`).
+- **Mills.** A flour mill grinds ten grains and roots into flours, a spinning mill spins six fibres into yarn, thread
+  and twine, and a textile mill weaves five cloths from the yarn; each is set to one good and each good has ways of
+  working of its own, from the quern and the hand loom to the robotic mill (`docs/mills.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

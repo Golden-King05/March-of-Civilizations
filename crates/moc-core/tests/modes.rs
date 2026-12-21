@@ -48,6 +48,20 @@ fn amount(lines: &[(GoodId, f32)], good: GoodId) -> f32 {
         .sum()
 }
 
+/// The first way of each choice of each building: its plain way, which changes nothing and so is not an upgrade.
+fn plain_ways(catalogue: &Catalogue) -> Vec<String> {
+    let mut seen: Vec<(Building, String)> = Vec::new();
+    let mut keys = Vec::new();
+    for mode in catalogue.modes().iter() {
+        let at = (mode.building, mode.axis.clone());
+        if !seen.contains(&at) {
+            seen.push(at);
+            keys.push(mode.key.clone());
+        }
+    }
+    keys
+}
+
 #[test]
 fn every_building_with_ways_of_working_starts_with_the_plain_one() {
     let catalogue = catalogue();
@@ -96,7 +110,7 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
         catalogue
             .modes()
             .iter()
-            .filter(|mode| mode.key != "hand_carrying" && mode.key != "hand_digging")
+            .filter(|mode| !plain_ways(&catalogue).contains(&mode.key))
             // The plain way of each choice needs nothing, and so do the ways of harvesting a
             // stock that grows back: replanting is no invention.
             .filter(|mode| mode.axis != "harvest" && mode.key != "hand_tools")
@@ -135,8 +149,7 @@ fn the_ladder_does_more_makes_new_things_or_needs_fewer_people() {
             mode.output > 1.0
                 || !mode.outputs.is_empty()
                 || mode.jobs < 1.0
-                || mode.key == "hand_digging"
-                || mode.key == "hand_tools",
+                || plain_ways(&catalogue).contains(&mode.key),
             "{} does nothing",
             mode.key
         );

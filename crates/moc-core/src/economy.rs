@@ -206,6 +206,17 @@ pub enum Building {
     /// A quay on a coast, and the ships that keep it working. It sells nothing: what it makes is trade
     /// capacity, a number kept for the state it stands in (see `docs/trade-and-ports.md`).
     Port,
+    /// Spins and weaves a fibre into cloth: wool, cotton, flax, silk or hemp, each a cloth of its own that the mill is
+    /// set to, the way an oil press is set to an oil. Hand looms in a cottage and a power loom in a mill make the same
+    /// cloth, and how it is made is the mill's way of working.
+    TextileMill,
+    /// Spins a fibre into the yarn, thread or twine that is woven or used as it is: the cotton, wool, flax, silk and
+    /// hemp each have a yarn of their own that the mill is set to, as an oil press is set to an oil.
+    SpinningMill,
+    /// Grinds a grain or a root into flour: wheat flour, cornmeal, rice flour and the rest, each the mill's own
+    /// specialisation. A quern in a kitchen and a roller mill in a city make the same flour, and how it is made is the
+    /// mill's way of working.
+    FlourMill,
 }
 
 impl Building {
@@ -231,6 +242,9 @@ impl Building {
             Building::Substation => "substation",
             Building::DryDock => "dry_dock",
             Building::Port => "port",
+            Building::TextileMill => "textile_mill",
+            Building::SpinningMill => "spinning_mill",
+            Building::FlourMill => "flour_mill",
         }
     }
 
@@ -256,6 +270,9 @@ impl Building {
             Building::Substation => tr!("building.substation"),
             Building::DryDock => tr!("building.dry_dock"),
             Building::Port => tr!("building.port"),
+            Building::TextileMill => tr!("building.textile_mill"),
+            Building::SpinningMill => tr!("building.spinning_mill"),
+            Building::FlourMill => tr!("building.flour_mill"),
         }
     }
 
@@ -282,6 +299,9 @@ impl Building {
             "substation" => Building::Substation,
             "dry_dock" => Building::DryDock,
             "port" => Building::Port,
+            "textile_mill" => Building::TextileMill,
+            "spinning_mill" => Building::SpinningMill,
+            "flour_mill" => Building::FlourMill,
             _ => return None,
         })
     }
@@ -306,6 +326,9 @@ impl Building {
             | Building::RenewablePowerPlant
             | Building::NuclearPowerPlant
             | Building::Substation
+            | Building::TextileMill
+            | Building::SpinningMill
+            | Building::FlourMill
             | Building::DryDock => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
@@ -316,7 +339,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 20] = [
+    pub const ALL: [Building; 23] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -337,6 +360,9 @@ impl Building {
         Building::Substation,
         Building::DryDock,
         Building::Port,
+        Building::TextileMill,
+        Building::SpinningMill,
+        Building::FlourMill,
     ];
 
     /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest

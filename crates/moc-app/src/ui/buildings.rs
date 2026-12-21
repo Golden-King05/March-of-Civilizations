@@ -557,6 +557,9 @@ fn build_infos(
             // These run on what is brought to them, not on anything the map has, so there
             // is no ceiling to show. What stops a thousandth is the price.
             Building::OilPress
+            | Building::TextileMill
+            | Building::SpinningMill
+            | Building::FlourMill
             | Building::PublicWorks
             | Building::School
             | Building::Smelter

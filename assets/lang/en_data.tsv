@@ -390,6 +390,48 @@ good.lithium.name	Name of a good, shown wherever the good is (assets/economy/goo
 good.lithium.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The lightest metal. For a century and a half of little use, then the heart of every rechargeable battery. Mines dig lithium ore (a smelter makes the metal from it).
 good.lithium_ore.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Lithium Ore
 good.lithium_ore.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Spodumene rock from the pegmatites and the concentrated brine of the high salt flats, the two ways the metal is found, and a poor ore: most of it is rock.
+good.wheat_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Wheat Flour
+good.wheat_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Bread, pasta, pastry and ship's biscuit: the flour that every other flour is measured against.
+good.rye_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Rye Flour
+good.rye_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Dark, sour bread, crispbread and pumpernickel: the flour of every cold country where wheat will not ripen.
+good.barley_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Barley Flour
+good.barley_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Flat breads, porridge and barley meal: what the poor ate before wheat was cheap, and still a staple in the highlands.
+good.oatmeal.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Oatmeal
+good.oatmeal.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Porridge, oatcakes and bannocks: rolled or ground, the food that carried Scotland and the north of England through every winter.
+good.corn_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cornmeal
+good.corn_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Tortillas, polenta, grits and cornbread: ground dry or from lime-cooked masa, the daily bread of the Americas and much of Africa.
+good.rice_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Rice Flour
+good.rice_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Noodles, rice cakes and batter: a fine flour from broken and polished rice, the bread of a country that has none.
+good.millet_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Millet Flour
+good.millet_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Flat breads and porridge across the Sahel, India and northern China: a flour that keeps in the heat.
+good.cassava_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cassava Flour
+good.cassava_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Grated, pressed, dried and ground: the tapioca and the farinha that make a poisonous root safe to keep and to eat.
+good.soy_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Soy Flour
+good.soy_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Protein in a bag: ground soybeans for bean curd, bread and, later, nearly every processed food.
+good.potato_flour.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Potato Flour
+good.potato_flour.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Dried and ground potato, and its starch: a thickener and a bread flour where grain is dear.
+good.wool_yarn.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Wool Yarn
+good.wool_yarn.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Carded and combed, then spun: woollen yarn for knitting and worsted yarn for suits.
+good.cotton_yarn.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cotton Yarn
+good.cotton_yarn.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Ginned, carded and spun: thread for every kind of cloth, sewing and lace, and the product the first factories were built to make.
+good.linen_thread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Linen Thread
+good.linen_thread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Long flax fibre spun wet: strong, smooth thread for sheets, sailcloth, shoes and fishing nets.
+good.silk_thread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Silk Thread
+good.silk_thread.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Reeled from the cocoon and twisted: a single filament of silk can be a kilometre long.
+good.hemp_yarn.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Hemp Yarn
+good.hemp_yarn.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Hackled and spun, then laid up into rope or woven into canvas: the sinew of every sailing ship.
+good.sisal_twine.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sisal Twine
+good.sisal_twine.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	String, binder twine and cord from agave leaves: what tied up every sheaf of wheat on the plains once the reaper-binder came.
+good.wool_cloth.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Wool Cloth
+good.wool_cloth.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Broadcloth, flannel and worsted: the first manufacture of medieval Europe and still the cloth of every cold country.
+good.cotton_cloth.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cotton Cloth
+good.cotton_cloth.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Calico, muslin and denim: the cloth that made Lancashire, Bombay and the American South, and what most of the world wears.
+good.linen_cloth.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Linen
+good.linen_cloth.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Woven flax: sheets and shirts for four thousand years, and the cloth of every country too cold for cotton and too poor for wool.
+good.silk_cloth.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Silk Cloth
+good.silk_cloth.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Satin, brocade and taffeta: the oldest luxury on the trade routes, and a cloth that took a mill's worth of care to make.
+good.hemp_canvas.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Hemp Canvas
+good.hemp_canvas.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sailcloth, sacking, tents and tarpaulin: the cloth no ship, army or warehouse in the age of sail could do without.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -415,6 +457,9 @@ good_category.renewable	Name of a group of goods, over its goods in the market s
 good_category.ore	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	ore
 good_category.ship	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	ship
 good_category.trade	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	trade
+good_category.flour	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	flour
+good_category.yarn	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	yarn
+good_category.textile	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	textile
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat
@@ -625,6 +670,136 @@ mode.dry_dock.all.oil_fired.name	Name of a way of working a building (assets/eco
 mode.dry_dock.all.oil_fired.description	What a way of working a building does (assets/economy/modes.csv)	Fuel oil in the furnaces and the riveters' heaters: more heat in a unit than coal, and no stokers.
 mode.dry_dock.all.electric_furnace.name	Name of a way of working a building (assets/economy/modes.csv)	Electric furnace
 mode.dry_dock.all.electric_furnace.description	What a way of working a building does (assets/economy/modes.csv)	Electric heating for plate and rivet: clean and controllable, and a great deal of current.
+mode.flour_mill.all.hand_querns.name	Name of a way of working a building (assets/economy/modes.csv)	Querns and hand mills
+mode.flour_mill.all.hand_querns.description	What a way of working a building does (assets/economy/modes.csv)	A saddle stone or a rotary quern turned by hand or by a donkey: a household trade for a thousand years.
+mode.flour_mill.all.water_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Water and wind mills
+mode.flour_mill.all.water_mills.description	What a way of working a building does (assets/economy/modes.csv)	A wheel in a stream or sails on a hill turn the millstones: the miller who owns them is the most hated man in the village.
+mode.flour_mill.all.steam_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-driven mills
+mode.flour_mill.all.steam_mills.description	What a way of working a building does (assets/economy/modes.csv)	A steam engine turns the stones whatever the weather, and a mill can stand in a port instead of on a stream.
+mode.flour_mill.all.roller_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Roller mills
+mode.flour_mill.all.roller_mills.description	What a way of working a building does (assets/economy/modes.csv)	Chilled steel rollers take the flour off in stages and sift it: whiter, finer and from far more grain than stones can grind.
+mode.flour_mill.all.electric_roller_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Electric roller mills
+mode.flour_mill.all.electric_roller_mills.description	What a way of working a building does (assets/economy/modes.csv)	A motor to every roller stand and pneumatic pipes between them: a mill that a few men run.
+mode.flour_mill.all.automated_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Automated mills
+mode.flour_mill.all.automated_mills.description	What a way of working a building does (assets/economy/modes.csv)	Sensors and computers set the rollers and the sieves: a mill that grinds a day and night with a handful of technicians.
+mode.flour_mill.all.as_ground.name	Name of a way of working a building (assets/economy/modes.csv)	Ground as it comes
+mode.flour_mill.all.as_ground.description	What a way of working a building does (assets/economy/modes.csv)	Wholemeal: everything that was in the grain is in the flour.
+mode.flour_mill.wheat_flour.purifiers.name	Name of a way of working a building (assets/economy/modes.csv)	Purifiers and sifters
+mode.flour_mill.wheat_flour.purifiers.description	What a way of working a building does (assets/economy/modes.csv)	Air currents and silk sieves take the bran and the middlings out of the flour: white bread for everyone who can pay.
+mode.flour_mill.wheat_flour.tempering.name	Name of a way of working a building (assets/economy/modes.csv)	Tempering and conditioning
+mode.flour_mill.wheat_flour.tempering.description	What a way of working a building does (assets/economy/modes.csv)	The wheat is damped and warmed before it is milled, so the bran comes away clean and the flour keeps.
+mode.flour_mill.rye_flour.steam_bolters.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-driven bolters
+mode.flour_mill.rye_flour.steam_bolters.description	What a way of working a building does (assets/economy/modes.csv)	Rotary sieves driven off the mill shaft grade the flour as fast as it is ground.
+mode.flour_mill.rye_flour.pneumatic_dressing.name	Name of a way of working a building (assets/economy/modes.csv)	Pneumatic dressing
+mode.flour_mill.rye_flour.pneumatic_dressing.description	What a way of working a building does (assets/economy/modes.csv)	Air lifts and grades the flour from dark to light without a hand on it.
+mode.flour_mill.corn_flour.nixtamal_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Lime-cooked masa mills
+mode.flour_mill.corn_flour.nixtamal_mills.description	What a way of working a building does (assets/economy/modes.csv)	The corn is simmered in lime water before it is ground, as it was in Mesoamerica: more nourishing and easier to knead.
+mode.flour_mill.corn_flour.degerminators.name	Name of a way of working a building (assets/economy/modes.csv)	Degerminating mills
+mode.flour_mill.corn_flour.degerminators.description	What a way of working a building does (assets/economy/modes.csv)	The germ is taken out first, so the meal keeps for a year instead of a month.
+mode.flour_mill.rice_flour.rice_polishing.name	Name of a way of working a building (assets/economy/modes.csv)	Hulling and polishing machines
+mode.flour_mill.rice_flour.rice_polishing.description	What a way of working a building does (assets/economy/modes.csv)	Steam-driven hullers and polishers strip the husk and the bran in a morning.
+mode.flour_mill.rice_flour.wet_milling.name	Name of a way of working a building (assets/economy/modes.csv)	Parboiling and wet milling
+mode.flour_mill.rice_flour.wet_milling.description	What a way of working a building does (assets/economy/modes.csv)	Rice soaked and steamed before it is ground gives a fine flour with almost no breakage.
+mode.flour_mill.oatmeal.kilning.name	Name of a way of working a building (assets/economy/modes.csv)	Kilning and rolling
+mode.flour_mill.oatmeal.kilning.description	What a way of working a building does (assets/economy/modes.csv)	Oats dried in a kiln and rolled flat under steam-heated rollers: porridge in a few minutes.
+mode.flour_mill.oatmeal.steel_cutting.name	Name of a way of working a building (assets/economy/modes.csv)	Steel-cut and rolled oats
+mode.flour_mill.oatmeal.steel_cutting.description	What a way of working a building does (assets/economy/modes.csv)	Steel blades cut each groat the same, and steam-flaked oats keep for years.
+mode.flour_mill.barley_flour.pearling.name	Name of a way of working a building (assets/economy/modes.csv)	Pearling machines
+mode.flour_mill.barley_flour.pearling.description	What a way of working a building does (assets/economy/modes.csv)	Revolving drums rub off the husk and the outer layers: pearl barley and a finer meal.
+mode.flour_mill.barley_flour.barley_rollers.name	Name of a way of working a building (assets/economy/modes.csv)	Barley rollers
+mode.flour_mill.barley_flour.barley_rollers.description	What a way of working a building does (assets/economy/modes.csv)	Rollers flake and crack the grain for meal and for the brewer.
+mode.flour_mill.millet_flour.water_pestles.name	Name of a way of working a building (assets/economy/modes.csv)	Water-driven pestles
+mode.flour_mill.millet_flour.water_pestles.description	What a way of working a building does (assets/economy/modes.csv)	A trip-hammer on a water wheel pounds the grain in a mortar day and night, where women pounded it by hand.
+mode.flour_mill.millet_flour.hammer_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Hammer mills
+mode.flour_mill.millet_flour.hammer_mills.description	What a way of working a building does (assets/economy/modes.csv)	Swinging steel hammers beat the grain to flour against a screen.
+mode.flour_mill.cassava_flour.graters_and_presses.name	Name of a way of working a building (assets/economy/modes.csv)	Grating and pressing machines
+mode.flour_mill.cassava_flour.graters_and_presses.description	What a way of working a building does (assets/economy/modes.csv)	The root is grated and pressed by machine to squeeze the poison out, in an hour instead of a day.
+mode.flour_mill.cassava_flour.flash_drying.name	Name of a way of working a building (assets/economy/modes.csv)	Flash drying
+mode.flour_mill.cassava_flour.flash_drying.description	What a way of working a building does (assets/economy/modes.csv)	Hot air dries the starch in seconds instead of in the sun for days.
+mode.flour_mill.soy_flour.dehulling.name	Name of a way of working a building (assets/economy/modes.csv)	Dehulling and cracking rolls
+mode.flour_mill.soy_flour.dehulling.description	What a way of working a building does (assets/economy/modes.csv)	The beans are cracked and dehulled before grinding: a smoother, paler flour.
+mode.flour_mill.soy_flour.solvent_extraction.name	Name of a way of working a building (assets/economy/modes.csv)	Solvent extraction plants
+mode.flour_mill.soy_flour.solvent_extraction.description	What a way of working a building does (assets/economy/modes.csv)	A solvent washes the oil out of the beans, leaving a protein-rich flour and a great deal of cooking oil.
+mode.flour_mill.potato_flour.starch_washing.name	Name of a way of working a building (assets/economy/modes.csv)	Rasping and starch washing
+mode.flour_mill.potato_flour.starch_washing.description	What a way of working a building does (assets/economy/modes.csv)	Rasps tear the tubers and water washes the starch out of the pulp.
+mode.flour_mill.potato_flour.drum_dryers.name	Name of a way of working a building (assets/economy/modes.csv)	Drum dryers
+mode.flour_mill.potato_flour.drum_dryers.description	What a way of working a building does (assets/economy/modes.csv)	The mash is rolled onto a steam-heated drum and comes off dry as flakes and flour.
+mode.spinning_mill.all.hand_spinning.name	Name of a way of working a building (assets/economy/modes.csv)	Spindle and spinning wheel
+mode.spinning_mill.all.hand_spinning.description	What a way of working a building does (assets/economy/modes.csv)	A drop spindle or a wheel: one woman, a day, a skein. It took ten spinners to keep one weaver at work.
+mode.spinning_mill.all.water_frames.name	Name of a way of working a building (assets/economy/modes.csv)	Spinning jennies and water frames
+mode.spinning_mill.all.water_frames.description	What a way of working a building does (assets/economy/modes.csv)	Dozens of spindles on one frame, turned by a mill race: the first factories were built wherever a stream would turn a wheel.
+mode.spinning_mill.all.steam_mules.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-driven mules
+mode.spinning_mill.all.steam_mules.description	What a way of working a building does (assets/economy/modes.csv)	A self-acting mule draws and twists on its own: one minder tends thousands of spindles.
+mode.spinning_mill.all.electric_frames.name	Name of a way of working a building (assets/economy/modes.csv)	Electric ring frames
+mode.spinning_mill.all.electric_frames.description	What a way of working a building does (assets/economy/modes.csv)	A motor to every frame and a continuous ring spindle: stronger yarn and no shafts and belts to stop the floor.
+mode.spinning_mill.all.automatic_spinning.name	Name of a way of working a building (assets/economy/modes.csv)	Automatic spinning
+mode.spinning_mill.all.automatic_spinning.description	What a way of working a building does (assets/economy/modes.csv)	Machines that doff their own bobbins and piece their own broken ends.
+mode.spinning_mill.all.robotic_spinning.name	Name of a way of working a building (assets/economy/modes.csv)	Robotic spinning
+mode.spinning_mill.all.robotic_spinning.description	What a way of working a building does (assets/economy/modes.csv)	Fibre to package with no hand on the yarn: a few technicians on a floor of machines.
+mode.spinning_mill.all.as_it_comes.name	Name of a way of working a building (assets/economy/modes.csv)	Fibre as it comes
+mode.spinning_mill.all.as_it_comes.description	What a way of working a building does (assets/economy/modes.csv)	Prepared by hand the way it always was.
+mode.spinning_mill.cotton_yarn.saw_gin.name	Name of a way of working a building (assets/economy/modes.csv)	Saw gin and carding engine
+mode.spinning_mill.cotton_yarn.saw_gin.description	What a way of working a building does (assets/economy/modes.csv)	A machine pulls the seed from the lint a hundred times faster than fingers; the seed is sold for its oil.
+mode.spinning_mill.cotton_yarn.ring_spinning.name	Name of a way of working a building (assets/economy/modes.csv)	Ring spinning
+mode.spinning_mill.cotton_yarn.ring_spinning.description	What a way of working a building does (assets/economy/modes.csv)	A continuous spindle that twists and winds at once: stronger yarn and fewer breaks.
+mode.spinning_mill.cotton_yarn.rotor_spinning.name	Name of a way of working a building (assets/economy/modes.csv)	Rotor spinning
+mode.spinning_mill.cotton_yarn.rotor_spinning.description	What a way of working a building does (assets/economy/modes.csv)	Open-end spinning with no spindle at all: several times as fast and half the people.
+mode.spinning_mill.wool_yarn.worsted_combing.name	Name of a way of working a building (assets/economy/modes.csv)	Worsted combing
+mode.spinning_mill.wool_yarn.worsted_combing.description	What a way of working a building does (assets/economy/modes.csv)	Combing machines straighten the long fibres for a smooth, hard-wearing yarn.
+mode.spinning_mill.wool_yarn.chemical_scouring.name	Name of a way of working a building (assets/economy/modes.csv)	Chemical scouring and carbonising
+mode.spinning_mill.wool_yarn.chemical_scouring.description	What a way of working a building does (assets/economy/modes.csv)	An acid bath burns the burrs out of the wool and a detergent takes the grease: far less is wasted.
+mode.spinning_mill.linen_thread.retting_tanks.name	Name of a way of working a building (assets/economy/modes.csv)	Retting tanks and scutching mills
+mode.spinning_mill.linen_thread.retting_tanks.description	What a way of working a building does (assets/economy/modes.csv)	Flax is rotted in tanks of warm water instead of a pond, then beaten clean by water-driven scutchers.
+mode.spinning_mill.linen_thread.wet_spinning.name	Name of a way of working a building (assets/economy/modes.csv)	Wet spinning
+mode.spinning_mill.linen_thread.wet_spinning.description	What a way of working a building does (assets/economy/modes.csv)	Flax spun through hot water splits into fine fibres: a thread fine enough for lace and strong enough for sail.
+mode.spinning_mill.linen_thread.controlled_retting.name	Name of a way of working a building (assets/economy/modes.csv)	Controlled retting
+mode.spinning_mill.linen_thread.controlled_retting.description	What a way of working a building does (assets/economy/modes.csv)	Enzymes and heated vats rot the straw in a day, the same every time.
+mode.spinning_mill.silk_thread.throwing_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Throwing mills
+mode.spinning_mill.silk_thread.throwing_mills.description	What a way of working a building does (assets/economy/modes.csv)	A water wheel turns the bobbins that twist raw silk into thread: the first factories in England were silk mills.
+mode.spinning_mill.silk_thread.steam_filatures.name	Name of a way of working a building (assets/economy/modes.csv)	Steam filatures
+mode.spinning_mill.silk_thread.steam_filatures.description	What a way of working a building does (assets/economy/modes.csv)	Cocoons are softened and reeled in steam-heated basins in a factory instead of a farmhouse.
+mode.spinning_mill.hemp_yarn.hemp_breaking.name	Name of a way of working a building (assets/economy/modes.csv)	Hemp breaking and hackling machines
+mode.spinning_mill.hemp_yarn.hemp_breaking.description	What a way of working a building does (assets/economy/modes.csv)	Fluted rollers break the stalk and combs clean the fibre that men once beat out with mallets.
+mode.spinning_mill.hemp_yarn.steam_ropewalks.name	Name of a way of working a building (assets/economy/modes.csv)	Steam ropewalks
+mode.spinning_mill.hemp_yarn.steam_ropewalks.description	What a way of working a building does (assets/economy/modes.csv)	A steam engine spins and lays the yarn in a ropewalk a quarter of a mile long.
+mode.spinning_mill.sisal_twine.decorticators.name	Name of a way of working a building (assets/economy/modes.csv)	Steam decorticators
+mode.spinning_mill.sisal_twine.decorticators.description	What a way of working a building does (assets/economy/modes.csv)	A drum of blades scrapes the pulp off the leaf and leaves the fibre, which a worker with a blunt knife once did a leaf at a time.
+mode.spinning_mill.sisal_twine.binder_twine.name	Name of a way of working a building (assets/economy/modes.csv)	Binder twine machines
+mode.spinning_mill.sisal_twine.binder_twine.description	What a way of working a building does (assets/economy/modes.csv)	Twine spun by the mile for the reaper-binder, which ties every sheaf of the harvest.
+mode.textile_mill.all.hand_looms.name	Name of a way of working a building (assets/economy/modes.csv)	Hand looms
+mode.textile_mill.all.hand_looms.description	What a way of working a building does (assets/economy/modes.csv)	The cottage trade: cloth woven on a hand loom in a home or a small workshop.
+mode.textile_mill.all.water_looms.name	Name of a way of working a building (assets/economy/modes.csv)	Water-powered looms
+mode.textile_mill.all.water_looms.description	What a way of working a building does (assets/economy/modes.csv)	Looms on a mill race: the first factories were built wherever a stream would turn a wheel.
+mode.textile_mill.all.steam_looms.name	Name of a way of working a building (assets/economy/modes.csv)	Steam power looms
+mode.textile_mill.all.steam_looms.description	What a way of working a building does (assets/economy/modes.csv)	A steam engine drives rows of looms from one shaft: a girl and a boy tend what a dozen weavers made.
+mode.textile_mill.all.electric_looms.name	Name of a way of working a building (assets/economy/modes.csv)	Electric looms
+mode.textile_mill.all.electric_looms.description	What a way of working a building does (assets/economy/modes.csv)	A motor to every loom: no shafts and belts to stop the whole floor when one thing breaks.
+mode.textile_mill.all.automatic_looms.name	Name of a way of working a building (assets/economy/modes.csv)	Automatic shuttleless looms
+mode.textile_mill.all.automatic_looms.description	What a way of working a building does (assets/economy/modes.csv)	Air-jet and rapier looms that change their own bobbins and stop themselves when a thread breaks.
+mode.textile_mill.all.robotic_weaving.name	Name of a way of working a building (assets/economy/modes.csv)	Robotic weaving
+mode.textile_mill.all.robotic_weaving.description	What a way of working a building does (assets/economy/modes.csv)	Warp to folded cloth without a hand on it: a few technicians on a floor of machines.
+mode.textile_mill.all.plain_weave.name	Name of a way of working a building (assets/economy/modes.csv)	Plain weave
+mode.textile_mill.all.plain_weave.description	What a way of working a building does (assets/economy/modes.csv)	Woven and sold grey: the cloth as it came off the loom.
+mode.textile_mill.cotton_cloth.dobby_heads.name	Name of a way of working a building (assets/economy/modes.csv)	Dobby and Jacquard heads
+mode.textile_mill.cotton_cloth.dobby_heads.description	What a way of working a building does (assets/economy/modes.csv)	Heads on the loom lift the threads in patterns: stripes, checks and brocades from the same yarn.
+mode.textile_mill.cotton_cloth.bleaching_mercerising.name	Name of a way of working a building (assets/economy/modes.csv)	Bleaching and mercerising
+mode.textile_mill.cotton_cloth.bleaching_mercerising.description	What a way of working a building does (assets/economy/modes.csv)	Chlorine bleach and caustic soda make the cloth white, strong and glossy.
+mode.textile_mill.wool_cloth.fulling_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Fulling and shearing mills
+mode.textile_mill.wool_cloth.fulling_mills.description	What a way of working a building does (assets/economy/modes.csv)	Water-driven hammers felt the cloth and rotating blades shear it, which the fullers once did with their feet and their shears.
+mode.textile_mill.wool_cloth.chemical_finishing.name	Name of a way of working a building (assets/economy/modes.csv)	Chemical finishing
+mode.textile_mill.wool_cloth.chemical_finishing.description	What a way of working a building does (assets/economy/modes.csv)	Acid and steam set the weave and kill the moths: wool that keeps its shape for a lifetime.
+mode.textile_mill.linen_cloth.beetling.name	Name of a way of working a building (assets/economy/modes.csv)	Beetling and bleaching grounds
+mode.textile_mill.linen_cloth.beetling.description	What a way of working a building does (assets/economy/modes.csv)	Water-driven beetles pound the cloth smooth and the sun bleaches it white on the grass.
+mode.textile_mill.linen_cloth.chlorine_bleach.name	Name of a way of working a building (assets/economy/modes.csv)	Chlorine bleaching
+mode.textile_mill.linen_cloth.chlorine_bleach.description	What a way of working a building does (assets/economy/modes.csv)	A bath of bleaching powder does in a day what a summer on the grass did.
+mode.textile_mill.silk_cloth.jacquard_looms.name	Name of a way of working a building (assets/economy/modes.csv)	Jacquard looms
+mode.textile_mill.silk_cloth.jacquard_looms.description	What a way of working a building does (assets/economy/modes.csv)	A chain of punched cards weaves any pattern: the first machine that was programmed.
+mode.textile_mill.silk_cloth.synthetic_dyeing.name	Name of a way of working a building (assets/economy/modes.csv)	Synthetic dyeing
+mode.textile_mill.silk_cloth.synthetic_dyeing.description	What a way of working a building does (assets/economy/modes.csv)	Aniline colours in place of cochineal and murex: brighter, cheaper and fast in the wash.
+mode.textile_mill.hemp_canvas.duck_looms.name	Name of a way of working a building (assets/economy/modes.csv)	Heavy duck looms
+mode.textile_mill.hemp_canvas.duck_looms.description	What a way of working a building does (assets/economy/modes.csv)	Heavy looms weave the stiff sailcloth duck that a man at a hand loom wove a yard at a time.
+mode.textile_mill.hemp_canvas.canvas_proofing.name	Name of a way of working a building (assets/economy/modes.csv)	Canvas proofing
+mode.textile_mill.hemp_canvas.canvas_proofing.description	What a way of working a building does (assets/economy/modes.csv)	Oil and wax in the weave: tents and tarpaulins that keep the rain out.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

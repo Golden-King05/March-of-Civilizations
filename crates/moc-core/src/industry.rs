@@ -86,6 +86,9 @@ impl Pools {
             // no way to say how much that is. Nothing here constrains it; the
             // ceiling comes from `IndustryLedger::capacity`.
             Building::OilPress
+            | Building::TextileMill
+            | Building::SpinningMill
+            | Building::FlourMill
             | Building::PublicWorks
             | Building::School
             | Building::Smelter

@@ -315,3 +315,36 @@ guano,Guano,mineral,"Centuries of seabird and bat droppings on dry coasts and is
 sand,Sand,stone,"Beach, river and desert sand: the mortar, the glass and the concrete of every city, and the most dug-up thing on earth."
 lithium,Lithium,metal,"The lightest metal. For a century and a half of little use, then the heart of every rechargeable battery. Mines dig lithium ore (a smelter makes the metal from it)."
 lithium_ore,Lithium Ore,ore,"Spodumene rock from the pegmatites and the concentrated brine of the high salt flats, the two ways the metal is found, and a poor ore: most of it is rock."
+
+# --- Flour ----------------------------------------------------------------------
+# What a flour mill makes from a grain or a root (`recipes.csv`). Each is a good of its own, set on the mill the way an
+# oil is set on a press, and each feeds people (`nutrition.csv`) alongside the grain it is ground from.
+wheat_flour,Wheat Flour,flour,"Bread, pasta, pastry and ship's biscuit: the flour that every other flour is measured against."
+rye_flour,Rye Flour,flour,"Dark, sour bread, crispbread and pumpernickel: the flour of every cold country where wheat will not ripen."
+barley_flour,Barley Flour,flour,"Flat breads, porridge and barley meal: what the poor ate before wheat was cheap, and still a staple in the highlands."
+oatmeal,Oatmeal,flour,"Porridge, oatcakes and bannocks: rolled or ground, the food that carried Scotland and the north of England through every winter."
+corn_flour,Cornmeal,flour,"Tortillas, polenta, grits and cornbread: ground dry or from lime-cooked masa, the daily bread of the Americas and much of Africa."
+rice_flour,Rice Flour,flour,"Noodles, rice cakes and batter: a fine flour from broken and polished rice, the bread of a country that has none."
+millet_flour,Millet Flour,flour,"Flat breads and porridge across the Sahel, India and northern China: a flour that keeps in the heat."
+cassava_flour,Cassava Flour,flour,"Grated, pressed, dried and ground: the tapioca and the farinha that make a poisonous root safe to keep and to eat."
+soy_flour,Soy Flour,flour,"Protein in a bag: ground soybeans for bean curd, bread and, later, nearly every processed food."
+potato_flour,Potato Flour,flour,"Dried and ground potato, and its starch: a thickener and a bread flour where grain is dear."
+
+# --- Yarn and thread --------------------------------------------------------------
+# What a spinning mill makes from a fibre (`recipes.csv`): the yarn, thread and twine that a textile mill weaves into
+# cloth or that are used just as they are.
+wool_yarn,Wool Yarn,yarn,"Carded and combed, then spun: woollen yarn for knitting and worsted yarn for suits."
+cotton_yarn,Cotton Yarn,yarn,"Ginned, carded and spun: thread for every kind of cloth, sewing and lace, and the product the first factories were built to make."
+linen_thread,Linen Thread,yarn,"Long flax fibre spun wet: strong, smooth thread for sheets, sailcloth, shoes and fishing nets."
+silk_thread,Silk Thread,yarn,"Reeled from the cocoon and twisted: a single filament of silk can be a kilometre long."
+hemp_yarn,Hemp Yarn,yarn,"Hackled and spun, then laid up into rope or woven into canvas: the sinew of every sailing ship."
+sisal_twine,Sisal Twine,yarn,"String, binder twine and cord from agave leaves: what tied up every sheaf of wheat on the plains once the reaper-binder came."
+
+# --- Textiles -------------------------------------------------------------------
+# What a textile mill makes from yarn (`recipes.csv`). Each is a cloth of its own, set on the mill the way an oil is set
+# on a press, and the clothing need takes any of them as well as the raw fibre it comes from.
+wool_cloth,Wool Cloth,textile,"Broadcloth, flannel and worsted: the first manufacture of medieval Europe and still the cloth of every cold country."
+cotton_cloth,Cotton Cloth,textile,"Calico, muslin and denim: the cloth that made Lancashire, Bombay and the American South, and what most of the world wears."
+linen_cloth,Linen,textile,"Woven flax: sheets and shirts for four thousand years, and the cloth of every country too cold for cotton and too poor for wool."
+silk_cloth,Silk Cloth,textile,"Satin, brocade and taffeta: the oldest luxury on the trade routes, and a cloth that took a mill's worth of care to make."
+hemp_canvas,Hemp Canvas,textile,"Sailcloth, sacking, tents and tarpaulin: the cloth no ship, army or warehouse in the age of sail could do without."
