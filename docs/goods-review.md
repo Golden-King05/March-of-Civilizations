@@ -1,5 +1,9 @@
 # Goods review: what the game has, what 1836 and 2016 needed, what is missing
 
+*Since this was written, four goods from the "raw goods the catalogue lacks" list have been added: **bananas** (a food
+crop), **guano** (scraped from dry coasts and islands), **sand** (quarried almost everywhere) and **lithium** (dug as ore
+and smelted on electricity like cobalt). Guano, sand and lithium have no buyer until the processing chain below exists.*
+
 A read of `assets/economy/` (goods, needs, nutrition, recipes, buildings) against the two start dates. Figures about the
 real world are rounded from general knowledge, not looked up; treat them as the order of magnitude, not as data to copy.
 

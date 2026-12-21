@@ -31,7 +31,7 @@ The simulation itself is not written yet.
   (`docs/country-ai.md`). It is a game setting.
 - **Ores and smelting.** A mine digs ore, not metal: iron, copper, tin, lead, zinc, nickel, gold, silver and the new
   cobalt each come out of the ground as an ore of their own, and a smelter set to that metal burns its fuel (coal for
-  most, electricity for cobalt and aluminium) to make the metal, as much fuel as that metal takes to win
+  most, electricity for cobalt, lithium and aluminium) to make the metal, as much fuel as that metal takes to win
   (`docs/ores-and-smelting.md`).
 - **Ships, dry docks and ports.** A dry dock builds wooden or metal ships; fisheries and ports use them up every
   week, and the very richest buy them for pleasure. A port, which needs a coast, turns ships into trade capacity, a

@@ -11,7 +11,7 @@ iron mine   ──► iron ore   ──► smelter set to iron   ──► iron
 ## What was changed
 
 - A mine is still set to the deposit, `iron`, `copper`, `gold`... The ore it digs is a good of its own: `iron_ore`,
-  `copper_ore`, `tin_ore`, `lead_ore`, `zinc_ore`, `nickel_ore`, `gold_ore`, `silver_ore` and `cobalt_ore`
+  `copper_ore`, `tin_ore`, `lead_ore`, `zinc_ore`, `nickel_ore`, `gold_ore`, `silver_ore`, `cobalt_ore` and `lithium_ore`
   (`outputs.csv`: a mine set to a metal makes its ore).
 - A smelter is set to the metal, as an oil press is set to an oil (`recipes.csv`). What it makes is the metal, and it
   eats the ore and burns a fuel to do it. Nobody can use the ore for anything else: the metal is what the metalware
@@ -38,6 +38,7 @@ Every metal has the same two numbers, written in `recipes.csv` and nothing else:
 | Gold | 0.2 | 0.4 coal | |
 | Silver | 0.25 | 0.4 coal | |
 | Cobalt | 0.25 | 6 electricity (nearly 2.5 of coal) | Electric Power Grid |
+| Lithium | 0.12 | 10 electricity (4 of coal) | Electric Power Grid |
 | Aluminium | 0.22 (of bauxite) | 12 electricity (nearly 5 of coal) | Hall-Héroult Process |
 
 The ore is what reaches the furnace, already crushed and concentrated at the mine. A rich ore is mostly metal (iron) and
@@ -46,6 +47,13 @@ digging for a little metal. The fuel is what the furnace has to burn
 for every unit of metal, so a hungry metal (nickel, cobalt, aluminium) needs a coalfield or a power plant beside it.
 Nothing is chosen beyond those numbers: how much a smelter makes, eats and burns follows from them and from the
 way it is worked, so the cost of each metal is not a number anyone writes down. Prices find it.
+
+**Lithium** is dug and smelted like cobalt. A mine set to lithium digs `lithium_ore` (spodumene from a pit or a shaft, or
+the concentrated brine pumped up by a bore well from a salt flat) and a smelter set to lithium makes the metal by
+electrolysis of a molten chloride. Eight parts of concentrate to one of metal, and ten of electricity for each: more
+current than cobalt, less than aluminium, and no other fuel to burn. Both the digging and the smelting wait on the
+Electric Power Grid. Its deposits are at forty real places (Greenbushes, the Atacama, Hombre Muerto, Uyuni, Manono,
+Jiajika, Zhabuye and the rest in `point_deposits.csv`), with a thin scatter elsewhere.
 
 ## Fuel is a way of working
 

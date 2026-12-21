@@ -139,3 +139,70 @@ cobalt,64.00,28.00,3,underground,Eastern Finland's black-schist nickel belt.
 cobalt,-5.70,145.10,3,surface,The Ramu laterite in Papua New Guinea.
 cobalt,-21.50,165.50,4,surface,New Caledonia's nickel laterites.
 cobalt,45.10,-114.30,2,underground,The Idaho cobalt belt.
+
+# --- Lithium ------------------------------------------------------------------
+# Two kinds of ground: the spodumene pegmatites of Western Australia and China, worked as pits, and the brines under the
+# high salt flats of the Andes and Tibet, pumped up and evaporated. Bolivia's Uyuni holds the largest resource, and nearly
+# none of it was being won in 2016.
+lithium,-33.86,116.06,10,surface,Greenbushes: the richest hard-rock lithium mine in the world.
+lithium,-21.05,118.90,7,surface,Pilgangoora in the Pilbara.
+lithium,-21.20,118.70,6,surface,Wodgina in the Pilbara.
+lithium,-31.00,121.20,5,surface,Mount Marion near Kalgoorlie.
+lithium,-33.50,120.60,3,surface,Mount Cattlin at Ravensthorpe.
+lithium,-23.60,-68.30,10,,The Salar de Atacama: brine under the driest desert in the world.
+lithium,-26.00,-69.20,3,,The Salar de Maricunga in Chile.
+lithium,-25.40,-66.90,7,,The Salar del Hombre Muerto in Argentina.
+lithium,-23.50,-66.70,5,,The Salar de Olaroz.
+lithium,-23.90,-66.70,5,,The Salar de Cauchari.
+lithium,-20.30,-67.50,10,,The Salar de Uyuni in Bolivia: the largest lithium resource known.
+lithium,37.75,-117.63,3,,"Silver Peak, Nevada: the only American brine mine."
+lithium,41.70,-118.00,7,surface,Thacker Pass: lithium in a volcanic clay.
+lithium,35.20,-81.35,3,surface,The Kings Mountain pegmatite belt in North Carolina.
+lithium,33.20,-93.00,3,,The Smackover brines of Arkansas.
+lithium,50.40,-95.50,3,underground,"Tanco at Bernic Lake, Manitoba."
+lithium,51.50,-76.00,5,surface,The James Bay pegmatites in Quebec.
+lithium,48.30,-78.10,3,surface,The Abitibi belt in Quebec.
+lithium,31.30,84.10,5,,Zhabuye Salt Lake in Tibet.
+lithium,36.90,95.00,5,,The Taijinar salt lakes of the Qaidam Basin.
+lithium,30.90,101.60,6,underground,Jiajika in Sichuan: a pegmatite followed underground.
+lithium,27.80,114.40,5,surface,Yichun in Jiangxi: lithium from a mica granite.
+lithium,47.20,89.90,3,underground,Keketuohai in Xinjiang.
+lithium,-20.10,31.80,4,surface,Bikita in Zimbabwe.
+lithium,-7.30,27.40,8,surface,Manono in the Congo: one of the largest hard-rock lithium deposits known.
+lithium,11.40,-7.50,4,surface,Goulamina and Bougouni in Mali.
+lithium,-21.90,15.80,2,surface,Rosendal near Karibib in Namibia.
+lithium,-16.90,-42.00,5,surface,The Araçuaí pegmatites in Minas Gerais.
+lithium,41.70,-7.90,3,surface,Barroso in northern Portugal.
+lithium,39.50,-6.40,2,surface,San José de Valdeflórez in Extremadura.
+lithium,44.50,19.30,5,underground,"Jadar in Serbia: lithium in a new mineral, jadarite."
+lithium,50.73,13.70,4,underground,Cínovec on the Czech and German border.
+lithium,63.50,23.00,3,surface,The Kaustinen pegmatites in Finland.
+lithium,46.20,3.10,3,surface,Echassières in the French Massif Central.
+lithium,46.85,14.97,2,underground,Wolfsberg in Austria.
+lithium,68.00,34.70,4,underground,Kolmozero on the Kola Peninsula.
+lithium,33.50,68.40,3,surface,The Ghazni pegmatites in Afghanistan.
+lithium,30.00,-109.00,5,surface,Sonora: lithium in volcanic clay.
+lithium,-14.00,-70.40,3,surface,Macusani in the Peruvian Andes.
+
+# --- Guano --------------------------------------------------------------------
+# Seabird and bat droppings, piled where it never rains: the islands off Peru, the Namibian coast, and the Pacific
+# phosphate islands. The Chincha Islands alone were dug for forty years.
+guano,-13.63,-76.40,10,surface,The Chincha Islands: the guano boom that paid for Peru's government for a generation.
+guano,-11.85,-77.30,4,surface,The Guañape and Macabí islands and the rest of the Peruvian coast.
+guano,-6.43,-80.85,4,surface,Lobos de Tierra.
+guano,-20.90,-70.20,5,surface,Pabellón de Pica on the Chilean coast.
+guano,-26.30,14.95,5,surface,"Ichaboe Island, where a rush of ships came in 1843."
+guano,-27.00,15.20,3,surface,"Possession Island, Namibia."
+guano,-21.80,13.95,3,surface,Cape Cross.
+guano,-33.40,18.10,3,surface,Dassen Island and the Cape coast.
+guano,-0.52,166.93,8,surface,"Nauru: an island of fossil guano, dug to the sea."
+guano,-10.50,105.70,6,surface,Christmas Island in the Indian Ocean.
+guano,-15.80,-148.25,4,surface,Makatea in French Polynesia.
+guano,-4.00,-154.90,3,surface,Malden Island.
+guano,18.40,-75.00,3,surface,"Navassa Island, claimed under the Guano Islands Act of 1856."
+guano,18.60,-63.40,2,surface,Sombrero.
+guano,18.10,-67.90,2,surface,Mona Island.
+guano,10.30,-109.20,2,surface,Clipperton.
+guano,-28.70,113.80,3,surface,The Houtman Abrolhos off Western Australia.
+guano,-11.60,144.00,2,surface,Raine Island on the Great Barrier Reef.
+guano,26.30,-111.30,3,surface,The Gulf of California islands.

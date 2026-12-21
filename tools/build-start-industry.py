@@ -100,7 +100,8 @@ CROPS = {
     "Lentils, dry": "lentils", "Soya beans": "soybeans", "Sugar beet": "sugar_beets",
     "Sugar cane": "sugarcane", "Pumpkins, squash and gourds": "pumpkin", "Watermelons": "watermelon",
     "Cassava, fresh": "cassava", "Natural rubber in primary forms": "rubber", "Oil palm fruit": "oil_palm",
-    "Coconuts, in shell": "coconuts", "Avocados": "avocados", "Seed cotton, unginned": "cotton",
+    "Coconuts, in shell": "coconuts", "Avocados": "avocados", "Bananas": "bananas",
+    "Plantains and cooking bananas": "bananas", "Seed cotton, unginned": "cotton",
     "Flax, raw or retted": "flax", "True hemp, raw or retted": "hemp", "Unmanufactured tobacco": "tobacco",
     "Tea leaves": "tea", "Coffee, green": "coffee", "Cocoa beans": "cacao", "Grapes": "grapes",
     "Olives": "olives", "Sunflower seed": "sunflowers",
@@ -141,10 +142,10 @@ REACH = {
     "bore_well": lambda access: True,
 }
 # Dug from the surface, in the world as it is: open pits.
-SURFACE_GOODS = {"iron", "copper", "cobalt", "bauxite", "phosphates", "manganese", "chromium", "tin", "nickel", "peat", "sulphur", "saltpetre"}
+SURFACE_GOODS = {"iron", "copper", "cobalt", "lithium", "guano", "bauxite", "phosphates", "manganese", "chromium", "tin", "nickel", "peat", "sulphur", "saltpetre"}
 METALS = ["iron", "copper", "tin", "lead", "zinc", "nickel", "cobalt", "manganese", "chromium", "tungsten", "mercury",
-          "gold", "silver", "bauxite", "phosphates", "potash", "graphite", "diamonds", "gemstones", "asbestos"]
-STONES = ["stone", "limestone", "granite", "marble", "slate", "gravel", "clay"]
+          "gold", "silver", "bauxite", "phosphates", "potash", "graphite", "diamonds", "gemstones", "asbestos", "lithium", "guano"]
+STONES = ["stone", "limestone", "granite", "marble", "slate", "gravel", "clay", "sand"]
 # Uranium mined in 2016, tonnes of uranium (World Nuclear Association, rounded): the game has no
 # production table for it.
 URANIUM_2016 = {"KAZ": 24575, "CAN": 14039, "AUS": 5654, "NAM": 3654, "NER": 3479, "RUS": 3005,

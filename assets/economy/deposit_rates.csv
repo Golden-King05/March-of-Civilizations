@@ -86,3 +86,10 @@ gemstones,0.006,2
 # only where `point_deposits.csv` puts them.
 geothermal,0.004,3
 thorium,0.000,2
+
+# --- Added later (at the end: a row's place in this file seeds its rolls) --------
+# Sand is nearly as common as gravel. Lithium is rarer than cobalt, and mostly where `point_deposits.csv` puts it. Guano is
+# never scattered: it lies only on dry coasts and islands, placed by hand.
+sand,0.50,3
+lithium,0.003,2
+guano,0.000,2

@@ -72,6 +72,7 @@ rubber,field,1.0,vulcanised_rubber
 oil_palm,field,1.0
 coconuts,field,1.0
 avocados,field,1.0
+bananas,field,1.0
 agave,field,1.0
 cotton,field,1.0
 hemp,field,1.0
@@ -200,6 +201,8 @@ slate,quarry,1.0
 granite,quarry,1.0
 gravel,quarry,1.0
 clay,quarry,1.0
+# Sand is dug from beaches, riverbeds, dunes and old sea floors with a quarry.
+sand,quarry,1.0
 # Rock salt is quarried where it outcrops and mined where it does not, and
 # brine is pumped from a well — all three are real, and the shaft is the best
 # of them. The brine well is the row that shows what a bore well is for: it
@@ -227,6 +230,12 @@ nickel,mineshaft,1.0
 # Cobalt comes out of the same laterites and sulphide belts as nickel and copper.
 cobalt,surface_mine,0.4,electric_power_grid
 cobalt,mineshaft,1.0,electric_power_grid
+# Lithium is won from two kinds of ground: hard rock (spodumene pegmatites, opened as pits or followed underground) and
+# the brines of the high salt flats, pumped up and left to evaporate. Like cobalt it waits on the electric grid, since
+# nothing before it could make the metal.
+lithium,surface_mine,0.8,electric_power_grid
+lithium,mineshaft,1.0,electric_power_grid
+lithium,bore_well,0.7,electric_power_grid
 manganese,surface_mine,0.8
 manganese,mineshaft,1.0
 chromium,surface_mine,0.7
@@ -279,6 +288,8 @@ sulphur,bore_well,1.0,frasch_process
 saltpetre,surface_mine,1.0
 phosphates,surface_mine,1.0
 phosphates,mineshaft,0.7
+# Guano is scraped off the rock it fell on.
+guano,surface_mine,1.0
 potash,mineshaft,1.0
 # Dissolving a bed in place and pumping the liquor back up is a twentieth
 # century trick, and a poor substitute for cutting it: the shaft stays better.

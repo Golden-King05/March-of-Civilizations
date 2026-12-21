@@ -13,8 +13,8 @@ fn id(catalogue: &Catalogue, key: &str) -> moc_core::GoodId {
         .unwrap_or_else(|| panic!("no good `{key}`"))
 }
 
-const SMELTED: [&str; 9] = [
-    "iron", "copper", "tin", "lead", "zinc", "nickel", "gold", "silver", "cobalt",
+const SMELTED: [&str; 10] = [
+    "iron", "copper", "tin", "lead", "zinc", "nickel", "gold", "silver", "cobalt", "lithium",
 ];
 
 #[test]
@@ -69,6 +69,18 @@ fn how_hard_a_metal_is_to_win_is_in_the_numbers_alone() {
     assert!(
         burn("nickel") < burn("aluminium"),
         "aluminium is the hungriest"
+    );
+    // Lithium is electrolysis too: nothing but current, and more of it than cobalt, less than aluminium.
+    let electric = |metal: &str| -> f32 {
+        catalogue
+            .recipe_for(Building::Smelter, id(&catalogue, metal))
+            .unwrap()
+            .energy
+            .unwrap()
+            .1
+    };
+    assert!(
+        electric("cobalt") < electric("lithium") && electric("lithium") < electric("aluminium")
     );
     // Cobalt burns electricity, iron coal.
     let cobalt = catalogue
@@ -265,4 +277,34 @@ fn every_big_country_has_the_ore_to_make_what_its_people_want_and_more() {
             );
         }
     }
+}
+
+#[test]
+fn lithium_is_dug_as_ore_by_a_pit_a_shaft_or_a_well_and_never_as_metal() {
+    let catalogue = catalogue();
+    let (lithium, ore) = (id(&catalogue, "lithium"), id(&catalogue, "lithium_ore"));
+    for building in [
+        Building::SurfaceMine,
+        Building::Mineshaft,
+        Building::BoreWell,
+    ] {
+        assert!(
+            catalogue
+                .get(lithium)
+                .unwrap()
+                .yield_from(building)
+                .is_some(),
+            "{building:?} can reach lithium"
+        );
+        let made = catalogue.outputs_of(lithium, building);
+        assert_eq!(made.len(), 1, "{building:?}");
+        assert_eq!(made[0].good, ore, "{building:?} makes ore, not metal");
+    }
+    // Only a smelter on the grid makes the metal, and it has no other fuel to burn.
+    let recipe = catalogue
+        .recipe_for(Building::Smelter, lithium)
+        .expect("a smelter makes lithium");
+    assert_eq!(recipe.input, ore);
+    assert_eq!(recipe.energy.unwrap().0, catalogue.electricity().unwrap());
+    assert_eq!(fuel_keys(&catalogue, "lithium"), ["usual_fuel"]);
 }

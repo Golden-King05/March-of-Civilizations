@@ -259,3 +259,9 @@ silver,surface_mine,silver_ore,1.0
 silver,mineshaft,silver_ore,1.0
 cobalt,surface_mine,cobalt_ore,1.0
 cobalt,mineshaft,cobalt_ore,1.0
+
+# Lithium: dug as ore from a pit or a shaft, and pumped as brine from a well and concentrated in ponds; a smelter set to
+# lithium makes the metal from it.
+lithium,surface_mine,lithium_ore,1.0
+lithium,mineshaft,lithium_ore,1.0
+lithium,bore_well,lithium_ore,1.0

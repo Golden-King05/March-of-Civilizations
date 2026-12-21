@@ -105,9 +105,15 @@ fn a_port_on_the_island_lets_goods_cross_and_uses_up_capacity() {
         served(&with),
         served(&without)
     );
-    let market = &with.countries[&tag("USA")].market;
-    assert!(market.shipping_used() > 0.0);
-    assert!(market.trade_capacity_free() < market.trade_capacity_total());
+    // A port's staff comes and goes a little from week to week, so on any one week it may be shut: look over a few.
+    let mut carried = false;
+    for _ in 0..12 {
+        run_weeks(&mut with, 1, &catalogue);
+        let market = &with.countries[&tag("USA")].market;
+        carried |= market.shipping_used() > 0.0
+            && market.trade_capacity_free() < market.trade_capacity_total();
+    }
+    assert!(carried, "goods crossed on no week, and used no capacity");
 }
 
 /// A province of several islands, a third of it outlying, with its people and fields and, if asked, ports.

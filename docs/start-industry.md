@@ -85,7 +85,7 @@ Every mine is worked the plain way.
 
 A mine digs ore, and a smelter makes the metal from it (`docs/ores-and-smelting.md`). Each country smelts what its
 own mines dig, one smelter to what a building makes of the ore in a week: about 1,000 in all, six in ten of them for
-iron. They stand beside the mines, except cobalt, which draws electricity and stands beside a power plant.
+iron. They stand beside the mines, except cobalt and lithium, which draw electricity and stand beside a power plant.
 
 ### Dry docks
 

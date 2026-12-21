@@ -308,3 +308,10 @@ metal_ship,Metal Ship,ship,"An iron or steel hull: a trawler, a steamer, a yacht
 # What a port makes. It is not a good: it is never bought or sold and has no price. It is a number kept for the state
 # the port stands in, as money is kept for a country.
 trade_capacity,Trade Capacity,trade,"How much a state could ship, if there were anything to ship and anywhere to send it: the sum of what its ports can load."
+
+# --- Added later ----------------------------------------------------------------
+bananas,Bananas,produce,"A staple as much as a fruit: the starch of the East African highlands and much of the tropics, and, once ships could keep it cool, a fruit shipped round the world."
+guano,Guano,mineral,"Centuries of seabird and bat droppings on dry coasts and islands: the richest natural manure there is, and the reason Peru, Chile and Nauru were once worth a war."
+sand,Sand,stone,"Beach, river and desert sand: the mortar, the glass and the concrete of every city, and the most dug-up thing on earth."
+lithium,Lithium,metal,"The lightest metal. For a century and a half of little use, then the heart of every rechargeable battery. Mines dig lithium ore (a smelter makes the metal from it)."
+lithium_ore,Lithium Ore,ore,"Spodumene rock from the pegmatites and the concentrated brine of the high salt flats, the two ways the metal is found, and a poor ore: most of it is rock."

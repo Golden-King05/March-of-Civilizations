@@ -99,6 +99,9 @@ smelter,gold,gold_ore,0.2,,coal,0.4,wood natural_gas oil electricity
 smelter,silver,silver_ore,0.25,,coal,0.4,wood natural_gas oil electricity
 # Cobalt: Leached and electro-won rather than burned: one of the most electricity-hungry metals there is, and a metal of the electric age.
 smelter,cobalt,cobalt_ore,0.25,electric_power_grid,electricity,6.0
+# Lithium: Electrolysed from a molten chloride, as aluminium is from its oxide: a poor concentrate (eight parts of it to
+# one of metal) and a great deal of current. Like cobalt and aluminium it has no other fuel and waits on the grid.
+smelter,lithium,lithium_ore,0.12,electric_power_grid,electricity,10.0
 
 # --- Dry dock ------------------------------------------------------------------
 # A wooden ship is five parts of timber for each part that floats. A metal one is two of iron, and a good deal of coal
