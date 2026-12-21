@@ -1383,24 +1383,9 @@ impl GameSession {
         building: moc_core::Building,
         count: u32,
     ) -> Result<String, String> {
-        let (Some((state, holding)), Some(plot)) =
-            (self.holding_at(province), self.plot_at(province))
-        else {
-            return Err("That province belongs to no country.".to_owned());
-        };
+        let (holding, plot, labour) = self.builders(province)?;
         let pools = self.pools(province);
         let price = self.catalogue.cost(building) * count;
-
-        // Nothing can be built where there is nobody to build it. A holding
-        // with no capital and no works has no labour at all, so a site laid out
-        // there would sit untouched for ever — better to say so now.
-        let labour = self.construction_labour(holding);
-        if labour <= 0.0 {
-            return Err(format!(
-                "Nothing in {} can build: no capital and no public works.",
-                self.state_name(state)
-            ));
-        }
 
         // Ask before taking: `build` on the ledger is all-or-nothing too, so
         // checking room first means a refusal never costs anything. Sites
@@ -1440,16 +1425,436 @@ impl GameSession {
             country.treasury -= price;
         }
 
-        // How long the order will take, at today's labour and today's queue.
-        // A forecast rather than a promise: another site started tomorrow
-        // divides the same labour further.
-        let sites = self.state.construction.sites(holding).len().max(1) as f32;
-        let work = each * moc_core::construction::WORK_PER_GSC;
-        let weeks = (work * sites / labour).ceil().max(1.0) as u32;
+        let weeks = self.weeks_for(holding, each * moc_core::construction::WORK_PER_GSC, labour);
         Ok(format!(
             "Laid out {count} {} for {price}. About {weeks} weeks at the present rate.",
             building.name().to_lowercase()
         ))
+    }
+
+    /// Who would build in a province: its holding and plot, and the construction labour they have. Nothing can be
+    /// built where there is nobody to build it: a holding with no capital and no works has no labour at all, so a
+    /// site laid out there would sit untouched for ever.
+    fn builders(
+        &self,
+        province: ProvinceId,
+    ) -> Result<(moc_core::Holding, moc_core::Plot, f32), String> {
+        let (Some((state, holding)), Some(plot)) =
+            (self.holding_at(province), self.plot_at(province))
+        else {
+            return Err("That province belongs to no country.".to_owned());
+        };
+        let labour = self.construction_labour(holding);
+        if labour <= 0.0 {
+            return Err(format!(
+                "Nothing in {} can build: no capital and no public works.",
+                self.state_name(state)
+            ));
+        }
+        Ok((holding, plot, labour))
+    }
+
+    /// How long a site of `work` labour takes at today's labour and today's queue. A forecast rather than a
+    /// promise: another site started tomorrow divides the same labour further.
+    fn weeks_for(&self, holding: moc_core::Holding, work: f32, labour: f32) -> u32 {
+        let sites = self.state.construction.sites(holding).len().max(1) as f32;
+        (work * sites / labour).ceil().max(1.0) as u32
+    }
+
+    fn good_id(&self, key: &str) -> Result<moc_core::GoodId, String> {
+        self.catalogue
+            .id_of(key)
+            .ok_or_else(|| format!("There is no good called `{key}`."))
+    }
+
+    fn treasury_covers(
+        &self,
+        holding: moc_core::Holding,
+        price: moc_core::Money,
+    ) -> Result<(), String> {
+        let treasury = self
+            .state
+            .country(holding.owner)
+            .map_or(moc_core::Money::ZERO, |country| country.treasury);
+        if !treasury.covers(price) {
+            return Err(format!(
+                "Cannot afford {price}; the treasury holds {treasury}."
+            ));
+        }
+        Ok(())
+    }
+
+    /// Lays out `count` buildings of one building subtype (an iron mine, a rice field) at that subtype's own price
+    /// and build time. Each stands set to it when finished.
+    pub fn build_subtype(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: &str,
+        count: u32,
+    ) -> Result<String, String> {
+        let product = self.good_id(good)?;
+        self.check_subtype(province, building, product)?;
+        self.check_building_technology(province, building)?;
+        let (holding, plot, labour) = self.builders(province)?;
+        let Some(entry) = self.catalogue.get(product) else {
+            return Err(format!("There is no good called `{good}`."));
+        };
+        let name = format!(
+            "{} {}",
+            entry.name.to_lowercase(),
+            building.name().to_lowercase()
+        );
+        let free = self
+            .state
+            .industry
+            .buildable(plot, building, self.pools(province))
+            .saturating_sub(self.queued(plot, building))
+            .min(self.deposit_room(province, building, entry));
+        if count > free {
+            return Err(format!(
+                "No room: {free} more {name} will fit, not {count}."
+            ));
+        }
+        let price = self.catalogue.subtype_cost(building, Some(product)) * count;
+        self.treasury_covers(holding, price)?;
+
+        let work = self.catalogue.subtype_work(building, Some(product));
+        for _ in 0..count {
+            self.state.construction.lay(
+                holding,
+                moc_core::Site::new(province.0, building, work, Some(product)),
+            );
+        }
+        if let Some(country) = self.state.countries.get_mut(&holding.owner) {
+            country.treasury -= price;
+        }
+        let weeks = self.weeks_for(holding, work, labour);
+        Ok(format!(
+            "Laid out {count} {name} for {price}. About {weeks} weeks at the present rate."
+        ))
+    }
+
+    /// Switches up to `count` buildings of one group here to another building subtype. It is a construction job:
+    /// they make nothing until it is done, it takes construction labour, and it costs a share of the new subtype's
+    /// price. The new one may be the other form of the same family (a neighbourhood bakery made industrial).
+    pub fn switch_subtype(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        from: &GroupRef,
+        to: &SwitchTo,
+        count: u32,
+    ) -> Result<String, String> {
+        let from_id = from.good.as_deref().map(|k| self.good_id(k)).transpose()?;
+        let product = self.good_id(&to.good)?;
+        let to_building = to.building;
+        if !building.can_become(to_building) {
+            return Err(format!(
+                "A {} cannot become a {}.",
+                building.name().to_lowercase(),
+                to_building.name().to_lowercase()
+            ));
+        }
+        if building == to_building && from_id == Some(product) {
+            return Err("They are already set to that.".to_owned());
+        }
+        let from_slot = match from_id {
+            Some(good) => moc_core::Slot::new(good, &from.modes),
+            None => moc_core::Slot::idle(),
+        };
+        let (holding, plot, labour) = self.builders(province)?;
+        self.check_subtype(province, to_building, product)?;
+        if building != to_building {
+            self.check_building_technology(province, to_building)?;
+        }
+
+        let before = self.state.industry.snapshot(plot, building);
+        let available = before
+            .as_ref()
+            .map_or(0, |industry| industry.count_in(&from_slot));
+        if available == 0 {
+            return Err(format!(
+                "No {} like that stands here.",
+                building.name().to_lowercase()
+            ));
+        }
+        let wanted = count.clamp(1, available);
+
+        // The methods they will be worked with: those asked for, or else the ones they had that the new subtype
+        // has too (a shared method carries over, a personal one is left behind).
+        let modes = match &to.ways {
+            Some(ways) => {
+                self.check_ways(province, to_building, product, ways)?;
+                for key in ways.split(',').filter(|key| !key.is_empty()) {
+                    self.check_limit(plot, to_building, product, key, wanted)?;
+                }
+                Some(ways.clone())
+            }
+            None => {
+                let carried: Vec<&str> = from_slot
+                    .modes
+                    .split(',')
+                    .filter(|key| !key.is_empty())
+                    .filter(|key| {
+                        self.catalogue
+                            .mode(to_building, product, key)
+                            .is_some_and(|mode| {
+                                self.missing_technology(province, mode.requires.as_deref())
+                                    .is_none()
+                            })
+                            && self
+                                .check_limit(plot, to_building, product, key, wanted)
+                                .is_ok()
+                    })
+                    .collect();
+                (!carried.is_empty()).then(|| carried.join(","))
+            }
+        };
+
+        // They are taken off the books first, so that what they give up (their place on a seam) counts.
+        let take = |session: &mut Self, n: u32| {
+            let idle = moc_core::Slot::idle();
+            if from_id.is_some() {
+                session
+                    .state
+                    .industry
+                    .move_between(plot, building, &from_slot, &idle, n);
+            }
+            session.state.industry.demolish(plot, building, n);
+        };
+        take(self, wanted);
+        let Some(entry) = self.catalogue.get(product) else {
+            self.state.industry.restore(plot, building, before);
+            return Err(format!("There is no good called `{}`.", to.good));
+        };
+        let name = format!(
+            "{} {}",
+            entry.name.to_lowercase(),
+            to_building.name().to_lowercase()
+        );
+        // One that stays the same building already has its ground.
+        let ground = if building == to_building {
+            u32::MAX
+        } else {
+            self.state
+                .industry
+                .buildable(plot, to_building, self.pools(province))
+                .saturating_sub(self.queued(plot, to_building))
+        };
+        let moved = wanted
+            .min(ground)
+            .min(self.deposit_room(province, to_building, entry));
+        if moved == 0 {
+            self.state.industry.restore(plot, building, before);
+            return Err(format!("No room for another {name} here."));
+        }
+        if moved < wanted {
+            self.state.industry.restore(plot, building, before.clone());
+            take(self, moved);
+        }
+        let price = self
+            .catalogue
+            .conversion_cost(building, to_building, product)
+            * moved;
+        if let Err(error) = self.treasury_covers(holding, price) {
+            self.state.industry.restore(plot, building, before);
+            return Err(error);
+        }
+
+        let work = self
+            .catalogue
+            .conversion_work(building, to_building, product);
+        for _ in 0..moved {
+            let mut site = moc_core::Site::new(province.0, to_building, work, Some(product));
+            site.modes = modes.clone();
+            site.from = Some(moc_core::Origin {
+                building,
+                good: from_id,
+                modes: from_slot.modes.clone(),
+            });
+            self.state.construction.lay(holding, site);
+        }
+        if let Some(country) = self.state.countries.get_mut(&holding.owner) {
+            country.treasury -= price;
+        }
+        let weeks = self.weeks_for(holding, work, labour);
+        Ok(format!(
+            "Switching {moved} of {wanted} to {name} for {price}. About {weeks} weeks at the present rate."
+        ))
+    }
+
+    /// The building subtypes a province could put up of these buildings, with what each costs, how long it would
+    /// take if started now, and how many more there is room for. Two forms of a mine that could both work one ore
+    /// are one offer: the first with room.
+    pub fn subtype_offers(
+        &self,
+        province: ProvinceId,
+        buildings: &[moc_core::Building],
+    ) -> Vec<SubtypeOffer> {
+        let Some(plot) = self.plot_at(province) else {
+            return Vec::new();
+        };
+        let pools = self.pools(province);
+        let mut offers: Vec<SubtypeOffer> = Vec::new();
+        for &building in buildings {
+            if self.check_building_technology(province, building).is_err() {
+                continue;
+            }
+            let ground = self
+                .state
+                .industry
+                .buildable(plot, building, pools)
+                .saturating_sub(self.queued(plot, building));
+            for (good, name) in self.options_for(province, building) {
+                let Some(entry) = self
+                    .catalogue
+                    .id_of(&good)
+                    .and_then(|id| self.catalogue.get(id))
+                else {
+                    continue;
+                };
+                let work = self.catalogue.subtype_work(building, Some(entry.id));
+                let offer = SubtypeOffer {
+                    building,
+                    price: self.catalogue.subtype_cost(building, Some(entry.id)),
+                    weeks: self.weeks_if_started(plot.holding(), work),
+                    room: ground.min(self.deposit_room(province, building, entry)),
+                    good,
+                    name,
+                };
+                let twin = (building.family() == Some(moc_core::Family::Mine))
+                    .then(|| offers.iter_mut().find(|other| other.good == offer.good))
+                    .flatten();
+                match twin {
+                    Some(other) => {
+                        if other.room == 0 && offer.room > 0 {
+                            *other = offer;
+                        }
+                    }
+                    None => offers.push(offer),
+                }
+            }
+        }
+        offers
+    }
+
+    /// Everything a building here could be switched to: what it can make itself, and what the other form of its
+    /// family can.
+    pub fn switch_options(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+    ) -> Vec<(moc_core::Building, String, String)> {
+        let own = [building];
+        let members: &[moc_core::Building] = building.family().map_or(&own, |f| f.members());
+        members
+            .iter()
+            .copied()
+            .filter(|&member| {
+                member == building || self.check_building_technology(province, member).is_ok()
+            })
+            .flat_map(|member| {
+                self.options_for(province, member)
+                    .into_iter()
+                    .map(move |(good, name)| (member, good, name))
+            })
+            .collect()
+    }
+
+    /// What switching one `from` into a `to` making `good` here would cost, and about how long it would take if
+    /// started now.
+    pub fn switch_quote(
+        &self,
+        province: ProvinceId,
+        from: moc_core::Building,
+        to: moc_core::Building,
+        good: &str,
+    ) -> Option<(moc_core::Money, u32)> {
+        let product = self.catalogue.id_of(good)?;
+        let plot = self.plot_at(province)?;
+        let work = self.catalogue.conversion_work(from, to, product);
+        Some((
+            self.catalogue.conversion_cost(from, to, product),
+            self.weeks_if_started(plot.holding(), work),
+        ))
+    }
+
+    /// How long a site of `work` labour would take if it joined the queue now. Nobody to build it is a very long
+    /// time.
+    fn weeks_if_started(&self, holding: moc_core::Holding, work: f32) -> u32 {
+        let labour = self.construction_labour(holding);
+        if labour <= 0.0 {
+            return u32::MAX;
+        }
+        let sites = self.state.construction.sites(holding).len() as f32 + 1.0;
+        (work * sites / labour).ceil().max(1.0) as u32
+    }
+
+    /// How much of what lies under a province the Mine has taken up, both forms together: the mines standing or on
+    /// the way, and the combined size of the deposits one form or the other can work.
+    pub fn mine_slots(&self, province: ProvinceId) -> (u32, u32) {
+        let (Some(provinces), Some(plot)) = (self.world.provinces.as_ref(), self.plot_at(province))
+        else {
+            return (0, 0);
+        };
+        let forms = moc_core::Family::Mine.members();
+        let total = provinces
+            .resources
+            .deposits(province)
+            .iter()
+            .filter(|deposit| {
+                let access = moc_core::Access::parse(&deposit.access);
+                self.catalogue
+                    .id_of(&deposit.good)
+                    .and_then(|id| self.catalogue.get(id))
+                    .is_some_and(|good| {
+                        forms
+                            .iter()
+                            .any(|&form| form.reaches(access) && good.yield_from(form).is_some())
+                    })
+            })
+            .map(|deposit| u32::from(deposit.size))
+            .sum();
+        // Works under way hold their place on a seam already.
+        let used: u32 = forms
+            .iter()
+            .map(|&form| {
+                self.state
+                    .industry
+                    .get(plot, form)
+                    .map_or(0, moc_core::Industry::total)
+                    + self.queued(plot, form)
+            })
+            .sum();
+        (used, total)
+    }
+
+    /// The building work going on in a province on these kinds of building: what each will be, what it was if it
+    /// is being switched, and how far along it is.
+    pub fn works(&self, province: ProvinceId, buildings: &[moc_core::Building]) -> Vec<Works> {
+        let Some(plot) = self.plot_at(province) else {
+            return Vec::new();
+        };
+        let name = |good: Option<moc_core::GoodId>| {
+            good.and_then(|good| self.catalogue.get(good))
+                .map(|good| good.name.clone())
+        };
+        self.state
+            .construction
+            .sites(plot.holding())
+            .iter()
+            .filter(|site| site.province == plot.province && buildings.contains(&site.building))
+            .map(|site| Works {
+                building: site.building,
+                name: name(site.good),
+                switching: site
+                    .from
+                    .as_ref()
+                    .map(|from| (from.building, name(from.good))),
+                progress: site.progress(),
+            })
+            .collect()
     }
 
     /// The peoples of a province now: where migrants have settled, who lives there after them, and
@@ -2081,12 +2486,54 @@ impl GameSession {
         good: &str,
         count: u32,
     ) -> Result<String, String> {
-        let Some(product) = self.catalogue.id_of(good) else {
-            return Err(format!("There is no good called `{good}`."));
+        let product = self.good_id(good)?;
+        self.check_subtype(province, building, product)?;
+        let (Some(entry), Some(plot)) = (self.catalogue.get(product), self.plot_at(province))
+        else {
+            return Err("That province belongs to nobody.".to_owned());
         };
+        // A deposit is a fixed quantity, and everything that digs it — surface
+        // mines and shafts alike — draws on the same seam. What is left to
+        // work is its size less what is already working it; without this a
+        // player could build five shafts and set all five to a size-three
+        // coal seam.
+        let left = self.deposit_room(province, building, entry);
+        if left == 0 {
+            return Err(format!(
+                "All of the {} here is already being worked.",
+                entry.name.to_lowercase()
+            ));
+        }
+        let count = count.min(left);
+
+        let moved = self.state.industry.assign(plot, building, product, count);
+        if moved == 0 {
+            return Err(format!(
+                "No idle {} to set to {}.",
+                building.name().to_lowercase(),
+                entry.name
+            ));
+        }
+        Ok(format!(
+            "Set {moved} {} to {}.",
+            building.name().to_lowercase(),
+            entry.name
+        ))
+    }
+
+    /// Whether a building here may be of the subtype that makes `product`: the building makes it, it is still in
+    /// the world, what it takes to make has been invented, and the ground gives it up. Says nothing of how much
+    /// room is left.
+    fn check_subtype(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        product: moc_core::GoodId,
+    ) -> Result<(), String> {
         let Some(entry) = self.catalogue.get(product) else {
-            return Err(format!("There is no good called `{good}`."));
+            return Err("There is no such good.".to_owned());
         };
+        let good = entry.key.as_str();
         if entry.yield_from(building).is_none() {
             return Err(format!(
                 "A {} cannot produce {}.",
@@ -2176,47 +2623,22 @@ impl GameSession {
                 return Err(format!("{} cannot be had here.", entry.name));
             }
         }
+        Ok(())
+    }
 
-        // A deposit is a fixed quantity, and everything that digs it — surface
-        // mines and shafts alike — draws on the same seam. What is left to
-        // work is its size less what is already working it; without this a
-        // player could build five shafts and set all five to a size-three
-        // coal seam.
-        let mut count = count;
-        if entry.is_deposit()
-            && let Some(provinces) = self.world.provinces.as_ref()
-        {
-            let size: u32 = provinces
-                .resources
-                .deposits(province)
-                .iter()
-                .filter(|deposit| deposit.good == good)
-                .filter(|deposit| building.reaches(moc_core::Access::parse(&deposit.access)))
-                .map(|deposit| u32::from(deposit.size))
-                .sum();
-            let left = size.saturating_sub(self.state.industry.worked(plot, product));
-            if left == 0 {
-                return Err(format!(
-                    "All of the {} here is already being worked.",
-                    entry.name.to_lowercase()
-                ));
-            }
-            count = count.min(left);
+    /// Whether the country holding a province has what a building itself waits on.
+    fn check_building_technology(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+    ) -> Result<(), String> {
+        match self.missing_technology(province, self.catalogue.requires(building)) {
+            Some(tech) => Err(format!(
+                "A {} needs {tech}, which this country has not researched.",
+                building.name().to_lowercase()
+            )),
+            None => Ok(()),
         }
-
-        let moved = self.state.industry.assign(plot, building, product, count);
-        if moved == 0 {
-            return Err(format!(
-                "No idle {} to set to {}.",
-                building.name().to_lowercase(),
-                entry.name
-            ));
-        }
-        Ok(format!(
-            "Set {moved} {} to {}.",
-            building.name().to_lowercase(),
-            entry.name
-        ))
     }
 
     /// Puts up finished buildings, idle, at no cost: for the debug console.
@@ -2355,9 +2777,10 @@ impl GameSession {
     /// are merged back, and how buildings are let go or taken on one at a time (the idle ones
     /// are a group with no `good`).
     ///
-    /// The group they go to has to be something the ground and the country's knowledge allow,
-    /// as setting an idle building is, and each way of working in it has to be researched;
-    /// if not, nothing changes. If the seam or the room can take only some of them, the rest
+    /// Moving to another product (idle buildings included) is a switch of building subtype and takes construction
+    /// ([`GameSession::switch_subtype`]); releasing to idle and changing the methods are done at once. The group
+    /// they go to has to be something the ground and the country's knowledge allow, and each way of working in it
+    /// has to be researched; if not, nothing changes. If the seam or the room can take only some of them, the rest
     /// stay where they were.
     pub fn move_buildings(
         &mut self,
@@ -2446,57 +2869,13 @@ impl GameSession {
                 "Moved {moved} {kind} from {from_name} to {to_name}."
             ));
         }
-        // Another thing: out of the old group and set like any idle building, by the same
-        // rules, and then into the way of working asked for.
-        let freed = if from_id.is_some() {
-            ledger(self, &from_slot, &idle, count)
-        } else {
-            // Already idle: nothing to take out of anything.
-            count
+        // Another subtype: a construction job.
+        let to = SwitchTo {
+            building,
+            good: target.to_owned(),
+            ways: Some(to_slot.modes.clone()),
         };
-        if let Err(error) = self.specialise(province, building, target, freed) {
-            self.state.industry.restore(plot, building, before);
-            return Err(error);
-        }
-        let total = |industry: Option<&moc_core::Industry>| {
-            industry
-                .zip(to_id)
-                .and_then(|(industry, good)| industry.assigned.get(&good).copied())
-                .unwrap_or(0)
-        };
-        let placed = total(self.state.industry.get(plot, building)) - total(before.as_ref());
-        if placed > 0
-            && let Some(good) = to_id
-        {
-            // They joined the first group of the product, so it is from there they go.
-            let first = self
-                .state
-                .industry
-                .groups(plot, building, good)
-                .first()
-                .map(|(modes, _)| moc_core::Slot::new(good, modes));
-            if let Some(first) = first {
-                ledger(self, &first, &to_slot, placed);
-            }
-        }
-        let left_over = freed.saturating_sub(placed);
-        if left_over > 0 && from_id.is_some() {
-            // Back where they came from, worked the way they were.
-            ledger(self, &idle, &from_slot, left_over);
-        }
-        Ok(if left_over > 0 {
-            format!(
-                "Moved {placed} of {freed} {kind} from {from_name} to {to_name}; the rest \
-                 stay {}.",
-                if from_id.is_some() {
-                    format!("set to {from_name}")
-                } else {
-                    "idle".to_owned()
-                }
-            )
-        } else {
-            format!("Moved {placed} {kind} from {from_name} to {to_name}.")
-        })
+        self.switch_subtype(province, building, from, &to, count)
     }
 
     /// Whether the ground of a province allows a building to be set to a good: the deposit lies the way the
@@ -2559,7 +2938,16 @@ impl GameSession {
             .filter(|deposit| building.reaches(moc_core::Access::parse(&deposit.access)))
             .map(|deposit| u32::from(deposit.size))
             .sum();
-        size.saturating_sub(self.state.industry.worked(plot, good.id))
+        // Works under way have their place on the seam already.
+        let coming = self
+            .state
+            .construction
+            .sites(plot.holding())
+            .iter()
+            .filter(|site| site.province == plot.province && site.good == Some(good.id))
+            .filter(|site| site.building.works_deposits())
+            .count() as u32;
+        size.saturating_sub(self.state.industry.worked(plot, good.id) + coming)
     }
 
     /// Everything a building in this province could be set to produce.
@@ -3334,6 +3722,44 @@ impl BuildingGroup {
             modes: self.modes.clone(),
         }
     }
+}
+
+/// The building subtype buildings are being switched to.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SwitchTo {
+    /// The same building, or the other form of its family.
+    pub building: moc_core::Building,
+    /// Key of what the subtype makes.
+    pub good: String,
+    /// The production methods to work it with (mode keys, comma separated, empty for the plain way), or none to
+    /// carry over the ones it can.
+    pub ways: Option<String>,
+}
+
+/// A building subtype a province could put up.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SubtypeOffer {
+    pub building: moc_core::Building,
+    /// Key of what it makes, and its name.
+    pub good: String,
+    pub name: String,
+    pub price: moc_core::Money,
+    /// About how long one would take if started now.
+    pub weeks: u32,
+    /// How many more there is room for.
+    pub room: u32,
+}
+
+/// One piece of building work under way.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Works {
+    pub building: moc_core::Building,
+    /// What it will make, if it has a subtype.
+    pub name: Option<String>,
+    /// For a switch of subtype: what it was, and what that made (none if it stood idle).
+    pub switching: Option<(moc_core::Building, Option<String>)>,
+    /// From zero to one.
+    pub progress: f32,
 }
 
 /// A group of buildings to move to or from: what it is set to (`None` for idle) and how it is
@@ -4131,6 +4557,190 @@ mod tests {
         }
     }
 
+    /// Runs construction until every piece of work here is done.
+    fn finish_works(session: &mut GameSession) {
+        for _ in 0..2000 {
+            session.state.tick_construction();
+        }
+    }
+
+    fn money(session: &GameSession) -> i64 {
+        session.state.country(tag("USA")).unwrap().treasury.0
+    }
+
+    fn give_technology(session: &mut GameSession, keys: &[&str]) {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        session.tech = Arc::new(TechTree::load(&assets).expect("the shipped tree must load"));
+        for key in keys {
+            let id = session.tech.by_key(key).unwrap();
+            let country = session.state.countries.get_mut(&tag("USA")).unwrap();
+            country.technologies.insert(id);
+        }
+    }
+
+    fn switch(building: moc_core::Building, good: &str) -> SwitchTo {
+        SwitchTo {
+            building,
+            good: good.to_owned(),
+            ways: None,
+        }
+    }
+
+    #[test]
+    fn a_building_subtype_is_built_at_its_own_price_and_stands_set_when_done() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let coal = session.catalogue.id_of("coal").unwrap();
+        let price = session.catalogue.subtype_cost(shaft, Some(coal)).0;
+        let before = money(&session);
+        session.build_subtype(alpha, shaft, "coal", 2).unwrap();
+        assert_eq!(before - money(&session), 2 * price);
+        assert!(shape(&session, alpha, shaft).is_empty(), "not up yet");
+        assert_eq!(session.works(alpha, &[shaft]).len(), 2);
+        // The seam holds two, and both places on it are spoken for.
+        let error = session.build_subtype(alpha, shaft, "coal", 1).unwrap_err();
+        assert!(error.contains("No room"), "got `{error}`");
+
+        finish_works(&mut session);
+        assert_eq!(shape(&session, alpha, shaft), [row("coal", "", 2)]);
+        assert!(session.works(alpha, &[shaft]).is_empty());
+    }
+
+    #[test]
+    fn switching_subtype_takes_construction_and_shared_methods_carry_over() {
+        let mut session = mine_fixture();
+        give_technology(&mut session, &["puddling_furnace", "natural_gas_pipelines"]);
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        let coal = session.catalogue.id_of("coal").unwrap();
+        let iron = session.catalogue.id_of("iron").unwrap();
+        session.state.industry.place(plot, shaft, 2);
+        session.specialise(alpha, shaft, "coal", 2).unwrap();
+        // Mine carts are shared by every underground mine; gas drainage is personal to coal.
+        session
+            .move_buildings(
+                alpha,
+                shaft,
+                &at("coal", ""),
+                &at("coal", "gas_drainage,mine_carts"),
+                2,
+            )
+            .unwrap();
+        let worked = session.building_groups(alpha, shaft)[0].modes.clone();
+        assert!(worked.contains("gas_drainage") && worked.contains("mine_carts"));
+
+        let price = session.catalogue.conversion_cost(shaft, shaft, iron).0;
+        assert_eq!(
+            price * 2,
+            session.catalogue.subtype_cost(shaft, Some(iron)).0
+        );
+        let before = money(&session);
+        session
+            .switch_subtype(
+                alpha,
+                shaft,
+                &at("coal", &worked),
+                &switch(shaft, "iron"),
+                2,
+            )
+            .unwrap();
+        assert_eq!(before - money(&session), 2 * price);
+        // Nothing stands or works while they are switched.
+        assert!(shape(&session, alpha, shaft).is_empty());
+        assert_eq!(session.state.industry.worked(plot, coal), 0);
+        let works = session.works(alpha, &[shaft]);
+        assert_eq!(works.len(), 2);
+        assert!(works[0].switching.is_some());
+
+        finish_works(&mut session);
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [row("iron", "mine_carts", 2)]
+        );
+    }
+
+    #[test]
+    fn a_mine_changes_form_to_follow_its_ore() {
+        let mut session = mine_fixture();
+        give_technology(&mut session, &["nuclear_fission", "civil_nuclear_scaling"]);
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let pit = moc_core::Building::SurfaceMine;
+        let plot = session.plot_at(alpha).unwrap();
+        session.state.industry.place(plot, pit, 1);
+        session.specialise(alpha, pit, "thorium", 1).unwrap();
+
+        // Uranium lies deep, so a pit cannot be switched to it, but the mine can, as an underground one.
+        let error = session
+            .switch_subtype(alpha, pit, &at("thorium", ""), &switch(pit, "uranium"), 1)
+            .unwrap_err();
+        assert!(error.contains("deep underground"), "got `{error}`");
+        assert_eq!(shape(&session, alpha, pit), [row("thorium", "", 1)]);
+        session
+            .switch_subtype(alpha, pit, &at("thorium", ""), &switch(shaft, "uranium"), 1)
+            .unwrap();
+        finish_works(&mut session);
+        assert!(shape(&session, alpha, pit).is_empty());
+        assert_eq!(shape(&session, alpha, shaft), [row("uranium", "", 1)]);
+
+        // One building to the player: each ore is offered once, as the form that can reach it.
+        let offers = session.subtype_offers(alpha, &[pit, shaft]);
+        let form = |good: &str| -> Vec<moc_core::Building> {
+            offers
+                .iter()
+                .filter(|offer| offer.good == good)
+                .map(|offer| offer.building)
+                .collect()
+        };
+        assert_eq!(
+            form("iron"),
+            [pit],
+            "it can be dug either way, and a pit is cheaper"
+        );
+        assert_eq!(form("thorium"), [pit]);
+        assert_eq!(form("uranium"), [shaft]);
+    }
+
+    #[test]
+    fn the_building_list_and_pages_draw_and_ask_for_nothing() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        session.state.industry.place(plot, shaft, 2);
+        session.specialise(alpha, shaft, "coal", 1).unwrap();
+        session.build_subtype(alpha, shaft, "iron", 1).unwrap();
+        session.selected = Some(alpha);
+
+        let ctx = egui::Context::default();
+        crate::ui::theme::install(&ctx);
+        let details = session.selection_details().expect("a province is selected");
+        let mut state = crate::ui::buildings::BuildingState::default();
+        let mut actions = Vec::new();
+        for page in [
+            None,
+            Some(moc_core::Building::SurfaceMine),
+            Some(moc_core::Building::Bakery),
+            Some(moc_core::Building::Field),
+            Some(moc_core::Building::PublicWorks),
+        ] {
+            if let Some(building) = page {
+                state.open_page(building);
+            }
+            for _ in 0..2 {
+                let _ = ctx.run_ui(egui::RawInput::default(), |ui| match page {
+                    None => crate::ui::buildings::tab(ui, &session, &mut state, &details),
+                    Some(_) => {
+                        crate::ui::buildings::page(ui, &session, &mut state, &mut actions, &details)
+                    }
+                });
+            }
+        }
+        assert!(actions.is_empty());
+    }
+
     #[test]
     fn a_clear_majority_is_one_flat_colour() {
         let pattern = culture_pattern(&[share("yankee", 0.85), share("italian_american", 0.08)]);
@@ -4794,7 +5404,7 @@ mod tests {
         let error = session
             .set_mode(alpha, shaft, "gold", "hand_carrying")
             .unwrap_err();
-        assert!(error.contains("No mineshaft"), "got `{error}`");
+        assert!(error.contains("No underground mine"), "got `{error}`");
     }
 
     /// The whole of it, end to end, on the real map and the real catalogue: a 2016
@@ -5035,6 +5645,7 @@ mod tests {
         session
             .move_buildings(alpha, shaft, &at("iron", ""), &GroupRef::default(), 1)
             .unwrap();
+        finish_works(&mut session);
         assert_eq!(
             shape(&session, alpha, shaft),
             [row("iron", "", 3), row("", "", 3)]
@@ -5042,12 +5653,14 @@ mod tests {
         session
             .move_buildings(alpha, shaft, &GroupRef::default(), &at("iron", ""), 1)
             .unwrap();
+        finish_works(&mut session);
 
         // Two of the four iron shafts are split off to coal: the other two stay iron.
         let message = session
             .move_buildings(alpha, shaft, &at("iron", ""), &at("coal", ""), 2)
             .unwrap();
-        assert!(message.contains("Moved 2"), "got `{message}`");
+        finish_works(&mut session);
+        assert!(message.contains("Switching 2"), "got `{message}`");
         assert_eq!(
             shape(&session, alpha, shaft),
             [row("coal", "", 2), row("iron", "", 2), row("", "", 2)]
@@ -5057,6 +5670,7 @@ mod tests {
         session
             .move_buildings(alpha, shaft, &at("coal", ""), &at("iron", ""), 2)
             .unwrap();
+        finish_works(&mut session);
         assert_eq!(
             shape(&session, alpha, shaft),
             [row("iron", "", 4), row("", "", 2)]
@@ -5102,6 +5716,7 @@ mod tests {
         let message = session
             .move_buildings(alpha, shaft, &at("coal", ""), &at("coal", "mine_carts"), 1)
             .unwrap();
+        finish_works(&mut session);
         assert!(message.contains("Moved 1"), "got `{message}`");
         assert_eq!(
             shape(&session, alpha, shaft),
@@ -5148,6 +5763,7 @@ mod tests {
         session
             .move_buildings(alpha, shaft, &at("coal", ""), &at("coal", "mine_carts"), 2)
             .unwrap();
+        finish_works(&mut session);
         assert_eq!(
             shape(&session, alpha, shaft),
             [row("coal", "mine_carts", 2)]
@@ -5220,7 +5836,8 @@ mod tests {
         let message = session
             .move_buildings(alpha, shaft, &at("iron", "mine_carts"), &at("coal", ""), 4)
             .unwrap();
-        assert!(message.contains("Moved 2 of 4"), "got `{message}`");
+        finish_works(&mut session);
+        assert!(message.contains("Switching 2 of 4"), "got `{message}`");
         assert_eq!(
             shape(&session, alpha, shaft),
             [row("coal", "", 2), row("iron", "mine_carts", 2)]
@@ -5243,6 +5860,7 @@ mod tests {
         session
             .move_buildings(alpha, shaft, &GroupRef::default(), &at("coal", ""), 2)
             .unwrap();
+        finish_works(&mut session);
         assert_eq!(
             shape(&session, alpha, shaft),
             [row("coal", "", 2), row("", "", 1)]

@@ -28,6 +28,15 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
   and the province panel (Overview, Buildings, Stats).
 - **Map mode** is the pill at the foot of the free map; it opens the list of modes.
 
+## The Buildings tab
+
+A list with one row to a building (built here, can build, no room). The Mine and the Bakery are one row each. A row's
+page shows, from the top: what stands (open pit and underground separately for a mine), with its groups and ways of
+working; **building work** under way, with a bar for each and what is being switched to what; and **Build more**, where
+the building subtype is picked (for a bakery, neighbourhood or industrial and then the bread), with its price, weeks and
+room, then how many. Choosing something else for standing or idle buildings says the price and weeks of the switch,
+which is construction (`docs/building-subtypes.md`).
+
 ## The map
 
 The map has a look of its own, picked apart from the interface's in the Interface window (`map = auto | classic |

@@ -244,3 +244,22 @@ tested, and a real pad should be tried when one is at hand.
   points-per-price with tier gating and unmade goods soak demand; potato/cassava yields are far below real calories
   per hectare (extraction.csv); the US makes about a quarter of the food energy it needs since buildings were made a
   quarter the size without raising seeded farm counts (untested).
+
+## 6. Buildings: building, building subtype, production methods
+
+**Use this wording exactly: "building subtype"** (not "type", "variant", "kind" or "specialisation") in docs, in
+player-facing text, in data file names, in code names and comments for new code, and when talking to the user. The user
+asked for this to be written down.
+
+The user's own words: "we have a building and then types so for mine we may have Mine: Iron mine, Cobalt mine, Uranium
+mine. All diffrent subtypes. And switching between them is possible (of course with resource dependent buildings only if
+the resource is there) but each has a construction level and how long it takes to build and switching between two uses
+takes time no matter what. Each building subtype can carry shares or personal production methods to that type?"
+
+- **Building** → **building subtype** → **production methods**. Mine → Iron mine, Cobalt mine, Uranium mine.
+- Every building subtype has its own construction cost and build time.
+- Switching subtype is possible (a resource-dependent one only where the resource is) and **always takes time**.
+- Production methods are **shared** by all subtypes of a building, or **personal** to one.
+- Mine is one building: open pit or underground follows from how the deposit can be reached.
+- Bakery is one building: its subtypes are neighbourhood and industrial. The bread is what it bakes, and changing
+  bread is much quicker than changing subtype.

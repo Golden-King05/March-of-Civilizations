@@ -113,8 +113,17 @@ pub enum Action {
     RunConsoleCommand(String),
     /// Put up buildings of one kind in the selected province's holding.
     Build(ProvinceId, moc_core::Building, u32),
-    /// Point idle buildings of one kind at a product. The string is a good key.
-    Specialise(ProvinceId, moc_core::Building, String, u32),
+    /// Put up buildings of one building subtype. The string is a good key.
+    BuildSubtype(ProvinceId, moc_core::Building, String, u32),
+    /// Switch buildings of one group in a province to another building subtype (idle ones are a
+    /// group too), and how many. It takes construction.
+    SwitchSubtype(
+        ProvinceId,
+        moc_core::Building,
+        crate::session::GroupRef,
+        crate::session::SwitchTo,
+        u32,
+    ),
     /// Move buildings of one kind in a province from one group to another: the group they
     /// leave and the group they join (each is what it is set to and how it is worked; idle
     /// is a group too), and how many. Splitting a group, working a product two ways at

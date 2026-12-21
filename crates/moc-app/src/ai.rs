@@ -24,11 +24,11 @@ use moc_core::market::{EQUILIBRIUM_PRICE, MAX_SCARCITY, MIN_SCARCITY, PULSE_DAYS
 use moc_core::{Building, CountryTag, GoodId, Market, Money, Operation, Plot, Quote};
 use moc_map::ProvinceId;
 
-use crate::session::GameSession;
+use crate::session::{GameSession, GroupRef, SwitchTo};
 
 /// What a country's AI builds. Everything that earns by making or digging something, and nothing a government
 /// builds for its own sake: schools, public works, power and substations are a player's to decide.
-const BUILDINGS: [Building; 19] = [
+const BUILDINGS: [Building; 20] = [
     Building::Field,
     Building::Pasture,
     Building::Fishery,
@@ -44,6 +44,7 @@ const BUILDINGS: [Building; 19] = [
     Building::YeastPlant,
     Building::CultureHouse,
     Building::Bakery,
+    Building::IndustrialBakery,
     Building::SpinningMill,
     Building::TextileMill,
     Building::Smelter,
@@ -256,6 +257,8 @@ struct Ranked {
 struct Plan {
     province: u32,
     building: Building,
+    /// What they will make.
+    key: String,
     count: u32,
     cost: Money,
     /// What one building is worth a week, over what its cost.
@@ -603,7 +606,15 @@ impl GameSession {
                     break;
                 };
                 let before = self.idle_count(province, building);
-                if self.specialise(province, building, &key, left).is_err() {
+                let to = SwitchTo {
+                    building,
+                    good: key,
+                    ways: None,
+                };
+                if self
+                    .switch_subtype(province, building, &GroupRef::default(), &to, left)
+                    .is_err()
+                {
                     break;
                 }
                 let moved = before.saturating_sub(self.idle_count(province, building));
@@ -813,8 +824,7 @@ impl GameSession {
             let pools = self.pools(id);
             let (headcount, jobless) = people.get(&province).copied().unwrap_or((0.0, 0.0));
             for building in BUILDINGS {
-                let cost = catalogue.cost(building);
-                if cost <= Money::ZERO {
+                if catalogue.cost(building) <= Money::ZERO {
                     continue;
                 }
                 // What a forest or a herd can bear, not the most that could be put up: hunting can be pushed past
@@ -834,9 +844,10 @@ impl GameSession {
                     continue;
                 }
                 let count = room.min(MOST_PER_ORDER);
-                let Some((net, _)) = self.best_here(&prices, ranked, id, building, count) else {
+                let Some((net, key)) = self.best_here(&prices, ranked, id, building, count) else {
                     continue;
                 };
+                let cost = catalogue.subtype_cost(building, catalogue.id_of(&key));
                 let ratio = net / cost.0 as f32;
                 if ratio * PAYBACK_WEEKS < 1.0 {
                     continue;
@@ -844,6 +855,7 @@ impl GameSession {
                 plans.push(Plan {
                     province,
                     building,
+                    key,
                     count,
                     cost,
                     ratio,
@@ -862,7 +874,7 @@ impl GameSession {
                 continue;
             }
             if self
-                .build(ProvinceId(plan.province), plan.building, count)
+                .build_subtype(ProvinceId(plan.province), plan.building, &plan.key, count)
                 .is_ok()
             {
                 budget -= plan.cost.0 * i64::from(count);

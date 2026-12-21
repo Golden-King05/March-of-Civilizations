@@ -235,8 +235,14 @@ trade.direction.export	Name of the direction of a trade: Export	Export
 building.field	Name of a kind of building: Field	Field
 building.pasture	Name of a kind of building: Pasture	Pasture
 building.fishery	Name of a kind of building: Fishery	Fishery
-building.surface_mine	Name of a kind of building: Surface Mine	Surface Mine
-building.mineshaft	Name of a kind of building: Mineshaft	Mineshaft
+building.surface_mine	Name of a mine dug from the surface, where it is listed on its own	Open-pit Mine
+building.mineshaft	Name of a mine dug by shafts, where it is listed on its own	Underground Mine
+building_family.mine	Name of the Mine building, whose building subtypes are iron mine, cobalt mine and so on	Mine
+building_family.bakery	Name of the Bakery building, whose building subtypes are neighbourhood and industrial	Bakery
+building_form.open_pit	How a mine is dug: from the surface	Open pit
+building_form.underground	How a mine is dug: by shafts	Underground
+building_form.neighbourhood	Bakery building subtype: a small bakery feeding its own province	Neighbourhood
+building_form.industrial	Bakery building subtype: a great bakery sending bread all over the country	Industrial
 building.bore_well	Name of a kind of building: Bore Well	Bore Well
 building.oil_well	Name of a kind of building: Oil Well	Oil Well
 building.quarry	Name of a kind of building: Quarry	Quarry
@@ -256,6 +262,7 @@ building.textile_mill	Name of a kind of building: Textile Mill	Textile Mill
 building.spinning_mill	Name of a kind of building: Spinning Mill	Spinning Mill
 building.flour_mill	Name of a kind of building: Flour Mill	Flour Mill
 building.bakery	Name of a kind of building: Bakery	Bakery
+building.industrial_bakery	Name of a kind of building: Industrial Bakery	Industrial Bakery
 building.yeast_plant	Name of a kind of building: Yeast Plant	Yeast Plant
 building.culture_house	Name of a kind of building: Culture House, where sourdough starter is kept	Culture House
 nutrient.carbs	Name of a nutrient in food: Carbohydrate	Carbohydrate
@@ -560,6 +567,8 @@ buildings.building_row.group_idle	Buildings panel, in `building_row`: text built
 buildings.building_row.no_limit_here	Buildings panel, in `building_row`: text	no limit here
 buildings.building_row.room_room	Buildings panel, in `building_row`: text built from values. Values: {room}	room for {room}
 buildings.building_row.at_safe_limit	Buildings panel, in `building_row`: text	at the safe limit
+buildings.building_row.under_way	Buildings list, under a building name: how many are being built or switched there. Values: {count}	{count} under way
+buildings.building_row.from_price	Buildings list, on the right of a building none of which stands: the cheapest of its building subtypes. Values: {price}	from {price}
 buildings.back_bar.buildings	Buildings panel, in `back_bar`: text	< Buildings
 buildings.back_bar.back_list_buildings	Buildings panel, in `back_bar`: tooltip	Back to the list of buildings
 buildings.back_bar.overview	Buildings panel, in `back_bar`: text	Overview
@@ -587,7 +596,6 @@ buildings.build_infos.limited_by_its_inputs_not_2	Buildings panel, in `build_inf
 buildings.build_card.build_more	Buildings panel, in `build_card`: text	BUILD MORE
 buildings.build_card.then_beyond_more_against_herd	Buildings panel, in `build_card`: text built from values. Values: {beyond}	then {beyond} more, against the herd
 buildings.build_card.beyond_more_against_herd	Buildings panel, in `build_card`: text built from values. Values: {beyond}	{beyond} more, against the herd
-buildings.build_card.under_way_being_built_nearest	Buildings panel, in `build_card`: text built from values. Values: {under_way}, {value1}	{under_way} being built, the nearest {value1}% done
 buildings.build_card.no_limit	Buildings panel, in `build_card`: text	no limit
 buildings.build_card.room_room	Buildings panel, in `build_card`: text built from values. Values: {room}	room for {room}
 buildings.build_card.at_safe_limit	Buildings panel, in `build_card`: text	at the safe limit
@@ -600,6 +608,17 @@ buildings.build_card.max	Buildings panel, in `build_card`: text	Max
 buildings.build_card.as_many_as_there_room	Buildings panel, in `build_card`: tooltip	As many as there is room and money for
 buildings.build_card.one_costs_price_treasury_has	Buildings panel, in `build_card`: text built from values. Values: {price}, {treasury}	One costs {price}, and the treasury has {treasury}.
 buildings.build_card.build_count_total	Buildings panel, in `build_card`: text built from values. Values: {count}, {total}	Build {count}  ·  {total}
+buildings.build_card.build_count_subtype_total	Building page: the button that lays out the order. Values: {count}, {name} (the building subtype), {total}	Build {count} × {name}  ·  {total}
+buildings.build_card.building_subtype	Building page: heading over the choice of building subtype (iron mine, rice field, industrial bakery)	Building subtype
+buildings.build_card.what_it_bakes	Bakery page: heading over the choice of bread	What it bakes
+buildings.build_card.price_each_weeks	Building page: what one costs and about how long it takes to build. Values: {price}, {weeks}	{price} each  ·  about {weeks} weeks
+buildings.subtype.name_form	A building subtype named with its form, as in Iron (Open pit). Values: {name}, {form}	{name} ({form})
+buildings.works.caption	Building page: heading over the building work going on	BUILDING WORK
+buildings.works.subtype	Building work: what is being built, as in Iron (Open-pit Mine). Values: {name} (what it makes), {building}	{name} ({building})
+buildings.works.idle	Building work: what a building was before, when it stood idle. Values: {building}	Idle {building}
+buildings.works.new	Building work: something new going up. Values: {what}	New: {what}
+buildings.works.switching	Building work: a building being switched to another building subtype. Values: {from}, {to}	{from} switching to {to}
+buildings.works.line	Building work: one line, with how many alike and how far the furthest has got. Values: {count}, {what}, {percent}	{count} × {what}  ·  {percent}% done
 buildings.substation_buttons.click_neighbouring_province_map	Buildings panel, in `substation_buttons`: text	Click a neighbouring province on the map
 buildings.substation_buttons.cancel	Buildings panel, in `substation_buttons`: button	Cancel
 buildings.substation_buttons.wire_neighbour	Buildings panel, in `substation_buttons`: text	Wire to a neighbour…
@@ -608,17 +627,18 @@ buildings.substation_buttons.add_level	Buildings panel, in `substation_buttons`:
 buildings.substation_buttons.another_level_lines_already_here	Buildings panel, in `substation_buttons`: tooltip	Another level on the lines already here
 buildings.substation_buttons.one_costs_price	Buildings panel, in `substation_buttons`: text built from values. Values: {price}	One costs {price}.
 buildings.standing_card.standing_here	Buildings panel, in `standing_card`: text	STANDING HERE
+buildings.standing_card.standing_here_form	Mine or bakery page: heading over the ones standing of one form. Values: {form}	STANDING HERE · {form}
 buildings.standing_card.group_idle	Buildings panel, in `standing_card`: text built from values. Values: {group}	{group} idle
 buildings.standing_card.not_set_anything_yet	Buildings panel, in `standing_card`: text	not set to anything yet
-buildings.standing_card.set_idle_idle	Buildings panel, in `standing_card`: text built from values. Values: {idle}	Set {idle} idle
+buildings.standing_card.set_idle_idle	Buildings panel, in `standing_card`: text built from values. Values: {idle}	Switch {idle} idle
 buildings.standing_card.choose_what_idle_ones_make	Buildings panel, in `standing_card`: tooltip	Choose what the idle ones make
 buildings.standing_card.groups	Buildings panel, in `standing_card`: text	Groups
 buildings.standing_card.split_these_buildings_between_things	Buildings panel, in `standing_card`: tooltip	Split these buildings between things or ways of working, adjust them or merge them
 buildings.standing_card.ways_working	Buildings panel, in `standing_card`: text	Ways of working
 buildings.standing_card.how_all_these_buildings_are	Buildings panel, in `standing_card`: tooltip	How all of these buildings are worked
 buildings.set_list.nothing_this_ground_will_give	Buildings panel, in `set_list`: text	Nothing this ground will give.
-buildings.set_list.set_all_idle_idle	Buildings panel, in `set_list`: text built from values. Values: {idle}	Set all {idle} idle to:
-buildings.set_list.set_idle_idle_ones_name	Buildings panel, in `set_list`: text built from values. Values: {idle}, {name}	Set the {idle} idle ones to {name}
+buildings.set_list.set_all_idle_idle	Buildings panel, in `set_list`: text built from values. Values: {idle}	Switch all {idle} idle to:
+buildings.set_list.switch_idle_to_name	Building page: tooltip of a choice for the idle buildings. Values: {idle}, {name}, {price}, {weeks}	Switch the {idle} idle ones to {name}: {price} and about {weeks} weeks of construction.
 buildings.modes_list.worked_differently_pick_one_make	Buildings panel, in `modes_list`: text	worked differently: pick one to make them alike
 buildings.modes_list.description_summary_needs_tech	Buildings panel, in `modes_list`: text built from values. Values: {description}, {summary}, {tech}	{description}\n{summary}\nNeeds {tech}
 buildings.substation_lines.wired_unwrap_or	Buildings panel, in `substation_lines`: text built from values. Values: {value1}	wired to {value1}
@@ -630,12 +650,12 @@ buildings.substation_lines.remove	Buildings panel, in `substation_lines`: text	R
 buildings.substation_lines.take_this_line_out_grid	Buildings panel, in `substation_lines`: tooltip	Take this line out of the grid
 buildings.groups_panel.this_group	Buildings panel, in `groups_panel`: text	In this group
 buildings.groups_panel.take_one_out_this_group	Buildings panel, in `groups_panel`: tooltip	Take one out of this group, to idle
-buildings.groups_panel.put_one_idle_building_into	Buildings panel, in `groups_panel`: tooltip	Put one idle building into this group
+buildings.groups_panel.put_one_idle_building_into	Buildings panel, in `groups_panel`: tooltip	Switch one idle building into this group. It takes construction.
 buildings.groups_panel.cancel	Buildings panel, in `groups_panel`: text	Cancel
 buildings.groups_panel.split	Buildings panel, in `groups_panel`: text	Split…
 buildings.groups_panel.move_some_these_something_else	Buildings panel, in `groups_panel`: tooltip	Move some of these to something else, or work them another way
 buildings.groups_panel.merge_into	Buildings panel, in `groups_panel`: text	Merge into…
-buildings.groups_panel.move_every_building_this_group	Buildings panel, in `groups_panel`: tooltip	Move every building of this group there, to be worked as that group is
+buildings.groups_panel.move_every_building_this_group	Buildings panel, in `groups_panel`: tooltip	Move every building of this group there, to be worked as that group is. A change of what they make takes construction.
 buildings.groups_panel.move	Buildings panel, in `groups_panel`: label	Move
 buildings.groups_panel.idle	Buildings panel, in `groups_panel`: text	Idle
 buildings.groups_panel.idle_2	Buildings panel, in `groups_panel`: text	Idle
@@ -643,6 +663,7 @@ buildings.groups_panel.worked_by	Buildings panel, in `groups_panel`: text	worked
 buildings.groups_panel.description_summary_needs_tech	Buildings panel, in `groups_panel`: text built from values. Values: {description}, {summary}, {tech}	{description}\n{summary}\nNeeds {tech}
 buildings.groups_panel.needs_unwrap_or_default	Buildings panel, in `groups_panel`: text built from values. Values: {value1}	Needs {value1}
 buildings.groups_panel.move_2	Buildings panel, in `groups_panel`: text	Move
+buildings.groups_panel.switch_quote	Buildings panel, when splitting to another building subtype: what it takes. Values: {price}, {weeks}	Construction: {price}, about {weeks} weeks. They make nothing meanwhile.
 buildings.subsidy_controls.subsidy	Buildings panel, in `subsidy_controls`: text	Subsidy
 buildings.subsidy_controls.covered_group_paid_rate	Buildings panel, in `subsidy_controls`: text built from values. Values: {covered}, {group}, {rate}	{covered} of {group} paid {rate}%
 buildings.subsidy_controls.subsidise_one_building_fewer_this	Buildings panel, in `subsidy_controls`: tooltip	Subsidise one building fewer in this group
@@ -846,6 +867,8 @@ widgets.blurb.takes_wild_game_hunt_harder	Shared widgets, in `blurb`: text	Takes
 widgets.blurb.fells_wood_from_standing_forest	Shared widgets, in `blurb`: text	Fells wood from standing forest. Cut harder than it regrows and it is gone.
 widgets.blurb.digs_ore_from_surface	Shared widgets, in `blurb`: text	Digs ore from the surface.
 widgets.blurb.follows_ore_underground	Shared widgets, in `blurb`: text	Follows ore underground.
+widgets.blurb.digs_what_lies_under_province	What the Mine building does, on its page	Digs what lies under the province, as an open pit or by shafts, however it can be reached.
+widgets.blurb.bakes_bread_small_or_great	What the Bakery building does, on its page	Bakes bread: in small ovens for the province, or in factory ovens for the whole country.
 widgets.blurb.pumps_brine_other_liquids_up	Shared widgets, in `blurb`: text	Pumps brine and other liquids up from shallow wells.
 widgets.blurb.drills_petroleum_gas	Shared widgets, in `blurb`: text	Drills for petroleum and gas.
 widgets.blurb.cuts_bulk_stone	Shared widgets, in `blurb`: text	Cuts bulk stone.
@@ -853,7 +876,8 @@ widgets.blurb.presses_crops_into_oil_limited	Shared widgets, in `blurb`: text	Pr
 widgets.blurb.weaves_yarn_into_cloth_limited_supply	Shared widgets, in `blurb`: text	Weaves yarn into wool, cotton, linen, silk or hemp cloth. Limited by supply, not by land.
 widgets.blurb.spins_fibre_into_yarn_thread_or	Shared widgets, in `blurb`: text	Spins fibre into yarn, thread or twine. Limited by supply, not by land.
 widgets.blurb.grinds_grain_flour_limited_supply	Shared widgets, in `blurb`: text	Grinds grain and roots into flour. Limited by supply, not by land.
-widgets.blurb.bakes_bread_small_ovens_or_factory	Shared widgets, in `blurb`: text	Bakes bread, in small ovens for the neighbourhood or in a factory for the country. Limited by supply, not by land.
+widgets.blurb.bakes_bread_province_small_ovens	Shared widgets, in `blurb`: text	Bakes bread in small ovens for its own province and the ones beside it. Limited by supply, not by land.
+widgets.blurb.bakes_bread_whole_country_factory_ovens	Shared widgets, in `blurb`: text	Bakes bread in factory ovens, a great deal of it, for the whole country. Limited by supply, not by land.
 widgets.blurb.grows_yeast_bakeries_leaven_bread	Shared widgets, in `blurb`: text	Grows the yeast that bakeries leaven bread with. Limited by supply, not by land.
 widgets.blurb.keeps_sourdough_starter_bakeries_leaven_bread	Shared widgets, in `blurb`: text	Keeps the sourdough starter that bakeries leaven bread with. Limited by supply, not by land.
 widgets.blurb.adds_construction_labour_whole_state	Shared widgets, in `blurb`: text	Adds construction labour to the whole state.

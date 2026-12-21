@@ -812,9 +812,15 @@ impl App {
                     self.console.log_result(result);
                 }
             }
-            Action::Specialise(province, building, good, count) => {
+            Action::BuildSubtype(province, building, good, count) => {
                 if let Some(session) = &mut self.session {
-                    let result = session.specialise(province, building, &good, count);
+                    let result = session.build_subtype(province, building, &good, count);
+                    self.console.log_result(result);
+                }
+            }
+            Action::SwitchSubtype(province, building, from, to, count) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.switch_subtype(province, building, &from, &to, count);
                     self.console.log_result(result);
                 }
             }

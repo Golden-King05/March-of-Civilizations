@@ -678,23 +678,40 @@ impl GameState {
     /// The labour a holding has to spend comes from its Public Works and from
     /// its capital, and the queue divides it: one site gets all of it and five
     /// get a fifth each, which is the whole of the compounding rule.
-    fn tick_construction(&mut self) {
+    pub fn tick_construction(&mut self) {
         let industry = &self.industry;
         let capitals = &self.capital_holdings;
         let finished = self.construction.tick_week(|holding| {
             crate::construction::labour(industry, holding, capitals.contains(&holding))
         });
         for done in finished {
-            // A finished building goes up unspecialised, exactly as one built
-            // instantly used to: it is a shed until somebody says what it is.
-            // It stands in the province the site was laid out in, not merely
-            // somewhere in the holding that paid for it.
+            // A finished building stands as the subtype it was laid out to be; one with
+            // no subtype (public works, a substation) is simply put up. It stands in the
+            // province the site was laid out in, not merely somewhere in the holding
+            // that paid for it.
             let plot = crate::industry::Plot {
                 state: done.holding.state,
                 province: done.province,
                 owner: done.holding.owner,
             };
             self.industry.place(plot, done.building, 1);
+            if let Some(good) = done.good {
+                match &done.modes {
+                    // It is worked as the others of its subtype here are.
+                    None => {
+                        self.industry.assign(plot, done.building, good, 1);
+                    }
+                    Some(modes) => {
+                        self.industry.move_between(
+                            plot,
+                            done.building,
+                            &crate::industry::Slot::idle(),
+                            &crate::industry::Slot::new(good, modes),
+                            1,
+                        );
+                    }
+                }
+            }
         }
     }
 

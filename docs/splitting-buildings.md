@@ -46,7 +46,9 @@ worked that way (they become one group). Where the groups differ, the Modes list
 
 ## Rules
 
-- A move is **free**: nothing is bought or lost. The total number of buildings is the same
+- Moving to **another thing** (from idle too) is a switch of building subtype: a construction job at half the new
+  subtype's price, during which they make nothing (`docs/building-subtypes.md`). Releasing to idle and changing only the
+  way of working are free and done at once: nothing is bought or lost. The total number of buildings is the same
   before and after.
 - The group they go to has to be something the ground and the country's knowledge allow, by
   the same rules as setting an idle building (what the climate grows, what the deposit

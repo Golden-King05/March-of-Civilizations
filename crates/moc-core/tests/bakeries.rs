@@ -26,21 +26,31 @@ const BREADS: [(&str, &str, &str); 9] = [
     ("millet_flatbread", "millet_flour", "millet"),
 ];
 
+const BAKERIES: [Building; 2] = [Building::Bakery, Building::IndustrialBakery];
+
 #[test]
-fn a_bakery_makes_every_bread_and_its_sourdough_from_its_flour_and_a_leaven() {
+fn both_bakeries_make_every_bread_and_its_sourdough_from_its_flour_and_a_leaven() {
     let catalogue = catalogue();
     let (yeast, starter) = (id(&catalogue, "yeast"), id(&catalogue, "sourdough_starter"));
     for (bread, flour, _) in BREADS {
         let sourdough = format!("sourdough_{bread}");
         for (key, leaven) in [(bread.to_owned(), yeast), (sourdough, starter)] {
-            let recipe = catalogue
-                .recipe_for(Building::Bakery, id(&catalogue, &key))
-                .unwrap_or_else(|| panic!("a bakery does not bake {key}"));
-            assert_eq!(recipe.input, id(&catalogue, flour), "{key}");
-            assert!(recipe.per_unit > 1.0, "{key}: dough takes up water");
-            let (used, amount) = recipe.energy.expect("a leaven");
-            assert_eq!(used, leaven, "{key} is raised with {leaven:?}");
-            assert!(amount > 0.0 && amount < 0.2, "{key}");
+            for bakery in BAKERIES {
+                let recipe = catalogue
+                    .recipe_for(bakery, id(&catalogue, &key))
+                    .unwrap_or_else(|| panic!("{bakery:?} does not bake {key}"));
+                assert_eq!(recipe.input, id(&catalogue, flour), "{key}");
+                // An industrial bakery's row is for a building that makes five times as much in its week.
+                let scale = if bakery == Building::IndustrialBakery {
+                    5.0
+                } else {
+                    1.0
+                };
+                assert!(recipe.per_unit * scale > 1.0, "{key}: dough takes up water");
+                let (used, amount) = recipe.energy.expect("a leaven");
+                assert_eq!(used, leaven, "{key} is raised with {leaven:?}");
+                assert!(amount > 0.0 && amount < 0.5, "{key}");
+            }
         }
     }
 }
@@ -88,55 +98,46 @@ fn bread_feeds_more_than_the_flour_and_the_flour_more_than_the_grain() {
 }
 
 #[test]
-fn a_bakery_is_one_building_with_a_type_the_industrial_type_waits_on_the_assembly_line() {
+fn an_industrial_bakery_makes_several_times_what_a_bakery_does_with_the_people_and_wants_the_assembly_line()
+ {
     let catalogue = catalogue();
+    assert_eq!(catalogue.requires(Building::Bakery), None);
     assert_eq!(
-        catalogue.requires(Building::Bakery),
-        None,
-        "anyone can build a bakery"
+        catalogue.requires(Building::IndustrialBakery),
+        Some("assembly_line")
     );
+    assert!(catalogue.cost(Building::IndustrialBakery) > catalogue.cost(Building::Bakery));
     let loaf = id(&catalogue, "loaf_bread");
-    let all = catalogue.modes_for(Building::Bakery, loaf);
-    let types: Vec<_> = all.iter().filter(|mode| mode.axis == "type").collect();
-    assert_eq!(types[0].key, "neighbourhood");
-    assert_eq!((types[0].output, types[0].jobs), (1.0, 1.0));
-    assert!(types[0].requires.is_none());
-    let industrial = types.iter().find(|mode| mode.key == "industrial").unwrap();
-    assert_eq!(industrial.requires.as_deref(), Some("assembly_line"));
-    assert!(industrial.output >= 3.5, "several times the bread");
+    let small = catalogue.outputs_of(loaf, Building::Bakery)[0].amount;
+    let big = catalogue.outputs_of(loaf, Building::IndustrialBakery)[0].amount;
+    assert!(big >= 4.0 * small, "{big} against {small}");
+    // Per person it is far more productive.
+    let per_person = |bakery: Building, amount: f32| amount / catalogue.jobs(bakery) as f32;
     assert!(
-        industrial.jobs > 1.0 && industrial.jobs < industrial.output,
-        "with fewer people for each loaf"
+        per_person(Building::IndustrialBakery, big) > 2.0 * per_person(Building::Bakery, small)
     );
-    // Every bread is offered the same types.
-    for (bread, _, _) in BREADS {
-        for key in [bread.to_owned(), format!("sourdough_{bread}")] {
-            let count = catalogue
-                .modes_for(Building::Bakery, id(&catalogue, &key))
-                .iter()
-                .filter(|mode| mode.axis == "type")
-                .count();
-            assert_eq!(count, types.len(), "{key}");
-        }
-    }
-    // There is no separate building for it.
-    assert!(Building::parse("industrial_bakery").is_none());
 }
 
 #[test]
-fn every_bread_has_a_ladder_of_power_a_type_and_ways_of_its_own() {
+fn every_bread_has_a_ladder_of_power_and_ways_of_its_own_in_both_bakeries() {
     let catalogue = catalogue();
     for (bread, _, _) in BREADS {
         for key in [bread.to_owned(), format!("sourdough_{bread}")] {
             let good = id(&catalogue, &key);
-            let modes = catalogue.modes_for(Building::Bakery, good);
-            let own = modes.iter().filter(|mode| mode.good == Some(good)).count();
-            let ladder = modes
-                .iter()
-                .filter(|mode| mode.good.is_none() && mode.axis.is_empty())
-                .count();
-            assert!(own >= 2, "{key}: {own} ways of its own");
-            assert_eq!(ladder, 6, "{key}");
+            for bakery in BAKERIES {
+                let modes = catalogue.modes_for(bakery, good);
+                let own = modes.iter().filter(|mode| mode.good == Some(good)).count();
+                let ladder = modes
+                    .iter()
+                    .filter(|mode| mode.good.is_none() && mode.axis.is_empty())
+                    .count();
+                assert!(own >= 2, "{bakery:?} {key}: {own} ways of its own");
+                assert_eq!(
+                    ladder,
+                    6 - usize::from(bakery == Building::IndustrialBakery),
+                    "{bakery:?} {key}"
+                );
+            }
         }
     }
 }
@@ -174,36 +175,47 @@ fn yeast_and_starter_are_made_from_a_barley_and_a_flour_and_have_ways_of_working
 }
 
 #[test]
-fn a_working_bakery_uses_flour_and_leaven_and_an_industrial_one_makes_several_times_as_much() {
+fn a_working_bakery_uses_flour_and_leaven_and_an_industrial_one_makes_five_times_as_much() {
     use moc_core::{CountryTag, IndustryLedger, Plot, Pools};
     let catalogue = catalogue();
     let owner = CountryTag::new("USA").unwrap();
-    let baguette = id(&catalogue, "sourdough_baguette");
-    let make = |type_: Option<&str>| {
-        let mut ledger = IndustryLedger::default();
-        let plot = Plot {
-            state: 1,
-            province: 0,
-            owner,
-        };
+    let mut ledger = IndustryLedger::default();
+    let plot = Plot {
+        state: 1,
+        province: 0,
+        owner,
+    };
+    for (building, count) in [(Building::Bakery, 3), (Building::IndustrialBakery, 3)] {
         ledger
-            .build(plot, Building::Bakery, 3, Pools::default())
+            .build(plot, building, count, Pools::default())
             .unwrap();
-        ledger.assign(plot, Building::Bakery, baguette, 3);
-        if let Some(type_) = type_ {
-            assert!(ledger.set_mode(plot, Building::Bakery, baguette, Some(type_)));
-        }
-        let operations = moc_core::market::operations(&ledger, owner, &catalogue);
-        let operation = operations
-            .into_iter()
-            .find(|operation| operation.building == Building::Bakery)
-            .expect("a bakery operates");
-        let made = operation
+        ledger.assign(plot, building, id(&catalogue, "sourdough_baguette"), count);
+    }
+    let operations = moc_core::market::operations(&ledger, owner, &catalogue);
+    let find = |building: Building| {
+        operations
+            .iter()
+            .find(|operation| operation.building == building)
+            .unwrap_or_else(|| panic!("no operation for {building:?}"))
+    };
+    let (small, big) = (find(Building::Bakery), find(Building::IndustrialBakery));
+    let baguette = id(&catalogue, "sourdough_baguette");
+    let made = |operation: &moc_core::market::Operation| {
+        operation
             .outputs
             .iter()
             .find(|(good, _)| *good == baguette)
             .map(|(_, units)| *units)
-            .expect("it bakes baguettes");
+            .expect("it bakes baguettes")
+    };
+    assert!(
+        made(big) >= 4.0 * made(small),
+        "{} against {}",
+        made(big),
+        made(small)
+    );
+    // Flour goes in, and the starter that raises it.
+    for operation in [small, big] {
         let wanted = |key: &str| {
             operation
                 .inputs
@@ -211,26 +223,14 @@ fn a_working_bakery_uses_flour_and_leaven_and_an_industrial_one_makes_several_ti
                 .find(|(good, _)| *good == id(&catalogue, key))
                 .map(|(_, units)| *units)
         };
-        (
-            made,
-            wanted("wheat_flour"),
-            wanted("sourdough_starter"),
-            wanted("yeast"),
-        )
-    };
-    let (small, flour, starter, yeast) = make(None);
-    // Flour goes in, and the starter that raises it; sourdough is not raised with yeast.
-    assert!(
-        flour.unwrap() > 0.5 * small && flour.unwrap() < small,
-        "dough takes up water"
-    );
-    assert!(starter.unwrap() > 0.0);
-    assert_eq!(yeast, None);
-    // The same bakery worked as an industrial one makes several times as much and eats as much more flour.
-    let (big, big_flour, big_starter, _) = make(Some("industrial"));
-    assert!(big >= 3.5 * small, "{big} against {small}");
-    assert!(big_flour.unwrap() >= 3.5 * flour.unwrap());
-    assert!(big_starter.unwrap() >= 3.5 * starter.unwrap());
+        let flour = wanted("wheat_flour").unwrap();
+        assert!(
+            flour > 0.5 * made(operation) && flour < made(operation),
+            "dough takes up water"
+        );
+        assert!(wanted("sourdough_starter").unwrap() > 0.0);
+        assert_eq!(wanted("yeast"), None, "sourdough is not raised with yeast");
+    }
 }
 
 #[test]

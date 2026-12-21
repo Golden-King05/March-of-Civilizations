@@ -85,6 +85,9 @@ pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
 /// The categories of goods that are wanted only once something makes them (`Catalogue::is_made_to_order`).
 const MADE_TO_ORDER: &[&str] = &["flour", "bread", "textile"];
 
+/// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
+pub const SUBTYPES_FILE: &str = "subtypes.csv";
+
 /// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
 pub const KINDS_FILE: &str = "kinds.csv";
 /// How fast each stock that can be used up grows back.
@@ -138,6 +141,41 @@ pub enum Resource {
     /// A coast to put a quay on, per province: a port needs a province on the water, and only so many
     /// can be built along the shore.
     Harbour,
+}
+
+/// Two [`Building`]s that are one building to the player. A mine is dug as an open pit or a shaft, following how its
+/// ore can be reached (its building subtypes are iron mine, cobalt mine and so on). A bakery's building subtypes are
+/// neighbourhood and industrial. Each has its own cost, and turning one into the other is a construction job.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Family {
+    Mine,
+    Bakery,
+}
+
+impl Family {
+    pub fn members(self) -> &'static [Building] {
+        match self {
+            Family::Mine => &[Building::SurfaceMine, Building::Mineshaft],
+            Family::Bakery => &[Building::Bakery, Building::IndustrialBakery],
+        }
+    }
+
+    pub fn name(self) -> String {
+        match self {
+            Family::Mine => tr!("building_family.mine"),
+            Family::Bakery => tr!("building_family.bakery"),
+        }
+    }
+}
+
+/// How much of a new building's price switching building subtype costs, unless `subtypes.csv` says less.
+pub const CONVERSION_SHARE: f32 = 0.5;
+
+/// What `subtypes.csv` says about one building subtype.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+struct SubtypeRow {
+    cost: Option<crate::money::Money>,
+    work: Option<f32>,
 }
 
 /// A generic extraction building, before it is specialised to a good.
@@ -220,11 +258,12 @@ pub enum Building {
     /// specialisation. A quern in a kitchen and a roller mill in a city make the same flour, and how it is made is the
     /// mill's way of working.
     FlourMill,
-    /// Bakes bread. Set to one kind of bread, leavened with yeast or with a sourdough starter, each its own good.
-    /// What *type* of bakery it is is a choice of how it is worked: a neighbourhood bakery, a brick oven and a baker
-    /// feeding the street, or an industrial bakery, a bread factory that wants the assembly line and makes several
-    /// times as much with the people.
+    /// Bakes bread for the province it stands in, and the ones beside it: a brick oven, a baker and a few journeymen.
+    /// Set to one kind of bread, leavened with yeast or with a sourdough starter, each its own good.
     Bakery,
+    /// A bread factory: ovens a hundred feet long and wrapped loaves on lorries to every shop in the country. It needs
+    /// a great deal of capital and the assembly line, and makes several times what a bakery does with the people.
+    IndustrialBakery,
     /// Grows baker's yeast: a vat of sugar, a culture and air. Set to yeast; it makes the leaven the bakeries use.
     YeastPlant,
     /// Keeps a sourdough culture: flour and water, warmth and feeding. Set to starter; it makes the leaven the
@@ -233,6 +272,32 @@ pub enum Building {
 }
 
 impl Building {
+    /// The family this building is one way of being built in, if any.
+    pub fn family(self) -> Option<Family> {
+        match self {
+            Building::SurfaceMine | Building::Mineshaft => Some(Family::Mine),
+            Building::Bakery | Building::IndustrialBakery => Some(Family::Bakery),
+            _ => None,
+        }
+    }
+
+    /// Which of its family's forms this is ("Open pit", "Industrial"), if it is in one.
+    pub fn form_name(self) -> Option<String> {
+        match self {
+            Building::SurfaceMine => Some(tr!("building_form.open_pit")),
+            Building::Mineshaft => Some(tr!("building_form.underground")),
+            Building::Bakery => Some(tr!("building_form.neighbourhood")),
+            Building::IndustrialBakery => Some(tr!("building_form.industrial")),
+            _ => None,
+        }
+    }
+
+    /// Whether this building can be switched into another: itself (to another building subtype or product), or the
+    /// other form of its family.
+    pub fn can_become(self, other: Building) -> bool {
+        self == other || (self.family().is_some() && self.family() == other.family())
+    }
+
     pub fn key(self) -> &'static str {
         match self {
             Building::Field => "field",
@@ -259,6 +324,7 @@ impl Building {
             Building::SpinningMill => "spinning_mill",
             Building::FlourMill => "flour_mill",
             Building::Bakery => "bakery",
+            Building::IndustrialBakery => "industrial_bakery",
             Building::YeastPlant => "yeast_plant",
             Building::CultureHouse => "culture_house",
         }
@@ -290,6 +356,7 @@ impl Building {
             Building::SpinningMill => tr!("building.spinning_mill"),
             Building::FlourMill => tr!("building.flour_mill"),
             Building::Bakery => tr!("building.bakery"),
+            Building::IndustrialBakery => tr!("building.industrial_bakery"),
             Building::YeastPlant => tr!("building.yeast_plant"),
             Building::CultureHouse => tr!("building.culture_house"),
         }
@@ -322,6 +389,7 @@ impl Building {
             "spinning_mill" => Building::SpinningMill,
             "flour_mill" => Building::FlourMill,
             "bakery" => Building::Bakery,
+            "industrial_bakery" => Building::IndustrialBakery,
             "yeast_plant" => Building::YeastPlant,
             "culture_house" => Building::CultureHouse,
             _ => return None,
@@ -352,6 +420,7 @@ impl Building {
             | Building::SpinningMill
             | Building::FlourMill
             | Building::Bakery
+            | Building::IndustrialBakery
             | Building::YeastPlant
             | Building::CultureHouse
             | Building::DryDock => Resource::Inputs,
@@ -364,7 +433,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 26] = [
+    pub const ALL: [Building; 27] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -389,6 +458,7 @@ impl Building {
         Building::SpinningMill,
         Building::FlourMill,
         Building::Bakery,
+        Building::IndustrialBakery,
         Building::YeastPlant,
         Building::CultureHouse,
     ];
@@ -1002,6 +1072,11 @@ pub struct Catalogue {
     costs: HashMap<Building, (crate::money::Money, crate::money::Money)>,
     /// Technology each building waits on, for those that wait on one.
     requires: HashMap<Building, String>,
+    /// What `subtypes.csv` says of the building subtypes that cost or take something other than their building.
+    subtypes: HashMap<(Building, GoodId), SubtypeRow>,
+    /// The share of a subtype's price that a change of what a building makes costs, for the buildings where it is not
+    /// [`CONVERSION_SHARE`] (a bakery changes its bread quickly).
+    product_switch: HashMap<Building, f32>,
     /// What each specialisation yields. Keyed on the source and, where a source
     /// yields different things from different buildings, on the building too.
     /// A source absent from this map yields itself.
@@ -1468,6 +1543,50 @@ impl Catalogue {
             .map_or(crate::money::Money::ZERO, |(cost, _)| *cost)
     }
 
+    /// What it costs to put up one building of this subtype (`good`), or the building's price if the subtype has
+    /// none of its own.
+    pub fn subtype_cost(&self, building: Building, good: Option<GoodId>) -> crate::money::Money {
+        good.and_then(|good| self.subtypes.get(&(building, good)))
+            .and_then(|row| row.cost)
+            .unwrap_or_else(|| self.cost(building))
+    }
+
+    /// The construction labour it takes to put up one building of this subtype. By default it follows the price
+    /// ([`crate::construction::WORK_PER_GSC`]).
+    pub fn subtype_work(&self, building: Building, good: Option<GoodId>) -> f32 {
+        good.and_then(|good| self.subtypes.get(&(building, good)))
+            .and_then(|row| row.work)
+            .unwrap_or_else(|| {
+                self.subtype_cost(building, good).0 as f32 * crate::construction::WORK_PER_GSC
+            })
+    }
+
+    /// The share of the new subtype's price and work that switching a `from` into a `to` takes.
+    pub fn conversion_share(&self, from: Building, to: Building) -> f32 {
+        if from == to {
+            if let Some(share) = self.product_switch.get(&from) {
+                return *share;
+            }
+        }
+        CONVERSION_SHARE
+    }
+
+    /// The price of switching one `from` into one `to` of subtype `good`.
+    pub fn conversion_cost(
+        &self,
+        from: Building,
+        to: Building,
+        good: GoodId,
+    ) -> crate::money::Money {
+        let full = self.subtype_cost(to, Some(good)).0 as f32;
+        crate::money::Money((full * self.conversion_share(from, to)).round() as i64)
+    }
+
+    /// The construction labour it takes to switch one `from` into one `to` of subtype `good`.
+    pub fn conversion_work(&self, from: Building, to: Building, good: GoodId) -> f32 {
+        (self.subtype_work(to, Some(good)) * self.conversion_share(from, to)).max(1.0)
+    }
+
     /// What one of this building costs to run for a year. Not charged yet.
     pub fn upkeep(&self, building: Building) -> crate::money::Money {
         self.costs
@@ -1489,6 +1608,7 @@ impl Catalogue {
         catalogue.read_needs(&directory.join(NEEDS_FILE))?;
         catalogue.read_nutrition(&directory.join(NUTRITION_FILE))?;
         catalogue.read_kinds(&directory.join(KINDS_FILE))?;
+        catalogue.read_subtypes(&directory.join(SUBTYPES_FILE))?;
         catalogue.read_diet(&directory.join(DIET_FILE))?;
         catalogue.read_education(&directory.join(EDUCATION_FILE))?;
         catalogue.read_jobs(&directory.join(JOBS_FILE))?;
@@ -2216,6 +2336,65 @@ impl Catalogue {
             }
             self.kinds.push((kind, product));
             self.hidden.insert(kind);
+        }
+        Ok(())
+    }
+
+    /// Reads `subtypes.csv`: what a building subtype costs and takes to build, and how cheaply a building changes
+    /// what it makes.
+    fn read_subtypes(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let Some(building) = Building::parse(key) else {
+                return Err(bad(line, format!("`{key}` is not a building")));
+            };
+            let number = |raw: &str, what: &str| -> Result<Option<f32>> {
+                if raw.is_empty() {
+                    return Ok(None);
+                }
+                match raw.parse::<f32>() {
+                    Ok(value) if value > 0.0 => Ok(Some(value)),
+                    _ => Err(bad(line, format!("`{raw}` is not a {what} above zero"))),
+                }
+            };
+            if let Some(share) = number(field(&record, 4), "share")? {
+                self.product_switch.insert(building, share);
+            }
+            let good_key = field(&record, 1);
+            if good_key.is_empty() {
+                continue;
+            }
+            let Some(&good) = self.by_key.get(good_key) else {
+                return Err(bad(line, format!("`{good_key}` is not a good")));
+            };
+            if self.goods[good.index()].yield_from(building).is_none() {
+                return Err(bad(
+                    line,
+                    format!("a {key} does not make `{good_key}`, so it is not a subtype of it"),
+                ));
+            }
+            let row = SubtypeRow {
+                cost: number(field(&record, 2), "cost")?
+                    .map(|cost| crate::money::Money(cost.round() as i64)),
+                work: number(field(&record, 3), "work")?,
+            };
+            self.subtypes.insert((building, good), row);
         }
         Ok(())
     }
@@ -3161,6 +3340,8 @@ impl Catalogue {
             by_key,
             costs: HashMap::new(),
             requires: HashMap::new(),
+            subtypes: HashMap::new(),
+            product_switch: HashMap::new(),
             outputs: HashMap::new(),
             recipes: Vec::new(),
             needs: Vec::new(),

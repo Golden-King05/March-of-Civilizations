@@ -19,9 +19,11 @@
 //!   it alone.
 //! - `tag <tag>` switches control to a different country mid-campaign.
 //! - `observer` gives up control of any country.
-//! - `build <building> <count>` lays out building sites in the selected province,
+//! - `build <building> <count> [good]` lays out building sites in the selected province,
 //!   against that province's own pools and deposits. The building is named by its
-//!   key: field, pasture, fishery, hunting_post, quarry, mineshaft and so on.
+//!   key: field, pasture, fishery, hunting_post, quarry, mineshaft and so on. With a
+//!   good, they are that building subtype, at its price.
+//! - `place <building> <count> [good]` puts them up finished and free.
 //! - `capital state|country [province]` moves a seat of government, free. A
 //!   capital counts as one Public Works that nobody built, so moving one moves
 //!   a state's ability to build anything at all.
@@ -187,8 +189,8 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              annex continent|region|state|province <id> — annex just that one unit\n\
              tag <tag> — switch control to a different country\n\
              observer — give up control of any country\n\
-             build <building> <n> — lay out sites in the selected province\n\
-             place <building> <n> — put up finished buildings in the selected province, free\n\
+             build <building> <n> [good] — lay out sites in the selected province, as that building subtype\n\
+             place <building> <n> [good] — put up finished buildings in the selected province, free\n\
              capital state|country [province] — move a seat of government\n\
              fad <good> [group] [strength] — start a craze for a good: group is `everyone`, `culture:<key>` or\n\
              `religion:<key>`, strength how much more is bought at its height (default 0.5, and it is bought first of anything after food)\n\
@@ -1130,8 +1132,14 @@ fn run_capital(args: &[&str], session: &mut GameSession) -> Result<String, Strin
 }
 
 fn run_build(args: &[&str], session: &mut GameSession) -> Result<String, String> {
-    let [kind, count] = args else {
-        return Err("Usage: build <building> <count>, e.g. build mineshaft 2".to_owned());
+    let (kind, count, good) = match args {
+        [kind, count] => (kind, count, None),
+        [kind, count, good] => (kind, count, Some(good.to_ascii_lowercase())),
+        _ => {
+            return Err(
+                "Usage: build <building> <count> [good], e.g. build mineshaft 2 iron".to_owned(),
+            );
+        }
     };
     let kind = kind.to_ascii_lowercase();
     let Some(building) = moc_core::Building::ALL
@@ -1154,13 +1162,22 @@ fn run_build(args: &[&str], session: &mut GameSession) -> Result<String, String>
     let Some(province) = session.selected else {
         return Err("Select a province first — buildings go up in the selected one.".to_owned());
     };
-    session.build(province, building, count)
+    match good {
+        Some(good) => session.build_subtype(province, building, &good, count),
+        None => session.build(province, building, count),
+    }
 }
 
 /// Puts up finished buildings in the selected province at no cost, for trying things out.
 fn run_place(args: &[&str], session: &mut GameSession) -> Result<String, String> {
-    let [kind, count] = args else {
-        return Err("Usage: place <building> <count>, e.g. place lumber_camp 4".to_owned());
+    let (kind, count, good) = match args {
+        [kind, count] => (kind, count, None),
+        [kind, count, good] => (kind, count, Some(good.to_ascii_lowercase())),
+        _ => {
+            return Err(
+                "Usage: place <building> <count> [good], e.g. place mineshaft 4 coal".to_owned(),
+            );
+        }
     };
     let kind = kind.to_ascii_lowercase();
     let Some(building) = moc_core::Building::ALL
@@ -1175,7 +1192,12 @@ fn run_place(args: &[&str], session: &mut GameSession) -> Result<String, String>
     let Some(province) = session.selected else {
         return Err("Select a province first — buildings go up in the selected one.".to_owned());
     };
-    session.place_finished(province, building, count)
+    let placed = session.place_finished(province, building, count)?;
+    // Set to it at once: putting up is free and instant here, so switching is too.
+    match good {
+        Some(good) => session.specialise(province, building, &good, count),
+        None => Ok(placed),
+    }
 }
 
 fn run_error(args: &[&str]) -> Result<String, String> {

@@ -1,12 +1,13 @@
-//! The Buildings tab of the province panel: a list of every kind of building, and, once one
-//! is picked, a page of its own with everything to do with it: building more, and setting,
-//! dividing and working what is standing.
+//! The Buildings tab of the province panel: a list of every building, and, once one is picked,
+//! a page of its own with everything to do with it: building more of a building subtype, and
+//! switching, dividing and working what is standing. A mine or a bakery is one row and one
+//! page, though underneath each is two kinds (`moc_core::Family`).
 
-use moc_core::Building;
 use moc_core::tr;
+use moc_core::{Building, Family};
 
 use super::{Action, theme, widgets};
-use crate::session::{GameSession, GroupRef};
+use crate::session::{GameSession, GroupRef, SubtypeOffer, SwitchTo};
 
 /// What the Buildings tab remembers between frames: which building has its page open and how
 /// many to build, and which of that building's panels are open.
@@ -26,9 +27,19 @@ pub struct BuildingState {
     split: Option<SplitDraft>,
     /// The share of the value of what a group makes that a new subsidy pays, in percent (25 until it is changed).
     subsidy_percent: Option<f32>,
+    /// The building subtype picked to build.
+    subtype: Option<(Building, String)>,
+    /// The form of a bakery picked to build.
+    form: Option<Building>,
 }
 
 impl BuildingState {
+    /// Opens a building's page, for drawing it in a test.
+    #[cfg(test)]
+    pub fn open_page(&mut self, building: Building) {
+        self.show(building);
+    }
+
     /// The kind whose page is open, if any.
     pub fn open(&self) -> Option<Building> {
         self.open
@@ -44,6 +55,8 @@ impl BuildingState {
         self.open = Some(building);
         self.quantity = 1;
         self.split = None;
+        self.subtype = None;
+        self.form = None;
     }
 }
 
@@ -112,85 +125,157 @@ pub fn tab(
 
     let infos = build_infos(session, details);
     let province = details.province;
-    let sections: [(&str, Vec<&BuildInfo>); 3] = [
+    let rows: Vec<Row> = rows(&infos)
+        .into_iter()
+        .map(|members| {
+            let under_way = session.works(province, &buildings_of(&members)).len();
+            Row { members, under_way }
+        })
+        .collect();
+    let sections: [(&str, Vec<&Row>); 3] = [
         (
             &tr!("buildings.tab.built_here"),
-            infos.iter().filter(|info| info.standing > 0).collect(),
+            rows.iter().filter(|row| row.built()).collect(),
         ),
         (
             &tr!("buildings.tab.can_build"),
-            infos
-                .iter()
-                .filter(|info| info.standing == 0 && info.usable())
+            rows.iter()
+                .filter(|row| !row.built() && row.usable())
                 .collect(),
         ),
         (
             &tr!("buildings.tab.no_room_here"),
-            infos
-                .iter()
-                .filter(|info| info.standing == 0 && !info.usable())
+            rows.iter()
+                .filter(|row| !row.built() && !row.usable())
                 .collect(),
         ),
     ];
-    for (title, rows) in sections {
-        if rows.is_empty() {
+    for (title, listed) in sections {
+        if listed.is_empty() {
             continue;
         }
         ui.add_space(6.0);
         widgets::caption(ui, title);
         ui.add_space(2.0);
-        for info in rows {
-            if building_row(ui, session, province, info).clicked() {
-                state.show(info.building);
+        for row in listed {
+            if building_row(ui, session, province, row).clicked() {
+                state.show(row.members[0].building);
             }
             ui.add_space(3.0);
         }
     }
-    if infos.iter().all(|info| info.standing == 0) {
+    if rows.iter().all(|row| !row.built()) {
         ui.add_space(8.0);
         widgets::caption(ui, &tr!("buildings.tab.nothing_built_here_yet_pick"));
     }
 }
 
-/// One kind of building as a row of the list: its colour, its name, how it stands here, and
-/// on the right how many there are, or what one costs.
+/// Whether two kinds are one building to the player.
+fn one_building(a: Building, b: Building) -> bool {
+    a.can_become(b)
+}
+
+/// The kinds on offer, gathered into the buildings the player sees.
+fn rows(infos: &[BuildInfo]) -> Vec<Vec<&BuildInfo>> {
+    let mut rows: Vec<Vec<&BuildInfo>> = Vec::new();
+    for info in infos {
+        match rows
+            .iter_mut()
+            .find(|row| one_building(row[0].building, info.building))
+        {
+            Some(row) => row.push(info),
+            None => rows.push(vec![info]),
+        }
+    }
+    rows
+}
+
+fn buildings_of(members: &[&BuildInfo]) -> Vec<Building> {
+    members.iter().map(|info| info.building).collect()
+}
+
+/// The name of the building a kind belongs to.
+fn title(building: Building) -> String {
+    building
+        .family()
+        .map_or_else(|| building.name(), Family::name)
+}
+
+/// One building of the list.
+struct Row<'a> {
+    members: Vec<&'a BuildInfo>,
+    /// How many building works are going on for it here.
+    under_way: usize,
+}
+
+impl Row<'_> {
+    fn standing(&self) -> u32 {
+        self.members.iter().map(|info| info.standing).sum()
+    }
+
+    fn built(&self) -> bool {
+        self.standing() > 0 || self.under_way > 0
+    }
+
+    fn usable(&self) -> bool {
+        self.members.iter().any(|info| info.usable())
+    }
+}
+
+/// One building as a row of the list: its colour, its name, how it stands here, and on the
+/// right how many there are, or what the cheapest costs.
 fn building_row(
     ui: &mut egui::Ui,
     session: &GameSession,
     province: moc_map::ProvinceId,
-    info: &BuildInfo,
+    row: &Row<'_>,
 ) -> egui::Response {
-    let (_, color) = widgets::category(info.building);
-    let dim = !info.usable() && info.standing == 0;
-    let summary = if info.standing > 0 {
-        let groups = session.building_groups(province, info.building);
-        let parts: Vec<String> = groups
-            .iter()
-            .map(|group| {
+    let first = row.members[0];
+    let (_, color) = widgets::category(first.building);
+    let dim = !row.usable() && !row.built();
+    let standing = row.standing();
+    let summary = if row.built() {
+        // What they make, with the two forms of a building counted together.
+        let mut made: Vec<(String, u32)> = Vec::new();
+        let mut idle = 0;
+        for info in &row.members {
+            for group in session.building_groups(province, info.building) {
                 if group.good.is_none() {
-                    tr!("buildings.building_row.group_idle", group = group.count)
-                } else {
-                    tr!(
-                        "common.count_times_name",
-                        count = group.count,
-                        name = group.name
-                    )
+                    idle += group.count;
+                    continue;
                 }
-            })
+                match made.iter_mut().find(|(name, _)| *name == group.name) {
+                    Some((_, count)) => *count += group.count,
+                    None => made.push((group.name, group.count)),
+                }
+            }
+        }
+        let mut parts: Vec<String> = made
+            .iter()
+            .map(|(name, count)| tr!("common.count_times_name", count = *count, name = name))
             .collect();
+        if idle > 0 {
+            parts.push(tr!("buildings.building_row.group_idle", group = idle));
+        }
+        if row.under_way > 0 {
+            parts.push(tr!(
+                "buildings.building_row.under_way",
+                count = row.under_way
+            ));
+        }
         parts.join("  \u{b7}  ")
-    } else if info.room == u32::MAX {
+    } else if row.members.iter().any(|info| info.room == u32::MAX) {
         tr!("buildings.building_row.no_limit_here")
-    } else if info.room > 0 {
+    } else if let Some(info) = row.members.iter().find(|info| info.room > 0) {
         tr!("buildings.building_row.room_room", room = info.room)
-    } else if info.beyond > 0 {
+    } else if row.members.iter().any(|info| info.beyond > 0) {
         tr!("buildings.building_row.at_safe_limit")
     } else {
-        info.note.clone()
+        first.note.clone()
     };
     let mut job = egui::text::LayoutJob::default();
     job.append(
-        &info.building.name(),
+        &title(first.building),
         0.0,
         egui::TextFormat {
             font_id: egui::FontId::proportional(15.0),
@@ -219,17 +304,28 @@ fn building_row(
             ..Default::default()
         },
     );
-    let right = if info.standing > 0 {
-        tr!("buildings.standing_times", count = info.standing)
+    let right = if standing > 0 {
+        tr!("buildings.standing_times", count = standing)
     } else {
-        info.price.to_string()
+        // The cheapest of what could be built of it.
+        let offers = session.subtype_offers(province, &buildings_of(&row.members));
+        match (
+            offers.iter().map(|offer| offer.price).min(),
+            offers.iter().map(|offer| offer.price).max(),
+        ) {
+            (Some(low), Some(high)) if low != high => {
+                tr!("buildings.building_row.from_price", price = low)
+            }
+            (Some(low), _) => low.to_string(),
+            _ => first.price.to_string(),
+        }
     };
     let response = ui.add(
         egui::Button::new(job)
             .right_text(
                 egui::RichText::new(right)
                     .size(14.0)
-                    .color(if info.standing > 0 {
+                    .color(if standing > 0 {
                         theme::text()
                     } else {
                         theme::text_dim()
@@ -263,36 +359,111 @@ pub fn page(
     details: &crate::session::SelectionDetails<'_>,
 ) {
     let infos = build_infos(session, details);
-    let Some(info) = state
-        .open
-        .and_then(|open| infos.iter().find(|info| info.building == open))
-    else {
+    let members: Vec<&BuildInfo> = infos
+        .iter()
+        .filter(|info| {
+            state
+                .open
+                .is_some_and(|open| one_building(open, info.building))
+        })
+        .collect();
+    let Some(&first) = members.first() else {
         // Not on offer here (a different province, or not yet invented): back to the list.
         state.close();
         return;
     };
-    let building = info.building;
+    let building = first.building;
     let (category, color) = widgets::category(building);
     ui.horizontal(|ui| {
         ui.label(
-            egui::RichText::new(building.name())
+            egui::RichText::new(title(building))
                 .font(theme::display(25.0))
                 .color(theme::text()),
         );
         widgets::chip(ui, &category, color);
     });
     ui.label(
-        egui::RichText::new(widgets::blurb(building))
-            .size(13.0)
-            .color(theme::text_dim()),
+        egui::RichText::new(match building.family() {
+            Some(Family::Mine) => tr!("widgets.blurb.digs_what_lies_under_province"),
+            Some(Family::Bakery) => tr!("widgets.blurb.bakes_bread_small_or_great"),
+            None => widgets::blurb(building),
+        })
+        .size(13.0)
+        .color(theme::text_dim()),
     );
     ui.add_space(8.0);
     // What is standing comes first, since that is what is being run; building more is below.
-    if info.standing > 0 {
+    for info in members.iter().filter(|info| info.standing > 0) {
         standing_card(ui, session, state, actions, details.province, info);
         ui.add_space(10.0);
     }
-    build_card(ui, session, state, actions, details, info);
+    works_card(ui, session, details.province, &buildings_of(&members));
+    build_card(ui, session, state, actions, details, &members);
+}
+
+/// The building work going on for a building here: what is going up, and what is being switched.
+fn works_card(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    province: moc_map::ProvinceId,
+    buildings: &[Building],
+) {
+    let works = session.works(province, buildings);
+    if works.is_empty() {
+        return;
+    }
+    let what = |building: Building, name: &Option<String>| match name {
+        Some(name) => tr!(
+            "buildings.works.subtype",
+            name = name,
+            building = building.name()
+        ),
+        None => building.name(),
+    };
+    // Alike pieces of work are one line, showing the one furthest along.
+    let mut lines: Vec<(String, u32, f32)> = Vec::new();
+    for work in &works {
+        let to = what(work.building, &work.name);
+        let text = match &work.switching {
+            Some((building, name)) => {
+                let from = match name {
+                    Some(_) => what(*building, name),
+                    None => tr!("buildings.works.idle", building = building.name()),
+                };
+                tr!("buildings.works.switching", from = from, to = to)
+            }
+            None => tr!("buildings.works.new", what = to),
+        };
+        match lines.iter_mut().find(|(line, ..)| *line == text) {
+            Some((_, count, best)) => {
+                *count += 1;
+                *best = best.max(work.progress);
+            }
+            None => lines.push((text, 1, work.progress)),
+        }
+    }
+    egui::Frame::new()
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
+        .corner_radius(6.0)
+        .inner_margin(egui::Margin::symmetric(12, 10))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            widgets::caption(ui, &tr!("buildings.works.caption"));
+            for (text, count, progress) in lines {
+                ui.label(
+                    egui::RichText::new(tr!(
+                        "buildings.works.line",
+                        count = count,
+                        what = text,
+                        percent = moc_core::i18n::number(f64::from(progress * 100.0), 0)
+                    ))
+                    .size(13.0),
+                );
+                widgets::meter(ui, progress, theme::accent());
+            }
+        });
+    ui.add_space(10.0);
 }
 
 /// The bar above a building's page: back to the list, or to the province's overview.
@@ -511,13 +682,18 @@ fn build_infos(
                 )
             }
             // Mines and quarries are limited by what is under the province: the combined
-            // size of the deposits this kind of building can actually work.
+            // size of the deposits this kind of building can actually work. The two forms of
+            // the Mine share one set of seams.
             Building::SurfaceMine
             | Building::Mineshaft
             | Building::BoreWell
             | Building::OilWell
             | Building::Quarry => {
-                let capacity = industry.pools.for_building(building);
+                let (standing, capacity) = if building.family() == Some(Family::Mine) {
+                    session.mine_slots(details.province)
+                } else {
+                    (standing, industry.pools.for_building(building))
+                };
                 (
                     capacity.saturating_sub(standing),
                     if capacity == 0 {
@@ -561,6 +737,7 @@ fn build_infos(
             | Building::SpinningMill
             | Building::FlourMill
             | Building::Bakery
+            | Building::IndustrialBakery
             | Building::YeastPlant
             | Building::CultureHouse
             | Building::PublicWorks
@@ -627,19 +804,42 @@ fn build_infos(
     infos
 }
 
-/// The card for putting more of the building up: how much room there is, what it costs, and
-/// how many.
+/// The card for putting more of the building up: which building subtype, how much room there
+/// is, what it costs, and how many.
 fn build_card(
     ui: &mut egui::Ui,
     session: &GameSession,
     state: &mut BuildingState,
     actions: &mut Vec<Action>,
     details: &crate::session::SelectionDetails<'_>,
-    info: &BuildInfo,
+    members: &[&BuildInfo],
 ) {
     let province = details.province;
     let treasury = details.industry.treasury;
-    let building = info.building;
+    let bakery = members[0].building.family() == Some(Family::Bakery);
+    // A bakery's subtypes are its forms; the bread is picked after.
+    let info = if bakery {
+        members
+            .iter()
+            .copied()
+            .find(|info| Some(info.building) == state.form)
+            .unwrap_or(members[0])
+    } else {
+        members[0]
+    };
+    let shown: Vec<Building> = if bakery {
+        vec![info.building]
+    } else {
+        buildings_of(members)
+    };
+    // Public works and substations make nothing, so they have no subtypes.
+    let subtyped = shown.iter().any(|&building| {
+        session
+            .catalogue()
+            .extractable_by(building)
+            .next()
+            .is_some()
+    });
 
     egui::Frame::new()
         .fill(theme::panel_raised())
@@ -650,8 +850,27 @@ fn build_card(
             ui.set_width(ui.available_width());
             card_buttons(ui);
             widgets::caption(ui, &tr!("buildings.build_card.build_more"));
-            // How much of the pool it draws on is already used.
             ui.add_space(6.0);
+            if bakery && members.len() > 1 {
+                widgets::caption(ui, &tr!("buildings.build_card.building_subtype"));
+                ui.horizontal_wrapped(|ui| {
+                    for member in members {
+                        let name = member.building.form_name().unwrap_or_default();
+                        if ui
+                            .add(egui::Button::selectable(
+                                member.building == info.building,
+                                name,
+                            ))
+                            .on_hover_text(widgets::blurb(member.building))
+                            .clicked()
+                        {
+                            state.form = Some(member.building);
+                        }
+                    }
+                });
+                ui.add_space(4.0);
+            }
+            // How much of the pool it draws on is already used.
             if let Some((used, total)) = info.meter.filter(|(_, total)| *total > 0) {
                 let fraction = used as f32 / total as f32;
                 widgets::meter(ui, fraction, widgets::fill_color(fraction));
@@ -679,134 +898,261 @@ fn build_card(
                     .color(theme::danger()),
                 );
             }
-            // What is already on the way: the difference between "nothing here" and
-            // "three of them arriving in a month".
-            if let Some(plot) = session.plot_at(province) {
-                let under_way: Vec<f32> = session
-                    .under_construction(plot, building)
-                    .into_iter()
-                    .collect();
-                if !under_way.is_empty() {
-                    let best = under_way.iter().cloned().fold(0.0f32, f32::max);
-                    ui.label(
-                        egui::RichText::new(tr!(
-                            "buildings.build_card.under_way_being_built_nearest",
-                            under_way = under_way.len(),
-                            value1 = moc_core::i18n::number((best * 100.0) as f64, 0)
-                        ))
-                        .size(12.5)
-                        .color(theme::accent()),
-                    );
-                }
-            }
-
             ui.add_space(8.0);
-            let most = info.most(treasury);
-            let affordable_one = treasury.covers(info.price);
-            let (word, word_color) = if info.room == u32::MAX {
-                (tr!("buildings.build_card.no_limit"), theme::text_dim())
-            } else if info.room > 0 {
-                (
-                    tr!("buildings.build_card.room_room", room = info.room),
-                    theme::good(),
-                )
-            } else if info.beyond > 0 {
-                (tr!("buildings.build_card.at_safe_limit"), theme::warn())
-            } else {
-                (tr!("buildings.build_card.no_room"), theme::danger())
-            };
-            ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new(tr!("buildings.build_card.price_each", price = info.price))
-                        .size(14.0)
-                        .color(if affordable_one {
-                            theme::text()
-                        } else {
-                            theme::danger()
-                        })
-                        .strong(),
-                );
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(egui::RichText::new(word).size(13.0).color(word_color));
-                });
-            });
 
-            ui.add_space(6.0);
-            if building == Building::Substation {
-                substation_buttons(ui, session, actions, province, info, affordable_one);
+            if !subtyped {
+                plain_build(ui, session, state, actions, province, treasury, info);
                 return;
             }
-            // How many: a number to type or drag, and the usual ones to jump to.
-            state.quantity = state.quantity.clamp(1, most.max(1));
-            ui.horizontal(|ui| {
-                ui.label(tr!("buildings.build_card.how_many"));
-                ui.add(
-                    egui::DragValue::new(&mut state.quantity)
-                        .range(1..=most.max(1))
-                        .speed(0.2)
-                        .suffix(" \u{d7}"), // no-tr: a sign, not words
-                )
-                .on_hover_text(tr!("buildings.build_card.drag_or_click_type"));
-                for jump in [5u32, 10] {
-                    if ui
-                        .add_enabled(most >= jump, raised_button(jump.to_string()))
-                        .on_hover_text(tr!("buildings.build_card.build_jump", jump = jump))
+            let offers = session.subtype_offers(province, &shown);
+            if offers.is_empty() {
+                widgets::caption(ui, &tr!("buildings.set_list.nothing_this_ground_will_give"));
+                return;
+            }
+            let picked = state
+                .subtype
+                .as_ref()
+                .and_then(|(building, good)| {
+                    offers
+                        .iter()
+                        .find(|offer| offer.building == *building && offer.good == *good)
+                })
+                .or_else(|| offers.iter().find(|offer| offer.room > 0))
+                .unwrap_or(&offers[0])
+                .clone();
+            widgets::caption(
+                ui,
+                &if bakery {
+                    tr!("buildings.build_card.what_it_bakes")
+                } else {
+                    tr!("buildings.build_card.building_subtype")
+                },
+            );
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+                for offer in &offers {
+                    let chosen = offer.good == picked.good && offer.building == picked.building;
+                    let response = ui.add_enabled(
+                        offer.room > 0,
+                        egui::Button::selectable(chosen, offer_name(offer)).small(),
+                    );
+                    if response
+                        .on_hover_text(offer_hover(offer))
+                        .on_disabled_hover_text(tr!("buildings.build_card.no_room"))
                         .clicked()
                     {
-                        state.quantity = jump;
+                        state.subtype = Some((offer.building, offer.good.clone()));
                     }
                 }
-                if ui
-                    .add_enabled(most > 1, raised_button(tr!("buildings.build_card.max")))
-                    .on_hover_text(tr!("buildings.build_card.as_many_as_there_room"))
-                    .clicked()
-                {
-                    state.quantity = most;
-                }
             });
-            let count = state.quantity.clamp(1, most.max(1));
-            let total = info.price * count;
-            let reason = if !info.usable() {
-                Some(info.note.clone())
+            ui.add_space(8.0);
+            let affordable_one = treasury.covers(picked.price);
+            let room = room_word(picked.room);
+            price_line(ui, offer_hover(&picked), affordable_one, room);
+            ui.add_space(6.0);
+            let count = quantity_row(ui, state, most(picked.room, picked.price, treasury));
+            let reason = if picked.room == 0 {
+                Some(tr!("buildings.build_card.no_room"))
             } else if !affordable_one {
                 Some(tr!(
                     "buildings.build_card.one_costs_price_treasury_has",
-                    price = info.price,
+                    price = picked.price,
                     treasury = treasury
                 ))
             } else {
                 None
             };
-            ui.add_space(4.0);
-            let build = ui.add_enabled(
-                reason.is_none(),
-                egui::Button::new(
-                    egui::RichText::new(tr!(
-                        "buildings.build_card.build_count_total",
-                        count = count,
-                        total = total
-                    ))
-                    .size(16.0)
-                    .strong(),
-                )
-                .fill(if reason.is_none() {
-                    theme::accent().gamma_multiply(0.55)
-                } else {
-                    theme::panel()
-                })
-                .min_size(egui::vec2(ui.available_width(), 36.0)),
+            let label = tr!(
+                "buildings.build_card.build_count_subtype_total",
+                count = count,
+                name = offer_name(&picked),
+                total = picked.price * count
             );
-            if build.clicked() {
-                actions.push(Action::Build(province, building, count));
-            }
-            if let Some(reason) = reason {
-                ui.label(
-                    egui::RichText::new(reason)
-                        .size(12.5)
-                        .color(theme::danger()),
-                );
+            if build_button(ui, label, reason) {
+                actions.push(Action::BuildSubtype(
+                    province,
+                    picked.building,
+                    picked.good.clone(),
+                    count,
+                ));
             }
         });
+}
+
+/// The build controls of a building with no subtypes.
+fn plain_build(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    state: &mut BuildingState,
+    actions: &mut Vec<Action>,
+    province: moc_map::ProvinceId,
+    treasury: moc_core::Money,
+    info: &BuildInfo,
+) {
+    let affordable_one = treasury.covers(info.price);
+    let word = if info.room == u32::MAX {
+        (tr!("buildings.build_card.no_limit"), theme::text_dim())
+    } else if info.room > 0 {
+        room_word(info.room)
+    } else if info.beyond > 0 {
+        (tr!("buildings.build_card.at_safe_limit"), theme::warn())
+    } else {
+        (tr!("buildings.build_card.no_room"), theme::danger())
+    };
+    price_line(
+        ui,
+        tr!("buildings.build_card.price_each", price = info.price),
+        affordable_one,
+        word,
+    );
+    ui.add_space(6.0);
+    if info.building == Building::Substation {
+        substation_buttons(ui, session, actions, province, info, affordable_one);
+        return;
+    }
+    let count = quantity_row(ui, state, info.most(treasury));
+    let reason = if !info.usable() {
+        Some(info.note.clone())
+    } else if !affordable_one {
+        Some(tr!(
+            "buildings.build_card.one_costs_price_treasury_has",
+            price = info.price,
+            treasury = treasury
+        ))
+    } else {
+        None
+    };
+    let label = tr!(
+        "buildings.build_card.build_count_total",
+        count = count,
+        total = info.price * count
+    );
+    if build_button(ui, label, reason) {
+        actions.push(Action::Build(province, info.building, count));
+    }
+}
+
+/// A subtype's name on its button: what it makes, and for a mine which way it would be dug.
+fn offer_name(offer: &SubtypeOffer) -> String {
+    match offer.building.form_name() {
+        Some(form) if offer.building.family() == Some(Family::Mine) => tr!(
+            "buildings.subtype.name_form",
+            name = offer.name,
+            form = form
+        ),
+        _ => offer.name.clone(),
+    }
+}
+
+/// What one of a subtype costs and how long it would take.
+fn offer_hover(offer: &SubtypeOffer) -> String {
+    if offer.weeks == u32::MAX {
+        tr!("buildings.build_card.price_each", price = offer.price)
+    } else {
+        tr!(
+            "buildings.build_card.price_each_weeks",
+            price = offer.price,
+            weeks = offer.weeks
+        )
+    }
+}
+
+fn room_word(room: u32) -> (String, egui::Color32) {
+    if room == 0 {
+        (tr!("buildings.build_card.no_room"), theme::danger())
+    } else if room > 100_000 {
+        (tr!("buildings.build_card.no_limit"), theme::text_dim())
+    } else {
+        (
+            tr!("buildings.build_card.room_room", room = room),
+            theme::good(),
+        )
+    }
+}
+
+/// The price on the left, the room left on the right.
+fn price_line(ui: &mut egui::Ui, price: String, affordable: bool, room: (String, egui::Color32)) {
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new(price)
+                .size(14.0)
+                .color(if affordable {
+                    theme::text()
+                } else {
+                    theme::danger()
+                })
+                .strong(),
+        );
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.label(egui::RichText::new(room.0).size(13.0).color(room.1));
+        });
+    });
+}
+
+/// How many could be put up right now: what there is room for, and what the treasury can pay.
+fn most(room: u32, price: moc_core::Money, treasury: moc_core::Money) -> u32 {
+    let by_money = if price.0 <= 0 {
+        u32::MAX
+    } else {
+        u32::try_from(treasury.0.max(0) / price.0).unwrap_or(u32::MAX)
+    };
+    room.min(by_money)
+}
+
+/// How many: a number to type or drag, and the usual ones to jump to.
+fn quantity_row(ui: &mut egui::Ui, state: &mut BuildingState, most: u32) -> u32 {
+    state.quantity = state.quantity.clamp(1, most.max(1));
+    ui.horizontal(|ui| {
+        ui.label(tr!("buildings.build_card.how_many"));
+        ui.add(
+            egui::DragValue::new(&mut state.quantity)
+                .range(1..=most.max(1))
+                .speed(0.2)
+                .suffix(" \u{d7}"), // no-tr: a sign, not words
+        )
+        .on_hover_text(tr!("buildings.build_card.drag_or_click_type"));
+        for jump in [5u32, 10] {
+            if ui
+                .add_enabled(most >= jump, raised_button(jump.to_string()))
+                .on_hover_text(tr!("buildings.build_card.build_jump", jump = jump))
+                .clicked()
+            {
+                state.quantity = jump;
+            }
+        }
+        if ui
+            .add_enabled(most > 1, raised_button(tr!("buildings.build_card.max")))
+            .on_hover_text(tr!("buildings.build_card.as_many_as_there_room"))
+            .clicked()
+        {
+            state.quantity = most;
+        }
+    });
+    state.quantity.clamp(1, most.max(1))
+}
+
+/// The wide button that lays the order out, with why not underneath when it cannot.
+fn build_button(ui: &mut egui::Ui, label: String, reason: Option<String>) -> bool {
+    ui.add_space(4.0);
+    let build = ui.add_enabled(
+        reason.is_none(),
+        egui::Button::new(egui::RichText::new(label).size(16.0).strong())
+            .fill(if reason.is_none() {
+                theme::accent().gamma_multiply(0.55)
+            } else {
+                theme::panel()
+            })
+            .wrap()
+            .min_size(egui::vec2(ui.available_width(), 36.0)),
+    );
+    if let Some(reason) = reason {
+        ui.label(
+            egui::RichText::new(reason)
+                .size(12.5)
+                .color(theme::danger()),
+        );
+    }
+    build.clicked()
 }
 
 /// Makes the buttons inside a raised card stand out from it: darker, with an edge, so a
@@ -915,7 +1261,16 @@ fn standing_card(
             ui.set_width(ui.available_width());
             card_buttons(ui);
             ui.horizontal(|ui| {
-                widgets::caption(ui, &tr!("buildings.standing_card.standing_here"));
+                widgets::caption(
+                    ui,
+                    &match building.form_name() {
+                        Some(form) => tr!(
+                            "buildings.standing_card.standing_here_form",
+                            form = form.to_uppercase()
+                        ),
+                        None => tr!("buildings.standing_card.standing_here"),
+                    },
+                );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(
                         egui::RichText::new(tr!("buildings.standing_times", count = info.standing))
@@ -1031,7 +1386,7 @@ fn set_list(
     building: Building,
     idle: u32,
 ) {
-    let options = session.options_for(province, building);
+    let options = session.switch_options(province, building);
     if options.is_empty() {
         widgets::caption(ui, &tr!("buildings.set_list.nothing_this_ground_will_give"));
         return;
@@ -1039,20 +1394,41 @@ fn set_list(
     widgets::caption(ui, tr!("buildings.set_list.set_all_idle_idle", idle = idle));
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
-        for (key, name) in options {
-            if ui
-                .add(raised_button(name.clone()))
-                .on_hover_text(tr!(
-                    "buildings.set_list.set_idle_idle_ones_name",
+        for (to, key, name) in options {
+            let label = target_name(building, to, &name);
+            let hover = match session.switch_quote(province, building, to, &key) {
+                Some((price, weeks)) if weeks != u32::MAX => tr!(
+                    "buildings.set_list.switch_idle_to_name",
                     idle = idle,
-                    name = name
-                ))
-                .clicked()
-            {
-                actions.push(Action::Specialise(province, building, key, idle));
+                    name = label,
+                    price = price * idle,
+                    weeks = weeks
+                ),
+                _ => label.clone(),
+            };
+            if ui.add(raised_button(label)).on_hover_text(hover).clicked() {
+                actions.push(Action::SwitchSubtype(
+                    province,
+                    building,
+                    GroupRef::default(),
+                    SwitchTo {
+                        building: to,
+                        good: key,
+                        ways: None,
+                    },
+                    idle,
+                ));
             }
         }
     });
+}
+
+/// What a switch leads to, naming the form when it is the other one of the family.
+fn target_name(from: Building, to: Building, name: &str) -> String {
+    match to.form_name() {
+        Some(form) if to != from => tr!("buildings.subtype.name_form", name = name, form = form),
+        _ => name.to_owned(),
+    }
 }
 
 /// How the buildings of a kind are worked, a choice at a time.
@@ -1189,7 +1565,7 @@ fn groups_panel(
     building: Building,
 ) {
     let groups = session.building_groups(province, building);
-    let options = session.options_for(province, building);
+    let options = session.switch_options(province, building);
     let idle = groups
         .iter()
         .find(|group| group.good.is_none())
@@ -1287,7 +1663,7 @@ fn groups_panel(
                                 building,
                                 from: here.clone(),
                                 count: 1,
-                                to: group.good.clone(),
+                                to: group.good.clone().map(|good| (building, good)),
                                 ways: here
                                     .modes
                                     .split(',')
@@ -1352,10 +1728,15 @@ fn groups_panel(
                                     );
                                     ui.label("to");
                                     let chosen = match &draft.to {
-                                        Some(key) => options
+                                        Some((to, key)) => options
                                             .iter()
-                                            .find(|(candidate, _)| candidate == key)
-                                            .map_or_else(|| key.clone(), |(_, name)| name.clone()),
+                                            .find(|(member, candidate, _)| {
+                                                member == to && candidate == key
+                                            })
+                                            .map_or_else(
+                                                || key.clone(),
+                                                |(_, _, name)| target_name(building, *to, name),
+                                            ),
                                         None => tr!("buildings.groups_panel.idle"),
                                     };
                                     let before = draft.to.clone();
@@ -1365,11 +1746,11 @@ fn groups_panel(
                                             if group.good.is_some() {
                                                 ui.selectable_value(&mut draft.to, None, tr!("buildings.groups_panel.idle_2"));
                                             }
-                                            for (key, name) in &options {
+                                            for (to, key, name) in &options {
                                                 ui.selectable_value(
                                                     &mut draft.to,
-                                                    Some(key.clone()),
-                                                    name,
+                                                    Some((*to, key.clone())),
+                                                    target_name(building, *to, name),
                                                 );
                                             }
                                         });
@@ -1379,8 +1760,8 @@ fn groups_panel(
                                     }
                                 });
                                 // How they are worked there: one choice for each way the building has.
-                                if let Some(good) = draft.to.clone() {
-                                    for axis in session.ways_for(province, building, &good) {
+                                if let Some((to, good)) = draft.to.clone() {
+                                    for axis in session.ways_for(province, to, &good) {
                                         if axis.options.len() < 2 {
                                             continue;
                                         }
@@ -1450,8 +1831,30 @@ fn groups_panel(
                                 // Moving a group to exactly where it already is, or idle ones to
                                 // idle, is nothing at all.
                                 let target = draft.target();
-                                let ready =
-                                    target != here && !(group.good.is_none() && draft.to.is_none());
+                                let other_form = draft
+                                    .to
+                                    .as_ref()
+                                    .map(|(to, _)| *to)
+                                    .filter(|to| *to != building);
+                                let ready = other_form.is_some()
+                                    || (target != here
+                                        && !(group.good.is_none() && draft.to.is_none()));
+                                // A change of what they make is construction: say what it takes.
+                                if let Some((to, good)) = &draft.to
+                                    && (*to != building || group.good.as_ref() != Some(good))
+                                    && let Some((price, weeks)) =
+                                        session.switch_quote(province, building, *to, good)
+                                    && weeks != u32::MAX
+                                {
+                                    widgets::caption(
+                                        ui,
+                                        &tr!(
+                                            "buildings.groups_panel.switch_quote",
+                                            price = price * draft.count,
+                                            weeks = weeks
+                                        ),
+                                    );
+                                }
                                 if ui
                                     .add_enabled(
                                         ready,
@@ -1460,13 +1863,26 @@ fn groups_panel(
                                     )
                                     .clicked()
                                 {
-                                    actions.push(Action::MoveBuildings(
-                                        province,
-                                        building,
-                                        here.clone(),
-                                        target,
-                                        draft.count,
-                                    ));
+                                    actions.push(match (other_form, target.good.clone()) {
+                                        (Some(to), Some(good)) => Action::SwitchSubtype(
+                                            province,
+                                            building,
+                                            here.clone(),
+                                            SwitchTo {
+                                                building: to,
+                                                good,
+                                                ways: Some(target.modes),
+                                            },
+                                            draft.count,
+                                        ),
+                                        _ => Action::MoveBuildings(
+                                            province,
+                                            building,
+                                            here.clone(),
+                                            target,
+                                            draft.count,
+                                        ),
+                                    });
                                     close_split = true;
                                 }
                             });
@@ -1591,8 +2007,8 @@ struct SplitDraft {
     from: GroupRef,
     /// How many.
     count: u32,
-    /// The good key of what they go to, or `None` for idle.
-    to: Option<String>,
+    /// The kind and good key of what they go to, or `None` for idle.
+    to: Option<(Building, String)>,
     /// The ways of working they go to, as mode keys. The plain way of a choice is not here.
     ways: Vec<String>,
 }
@@ -1601,7 +2017,7 @@ impl SplitDraft {
     /// The group the buildings would join as things stand.
     fn target(&self) -> GroupRef {
         GroupRef {
-            good: self.to.clone(),
+            good: self.to.as_ref().map(|(_, good)| good.clone()),
             modes: if self.to.is_some() {
                 moc_core::industry::normalize_modes(&self.ways.join(","))
             } else {

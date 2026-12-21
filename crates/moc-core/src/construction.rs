@@ -39,7 +39,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::economy::Building;
+use crate::economy::{Building, GoodId};
 use crate::industry::{Holding, IndustryLedger};
 
 /// Labour a single Public Works produces each week.
@@ -72,9 +72,42 @@ pub struct Site {
     pub remaining: f32,
     /// What it cost in total, for reporting progress as a fraction.
     pub total: f32,
+    /// The building subtype it stands as once finished (what it makes), or none for a building with no subtypes.
+    #[serde(default)]
+    pub good: Option<GoodId>,
+    /// The production methods it is worked with once finished, as mode keys, comma separated (empty is the plain
+    /// way). None joins however the others of its subtype here are worked.
+    #[serde(default)]
+    pub modes: Option<String>,
+    /// What it was, for a building being turned into something else; it makes nothing while it is.
+    #[serde(default)]
+    pub from: Option<Origin>,
+}
+
+/// What a building being switched to another subtype was before.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Origin {
+    pub building: Building,
+    /// What it made; none if it was standing idle.
+    pub good: Option<GoodId>,
+    pub modes: String,
 }
 
 impl Site {
+    /// A site taking `work` labour, to stand as a `building` of subtype `good`.
+    pub fn new(province: u32, building: Building, work: f32, good: Option<GoodId>) -> Self {
+        let work = work.max(1.0);
+        Site {
+            building,
+            province,
+            remaining: work,
+            total: work,
+            good,
+            modes: None,
+            from: None,
+        }
+    }
+
     /// How far along, from zero to one.
     pub fn progress(&self) -> f32 {
         if self.total <= 0.0 {
@@ -92,11 +125,13 @@ pub struct ConstructionLedger {
 }
 
 /// What one holding finished this week.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Completed {
     pub holding: Holding,
     pub province: u32,
     pub building: Building,
+    pub good: Option<GoodId>,
+    pub modes: Option<String>,
 }
 
 impl ConstructionLedger {
@@ -111,13 +146,15 @@ impl ConstructionLedger {
 
     /// Puts a building on the books. It stands when the work is done.
     pub fn begin(&mut self, holding: Holding, province: u32, building: Building, cost: f32) {
-        let work = (cost * WORK_PER_GSC).max(1.0);
-        self.sites.entry(holding).or_default().push(Site {
-            building,
-            province,
-            remaining: work,
-            total: work,
-        });
+        self.lay(
+            holding,
+            Site::new(province, building, cost * WORK_PER_GSC, None),
+        );
+    }
+
+    /// Lays out a site with the building subtype it will stand as, or a switch of subtype.
+    pub fn lay(&mut self, holding: Holding, site: Site) {
+        self.sites.entry(holding).or_default().push(site);
     }
 
     /// Abandons the most recently started site of a kind in a province, if
@@ -169,6 +206,8 @@ impl ConstructionLedger {
                         holding: *holding,
                         province: site.province,
                         building: site.building,
+                        good: site.good,
+                        modes: site.modes.clone(),
                     });
                     false
                 } else {

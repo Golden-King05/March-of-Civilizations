@@ -1,0 +1,53 @@
+# What each building subtype costs to put up, where that is not its building's figure in `buildings.csv`.
+#
+# A building is one thing, a mine or a field; its building subtype is what it is for: an iron mine, a rice field.
+# Every subtype has its own construction cost and build time. One with no row costs what its building costs.
+#
+# Columns
+#   building  key of the building.
+#   good      key of what the subtype makes. Blank on a row that only sets `switch`.
+#   cost      price in GSC. Blank for the building's price.
+#   work      construction labour, which with the labour a state has sets how long it takes. Blank follows the price.
+#   switch    for the building: the share of a subtype's price and work that changing what it makes takes. Blank is
+#             a half. A bakery changes its bread quickly.
+building,good,cost,work,switch
+bakery,,,,0.1
+industrial_bakery,,,,0.1
+surface_mine,uranium,500,,
+surface_mine,thorium,500,,
+surface_mine,gold,420,,
+surface_mine,diamonds,500,,
+surface_mine,gemstones,420,,
+surface_mine,lithium,420,,
+surface_mine,cobalt,380,,
+surface_mine,copper,330,,
+surface_mine,iron,300,,
+surface_mine,coal,240,,
+mineshaft,uranium,1400,,
+mineshaft,diamonds,1200,,
+mineshaft,gold,1100,,
+mineshaft,lithium,900,,
+mineshaft,cobalt,950,,
+mineshaft,coal,650,,
+field,rice,35,,
+field,grapes,40,,
+field,olives,40,,
+field,cacao,35,,
+field,coffee,35,,
+field,rubber,45,,
+field,oil_palm,40,,
+field,tea,35,,
+field,tulips,40,,
+pasture,cattle,30,,
+pasture,horses,35,,
+pasture,silkworms,30,,
+pasture,elephants,60,,
+smelter,aluminium,2600,,
+smelter,iron,1800,,
+smelter,copper,1500,,
+smelter,lithium,2200,,
+smelter,cobalt,1800,,
+smelter,tin,1200,,
+smelter,lead,1200,,
+textile_mill,silk_cloth,420,,
+spinning_mill,silk_thread,380,,

@@ -62,7 +62,9 @@ The simulation itself is not written yet.
 - **Mills.** A flour mill grinds ten grains and roots into flours, a spinning mill spins six fibres into yarn, thread
   and twine, and a textile mill weaves five cloths from the yarn; each is set to one good and each good has ways of
   working of its own, from the quern and the hand loom to the robotic mill (`docs/mills.md`).
-- **Bakeries.** A bakery (a neighbourhood bakery or, worked the other way, an industrial one) bakes nine breads, each with a sourdough counterpart (baguette, loaf,
+- **Building subtypes.** Every building is chosen by subtype, each with its own price and build time, and switching
+  takes construction. The mine and the bakery are one building each (`docs/building-subtypes.md`).
+- **Bakeries.** A bakery, neighbourhood or industrial, bakes nine breads, each with a sourdough counterpart (baguette, loaf,
   croissant, flatbread, rye, corn, barley, oat and millet), raised with yeast from a yeast plant or a starter from a
   culture house; bread feeds more than the flour, and the flour more than the grain (`docs/bakeries.md`).
 - **World view.** The whole world as triangulated vector geometry, with
@@ -73,9 +75,10 @@ The simulation itself is not written yet.
   three eighths of the window, showing its name — renameable for the campaign —
   with three tabs under it. **Overview** is the quick look: population, culture,
   language and schooling, and the state it belongs to. **Buildings** lists every
-  kind of building (built here, can build, no room); clicking one opens that
-  building's own page in place of the tabs, with what is standing (set, groups,
-  ways of working, split) and how to build more, and a back bar to return. **Stats** has everything
+  building (built here, can build, no room; the mine and the bakery are one each);
+  clicking one opens that building's own page in place of the tabs, with what is
+  standing (groups, ways of working, split), the building work under way, and how
+  to build more of a building subtype, and a back bar to return. **Stats** has everything
   known in full and a lookup for any other province. The Building button on the bottom
   bar opens the Buildings tab. The console's `place <building> <n>` puts buildings up
   without cost, for testing.
@@ -543,12 +546,12 @@ herd. Eight buildings do that, and what limits each one is the whole design:
 | Field, Pasture | the province's **productive land** |
 | Fishery | the province's **marine space** |
 | Hunting Post | the province's **wilderness** |
-| Surface Mine, Mineshaft, Bore Well, Oil Well, Quarry | the **deposits** in the province it can work |
+| Mine (open pit or underground), Bore Well, Oil Well, Quarry | the **deposits** in the province it can work |
 | Oil Press, Smelter, Public Works, the power plants, Substation | its **inputs** — nothing on the map at all (a geothermal plant also needs a heat source in the province) |
 
 A mine's room is the combined size (1 to 10) of every deposit under the province
 that its kind of building can reach: a size-4 iron seam and a size-2 coal seam
-give a province room for six mineshafts, and a limestone seam under it adds
+give a province room for six mines, and a limestone seam under it adds
 none, because only a quarry can get at limestone. The seam itself is a fixed
 quantity, shared by everything that digs it — a surface mine and a mineshaft
 working the same iron draw on the same four — so a building can only be set to
@@ -556,11 +559,13 @@ a good while some of that deposit is still unworked. Oil Press and Public Works
 run on what is brought to them rather than on anything in the ground, so the
 map puts no ceiling on either.
 
-A building goes up generic and is specialised afterwards, and that
-specialisation is what turns a Field into a wheat field. Fields and pastures
-draw on one pool between them, so fifty wheat fields and ten of corn is not a
-rule anywhere — it is sixty allocations of one pool, split however the player
-likes.
+A building is ordered as a **building subtype** (a wheat field, an iron mine), and
+each subtype has its own price and build time. Switching a standing building to
+another subtype is a construction job at half price; it makes nothing meanwhile.
+Mines are one building, dug as an open pit or underground as the deposit allows
+(`docs/building-subtypes.md`). Fields and pastures draw on one pool between them,
+so fifty wheat fields and ten of corn is not a rule anywhere — it is sixty
+allocations of one pool, split however the player likes.
 
 ### A building produces things, not itself
 
