@@ -594,6 +594,15 @@ const INTER_REGULAR: &[u8] = include_bytes!("../../../../assets/fonts/Inter-Regu
 const INTER_SEMIBOLD: &[u8] = include_bytes!("../../../../assets/fonts/Inter-SemiBold.otf");
 const CALADEA_REGULAR: &[u8] = include_bytes!("../../../../assets/fonts/Caladea-Regular.ttf");
 const CALADEA_BOLD: &[u8] = include_bytes!("../../../../assets/fonts/Caladea-Bold.ttf");
+// Noto Sans and Noto Serif stand behind Inter and Caladea: they have the rarer Latin letters (Vietnamese, Icelandic,
+// Maltese, the African alphabets...) the first two lack, and the signs between the scripts.
+const NOTO_SANS: &[u8] = include_bytes!("../../../../assets/fonts/NotoSans-Regular.ttf");
+const NOTO_SERIF: &[u8] = include_bytes!("../../../../assets/fonts/NotoSerif-Regular.ttf");
+const NOTO_SERIF_BOLD: &[u8] = include_bytes!("../../../../assets/fonts/NotoSerif-Bold.ttf");
+
+/// The fonts of the scripts the chosen language is written in, read from `assets/fonts/scripts/` (see `ui::fonts`).
+static SCRIPT_FONTS: std::sync::Mutex<Vec<(String, std::sync::Arc<egui::FontData>)>> =
+    std::sync::Mutex::new(Vec::new());
 
 /// The face headings and titles are set in: a serif in two of the looks, a heavy sans in the third.
 pub fn display_family() -> FontFamily {
@@ -622,40 +631,71 @@ pub fn prose(size: f32) -> FontId {
 fn font_definitions() -> egui::FontDefinitions {
     let mut fonts = egui::FontDefinitions::default();
     for (name, bytes) in [
-        ("Inter", INTER_REGULAR),           // no-tr: file format or font name
-        ("Inter-SemiBold", INTER_SEMIBOLD), // no-tr: file format or font name
-        ("Caladea", CALADEA_REGULAR),       // no-tr: file format or font name
-        ("Caladea-Bold", CALADEA_BOLD),     // no-tr: file format or font name
+        ("Inter", INTER_REGULAR),             // no-tr: file format or font name
+        ("Inter-SemiBold", INTER_SEMIBOLD),   // no-tr: file format or font name
+        ("Caladea", CALADEA_REGULAR),         // no-tr: file format or font name
+        ("Caladea-Bold", CALADEA_BOLD),       // no-tr: file format or font name
+        ("Noto Sans", NOTO_SANS),             // no-tr: file format or font name
+        ("Noto Serif", NOTO_SERIF),           // no-tr: file format or font name
+        ("Noto Serif Bold", NOTO_SERIF_BOLD), // no-tr: file format or font name
     ] {
         fonts.font_data.insert(
             name.to_owned(),
             std::sync::Arc::new(egui::FontData::from_static(bytes)),
         );
     }
-    // What a face has no glyph for (symbols, other scripts) falls through to egui's own fonts.
+    // The scripts of the chosen language come after the faces above and before egui's own fonts (symbols, emoji).
+    let scripts: Vec<String> = SCRIPT_FONTS
+        .lock()
+        .map(|list| {
+            list.iter()
+                .map(|(name, data)| {
+                    fonts.font_data.insert(name.clone(), data.clone());
+                    name.clone()
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    // What a face has no glyph for falls through to egui's own fonts.
     let fallback: Vec<String> = fonts
         .families
         .get(&FontFamily::Proportional)
         .cloned()
         .unwrap_or_default();
-    let with = |first: &str| {
-        let mut list = vec![first.to_owned()];
+    let with = |first: &str, behind: &str| {
+        let mut list = vec![first.to_owned(), behind.to_owned()];
+        list.extend(scripts.iter().cloned());
         list.extend(fallback.iter().cloned());
         list
     };
     fonts
         .families
-        .insert(FontFamily::Proportional, with("Inter"));
+        .insert(FontFamily::Proportional, with("Inter", "Noto Sans"));
+    fonts.families.insert(
+        FontFamily::Name("strong".into()),
+        with("Inter-SemiBold", "Noto Sans"),
+    );
+    fonts.families.insert(
+        FontFamily::Name("display".into()),
+        with("Caladea-Bold", "Noto Serif Bold"),
+    );
+    fonts.families.insert(
+        FontFamily::Name("prose".into()),
+        with("Caladea", "Noto Serif"),
+    );
     fonts
-        .families
-        .insert(FontFamily::Name("strong".into()), with("Inter-SemiBold"));
-    fonts
-        .families
-        .insert(FontFamily::Name("display".into()), with("Caladea-Bold"));
-    fonts
-        .families
-        .insert(FontFamily::Name("prose".into()), with("Caladea"));
-    fonts
+}
+
+/// Sets the fonts of the scripts the language in use is written in (`(name, bytes)` from `ui::fonts::read`) and installs
+/// them. An empty list goes back to the built-in faces only.
+pub fn set_script_fonts(ctx: &egui::Context, fonts: Vec<(String, Vec<u8>)>) {
+    if let Ok(mut list) = SCRIPT_FONTS.lock() {
+        *list = fonts
+            .into_iter()
+            .map(|(name, bytes)| (name, std::sync::Arc::new(egui::FontData::from_owned(bytes))))
+            .collect();
+    }
+    ctx.set_fonts(font_definitions());
 }
 
 // ---- Applying a look -----------------------------------------------------------------------------------------------

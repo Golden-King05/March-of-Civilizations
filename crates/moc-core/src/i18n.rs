@@ -377,6 +377,9 @@ pub struct LanguageInfo {
     pub decimal: String,
     /// What groups the digits of a large number in threes: `,` in English, `.` in German, a thin space in French.
     pub group: String,
+    /// The scripts the language is written in, as the keys in `assets/fonts/scripts/fonts.tsv` (`arab`, `jpan`, ...), the
+    /// first being the one whose font is tried first. Empty for a language that Latin, Greek and Cyrillic cover.
+    pub fonts: Vec<String>,
 }
 
 impl LanguageInfo {
@@ -387,12 +390,14 @@ impl LanguageInfo {
             plural: Plural::OneOther,
             decimal: ".".to_owned(),
             group: ",".to_owned(),
+            fonts: Vec::new(),
         }
     }
 }
 
 /// Reads `languages.tsv`: a line to each language, `code`, its name in itself, its plural rule and, if it differs from
-/// English, the decimal separator and the digit grouping (`.` and `,` when left out; write `none` for no grouping).
+/// English, the decimal separator and the digit grouping (`.` and `,` when left out; write `none` for no grouping), and
+/// last the scripts it is written in, as font keys separated by commas (`hans`, or `arab,aran`).
 pub fn parse_languages(text: &str) -> Vec<LanguageInfo> {
     text.lines()
         .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
@@ -413,12 +418,22 @@ pub fn parse_languages(text: &str) -> Vec<LanguageInfo> {
                 Some(other) => other.to_owned(),
                 None => ",".to_owned(),
             };
+            let fonts = fields
+                .next()
+                .map(|list| {
+                    list.split(',')
+                        .map(|key| key.trim().to_owned())
+                        .filter(|key| !key.is_empty())
+                        .collect()
+                })
+                .unwrap_or_default();
             (!code.is_empty() && !name.is_empty()).then_some(LanguageInfo {
                 code,
                 name,
                 plural,
                 decimal,
                 group,
+                fonts,
             })
         })
         .collect()
@@ -1052,6 +1067,7 @@ mod tests {
             plural: Plural::OneOther,
             decimal: ",".into(),
             group: ".".into(),
+            fonts: Vec::new(),
         }
     }
 
@@ -1165,6 +1181,7 @@ mod tests {
             plural: Plural::Other,
             decimal: ".".into(),
             group: ",".into(),
+            fonts: Vec::new(),
         });
         let russian = Translation::new(LanguageInfo {
             code: "ru".into(),
@@ -1172,6 +1189,7 @@ mod tests {
             plural: Plural::Slavic,
             decimal: ",".into(),
             group: "\u{a0}".into(),
+            fonts: Vec::new(),
         });
         let people = |t: &Translation| {
             t.required(&registry)
@@ -1296,6 +1314,16 @@ mod tests {
         );
         assert_eq!(list.len(), 2);
         assert_eq!(list[1].plural, Plural::Other);
+    }
+
+    #[test]
+    fn a_language_names_the_scripts_it_is_written_in() {
+        let list = parse_languages(
+            "ur\tاردو\tone_other\t.\t,\taran, arab\nde\tDeutsch\tone_other\t,\t.\nja\t日本語\tother\t.\t,\tjpan\n",
+        );
+        assert_eq!(list[0].fonts, ["aran", "arab"]);
+        assert!(list[1].fonts.is_empty(), "German needs no extra font");
+        assert_eq!(list[2].fonts, ["jpan"]);
     }
 
     /// The language in use is global, so everything that changes it is in one test.

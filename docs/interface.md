@@ -134,3 +134,4 @@ from the data files are phrases in the generated `assets/lang/en_data.tsv`. The 
 interface changes language at once; data names (goods, technologies, peoples) are read again for campaigns started or
 loaded afterwards. Numbers and dates follow the language (decimal and group separators, month names). The console, logs
 and developer tools are English only, in every language.
+Every script has a font: choosing a language reads the fonts it names in `languages.tsv` from `assets/fonts/scripts/` (`docs/translation.md`, "Fonts for every script").

@@ -98,6 +98,41 @@ name comes from the `date.month.1` ... `date.month.12` phrases and the order fro
 `assets/lang/languages.tsv` which decimal separator and which group separator it uses (the group column is kept
 exactly, because it is often a thin or no-break space; `none` means no grouping). English is the default.
 
+## Fonts for every script
+
+Inter and Caladea, with Noto Sans and Noto Serif behind them, are built in and cover Latin (including Icelandic,
+Vietnamese, Turkish, Maltese, Welsh, Sami, the African alphabets and the rest), Greek and Cyrillic. Every other script has
+a Noto font in `assets/fonts/scripts/`, listed in `fonts.tsv` (see `assets/fonts/README.md`): 85 files, about 37 MB,
+read from disk only when a language that needs them is chosen.
+
+A language names its scripts in the last column of `languages.tsv`, as font keys, first one tried first. Choosing the
+language reads those fonts and puts them behind the built-in ones (`Action::SetLanguage` → `App::apply_fonts` →
+`theme::set_script_fonts`); a key the manifest lacks is skipped and logged, so the game still starts. The first key
+decides which glyph shape a Han character gets, so a Japanese language lists `jpan` before anything else.
+
+| Language | fonts column | Language | fonts column |
+|---|---|---|---|
+| Arabic, Persian, Pashto, Kurdish (Sorani), Uyghur | `arab` | Urdu | `aran,arab` |
+| Hebrew, Yiddish | `hebr` | Hindi, Marathi, Nepali, Sanskrit | `deva` |
+| Bengali, Assamese | `beng` | Punjabi (Gurmukhi) | `guru` |
+| Gujarati | `gujr` | Odia | `orya` |
+| Tamil | `taml` | Telugu | `telu` |
+| Kannada | `knda` | Malayalam | `mlym` |
+| Sinhala | `sinh` | Thai | `thai` |
+| Lao | `laoo` | Khmer | `khmr` |
+| Burmese | `mymr` | Tibetan, Dzongkha | `tibt` |
+| Georgian | `geor` | Armenian | `armn` |
+| Amharic, Tigrinya | `ethi` | Dhivehi | `thaa` |
+| Chinese, simplified | `hans` | Chinese, traditional (Taiwan) | `hant` |
+| Cantonese, Hong Kong | `hant_hk` | Japanese | `jpan` |
+| Korean | `kore` | Mongolian (in Mongolia) | none (Cyrillic) |
+| Greek, Russian, Ukrainian, Bulgarian, Serbian | none | Icelandic, Vietnamese, Turkish, Polish, ... | none |
+
+Right to left and joined scripts work: egui reorders Arabic and Hebrew and joins the Arabic letters, and the Indic, Thai,
+Khmer and Burmese vowel signs and conjuncts draw in the right places (checked in a running game with Arabic, Hebrew,
+Hindi, Thai, Chinese, Japanese, Korean, Bengali, Tamil, Georgian, Armenian, Amharic, Khmer and Burmese). Mirroring the
+*layout* for right-to-left languages (panels on the right, rail on the right) is not done.
+
 ## The console and developer tools are English only
 
 The developer console (the backquote), its commands and replies, the logs, panics, the map editor, the launcher's
@@ -110,6 +145,5 @@ names, "Idle", province names) is still in the registry.
 
 * **Country and province names**: they are proper names and are left as the data has them.
 * **The launcher** is a separate program that does not use the game's registry; it stays English for now.
-* **Fonts**: Inter and Caladea cover Latin, Greek and Cyrillic. Chinese, Japanese, Korean, Arabic, Hebrew, Thai and
-  Indic scripts need fonts added and, for right-to-left languages, mirrored layouts.
+* **Mirrored layout** for right-to-left languages (the text itself is already right to left).
 * Dates inside save files and timestamps are written in a fixed English/ISO form on purpose.

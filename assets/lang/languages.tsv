@@ -1,1 +1,2 @@
-# code	name in that language	plural rule (one_other, french, other, slavic)
+# code	name in that language	plural rule (one_other, french, other, slavic)	decimal separator (default .)	digit grouping (default ,; none for none)	scripts, as font keys from assets/fonts/scripts/fonts.tsv, first one tried first (leave out for Latin, Greek and Cyrillic)
+# For example, Arabic: ar\tالعربية\tother\t٫\t٬\tarab   and Japanese: ja\t日本語\tother\t.\t,\tjpan

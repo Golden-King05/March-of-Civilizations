@@ -91,6 +91,7 @@ fn every_kind_of_data_text_is_asked_for_by_the_id_the_generator_writes() {
         plural: Plural::OneOther,
         decimal: ".".into(),
         group: ",".into(),
+        fonts: Vec::new(),
     });
     for phrase in &data {
         translation.set(&phrase.id, &format!("§{}", phrase.english), &phrase.english);

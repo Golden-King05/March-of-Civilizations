@@ -11,6 +11,7 @@ pub mod console;
 pub mod country;
 pub mod demography;
 pub mod economy;
+pub mod fonts;
 pub mod gallery;
 pub mod hud;
 pub mod icons;

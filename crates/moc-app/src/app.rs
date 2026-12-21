@@ -227,6 +227,16 @@ impl App {
         self.cultures = Arc::new(load_cultures(&self.assets));
     }
 
+    /// Reads the fonts of the scripts the language in use is written in, and gives them to the interface.
+    fn apply_fonts(&self, context: &egui::Context) {
+        let keys = self
+            .translations
+            .get(&self.settings.language)
+            .map(|language| language.info.fonts.clone())
+            .unwrap_or_default();
+        ui::theme::set_script_fonts(context, ui::fonts::read(&self.assets, &keys));
+    }
+
     /// Puts the settings into effect: the window, the screen's timing, the size of the interface and the map's input.
     fn apply_settings(&mut self) {
         let graphics = self.settings.graphics;
@@ -529,6 +539,10 @@ impl App {
                 self.settings.language = code;
                 self.settings.save();
                 self.change_language();
+                if let Some(ui) = &self.ui {
+                    let context = ui.context.clone();
+                    self.apply_fonts(&context);
+                }
             }
             Action::SetBehaviour(behaviour) => {
                 self.settings.behaviour = behaviour;
@@ -1514,6 +1528,7 @@ impl ApplicationHandler for App {
 
         let context = egui::Context::default();
         ui::theme::install(&context);
+        self.apply_fonts(&context);
         let winit_state = egui_winit::State::new(
             context.clone(),
             egui::ViewportId::ROOT,

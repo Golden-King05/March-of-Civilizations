@@ -101,7 +101,9 @@ is to prevent that coming back.
     Numbers and dates a player reads go through `moc_core::i18n` (`number`, `integer`, `count`, `signed`, `percent`,
     `date_long`), never `format!`. Names and descriptions in the data CSVs are phrases too, generated into
     `assets/lang/en_data.tsv`: **after changing a name or description in a data file run
-    `cargo run -p moc-tools --bin i18n -- sync`** (`check` fails if it is stale). Details in `docs/translation.md`.
+    `cargo run -p moc-tools --bin i18n -- sync`** (`check` fails if it is stale). **A new language lists the font keys of
+    its scripts in the last column of `assets/lang/languages.tsv`** (every script has a Noto font in
+    `assets/fonts/scripts/`; table in `docs/translation.md`). Details in `docs/translation.md`.
 
 ### Checklist when adding any interface
 

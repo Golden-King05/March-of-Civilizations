@@ -2590,6 +2590,7 @@ dependencies = [
  "moc-map",
  "moc-render",
  "rodio",
+ "ttf-parser",
  "wgpu",
  "winit",
 ]
