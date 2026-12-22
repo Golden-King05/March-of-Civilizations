@@ -182,6 +182,8 @@ settings.axis.pointer_y	Settings window: Controller tab: the axis that moves the
 settings.game.intro	Settings window: Game tab: line at the top	How the game runs.
 settings.game.pause_focus	Settings window: Game tab: checkbox that stops the clock when the window is not in front	Pause when the window loses focus
 settings.game.pause_focus_hint	Settings window: Game tab: tooltip of that checkbox	The clock stops when you switch to another program, so nothing happens while you are away.
+settings.game.assume_preferences	Settings window: Game tab: checkbox for building new things the way the player usually does	Build new ones the way I usually do
+settings.game.assume_preferences_hint	Settings window: Game tab: tooltip of that checkbox	A new mine is dug the way most of yours are, and new buildings come with the production methods you use most. Off: the building’s default form and plain methods.
 settings.game.age_heading	Settings window: Game tab: heading of the age section	Age
 settings.game.adult	Settings window: Game tab: checkbox for showing 18+ content	I am 18 or older: show 18+ content
 settings.game.adult_note	Settings window: Game tab: note under the age checkbox	Some famous paintings in the game, and some features of it, include material for adults. Leave this off and none of it is shown.
@@ -612,12 +614,17 @@ buildings.build_card.build_count_subtype_total	Building page: the button that la
 buildings.build_card.building_subtype	Building page: heading over the choice of building subtype (iron mine, rice field, industrial bakery)	Building subtype
 buildings.build_card.what_it_bakes	Bakery page: heading over the choice of bread	What it bakes
 buildings.build_card.price_each_weeks	Building page: what one costs and about how long it takes to build. Values: {price}, {weeks}	{price} each  ·  about {weeks} weeks
+buildings.build_card.dug_as	Mine page: heading over the choice of open pit or underground for a new mine	Dug as
+buildings.build_card.usual_form	Mine or bakery page: tooltip of the form the country has built most of. Values: {blurb}	{blurb}\nThe one you usually build.
+buildings.build_card.built_with	Building page: tooltip of a choice, when a new one comes with production methods. Values: {price}, {ways}	{price}\nBuilt with {ways}, as you usually work it.
+buildings.build_card.worked_with_usual	Building page: under the price, the production methods a new one comes with. Values: {ways}	Comes with {ways}, as you usually work it.
 buildings.subtype.name_form	A building subtype named with its form, as in Iron (Open pit). Values: {name}, {form}	{name} ({form})
 buildings.works.caption	Building page: heading over the building work going on	BUILDING WORK
 buildings.works.subtype	Building work: what is being built, as in Iron (Open-pit Mine). Values: {name} (what it makes), {building}	{name} ({building})
 buildings.works.idle	Building work: what a building was before, when it stood idle. Values: {building}	Idle {building}
 buildings.works.new	Building work: something new going up. Values: {what}	New: {what}
 buildings.works.switching	Building work: a building being switched to another building subtype. Values: {from}, {to}	{from} switching to {to}
+buildings.works.installing	Building work: a production method being put into a standing building. Values: {method}, {what}	Putting {method} into {what}
 buildings.works.line	Building work: one line, with how many alike and how far the furthest has got. Values: {count}, {what}, {percent}	{count} × {what}  ·  {percent}% done
 buildings.substation_buttons.click_neighbouring_province_map	Buildings panel, in `substation_buttons`: text	Click a neighbouring province on the map
 buildings.substation_buttons.cancel	Buildings panel, in `substation_buttons`: button	Cancel
@@ -641,6 +648,7 @@ buildings.set_list.set_all_idle_idle	Buildings panel, in `set_list`: text built 
 buildings.set_list.switch_idle_to_name	Building page: tooltip of a choice for the idle buildings. Values: {idle}, {name}, {price}, {weeks}	Switch the {idle} idle ones to {name}: {price} and about {weeks} weeks of construction.
 buildings.modes_list.worked_differently_pick_one_make	Buildings panel, in `modes_list`: text	worked differently: pick one to make them alike
 buildings.modes_list.description_summary_needs_tech	Buildings panel, in `modes_list`: text built from values. Values: {description}, {summary}, {tech}	{description}\n{summary}\nNeeds {tech}
+buildings.modes_list.putting_in	Ways of working: tooltip of a method that has to be built. Values: {about} (what it is and does), {price}, {weeks}	{about}\nPutting it in: {price} a building, about {weeks} weeks.
 buildings.substation_lines.wired_unwrap_or	Buildings panel, in `substation_lines`: text built from values. Values: {value1}	wired to {value1}
 buildings.substation_lines.click_province	Buildings panel, in `substation_lines`: text	click a province
 buildings.substation_lines.cancel	Buildings panel, in `substation_lines`: text	Cancel
@@ -664,6 +672,7 @@ buildings.groups_panel.description_summary_needs_tech	Buildings panel, in `group
 buildings.groups_panel.needs_unwrap_or_default	Buildings panel, in `groups_panel`: text built from values. Values: {value1}	Needs {value1}
 buildings.groups_panel.move_2	Buildings panel, in `groups_panel`: text	Move
 buildings.groups_panel.switch_quote	Buildings panel, when splitting to another building subtype: what it takes. Values: {price}, {weeks}	Construction: {price}, about {weeks} weeks. They make nothing meanwhile.
+buildings.groups_panel.install_quote	Buildings panel, when splitting to a production method that has to be built. Values: {price}, {weeks}	Construction: {price}, about {weeks} weeks. They work on as they are meanwhile.
 buildings.subsidy_controls.subsidy	Buildings panel, in `subsidy_controls`: text	Subsidy
 buildings.subsidy_controls.covered_group_paid_rate	Buildings panel, in `subsidy_controls`: text built from values. Values: {covered}, {group}, {rate}	{covered} of {group} paid {rate}%
 buildings.subsidy_controls.subsidise_one_building_fewer_this	Buildings panel, in `subsidy_controls`: tooltip	Subsidise one building fewer in this group

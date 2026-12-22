@@ -29,7 +29,7 @@ pub struct BuildingState {
     subsidy_percent: Option<f32>,
     /// The building subtype picked to build.
     subtype: Option<(Building, String)>,
-    /// The form of a bakery picked to build.
+    /// The form of a mine or a bakery picked to build, where the player has picked one.
     form: Option<Building>,
 }
 
@@ -308,7 +308,7 @@ fn building_row(
         tr!("buildings.standing_times", count = standing)
     } else {
         // The cheapest of what could be built of it.
-        let offers = session.subtype_offers(province, &buildings_of(&row.members));
+        let offers = session.subtype_offers(province, &buildings_of(&row.members), None);
         match (
             offers.iter().map(|offer| offer.price).min(),
             offers.iter().map(|offer| offer.price).max(),
@@ -424,6 +424,17 @@ fn works_card(
     let mut lines: Vec<(String, u32, f32)> = Vec::new();
     for work in &works {
         let to = what(work.building, &work.name);
+        if let Some(method) = &work.installing {
+            let text = tr!("buildings.works.installing", method = method, what = to);
+            match lines.iter_mut().find(|(line, ..)| *line == text) {
+                Some((_, count, best)) => {
+                    *count += 1;
+                    *best = best.max(work.progress);
+                }
+                None => lines.push((text, 1, work.progress)),
+            }
+            continue;
+        }
         let text = match &work.switching {
             Some((building, name)) => {
                 let from = match name {
@@ -816,19 +827,24 @@ fn build_card(
 ) {
     let province = details.province;
     let treasury = details.industry.treasury;
-    let bakery = members[0].building.family() == Some(Family::Bakery);
-    // A bakery's subtypes are its forms; the bread is picked after.
-    let info = if bakery {
-        members
-            .iter()
-            .copied()
-            .find(|info| Some(info.building) == state.form)
-            .unwrap_or(members[0])
-    } else {
-        members[0]
-    };
+    let family = members[0].building.family();
+    let bakery = family == Some(Family::Bakery);
+    // The form to build: the one picked, or the one the country usually builds, or the first.
+    let habit = family.and_then(|family| session.preferred_form(province, family));
+    let form = [state.form, habit]
+        .into_iter()
+        .flatten()
+        .find(|form| members.iter().any(|info| info.building == *form))
+        .unwrap_or(members[0].building);
+    // A bakery's forms are its subtypes, with the bread picked after. A mine's subtypes are its ores, offered
+    // in either form.
+    let info = members
+        .iter()
+        .copied()
+        .find(|info| bakery && info.building == form)
+        .unwrap_or(members[0]);
     let shown: Vec<Building> = if bakery {
-        vec![info.building]
+        vec![form]
     } else {
         buildings_of(members)
     };
@@ -851,17 +867,29 @@ fn build_card(
             card_buttons(ui);
             widgets::caption(ui, &tr!("buildings.build_card.build_more"));
             ui.add_space(6.0);
-            if bakery && members.len() > 1 {
-                widgets::caption(ui, &tr!("buildings.build_card.building_subtype"));
+            if members.len() > 1 {
+                widgets::caption(
+                    ui,
+                    &if bakery {
+                        tr!("buildings.build_card.building_subtype")
+                    } else {
+                        tr!("buildings.build_card.dug_as")
+                    },
+                );
                 ui.horizontal_wrapped(|ui| {
                     for member in members {
                         let name = member.building.form_name().unwrap_or_default();
+                        let hover = if habit == Some(member.building) {
+                            tr!(
+                                "buildings.build_card.usual_form",
+                                blurb = widgets::blurb(member.building)
+                            )
+                        } else {
+                            widgets::blurb(member.building)
+                        };
                         if ui
-                            .add(egui::Button::selectable(
-                                member.building == info.building,
-                                name,
-                            ))
-                            .on_hover_text(widgets::blurb(member.building))
+                            .add(egui::Button::selectable(member.building == form, name))
+                            .on_hover_text(hover)
                             .clicked()
                         {
                             state.form = Some(member.building);
@@ -904,7 +932,7 @@ fn build_card(
                 plain_build(ui, session, state, actions, province, treasury, info);
                 return;
             }
-            let offers = session.subtype_offers(province, &shown);
+            let offers = session.subtype_offers(province, &shown, Some(form));
             if offers.is_empty() {
                 widgets::caption(ui, &tr!("buildings.set_list.nothing_this_ground_will_give"));
                 return;
@@ -912,11 +940,7 @@ fn build_card(
             let picked = state
                 .subtype
                 .as_ref()
-                .and_then(|(building, good)| {
-                    offers
-                        .iter()
-                        .find(|offer| offer.building == *building && offer.good == *good)
-                })
+                .and_then(|(_, good)| offers.iter().find(|offer| offer.good == *good))
                 .or_else(|| offers.iter().find(|offer| offer.room > 0))
                 .unwrap_or(&offers[0])
                 .clone();
@@ -948,7 +972,13 @@ fn build_card(
             ui.add_space(8.0);
             let affordable_one = treasury.covers(picked.price);
             let room = room_word(picked.room);
-            price_line(ui, offer_hover(&picked), affordable_one, room);
+            price_line(ui, offer_price(&picked), affordable_one, room);
+            if !picked.ways.is_empty() {
+                widgets::caption(
+                    ui,
+                    &tr!("buildings.build_card.worked_with_usual", ways = picked.ways),
+                );
+            }
             ui.add_space(6.0);
             let count = quantity_row(ui, state, most(picked.room, picked.price, treasury));
             let reason = if picked.room == 0 {
@@ -1044,8 +1074,21 @@ fn offer_name(offer: &SubtypeOffer) -> String {
     }
 }
 
-/// What one of a subtype costs and how long it would take.
+/// What one of a subtype costs, how long it would take, and what it would be worked with.
 fn offer_hover(offer: &SubtypeOffer) -> String {
+    let price = offer_price(offer);
+    if offer.ways.is_empty() {
+        price
+    } else {
+        tr!(
+            "buildings.build_card.built_with",
+            price = price,
+            ways = offer.ways
+        )
+    }
+}
+
+fn offer_price(offer: &SubtypeOffer) -> String {
     if offer.weeks == u32::MAX {
         tr!("buildings.build_card.price_each", price = offer.price)
     } else {
@@ -1396,7 +1439,12 @@ fn set_list(
         ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
         for (to, key, name) in options {
             let label = target_name(building, to, &name);
-            let hover = match session.switch_quote(province, building, to, &key) {
+            let switch = SwitchTo {
+                building: to,
+                good: key,
+                ways: None,
+            };
+            let hover = match session.switch_quote(province, building, "", &switch) {
                 Some((price, weeks)) if weeks != u32::MAX => tr!(
                     "buildings.set_list.switch_idle_to_name",
                     idle = idle,
@@ -1411,11 +1459,7 @@ fn set_list(
                     province,
                     building,
                     GroupRef::default(),
-                    SwitchTo {
-                        building: to,
-                        good: key,
-                        ways: None,
-                    },
+                    switch,
                     idle,
                 ));
             }
@@ -1468,7 +1512,7 @@ fn modes_list(
                     option.needs.is_none(),
                     egui::Button::selectable(option.current, option.name.clone()).small(),
                 );
-                let hover = match &option.needs {
+                let mut hover = match &option.needs {
                     Some(tech) => {
                         tr!(
                             "buildings.modes_list.description_summary_needs_tech",
@@ -1479,6 +1523,14 @@ fn modes_list(
                     }
                     None => format!("{}\n{}", option.description, option.summary),
                 };
+                if option.build.0 > 0 && !option.current && option.weeks != u32::MAX {
+                    hover = tr!(
+                        "buildings.modes_list.putting_in",
+                        about = hover,
+                        price = option.build,
+                        weeks = option.weeks
+                    );
+                }
                 if response
                     .on_hover_text(hover.clone())
                     .on_disabled_hover_text(hover)
@@ -1839,21 +1891,54 @@ fn groups_panel(
                                 let ready = other_form.is_some()
                                     || (target != here
                                         && !(group.good.is_none() && draft.to.is_none()));
-                                // A change of what they make is construction: say what it takes.
+                                // Say what it takes, where it takes construction.
                                 if let Some((to, good)) = &draft.to
-                                    && (*to != building || group.good.as_ref() != Some(good))
-                                    && let Some((price, weeks)) =
-                                        session.switch_quote(province, building, *to, good)
-                                    && weeks != u32::MAX
+                                    && ready
                                 {
-                                    widgets::caption(
-                                        ui,
-                                        &tr!(
-                                            "buildings.groups_panel.switch_quote",
-                                            price = price * draft.count,
-                                            weeks = weeks
-                                        ),
-                                    );
+                                    let switching =
+                                        *to != building || group.good.as_ref() != Some(good);
+                                    let quote = if switching {
+                                        let switch = SwitchTo {
+                                            building: *to,
+                                            good: good.clone(),
+                                            ways: Some(target.modes.clone()),
+                                        };
+                                        session.switch_quote(
+                                            province,
+                                            building,
+                                            &here.modes,
+                                            &switch,
+                                        )
+                                    } else {
+                                        session.methods_quote(
+                                            province,
+                                            building,
+                                            good,
+                                            &here.modes,
+                                            &target.modes,
+                                        )
+                                    };
+                                    if let Some((price, weeks)) = quote
+                                        && weeks != u32::MAX
+                                    {
+                                        let price = price * draft.count;
+                                        widgets::caption(
+                                            ui,
+                                            &if switching {
+                                                tr!(
+                                                    "buildings.groups_panel.switch_quote",
+                                                    price = price,
+                                                    weeks = weeks
+                                                )
+                                            } else {
+                                                tr!(
+                                                    "buildings.groups_panel.install_quote",
+                                                    price = price,
+                                                    weeks = weeks
+                                                )
+                                            },
+                                        );
+                                    }
                                 }
                                 if ui
                                     .add_enabled(

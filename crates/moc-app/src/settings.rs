@@ -50,6 +50,9 @@ pub struct Behaviour {
     /// Whether the player has said they are eighteen or older (`Some(true)`), not (`Some(false)`), or has not been
     /// asked yet (`None`). Anything for adults only is behind [`Behaviour::allows_adult_content`].
     pub adult: Option<bool>,
+    /// Whether a new building of the player's follows their habits (the form of a mine they usually dig, the
+    /// production methods they use most), rather than the building's default form and plain methods.
+    pub assume_preferences: bool,
 }
 
 impl Behaviour {
@@ -67,6 +70,7 @@ impl Default for Behaviour {
             pan_speed: 1.0,
             zoom_speed: 1.0,
             adult: None,
+            assume_preferences: true,
         }
     }
 }
@@ -567,6 +571,10 @@ impl Settings {
                     settings.behaviour.pause_when_unfocused =
                         flag.unwrap_or(settings.behaviour.pause_when_unfocused)
                 }
+                "assume_preferences" => {
+                    settings.behaviour.assume_preferences =
+                        flag.unwrap_or(settings.behaviour.assume_preferences)
+                }
                 "pad.deadzone" => {
                     if let Some(deadzone) = number {
                         settings.pad.deadzone = deadzone.clamp(0.0, 0.8);
@@ -639,12 +647,13 @@ impl Settings {
         let on = |flag: bool| if flag { "on" } else { "off" };
         let mut text = format!(
             "max_fps = {}\nvsync = {}\nfullscreen = {}\nui_scale = {:.2}\n\
-             pause_when_unfocused = {}\npan_speed = {:.2}\nzoom_speed = {:.2}\n",
+             pause_when_unfocused = {}\nassume_preferences = {}\npan_speed = {:.2}\nzoom_speed = {:.2}\n",
             self.graphics.max_fps,
             on(self.graphics.vsync),
             on(self.graphics.fullscreen),
             self.graphics.ui_scale,
             on(self.behaviour.pause_when_unfocused),
+            on(self.behaviour.assume_preferences),
             self.behaviour.pan_speed,
             self.behaviour.zoom_speed,
         );
@@ -739,6 +748,7 @@ mod tests {
             pan_speed: 1.5,
             zoom_speed: 0.5,
             adult: Some(true),
+            assume_preferences: false,
         };
         settings.language = "pt-br".to_owned();
         settings.keys.set(Bind::TogglePause, 0, KeyCode::KeyP);

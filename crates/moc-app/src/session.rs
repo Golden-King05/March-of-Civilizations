@@ -164,6 +164,10 @@ impl MapMode {
 
 /// Everything belonging to one running campaign.
 pub struct GameSession {
+    /// The player's habits as last gathered, and whose they are.
+    habits: std::cell::RefCell<Option<(CountryTag, Arc<Habits>)>>,
+    /// The setting of that name: whether new buildings of the player's follow their habits.
+    pub assume_preferences: bool,
     pub state: GameState,
     pub world: Arc<WorldMap>,
     /// The technology tree this campaign runs against.
@@ -333,6 +337,8 @@ impl GameSession {
             peoples_drawn: (0, 0),
             subprovinces_painted: false,
             ai: crate::ai::AiMemory::default(),
+            assume_preferences: true,
+            habits: Default::default(),
             schooling_refreshed: 0,
             schooling_range: (0.0, 1.0),
         }
@@ -1383,6 +1389,7 @@ impl GameSession {
         building: moc_core::Building,
         count: u32,
     ) -> Result<String, String> {
+        self.forget_habits();
         let (holding, plot, labour) = self.builders(province)?;
         let pools = self.pools(province);
         let price = self.catalogue.cost(building) * count;
@@ -1484,6 +1491,176 @@ impl GameSession {
         Ok(())
     }
 
+    /// What the player's country usually builds, if a province is the player's and they have habits followed.
+    /// Gathered once and kept until something is built or changed, since the panel asks for it every frame.
+    /// Other countries have none: what they build joins its neighbours in the province.
+    fn habits_at(&self, province: ProvinceId) -> Option<Arc<Habits>> {
+        let owner = self.plot_at(province)?.owner;
+        if !self.assume_preferences || self.state.player != Some(owner) {
+            return None;
+        }
+        if let Some((cached, habits)) = self.habits.borrow().as_ref()
+            && *cached == owner
+        {
+            return Some(habits.clone());
+        }
+        let mut habits = Habits::default();
+        for (plot, building, good, count) in self.state.industry.specialised() {
+            if plot.owner != owner {
+                continue;
+            }
+            *habits.forms.entry(building).or_default() += count;
+            for (modes, count) in self.state.industry.groups(plot, building, good) {
+                *habits
+                    .methods
+                    .entry((building, good))
+                    .or_default()
+                    .entry(modes)
+                    .or_default() += count;
+            }
+        }
+        for (plot, building, count) in self.state.industry.idle() {
+            if plot.owner == owner {
+                *habits.forms.entry(building).or_default() += count;
+            }
+        }
+        for holding in self.state.construction.holdings() {
+            if holding.owner != owner {
+                continue;
+            }
+            for site in self.state.construction.sites(holding) {
+                if site.adds_a_building() {
+                    *habits.forms.entry(site.building).or_default() += 1;
+                }
+            }
+        }
+        let habits = Arc::new(habits);
+        *self.habits.borrow_mut() = Some((owner, habits.clone()));
+        Some(habits)
+    }
+
+    /// Drops what was gathered of the player's habits, so it is read afresh.
+    pub fn forget_habits(&mut self) {
+        *self.habits.get_mut() = None;
+    }
+
+    /// The form of a family the player's country has built most of, standing or on the way: with five open pits,
+    /// the next mine is offered as an open pit. None with no habit either way.
+    pub fn preferred_form(
+        &self,
+        province: ProvinceId,
+        family: moc_core::Family,
+    ) -> Option<moc_core::Building> {
+        let habits = self.habits_at(province)?;
+        let count = |form: &moc_core::Building| habits.forms.get(form).copied().unwrap_or(0);
+        let most = family.members().iter().map(count).max()?;
+        let mut leading = family.members().iter().filter(|form| count(form) == most);
+        let form = leading.next()?;
+        (most > 0 && leading.next().is_none()).then_some(*form)
+    }
+
+    /// The production methods a new building here would be worked with. For the player, the ones their country
+    /// uses most for that building subtype, or, if it has none of it yet, for that building (plain with habits
+    /// turned off). For anyone else, those of its neighbours of the same subtype in the province. Only what has
+    /// been researched and what a province may have. Empty is the plain way.
+    fn preferred_methods(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+    ) -> String {
+        let Some(plot) = self.plot_at(province) else {
+            return String::new();
+        };
+        let modes = if self.state.player == Some(plot.owner) {
+            let Some(habits) = self.habits_at(province) else {
+                return String::new();
+            };
+            // Ties go to the plainer way, which sorts first.
+            let most = |tally: &std::collections::BTreeMap<String, u32>| {
+                let mut best: Option<(&String, u32)> = None;
+                for (modes, &count) in tally {
+                    if best.is_none_or(|(_, most)| count > most) {
+                        best = Some((modes, count));
+                    }
+                }
+                best.map(|(modes, _)| modes.clone())
+            };
+            match habits.methods.get(&(building, good)) {
+                Some(own) => most(own),
+                None => {
+                    // What of the other subtypes' ways this one could be worked with: the shared ones.
+                    let mut alike: std::collections::BTreeMap<String, u32> = Default::default();
+                    for ((kind, _), tally) in &habits.methods {
+                        if *kind != building {
+                            continue;
+                        }
+                        for (modes, count) in tally {
+                            let shared: Vec<&str> = modes
+                                .split(',')
+                                .filter(|key| self.catalogue.mode(building, good, key).is_some())
+                                .collect();
+                            *alike.entry(shared.join(",")).or_default() += count;
+                        }
+                    }
+                    most(&alike)
+                }
+            }
+        } else {
+            self.state
+                .industry
+                .groups(plot, building, good)
+                .first()
+                .map(|(modes, _)| modes.clone())
+        };
+        modes
+            .unwrap_or_default()
+            .split(',')
+            .filter(|key| {
+                self.catalogue
+                    .mode(building, good, key)
+                    .is_some_and(|mode| {
+                        self.missing_technology(province, mode.requires.as_deref())
+                            .is_none()
+                    })
+                    && self.check_limit(plot, building, good, key, 1).is_ok()
+            })
+            .collect::<Vec<_>>()
+            .join(",")
+    }
+
+    /// What one new building of a subtype costs and takes here, with the methods it would be worked with
+    /// put in: the price, the construction labour, and those methods.
+    pub fn build_price(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+    ) -> (moc_core::Money, f32, String) {
+        let modes = self.preferred_methods(province, building, good);
+        let install = self.catalogue.install_cost(building, good, "", &modes);
+        let price =
+            moc_core::Money(self.catalogue.subtype_cost(building, Some(good)).0 + install.0);
+        let work = self.catalogue.subtype_work(building, Some(good))
+            + install.0 as f32 * moc_core::construction::WORK_PER_GSC;
+        (price, work, modes)
+    }
+
+    /// The names of the methods in a list of mode keys.
+    fn method_names(
+        &self,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+        modes: &str,
+    ) -> String {
+        modes
+            .split(',')
+            .filter_map(|key| self.catalogue.mode(building, good, key))
+            .map(|mode| mode.name.clone())
+            .collect::<Vec<_>>()
+            .join(" + ")
+    }
+
     /// Lays out `count` buildings of one building subtype (an iron mine, a rice field) at that subtype's own price
     /// and build time. Each stands set to it when finished.
     pub fn build_subtype(
@@ -1493,6 +1670,7 @@ impl GameSession {
         good: &str,
         count: u32,
     ) -> Result<String, String> {
+        self.forget_habits();
         let product = self.good_id(good)?;
         self.check_subtype(province, building, product)?;
         self.check_building_technology(province, building)?;
@@ -1516,15 +1694,14 @@ impl GameSession {
                 "No room: {free} more {name} will fit, not {count}."
             ));
         }
-        let price = self.catalogue.subtype_cost(building, Some(product)) * count;
+        let (each, work, modes) = self.build_price(province, building, product);
+        let price = each * count;
         self.treasury_covers(holding, price)?;
 
-        let work = self.catalogue.subtype_work(building, Some(product));
         for _ in 0..count {
-            self.state.construction.lay(
-                holding,
-                moc_core::Site::new(province.0, building, work, Some(product)),
-            );
+            let mut site = moc_core::Site::new(province.0, building, work, Some(product));
+            site.modes = Some(modes.clone());
+            self.state.construction.lay(holding, site);
         }
         if let Some(country) = self.state.countries.get_mut(&holding.owner) {
             country.treasury -= price;
@@ -1546,6 +1723,7 @@ impl GameSession {
         to: &SwitchTo,
         count: u32,
     ) -> Result<String, String> {
+        self.forget_habits();
         let from_id = from.good.as_deref().map(|k| self.good_id(k)).transpose()?;
         let product = self.good_id(&to.good)?;
         let to_building = to.building;
@@ -1582,35 +1760,33 @@ impl GameSession {
         let wanted = count.clamp(1, available);
 
         // The methods they will be worked with: those asked for, or else the ones they had that the new subtype
-        // has too (a shared method carries over, a personal one is left behind).
+        // has too (a shared method carries over, a personal one is left behind), or else the country's habit.
         let modes = match &to.ways {
             Some(ways) => {
                 self.check_ways(province, to_building, product, ways)?;
                 for key in ways.split(',').filter(|key| !key.is_empty()) {
                     self.check_limit(plot, to_building, product, key, wanted)?;
                 }
-                Some(ways.clone())
+                ways.clone()
             }
-            None => {
-                let carried: Vec<&str> = from_slot
-                    .modes
-                    .split(',')
-                    .filter(|key| !key.is_empty())
-                    .filter(|key| {
-                        self.catalogue
-                            .mode(to_building, product, key)
-                            .is_some_and(|mode| {
-                                self.missing_technology(province, mode.requires.as_deref())
-                                    .is_none()
-                            })
-                            && self
-                                .check_limit(plot, to_building, product, key, wanted)
-                                .is_ok()
-                    })
-                    .collect();
-                (!carried.is_empty()).then(|| carried.join(","))
-            }
+            None => self.switched_methods(
+                province,
+                building,
+                &from_slot.modes,
+                to_building,
+                product,
+                wanted,
+            ),
         };
+        // What of them has still to be put in: a method already in the building stays in it.
+        let had = if building == to_building {
+            from_slot.modes.as_str()
+        } else {
+            ""
+        };
+        let install = self
+            .catalogue
+            .install_cost(to_building, product, had, &modes);
 
         // They are taken off the books first, so that what they give up (their place on a seam) counts.
         let take = |session: &mut Self, n: u32| {
@@ -1653,10 +1829,12 @@ impl GameSession {
             self.state.industry.restore(plot, building, before.clone());
             take(self, moved);
         }
-        let price = self
-            .catalogue
-            .conversion_cost(building, to_building, product)
-            * moved;
+        let price = moc_core::Money(
+            self.catalogue
+                .conversion_cost(building, to_building, product)
+                .0
+                + install.0,
+        ) * moved;
         if let Err(error) = self.treasury_covers(holding, price) {
             self.state.industry.restore(plot, building, before);
             return Err(error);
@@ -1664,10 +1842,11 @@ impl GameSession {
 
         let work = self
             .catalogue
-            .conversion_work(building, to_building, product);
+            .conversion_work(building, to_building, product)
+            + install.0 as f32 * moc_core::construction::WORK_PER_GSC;
         for _ in 0..moved {
             let mut site = moc_core::Site::new(province.0, to_building, work, Some(product));
-            site.modes = modes.clone();
+            site.modes = Some(modes.clone());
             site.from = Some(moc_core::Origin {
                 building,
                 good: from_id,
@@ -1678,24 +1857,219 @@ impl GameSession {
         if let Some(country) = self.state.countries.get_mut(&holding.owner) {
             country.treasury -= price;
         }
+        // Anything still being put into the ones taken away is called off.
+        self.state.prune_installs();
         let weeks = self.weeks_for(holding, work, labour);
         Ok(format!(
             "Switching {moved} of {wanted} to {name} for {price}. About {weeks} weeks at the present rate."
         ))
     }
 
+    /// The methods buildings switched from one subtype to another come out with when none are asked for.
+    fn switched_methods(
+        &self,
+        province: ProvinceId,
+        from: moc_core::Building,
+        from_modes: &str,
+        to: moc_core::Building,
+        good: moc_core::GoodId,
+        count: u32,
+    ) -> String {
+        let Some(plot) = self.plot_at(province) else {
+            return String::new();
+        };
+        let carried: Vec<&str> = from_modes
+            .split(',')
+            .filter(|key| {
+                // Method keys belong to their building: only its own can carry.
+                from == to
+                    && self.catalogue.mode(to, good, key).is_some_and(|mode| {
+                        self.missing_technology(province, mode.requires.as_deref())
+                            .is_none()
+                    })
+                    && self.check_limit(plot, to, good, key, count).is_ok()
+            })
+            .collect();
+        if carried.is_empty() {
+            self.preferred_methods(province, to, good)
+        } else {
+            carried.join(",")
+        }
+    }
+
+    /// Splits a change of methods into what is done at once and what has to be built: the methods worked
+    /// straight away, the ones to put in, and the ones those will replace.
+    fn plan_methods(
+        &self,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+        from: &str,
+        to: &str,
+    ) -> (String, Vec<String>, Vec<String>) {
+        let mut now = from.to_owned();
+        let (mut add, mut replaces) = (Vec::new(), Vec::new());
+        for (_, ways) in self.catalogue.axes(building, good) {
+            let keys: Vec<&str> = ways.iter().map(|way| way.key.as_str()).collect();
+            let picked = |modes: &str| {
+                ways.iter()
+                    .skip(1)
+                    .find(|way| modes.split(',').any(|key| key == way.key))
+            };
+            let (have, want) = (picked(from), picked(to));
+            if have.map(|way| &way.key) == want.map(|way| &way.key) {
+                continue;
+            }
+            match want {
+                Some(way) if way.build.0 > 0 => {
+                    add.push(way.key.clone());
+                    replaces.extend(
+                        keys.iter()
+                            .filter(|&&key| key != way.key)
+                            .map(|&key| key.to_owned()),
+                    );
+                }
+                _ => {
+                    let key = want.map_or(keys[0], |way| way.key.as_str());
+                    now = moc_core::industry::replace_axis(&now, key, &keys, want.is_none());
+                }
+            }
+        }
+        (now, add, replaces)
+    }
+
+    /// What changing one building from the methods `from` to `to` costs and about how long it would take to
+    /// put in, or none if it is done at once.
+    pub fn methods_quote(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: &str,
+        from: &str,
+        to: &str,
+    ) -> Option<(moc_core::Money, u32)> {
+        let product = self.catalogue.id_of(good)?;
+        let plot = self.plot_at(province)?;
+        let price = self.catalogue.install_cost(building, product, from, to);
+        (price.0 > 0).then(|| {
+            let work = price.0 as f32 * moc_core::construction::WORK_PER_GSC;
+            (price, self.weeks_if_started(plot.holding(), work))
+        })
+    }
+
+    /// Changes the methods of some groups of buildings set to one thing: `moves` is, for each, the methods
+    /// they are worked with, how many, and the methods wanted. What needs nothing built is done at once; the
+    /// rest is laid out as construction, paid for now, and the buildings work on as they are until it is in.
+    /// Returns how many are having something put in.
+    fn change_methods(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+        moves: &[(String, u32, String)],
+    ) -> Result<u32, String> {
+        self.forget_habits();
+        let Some(plot) = self.plot_at(province) else {
+            return Err("That province belongs to nobody.".to_owned());
+        };
+        let plans: Vec<_> = moves
+            .iter()
+            .map(|(from, count, to)| {
+                let (now, add, replaces) = self.plan_methods(building, good, from, to);
+                let add = add.join(",");
+                let each = self.catalogue.install_cost(building, good, "", &add);
+                (from.clone(), *count, now, add, replaces.join(","), each)
+            })
+            .collect();
+        let total = moc_core::Money(
+            plans
+                .iter()
+                .map(|(_, count, .., each)| each.0 * i64::from(*count))
+                .sum(),
+        );
+        let holding = plot.holding();
+        if total.0 > 0 {
+            self.builders(province)?;
+            self.treasury_covers(holding, total)?;
+        }
+        let mut installing = 0;
+        for (from, count, now, add, replaces, each) in plans {
+            if now != moc_core::industry::normalize_modes(&from) {
+                self.state.industry.move_between(
+                    plot,
+                    building,
+                    &moc_core::Slot::new(good, &from),
+                    &moc_core::Slot::new(good, &now),
+                    count,
+                );
+            }
+            if add.is_empty() {
+                continue;
+            }
+            let work = each.0 as f32 * moc_core::construction::WORK_PER_GSC;
+            for _ in 0..count {
+                let mut site = moc_core::Site::new(province.0, building, work, Some(good));
+                site.modes = Some(add.clone());
+                site.install = Some(moc_core::Install {
+                    from: now.clone(),
+                    replaces: replaces.clone(),
+                });
+                self.state.construction.lay(holding, site);
+                installing += 1;
+            }
+        }
+        if let Some(country) = self.state.countries.get_mut(&holding.owner) {
+            country.treasury -= total;
+        }
+        self.state.prune_installs();
+        Ok(installing)
+    }
+
+    /// Calls off what is being put into buildings here on one choice of methods, other than `keep`, and
+    /// pays back what had not been built.
+    fn call_off_installs(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: moc_core::GoodId,
+        choice: &[&str],
+        keep: &str,
+    ) {
+        let Some(holding) = self.plot_at(province).map(moc_core::Plot::holding) else {
+            return;
+        };
+        let gone = self.state.construction.take_where(holding, |site| {
+            site.install.is_some()
+                && site.province == province.0
+                && site.building == building
+                && site.good == Some(good)
+                && site.modes.as_deref().is_some_and(|modes| {
+                    modes
+                        .split(',')
+                        .any(|key| key != keep && choice.contains(&key))
+                })
+        });
+        let unbuilt: f32 = gone.iter().map(|site| site.remaining.max(0.0)).sum();
+        if let Some(country) = self.state.countries.get_mut(&holding.owner) {
+            country.treasury +=
+                moc_core::Money((unbuilt / moc_core::construction::WORK_PER_GSC).round() as i64);
+        }
+    }
+
     /// The building subtypes a province could put up of these buildings, with what each costs, how long it would
     /// take if started now, and how many more there is room for. Two forms of a mine that could both work one ore
-    /// are one offer: the first with room.
+    /// are one offer: the form asked for in `prefer` (or else the country's habit) if it has room, and otherwise
+    /// the first that has.
     pub fn subtype_offers(
         &self,
         province: ProvinceId,
         buildings: &[moc_core::Building],
+        prefer: Option<moc_core::Building>,
     ) -> Vec<SubtypeOffer> {
         let Some(plot) = self.plot_at(province) else {
             return Vec::new();
         };
         let pools = self.pools(province);
+        let prefer = prefer.or_else(|| self.preferred_form(province, moc_core::Family::Mine));
         let mut offers: Vec<SubtypeOffer> = Vec::new();
         for &building in buildings {
             if self.check_building_technology(province, building).is_err() {
@@ -1714,10 +2088,11 @@ impl GameSession {
                 else {
                     continue;
                 };
-                let work = self.catalogue.subtype_work(building, Some(entry.id));
+                let (price, work, modes) = self.build_price(province, building, entry.id);
                 let offer = SubtypeOffer {
                     building,
-                    price: self.catalogue.subtype_cost(building, Some(entry.id)),
+                    ways: self.method_names(building, entry.id, &modes),
+                    price,
                     weeks: self.weeks_if_started(plot.holding(), work),
                     room: ground.min(self.deposit_room(province, building, entry)),
                     good,
@@ -1728,7 +2103,7 @@ impl GameSession {
                     .flatten();
                 match twin {
                     Some(other) => {
-                        if other.room == 0 && offer.room > 0 {
+                        if offer.room > 0 && (other.room == 0 || prefer == Some(offer.building)) {
                             *other = offer;
                         }
                     }
@@ -1762,20 +2137,30 @@ impl GameSession {
             .collect()
     }
 
-    /// What switching one `from` into a `to` making `good` here would cost, and about how long it would take if
-    /// started now.
+    /// What switching one `from`, worked with `from_modes`, into `to` here would cost, and about how long it
+    /// would take if started now.
     pub fn switch_quote(
         &self,
         province: ProvinceId,
         from: moc_core::Building,
-        to: moc_core::Building,
-        good: &str,
+        from_modes: &str,
+        to: &SwitchTo,
     ) -> Option<(moc_core::Money, u32)> {
-        let product = self.catalogue.id_of(good)?;
+        let product = self.catalogue.id_of(&to.good)?;
         let plot = self.plot_at(province)?;
-        let work = self.catalogue.conversion_work(from, to, product);
+        let modes = match &to.ways {
+            Some(ways) => ways.clone(),
+            None => self.switched_methods(province, from, from_modes, to.building, product, 1),
+        };
+        let had = if from == to.building { from_modes } else { "" };
+        let install = self
+            .catalogue
+            .install_cost(to.building, product, had, &modes);
+        let price = self.catalogue.conversion_cost(from, to.building, product);
+        let work = self.catalogue.conversion_work(from, to.building, product)
+            + install.0 as f32 * moc_core::construction::WORK_PER_GSC;
         Some((
-            self.catalogue.conversion_cost(from, to, product),
+            moc_core::Money(price.0 + install.0),
             self.weeks_if_started(plot.holding(), work),
         ))
     }
@@ -1847,6 +2232,9 @@ impl GameSession {
             .filter(|site| site.province == plot.province && buildings.contains(&site.building))
             .map(|site| Works {
                 building: site.building,
+                installing: site.install.as_ref().and_then(|_| {
+                    Some(self.method_names(site.building, site.good?, site.modes.as_deref()?))
+                }),
                 name: name(site.good),
                 switching: site
                     .from
@@ -2035,6 +2423,7 @@ impl GameSession {
             .sites(plot.holding())
             .iter()
             .filter(|site| site.building == building && site.province == plot.province)
+            .filter(|site| site.adds_a_building())
             .map(moc_core::Site::progress)
             .collect()
     }
@@ -2046,6 +2435,7 @@ impl GameSession {
             .sites(plot.holding())
             .iter()
             .filter(|site| site.building == building && site.province == plot.province)
+            .filter(|site| site.adds_a_building())
             .count() as u32
     }
 
@@ -2151,6 +2541,13 @@ impl GameSession {
                     options: modes
                         .into_iter()
                         .map(|mode| ModeOption {
+                            build: mode.build,
+                            weeks: self.plot_at(province).map_or(u32::MAX, |plot| {
+                                self.weeks_if_started(
+                                    plot.holding(),
+                                    mode.build.0 as f32 * moc_core::construction::WORK_PER_GSC,
+                                )
+                            }),
                             key: mode.key.clone(),
                             name: mode.name.clone(),
                             summary: mode.summary(catalogue),
@@ -2179,7 +2576,8 @@ impl GameSession {
     }
 
     /// Changes the way every building of one kind in this province that is set to
-    /// `good` is worked. Free and immediate, once the technology is in hand.
+    /// `good` is worked, once the technology is in hand. A way with something to build is put in as
+    /// construction, the buildings working on as they are meanwhile; anything else is done at once.
     pub fn set_mode(
         &mut self,
         province: ProvinceId,
@@ -2199,7 +2597,7 @@ impl GameSession {
                 building.name().to_lowercase()
             ));
         };
-        let (name, requires) = (chosen.name.clone(), chosen.requires.clone());
+        let (name, requires, build) = (chosen.name.clone(), chosen.requires.clone(), chosen.build);
         if let Some(key) = requires.as_deref()
             && !self.researched_at(province, key)
         {
@@ -2226,7 +2624,8 @@ impl GameSession {
         self.check_limit(plot, building, product, mode, here.saturating_sub(already))?;
         // The plain way of an axis is the same as no choice on it at all, and a choice
         // replaces whatever was chosen before on its own axis only.
-        let axes = self.catalogue.axes(building, product);
+        let catalogue = self.catalogue.clone();
+        let axes = catalogue.axes(building, product);
         let axis = axes
             .iter()
             .find(|(_, modes)| modes.iter().any(|candidate| candidate.key == mode));
@@ -2241,6 +2640,58 @@ impl GameSession {
                     .collect()
             })
             .unwrap_or_default();
+        let choice: Vec<String> = axis_keys.iter().map(|&key| key.to_owned()).collect();
+        let choice: Vec<&str> = choice.iter().map(String::as_str).collect();
+        if self
+            .state
+            .industry
+            .groups(plot, building, product)
+            .is_empty()
+        {
+            return Err(format!(
+                "No {} here is set to {good}.",
+                building.name().to_lowercase()
+            ));
+        }
+        // A new choice takes the place of whatever was on its way on the same choice.
+        self.call_off_installs(province, building, product, &choice, mode);
+        if build.0 > 0 {
+            let mut coming = self
+                .state
+                .construction
+                .sites(plot.holding())
+                .iter()
+                .filter(|site| {
+                    site.install.is_some()
+                        && site.province == plot.province
+                        && site.building == building
+                        && site.good == Some(product)
+                        && site.modes.as_deref() == Some(mode)
+                })
+                .count() as u32;
+            let mut moves = Vec::new();
+            for (modes, count) in self.state.industry.groups(plot, building, product) {
+                if modes.split(',').any(|key| key == mode) {
+                    continue;
+                }
+                let spoken_for = coming.min(count);
+                coming -= spoken_for;
+                if count > spoken_for {
+                    let to = moc_core::industry::replace_axis(&modes, mode, &choice, plain);
+                    moves.push((modes, count - spoken_for, to));
+                }
+            }
+            let installing = self.change_methods(province, building, product, &moves)?;
+            return Ok(if installing > 0 {
+                format!(
+                    "Putting {} into {installing} {}; they work on meanwhile.",
+                    name.to_lowercase(),
+                    building.name().to_lowercase()
+                )
+            } else {
+                format!("{name} is already in, or on its way.")
+            });
+        }
         if !self
             .state
             .industry
@@ -2486,6 +2937,7 @@ impl GameSession {
         good: &str,
         count: u32,
     ) -> Result<String, String> {
+        self.forget_habits();
         let product = self.good_id(good)?;
         self.check_subtype(province, building, product)?;
         let (Some(entry), Some(plot)) = (self.catalogue.get(product), self.plot_at(province))
@@ -2648,6 +3100,7 @@ impl GameSession {
         building: moc_core::Building,
         count: u32,
     ) -> Result<String, String> {
+        self.forget_habits();
         let Some(plot) = self.plot_at(province) else {
             return Err("That province belongs to nobody.".to_owned());
         };
@@ -2790,6 +3243,7 @@ impl GameSession {
         to: &GroupRef,
         count: u32,
     ) -> Result<String, String> {
+        self.forget_habits();
         let id_of = |key: &str| {
             self.catalogue
                 .id_of(key)
@@ -2860,14 +3314,20 @@ impl GameSession {
         // To idle: released.
         let Some(target) = to.good.as_deref() else {
             let moved = ledger(self, &from_slot, &idle, count);
+            self.state.prune_installs();
             return Ok(format!("Released {moved} {kind} from {from_name} to idle."));
         };
         // The same thing worked another way: nothing about the ground can have changed.
-        if from_id == to_id {
-            let moved = ledger(self, &from_slot, &to_slot, count);
-            return Ok(format!(
-                "Moved {moved} {kind} from {from_name} to {to_name}."
-            ));
+        if from_id == to_id
+            && let Some(good) = to_id
+        {
+            let moves = [(from_slot.modes.clone(), count, to_slot.modes.clone())];
+            let installing = self.change_methods(province, building, good, &moves)?;
+            return Ok(if installing > 0 {
+                format!("Putting {to_name} into {installing} {kind}; they work on meanwhile.")
+            } else {
+                format!("Moved {count} {kind} from {from_name} to {to_name}.")
+            });
         }
         // Another subtype: a construction job.
         let to = SwitchTo {
@@ -2945,7 +3405,7 @@ impl GameSession {
             .sites(plot.holding())
             .iter()
             .filter(|site| site.province == plot.province && site.good == Some(good.id))
-            .filter(|site| site.building.works_deposits())
+            .filter(|site| site.building.works_deposits() && site.adds_a_building())
             .count() as u32;
         size.saturating_sub(self.state.industry.worked(plot, good.id) + coming)
     }
@@ -3724,6 +4184,18 @@ impl BuildingGroup {
     }
 }
 
+/// What a country usually builds.
+#[derive(Debug, Default)]
+struct Habits {
+    /// How many of each kind of building it has, standing or on the way.
+    forms: std::collections::BTreeMap<moc_core::Building, u32>,
+    /// For each building subtype, how many are worked each way.
+    methods: std::collections::BTreeMap<
+        (moc_core::Building, moc_core::GoodId),
+        std::collections::BTreeMap<String, u32>,
+    >,
+}
+
 /// The building subtype buildings are being switched to.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SwitchTo {
@@ -3744,6 +4216,8 @@ pub struct SubtypeOffer {
     pub good: String,
     pub name: String,
     pub price: moc_core::Money,
+    /// The methods it would be worked with, put in and priced, or empty for the plain way.
+    pub ways: String,
     /// About how long one would take if started now.
     pub weeks: u32,
     /// How many more there is room for.
@@ -3756,6 +4230,8 @@ pub struct Works {
     pub building: moc_core::Building,
     /// What it will make, if it has a subtype.
     pub name: Option<String>,
+    /// For methods being put into a standing building: what they are.
+    pub installing: Option<String>,
     /// For a switch of subtype: what it was, and what that made (none if it stood idle).
     pub switching: Option<(moc_core::Building, Option<String>)>,
     /// From zero to one.
@@ -3773,6 +4249,10 @@ pub struct GroupRef {
 /// One way of working a building, as the Building panel offers it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ModeOption {
+    /// What putting it into one building costs, zero if nothing, and about how long that would take if
+    /// started now.
+    pub build: moc_core::Money,
+    pub weeks: u32,
     pub key: String,
     pub name: String,
     /// What it changes, in a line.
@@ -4619,17 +5099,17 @@ mod tests {
         session.state.industry.place(plot, shaft, 2);
         session.specialise(alpha, shaft, "coal", 2).unwrap();
         // Mine carts are shared by every underground mine; gas drainage is personal to coal.
-        session
-            .move_buildings(
-                alpha,
-                shaft,
-                &at("coal", ""),
-                &at("coal", "gas_drainage,mine_carts"),
-                2,
-            )
-            .unwrap();
-        let worked = session.building_groups(alpha, shaft)[0].modes.clone();
-        assert!(worked.contains("gas_drainage") && worked.contains("mine_carts"));
+        for ways in ["mine_carts", "gas_drainage"] {
+            session
+                .move_buildings(alpha, shaft, &at("coal", ""), &at("coal", ways), 1)
+                .unwrap();
+        }
+        finish_works(&mut session);
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            // The carts, being the smaller job, were in first.
+            [row("coal", "mine_carts", 1), row("coal", "gas_drainage", 1)]
+        );
 
         let price = session.catalogue.conversion_cost(shaft, shaft, iron).0;
         assert_eq!(
@@ -4637,15 +5117,12 @@ mod tests {
             session.catalogue.subtype_cost(shaft, Some(iron)).0
         );
         let before = money(&session);
-        session
-            .switch_subtype(
-                alpha,
-                shaft,
-                &at("coal", &worked),
-                &switch(shaft, "iron"),
-                2,
-            )
-            .unwrap();
+        for ways in ["gas_drainage", "mine_carts"] {
+            session
+                .switch_subtype(alpha, shaft, &at("coal", ways), &switch(shaft, "iron"), 1)
+                .unwrap();
+        }
+        // The carts are in already, so nothing is paid for them again.
         assert_eq!(before - money(&session), 2 * price);
         // Nothing stands or works while they are switched.
         assert!(shape(&session, alpha, shaft).is_empty());
@@ -4657,7 +5134,7 @@ mod tests {
         finish_works(&mut session);
         assert_eq!(
             shape(&session, alpha, shaft),
-            [row("iron", "mine_carts", 2)]
+            [row("iron", "", 1), row("iron", "mine_carts", 1)]
         );
     }
 
@@ -4686,7 +5163,7 @@ mod tests {
         assert_eq!(shape(&session, alpha, shaft), [row("uranium", "", 1)]);
 
         // One building to the player: each ore is offered once, as the form that can reach it.
-        let offers = session.subtype_offers(alpha, &[pit, shaft]);
+        let offers = session.subtype_offers(alpha, &[pit, shaft], None);
         let form = |good: &str| -> Vec<moc_core::Building> {
             offers
                 .iter()
@@ -4701,6 +5178,141 @@ mod tests {
         );
         assert_eq!(form("thorium"), [pit]);
         assert_eq!(form("uranium"), [shaft]);
+    }
+
+    #[test]
+    fn a_method_with_something_to_build_is_paid_for_and_put_in_while_the_work_goes_on() {
+        let mut session = mine_fixture();
+        give_technology(&mut session, &["puddling_furnace", "natural_gas_pipelines"]);
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        session.state.industry.place(plot, shaft, 2);
+        session.specialise(alpha, shaft, "coal", 2).unwrap();
+        let coal = session.catalogue.id_of("coal").unwrap();
+        let carts = session
+            .catalogue
+            .mode(shaft, coal, "mine_carts")
+            .unwrap()
+            .build
+            .0;
+        assert!(carts > 0);
+
+        let before = money(&session);
+        session
+            .set_mode(alpha, shaft, "coal", "mine_carts")
+            .unwrap();
+        assert_eq!(before - money(&session), 2 * carts);
+        // Both still dig coal the old way, and nothing new is going up.
+        assert_eq!(shape(&session, alpha, shaft), [row("coal", "", 2)]);
+        assert_eq!(session.queued(plot, shaft), 0);
+        let works = session.works(alpha, &[shaft]);
+        assert_eq!(works.len(), 2);
+        assert_eq!(works[0].installing.as_deref(), Some("Mine carts"));
+        // Asking again orders nothing more.
+        session
+            .set_mode(alpha, shaft, "coal", "mine_carts")
+            .unwrap();
+        assert_eq!(before - money(&session), 2 * carts);
+        // Going back to baskets calls the work off and pays it back.
+        session
+            .set_mode(alpha, shaft, "coal", "hand_carrying")
+            .unwrap();
+        assert!(session.works(alpha, &[shaft]).is_empty());
+        assert_eq!(money(&session), before);
+
+        // Two choices of the same mine can be put in side by side.
+        session
+            .set_mode(alpha, shaft, "coal", "mine_carts")
+            .unwrap();
+        finish_works(&mut session);
+        assert_eq!(
+            shape(&session, alpha, shaft),
+            [row("coal", "mine_carts", 2)]
+        );
+    }
+
+    #[test]
+    fn work_on_a_building_that_is_let_go_is_called_off_and_paid_back() {
+        let mut session = mine_fixture();
+        give_technology(&mut session, &["puddling_furnace"]);
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let plot = session.plot_at(alpha).unwrap();
+        session.state.industry.place(plot, shaft, 2);
+        session.specialise(alpha, shaft, "coal", 2).unwrap();
+        let before = money(&session);
+        session
+            .set_mode(alpha, shaft, "coal", "mine_carts")
+            .unwrap();
+        session
+            .move_buildings(alpha, shaft, &at("coal", ""), &GroupRef::default(), 2)
+            .unwrap();
+        assert!(session.works(alpha, &[shaft]).is_empty());
+        assert_eq!(money(&session), before);
+    }
+
+    #[test]
+    fn the_player_builds_the_way_they_usually_do_unless_they_turn_that_off() {
+        let mut session = mine_fixture();
+        give_technology(&mut session, &["puddling_furnace"]);
+        session.state.player = Some(tag("USA"));
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        let pit = moc_core::Building::SurfaceMine;
+        let plot = session.plot_at(alpha).unwrap();
+        let iron = session.catalogue.id_of("iron").unwrap();
+        let mine = moc_core::Family::Mine;
+        let form_offered = |session: &GameSession| {
+            session
+                .subtype_offers(alpha, &[pit, shaft], None)
+                .into_iter()
+                .find(|offer| offer.good == "iron")
+                .unwrap()
+        };
+
+        // With nothing built there is no habit, and the open pit is the default.
+        assert_eq!(session.preferred_form(alpha, mine), None);
+        assert_eq!(form_offered(&session).building, pit);
+
+        // Mostly underground, with carts: the next one is offered that way, with carts priced in.
+        session.state.industry.place(plot, shaft, 2);
+        session.specialise(alpha, shaft, "coal", 2).unwrap();
+        session.state.industry.set_mode(
+            plot,
+            shaft,
+            session.catalogue.id_of("coal").unwrap(),
+            Some("mine_carts"),
+        );
+        session.forget_habits();
+        assert_eq!(session.preferred_form(alpha, mine), Some(shaft));
+        let offer = form_offered(&session);
+        assert_eq!(offer.building, shaft);
+        assert_eq!(offer.ways, "Mine carts");
+        let carts = session
+            .catalogue
+            .mode(shaft, iron, "mine_carts")
+            .unwrap()
+            .build
+            .0;
+        assert_eq!(
+            offer.price.0,
+            session.catalogue.subtype_cost(shaft, Some(iron)).0 + carts
+        );
+        let before = money(&session);
+        session.build_subtype(alpha, shaft, "iron", 1).unwrap();
+        assert_eq!(before - money(&session), offer.price.0);
+        finish_works(&mut session);
+        assert!(shape(&session, alpha, shaft).contains(&row("iron", "mine_carts", 1)));
+
+        // Turned off, it is the default form, the plain way and the plain price.
+        session.assume_preferences = false;
+        session.forget_habits();
+        assert_eq!(session.preferred_form(alpha, mine), None);
+        let offer = form_offered(&session);
+        assert_eq!(offer.building, pit);
+        assert_eq!(offer.ways, "");
+        assert_eq!(offer.price, session.catalogue.subtype_cost(pit, Some(iron)));
     }
 
     #[test]
@@ -5381,6 +5993,9 @@ mod tests {
         session
             .set_mode(alpha, shaft, "coal", "mine_carts")
             .unwrap();
+        // Rails have to be laid: the carts come once that is done, and the digging goes on meanwhile.
+        assert_eq!(current(&session, "coal"), "hand_carrying");
+        finish_works(&mut session);
         assert_eq!(current(&session, "coal"), "mine_carts");
         assert_eq!(current(&session, "iron"), "hand_carrying");
         // Gas drainage is for coal and not for iron.
@@ -5717,7 +6332,7 @@ mod tests {
             .move_buildings(alpha, shaft, &at("coal", ""), &at("coal", "mine_carts"), 1)
             .unwrap();
         finish_works(&mut session);
-        assert!(message.contains("Moved 1"), "got `{message}`");
+        assert!(message.contains("into 1"), "got `{message}`");
         assert_eq!(
             shape(&session, alpha, shaft),
             [row("coal", "", 1), row("coal", "mine_carts", 1)]

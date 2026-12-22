@@ -260,6 +260,9 @@ takes time no matter what. Each building subtype can carry shares or personal pr
 - Every building subtype has its own construction cost and build time.
 - Switching subtype is possible (a resource-dependent one only where the resource is) and **always takes time**.
 - Production methods are **shared** by all subtypes of a building, or **personal** to one.
+- A method may cost construction to put in (`build` in `modes.csv`); the building works on meanwhile.
+- The player's new buildings follow **assumed preferences** (their usual mine form and methods), which Settings → Game
+  can turn off.
 - Mine is one building: open pit or underground follows from how the deposit can be reached.
 - Bakery is one building: its subtypes are neighbourhood and industrial. The bread is what it bakes, and changing
   bread is much quicker than changing subtype.

@@ -21,8 +21,9 @@
 # prices, and a mode that costs more than it earns is one nobody should choose.
 #
 # A mode belongs to a building and applies to everything that building can be set to,
-# or to one thing alone. Choosing one is free and instant, and changes how every
-# building of that kind set to that thing in a province is worked.
+# or to one thing alone. Choosing one changes how every building of that kind set to
+# that thing in a province is worked. One with a `build` price has to be put in first,
+# as construction work; the others, and going back to a plain way, are done at once.
 #
 # Columns
 #   building     key from `buildings.csv`.
@@ -56,34 +57,37 @@
 #                as gives the heat the usual fuel does (`fuels.csv`), so how much a metal takes is the metal's own
 #                number in `recipes.csv` and nothing here. The mode is offered only for a metal whose recipe lists the
 #                fuel, and only where it is not the usual one.
+#   build        what putting this way into one building costs in GSC, and as much construction labour. The buildings
+#                go on working the old way until it is in. Blank is free and at once: there is nothing to build, you just
+#                start. A plain way is always blank.
 #   limit        the most buildings in one province that may be worked this way, or blank for no limit. A way that
 #                needs no ships or fuel, say, that is for a small place to start with and cannot carry a big one.
 
-building,good,mode,name,requires,output,jobs,inputs,outputs,description,axis,renewal,fuel,limit
+building,good,mode,name,requires,output,jobs,inputs,outputs,description,axis,renewal,fuel,limit,build
 
 # --- Mineshaft -------------------------------------------------------------------
 # What it takes to bring the ore up and out is most of what a shaft is. A man with a
 # basket is where every shaft began, and the rest of the ladder is the history of not
 # doing that.
 mineshaft,,hand_carrying,Hand carrying,,1.0,1.0,,,Baskets and sledges; the oldest way of getting it out.
-mineshaft,,mine_carts,Mine carts,puddling_furnace,1.4,1.0,iron:0.3,,Iron-shod tubs on iron rails: one man moves what four carried.
-mineshaft,,steam_winding,Steam winding,compound_steam_engine,1.8,0.9,coal:0.8 iron:0.3,,A winding engine at the pithead hoists the cages and pumps the water out.
-mineshaft,,electric_haulage,Electric haulage,alternating_current,1.6,0.6,electricity:2,,Electric locomotives underground and electric winding above; far fewer men for more ore.
-mineshaft,,continuous_mining,Continuous mining,automated_machine_tools,2.4,0.35,electricity:5 iron:0.3,,A cutting machine and a belt take the seam out without anyone swinging a pick.
+mineshaft,,mine_carts,Mine carts,puddling_furnace,1.4,1.0,iron:0.3,,Iron-shod tubs on iron rails: one man moves what four carried.,,,,,80
+mineshaft,,steam_winding,Steam winding,compound_steam_engine,1.8,0.9,coal:0.8 iron:0.3,,A winding engine at the pithead hoists the cages and pumps the water out.,,,,,200
+mineshaft,,electric_haulage,Electric haulage,alternating_current,1.6,0.6,electricity:2,,Electric locomotives underground and electric winding above; far fewer men for more ore.,,,,,240
+mineshaft,,continuous_mining,Continuous mining,automated_machine_tools,2.4,0.35,electricity:5 iron:0.3,,A cutting machine and a belt take the seam out without anyone swinging a pick.,,,,,400
 # Coal seams give off methane. Draining it was a safety measure before it was a trade,
 # and the gas is worth selling once there are pipelines to carry it.
-mineshaft,coal,gas_drainage,Gas drainage,natural_gas_pipelines,1.4,1.0,iron:0.5,natural_gas:0.25,Methane piped off the seam as it is worked: safer coal and a fuel besides.
+mineshaft,coal,gas_drainage,Gas drainage,natural_gas_pipelines,1.4,1.0,iron:0.5,natural_gas:0.25,Methane piped off the seam as it is worked: safer coal and a fuel besides.,,,,,150
 
 # --- Surface mine ----------------------------------------------------------------
 # An open pit is dug and carted. How much, and by how many, is the whole of it.
 surface_mine,,hand_digging,Hand digging,,1.0,1.0,,,"Picks, shovels and barrows."
-surface_mine,,horse_teams,Horse teams,canal_networks,1.3,1.0,oats:0.6,,"Scrapers and carts behind horses, which have to be fed."
-surface_mine,,steam_shovels,Steam shovels,railway_networks,1.8,0.7,coal:1.0 iron:0.3,,A railway-mounted shovel loads wagons faster than a gang can fill barrows.
-surface_mine,,diesel_shovels,Diesel shovels,diesel_engine,2.2,0.45,oil:0.6 iron:0.3,,Diesel excavators and haul trucks.
-surface_mine,,autonomous_haulage,Autonomous haulage,autonomous_vehicles,2.6,0.25,electricity:3 iron:0.2,,Driverless trucks and a handful of people watching screens.
+surface_mine,,horse_teams,Horse teams,canal_networks,1.3,1.0,oats:0.6,,"Scrapers and carts behind horses, which have to be fed.",,,,,15
+surface_mine,,steam_shovels,Steam shovels,railway_networks,1.8,0.7,coal:1.0 iron:0.3,,A railway-mounted shovel loads wagons faster than a gang can fill barrows.,,,,,60
+surface_mine,,diesel_shovels,Diesel shovels,diesel_engine,2.2,0.45,oil:0.6 iron:0.3,,Diesel excavators and haul trucks.,,,,,70
+surface_mine,,autonomous_haulage,Autonomous haulage,autonomous_vehicles,2.6,0.25,electricity:3 iron:0.2,,Driverless trucks and a handful of people watching screens.,,,,,180
 # Uranium lies in sandstone that will give it up to a weak acid, and the ore never has
 # to be dug: the acid is pumped down one well and up another.
-surface_mine,uranium,in_situ_leaching,In-situ leaching,solution_mining,1.5,0.5,sulphur:0.4,,Sulphuric acid pumped through the ore in place; a quarter of the people and nothing dug.
+surface_mine,uranium,in_situ_leaching,In-situ leaching,solution_mining,1.5,0.5,sulphur:0.4,,Sulphuric acid pumped through the ore in place; a quarter of the people and nothing dug.,,,,,120
 
 # --- Lumber camp -----------------------------------------------------------------
 # Wood is felled from standing forest, and a camp has two choices to make. The first is
@@ -91,8 +95,8 @@ surface_mine,uranium,in_situ_leaching,In-situ leaching,solution_mining,1.5,0.5,s
 # something to feed it. A faster saw is also a faster way of emptying the forest, which is
 # what the second choice is for.
 lumber_camp,,hand_tools,Axes and saws,,1.0,1.0,,,Felling axes and two-man crosscut saws; a tree takes a morning.,tools,
-lumber_camp,,steam_donkeys,Steam donkey engines,compound_steam_engine,1.7,0.8,coal:0.6 iron:0.2,,A coal-fired winch hauls the logs to the landing: far more wood moves with fewer people.,tools,
-lumber_camp,,chainsaws,Chainsaws,tractor_mechanisation,2.6,0.45,oil:0.5 iron:0.2,,Petrol saws and skidders: a tree is down in a minute and the camp needs under half the people.,tools,
+lumber_camp,,steam_donkeys,Steam donkey engines,compound_steam_engine,1.7,0.8,coal:0.6 iron:0.2,,A coal-fired winch hauls the logs to the landing: far more wood moves with fewer people.,tools,,,,8
+lumber_camp,,chainsaws,Chainsaws,tractor_mechanisation,2.6,0.45,oil:0.5 iron:0.2,,Petrol saws and skidders: a tree is down in a minute and the camp needs under half the people.,tools,,,,5
 # The second is how the forest is harvested, and it decides whether there is a forest
 # afterwards. Each way down takes less than the one before; the last takes only what the
 # forest grows, which is a forest that never runs out.
@@ -115,10 +119,10 @@ hunting_post,,hunting_seasons,Hunting seasons,,0.35,1.0,,,Short seasons and a qu
 # much heat the metal takes (its own number there) and what a unit of the fuel is worth (`fuels.csv`): the same iron
 # takes twice as many units of coal as of gas, and five times as many of cordwood.
 smelter,,usual_fuel,The usual fuel,,1,1,,,"The fuel the metal is smelted with in the ordinary way.",fuel,,
-smelter,,charcoal,Charcoal and cordwood,,1,1,,,"Wood burned in a heap or a furnace: the fuel of every smelter before coal, and still the one wherever there is a forest and no coalfield. It takes five times as much of it as of coal.",fuel,,wood
-smelter,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Natural gas piped to the furnace: the same heat from half the fuel and none of the soot.",fuel,,natural_gas
-smelter,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil under the furnace: more heat in a unit than coal, and a pipe in place of a stoker.",fuel,,oil
-smelter,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"An arc or an induction furnace: clean, hot and easily controlled, and a great deal of current. It needs a power plant in its own province.",fuel,,electricity
+smelter,,charcoal,Charcoal and cordwood,,1,1,,,"Wood burned in a heap or a furnace: the fuel of every smelter before coal, and still the one wherever there is a forest and no coalfield. It takes five times as much of it as of coal.",fuel,,wood,,80
+smelter,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Natural gas piped to the furnace: the same heat from half the fuel and none of the soot.",fuel,,natural_gas,,200
+smelter,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil under the furnace: more heat in a unit than coal, and a pipe in place of a stoker.",fuel,,oil,,200
+smelter,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"An arc or an induction furnace: clean, hot and easily controlled, and a great deal of current. It needs a power plant in its own province.",fuel,,electricity,,500
 
 # --- Fishery and port: the ships they use up ------------------------------------------
 # A fishing fleet and a quay both wear out ships: a boat is lost to a storm or a reef or simply broken up, and one has to be
@@ -128,217 +132,217 @@ smelter,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"An arc or 
 # carries more than a barque. They are on an axis of their own (`vessel`), and are the same whichever of the two a country
 # builds.
 fishery,,wooden_boats,Wooden boats,,1,1,wooden_ship:0.03,,"Smacks, luggers and dories: the boats fishermen have worked from for thousands of years, built of wood and replaced when they are lost.",vessel,,
-fishery,,steel_trawlers,Steel trawlers,steam_shipping_lines,1.7,0.7,metal_ship:0.04 coal:0.06,,"Iron and steel trawlers with a winch and a steam engine under the deck, burning coal: more fish out of the sea for fewer hands, at the cost of a dearer hull and a bunker to fill.",vessel,,
-fishery,,diesel_trawlers,Diesel trawlers,diesel_engine,2.0,0.55,metal_ship:0.04 oil:0.04,,"Trawlers with a diesel engine: no stokers, a fuel that goes further in the tank and a longer time at sea. Coal is behind them.",vessel,,
-fishery,,electric_trawlers,Electric trawlers,electric_ships,2.2,0.5,metal_ship:0.04 electricity:0.12,,"Battery and fuel-cell trawlers that charge in port: no engine room to speak of, almost no crew to run it, and a fleet that does not burn a drop.",vessel,,
+fishery,,steel_trawlers,Steel trawlers,steam_shipping_lines,1.7,0.7,metal_ship:0.04 coal:0.06,,"Iron and steel trawlers with a winch and a steam engine under the deck, burning coal: more fish out of the sea for fewer hands, at the cost of a dearer hull and a bunker to fill.",vessel,,,,60
+fishery,,diesel_trawlers,Diesel trawlers,diesel_engine,2.0,0.55,metal_ship:0.04 oil:0.04,,"Trawlers with a diesel engine: no stokers, a fuel that goes further in the tank and a longer time at sea. Coal is behind them.",vessel,,,,70
+fishery,,electric_trawlers,Electric trawlers,electric_ships,2.2,0.5,metal_ship:0.04 electricity:0.12,,"Battery and fuel-cell trawlers that charge in port: no engine room to speak of, almost no crew to run it, and a fleet that does not burn a drop.",vessel,,,,90
 port,,wooden_merchantmen,Wooden merchant ships,,1,1,wooden_ship:0.2,,"Barques, brigs and schooners: what carried the world's trade under sail, and still carries a good deal of the poor world's.",vessel,,
 port,,personal_boats,Personal boats,,0.3,1,,,"Fishing boats, lighters and outriggers that belong to the people who sail them: no ships to buy and none to wear out, enough to keep an island in touch with the rest of the world. A province can work no more than five ports this way; the sixth has to have real ships.",vessel,,,5
-port,,steamers,Steamers,steam_shipping_lines,4,0.8,metal_ship:0.25 coal:0.4,,"Iron and then steel hulls under steam: four times what a sailing ship carries, in a fraction of the time.",vessel,,
-port,,motor_ships,Motor ships,diesel_engine,6,0.7,metal_ship:0.25 oil:0.25,,"Diesel merchant ships: half the crew of a steamer, and the cargo of one and a half. A ship no longer needs a coaling station at every port of call.",vessel,,
-port,,nuclear_freighters,Nuclear merchant ships,civil_nuclear_shipping,8,0.65,metal_ship:0.5 uranium:0.02,,"A reactor in place of a bunker: the most a hull can carry and years between refuelling. The hull costs twice a steamer's, the fuel is among the most strategic goods there is, and almost no port in the world will let one in. Nearly every nuclear ship afloat is a warship.",vessel,,
-port,,electric_ships,Electric ships,electric_ships,6.5,0.6,metal_ship:0.25 electricity:1,,"Short-sea and then deep-sea hulls on batteries and fuel cells, charged at the quay: a port that serves them needs a power plant to match.",vessel,,
+port,,steamers,Steamers,steam_shipping_lines,4,0.8,metal_ship:0.25 coal:0.4,,"Iron and then steel hulls under steam: four times what a sailing ship carries, in a fraction of the time.",vessel,,,,250
+port,,motor_ships,Motor ships,diesel_engine,6,0.7,metal_ship:0.25 oil:0.25,,"Diesel merchant ships: half the crew of a steamer, and the cargo of one and a half. A ship no longer needs a coaling station at every port of call.",vessel,,,,250
+port,,nuclear_freighters,Nuclear merchant ships,civil_nuclear_shipping,8,0.65,metal_ship:0.5 uranium:0.02,,"A reactor in place of a bunker: the most a hull can carry and years between refuelling. The hull costs twice a steamer's, the fuel is among the most strategic goods there is, and almost no port in the world will let one in. Nearly every nuclear ship afloat is a warship.",vessel,,,,700
+port,,electric_ships,Electric ships,electric_ships,6.5,0.6,metal_ship:0.25 electricity:1,,"Short-sea and then deep-sea hulls on batteries and fuel cells, charged at the quay: a port that serves them needs a power plant to match.",vessel,,,,350
 dry_dock,,usual_fuel,The usual fuel,,1,1,,,"The fuel the hull is forged and rolled with in the ordinary way: coal.",fuel,,
-dry_dock,,charcoal,Charcoal and cordwood,,1,1,,,"Wood in the forge where there is a forest and no coalfield. It takes five times as much of it as of coal.",fuel,,wood
-dry_dock,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Piped gas under the plate furnaces: the same heat from half the fuel.",fuel,,natural_gas
-dry_dock,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil in the furnaces and the riveters' heaters: more heat in a unit than coal, and no stokers.",fuel,,oil
-dry_dock,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"Electric heating for plate and rivet: clean and controllable, and a great deal of current.",fuel,,electricity
+dry_dock,,charcoal,Charcoal and cordwood,,1,1,,,"Wood in the forge where there is a forest and no coalfield. It takes five times as much of it as of coal.",fuel,,wood,,60
+dry_dock,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Piped gas under the plate furnaces: the same heat from half the fuel.",fuel,,natural_gas,,150
+dry_dock,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil in the furnaces and the riveters' heaters: more heat in a unit than coal, and no stokers.",fuel,,oil,,150
+dry_dock,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"Electric heating for plate and rivet: clean and controllable, and a great deal of current.",fuel,,electricity,,350
 
 # --- Flour mill ------------------------------------------------------------------
 # Two choices. The first is what turns the stones, a ladder that is the history of bread: a woman at a quern, a mill
 # on a stream, a steam engine, steel rollers, a motor. It is the same for every flour.
 flour_mill,,hand_querns,Querns and hand mills,,1.0,1.0,,,A saddle stone or a rotary quern turned by hand or by a donkey: a household trade for a thousand years.
-flour_mill,,water_mills,Water and wind mills,classical_mechanics,1.6,0.8,,,A wheel in a stream or sails on a hill turn the millstones: the miller who owns them is the most hated man in the village.
-flour_mill,,steam_mills,Steam-driven mills,watt_engine,2.0,0.6,coal:0.6,,"A steam engine turns the stones whatever the weather, and a mill can stand in a port instead of on a stream."
-flour_mill,,roller_mills,Roller mills,compound_steam_engine,2.5,0.45,coal:0.5 iron:0.2,,"Chilled steel rollers take the flour off in stages and sift it: whiter, finer and from far more grain than stones can grind."
-flour_mill,,electric_roller_mills,Electric roller mills,electric_motors,3.0,0.3,electricity:3,,A motor to every roller stand and pneumatic pipes between them: a mill that a few men run.
-flour_mill,,automated_mills,Automated mills,automated_machine_tools,3.8,0.15,electricity:4,,Sensors and computers set the rollers and the sieves: a mill that grinds a day and night with a handful of technicians.
+flour_mill,,water_mills,Water and wind mills,classical_mechanics,1.6,0.8,,,A wheel in a stream or sails on a hill turn the millstones: the miller who owns them is the most hated man in the village.,,,,,50
+flour_mill,,steam_mills,Steam-driven mills,watt_engine,2.0,0.6,coal:0.6,,"A steam engine turns the stones whatever the weather, and a mill can stand in a port instead of on a stream.",,,,,80
+flour_mill,,roller_mills,Roller mills,compound_steam_engine,2.5,0.45,coal:0.5 iron:0.2,,"Chilled steel rollers take the flour off in stages and sift it: whiter, finer and from far more grain than stones can grind.",,,,,90
+flour_mill,,electric_roller_mills,Electric roller mills,electric_motors,3.0,0.3,electricity:3,,A motor to every roller stand and pneumatic pipes between them: a mill that a few men run.,,,,,100
+flour_mill,,automated_mills,Automated mills,automated_machine_tools,3.8,0.15,electricity:4,,Sensors and computers set the rollers and the sieves: a mill that grinds a day and night with a handful of technicians.,,,,,160
 # The second is how each grain or root is treated, and it is different for each, because each has its own trouble: a hull
 # to be taken off, a germ that goes rancid, a poison to be pressed out. The first way is the plain one for all of them.
 flour_mill,,as_ground,Ground as it comes,,1.0,1.0,,,"Wholemeal: everything that was in the grain is in the flour.",milling
-flour_mill,wheat_flour,purifiers,Purifiers and sifters,compound_steam_engine,1.15,0.95,coal:0.2,,"Air currents and silk sieves take the bran and the middlings out of the flour: white bread for everyone who can pay.",milling
-flour_mill,wheat_flour,tempering,Tempering and conditioning,electric_motors,1.2,0.9,electricity:1,,"The wheat is damped and warmed before it is milled, so the bran comes away clean and the flour keeps.",milling
-flour_mill,rye_flour,steam_bolters,Steam-driven bolters,watt_engine,1.1,0.95,coal:0.2,,"Rotary sieves driven off the mill shaft grade the flour as fast as it is ground.",milling
-flour_mill,rye_flour,pneumatic_dressing,Pneumatic dressing,electric_motors,1.2,0.9,electricity:1,,"Air lifts and grades the flour from dark to light without a hand on it.",milling
-flour_mill,corn_flour,nixtamal_mills,Lime-cooked masa mills,chemical_elements,1.2,0.9,limestone:0.1,,"The corn is simmered in lime water before it is ground, as it was in Mesoamerica: more nourishing and easier to knead.",milling
-flour_mill,corn_flour,degerminators,Degerminating mills,compound_steam_engine,1.25,0.9,coal:0.2,,"The germ is taken out first, so the meal keeps for a year instead of a month.",milling
-flour_mill,rice_flour,rice_polishing,Hulling and polishing machines,watt_engine,1.2,0.85,coal:0.3,,"Steam-driven hullers and polishers strip the husk and the bran in a morning.",milling
-flour_mill,rice_flour,wet_milling,Parboiling and wet milling,electric_motors,1.3,0.8,electricity:2,,"Rice soaked and steamed before it is ground gives a fine flour with almost no breakage.",milling
-flour_mill,oatmeal,kilning,Kilning and rolling,watt_engine,1.2,0.9,coal:0.2,,"Oats dried in a kiln and rolled flat under steam-heated rollers: porridge in a few minutes.",milling
-flour_mill,oatmeal,steel_cutting,Steel-cut and rolled oats,compound_steam_engine,1.3,0.85,coal:0.2,,"Steel blades cut each groat the same, and steam-flaked oats keep for years.",milling
-flour_mill,barley_flour,pearling,Pearling machines,watt_engine,1.15,0.9,coal:0.2,,"Revolving drums rub off the husk and the outer layers: pearl barley and a finer meal.",milling
-flour_mill,barley_flour,barley_rollers,Barley rollers,compound_steam_engine,1.25,0.9,coal:0.2,,"Rollers flake and crack the grain for meal and for the brewer.",milling
-flour_mill,millet_flour,water_pestles,Water-driven pestles,canal_networks,1.2,0.9,,,"A trip-hammer on a water wheel pounds the grain in a mortar day and night, where women pounded it by hand.",milling
-flour_mill,millet_flour,hammer_mills,Hammer mills,electric_motors,1.4,0.7,electricity:2,,"Swinging steel hammers beat the grain to flour against a screen.",milling
-flour_mill,cassava_flour,graters_and_presses,Grating and pressing machines,watt_engine,1.3,0.8,coal:0.2,,"The root is grated and pressed by machine to squeeze the poison out, in an hour instead of a day.",milling
-flour_mill,cassava_flour,flash_drying,Flash drying,electric_motors,1.5,0.75,electricity:2,,"Hot air dries the starch in seconds instead of in the sun for days.",milling
-flour_mill,soy_flour,dehulling,Dehulling and cracking rolls,compound_steam_engine,1.2,0.9,coal:0.2,,"The beans are cracked and dehulled before grinding: a smoother, paler flour.",milling
-flour_mill,soy_flour,solvent_extraction,Solvent extraction plants,organic_chemistry,1.4,0.8,oil:0.1,cooking_oil:0.15,"A solvent washes the oil out of the beans, leaving a protein-rich flour and a great deal of cooking oil.",milling
-flour_mill,potato_flour,starch_washing,Rasping and starch washing,watt_engine,1.3,0.85,coal:0.2,,"Rasps tear the tubers and water washes the starch out of the pulp.",milling
-flour_mill,potato_flour,drum_dryers,Drum dryers,electric_motors,1.4,0.8,electricity:2,,"The mash is rolled onto a steam-heated drum and comes off dry as flakes and flour.",milling
+flour_mill,wheat_flour,purifiers,Purifiers and sifters,compound_steam_engine,1.15,0.95,coal:0.2,,"Air currents and silk sieves take the bran and the middlings out of the flour: white bread for everyone who can pay.",milling,,,,60
+flour_mill,wheat_flour,tempering,Tempering and conditioning,electric_motors,1.2,0.9,electricity:1,,"The wheat is damped and warmed before it is milled, so the bran comes away clean and the flour keeps.",milling,,,,60
+flour_mill,rye_flour,steam_bolters,Steam-driven bolters,watt_engine,1.1,0.95,coal:0.2,,"Rotary sieves driven off the mill shaft grade the flour as fast as it is ground.",milling,,,,60
+flour_mill,rye_flour,pneumatic_dressing,Pneumatic dressing,electric_motors,1.2,0.9,electricity:1,,"Air lifts and grades the flour from dark to light without a hand on it.",milling,,,,60
+flour_mill,corn_flour,nixtamal_mills,Lime-cooked masa mills,chemical_elements,1.2,0.9,limestone:0.1,,"The corn is simmered in lime water before it is ground, as it was in Mesoamerica: more nourishing and easier to knead.",milling,,,,60
+flour_mill,corn_flour,degerminators,Degerminating mills,compound_steam_engine,1.25,0.9,coal:0.2,,"The germ is taken out first, so the meal keeps for a year instead of a month.",milling,,,,60
+flour_mill,rice_flour,rice_polishing,Hulling and polishing machines,watt_engine,1.2,0.85,coal:0.3,,"Steam-driven hullers and polishers strip the husk and the bran in a morning.",milling,,,,60
+flour_mill,rice_flour,wet_milling,Parboiling and wet milling,electric_motors,1.3,0.8,electricity:2,,"Rice soaked and steamed before it is ground gives a fine flour with almost no breakage.",milling,,,,60
+flour_mill,oatmeal,kilning,Kilning and rolling,watt_engine,1.2,0.9,coal:0.2,,"Oats dried in a kiln and rolled flat under steam-heated rollers: porridge in a few minutes.",milling,,,,60
+flour_mill,oatmeal,steel_cutting,Steel-cut and rolled oats,compound_steam_engine,1.3,0.85,coal:0.2,,"Steel blades cut each groat the same, and steam-flaked oats keep for years.",milling,,,,60
+flour_mill,barley_flour,pearling,Pearling machines,watt_engine,1.15,0.9,coal:0.2,,"Revolving drums rub off the husk and the outer layers: pearl barley and a finer meal.",milling,,,,60
+flour_mill,barley_flour,barley_rollers,Barley rollers,compound_steam_engine,1.25,0.9,coal:0.2,,"Rollers flake and crack the grain for meal and for the brewer.",milling,,,,60
+flour_mill,millet_flour,water_pestles,Water-driven pestles,canal_networks,1.2,0.9,,,"A trip-hammer on a water wheel pounds the grain in a mortar day and night, where women pounded it by hand.",milling,,,,60
+flour_mill,millet_flour,hammer_mills,Hammer mills,electric_motors,1.4,0.7,electricity:2,,"Swinging steel hammers beat the grain to flour against a screen.",milling,,,,60
+flour_mill,cassava_flour,graters_and_presses,Grating and pressing machines,watt_engine,1.3,0.8,coal:0.2,,"The root is grated and pressed by machine to squeeze the poison out, in an hour instead of a day.",milling,,,,60
+flour_mill,cassava_flour,flash_drying,Flash drying,electric_motors,1.5,0.75,electricity:2,,"Hot air dries the starch in seconds instead of in the sun for days.",milling,,,,60
+flour_mill,soy_flour,dehulling,Dehulling and cracking rolls,compound_steam_engine,1.2,0.9,coal:0.2,,"The beans are cracked and dehulled before grinding: a smoother, paler flour.",milling,,,,60
+flour_mill,soy_flour,solvent_extraction,Solvent extraction plants,organic_chemistry,1.4,0.8,oil:0.1,cooking_oil:0.15,"A solvent washes the oil out of the beans, leaving a protein-rich flour and a great deal of cooking oil.",milling,,,,60
+flour_mill,potato_flour,starch_washing,Rasping and starch washing,watt_engine,1.3,0.85,coal:0.2,,"Rasps tear the tubers and water washes the starch out of the pulp.",milling,,,,60
+flour_mill,potato_flour,drum_dryers,Drum dryers,electric_motors,1.4,0.8,electricity:2,,"The mash is rolled onto a steam-heated drum and comes off dry as flakes and flour.",milling,,,,60
 
 # --- Spinning mill ---------------------------------------------------------------
 # Two choices. The first is what drives the spindles, a ladder that is the whole story of spinning: a woman at a wheel,
 # a water wheel, a steam engine, a motor, a machine that runs by itself. It is the same for every fibre.
 spinning_mill,,hand_spinning,Spindle and spinning wheel,,1.0,1.0,,,"A drop spindle or a wheel: one woman, a day, a skein. It took ten spinners to keep one weaver at work."
-spinning_mill,,water_frames,Spinning jennies and water frames,water_frame,1.5,0.85,,,"Dozens of spindles on one frame, turned by a mill race: the first factories were built wherever a stream would turn a wheel."
-spinning_mill,,steam_mules,Steam-driven mules,mechanised_textiles,2.1,0.6,coal:0.8,,A self-acting mule draws and twists on its own: one minder tends thousands of spindles.
-spinning_mill,,electric_frames,Electric ring frames,electric_motors,2.6,0.4,electricity:3,,A motor to every frame and a continuous ring spindle: stronger yarn and no shafts and belts to stop the floor.
-spinning_mill,,automatic_spinning,Automatic spinning,automated_machine_tools,3.5,0.22,electricity:4 iron:0.1,,Machines that doff their own bobbins and piece their own broken ends.
-spinning_mill,,robotic_spinning,Robotic spinning,industrial_robotics,4.4,0.1,electricity:6 iron:0.1,,Fibre to package with no hand on the yarn: a few technicians on a floor of machines.
+spinning_mill,,water_frames,Spinning jennies and water frames,water_frame,1.5,0.85,,,"Dozens of spindles on one frame, turned by a mill race: the first factories were built wherever a stream would turn a wheel.",,,,,60
+spinning_mill,,steam_mules,Steam-driven mules,mechanised_textiles,2.1,0.6,coal:0.8,,A self-acting mule draws and twists on its own: one minder tends thousands of spindles.,,,,,90
+spinning_mill,,electric_frames,Electric ring frames,electric_motors,2.6,0.4,electricity:3,,A motor to every frame and a continuous ring spindle: stronger yarn and no shafts and belts to stop the floor.,,,,,100
+spinning_mill,,automatic_spinning,Automatic spinning,automated_machine_tools,3.5,0.22,electricity:4 iron:0.1,,Machines that doff their own bobbins and piece their own broken ends.,,,,,140
+spinning_mill,,robotic_spinning,Robotic spinning,industrial_robotics,4.4,0.1,electricity:6 iron:0.1,,Fibre to package with no hand on the yarn: a few technicians on a floor of machines.,,,,,220
 # The second is how the fibre is prepared before it is spun, and it is different for each, because each has its own trouble:
 # cotton must be freed of its seed, wool of its grease, flax of its straw, silk unwound from a cocoon, hemp broken out of
 # its stalk and sisal scraped out of a leaf. The first way is the plain one for all of them.
 spinning_mill,,as_it_comes,Fibre as it comes,,1.0,1.0,,,"Prepared by hand the way it always was.",fibre
-spinning_mill,cotton_yarn,saw_gin,Saw gin and carding engine,interchangeable_parts,1.25,1.0,iron:0.1,cooking_oil:0.1,"A machine pulls the seed from the lint a hundred times faster than fingers; the seed is sold for its oil.",fibre
-spinning_mill,cotton_yarn,ring_spinning,Ring spinning,mechanised_textiles,1.35,0.85,coal:0.2,,"A continuous spindle that twists and winds at once: stronger yarn and fewer breaks.",fibre
-spinning_mill,cotton_yarn,rotor_spinning,Rotor spinning,automated_machine_tools,1.5,0.7,electricity:2,,"Open-end spinning with no spindle at all: several times as fast and half the people.",fibre
-spinning_mill,wool_yarn,worsted_combing,Worsted combing,mechanised_textiles,1.35,0.85,coal:0.3,,"Combing machines straighten the long fibres for a smooth, hard-wearing yarn.",fibre
-spinning_mill,wool_yarn,chemical_scouring,Chemical scouring and carbonising,organic_chemistry,1.5,0.8,sulphur:0.1,,"An acid bath burns the burrs out of the wool and a detergent takes the grease: far less is wasted.",fibre
-spinning_mill,linen_thread,retting_tanks,Retting tanks and scutching mills,canal_networks,1.2,0.9,,,"Flax is rotted in tanks of warm water instead of a pond, then beaten clean by water-driven scutchers.",fibre
-spinning_mill,linen_thread,wet_spinning,Wet spinning,mechanised_textiles,1.45,0.8,coal:0.3,,"Flax spun through hot water splits into fine fibres: a thread fine enough for lace and strong enough for sail.",fibre
-spinning_mill,linen_thread,controlled_retting,Controlled retting,organic_chemistry,1.6,0.75,electricity:1,,"Enzymes and heated vats rot the straw in a day, the same every time.",fibre
-spinning_mill,silk_thread,throwing_mills,Throwing mills,water_frame,1.25,0.85,,,"A water wheel turns the bobbins that twist raw silk into thread: the first factories in England were silk mills.",fibre
-spinning_mill,silk_thread,steam_filatures,Steam filatures,compound_steam_engine,1.5,0.8,coal:0.4,,"Cocoons are softened and reeled in steam-heated basins in a factory instead of a farmhouse.",fibre
-spinning_mill,hemp_yarn,hemp_breaking,Hemp breaking and hackling machines,interchangeable_parts,1.25,0.85,iron:0.1,,"Fluted rollers break the stalk and combs clean the fibre that men once beat out with mallets.",fibre
-spinning_mill,hemp_yarn,steam_ropewalks,Steam ropewalks,mechanised_textiles,1.35,0.8,coal:0.3,,"A steam engine spins and lays the yarn in a ropewalk a quarter of a mile long.",fibre
-spinning_mill,sisal_twine,decorticators,Steam decorticators,compound_steam_engine,1.5,0.75,coal:0.3,,"A drum of blades scrapes the pulp off the leaf and leaves the fibre, which a worker with a blunt knife once did a leaf at a time.",fibre
-spinning_mill,sisal_twine,binder_twine,Binder twine machines,mechanical_reaper,1.3,0.9,,,"Twine spun by the mile for the reaper-binder, which ties every sheaf of the harvest.",fibre
+spinning_mill,cotton_yarn,saw_gin,Saw gin and carding engine,interchangeable_parts,1.25,1.0,iron:0.1,cooking_oil:0.1,"A machine pulls the seed from the lint a hundred times faster than fingers; the seed is sold for its oil.",fibre,,,,60
+spinning_mill,cotton_yarn,ring_spinning,Ring spinning,mechanised_textiles,1.35,0.85,coal:0.2,,"A continuous spindle that twists and winds at once: stronger yarn and fewer breaks.",fibre,,,,60
+spinning_mill,cotton_yarn,rotor_spinning,Rotor spinning,automated_machine_tools,1.5,0.7,electricity:2,,"Open-end spinning with no spindle at all: several times as fast and half the people.",fibre,,,,60
+spinning_mill,wool_yarn,worsted_combing,Worsted combing,mechanised_textiles,1.35,0.85,coal:0.3,,"Combing machines straighten the long fibres for a smooth, hard-wearing yarn.",fibre,,,,60
+spinning_mill,wool_yarn,chemical_scouring,Chemical scouring and carbonising,organic_chemistry,1.5,0.8,sulphur:0.1,,"An acid bath burns the burrs out of the wool and a detergent takes the grease: far less is wasted.",fibre,,,,60
+spinning_mill,linen_thread,retting_tanks,Retting tanks and scutching mills,canal_networks,1.2,0.9,,,"Flax is rotted in tanks of warm water instead of a pond, then beaten clean by water-driven scutchers.",fibre,,,,60
+spinning_mill,linen_thread,wet_spinning,Wet spinning,mechanised_textiles,1.45,0.8,coal:0.3,,"Flax spun through hot water splits into fine fibres: a thread fine enough for lace and strong enough for sail.",fibre,,,,60
+spinning_mill,linen_thread,controlled_retting,Controlled retting,organic_chemistry,1.6,0.75,electricity:1,,"Enzymes and heated vats rot the straw in a day, the same every time.",fibre,,,,60
+spinning_mill,silk_thread,throwing_mills,Throwing mills,water_frame,1.25,0.85,,,"A water wheel turns the bobbins that twist raw silk into thread: the first factories in England were silk mills.",fibre,,,,60
+spinning_mill,silk_thread,steam_filatures,Steam filatures,compound_steam_engine,1.5,0.8,coal:0.4,,"Cocoons are softened and reeled in steam-heated basins in a factory instead of a farmhouse.",fibre,,,,60
+spinning_mill,hemp_yarn,hemp_breaking,Hemp breaking and hackling machines,interchangeable_parts,1.25,0.85,iron:0.1,,"Fluted rollers break the stalk and combs clean the fibre that men once beat out with mallets.",fibre,,,,60
+spinning_mill,hemp_yarn,steam_ropewalks,Steam ropewalks,mechanised_textiles,1.35,0.8,coal:0.3,,"A steam engine spins and lays the yarn in a ropewalk a quarter of a mile long.",fibre,,,,60
+spinning_mill,sisal_twine,decorticators,Steam decorticators,compound_steam_engine,1.5,0.75,coal:0.3,,"A drum of blades scrapes the pulp off the leaf and leaves the fibre, which a worker with a blunt knife once did a leaf at a time.",fibre,,,,60
+spinning_mill,sisal_twine,binder_twine,Binder twine machines,mechanical_reaper,1.3,0.9,,,"Twine spun by the mile for the reaper-binder, which ties every sheaf of the harvest.",fibre,,,,60
 
 # --- Textile mill ----------------------------------------------------------------
 # Two choices. The first is what drives the looms, a ladder that is the whole story of weaving: a hand loom in a cottage,
 # a water wheel, a steam engine, a motor, a machine that runs by itself. It is the same for every cloth.
 textile_mill,,hand_looms,Hand looms,,1.0,1.0,,,The cottage trade: cloth woven on a hand loom in a home or a small workshop.
-textile_mill,,water_looms,Water-powered looms,water_frame,1.5,0.85,,,Looms on a mill race: the first factories were built wherever a stream would turn a wheel.
-textile_mill,,steam_looms,Steam power looms,mechanised_textiles,2.1,0.6,coal:0.8,,A steam engine drives rows of looms from one shaft: a girl and a boy tend what a dozen weavers made.
-textile_mill,,electric_looms,Electric looms,electric_motors,2.6,0.4,electricity:3,,A motor to every loom: no shafts and belts to stop the whole floor when one thing breaks.
-textile_mill,,automatic_looms,Automatic shuttleless looms,automated_machine_tools,3.5,0.22,electricity:4 iron:0.1,,Air-jet and rapier looms that change their own bobbins and stop themselves when a thread breaks.
-textile_mill,,robotic_weaving,Robotic weaving,industrial_robotics,4.4,0.1,electricity:6 iron:0.1,,Warp to folded cloth without a hand on it: a few technicians on a floor of machines.
+textile_mill,,water_looms,Water-powered looms,water_frame,1.5,0.85,,,Looms on a mill race: the first factories were built wherever a stream would turn a wheel.,,,,,70
+textile_mill,,steam_looms,Steam power looms,mechanised_textiles,2.1,0.6,coal:0.8,,A steam engine drives rows of looms from one shaft: a girl and a boy tend what a dozen weavers made.,,,,,100
+textile_mill,,electric_looms,Electric looms,electric_motors,2.6,0.4,electricity:3,,A motor to every loom: no shafts and belts to stop the whole floor when one thing breaks.,,,,,110
+textile_mill,,automatic_looms,Automatic shuttleless looms,automated_machine_tools,3.5,0.22,electricity:4 iron:0.1,,Air-jet and rapier looms that change their own bobbins and stop themselves when a thread breaks.,,,,,160
+textile_mill,,robotic_weaving,Robotic weaving,industrial_robotics,4.4,0.1,electricity:6 iron:0.1,,Warp to folded cloth without a hand on it: a few technicians on a floor of machines.,,,,,250
 # The second is how the cloth is woven and finished, and it is different for each: cotton is printed and bleached, wool
 # fulled, linen beetled, silk woven to a pattern and canvas made heavy. The first way is the plain one for all of them.
 textile_mill,,plain_weave,Plain weave,,1.0,1.0,,,"Woven and sold grey: the cloth as it came off the loom.",weave
-textile_mill,cotton_cloth,dobby_heads,Dobby and Jacquard heads,mechanised_textiles,1.2,0.9,iron:0.1,,"Heads on the loom lift the threads in patterns: stripes, checks and brocades from the same yarn.",weave
-textile_mill,cotton_cloth,bleaching_mercerising,Bleaching and mercerising,organic_chemistry,1.25,0.9,salt:0.1,,"Chlorine bleach and caustic soda make the cloth white, strong and glossy.",weave
-textile_mill,wool_cloth,fulling_mills,Fulling and shearing mills,water_frame,1.2,0.9,,,"Water-driven hammers felt the cloth and rotating blades shear it, which the fullers once did with their feet and their shears.",weave
-textile_mill,wool_cloth,chemical_finishing,Chemical finishing,organic_chemistry,1.2,0.9,sulphur:0.05,,"Acid and steam set the weave and kill the moths: wool that keeps its shape for a lifetime.",weave
-textile_mill,linen_cloth,beetling,Beetling and bleaching grounds,canal_networks,1.15,0.95,,,"Water-driven beetles pound the cloth smooth and the sun bleaches it white on the grass.",weave
-textile_mill,linen_cloth,chlorine_bleach,Chlorine bleaching,chemical_elements,1.25,0.9,salt:0.1,,"A bath of bleaching powder does in a day what a summer on the grass did.",weave
-textile_mill,silk_cloth,jacquard_looms,Jacquard looms,mechanised_textiles,1.4,0.8,iron:0.1,,"A chain of punched cards weaves any pattern: the first machine that was programmed.",weave
-textile_mill,silk_cloth,synthetic_dyeing,Synthetic dyeing,synthetic_dyes,1.2,0.9,,,"Aniline colours in place of cochineal and murex: brighter, cheaper and fast in the wash.",weave
-textile_mill,hemp_canvas,duck_looms,Heavy duck looms,compound_steam_engine,1.4,0.8,coal:0.3 iron:0.1,,"Heavy looms weave the stiff sailcloth duck that a man at a hand loom wove a yard at a time.",weave
-textile_mill,hemp_canvas,canvas_proofing,Canvas proofing,organic_chemistry,1.2,0.9,oil:0.1,,"Oil and wax in the weave: tents and tarpaulins that keep the rain out.",weave
+textile_mill,cotton_cloth,dobby_heads,Dobby and Jacquard heads,mechanised_textiles,1.2,0.9,iron:0.1,,"Heads on the loom lift the threads in patterns: stripes, checks and brocades from the same yarn.",weave,,,,70
+textile_mill,cotton_cloth,bleaching_mercerising,Bleaching and mercerising,organic_chemistry,1.25,0.9,salt:0.1,,"Chlorine bleach and caustic soda make the cloth white, strong and glossy.",weave,,,,70
+textile_mill,wool_cloth,fulling_mills,Fulling and shearing mills,water_frame,1.2,0.9,,,"Water-driven hammers felt the cloth and rotating blades shear it, which the fullers once did with their feet and their shears.",weave,,,,70
+textile_mill,wool_cloth,chemical_finishing,Chemical finishing,organic_chemistry,1.2,0.9,sulphur:0.05,,"Acid and steam set the weave and kill the moths: wool that keeps its shape for a lifetime.",weave,,,,70
+textile_mill,linen_cloth,beetling,Beetling and bleaching grounds,canal_networks,1.15,0.95,,,"Water-driven beetles pound the cloth smooth and the sun bleaches it white on the grass.",weave,,,,70
+textile_mill,linen_cloth,chlorine_bleach,Chlorine bleaching,chemical_elements,1.25,0.9,salt:0.1,,"A bath of bleaching powder does in a day what a summer on the grass did.",weave,,,,70
+textile_mill,silk_cloth,jacquard_looms,Jacquard looms,mechanised_textiles,1.4,0.8,iron:0.1,,"A chain of punched cards weaves any pattern: the first machine that was programmed.",weave,,,,70
+textile_mill,silk_cloth,synthetic_dyeing,Synthetic dyeing,synthetic_dyes,1.2,0.9,,,"Aniline colours in place of cochineal and murex: brighter, cheaper and fast in the wash.",weave,,,,70
+textile_mill,hemp_canvas,duck_looms,Heavy duck looms,compound_steam_engine,1.4,0.8,coal:0.3 iron:0.1,,"Heavy looms weave the stiff sailcloth duck that a man at a hand loom wove a yard at a time.",weave,,,,70
+textile_mill,hemp_canvas,canvas_proofing,Canvas proofing,organic_chemistry,1.2,0.9,oil:0.1,,"Oil and wax in the weave: tents and tarpaulins that keep the rain out.",weave,,,,70
 
 # --- Bakery ----------------------------------------------------------------------
 # Two choices. The first is what heats and works the dough, a ladder that is the history of the baker's trade: a brick
 # oven fired with wood, a coal oven, a gas oven, an electric oven, a line that runs by itself. It is the same for every
 # bread.
 bakery,,brick_ovens,Wood-fired brick oven,,1.0,1.0,,,"A domed brick oven heated with a wood fire, raked out and loaded with a peel: the baker's oven for two thousand years."
-bakery,,coal_ovens,Coal-fired ovens and mechanical kneaders,watt_engine,1.4,0.85,coal:0.4,,An iron oven that holds its heat and a kneading trough turned by a steam engine: two men do the work of five.
-bakery,,gas_ovens,Gas-fired ovens,gas_lighting,1.7,0.7,coal:0.3,,"Town gas under the oven floor: even heat, no ash and no waiting for the fire."
-bakery,,electric_ovens,Electric mixers and ovens,electric_motors,2.0,0.55,electricity:2,,"A motor to the mixer, the divider and the oven: a bakery that a family runs."
-bakery,,bakery_lines,Automated bakery lines,automated_machine_tools,2.6,0.35,electricity:3,,"Dough divided, proved, baked and cooled on belts: a shop's bread without a baker's night shift."
-bakery,,robotic_bakery,Robotic bakery,industrial_robotics,3.2,0.2,electricity:4,,A few bakers and a floor of machines.
+bakery,,coal_ovens,Coal-fired ovens and mechanical kneaders,watt_engine,1.4,0.85,coal:0.4,,An iron oven that holds its heat and a kneading trough turned by a steam engine: two men do the work of five.,,,,,35
+bakery,,gas_ovens,Gas-fired ovens,gas_lighting,1.7,0.7,coal:0.3,,"Town gas under the oven floor: even heat, no ash and no waiting for the fire.",,,,,35
+bakery,,electric_ovens,Electric mixers and ovens,electric_motors,2.0,0.55,electricity:2,,"A motor to the mixer, the divider and the oven: a bakery that a family runs.",,,,,45
+bakery,,bakery_lines,Automated bakery lines,automated_machine_tools,2.6,0.35,electricity:3,,"Dough divided, proved, baked and cooled on belts: a shop's bread without a baker's night shift.",,,,,90
+bakery,,robotic_bakery,Robotic bakery,industrial_robotics,3.2,0.2,electricity:4,,A few bakers and a floor of machines.,,,,,140
 bakery,,standard_dough,Standard dough,,1.0,1.0,,,"Mixed, shaped and baked the way it always was.",craft
 
 # --- Industrial bakery -----------------------------------------------------------
 # The same two choices on a bigger scale. The ladder is of the factory: batch ovens, tunnel ovens, continuous mixing,
 # computer-controlled lines and robots.
 industrial_bakery,,batch_ovens,Batch ovens and troughs,,1.0,1.0,,,Rows of big ovens loaded in batches from troughs of dough: a bakery the size of a factory but worked the old way.
-industrial_bakery,,tunnel_ovens,Tunnel ovens,automated_machine_tools,1.5,0.7,electricity:6,,Loaves ride a belt through a tunnel oven a hundred feet long: baked in a straight line from dough to cooling.
-industrial_bakery,,continuous_lines,Continuous mixing and proving,integrated_circuit,2.0,0.5,electricity:8,,Dough mixed continuously and proved on a conveyor: an hour from flour to wrapped loaf.
-industrial_bakery,,computer_lines,Computer-controlled lines,microprocessor,2.6,0.3,electricity:10,,"Sensors adjust the oven, the proving and the slicing, loaf by loaf."
-industrial_bakery,,robotic_lines,Robotic lines,industrial_robotics,3.2,0.18,electricity:12,,"Robots lift, stack and load: a bakery with more machines than people."
+industrial_bakery,,tunnel_ovens,Tunnel ovens,automated_machine_tools,1.5,0.7,electricity:6,,Loaves ride a belt through a tunnel oven a hundred feet long: baked in a straight line from dough to cooling.,,,,,300
+industrial_bakery,,continuous_lines,Continuous mixing and proving,integrated_circuit,2.0,0.5,electricity:8,,Dough mixed continuously and proved on a conveyor: an hour from flour to wrapped loaf.,,,,,450
+industrial_bakery,,computer_lines,Computer-controlled lines,microprocessor,2.6,0.3,electricity:10,,"Sensors adjust the oven, the proving and the slicing, loaf by loaf.",,,,,600
+industrial_bakery,,robotic_lines,Robotic lines,industrial_robotics,3.2,0.18,electricity:12,,"Robots lift, stack and load: a bakery with more machines than people.",,,,,900
 industrial_bakery,,standard_dough,Standard dough,,1.0,1.0,,,"Mixed, shaped and baked the way it always was.",craft
-bakery,loaf_bread,sliced_and_wrapped,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft
-bakery,loaf_bread,continuous_mixing,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:1,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft
-bakery,sourdough_loaf_bread,sliced_and_wrapped_sourdough,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft
-bakery,sourdough_loaf_bread,continuous_mixing_sourdough,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:1,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft
-industrial_bakery,loaf_bread,sliced_and_wrapped,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft
-industrial_bakery,loaf_bread,continuous_mixing,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:3,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft
-industrial_bakery,sourdough_loaf_bread,sliced_and_wrapped_sourdough,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft
-industrial_bakery,sourdough_loaf_bread,continuous_mixing_sourdough,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:3,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft
-bakery,baguette,dough_dividers,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.1,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft
-bakery,baguette,steam_deck_ovens,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.2,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft
-bakery,sourdough_baguette,dough_dividers_sourdough,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.1,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft
-bakery,sourdough_baguette,steam_deck_ovens_sourdough,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.2,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft
-industrial_bakery,baguette,dough_dividers,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.3,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft
-industrial_bakery,baguette,steam_deck_ovens,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.6,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft
-industrial_bakery,sourdough_baguette,dough_dividers_sourdough,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.3,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft
-industrial_bakery,sourdough_baguette,steam_deck_ovens_sourdough,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.6,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft
-bakery,croissant,lamination_sheeters,Lamination sheeters,electric_motors,1.3,0.8,electricity:2,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft
-bakery,croissant,frozen_dough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:2,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft
-bakery,sourdough_croissant,lamination_sheeters_sourdough,Lamination sheeters,electric_motors,1.3,0.8,electricity:2,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft
-bakery,sourdough_croissant,frozen_dough_sourdough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:2,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft
-industrial_bakery,croissant,lamination_sheeters,Lamination sheeters,electric_motors,1.3,0.8,electricity:6,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft
-industrial_bakery,croissant,frozen_dough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:6,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft
-industrial_bakery,sourdough_croissant,lamination_sheeters_sourdough,Lamination sheeters,electric_motors,1.3,0.8,electricity:6,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft
-industrial_bakery,sourdough_croissant,frozen_dough_sourdough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:6,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft
-bakery,flatbread,conveyor_ovens,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.2,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft
-bakery,flatbread,roll_sheeters,Roll sheeters,electric_motors,1.25,0.85,electricity:1,,Rollers flatten the dough to a thickness no hand could keep.,craft
-bakery,sourdough_flatbread,conveyor_ovens_sourdough,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.2,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft
-bakery,sourdough_flatbread,roll_sheeters_sourdough,Roll sheeters,electric_motors,1.25,0.85,electricity:1,,Rollers flatten the dough to a thickness no hand could keep.,craft
-industrial_bakery,flatbread,conveyor_ovens,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.6,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft
-industrial_bakery,flatbread,roll_sheeters,Roll sheeters,electric_motors,1.25,0.85,electricity:3,,Rollers flatten the dough to a thickness no hand could keep.,craft
-industrial_bakery,sourdough_flatbread,conveyor_ovens_sourdough,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.6,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft
-industrial_bakery,sourdough_flatbread,roll_sheeters_sourdough,Roll sheeters,electric_motors,1.25,0.85,electricity:3,,Rollers flatten the dough to a thickness no hand could keep.,craft
-bakery,rye_bread,steam_pans,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.2,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft
-bakery,rye_bread,pumped_doughs,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:1,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft
-bakery,sourdough_rye_bread,steam_pans_sourdough,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.2,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft
-bakery,sourdough_rye_bread,pumped_doughs_sourdough,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:1,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft
-industrial_bakery,rye_bread,steam_pans,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.6,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft
-industrial_bakery,rye_bread,pumped_doughs,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:3,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft
-industrial_bakery,sourdough_rye_bread,steam_pans_sourdough,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.6,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft
-industrial_bakery,sourdough_rye_bread,pumped_doughs_sourdough,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:3,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft
-bakery,cornbread,cast_iron_ovens,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.1,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft
-bakery,cornbread,continuous_masa,Continuous masa lines,assembly_line,1.35,0.75,coal:0.2,,"Masa is pressed, cut and baked in a line that runs all day.",craft
-bakery,sourdough_cornbread,cast_iron_ovens_sourdough,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.1,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft
-bakery,sourdough_cornbread,continuous_masa_sourdough,Continuous masa lines,assembly_line,1.35,0.75,coal:0.2,,"Masa is pressed, cut and baked in a line that runs all day.",craft
-industrial_bakery,cornbread,cast_iron_ovens,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.3,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft
-industrial_bakery,cornbread,continuous_masa,Continuous masa lines,assembly_line,1.35,0.75,coal:0.6,,"Masa is pressed, cut and baked in a line that runs all day.",craft
-industrial_bakery,sourdough_cornbread,cast_iron_ovens_sourdough,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.3,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft
-industrial_bakery,sourdough_cornbread,continuous_masa_sourdough,Continuous masa lines,assembly_line,1.35,0.75,coal:0.6,,"Masa is pressed, cut and baked in a line that runs all day.",craft
-bakery,barley_bread,steamed_brick_ovens,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.2,,Steam from a boiler keeps the heavy crumb from drying out.,craft
-bakery,barley_bread,electric_dough_brakes,Electric dough brakes,electric_motors,1.25,0.85,electricity:1,,Rollers knead the barley dough that has little gluten to knead itself.,craft
-bakery,sourdough_barley_bread,steamed_brick_ovens_sourdough,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.2,,Steam from a boiler keeps the heavy crumb from drying out.,craft
-bakery,sourdough_barley_bread,electric_dough_brakes_sourdough,Electric dough brakes,electric_motors,1.25,0.85,electricity:1,,Rollers knead the barley dough that has little gluten to knead itself.,craft
-industrial_bakery,barley_bread,steamed_brick_ovens,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.6,,Steam from a boiler keeps the heavy crumb from drying out.,craft
-industrial_bakery,barley_bread,electric_dough_brakes,Electric dough brakes,electric_motors,1.25,0.85,electricity:3,,Rollers knead the barley dough that has little gluten to knead itself.,craft
-industrial_bakery,sourdough_barley_bread,steamed_brick_ovens_sourdough,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.6,,Steam from a boiler keeps the heavy crumb from drying out.,craft
-industrial_bakery,sourdough_barley_bread,electric_dough_brakes_sourdough,Electric dough brakes,electric_motors,1.25,0.85,electricity:3,,Rollers knead the barley dough that has little gluten to knead itself.,craft
-bakery,oat_bread,griddle_ranges,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.2,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft
-bakery,oat_bread,enzyme_improvers,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft
-bakery,sourdough_oat_bread,griddle_ranges_sourdough,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.2,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft
-bakery,sourdough_oat_bread,enzyme_improvers_sourdough,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft
-industrial_bakery,oat_bread,griddle_ranges,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.6,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft
-industrial_bakery,oat_bread,enzyme_improvers,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft
-industrial_bakery,sourdough_oat_bread,griddle_ranges_sourdough,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.6,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft
-industrial_bakery,sourdough_oat_bread,enzyme_improvers_sourdough,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft
-bakery,millet_flatbread,griddle_machines,Griddle machines,watt_engine,1.2,0.9,coal:0.2,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft
-bakery,millet_flatbread,fermentation_tanks,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:1,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft
-bakery,sourdough_millet_flatbread,griddle_machines_sourdough,Griddle machines,watt_engine,1.2,0.9,coal:0.2,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft
-bakery,sourdough_millet_flatbread,fermentation_tanks_sourdough,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:1,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft
-industrial_bakery,millet_flatbread,griddle_machines,Griddle machines,watt_engine,1.2,0.9,coal:0.6,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft
-industrial_bakery,millet_flatbread,fermentation_tanks,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:3,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft
-industrial_bakery,sourdough_millet_flatbread,griddle_machines_sourdough,Griddle machines,watt_engine,1.2,0.9,coal:0.6,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft
-industrial_bakery,sourdough_millet_flatbread,fermentation_tanks_sourdough,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:3,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft
+bakery,loaf_bread,sliced_and_wrapped,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft,,,,30
+bakery,loaf_bread,continuous_mixing,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:1,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft,,,,30
+bakery,sourdough_loaf_bread,sliced_and_wrapped_sourdough,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft,,,,30
+bakery,sourdough_loaf_bread,continuous_mixing_sourdough,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:1,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft,,,,30
+industrial_bakery,loaf_bread,sliced_and_wrapped,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft,,,,250
+industrial_bakery,loaf_bread,continuous_mixing,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:3,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft,,,,250
+industrial_bakery,sourdough_loaf_bread,sliced_and_wrapped_sourdough,Slicing and wrapping,assembly_line,1.2,0.9,,,A slicer and a wrapper at the end of the oven: bread that keeps a week on a shelf.,craft,,,,250
+industrial_bakery,sourdough_loaf_bread,continuous_mixing_sourdough,Continuous dough mixing,automated_machine_tools,1.3,0.8,electricity:3,,Dough mixed in minutes under vacuum instead of hours in a trough: soft bread from softer wheat.,craft,,,,250
+bakery,baguette,dough_dividers,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.1,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft,,,,30
+bakery,baguette,steam_deck_ovens,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.2,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft,,,,30
+bakery,sourdough_baguette,dough_dividers_sourdough,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.1,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft,,,,30
+bakery,sourdough_baguette,steam_deck_ovens_sourdough,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.2,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft,,,,30
+industrial_bakery,baguette,dough_dividers,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.3,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft,,,,250
+industrial_bakery,baguette,steam_deck_ovens,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.6,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft,,,,250
+industrial_bakery,sourdough_baguette,dough_dividers_sourdough,Mechanical dividers and moulders,watt_engine,1.15,0.9,coal:0.3,,"A machine cuts and shapes the dough, which a journeyman did by hand at three in the morning.",craft,,,,250
+industrial_bakery,sourdough_baguette,steam_deck_ovens_sourdough,Steam-injected deck ovens,thermodynamics,1.2,0.95,coal:0.6,,"Steam into the oven in the first minutes: the thin, blistered, crackling crust.",craft,,,,250
+bakery,croissant,lamination_sheeters,Lamination sheeters,electric_motors,1.3,0.8,electricity:2,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft,,,,30
+bakery,croissant,frozen_dough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:2,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft,,,,30
+bakery,sourdough_croissant,lamination_sheeters_sourdough,Lamination sheeters,electric_motors,1.3,0.8,electricity:2,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft,,,,30
+bakery,sourdough_croissant,frozen_dough_sourdough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:2,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft,,,,30
+industrial_bakery,croissant,lamination_sheeters,Lamination sheeters,electric_motors,1.3,0.8,electricity:6,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft,,,,250
+industrial_bakery,croissant,frozen_dough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:6,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft,,,,250
+industrial_bakery,sourdough_croissant,lamination_sheeters_sourdough,Lamination sheeters,electric_motors,1.3,0.8,electricity:6,,"Rollers fold butter into dough in a hundred layers, the work of a patient pastry cook.",craft,,,,250
+industrial_bakery,sourdough_croissant,frozen_dough_sourdough,Deep-frozen dough,refrigerated_shipping,1.25,0.9,electricity:6,,Shaped dough frozen in a factory and baked in any shop: fresh croissants everywhere.,craft,,,,250
+bakery,flatbread,conveyor_ovens,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.2,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft,,,,30
+bakery,flatbread,roll_sheeters,Roll sheeters,electric_motors,1.25,0.85,electricity:1,,Rollers flatten the dough to a thickness no hand could keep.,craft,,,,30
+bakery,sourdough_flatbread,conveyor_ovens_sourdough,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.2,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft,,,,30
+bakery,sourdough_flatbread,roll_sheeters_sourdough,Roll sheeters,electric_motors,1.25,0.85,electricity:1,,Rollers flatten the dough to a thickness no hand could keep.,craft,,,,30
+industrial_bakery,flatbread,conveyor_ovens,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.6,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft,,,,250
+industrial_bakery,flatbread,roll_sheeters,Roll sheeters,electric_motors,1.25,0.85,electricity:3,,Rollers flatten the dough to a thickness no hand could keep.,craft,,,,250
+industrial_bakery,sourdough_flatbread,conveyor_ovens_sourdough,Conveyor flatbread ovens,assembly_line,1.4,0.7,coal:0.6,,"Rounds of dough ride a belt through a tunnel oven: thousands an hour, and not one cooked by hand.",craft,,,,250
+industrial_bakery,sourdough_flatbread,roll_sheeters_sourdough,Roll sheeters,electric_motors,1.25,0.85,electricity:3,,Rollers flatten the dough to a thickness no hand could keep.,craft,,,,250
+bakery,rye_bread,steam_pans,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.2,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft,,,,30
+bakery,rye_bread,pumped_doughs,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:1,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft,,,,30
+bakery,sourdough_rye_bread,steam_pans_sourdough,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.2,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft,,,,30
+bakery,sourdough_rye_bread,pumped_doughs_sourdough,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:1,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft,,,,30
+industrial_bakery,rye_bread,steam_pans,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.6,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft,,,,250
+industrial_bakery,rye_bread,pumped_doughs,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:3,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft,,,,250
+industrial_bakery,sourdough_rye_bread,steam_pans_sourdough,Steam-heated baking pans,watt_engine,1.15,0.9,coal:0.6,,"Long, slow, steam-heated baking for a loaf that is more a block than a bread.",craft,,,,250
+industrial_bakery,sourdough_rye_bread,pumped_doughs_sourdough,Pump-fed rye doughs,electric_motors,1.25,0.85,electricity:3,,Heavy rye dough is pumped and not carried: a sticky job that needed a strong back.,craft,,,,250
+bakery,cornbread,cast_iron_ovens,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.1,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft,,,,30
+bakery,cornbread,continuous_masa,Continuous masa lines,assembly_line,1.35,0.75,coal:0.2,,"Masa is pressed, cut and baked in a line that runs all day.",craft,,,,30
+bakery,sourdough_cornbread,cast_iron_ovens_sourdough,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.1,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft,,,,30
+bakery,sourdough_cornbread,continuous_masa_sourdough,Continuous masa lines,assembly_line,1.35,0.75,coal:0.2,,"Masa is pressed, cut and baked in a line that runs all day.",craft,,,,30
+industrial_bakery,cornbread,cast_iron_ovens,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.3,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft,,,,250
+industrial_bakery,cornbread,continuous_masa,Continuous masa lines,assembly_line,1.35,0.75,coal:0.6,,"Masa is pressed, cut and baked in a line that runs all day.",craft,,,,250
+industrial_bakery,sourdough_cornbread,cast_iron_ovens_sourdough,Cast-iron skillets and ovens,puddling_furnace,1.1,0.95,iron:0.3,,Cast-iron pans hold the heat and give the crust a bake no clay oven can.,craft,,,,250
+industrial_bakery,sourdough_cornbread,continuous_masa_sourdough,Continuous masa lines,assembly_line,1.35,0.75,coal:0.6,,"Masa is pressed, cut and baked in a line that runs all day.",craft,,,,250
+bakery,barley_bread,steamed_brick_ovens,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.2,,Steam from a boiler keeps the heavy crumb from drying out.,craft,,,,30
+bakery,barley_bread,electric_dough_brakes,Electric dough brakes,electric_motors,1.25,0.85,electricity:1,,Rollers knead the barley dough that has little gluten to knead itself.,craft,,,,30
+bakery,sourdough_barley_bread,steamed_brick_ovens_sourdough,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.2,,Steam from a boiler keeps the heavy crumb from drying out.,craft,,,,30
+bakery,sourdough_barley_bread,electric_dough_brakes_sourdough,Electric dough brakes,electric_motors,1.25,0.85,electricity:1,,Rollers knead the barley dough that has little gluten to knead itself.,craft,,,,30
+industrial_bakery,barley_bread,steamed_brick_ovens,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.6,,Steam from a boiler keeps the heavy crumb from drying out.,craft,,,,250
+industrial_bakery,barley_bread,electric_dough_brakes,Electric dough brakes,electric_motors,1.25,0.85,electricity:3,,Rollers knead the barley dough that has little gluten to knead itself.,craft,,,,250
+industrial_bakery,sourdough_barley_bread,steamed_brick_ovens_sourdough,Brick ovens with steam,compound_steam_engine,1.15,0.9,coal:0.6,,Steam from a boiler keeps the heavy crumb from drying out.,craft,,,,250
+industrial_bakery,sourdough_barley_bread,electric_dough_brakes_sourdough,Electric dough brakes,electric_motors,1.25,0.85,electricity:3,,Rollers knead the barley dough that has little gluten to knead itself.,craft,,,,250
+bakery,oat_bread,griddle_ranges,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.2,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft,,,,30
+bakery,oat_bread,enzyme_improvers,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft,,,,30
+bakery,sourdough_oat_bread,griddle_ranges_sourdough,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.2,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft,,,,30
+bakery,sourdough_oat_bread,enzyme_improvers_sourdough,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft,,,,30
+industrial_bakery,oat_bread,griddle_ranges,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.6,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft,,,,250
+industrial_bakery,oat_bread,enzyme_improvers,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft,,,,250
+industrial_bakery,sourdough_oat_bread,griddle_ranges_sourdough,Gas griddle ranges,gas_lighting,1.2,0.9,coal:0.6,,Town gas under an iron griddle: bannocks by the hundred where one woman turned them one by one.,craft,,,,250
+industrial_bakery,sourdough_oat_bread,enzyme_improvers_sourdough,Enzyme improvers,organic_chemistry,1.2,0.9,,,Enzymes in the dough give the low-gluten oats a lift and a crumb.,craft,,,,250
+bakery,millet_flatbread,griddle_machines,Griddle machines,watt_engine,1.2,0.9,coal:0.2,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft,,,,30
+bakery,millet_flatbread,fermentation_tanks,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:1,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft,,,,30
+bakery,sourdough_millet_flatbread,griddle_machines_sourdough,Griddle machines,watt_engine,1.2,0.9,coal:0.2,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft,,,,30
+bakery,sourdough_millet_flatbread,fermentation_tanks_sourdough,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:1,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft,,,,30
+industrial_bakery,millet_flatbread,griddle_machines,Griddle machines,watt_engine,1.2,0.9,coal:0.6,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft,,,,250
+industrial_bakery,millet_flatbread,fermentation_tanks,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:3,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft,,,,250
+industrial_bakery,sourdough_millet_flatbread,griddle_machines_sourdough,Griddle machines,watt_engine,1.2,0.9,coal:0.6,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft,,,,250
+industrial_bakery,sourdough_millet_flatbread,fermentation_tanks_sourdough,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:3,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft,,,,250
 
 # --- Yeast plant -------------------------------------------------------------------
 # Two choices, as in a mill. The first is what grows the culture: open vats, aerated tanks, centrifuges, continuous
 # fermenters. The second is what feeds it and how it is dried, which is the yeast's own.
 yeast_plant,,open_vats,Open vats and barm,,1.0,1.0,,,Wort in open vats and the barm skimmed off the top: the way the brewer's trade made yeast before there was a yeast trade.
-yeast_plant,,aerated_fermenters,Aerated fermenters,organic_chemistry,1.6,0.8,coal:0.3,,Air blown through the wort makes the yeast bud instead of brew: far more yeast and no beer.
-yeast_plant,,pressed_cakes,Centrifuge and filter press,electric_motors,2.2,0.5,electricity:2,,A centrifuge draws the yeast off and a press squeezes it into cakes that keep a week in the cold.
-yeast_plant,,continuous_fermentation,Continuous fermentation,automated_machine_tools,3.0,0.3,electricity:3,,Wort fed in and yeast drawn off without a pause: a plant that runs for months.
+yeast_plant,,aerated_fermenters,Aerated fermenters,organic_chemistry,1.6,0.8,coal:0.3,,Air blown through the wort makes the yeast bud instead of brew: far more yeast and no beer.,,,,,80
+yeast_plant,,pressed_cakes,Centrifuge and filter press,electric_motors,2.2,0.5,electricity:2,,A centrifuge draws the yeast off and a press squeezes it into cakes that keep a week in the cold.,,,,,110
+yeast_plant,,continuous_fermentation,Continuous fermentation,automated_machine_tools,3.0,0.3,electricity:3,,Wort fed in and yeast drawn off without a pause: a plant that runs for months.,,,,,160
 yeast_plant,,plain_feed,Plain wort,,1.0,1.0,,,Grain mash and nothing else.,feed
-yeast_plant,yeast,molasses_feed,Molasses-fed vats,bacteriology,1.8,0.9,sugarcane:0.2,,"Sugar-cane molasses in place of grain mash: the cheapest sugar there is, and the yeast does not care where it came from.",feed
-yeast_plant,yeast,beet_molasses,Beet molasses,organic_chemistry,1.5,0.9,sugar_beets:0.2,,The waste of a beet sugar factory is a feed for a yeast plant: yeast where there is beet and no cane.,feed
-yeast_plant,yeast,dry_yeast,Instant dry yeast,lean_manufacturing,1.3,0.9,electricity:1,,Dried to granules that keep for a year without a fridge: every kitchen can bake.,feed
+yeast_plant,yeast,molasses_feed,Molasses-fed vats,bacteriology,1.8,0.9,sugarcane:0.2,,"Sugar-cane molasses in place of grain mash: the cheapest sugar there is, and the yeast does not care where it came from.",feed,,,,50
+yeast_plant,yeast,beet_molasses,Beet molasses,organic_chemistry,1.5,0.9,sugar_beets:0.2,,The waste of a beet sugar factory is a feed for a yeast plant: yeast where there is beet and no cane.,feed,,,,50
+yeast_plant,yeast,dry_yeast,Instant dry yeast,lean_manufacturing,1.3,0.9,electricity:1,,Dried to granules that keep for a year without a fridge: every kitchen can bake.,feed,,,,50
 
 # --- Culture house -----------------------------------------------------------------
 # A starter is kept alive rather than made, so what matters is how warm, how clean and how regularly it is fed.
 culture_house,,hearth_crocks,Crocks by the hearth,,1.0,1.0,,,A crock of flour and water kept near the oven and fed each day: every household's heirloom.
-culture_house,,warmed_rooms,Warmed starter rooms,watt_engine,1.4,0.9,coal:0.2,,A room kept warm all year by a stove: cultures that never sulk in winter.
-culture_house,,thermostat_rooms,Thermostat-controlled rooms,electric_motors,1.8,0.7,electricity:1,,"A thermostat holds the starter at the temperature it likes best, day and night."
-culture_house,,controlled_fermenters,Controlled fermenters,automated_machine_tools,2.4,0.4,electricity:2,,Stainless tanks feed and stir the culture on a clock: the same starter in every batch.
+culture_house,,warmed_rooms,Warmed starter rooms,watt_engine,1.4,0.9,coal:0.2,,A room kept warm all year by a stove: cultures that never sulk in winter.,,,,,20
+culture_house,,thermostat_rooms,Thermostat-controlled rooms,electric_motors,1.8,0.7,electricity:1,,"A thermostat holds the starter at the temperature it likes best, day and night.",,,,,30
+culture_house,,controlled_fermenters,Controlled fermenters,automated_machine_tools,2.4,0.4,electricity:2,,Stainless tanks feed and stir the culture on a clock: the same starter in every batch.,,,,,60
 culture_house,,as_fed,Fed by hand,,1.0,1.0,,,Flour and water added each day by the same person.,culture
-culture_house,sourdough_starter,rye_culture,Rye culture,nutrition_science,1.2,0.95,rye_flour:0.1,,"A rye starter, the sourest and strongest of all, in place of wheat.",culture
-culture_house,sourdough_starter,freeze_dried_cultures,Freeze-dried cultures,refrigerated_shipping,1.4,0.85,electricity:1,,A culture dried and shipped to bakeries that no longer have to keep one alive.,culture
+culture_house,sourdough_starter,rye_culture,Rye culture,nutrition_science,1.2,0.95,rye_flour:0.1,,"A rye starter, the sourest and strongest of all, in place of wheat.",culture,,,,20
+culture_house,sourdough_starter,freeze_dried_cultures,Freeze-dried cultures,refrigerated_shipping,1.4,0.85,electricity:1,,A culture dried and shipped to bakeries that no longer have to keep one alive.,culture,,,,20

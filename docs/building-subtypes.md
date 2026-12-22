@@ -29,8 +29,10 @@ Letting buildings go to idle, and changing their production methods, are done at
 ## The Mine
 
 The Mine is one building. Its subtypes are the ores (iron, coal, gold, uranium and so on), and whether one is an **open
-pit** or **underground** follows from how the deposit can be reached. Where it can be reached either way, the open pit
-is offered, being cheaper. Switching a pit's thorium to deep uranium turns it into an underground mine.
+pit** or **underground** follows from how the deposit can be reached. Where it can be reached either way, the form you have
+built most of is offered (the open pit, being cheaper, if neither leads or the habit is turned off), and **Dug as** on
+the Mine page picks the other. New buildings also come with your usual production methods
+(`docs/production-modes.md`). Switching a pit's thorium to deep uranium turns it into an underground mine.
 
 Inside the game the two are still two kinds of building (`surface_mine`, `mineshaft`), with their own production methods
 and limits; `Family::Mine` presents them as one.

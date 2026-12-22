@@ -1008,6 +1008,12 @@ impl App {
         } else {
             crate::audio::Setting::Title
         });
+        // Whether the player's new buildings follow their habits.
+        if let Some(session) = &mut self.session {
+            session.assume_preferences = self.settings.behaviour.assume_preferences;
+            // Read afresh each frame: the weekly tick and the console change what stands too.
+            session.forget_habits();
+        }
         // Paintings with nudity are 18+ content, shown only to those who have said they are adults.
         self.paintings
             .set_adult(self.settings.behaviour.allows_adult_content());

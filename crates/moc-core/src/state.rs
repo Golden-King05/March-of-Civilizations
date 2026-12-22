@@ -678,7 +678,54 @@ impl GameState {
     /// The labour a holding has to spend comes from its Public Works and from
     /// its capital, and the queue divides it: one site gets all of it and five
     /// get a fifth each, which is the whole of the compounding rule.
+    /// Drops installations that no longer have a building to go into (it was switched, let go or pulled down
+    /// meanwhile) and pays back the part of them not yet built.
+    pub fn prune_installs(&mut self) {
+        for holding in self.construction.holdings() {
+            // How many of each installation the standing buildings can still take.
+            let mut left: std::collections::BTreeMap<
+                (
+                    u32,
+                    crate::economy::Building,
+                    crate::economy::GoodId,
+                    String,
+                ),
+                u32,
+            > = Default::default();
+            let industry = &self.industry;
+            let dropped = self.construction.take_where(holding, |site| {
+                let (Some(_), Some(good), Some(add)) = (&site.install, site.good, &site.modes)
+                else {
+                    return false;
+                };
+                let plot = crate::industry::Plot {
+                    state: holding.state,
+                    province: site.province,
+                    owner: holding.owner,
+                };
+                let room = left
+                    .entry((site.province, site.building, good, add.clone()))
+                    .or_insert_with(|| industry.lacking(plot, site.building, good, add));
+                if *room == 0 {
+                    true
+                } else {
+                    *room -= 1;
+                    false
+                }
+            });
+            let unbuilt: f32 = dropped.iter().map(|site| site.remaining.max(0.0)).sum();
+            if unbuilt > 0.0
+                && let Some(country) = self.countries.get_mut(&holding.owner)
+            {
+                country.treasury += crate::money::Money(
+                    (unbuilt / crate::construction::WORK_PER_GSC).round() as i64,
+                );
+            }
+        }
+    }
+
     pub fn tick_construction(&mut self) {
+        self.prune_installs();
         let industry = &self.industry;
         let capitals = &self.capital_holdings;
         let finished = self.construction.tick_week(|holding| {
@@ -694,6 +741,19 @@ impl GameState {
                 province: done.province,
                 owner: done.holding.owner,
             };
+            if let Some(install) = &done.install {
+                if let (Some(good), Some(add)) = (done.good, &done.modes) {
+                    self.industry.install(
+                        plot,
+                        done.building,
+                        good,
+                        &install.from,
+                        add,
+                        &install.replaces,
+                    );
+                }
+                continue;
+            }
             self.industry.place(plot, done.building, 1);
             if let Some(good) = done.good {
                 match &done.modes {

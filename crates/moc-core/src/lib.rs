@@ -40,7 +40,7 @@ pub mod trade;
 pub mod vitals;
 
 pub use clock::{Clock, Speed};
-pub use construction::{Completed, ConstructionLedger, Origin, Site};
+pub use construction::{Completed, ConstructionLedger, Install, Origin, Site};
 pub use country::{Color, Country, CountryTag, TagError};
 pub use culture::{Culture, CultureError, CultureId, Cultures, Language, LanguageId};
 pub use date::Date;

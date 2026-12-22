@@ -239,6 +239,14 @@ pub fn normalize_modes(modes: &str) -> String {
     keys.join(",")
 }
 
+/// Whether the ways `modes` include every one of `wanted`.
+fn has_all(modes: &str, wanted: &str) -> bool {
+    wanted
+        .split(',')
+        .filter(|key| !key.is_empty())
+        .all(|key| modes.split(',').any(|have| have == key))
+}
+
 /// Where buildings are: the group set to a product and worked a particular way, or the
 /// idle ones (`good: None`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -658,6 +666,45 @@ impl IndustryLedger {
             industry.put(&to_slot, moved);
         }
         moved
+    }
+
+    /// How many buildings set to `good` on a plot do not yet have every way in `add` (mode keys, comma
+    /// separated).
+    pub fn lacking(&self, plot: Plot, building: Building, good: GoodId, add: &str) -> u32 {
+        self.groups(plot, building, good)
+            .iter()
+            .filter(|(modes, _)| !has_all(modes, add))
+            .map(|(_, count)| *count)
+            .sum()
+    }
+
+    /// Puts the ways in `add` into one building set to `good` that lacks them, in place of those in
+    /// `replaces`: preferably one of those worked as `from`. False if every one has them, or none is left.
+    pub fn install(
+        &mut self,
+        plot: Plot,
+        building: Building,
+        good: GoodId,
+        from: &str,
+        add: &str,
+        replaces: &str,
+    ) -> bool {
+        let groups = self.groups(plot, building, good);
+        let Some((modes, _)) = groups
+            .iter()
+            .filter(|(modes, _)| !has_all(modes, add))
+            .find(|(modes, _)| modes == from)
+            .or_else(|| groups.iter().find(|(modes, _)| !has_all(modes, add)))
+        else {
+            return false;
+        };
+        let kept: Vec<&str> = modes
+            .split(',')
+            .filter(|key| !replaces.split(',').any(|gone| gone == *key))
+            .chain(add.split(','))
+            .collect();
+        let to = Slot::new(good, &kept.join(","));
+        self.move_between(plot, building, &Slot::new(good, modes), &to, 1) > 0
     }
 
     /// What one kind of building on a plot looks like now, to put back with

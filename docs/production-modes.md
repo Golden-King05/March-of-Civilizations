@@ -32,9 +32,30 @@ is a way of working a *coal* mineshaft; in-situ leaching is a way of working a
 *uranium* surface mine. A mode that is for one good is offered for that good and for
 nothing else.
 
-Choosing is free and immediate, and changes how every building of that kind set to
+Choosing changes how every building of that kind set to
 that thing in a province is worked: they are one workplace. Different goods in the
 same province, or the same good in different provinces, are worked independently.
+
+## Putting a method in
+
+Some ways need something built: rails for mine carts, a winding engine, a new oven. The `build` column of `modes.csv`
+is what that costs for one building, in GSC and as much construction labour. Rules and habits (a hunting season, a
+harvest method, personal boats), and every plain way, have none.
+
+* Such a method is **paid for, then built**. The buildings **go on working the old way** until it is in.
+* A method with no `build` price, and going back to a plain way, are done at once. Going back calls off what was on its
+  way on the same choice and pays back the part not built. The same happens if the building is switched, let go or
+  pulled down.
+* Underground methods cost more than open-pit ones: in a pit you largely just start digging.
+* A method already in a building stays in it when its building subtype is switched, and is not paid for again.
+
+## What a new building comes with
+
+A new building of the **player's** follows their habits: the methods the country uses most for that building subtype
+(or, with none yet, for that building), priced into the order. A new mine is likewise offered in the form, open pit or
+underground, the country has most of, where the ore can be dug that way. **Settings → Game → Build new ones the way I
+usually do** turns this off: then it is the building's default form and the plain ways. It does not change what other
+countries do; theirs join their neighbours of the same subtype in the province, and pay for the methods too.
 
 ## What there is so far
 

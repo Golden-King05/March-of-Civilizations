@@ -628,6 +628,12 @@ fn game_tab(ui: &mut egui::Ui, behaviour: Behaviour, actions: &mut Vec<Action>) 
         tr!("settings.game.pause_focus"),
     )
     .on_hover_text(tr!("settings.game.pause_focus_hint"));
+    ui.add_space(8.0);
+    ui.checkbox(
+        &mut changed.assume_preferences,
+        tr!("settings.game.assume_preferences"),
+    )
+    .on_hover_text(tr!("settings.game.assume_preferences_hint"));
     ui.add_space(14.0);
     kit::rule(ui);
     ui.add_space(8.0);

@@ -1196,6 +1196,9 @@ pub struct Mode {
     pub fuel: Option<GoodId>,
     /// The most buildings in one province that may be worked this way, if there is a limit.
     pub limit: Option<u32>,
+    /// What putting this way into one building costs, to be done as construction work before it is worked
+    /// that way. Zero where there is nothing to build.
+    pub build: crate::money::Money,
 }
 
 impl Mode {
@@ -1427,6 +1430,24 @@ impl Catalogue {
     /// any ways of working listed at all.
     pub fn default_mode(&self, building: Building, good: GoodId) -> Option<&Mode> {
         self.modes_for(building, good).into_iter().next()
+    }
+
+    /// What it costs one building set to `good` to put in the ways of `to` that it does not have in `from`.
+    /// Both are mode keys, comma separated.
+    pub fn install_cost(
+        &self,
+        building: Building,
+        good: GoodId,
+        from: &str,
+        to: &str,
+    ) -> crate::money::Money {
+        let cost = to
+            .split(',')
+            .filter(|key| !key.is_empty() && !from.split(',').any(|have| have == *key))
+            .filter_map(|key| self.mode(building, good, key))
+            .map(|mode| mode.build.0)
+            .sum();
+        crate::money::Money(cost)
     }
 
     /// One way of working a building set to this good, by key.
@@ -1920,6 +1941,15 @@ impl Catalogue {
                 }
                 Ok(list)
             };
+            let build = match field(&record, 14) {
+                "" => crate::money::Money::ZERO,
+                raw => raw
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|price| *price > 0)
+                    .map(crate::money::Money)
+                    .ok_or_else(|| bad(line, format!("`{raw}` is not a price to build")))?,
+            };
             let inputs = amounts(7)?;
             let outputs = amounts(8)?;
             // The plain way comes first, for everything, and is what a building was
@@ -1934,7 +1964,8 @@ impl Catalogue {
                     // A way of working may use goods the building cannot work without (a fishery's boats).
                     && (inputs.is_empty() || axis == VESSEL_AXIS)
                     && outputs.is_empty()
-                    && fuel.is_none();
+                    && fuel.is_none()
+                    && build == crate::money::Money::ZERO;
                 if !plain {
                     return Err(bad(
                         line,
@@ -1963,6 +1994,7 @@ impl Catalogue {
                 renewal,
                 fuel,
                 limit: field(&record, 13).parse().ok().filter(|limit| *limit > 0),
+                build,
             });
         }
         Ok(())

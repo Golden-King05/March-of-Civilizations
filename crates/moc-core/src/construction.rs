@@ -82,6 +82,19 @@ pub struct Site {
     /// What it was, for a building being turned into something else; it makes nothing while it is.
     #[serde(default)]
     pub from: Option<Origin>,
+    /// Set where this is no new building but a production method being put into a standing one, which goes
+    /// on working meanwhile. `modes` are the ways being put in.
+    #[serde(default)]
+    pub install: Option<Install>,
+}
+
+/// A method being put into a standing building set to `good`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Install {
+    /// How the building it was ordered for was worked then.
+    pub from: String,
+    /// Ways it gives up for the new ones: the others of the same choices.
+    pub replaces: String,
 }
 
 /// What a building being switched to another subtype was before.
@@ -105,7 +118,13 @@ impl Site {
             good,
             modes: None,
             from: None,
+            install: None,
         }
+    }
+
+    /// Whether a building stands at the end of this that does not stand now.
+    pub fn adds_a_building(&self) -> bool {
+        self.install.is_none()
     }
 
     /// How far along, from zero to one.
@@ -132,6 +151,7 @@ pub struct Completed {
     pub building: Building,
     pub good: Option<GoodId>,
     pub modes: Option<String>,
+    pub install: Option<Install>,
 }
 
 impl ConstructionLedger {
@@ -155,6 +175,35 @@ impl ConstructionLedger {
     /// Lays out a site with the building subtype it will stand as, or a switch of subtype.
     pub fn lay(&mut self, holding: Holding, site: Site) {
         self.sites.entry(holding).or_default().push(site);
+    }
+
+    /// Every holding with anything under way.
+    pub fn holdings(&self) -> Vec<Holding> {
+        self.sites
+            .iter()
+            .filter(|(_, sites)| !sites.is_empty())
+            .map(|(holding, _)| *holding)
+            .collect()
+    }
+
+    /// Takes off the books every site of a holding that `drop` picks, and hands them back.
+    pub fn take_where(
+        &mut self,
+        holding: Holding,
+        mut drop: impl FnMut(&Site) -> bool,
+    ) -> Vec<Site> {
+        let Some(sites) = self.sites.get_mut(&holding) else {
+            return Vec::new();
+        };
+        let mut taken = Vec::new();
+        sites.retain(|site| {
+            let gone = drop(site);
+            if gone {
+                taken.push(site.clone());
+            }
+            !gone
+        });
+        taken
     }
 
     /// Abandons the most recently started site of a kind in a province, if
@@ -208,6 +257,7 @@ impl ConstructionLedger {
                         building: site.building,
                         good: site.good,
                         modes: site.modes.clone(),
+                        install: site.install.clone(),
                     });
                     false
                 } else {

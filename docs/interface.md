@@ -33,8 +33,9 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
 A list with one row to a building (built here, can build, no room). The Mine and the Bakery are one row each. A row's
 page shows, from the top: what stands (open pit and underground separately for a mine), with its groups and ways of
 working; **building work** under way, with a bar for each and what is being switched to what; and **Build more**, where
-the building subtype is picked (for a bakery, neighbourhood or industrial and then the bread), with its price, weeks and
-room, then how many. Choosing something else for standing or idle buildings says the price and weeks of the switch,
+the form (open pit or underground, neighbourhood or industrial, preset to what you usually build) and the building
+subtype are picked, with price, weeks and room, what it comes worked with, then how many. A way of working that has
+to be built shows its price and weeks, and appears under building work while it is put in. Choosing something else for standing or idle buildings says the price and weeks of the switch,
 which is construction (`docs/building-subtypes.md`).
 
 ## The map
@@ -90,7 +91,9 @@ once and remembered for every campaign.
   colours that would look alike to that vision are pulled apart (daltonisation; for no colour vision, hue is turned
   into lightness), in the panels, the status colours and everything the map draws. A strip shows eight colours as they
   are and as they will be shown. Saved with the look in `interface.txt`.
-- **Game**: pause when the window loses focus, and **Age**: whether the player is 18 or older. The first time the
+- **Game**: pause when the window loses focus; **Build new ones the way I usually do** (on by default: a new mine is
+  dug the way most of yours are, and new buildings come with the production methods you use most; off, the default form
+  and plain ways); and **Age**: whether the player is 18 or older. The first time the
   game opens it asks, in general terms, because some famous paintings in it and some features of it include 18+
   material; under 18 (or not answered) none of it is shown. Code asks `Behaviour::allows_adult_content()` before
   showing anything for adults; paintings with nudity carry `mature` in `assets/paintings/paintings.tsv`.

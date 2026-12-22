@@ -682,6 +682,21 @@ impl GameSession {
             let Some(key) = catalogue.get(good).map(|good| good.key.clone()) else {
                 continue;
             };
+            // Something still being put in is left to finish before anything else is thought of.
+            let installing = self
+                .state
+                .construction
+                .sites(plot.holding())
+                .iter()
+                .any(|site| {
+                    site.install.is_some()
+                        && site.province == plot.province
+                        && site.building == building
+                        && site.good == Some(good)
+                });
+            if installing {
+                continue;
+            }
             if self
                 .ai
                 .switches
@@ -746,6 +761,15 @@ impl GameSession {
                         continue;
                     }
                     let net = prices.net(&operation, plot.province, count, Some(&current));
+                    // A way that has to be built must pay for it, out of what may be spent in a week.
+                    let build = way.build.0;
+                    if build > 0 && !chosen.split(',').any(|have| have == way.key) {
+                        let gain = net - if running { now.max(0.0) } else { 0.0 };
+                        let spare = (country.treasury.0 as f64 * SPEND_SHARE) as i64;
+                        if build * i64::from(count) > spare || gain * PAYBACK_WEEKS < build as f32 {
+                            continue;
+                        }
+                    }
                     if best.is_none_or(|(was, _)| net > was) {
                         best = Some((net, way.key.as_str()));
                     }
@@ -847,7 +871,11 @@ impl GameSession {
                 let Some((net, key)) = self.best_here(&prices, ranked, id, building, count) else {
                     continue;
                 };
-                let cost = catalogue.subtype_cost(building, catalogue.id_of(&key));
+                let Some(good) = catalogue.id_of(&key) else {
+                    continue;
+                };
+                // With the methods it would be built with.
+                let cost = self.build_price(id, building, good).0;
                 let ratio = net / cost.0 as f32;
                 if ratio * PAYBACK_WEEKS < 1.0 {
                     continue;
