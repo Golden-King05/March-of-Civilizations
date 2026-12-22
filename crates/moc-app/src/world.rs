@@ -573,6 +573,13 @@ impl WorldMap {
                 "beet_sugar",
                 30,
             ),
+            (
+                Building::Field,
+                "soybeans",
+                Building::CandleMaker,
+                "soy_candles",
+                200,
+            ),
         ];
         let mut placed = 0;
         for (source, fed_by, mill, makes, per) in chains {
@@ -677,6 +684,8 @@ impl WorldMap {
                 | Building::SpinningMill
                 | Building::FlourMill
                 | Building::FoodWorks
+                | Building::Apiary
+                | Building::CandleMaker
                 | Building::Bakery
                 | Building::IndustrialBakery
                 | Building::LeavenWorks

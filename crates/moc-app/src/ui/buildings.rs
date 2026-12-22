@@ -626,6 +626,18 @@ fn build_infos(
                 ),
                 Some((industry.land_used, industry.pools.productive_land)),
             ),
+            // Hives share nothing: there is room for one for each stretch of wild or farm land.
+            Building::Apiary => {
+                let room = industry
+                    .pools
+                    .wilderness
+                    .saturating_add(industry.pools.productive_land);
+                (
+                    room.saturating_sub(standing),
+                    tr!("buildings.build_infos.hives_take_no_ground"),
+                    Some((standing, room)),
+                )
+            }
             Building::Fishery => (
                 marine_free,
                 if industry.pools.marine_space == 0 {
@@ -763,6 +775,7 @@ fn build_infos(
             | Building::SpinningMill
             | Building::FlourMill
             | Building::FoodWorks
+            | Building::CandleMaker
             | Building::Bakery
             | Building::IndustrialBakery
             | Building::LeavenWorks

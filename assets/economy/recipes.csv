@@ -236,3 +236,9 @@ food_works,beet_sugar,sugar_beets,0.4,,coal,0.3
 food_works,corn_syrup,corn,0.9,organic_chemistry
 food_works,palm_sugar,coconuts,0.6,
 food_works,agave_syrup,agave,0.3,
+
+# --- Candle Maker -----------------------------------------------------------------
+# A candle is nearly all wax and weighs little: a unit of beeswax goes a long way. Soy wax is the bean's oil
+# hardened, and most of a bean is not oil.
+candle_maker,beeswax_candles,wax,2.0,
+candle_maker,soy_candles,soybeans,0.5,haber_process

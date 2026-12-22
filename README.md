@@ -66,6 +66,8 @@ The simulation itself is not written yet.
   with ladders of machinery, and alloy steels that use manganese, nickel, chromium and tungsten. A glass kiln melts
   sand into glass, and fires bricks from clay and cement from limestone (`docs/materials.md`).
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
+- **Beehives and candles.** Hives give honey and beeswax without taking ground, and a candle maker turns beeswax or soy
+  into candles, for light where there is no electricity and as a luxury (`docs/candles.md`).
 - **Building materials.** Building takes wood, stone, lumber, iron, steel and glass drawn from the market, in a pyramid
   that starts from labour alone, and standing buildings draw a little for repairs. A state with nothing to build with
   can hire its homesteaders to raise a first works (`docs/materials.md`).

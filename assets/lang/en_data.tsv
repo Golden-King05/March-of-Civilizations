@@ -512,6 +512,12 @@ good.agave_syrup.name	Name of a good, shown wherever the good is (assets/economy
 good.agave_syrup.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Roasts and presses the heart of the agave for its sweet syrup.
 good.sugar.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sugar
 good.sugar.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sweetness by the sack: cane, beet, corn, palm and agave all boil down to it.
+good.candles.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Candles
+good.candles.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A wick in wax: light for a home with no lamp wired, and a small luxury in one that has.
+good.beeswax_candles.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Beeswax candles
+good.beeswax_candles.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Dips and moulds beeswax into candles that burn clean and slow.
+good.soy_candles.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Soy candles
+good.soy_candles.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Pours candles from the hardened oil of the soybean.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -545,8 +551,9 @@ good_category.bread	Name of a group of goods, over its goods in the market scree
 good_category.material	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	material
 good_category.shelter	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	shelter
 good_category.dwelling	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	dwelling
-good_category.sugar_works	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	sugar_works
+good_category.works	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	works
 good_category.sweetener	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	sweetener
+good_category.household	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	household
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat
@@ -1219,6 +1226,34 @@ mode.food_works.all.centrifugals.name	Name of a way of working a building (asset
 mode.food_works.all.centrifugals.description	What a way of working a building does (assets/economy/modes.csv)	Spinning baskets throw the molasses off the crystals in minutes.
 mode.food_works.corn_syrup.enzyme_conversion.name	Name of a way of working a building (assets/economy/modes.csv)	Enzyme conversion
 mode.food_works.corn_syrup.enzyme_conversion.description	What a way of working a building does (assets/economy/modes.csv)	Enzymes turn the starch sweeter and cleaner than acid does.
+mode.apiary.all.skep_hives.name	Name of a way of working a building (assets/economy/modes.csv)	Straw skeps
+mode.apiary.all.skep_hives.description	What a way of working a building does (assets/economy/modes.csv)	Bees kept in straw baskets; the comb is broken to get the honey.
+mode.apiary.all.movable_frames.name	Name of a way of working a building (assets/economy/modes.csv)	Movable-frame hives
+mode.apiary.all.movable_frames.description	What a way of working a building does (assets/economy/modes.csv)	Combs on frames that lift out, so the honey is taken and the bees live.
+mode.apiary.all.migratory_hives.name	Name of a way of working a building (assets/economy/modes.csv)	Migratory beekeeping
+mode.apiary.all.migratory_hives.description	What a way of working a building does (assets/economy/modes.csv)	Hives trucked from blossom to blossom through the year.
+mode.apiary.all.pressed_comb.name	Name of a way of working a building (assets/economy/modes.csv)	Comb pressed by hand
+mode.apiary.all.pressed_comb.description	What a way of working a building does (assets/economy/modes.csv)	The comb is squeezed or left to drain.
+mode.apiary.all.honey_extractors.name	Name of a way of working a building (assets/economy/modes.csv)	Honey extractors
+mode.apiary.all.honey_extractors.description	What a way of working a building does (assets/economy/modes.csv)	A drum spins the honey out and leaves the comb to be filled again.
+mode.apiary.all.powered_extraction.name	Name of a way of working a building (assets/economy/modes.csv)	Powered extraction lines
+mode.apiary.all.powered_extraction.description	What a way of working a building does (assets/economy/modes.csv)	Machines uncap and spin a truckload of frames an hour.
+mode.candle_maker.all.hand_dipping.name	Name of a way of working a building (assets/economy/modes.csv)	Hand dipping
+mode.candle_maker.all.hand_dipping.description	What a way of working a building does (assets/economy/modes.csv)	Wicks dipped again and again into a pot of hot wax.
+mode.candle_maker.all.candle_moulds.name	Name of a way of working a building (assets/economy/modes.csv)	Tin moulds
+mode.candle_maker.all.candle_moulds.description	What a way of working a building does (assets/economy/modes.csv)	Wax poured round wicks strung in a frame of tin tubes.
+mode.candle_maker.all.moulding_machines.name	Name of a way of working a building (assets/economy/modes.csv)	Moulding machines
+mode.candle_maker.all.moulding_machines.description	What a way of working a building does (assets/economy/modes.csv)	A machine casts and pushes out hundreds of candles at once.
+mode.candle_maker.all.continuous_lines.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous lines
+mode.candle_maker.all.continuous_lines.description	What a way of working a building does (assets/economy/modes.csv)	Wick in at one end, boxed candles out at the other.
+mode.candle_maker.all.plain_candles.name	Name of a way of working a building (assets/economy/modes.csv)	Plain candles
+mode.candle_maker.all.plain_candles.description	What a way of working a building does (assets/economy/modes.csv)	The wax as it comes.
+mode.candle_maker.all.braided_wicks.name	Name of a way of working a building (assets/economy/modes.csv)	Braided wicks
+mode.candle_maker.all.braided_wicks.description	What a way of working a building does (assets/economy/modes.csv)	Wicks that curl into the flame and need no trimming.
+mode.candle_maker.all.scented_candles.name	Name of a way of working a building (assets/economy/modes.csv)	Scented candles
+mode.candle_maker.all.scented_candles.description	What a way of working a building does (assets/economy/modes.csv)	Oils and perfumes stirred into the wax.
+mode.candle_maker.all.jar_candles.name	Name of a way of working a building (assets/economy/modes.csv)	Jar candles
+mode.candle_maker.all.jar_candles.description	What a way of working a building does (assets/economy/modes.csv)	Poured into glass jars, which people buy as much for the look.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

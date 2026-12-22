@@ -83,7 +83,14 @@ pub const FUELS_FILE: &str = "fuels.csv";
 /// What each good made of several things becomes when goods are expanded.
 pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
 /// The categories of goods that are wanted only once something makes them (`Catalogue::is_made_to_order`).
-const MADE_TO_ORDER: &[&str] = &["flour", "bread", "textile", "material", "sweetener"];
+const MADE_TO_ORDER: &[&str] = &[
+    "flour",
+    "bread",
+    "textile",
+    "material",
+    "sweetener",
+    "household",
+];
 
 /// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
 pub const SUBTYPES_FILE: &str = "subtypes.csv";
@@ -136,6 +143,9 @@ pub enum Resource {
     /// and clearing land for fields is what takes it away, which is why it is
     /// a separate pool rather than a share of the arable one.
     Wilderness,
+    /// What bees can fly to: wild country and farmland both. Hives take no ground, so nothing else is crowded out
+    /// and hunting is not the worse for them.
+    Forage,
     /// Standing forest, per province: the trees a lumber camp can fell, which the
     /// camps themselves can use up, and which grow back at a rate of their own.
     Forest,
@@ -275,6 +285,10 @@ pub enum Building {
     /// Heavy industry on a great scale: a works whose building subtype says what it turns out, the first being a
     /// steel mill.
     IndustrialMill,
+    /// Hives of bees, giving honey and beeswax. They take no ground from anything.
+    Apiary,
+    /// Makes candles: its building subtype says which wax.
+    CandleMaker,
     /// Turns crops into food: its building subtype says what it takes in, the first being the sugar mills.
     FoodWorks,
     /// Bakes and melts earth: its building subtype says what comes out of the fire, the first being a glass kiln.
@@ -337,6 +351,8 @@ impl Building {
             Building::SpinningMill => "spinning_mill",
             Building::FlourMill => "flour_mill",
             Building::FoodWorks => "food_works",
+            Building::Apiary => "apiary",
+            Building::CandleMaker => "candle_maker",
             Building::Bakery => "bakery",
             Building::IndustrialBakery => "industrial_bakery",
             Building::LeavenWorks => "leaven_works",
@@ -373,6 +389,8 @@ impl Building {
             Building::SpinningMill => tr!("building.spinning_mill"),
             Building::FlourMill => tr!("building.flour_mill"),
             Building::FoodWorks => tr!("building.food_works"),
+            Building::Apiary => tr!("building.apiary"),
+            Building::CandleMaker => tr!("building.candle_maker"),
             Building::Bakery => tr!("building.bakery"),
             Building::IndustrialBakery => tr!("building.industrial_bakery"),
             Building::LeavenWorks => tr!("building.leaven_works"),
@@ -410,6 +428,8 @@ impl Building {
             "spinning_mill" => Building::SpinningMill,
             "flour_mill" => Building::FlourMill,
             "food_works" => Building::FoodWorks,
+            "apiary" => Building::Apiary,
+            "candle_maker" => Building::CandleMaker,
             "bakery" => Building::Bakery,
             "industrial_bakery" => Building::IndustrialBakery,
             "leaven_works" => Building::LeavenWorks,
@@ -432,6 +452,7 @@ impl Building {
             Building::Fishery => Resource::MarineSpace,
             Building::Port => Resource::Harbour,
             Building::HuntingPost => Resource::Wilderness,
+            Building::Apiary => Resource::Forage,
             Building::LumberCamp => Resource::Forest,
             Building::OilPress
             | Building::PublicWorks
@@ -445,6 +466,7 @@ impl Building {
             | Building::SpinningMill
             | Building::FlourMill
             | Building::FoodWorks
+            | Building::CandleMaker
             | Building::Bakery
             | Building::IndustrialBakery
             | Building::LeavenWorks
@@ -462,7 +484,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 31] = [
+    pub const ALL: [Building; 33] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -487,6 +509,8 @@ impl Building {
         Building::SpinningMill,
         Building::FlourMill,
         Building::FoodWorks,
+        Building::Apiary,
+        Building::CandleMaker,
         Building::Bakery,
         Building::IndustrialBakery,
         Building::LeavenWorks,
@@ -501,9 +525,11 @@ impl Building {
     /// as much (`buildings.csv` has the jobs), and a province has four times as many of them.
     pub fn slot_share(self) -> f32 {
         match self {
-            Building::Field | Building::Pasture | Building::HuntingPost | Building::LumberCamp => {
-                0.25
-            }
+            Building::Field
+            | Building::Pasture
+            | Building::HuntingPost
+            | Building::LumberCamp
+            | Building::Apiary => 0.25,
             _ => 1.0,
         }
     }
@@ -586,8 +612,8 @@ pub const ELECTRICITY: &str = "electricity";
 pub const HOUSING: &str = "housing";
 /// Goods that only name what a house is built as (mobile homes, skyscrapers).
 const DWELLING_CATEGORY: &str = "dwelling";
-/// Goods that only name which crop a sugar mill is built for (cane, beet, corn).
-const SUGAR_WORKS_CATEGORY: &str = "sugar_works";
+/// Goods that only name a building subtype by what it takes in (a cane sugar mill, soy candles).
+const WORKS_CATEGORY: &str = "works";
 
 /// What a substation is set to: the one thing it does.
 pub const TRANSMISSION: &str = "power_transmission";
@@ -728,7 +754,7 @@ impl Good {
                 | "power"
                 | "renewable"
                 | DWELLING_CATEGORY
-                | SUGAR_WORKS_CATEGORY
+                | WORKS_CATEGORY
                 | HEAT_CATEGORY
                 | TRADE_CATEGORY
         )
@@ -2897,7 +2923,8 @@ impl Catalogue {
                     "dwelling",
                     "shelter",
                     "sweetener",
-                    "sugar_works",
+                    "works",
+                    "household",
                 ];
                 if FORBIDDEN.contains(&entry.category.as_str()) {
                     return Err(bad(
@@ -2988,29 +3015,36 @@ impl Catalogue {
             ),
             Local::Animal(sources) => {
                 // The best a district's animals can do: the yield of the animal and
-                // how much of this good it gives.
-                let mut best: Option<f32> = None;
+                // how much of this good it gives. Bees are kept in hives, not on a pasture.
+                let mut best: Option<(Building, f32)> = None;
                 for source in sources {
                     let Some(animal) = self.id_of(source) else {
                         continue;
                     };
-                    let Some(yield_fraction) =
-                        self.goods[animal.index()].yield_from(Building::Pasture)
+                    let Some((building, yield_fraction)) = [Building::Pasture, Building::Apiary]
+                        .into_iter()
+                        .find_map(|building| {
+                            let entry = &self.goods[animal.index()];
+                            Some((building, entry.yield_from(building)?))
+                        })
                     else {
                         continue;
                     };
                     let gives: f32 = self
-                        .outputs_of(animal, Building::Pasture)
+                        .outputs_of(animal, building)
                         .into_iter()
                         .filter(|output| output.good == good)
                         .map(|output| output.amount)
                         .sum();
                     let amount = yield_fraction * gives;
                     if amount > 0.0 {
-                        best = Some(best.map_or(amount, |have: f32| have.max(amount)));
+                        best = Some(match best {
+                            Some((have, most)) if most >= amount => (have, most),
+                            _ => (building, amount),
+                        });
                     }
                 }
-                (Building::Pasture, best?)
+                best?
             }
         };
         let people = self.jobs(building) + self.managers(building);

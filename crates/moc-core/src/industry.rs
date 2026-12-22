@@ -81,6 +81,7 @@ impl Pools {
             Building::Fishery => self.marine_space,
             Building::Port => self.harbour,
             Building::HuntingPost => self.wilderness,
+            Building::Apiary => self.wilderness.saturating_add(self.productive_land),
             Building::LumberCamp => self.forest,
             // A press is limited by what arrives at its door, and the map has
             // no way to say how much that is. Nothing here constrains it; the
@@ -90,6 +91,7 @@ impl Pools {
             | Building::SpinningMill
             | Building::FlourMill
             | Building::FoodWorks
+            | Building::CandleMaker
             | Building::Bakery
             | Building::IndustrialBakery
             | Building::LeavenWorks

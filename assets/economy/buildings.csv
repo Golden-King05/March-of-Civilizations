@@ -139,3 +139,5 @@ kiln,300,15,,1200,24
 # Homes. The price of each building subtype is in `subtypes.csv`. Nobody works in one: a home stands on its own.
 housing,105,5,,0,0
 food_works,250,12,,1200,24
+apiary,12,1,,750,15
+candle_maker,180,8,,600,12

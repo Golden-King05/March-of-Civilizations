@@ -264,6 +264,8 @@ building.textile_mill	Name of a kind of building: Textile Mill	Textile Mill
 building.spinning_mill	Name of a kind of building: Spinning Mill	Spinning Mill
 building.flour_mill	Name of a kind of building: Flour Mill	Flour Mill
 building.food_works	Name of a kind of building: turns crops into food; its building subtypes are the sugar mills	Food Works
+building.apiary	Name of a kind of building: hives of bees, giving honey and beeswax	Beehives
+building.candle_maker	Name of a kind of building: makes candles; its building subtypes are the waxes	Candle Maker
 building.bakery	Name of a kind of building: Bakery	Bakery
 building.industrial_bakery	Name of a kind of building: Industrial Bakery	Industrial Bakery
 building.leaven_works	Name of a kind of building, whose building subtypes are yeast and sourdough starter	Leaven Works
@@ -279,9 +281,10 @@ building.axis.feed	Heading of one choice of production method, beside what a bui
 building.axis.seasoning	Heading of one choice of production method, beside what a building makes: Seasoning	Seasoning
 building.axis.alloy	Heading of one choice of production method, beside what a building makes: Alloy	Alloy
 building.axis.hull	Heading of one choice of production method, beside what a building makes: Hull	Hull
-building.axis.finishing	Heading of one choice of production method, beside what a building makes: how glass is finished	Finishing
+building.axis.finishing	Heading of one choice of production method: how glass, bricks, cement or candles are finished	Finishing
 building.axis.heating	Heading of one choice of production method: how homes are heated	Heating
 building.axis.layout	Heading of one choice of production method: how homes are laid out	Layout
+building.axis.boiling	Heading of one choice of production method: how sugar juice is boiled down	Boiling
 building.sawmill	Name of a kind of building: Sawmill	Sawmill
 building.industrial_mill	Name of a kind of building, whose building subtypes are heavy works such as a steel mill	Industrial Mill
 building.kiln	Name of a kind of building, whose building subtypes are what it fires, such as a glass kiln	Kiln
@@ -610,6 +613,7 @@ buildings.build_infos.no_harbour_here_port_needs	Buildings panel, in `build_info
 buildings.build_infos.standing_here_harbour_berths_used	Buildings panel, in `build_infos`: text built from values. Values: {standing_here}, {harbour}, {here}, {whole}	{standing_here} of {harbour} berths used · {here} trade capacity here, {whole} in the state
 buildings.build_infos.adds_labour_whole_state	Buildings panel, in `build_infos`: text	adds labour to the whole state
 buildings.build_infos.housing_here	Housing page: what this province needs and has. Values: {needed}, {homes}, {price}	Needed here: {needed}. Built: {homes}. Price: {price}
+buildings.build_infos.hives_take_no_ground	Beehives page: why there is so much room	hives take no ground: one for every stretch of wild or farm land
 buildings.build_infos.housing_uncounted	Housing page before the first week of a game, when nothing has been counted yet	What is needed here is counted from the first week.
 buildings.build_infos.homesteaders_raise_first	Public Works page where the state has none: homesteaders can build the first	Nothing in this state can build yet. Its homesteaders can raise a first works: slowly, and at three times the price.
 buildings.materials.needs	Build card: the materials one building takes. Values: {list}	Each takes: {list}
@@ -915,6 +919,8 @@ widgets.blurb.weaves_yarn_into_cloth_limited_supply	Shared widgets, in `blurb`: 
 widgets.blurb.spins_fibre_into_yarn_thread_or	Shared widgets, in `blurb`: text	Spins fibre into yarn, thread or twine. Limited by supply, not by land.
 widgets.blurb.grinds_grain_flour_limited_supply	Shared widgets, in `blurb`: text	Grinds grain and roots into flour. Limited by supply, not by land.
 widgets.blurb.turns_crops_into_sugar	What the Food Works building does, on its page	Turns crops into food: sugar from cane, beet and more. Limited by what is brought to it.
+widgets.blurb.keeps_bees_for_honey_and_wax	What Beehives do, on their page	Keeps bees for honey and beeswax. The hives take no ground from fields, pastures or hunting.
+widgets.blurb.makes_candles_from_wax	What the Candle Maker does, on its page	Makes candles from beeswax or soy. Homes without electricity light them, and others buy them for pleasure.
 widgets.blurb.bakes_bread_province_small_ovens	Shared widgets, in `blurb`: text	Bakes bread in small ovens for its own province and the ones beside it. Limited by supply, not by land.
 widgets.blurb.bakes_bread_whole_country_factory_ovens	Shared widgets, in `blurb`: text	Bakes bread in factory ovens, a great deal of it, for the whole country. Limited by supply, not by land.
 widgets.blurb.keeps_yeast_and_starter	What the Leaven Works does, on its page	Keeps what makes dough rise for the bakeries: yeast, or a sourdough starter.

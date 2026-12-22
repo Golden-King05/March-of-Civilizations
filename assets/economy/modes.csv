@@ -427,3 +427,21 @@ food_works,,multiple_effect,Multiple-effect evaporators,compound_steam_engine,1.
 food_works,,centrifugals,Centrifugals,electric_motors,1.5,0.6,electricity:1,,Spinning baskets throw the molasses off the crystals in minutes.,boiling,,,,120
 food_works,corn_syrup,enzyme_conversion,Enzyme conversion,bacteriology,1.6,0.8,electricity:1,,Enzymes turn the starch sweeter and cleaner than acid does.,boiling,,,,90
 
+
+# --- Beehives ------------------------------------------------------------------------
+apiary,,skep_hives,Straw skeps,,1.0,1.0,,,Bees kept in straw baskets; the comb is broken to get the honey.
+apiary,,movable_frames,Movable-frame hives,chemical_elements,1.8,0.8,,,"Combs on frames that lift out, so the honey is taken and the bees live.",,,,,30
+apiary,,migratory_hives,Migratory beekeeping,automobile,2.4,0.7,oil:0.2,,Hives trucked from blossom to blossom through the year.,,,,,60
+apiary,,pressed_comb,Comb pressed by hand,,1.0,1.0,,,The comb is squeezed or left to drain.,harvest
+apiary,,honey_extractors,Honey extractors,compound_steam_engine,1.25,0.9,,,"A drum spins the honey out and leaves the comb to be filled again.",harvest,,,,30
+apiary,,powered_extraction,Powered extraction lines,electric_motors,1.45,0.7,electricity:1,,Machines uncap and spin a truckload of frames an hour.,harvest,,,,70
+
+# --- Candle Maker ---------------------------------------------------------------------
+candle_maker,,hand_dipping,Hand dipping,,1.0,1.0,,,Wicks dipped again and again into a pot of hot wax.
+candle_maker,,candle_moulds,Tin moulds,classical_mechanics,1.4,0.8,,,Wax poured round wicks strung in a frame of tin tubes.,,,,,20
+candle_maker,,moulding_machines,Moulding machines,watt_engine,2.2,0.5,coal:0.3,,A machine casts and pushes out hundreds of candles at once.,,,,,60
+candle_maker,,continuous_lines,Continuous lines,electric_motors,3.2,0.25,electricity:1,,"Wick in at one end, boxed candles out at the other.",,,,,150
+candle_maker,,plain_candles,Plain candles,,1.0,1.0,,,The wax as it comes.,finishing
+candle_maker,,braided_wicks,Braided wicks,chemical_elements,1.15,1.0,,,Wicks that curl into the flame and need no trimming.,finishing,,,,30
+candle_maker,,scented_candles,Scented candles,organic_chemistry,1.25,1.0,cooking_oil:0.05,,Oils and perfumes stirred into the wax.,finishing,,,,60
+candle_maker,,jar_candles,Jar candles,electric_motors,1.35,0.9,glass:0.05,,"Poured into glass jars, which people buy as much for the look.",finishing,,,,80

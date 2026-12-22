@@ -84,3 +84,45 @@ fn a_kiln_also_fires_bricks_from_clay_and_cement_from_limestone() {
     assert!(used("brick"));
     assert!(used("cement"));
 }
+
+#[test]
+fn hives_give_honey_and_wax_and_take_no_ground_from_anything() {
+    let catalogue = catalogue();
+    let bees = id(&catalogue, "bees");
+    let made: Vec<GoodId> = catalogue
+        .outputs_of(bees, Building::Apiary)
+        .iter()
+        .map(|output| output.good)
+        .collect();
+    assert!(made.contains(&id(&catalogue, "honey")));
+    assert!(made.contains(&id(&catalogue, "wax")));
+    assert_eq!(Building::Apiary.draws_on(), Resource::Forage);
+    for other in [Building::Field, Building::Pasture, Building::HuntingPost] {
+        assert_ne!(other.draws_on(), Resource::Forage, "{other:?}");
+    }
+}
+
+#[test]
+fn candles_are_made_from_beeswax_or_soy_and_wanted_for_light_and_pleasure() {
+    let catalogue = catalogue();
+    let candles = id(&catalogue, "candles");
+    for (maker, wax) in [("beeswax_candles", "wax"), ("soy_candles", "soybeans")] {
+        let maker = id(&catalogue, maker);
+        let recipe = catalogue
+            .recipe_for(Building::CandleMaker, maker)
+            .unwrap_or_else(|| panic!("no recipe from {wax}"));
+        assert_eq!(recipe.input, id(&catalogue, wax));
+        let made = catalogue.outputs_of(maker, Building::CandleMaker);
+        assert_eq!(made[0].good, candles);
+    }
+    for want in ["lighting", "luxuries"] {
+        assert!(
+            catalogue
+                .needs()
+                .iter()
+                .any(|need| need.key == want && need.goods.contains(&candles)),
+            "{want} does not take candles"
+        );
+    }
+    assert!(catalogue.is_made_to_order(candles));
+}

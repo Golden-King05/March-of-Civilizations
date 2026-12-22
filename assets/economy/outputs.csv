@@ -304,3 +304,7 @@ beet_sugar,food_works,sugar,1.0
 corn_syrup,food_works,sugar,1.0
 palm_sugar,food_works,sugar,1.0
 agave_syrup,food_works,sugar,1.0
+
+# Candles, whatever wax they are.
+beeswax_candles,candle_maker,candles,1.0
+soy_candles,candle_maker,candles,1.0

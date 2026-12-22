@@ -131,6 +131,7 @@ pub fn category(building: Building) -> (String, Color32) {
         | Building::Pasture
         | Building::Fishery
         | Building::HuntingPost
+        | Building::Apiary
         | Building::LumberCamp => (
             tr!("widgets.category.land"),
             theme::adapt(Color32::from_rgb(120, 164, 98)),
@@ -148,6 +149,7 @@ pub fn category(building: Building) -> (String, Color32) {
         | Building::SpinningMill
         | Building::FlourMill
         | Building::FoodWorks
+        | Building::CandleMaker
         | Building::Bakery
         | Building::IndustrialBakery
         | Building::LeavenWorks
@@ -204,6 +206,8 @@ pub fn blurb(building: Building) -> String {
         Building::SpinningMill => tr!("widgets.blurb.spins_fibre_into_yarn_thread_or"),
         Building::FlourMill => tr!("widgets.blurb.grinds_grain_flour_limited_supply"),
         Building::FoodWorks => tr!("widgets.blurb.turns_crops_into_sugar"),
+        Building::Apiary => tr!("widgets.blurb.keeps_bees_for_honey_and_wax"),
+        Building::CandleMaker => tr!("widgets.blurb.makes_candles_from_wax"),
         Building::Bakery => tr!("widgets.blurb.bakes_bread_province_small_ovens"),
         Building::IndustrialBakery => tr!("widgets.blurb.bakes_bread_whole_country_factory_ovens"),
         Building::LeavenWorks => tr!("widgets.blurb.keeps_yeast_and_starter"),

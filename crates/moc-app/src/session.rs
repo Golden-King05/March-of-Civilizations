@@ -4547,6 +4547,7 @@ fn axis_label(axis: &str) -> String {
         "finishing" => tr!("building.axis.finishing"),
         "heating" => tr!("building.axis.heating"),
         "layout" => tr!("building.axis.layout"),
+        "boiling" => tr!("building.axis.boiling"),
         // The one ordinary choice has no heading; a new axis in the data shows its own word until it is added here.
         other => other.to_owned(),
     }
@@ -5221,6 +5222,21 @@ mod tests {
         assert!(!session.homestead_works(alpha));
         finish_works(&mut session);
         assert!(session.construction_labour(holding) > 0.0);
+    }
+
+    #[test]
+    fn every_choice_of_production_method_has_a_heading() {
+        let session = mine_fixture();
+        for building in moc_core::Building::ALL {
+            for good in session.catalogue.extractable_by(building) {
+                for (axis, _) in session.catalogue.axes(building, good.id) {
+                    assert!(
+                        axis.is_empty() || axis_label(&axis) != axis,
+                        "{building:?} has no heading for `{axis}`"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

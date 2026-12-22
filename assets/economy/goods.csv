@@ -396,9 +396,12 @@ high_rise,High-rises,dwelling,"Towers of dozens of storeys on a steel frame."
 skyscraper,Skyscrapers,dwelling,"The tallest towers, a town stacked on one block."
 brick,Bricks,material,"Clay shaped and fired hard: walls that do not burn, wherever there is clay and fuel."
 cement,Cement,material,"Limestone and clay burnt to a powder that sets like stone when wetted: with gravel and sand it is concrete."
-cane_sugar,Cane sugar mill,sugar_works,Crushes sugarcane and boils its juice down to sugar.
-beet_sugar,Beet sugar mill,sugar_works,Steeps sliced sugar beets and boils the syrup down to sugar.
-corn_syrup,Corn syrup works,sugar_works,Breaks the starch of corn down into a sweet syrup.
-palm_sugar,Coconut sugar works,sugar_works,Boils the sap of the coconut palm down to sugar.
-agave_syrup,Agave syrup works,sugar_works,Roasts and presses the heart of the agave for its sweet syrup.
+cane_sugar,Cane sugar mill,works,Crushes sugarcane and boils its juice down to sugar.
+beet_sugar,Beet sugar mill,works,Steeps sliced sugar beets and boils the syrup down to sugar.
+corn_syrup,Corn syrup works,works,Breaks the starch of corn down into a sweet syrup.
+palm_sugar,Coconut sugar works,works,Boils the sap of the coconut palm down to sugar.
+agave_syrup,Agave syrup works,works,Roasts and presses the heart of the agave for its sweet syrup.
 sugar,Sugar,sweetener,"Sweetness by the sack: cane, beet, corn, palm and agave all boil down to it."
+candles,Candles,household,"A wick in wax: light for a home with no lamp wired, and a small luxury in one that has."
+beeswax_candles,Beeswax candles,works,Dips and moulds beeswax into candles that burn clean and slow.
+soy_candles,Soy candles,works,Pours candles from the hardened oil of the soybean.
