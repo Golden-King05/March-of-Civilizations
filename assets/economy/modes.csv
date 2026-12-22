@@ -346,3 +346,33 @@ culture_house,,controlled_fermenters,Controlled fermenters,automated_machine_too
 culture_house,,as_fed,Fed by hand,,1.0,1.0,,,Flour and water added each day by the same person.,culture
 culture_house,sourdough_starter,rye_culture,Rye culture,nutrition_science,1.2,0.95,rye_flour:0.1,,"A rye starter, the sourest and strongest of all, in place of wheat.",culture,,,,20
 culture_house,sourdough_starter,freeze_dried_cultures,Freeze-dried cultures,refrigerated_shipping,1.4,0.85,electricity:1,,A culture dried and shipped to bakeries that no longer have to keep one alive.,culture,,,,20
+
+# --- Sawmill ----------------------------------------------------------------------
+sawmill,,pit_saws,Pit saws,,1.0,1.0,,,"Two sawyers and a long saw, one standing on the log and one in the pit below."
+sawmill,,water_sawmill,Water-powered saws,water_frame,1.6,0.7,iron:0.1,,A wheel works the blade while a carriage feeds the log to it.,,,,,40
+sawmill,,steam_sawmill,Steam saws,watt_engine,2.2,0.55,coal:0.5 iron:0.2,,"Circular saws driven by an engine, free of the riverbank.",,,,,70
+sawmill,,band_saws,Electric band saws,electric_motors,2.8,0.4,electricity:2 iron:0.1,,A thin endless blade that wastes far less of the log.,,,,,100
+sawmill,,computer_sawing,Computer-guided sawing,computer_aided_design,3.4,0.2,electricity:3,,Each log is scanned and cut to get the most out of it.,,,,,180
+sawmill,,air_drying,Air drying,,1.0,1.0,,,Boards stacked under a roof until the weather has dried them.,seasoning
+sawmill,,kiln_drying,Kiln drying,coke_smelting,1.15,1.0,coal:0.2,,Heated sheds dry in days what took a year and spoil far less.,seasoning,,,,40
+sawmill,,pressure_treating,Pressure treating,organic_chemistry,1.25,1.1,oil:0.15,,Preservative forced into the wood so that sleepers and poles outlast rot.,seasoning,,,,70
+sawmill,,engineered_timber,Engineered timber,synthetic_polymers,1.4,1.0,oil:0.25,,Boards and beams glued up from what would have been offcuts.,seasoning,,,,120
+
+# --- Industrial mill: steel -------------------------------------------------------
+# How the steel is made is one choice; what goes into it is another.
+industrial_mill,,crucible_steel,Crucible steel,,1.0,1.0,,,"Iron bars baked in charcoal and melted in clay pots: good steel, a few pounds at a time."
+industrial_mill,,bessemer_converters,Bessemer converters,bessemer_process,2.0,0.6,limestone:0.2,,"Air blown through molten iron turns tons of it to steel in minutes.",,,,,300
+industrial_mill,,open_hearth,Open-hearth furnaces,open_hearth_steel,2.4,0.55,limestone:0.3,,"A slow melt in a shallow bath that can be sampled and corrected.",,,,,450
+industrial_mill,,electric_arc,Electric arc furnaces,electric_power_grid,2.2,0.35,limestone:0.2,,Arcs from carbon rods melt the charge: small crews and no coal.,,,electricity,,500
+industrial_mill,,basic_oxygen,Basic oxygen furnaces,automated_machine_tools,3.2,0.3,limestone:0.3 electricity:1,,Pure oxygen blown into the iron: a whole melt in under an hour.,,,,,700
+industrial_mill,,continuous_casting,Continuous casting,computer_aided_design,3.8,0.2,limestone:0.3 electricity:2,,"Steel poured straight into endless slabs, watched by computers.",,,,,900
+industrial_mill,,carbon_steel,Carbon steel,,1.0,1.0,,,Iron with a little carbon and nothing else.,alloy
+industrial_mill,,manganese_steel,Manganese steel,bessemer_process,1.15,1.0,manganese:0.15,,Hard-wearing steel for rails and rock crushers.,alloy,,,,80
+industrial_mill,,tool_steel,Tungsten tool steel,open_hearth_steel,1.2,1.05,tungsten:0.05,,A steel that keeps its edge when red hot.,alloy,,,,120
+industrial_mill,,nickel_steel,Nickel steel,open_hearth_steel,1.3,1.0,nickel:0.15,,"Tough steel for armour, axles and great bridges.",alloy,,,,150
+industrial_mill,,stainless_steel,Stainless steel,electric_power_grid,1.45,1.1,chromium:0.2 nickel:0.1,,Steel that does not rust.,alloy,,,,200
+
+# --- Dry dock: what the hull is made of ---------------------------------------------
+dry_dock,,as_they_come,Usual timbers and plate,,1.0,1.0,,,The shipwright's usual materials.,hull
+dry_dock,wooden_ship,sawn_frames,Sawn frames,water_frame,1.2,0.9,lumber:0.3,,Ribs and planks cut to pattern at a sawmill instead of hewn on the slip.,hull,,,,60
+dry_dock,metal_ship,steel_hulls,Steel hulls,open_hearth_steel,1.25,0.95,steel:0.5,,Lighter and stronger plate than iron: more ship from the same yard.,hull,,,,150

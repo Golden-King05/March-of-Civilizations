@@ -132,3 +132,6 @@ bakery,180,9,,700,14
 industrial_bakery,1500,60,assembly_line,1600,32
 yeast_plant,420,21,,900,18
 culture_house,150,8,,400,8
+
+sawmill,220,11,,1000,20
+industrial_mill,1600,70,,3000,60

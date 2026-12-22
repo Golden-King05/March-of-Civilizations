@@ -166,13 +166,16 @@ fn what_a_smelter_burns_is_a_way_of_working_it_that_a_metal_may_not_have() {
     // Electrolysis and electro-winning are not fuels to swap.
     assert_eq!(fuel_keys(&catalogue, "aluminium"), ["usual_fuel"]);
     assert_eq!(fuel_keys(&catalogue, "cobalt"), ["usual_fuel"]);
-    // And what is not a smelter or a dry dock (which forges hulls) has no fuel to choose.
+    // And what is not a smelter, a dry dock (which forges hulls) or a steel mill has no fuel to choose.
     assert!(
         catalogue
             .modes()
             .iter()
             .filter(|mode| mode.fuel.is_some())
-            .all(|mode| matches!(mode.building, Building::Smelter | Building::DryDock))
+            .all(|mode| matches!(
+                mode.building,
+                Building::Smelter | Building::DryDock | Building::IndustrialMill
+            ))
     );
 }
 

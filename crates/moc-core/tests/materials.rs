@@ -1,0 +1,97 @@
+//! Building materials: a sawmill cuts wood into lumber, and an industrial mill set to steel makes it from iron.
+
+use moc_core::{Building, Catalogue, Resource};
+
+fn catalogue() -> Catalogue {
+    Catalogue::load(std::path::Path::new("../../assets")).expect("the shipped catalogue must load")
+}
+
+fn id(catalogue: &Catalogue, key: &str) -> moc_core::GoodId {
+    catalogue
+        .id_of(key)
+        .unwrap_or_else(|| panic!("no good `{key}`"))
+}
+
+#[test]
+fn a_sawmill_saws_wood_and_a_steel_mill_makes_steel_from_iron_and_coal() {
+    let catalogue = catalogue();
+    let recipe = |building, good: &str| {
+        catalogue
+            .recipe_for(building, id(&catalogue, good))
+            .unwrap_or_else(|| panic!("{building:?} does not make {good}"))
+    };
+    let lumber = recipe(Building::Sawmill, "lumber");
+    assert_eq!(lumber.input, id(&catalogue, "wood"));
+    assert!(lumber.per_unit < 1.0, "a log is not all board");
+    let steel = recipe(Building::IndustrialMill, "steel");
+    assert_eq!(steel.input, id(&catalogue, "iron"));
+    assert_eq!(
+        steel.energy.map(|(fuel, _)| fuel),
+        Some(id(&catalogue, "coal"))
+    );
+    // Neither draws on the map: they are limited by what is brought to them.
+    for building in [Building::Sawmill, Building::IndustrialMill] {
+        assert_eq!(building.draws_on(), Resource::Inputs);
+    }
+}
+
+#[test]
+fn each_has_a_ladder_of_machinery_and_a_second_choice() {
+    let catalogue = catalogue();
+    for (building, good) in [
+        (Building::Sawmill, "lumber"),
+        (Building::IndustrialMill, "steel"),
+    ] {
+        let axes = catalogue.axes(building, id(&catalogue, good));
+        assert_eq!(axes.len(), 2, "{building:?}");
+        for (_, ways) in axes {
+            assert!(ways.len() > 3, "{building:?}");
+            assert_eq!(ways[0].build.0, 0, "the plain way has nothing to build");
+            assert!(ways.iter().skip(1).all(|way| way.build.0 > 0));
+        }
+    }
+}
+
+#[test]
+fn the_new_goods_have_buyers_and_are_wanted_only_once_made() {
+    let catalogue = catalogue();
+    for key in ["lumber", "steel"] {
+        let good = id(&catalogue, key);
+        assert!(catalogue.is_made_to_order(good), "{key}");
+        assert!(
+            catalogue
+                .needs()
+                .iter()
+                .any(|need| need.goods.contains(&good)),
+            "no household wants {key}"
+        );
+    }
+    // And the dry docks can use both.
+    for (ship, way, material) in [
+        ("wooden_ship", "sawn_frames", "lumber"),
+        ("metal_ship", "steel_hulls", "steel"),
+    ] {
+        let mode = catalogue
+            .mode(Building::DryDock, id(&catalogue, ship), way)
+            .unwrap_or_else(|| panic!("no `{way}`"));
+        assert!(
+            mode.inputs
+                .iter()
+                .any(|&(good, _)| good == id(&catalogue, material))
+        );
+    }
+}
+
+#[test]
+fn the_alloys_give_the_idle_metals_a_use() {
+    let catalogue = catalogue();
+    let steel = id(&catalogue, "steel");
+    let used: Vec<moc_core::GoodId> = catalogue
+        .modes_for(Building::IndustrialMill, steel)
+        .iter()
+        .flat_map(|mode| mode.inputs.iter().map(|&(good, _)| good))
+        .collect();
+    for metal in ["manganese", "nickel", "chromium", "tungsten"] {
+        assert!(used.contains(&id(&catalogue, metal)), "{metal}");
+    }
+}

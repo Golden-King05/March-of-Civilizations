@@ -83,7 +83,7 @@ pub const FUELS_FILE: &str = "fuels.csv";
 /// What each good made of several things becomes when goods are expanded.
 pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
 /// The categories of goods that are wanted only once something makes them (`Catalogue::is_made_to_order`).
-const MADE_TO_ORDER: &[&str] = &["flour", "bread", "textile"];
+const MADE_TO_ORDER: &[&str] = &["flour", "bread", "textile", "material"];
 
 /// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
 pub const SUBTYPES_FILE: &str = "subtypes.csv";
@@ -269,6 +269,11 @@ pub enum Building {
     /// Keeps a sourdough culture: flour and water, warmth and feeding. Set to starter; it makes the leaven the
     /// bakeries use for sourdough bread.
     CultureHouse,
+    /// Saws the logs a lumber camp fells into lumber: boards and beams.
+    Sawmill,
+    /// Heavy industry on a great scale: a works whose building subtype says what it turns out, the first being a
+    /// steel mill.
+    IndustrialMill,
 }
 
 impl Building {
@@ -327,6 +332,8 @@ impl Building {
             Building::IndustrialBakery => "industrial_bakery",
             Building::YeastPlant => "yeast_plant",
             Building::CultureHouse => "culture_house",
+            Building::Sawmill => "sawmill",
+            Building::IndustrialMill => "industrial_mill",
         }
     }
 
@@ -359,6 +366,8 @@ impl Building {
             Building::IndustrialBakery => tr!("building.industrial_bakery"),
             Building::YeastPlant => tr!("building.yeast_plant"),
             Building::CultureHouse => tr!("building.culture_house"),
+            Building::Sawmill => tr!("building.sawmill"),
+            Building::IndustrialMill => tr!("building.industrial_mill"),
         }
     }
 
@@ -392,6 +401,8 @@ impl Building {
             "industrial_bakery" => Building::IndustrialBakery,
             "yeast_plant" => Building::YeastPlant,
             "culture_house" => Building::CultureHouse,
+            "sawmill" => Building::Sawmill,
+            "industrial_mill" => Building::IndustrialMill,
             _ => return None,
         })
     }
@@ -423,6 +434,8 @@ impl Building {
             | Building::IndustrialBakery
             | Building::YeastPlant
             | Building::CultureHouse
+            | Building::Sawmill
+            | Building::IndustrialMill
             | Building::DryDock => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
@@ -433,7 +446,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 27] = [
+    pub const ALL: [Building; 29] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -461,6 +474,8 @@ impl Building {
         Building::IndustrialBakery,
         Building::YeastPlant,
         Building::CultureHouse,
+        Building::Sawmill,
+        Building::IndustrialMill,
     ];
 
     /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest
@@ -2756,6 +2771,7 @@ impl Catalogue {
                     "fuel",
                     "education",
                     "construction",
+                    "material",
                 ];
                 if FORBIDDEN.contains(&entry.category.as_str()) {
                     return Err(bad(

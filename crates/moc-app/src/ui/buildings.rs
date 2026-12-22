@@ -751,6 +751,8 @@ fn build_infos(
             | Building::IndustrialBakery
             | Building::YeastPlant
             | Building::CultureHouse
+            | Building::Sawmill
+            | Building::IndustrialMill
             | Building::PublicWorks
             | Building::School
             | Building::Smelter

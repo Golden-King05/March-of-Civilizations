@@ -151,6 +151,8 @@ pub fn category(building: Building) -> (String, Color32) {
         | Building::IndustrialBakery
         | Building::YeastPlant
         | Building::CultureHouse
+        | Building::Sawmill
+        | Building::IndustrialMill
         | Building::Smelter
         | Building::DryDock
         | Building::PublicWorks => (
@@ -202,6 +204,8 @@ pub fn blurb(building: Building) -> String {
         Building::CultureHouse => {
             tr!("widgets.blurb.keeps_sourdough_starter_bakeries_leaven_bread")
         }
+        Building::Sawmill => tr!("widgets.blurb.saws_logs_into_lumber"),
+        Building::IndustrialMill => tr!("widgets.blurb.heavy_industry_on_great_scale"),
         Building::PublicWorks => tr!("widgets.blurb.adds_construction_labour_whole_state"),
         Building::School => tr!("widgets.blurb.teaches_people_next_level_up"),
         Building::Smelter => tr!("widgets.blurb.turns_ore_into_metal_burning"),

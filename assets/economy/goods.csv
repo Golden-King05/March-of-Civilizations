@@ -376,3 +376,8 @@ oat_bread,Oat Bread,bread,"Oatcakes, bannocks and soda bread: the bread of the S
 sourdough_oat_bread,Sourdough Oat Bread,bread,"Oatcakes, bannocks and soda bread: the bread of the Scots and the Irish, baked on a griddle where there was no oven. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
 millet_flatbread,Millet Flatbread,bread,"Roti, bhakri, injera and the thin cakes of the Sahel: a flat, fermented bread of millet baked on a griddle across the dry tropics."
 sourdough_millet_flatbread,Sourdough Millet Flatbread,bread,"Roti, bhakri, injera and the thin cakes of the Sahel: a flat, fermented bread of millet baked on a griddle across the dry tropics. This one is raised with a sourdough starter instead of yeast: a slower rise, a tangier crumb and a loaf that keeps longer."
+
+# --- Materials ----------------------------------------------------------------------
+# What other things are built from. Made, not dug: wanted only once something makes it.
+lumber,Lumber,material,"Sawn boards and beams: what houses, ships and wagons are made of."
+steel,Steel,material,"Iron with its carbon brought down to just enough: rails, girders, hulls and machines."

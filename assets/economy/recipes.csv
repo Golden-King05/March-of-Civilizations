@@ -212,3 +212,9 @@ bakery,millet_flatbread,millet_flour,1.15,,yeast,0.03,
 bakery,sourdough_millet_flatbread,millet_flour,1.15,,sourdough_starter,0.08,
 industrial_bakery,millet_flatbread,millet_flour,0.23,,yeast,0.15,
 industrial_bakery,sourdough_millet_flatbread,millet_flour,0.23,,sourdough_starter,0.4,
+
+# --- Sawmill and industrial mill --------------------------------------------------
+# A round log squared into boards loses a good third to slabs and sawdust.
+sawmill,lumber,wood,0.6,
+# Steel is iron with most of its carbon burned out; the electric furnace does it without coal.
+industrial_mill,steel,iron,0.85,,coal,0.8,electricity

@@ -267,6 +267,8 @@ building.bakery	Name of a kind of building: Bakery	Bakery
 building.industrial_bakery	Name of a kind of building: Industrial Bakery	Industrial Bakery
 building.yeast_plant	Name of a kind of building: Yeast Plant	Yeast Plant
 building.culture_house	Name of a kind of building: Culture House, where sourdough starter is kept	Culture House
+building.sawmill	Name of a kind of building: Sawmill	Sawmill
+building.industrial_mill	Name of a kind of building, whose building subtypes are heavy works such as a steel mill	Industrial Mill
 nutrient.carbs	Name of a nutrient in food: Carbohydrate	Carbohydrate
 nutrient.protein	Name of a nutrient in food: Protein	Protein
 nutrient.fats	Name of a nutrient in food: Fat	Fat
@@ -889,6 +891,8 @@ widgets.blurb.bakes_bread_province_small_ovens	Shared widgets, in `blurb`: text	
 widgets.blurb.bakes_bread_whole_country_factory_ovens	Shared widgets, in `blurb`: text	Bakes bread in factory ovens, a great deal of it, for the whole country. Limited by supply, not by land.
 widgets.blurb.grows_yeast_bakeries_leaven_bread	Shared widgets, in `blurb`: text	Grows the yeast that bakeries leaven bread with. Limited by supply, not by land.
 widgets.blurb.keeps_sourdough_starter_bakeries_leaven_bread	Shared widgets, in `blurb`: text	Keeps the sourdough starter that bakeries leaven bread with. Limited by supply, not by land.
+widgets.blurb.saws_logs_into_lumber	What the Sawmill does, on its page	Saws logs into lumber. Limited by the wood that can be had.
+widgets.blurb.heavy_industry_on_great_scale	What the Industrial Mill does, on its page	Heavy industry on a great scale, such as making steel. Limited by what can be brought to it.
 widgets.blurb.adds_construction_labour_whole_state	Shared widgets, in `blurb`: text	Adds construction labour to the whole state.
 widgets.blurb.teaches_people_next_level_up	Shared widgets, in `blurb`: text	Teaches people the next level up.
 widgets.blurb.turns_ore_into_metal_burning	Shared widgets, in `blurb`: text	Turns ore into metal, burning fuel to do it.
