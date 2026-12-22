@@ -7,7 +7,7 @@ use moc_core::tr;
 use moc_core::{Building, Family};
 
 use super::{Action, theme, widgets};
-use crate::session::{GameSession, GroupRef, SubtypeOffer, SwitchTo};
+use crate::session::{GameSession, GroupRef, Material, SubtypeOffer, SwitchTo};
 
 /// What the Buildings tab remembers between frames: which building has its page open and how
 /// many to build, and which of that building's panels are open.
@@ -422,6 +422,12 @@ fn works_card(
     };
     // Alike pieces of work are one line, showing the one furthest along.
     let mut lines: Vec<(String, u32, f32)> = Vec::new();
+    let mut waiting: Vec<&str> = works
+        .iter()
+        .filter_map(|work| work.waiting.as_deref())
+        .collect();
+    waiting.sort_unstable();
+    waiting.dedup();
     for work in &works {
         let to = what(work.building, &work.name);
         if let Some(method) = &work.installing {
@@ -472,6 +478,13 @@ fn works_card(
                     .size(13.0),
                 );
                 widgets::meter(ui, progress, theme::accent());
+            }
+            for good in &waiting {
+                ui.label(
+                    egui::RichText::new(tr!("buildings.works.waiting_for", good = good))
+                        .size(12.5)
+                        .color(theme::warn()),
+                );
             }
         });
     ui.add_space(10.0);
@@ -534,6 +547,8 @@ struct BuildInfo {
     /// What it has used of the pool it draws on, and how big the pool is, if it has one.
     meter: Option<(u32, u32)>,
     price: moc_core::Money,
+    /// Whether this is the first works of a state with nothing to build with, raised by its homesteaders.
+    homestead: bool,
 }
 
 impl BuildInfo {
@@ -767,12 +782,17 @@ fn build_infos(
                     Building::PublicWorks => tr!("buildings.build_infos.adds_labour_whole_state"),
                     Building::Housing => {
                         let (needed, homes, price) = session.housing_here(details.province);
-                        tr!(
-                            "buildings.build_infos.housing_here",
-                            needed = moc_core::i18n::number(f64::from(needed), 2),
-                            homes = moc_core::i18n::number(f64::from(homes), 2),
-                            price = moc_core::i18n::number(f64::from(price), 1)
-                        )
+                        // Before the first week nothing has been counted.
+                        if needed <= 0.0 && homes <= 0.0 {
+                            tr!("buildings.build_infos.housing_uncounted")
+                        } else {
+                            tr!(
+                                "buildings.build_infos.housing_here",
+                                needed = moc_core::i18n::number(f64::from(needed), 2),
+                                homes = moc_core::i18n::number(f64::from(homes), 2),
+                                price = moc_core::i18n::number(f64::from(price), 1)
+                            )
+                        }
                     }
                     Building::School => tr!("buildings.build_infos.teaches_whoever_level_below"),
                     Building::Substation => {
@@ -814,6 +834,17 @@ fn build_infos(
             .find(|(kind, _)| *kind == building)
             .map(|(_, price)| *price)
             .unwrap_or(moc_core::Money::ZERO);
+        let homestead =
+            building == Building::PublicWorks && session.homestead_works(details.province);
+        let (price, note, room) = if homestead {
+            (
+                price * moc_core::construction::HOMESTEAD_PRICE as u32,
+                tr!("buildings.build_infos.homesteaders_raise_first"),
+                1,
+            )
+        } else {
+            (price, note, room)
+        };
         infos.push(BuildInfo {
             building,
             standing,
@@ -822,6 +853,7 @@ fn build_infos(
             note,
             meter,
             price,
+            homestead,
         });
     }
     infos
@@ -985,6 +1017,10 @@ fn build_card(
             let affordable_one = treasury.covers(picked.price);
             let room = room_word(picked.room);
             price_line(ui, offer_price(&picked), affordable_one, room);
+            materials_line(
+                ui,
+                &session.materials_for(province, picked.building, Some(&picked.good)),
+            );
             if !picked.ways.is_empty() {
                 widgets::caption(
                     ui,
@@ -1032,7 +1068,9 @@ fn plain_build(
     info: &BuildInfo,
 ) {
     let affordable_one = treasury.covers(info.price);
-    let word = if info.room == u32::MAX {
+    let word = if info.homestead {
+        (tr!("buildings.build_card.one_at_a_time"), theme::warn())
+    } else if info.room == u32::MAX {
         (tr!("buildings.build_card.no_limit"), theme::text_dim())
     } else if info.room > 0 {
         room_word(info.room)
@@ -1047,6 +1085,7 @@ fn plain_build(
         affordable_one,
         word,
     );
+    materials_line(ui, &session.materials_for(province, info.building, None));
     ui.add_space(6.0);
     if info.building == Building::Substation {
         substation_buttons(ui, session, actions, province, info, affordable_one);
@@ -1122,6 +1161,45 @@ fn room_word(room: u32) -> (String, egui::Color32) {
             tr!("buildings.build_card.room_room", room = room),
             theme::good(),
         )
+    }
+}
+
+/// What one takes to build besides money and labour, and whether anything is there to supply it.
+fn materials_line(ui: &mut egui::Ui, materials: &[Material]) {
+    if materials.is_empty() {
+        return;
+    }
+    let items: Vec<String> = materials
+        .iter()
+        .map(|material| {
+            tr!(
+                "buildings.materials.item",
+                amount = moc_core::i18n::number(f64::from(material.amount), 0),
+                good = material.name
+            )
+        })
+        .collect();
+    widgets::caption(
+        ui,
+        &tr!(
+            "buildings.materials.needs",
+            list = items.join(&tr!("buildings.materials.separator"))
+        ),
+    );
+    let missing: Vec<&str> = materials
+        .iter()
+        .filter(|material| !material.supplied)
+        .map(|material| material.name.as_str())
+        .collect();
+    if !missing.is_empty() {
+        ui.label(
+            egui::RichText::new(tr!(
+                "buildings.materials.none_to_be_had",
+                list = missing.join(&tr!("buildings.materials.separator"))
+            ))
+            .size(12.5)
+            .color(theme::warn()),
+        );
     }
 }
 

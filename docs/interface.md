@@ -38,6 +38,10 @@ subtype are picked, with price, weeks and room, what it comes worked with, then 
 to be built shows its price and weeks, and appears under building work while it is put in. Choosing something else for standing or idle buildings says the price and weeks of the switch,
 which is construction (`docs/building-subtypes.md`).
 
+Under the price, the build card says what each one takes (`Each takes: …`) and warns if nothing supplies one of them;
+a site that is short says so under its bar. Where a state has nothing to build with, the Public Works page offers its
+homesteaders, at three times the price (`docs/materials.md`).
+
 The Housing row sits in the **Living** category and says what the province needs, what is built and the price
 (`docs/housing.md`).
 

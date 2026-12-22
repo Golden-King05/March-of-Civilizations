@@ -1,0 +1,52 @@
+# What putting up each building takes besides money and labour: the materials, drawn from the country's market while it
+# is built. A site with nothing to draw waits.
+#
+# It is a pyramid. A tier may only need what the tiers under it can make, so a country with nothing can always begin:
+#   ground   labour only: fields, pastures, camps, quarries, fisheries and public works
+#   first    wood and stone, from the ground tier
+#   second   lumber (sawmill) and iron (mine and smelter), from the tiers below
+#   third    steel (industrial mill) and glass (kiln)
+# No building may need what it makes, or what can only be made from it.
+#
+# A week of one building's work is about one unit of its good (a quarter of one for wood).
+#
+# Columns
+#   building   key of the building.
+#   good       key of a building subtype whose bill differs; blank is the bill for every other subtype.
+#   materials  `good:amount`, space separated.
+building,good,materials
+
+surface_mine,,wood:4
+mineshaft,,wood:6 stone:4
+sawmill,,wood:4 stone:4
+oil_press,,wood:4 stone:3
+flour_mill,,wood:4 stone:3
+spinning_mill,,wood:5 stone:3
+bakery,,wood:2 stone:2
+leaven_works,,wood:3 stone:2
+school,,wood:4 stone:3
+bore_well,,wood:3 stone:2
+
+smelter,,lumber:6 stone:10
+kiln,,lumber:4 stone:8
+textile_mill,,lumber:6 stone:4
+industrial_mill,,lumber:8 stone:10 iron:8
+dry_dock,,lumber:10 iron:6
+port,,lumber:6 stone:12
+oil_well,,lumber:4 iron:6
+fossil_power_plant,,lumber:4 stone:8 iron:8
+renewable_power_plant,,lumber:4 stone:20 iron:8
+substation,,lumber:2 iron:3
+
+industrial_bakery,,lumber:4 steel:4 glass:2
+nuclear_power_plant,,stone:40 steel:24 glass:4
+
+# Homes, from the simplest up.
+housing,mobile_homes,wood:2
+housing,single_family,lumber:2
+housing,row_houses,lumber:3 stone:3
+housing,multiplex,lumber:5 stone:3
+housing,apartment_block,lumber:6 stone:8 glass:2
+housing,mid_rise,stone:8 steel:4 glass:4
+housing,high_rise,stone:6 steel:10 glass:8
+housing,skyscraper,stone:8 steel:18 glass:12

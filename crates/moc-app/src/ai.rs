@@ -879,6 +879,16 @@ impl GameSession {
                 let Some(good) = catalogue.id_of(&key) else {
                     continue;
                 };
+                // No use laying out what nothing is there to build it from.
+                let supplied = self.state.country(holding.owner).is_some_and(|country| {
+                    catalogue
+                        .materials(building, Some(good))
+                        .iter()
+                        .all(|&(material, _)| country.market.supplied(material) > 0.0)
+                });
+                if !supplied {
+                    continue;
+                }
                 // With the methods it would be built with.
                 let cost = self.build_price(id, building, good).0;
                 let ratio = net / cost.0 as f32;
@@ -896,6 +906,18 @@ impl GameSession {
             }
         }
         plans.sort_by(|a, b| b.ratio.total_cmp(&a.ratio));
+        // A state with nothing to build with gets its first works from its homesteaders, one state a week.
+        let works = moc_core::Building::PublicWorks;
+        let price = catalogue.cost(works).0 * moc_core::construction::HOMESTEAD_PRICE;
+        if price <= budget
+            && let Some(&province) = slice
+                .iter()
+                .find(|&&province| self.homestead_works(ProvinceId(province)))
+            && self.build(ProvinceId(province), works, 1).is_ok()
+        {
+            budget -= price;
+            done.built += 1;
+        }
         let mut orders = 0;
         for plan in plans {
             if orders >= ORDERS_PER_WEEK || budget <= 0 {

@@ -56,6 +56,15 @@ pub const LABOUR_PER_WORKS: f32 = 10.0;
 /// worth escaping rather than a free industry.
 pub const CAPITAL_LABOUR: f32 = 6.0;
 
+/// What homesteaders manage on a site in a week, where there is no works and no capital to build with.
+pub const HOMESTEAD_LABOUR: f32 = 4.0;
+
+/// How many times the price it costs to have homesteaders raise a building.
+pub const HOMESTEAD_PRICE: i64 = 3;
+
+/// How many homesteaders a state needs before they can be hired to build.
+pub const HOMESTEAD_BUILDERS: f64 = 50.0;
+
 /// How much work a building costs, per GSC of its price.
 ///
 /// Tying the two together means a cheap thing is quick and an oil derrick is a
@@ -86,6 +95,15 @@ pub struct Site {
     /// on working meanwhile. `modes` are the ways being put in.
     #[serde(default)]
     pub install: Option<Install>,
+    /// The materials the whole job takes, drawn a little at a time as the work goes on.
+    #[serde(default)]
+    pub materials: Vec<(GoodId, f32)>,
+    /// The material it was short of last week, if it was.
+    #[serde(default)]
+    pub waiting: Option<GoodId>,
+    /// Raised by homesteaders where nobody else can build: they work at their own slow pace.
+    #[serde(default)]
+    pub homestead: bool,
 }
 
 /// A method being put into a standing building set to `good`.
@@ -119,7 +137,18 @@ impl Site {
             modes: None,
             from: None,
             install: None,
+            materials: Vec::new(),
+            waiting: None,
+            homestead: false,
         }
+    }
+
+    /// The materials a week's `work` on this site uses up.
+    fn materials_for(&self, work: f32) -> impl Iterator<Item = (GoodId, f32)> + '_ {
+        let part = work.min(self.remaining).max(0.0) / self.total.max(1.0);
+        self.materials
+            .iter()
+            .map(move |&(good, amount)| (good, amount * part))
     }
 
     /// Whether a building stands at the end of this that does not stand now.
@@ -227,27 +256,71 @@ impl ConstructionLedger {
         }
     }
 
+    /// The materials the sites would use this week at full supply, by holding. This is what construction asks
+    /// the market for.
+    pub fn demand(&self, mut labour: impl FnMut(Holding) -> f32) -> Vec<(Holding, GoodId, f32)> {
+        let mut wanted = Vec::new();
+        for (holding, sites) in &self.sites {
+            let available = labour(*holding);
+            for site in sites {
+                let work = Self::share_of(site, available, sites.len());
+                wanted.extend(
+                    site.materials_for(work)
+                        .filter(|(_, amount)| *amount > 0.0)
+                        .map(|(good, amount)| (*holding, good, amount)),
+                );
+            }
+        }
+        wanted
+    }
+
+    /// The labour one of a holding's `count` sites gets. Where there is no labour at all, only homesteaders' sites
+    /// move, at [`HOMESTEAD_LABOUR`].
+    fn share_of(site: &Site, available: f32, count: usize) -> f32 {
+        if available > 0.0 {
+            available / count.max(1) as f32
+        } else if site.homestead {
+            HOMESTEAD_LABOUR
+        } else {
+            0.0
+        }
+    }
+
     /// Advances every site by one week and reports what finished.
     ///
     /// `labour` answers how much a holding has to spend. The share each site
     /// gets is the holding's labour divided by the number of sites, which is
     /// the whole of the compounding rule: one site gets everything, five get a
     /// fifth each.
-    pub fn tick_week(&mut self, mut labour: impl FnMut(Holding) -> f32) -> Vec<Completed> {
+    ///
+    /// `supplied` answers how much of what a holding's market wanted of a good it got, from none to all of it. A
+    /// site that takes materials goes no faster than the scarcest of them arrives.
+    pub fn tick_week(
+        &mut self,
+        mut labour: impl FnMut(Holding) -> f32,
+        mut supplied: impl FnMut(Holding, GoodId) -> f32,
+    ) -> Vec<Completed> {
         let mut finished = Vec::new();
         for (holding, sites) in &mut self.sites {
             if sites.is_empty() {
                 continue;
             }
             let available = labour(*holding);
-            if available <= 0.0 {
-                // Nothing to build with. A holding whose capital was taken and
-                // whose works were levelled stops dead, which is right.
-                continue;
-            }
-            let share = available / sites.len() as f32;
+            // With nothing to build with, a holding whose capital was taken and whose works were levelled stops
+            // dead, which is right: only homesteaders' sites go on.
+            let count = sites.len();
             for site in sites.iter_mut() {
-                site.remaining -= share;
+                let work = Self::share_of(site, available, count);
+                let mut fill = 1.0_f32;
+                site.waiting = None;
+                for &(good, _) in &site.materials {
+                    let got = supplied(*holding, good).clamp(0.0, 1.0);
+                    if got < fill {
+                        fill = got;
+                        site.waiting = Some(good);
+                    }
+                }
+                site.remaining -= work * fill;
             }
             sites.retain(|site| {
                 if site.remaining <= 0.0 {
@@ -282,6 +355,25 @@ impl ConstructionLedger {
     }
 }
 
+/// The share of its bill of materials a standing building uses up in a week on repairs: a unit of steel about once a
+/// year for a skyscraper, a plank now and then for a house.
+pub const UPKEEP_SHARE: f32 = 0.001;
+
+/// The materials a country's standing buildings want for repairs in a week. A repair that goes short does a building
+/// no harm yet; what it does is keep the makers of materials in business when nothing new is going up.
+pub fn upkeep_demand(
+    operations: &[crate::market::Operation],
+    catalogue: &crate::economy::Catalogue,
+) -> BTreeMap<GoodId, f32> {
+    let mut wanted = BTreeMap::new();
+    for operation in operations {
+        for &(good, amount) in catalogue.materials(operation.building, Some(operation.product)) {
+            *wanted.entry(good).or_default() += amount * operation.count as f32 * UPKEEP_SHARE;
+        }
+    }
+    wanted
+}
+
 /// How much construction labour one holding commands in a week.
 ///
 /// The capital's contribution is the load-bearing part: without it a country
@@ -311,7 +403,7 @@ mod tests {
     /// Runs weeks at a fixed labour rate until everything is finished.
     fn weeks_to_finish(ledger: &mut ConstructionLedger, rate: f32, cap: u32) -> u32 {
         for week in 1..=cap {
-            ledger.tick_week(|_| rate);
+            ledger.tick_week(|_| rate, |_, _| 1.0);
             if ledger.is_empty() {
                 return week;
             }
@@ -346,7 +438,7 @@ mod tests {
             together.begin(usa, 1, Building::Field, 100.0);
         }
         // Nothing at all is standing while the five share the labour.
-        together.tick_week(|_| 10.0);
+        together.tick_week(|_| 10.0, |_, _| 1.0);
         assert_eq!(together.sites(usa).len(), 5, "none of them finished yet");
         let five = weeks_to_finish(&mut together, 10.0, 200);
 
@@ -401,7 +493,7 @@ mod tests {
         let mut ledger = ConstructionLedger::default();
         ledger.begin(usa, 1, Building::Field, 100.0);
         for _ in 0..50 {
-            ledger.tick_week(|_| 0.0);
+            ledger.tick_week(|_| 0.0, |_, _| 1.0);
         }
         assert_eq!(
             ledger.sites(usa).len(),
@@ -465,7 +557,7 @@ mod tests {
         let mut ledger = ConstructionLedger::default();
         let usa = holding("USA");
         ledger.begin(usa, 42, Building::Field, 10.0);
-        let done = ledger.tick_week(|_| 100.0);
+        let done = ledger.tick_week(|_| 100.0, |_, _| 1.0);
         assert_eq!(done.len(), 1);
         assert_eq!(done[0].province, 42);
         assert_eq!(done[0].holding, usa);
@@ -476,7 +568,7 @@ mod tests {
         let mut ledger = ConstructionLedger::default();
         let usa = holding("USA");
         ledger.begin(usa, 1, Building::Field, 100.0);
-        ledger.tick_week(|_| 50.0);
+        ledger.tick_week(|_| 50.0, |_, _| 1.0);
         assert!(ledger.sites(usa)[0].progress() > 0.0);
         assert!(ledger.cancel(usa, 1, Building::Field));
         assert!(ledger.is_empty());
@@ -487,12 +579,49 @@ mod tests {
     }
 
     #[test]
+    fn a_site_goes_no_faster_than_its_scarcest_material_arrives() {
+        let usa = holding("USA");
+        let mut ledger = ConstructionLedger::default();
+        let mut site = Site::new(1, Building::Sawmill, 100.0, None);
+        site.materials = vec![(GoodId(1), 4.0), (GoodId(2), 8.0)];
+        ledger.lay(usa, site);
+        // A tenth of the work a week wants a tenth of the bill.
+        let wanted = ledger.demand(|_| 10.0);
+        assert_eq!(wanted.len(), 2);
+        assert!((wanted[1].2 - 0.8).abs() < 1e-5, "{wanted:?}");
+        // All of one and half of the other: half the pace.
+        ledger.tick_week(
+            |_| 10.0,
+            |_, good| if good == GoodId(2) { 0.5 } else { 1.0 },
+        );
+        let site = &ledger.sites(usa)[0];
+        assert!((site.remaining - 95.0).abs() < 1e-4, "{}", site.remaining);
+        assert_eq!(site.waiting, Some(GoodId(2)));
+        // None at all: nothing moves.
+        ledger.tick_week(|_| 10.0, |_, _| 0.0);
+        assert!((ledger.sites(usa)[0].remaining - 95.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn homesteaders_build_slowly_where_nobody_else_can() {
+        let usa = holding("USA");
+        let mut ledger = ConstructionLedger::default();
+        let mut site = Site::new(1, Building::PublicWorks, 40.0, None);
+        site.homestead = true;
+        ledger.lay(usa, site);
+        for _ in 0..9 {
+            assert!(ledger.tick_week(|_| 0.0, |_, _| 1.0).is_empty());
+        }
+        assert_eq!(ledger.tick_week(|_| 0.0, |_, _| 1.0).len(), 1);
+    }
+
+    #[test]
     fn progress_reads_as_a_fraction() {
         let mut ledger = ConstructionLedger::default();
         let usa = holding("USA");
         ledger.begin(usa, 1, Building::Field, 100.0);
         assert_eq!(ledger.sites(usa)[0].progress(), 0.0);
-        ledger.tick_week(|_| 25.0);
+        ledger.tick_week(|_| 25.0, |_, _| 1.0);
         assert!((ledger.sites(usa)[0].progress() - 0.25).abs() < 0.01);
     }
 }

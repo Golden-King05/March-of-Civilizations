@@ -87,6 +87,7 @@ const MADE_TO_ORDER: &[&str] = &["flour", "bread", "textile", "material"];
 
 /// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
 pub const SUBTYPES_FILE: &str = "subtypes.csv";
+pub const MATERIALS_FILE: &str = "materials.csv";
 
 /// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
 pub const KINDS_FILE: &str = "kinds.csv";
@@ -1113,6 +1114,8 @@ pub struct Catalogue {
     /// The share of a subtype's price that a change of what a building makes costs, for the buildings where it is not
     /// [`CONVERSION_SHARE`] (a bakery changes its bread quickly).
     product_switch: HashMap<Building, f32>,
+    /// What putting up a building takes besides money and labour, for the building or one subtype.
+    materials: HashMap<(Building, Option<GoodId>), Vec<(GoodId, f32)>>,
     /// What each specialisation yields. Keyed on the source and, where a source
     /// yields different things from different buildings, on the building too.
     /// A source absent from this map yields itself.
@@ -1655,6 +1658,82 @@ impl Catalogue {
         (self.subtype_work(to, Some(good)) * self.conversion_share(from, to)).max(1.0)
     }
 
+    /// The materials putting up one building of this subtype takes, besides money and labour. A subtype with no
+    /// bill of its own takes its building's; most ground-level buildings take none.
+    pub fn materials(&self, building: Building, good: Option<GoodId>) -> &[(GoodId, f32)] {
+        good.and_then(|good| self.materials.get(&(building, Some(good))))
+            .or_else(|| self.materials.get(&(building, None)))
+            .map_or(&[], Vec::as_slice)
+    }
+
+    /// The materials switching one `from` into one `to` of subtype `good` takes: the same share of the new
+    /// subtype's bill as of its price.
+    pub fn conversion_materials(
+        &self,
+        from: Building,
+        to: Building,
+        good: GoodId,
+    ) -> Vec<(GoodId, f32)> {
+        let share = self.conversion_share(from, to);
+        self.materials(to, Some(good))
+            .iter()
+            .map(|&(material, amount)| (material, amount * share))
+            .collect()
+    }
+
+    /// Reads the bills of materials.
+    fn read_materials(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let Some(building) = Building::parse(key) else {
+                return Err(bad(line, format!("`{key}` is not a building")));
+            };
+            let good = match field(&record, 1) {
+                "" => None,
+                key => Some(
+                    *self
+                        .by_key
+                        .get(key)
+                        .ok_or_else(|| bad(line, format!("`{key}` is not a good")))?,
+                ),
+            };
+            let mut bill = Vec::new();
+            for part in field(&record, 2).split_whitespace() {
+                let (key, amount) = part
+                    .split_once(':')
+                    .ok_or_else(|| bad(line, format!("`{part}` is not `good:amount`")))?;
+                let &material = self
+                    .by_key
+                    .get(key)
+                    .ok_or_else(|| bad(line, format!("`{key}` is not a good")))?;
+                let amount = amount
+                    .parse::<f32>()
+                    .ok()
+                    .filter(|amount| amount.is_finite() && *amount > 0.0)
+                    .ok_or_else(|| bad(line, format!("`{amount}` is not an amount above zero")))?;
+                bill.push((material, amount));
+            }
+            self.materials.insert((building, good), bill);
+        }
+        Ok(())
+    }
+
     /// What one of this building costs to run for a year. Not charged yet.
     pub fn upkeep(&self, building: Building) -> crate::money::Money {
         self.costs
@@ -1677,6 +1756,7 @@ impl Catalogue {
         catalogue.read_nutrition(&directory.join(NUTRITION_FILE))?;
         catalogue.read_kinds(&directory.join(KINDS_FILE))?;
         catalogue.read_subtypes(&directory.join(SUBTYPES_FILE))?;
+        catalogue.read_materials(&directory.join(MATERIALS_FILE))?;
         catalogue.read_diet(&directory.join(DIET_FILE))?;
         catalogue.read_education(&directory.join(EDUCATION_FILE))?;
         catalogue.read_jobs(&directory.join(JOBS_FILE))?;
@@ -3428,6 +3508,7 @@ impl Catalogue {
             requires: HashMap::new(),
             subtypes: HashMap::new(),
             product_switch: HashMap::new(),
+            materials: HashMap::new(),
             outputs: HashMap::new(),
             recipes: Vec::new(),
             needs: Vec::new(),

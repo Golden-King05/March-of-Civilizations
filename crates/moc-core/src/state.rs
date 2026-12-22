@@ -728,9 +728,16 @@ impl GameState {
         self.prune_installs();
         let industry = &self.industry;
         let capitals = &self.capital_holdings;
-        let finished = self.construction.tick_week(|holding| {
-            crate::construction::labour(industry, holding, capitals.contains(&holding))
-        });
+        let countries = &self.countries;
+        let finished = self.construction.tick_week(
+            |holding| crate::construction::labour(industry, holding, capitals.contains(&holding)),
+            // What the country's market had of it last week.
+            |holding, good| {
+                countries
+                    .get(&holding.owner)
+                    .map_or(0.0, |country| country.market.supplied(good))
+            },
+        );
         for done in finished {
             // A finished building stands as the subtype it was laid out to be; one with
             // no subtype (public works, a substation) is simply put up. It stands in the
@@ -872,6 +879,14 @@ impl GameState {
         };
         self.apply_transit_agreements();
         self.ship_between_lands(&mut all_operations, &populations, catalogue);
+        let mut building = self.building_demand();
+        // And what the standing buildings want for repairs.
+        for (tag, operations) in &all_operations {
+            let wanted = building.entry(*tag).or_default();
+            for (good, amount) in crate::construction::upkeep_demand(operations, catalogue) {
+                *wanted.entry(good).or_default() += amount;
+            }
+        }
         let map = self.migration_map.take();
         let mut moved = self.settle_trade();
         self.sour_on_competition(catalogue);
@@ -905,6 +920,9 @@ impl GameState {
             country.market.set_trade(flows.imports, flows.exports);
             country
                 .market
+                .set_building_demand(building.remove(&tag).unwrap_or_default());
+            country
+                .market
                 .resolve(&operations, population, catalogue, &has, world);
             // Whatever the week's taxes raised is the country's to spend.
             country.treasury += country.market.raised().money();
@@ -934,6 +952,26 @@ impl GameState {
         self.migrate_abroad(catalogue, &mut week);
         self.record_week(&week);
         self.refresh_country_populations();
+    }
+
+    /// The materials each country's building sites want this week.
+    fn building_demand(&self) -> BTreeMap<CountryTag, BTreeMap<crate::economy::GoodId, f32>> {
+        let mut wanted: BTreeMap<CountryTag, BTreeMap<crate::economy::GoodId, f32>> =
+            BTreeMap::new();
+        for (holding, good, amount) in self.construction.demand(|holding| {
+            crate::construction::labour(
+                &self.industry,
+                holding,
+                self.capital_holdings.contains(&holding),
+            )
+        }) {
+            *wanted
+                .entry(holding.owner)
+                .or_default()
+                .entry(good)
+                .or_default() += amount;
+        }
+        wanted
     }
 
     /// Carries out the week's transit agreements: the payment from each requester to its grantor, and the share of the

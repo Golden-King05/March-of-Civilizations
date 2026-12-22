@@ -528,7 +528,78 @@ impl WorldMap {
             }
             placed += row.count;
         }
+        placed += self.seed_material_mills(state, catalogue);
         placed + self.seed_island_ports(state, catalogue)
+    }
+
+    /// Gives each country the sawmills, steel mills and kilns that what it already fells, smelts and quarries would
+    /// feed, so that a country with industry can build from the first week (`docs/materials.md`).
+    ///
+    /// STAND-IN(material-mills): no list of the real world's mills is in the game yet, so there is one for every so
+    /// many of what feeds it, standing where there is most of that.
+    fn seed_material_mills(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        use moc_core::Building;
+        // (what feeds it, what that makes, the mill, what the mill makes, how many of the first to one mill)
+        let chains = [
+            (
+                Building::LumberCamp,
+                "wood",
+                Building::Sawmill,
+                "lumber",
+                20,
+            ),
+            (
+                Building::Smelter,
+                "iron",
+                Building::IndustrialMill,
+                "steel",
+                4,
+            ),
+            (Building::Quarry, "sand", Building::Kiln, "glass", 4),
+        ];
+        let mut placed = 0;
+        for (source, fed_by, mill, makes, per) in chains {
+            let (Some(fed_by), Some(makes)) = (catalogue.id_of(fed_by), catalogue.id_of(makes))
+            else {
+                continue;
+            };
+            // What feeds it, by country and then by province.
+            let mut feed: std::collections::BTreeMap<
+                moc_core::CountryTag,
+                std::collections::BTreeMap<(u32, u16), u32>,
+            > = Default::default();
+            for (plot, building, good, count) in state.industry.specialised() {
+                if building == source && good == fed_by {
+                    *feed
+                        .entry(plot.owner)
+                        .or_default()
+                        .entry((plot.province, plot.state))
+                        .or_default() += count;
+                }
+            }
+            for (owner, provinces) in feed {
+                let total: u32 = provinces.values().sum();
+                let mut left = (total + per / 2) / per;
+                let mut richest: Vec<((u32, u16), u32)> = provinces.into_iter().collect();
+                richest.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+                for ((province, state_id), here) in richest {
+                    if left == 0 {
+                        break;
+                    }
+                    let count = (here / per).max(1).min(left);
+                    let plot = moc_core::Plot {
+                        state: state_id,
+                        province,
+                        owner,
+                    };
+                    state.industry.place(plot, mill, count);
+                    state.industry.assign(plot, mill, makes, count);
+                    left -= count;
+                    placed += count;
+                }
+            }
+        }
+        placed
     }
 
     /// Puts the island provinces, the provinces made of several islands, into the game: what the economy has to ship

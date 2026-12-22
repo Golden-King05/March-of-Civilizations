@@ -52,4 +52,4 @@ housing is given homes the same way when loaded.
 ## Not done yet
 
 * Homes take no land, so the denser building subtypes save nothing but the number of buildings.
-* Building them takes money and labour, not yet materials.
+* Going without repairs does a home no harm yet (`docs/materials.md`).

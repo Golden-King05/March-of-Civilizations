@@ -609,6 +609,12 @@ buildings.build_infos.no_harbour_here_port_needs	Buildings panel, in `build_info
 buildings.build_infos.standing_here_harbour_berths_used	Buildings panel, in `build_infos`: text built from values. Values: {standing_here}, {harbour}, {here}, {whole}	{standing_here} of {harbour} berths used · {here} trade capacity here, {whole} in the state
 buildings.build_infos.adds_labour_whole_state	Buildings panel, in `build_infos`: text	adds labour to the whole state
 buildings.build_infos.housing_here	Housing page: what this province needs and has. Values: {needed}, {homes}, {price}	Needed here: {needed}. Built: {homes}. Price: {price}
+buildings.build_infos.housing_uncounted	Housing page before the first week of a game, when nothing has been counted yet	What is needed here is counted from the first week.
+buildings.build_infos.homesteaders_raise_first	Public Works page where the state has none: homesteaders can build the first	Nothing in this state can build yet. Its homesteaders can raise a first works: slowly, and at three times the price.
+buildings.materials.needs	Build card: the materials one building takes. Values: {list}	Each takes: {list}
+buildings.materials.item	One material in a list: how much of a good. Values: {amount}, {good}	{amount} {good}
+buildings.materials.separator	What goes between two materials in a list	, 
+buildings.materials.none_to_be_had	Build card warning: nothing supplies these materials, so work will wait. Values: {list}	None to be had: {list}. Work will wait for it.
 buildings.build_infos.teaches_whoever_level_below	Buildings panel, in `build_infos`: text	teaches whoever is a level below
 buildings.build_infos.levels_levels_pass_capacity_week	Buildings panel, in `build_infos`: text built from values. Values: {levels}, {capacity}, {value1}	{levels} levels pass {capacity} a week; wired to {value1}
 buildings.build_infos.electricity_here_price_unit_wanted	Buildings panel, in `build_infos`: text built from values. Values: {price}, {wanted}, {value1}	electricity here {price} a unit; {wanted} wanted, {value1} to use
@@ -618,6 +624,7 @@ buildings.build_card.build_more	Buildings panel, in `build_card`: text	BUILD MOR
 buildings.build_card.then_beyond_more_against_herd	Buildings panel, in `build_card`: text built from values. Values: {beyond}	then {beyond} more, against the herd
 buildings.build_card.beyond_more_against_herd	Buildings panel, in `build_card`: text built from values. Values: {beyond}	{beyond} more, against the herd
 buildings.build_card.no_limit	Buildings panel, in `build_card`: text	no limit
+buildings.build_card.one_at_a_time	Build card: only one can be laid out, as homesteaders raising the first works	one at a time
 buildings.build_card.room_room	Buildings panel, in `build_card`: text built from values. Values: {room}	room for {room}
 buildings.build_card.at_safe_limit	Buildings panel, in `build_card`: text	at the safe limit
 buildings.build_card.no_room	Buildings panel, in `build_card`: text	no room
@@ -645,6 +652,7 @@ buildings.works.new	Building work: something new going up. Values: {what}	New: {
 buildings.works.switching	Building work: a building being switched to another building subtype. Values: {from}, {to}	{from} switching to {to}
 buildings.works.installing	Building work: a production method being put into a standing building. Values: {method}, {what}	Putting {method} into {what}
 buildings.works.line	Building work: one line, with how many alike and how far the furthest has got. Values: {count}, {what}, {percent}	{count} × {what}  ·  {percent}% done
+buildings.works.waiting_for	Building work: what a site has too little of and is waiting for. Values: {good}	Short of {good}: work is held up
 buildings.substation_buttons.click_neighbouring_province_map	Buildings panel, in `substation_buttons`: text	Click a neighbouring province on the map
 buildings.substation_buttons.cancel	Buildings panel, in `substation_buttons`: button	Cancel
 buildings.substation_buttons.wire_neighbour	Buildings panel, in `substation_buttons`: text	Wire to a neighbour…

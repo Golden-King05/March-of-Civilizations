@@ -1399,9 +1399,30 @@ impl GameSession {
         count: u32,
     ) -> Result<String, String> {
         self.forget_habits();
-        let (holding, plot, labour) = self.builders(province)?;
+        // With nothing in the state to build with, its homesteaders can be hired to raise a first works: dear,
+        // slow, one at a time.
+        let homestead =
+            building == moc_core::Building::PublicWorks && self.homestead_works(province);
+        let (holding, plot, labour) = if homestead {
+            let (Some((_, holding)), Some(plot)) =
+                (self.holding_at(province), self.plot_at(province))
+            else {
+                return Err("That province belongs to no country.".to_owned());
+            };
+            if count > 1 {
+                return Err("Homesteaders can raise one works at a time.".to_owned());
+            }
+            (holding, plot, moc_core::construction::HOMESTEAD_LABOUR)
+        } else {
+            self.builders(province)?
+        };
         let pools = self.pools(province);
-        let price = self.catalogue.cost(building) * count;
+        let rate = if homestead {
+            moc_core::construction::HOMESTEAD_PRICE
+        } else {
+            1
+        };
+        let price = self.catalogue.cost(building) * count * rate as u32;
 
         // Ask before taking: `build` on the ledger is all-or-nothing too, so
         // checking room first means a refusal never costs anything. Sites
@@ -1433,9 +1454,15 @@ impl GameSession {
 
         let each = self.catalogue.cost(building).0 as f32;
         for _ in 0..count {
-            self.state
-                .construction
-                .begin(holding, province.0, building, each);
+            let mut site = moc_core::Site::new(
+                province.0,
+                building,
+                each * moc_core::construction::WORK_PER_GSC,
+                None,
+            );
+            site.materials = self.catalogue.materials(building, None).to_vec();
+            site.homestead = homestead;
+            self.state.construction.lay(holding, site);
         }
         if let Some(country) = self.state.countries.get_mut(&holding.owner) {
             country.treasury -= price;
@@ -1446,6 +1473,65 @@ impl GameSession {
             "Laid out {count} {} for {price}. About {weeks} weeks at the present rate.",
             building.name().to_lowercase()
         ))
+    }
+
+    /// Whether the state a province is in has nothing to build with, but homesteaders enough to raise a first
+    /// works, and none at it yet.
+    pub fn homestead_works(&self, province: ProvinceId) -> bool {
+        let (Some((state, holding)), Some(provinces)) =
+            (self.holding_at(province), self.world.provinces.as_ref())
+        else {
+            return false;
+        };
+        if self.construction_labour(holding) > 0.0
+            || self
+                .state
+                .construction
+                .sites(holding)
+                .iter()
+                .any(|site| site.homestead)
+        {
+            return false;
+        }
+        let Some(country) = self.state.country(holding.owner) else {
+            return false;
+        };
+        let Some(state) = provinces.hierarchy.state(state) else {
+            return false;
+        };
+        let homesteaders: f64 = state
+            .provinces
+            .iter()
+            .filter(|&&id| self.effective_owner(id) == Some(holding.owner))
+            .map(|id| country.market.homesteaders_in(id.0))
+            .sum();
+        homesteaders >= moc_core::construction::HOMESTEAD_BUILDERS
+    }
+
+    /// The materials one of this building takes in a province, or one of the subtype that makes `good`.
+    pub fn materials_for(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: Option<&str>,
+    ) -> Vec<Material> {
+        let market = self
+            .effective_owner(province)
+            .and_then(|tag| self.state.country(tag))
+            .map(|country| &country.market);
+        self.catalogue
+            .materials(building, good.and_then(|key| self.catalogue.id_of(key)))
+            .iter()
+            .filter_map(|&(good, amount)| {
+                Some(Material {
+                    name: self.catalogue.get(good)?.name.clone(),
+                    amount,
+                    // Before its first week a market has counted nothing, so nothing is known to be missing.
+                    supplied: market
+                        .is_some_and(|market| market.pulses() == 0 || market.supplied(good) > 0.0),
+                })
+            })
+            .collect()
     }
 
     /// Who would build in a province: its holding and plot, and the construction labour they have. Nothing can be
@@ -1710,6 +1796,7 @@ impl GameSession {
         for _ in 0..count {
             let mut site = moc_core::Site::new(province.0, building, work, Some(product));
             site.modes = Some(modes.clone());
+            site.materials = self.catalogue.materials(building, Some(product)).to_vec();
             self.state.construction.lay(holding, site);
         }
         if let Some(country) = self.state.countries.get_mut(&holding.owner) {
@@ -1856,6 +1943,9 @@ impl GameSession {
         for _ in 0..moved {
             let mut site = moc_core::Site::new(province.0, to_building, work, Some(product));
             site.modes = Some(modes.clone());
+            site.materials = self
+                .catalogue
+                .conversion_materials(building, to_building, product);
             site.from = Some(moc_core::Origin {
                 building,
                 good: from_id,
@@ -2250,6 +2340,7 @@ impl GameSession {
                     .as_ref()
                     .map(|from| (from.building, name(from.good))),
                 progress: site.progress(),
+                waiting: name(site.waiting),
             })
             .collect()
     }
@@ -4255,6 +4346,17 @@ pub struct Works {
     pub switching: Option<(moc_core::Building, Option<String>)>,
     /// From zero to one.
     pub progress: f32,
+    /// The name of the material it is waiting for, if it is short of one.
+    pub waiting: Option<String>,
+}
+
+/// One material a building takes, as the Build screen shows it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Material {
+    pub name: String,
+    pub amount: f32,
+    /// Whether the country's market had any of it last week.
+    pub supplied: bool,
 }
 
 /// A group of buildings to move to or from: what it is set to (`None` for idle) and how it is
@@ -5070,11 +5172,69 @@ mod tests {
         }
     }
 
-    /// Runs construction until every piece of work here is done.
+    /// Runs construction until every piece of work here is done, with whatever materials it takes to hand.
     fn finish_works(session: &mut GameSession) {
+        for holding in session.state.construction.holdings() {
+            for mut site in session.state.construction.take_where(holding, |_| true) {
+                site.materials.clear();
+                session.state.construction.lay(holding, site);
+            }
+        }
         for _ in 0..2000 {
             session.state.tick_construction();
         }
+    }
+
+    #[test]
+    fn homesteaders_raise_a_first_works_where_nothing_can_build() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let (_, holding) = session.holding_at(alpha).unwrap();
+        let works = moc_core::Building::PublicWorks;
+        let market = &mut session
+            .state
+            .countries
+            .get_mut(&holding.owner)
+            .unwrap()
+            .market;
+        market.set_education(alpha.0, [1.0, 0.0, 0.0, 0.0], &session.catalogue);
+        market.set_self_sufficient(alpha.0, 0.5, &session.catalogue);
+        // Nobody has counted the people in yet: a week tells the market they are there.
+        session.state.clock.set_speed(moc_core::Speed::Speed5);
+        while session.state.days_elapsed < 8 {
+            session.update(0.5);
+        }
+        // The state loses its capital: after the week, since the clock puts capitals back.
+        assert!(!session.homestead_works(alpha), "a capital can build");
+        session.state.capital_holdings.remove(&holding);
+        assert!(session.homestead_works(alpha));
+        // Only the works: nothing else can be laid out until there is one.
+        assert!(session.build(alpha, moc_core::Building::Field, 1).is_err());
+        let price = session.catalogue.cost(works).0;
+        let before = money(&session);
+        session.build(alpha, works, 1).unwrap();
+        assert_eq!(
+            before - money(&session),
+            price * moc_core::construction::HOMESTEAD_PRICE
+        );
+        // One at a time.
+        assert!(!session.homestead_works(alpha));
+        finish_works(&mut session);
+        assert!(session.construction_labour(holding) > 0.0);
+    }
+
+    #[test]
+    fn a_site_waits_for_materials_nobody_makes_and_says_so() {
+        let mut session = mine_fixture();
+        let alpha = ProvinceId(0);
+        let shaft = moc_core::Building::Mineshaft;
+        session.build_subtype(alpha, shaft, "coal", 1).unwrap();
+        for _ in 0..50 {
+            session.state.tick_construction();
+        }
+        let works = session.works(alpha, &[shaft]);
+        assert_eq!(works[0].progress, 0.0);
+        assert!(works[0].waiting.is_some(), "{works:?}");
     }
 
     fn money(session: &GameSession) -> i64 {

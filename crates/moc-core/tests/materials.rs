@@ -116,3 +116,117 @@ fn a_glass_kiln_melts_sand_and_has_furnaces_and_finishes_to_choose() {
         assert_eq!(ways[0].build.0, 0);
     }
 }
+
+#[test]
+fn the_materials_are_a_pyramid_that_can_be_climbed_from_nothing() {
+    let catalogue = catalogue();
+    // Start with nothing built. A building can be raised once everything in its bill can be made, and what it
+    // makes can be made once it is raised and everything it is made from can be. Go round until nothing is new.
+    let mut made: std::collections::BTreeSet<moc_core::GoodId> = Default::default();
+    let every: Vec<(Building, Option<moc_core::GoodId>)> = Building::ALL
+        .iter()
+        .flat_map(|&building| {
+            let subtypes: Vec<_> = catalogue
+                .extractable_by(building)
+                .map(|good| Some(good.id))
+                .collect();
+            if subtypes.is_empty() {
+                vec![(building, None)]
+            } else {
+                subtypes.into_iter().map(|good| (building, good)).collect()
+            }
+        })
+        .collect();
+    let raisable = |made: &std::collections::BTreeSet<moc_core::GoodId>,
+                    building: Building,
+                    good: Option<moc_core::GoodId>| {
+        catalogue
+            .materials(building, good)
+            .iter()
+            .all(|(material, _)| made.contains(material))
+    };
+    loop {
+        let before = made.len();
+        for &(building, good) in &every {
+            let Some(good) = good else {
+                continue;
+            };
+            if !raisable(&made, building, Some(good)) {
+                continue;
+            }
+            if let Some(recipe) = catalogue.recipe_for(building, good)
+                && building.draws_on() == Resource::Inputs
+                && !made.contains(&recipe.input)
+            {
+                continue;
+            }
+            made.insert(good);
+            made.extend(
+                catalogue
+                    .outputs_of(good, building)
+                    .iter()
+                    .map(|output| output.good),
+            );
+        }
+        if made.len() == before {
+            break;
+        }
+    }
+    for material in ["wood", "stone", "lumber", "iron", "steel", "glass"] {
+        assert!(made.contains(&id(&catalogue, material)), "no {material}");
+    }
+    for (building, good) in every {
+        assert!(
+            raisable(&made, building, good),
+            "{building:?} {good:?} can never be raised"
+        );
+    }
+    // The ground everything stands on takes nothing.
+    for building in [
+        Building::Field,
+        Building::Pasture,
+        Building::LumberCamp,
+        Building::Quarry,
+        Building::PublicWorks,
+    ] {
+        assert!(
+            catalogue.materials(building, None).is_empty(),
+            "{building:?}"
+        );
+    }
+}
+
+#[test]
+fn a_skyscraper_takes_steel_and_glass_and_a_house_lumber() {
+    let catalogue = catalogue();
+    let takes = |kind: &str| -> Vec<moc_core::GoodId> {
+        catalogue
+            .materials(Building::Housing, Some(id(&catalogue, kind)))
+            .iter()
+            .map(|(good, _)| *good)
+            .collect()
+    };
+    assert!(takes("skyscraper").contains(&id(&catalogue, "steel")));
+    assert!(takes("skyscraper").contains(&id(&catalogue, "glass")));
+    assert_eq!(takes("single_family"), [id(&catalogue, "lumber")]);
+}
+
+#[test]
+fn a_standing_building_wants_a_little_of_its_materials_every_week() {
+    let catalogue = catalogue();
+    let owner = moc_core::CountryTag::new("USA").unwrap();
+    let mut ledger = moc_core::IndustryLedger::default();
+    let plot = moc_core::Plot {
+        state: 1,
+        province: 1,
+        owner,
+    };
+    ledger.place(plot, Building::Housing, 100);
+    ledger.assign(plot, Building::Housing, id(&catalogue, "skyscraper"), 100);
+    let operations = moc_core::market::operations(&ledger, owner, &catalogue);
+    let wanted = moc_core::construction::upkeep_demand(&operations, &catalogue);
+    // A hundred towers at eighteen steel to build: under two a week to keep up.
+    let steel = wanted[&id(&catalogue, "steel")];
+    assert!((steel - 1.8).abs() < 1e-4, "{steel}");
+    assert!(wanted.contains_key(&id(&catalogue, "glass")));
+}

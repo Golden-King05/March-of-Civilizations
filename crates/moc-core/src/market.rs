@@ -381,6 +381,13 @@ pub struct Market {
     /// What went out, by good: demand at home that no household here has.
     #[serde(default)]
     exported: std::collections::BTreeMap<GoodId, f32>,
+    /// What building work and repairs want this week, by good.
+    #[serde(default)]
+    building: std::collections::BTreeMap<GoodId, f32>,
+    /// Every good there has ever been a supply of: what a flour, bread or cloth has to have been before a
+    /// household asks for it.
+    #[serde(default)]
+    made: std::collections::BTreeSet<GoodId>,
     /// Trade capacity the country's own shipping between its separated lands is using this week.
     #[serde(default)]
     shipping: f32,
@@ -1130,6 +1137,24 @@ impl Market {
         self.exported = exports;
     }
 
+    /// Sets what building work and repairs want in the week about to be resolved.
+    pub fn set_building_demand(&mut self, wanted: std::collections::BTreeMap<GoodId, f32>) {
+        self.building = wanted;
+    }
+
+    /// How much of what was wanted of a good last week there was, from none to all of it. A good nobody has
+    /// asked for is all there if there is any of it.
+    pub fn supplied(&self, good: GoodId) -> f32 {
+        let quote = self.quote(good);
+        if quote.demand > 0.0 {
+            (quote.available() / quote.demand).clamp(0.0, 1.0)
+        } else if quote.available() > 0.0 {
+            1.0
+        } else {
+            0.0
+        }
+    }
+
     /// Sets what the country's tariffs raised on the week's imports (the treasury has it already; this is to be seen).
     pub fn set_duties(&mut self, duties: f64) {
         self.duties = duties.max(0.0);
@@ -1338,7 +1363,7 @@ impl Market {
                 quote.supply += amount;
             }
         }
-        for (good, amount) in &self.exported {
+        for (good, amount) in self.exported.iter().chain(&self.building) {
             if let Some(quote) = self.quotes.get_mut(good.index()) {
                 quote.demand += amount;
             }
@@ -1468,8 +1493,11 @@ impl Market {
         // was wanted against how much of it there was — so a hundred olives
         // nobody wants are nearly free, and the same hundred in a country that
         // lives on them are dear. Neither figure is written down anywhere.
-        for quote in self.quotes.iter_mut() {
+        for (index, quote) in self.quotes.iter_mut().enumerate() {
             quote.reprice();
+            if quote.supply > 0.0 {
+                self.made.insert(GoodId(index as u16));
+            }
         }
         for quote in self.power.values_mut().chain(self.homes.values_mut()) {
             quote.reprice();
@@ -3896,14 +3924,15 @@ impl Market {
     }
 
     /// Whether a flour, bread or cloth has never been made or sold in this market: it is not an option for a
-    /// household until it is (`Catalogue::is_made_to_order`). Once it has a price it stays one, so a mill that
-    /// stops does not make the demand for its flour vanish with it.
+    /// household until it is (`Catalogue::is_made_to_order`). Once made it stays one, so a mill that stops does
+    /// not make the demand for its flour vanish with it.
     fn not_yet_made(&self, good: GoodId, catalogue: &Catalogue) -> bool {
         catalogue.is_made_to_order(good)
+            && !self.made.contains(&good)
             && self
                 .quotes
                 .get(good.index())
-                .is_none_or(|quote| quote.supply <= 0.0 && quote.price <= 0.0)
+                .is_none_or(|quote| quote.supply <= 0.0)
     }
 
     /// A good's price, or what things cost where it has none.

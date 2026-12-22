@@ -257,7 +257,8 @@ the resource is there) but each has a construction level and how long it takes t
 takes time no matter what. Each building subtype can carry shares or personal production methods to that type?"
 
 - **Building** → **building subtype** → **production methods**. Mine → Iron mine, Cobalt mine, Uranium mine.
-- Every building subtype has its own construction cost and build time.
+- Every building subtype has its own construction cost and build time, and its own bill of materials (`materials.csv`;
+  a pyramid: nothing may need what only it can make, `docs/materials.md`).
 - Switching subtype is possible (a resource-dependent one only where the resource is) and **always takes time**.
 - Production methods are **shared** by all subtypes of a building, or **personal** to one.
 - A method may cost construction to put in (`build` in `modes.csv`); the building works on meanwhile.
