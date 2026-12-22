@@ -518,6 +518,7 @@ impl WorldMap {
                 | Building::LeavenWorks
                 | Building::Sawmill
                 | Building::IndustrialMill
+                | Building::Kiln
                 | Building::OilPress => {
                     *made.entry(plot.province).or_default() += count as f32;
                 }

@@ -94,6 +94,7 @@ impl Pools {
             | Building::LeavenWorks
             | Building::Sawmill
             | Building::IndustrialMill
+            | Building::Kiln
             | Building::PublicWorks
             | Building::School
             | Building::Smelter

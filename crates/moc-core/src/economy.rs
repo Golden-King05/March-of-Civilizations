@@ -274,6 +274,8 @@ pub enum Building {
     /// Heavy industry on a great scale: a works whose building subtype says what it turns out, the first being a
     /// steel mill.
     IndustrialMill,
+    /// Bakes and melts earth: its building subtype says what comes out of the fire, the first being a glass kiln.
+    Kiln,
 }
 
 impl Building {
@@ -333,6 +335,7 @@ impl Building {
             Building::LeavenWorks => "leaven_works",
             Building::Sawmill => "sawmill",
             Building::IndustrialMill => "industrial_mill",
+            Building::Kiln => "kiln",
         }
     }
 
@@ -366,6 +369,7 @@ impl Building {
             Building::LeavenWorks => tr!("building.leaven_works"),
             Building::Sawmill => tr!("building.sawmill"),
             Building::IndustrialMill => tr!("building.industrial_mill"),
+            Building::Kiln => tr!("building.kiln"),
         }
     }
 
@@ -400,6 +404,7 @@ impl Building {
             "leaven_works" => Building::LeavenWorks,
             "sawmill" => Building::Sawmill,
             "industrial_mill" => Building::IndustrialMill,
+            "kiln" => Building::Kiln,
             _ => return None,
         })
     }
@@ -432,6 +437,7 @@ impl Building {
             | Building::LeavenWorks
             | Building::Sawmill
             | Building::IndustrialMill
+            | Building::Kiln
             | Building::DryDock => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
@@ -442,7 +448,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 28] = [
+    pub const ALL: [Building; 29] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -471,6 +477,7 @@ impl Building {
         Building::LeavenWorks,
         Building::Sawmill,
         Building::IndustrialMill,
+        Building::Kiln,
     ];
 
     /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest

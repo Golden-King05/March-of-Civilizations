@@ -370,3 +370,15 @@ industrial_mill,,stainless_steel,Stainless steel,electric_power_grid,1.45,1.1,ch
 dry_dock,,as_they_come,Usual timbers and plate,,1.0,1.0,,,The shipwright's usual materials.,hull
 dry_dock,wooden_ship,sawn_frames,Sawn frames,water_frame,1.2,0.9,lumber:0.3,,Ribs and planks cut to pattern at a sawmill instead of hewn on the slip.,hull,,,,60
 dry_dock,metal_ship,steel_hulls,Steel hulls,open_hearth_steel,1.25,0.95,steel:0.5,,Lighter and stronger plate than iron: more ship from the same yard.,hull,,,,150
+
+# --- Kiln: glass --------------------------------------------------------------------
+kiln,,pot_furnaces,Clay pot furnaces,,1.0,1.0,,,Small pots of molten glass in a wood fire and a man with a blowpipe at each.
+kiln,glass,tank_furnaces,Regenerative tank furnaces,open_hearth_steel,2.0,0.6,coal:0.6,,"One great tank of glass that never goes cold, heated by its own waste heat.",,,,,120
+kiln,glass,gas_furnaces,Gas-fired tank furnaces,natural_gas_pipelines,2.4,0.5,natural_gas:0.4,,A clean flame that leaves no soot in the glass.,,,,,160
+kiln,glass,electric_melting,Electric melting,electric_power_grid,2.2,0.35,electricity:3,,Electrodes pass current straight through the melt.,,,,,200
+kiln,glass,float_glass,Float glass line,automated_machine_tools,3.6,0.25,natural_gas:0.5 tin:0.02,,"Glass poured onto a bath of molten tin, where it lies perfectly flat in an endless ribbon.",,,,,350
+kiln,,hand_finished,Blown and cut by hand,,1.0,1.0,,,Every pane and bottle shaped by the worker's own breath and shears.,finishing
+kiln,glass,cast_plate,Cast plate glass,watt_engine,1.2,1.0,iron:0.1,,"Poured on an iron table, rolled and ground to make great mirrors and shop windows.",finishing,,,,60
+kiln,glass,drawn_sheet,Drawn sheet glass,electric_motors,1.4,0.7,electricity:1,,Sheets pulled straight up out of the tank by machine.,finishing,,,,90
+kiln,glass,lead_crystal,Lead crystal,chemical_elements,1.3,1.1,lead:0.1,,"Heavy, brilliant glass for tables and lenses, worth more than common glass.",finishing,,,,50
+kiln,glass,laminated,Laminated safety glass,synthetic_polymers,1.35,0.9,oil:0.1,,A film between two panes holds the pieces when it breaks.,finishing,,,,110

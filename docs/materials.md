@@ -1,10 +1,11 @@
-# Lumber and steel
+# Lumber, steel and glass
 
-Two buildings that turn what is felled and smelted into what other things are built from.
+Buildings that turn what is felled, dug and smelted into what other things are built from.
 
 ```text
 forest ──► lumber camp ──► wood ──► sawmill ──► lumber
 iron mine ──► smelter ──► iron ──► industrial mill (steel) ──► steel   (with coal, or electricity)
+quarry ──► sand ──► kiln (glass) ──► glass
 ```
 
 ## Sawmill
@@ -25,6 +26,14 @@ unit of steel from a unit of iron, burning coal. Two choices:
   better steel is worth more of the plain kind) and uses a metal that had no buyer before.
 
 Every method beyond the plain ones has to be built (`docs/production-modes.md`).
+
+## Kiln
+
+Its first building subtype is the **glass kiln**: 0.7 of a unit of glass from a unit of sand. Two choices:
+
+* **The furnace:** clay pots (plain), regenerative tank, gas-fired tank, electric melting, float glass (on a bath of
+  tin).
+* **Finishing:** by hand (plain), cast plate, drawn sheet, lead crystal, laminated safety glass.
 
 ## Who buys them
 

@@ -752,6 +752,7 @@ fn build_infos(
             | Building::LeavenWorks
             | Building::Sawmill
             | Building::IndustrialMill
+            | Building::Kiln
             | Building::PublicWorks
             | Building::School
             | Building::Smelter

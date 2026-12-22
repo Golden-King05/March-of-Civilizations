@@ -63,8 +63,8 @@ The simulation itself is not written yet.
   and twine, and a textile mill weaves five cloths from the yarn; each is set to one good and each good has ways of
   working of its own, from the quern and the hand loom to the robotic mill (`docs/mills.md`).
 - **Lumber and steel.** A sawmill cuts wood into lumber, and an industrial mill set to steel makes it from iron, each
-  with ladders of machinery, and alloy steels that use manganese, nickel, chromium and tungsten
-  (`docs/materials.md`).
+  with ladders of machinery, and alloy steels that use manganese, nickel, chromium and tungsten. A glass kiln melts
+  sand into glass (`docs/materials.md`).
 - **Building subtypes.** Every building is chosen by subtype, each with its own price and build time, and switching
   takes construction. The mine and the bakery are one building each (`docs/building-subtypes.md`).
 - **Bakeries.** A bakery, neighbourhood or industrial, bakes nine breads, each with a sourdough counterpart (baguette, loaf,

@@ -74,3 +74,5 @@ sawmill,,,uneducated
 sawmill,,automated_machine_tools,high_school
 industrial_mill,,,high_school
 industrial_mill,,automated_machine_tools,college
+kiln,,,uneducated
+kiln,,automated_machine_tools,high_school

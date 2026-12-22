@@ -476,6 +476,8 @@ good.lumber.name	Name of a good, shown wherever the good is (assets/economy/good
 good.lumber.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sawn boards and beams: what houses, ships and wagons are made of.
 good.steel.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Steel
 good.steel.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Iron with its carbon brought down to just enough: rails, girders, hulls and machines.
+good.glass.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Glass
+good.glass.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sand melted until it runs, then cooled clear: windows, bottles and every tall building's face.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -1089,6 +1091,26 @@ mode.dry_dock.wooden_ship.sawn_frames.name	Name of a way of working a building (
 mode.dry_dock.wooden_ship.sawn_frames.description	What a way of working a building does (assets/economy/modes.csv)	Ribs and planks cut to pattern at a sawmill instead of hewn on the slip.
 mode.dry_dock.metal_ship.steel_hulls.name	Name of a way of working a building (assets/economy/modes.csv)	Steel hulls
 mode.dry_dock.metal_ship.steel_hulls.description	What a way of working a building does (assets/economy/modes.csv)	Lighter and stronger plate than iron: more ship from the same yard.
+mode.kiln.all.pot_furnaces.name	Name of a way of working a building (assets/economy/modes.csv)	Clay pot furnaces
+mode.kiln.all.pot_furnaces.description	What a way of working a building does (assets/economy/modes.csv)	Small pots of molten glass in a wood fire and a man with a blowpipe at each.
+mode.kiln.glass.tank_furnaces.name	Name of a way of working a building (assets/economy/modes.csv)	Regenerative tank furnaces
+mode.kiln.glass.tank_furnaces.description	What a way of working a building does (assets/economy/modes.csv)	One great tank of glass that never goes cold, heated by its own waste heat.
+mode.kiln.glass.gas_furnaces.name	Name of a way of working a building (assets/economy/modes.csv)	Gas-fired tank furnaces
+mode.kiln.glass.gas_furnaces.description	What a way of working a building does (assets/economy/modes.csv)	A clean flame that leaves no soot in the glass.
+mode.kiln.glass.electric_melting.name	Name of a way of working a building (assets/economy/modes.csv)	Electric melting
+mode.kiln.glass.electric_melting.description	What a way of working a building does (assets/economy/modes.csv)	Electrodes pass current straight through the melt.
+mode.kiln.glass.float_glass.name	Name of a way of working a building (assets/economy/modes.csv)	Float glass line
+mode.kiln.glass.float_glass.description	What a way of working a building does (assets/economy/modes.csv)	Glass poured onto a bath of molten tin, where it lies perfectly flat in an endless ribbon.
+mode.kiln.all.hand_finished.name	Name of a way of working a building (assets/economy/modes.csv)	Blown and cut by hand
+mode.kiln.all.hand_finished.description	What a way of working a building does (assets/economy/modes.csv)	Every pane and bottle shaped by the worker's own breath and shears.
+mode.kiln.glass.cast_plate.name	Name of a way of working a building (assets/economy/modes.csv)	Cast plate glass
+mode.kiln.glass.cast_plate.description	What a way of working a building does (assets/economy/modes.csv)	Poured on an iron table, rolled and ground to make great mirrors and shop windows.
+mode.kiln.glass.drawn_sheet.name	Name of a way of working a building (assets/economy/modes.csv)	Drawn sheet glass
+mode.kiln.glass.drawn_sheet.description	What a way of working a building does (assets/economy/modes.csv)	Sheets pulled straight up out of the tank by machine.
+mode.kiln.glass.lead_crystal.name	Name of a way of working a building (assets/economy/modes.csv)	Lead crystal
+mode.kiln.glass.lead_crystal.description	What a way of working a building does (assets/economy/modes.csv)	Heavy, brilliant glass for tables and lenses, worth more than common glass.
+mode.kiln.glass.laminated.name	Name of a way of working a building (assets/economy/modes.csv)	Laminated safety glass
+mode.kiln.glass.laminated.description	What a way of working a building does (assets/economy/modes.csv)	A film between two panes holds the pieces when it breaks.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

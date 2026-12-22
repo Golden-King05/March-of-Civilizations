@@ -95,3 +95,19 @@ fn the_alloys_give_the_idle_metals_a_use() {
         assert!(used.contains(&id(&catalogue, metal)), "{metal}");
     }
 }
+
+#[test]
+fn a_glass_kiln_melts_sand_and_has_furnaces_and_finishes_to_choose() {
+    let catalogue = catalogue();
+    let glass = id(&catalogue, "glass");
+    let recipe = catalogue
+        .recipe_for(Building::Kiln, glass)
+        .expect("a kiln makes glass");
+    assert_eq!(recipe.input, id(&catalogue, "sand"));
+    let axes = catalogue.axes(Building::Kiln, glass);
+    assert_eq!(axes.len(), 2);
+    for (_, ways) in axes {
+        assert!(ways.len() > 3);
+        assert_eq!(ways[0].build.0, 0);
+    }
+}

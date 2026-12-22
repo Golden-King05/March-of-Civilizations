@@ -218,3 +218,7 @@ industrial_bakery,sourdough_millet_flatbread,millet_flour,0.23,,sourdough_starte
 sawmill,lumber,wood,0.6,
 # Steel is iron with most of its carbon burned out; the electric furnace does it without coal.
 industrial_mill,steel,iron,0.85,,coal,0.8,electricity
+
+# --- Kiln -------------------------------------------------------------------------
+# Sand, with the soda and lime that help it melt, loses some of its weight in the fire.
+kiln,glass,sand,0.7,
