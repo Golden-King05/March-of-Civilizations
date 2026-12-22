@@ -325,27 +325,21 @@ industrial_bakery,millet_flatbread,fermentation_tanks,Fermentation tanks,organic
 industrial_bakery,sourdough_millet_flatbread,griddle_machines_sourdough,Griddle machines,watt_engine,1.2,0.9,coal:0.6,,A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.,craft,,,,250
 industrial_bakery,sourdough_millet_flatbread,fermentation_tanks_sourdough,Fermentation tanks,organic_chemistry,1.3,0.85,electricity:3,,"A controlled, warm batter ferments overnight in a tank instead of a household crock.",craft,,,,250
 
-# --- Yeast plant -------------------------------------------------------------------
-# Two choices, as in a mill. The first is what grows the culture: open vats, aerated tanks, centrifuges, continuous
-# fermenters. The second is what feeds it and how it is dried, which is the yeast's own.
-yeast_plant,,open_vats,Open vats and barm,,1.0,1.0,,,Wort in open vats and the barm skimmed off the top: the way the brewer's trade made yeast before there was a yeast trade.
-yeast_plant,,aerated_fermenters,Aerated fermenters,organic_chemistry,1.6,0.8,coal:0.3,,Air blown through the wort makes the yeast bud instead of brew: far more yeast and no beer.,,,,,80
-yeast_plant,,pressed_cakes,Centrifuge and filter press,electric_motors,2.2,0.5,electricity:2,,A centrifuge draws the yeast off and a press squeezes it into cakes that keep a week in the cold.,,,,,110
-yeast_plant,,continuous_fermentation,Continuous fermentation,automated_machine_tools,3.0,0.3,electricity:3,,Wort fed in and yeast drawn off without a pause: a plant that runs for months.,,,,,160
-yeast_plant,,plain_feed,Plain wort,,1.0,1.0,,,Grain mash and nothing else.,feed
-yeast_plant,yeast,molasses_feed,Molasses-fed vats,bacteriology,1.8,0.9,sugarcane:0.2,,"Sugar-cane molasses in place of grain mash: the cheapest sugar there is, and the yeast does not care where it came from.",feed,,,,50
-yeast_plant,yeast,beet_molasses,Beet molasses,organic_chemistry,1.5,0.9,sugar_beets:0.2,,The waste of a beet sugar factory is a feed for a yeast plant: yeast where there is beet and no cane.,feed,,,,50
-yeast_plant,yeast,dry_yeast,Instant dry yeast,lean_manufacturing,1.3,0.9,electricity:1,,Dried to granules that keep for a year without a fridge: every kitchen can bake.,feed,,,,50
-
-# --- Culture house -----------------------------------------------------------------
-# A starter is kept alive rather than made, so what matters is how warm, how clean and how regularly it is fed.
-culture_house,,hearth_crocks,Crocks by the hearth,,1.0,1.0,,,A crock of flour and water kept near the oven and fed each day: every household's heirloom.
-culture_house,,warmed_rooms,Warmed starter rooms,watt_engine,1.4,0.9,coal:0.2,,A room kept warm all year by a stove: cultures that never sulk in winter.,,,,,20
-culture_house,,thermostat_rooms,Thermostat-controlled rooms,electric_motors,1.8,0.7,electricity:1,,"A thermostat holds the starter at the temperature it likes best, day and night.",,,,,30
-culture_house,,controlled_fermenters,Controlled fermenters,automated_machine_tools,2.4,0.4,electricity:2,,Stainless tanks feed and stir the culture on a clock: the same starter in every batch.,,,,,60
-culture_house,,as_fed,Fed by hand,,1.0,1.0,,,Flour and water added each day by the same person.,culture
-culture_house,sourdough_starter,rye_culture,Rye culture,nutrition_science,1.2,0.95,rye_flour:0.1,,"A rye starter, the sourest and strongest of all, in place of wheat.",culture,,,,20
-culture_house,sourdough_starter,freeze_dried_cultures,Freeze-dried cultures,refrigerated_shipping,1.4,0.85,electricity:1,,A culture dried and shipped to bakeries that no longer have to keep one alive.,culture,,,,20
+# --- Leaven works ------------------------------------------------------------------
+# One building for what makes dough rise. Each building subtype has its own ways; only the plain ones are shared.
+leaven_works,,open_vats,Vats and crocks,,1.0,1.0,,,"Open vats at the brewery and crocks by the hearth: the old way of keeping a leaven alive."
+leaven_works,yeast,aerated_fermenters,Aerated fermenters,organic_chemistry,1.6,0.8,coal:0.3,,Air blown through the wort makes the yeast bud instead of brew: far more yeast and no beer.,,,,,80
+leaven_works,yeast,pressed_cakes,Centrifuge and filter press,electric_motors,2.2,0.5,electricity:2,,A centrifuge draws the yeast off and a press squeezes it into cakes that keep a week in the cold.,,,,,110
+leaven_works,yeast,continuous_fermentation,Continuous fermentation,automated_machine_tools,3.0,0.3,electricity:3,,Wort fed in and yeast drawn off without a pause: a plant that runs for months.,,,,,160
+leaven_works,sourdough_starter,warmed_rooms,Warmed starter rooms,watt_engine,1.4,0.9,coal:0.2,,A room kept warm all year by a stove: cultures that never sulk in winter.,,,,,20
+leaven_works,sourdough_starter,thermostat_rooms,Thermostat-controlled rooms,electric_motors,1.8,0.7,electricity:1,,"A thermostat holds the starter at the temperature it likes best, day and night.",,,,,30
+leaven_works,sourdough_starter,controlled_fermenters,Controlled fermenters,automated_machine_tools,2.4,0.4,electricity:2,,Stainless tanks feed and stir the culture on a clock: the same starter in every batch.,,,,,60
+leaven_works,,plain_feed,Plain feed,,1.0,1.0,,,"Grain mash, or flour and water, and nothing else.",feed
+leaven_works,yeast,molasses_feed,Molasses-fed vats,bacteriology,1.8,0.9,sugarcane:0.2,,"Sugar-cane molasses in place of grain mash: the cheapest sugar there is, and the yeast does not care where it came from.",feed,,,,50
+leaven_works,yeast,beet_molasses,Beet molasses,organic_chemistry,1.5,0.9,sugar_beets:0.2,,The waste of a beet sugar factory feeds yeast well: yeast where there is beet and no cane.,feed,,,,50
+leaven_works,yeast,dry_yeast,Instant dry yeast,lean_manufacturing,1.3,0.9,electricity:1,,Dried to granules that keep for a year without a fridge: every kitchen can bake.,feed,,,,50
+leaven_works,sourdough_starter,rye_culture,Rye culture,nutrition_science,1.2,0.95,rye_flour:0.1,,"A rye starter, the sourest and strongest of all, in place of wheat.",feed,,,,20
+leaven_works,sourdough_starter,freeze_dried_cultures,Freeze-dried cultures,refrigerated_shipping,1.4,0.85,electricity:1,,A culture dried and shipped to bakeries that no longer have to keep one alive.,feed,,,,20
 
 # --- Sawmill ----------------------------------------------------------------------
 sawmill,,pit_saws,Pit saws,,1.0,1.0,,,"Two sawyers and a long saw, one standing on the log and one in the pit below."

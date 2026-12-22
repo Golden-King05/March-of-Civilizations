@@ -433,7 +433,7 @@ good.silk_cloth.description	What a good is, shown when the player points at it (
 good.hemp_canvas.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Hemp Canvas
 good.hemp_canvas.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sailcloth, sacking, tents and tarpaulin: the cloth no ship, army or warehouse in the age of sail could do without.
 good.yeast.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Yeast
-good.yeast.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Baker's yeast: a single-celled fungus that eats sugar and makes bread rise. Brewers' barm once did the work; a yeast plant grows it by the ton.
+good.yeast.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Baker's yeast: a single-celled fungus that eats sugar and makes bread rise. Brewers' barm once did the work; the leaven works grow it by the ton.
 good.sourdough_starter.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sourdough Starter
 good.sourdough_starter.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A living culture of wild yeast and bacteria in flour and water, fed and kept warm for years: the oldest leaven there is, and what gives sourdough its tang.
 good.loaf_bread.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Loaf Bread
@@ -1017,36 +1017,32 @@ mode.industrial_bakery.sourdough_millet_flatbread.griddle_machines_sourdough.nam
 mode.industrial_bakery.sourdough_millet_flatbread.griddle_machines_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A steam-heated belt griddle bakes the bread that women baked on clay plates one at a time.
 mode.industrial_bakery.sourdough_millet_flatbread.fermentation_tanks_sourdough.name	Name of a way of working a building (assets/economy/modes.csv)	Fermentation tanks
 mode.industrial_bakery.sourdough_millet_flatbread.fermentation_tanks_sourdough.description	What a way of working a building does (assets/economy/modes.csv)	A controlled, warm batter ferments overnight in a tank instead of a household crock.
-mode.yeast_plant.all.open_vats.name	Name of a way of working a building (assets/economy/modes.csv)	Open vats and barm
-mode.yeast_plant.all.open_vats.description	What a way of working a building does (assets/economy/modes.csv)	Wort in open vats and the barm skimmed off the top: the way the brewer's trade made yeast before there was a yeast trade.
-mode.yeast_plant.all.aerated_fermenters.name	Name of a way of working a building (assets/economy/modes.csv)	Aerated fermenters
-mode.yeast_plant.all.aerated_fermenters.description	What a way of working a building does (assets/economy/modes.csv)	Air blown through the wort makes the yeast bud instead of brew: far more yeast and no beer.
-mode.yeast_plant.all.pressed_cakes.name	Name of a way of working a building (assets/economy/modes.csv)	Centrifuge and filter press
-mode.yeast_plant.all.pressed_cakes.description	What a way of working a building does (assets/economy/modes.csv)	A centrifuge draws the yeast off and a press squeezes it into cakes that keep a week in the cold.
-mode.yeast_plant.all.continuous_fermentation.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous fermentation
-mode.yeast_plant.all.continuous_fermentation.description	What a way of working a building does (assets/economy/modes.csv)	Wort fed in and yeast drawn off without a pause: a plant that runs for months.
-mode.yeast_plant.all.plain_feed.name	Name of a way of working a building (assets/economy/modes.csv)	Plain wort
-mode.yeast_plant.all.plain_feed.description	What a way of working a building does (assets/economy/modes.csv)	Grain mash and nothing else.
-mode.yeast_plant.yeast.molasses_feed.name	Name of a way of working a building (assets/economy/modes.csv)	Molasses-fed vats
-mode.yeast_plant.yeast.molasses_feed.description	What a way of working a building does (assets/economy/modes.csv)	Sugar-cane molasses in place of grain mash: the cheapest sugar there is, and the yeast does not care where it came from.
-mode.yeast_plant.yeast.beet_molasses.name	Name of a way of working a building (assets/economy/modes.csv)	Beet molasses
-mode.yeast_plant.yeast.beet_molasses.description	What a way of working a building does (assets/economy/modes.csv)	The waste of a beet sugar factory is a feed for a yeast plant: yeast where there is beet and no cane.
-mode.yeast_plant.yeast.dry_yeast.name	Name of a way of working a building (assets/economy/modes.csv)	Instant dry yeast
-mode.yeast_plant.yeast.dry_yeast.description	What a way of working a building does (assets/economy/modes.csv)	Dried to granules that keep for a year without a fridge: every kitchen can bake.
-mode.culture_house.all.hearth_crocks.name	Name of a way of working a building (assets/economy/modes.csv)	Crocks by the hearth
-mode.culture_house.all.hearth_crocks.description	What a way of working a building does (assets/economy/modes.csv)	A crock of flour and water kept near the oven and fed each day: every household's heirloom.
-mode.culture_house.all.warmed_rooms.name	Name of a way of working a building (assets/economy/modes.csv)	Warmed starter rooms
-mode.culture_house.all.warmed_rooms.description	What a way of working a building does (assets/economy/modes.csv)	A room kept warm all year by a stove: cultures that never sulk in winter.
-mode.culture_house.all.thermostat_rooms.name	Name of a way of working a building (assets/economy/modes.csv)	Thermostat-controlled rooms
-mode.culture_house.all.thermostat_rooms.description	What a way of working a building does (assets/economy/modes.csv)	A thermostat holds the starter at the temperature it likes best, day and night.
-mode.culture_house.all.controlled_fermenters.name	Name of a way of working a building (assets/economy/modes.csv)	Controlled fermenters
-mode.culture_house.all.controlled_fermenters.description	What a way of working a building does (assets/economy/modes.csv)	Stainless tanks feed and stir the culture on a clock: the same starter in every batch.
-mode.culture_house.all.as_fed.name	Name of a way of working a building (assets/economy/modes.csv)	Fed by hand
-mode.culture_house.all.as_fed.description	What a way of working a building does (assets/economy/modes.csv)	Flour and water added each day by the same person.
-mode.culture_house.sourdough_starter.rye_culture.name	Name of a way of working a building (assets/economy/modes.csv)	Rye culture
-mode.culture_house.sourdough_starter.rye_culture.description	What a way of working a building does (assets/economy/modes.csv)	A rye starter, the sourest and strongest of all, in place of wheat.
-mode.culture_house.sourdough_starter.freeze_dried_cultures.name	Name of a way of working a building (assets/economy/modes.csv)	Freeze-dried cultures
-mode.culture_house.sourdough_starter.freeze_dried_cultures.description	What a way of working a building does (assets/economy/modes.csv)	A culture dried and shipped to bakeries that no longer have to keep one alive.
+mode.leaven_works.all.open_vats.name	Name of a way of working a building (assets/economy/modes.csv)	Vats and crocks
+mode.leaven_works.all.open_vats.description	What a way of working a building does (assets/economy/modes.csv)	Open vats at the brewery and crocks by the hearth: the old way of keeping a leaven alive.
+mode.leaven_works.yeast.aerated_fermenters.name	Name of a way of working a building (assets/economy/modes.csv)	Aerated fermenters
+mode.leaven_works.yeast.aerated_fermenters.description	What a way of working a building does (assets/economy/modes.csv)	Air blown through the wort makes the yeast bud instead of brew: far more yeast and no beer.
+mode.leaven_works.yeast.pressed_cakes.name	Name of a way of working a building (assets/economy/modes.csv)	Centrifuge and filter press
+mode.leaven_works.yeast.pressed_cakes.description	What a way of working a building does (assets/economy/modes.csv)	A centrifuge draws the yeast off and a press squeezes it into cakes that keep a week in the cold.
+mode.leaven_works.yeast.continuous_fermentation.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous fermentation
+mode.leaven_works.yeast.continuous_fermentation.description	What a way of working a building does (assets/economy/modes.csv)	Wort fed in and yeast drawn off without a pause: a plant that runs for months.
+mode.leaven_works.sourdough_starter.warmed_rooms.name	Name of a way of working a building (assets/economy/modes.csv)	Warmed starter rooms
+mode.leaven_works.sourdough_starter.warmed_rooms.description	What a way of working a building does (assets/economy/modes.csv)	A room kept warm all year by a stove: cultures that never sulk in winter.
+mode.leaven_works.sourdough_starter.thermostat_rooms.name	Name of a way of working a building (assets/economy/modes.csv)	Thermostat-controlled rooms
+mode.leaven_works.sourdough_starter.thermostat_rooms.description	What a way of working a building does (assets/economy/modes.csv)	A thermostat holds the starter at the temperature it likes best, day and night.
+mode.leaven_works.sourdough_starter.controlled_fermenters.name	Name of a way of working a building (assets/economy/modes.csv)	Controlled fermenters
+mode.leaven_works.sourdough_starter.controlled_fermenters.description	What a way of working a building does (assets/economy/modes.csv)	Stainless tanks feed and stir the culture on a clock: the same starter in every batch.
+mode.leaven_works.all.plain_feed.name	Name of a way of working a building (assets/economy/modes.csv)	Plain feed
+mode.leaven_works.all.plain_feed.description	What a way of working a building does (assets/economy/modes.csv)	Grain mash, or flour and water, and nothing else.
+mode.leaven_works.yeast.molasses_feed.name	Name of a way of working a building (assets/economy/modes.csv)	Molasses-fed vats
+mode.leaven_works.yeast.molasses_feed.description	What a way of working a building does (assets/economy/modes.csv)	Sugar-cane molasses in place of grain mash: the cheapest sugar there is, and the yeast does not care where it came from.
+mode.leaven_works.yeast.beet_molasses.name	Name of a way of working a building (assets/economy/modes.csv)	Beet molasses
+mode.leaven_works.yeast.beet_molasses.description	What a way of working a building does (assets/economy/modes.csv)	The waste of a beet sugar factory feeds yeast well: yeast where there is beet and no cane.
+mode.leaven_works.yeast.dry_yeast.name	Name of a way of working a building (assets/economy/modes.csv)	Instant dry yeast
+mode.leaven_works.yeast.dry_yeast.description	What a way of working a building does (assets/economy/modes.csv)	Dried to granules that keep for a year without a fridge: every kitchen can bake.
+mode.leaven_works.sourdough_starter.rye_culture.name	Name of a way of working a building (assets/economy/modes.csv)	Rye culture
+mode.leaven_works.sourdough_starter.rye_culture.description	What a way of working a building does (assets/economy/modes.csv)	A rye starter, the sourest and strongest of all, in place of wheat.
+mode.leaven_works.sourdough_starter.freeze_dried_cultures.name	Name of a way of working a building (assets/economy/modes.csv)	Freeze-dried cultures
+mode.leaven_works.sourdough_starter.freeze_dried_cultures.description	What a way of working a building does (assets/economy/modes.csv)	A culture dried and shipped to bakeries that no longer have to keep one alive.
 mode.sawmill.all.pit_saws.name	Name of a way of working a building (assets/economy/modes.csv)	Pit saws
 mode.sawmill.all.pit_saws.description	What a way of working a building does (assets/economy/modes.csv)	Two sawyers and a long saw, one standing on the log and one in the pit below.
 mode.sawmill.all.water_sawmill.name	Name of a way of working a building (assets/economy/modes.csv)	Water-powered saws

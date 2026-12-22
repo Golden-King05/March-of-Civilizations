@@ -2,11 +2,11 @@
 
 Flour (`docs/mills.md`) becomes bread in a **bakery**, one building with two building subtypes, **neighbourhood** and
 **industrial** (`docs/building-subtypes.md`), and what makes the dough rise is
-made in a **yeast plant** or a **culture house**.
+made in the **Leaven Works**, one building with two building subtypes: **yeast** and **sourdough starter**.
 
 ```text
-barley ──► yeast plant ──► yeast ───────────────┐
-wheat flour ──► culture house ──► sourdough starter ─┤ (a little for every loaf)
+barley ──► leaven works (yeast) ──► yeast ─────────────────────┐
+wheat flour ──► leaven works (starter) ──► sourdough starter ──┤ (a little for every loaf)
 flour ──────────────────────────────────────────────► bakery or industrial bakery ──► bread
 ```
 
@@ -26,7 +26,7 @@ needs rather less than a unit of flour: dough takes up water, so a bakery gets 1
 
 What a furnace burns, in `recipes.csv`'s energy columns, is here what raises the dough. Every bread uses a little yeast
 for each loaf, and every sourdough bread a little starter, so a bakery with no yeast or starter cannot bake. Yeast is
-grown by a **yeast plant** from barley; a sourdough starter is kept by a **culture house** from wheat flour. Neither needs
+grown from barley and a sourdough starter is kept on wheat flour, each as a building subtype of the Leaven Works. Neither needs
 a technology: the brewer's barm and the crock by the hearth were both there in 1836.
 
 ## Neighbourhood and industrial
@@ -53,9 +53,10 @@ Every bakery has two choices, each with a plain way of its own:
   ovens and roll sheeters for a flatbread; and so on. Every bread, sourdough or not, has two of its own in each kind
   of bakery.
 
-A **yeast plant** has a ladder of its own (open vats, aerated fermenters, centrifuge and press, continuous fermentation)
-and ways of feeding the yeast (molasses of cane or beet, instant dry yeast). A **culture house** has warmed rooms,
-thermostats and controlled fermenters, and a rye culture and freeze-dried cultures for the starter.
+The **Leaven Works** is one building: a yeast one costs more to build than a starter one, and switching between them
+takes construction like any change of building subtype. They share only the plain ways; yeast has aerated
+fermenters, the centrifuge and press and continuous fermentation, with molasses feeds and instant dry yeast, and a
+starter has warmed rooms, thermostats and controlled fermenters, with a rye culture and freeze-dried cultures.
 
 ## Wanted only once it is made
 

@@ -264,11 +264,11 @@ pub enum Building {
     /// A bread factory: ovens a hundred feet long and wrapped loaves on lorries to every shop in the country. It needs
     /// a great deal of capital and the assembly line, and makes several times what a bakery does with the people.
     IndustrialBakery,
-    /// Grows baker's yeast: a vat of sugar, a culture and air. Set to yeast; it makes the leaven the bakeries use.
-    YeastPlant,
-    /// Keeps a sourdough culture: flour and water, warmth and feeding. Set to starter; it makes the leaven the
-    /// bakeries use for sourdough bread.
-    CultureHouse,
+    /// Keeps the living things that make dough rise. Its building subtype says which: yeast, grown from barley in
+    /// vats, or a sourdough starter, fed on flour and water. It was two buildings once, whose names a save may
+    /// still hold.
+    #[serde(alias = "YeastPlant", alias = "CultureHouse")]
+    LeavenWorks,
     /// Saws the logs a lumber camp fells into lumber: boards and beams.
     Sawmill,
     /// Heavy industry on a great scale: a works whose building subtype says what it turns out, the first being a
@@ -330,8 +330,7 @@ impl Building {
             Building::FlourMill => "flour_mill",
             Building::Bakery => "bakery",
             Building::IndustrialBakery => "industrial_bakery",
-            Building::YeastPlant => "yeast_plant",
-            Building::CultureHouse => "culture_house",
+            Building::LeavenWorks => "leaven_works",
             Building::Sawmill => "sawmill",
             Building::IndustrialMill => "industrial_mill",
         }
@@ -364,8 +363,7 @@ impl Building {
             Building::FlourMill => tr!("building.flour_mill"),
             Building::Bakery => tr!("building.bakery"),
             Building::IndustrialBakery => tr!("building.industrial_bakery"),
-            Building::YeastPlant => tr!("building.yeast_plant"),
-            Building::CultureHouse => tr!("building.culture_house"),
+            Building::LeavenWorks => tr!("building.leaven_works"),
             Building::Sawmill => tr!("building.sawmill"),
             Building::IndustrialMill => tr!("building.industrial_mill"),
         }
@@ -399,8 +397,7 @@ impl Building {
             "flour_mill" => Building::FlourMill,
             "bakery" => Building::Bakery,
             "industrial_bakery" => Building::IndustrialBakery,
-            "yeast_plant" => Building::YeastPlant,
-            "culture_house" => Building::CultureHouse,
+            "leaven_works" => Building::LeavenWorks,
             "sawmill" => Building::Sawmill,
             "industrial_mill" => Building::IndustrialMill,
             _ => return None,
@@ -432,8 +429,7 @@ impl Building {
             | Building::FlourMill
             | Building::Bakery
             | Building::IndustrialBakery
-            | Building::YeastPlant
-            | Building::CultureHouse
+            | Building::LeavenWorks
             | Building::Sawmill
             | Building::IndustrialMill
             | Building::DryDock => Resource::Inputs,
@@ -446,7 +442,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 29] = [
+    pub const ALL: [Building; 28] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -472,8 +468,7 @@ impl Building {
         Building::FlourMill,
         Building::Bakery,
         Building::IndustrialBakery,
-        Building::YeastPlant,
-        Building::CultureHouse,
+        Building::LeavenWorks,
         Building::Sawmill,
         Building::IndustrialMill,
     ];

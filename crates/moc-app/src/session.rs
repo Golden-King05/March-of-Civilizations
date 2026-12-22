@@ -2535,7 +2535,7 @@ impl GameSession {
                 ModeGroup {
                     good: entry.key.clone(),
                     good_name: entry.name.clone(),
-                    axis: axis_label(&axis).to_owned(),
+                    axis: axis_label(&axis),
                     count,
                     mixed: !agreed,
                     options: modes
@@ -4409,11 +4409,22 @@ const STRIPE_COVERAGE_GAIN: f32 = 0.20;
 const CULTURE_BORDER_OPACITY: f32 = 0.16;
 
 /// What a choice of how a building is worked is called, for a building that has more than one.
-fn axis_label(axis: &str) -> &str {
+fn axis_label(axis: &str) -> String {
     match axis {
-        "tools" => "Tools",
-        "harvest" => "Harvest method",
-        other => other,
+        "tools" => tr!("building.axis.tools"),
+        "harvest" => tr!("building.axis.harvest"),
+        "fuel" => tr!("building.axis.fuel"),
+        "vessel" => tr!("building.axis.vessel"),
+        "milling" => tr!("building.axis.milling"),
+        "fibre" => tr!("building.axis.fibre"),
+        "weave" => tr!("building.axis.weave"),
+        "craft" => tr!("building.axis.craft"),
+        "feed" => tr!("building.axis.feed"),
+        "seasoning" => tr!("building.axis.seasoning"),
+        "alloy" => tr!("building.axis.alloy"),
+        "hull" => tr!("building.axis.hull"),
+        // The one ordinary choice has no heading; a new axis in the data shows its own word until it is added here.
+        other => other.to_owned(),
     }
 }
 

@@ -265,8 +265,19 @@ building.spinning_mill	Name of a kind of building: Spinning Mill	Spinning Mill
 building.flour_mill	Name of a kind of building: Flour Mill	Flour Mill
 building.bakery	Name of a kind of building: Bakery	Bakery
 building.industrial_bakery	Name of a kind of building: Industrial Bakery	Industrial Bakery
-building.yeast_plant	Name of a kind of building: Yeast Plant	Yeast Plant
-building.culture_house	Name of a kind of building: Culture House, where sourdough starter is kept	Culture House
+building.leaven_works	Name of a kind of building, whose building subtypes are yeast and sourdough starter	Leaven Works
+building.axis.tools	Heading of one choice of production method, beside what a building makes: Tools	Tools
+building.axis.harvest	Heading of one choice of production method, beside what a building makes: Harvest method	Harvest method
+building.axis.fuel	Heading of one choice of production method, beside what a building makes: Fuel	Fuel
+building.axis.vessel	Heading of one choice of production method, beside what a building makes: Vessels	Vessels
+building.axis.milling	Heading of one choice of production method, beside what a building makes: Milling	Milling
+building.axis.fibre	Heading of one choice of production method, beside what a building makes: Fibre	Fibre
+building.axis.weave	Heading of one choice of production method, beside what a building makes: Weave	Weave
+building.axis.craft	Heading of one choice of production method, beside what a building makes: Craft	Craft
+building.axis.feed	Heading of one choice of production method, beside what a building makes: Feed	Feed
+building.axis.seasoning	Heading of one choice of production method, beside what a building makes: Seasoning	Seasoning
+building.axis.alloy	Heading of one choice of production method, beside what a building makes: Alloy	Alloy
+building.axis.hull	Heading of one choice of production method, beside what a building makes: Hull	Hull
 building.sawmill	Name of a kind of building: Sawmill	Sawmill
 building.industrial_mill	Name of a kind of building, whose building subtypes are heavy works such as a steel mill	Industrial Mill
 nutrient.carbs	Name of a nutrient in food: Carbohydrate	Carbohydrate
@@ -889,8 +900,7 @@ widgets.blurb.spins_fibre_into_yarn_thread_or	Shared widgets, in `blurb`: text	S
 widgets.blurb.grinds_grain_flour_limited_supply	Shared widgets, in `blurb`: text	Grinds grain and roots into flour. Limited by supply, not by land.
 widgets.blurb.bakes_bread_province_small_ovens	Shared widgets, in `blurb`: text	Bakes bread in small ovens for its own province and the ones beside it. Limited by supply, not by land.
 widgets.blurb.bakes_bread_whole_country_factory_ovens	Shared widgets, in `blurb`: text	Bakes bread in factory ovens, a great deal of it, for the whole country. Limited by supply, not by land.
-widgets.blurb.grows_yeast_bakeries_leaven_bread	Shared widgets, in `blurb`: text	Grows the yeast that bakeries leaven bread with. Limited by supply, not by land.
-widgets.blurb.keeps_sourdough_starter_bakeries_leaven_bread	Shared widgets, in `blurb`: text	Keeps the sourdough starter that bakeries leaven bread with. Limited by supply, not by land.
+widgets.blurb.keeps_yeast_and_starter	What the Leaven Works does, on its page	Keeps what makes dough rise for the bakeries: yeast, or a sourdough starter.
 widgets.blurb.saws_logs_into_lumber	What the Sawmill does, on its page	Saws logs into lumber. Limited by the wood that can be had.
 widgets.blurb.heavy_industry_on_great_scale	What the Industrial Mill does, on its page	Heavy industry on a great scale, such as making steel. Limited by what can be brought to it.
 widgets.blurb.adds_construction_labour_whole_state	Shared widgets, in `blurb`: text	Adds construction labour to the whole state.

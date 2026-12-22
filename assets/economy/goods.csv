@@ -352,7 +352,7 @@ hemp_canvas,Hemp Canvas,textile,"Sailcloth, sacking, tents and tarpaulin: the cl
 # --- Leavens ----------------------------------------------------------------------
 # What makes dough rise. A bakery uses a little of one for every loaf: yeast for the breads that are raised with it, and
 # a sourdough starter for their sourdough counterparts (`recipes.csv`, in the column that says what else a recipe uses up).
-yeast,Yeast,leaven,Baker's yeast: a single-celled fungus that eats sugar and makes bread rise. Brewers' barm once did the work; a yeast plant grows it by the ton.
+yeast,Yeast,leaven,Baker's yeast: a single-celled fungus that eats sugar and makes bread rise. Brewers' barm once did the work; the leaven works grow it by the ton.
 sourdough_starter,Sourdough Starter,leaven,"A living culture of wild yeast and bacteria in flour and water, fed and kept warm for years: the oldest leaven there is, and what gives sourdough its tang."
 
 # --- Bread ------------------------------------------------------------------------

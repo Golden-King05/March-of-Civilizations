@@ -68,8 +68,8 @@ textile_mill,,automated_machine_tools,high_school
 bakery,,,uneducated
 industrial_bakery,,,high_school
 industrial_bakery,,industrial_robotics,college
-yeast_plant,,,high_school
-culture_house,,,uneducated
+leaven_works,,,uneducated
+leaven_works,yeast,,high_school
 sawmill,,,uneducated
 sawmill,,automated_machine_tools,high_school
 industrial_mill,,,high_school

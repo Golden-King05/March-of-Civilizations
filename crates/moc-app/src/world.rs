@@ -515,8 +515,7 @@ impl WorldMap {
                 | Building::FlourMill
                 | Building::Bakery
                 | Building::IndustrialBakery
-                | Building::YeastPlant
-                | Building::CultureHouse
+                | Building::LeavenWorks
                 | Building::Sawmill
                 | Building::IndustrialMill
                 | Building::OilPress => {

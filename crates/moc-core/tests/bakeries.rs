@@ -149,21 +149,21 @@ fn yeast_and_starter_are_made_from_a_barley_and_a_flour_and_have_ways_of_working
     let starter = id(&catalogue, "sourdough_starter");
     assert_eq!(
         catalogue
-            .recipe_for(Building::YeastPlant, yeast)
+            .recipe_for(Building::LeavenWorks, yeast)
             .unwrap()
             .input,
         id(&catalogue, "barley")
     );
     assert_eq!(
         catalogue
-            .recipe_for(Building::CultureHouse, starter)
+            .recipe_for(Building::LeavenWorks, starter)
             .unwrap()
             .input,
         id(&catalogue, "wheat_flour")
     );
     for (building, good) in [
-        (Building::YeastPlant, yeast),
-        (Building::CultureHouse, starter),
+        (Building::LeavenWorks, yeast),
+        (Building::LeavenWorks, starter),
     ] {
         let modes = catalogue.modes_for(building, good);
         assert!(
@@ -288,4 +288,12 @@ fn nobody_wants_bread_that_nobody_bakes_but_wants_it_once_somebody_does() {
         0.0,
         "though there is still no bread"
     );
+}
+
+#[test]
+fn a_save_that_names_either_old_building_reads_as_the_leaven_works() {
+    for old in ["\"YeastPlant\"", "\"CultureHouse\""] {
+        let building: Building = serde_json::from_str(old).unwrap();
+        assert_eq!(building, Building::LeavenWorks);
+    }
 }

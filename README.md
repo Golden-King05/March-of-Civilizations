@@ -68,8 +68,7 @@ The simulation itself is not written yet.
 - **Building subtypes.** Every building is chosen by subtype, each with its own price and build time, and switching
   takes construction. The mine and the bakery are one building each (`docs/building-subtypes.md`).
 - **Bakeries.** A bakery, neighbourhood or industrial, bakes nine breads, each with a sourdough counterpart (baguette, loaf,
-  croissant, flatbread, rye, corn, barley, oat and millet), raised with yeast from a yeast plant or a starter from a
-  culture house; bread feeds more than the flour, and the flour more than the grain (`docs/bakeries.md`).
+  croissant, flatbread, rye, corn, barley, oat and millet), raised with yeast or a sourdough starter from the leaven works; bread feeds more than the flour, and the flour more than the grain (`docs/bakeries.md`).
 - **World view.** The whole world as triangulated vector geometry, with
   pan, zoom-to-cursor, keyboard panning and a five-speed simulation clock.
 - **A four-tier administrative map.** 30,192 provinces in 3,782 states, 508

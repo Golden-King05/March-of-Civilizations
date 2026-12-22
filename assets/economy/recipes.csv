@@ -164,11 +164,11 @@ textile_mill,linen_cloth,linen_thread,0.9,
 textile_mill,silk_cloth,silk_thread,0.95,
 textile_mill,hemp_canvas,hemp_yarn,0.95,
 
-# --- Yeast plant and culture house -------------------------------------------------
+# --- Leaven works --------------------------------------------------------------
 # What makes dough rise is made too. A unit of barley makes a fraction of yeast (a tun of ale throws off barm, and a
-# yeast plant grows it on purpose), and a unit of flour feeds a smaller fraction of sourdough starter.
-yeast_plant,yeast,barley,0.15,
-culture_house,sourdough_starter,wheat_flour,0.5,
+# leaven works grow it on purpose), and a unit of flour feeds a smaller fraction of sourdough starter.
+leaven_works,yeast,barley,0.15,
+leaven_works,sourdough_starter,wheat_flour,0.5,
 
 # --- Bakery and industrial bakery ----------------------------------------------------
 # Flour goes in, bread comes out, and the dough takes up water on the way: `per_unit` is how much bread a unit of flour
