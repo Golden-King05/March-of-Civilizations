@@ -31,17 +31,17 @@ bore_well,,wood:3 stone:2
 
 smelter,,lumber:4 stone:6 brick:4
 kiln,,lumber:4 stone:8
-textile_mill,,lumber:4 stone:2 brick:4
+textile_mill,,lumber:4 stone:2 brick:4 machinery:2
 industrial_mill,,lumber:8 stone:10 iron:8
-dry_dock,,lumber:10 iron:6
+dry_dock,,lumber:10 iron:6 tools:4
 port,,lumber:6 stone:12
-oil_well,,lumber:4 iron:6
-fossil_power_plant,,brick:6 cement:4 iron:8
-renewable_power_plant,,stone:10 cement:8 gravel:8 iron:8
-substation,,lumber:2 iron:3
+oil_well,,lumber:4 iron:6 machinery:4
+fossil_power_plant,,brick:6 cement:4 iron:8 machinery:4
+renewable_power_plant,,stone:10 cement:8 gravel:8 iron:8 machinery:4
+substation,,lumber:2 iron:3 machinery:1
 
-industrial_bakery,,lumber:4 steel:4 glass:2
-nuclear_power_plant,,cement:24 gravel:24 steel:24 glass:4
+industrial_bakery,,lumber:4 steel:4 glass:2 machinery:3
+nuclear_power_plant,,cement:24 gravel:24 steel:24 glass:4 machinery:12
 
 # Homes, from the simplest up: wood, then lumber and brick, then concrete and steel.
 housing,mobile_homes,wood:2
@@ -51,4 +51,4 @@ housing,multiplex,lumber:4 brick:4
 housing,apartment_block,lumber:4 brick:6 glass:2
 housing,mid_rise,brick:8 stone:4 steel:4 glass:4
 housing,high_rise,cement:8 gravel:6 steel:10 glass:8
-housing,skyscraper,cement:12 gravel:10 steel:18 glass:12
+housing,skyscraper,cement:12 gravel:10 steel:18 glass:12 machinery:4

@@ -518,6 +518,10 @@ good.beeswax_candles.name	Name of a good, shown wherever the good is (assets/eco
 good.beeswax_candles.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Dips and moulds beeswax into candles that burn clean and slow.
 good.soy_candles.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Soy candles
 good.soy_candles.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Pours candles from the hardened oil of the soybean.
+good.tools.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Tools
+good.tools.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Axes, saws, spades, chisels and hammers: what every trade and household works with.
+good.machinery.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Machinery
+good.machinery.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Engines, looms, pumps and turbines: the steel that does the work of many hands.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -554,6 +558,7 @@ good_category.dwelling	Name of a group of goods, over its goods in the market sc
 good_category.works	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	works
 good_category.sweetener	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	sweetener
 good_category.household	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	household
+good_category.equipment	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	equipment
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat
@@ -1108,18 +1113,18 @@ mode.sawmill.all.pressure_treating.name	Name of a way of working a building (ass
 mode.sawmill.all.pressure_treating.description	What a way of working a building does (assets/economy/modes.csv)	Preservative forced into the wood so that sleepers and poles outlast rot.
 mode.sawmill.all.engineered_timber.name	Name of a way of working a building (assets/economy/modes.csv)	Engineered timber
 mode.sawmill.all.engineered_timber.description	What a way of working a building does (assets/economy/modes.csv)	Boards and beams glued up from what would have been offcuts.
-mode.industrial_mill.all.crucible_steel.name	Name of a way of working a building (assets/economy/modes.csv)	Crucible steel
-mode.industrial_mill.all.crucible_steel.description	What a way of working a building does (assets/economy/modes.csv)	Iron bars baked in charcoal and melted in clay pots: good steel, a few pounds at a time.
-mode.industrial_mill.all.bessemer_converters.name	Name of a way of working a building (assets/economy/modes.csv)	Bessemer converters
-mode.industrial_mill.all.bessemer_converters.description	What a way of working a building does (assets/economy/modes.csv)	Air blown through molten iron turns tons of it to steel in minutes.
-mode.industrial_mill.all.open_hearth.name	Name of a way of working a building (assets/economy/modes.csv)	Open-hearth furnaces
-mode.industrial_mill.all.open_hearth.description	What a way of working a building does (assets/economy/modes.csv)	A slow melt in a shallow bath that can be sampled and corrected.
-mode.industrial_mill.all.electric_arc.name	Name of a way of working a building (assets/economy/modes.csv)	Electric arc furnaces
-mode.industrial_mill.all.electric_arc.description	What a way of working a building does (assets/economy/modes.csv)	Arcs from carbon rods melt the charge: small crews and no coal.
-mode.industrial_mill.all.basic_oxygen.name	Name of a way of working a building (assets/economy/modes.csv)	Basic oxygen furnaces
-mode.industrial_mill.all.basic_oxygen.description	What a way of working a building does (assets/economy/modes.csv)	Pure oxygen blown into the iron: a whole melt in under an hour.
-mode.industrial_mill.all.continuous_casting.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous casting
-mode.industrial_mill.all.continuous_casting.description	What a way of working a building does (assets/economy/modes.csv)	Steel poured straight into endless slabs, watched by computers.
+mode.industrial_mill.all.crucible_steel.name	Name of a way of working a building (assets/economy/modes.csv)	Small furnaces and forges
+mode.industrial_mill.all.crucible_steel.description	What a way of working a building does (assets/economy/modes.csv)	Metal melted and worked a little at a time, by hand and by eye.
+mode.industrial_mill.steel.bessemer_converters.name	Name of a way of working a building (assets/economy/modes.csv)	Bessemer converters
+mode.industrial_mill.steel.bessemer_converters.description	What a way of working a building does (assets/economy/modes.csv)	Air blown through molten iron turns tons of it to steel in minutes.
+mode.industrial_mill.steel.open_hearth.name	Name of a way of working a building (assets/economy/modes.csv)	Open-hearth furnaces
+mode.industrial_mill.steel.open_hearth.description	What a way of working a building does (assets/economy/modes.csv)	A slow melt in a shallow bath that can be sampled and corrected.
+mode.industrial_mill.steel.electric_arc.name	Name of a way of working a building (assets/economy/modes.csv)	Electric arc furnaces
+mode.industrial_mill.steel.electric_arc.description	What a way of working a building does (assets/economy/modes.csv)	Arcs from carbon rods melt the charge: small crews and no coal.
+mode.industrial_mill.steel.basic_oxygen.name	Name of a way of working a building (assets/economy/modes.csv)	Basic oxygen furnaces
+mode.industrial_mill.steel.basic_oxygen.description	What a way of working a building does (assets/economy/modes.csv)	Pure oxygen blown into the iron: a whole melt in under an hour.
+mode.industrial_mill.steel.continuous_casting.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous casting
+mode.industrial_mill.steel.continuous_casting.description	What a way of working a building does (assets/economy/modes.csv)	Steel poured straight into endless slabs, watched by computers.
 mode.industrial_mill.all.carbon_steel.name	Name of a way of working a building (assets/economy/modes.csv)	Carbon steel
 mode.industrial_mill.all.carbon_steel.description	What a way of working a building does (assets/economy/modes.csv)	Iron with a little carbon and nothing else.
 mode.industrial_mill.all.manganese_steel.name	Name of a way of working a building (assets/economy/modes.csv)	Manganese steel
@@ -1254,6 +1259,22 @@ mode.candle_maker.all.scented_candles.name	Name of a way of working a building (
 mode.candle_maker.all.scented_candles.description	What a way of working a building does (assets/economy/modes.csv)	Oils and perfumes stirred into the wax.
 mode.candle_maker.all.jar_candles.name	Name of a way of working a building (assets/economy/modes.csv)	Jar candles
 mode.candle_maker.all.jar_candles.description	What a way of working a building does (assets/economy/modes.csv)	Poured into glass jars, which people buy as much for the look.
+mode.industrial_mill.tools.water_hammers.name	Name of a way of working a building (assets/economy/modes.csv)	Water-driven trip hammers
+mode.industrial_mill.tools.water_hammers.description	What a way of working a building does (assets/economy/modes.csv)	A wheel in the stream lifts a great hammer and lets it fall.
+mode.industrial_mill.tools.steam_hammers.name	Name of a way of working a building (assets/economy/modes.csv)	Steam hammers
+mode.industrial_mill.tools.steam_hammers.description	What a way of working a building does (assets/economy/modes.csv)	A blow that can crack a nut or forge an anchor.
+mode.industrial_mill.tools.drop_forging.name	Name of a way of working a building (assets/economy/modes.csv)	Drop forging
+mode.industrial_mill.tools.drop_forging.description	What a way of working a building does (assets/economy/modes.csv)	Red-hot metal stamped into shaped dies: every head the same.
+mode.industrial_mill.tools.cnc_forging.name	Name of a way of working a building (assets/economy/modes.csv)	Computer-run forging
+mode.industrial_mill.tools.cnc_forging.description	What a way of working a building does (assets/economy/modes.csv)	Presses and grinders that run a whole shift unattended.
+mode.industrial_mill.machinery.engine_lathes.name	Name of a way of working a building (assets/economy/modes.csv)	Engine lathes
+mode.industrial_mill.machinery.engine_lathes.description	What a way of working a building does (assets/economy/modes.csv)	Lathes and boring mills driven off a shaft cut metal true.
+mode.industrial_mill.machinery.standard_parts.name	Name of a way of working a building (assets/economy/modes.csv)	Standard parts
+mode.industrial_mill.machinery.standard_parts.description	What a way of working a building does (assets/economy/modes.csv)	Parts cut to gauges so that any one fits any machine.
+mode.industrial_mill.machinery.assembly_halls.name	Name of a way of working a building (assets/economy/modes.csv)	Assembly lines
+mode.industrial_mill.machinery.assembly_halls.description	What a way of working a building does (assets/economy/modes.csv)	The work rolls past and each hand does one thing to it.
+mode.industrial_mill.machinery.robot_cells.name	Name of a way of working a building (assets/economy/modes.csv)	Robot cells
+mode.industrial_mill.machinery.robot_cells.description	What a way of working a building does (assets/economy/modes.csv)	Arms weld, cut and fit behind a fence.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

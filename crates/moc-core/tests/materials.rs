@@ -236,3 +236,51 @@ fn a_standing_building_wants_a_little_of_its_materials_every_week() {
     assert!((steel - 1.8).abs() < 1e-4, "{steel}");
     assert!(wanted.contains_key(&id(&catalogue, "glass")));
 }
+
+#[test]
+fn an_industrial_mill_also_makes_tools_from_iron_and_machinery_from_steel() {
+    let catalogue = catalogue();
+    for (product, input) in [("tools", "iron"), ("machinery", "steel")] {
+        let good = id(&catalogue, product);
+        let recipe = catalogue
+            .recipe_for(Building::IndustrialMill, good)
+            .unwrap_or_else(|| panic!("no recipe for {product}"));
+        assert_eq!(recipe.input, id(&catalogue, input));
+        assert!(catalogue.is_made_to_order(good), "{product}");
+        // Its own ways of working, and none of the steel furnaces.
+        let keys: Vec<&str> = catalogue
+            .modes_for(Building::IndustrialMill, good)
+            .iter()
+            .map(|mode| mode.key.as_str())
+            .collect();
+        assert!(keys.len() > 8, "{keys:?}");
+        assert!(!keys.contains(&"bessemer_converters"), "{product}");
+    }
+    let tools = id(&catalogue, "tools");
+    assert!(
+        catalogue
+            .needs()
+            .iter()
+            .any(|need| need.goods.contains(&tools)),
+        "no household wants tools"
+    );
+    let built_with = |building, key: &str| {
+        catalogue
+            .materials(building, None)
+            .iter()
+            .any(|&(good, _)| good == id(&catalogue, key))
+    };
+    assert!(built_with(Building::FossilPowerPlant, "machinery"));
+    assert!(built_with(Building::DryDock, "tools"));
+    // Nothing on the way to making them takes them, or nobody could start.
+    for building in [
+        Building::Sawmill,
+        Building::Kiln,
+        Building::Smelter,
+        Building::IndustrialMill,
+        Building::Mineshaft,
+    ] {
+        assert!(!built_with(building, "tools"), "{building:?}");
+        assert!(!built_with(building, "machinery"), "{building:?}");
+    }
+}

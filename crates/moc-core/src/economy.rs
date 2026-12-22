@@ -90,6 +90,7 @@ const MADE_TO_ORDER: &[&str] = &[
     "material",
     "sweetener",
     "household",
+    "equipment",
 ];
 
 /// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
@@ -2925,6 +2926,7 @@ impl Catalogue {
                     "sweetener",
                     "works",
                     "household",
+                    "equipment",
                 ];
                 if FORBIDDEN.contains(&entry.category.as_str()) {
                     return Err(bad(

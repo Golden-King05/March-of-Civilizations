@@ -354,12 +354,12 @@ sawmill,,engineered_timber,Engineered timber,synthetic_polymers,1.4,1.0,oil:0.25
 
 # --- Industrial mill: steel -------------------------------------------------------
 # How the steel is made is one choice; what goes into it is another.
-industrial_mill,,crucible_steel,Crucible steel,,1.0,1.0,,,"Iron bars baked in charcoal and melted in clay pots: good steel, a few pounds at a time."
-industrial_mill,,bessemer_converters,Bessemer converters,bessemer_process,2.0,0.6,limestone:0.2,,"Air blown through molten iron turns tons of it to steel in minutes.",,,,,300
-industrial_mill,,open_hearth,Open-hearth furnaces,open_hearth_steel,2.4,0.55,limestone:0.3,,"A slow melt in a shallow bath that can be sampled and corrected.",,,,,450
-industrial_mill,,electric_arc,Electric arc furnaces,electric_power_grid,2.2,0.35,limestone:0.2,,Arcs from carbon rods melt the charge: small crews and no coal.,,,electricity,,500
-industrial_mill,,basic_oxygen,Basic oxygen furnaces,automated_machine_tools,3.2,0.3,limestone:0.3 electricity:1,,Pure oxygen blown into the iron: a whole melt in under an hour.,,,,,700
-industrial_mill,,continuous_casting,Continuous casting,computer_aided_design,3.8,0.2,limestone:0.3 electricity:2,,"Steel poured straight into endless slabs, watched by computers.",,,,,900
+industrial_mill,,crucible_steel,Small furnaces and forges,,1.0,1.0,,,"Metal melted and worked a little at a time, by hand and by eye."
+industrial_mill,steel,bessemer_converters,Bessemer converters,bessemer_process,2.0,0.6,limestone:0.2,,"Air blown through molten iron turns tons of it to steel in minutes.",,,,,300
+industrial_mill,steel,open_hearth,Open-hearth furnaces,open_hearth_steel,2.4,0.55,limestone:0.3,,"A slow melt in a shallow bath that can be sampled and corrected.",,,,,450
+industrial_mill,steel,electric_arc,Electric arc furnaces,electric_power_grid,2.2,0.35,limestone:0.2,,Arcs from carbon rods melt the charge: small crews and no coal.,,,electricity,,500
+industrial_mill,steel,basic_oxygen,Basic oxygen furnaces,automated_machine_tools,3.2,0.3,limestone:0.3 electricity:1,,Pure oxygen blown into the iron: a whole melt in under an hour.,,,,,700
+industrial_mill,steel,continuous_casting,Continuous casting,computer_aided_design,3.8,0.2,limestone:0.3 electricity:2,,"Steel poured straight into endless slabs, watched by computers.",,,,,900
 industrial_mill,,carbon_steel,Carbon steel,,1.0,1.0,,,Iron with a little carbon and nothing else.,alloy
 industrial_mill,,manganese_steel,Manganese steel,bessemer_process,1.15,1.0,manganese:0.15,,Hard-wearing steel for rails and rock crushers.,alloy,,,,80
 industrial_mill,,tool_steel,Tungsten tool steel,open_hearth_steel,1.2,1.05,tungsten:0.05,,A steel that keeps its edge when red hot.,alloy,,,,120
@@ -445,3 +445,15 @@ candle_maker,,plain_candles,Plain candles,,1.0,1.0,,,The wax as it comes.,finish
 candle_maker,,braided_wicks,Braided wicks,chemical_elements,1.15,1.0,,,Wicks that curl into the flame and need no trimming.,finishing,,,,30
 candle_maker,,scented_candles,Scented candles,organic_chemistry,1.25,1.0,cooking_oil:0.05,,Oils and perfumes stirred into the wax.,finishing,,,,60
 candle_maker,,jar_candles,Jar candles,electric_motors,1.35,0.9,glass:0.05,,"Poured into glass jars, which people buy as much for the look.",finishing,,,,80
+
+# --- Industrial Mill: tools ----------------------------------------------------------
+industrial_mill,tools,water_hammers,Water-driven trip hammers,classical_mechanics,1.4,0.8,,,A wheel in the stream lifts a great hammer and lets it fall.,,,,,100
+industrial_mill,tools,steam_hammers,Steam hammers,steam_hammer,2.0,0.6,coal:0.3,,A blow that can crack a nut or forge an anchor.,,,,,250
+industrial_mill,tools,drop_forging,Drop forging,interchangeable_parts,2.6,0.45,electricity:1,,Red-hot metal stamped into shaped dies: every head the same.,,,,,350
+industrial_mill,tools,cnc_forging,Computer-run forging,automated_machine_tools,3.6,0.2,electricity:3,,Presses and grinders that run a whole shift unattended.,,,,,700
+
+# --- Industrial Mill: machinery -------------------------------------------------------
+industrial_mill,machinery,engine_lathes,Engine lathes,watt_engine,1.5,0.85,coal:0.3,,Lathes and boring mills driven off a shaft cut metal true.,,,,,150
+industrial_mill,machinery,standard_parts,Standard parts,interchangeable_parts,2.0,0.65,coal:0.3 tools:0.1,,Parts cut to gauges so that any one fits any machine.,,,,,300
+industrial_mill,machinery,assembly_halls,Assembly lines,assembly_line,3.0,0.4,electricity:2,,The work rolls past and each hand does one thing to it.,,,,,600
+industrial_mill,machinery,robot_cells,Robot cells,industrial_robotics,3.8,0.2,electricity:4,,"Arms weld, cut and fit behind a fence.",,,,,900

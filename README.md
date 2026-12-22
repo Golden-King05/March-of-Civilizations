@@ -64,7 +64,8 @@ The simulation itself is not written yet.
   working of its own, from the quern and the hand loom to the robotic mill (`docs/mills.md`).
 - **Lumber and steel.** A sawmill cuts wood into lumber, and an industrial mill set to steel makes it from iron, each
   with ladders of machinery, and alloy steels that use manganese, nickel, chromium and tungsten. A glass kiln melts
-  sand into glass, and fires bricks from clay and cement from limestone (`docs/materials.md`).
+  sand into glass, and fires bricks from clay and cement from limestone. The industrial mill also makes tools and
+  machinery, which households buy and modern buildings are built with (`docs/materials.md`).
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
 - **Beehives and candles.** Hives give honey and beeswax without taking ground, and a candle maker turns beeswax or soy
   into candles, for light where there is no electricity and as a luxury (`docs/candles.md`).

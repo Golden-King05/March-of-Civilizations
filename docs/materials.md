@@ -19,11 +19,20 @@ Its one building subtype is **lumber**: six tenths of a unit from a unit of wood
 
 ## Industrial Mill
 
-Heavy industry on a great scale. Its building subtype says what it turns out; the first is the **steel mill**: 0.85 of a
-unit of steel from a unit of iron, burning coal. Two choices:
+Heavy industry on a great scale. Its building subtype says what it turns out:
 
-* **The furnace:** crucible steel (plain), Bessemer converters, open hearth, electric arc (electricity in place of
-  coal), basic oxygen, continuous casting. The better ones use limestone as a flux.
+| Building subtype | From | Makes per unit | Needs |
+| --- | --- | --- | --- |
+| Steel | iron | 0.85 | |
+| Tools | iron | 1.2 | |
+| Machinery | steel | 0.7 | Watt Steam Engine |
+
+All burn coal. Two choices:
+
+* **The furnace or forge:** small furnaces and forges (plain, shared). The rest are personal to a building subtype:
+  Bessemer, open hearth, electric arc (electricity in place of coal), basic oxygen and continuous casting for steel;
+  trip hammers, steam hammers, drop forging and computer-run forging for tools; engine lathes, standard parts, assembly
+  lines and robot cells for machinery.
 * **The alloy:** carbon steel (plain), manganese, tungsten tool steel, nickel and stainless steel. Each makes more (a
   better steel is worth more of the plain kind) and uses a metal that had no buyer before.
 
@@ -55,6 +64,7 @@ always begin.
 | First | wood, stone | mines, bore wells, sawmills, oil presses, flour and spinning mills, food works, bakeries, leaven works, schools, mobile homes |
 | Second | lumber, stone, iron | kilns, industrial mills, dry docks, ports, oil wells, substations |
 | Third | bricks, cement, glass, steel, gravel | smelters, textile mills, power plants, industrial bakeries, every home from a single-family house up |
+| Fourth | tools, machinery | dry docks (tools); textile mills, oil wells, power plants, substations, industrial bakeries, skyscrapers (machinery) |
 
 A single-family house takes lumber and bricks; towers take cement and gravel (concrete) with their steel and glass.
 
@@ -81,7 +91,7 @@ at a time. After that the works builds as usual. Construction labour is pooled b
 ## Who buys them
 
 * **Construction and repairs**, above.
-* **Households** buy steel as one of the metals of **metalware**. What a home is built of goes into building it, so
+* **Households** buy steel and tools as part of **metalware**. What a home is built of goes into building it, so
   they no longer buy lumber on its own.
 * **Dry docks** have a new choice for the hull: *sawn frames* (lumber) for wooden ships and *steel hulls* (steel) for
   metal ones, each building more ship.
@@ -91,5 +101,5 @@ at a time. After that the works builds as usual. Construction labour is pooled b
 
 No list of the real world's mills is in the game yet, so each country is given them by what feeds them
 (`STAND-IN(mills-by-supply)` in `moc-app/src/world.rs`): a sawmill for every 20 lumber camps, a steel mill for every 4
-iron smelters, a glass kiln for every 4 sand quarries, a brick kiln for every 4 clay quarries, a cement works for
+iron smelters, a tool works for every 8, a machine works for every 2 steel mills, a glass kiln for every 4 sand quarries, a brick kiln for every 4 clay quarries, a cement works for
 every 8 limestone quarries, and a sugar mill for every 40 cane fields or 30 beet fields (`docs/food-works.md`).

@@ -242,3 +242,9 @@ food_works,agave_syrup,agave,0.3,
 # hardened, and most of a bean is not oil.
 candle_maker,beeswax_candles,wax,2.0,
 candle_maker,soy_candles,soybeans,0.5,haber_process
+
+# --- Industrial Mill: what is made of the iron and the steel -----------------------
+# Tools are iron with wooden handles, so a unit of iron goes further than it went in. Machinery is steel, a good part of
+# which is turned and filed away.
+industrial_mill,tools,iron,1.2,,coal,0.4
+industrial_mill,machinery,steel,0.7,watt_engine,coal,0.5
