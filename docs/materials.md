@@ -1,4 +1,4 @@
-# Lumber, steel and glass
+# Lumber, steel, glass, bricks and cement
 
 Buildings that turn what is felled, dug and smelted into what other things are built from.
 
@@ -6,6 +6,8 @@ Buildings that turn what is felled, dug and smelted into what other things are b
 forest ──► lumber camp ──► wood ──► sawmill ──► lumber
 iron mine ──► smelter ──► iron ──► industrial mill (steel) ──► steel   (with coal, or electricity)
 quarry ──► sand ──► kiln (glass) ──► glass
+quarry ──► clay ──► kiln (brick) ──► bricks
+quarry ──► limestone ──► kiln (cement) ──► cement
 ```
 
 ## Sawmill
@@ -29,11 +31,17 @@ Every method beyond the plain ones has to be built (`docs/production-modes.md`).
 
 ## Kiln
 
-Its first building subtype is the **glass kiln**: 0.7 of a unit of glass from a unit of sand. Two choices:
+One building with three building subtypes:
 
-* **The furnace:** clay pots (plain), regenerative tank, gas-fired tank, electric melting, float glass (on a bath of
-  tin).
-* **Finishing:** by hand (plain), cast plate, drawn sheet, lead crystal, laminated safety glass.
+| Building subtype | From | Makes per unit | Needs |
+| --- | --- | --- | --- |
+| Glass | sand | 0.7 glass | |
+| Bricks | clay | 0.8 bricks | |
+| Cement | limestone | 0.6 cement | Portland cement |
+
+Each has two choices of production method, the firing and the finishing. The plain ways (small wood-fired kilns,
+worked by hand) are shared; the rest are personal to a building subtype: regenerative tanks and float glass for glass,
+ring and tunnel kilns for bricks, rotary and precalciner kilns and ball mills for cement.
 
 ## Building with them
 
@@ -44,9 +52,11 @@ always begin.
 | Tier | Takes | Buildings |
 | --- | --- | --- |
 | Ground | labour only | fields, pastures, hunting posts, lumber camps, fisheries, quarries, public works |
-| First | wood, stone | mines, bore wells, sawmills, oil presses, flour and spinning mills, bakeries, leaven works, schools, mobile homes |
-| Second | lumber, stone, iron | smelters, kilns, textile and industrial mills, dry docks, ports, oil wells, power plants, substations, houses, row houses, multiplexes |
-| Third | steel, glass | industrial bakeries, nuclear plants, apartments, mid-rises, high-rises, skyscrapers |
+| First | wood, stone | mines, bore wells, sawmills, oil presses, flour and spinning mills, food works, bakeries, leaven works, schools, mobile homes |
+| Second | lumber, stone, iron | kilns, industrial mills, dry docks, ports, oil wells, substations |
+| Third | bricks, cement, glass, steel, gravel | smelters, textile mills, power plants, industrial bakeries, every home from a single-family house up |
+
+A single-family house takes lumber and bricks; towers take cement and gravel (concrete) with their steel and glass.
 
 * A site **draws its materials from the country's market as it is built**, imports included. It goes no faster than the
   scarcest of them arrives, and stops if there is none; the Build screen says what it is short of.
@@ -80,5 +90,6 @@ at a time. After that the works builds as usual. Construction labour is pooled b
 ## At the start of 2016
 
 No list of the real world's mills is in the game yet, so each country is given them by what feeds them
-(`STAND-IN(material-mills)` in `moc-app/src/world.rs`): a sawmill for every 20 lumber camps, a steel mill for every 4
-iron smelters and a glass kiln for every 4 sand quarries.
+(`STAND-IN(mills-by-supply)` in `moc-app/src/world.rs`): a sawmill for every 20 lumber camps, a steel mill for every 4
+iron smelters, a glass kiln for every 4 sand quarries, a brick kiln for every 4 clay quarries, a cement works for
+every 8 limestone quarries, and a sugar mill for every 40 cane fields or 30 beet fields (`docs/food-works.md`).

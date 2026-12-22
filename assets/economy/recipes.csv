@@ -222,3 +222,17 @@ industrial_mill,steel,iron,0.85,,coal,0.8,electricity
 # --- Kiln -------------------------------------------------------------------------
 # Sand, with the soda and lime that help it melt, loses some of its weight in the fire.
 kiln,glass,sand,0.7,
+
+# --- Kiln: bricks and cement ------------------------------------------------------
+# Clay dries and burns smaller; limestone gives up nearly half its weight as gas in the fire.
+kiln,brick,clay,0.8,
+kiln,cement,limestone,0.6,portland_cement
+
+# --- Food Works: sugar mills ------------------------------------------------------
+# A sugar mill's building subtype is named for the crop it takes (`outputs.csv`: all of them make sugar). Each gets
+# a little more to eat out of its crop than the crop eaten as it grew.
+food_works,cane_sugar,sugarcane,0.3,
+food_works,beet_sugar,sugar_beets,0.4,,coal,0.3
+food_works,corn_syrup,corn,0.9,organic_chemistry
+food_works,palm_sugar,coconuts,0.6,
+food_works,agave_syrup,agave,0.3,

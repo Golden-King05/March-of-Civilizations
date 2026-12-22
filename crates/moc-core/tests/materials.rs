@@ -172,7 +172,9 @@ fn the_materials_are_a_pyramid_that_can_be_climbed_from_nothing() {
             break;
         }
     }
-    for material in ["wood", "stone", "lumber", "iron", "steel", "glass"] {
+    for material in [
+        "wood", "stone", "lumber", "iron", "steel", "glass", "brick", "cement",
+    ] {
         assert!(made.contains(&id(&catalogue, material)), "no {material}");
     }
     for (building, good) in every {
@@ -197,7 +199,7 @@ fn the_materials_are_a_pyramid_that_can_be_climbed_from_nothing() {
 }
 
 #[test]
-fn a_skyscraper_takes_steel_and_glass_and_a_house_lumber() {
+fn a_skyscraper_takes_steel_glass_and_cement_and_a_house_lumber_and_brick() {
     let catalogue = catalogue();
     let takes = |kind: &str| -> Vec<moc_core::GoodId> {
         catalogue
@@ -208,7 +210,11 @@ fn a_skyscraper_takes_steel_and_glass_and_a_house_lumber() {
     };
     assert!(takes("skyscraper").contains(&id(&catalogue, "steel")));
     assert!(takes("skyscraper").contains(&id(&catalogue, "glass")));
-    assert_eq!(takes("single_family"), [id(&catalogue, "lumber")]);
+    assert!(takes("skyscraper").contains(&id(&catalogue, "cement")));
+    assert_eq!(
+        takes("single_family"),
+        [id(&catalogue, "lumber"), id(&catalogue, "brick")]
+    );
 }
 
 #[test]

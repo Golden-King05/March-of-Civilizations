@@ -372,12 +372,12 @@ dry_dock,wooden_ship,sawn_frames,Sawn frames,water_frame,1.2,0.9,lumber:0.3,,Rib
 dry_dock,metal_ship,steel_hulls,Steel hulls,open_hearth_steel,1.25,0.95,steel:0.5,,Lighter and stronger plate than iron: more ship from the same yard.,hull,,,,150
 
 # --- Kiln: glass --------------------------------------------------------------------
-kiln,,pot_furnaces,Clay pot furnaces,,1.0,1.0,,,Small pots of molten glass in a wood fire and a man with a blowpipe at each.
+kiln,,pot_furnaces,Small wood-fired kilns,,1.0,1.0,,,"A wood fire under a small dome or a stack of clay, loaded and emptied by hand."
 kiln,glass,tank_furnaces,Regenerative tank furnaces,open_hearth_steel,2.0,0.6,coal:0.6,,"One great tank of glass that never goes cold, heated by its own waste heat.",,,,,120
 kiln,glass,gas_furnaces,Gas-fired tank furnaces,natural_gas_pipelines,2.4,0.5,natural_gas:0.4,,A clean flame that leaves no soot in the glass.,,,,,160
 kiln,glass,electric_melting,Electric melting,electric_power_grid,2.2,0.35,electricity:3,,Electrodes pass current straight through the melt.,,,,,200
 kiln,glass,float_glass,Float glass line,automated_machine_tools,3.6,0.25,natural_gas:0.5 tin:0.02,,"Glass poured onto a bath of molten tin, where it lies perfectly flat in an endless ribbon.",,,,,350
-kiln,,hand_finished,Blown and cut by hand,,1.0,1.0,,,Every pane and bottle shaped by the worker's own breath and shears.,finishing
+kiln,,hand_finished,Worked by hand,,1.0,1.0,,,Every piece shaped and finished by the worker's own hands.,finishing
 kiln,glass,cast_plate,Cast plate glass,watt_engine,1.2,1.0,iron:0.1,,"Poured on an iron table, rolled and ground to make great mirrors and shop windows.",finishing,,,,60
 kiln,glass,drawn_sheet,Drawn sheet glass,electric_motors,1.4,0.7,electricity:1,,Sheets pulled straight up out of the tank by machine.,finishing,,,,90
 kiln,glass,lead_crystal,Lead crystal,chemical_elements,1.3,1.1,lead:0.1,,"Heavy, brilliant glass for tables and lenses, worth more than common glass.",finishing,,,,50
@@ -400,3 +400,30 @@ housing,apartment_block,dumbbell_flats,Deep-lot flats,puddling_furnace,1.2,1.0,,
 housing,mid_rise,lifts_mid_rise,Passenger lifts,electric_motors,1.25,1.05,electricity:0.5,,Lifts make the upper floors as good as the lower ones.,layout,,,,90
 housing,high_rise,lifts_high_rise,Express lifts,electric_motors,1.3,1.05,electricity:1,,Fast lifts in banks let a tower grow taller.,layout,,,,150
 housing,skyscraper,sky_lobbies,Sky lobbies,computer_aided_design,1.3,1.05,electricity:2,,Changing lifts part-way up frees floor space for homes.,layout,,,,250
+
+# --- Kiln: bricks -------------------------------------------------------------------
+kiln,brick,hoffmann_kilns,Ring kilns,coke_smelting,2.0,0.6,coal:0.5,,The fire travels round a ring of chambers and is never put out.,,,,,90
+kiln,brick,tunnel_kilns,Tunnel kilns,electric_motors,2.8,0.35,natural_gas:0.4,,Cars of bricks roll slowly through one long fire.,,,,,200
+kiln,brick,pressed_bricks,Steam brick presses,watt_engine,1.3,0.8,coal:0.2,,"A press stamps out hard, even bricks faster than any moulder.",finishing,,,,60
+kiln,brick,extruded_bricks,Extrusion lines,compound_steam_engine,1.6,0.6,electricity:1,,A column of clay pushed through a die and cut with wires.,finishing,,,,100
+
+# --- Kiln: cement -------------------------------------------------------------------
+kiln,cement,shaft_kilns,Shaft kilns,chemical_elements,1.6,0.8,coal:0.6,,Tall kilns fed from the top and drawn from the bottom without stopping.,,,,,80
+kiln,cement,rotary_kilns,Rotary kilns,compound_steam_engine,2.8,0.4,coal:0.8,,A long turning tube of fire with limestone creeping down it.,,,,,200
+kiln,cement,precalciner_kilns,Precalciner kilns,automated_machine_tools,3.8,0.2,coal:0.7 electricity:1,,The stone is half burnt before it reaches the kiln.,,,,,350
+kiln,cement,stamp_mills,Stamp mills,watt_engine,1.15,0.9,coal:0.2,,Iron stamps pound the burnt lumps to powder.,finishing,,,,50
+kiln,cement,ball_mills,Ball mills,electric_motors,1.35,0.7,electricity:2 iron:0.1,,Steel balls tumbling in a drum grind cement as fine as flour.,finishing,,,,100
+
+# --- Food Works: sugar mills --------------------------------------------------------
+food_works,,hand_rollers,Hand and animal power,,1.0,1.0,,,"Crops crushed, sliced or grated by hand or by an ox walking in a circle."
+food_works,,water_crushers,Water and wind power,classical_mechanics,1.5,0.8,,,A wheel or sails drive the crushers day and night.,,,,,40
+food_works,,steam_crushers,Steam power,watt_engine,2.0,0.6,coal:0.5,,"A steam engine drives heavy rollers, knives and graters.",,,,,80
+food_works,,electric_crushers,Electric drives,electric_motors,2.8,0.35,electricity:2,,A motor at every machine and a conveyor between them.,,,,,120
+food_works,cane_sugar,roller_tandems,Roller tandems,compound_steam_engine,2.4,0.5,coal:0.5 iron:0.1,,Trains of iron rollers squeeze the cane again and again.,,,,,100
+food_works,beet_sugar,diffusion_batteries,Diffusion batteries,compound_steam_engine,2.4,0.5,coal:0.5,,Hot water draws the sugar out of sliced beet in a row of vessels.,,,,,100
+food_works,,open_pans,Open pans,,1.0,1.0,,,Juice boiled down in pans over an open fire.,boiling
+food_works,,vacuum_pans,Vacuum pans,watt_engine,1.2,0.9,coal:0.2,,"Boiling under vacuum takes less heat and does not scorch the sugar.",boiling,,,,60
+food_works,,multiple_effect,Multiple-effect evaporators,compound_steam_engine,1.35,0.75,coal:0.2,,The steam off one pan boils the next.,boiling,,,,90
+food_works,,centrifugals,Centrifugals,electric_motors,1.5,0.6,electricity:1,,Spinning baskets throw the molasses off the crystals in minutes.,boiling,,,,120
+food_works,corn_syrup,enzyme_conversion,Enzyme conversion,bacteriology,1.6,0.8,electricity:1,,Enzymes turn the starch sweeter and cleaner than acid does.,boiling,,,,90
+

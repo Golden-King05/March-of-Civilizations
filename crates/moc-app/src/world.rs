@@ -528,16 +528,17 @@ impl WorldMap {
             }
             placed += row.count;
         }
-        placed += self.seed_material_mills(state, catalogue);
+        placed += self.seed_mills(state, catalogue);
         placed + self.seed_island_ports(state, catalogue)
     }
 
-    /// Gives each country the sawmills, steel mills and kilns that what it already fells, smelts and quarries would
-    /// feed, so that a country with industry can build from the first week (`docs/materials.md`).
+    /// Gives each country the sawmills, steel mills, kilns and sugar mills that what it already fells, smelts,
+    /// quarries and grows would feed, so that a country with industry can build from the first week
+    /// (`docs/materials.md`).
     ///
-    /// STAND-IN(material-mills): no list of the real world's mills is in the game yet, so there is one for every so
+    /// STAND-IN(mills-by-supply): no list of the real world's mills is in the game yet, so there is one for every so
     /// many of what feeds it, standing where there is most of that.
-    fn seed_material_mills(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+    fn seed_mills(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
         use moc_core::Building;
         // (what feeds it, what that makes, the mill, what the mill makes, how many of the first to one mill)
         let chains = [
@@ -556,6 +557,22 @@ impl WorldMap {
                 4,
             ),
             (Building::Quarry, "sand", Building::Kiln, "glass", 4),
+            (Building::Quarry, "clay", Building::Kiln, "brick", 4),
+            (Building::Quarry, "limestone", Building::Kiln, "cement", 8),
+            (
+                Building::Field,
+                "sugarcane",
+                Building::FoodWorks,
+                "cane_sugar",
+                40,
+            ),
+            (
+                Building::Field,
+                "sugar_beets",
+                Building::FoodWorks,
+                "beet_sugar",
+                30,
+            ),
         ];
         let mut placed = 0;
         for (source, fed_by, mill, makes, per) in chains {
@@ -659,6 +676,7 @@ impl WorldMap {
                 | Building::TextileMill
                 | Building::SpinningMill
                 | Building::FlourMill
+                | Building::FoodWorks
                 | Building::Bakery
                 | Building::IndustrialBakery
                 | Building::LeavenWorks

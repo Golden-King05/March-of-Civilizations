@@ -110,3 +110,6 @@ oat_bread,13,13,66,12,9
 sourdough_oat_bread,13,14,63,12,11
 millet_flatbread,12,11,73,6,10
 sourdough_millet_flatbread,12,12,69,6,13
+
+# Refined sugar is nearly pure energy.
+sugar,12,0,100,0,0

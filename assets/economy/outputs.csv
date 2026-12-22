@@ -297,3 +297,10 @@ apartment_block,housing,housing,0.8
 mid_rise,housing,housing,1.2
 high_rise,housing,housing,2.0
 skyscraper,housing,housing,3.0
+
+# Sugar: whatever the mill crushes.
+cane_sugar,food_works,sugar,1.0
+beet_sugar,food_works,sugar,1.0
+corn_syrup,food_works,sugar,1.0
+palm_sugar,food_works,sugar,1.0
+agave_syrup,food_works,sugar,1.0

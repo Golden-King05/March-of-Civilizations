@@ -496,6 +496,22 @@ good.high_rise.name	Name of a good, shown wherever the good is (assets/economy/g
 good.high_rise.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Towers of dozens of storeys on a steel frame.
 good.skyscraper.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Skyscrapers
 good.skyscraper.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The tallest towers, a town stacked on one block.
+good.brick.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Bricks
+good.brick.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Clay shaped and fired hard: walls that do not burn, wherever there is clay and fuel.
+good.cement.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cement
+good.cement.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Limestone and clay burnt to a powder that sets like stone when wetted: with gravel and sand it is concrete.
+good.cane_sugar.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cane sugar mill
+good.cane_sugar.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Crushes sugarcane and boils its juice down to sugar.
+good.beet_sugar.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Beet sugar mill
+good.beet_sugar.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Steeps sliced sugar beets and boils the syrup down to sugar.
+good.corn_syrup.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Corn syrup works
+good.corn_syrup.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Breaks the starch of corn down into a sweet syrup.
+good.palm_sugar.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Coconut sugar works
+good.palm_sugar.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Boils the sap of the coconut palm down to sugar.
+good.agave_syrup.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Agave syrup works
+good.agave_syrup.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Roasts and presses the heart of the agave for its sweet syrup.
+good.sugar.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Sugar
+good.sugar.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sweetness by the sack: cane, beet, corn, palm and agave all boil down to it.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -529,6 +545,8 @@ good_category.bread	Name of a group of goods, over its goods in the market scree
 good_category.material	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	material
 good_category.shelter	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	shelter
 good_category.dwelling	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	dwelling
+good_category.sugar_works	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	sugar_works
+good_category.sweetener	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	sweetener
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat
@@ -1111,8 +1129,8 @@ mode.dry_dock.wooden_ship.sawn_frames.name	Name of a way of working a building (
 mode.dry_dock.wooden_ship.sawn_frames.description	What a way of working a building does (assets/economy/modes.csv)	Ribs and planks cut to pattern at a sawmill instead of hewn on the slip.
 mode.dry_dock.metal_ship.steel_hulls.name	Name of a way of working a building (assets/economy/modes.csv)	Steel hulls
 mode.dry_dock.metal_ship.steel_hulls.description	What a way of working a building does (assets/economy/modes.csv)	Lighter and stronger plate than iron: more ship from the same yard.
-mode.kiln.all.pot_furnaces.name	Name of a way of working a building (assets/economy/modes.csv)	Clay pot furnaces
-mode.kiln.all.pot_furnaces.description	What a way of working a building does (assets/economy/modes.csv)	Small pots of molten glass in a wood fire and a man with a blowpipe at each.
+mode.kiln.all.pot_furnaces.name	Name of a way of working a building (assets/economy/modes.csv)	Small wood-fired kilns
+mode.kiln.all.pot_furnaces.description	What a way of working a building does (assets/economy/modes.csv)	A wood fire under a small dome or a stack of clay, loaded and emptied by hand.
 mode.kiln.glass.tank_furnaces.name	Name of a way of working a building (assets/economy/modes.csv)	Regenerative tank furnaces
 mode.kiln.glass.tank_furnaces.description	What a way of working a building does (assets/economy/modes.csv)	One great tank of glass that never goes cold, heated by its own waste heat.
 mode.kiln.glass.gas_furnaces.name	Name of a way of working a building (assets/economy/modes.csv)	Gas-fired tank furnaces
@@ -1121,8 +1139,8 @@ mode.kiln.glass.electric_melting.name	Name of a way of working a building (asset
 mode.kiln.glass.electric_melting.description	What a way of working a building does (assets/economy/modes.csv)	Electrodes pass current straight through the melt.
 mode.kiln.glass.float_glass.name	Name of a way of working a building (assets/economy/modes.csv)	Float glass line
 mode.kiln.glass.float_glass.description	What a way of working a building does (assets/economy/modes.csv)	Glass poured onto a bath of molten tin, where it lies perfectly flat in an endless ribbon.
-mode.kiln.all.hand_finished.name	Name of a way of working a building (assets/economy/modes.csv)	Blown and cut by hand
-mode.kiln.all.hand_finished.description	What a way of working a building does (assets/economy/modes.csv)	Every pane and bottle shaped by the worker's own breath and shears.
+mode.kiln.all.hand_finished.name	Name of a way of working a building (assets/economy/modes.csv)	Worked by hand
+mode.kiln.all.hand_finished.description	What a way of working a building does (assets/economy/modes.csv)	Every piece shaped and finished by the worker's own hands.
 mode.kiln.glass.cast_plate.name	Name of a way of working a building (assets/economy/modes.csv)	Cast plate glass
 mode.kiln.glass.cast_plate.description	What a way of working a building does (assets/economy/modes.csv)	Poured on an iron table, rolled and ground to make great mirrors and shop windows.
 mode.kiln.glass.drawn_sheet.name	Name of a way of working a building (assets/economy/modes.csv)	Drawn sheet glass
@@ -1161,6 +1179,46 @@ mode.housing.high_rise.lifts_high_rise.name	Name of a way of working a building 
 mode.housing.high_rise.lifts_high_rise.description	What a way of working a building does (assets/economy/modes.csv)	Fast lifts in banks let a tower grow taller.
 mode.housing.skyscraper.sky_lobbies.name	Name of a way of working a building (assets/economy/modes.csv)	Sky lobbies
 mode.housing.skyscraper.sky_lobbies.description	What a way of working a building does (assets/economy/modes.csv)	Changing lifts part-way up frees floor space for homes.
+mode.kiln.brick.hoffmann_kilns.name	Name of a way of working a building (assets/economy/modes.csv)	Ring kilns
+mode.kiln.brick.hoffmann_kilns.description	What a way of working a building does (assets/economy/modes.csv)	The fire travels round a ring of chambers and is never put out.
+mode.kiln.brick.tunnel_kilns.name	Name of a way of working a building (assets/economy/modes.csv)	Tunnel kilns
+mode.kiln.brick.tunnel_kilns.description	What a way of working a building does (assets/economy/modes.csv)	Cars of bricks roll slowly through one long fire.
+mode.kiln.brick.pressed_bricks.name	Name of a way of working a building (assets/economy/modes.csv)	Steam brick presses
+mode.kiln.brick.pressed_bricks.description	What a way of working a building does (assets/economy/modes.csv)	A press stamps out hard, even bricks faster than any moulder.
+mode.kiln.brick.extruded_bricks.name	Name of a way of working a building (assets/economy/modes.csv)	Extrusion lines
+mode.kiln.brick.extruded_bricks.description	What a way of working a building does (assets/economy/modes.csv)	A column of clay pushed through a die and cut with wires.
+mode.kiln.cement.shaft_kilns.name	Name of a way of working a building (assets/economy/modes.csv)	Shaft kilns
+mode.kiln.cement.shaft_kilns.description	What a way of working a building does (assets/economy/modes.csv)	Tall kilns fed from the top and drawn from the bottom without stopping.
+mode.kiln.cement.rotary_kilns.name	Name of a way of working a building (assets/economy/modes.csv)	Rotary kilns
+mode.kiln.cement.rotary_kilns.description	What a way of working a building does (assets/economy/modes.csv)	A long turning tube of fire with limestone creeping down it.
+mode.kiln.cement.precalciner_kilns.name	Name of a way of working a building (assets/economy/modes.csv)	Precalciner kilns
+mode.kiln.cement.precalciner_kilns.description	What a way of working a building does (assets/economy/modes.csv)	The stone is half burnt before it reaches the kiln.
+mode.kiln.cement.stamp_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Stamp mills
+mode.kiln.cement.stamp_mills.description	What a way of working a building does (assets/economy/modes.csv)	Iron stamps pound the burnt lumps to powder.
+mode.kiln.cement.ball_mills.name	Name of a way of working a building (assets/economy/modes.csv)	Ball mills
+mode.kiln.cement.ball_mills.description	What a way of working a building does (assets/economy/modes.csv)	Steel balls tumbling in a drum grind cement as fine as flour.
+mode.food_works.all.hand_rollers.name	Name of a way of working a building (assets/economy/modes.csv)	Hand and animal power
+mode.food_works.all.hand_rollers.description	What a way of working a building does (assets/economy/modes.csv)	Crops crushed, sliced or grated by hand or by an ox walking in a circle.
+mode.food_works.all.water_crushers.name	Name of a way of working a building (assets/economy/modes.csv)	Water and wind power
+mode.food_works.all.water_crushers.description	What a way of working a building does (assets/economy/modes.csv)	A wheel or sails drive the crushers day and night.
+mode.food_works.all.steam_crushers.name	Name of a way of working a building (assets/economy/modes.csv)	Steam power
+mode.food_works.all.steam_crushers.description	What a way of working a building does (assets/economy/modes.csv)	A steam engine drives heavy rollers, knives and graters.
+mode.food_works.all.electric_crushers.name	Name of a way of working a building (assets/economy/modes.csv)	Electric drives
+mode.food_works.all.electric_crushers.description	What a way of working a building does (assets/economy/modes.csv)	A motor at every machine and a conveyor between them.
+mode.food_works.cane_sugar.roller_tandems.name	Name of a way of working a building (assets/economy/modes.csv)	Roller tandems
+mode.food_works.cane_sugar.roller_tandems.description	What a way of working a building does (assets/economy/modes.csv)	Trains of iron rollers squeeze the cane again and again.
+mode.food_works.beet_sugar.diffusion_batteries.name	Name of a way of working a building (assets/economy/modes.csv)	Diffusion batteries
+mode.food_works.beet_sugar.diffusion_batteries.description	What a way of working a building does (assets/economy/modes.csv)	Hot water draws the sugar out of sliced beet in a row of vessels.
+mode.food_works.all.open_pans.name	Name of a way of working a building (assets/economy/modes.csv)	Open pans
+mode.food_works.all.open_pans.description	What a way of working a building does (assets/economy/modes.csv)	Juice boiled down in pans over an open fire.
+mode.food_works.all.vacuum_pans.name	Name of a way of working a building (assets/economy/modes.csv)	Vacuum pans
+mode.food_works.all.vacuum_pans.description	What a way of working a building does (assets/economy/modes.csv)	Boiling under vacuum takes less heat and does not scorch the sugar.
+mode.food_works.all.multiple_effect.name	Name of a way of working a building (assets/economy/modes.csv)	Multiple-effect evaporators
+mode.food_works.all.multiple_effect.description	What a way of working a building does (assets/economy/modes.csv)	The steam off one pan boils the next.
+mode.food_works.all.centrifugals.name	Name of a way of working a building (assets/economy/modes.csv)	Centrifugals
+mode.food_works.all.centrifugals.description	What a way of working a building does (assets/economy/modes.csv)	Spinning baskets throw the molasses off the crystals in minutes.
+mode.food_works.corn_syrup.enzyme_conversion.name	Name of a way of working a building (assets/economy/modes.csv)	Enzyme conversion
+mode.food_works.corn_syrup.enzyme_conversion.description	What a way of working a building does (assets/economy/modes.csv)	Enzymes turn the starch sweeter and cleaner than acid does.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

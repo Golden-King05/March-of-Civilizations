@@ -83,7 +83,7 @@ pub const FUELS_FILE: &str = "fuels.csv";
 /// What each good made of several things becomes when goods are expanded.
 pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
 /// The categories of goods that are wanted only once something makes them (`Catalogue::is_made_to_order`).
-const MADE_TO_ORDER: &[&str] = &["flour", "bread", "textile", "material"];
+const MADE_TO_ORDER: &[&str] = &["flour", "bread", "textile", "material", "sweetener"];
 
 /// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
 pub const SUBTYPES_FILE: &str = "subtypes.csv";
@@ -275,6 +275,8 @@ pub enum Building {
     /// Heavy industry on a great scale: a works whose building subtype says what it turns out, the first being a
     /// steel mill.
     IndustrialMill,
+    /// Turns crops into food: its building subtype says what it takes in, the first being the sugar mills.
+    FoodWorks,
     /// Bakes and melts earth: its building subtype says what comes out of the fire, the first being a glass kiln.
     Kiln,
     /// Homes. Its building subtype is the kind of home (mobile homes to skyscrapers), and what it makes is
@@ -334,6 +336,7 @@ impl Building {
             Building::TextileMill => "textile_mill",
             Building::SpinningMill => "spinning_mill",
             Building::FlourMill => "flour_mill",
+            Building::FoodWorks => "food_works",
             Building::Bakery => "bakery",
             Building::IndustrialBakery => "industrial_bakery",
             Building::LeavenWorks => "leaven_works",
@@ -369,6 +372,7 @@ impl Building {
             Building::TextileMill => tr!("building.textile_mill"),
             Building::SpinningMill => tr!("building.spinning_mill"),
             Building::FlourMill => tr!("building.flour_mill"),
+            Building::FoodWorks => tr!("building.food_works"),
             Building::Bakery => tr!("building.bakery"),
             Building::IndustrialBakery => tr!("building.industrial_bakery"),
             Building::LeavenWorks => tr!("building.leaven_works"),
@@ -405,6 +409,7 @@ impl Building {
             "textile_mill" => Building::TextileMill,
             "spinning_mill" => Building::SpinningMill,
             "flour_mill" => Building::FlourMill,
+            "food_works" => Building::FoodWorks,
             "bakery" => Building::Bakery,
             "industrial_bakery" => Building::IndustrialBakery,
             "leaven_works" => Building::LeavenWorks,
@@ -439,6 +444,7 @@ impl Building {
             | Building::TextileMill
             | Building::SpinningMill
             | Building::FlourMill
+            | Building::FoodWorks
             | Building::Bakery
             | Building::IndustrialBakery
             | Building::LeavenWorks
@@ -456,7 +462,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 30] = [
+    pub const ALL: [Building; 31] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -480,6 +486,7 @@ impl Building {
         Building::TextileMill,
         Building::SpinningMill,
         Building::FlourMill,
+        Building::FoodWorks,
         Building::Bakery,
         Building::IndustrialBakery,
         Building::LeavenWorks,
@@ -579,6 +586,8 @@ pub const ELECTRICITY: &str = "electricity";
 pub const HOUSING: &str = "housing";
 /// Goods that only name what a house is built as (mobile homes, skyscrapers).
 const DWELLING_CATEGORY: &str = "dwelling";
+/// Goods that only name which crop a sugar mill is built for (cane, beet, corn).
+const SUGAR_WORKS_CATEGORY: &str = "sugar_works";
 
 /// What a substation is set to: the one thing it does.
 pub const TRANSMISSION: &str = "power_transmission";
@@ -719,6 +728,7 @@ impl Good {
                 | "power"
                 | "renewable"
                 | DWELLING_CATEGORY
+                | SUGAR_WORKS_CATEGORY
                 | HEAT_CATEGORY
                 | TRADE_CATEGORY
         )
@@ -2886,6 +2896,8 @@ impl Catalogue {
                     "material",
                     "dwelling",
                     "shelter",
+                    "sweetener",
+                    "sugar_works",
                 ];
                 if FORBIDDEN.contains(&entry.category.as_str()) {
                     return Err(bad(

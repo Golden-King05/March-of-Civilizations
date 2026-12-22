@@ -147,6 +147,7 @@ pub fn category(building: Building) -> (String, Color32) {
         | Building::TextileMill
         | Building::SpinningMill
         | Building::FlourMill
+        | Building::FoodWorks
         | Building::Bakery
         | Building::IndustrialBakery
         | Building::LeavenWorks
@@ -202,6 +203,7 @@ pub fn blurb(building: Building) -> String {
         Building::TextileMill => tr!("widgets.blurb.weaves_yarn_into_cloth_limited_supply"),
         Building::SpinningMill => tr!("widgets.blurb.spins_fibre_into_yarn_thread_or"),
         Building::FlourMill => tr!("widgets.blurb.grinds_grain_flour_limited_supply"),
+        Building::FoodWorks => tr!("widgets.blurb.turns_crops_into_sugar"),
         Building::Bakery => tr!("widgets.blurb.bakes_bread_province_small_ovens"),
         Building::IndustrialBakery => tr!("widgets.blurb.bakes_bread_whole_country_factory_ovens"),
         Building::LeavenWorks => tr!("widgets.blurb.keeps_yeast_and_starter"),

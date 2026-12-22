@@ -762,6 +762,7 @@ fn build_infos(
             | Building::TextileMill
             | Building::SpinningMill
             | Building::FlourMill
+            | Building::FoodWorks
             | Building::Bakery
             | Building::IndustrialBakery
             | Building::LeavenWorks

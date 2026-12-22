@@ -5,7 +5,7 @@
 #   ground   labour only: fields, pastures, camps, quarries, fisheries and public works
 #   first    wood and stone, from the ground tier
 #   second   lumber (sawmill) and iron (mine and smelter), from the tiers below
-#   third    steel (industrial mill) and glass (kiln)
+#   third    steel (industrial mill), glass, bricks and cement (kiln)
 # No building may need what it makes, or what can only be made from it.
 #
 # A week of one building's work is about one unit of its good (a quarter of one for wood).
@@ -21,32 +21,33 @@ mineshaft,,wood:6 stone:4
 sawmill,,wood:4 stone:4
 oil_press,,wood:4 stone:3
 flour_mill,,wood:4 stone:3
+food_works,,wood:4 stone:3
 spinning_mill,,wood:5 stone:3
 bakery,,wood:2 stone:2
 leaven_works,,wood:3 stone:2
 school,,wood:4 stone:3
 bore_well,,wood:3 stone:2
 
-smelter,,lumber:6 stone:10
+smelter,,lumber:4 stone:6 brick:4
 kiln,,lumber:4 stone:8
-textile_mill,,lumber:6 stone:4
+textile_mill,,lumber:4 stone:2 brick:4
 industrial_mill,,lumber:8 stone:10 iron:8
 dry_dock,,lumber:10 iron:6
 port,,lumber:6 stone:12
 oil_well,,lumber:4 iron:6
-fossil_power_plant,,lumber:4 stone:8 iron:8
-renewable_power_plant,,lumber:4 stone:20 iron:8
+fossil_power_plant,,brick:6 cement:4 iron:8
+renewable_power_plant,,stone:10 cement:8 gravel:8 iron:8
 substation,,lumber:2 iron:3
 
 industrial_bakery,,lumber:4 steel:4 glass:2
-nuclear_power_plant,,stone:40 steel:24 glass:4
+nuclear_power_plant,,cement:24 gravel:24 steel:24 glass:4
 
-# Homes, from the simplest up.
+# Homes, from the simplest up: wood, then lumber and brick, then concrete and steel.
 housing,mobile_homes,wood:2
-housing,single_family,lumber:2
-housing,row_houses,lumber:3 stone:3
-housing,multiplex,lumber:5 stone:3
-housing,apartment_block,lumber:6 stone:8 glass:2
-housing,mid_rise,stone:8 steel:4 glass:4
-housing,high_rise,stone:6 steel:10 glass:8
-housing,skyscraper,stone:8 steel:18 glass:12
+housing,single_family,lumber:2 brick:2
+housing,row_houses,lumber:2 brick:4
+housing,multiplex,lumber:4 brick:4
+housing,apartment_block,lumber:4 brick:6 glass:2
+housing,mid_rise,brick:8 stone:4 steel:4 glass:4
+housing,high_rise,cement:8 gravel:6 steel:10 glass:8
+housing,skyscraper,cement:12 gravel:10 steel:18 glass:12
