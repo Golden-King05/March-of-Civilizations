@@ -65,7 +65,6 @@ luxuries,0.000002,tea coffee cacao tobacco tulips musk ivory gemstones diamonds 
 # which is the whole story of the metal. These are the metals, not the ores:
 # a mine digs ore, and a smelter makes the metal from it (`recipes.csv`).
 metalware,0.000004,iron copper zinc aluminium steel,
-housing,0.0000015,lumber steel,
 
 # What only the very rich want. The last two columns say who: the lowest income tier whose people want it at all, and the
 # invention without which there is nothing to want. A wooden yacht is for the rich (tier 8), and a metal one for the

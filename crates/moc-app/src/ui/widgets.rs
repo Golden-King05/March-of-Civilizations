@@ -170,6 +170,10 @@ pub fn category(building: Building) -> (String, Color32) {
             tr!("widgets.category.trade"),
             theme::adapt(Color32::from_rgb(92, 150, 196)),
         ),
+        Building::Housing => (
+            tr!("widgets.category.living"),
+            theme::adapt(Color32::from_rgb(196, 116, 140)),
+        ),
         Building::School => (
             tr!("widgets.category.learning"),
             theme::adapt(Color32::from_rgb(156, 124, 204)),
@@ -204,6 +208,7 @@ pub fn blurb(building: Building) -> String {
         Building::Sawmill => tr!("widgets.blurb.saws_logs_into_lumber"),
         Building::IndustrialMill => tr!("widgets.blurb.heavy_industry_on_great_scale"),
         Building::Kiln => tr!("widgets.blurb.fires_earth_into_glass"),
+        Building::Housing => tr!("widgets.blurb.homes_for_the_province"),
         Building::PublicWorks => tr!("widgets.blurb.adds_construction_labour_whole_state"),
         Building::School => tr!("widgets.blurb.teaches_people_next_level_up"),
         Building::Smelter => tr!("widgets.blurb.turns_ore_into_metal_burning"),

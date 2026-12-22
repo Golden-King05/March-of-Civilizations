@@ -753,6 +753,7 @@ fn build_infos(
             | Building::Sawmill
             | Building::IndustrialMill
             | Building::Kiln
+            | Building::Housing
             | Building::PublicWorks
             | Building::School
             | Building::Smelter
@@ -764,6 +765,15 @@ fn build_infos(
                 u32::MAX,
                 match building {
                     Building::PublicWorks => tr!("buildings.build_infos.adds_labour_whole_state"),
+                    Building::Housing => {
+                        let (needed, homes, price) = session.housing_here(details.province);
+                        tr!(
+                            "buildings.build_infos.housing_here",
+                            needed = moc_core::i18n::number(f64::from(needed), 2),
+                            homes = moc_core::i18n::number(f64::from(homes), 2),
+                            price = moc_core::i18n::number(f64::from(price), 1)
+                        )
+                    }
                     Building::School => tr!("buildings.build_infos.teaches_whoever_level_below"),
                     Building::Substation => {
                         let power = session.power_here(details.province);

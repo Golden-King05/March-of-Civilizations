@@ -1339,7 +1339,10 @@ impl GameSession {
         let market = &country.market;
         let mut positions = Vec::new();
         for good in self.catalogue.goods() {
-            if !good.is_traded() || self.catalogue.is_hidden(good.id) {
+            if !good.is_traded()
+                || self.catalogue.is_hidden(good.id)
+                || self.catalogue.is_local(good.id)
+            {
                 continue;
             }
             let quote = market.quote(good.id);

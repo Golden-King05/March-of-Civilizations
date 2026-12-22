@@ -1214,7 +1214,6 @@ impl GameState {
                 isles_of.entry(*owner).or_default().push(*province);
             }
         }
-        let electricity = catalogue.electricity();
         let trade_good = catalogue.trade_capacity();
         for (tag, operations) in all_operations.iter_mut() {
             let Some(country) = self.countries.get_mut(tag) else {
@@ -1234,14 +1233,14 @@ impl GameState {
             let mut used_everywhere: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
             for operation in operations.iter() {
                 for (good, amount) in &operation.inputs {
-                    if Some(*good) != electricity {
+                    if !catalogue.is_local(*good) {
                         *used_everywhere.entry(*good).or_default() += amount;
                     }
                 }
             }
             let mut household: BTreeMap<crate::economy::GoodId, f32> = BTreeMap::new();
             for good in catalogue.goods() {
-                if !good.is_traded() || Some(good.id) == electricity {
+                if !good.is_traded() || catalogue.is_local(good.id) {
                     continue;
                 }
                 let wanted = country.market.quote(good.id).demand
@@ -1356,12 +1355,12 @@ impl GameState {
                     continue;
                 };
                 for (good, amount) in &operation.outputs {
-                    if Some(*good) != electricity && Some(*good) != trade_good {
+                    if !catalogue.is_local(*good) && Some(*good) != trade_good {
                         *books[*index].made.entry(*good).or_default() += amount;
                     }
                 }
                 for (good, amount) in &operation.inputs {
-                    if Some(*good) != electricity {
+                    if !catalogue.is_local(*good) {
                         *books[*index].used.entry(*good).or_default() += amount;
                     }
                 }
@@ -1674,7 +1673,9 @@ impl GameState {
             return Err(format!("there is no country {other}"));
         }
         match catalogue.get(good) {
-            Some(found) if found.is_traded() && !catalogue.is_hidden(good) => {}
+            Some(found)
+                if found.is_traded() && !catalogue.is_hidden(good) && !catalogue.is_local(good) => {
+            }
             Some(found) => {
                 return Err(format!(
                     "{} is not a good that is bought and sold",

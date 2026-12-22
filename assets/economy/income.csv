@@ -25,6 +25,8 @@
 # max_quit     the most of a workplace's workers who leave it in one week, however
 #              much better the pay elsewhere. A collapse empties a works in a few
 #              weeks, not in one.
+# housing_per_capita  units of housing each person needs a week, bought right after food. Homesteaders build
+#              their own.
 # teacher_pay  what a teacher is paid, as a multiple of subsistence. Schools are
 #              public and sell nothing, so they are not paid out of what they make.
 # unqualified_teaching  how much a teacher who is not of the level above counts
@@ -43,6 +45,7 @@
 key,value
 wage_share,0.6
 subsistence,0.0004
+housing_per_capita,0.000005
 hiring_rate,0.25
 firing_rate,0.25
 mobility,0.5

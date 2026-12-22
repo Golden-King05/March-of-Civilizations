@@ -95,6 +95,7 @@ impl Pools {
             | Building::Sawmill
             | Building::IndustrialMill
             | Building::Kiln
+            | Building::Housing
             | Building::PublicWorks
             | Building::School
             | Building::Smelter

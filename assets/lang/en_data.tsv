@@ -478,6 +478,24 @@ good.steel.name	Name of a good, shown wherever the good is (assets/economy/goods
 good.steel.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Iron with its carbon brought down to just enough: rails, girders, hulls and machines.
 good.glass.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Glass
 good.glass.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sand melted until it runs, then cooled clear: windows, bottles and every tall building's face.
+good.housing.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Housing
+good.housing.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A roof over a household's head, let or owned. It is where it is and cannot be carried anywhere else.
+good.mobile_homes.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Mobile homes
+good.mobile_homes.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Trailer parks and mobile homes: cheap to set down, and each park shelters only so many.
+good.single_family.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Single-family houses
+good.single_family.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A house to a family, with a yard: the suburb.
+good.row_houses.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Row houses
+good.row_houses.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Narrow houses sharing their side walls in long streets.
+good.multiplex.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Multiplexes
+good.multiplex.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Duplexes and fourplexes: a few households in what looks like one large house, between a row house and an apartment block.
+good.apartment_block.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Apartments
+good.apartment_block.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Walk-up apartment buildings of a few storeys.
+good.mid_rise.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Mid-rises
+good.mid_rise.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Blocks of five to twelve storeys with shops beneath.
+good.high_rise.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	High-rises
+good.high_rise.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Towers of dozens of storeys on a steel frame.
+good.skyscraper.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Skyscrapers
+good.skyscraper.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The tallest towers, a town stacked on one block.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -509,6 +527,8 @@ good_category.textile	Name of a group of goods, over its goods in the market scr
 good_category.leaven	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	leaven
 good_category.bread	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	bread
 good_category.material	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	material
+good_category.shelter	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	shelter
+good_category.dwelling	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	dwelling
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat
@@ -1111,6 +1131,36 @@ mode.kiln.glass.lead_crystal.name	Name of a way of working a building (assets/ec
 mode.kiln.glass.lead_crystal.description	What a way of working a building does (assets/economy/modes.csv)	Heavy, brilliant glass for tables and lenses, worth more than common glass.
 mode.kiln.glass.laminated.name	Name of a way of working a building (assets/economy/modes.csv)	Laminated safety glass
 mode.kiln.glass.laminated.description	What a way of working a building does (assets/economy/modes.csv)	A film between two panes holds the pieces when it breaks.
+mode.housing.all.wells_and_stoves.name	Name of a way of working a building (assets/economy/modes.csv)	Wells and stoves
+mode.housing.all.wells_and_stoves.description	What a way of working a building does (assets/economy/modes.csv)	Water carried from a well and a stove to warm the room.
+mode.housing.all.piped_water.name	Name of a way of working a building (assets/economy/modes.csv)	Piped water and drains
+mode.housing.all.piped_water.description	What a way of working a building does (assets/economy/modes.csv)	Clean water in and foul water out: more people can live close together and stay well.
+mode.housing.all.wired_homes.name	Name of a way of working a building (assets/economy/modes.csv)	Electric wiring
+mode.housing.all.wired_homes.description	What a way of working a building does (assets/economy/modes.csv)	Electric light and power in every room, which makes small rooms livable.
+mode.housing.all.open_hearths.name	Name of a way of working a building (assets/economy/modes.csv)	Open hearths
+mode.housing.all.open_hearths.description	What a way of working a building does (assets/economy/modes.csv)	A fire in each household's own hearth.
+mode.housing.all.central_heating.name	Name of a way of working a building (assets/economy/modes.csv)	Central heating
+mode.housing.all.central_heating.description	What a way of working a building does (assets/economy/modes.csv)	One boiler and pipes to every room.
+mode.housing.all.gas_heating.name	Name of a way of working a building (assets/economy/modes.csv)	Gas heating
+mode.housing.all.gas_heating.description	What a way of working a building does (assets/economy/modes.csv)	A gas furnace that keeps every room warm with no coal cellar.
+mode.housing.all.as_built.name	Name of a way of working a building (assets/economy/modes.csv)	As first built
+mode.housing.all.as_built.description	What a way of working a building does (assets/economy/modes.csv)	The home as it was first laid out.
+mode.housing.mobile_homes.double_wides.name	Name of a way of working a building (assets/economy/modes.csv)	Double-wide homes
+mode.housing.mobile_homes.double_wides.description	What a way of working a building does (assets/economy/modes.csv)	Two halves hauled in and joined: more room on the same park.
+mode.housing.single_family.garden_suburbs.name	Name of a way of working a building (assets/economy/modes.csv)	Planned suburbs
+mode.housing.single_family.garden_suburbs.description	What a way of working a building does (assets/economy/modes.csv)	Whole streets of the same house put up at once on small lots.
+mode.housing.row_houses.converted_attics.name	Name of a way of working a building (assets/economy/modes.csv)	Converted attics and basements
+mode.housing.row_houses.converted_attics.description	What a way of working a building does (assets/economy/modes.csv)	A second household fitted in above and below.
+mode.housing.multiplex.shared_courtyards.name	Name of a way of working a building (assets/economy/modes.csv)	Courtyard plans
+mode.housing.multiplex.shared_courtyards.description	What a way of working a building does (assets/economy/modes.csv)	Units set round a shared yard make better use of the lot.
+mode.housing.apartment_block.dumbbell_flats.name	Name of a way of working a building (assets/economy/modes.csv)	Deep-lot flats
+mode.housing.apartment_block.dumbbell_flats.description	What a way of working a building does (assets/economy/modes.csv)	Longer buildings with light wells hold many more flats.
+mode.housing.mid_rise.lifts_mid_rise.name	Name of a way of working a building (assets/economy/modes.csv)	Passenger lifts
+mode.housing.mid_rise.lifts_mid_rise.description	What a way of working a building does (assets/economy/modes.csv)	Lifts make the upper floors as good as the lower ones.
+mode.housing.high_rise.lifts_high_rise.name	Name of a way of working a building (assets/economy/modes.csv)	Express lifts
+mode.housing.high_rise.lifts_high_rise.description	What a way of working a building does (assets/economy/modes.csv)	Fast lifts in banks let a tower grow taller.
+mode.housing.skyscraper.sky_lobbies.name	Name of a way of working a building (assets/economy/modes.csv)	Sky lobbies
+mode.housing.skyscraper.sky_lobbies.description	What a way of working a building does (assets/economy/modes.csv)	Changing lifts part-way up frees floor space for homes.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

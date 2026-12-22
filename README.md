@@ -65,6 +65,8 @@ The simulation itself is not written yet.
 - **Lumber and steel.** A sawmill cuts wood into lumber, and an industrial mill set to steel makes it from iron, each
   with ladders of machinery, and alloy steels that use manganese, nickel, chromium and tungsten. A glass kiln melts
   sand into glass (`docs/materials.md`).
+- **Housing.** Homes are a building with eight building subtypes, from mobile homes to skyscrapers. Housing stays in
+  its province, everyone needs it, and households pay for it right after food (`docs/housing.md`).
 - **Building subtypes.** Every building is chosen by subtype, each with its own price and build time, and switching
   takes construction. The mine and the bakery are one building each (`docs/building-subtypes.md`).
 - **Bakeries.** A bakery, neighbourhood or industrial, bakes nine breads, each with a sourdough counterpart (baguette, loaf,

@@ -92,7 +92,7 @@ fn what_a_job_asks_depends_on_the_building_the_good_and_what_the_country_knows()
     );
     // Every building that has workers also has managers.
     for building in Building::ALL {
-        if building != Building::School {
+        if !matches!(building, Building::School | Building::Housing) {
             assert!(catalogue.managers(building) > 0, "{}", building.key());
         }
     }

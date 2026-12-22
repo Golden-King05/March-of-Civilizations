@@ -355,6 +355,15 @@ pub struct Market {
     /// there, and what it is worth there.
     #[serde(default)]
     power: std::collections::BTreeMap<u32, Quote>,
+    /// Which good is housing, if the catalogue has one.
+    #[serde(default)]
+    housing: Option<GoodId>,
+    /// Housing, province by province: it is made and lived in where it stands.
+    #[serde(default)]
+    homes: std::collections::BTreeMap<u32, Quote>,
+    /// What a person who needs a home paid for it last week, on average.
+    #[serde(default)]
+    rent: f32,
     /// Trade capacity, province by province: what the ports there made last week. It is not a good and has no
     /// price: it is a number, and the state the province is in is the one it is kept for.
     #[serde(default)]
@@ -1061,7 +1070,10 @@ impl Market {
     /// worth nothing to anybody.
     pub fn quote(&self, good: GoodId) -> Quote {
         if self.electricity == Some(good) {
-            return self.power_total();
+            return Self::local_total(&self.power);
+        }
+        if self.housing == Some(good) {
+            return Self::local_total(&self.homes);
         }
         self.quotes.get(good.index()).copied().unwrap_or_default()
     }
@@ -1168,14 +1180,14 @@ impl Market {
         self.power.get(&province).copied().unwrap_or_default()
     }
 
-    /// Electricity across the whole country, for a screen that has room for one
-    /// line. The price is the average of the provinces' prices, weighted by how
-    /// much each wanted.
-    fn power_total(&self) -> Quote {
+    /// A good priced by province, across the whole country, for a screen that has
+    /// room for one line. The price is the average of the provinces' prices,
+    /// weighted by how much each wanted.
+    fn local_total(quotes: &std::collections::BTreeMap<u32, Quote>) -> Quote {
         let mut total = Quote::default();
         let mut priced = 0.0_f32;
         let mut weight = 0.0_f32;
-        for quote in self.power.values() {
+        for quote in quotes.values() {
             total.supply += quote.supply;
             total.demand += quote.demand;
             if quote.price > 0.0 {
@@ -1190,6 +1202,11 @@ impl Market {
             0.0
         };
         total
+    }
+
+    /// Housing in one province: what its homes offer, what its people need, and the price.
+    pub fn home_quote(&self, province: u32) -> Quote {
+        self.homes.get(&province).copied().unwrap_or_default()
     }
 
     /// The share of the country's people whose homes were supplied with
@@ -1327,7 +1344,7 @@ impl Market {
             }
         }
         self.sources.clear();
-        for quote in self.power.values_mut() {
+        for quote in self.power.values_mut().chain(self.homes.values_mut()) {
             quote.supply = 0.0;
             quote.demand = 0.0;
         }
@@ -1342,6 +1359,8 @@ impl Market {
             for (good, amount) in &operation.outputs {
                 if self.electricity == Some(*good) {
                     *power_supply.entry(operation.province).or_default() += amount;
+                } else if self.housing == Some(*good) {
+                    self.homes.entry(operation.province).or_default().supply += amount;
                 } else if trade_good == Some(*good) {
                     // Counted once the week's ships are all in: a port carries what its ships let it.
                     ports.push((
@@ -1389,6 +1408,7 @@ impl Market {
             &operations,
             catalogue,
         );
+        self.settle_homes(&population, catalogue);
         // Homesteads sell a little of what they grow.
         // Only what is local to where they stand: a homestead sells what grows or
         // lives there, and nothing else.
@@ -1451,7 +1471,7 @@ impl Market {
         for quote in self.quotes.iter_mut() {
             quote.reprice();
         }
-        for quote in self.power.values_mut() {
+        for quote in self.power.values_mut().chain(self.homes.values_mut()) {
             quote.reprice();
         }
         self.pulses += 1;
@@ -3208,6 +3228,10 @@ impl Market {
                 ..operation.clone()
             });
         }
+        // A home stands whether or not it pays: nobody has to be hired for a house to be lived in.
+        if operation.building == Building::Housing {
+            return Some(operation.clone());
+        }
         if catalogue.income().is_none() || capacity(operation, catalogue) <= 0.0 {
             // No jobs are defined here, so staffing cannot be the limit: the
             // workplace runs if it pays its way, which is how the market worked
@@ -3404,11 +3428,18 @@ impl Market {
             // luxury foods if it can, otherwise comfort foods, otherwise staples
             // alone — and then, if even those cost more than it has, as much of
             // them as it can pay for. Nothing here looks at a tier.
+            // A home comes right after food: what it costs is set aside before anything else is wanted.
+            // Those who grow their own food build their own homes.
+            let rent = if plan.self_fed {
+                0.0
+            } else {
+                self.rent * people
+            };
             let food = if plan.self_fed {
                 // They grow their own and buy none.
                 vec![0.0; goods]
             } else if has_diet {
-                let for_food = (left - self.basket_cost(&basic)).max(0.0);
+                let for_food = (left - rent - self.basket_cost(&basic)).max(0.0);
                 let mut chosen = None;
                 for reach in [Tier::Luxury, Tier::Comfort] {
                     let menu = self.food_plan(people, reach, catalogue);
@@ -3423,7 +3454,10 @@ impl Market {
             };
             let mut stages = [food, vec![0.0; goods], basic, luxuries];
             self.apply_appetites(&mut stages, people, catalogue);
-            for stage in &mut stages {
+            for (index, stage) in stages.iter_mut().enumerate() {
+                if index == 1 {
+                    left -= rent.min(left.max(0.0));
+                }
                 let cost = self.basket_cost(stage);
                 let afford = if cost <= left || cost <= 0.0 {
                     1.0
@@ -3809,12 +3843,46 @@ impl Market {
         }
     }
 
+    /// Puts down who needs a home in each province, and what a home cost them: everyone but those who build their
+    /// own on a homestead.
+    fn settle_homes(&mut self, population: &Population, catalogue: &Catalogue) {
+        self.rent = 0.0;
+        let rate = catalogue
+            .income()
+            .map_or(0.0, |income| income.housing_per_capita);
+        if self.housing.is_none() || rate <= 0.0 {
+            return;
+        }
+        let (mut paid, mut housed) = (0.0_f64, 0.0_f64);
+        for (province, people) in population.iter() {
+            let wanting = (people as f64 - self.homesteaders_in(province)).max(0.0);
+            if wanting <= 0.0 {
+                continue;
+            }
+            let quote = self.homes.entry(province).or_default();
+            quote.demand = wanting as f32 * rate;
+            let price = if quote.price > 0.0 {
+                quote.price
+            } else {
+                EQUILIBRIUM_PRICE
+            };
+            paid += f64::from(quote.supply.min(quote.demand) * price);
+            housed += wanting;
+        }
+        if housed > 0.0 {
+            self.rent = (paid / housed) as f32;
+        }
+    }
+
     /// What this good is worth in this province, as recorded: zero if it has never
     /// traded there. Everything is the country's price except electricity, which is
     /// the province's own.
     fn price_in(&self, good: GoodId, province: u32) -> Option<f32> {
         if self.electricity == Some(good) {
             return Some(self.power.get(&province).map_or(0.0, |quote| quote.price));
+        }
+        if self.housing == Some(good) {
+            return Some(self.homes.get(&province).map_or(0.0, |quote| quote.price));
         }
         self.quotes.get(good.index()).map(|quote| quote.price)
     }
@@ -4119,6 +4187,7 @@ impl Market {
             self.quotes.resize(catalogue.len(), Quote::default());
         }
         self.electricity = catalogue.electricity();
+        self.housing = catalogue.housing();
     }
 }
 

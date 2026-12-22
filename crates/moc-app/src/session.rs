@@ -261,6 +261,7 @@ impl GameSession {
         world.seed_islands(&mut state);
         world.seed_tastes(&mut state, &cultures, true);
         world.seed_industry(&mut state, &catalogue);
+        world.seed_housing(&mut state, &catalogue);
         state.seed_technology(&tech, levels);
         state.player = player;
         state.end_date_disabled = disable_end_date;
@@ -302,6 +303,14 @@ impl GameSession {
         world.seed_stock_room(&mut state);
         world.seed_migration_map(&mut state, &cultures);
         world.seed_islands(&mut state);
+        // A save from before there was housing has nobody housed: give it the homes a new campaign opens with.
+        if !state
+            .industry
+            .specialised()
+            .any(|(_, building, ..)| building == moc_core::Building::Housing)
+        {
+            world.seed_housing(&mut state, &catalogue);
+        }
         world.seed_tastes(&mut state, &cultures, false);
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
@@ -2403,6 +2412,16 @@ impl GameSession {
         }
     }
 
+    /// The housing of a province last week: how much was needed, how much its homes offered, and the price.
+    pub fn housing_here(&self, province: ProvinceId) -> (f32, f32, f32) {
+        let quote = self
+            .holding_at(province)
+            .and_then(|(_, holding)| self.state.country(holding.owner))
+            .map(|country| country.market.home_quote(province.0))
+            .unwrap_or_default();
+        (quote.demand, quote.supply, quote.price)
+    }
+
     /// How much construction labour a holding has in a week.
     pub fn construction_labour(&self, holding: moc_core::Holding) -> f32 {
         moc_core::construction::labour(
@@ -4424,6 +4443,8 @@ fn axis_label(axis: &str) -> String {
         "alloy" => tr!("building.axis.alloy"),
         "hull" => tr!("building.axis.hull"),
         "finishing" => tr!("building.axis.finishing"),
+        "heating" => tr!("building.axis.heating"),
+        "layout" => tr!("building.axis.layout"),
         // The one ordinary choice has no heading; a new axis in the data shows its own word until it is added here.
         other => other.to_owned(),
     }

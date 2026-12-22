@@ -53,19 +53,24 @@ fn each_has_a_ladder_of_machinery_and_a_second_choice() {
 }
 
 #[test]
-fn the_new_goods_have_buyers_and_are_wanted_only_once_made() {
+fn the_new_goods_are_made_to_order_and_have_buyers() {
     let catalogue = catalogue();
     for key in ["lumber", "steel"] {
-        let good = id(&catalogue, key);
-        assert!(catalogue.is_made_to_order(good), "{key}");
         assert!(
-            catalogue
-                .needs()
-                .iter()
-                .any(|need| need.goods.contains(&good)),
-            "no household wants {key}"
+            catalogue.is_made_to_order(id(&catalogue, key)),
+            "{key} is wanted only once made"
         );
     }
+    // Households buy metalware, so steel. They no longer buy lumber on its own:
+    // what a home is built of goes into building it.
+    let steel = id(&catalogue, "steel");
+    assert!(
+        catalogue
+            .needs()
+            .iter()
+            .any(|need| need.goods.contains(&steel)),
+        "no household wants steel"
+    );
     // And the dry docks can use both.
     for (ship, way, material) in [
         ("wooden_ship", "sawn_frames", "lumber"),

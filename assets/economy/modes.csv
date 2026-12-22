@@ -382,3 +382,21 @@ kiln,glass,cast_plate,Cast plate glass,watt_engine,1.2,1.0,iron:0.1,,"Poured on 
 kiln,glass,drawn_sheet,Drawn sheet glass,electric_motors,1.4,0.7,electricity:1,,Sheets pulled straight up out of the tank by machine.,finishing,,,,90
 kiln,glass,lead_crystal,Lead crystal,chemical_elements,1.3,1.1,lead:0.1,,"Heavy, brilliant glass for tables and lenses, worth more than common glass.",finishing,,,,50
 kiln,glass,laminated,Laminated safety glass,synthetic_polymers,1.35,0.9,oil:0.1,,A film between two panes holds the pieces when it breaks.,finishing,,,,110
+
+# --- Housing ------------------------------------------------------------------------
+# What a home is fitted with is shared by every building subtype; the rest is each one's own.
+housing,,wells_and_stoves,Wells and stoves,,1.0,1.0,,,Water carried from a well and a stove to warm the room.
+housing,,piped_water,Piped water and drains,bacteriology,1.15,1.0,,,Clean water in and foul water out: more people can live close together and stay well.,,,,,20
+housing,,wired_homes,Electric wiring,electric_power_grid,1.25,1.0,electricity:0.5,,"Electric light and power in every room, which makes small rooms livable.",,,,,40
+housing,,open_hearths,Open hearths,,1.0,1.0,,,A fire in each household's own hearth.,heating
+housing,,central_heating,Central heating,compound_steam_engine,1.1,1.0,coal:0.2,,One boiler and pipes to every room.,heating,,,,30
+housing,,gas_heating,Gas heating,natural_gas_pipelines,1.15,1.0,natural_gas:0.2,,A gas furnace that keeps every room warm with no coal cellar.,heating,,,,40
+housing,,as_built,As first built,,1.0,1.0,,,The home as it was first laid out.,layout
+housing,mobile_homes,double_wides,Double-wide homes,interchangeable_parts,1.3,1.0,,,Two halves hauled in and joined: more room on the same park.,layout,,,,10
+housing,single_family,garden_suburbs,Planned suburbs,assembly_line,1.3,1.0,,,Whole streets of the same house put up at once on small lots.,layout,,,,25
+housing,row_houses,converted_attics,Converted attics and basements,interchangeable_parts,1.2,1.0,,,A second household fitted in above and below.,layout,,,,30
+housing,multiplex,shared_courtyards,Courtyard plans,interchangeable_parts,1.2,1.0,,,Units set round a shared yard make better use of the lot.,layout,,,,35
+housing,apartment_block,dumbbell_flats,Deep-lot flats,puddling_furnace,1.2,1.0,,,Longer buildings with light wells hold many more flats.,layout,,,,60
+housing,mid_rise,lifts_mid_rise,Passenger lifts,electric_motors,1.25,1.05,electricity:0.5,,Lifts make the upper floors as good as the lower ones.,layout,,,,90
+housing,high_rise,lifts_high_rise,Express lifts,electric_motors,1.3,1.05,electricity:1,,Fast lifts in banks let a tower grow taller.,layout,,,,150
+housing,skyscraper,sky_lobbies,Sky lobbies,computer_aided_design,1.3,1.05,electricity:2,,Changing lifts part-way up frees floor space for homes.,layout,,,,250

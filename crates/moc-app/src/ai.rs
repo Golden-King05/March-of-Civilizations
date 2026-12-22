@@ -28,7 +28,7 @@ use crate::session::{GameSession, GroupRef, SwitchTo};
 
 /// What a country's AI builds. Everything that earns by making or digging something, and nothing a government
 /// builds for its own sake: schools, public works, power and substations are a player's to decide.
-const BUILDINGS: [Building; 22] = [
+const BUILDINGS: [Building; 23] = [
     Building::Field,
     Building::Pasture,
     Building::Fishery,
@@ -50,6 +50,7 @@ const BUILDINGS: [Building; 22] = [
     Building::Sawmill,
     Building::IndustrialMill,
     Building::Kiln,
+    Building::Housing,
     Building::DryDock,
 ];
 
@@ -154,6 +155,8 @@ impl Prices<'_> {
     fn quote(&self, good: GoodId, province: u32) -> Quote {
         if self.catalogue.electricity() == Some(good) {
             self.market.power_quote(province)
+        } else if self.catalogue.housing() == Some(good) {
+            self.market.home_quote(province)
         } else {
             self.market.quote(good)
         }

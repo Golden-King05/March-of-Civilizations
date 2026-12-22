@@ -52,7 +52,7 @@ pub fn harms(country: &Country, catalogue: &Catalogue, pairs: &[PairFlow]) -> Ve
     // What the country makes, by value: what is on the shelves less what was brought in.
     let mut value = 0.0f32;
     for good in catalogue.goods() {
-        if !good.is_traded() || catalogue.is_hidden(good.id) {
+        if !good.is_traded() || catalogue.is_hidden(good.id) || catalogue.is_local(good.id) {
             continue;
         }
         let quote = market.quote(good.id);

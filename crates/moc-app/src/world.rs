@@ -409,6 +409,81 @@ impl WorldMap {
     /// and is worked the way it says. Nothing is paid for and nothing is built over time: they are
     /// standing the first day, and are ordinary buildings from then on. The 1836 campaign starts bare.
     /// Returns how many buildings went up.
+    /// Gives every province with people the homes a campaign opens with, so that nobody starts without a roof:
+    /// the bigger the province, the denser the building subtype. Returns how many buildings went up.
+    ///
+    /// STAND-IN(housing-by-size): which building subtype a province has is guessed from how many live there, not
+    /// taken from any record of how its people are housed.
+    pub fn seed_housing(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        let Some(provinces) = self.provinces.as_ref() else {
+            return 0;
+        };
+        let rate = catalogue
+            .income()
+            .map_or(0.0, |income| income.housing_per_capita);
+        let Some(housing) = catalogue.housing() else {
+            return 0;
+        };
+        let modern = state.scenario == moc_core::ScenarioId::ModernDay2016;
+        let mut placed = 0;
+        for province in provinces.hierarchy.provinces() {
+            let id = province.id;
+            let Some(owner) = state.province_owner(id.0) else {
+                continue;
+            };
+            if !state.countries.contains_key(&owner) {
+                continue;
+            }
+            let people = f64::from(state.province_population(id.0));
+            if people < 1.0 {
+                continue;
+            }
+            // Smallest first: the largest the province's size reaches is what it is built of.
+            let kinds: &[(f64, &str)] = if modern {
+                &[
+                    (0.0, "mobile_homes"),
+                    (30_000.0, "single_family"),
+                    (80_000.0, "row_houses"),
+                    (200_000.0, "apartment_block"),
+                    (1_000_000.0, "mid_rise"),
+                    (3_000_000.0, "high_rise"),
+                ]
+            } else {
+                &[(0.0, "single_family"), (100_000.0, "row_houses")]
+            };
+            let Some(&(_, key)) = kinds.iter().rev().find(|(least, _)| people >= *least) else {
+                continue;
+            };
+            let Some(kind) = catalogue.id_of(key) else {
+                continue;
+            };
+            let each: f32 = catalogue
+                .outputs_of(kind, moc_core::Building::Housing)
+                .iter()
+                .filter(|output| output.good == housing)
+                .map(|output| output.amount)
+                .sum();
+            if each <= 0.0 {
+                continue;
+            }
+            let units = people * f64::from(rate);
+            let count = ((units / f64::from(each)).round() as u32).max(1);
+            let plot = moc_core::Plot {
+                state: province.state.0,
+                province: id.0,
+                owner,
+            };
+            state
+                .industry
+                .place(plot, moc_core::Building::Housing, count);
+            state
+                .industry
+                .assign(plot, moc_core::Building::Housing, kind, count);
+            placed += count;
+        }
+        placed
+    }
+
     pub fn seed_industry(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
         if state.scenario != moc_core::ScenarioId::ModernDay2016 {
             return 0;

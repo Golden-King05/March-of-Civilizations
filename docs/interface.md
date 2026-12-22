@@ -38,6 +38,9 @@ subtype are picked, with price, weeks and room, what it comes worked with, then 
 to be built shows its price and weeks, and appears under building work while it is put in. Choosing something else for standing or idle buildings says the price and weeks of the switch,
 which is construction (`docs/building-subtypes.md`).
 
+The Housing row sits in the **Living** category and says what the province needs, what is built and the price
+(`docs/housing.md`).
+
 ## The map
 
 The map has a look of its own, picked apart from the interface's in the Interface window (`map = auto | classic |

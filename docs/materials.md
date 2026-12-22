@@ -37,7 +37,8 @@ Its first building subtype is the **glass kiln**: 0.7 of a unit of glass from a 
 
 ## Who buys them
 
-* **Households** want a little of either for **housing**, and steel is also one of the metals of **metalware**.
+* **Households** buy steel as one of the metals of **metalware**. What a home is built of goes into building it, so
+  they no longer buy lumber on its own.
 * **Dry docks** have a new choice for the hull: *sawn frames* (lumber) for wooden ships and *steel hulls* (steel) for
   metal ones, each building more ship.
 * Like flour and bread, they are **wanted only once made**: before anyone saws or makes them, households do not ask.

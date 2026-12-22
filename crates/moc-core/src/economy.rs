@@ -276,6 +276,9 @@ pub enum Building {
     IndustrialMill,
     /// Bakes and melts earth: its building subtype says what comes out of the fire, the first being a glass kiln.
     Kiln,
+    /// Homes. Its building subtype is the kind of home (mobile homes to skyscrapers), and what it makes is
+    /// *housing*, which stays in the province it stands in.
+    Housing,
 }
 
 impl Building {
@@ -336,6 +339,7 @@ impl Building {
             Building::Sawmill => "sawmill",
             Building::IndustrialMill => "industrial_mill",
             Building::Kiln => "kiln",
+            Building::Housing => "housing",
         }
     }
 
@@ -370,6 +374,7 @@ impl Building {
             Building::Sawmill => tr!("building.sawmill"),
             Building::IndustrialMill => tr!("building.industrial_mill"),
             Building::Kiln => tr!("building.kiln"),
+            Building::Housing => tr!("building.housing"),
         }
     }
 
@@ -405,6 +410,7 @@ impl Building {
             "sawmill" => Building::Sawmill,
             "industrial_mill" => Building::IndustrialMill,
             "kiln" => Building::Kiln,
+            "housing" => Building::Housing,
             _ => return None,
         })
     }
@@ -438,6 +444,7 @@ impl Building {
             | Building::Sawmill
             | Building::IndustrialMill
             | Building::Kiln
+            | Building::Housing
             | Building::DryDock => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
@@ -448,7 +455,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 29] = [
+    pub const ALL: [Building; 30] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -478,6 +485,7 @@ impl Building {
         Building::Sawmill,
         Building::IndustrialMill,
         Building::Kiln,
+        Building::Housing,
     ];
 
     /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest
@@ -566,6 +574,10 @@ pub const HEAT_CATEGORY: &str = "heat";
 /// The one good that does not go into the national market. It is made and used
 /// where it is, and may only be moved along a grid of substations.
 pub const ELECTRICITY: &str = "electricity";
+/// The good homes make. Like electricity it is made and used in one province.
+pub const HOUSING: &str = "housing";
+/// Goods that only name what a house is built as (mobile homes, skyscrapers).
+const DWELLING_CATEGORY: &str = "dwelling";
 
 /// What a substation is set to: the one thing it does.
 pub const TRANSMISSION: &str = "power_transmission";
@@ -702,7 +714,12 @@ impl Good {
     pub fn is_traded(&self) -> bool {
         !matches!(
             self.category.as_str(),
-            "education" | "power" | "renewable" | HEAT_CATEGORY | TRADE_CATEGORY
+            "education"
+                | "power"
+                | "renewable"
+                | DWELLING_CATEGORY
+                | HEAT_CATEGORY
+                | TRADE_CATEGORY
         )
     }
 
@@ -927,6 +944,8 @@ pub struct Income {
     pub wage_share: f32,
     /// What a person with no job lives on, GSC per week.
     pub subsistence: f32,
+    /// Units of housing each person needs a week. Homesteaders build their own.
+    pub housing_per_capita: f32,
     /// The most of its jobs a profitable building fills in a week, as a fraction
     /// of them. Hiring is not instant: a works that has been shut for a year
     /// takes a few weeks to be back at full strength.
@@ -1536,6 +1555,17 @@ impl Catalogue {
     /// The electricity good, if the catalogue has one.
     pub fn electricity(&self) -> Option<GoodId> {
         self.by_key.get(ELECTRICITY).copied()
+    }
+
+    /// The housing good, if the catalogue has one.
+    pub fn housing(&self) -> Option<GoodId> {
+        self.by_key.get(HOUSING).copied()
+    }
+
+    /// Whether a good is made and used within one province and never carried or traded: electricity, which can
+    /// only be wired, and housing, which stays where it stands.
+    pub fn is_local(&self, good: GoodId) -> bool {
+        self.electricity() == Some(good) || self.housing() == Some(good)
     }
 
     /// The number a port makes, if this catalogue has ports.
@@ -2774,6 +2804,8 @@ impl Catalogue {
                     "education",
                     "construction",
                     "material",
+                    "dwelling",
+                    "shelter",
                 ];
                 if FORBIDDEN.contains(&entry.category.as_str()) {
                     return Err(bad(
@@ -3095,6 +3127,7 @@ impl Catalogue {
         let mut manager_pay = 3.0;
         let mut unqualified_managing = 0.5;
         let mut unmanaged_output = 0.25;
+        let mut housing_per_capita = 0.0;
         let mut reader = csv_reader(path)?;
         for (index, record) in reader.records().enumerate() {
             let line = index as u64 + 2;
@@ -3130,6 +3163,7 @@ impl Catalogue {
                     unqualified_managing = value;
                 }
                 "unmanaged_output" if (0.0..1.0).contains(&value) => unmanaged_output = value,
+                "housing_per_capita" if value >= 0.0 => housing_per_capita = value,
                 "hiring_rate"
                 | "firing_rate"
                 | "mobility"
@@ -3138,7 +3172,8 @@ impl Catalogue {
                 | "unqualified_teaching"
                 | "manager_pay"
                 | "unqualified_managing"
-                | "unmanaged_output" => {
+                | "unmanaged_output"
+                | "housing_per_capita" => {
                     return Err(bad(path, line, format!("{key} must be above 0")));
                 }
                 other => return Err(bad(path, line, format!("`{other}` is not a setting"))),
@@ -3212,6 +3247,7 @@ impl Catalogue {
         self.income = Some(Income {
             wage_share,
             subsistence,
+            housing_per_capita,
             hiring_rate,
             firing_rate,
             mobility,

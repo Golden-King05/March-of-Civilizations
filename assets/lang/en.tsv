@@ -279,9 +279,12 @@ building.axis.seasoning	Heading of one choice of production method, beside what 
 building.axis.alloy	Heading of one choice of production method, beside what a building makes: Alloy	Alloy
 building.axis.hull	Heading of one choice of production method, beside what a building makes: Hull	Hull
 building.axis.finishing	Heading of one choice of production method, beside what a building makes: how glass is finished	Finishing
+building.axis.heating	Heading of one choice of production method: how homes are heated	Heating
+building.axis.layout	Heading of one choice of production method: how homes are laid out	Layout
 building.sawmill	Name of a kind of building: Sawmill	Sawmill
 building.industrial_mill	Name of a kind of building, whose building subtypes are heavy works such as a steel mill	Industrial Mill
 building.kiln	Name of a kind of building, whose building subtypes are what it fires, such as a glass kiln	Kiln
+building.housing	Name of a kind of building: homes, whose building subtypes are the kinds of home	Housing
 nutrient.carbs	Name of a nutrient in food: Carbohydrate	Carbohydrate
 nutrient.protein	Name of a nutrient in food: Protein	Protein
 nutrient.fats	Name of a nutrient in food: Fat	Fat
@@ -605,6 +608,7 @@ buildings.build_infos.standing_capacity_deposit_slots_used	Buildings panel, in `
 buildings.build_infos.no_harbour_here_port_needs	Buildings panel, in `build_infos`: text	no harbour here: a port needs a coast
 buildings.build_infos.standing_here_harbour_berths_used	Buildings panel, in `build_infos`: text built from values. Values: {standing_here}, {harbour}, {here}, {whole}	{standing_here} of {harbour} berths used · {here} trade capacity here, {whole} in the state
 buildings.build_infos.adds_labour_whole_state	Buildings panel, in `build_infos`: text	adds labour to the whole state
+buildings.build_infos.housing_here	Housing page: what this province needs and has. Values: {needed}, {homes}, {price}	Needed here: {needed}. Built: {homes}. Price: {price}
 buildings.build_infos.teaches_whoever_level_below	Buildings panel, in `build_infos`: text	teaches whoever is a level below
 buildings.build_infos.levels_levels_pass_capacity_week	Buildings panel, in `build_infos`: text built from values. Values: {levels}, {capacity}, {value1}	{levels} levels pass {capacity} a week; wired to {value1}
 buildings.build_infos.electricity_here_price_unit_wanted	Buildings panel, in `build_infos`: text built from values. Values: {price}, {wanted}, {value1}	electricity here {price} a unit; {wanted} wanted, {value1} to use
@@ -883,6 +887,7 @@ widgets.category.ground	Shared widgets, in `category`: text	Ground
 widgets.category.industry	Shared widgets, in `category`: text	Industry
 widgets.category.power	Shared widgets, in `category`: text	Power
 widgets.category.trade	Shared widgets, in `category`: text	Trade
+widgets.category.living	Category of the Housing building, on its page	Living
 widgets.category.learning	Shared widgets, in `category`: text	Learning
 widgets.blurb.grows_crops_province_s_farmland	Shared widgets, in `blurb`: text	Grows crops on the province's farmland.
 widgets.blurb.raises_herds_grazing_land	Shared widgets, in `blurb`: text	Raises herds on grazing land.
@@ -906,6 +911,7 @@ widgets.blurb.keeps_yeast_and_starter	What the Leaven Works does, on its page	Ke
 widgets.blurb.saws_logs_into_lumber	What the Sawmill does, on its page	Saws logs into lumber. Limited by the wood that can be had.
 widgets.blurb.heavy_industry_on_great_scale	What the Industrial Mill does, on its page	Heavy industry on a great scale, such as making steel. Limited by what can be brought to it.
 widgets.blurb.fires_earth_into_glass	What the Kiln does, on its page	Fires earth in great heat, such as sand into glass. Limited by what can be brought to it.
+widgets.blurb.homes_for_the_province	What the Housing building does, on its page	Homes for the people of this province. What it offers cannot leave the province.
 widgets.blurb.adds_construction_labour_whole_state	Shared widgets, in `blurb`: text	Adds construction labour to the whole state.
 widgets.blurb.teaches_people_next_level_up	Shared widgets, in `blurb`: text	Teaches people the next level up.
 widgets.blurb.turns_ore_into_metal_burning	Shared widgets, in `blurb`: text	Turns ore into metal, burning fuel to do it.

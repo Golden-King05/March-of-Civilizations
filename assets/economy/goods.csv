@@ -382,3 +382,15 @@ sourdough_millet_flatbread,Sourdough Millet Flatbread,bread,"Roti, bhakri, injer
 lumber,Lumber,material,"Sawn boards and beams: what houses, ships and wagons are made of."
 steel,Steel,material,"Iron with its carbon brought down to just enough: rails, girders, hulls and machines."
 glass,Glass,material,"Sand melted until it runs, then cooled clear: windows, bottles and every tall building's face."
+
+# --- Homes --------------------------------------------------------------------------
+# Housing stays in its province. The rest only name what a house is built as, and are never traded.
+housing,Housing,shelter,"A roof over a household's head, let or owned. It is where it is and cannot be carried anywhere else."
+mobile_homes,Mobile homes,dwelling,"Trailer parks and mobile homes: cheap to set down, and each park shelters only so many."
+single_family,Single-family houses,dwelling,"A house to a family, with a yard: the suburb."
+row_houses,Row houses,dwelling,"Narrow houses sharing their side walls in long streets."
+multiplex,Multiplexes,dwelling,"Duplexes and fourplexes: a few households in what looks like one large house, between a row house and an apartment block."
+apartment_block,Apartments,dwelling,"Walk-up apartment buildings of a few storeys."
+mid_rise,Mid-rises,dwelling,"Blocks of five to twelve storeys with shops beneath."
+high_rise,High-rises,dwelling,"Towers of dozens of storeys on a steel frame."
+skyscraper,Skyscrapers,dwelling,"The tallest towers, a town stacked on one block."

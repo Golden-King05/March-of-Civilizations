@@ -321,3 +321,13 @@ wind,renewable_power_plant,1.0,renewable_power
 power_transmission,substation,1.0
 # A port sets itself to the one thing it does, which is to be a way out for its state's goods.
 trade_capacity,port,1.0
+
+# Homes: each building subtype of housing.
+mobile_homes,housing,1.0,
+single_family,housing,1.0,
+row_houses,housing,1.0,
+multiplex,housing,1.0,
+apartment_block,housing,1.0,
+mid_rise,housing,1.0,
+high_rise,housing,1.0,steel_frame_construction
+skyscraper,housing,1.0,reinforced_concrete

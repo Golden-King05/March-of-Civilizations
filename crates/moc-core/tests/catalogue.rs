@@ -716,6 +716,10 @@ fn the_income_ladder_has_nine_tiers_with_the_median_in_the_middle() {
 fn every_building_employs_people() {
     let catalogue = catalogue();
     for building in moc_core::Building::ALL {
+        // Housing is the one building nobody works in: a home stands on its own.
+        if building == moc_core::Building::Housing {
+            continue;
+        }
         assert!(
             catalogue.jobs(building) > 0,
             "{} employs nobody",

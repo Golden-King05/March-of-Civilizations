@@ -287,3 +287,13 @@ oat_bread,industrial_bakery,oat_bread,5.0
 sourdough_oat_bread,industrial_bakery,sourdough_oat_bread,5.0
 millet_flatbread,industrial_bakery,millet_flatbread,5.0
 sourdough_millet_flatbread,industrial_bakery,sourdough_millet_flatbread,5.0
+
+# Housing: how much of it each building subtype offers a week.
+mobile_homes,housing,housing,0.1
+single_family,housing,housing,0.15
+row_houses,housing,housing,0.3
+multiplex,housing,housing,0.4
+apartment_block,housing,housing,0.8
+mid_rise,housing,housing,1.2
+high_rise,housing,housing,2.0
+skyscraper,housing,housing,3.0

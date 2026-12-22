@@ -219,6 +219,7 @@ fn form(
                             for good in catalogue.goods() {
                                 if !good.is_traded()
                                     || catalogue.is_hidden(good.id)
+                                    || catalogue.is_local(good.id)
                                     || !good.name.to_lowercase().contains(&needle)
                                 {
                                     continue;
@@ -563,6 +564,7 @@ fn tariffs(
                                 for good in catalogue.goods() {
                                     if !good.is_traded()
                                         || catalogue.is_hidden(good.id)
+                                        || catalogue.is_local(good.id)
                                         || !good.name.to_lowercase().contains(&needle)
                                     {
                                         continue;

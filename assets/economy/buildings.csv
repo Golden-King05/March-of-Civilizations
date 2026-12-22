@@ -135,3 +135,6 @@ leaven_works,420,21,,600,12
 sawmill,220,11,,1000,20
 industrial_mill,1600,70,,3000,60
 kiln,300,15,,1200,24
+
+# Homes. The price of each building subtype is in `subtypes.csv`. Nobody works in one: a home stands on its own.
+housing,105,5,,0,0
