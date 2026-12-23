@@ -24,6 +24,7 @@ flour_mill,,wood:4 stone:3
 food_works,,wood:4 stone:3
 cannery,,lumber:4 stone:4
 creamery,,wood:3 stone:2
+factory_creamery,,lumber:4 brick:6 tools:2
 candle_maker,,wood:3 stone:2
 spinning_mill,,wood:5 stone:3
 bakery,,wood:2 stone:2

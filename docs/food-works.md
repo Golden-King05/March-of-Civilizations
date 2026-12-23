@@ -37,13 +37,37 @@ brined).
 
 ## Creamery
 
-Its one building subtype so far is **butter**: a fifth of a unit from a unit of milk. Production methods: hand churns
-(plain), water-powered churns, cream separators, continuous churns; and salted butter. **Cheese is not in yet.**
+One building, set up like the bakery: its building subtypes are **farmhouse** and **factory**, and what it makes is
+butter or a cheese, changed quickly. A factory makes five times what a farmhouse does, out of five times the milk, and
+needs the Compound Steam Engine.
+
+| Kind | Cheeses | Milk per unit (farmhouse) |
+| --- | --- | --- |
+| Fresh | mozzarella, cream cheese, paneer; *buffalo mozzarella, burrata* | 3.3 |
+| Soft | brie, feta; *camembert, chevre, epoisses* | 4.2 |
+| Firm | cheddar, gouda, blue; *roquefort, gorgonzola, taleggio* | 5 |
+| Hard and long aged | Swiss; *parmesan, comte, pecorino romano* | 6.3 |
+
+The ones in *italics*, and parmesan, are the **fine cheeses**: they take more milk, and households from the sixth income
+tier up also buy them for pleasure. With expanded goods each cheese takes its traditional milk (sheep's for feta,
+roquefort and pecorino, goat's for chevre, buffalo's for buffalo mozzarella, cow's for most; paneer any).
+
+Production methods: by hand (plain), water-powered, cream separators and continuous lines in a farmhouse; open vats
+(plain), steam-heated vats, mechanised lines and automated dairies in a factory; and salting.
+
+## Salt
+
+Every household wants **salt**, and nothing else answers for it. It is a need of its own, apart from the salt that
+preserves butter and cans.
 
 ## At the start of 2016
 
-A canned-meat cannery for every 100 cattle pastures, a fish cannery for every 20 fisheries and a creamery for every 50
-cattle pastures, as stand-ins.
+The 2016 start has fields, fisheries and mines but no herds of its own, so dairy countries are given their creameries
+**with** the pastures that fill them, in the regions the cheese is from: Wisconsin cheddar, Somerset cheddar,
+Camembert in Calvados, Roquefort in Aveyron, Parmesan in Emilia-Romagna and so on, family dairies and here and there a
+factory (`STAND-IN(dairies-by-cheese)` in `moc-app/src/world.rs`). Elsewhere there are still no herds. A canned-meat
+cannery stands for every 100 of those cattle pastures and a fish cannery for every 20 fisheries. Salt works stand on
+each country's real salt deposits, as many as its people want (`STAND-IN(salt-by-people)`).
 
 ## Expanded goods
 

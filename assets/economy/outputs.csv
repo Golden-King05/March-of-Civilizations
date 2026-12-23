@@ -308,3 +308,26 @@ agave_syrup,food_works,sugar,1.0
 # Candles, whatever wax they are.
 beeswax_candles,candle_maker,candles,1.0
 soy_candles,candle_maker,candles,1.0
+
+# A factory creamery makes five times what a farmhouse does in a week.
+butter,factory_creamery,butter,5.0
+cheddar,factory_creamery,cheddar,5.0
+gouda,factory_creamery,gouda,5.0
+swiss_cheese,factory_creamery,swiss_cheese,5.0
+parmesan,factory_creamery,parmesan,5.0
+brie,factory_creamery,brie,5.0
+blue_cheese,factory_creamery,blue_cheese,5.0
+feta,factory_creamery,feta,5.0
+mozzarella,factory_creamery,mozzarella,5.0
+cream_cheese,factory_creamery,cream_cheese,5.0
+paneer,factory_creamery,paneer,5.0
+roquefort,factory_creamery,roquefort,5.0
+camembert,factory_creamery,camembert,5.0
+comte,factory_creamery,comte,5.0
+chevre,factory_creamery,chevre,5.0
+epoisses,factory_creamery,epoisses,5.0
+gorgonzola,factory_creamery,gorgonzola,5.0
+pecorino_romano,factory_creamery,pecorino_romano,5.0
+taleggio,factory_creamery,taleggio,5.0
+buffalo_mozzarella,factory_creamery,buffalo_mozzarella,5.0
+burrata,factory_creamery,burrata,5.0

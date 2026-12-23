@@ -241,10 +241,13 @@ building.surface_mine	Name of a mine dug from the surface, where it is listed on
 building.mineshaft	Name of a mine dug by shafts, where it is listed on its own	Underground Mine
 building_family.mine	Name of the Mine building, whose building subtypes are iron mine, cobalt mine and so on	Mine
 building_family.bakery	Name of the Bakery building, whose building subtypes are neighbourhood and industrial	Bakery
+building_family.creamery	Name of the Creamery building, whose building subtypes are farmhouse and factory	Creamery
 building_form.open_pit	How a mine is dug: from the surface	Open pit
 building_form.underground	How a mine is dug: by shafts	Underground
 building_form.neighbourhood	Bakery building subtype: a small bakery feeding its own province	Neighbourhood
 building_form.industrial	Bakery building subtype: a great bakery sending bread all over the country	Industrial
+building_form.farmhouse	Creamery building subtype: a small dairy on a family farm	Farmhouse
+building_form.factory	Creamery building subtype: a great dairy making cheese for the whole country	Factory
 building.bore_well	Name of a kind of building: Bore Well	Bore Well
 building.oil_well	Name of a kind of building: Oil Well	Oil Well
 building.quarry	Name of a kind of building: Quarry	Quarry
@@ -266,6 +269,7 @@ building.flour_mill	Name of a kind of building: Flour Mill	Flour Mill
 building.food_works	Name of a kind of building: turns crops into food; its building subtypes are the sugar mills	Food Works
 building.cannery	Name of a kind of building: seals food in cans; its building subtypes say what goes in them	Cannery
 building.creamery	Name of a kind of building: makes butter from milk	Creamery
+building.factory_creamery	Name of a kind of building: a creamery on a factory's scale	Factory Creamery
 building.apiary	Name of a kind of building: hives of bees, giving honey and beeswax	Beehives
 building.candle_maker	Name of a kind of building: makes candles; its building subtypes are the waxes	Candle Maker
 building.bakery	Name of a kind of building: Bakery	Bakery
@@ -647,6 +651,7 @@ buildings.build_card.build_count_total	Buildings panel, in `build_card`: text bu
 buildings.build_card.build_count_subtype_total	Building page: the button that lays out the order. Values: {count}, {name} (the building subtype), {total}	Build {count} × {name}  ·  {total}
 buildings.build_card.building_subtype	Building page: heading over the choice of building subtype (iron mine, rice field, industrial bakery)	Building subtype
 buildings.build_card.what_it_bakes	Bakery page: heading over the choice of bread	What it bakes
+buildings.build_card.what_it_makes	Creamery page: heading over the choice of butter or a cheese	What it makes
 buildings.build_card.price_each_weeks	Building page: what one costs and about how long it takes to build. Values: {price}, {weeks}	{price} each  ·  about {weeks} weeks
 buildings.build_card.dug_as	Mine page: heading over the choice of open pit or underground for a new mine	Dug as
 buildings.build_card.usual_form	Mine or bakery page: tooltip of the form the country has built most of. Values: {blurb}	{blurb}\nThe one you usually build.
@@ -923,7 +928,9 @@ widgets.blurb.spins_fibre_into_yarn_thread_or	Shared widgets, in `blurb`: text	S
 widgets.blurb.grinds_grain_flour_limited_supply	Shared widgets, in `blurb`: text	Grinds grain and roots into flour. Limited by supply, not by land.
 widgets.blurb.turns_crops_into_sugar	What the Food Works building does, on its page	Turns crops into food: sugar from cane, beet and more. Limited by what is brought to it.
 widgets.blurb.seals_food_in_cans	What the Cannery does, on its page	Seals meat, fish, beans or milk in cans so they keep. Limited by what is brought to it.
-widgets.blurb.churns_milk_into_butter	What the Creamery does, on its page	Churns milk into butter. Limited by what is brought to it.
+widgets.blurb.churns_milk_into_butter	What the farmhouse creamery does, on its page	A family dairy: butter or cheese from the milk brought to it.
+widgets.blurb.makes_dairy_on_factory_scale	What the factory creamery does	Butter or cheese by the ton, for the whole country.
+widgets.blurb.makes_butter_and_cheese	Creamery page: what the building does, whichever its building subtype	Makes butter or cheese from milk, on a family farm or in a factory.
 widgets.blurb.keeps_bees_for_honey_and_wax	What Beehives do, on their page	Keeps bees for honey and beeswax. The hives take no ground from fields, pastures or hunting.
 widgets.blurb.makes_candles_from_wax	What the Candle Maker does, on its page	Makes candles from beeswax or soy. Homes without electricity light them, and others buy them for pleasure.
 widgets.blurb.bakes_bread_province_small_ovens	Shared widgets, in `blurb`: text	Bakes bread in small ovens for its own province and the ones beside it. Limited by supply, not by land.

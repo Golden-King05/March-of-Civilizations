@@ -60,3 +60,6 @@ housing,apartment_block,400,,
 housing,mid_rise,540,,
 housing,high_rise,840,,
 housing,skyscraper,1200,,
+# A creamery changes what it makes as quickly as a bakery changes its bread.
+creamery,,,,0.1
+factory_creamery,,,,0.1

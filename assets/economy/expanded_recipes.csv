@@ -1,0 +1,45 @@
+# With expanded goods, milk is sold as its kinds, and a cheese with a traditional milk takes only that one.
+#
+# Columns
+#   building  key of the building.
+#   output    the building subtype's product.
+#   input     the good it takes instead of the one in `recipes.csv`.
+building,output,input
+creamery,cheddar,cows_milk
+factory_creamery,cheddar,cows_milk
+creamery,gouda,cows_milk
+factory_creamery,gouda,cows_milk
+creamery,swiss_cheese,cows_milk
+factory_creamery,swiss_cheese,cows_milk
+creamery,parmesan,cows_milk
+factory_creamery,parmesan,cows_milk
+creamery,brie,cows_milk
+factory_creamery,brie,cows_milk
+creamery,blue_cheese,cows_milk
+factory_creamery,blue_cheese,cows_milk
+creamery,feta,sheep_milk
+factory_creamery,feta,sheep_milk
+creamery,mozzarella,cows_milk
+factory_creamery,mozzarella,cows_milk
+creamery,cream_cheese,cows_milk
+factory_creamery,cream_cheese,cows_milk
+creamery,roquefort,sheep_milk
+factory_creamery,roquefort,sheep_milk
+creamery,camembert,cows_milk
+factory_creamery,camembert,cows_milk
+creamery,comte,cows_milk
+factory_creamery,comte,cows_milk
+creamery,chevre,goat_milk
+factory_creamery,chevre,goat_milk
+creamery,epoisses,cows_milk
+factory_creamery,epoisses,cows_milk
+creamery,gorgonzola,cows_milk
+factory_creamery,gorgonzola,cows_milk
+creamery,pecorino_romano,sheep_milk
+factory_creamery,pecorino_romano,sheep_milk
+creamery,taleggio,cows_milk
+factory_creamery,taleggio,cows_milk
+creamery,buffalo_mozzarella,buffalo_milk
+factory_creamery,buffalo_mozzarella,buffalo_milk
+creamery,burrata,cows_milk
+factory_creamery,burrata,cows_milk

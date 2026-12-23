@@ -93,6 +93,7 @@ impl Pools {
             | Building::FoodWorks
             | Building::Cannery
             | Building::Creamery
+            | Building::FactoryCreamery
             | Building::CandleMaker
             | Building::Bakery
             | Building::IndustrialBakery

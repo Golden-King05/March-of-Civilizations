@@ -82,6 +82,7 @@ pub const MODES_FILE: &str = "modes.csv";
 pub const FUELS_FILE: &str = "fuels.csv";
 /// What each good made of several things becomes when goods are expanded.
 pub const EXPANDED_GOODS_FILE: &str = "expanded_goods.csv";
+pub const EXPANDED_RECIPES_FILE: &str = "expanded_recipes.csv";
 /// The categories of goods that are wanted only once something makes them (`Catalogue::is_made_to_order`).
 const MADE_TO_ORDER: &[&str] = &[
     "flour",
@@ -164,6 +165,7 @@ pub enum Resource {
 pub enum Family {
     Mine,
     Bakery,
+    Creamery,
 }
 
 impl Family {
@@ -171,6 +173,7 @@ impl Family {
         match self {
             Family::Mine => &[Building::SurfaceMine, Building::Mineshaft],
             Family::Bakery => &[Building::Bakery, Building::IndustrialBakery],
+            Family::Creamery => &[Building::Creamery, Building::FactoryCreamery],
         }
     }
 
@@ -178,6 +181,7 @@ impl Family {
         match self {
             Family::Mine => tr!("building_family.mine"),
             Family::Bakery => tr!("building_family.bakery"),
+            Family::Creamery => tr!("building_family.creamery"),
         }
     }
 }
@@ -294,8 +298,10 @@ pub enum Building {
     CandleMaker,
     /// Seals food in cans: its building subtype says what goes in them.
     Cannery,
-    /// Makes things of milk: butter first.
+    /// A farmhouse dairy: butter or a cheese, whichever it is set to.
     Creamery,
+    /// The same on a factory's scale: the other building subtype of the creamery.
+    FactoryCreamery,
     /// Turns crops into food: its building subtype says what it takes in, the first being the sugar mills.
     FoodWorks,
     /// Bakes and melts earth: its building subtype says what comes out of the fire, the first being a glass kiln.
@@ -311,6 +317,7 @@ impl Building {
         match self {
             Building::SurfaceMine | Building::Mineshaft => Some(Family::Mine),
             Building::Bakery | Building::IndustrialBakery => Some(Family::Bakery),
+            Building::Creamery | Building::FactoryCreamery => Some(Family::Creamery),
             _ => None,
         }
     }
@@ -322,6 +329,8 @@ impl Building {
             Building::Mineshaft => Some(tr!("building_form.underground")),
             Building::Bakery => Some(tr!("building_form.neighbourhood")),
             Building::IndustrialBakery => Some(tr!("building_form.industrial")),
+            Building::Creamery => Some(tr!("building_form.farmhouse")),
+            Building::FactoryCreamery => Some(tr!("building_form.factory")),
             _ => None,
         }
     }
@@ -360,6 +369,7 @@ impl Building {
             Building::FoodWorks => "food_works",
             Building::Cannery => "cannery",
             Building::Creamery => "creamery",
+            Building::FactoryCreamery => "factory_creamery",
             Building::Apiary => "apiary",
             Building::CandleMaker => "candle_maker",
             Building::Bakery => "bakery",
@@ -400,6 +410,7 @@ impl Building {
             Building::FoodWorks => tr!("building.food_works"),
             Building::Cannery => tr!("building.cannery"),
             Building::Creamery => tr!("building.creamery"),
+            Building::FactoryCreamery => tr!("building.factory_creamery"),
             Building::Apiary => tr!("building.apiary"),
             Building::CandleMaker => tr!("building.candle_maker"),
             Building::Bakery => tr!("building.bakery"),
@@ -441,6 +452,7 @@ impl Building {
             "food_works" => Building::FoodWorks,
             "cannery" => Building::Cannery,
             "creamery" => Building::Creamery,
+            "factory_creamery" => Building::FactoryCreamery,
             "apiary" => Building::Apiary,
             "candle_maker" => Building::CandleMaker,
             "bakery" => Building::Bakery,
@@ -481,6 +493,7 @@ impl Building {
             | Building::FoodWorks
             | Building::Cannery
             | Building::Creamery
+            | Building::FactoryCreamery
             | Building::CandleMaker
             | Building::Bakery
             | Building::IndustrialBakery
@@ -499,7 +512,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 35] = [
+    pub const ALL: [Building; 36] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -526,6 +539,7 @@ impl Building {
         Building::FoodWorks,
         Building::Cannery,
         Building::Creamery,
+        Building::FactoryCreamery,
         Building::Apiary,
         Building::CandleMaker,
         Building::Bakery,
@@ -4056,7 +4070,52 @@ impl Catalogue {
             homestead.goods = goods;
             out.homestead = Some(homestead);
         }
+        out.read_expanded_recipes(&path.with_file_name(EXPANDED_RECIPES_FILE))?;
         Ok(out)
+    }
+
+    /// With goods expanded, some building subtypes take one kind of their input and no other: feta takes sheep's
+    /// milk.
+    fn read_expanded_recipes(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let Some(building) = Building::parse(key) else {
+                return Err(bad(line, format!("`{key}` is not a building")));
+            };
+            let good = |column: usize| {
+                let key = field(&record, column);
+                self.by_key
+                    .get(key)
+                    .copied()
+                    .ok_or_else(|| bad(line, format!("`{key}` is not a good")))
+            };
+            let (output, input) = (good(1)?, good(2)?);
+            let Some(recipe) = self
+                .recipes
+                .iter_mut()
+                .find(|recipe| recipe.building == building && recipe.output == output)
+            else {
+                return Err(bad(line, "there is no such recipe".to_owned()));
+            };
+            recipe.input = input;
+        }
+        Ok(())
     }
 
     fn expansions_for<'a>(

@@ -386,6 +386,7 @@ pub fn page(
         egui::RichText::new(match building.family() {
             Some(Family::Mine) => tr!("widgets.blurb.digs_what_lies_under_province"),
             Some(Family::Bakery) => tr!("widgets.blurb.bakes_bread_small_or_great"),
+            Some(Family::Creamery) => tr!("widgets.blurb.makes_butter_and_cheese"),
             None => widgets::blurb(building),
         })
         .size(13.0)
@@ -777,6 +778,7 @@ fn build_infos(
             | Building::FoodWorks
             | Building::Cannery
             | Building::Creamery
+            | Building::FactoryCreamery
             | Building::CandleMaker
             | Building::Bakery
             | Building::IndustrialBakery
@@ -888,7 +890,9 @@ fn build_card(
     let province = details.province;
     let treasury = details.industry.treasury;
     let family = members[0].building.family();
-    let bakery = family == Some(Family::Bakery);
+    // A bakery or creamery's forms are its building subtypes, with what it makes picked after.
+    let bakery = matches!(family, Some(Family::Bakery | Family::Creamery));
+    let creamery = family == Some(Family::Creamery);
     // The form to build: the one picked, or the one the country usually builds, or the first.
     let habit = family.and_then(|family| session.preferred_form(province, family));
     let form = [state.form, habit]
@@ -1006,7 +1010,9 @@ fn build_card(
                 .clone();
             widgets::caption(
                 ui,
-                &if bakery {
+                &if creamery {
+                    tr!("buildings.build_card.what_it_makes")
+                } else if bakery {
                     tr!("buildings.build_card.what_it_bakes")
                 } else {
                     tr!("buildings.build_card.building_subtype")

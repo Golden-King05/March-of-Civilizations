@@ -159,3 +159,98 @@ fn a_cannery_cans_meat_fish_beans_and_milk_and_a_creamery_churns_butter() {
         );
     }
 }
+
+const CHEESES: [&str; 20] = [
+    "cheddar",
+    "gouda",
+    "swiss_cheese",
+    "parmesan",
+    "brie",
+    "blue_cheese",
+    "feta",
+    "mozzarella",
+    "cream_cheese",
+    "paneer",
+    "roquefort",
+    "camembert",
+    "comte",
+    "chevre",
+    "epoisses",
+    "gorgonzola",
+    "pecorino_romano",
+    "taleggio",
+    "buffalo_mozzarella",
+    "burrata",
+];
+
+#[test]
+fn a_farmhouse_or_a_factory_makes_any_of_twenty_cheeses() {
+    let catalogue = catalogue();
+    assert!(Building::Creamery.can_become(Building::FactoryCreamery));
+    for key in CHEESES {
+        let cheese = id(&catalogue, key);
+        assert!(catalogue.is_made_to_order(cheese), "{key}");
+        assert!(catalogue.get(cheese).unwrap().food.is_some(), "{key}");
+        let takes = |building| {
+            let recipe = catalogue
+                .recipe_for(building, cheese)
+                .unwrap_or_else(|| panic!("no recipe for {key}"));
+            assert_eq!(recipe.input, id(&catalogue, "milk"), "{key}");
+            recipe.per_unit
+        };
+        // A factory makes five times as much out of five times the milk.
+        let (farm, factory) = (takes(Building::Creamery), takes(Building::FactoryCreamery));
+        assert!((farm / factory - 5.0).abs() < 0.01, "{key}");
+        assert_eq!(
+            catalogue.outputs_of(cheese, Building::FactoryCreamery)[0].amount,
+            5.0
+        );
+    }
+}
+
+#[test]
+fn the_fine_cheeses_are_a_pleasure_of_the_better_off() {
+    let catalogue = catalogue();
+    let fine = catalogue
+        .needs()
+        .iter()
+        .find(|need| need.key == "fine_cheese")
+        .expect("a need for fine cheese");
+    assert!(fine.min_tier >= 6);
+    for key in ["roquefort", "camembert", "parmesan", "burrata"] {
+        assert!(fine.goods.contains(&id(&catalogue, key)), "{key}");
+    }
+    assert!(!fine.goods.contains(&id(&catalogue, "cheddar")));
+}
+
+#[test]
+fn salt_answers_a_want_that_nothing_else_does() {
+    let catalogue = catalogue();
+    let salt = catalogue
+        .needs()
+        .iter()
+        .find(|need| need.key == "salt")
+        .expect("households want salt");
+    assert_eq!(salt.goods, [id(&catalogue, "salt")]);
+    assert_eq!(salt.min_tier, 0, "everyone wants it");
+}
+
+#[test]
+fn with_expanded_goods_a_cheese_keeps_to_its_own_milk() {
+    let catalogue = Catalogue::load_expanded(std::path::Path::new("../../assets"))
+        .expect("the expanded catalogue must load");
+    for (cheese, milk) in [
+        ("feta", "sheep_milk"),
+        ("chevre", "goat_milk"),
+        ("buffalo_mozzarella", "buffalo_milk"),
+        ("cheddar", "cows_milk"),
+        ("paneer", "milk"),
+    ] {
+        for building in [Building::Creamery, Building::FactoryCreamery] {
+            let recipe = catalogue
+                .recipe_for(building, id(&catalogue, cheese))
+                .unwrap();
+            assert_eq!(recipe.input, id(&catalogue, milk), "{cheese}");
+        }
+    }
+}

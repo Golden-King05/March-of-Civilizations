@@ -532,6 +532,46 @@ good.condensed_milk.name	Name of a good, shown wherever the good is (assets/econ
 good.condensed_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk boiled down and sealed so that it keeps and travels.
 good.butter.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Butter
 good.butter.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Cream churned until it sets: the richest thing on most tables.
+good.cheddar.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cheddar
+good.cheddar.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Pressed, firm and keeping: the everyday cheese of the English-speaking world.
+good.gouda.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Gouda
+good.gouda.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A mild, waxed wheel from the Low Countries.
+good.swiss_cheese.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Swiss cheese
+good.swiss_cheese.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A great wheel with holes in it, from the mountain dairies.
+good.parmesan.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Parmesan
+good.parmesan.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Aged for a year or more until it is hard, sharp and grated.
+good.brie.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Brie
+good.brie.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A flat, soft wheel under a white rind.
+good.blue_cheese.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Blue cheese
+good.blue_cheese.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Veined with a blue mould, sharp and crumbling.
+good.feta.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Feta
+good.feta.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A white cheese kept in brine, from sheep's milk.
+good.mozzarella.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Mozzarella
+good.mozzarella.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Stretched in hot water and eaten fresh.
+good.cream_cheese.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cream cheese
+good.cream_cheese.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Soft, mild and spread on bread.
+good.paneer.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Paneer
+good.paneer.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk curdled and pressed, eaten the day it is made.
+good.roquefort.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Roquefort
+good.roquefort.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Sheep's milk cheese ripened blue in the caves of southern France.
+good.camembert.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Camembert
+good.camembert.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A small, rich round from Normandy under a white bloom.
+good.comte.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Comté
+good.comte.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A great mountain wheel of the French Jura, aged in cellars.
+good.chevre.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Chèvre
+good.chevre.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Fresh or ripened cheese of goat's milk.
+good.epoisses.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Époisses
+good.epoisses.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A Burgundy cheese washed in brandy as it ripens, and strong.
+good.gorgonzola.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Gorgonzola
+good.gorgonzola.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A creamy blue cheese from the north of Italy.
+good.pecorino_romano.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Pecorino Romano
+good.pecorino_romano.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A hard, salty sheep's cheese as old as Rome.
+good.taleggio.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Taleggio
+good.taleggio.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A soft, fragrant square from the valleys of Lombardy.
+good.buffalo_mozzarella.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Buffalo mozzarella
+good.buffalo_mozzarella.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Mozzarella as it began, from the milk of the water buffalo.
+good.burrata.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Burrata
+good.burrata.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A pouch of mozzarella filled with cream and curd.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -1305,18 +1345,30 @@ mode.cannery.all.unsalted.name	Name of a way of working a building (assets/econo
 mode.cannery.all.unsalted.description	What a way of working a building does (assets/economy/modes.csv)	Sealed with nothing added.
 mode.cannery.all.salted_brine.name	Name of a way of working a building (assets/economy/modes.csv)	Salted and brined
 mode.cannery.all.salted_brine.description	What a way of working a building does (assets/economy/modes.csv)	Salt or brine in every can: it keeps better and sells better.
-mode.creamery.all.hand_churns.name	Name of a way of working a building (assets/economy/modes.csv)	Hand churns
-mode.creamery.all.hand_churns.description	What a way of working a building does (assets/economy/modes.csv)	A plunger worked up and down in a tub of cream.
-mode.creamery.all.water_churns.name	Name of a way of working a building (assets/economy/modes.csv)	Water-powered churns
-mode.creamery.all.water_churns.description	What a way of working a building does (assets/economy/modes.csv)	A wheel turns the barrel churn.
+mode.creamery.all.hand_churns.name	Name of a way of working a building (assets/economy/modes.csv)	By hand
+mode.creamery.all.hand_churns.description	What a way of working a building does (assets/economy/modes.csv)	Milk set, skimmed, churned and pressed by hand in a farmhouse dairy.
+mode.creamery.all.water_churns.name	Name of a way of working a building (assets/economy/modes.csv)	Water-powered dairy
+mode.creamery.all.water_churns.description	What a way of working a building does (assets/economy/modes.csv)	A wheel turns the churn and works the press.
 mode.creamery.all.cream_separators.name	Name of a way of working a building (assets/economy/modes.csv)	Cream separators
 mode.creamery.all.cream_separators.description	What a way of working a building does (assets/economy/modes.csv)	A spinning bowl takes every drop of cream from the milk.
-mode.creamery.all.continuous_churns.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous churns
-mode.creamery.all.continuous_churns.description	What a way of working a building does (assets/economy/modes.csv)	Cream in at one end, butter out at the other.
+mode.creamery.all.continuous_churns.name	Name of a way of working a building (assets/economy/modes.csv)	Continuous lines
+mode.creamery.all.continuous_churns.description	What a way of working a building does (assets/economy/modes.csv)	Milk in at one end, butter or curd out at the other.
 mode.creamery.all.sweet_cream.name	Name of a way of working a building (assets/economy/modes.csv)	As it comes
-mode.creamery.all.sweet_cream.description	What a way of working a building does (assets/economy/modes.csv)	Fresh and unsalted.
+mode.creamery.all.sweet_cream.description	What a way of working a building does (assets/economy/modes.csv)	Nothing added.
 mode.creamery.all.salted_butter.name	Name of a way of working a building (assets/economy/modes.csv)	Salted
 mode.creamery.all.salted_butter.description	What a way of working a building does (assets/economy/modes.csv)	Salted, so that it keeps through a summer.
+mode.factory_creamery.all.open_vats.name	Name of a way of working a building (assets/economy/modes.csv)	Open vats
+mode.factory_creamery.all.open_vats.description	What a way of working a building does (assets/economy/modes.csv)	Great vats of milk worked by hand: a dairy the size of a factory, run the old way.
+mode.factory_creamery.all.steam_vats.name	Name of a way of working a building (assets/economy/modes.csv)	Steam-heated vats
+mode.factory_creamery.all.steam_vats.description	What a way of working a building does (assets/economy/modes.csv)	Jacketed vats hold the milk at just the heat wanted.
+mode.factory_creamery.all.mechanised_dairy.name	Name of a way of working a building (assets/economy/modes.csv)	Mechanised lines
+mode.factory_creamery.all.mechanised_dairy.description	What a way of working a building does (assets/economy/modes.csv)	Pumps, presses and conveyors move the milk and the curd.
+mode.factory_creamery.all.automated_dairy.name	Name of a way of working a building (assets/economy/modes.csv)	Automated dairies
+mode.factory_creamery.all.automated_dairy.description	What a way of working a building does (assets/economy/modes.csv)	A handful of people watch the gauges.
+mode.factory_creamery.all.unsalted_batch.name	Name of a way of working a building (assets/economy/modes.csv)	As it comes
+mode.factory_creamery.all.unsalted_batch.description	What a way of working a building does (assets/economy/modes.csv)	Nothing added.
+mode.factory_creamery.all.salted_batch.name	Name of a way of working a building (assets/economy/modes.csv)	Salted
+mode.factory_creamery.all.salted_batch.description	What a way of working a building does (assets/economy/modes.csv)	Salted, so that it keeps and travels.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

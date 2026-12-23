@@ -28,7 +28,7 @@ use crate::session::{GameSession, GroupRef, SwitchTo};
 
 /// What a country's AI builds. Everything that earns by making or digging something, and nothing a government
 /// builds for its own sake: schools, public works, power and substations are a player's to decide.
-const BUILDINGS: [Building; 28] = [
+const BUILDINGS: [Building; 29] = [
     Building::Field,
     Building::Pasture,
     Building::Fishery,
@@ -44,6 +44,7 @@ const BUILDINGS: [Building; 28] = [
     Building::FoodWorks,
     Building::Cannery,
     Building::Creamery,
+    Building::FactoryCreamery,
     Building::Apiary,
     Building::CandleMaker,
     Building::LeavenWorks,

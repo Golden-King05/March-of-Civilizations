@@ -120,3 +120,25 @@ canned_fish,3.5,75,0,25,0
 canned_beans,5,25,58,2,15
 condensed_milk,8,25,45,30,0
 butter,18,1,0,99,0
+
+# Cheeses.
+cheddar,16,32,2,66,0
+gouda,16,32,2,66,0
+swiss_cheese,19,40,2,58,0
+parmesan,19,40,2,58,0
+brie,13,33,2,65,0
+blue_cheese,16,32,2,66,0
+feta,13,33,2,65,0
+mozzarella,11,40,5,55,0
+cream_cheese,11,40,5,55,0
+paneer,11,40,5,55,0
+roquefort,16,32,2,66,0
+camembert,13,33,2,65,0
+comte,19,40,2,58,0
+chevre,13,33,2,65,0
+epoisses,13,33,2,65,0
+gorgonzola,16,32,2,66,0
+pecorino_romano,19,40,2,58,0
+taleggio,16,32,2,66,0
+buffalo_mozzarella,11,40,5,55,0
+burrata,11,40,5,55,0

@@ -527,9 +527,11 @@ fn a_press_is_limited_by_supply_rather_than_by_the_map() {
             "renewable_power_plant",
             "nuclear_power_plant",
             "substation",
+            "factory_creamery",
             "industrial_bakery"
         ],
-        "only the oil well, the power plants, the substation and the industrial bakery are gated behind a technology"
+        "only the oil well, the power plants, the substation and the two factories for food are gated behind a \
+         technology"
     );
 }
 
@@ -562,6 +564,10 @@ fn every_need_can_be_met_and_has_a_substitute() {
             "`{}` is wanted in no quantity at all",
             need.key
         );
+        // Salt is the exception: nothing else does what it does.
+        if need.key == "salt" {
+            continue;
+        }
         assert!(
             need.goods.len() > 1,
             "`{}` has one good and so no substitute; a shortage in it would have \

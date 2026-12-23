@@ -470,9 +470,17 @@ cannery,,unsalted,As it comes,,1.0,1.0,,,Sealed with nothing added.,seasoning
 cannery,,salted_brine,Salted and brined,chemical_elements,1.15,1.0,salt:0.1,,Salt or brine in every can: it keeps better and sells better.,seasoning,,,,20
 
 # --- Creamery --------------------------------------------------------------------------
-creamery,,hand_churns,Hand churns,,1.0,1.0,,,A plunger worked up and down in a tub of cream.
-creamery,,water_churns,Water-powered churns,classical_mechanics,1.4,0.8,,,A wheel turns the barrel churn.,,,,,30
+creamery,,hand_churns,By hand,,1.0,1.0,,,"Milk set, skimmed, churned and pressed by hand in a farmhouse dairy."
+creamery,,water_churns,Water-powered dairy,classical_mechanics,1.4,0.8,,,A wheel turns the churn and works the press.,,,,,30
 creamery,,cream_separators,Cream separators,compound_steam_engine,2.2,0.55,coal:0.3,,A spinning bowl takes every drop of cream from the milk.,,,,,90
-creamery,,continuous_churns,Continuous churns,electric_motors,3.0,0.3,electricity:2,,"Cream in at one end, butter out at the other.",,,,,160
-creamery,,sweet_cream,As it comes,,1.0,1.0,,,Fresh and unsalted.,seasoning
+creamery,,continuous_churns,Continuous lines,electric_motors,3.0,0.3,electricity:2,,"Milk in at one end, butter or curd out at the other.",,,,,160
+creamery,,sweet_cream,As it comes,,1.0,1.0,,,Nothing added.,seasoning
 creamery,,salted_butter,Salted,chemical_elements,1.15,1.0,salt:0.05,,"Salted, so that it keeps through a summer.",seasoning,,,,15
+
+# --- Factory creamery ------------------------------------------------------------------
+factory_creamery,,open_vats,Open vats,,1.0,1.0,,,"Great vats of milk worked by hand: a dairy the size of a factory, run the old way."
+factory_creamery,,steam_vats,Steam-heated vats,compound_steam_engine,1.4,0.75,coal:1,,Jacketed vats hold the milk at just the heat wanted.,,,,,150
+factory_creamery,,mechanised_dairy,Mechanised lines,electric_motors,2.2,0.45,electricity:6,,"Pumps, presses and conveyors move the milk and the curd.",,,,,350
+factory_creamery,,automated_dairy,Automated dairies,automated_machine_tools,3.0,0.2,electricity:10,,A handful of people watch the gauges.,,,,,700
+factory_creamery,,unsalted_batch,As it comes,,1.0,1.0,,,Nothing added.,seasoning
+factory_creamery,,salted_batch,Salted,chemical_elements,1.15,1.0,salt:0.25,,"Salted, so that it keeps and travels.",seasoning,,,,75

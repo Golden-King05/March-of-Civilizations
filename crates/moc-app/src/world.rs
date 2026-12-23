@@ -528,8 +528,252 @@ impl WorldMap {
             }
             placed += row.count;
         }
+        placed += self.seed_dairies(state, catalogue);
         placed += self.seed_mills(state, catalogue);
+        placed += self.seed_salt(state, catalogue);
         placed + self.seed_island_ports(state, catalogue)
+    }
+
+    /// Gives each country the salt works its people want, on its real salt deposits.
+    ///
+    /// STAND-IN(salt-by-people): the deposits are the map's; how many works stand on them is worked out from the
+    /// population, with a fifth over for what preserves and butter use. A country with no salt must import it.
+    fn seed_salt(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        use moc_core::Building;
+        let (Some(provinces), Some(salt)) = (self.provinces.as_ref(), catalogue.id_of("salt"))
+        else {
+            return 0;
+        };
+        let Some(each) = catalogue
+            .needs()
+            .iter()
+            .find(|need| need.key == "salt")
+            .map(|need| f64::from(need.per_capita))
+        else {
+            return 0;
+        };
+        // What each country wants, and where its salt lies.
+        let mut wanted: std::collections::BTreeMap<moc_core::CountryTag, f64> = Default::default();
+        let mut lies: std::collections::BTreeMap<moc_core::CountryTag, Vec<_>> = Default::default();
+        for province in provinces.hierarchy.provinces() {
+            let id = province.id;
+            let Some(owner) = state.province_owner(id.0) else {
+                continue;
+            };
+            if !state.countries.contains_key(&owner) {
+                continue;
+            }
+            *wanted.entry(owner).or_default() +=
+                f64::from(state.province_population(id.0)) * each * 1.2;
+            for deposit in provinces.resources.deposits(id) {
+                if deposit.good != "salt" {
+                    continue;
+                }
+                let plot = moc_core::Plot {
+                    state: province.state.0,
+                    province: id.0,
+                    owner,
+                };
+                lies.entry(owner).or_default().push((
+                    deposit.size,
+                    plot,
+                    moc_core::Access::parse(&deposit.access),
+                ));
+            }
+        }
+        let mut placed = 0;
+        for (owner, mut deposits) in lies {
+            let mut left = wanted.get(&owner).copied().unwrap_or(0.0);
+            deposits.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.province.cmp(&b.1.province)));
+            for (size, plot, access) in deposits {
+                if left <= 0.0 {
+                    break;
+                }
+                // A quarry where it lies open, a shaft where it lies deep.
+                let building = if Building::Quarry.reaches(access) {
+                    Building::Quarry
+                } else {
+                    Building::Mineshaft
+                };
+                let Some(good) = catalogue.get(salt) else {
+                    break;
+                };
+                let each_work = f64::from(good.yield_from(building).unwrap_or(0.0));
+                if each_work <= 0.0 {
+                    continue;
+                }
+                let count = ((left / each_work).ceil() as u32).min(u32::from(size));
+                state.industry.place(plot, building, count);
+                state.industry.assign(plot, building, salt, count);
+                left -= f64::from(count) * each_work;
+                placed += count;
+            }
+        }
+        placed
+    }
+
+    /// Gives the dairy countries their creameries, where the cheese is really from, each with the herds that fill
+    /// its churns: the start has no other pastures, so a dairy comes with its own.
+    ///
+    /// STAND-IN(dairies-by-cheese): no list of the real world's dairies or herds is in the game yet.
+    fn seed_dairies(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        use moc_core::Building;
+        /// Country, what is made, the region or state it is made in (blank: anywhere), family dairies, and whether
+        /// a factory makes it too.
+        const DAIRIES: &[(&str, &str, &str, u32, bool)] = &[
+            ("USA", "cheddar", "usa_wisconsin", 6, true),
+            ("USA", "mozzarella", "usa_california", 3, true),
+            ("USA", "cream_cheese", "usa_new_york", 2, true),
+            ("USA", "butter", "usa_wisconsin", 2, false),
+            ("CAN", "cheddar", "can_quebec", 2, false),
+            ("FRA", "brie", "", 2, false),
+            ("FRA", "camembert", "fra_calvados", 2, false),
+            ("FRA", "roquefort", "fra_aveyron", 2, false),
+            ("FRA", "comte", "fra_doubs", 2, false),
+            ("FRA", "chevre", "fra_deux_sevres", 2, false),
+            ("FRA", "epoisses", "fra_cote_d_or", 2, false),
+            ("FRA", "butter", "fra_normandie", 1, false),
+            ("ITA", "parmesan", "ita_emilia_romagna", 3, false),
+            ("ITA", "mozzarella", "ita_campania", 2, true),
+            ("ITA", "buffalo_mozzarella", "ita_campania", 2, false),
+            ("ITA", "gorgonzola", "ita_piemonte", 2, false),
+            ("ITA", "taleggio", "ita_lombardia", 2, false),
+            ("ITA", "pecorino_romano", "ita_lazio", 2, false),
+            ("ITA", "burrata", "ita_apulia", 2, false),
+            ("NLD", "gouda", "nld_zuid_holland", 2, true),
+            ("DEU", "gouda", "", 2, true),
+            ("POL", "gouda", "", 2, false),
+            ("CHE", "swiss_cheese", "che_bern", 2, true),
+            ("DNK", "blue_cheese", "", 2, false),
+            ("GBR", "cheddar", "gbr_somerset", 2, false),
+            ("IRL", "cheddar", "", 2, false),
+            ("AUS", "cheddar", "", 2, false),
+            ("NZL", "cheddar", "", 2, true),
+            ("NZL", "butter", "", 2, false),
+            ("ARG", "mozzarella", "", 2, false),
+            ("BRA", "mozzarella", "", 3, false),
+            ("GRC", "feta", "", 3, false),
+            ("TUR", "feta", "", 2, false),
+            ("EGY", "feta", "", 2, false),
+            ("IRN", "feta", "", 2, false),
+            ("IND", "paneer", "", 4, true),
+        ];
+        /// The most pastures one family dairy is given.
+        const MOST_PASTURES: u32 = 30;
+        let Some(provinces) = self.provinces.as_ref() else {
+            return 0;
+        };
+        let mut placed = 0;
+        for &(tag, product, area, farms, factory) in DAIRIES {
+            let Ok(owner) = moc_core::CountryTag::new(tag) else {
+                continue;
+            };
+            let herd_key = match product {
+                "feta" | "roquefort" | "pecorino_romano" => "sheep",
+                "chevre" => "goats",
+                "buffalo_mozzarella" => "water_buffalo",
+                _ => "cattle",
+            };
+            let (Some(good), Some(herd), Some(milk)) = (
+                catalogue.id_of(product),
+                catalogue.id_of(herd_key),
+                catalogue.id_of("milk"),
+            ) else {
+                continue;
+            };
+            // How many pastures fill one family dairy.
+            let Some(recipe) = catalogue.recipe_for(Building::Creamery, good) else {
+                continue;
+            };
+            let per_pasture: f32 = catalogue
+                .outputs_of(herd, Building::Pasture)
+                .iter()
+                .filter(|output| output.good == milk)
+                .map(|output| output.amount * Building::Pasture.slot_share())
+                .sum();
+            if per_pasture <= 0.0 {
+                continue;
+            }
+            let pastures = ((1.0 / recipe.per_unit / per_pasture).ceil() as u32).min(MOST_PASTURES);
+            // Where it is made, if the herd can be kept there; the most open country first.
+            let free = |state: &GameState, id: moc_map::ProvinceId, plot: moc_core::Plot| {
+                provinces
+                    .resources
+                    .land(id)
+                    .saturating_sub(state.industry.used(plot, Building::Pasture))
+            };
+            let ground = |within: &str| -> Vec<(moc_map::ProvinceId, moc_core::Plot)> {
+                provinces
+                    .hierarchy
+                    .provinces()
+                    .iter()
+                    .filter(|province| state.province_owner(province.id.0) == Some(owner))
+                    .filter(|province| {
+                        within.is_empty()
+                            || provinces
+                                .hierarchy
+                                .state(province.state)
+                                .is_some_and(|home| {
+                                    home.key == within
+                                        || provinces
+                                            .hierarchy
+                                            .region(home.region)
+                                            .is_some_and(|region| region.key == within)
+                                })
+                    })
+                    .filter(|province| {
+                        provinces
+                            .resources
+                            .farming(province.id)
+                            .is_some_and(|farming| farming.allows(herd_key))
+                    })
+                    .map(|province| {
+                        (
+                            province.id,
+                            moc_core::Plot {
+                                state: province.state.0,
+                                province: province.id.0,
+                                owner,
+                            },
+                        )
+                    })
+                    .collect()
+            };
+            let mut open = ground(area);
+            // A region the herd or the map does not know falls back on the whole country.
+            if open.iter().all(|&(id, plot)| free(state, id, plot) == 0) {
+                open = ground("");
+            }
+            open.sort_by_key(|&(id, plot)| (std::cmp::Reverse(free(state, id, plot)), id.0));
+            let works = (0..farms)
+                .map(|_| (Building::Creamery, pastures))
+                .chain(factory.then_some((Building::FactoryCreamery, pastures * 5)));
+            for (building, wanted) in works {
+                let mut left = wanted;
+                let mut home = None;
+                for &(id, plot) in &open {
+                    let take = free(state, id, plot).min(left);
+                    if take == 0 {
+                        continue;
+                    }
+                    state.industry.place(plot, Building::Pasture, take);
+                    state.industry.assign(plot, Building::Pasture, herd, take);
+                    home.get_or_insert(plot);
+                    placed += take;
+                    left -= take;
+                    if left == 0 {
+                        break;
+                    }
+                }
+                let Some(plot) = home else {
+                    continue;
+                };
+                state.industry.place(plot, building, 1);
+                state.industry.assign(plot, building, good, 1);
+                placed += 1;
+            }
+        }
+        placed
     }
 
     /// Gives each country the sawmills, steel mills, kilns and sugar mills that what it already fells, smelts,
@@ -600,13 +844,6 @@ impl WorldMap {
                 Building::Cannery,
                 "canned_fish",
                 20,
-            ),
-            (
-                Building::Pasture,
-                "cattle",
-                Building::Creamery,
-                "butter",
-                50,
             ),
             (
                 Building::Field,
@@ -721,6 +958,7 @@ impl WorldMap {
                 | Building::FoodWorks
                 | Building::Cannery
                 | Building::Creamery
+                | Building::FactoryCreamery
                 | Building::Apiary
                 | Building::CandleMaker
                 | Building::Bakery
@@ -1962,6 +2200,52 @@ mod tests {
             state.update(1.0, &tech, &catalogue);
         }
         (world, cultures, state)
+    }
+
+    #[test]
+    fn a_2016_campaign_starts_with_salt_works_and_the_cheeses_countries_are_known_for() {
+        use moc_core::Building;
+        let (_, _, state) = real_2016_run(0);
+        let catalogue = moc_core::Catalogue::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets"),
+        )
+        .unwrap();
+        let good = |key: &str| catalogue.id_of(key).unwrap();
+        // How many buildings a country has set to one good.
+        let making = |code: &str, product: &str| -> u32 {
+            let owner = CountryTag::new(code).unwrap();
+            state
+                .industry
+                .specialised()
+                .filter(|(plot, _, g, _)| plot.owner == owner && *g == good(product))
+                .map(|(.., count)| count)
+                .sum()
+        };
+        for code in ["USA", "CHN", "IND", "DEU"] {
+            assert!(making(code, "salt") > 0, "{code} has no salt works");
+        }
+        for (code, cheese) in [
+            ("USA", "cheddar"),
+            ("FRA", "camembert"),
+            ("ITA", "parmesan"),
+            ("NLD", "gouda"),
+        ] {
+            assert!(making(code, cheese) > 0, "{code} makes no {cheese}");
+        }
+        // America's cheese comes from family dairies and from a factory both.
+        let by = |building: Building| {
+            state.industry.specialised().any(|(plot, b, g, _)| {
+                plot.owner == CountryTag::new("USA").unwrap()
+                    && b == building
+                    && g == good("cheddar")
+            })
+        };
+        assert!(by(Building::Creamery));
+        assert!(by(Building::FactoryCreamery));
+        // And the cows that fill them, where the cheese is from.
+        assert!(making("USA", "cattle") > 100, "{}", making("USA", "cattle"));
+        assert!(making("FRA", "sheep") > 0, "no flocks for roquefort");
+        assert!(making("USA", "canned_meat") > 0, "herds feed canneries too");
     }
 
     #[test]

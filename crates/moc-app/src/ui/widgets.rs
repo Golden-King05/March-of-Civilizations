@@ -151,6 +151,7 @@ pub fn category(building: Building) -> (String, Color32) {
         | Building::FoodWorks
         | Building::Cannery
         | Building::Creamery
+        | Building::FactoryCreamery
         | Building::CandleMaker
         | Building::Bakery
         | Building::IndustrialBakery
@@ -210,6 +211,7 @@ pub fn blurb(building: Building) -> String {
         Building::FoodWorks => tr!("widgets.blurb.turns_crops_into_sugar"),
         Building::Cannery => tr!("widgets.blurb.seals_food_in_cans"),
         Building::Creamery => tr!("widgets.blurb.churns_milk_into_butter"),
+        Building::FactoryCreamery => tr!("widgets.blurb.makes_dairy_on_factory_scale"),
         Building::Apiary => tr!("widgets.blurb.keeps_bees_for_honey_and_wax"),
         Building::CandleMaker => tr!("widgets.blurb.makes_candles_from_wax"),
         Building::Bakery => tr!("widgets.blurb.bakes_bread_province_small_ovens"),
