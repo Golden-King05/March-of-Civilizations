@@ -75,6 +75,31 @@ fn depots_open_on_their_own_and_haul_with_horses_before_there_are_vehicles() {
 }
 
 #[test]
+fn a_campaign_opens_with_its_depots_in_place_and_staffed() {
+    let catalogue = catalogue();
+    let mut state = farms_far_from_town(&catalogue);
+    assert!(depots(&state, &catalogue).is_empty());
+
+    state.open_starting_depots(&catalogue, &TechTree::default());
+
+    // Not a day has passed.
+    assert_eq!(state.days_elapsed, 0);
+    let count: u32 = depots(&state, &catalogue).iter().map(|depot| depot.2).sum();
+    assert!(count > 0, "there is wheat to haul");
+    let drivers: f64 = state.countries[&usa()]
+        .market
+        .staffing()
+        .iter()
+        .filter(|staff| staff.building == Building::FreightDepot)
+        .map(|staff| staff.workers)
+        .sum();
+    assert_eq!(
+        drivers,
+        f64::from(catalogue.jobs(Building::FreightDepot)) * f64::from(count)
+    );
+}
+
+#[test]
 fn goods_still_arrive_with_no_depots_at_all_but_cost_far_more() {
     let catalogue = catalogue();
     let wheat = catalogue.id_of("wheat").expect("there is wheat");

@@ -69,7 +69,8 @@ The simulation itself is not written yet.
 - **Prices by province.** A good is cheapest where it is made and dearer the farther it has to travel; a country's price
   is the average of its provinces' (`docs/prices-and-delivery.md`).
 - **Freight depots.** Goods are hauled over land by semi-trucks, pickups, cars or horse and cart, by depots that open
-  on their own, hire drivers and burn fuel. What they cannot haul is carried by hand at four times the cost
+  on their own, hire drivers and burn fuel. A campaign opens with them staffed, and horse and cart gives way to
+  trucks a little at a time once those are sold. What depots cannot haul is carried by hand at four times the cost
   (`docs/logistics.md`).
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
 - **Cannery, butter and cheese.** Meat, fish, beans and milk are canned; farmhouse and factory creameries make butter

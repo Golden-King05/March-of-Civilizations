@@ -535,7 +535,7 @@ impl GameState {
     ///
     /// Before any province has an owner (a unit test, a game that has not been
     /// seeded) a country's people are one undivided head-count.
-    fn country_populations(&self) -> BTreeMap<CountryTag, crate::market::Population> {
+    pub(crate) fn country_populations(&self) -> BTreeMap<CountryTag, crate::market::Population> {
         if self.province_owners.is_empty() {
             return self
                 .countries
@@ -851,7 +851,7 @@ impl GameState {
     /// settles the difference. Nothing crosses a border yet, so a country that
     /// grows no food starves next to one throwing grain away — which is wrong,
     /// and is what trade is for.
-    fn tick_market(&mut self, catalogue: &crate::economy::Catalogue, tech: &TechTree) {
+    pub(crate) fn tick_market(&mut self, catalogue: &crate::economy::Catalogue, tech: &TechTree) {
         if catalogue.is_empty() {
             return;
         }
@@ -861,8 +861,10 @@ impl GameState {
         // country can be placed against the middle income of the whole world.
         // That middle is a fact about all of them at once, so it cannot be
         // found one country at a time.
-        // Freight depots open and close for the hauling there was last week, before anyone is counted as working.
-        let vehicles_bought = self.run_freight_depots(catalogue, tech, &populations);
+        // Freight depots open, close and change over for the hauling there was last week, before anyone is counted as
+        // working.
+        let wanted = self.freight_wanted(catalogue);
+        let vehicles_bought = self.run_freight_depots(catalogue, tech, &populations, &wanted);
         let mut all_operations = Vec::with_capacity(tags.len());
         let mut earnings = Vec::new();
         let mut operations_of =

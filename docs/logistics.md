@@ -29,11 +29,30 @@ Depots open and close on their own (`freight.rs`):
   their people, in each state's largest province. The kind opened is the one that hauls most for its cost, out of what
   the country knows how to run and can buy (or already runs).
 - Where they could haul 1.4 times what there is, a tenth of the excess closes, the dearest to run first.
-- A country's first depots arrive as a whole fleet, so a campaign starts with its goods moving. A 2016 start runs
-  mostly on trucks; an 1836 start runs on horses, as there is hauling to do.
 - Depots hire drivers like any workplace and keep them whether or not the week pays, and they buy vehicles to replace
   worn ones. Where the fuel or feed cannot be had they haul as little as half as much, and a fifth less again where
   no new vehicles can be had.
+
+## The depots a campaign starts with
+
+A campaign opens with its depots standing and fully staffed. How much there is to haul is only known once a week has
+been traded, so setting a campaign up trades one week on a copy of the world (about a second), then places the depots
+with a margin of 1.4, since the rest of industry is still taking people on. A country with nothing to haul gets none;
+its first depots arrive as a whole staffed fleet when it first has something. That is the case for every country in
+1836, which starts with no industry, so its depots are horse and cart ones that appear as industry does.
+
+## From horse and cart to motor vehicles
+
+Nobody orders the change. Each week 0.5% of a country's outdated depots change over (at least one every twenty
+weeks), which is half of them in under three years:
+
+- A depot is outdated when another way hauls at least 25% more for its cost and its vehicles are on sale.
+- If the best way the country knows has nobody selling its vehicle, the depots order it anyway, as many as they would
+  wear out, so that there is a reason to build it.
+- Cars rarely win over horses, since they burn a lot of fuel for what they carry. Semi-trucks (Diesel Engine, 1897)
+  and pickups (Assembly Line, 1913) are what horses give way to, if prices agree.
+
+The same rule later moves depots from one motor vehicle to a better one.
 
 ## When haulage runs short
 

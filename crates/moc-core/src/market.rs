@@ -1187,6 +1187,15 @@ impl Market {
     }
 
     /// Sets what building work and repairs want in the week about to be resolved.
+    /// For tests: puts a good on sale without anyone having to make it.
+    #[cfg(test)]
+    pub(crate) fn put_on_sale(&mut self, good: GoodId, supply: f32) {
+        if self.quotes.len() <= good.index() {
+            self.quotes.resize(good.index() + 1, Quote::default());
+        }
+        self.quotes[good.index()].supply = supply;
+    }
+
     pub fn set_building_demand(&mut self, wanted: std::collections::BTreeMap<GoodId, f32>) {
         self.building = wanted;
     }
@@ -2483,6 +2492,36 @@ impl Market {
     }
 
     /// The staffing record for a workplace, if it has one.
+    /// Fills the jobs of new buildings at once, managers and all, for what a campaign opens with already at work.
+    pub(crate) fn staff_fully(
+        &mut self,
+        province: u32,
+        building: Building,
+        product: GoodId,
+        count: u32,
+        catalogue: &Catalogue,
+        has_technology: &dyn Fn(&str) -> bool,
+    ) {
+        let needs = catalogue.job_level(building, product, has_technology);
+        let workers = f64::from(catalogue.jobs(building)) * f64::from(count);
+        let mut by_level = [0.0; 4];
+        by_level[needs.index()] = workers;
+        let mut managers = [0.0; 4];
+        managers[needs.managed_by().index()] =
+            f64::from(catalogue.managers(building)) * f64::from(count);
+        self.staff.push(Staffing {
+            province,
+            building,
+            product,
+            workers,
+            qualified: 0.0,
+            by_level,
+            managers,
+            needs,
+        });
+        self.staff_index = StaffIndex::default();
+    }
+
     fn staff_record(&self, operation: &Operation) -> Option<Staffing> {
         let index = self.staff_index.0.get_or_init(|| {
             let mut index = HashMap::with_capacity(self.staff.len());

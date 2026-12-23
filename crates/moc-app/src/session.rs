@@ -265,6 +265,7 @@ impl GameSession {
         world.seed_industry(&mut state, &catalogue);
         world.seed_housing(&mut state, &catalogue);
         state.seed_technology(&tech, levels);
+        state.open_starting_depots(&catalogue, &tech);
         state.player = player;
         state.end_date_disabled = disable_end_date;
 
