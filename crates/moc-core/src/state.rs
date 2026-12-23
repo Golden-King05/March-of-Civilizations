@@ -854,9 +854,10 @@ impl GameState {
         // found one country at a time.
         let mut all_operations = Vec::with_capacity(tags.len());
         let mut earnings = Vec::new();
+        let mut operations_of =
+            crate::market::operations_by_owner(&self.industry, None, catalogue, &self.stocks);
         for tag in tags {
-            let operations =
-                crate::market::operations_with_stocks(&self.industry, tag, catalogue, &self.stocks);
+            let operations = operations_of.remove(&tag).unwrap_or_default();
             if let (Some(country), Some(population)) =
                 (self.countries.get_mut(&tag), populations.get(&tag))
             {

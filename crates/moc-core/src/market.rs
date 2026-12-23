@@ -66,6 +66,8 @@
 //! entire signal the market runs on. So prices are `f32` here, and only totals
 //! — what a country actually pays — become Money.
 
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::economy::{Building, Catalogue, GoodId, Income, Nutrient};
@@ -285,6 +287,17 @@ impl Tier {
     }
 }
 
+/// Where each workplace's record is among the staff, so that it can be found without reading through them all.
+/// Built when first asked for, and no part of what a market is.
+#[derive(Debug, Clone, Default)]
+struct StaffIndex(std::sync::OnceLock<HashMap<(u32, Building, GoodId), usize>>);
+
+impl PartialEq for StaffIndex {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 /// One country's market.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Market {
@@ -316,6 +329,9 @@ pub struct Market {
     /// hires them while it is productive and lets them go when it is not.
     #[serde(default)]
     staff: Vec<Staffing>,
+    /// Where each workplace's record is in `staff`.
+    #[serde(skip)]
+    staff_index: StaffIndex,
     /// The share of the population at each level of schooling, in
     /// [`crate::economy::Level::ALL`] order. All zeros until the first week, when
     /// it is set from the catalogue's starting shares.
@@ -2318,6 +2334,15 @@ impl Market {
         let (Some(education), Some(income)) = (catalogue.education(), catalogue.income()) else {
             return;
         };
+        // Each province's school of each kind, so that it need not be searched for among every workplace.
+        let mut school_in: HashMap<(u32, GoodId), &Operation> = HashMap::new();
+        for operation in operations {
+            if operation.building == Building::School {
+                school_in
+                    .entry((operation.province, operation.product))
+                    .or_insert(operation);
+            }
+        }
         let mut updated: Vec<Cohort> = Vec::with_capacity(population.iter().count());
         let mut headcount = [0.0_f64; 4];
         for (province, people) in population.iter() {
@@ -2331,11 +2356,7 @@ impl Market {
                     else {
                         continue;
                     };
-                    let Some(operation) = operations.iter().find(|operation| {
-                        operation.province == province
-                            && operation.building == Building::School
-                            && operation.product == schooling.good
-                    }) else {
+                    let Some(&operation) = school_in.get(&(province, schooling.good)) else {
                         continue;
                     };
                     let staff = self.staff_record(operation);
@@ -2419,14 +2440,18 @@ impl Market {
 
     /// The staffing record for a workplace, if it has one.
     fn staff_record(&self, operation: &Operation) -> Option<Staffing> {
-        self.staff
-            .iter()
-            .find(|staff| {
-                staff.province == operation.province
-                    && staff.building == operation.building
-                    && staff.product == operation.product
-            })
-            .copied()
+        let index = self.staff_index.0.get_or_init(|| {
+            let mut index = HashMap::with_capacity(self.staff.len());
+            for (at, staff) in self.staff.iter().enumerate() {
+                index
+                    .entry((staff.province, staff.building, staff.product))
+                    .or_insert(at);
+            }
+            index
+        });
+        index
+            .get(&(operation.province, operation.building, operation.product))
+            .map(|&at| self.staff[at])
     }
 
     /// What people earn this week, as groups who earn alike.
@@ -2645,13 +2670,7 @@ impl Market {
 
     /// How many people work in this workplace now.
     fn workers_of(&self, operation: &Operation) -> f64 {
-        self.staff
-            .iter()
-            .find(|staff| {
-                staff.province == operation.province
-                    && staff.building == operation.building
-                    && staff.product == operation.product
-            })
+        self.staff_record(operation)
             .map_or(0.0, |staff| staff.workers)
     }
 
@@ -3285,6 +3304,7 @@ impl Market {
             });
         }
         self.labour = labour;
+        self.staff_index = StaffIndex::default();
         self.staff = places
             .into_iter()
             .map(|place| Staffing {
@@ -4352,6 +4372,20 @@ pub fn operations_with_stocks(
     catalogue: &Catalogue,
     stocks: &crate::stock::StockLedger,
 ) -> Vec<Operation> {
+    operations_by_owner(industry, Some(owner), catalogue, stocks)
+        .remove(&owner)
+        .unwrap_or_default()
+}
+
+/// The workplaces of every country, or of `only` one, from a single pass over the buildings. The week asks for all
+/// of them: going through the whole world's buildings once for each country is most of a week's work wasted.
+pub fn operations_by_owner(
+    industry: &crate::industry::IndustryLedger,
+    only: Option<crate::country::CountryTag>,
+    catalogue: &Catalogue,
+    stocks: &crate::stock::StockLedger,
+) -> std::collections::BTreeMap<crate::country::CountryTag, Vec<Operation>> {
+    let wanted = |owner: crate::country::CountryTag| only.is_none_or(|only| only == owner);
     /// A week's output from one building, before yields and outputs are
     /// applied. One unit a week keeps the arithmetic legible; everything else
     /// in the economy is a multiple of it.
@@ -4359,7 +4393,7 @@ pub fn operations_with_stocks(
     /// Upkeep is quoted per year, and a week is a fifty-second of one.
     const WEEKS_PER_YEAR: f32 = 52.0;
 
-    let mut operations = Vec::new();
+    let mut operations: std::collections::BTreeMap<_, Vec<Operation>> = Default::default();
     // A school nobody has set to a level is a high school until they do.
     let default_school = catalogue
         .education()
@@ -4371,7 +4405,7 @@ pub fn operations_with_stocks(
     let default_port = catalogue.trade_capacity();
     let unset = industry
         .idle()
-        .filter(|(plot, ..)| plot.owner == owner)
+        .filter(|(plot, ..)| wanted(plot.owner))
         .filter_map(|(plot, building, count)| match building {
             Building::School => Some((plot, building, default_school?, count)),
             Building::Substation => Some((plot, building, default_substation?, count)),
@@ -4383,7 +4417,7 @@ pub fn operations_with_stocks(
     // output and inputs are the groups' added together.
     let assigned = industry
         .specialised()
-        .filter(|(plot, ..)| plot.owner == owner)
+        .filter(|(plot, ..)| wanted(plot.owner))
         .map(|(plot, building, product, _)| {
             (
                 plot,
@@ -4397,7 +4431,7 @@ pub fn operations_with_stocks(
     });
     for (plot, building, product, groups) in assigned.chain(idle) {
         let count: u32 = groups.iter().map(|(_, count)| count).sum();
-        if plot.owner != owner || count == 0 {
+        if count == 0 {
             continue;
         }
         let Some(good) = catalogue.get(product) else {
@@ -4497,7 +4531,7 @@ pub fn operations_with_stocks(
         }
         let overhead = catalogue.upkeep(building).0 as f32 * count as f32 / WEEKS_PER_YEAR;
 
-        operations.push(Operation {
+        operations.entry(plot.owner).or_default().push(Operation {
             province: plot.province,
             building,
             product,
