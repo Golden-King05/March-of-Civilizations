@@ -39,6 +39,10 @@ productive and lets them go when it is not.
   (`firing_rate`) until it is productive again or has no one left, then waits with
   its buildings standing. Because it stops making things, the price of its
   product rises, and when that would pay for staff again it hires again.
+- A workplace that **buys what it works on** (a factory) does both at a pace set by how much it stands to make or
+  lose: the full rate when the gain or loss is 30% or more of what it sells, down to a tenth of it near breaking even.
+  Without this every plant of a kind hires together, floods the market, fires together, and the price swings for ever.
+  Farms and mines hire and fire at the full rate.
 - A workplace short of workers loses output in proportion: it makes that share of
   what it would make, and burns that share of its input goods. Upkeep is not
   scaled.

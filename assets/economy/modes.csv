@@ -491,14 +491,14 @@ pasture,horses,riding_and_draught,Riding and working horses,,1,1,,,"Horses broke
 pasture,horses,meat_horses,Horses for meat,,1,1,,meat:1 leather:0.2,"A heavy breed raised for the butcher. No horses are sold to ride or to work.",herd,,,,,horses
 # --- Parts Works ----------------------------------------------------------
 parts_works,,hand_assembly,Built by hand,,1,1,,,"Each part is put together at a bench by the same few hands from start to finish.",assembly
-parts_works,,moving_line,Moving assembly line,assembly_line,2.2,0.7,electricity:0.2,,"The work moves past the workers, and each does one thing over and over.",assembly,,,,200
-parts_works,,lean_line,Lean production,lean_manufacturing,2.6,0.55,electricity:0.25,,"Parts arrive as they are needed and a fault stops the line until it is put right.",assembly,,,,300
-parts_works,,robot_line,Robot line,industrial_robotics,3,0.3,electricity:0.4 machinery:0.05,,"Arms weld, paint and fit while a handful of people watch over them.",assembly,,,,600
+parts_works,,moving_line,Moving assembly line,assembly_line,2.2,0.7,electricity:0.1,,"The work moves past the workers, and each does one thing over and over.",assembly,,,,200
+parts_works,,lean_line,Lean production,lean_manufacturing,2.6,0.55,electricity:0.12,,"Parts arrive as they are needed and a fault stops the line until it is put right.",assembly,,,,300
+parts_works,,robot_line,Robot line,industrial_robotics,3,0.3,electricity:0.2 machinery:0.05,,"Arms weld, paint and fit while a handful of people watch over them.",assembly,,,,600
 # --- Vehicle Plant ----------------------------------------------------------
 vehicle_plant,,hand_assembly,Built by hand,,1,1,,,"Each vehicle is put together at a bench by the same few hands from start to finish.",assembly
-vehicle_plant,,moving_line,Moving assembly line,assembly_line,2.2,0.7,electricity:0.2,,"The work moves past the workers, and each does one thing over and over.",assembly,,,,200
-vehicle_plant,,lean_line,Lean production,lean_manufacturing,2.6,0.55,electricity:0.25,,"Parts arrive as they are needed and a fault stops the line until it is put right.",assembly,,,,300
-vehicle_plant,,robot_line,Robot line,industrial_robotics,3,0.3,electricity:0.4 machinery:0.05,,"Arms weld, paint and fit while a handful of people watch over them.",assembly,,,,600
+vehicle_plant,,moving_line,Moving assembly line,assembly_line,2.2,0.7,electricity:0.1,,"The work moves past the workers, and each does one thing over and over.",assembly,,,,200
+vehicle_plant,,lean_line,Lean production,lean_manufacturing,2.6,0.55,electricity:0.12,,"Parts arrive as they are needed and a fault stops the line until it is put right.",assembly,,,,300
+vehicle_plant,,robot_line,Robot line,industrial_robotics,3,0.3,electricity:0.2 machinery:0.05,,"Arms weld, paint and fit while a handful of people watch over them.",assembly,,,,600
 parts_works,car_engine,petrol_engines,Petrol engines,,1,1,,,"The ordinary engine: a spark in a cylinder of petrol vapour.",engine
 parts_works,car_engine,diesel_engines,Diesel engines,diesel_engine,1.1,1,iron:0.1,,"Heavier engines that fire by pressure alone and go further on their fuel.",engine,,,,80
 parts_works,car_engine,turbo_engines,Turbocharged engines,computer_aided_design,1.2,1,aluminium:0.1,,"The exhaust drives a fan that forces more air in: more power from a smaller engine.",engine,,,,150

@@ -1898,8 +1898,8 @@ impl WorldLoader {
 /// is built in far smaller numbers than an ordinary car, and a motorcycle in far greater.
 fn thousands_a_plant(catalogue: &moc_core::Catalogue, good: moc_core::GoodId) -> f32 {
     match catalogue.get(good).map_or("", |good| good.key.as_str()) {
-        "motorcycle" | "electric_motorcycle" => 4000.0,
-        "semi_truck" | "electric_semi" => 300.0,
+        "motorcycle" | "electric_motorcycle" => 10000.0,
+        "semi_truck" | "electric_semi" => 1000.0,
         "electric_car" | "electric_suv" | "electric_pickup" => 400.0,
         _ => 2000.0,
     }

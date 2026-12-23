@@ -99,6 +99,11 @@ pub const EQUILIBRIUM_PRICE: f32 = 10.0;
 pub const MAX_SCARCITY: f32 = 10.0;
 pub const MIN_SCARCITY: f32 = 0.1;
 
+/// The profit or loss, as a share of what it sells, at which a workplace hires or lets go at the full rate.
+const FULL_PACE_MARGIN: f64 = 0.3;
+/// The slowest a workplace moves, as a share of the full rate.
+const SLOWEST_PACE: f64 = 0.1;
+
 /// The lowest income tier a need can start at and still count as a luxury, the first thing given up.
 const LUXURY_TIER: u8 = 6;
 
@@ -2736,6 +2741,9 @@ impl Market {
     /// away from what they produce; and a workplace that cannot cover even
     /// subsistence for all its jobs is not productive at all.
     ///
+    /// How fast a workplace that buys inputs takes people on, or lets them go, goes by how much it stands to
+    /// make or lose.
+    ///
     /// In order, each week, in each province:
     ///
     /// 1. An unproductive workplace lets a fixed fraction of its jobs go, until
@@ -2771,6 +2779,8 @@ impl Market {
             product: GoodId,
             capacity: f64,
             productive: bool,
+            /// How hard it hires, or lets go: the share of the full rate, by how far it is from breaking even.
+            pace: f64,
             /// Pay for a worker if the place were full and fully managed.
             pay_full: f64,
             /// The level a school teaches, for a school.
@@ -2851,12 +2861,31 @@ impl Market {
             let public = school.is_some()
                 || matches!(operation.building, Building::Substation | Building::Port);
             let productive = public || untried || f64::from(at_full) > wages + bosses;
+            // A workplace a long way into profit or loss moves at the full rate, and one that hardly makes or
+            // loses anything edges. Without this every plant of a kind takes people on together, floods the
+            // market, lets them all go together, and the price swings for ever.
+            let sales: f64 = operation
+                .outputs
+                .iter()
+                .map(|(good, amount)| {
+                    f64::from(amount * self.price_or_assumed_in(*good, operation.province))
+                })
+                .sum();
+            // Only for those that buy what they work on, who are the ones squeezed between two prices: farms
+            // and mines take people on as fast as ever.
+            let pace = if public || untried || sales <= 0.0 || operation.inputs.is_empty() {
+                1.0
+            } else {
+                ((f64::from(at_full) - wages - bosses).abs() / (FULL_PACE_MARGIN * sales))
+                    .clamp(SLOWEST_PACE, 1.0)
+            };
             places.push(Place {
                 province: operation.province,
                 building: operation.building,
                 product: operation.product,
                 capacity,
                 productive,
+                pace,
                 pay_full: self.pay_at(operation, capacity, capacity, 1.0, income),
                 school,
                 needs,
@@ -2873,7 +2902,8 @@ impl Market {
         for place in &mut places {
             if !place.productive {
                 let before = place.workers;
-                let after = (before - place.capacity * f64::from(income.firing_rate)).max(0.0);
+                let after =
+                    (before - place.capacity * f64::from(income.firing_rate) * place.pace).max(0.0);
                 let after = if after < 0.5 { 0.0 } else { after };
                 if before > 0.0 {
                     let keep = after / before;
@@ -2928,7 +2958,7 @@ impl Market {
                 .iter()
                 .map(|&at| {
                     if places[at].productive {
-                        places[at].capacity * f64::from(income.hiring_rate)
+                        places[at].capacity * f64::from(income.hiring_rate) * places[at].pace
                     } else {
                         0.0
                     }

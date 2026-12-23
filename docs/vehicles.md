@@ -48,9 +48,9 @@ eat horse (`tastes.csv`).
 
 `vehicle_plants_2016.csv` says what each country made that year and in which states. The totals of motor vehicles are
 OICA's; the split between cars, SUVs, pickups, semi-trucks and electric cars, and the motorcycle figures, are
-estimates. One plant stands for 2 million cars (4 million motorcycles, 300,000 semi-trucks, 400,000 electric cars),
+estimates. One plant stands for 2 million cars (10 million motorcycles, 1 million semi-trucks, 400,000 electric cars),
 and the Parts Works to feed them stand in the same country. Shares of the horse herds are
 kept for meat in the countries that eat it (also estimates, `seed_horse_meat`).
 
-**Known gaps**: the 2016 start has no aluminium smelters, so engines are iron and steel; households can afford far
-fewer vehicles than the real world buys, so the plants are few and often short of workers in the first months.
+**Known gaps**: the 2016 start has no aluminium smelters, so engines are iron and steel. After a game year most
+vehicle plants are half to fully staffed; parts works are lower, mostly for want of rubber and steel.
