@@ -174,7 +174,7 @@ pub fn category(building: Building) -> (String, Color32) {
             tr!("widgets.category.power"),
             theme::adapt(Color32::from_rgb(226, 198, 84)),
         ),
-        Building::Port => (
+        Building::Port | Building::FreightDepot => (
             tr!("widgets.category.trade"),
             theme::adapt(Color32::from_rgb(92, 150, 196)),
         ),
@@ -224,6 +224,7 @@ pub fn blurb(building: Building) -> String {
         Building::Kiln => tr!("widgets.blurb.fires_earth_into_glass"),
         Building::PartsWorks => tr!("widgets.blurb.makes_vehicle_parts"),
         Building::VehiclePlant => tr!("widgets.blurb.assembles_vehicles"),
+        Building::FreightDepot => tr!("widgets.blurb.hauls_goods"),
         Building::Housing => tr!("widgets.blurb.homes_for_the_province"),
         Building::PublicWorks => tr!("widgets.blurb.adds_construction_labour_whole_state"),
         Building::School => tr!("widgets.blurb.teaches_people_next_level_up"),

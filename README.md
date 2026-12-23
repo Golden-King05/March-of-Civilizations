@@ -68,6 +68,9 @@ The simulation itself is not written yet.
   machinery, which households buy and modern buildings are built with (`docs/materials.md`).
 - **Prices by province.** A good is cheapest where it is made and dearer the farther it has to travel; a country's price
   is the average of its provinces' (`docs/prices-and-delivery.md`).
+- **Freight depots.** Goods are hauled over land by semi-trucks, pickups, cars or horse and cart, by depots that open
+  on their own, hire drivers and burn fuel. What they cannot haul is carried by hand at four times the cost
+  (`docs/logistics.md`).
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
 - **Cannery, butter and cheese.** Meat, fish, beans and milk are canned; farmhouse and factory creameries make butter
   and cheeses, some only in their home region; and every household wants salt (`docs/food-works.md`). A 2016 game starts with each

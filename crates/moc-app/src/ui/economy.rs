@@ -93,6 +93,32 @@ fn goods_tab(
     let catalogue = session.catalogue();
     let running = market.is_some_and(Market::has_run);
 
+    // How the goods are getting about: hauling that depots do not do is what makes delivery dear.
+    if running && let Some(market) = market {
+        let served = market.freight_served(catalogue);
+        let colour = if served >= 0.9 {
+            theme::good()
+        } else if served >= 0.5 {
+            theme::warn()
+        } else {
+            theme::danger()
+        };
+        kit::stat_row_in(
+            ui,
+            &tr!("economy.goods_tab.hauled_by_depots"),
+            moc_core::i18n::percent(f64::from(served) * 100.0, 0),
+            colour,
+        );
+        if served < 0.9 {
+            ui.label(
+                egui::RichText::new(tr!("economy.goods_tab.rest_carried_by_hand"))
+                    .size(12.0)
+                    .color(theme::text_dim()),
+            );
+        }
+        ui.add_space(4.0);
+    }
+
     // Anything that could not pay for its inputs is the first thing a player needs told, because the symptom
     // is simply nothing coming out and the cause is invisible otherwise.
     if let Some(market) = market {

@@ -174,8 +174,19 @@ fn horses_and_vehicles_are_bought_and_the_old_order_amish_keep_to_the_horse() {
     for good in ["horses", "car", "suv", "pickup_truck", "electric_car"] {
         assert!(wanted("motorcars", good), "{good}");
     }
+    // Semi-trucks are bought by freight depots, not by households.
+    for need in catalogue.needs() {
+        assert!(!need.goods.contains(&id(&catalogue, "semi_truck")));
+    }
     for good in ["horses", "semi_truck", "electric_semi"] {
-        assert!(wanted("haulage", good), "{good}");
+        let good = id(&catalogue, good);
+        assert!(
+            catalogue
+                .recipes()
+                .iter()
+                .any(|recipe| recipe.building == Building::FreightDepot && recipe.input == good),
+            "no depot runs {good:?}"
+        );
     }
     let cultures = moc_core::Cultures::load(std::path::Path::new("../../assets")).unwrap();
     let rules = cultures.tastes().rules();

@@ -146,3 +146,6 @@ candle_maker,180,8,,600,12
 cannery,280,14,,1500,30
 creamery,180,9,,600,12
 factory_creamery,1200,50,compound_steam_engine,1600,32
+
+# A yard, a barn and the drivers. Depots open and close on their own (`docs/logistics.md`).
+freight_depot,300,10,,500,8

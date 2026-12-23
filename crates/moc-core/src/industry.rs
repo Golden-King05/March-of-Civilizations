@@ -103,6 +103,7 @@ impl Pools {
             | Building::Kiln
             | Building::PartsWorks
             | Building::VehiclePlant
+            | Building::FreightDepot
             | Building::Housing
             | Building::PublicWorks
             | Building::School

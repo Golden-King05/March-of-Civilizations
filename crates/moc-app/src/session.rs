@@ -1396,12 +1396,25 @@ impl GameSession {
     /// Space is reserved the moment the site is laid out rather than when it
     /// finishes. Otherwise a player could queue a hundred fields on ten fields'
     /// worth of land and watch ninety of them arrive nowhere.
+    /// The share of the player's hauling that freight depots did last week.
+    pub fn freight_served(&self) -> f32 {
+        self.state
+            .player
+            .and_then(|tag| self.state.country(tag))
+            .map_or(1.0, |country| {
+                country.market.freight_served(&self.catalogue)
+            })
+    }
+
     pub fn build(
         &mut self,
         province: ProvinceId,
         building: moc_core::Building,
         count: u32,
     ) -> Result<String, String> {
+        if building == moc_core::Building::FreightDepot {
+            return Err(moc_core::tr!("session.build.depots_open_alone"));
+        }
         self.forget_habits();
         // With nothing in the state to build with, its homesteaders can be hired to raise a first works: dear,
         // slow, one at a time.
@@ -5271,6 +5284,16 @@ mod tests {
         assert!(!session.homestead_works(alpha));
         finish_works(&mut session);
         assert!(session.construction_labour(holding) > 0.0);
+    }
+
+    #[test]
+    fn nobody_builds_a_freight_depot_by_hand() {
+        let mut session = mine_fixture();
+        let refused = session.build(ProvinceId(0), moc_core::Building::FreightDepot, 1);
+        assert_eq!(
+            refused,
+            Err(moc_core::tr!("session.build.depots_open_alone"))
+        );
     }
 
     #[test]

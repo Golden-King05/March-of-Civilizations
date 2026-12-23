@@ -21,12 +21,16 @@ const PER_THOUSAND_KM: f32 = 0.06;
 const MOST: f32 = 0.5;
 /// What it adds to reach land that no road joins to a maker: it goes by water.
 const OVERSEAS: f32 = 0.25;
+/// The most delivery adds however it is carried.
+const DEAREST: f32 = 1.0;
 
 /// Which provinces touch, and how far apart they are. Read from the map, so it is never saved.
 #[derive(Debug, Default, PartialEq)]
 pub struct FreightMap {
     /// The provinces beside each province, by province, with the kilometres between their middles.
     links: Vec<Vec<(u32, f32)>>,
+    /// The state each province is in, by province. Freight depots are spread over a country's states.
+    states: Vec<u16>,
 }
 
 impl FreightMap {
@@ -39,7 +43,21 @@ impl FreightMap {
                 links[b as usize].push((a, km));
             }
         }
-        Self { links }
+        Self {
+            links,
+            states: Vec::new(),
+        }
+    }
+
+    /// Says which state each province is in, by province number.
+    pub fn with_states(mut self, states: Vec<u16>) -> Self {
+        self.states = states;
+        self
+    }
+
+    /// The state a province is in, and the first state for one nobody has placed.
+    pub fn state_of(&self, province: u32) -> u16 {
+        self.states.get(province as usize).copied().unwrap_or(0)
     }
 
     fn beside(&self, province: u32) -> &[(u32, f32)] {
@@ -55,8 +73,12 @@ struct Charges {
     /// The charge in each province, as a share of the price where it is made, in the order of the country's
     /// provinces.
     by_province: Vec<f32>,
+    /// The kilometres each province is from a maker.
+    km: Vec<f32>,
     /// The charge averaged over the country's people.
     mean: f32,
+    /// The kilometres averaged over the country's people: how far the good has to be hauled.
+    mean_km: f32,
     /// The dearest charge anywhere people live.
     most: f32,
 }
@@ -74,6 +96,9 @@ pub struct Delivery {
     people: Vec<f64>,
     /// By good.
     goods: Vec<Option<Charges>>,
+    /// What carrying costs against what it costs with enough vehicles at an ordinary price: one is ordinary, more
+    /// is vehicles short or dear (see [`crate::market::Market::freight_served`]).
+    rate: Option<f32>,
 }
 
 const NOWHERE: u32 = u32::MAX;
@@ -96,6 +121,11 @@ impl Delivery {
             self.map = map;
             self.goods.clear();
         }
+    }
+
+    /// Sets what carrying costs this week against what it ordinarily does.
+    pub fn set_rate(&mut self, rate: f32) {
+        self.rate = Some(rate.max(0.0));
     }
 
     /// Whether there is a map to measure on. Without one there is nothing to work out.
@@ -142,11 +172,15 @@ impl Delivery {
             kept[good.index()] = Some(
                 match self.goods.get_mut(good.index()).and_then(Option::take) {
                     Some(charges) if charges.makers == made_in => charges,
-                    _ => Charges {
-                        by_province: self.route(&map, &made_in),
-                        makers: made_in,
-                        ..Charges::default()
-                    },
+                    _ => {
+                        let (by_province, km) = self.route(&map, &made_in);
+                        Charges {
+                            by_province,
+                            km,
+                            makers: made_in,
+                            ..Charges::default()
+                        }
+                    }
                 },
             );
         }
@@ -154,19 +188,29 @@ impl Delivery {
         // The averages are taken afresh from the people as they are now, so that a game loaded from a save prices
         // things as one left running does.
         for charges in self.goods.iter_mut().flatten() {
-            let (mut sum, mut total, mut most) = (0.0_f64, 0.0_f64, 0.0_f32);
-            for (charge, &people) in charges.by_province.iter().zip(&self.people) {
+            let (mut sum, mut far, mut total, mut most) = (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f32);
+            for ((charge, km), &people) in charges
+                .by_province
+                .iter()
+                .zip(&charges.km)
+                .zip(&self.people)
+            {
                 if people > 0.0 {
                     sum += f64::from(*charge) * people;
+                    far += f64::from(*km) * people;
                     total += people;
                     most = most.max(*charge);
                 }
             }
-            charges.mean = if total > 0.0 {
-                (sum / total) as f32
-            } else {
-                0.0
+            let share = |sum: f64| {
+                if total > 0.0 {
+                    (sum / total) as f32
+                } else {
+                    0.0
+                }
             };
+            charges.mean = share(sum);
+            charges.mean_km = share(far);
             charges.most = most;
         }
     }
@@ -178,9 +222,10 @@ impl Delivery {
         (at != NOWHERE).then_some(at as usize)
     }
 
-    /// The charge in each of the country's provinces for a good made in `makers`: the shortest way over the country's
-    /// own land from any of them.
-    fn route(&self, map: &FreightMap, makers: &[u32]) -> Vec<f32> {
+    /// The charge in each of the country's provinces for a good made in `makers`, and the kilometres it comes: the
+    /// shortest way over the country's own land from any of them. Land no road joins to a maker is counted as no
+    /// distance to haul, since it goes by water.
+    fn route(&self, map: &FreightMap, makers: &[u32]) -> (Vec<f32>, Vec<f32>) {
         let mut km = vec![f32::INFINITY; self.provinces.len()];
         // Distances are kept in whole tenths of a kilometre in the queue, which orders them exactly.
         let mut queue = BinaryHeap::new();
@@ -205,10 +250,11 @@ impl Delivery {
                 }
             }
         }
-        self.provinces
+        let charges = self
+            .provinces
             .iter()
-            .zip(km)
-            .map(|(province, km)| {
+            .zip(&km)
+            .map(|(province, &km)| {
                 if makers.binary_search(province).is_ok() {
                     0.0
                 } else if km.is_finite() {
@@ -217,7 +263,13 @@ impl Delivery {
                     OVERSEAS
                 }
             })
-            .collect()
+            .collect();
+        for km in &mut km {
+            if !km.is_finite() {
+                *km = 0.0;
+            }
+        }
+        (charges, km)
     }
 
     fn charges(&self, good: GoodId) -> Option<&Charges> {
@@ -227,19 +279,31 @@ impl Delivery {
     /// What delivery adds to a good's price in a province, as a share: nothing where it is made, or where it is made
     /// nowhere in the country and so has no distance to come.
     pub fn charge(&self, good: GoodId, province: u32) -> f32 {
-        self.charges(good)
+        let ordinary = self
+            .charges(good)
             .and_then(|charges| charges.by_province.get(self.place(province)?).copied())
-            .unwrap_or(0.0)
+            .unwrap_or(0.0);
+        self.at_rate(ordinary)
     }
 
     /// What delivery adds on average across the country.
     pub fn mean(&self, good: GoodId) -> f32 {
-        self.charges(good).map_or(0.0, |charges| charges.mean)
+        self.at_rate(self.charges(good).map_or(0.0, |charges| charges.mean))
     }
 
     /// What delivery adds where it adds most.
     pub fn most(&self, good: GoodId) -> f32 {
-        self.charges(good).map_or(0.0, |charges| charges.most)
+        self.at_rate(self.charges(good).map_or(0.0, |charges| charges.most))
+    }
+
+    /// The kilometres a good has to be hauled, on average across the country.
+    pub fn mean_km(&self, good: GoodId) -> f32 {
+        self.charges(good).map_or(0.0, |charges| charges.mean_km)
+    }
+
+    /// An ordinary charge at what carrying costs this week.
+    fn at_rate(&self, ordinary: f32) -> f32 {
+        (ordinary * self.rate.unwrap_or(1.0)).min(DEAREST)
     }
 }
 

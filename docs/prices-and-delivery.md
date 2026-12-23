@@ -5,6 +5,8 @@ A good does not cost the same everywhere in a country.
 - **Where it is made** it costs the market price, the one supply and demand set.
 - **Everywhere else** it costs that and a delivery charge: 2% for leaving the province, and 6% for each 1,000 km over
   the country's own land to the nearest maker, at most 50%. Land no road joins to a maker (another island) pays 25%.
+  Those are the charges with enough haulage at an ordinary price. Short of it, or with dear haulage, they rise, to
+  four times as much where everything is carried by hand, and never above 100% (`logistics.md`).
 - **The country's price**, the one the Market screen shows, is the average of its provinces' prices weighted by their
   people. A good made in one corner of a large country is dearer to it than one made all over.
 

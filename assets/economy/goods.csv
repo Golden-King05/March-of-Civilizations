@@ -460,3 +460,16 @@ pickup_truck,Pickup trucks,vehicle,"A cab in front and an open bed behind, for w
 electric_pickup,Electric pickups,vehicle,"A pickup truck that runs off a battery.",,
 semi_truck,Semi-trucks,vehicle,"The tractor unit that hauls the country's freight.",,
 electric_semi,Electric semi-trucks,vehicle,"A semi-truck that runs off a great many batteries.",,
+
+# Hauling over land (`docs/logistics.md`). `freight` is what a freight depot does, and the rest name what a depot
+# hauls with, which is its building subtype. None of it is carried between countries.
+freight,Freight,transport,"Goods hauled over land from where they are made to where they are wanted.",,
+semi_haulage,Semi-truck Haulage,transport,"Trailers behind tractor units: the cheapest way to move a load over land.",,
+electric_semi_haulage,Electric Semi Haulage,transport,"Tractor units run off the grid.",,
+pickup_haulage,Pickup Haulage,transport,"Small loads in the beds of pickup trucks.",,
+electric_pickup_haulage,Electric Pickup Haulage,transport,"Small loads in the beds of electric pickups.",,
+suv_haulage,SUV Haulage,transport,"Whatever fits behind the back seats.",,
+electric_suv_haulage,Electric SUV Haulage,transport,"Whatever fits behind the back seats, run off the grid.",,
+car_haulage,Car Haulage,transport,"Parcels in the boots of cars.",,
+electric_car_haulage,Electric Car Haulage,transport,"Parcels in the boots of electric cars.",,
+horse_haulage,Horse and Cart Haulage,transport,"Carters and their teams, fed on oats, barley and maize.",,

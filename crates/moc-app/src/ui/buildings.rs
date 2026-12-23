@@ -398,8 +398,21 @@ pub fn page(
         standing_card(ui, session, state, actions, details.province, info);
         ui.add_space(10.0);
     }
+    // Depots open and close on their own, so there is nothing here to order.
+    if building == Building::FreightDepot {
+        widgets::caption(ui, &depot_note(session));
+        return;
+    }
     works_card(ui, session, details.province, &buildings_of(&members));
     build_card(ui, session, state, actions, details, &members);
+}
+
+/// How much of the country's hauling its depots did last week.
+fn depot_note(session: &GameSession) -> String {
+    tr!(
+        "buildings.depot_note",
+        share = moc_core::i18n::percent(f64::from(session.freight_served()) * 100.0, 0)
+    )
 }
 
 /// The building work going on for a building here: what is going up, and what is being switched.
@@ -604,6 +617,15 @@ fn build_infos(
         if !industry.available.contains(&building) {
             continue;
         }
+        // Freight depots are listed where they stand; they cannot be put up by hand.
+        if building == Building::FreightDepot
+            && !industry
+                .standing
+                .iter()
+                .any(|&(kind, count)| kind == building && count > 0)
+        {
+            continue;
+        }
         let standing = industry
             .standing
             .iter()
@@ -793,6 +815,7 @@ fn build_infos(
             | Building::School
             | Building::Smelter
             | Building::DryDock
+            | Building::FreightDepot
             | Building::FossilPowerPlant
             | Building::RenewablePowerPlant
             | Building::NuclearPowerPlant
@@ -815,6 +838,7 @@ fn build_infos(
                         }
                     }
                     Building::School => tr!("buildings.build_infos.teaches_whoever_level_below"),
+                    Building::FreightDepot => depot_note(session),
                     Building::Substation => {
                         let power = session.power_here(details.province);
                         tr!(
@@ -1478,6 +1502,10 @@ fn standing_card(
             } else {
                 session.idle_count(province, building)
             };
+            // A depot runs itself.
+            if building == Building::FreightDepot {
+                return;
+            }
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 6.0;

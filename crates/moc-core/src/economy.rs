@@ -342,6 +342,10 @@ pub enum Building {
     PartsWorks,
     /// Puts vehicles together from their parts: a motorcycle, a car, a lorry or one of their electric forms.
     VehiclePlant,
+    /// Hauls goods over land from where they are made to where they are wanted. Its building subtype is what it
+    /// hauls with, a semi-truck or a horse and cart. Nobody builds or demolishes one by hand: depots open and close
+    /// as there is hauling to do (see `docs/logistics.md`).
+    FreightDepot,
 }
 
 impl Building {
@@ -414,6 +418,7 @@ impl Building {
             Building::Housing => "housing",
             Building::PartsWorks => "parts_works",
             Building::VehiclePlant => "vehicle_plant",
+            Building::FreightDepot => "freight_depot",
         }
     }
 
@@ -457,6 +462,7 @@ impl Building {
             Building::Housing => tr!("building.housing"),
             Building::PartsWorks => tr!("building.parts_works"),
             Building::VehiclePlant => tr!("building.vehicle_plant"),
+            Building::FreightDepot => tr!("building.freight_depot"),
         }
     }
 
@@ -501,6 +507,7 @@ impl Building {
             "housing" => Building::Housing,
             "parts_works" => Building::PartsWorks,
             "vehicle_plant" => Building::VehiclePlant,
+            "freight_depot" => Building::FreightDepot,
             _ => return None,
         })
     }
@@ -543,6 +550,7 @@ impl Building {
             | Building::Housing
             | Building::PartsWorks
             | Building::VehiclePlant
+            | Building::FreightDepot
             | Building::DryDock => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
@@ -553,7 +561,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 38] = [
+    pub const ALL: [Building; 39] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -592,6 +600,7 @@ impl Building {
         Building::Housing,
         Building::PartsWorks,
         Building::VehiclePlant,
+        Building::FreightDepot,
     ];
 
     /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest
@@ -706,6 +715,10 @@ pub const VESSEL_AXIS: &str = "vessel";
 /// buildings turn out in a week. The ways of working multiply it (a motor ship six times).
 pub const TRADE_CAPACITY_PER_PORT: f32 = 20.0;
 pub const TRADE_CATEGORY: &str = "trade";
+/// The category of hauling over land and of what a freight depot hauls with: never carried between countries.
+pub const FREIGHT_CATEGORY: &str = "transport";
+/// The key of the hauling a country's freight depots do.
+pub const FREIGHT: &str = "freight";
 
 /// One extractable good.
 #[derive(Debug, Clone, PartialEq)]
@@ -835,6 +848,7 @@ impl Good {
                 | MARK_CATEGORY
                 | HEAT_CATEGORY
                 | TRADE_CATEGORY
+                | FREIGHT_CATEGORY
         )
     }
 
@@ -1705,6 +1719,11 @@ impl Catalogue {
     /// The number a port makes, if this catalogue has ports.
     pub fn trade_capacity(&self) -> Option<GoodId> {
         self.by_key.get(TRADE_CAPACITY).copied()
+    }
+
+    /// The hauling freight depots do, where the catalogue has any.
+    pub fn freight(&self) -> Option<GoodId> {
+        self.by_key.get(FREIGHT).copied()
     }
 
     /// Everything made from something else.

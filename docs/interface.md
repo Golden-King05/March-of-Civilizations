@@ -24,6 +24,9 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
 
 - **Top bar**: menu, the nation, the treasury (hover for where it came from), the date and the speed cells.
 - **Rail**: Country, People, Market, Trade, Diplomacy (with a count of offers waiting), Build and Tech.
+- **Haulage**: the Goods tab says what share of the country's hauling freight depots did last week, with a line
+  about the rest being carried by hand when it is under 90%. Freight depots appear in a province's building list
+  where they stand, with no controls: they open and close on their own (`docs/logistics.md`).
 - **Prices**: the Market screen's price is the country's average; hovering a good shows where it is cheapest and
   dearest and what it costs in the picked province (`docs/prices-and-delivery.md`).
 - **Panels**: Economy (Goods, People, Budget), Trade (Orders, Tariffs, World market), Diplomacy, the player's Country,

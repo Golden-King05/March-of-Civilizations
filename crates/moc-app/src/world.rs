@@ -341,10 +341,10 @@ impl WorldMap {
             let (from, to) = (shapes.get(a.index())?.center, shapes.get(b.index())?.center);
             Some((a.0, b.0, kilometres(from, to)))
         });
-        state.freight_map = Some(std::sync::Arc::new(moc_core::delivery::FreightMap::new(
-            all.len(),
-            pairs,
-        )));
+        let states = all.iter().map(|province| province.state.0 as u16).collect();
+        state.freight_map = Some(std::sync::Arc::new(
+            moc_core::delivery::FreightMap::new(all.len(), pairs).with_states(states),
+        ));
     }
 
     pub fn seed_migration_map(&self, state: &mut GameState, cultures: &moc_core::Cultures) {

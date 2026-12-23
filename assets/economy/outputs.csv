@@ -334,3 +334,15 @@ burrata,factory_creamery,burrata,5.0
 american_cheese,factory_creamery,american_cheese,5.0
 artificial_parmesan,factory_creamery,artificial_parmesan,5.0
 white_cheese,factory_creamery,white_cheese,5.0
+
+# What a freight depot hauls in a week, by what it hauls with. A unit of freight is one unit of goods taken
+# 10,000 km, or ten taken 1,000 km.
+semi_haulage,freight_depot,freight,5
+electric_semi_haulage,freight_depot,freight,5
+pickup_haulage,freight_depot,freight,1.8
+electric_pickup_haulage,freight_depot,freight,1.8
+suv_haulage,freight_depot,freight,1.2
+electric_suv_haulage,freight_depot,freight,1.2
+car_haulage,freight_depot,freight,1.0
+electric_car_haulage,freight_depot,freight,1.0
+horse_haulage,freight_depot,freight,0.6

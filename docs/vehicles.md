@@ -34,7 +34,8 @@ tyres cross-ply or radial; EV batteries nickel and cobalt or iron phosphate.
 ## Who buys them
 
 `needs.csv`: *riding* (horses and motorcycles, everyone), *motorcars* (cars, SUVs, pickups and their electric forms,
-and horses, from the fourth income tier) and *haulage* (semi-trucks and horses: what everybody buys has to be hauled).
+and horses, from the fourth income tier). Households do not buy semi-trucks: freight depots buy what they haul with and
+wear out (`logistics.md`).
 Vehicles are made to order: nobody wants one until somebody makes it. The split goes by price. The Old Order Amish
 will not have a motor vehicle, and so go on by horse.
 

@@ -628,6 +628,26 @@ good.semi_truck.name	Name of a good, shown wherever the good is (assets/economy/
 good.semi_truck.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The tractor unit that hauls the country's freight.
 good.electric_semi.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric semi-trucks
 good.electric_semi.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A semi-truck that runs off a great many batteries.
+good.freight.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Freight
+good.freight.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Goods hauled over land from where they are made to where they are wanted.
+good.semi_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Semi-truck Haulage
+good.semi_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Trailers behind tractor units: the cheapest way to move a load over land.
+good.electric_semi_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric Semi Haulage
+good.electric_semi_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Tractor units run off the grid.
+good.pickup_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Pickup Haulage
+good.pickup_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Small loads in the beds of pickup trucks.
+good.electric_pickup_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric Pickup Haulage
+good.electric_pickup_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Small loads in the beds of electric pickups.
+good.suv_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	SUV Haulage
+good.suv_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Whatever fits behind the back seats.
+good.electric_suv_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric SUV Haulage
+good.electric_suv_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Whatever fits behind the back seats, run off the grid.
+good.car_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Car Haulage
+good.car_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Parcels in the boots of cars.
+good.electric_car_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric Car Haulage
+good.electric_car_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Parcels in the boots of electric cars.
+good.horse_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Horse and Cart Haulage
+good.horse_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Carters and their teams, fed on oats, barley and maize.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -670,6 +690,7 @@ good_category.dairy	Name of a group of goods, over its goods in the market scree
 good_category.mark	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	mark
 good_category.vehicle_part	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	vehicle_part
 good_category.vehicle	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	vehicle
+good_category.transport	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	transport
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat

@@ -104,6 +104,18 @@ const FULL_PACE_MARGIN: f64 = 0.3;
 /// The slowest a workplace moves, as a share of the full rate.
 const SLOWEST_PACE: f64 = 0.1;
 
+/// The kilometres one unit of freight takes one unit of goods.
+const HAUL_UNIT_KM: f32 = 10_000.0;
+/// What carrying by hand costs against hauling.
+const BY_HAND: f32 = 4.0;
+/// The least and most that the price of hauling moves what delivery costs.
+const CHEAPEST_HAULING: f32 = 0.7;
+const DEAREST_HAULING: f32 = 2.5;
+/// The least a depot hauls for want of vehicles or fuel: what can be patched together and begged.
+const LEAST_HAULING: f32 = 0.5;
+/// What a depot loses when none of its worn-out vehicles can be replaced.
+const WORN: f32 = 0.2;
+
 /// The lowest income tier a need can start at and still count as a luxury, the first thing given up.
 const LUXURY_TIER: u8 = 6;
 
@@ -1388,6 +1400,7 @@ impl Market {
         // Buildings of one kind making one thing are one workplace: they hire
         // and fire together.
         let operations = merge(operations, population.is_national());
+        self.delivery.set_rate(self.carrying_rate(catalogue));
         self.update_delivery(&operations, &population);
         // Hiring and firing happen at the prices everyone could see on Monday,
         // for the same reason everything else does: the loop between profit,
@@ -1553,6 +1566,7 @@ impl Market {
         // was wanted against how much of it there was — so a hundred olives
         // nobody wants are nearly free, and the same hundred in a country that
         // lives on them are dear. Neither figure is written down anywhere.
+        self.set_freight_demand(catalogue);
         for (index, quote) in self.quotes.iter_mut().enumerate() {
             quote.reprice();
             if quote.supply > 0.0 {
@@ -2882,9 +2896,13 @@ impl Market {
             // about whether it should run, and it is never let go for want of a
             // profit.
             // A substation is public too: it moves power and sells none, so nothing
-            // it earns says whether it should be staffed.
+            // it earns says whether it should be staffed. Freight depots open and
+            // close by how much there is to haul, so they keep their drivers.
             let public = school.is_some()
-                || matches!(operation.building, Building::Substation | Building::Port);
+                || matches!(
+                    operation.building,
+                    Building::Substation | Building::Port | Building::FreightDepot
+                );
             let productive = public || untried || f64::from(at_full) > wages + bosses;
             // A workplace a long way into profit or loss moves at the full rate, and one that hardly makes or
             // loses anything edges. Without this every plant of a kind takes people on together, floods the
@@ -3409,19 +3427,20 @@ impl Market {
         if share <= 0.0 {
             return None;
         }
-        let scale = |lines: &[(GoodId, f32)]| -> Vec<(GoodId, f32)> {
+        let scale = |lines: &[(GoodId, f32)], share: f32| -> Vec<(GoodId, f32)> {
             lines
                 .iter()
                 .map(|(good, amount)| (*good, amount * share))
                 .collect()
         };
+        let fuelled = self.output_share(operation, catalogue);
         Some(Operation {
             province: operation.province,
             building: operation.building,
             product: operation.product,
             count: operation.count,
-            outputs: scale(&operation.outputs),
-            inputs: scale(&operation.inputs),
+            outputs: scale(&operation.outputs, share * fuelled),
+            inputs: scale(&operation.inputs, share),
             overhead: operation.overhead,
             jobs_scale: operation.jobs_scale,
         })
@@ -4055,6 +4074,85 @@ impl Market {
             .map(|quote| quote.price * (1.0 + self.delivery.charge(good, province)))
     }
 
+    /// How much of what it could haul a freight depot does, and all of it for any other building.
+    fn output_share(&self, operation: &Operation, catalogue: &Catalogue) -> f32 {
+        if operation.building != Building::FreightDepot {
+            return 1.0;
+        }
+        catalogue
+            .recipe_for(Building::FreightDepot, operation.product)
+            .map_or(1.0, |recipe| self.hauling_share(recipe))
+    }
+
+    /// How much of what they could haul depots run this way do. Their fuel or feed sets the pace, and vehicles that
+    /// cannot be replaced cost a little more: a fleet wears out, it does not stop.
+    pub(crate) fn hauling_share(&self, recipe: &crate::economy::Recipe) -> f32 {
+        let supplied = |good: GoodId| {
+            if self.input_quote(good).traded() {
+                self.supplied(good)
+            } else {
+                1.0
+            }
+        };
+        // Electric vehicles draw on the grid where they stand, which the grid sees to.
+        let fuel = if recipe.also.is_empty() {
+            1.0
+        } else {
+            recipe
+                .also
+                .iter()
+                .map(|&(good, _)| supplied(good))
+                .sum::<f32>()
+                / recipe.also.len() as f32
+        };
+        fuel.max(LEAST_HAULING) * (1.0 - WORN + WORN * supplied(recipe.input))
+    }
+
+    /// The share of last week's hauling that freight depots did; the rest was carried by hand. All of it, where
+    /// there was nothing to haul or the catalogue has no freight.
+    pub fn freight_served(&self, catalogue: &Catalogue) -> f32 {
+        catalogue
+            .freight()
+            .and_then(|good| self.quotes.get(good.index()))
+            .filter(|quote| quote.demand > 0.0)
+            .map_or(1.0, |quote| (quote.supply / quote.demand).clamp(0.0, 1.0))
+    }
+
+    /// What carrying costs this week against what it ordinarily does: what depots charge for the share they haul,
+    /// and several times that for what people carry themselves. Goods always get there.
+    fn carrying_rate(&self, catalogue: &Catalogue) -> f32 {
+        let served = self.freight_served(catalogue);
+        let price = catalogue
+            .freight()
+            .and_then(|good| self.quotes.get(good.index()))
+            .map_or(0.0, |quote| quote.price);
+        let asked = if price > 0.0 {
+            (price / EQUILIBRIUM_PRICE).clamp(CHEAPEST_HAULING, DEAREST_HAULING)
+        } else {
+            1.0
+        };
+        served * asked + (1.0 - served) * BY_HAND
+    }
+
+    /// What there is to haul: every good made and wanted, as far as it has to come.
+    fn set_freight_demand(&mut self, catalogue: &Catalogue) {
+        let Some(freight) = catalogue.freight() else {
+            return;
+        };
+        let hauls: f32 = self
+            .quotes
+            .iter()
+            .enumerate()
+            .map(|(index, quote)| (GoodId(index as u16), quote))
+            .filter(|(good, _)| catalogue.get(*good).is_some_and(|good| good.is_traded()))
+            .map(|(good, quote)| quote.demand.min(quote.supply) * self.delivery.mean_km(good))
+            .sum::<f32>()
+            / HAUL_UNIT_KM;
+        if let Some(quote) = self.quotes.get_mut(freight.index()) {
+            quote.demand = hauls;
+        }
+    }
+
     /// Works out what delivery costs this week, from where each good is made and where the people are.
     fn update_delivery(&mut self, operations: &[Operation], population: &Population) {
         if !self.delivery.mapped() {
@@ -4062,6 +4160,10 @@ impl Market {
         }
         let mut makers = Vec::new();
         for operation in operations.iter().filter(|op| op.province != NATIONAL) {
+            // A depot's freight is the carrying itself.
+            if operation.building == Building::FreightDepot {
+                continue;
+            }
             for &(good, amount) in &operation.outputs {
                 // Electricity and homes are priced province by province on their own.
                 if amount > 0.0 && self.electricity != Some(good) && self.housing != Some(good) {

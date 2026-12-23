@@ -197,6 +197,9 @@ pub struct GameState {
     /// so not saved. While it is absent nothing costs more for being far from where it is made.
     #[serde(skip)]
     pub freight_map: Option<std::sync::Arc<crate::delivery::FreightMap>>,
+    /// The countries whose first fleet of freight depots has arrived.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub freight_fleets: BTreeSet<CountryTag>,
     /// Who lives in the provinces whose peoples have changed since the map was drawn, by culture key and
     /// share of the province's people: where migrants have settled. A province not listed is as the map
     /// has it.
@@ -272,6 +275,7 @@ impl GameState {
             province_local_goods: BTreeMap::new(),
             migration_map: None,
             freight_map: None,
+            freight_fleets: BTreeSet::new(),
             tastes: crate::taste::Tastes::default(),
             trends: Vec::new(),
             province_peoples: BTreeMap::new(),
@@ -857,6 +861,8 @@ impl GameState {
         // country can be placed against the middle income of the whole world.
         // That middle is a fact about all of them at once, so it cannot be
         // found one country at a time.
+        // Freight depots open and close for the hauling there was last week, before anyone is counted as working.
+        let vehicles_bought = self.run_freight_depots(catalogue, tech, &populations);
         let mut all_operations = Vec::with_capacity(tags.len());
         let mut earnings = Vec::new();
         let mut operations_of =
@@ -886,6 +892,12 @@ impl GameState {
         self.apply_transit_agreements();
         self.ship_between_lands(&mut all_operations, &populations, catalogue);
         let mut building = self.building_demand();
+        for (tag, vehicles) in vehicles_bought {
+            let wanted = building.entry(tag).or_default();
+            for (good, amount) in vehicles {
+                *wanted.entry(good).or_default() += amount;
+            }
+        }
         // And what the standing buildings want for repairs.
         for (tag, operations) in &all_operations {
             let wanted = building.entry(*tag).or_default();

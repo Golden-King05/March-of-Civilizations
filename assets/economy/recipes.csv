@@ -371,3 +371,22 @@ vehicle_plant,electric_semi,ev_battery,2,electric_vehicles
 vehicle_plant,electric_semi,tyres,4,electric_vehicles
 vehicle_plant,electric_semi,steel,10,electric_vehicles
 vehicle_plant,electric_semi,copper,20,electric_vehicles
+
+# Freight depots wear their vehicles out and burn fuel. Crude oil stands in for petrol and diesel until there are
+# refineries; electric vehicles draw on the grid; horses eat.
+freight_depot,semi_haulage,semi_truck,600,diesel_engine
+freight_depot,semi_haulage,oil,2,diesel_engine
+freight_depot,electric_semi_haulage,electric_semi,600,electric_vehicles,electricity,1.5,
+freight_depot,pickup_haulage,pickup_truck,200,assembly_line
+freight_depot,pickup_haulage,oil,2.2,assembly_line
+freight_depot,electric_pickup_haulage,electric_pickup,200,electric_vehicles,electricity,1.35,
+freight_depot,suv_haulage,suv,150,assembly_line
+freight_depot,suv_haulage,oil,2.5,assembly_line
+freight_depot,electric_suv_haulage,electric_suv,150,electric_vehicles,electricity,1.2,
+freight_depot,car_haulage,car,100,automobile
+freight_depot,car_haulage,oil,2.5,automobile
+freight_depot,electric_car_haulage,electric_car,100,electric_vehicles,electricity,1.2,
+freight_depot,horse_haulage,horses,60,
+freight_depot,horse_haulage,oats,10,
+freight_depot,horse_haulage,barley,10,
+freight_depot,horse_haulage,corn,10,
