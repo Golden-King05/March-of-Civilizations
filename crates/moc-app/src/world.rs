@@ -613,8 +613,8 @@ impl WorldMap {
         placed
     }
 
-    /// Gives the dairy countries their creameries, where the cheese is really from, each with the herds that fill
-    /// its churns: the start has no other pastures, so a dairy comes with its own.
+    /// Gives the dairy countries their creameries, where the cheese is really from, among the herds that fill
+    /// their churns, adding cows, ewes or goats where the region's own are too few.
     ///
     /// STAND-IN(dairies-by-cheese): no list of the real world's dairies or herds is in the game yet.
     fn seed_dairies(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
@@ -707,7 +707,7 @@ impl WorldMap {
                 continue;
             }
             let pastures = ((1.0 / per_unit / per_pasture).ceil() as u32).min(MOST_PASTURES);
-            // Where it is made, if the herd can be kept there; the most open country first.
+            // Where it is made, if the herd can be kept there.
             let free = |state: &GameState, id: moc_map::ProvinceId, plot: moc_core::Plot| {
                 provinces
                     .resources
@@ -759,33 +759,50 @@ impl WorldMap {
             };
             let mut open = ground(area);
             // A region the herd or the map does not know falls back on the whole country.
-            if open.iter().all(|&(id, plot)| free(state, id, plot) == 0) {
+            if open.is_empty() {
                 open = ground("");
             }
-            open.sort_by_key(|&(id, plot)| (std::cmp::Reverse(free(state, id, plot)), id.0));
-            let works = (0..farms)
-                .map(|_| (Building::Creamery, pastures))
-                .chain(factory.then_some((Building::FactoryCreamery, pastures * 5)));
-            for (building, wanted) in works {
-                let mut left = wanted;
-                let mut home = None;
-                for &(id, plot) in &open {
-                    let take = free(state, id, plot).min(left);
-                    if take == 0 {
-                        continue;
-                    }
-                    state.industry.place(plot, Building::Pasture, take);
-                    state.industry.assign(plot, Building::Pasture, herd, take);
-                    home.get_or_insert(plot);
-                    placed += take;
-                    left -= take;
-                    if left == 0 {
-                        break;
+            // The herds already standing there: the start gives most countries their real ones.
+            let standing: std::collections::HashMap<u32, u32> = {
+                let mut standing = std::collections::HashMap::new();
+                for (plot, building, kept, count) in state.industry.specialised() {
+                    if plot.owner == owner && building == Building::Pasture && kept == herd {
+                        *standing.entry(plot.province).or_insert(0) += count;
                     }
                 }
-                let Some(plot) = home else {
-                    continue;
-                };
+                standing
+            };
+            let here = |id: moc_map::ProvinceId| standing.get(&id.0).copied().unwrap_or(0);
+            open.sort_by_key(|&(id, plot)| {
+                (
+                    std::cmp::Reverse(here(id)),
+                    std::cmp::Reverse(free(state, id, plot)),
+                    id.0,
+                )
+            });
+            if open.is_empty() {
+                continue;
+            }
+            // Where the herds are too small to fill the dairies, more are put to them.
+            let need = pastures * (farms + if factory { 5 } else { 0 });
+            let have: u32 = open.iter().map(|&(id, _)| here(id)).sum();
+            let mut short = need.saturating_sub(have);
+            let each = short.div_ceil(open.len() as u32).max(1);
+            for &(_, plot) in &open {
+                if short == 0 {
+                    break;
+                }
+                let add = each.min(short);
+                state.industry.place(plot, Building::Pasture, add);
+                state.industry.assign(plot, Building::Pasture, herd, add);
+                short -= add;
+                placed += add;
+            }
+            // The family dairies are spread where the most cows are; a factory stands among the most.
+            let homes = (0..farms as usize)
+                .map(|farm| (Building::Creamery, open[farm % open.len()].1))
+                .chain(factory.then_some((Building::FactoryCreamery, open[0].1)));
+            for (building, plot) in homes {
                 state.industry.place(plot, building, 1);
                 state.industry.assign(plot, building, good, 1);
                 placed += 1;
@@ -2283,6 +2300,22 @@ mod tests {
         };
         assert!(by(Building::Creamery));
         assert!(by(Building::FactoryCreamery));
+        // The world starts with its real herds, so most of it has meat, milk and wool from the first week.
+        let herds = |code: &str, animal: &str| making(code, animal);
+        for (code, animal, least) in [
+            ("BRA", "cattle", 1000),
+            ("IND", "cattle", 1000),
+            ("CHN", "pigs", 700),
+            ("AUS", "sheep", 30),
+            ("PAK", "water_buffalo", 150),
+            ("NGA", "goats", 30),
+        ] {
+            assert!(
+                herds(code, animal) >= least,
+                "{code} has {} of {animal}",
+                herds(code, animal)
+            );
+        }
         // And the cows that fill them, where the cheese is from.
         assert!(making("USA", "cattle") > 100, "{}", making("USA", "cattle"));
         assert!(making("FRA", "sheep") > 0, "no flocks for roquefort");

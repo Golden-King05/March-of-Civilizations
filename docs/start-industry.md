@@ -139,3 +139,10 @@ people want could never have enough, however many mines it built. `tools/ensure-
 copper, zinc and bauxite (the metals metalware is made of) until every country's deposits could give twice what its
 people ask for today if all were worked: about 5,500 deposits added to the 95,000 there were, in provinces that have
 people to staff a mine, and none of them worked at the start. Nothing already placed is touched.
+
+## Herds
+
+The pastures are the FAO's live animals for 2016 (cattle, buffalo, sheep, goats, pigs, chickens, ducks, geese,
+turkeys, camels and horses), one pasture to about 150,000 cattle or their equal in smaller animals: about 18,700 in all.
+They go on open farmland first and then among the fields, as mixed farms do in China and India, no further than the
+people there could staff. `tools/build-start-herds.py` rebuilds them; run it after `tools/build-start-industry.py`.

@@ -21,6 +21,8 @@ not committed) and needs `locate-provinces` built:
 The sources are all published openly: WRI Global Power Plant Database v1.3 (CC BY 4.0), Our World in Data
 energy data (CC BY 4.0), FAOSTAT Forestry (CC BY-NC-SA 3.0 IGO), World Bank Open Data (CC BY 4.0). The
 table it writes is the game's: it can be edited by hand, and this script is for rebuilding it.
+
+The livestock is added by `tools/build-start-herds.py`: run it after this script, which rewrites the whole file.
 """
 
 import argparse

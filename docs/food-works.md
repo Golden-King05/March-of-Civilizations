@@ -86,11 +86,11 @@ preserves butter and cans.
 
 ## At the start of 2016
 
-The 2016 start has fields, fisheries and mines but no herds of its own, so dairy countries are given their creameries
-**with** the pastures that fill them, in the regions the cheese is from: Wisconsin cheddar, Somerset cheddar,
-Camembert in Calvados, Roquefort in Aveyron, Parmigiano Reggiano in Emilia-Romagna and so on, family dairies and here and there a
-factory (`STAND-IN(dairies-by-cheese)` in `moc-app/src/world.rs`). Elsewhere there are still no herds. A canned-meat
-cannery stands for every 100 of those cattle pastures and a fish cannery for every 20 fisheries. Salt works stand on
+The 2016 start has each country's real herds (FAO live animals, one pasture to about 150,000 cattle or their equal;
+`tools/build-start-herds.py`). Dairy countries are given their creameries among them, in the regions the cheese is from:
+Wisconsin and Somerset cheddar, Camembert in Calvados, Roquefort in Aveyron, Parmigiano Reggiano in Emilia-Romagna and
+so on, with more animals where a region's own are too few (`STAND-IN(dairies-by-cheese)` in `moc-app/src/world.rs`). A
+canned-meat cannery stands for every 100 cattle pastures and a fish cannery for every 20 fisheries. Salt works stand on
 each country's real salt deposits, as many as its people want (`STAND-IN(salt-by-people)`).
 
 ## Expanded goods
