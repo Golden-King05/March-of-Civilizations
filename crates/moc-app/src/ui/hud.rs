@@ -115,6 +115,7 @@ pub fn draw(
 
     // First, so the names sit on the background layer under every panel.
     crate::culture_labels::draw(&ctx, session);
+    crate::pipeline_lines::draw(&ctx, session);
     top_bar(ui, session, dialog, picker, actions);
     // A foreign country has opened its own panel in the same place: the player's can wait.
     if session.foreign_selection().is_some() && bar.open == super::commandbar::Panel::Country {

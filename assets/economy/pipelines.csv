@@ -1,0 +1,6 @@
+# What each pipeline carries. A pipeline is a building subtype (`extraction.csv`), laid in sections from one province
+# to another (`docs/pipelines.md`); what it carries goes between the two without being hauled.
+pipeline,goods
+crude_line,oil
+gas_line,natural_gas
+fuel_line,gasoline diesel jet_fuel kerosene lpg fuel_oil

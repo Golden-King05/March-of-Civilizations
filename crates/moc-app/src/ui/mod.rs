@@ -150,6 +150,11 @@ pub enum Action {
     /// Start placing a substation in a province: the next click on a neighbouring
     /// province says which way its wire runs.
     PlaceSubstation(ProvinceId),
+    /// Start laying a pipeline of one building subtype (its good's key) from a province: the next click on another
+    /// province says where it goes.
+    LayPipeline(ProvinceId, String),
+    /// Take a pipeline up, by its place among the lines.
+    RemovePipeline(usize),
     /// Work the buildings of one kind in a province that are set to a good in a
     /// different way: building, good key, mode key.
     SetMode(ProvinceId, moc_core::Building, String, String),
@@ -185,7 +190,7 @@ pub enum Action {
     TransitAnswer(u32, moc_core::TransitReply),
     /// End a transit agreement, or take back an offer.
     TransitEnd(u32),
-    /// Give up placing a substation, or redirecting a line.
+    /// Give up placing a substation or a pipeline, or redirecting a line.
     CancelPlacing,
     /// Take out the line between a substation's province and a neighbour.
     RemoveLink(ProvinceId, ProvinceId),

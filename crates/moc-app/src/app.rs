@@ -794,8 +794,21 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::LayPipeline(province, kind) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.begin_pipeline(province, &kind);
+                    self.console.log_result(result);
+                }
+            }
+            Action::RemovePipeline(index) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.remove_pipeline(index);
+                    self.console.log_result(result);
+                }
+            }
             Action::CancelPlacing => {
                 if let Some(session) = &mut self.session {
+                    session.placing_pipeline = None;
                     session.placing_substation = None;
                     session.redirecting_link = None;
                 }
@@ -923,6 +936,17 @@ impl App {
                     // Redirecting a line: the click names where it goes instead.
                     if let Some(to) = session.province_at(world) {
                         let result = session.redirect_link(from, old, to);
+                        self.console.log_result(result);
+                    }
+                } else if let Some((from, kind)) = session.placing_pipeline {
+                    // Laying a pipeline: the click names the province it runs to.
+                    if let Some(to) = session.province_at(world) {
+                        let result = session.place_pipeline(from, kind, to);
+                        // A refusal has to be seen where the click was made, not only in the console.
+                        let message = match &result {
+                            Ok(message) | Err(message) => message.clone(),
+                        };
+                        self.status = Some((message, Instant::now()));
                         self.console.log_result(result);
                     }
                 } else if let Some(from) = session.placing_substation {
@@ -1213,7 +1237,11 @@ impl App {
         let Some(session) = &mut self.session else {
             return;
         };
-        if session.placing_substation.is_some() || session.redirecting_link.is_some() {
+        if session.placing_substation.is_some()
+            || session.placing_pipeline.is_some()
+            || session.redirecting_link.is_some()
+        {
+            session.placing_pipeline = None;
             session.placing_substation = None;
             session.redirecting_link = None;
         } else {

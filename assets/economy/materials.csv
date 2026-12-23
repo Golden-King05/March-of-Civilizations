@@ -45,6 +45,7 @@ oil_well,,lumber:4 iron:6 machinery:4
 fossil_power_plant,,brick:6 cement:4 iron:8 machinery:4
 renewable_power_plant,,stone:10 cement:8 gravel:8 iron:8 machinery:4
 substation,,lumber:2 iron:3 machinery:1
+pipeline,,steel:3
 
 industrial_bakery,,lumber:4 steel:4 glass:2 machinery:3
 nuclear_power_plant,,cement:24 gravel:24 steel:24 glass:4 machinery:12

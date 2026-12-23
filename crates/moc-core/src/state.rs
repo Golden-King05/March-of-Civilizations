@@ -137,6 +137,9 @@ pub struct GameState {
     /// rest costs nothing and means a conquered province comes with its wires.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub power_links: BTreeSet<(u32, u32)>,
+    /// The pipelines laid, in the order they were laid (`crate::pipeline`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pipelines: Vec<crate::pipeline::Pipeline>,
     /// Population of every province, indexed by province.
     ///
     /// A dense vector rather than a map because every province has a figure and
@@ -270,6 +273,7 @@ impl GameState {
             province_names: BTreeMap::new(),
             province_owners: Vec::new(),
             power_links: BTreeSet::new(),
+            pipelines: Vec::new(),
             province_uncontacted: BTreeMap::new(),
             province_semicontacted: BTreeMap::new(),
             province_local_goods: BTreeMap::new(),
@@ -377,6 +381,34 @@ impl GameState {
                 p if p == a => Some(b),
                 p if p == b => Some(a),
                 _ => None,
+            })
+            .collect()
+    }
+
+    /// Which of the pipelines carry, in the order of `pipelines`.
+    pub fn working_pipelines(&self) -> Vec<bool> {
+        crate::pipeline::working(&self.pipelines, &self.industry, |province| {
+            self.province_owner(province)
+        })
+    }
+
+    /// What goes down the pipelines of one country, of those `working` marks as carrying: the good and the two
+    /// provinces it goes between.
+    fn pipes_of(
+        &self,
+        owner: CountryTag,
+        working: &[bool],
+        catalogue: &crate::economy::Catalogue,
+    ) -> Vec<(crate::economy::GoodId, u32, u32)> {
+        self.pipelines
+            .iter()
+            .zip(working)
+            .filter(|(line, works)| **works && self.province_owner(line.from()) == Some(owner))
+            .flat_map(|(line, _)| {
+                catalogue
+                    .pipeline_carries(line.kind)
+                    .iter()
+                    .map(move |&good| (good, line.from(), line.to()))
             })
             .collect()
     }
@@ -911,12 +943,15 @@ impl GameState {
         let mut moved = self.settle_trade();
         self.sour_on_competition(catalogue);
         let mut supports = self.supports_this_week(catalogue);
+        let working_pipelines = self.working_pipelines();
         for (tag, operations) in all_operations {
             let links = self.power_links_of(tag);
+            let pipes = self.pipes_of(tag, &working_pipelines, catalogue);
             let Some(country) = self.countries.get_mut(&tag) else {
                 continue;
             };
             country.market.set_power_links(links);
+            country.market.set_pipes(pipes);
             country.market.set_freight(self.freight_map.clone());
             let population = populations.get(&tag).cloned().unwrap_or_default();
             let appetites =

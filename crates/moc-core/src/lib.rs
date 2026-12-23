@@ -26,6 +26,7 @@ pub mod lands;
 pub mod market;
 pub mod migration;
 pub mod money;
+pub mod pipeline;
 pub mod save;
 pub mod scenario;
 mod serde_pairs;

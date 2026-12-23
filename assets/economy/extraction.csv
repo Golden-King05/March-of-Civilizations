@@ -331,3 +331,8 @@ apartment_block,housing,1.0,
 mid_rise,housing,1.0,
 high_rise,housing,1.0,steel_frame_construction
 skyscraper,housing,1.0,reinforced_concrete
+
+# Which pipeline a section belongs to (`pipelines.csv`).
+crude_line,pipeline,1.0,petroleum_drilling
+gas_line,pipeline,1.0,natural_gas_pipelines
+fuel_line,pipeline,1.0,oil_refining

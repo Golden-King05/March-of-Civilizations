@@ -1298,6 +1298,11 @@ impl Market {
         self.lit
     }
 
+    /// Says which goods go between which provinces down a pipeline.
+    pub fn set_pipes(&mut self, pipes: Vec<(GoodId, u32, u32)>) {
+        self.delivery.set_pipes(pipes);
+    }
+
     /// Tells the market which provinces are joined by a link. A link only carries
     /// power if there are working substations at both ends.
     pub fn set_power_links(&mut self, links: Vec<(u32, u32)>) {
@@ -2638,7 +2643,10 @@ impl Market {
             // What the building keeps once everyone is paid. A school and a substation
             // are public and keep nothing.
             if school_level(operation, catalogue).is_none()
-                && operation.building != Building::Substation
+                && !matches!(
+                    operation.building,
+                    Building::Substation | Building::Pipeline
+                )
             {
                 let profit =
                     f64::from(added) - workers * f64::from(pay) - bosses * f64::from(boss_pay);
@@ -2940,7 +2948,10 @@ impl Market {
             let public = school.is_some()
                 || matches!(
                     operation.building,
-                    Building::Substation | Building::Port | Building::FreightDepot
+                    Building::Substation
+                        | Building::Pipeline
+                        | Building::Port
+                        | Building::FreightDepot
                 );
             let productive = public || untried || f64::from(at_full) > wages + bosses;
             // A workplace a long way into profit or loss moves at the full rate, and one that hardly makes or

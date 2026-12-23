@@ -111,6 +111,8 @@ pub const STOCKS_FILE: &str = "stocks.csv";
 /// How much electricity a substation can move. Optional: without it no grid
 /// carries anything, and every province lives on its own power.
 pub const POWER_GRID_FILE: &str = "power_grid.csv";
+/// What each pipeline carries. Optional: without it there are no pipelines.
+pub const PIPELINES_FILE: &str = "pipelines.csv";
 
 /// A dense index into the catalogue's goods table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -288,6 +290,8 @@ pub enum Building {
     /// nothing: what it has is a number of units of electricity a week that can pass
     /// through its province, going out or coming in, and a few people to run it.
     Substation,
+    /// One section of a pipeline; its building subtype is which pipeline (`crate::pipeline`).
+    Pipeline,
     /// Where ships are built: of wood, until iron and steam make hulls of metal. It sells ships to whoever
     /// wants one, which is chiefly the fishing fleets, the ports and, at the top of the scale, the very rich.
     DryDock,
@@ -400,6 +404,7 @@ impl Building {
             Building::RenewablePowerPlant => "renewable_power_plant",
             Building::NuclearPowerPlant => "nuclear_power_plant",
             Building::Substation => "substation",
+            Building::Pipeline => "pipeline",
             Building::DryDock => "dry_dock",
             Building::Port => "port",
             Building::TextileMill => "textile_mill",
@@ -445,6 +450,7 @@ impl Building {
             Building::RenewablePowerPlant => tr!("building.renewable_power_plant"),
             Building::NuclearPowerPlant => tr!("building.nuclear_power_plant"),
             Building::Substation => tr!("building.substation"),
+            Building::Pipeline => tr!("building.pipeline"),
             Building::DryDock => tr!("building.dry_dock"),
             Building::Port => tr!("building.port"),
             Building::TextileMill => tr!("building.textile_mill"),
@@ -491,6 +497,7 @@ impl Building {
             "renewable_power_plant" => Building::RenewablePowerPlant,
             "nuclear_power_plant" => Building::NuclearPowerPlant,
             "substation" => Building::Substation,
+            "pipeline" => Building::Pipeline,
             "dry_dock" => Building::DryDock,
             "port" => Building::Port,
             "textile_mill" => Building::TextileMill,
@@ -538,6 +545,7 @@ impl Building {
             | Building::RenewablePowerPlant
             | Building::NuclearPowerPlant
             | Building::Substation
+            | Building::Pipeline
             | Building::TextileMill
             | Building::SpinningMill
             | Building::FlourMill
@@ -567,7 +575,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 40] = [
+    pub const ALL: [Building; 41] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -586,6 +594,7 @@ impl Building {
         Building::RenewablePowerPlant,
         Building::NuclearPowerPlant,
         Building::Substation,
+        Building::Pipeline,
         Building::DryDock,
         Building::Port,
         Building::TextileMill,
@@ -1295,6 +1304,8 @@ pub struct Catalogue {
     homestead: Option<Homestead>,
     /// What a substation can move, if this catalogue has power grids.
     grid: Option<PowerGrid>,
+    /// What each pipeline subtype carries.
+    pipelines: Vec<(GoodId, Vec<GoodId>)>,
     /// Ways of working buildings, in file order.
     modes: Vec<Mode>,
     /// What a unit of each fuel is worth, in units of coal.
@@ -1646,6 +1657,14 @@ impl Catalogue {
         self.modes_for(building, good)
             .into_iter()
             .find(|mode| mode.key == key)
+    }
+
+    /// What a pipeline of this building subtype carries, or nothing for a good that is not one.
+    pub fn pipeline_carries(&self, kind: GoodId) -> &[GoodId] {
+        self.pipelines
+            .iter()
+            .find(|(pipeline, _)| *pipeline == kind)
+            .map_or(&[], |(_, carries)| carries)
     }
 
     /// What a substation can move, if this catalogue has power grids.
@@ -2034,6 +2053,7 @@ impl Catalogue {
         )?;
         catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
         catalogue.read_power_grid(&directory.join(POWER_GRID_FILE))?;
+        catalogue.read_pipelines(&directory.join(PIPELINES_FILE))?;
         catalogue.read_modes(&directory.join(MODES_FILE))?;
         catalogue.read_car_makers(&directory.join(VEHICLE_PLANTS_FILE))?;
         catalogue.read_stocks(&directory.join(STOCKS_FILE))?;
@@ -2487,6 +2507,39 @@ impl Catalogue {
                 });
             }
             self.regrowth.insert(key.to_owned(), rate);
+        }
+        Ok(())
+    }
+
+    /// Reads what each pipeline carries.
+    fn read_pipelines(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let good = |key: &str| {
+                self.id_of(key).ok_or_else(|| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: format!("`{key}` is not a good"),
+                })
+            };
+            let kind = good(key)?;
+            let carries = field(&record, 1)
+                .split_whitespace()
+                .map(good)
+                .collect::<Result<Vec<_>>>()?;
+            self.pipelines.push((kind, carries));
         }
         Ok(())
     }
@@ -3854,6 +3907,7 @@ impl Catalogue {
             statutes: crate::tariff::Statutes::default(),
             homestead: None,
             grid: None,
+            pipelines: Vec::new(),
             modes: Vec::new(),
             regrowth: HashMap::new(),
             fuel_values: HashMap::new(),

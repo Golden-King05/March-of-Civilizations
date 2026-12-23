@@ -50,6 +50,11 @@ homesteaders, at three times the price (`docs/materials.md`).
 The Housing row sits in the **Living** category and says what the province needs, what is built and the price
 (`docs/housing.md`).
 
+The Pipeline row sits with trade. Its page has no quantity: pick the building subtype (which line), then **Lay to
+another province…** and click that province on the map. Under the button are the lines that start or end in this
+province, each with its state in words (carrying, sections up, or cut) and a Remove button. Lines are drawn over the
+map, solid, dashed or dotted by which line it is, and faint while they carry nothing (`docs/pipelines.md`).
+
 ## The map
 
 The map has a look of its own, picked apart from the interface's in the Interface window (`map = auto | classic |

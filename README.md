@@ -74,6 +74,8 @@ The simulation itself is not written yet.
   (`docs/logistics.md`).
 - **Oil refineries.** Crude is refined into gasoline, diesel, jet fuel, kerosene, bottled gas, fuel oil, lubricants,
   paraffin wax and petroleum jelly, and vehicles, lamps and furnaces burn those instead of crude (`docs/oil.md`).
+- **Pipelines.** Lay a crude, gas or fuel line from one province to another by clicking it on the map; what it carries
+  then goes both ways without hauling (`docs/pipelines.md`).
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
 - **Cannery, butter and cheese.** Meat, fish, beans and milk are canned; farmhouse and factory creameries make butter
   and cheeses, some only in their home region; and every household wants salt (`docs/food-works.md`). A 2016 game starts with each

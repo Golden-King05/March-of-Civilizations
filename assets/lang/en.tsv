@@ -1091,3 +1091,28 @@ session.place_and_more	Treasury tooltip: a place and how many more places beside
 country.relations.heading	Country panel, diplomacy: small heading over the relations section (capital letters)	RELATIONS
 trade.tariffs.everywhere_lower	Trade screen: stands in for a country when a tariff applies everywhere (in the middle of a sentence)	everywhere
 trade.tariffs.law_suffix	Trade screen: added after a tariff that is set by law, with a space in front	 (law)
+building.pipeline	Name of a kind of building: Pipeline, one section of a pipe laid between provinces	Pipeline
+widgets.blurb.pipes_liquids	Buildings panel: one line on what a Pipeline is for	Sends liquids or gas to another of your provinces without hauling
+session.pipeline.same_province	Error: a pipeline was given the same province at both ends	A pipeline has to run to another province.
+session.pipeline.needs_two_provinces	Error: a pipeline end is in no country (sea or unclaimed)	Both ends of a pipeline have to be on your own land.
+session.pipeline.another_country	Error: a pipeline was pointed at another country	A pipeline cannot cross into another country yet.
+session.pipeline.already_laid	Error: the same pipeline already joins these two provinces	A line of this kind already joins those two provinces.
+session.pipeline.no_way_over_land	Error: no route over land through own provinces	There is no way there over your own land. Pipelines cannot cross water yet.
+session.pipeline.no_such_line	Error: removing a pipeline that is gone	That pipeline is not there any more.
+session.pipeline.click_where_it_goes	Message after choosing to lay a pipeline ({province} is where it starts)	Click the province to run the line to from {province}, or press Escape.
+session.pipeline.laid	Message after ordering a pipeline ({name} is which pipeline, {from} and {to} provinces, {price} money)	{name} from {from} to {to} laid out for {price}. It carries once every section stands.
+session.pipeline.removed	Message after taking a pipeline up ({name} is which pipeline)	{name} taken up.
+buildings.pipeline.per_section	Buildings panel, Pipeline: how much line one section is ({km} a number of kilometres)	Each section is about {km} km of line.
+buildings.pipeline.lay	Buildings panel, Pipeline: button that starts choosing where the line goes	Lay to another province…
+buildings.pipeline.lay_hint	Buildings panel, Pipeline: note under the lay button	Then click a province of yours on the map. The line is built from here.
+buildings.pipeline.click_map	Buildings panel, Pipeline: shown while waiting for the click on the map	Click a province of yours on the map
+buildings.pipeline.cancel	Buildings panel, Pipeline: button to stop choosing	Cancel
+buildings.pipeline.lines_here	Buildings panel, Pipeline: caption over the lines that start or end in this province	PIPELINES HERE
+buildings.pipeline.none_here	Buildings panel, Pipeline: note when no line starts or ends here	No pipeline starts or ends here.
+buildings.pipeline.line	Buildings panel, Pipeline: one line ({name} which pipeline, {other} the province at the far end)	{name} to {other}
+buildings.pipeline.carrying	Buildings panel, Pipeline: state of a finished line	Carrying
+buildings.pipeline.building	Buildings panel, Pipeline: state of a line still being built ({done} of {total} sections stand)	Building: {done} of {total} sections up
+buildings.pipeline.cut	Buildings panel, Pipeline: state of a finished line whose way has passed to another country	Cut: it crosses land that is no longer yours
+buildings.pipeline.remove	Buildings panel, Pipeline: button that takes a line up	Remove
+buildings.pipeline.remove_hint	Buildings panel, Pipeline: tooltip of the remove button	Tear this line down. Nothing is refunded.
+buildings.build_infos.pipeline_sections	Buildings panel, Pipeline: note above the choice of pipeline	Laid from this province to another of yours. What it carries goes both ways without hauling.

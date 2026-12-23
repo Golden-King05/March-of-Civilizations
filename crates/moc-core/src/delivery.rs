@@ -63,6 +63,46 @@ impl FreightMap {
     fn beside(&self, province: u32) -> &[(u32, f32)] {
         self.links.get(province as usize).map_or(&[], Vec::as_slice)
     }
+
+    /// The shortest way over land from one province to another through provinces `allowed` lets in, with its
+    /// length in kilometres. Both ends are in the route. None where there is no such way.
+    pub fn path(
+        &self,
+        from: u32,
+        to: u32,
+        allowed: impl Fn(u32) -> bool,
+    ) -> Option<(Vec<u32>, f32)> {
+        if !allowed(from) || !allowed(to) {
+            return None;
+        }
+        // The kilometres to each province reached and the one before it on the way.
+        let mut best: BTreeMap<u32, (f32, u32)> = BTreeMap::from([(from, (0.0, from))]);
+        let mut queue = BinaryHeap::from([Reverse((0_u64, from))]);
+        while let Some(Reverse((so_far, at))) = queue.pop() {
+            let km = best[&at].0;
+            if so_far > tenths(km) {
+                continue;
+            }
+            if at == to {
+                let mut route = vec![to];
+                let mut here = to;
+                while here != from {
+                    here = best[&here].1;
+                    route.push(here);
+                }
+                route.reverse();
+                return Some((route, km));
+            }
+            for &(next, step) in self.beside(at) {
+                let there = km + step;
+                if allowed(next) && best.get(&next).is_none_or(|&(known, _)| there < known) {
+                    best.insert(next, (there, at));
+                    queue.push(Reverse((tenths(there), next)));
+                }
+            }
+        }
+        None
+    }
 }
 
 /// One good's delivery charges across a country.
@@ -99,6 +139,8 @@ pub struct Delivery {
     /// What carrying costs against what it costs with enough vehicles at an ordinary price: one is ordinary, more
     /// is vehicles short or dear (see [`crate::market::Market::freight_served`]).
     rate: Option<f32>,
+    /// The pipelines that carry: the good, and the two provinces it goes between without being hauled. In order.
+    pipes: Vec<(GoodId, u32, u32)>,
 }
 
 const NOWHERE: u32 = u32::MAX;
@@ -119,6 +161,16 @@ impl Delivery {
         };
         if !same {
             self.map = map;
+            self.goods.clear();
+        }
+    }
+
+    /// Sets which goods go between which provinces down a pipeline.
+    pub fn set_pipes(&mut self, mut pipes: Vec<(GoodId, u32, u32)>) {
+        pipes.sort_unstable();
+        pipes.dedup();
+        if pipes != self.pipes {
+            self.pipes = pipes;
             self.goods.clear();
         }
     }
@@ -150,6 +202,11 @@ impl Delivery {
         for &(_, province) in &makers {
             counted.entry(province).or_insert(0.0);
         }
+        // A pipeline's ends take part whether or not anyone lives there.
+        for &(_, a, b) in &self.pipes {
+            counted.entry(a).or_insert(0.0);
+            counted.entry(b).or_insert(0.0);
+        }
         if !counted.keys().eq(self.provinces.iter()) {
             self.provinces = counted.keys().copied().collect();
             let first = self.provinces.first().copied().unwrap_or(0);
@@ -173,7 +230,13 @@ impl Delivery {
                 match self.goods.get_mut(good.index()).and_then(Option::take) {
                     Some(charges) if charges.makers == made_in => charges,
                     _ => {
-                        let (by_province, km) = self.route(&map, &made_in);
+                        let pipes: Vec<(u32, u32)> = self
+                            .pipes
+                            .iter()
+                            .filter(|pipe| pipe.0 == good)
+                            .map(|&(_, a, b)| (a, b))
+                            .collect();
+                        let (by_province, km) = self.route(&map, &made_in, &pipes);
                         Charges {
                             by_province,
                             km,
@@ -222,10 +285,15 @@ impl Delivery {
         (at != NOWHERE).then_some(at as usize)
     }
 
-    /// The charge in each of the country's provinces for a good made in `makers`, and the kilometres it comes: the
-    /// shortest way over the country's own land from any of them. Land no road joins to a maker is counted as no
-    /// distance to haul, since it goes by water.
-    fn route(&self, map: &FreightMap, makers: &[u32]) -> (Vec<f32>, Vec<f32>) {
+    /// The charge in each of the country's provinces for a good made in `makers`, and the kilometres it is hauled:
+    /// the shortest way over the country's own land from any of them, where going down one of `pipes` is no
+    /// distance at all. Land no road joins to a maker is counted as no distance to haul, since it goes by water.
+    fn route(
+        &self,
+        map: &FreightMap,
+        makers: &[u32],
+        pipes: &[(u32, u32)],
+    ) -> (Vec<f32>, Vec<f32>) {
         let mut km = vec![f32::INFINITY; self.provinces.len()];
         // Distances are kept in whole tenths of a kilometre in the queue, which orders them exactly.
         let mut queue = BinaryHeap::new();
@@ -239,7 +307,13 @@ impl Delivery {
             if so_far > tenths(km[at]) {
                 continue;
             }
-            for &(next, step) in map.beside(self.provinces[at]) {
+            let here = self.provinces[at];
+            let piped = pipes.iter().filter_map(|&(a, b)| match here {
+                p if p == a => Some((b, 0.0)),
+                p if p == b => Some((a, 0.0)),
+                _ => None,
+            });
+            for (next, step) in map.beside(here).iter().copied().chain(piped) {
                 let Some(to) = self.place(next) else {
                     continue;
                 };
@@ -255,7 +329,8 @@ impl Delivery {
             .iter()
             .zip(&km)
             .map(|(province, &km)| {
-                if makers.binary_search(province).is_ok() {
+                // Where it is made, or at the far end of a line from there.
+                if makers.binary_search(province).is_ok() || km == 0.0 {
                     0.0
                 } else if km.is_finite() {
                     (LEAVING + km / 1000.0 * PER_THOUSAND_KM).min(MOST)
@@ -340,6 +415,32 @@ mod tests {
         let mean = charges.iter().sum::<f32>() / 5.0;
         assert!((delivery.mean(GOOD) - mean).abs() < 1e-6);
         assert_eq!(delivery.most(GOOD), OVERSEAS);
+    }
+
+    #[test]
+    fn a_pipeline_takes_a_good_to_its_far_end_without_hauling() {
+        let mut delivery = country(&[0]);
+        let hauled = delivery.mean_km(GOOD);
+        delivery.set_pipes(vec![(GOOD, 3, 0)]);
+        delivery.update((0..5).map(|province| (province, 100.0)), vec![(GOOD, 0)]);
+        // Nothing to pay at the far end, and the province next to it is hauled to from there.
+        assert_eq!(delivery.charge(GOOD, 3), 0.0);
+        assert!((delivery.charge(GOOD, 2) - delivery.charge(GOOD, 1)).abs() < 1e-6);
+        assert!(delivery.mean_km(GOOD) < hauled);
+        // Another good is hauled as before.
+        assert_eq!(delivery.charge(GoodId(1), 3), 0.0);
+    }
+
+    #[test]
+    fn a_way_over_land_keeps_to_the_provinces_let_in() {
+        let map = FreightMap::new(
+            5,
+            [(0, 1, 100.0), (1, 2, 100.0), (0, 3, 400.0), (3, 2, 400.0)],
+        );
+        assert_eq!(map.path(0, 2, |_| true), Some((vec![0, 1, 2], 200.0)));
+        assert_eq!(map.path(0, 2, |p| p != 1), Some((vec![0, 3, 2], 800.0)));
+        assert_eq!(map.path(0, 2, |p| p != 1 && p != 3), None);
+        assert_eq!(map.path(0, 4, |_| true), None);
     }
 
     #[test]

@@ -668,6 +668,12 @@ good.petroleum_jelly.name	Name of a good, shown wherever the good is (assets/eco
 good.petroleum_jelly.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Vaseline: a soft salve for skin and small wounds.
 good.paraffin_candles.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Paraffin candles
 good.paraffin_candles.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Pours candles from paraffin wax out of the refinery.
+good.crude_line.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Crude Oil Pipeline
+good.crude_line.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Crude carried from the wells to a refinery without a wagon or a truck.
+good.gas_line.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Natural Gas Pipeline
+good.gas_line.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Gas under pressure to wherever it is burned.
+good.fuel_line.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Fuel Pipeline
+good.fuel_line.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Gasoline, diesel, jet fuel and the other fuels, sent down one line in batches.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre

@@ -190,6 +190,9 @@ pub struct GameSession {
     /// A substation is being placed in this province, and the next click on a
     /// neighbouring province says which way its wire runs.
     pub placing_substation: Option<ProvinceId>,
+    /// A pipeline is being laid from this province, of this building subtype, and the next click on another
+    /// province says where it goes.
+    pub placing_pipeline: Option<(ProvinceId, moc_core::GoodId)>,
     /// A campaign that has just opened, with nobody in charge yet: the player picks a nation off the map or
     /// the country list, and the clock stays stopped until they have.
     pub choosing_nation: bool,
@@ -341,6 +344,7 @@ impl GameSession {
             save_name,
             selected: None,
             placing_substation: None,
+            placing_pipeline: None,
             choosing_nation: false,
             redirecting_link: None,
             colors_dirty: true,
@@ -2874,6 +2878,7 @@ impl GameSession {
             return Err("That province belongs to no country.".to_owned());
         }
         self.redirecting_link = None;
+        self.placing_pipeline = None;
         self.placing_substation = Some(province);
         Ok(format!(
             "Click a province next to {} to run the wire to, or press Escape.",
@@ -2922,6 +2927,220 @@ impl GameSession {
         } else {
             format!("Another level of substation is going up in {a}, on the line to {b}.")
         })
+    }
+
+    /// The way a line would run from one province to another over its owner's land, and what laying it would take.
+    pub fn pipeline_quote(
+        &self,
+        from: ProvinceId,
+        kind: moc_core::GoodId,
+        to: ProvinceId,
+    ) -> Result<PipelineQuote, String> {
+        if from == to {
+            return Err(moc_core::tr!("session.pipeline.same_province"));
+        }
+        let (Some((_, here)), Some((_, there))) = (self.holding_at(from), self.holding_at(to))
+        else {
+            return Err(moc_core::tr!("session.pipeline.needs_two_provinces"));
+        };
+        if here.owner != there.owner {
+            return Err(moc_core::tr!("session.pipeline.another_country"));
+        }
+        if self
+            .state
+            .pipelines
+            .iter()
+            .any(|line| line.kind == kind && line.joins(from.0, to.0))
+        {
+            return Err(moc_core::tr!("session.pipeline.already_laid"));
+        }
+        let owner = here.owner;
+        let (route, km) = self
+            .state
+            .freight_map
+            .as_ref()
+            .and_then(|map| {
+                map.path(from.0, to.0, |province| {
+                    self.effective_owner(ProvinceId(province)) == Some(owner)
+                })
+            })
+            .ok_or_else(|| moc_core::tr!("session.pipeline.no_way_over_land"))?;
+        let sections = moc_core::pipeline::sections_for(km);
+        let (each, _, _) = self.build_price(from, moc_core::Building::Pipeline, kind);
+        Ok(PipelineQuote {
+            route,
+            sections,
+            price: each * sections,
+        })
+    }
+
+    /// Starts laying a pipeline of one subtype from a province: the next click on another province of the same
+    /// country says where it goes.
+    pub fn begin_pipeline(&mut self, province: ProvinceId, kind: &str) -> Result<String, String> {
+        if self.holding_at(province).is_none() {
+            return Err(moc_core::tr!("session.pipeline.needs_two_provinces"));
+        }
+        let product = self.good_id(kind)?;
+        self.check_subtype(province, moc_core::Building::Pipeline, product)?;
+        self.check_building_technology(province, moc_core::Building::Pipeline)?;
+        self.redirecting_link = None;
+        self.placing_substation = None;
+        self.placing_pipeline = Some((province, product));
+        Ok(moc_core::tr!(
+            "session.pipeline.click_where_it_goes",
+            province = self.province_name(province).unwrap_or_default()
+        ))
+    }
+
+    /// Lays a pipeline from `from` to `to`: its sections are ordered in `from`, and it carries once they all stand.
+    pub fn place_pipeline(
+        &mut self,
+        from: ProvinceId,
+        kind: moc_core::GoodId,
+        to: ProvinceId,
+    ) -> Result<String, String> {
+        let quote = self.pipeline_quote(from, kind, to)?;
+        let key = self
+            .catalogue
+            .get(kind)
+            .map(|good| good.key.clone())
+            .ok_or_else(|| moc_core::tr!("session.pipeline.needs_two_provinces"))?;
+        let holding = self
+            .holding_at(from)
+            .map(|(_, holding)| holding)
+            .ok_or_else(|| moc_core::tr!("session.pipeline.needs_two_provinces"))?;
+        // All of it is paid for at once, so a line is never left half ordered.
+        self.treasury_covers(holding, quote.price)?;
+        self.build_subtype(from, moc_core::Building::Pipeline, &key, quote.sections)?;
+        self.state.pipelines.push(moc_core::pipeline::Pipeline {
+            kind,
+            route: quote.route,
+            sections: quote.sections,
+        });
+        self.placing_pipeline = None;
+        Ok(moc_core::tr!(
+            "session.pipeline.laid",
+            name = self.good_name(kind),
+            from = self.province_name(from).unwrap_or_default(),
+            to = self.province_name(to).unwrap_or_default(),
+            price = quote.price
+        ))
+    }
+
+    /// The pipelines that start or end in a province, in the order they were laid.
+    pub fn pipelines_at(&self, province: ProvinceId) -> Vec<PipelineRow> {
+        let lines = &self.state.pipelines;
+        if lines.is_empty() {
+            return Vec::new();
+        }
+        let standing = moc_core::pipeline::standing(lines, &self.state.industry, |id| {
+            self.effective_owner(ProvinceId(id))
+        });
+        let working = self.state.working_pipelines();
+        lines
+            .iter()
+            .enumerate()
+            .filter(|(_, line)| line.from() == province.0 || line.to() == province.0)
+            .map(|(index, line)| {
+                let other = if line.from() == province.0 {
+                    line.to()
+                } else {
+                    line.from()
+                };
+                PipelineRow {
+                    index,
+                    name: self.good_name(line.kind),
+                    other: self
+                        .province_name(ProvinceId(other))
+                        .unwrap_or_default()
+                        .to_owned(),
+                    sections: line.sections,
+                    standing: standing[index],
+                    working: working[index],
+                }
+            })
+            .collect()
+    }
+
+    /// Takes a pipeline up: what of it was still being laid is called off and what stood is torn down. Nothing is
+    /// refunded.
+    pub fn remove_pipeline(&mut self, index: usize) -> Result<String, String> {
+        if index >= self.state.pipelines.len() {
+            return Err(moc_core::tr!("session.pipeline.no_such_line"));
+        }
+        // What of it stands, worked out before it leaves the list: the rest is still queued. Another line of the
+        // same kind from the same province keeps its own sections, standing and queued.
+        let standing =
+            moc_core::pipeline::standing(&self.state.pipelines, &self.state.industry, |id| {
+                self.effective_owner(ProvinceId(id))
+            })[index];
+        let line = self.state.pipelines.remove(index);
+        let from = ProvinceId(line.from());
+        if let (Some((_, holding)), Some(plot)) = (self.holding_at(from), self.plot_at(from)) {
+            let building = moc_core::Building::Pipeline;
+            let queued = line.sections - standing;
+            let mut cancelled = 0;
+            self.state.construction.take_where(holding, |site| {
+                let take = cancelled < queued
+                    && site.building == building
+                    && site.province == from.0
+                    && site.good == Some(line.kind);
+                cancelled += u32::from(take);
+                take
+            });
+            let loose = self
+                .state
+                .industry
+                .unassign(plot, building, line.kind, standing);
+            self.state.industry.demolish(plot, building, loose);
+        }
+        Ok(moc_core::tr!(
+            "session.pipeline.removed",
+            name = self.good_name(line.kind)
+        ))
+    }
+
+    /// Every pipeline as a line over the map.
+    pub fn pipeline_routes(&self) -> Vec<PipelineRoute> {
+        if self.state.pipelines.is_empty() {
+            return Vec::new();
+        }
+        let kinds: Vec<moc_core::GoodId> = self
+            .catalogue
+            .extractable_by(moc_core::Building::Pipeline)
+            .map(|good| good.id)
+            .collect();
+        self.state
+            .pipelines
+            .iter()
+            .zip(self.state.working_pipelines())
+            .map(|(line, works)| {
+                let style = kinds
+                    .iter()
+                    .position(|&kind| kind == line.kind)
+                    .unwrap_or(0);
+                let points = line
+                    .route
+                    .iter()
+                    .filter_map(|&id| {
+                        let provinces = self.world.provinces.as_ref()?;
+                        Some(provinces.raster.shape(ProvinceId(id))?.center)
+                    })
+                    .collect();
+                PipelineRoute {
+                    style,
+                    works,
+                    points,
+                }
+            })
+            .collect()
+    }
+
+    fn good_name(&self, good: moc_core::GoodId) -> String {
+        self.catalogue
+            .get(good)
+            .map(|good| good.name.clone())
+            .unwrap_or_default()
     }
 
     /// How electricity stands in this province: what it costs, what is made and
@@ -2978,6 +3197,7 @@ impl GameSession {
             return Err("There is no line there.".to_owned());
         }
         self.placing_substation = None;
+        self.placing_pipeline = None;
         self.redirecting_link = Some((from, old));
         Ok(format!(
             "Click the province to run {}'s line to instead of {}, or press Escape.",
@@ -4458,6 +4678,39 @@ pub struct ModeGroup {
     pub options: Vec<ModeOption>,
 }
 
+/// Where a pipeline would run and what laying it would take.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PipelineQuote {
+    /// The provinces it runs through, both ends in.
+    pub route: Vec<u32>,
+    /// Sections to be put up in the province it starts from.
+    pub sections: u32,
+    pub price: moc_core::Money,
+}
+
+/// One pipeline as it is drawn over the map.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PipelineRoute {
+    /// Which pipeline subtype it is, by its place among them.
+    pub style: usize,
+    pub works: bool,
+    /// The centres of the provinces it runs through, in world degrees.
+    pub points: Vec<[f32; 2]>,
+}
+
+/// One pipeline that starts or ends in a province.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PipelineRow {
+    /// Its place among the lines, which is what removing it goes by.
+    pub index: usize,
+    pub name: String,
+    /// The province at its far end.
+    pub other: String,
+    pub sections: u32,
+    pub standing: u32,
+    pub working: bool,
+}
+
 /// How electricity stands in one province.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PowerSummary {
@@ -5607,6 +5860,12 @@ mod tests {
         session.specialise(alpha, shaft, "coal", 1).unwrap();
         session.build_subtype(alpha, shaft, "iron", 1).unwrap();
         session.selected = Some(alpha);
+        // A pipeline on its way, drawn on the map and listed on its page, and another being placed.
+        give_technology(&mut session, &["petroleum_drilling"]);
+        session.world.clone().seed_freight_map(&mut session.state);
+        session.begin_pipeline(alpha, "crude_line").unwrap();
+        let (from, kind) = session.placing_pipeline.unwrap();
+        session.place_pipeline(from, kind, ProvinceId(1)).unwrap();
 
         let ctx = egui::Context::default();
         crate::ui::theme::install(&ctx);
@@ -5619,15 +5878,23 @@ mod tests {
             Some(moc_core::Building::Bakery),
             Some(moc_core::Building::Field),
             Some(moc_core::Building::PublicWorks),
+            Some(moc_core::Building::Pipeline),
         ] {
             if let Some(building) = page {
                 state.open_page(building);
             }
             for _ in 0..2 {
-                let _ = ctx.run_ui(egui::RawInput::default(), |ui| match page {
-                    None => crate::ui::buildings::tab(ui, &session, &mut state, &details),
-                    Some(_) => {
-                        crate::ui::buildings::page(ui, &session, &mut state, &mut actions, &details)
+                let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+                    crate::pipeline_lines::draw(ui.ctx(), &session);
+                    match page {
+                        None => crate::ui::buildings::tab(ui, &session, &mut state, &details),
+                        Some(_) => crate::ui::buildings::page(
+                            ui,
+                            &session,
+                            &mut state,
+                            &mut actions,
+                            &details,
+                        ),
                     }
                 });
             }
@@ -6023,6 +6290,69 @@ mod tests {
         session
             .specialise(alpha, plant, "hydropower", 1)
             .expect("hydropower needs no heat source");
+    }
+
+    #[test]
+    fn a_pipeline_is_laid_over_own_land_carries_once_it_stands_and_is_taken_up_again() {
+        use moc_core::Building::Pipeline;
+        let mut session = mine_fixture();
+        give_technology(&mut session, &["petroleum_drilling"]);
+        session.world.clone().seed_freight_map(&mut session.state);
+        let (alpha, beta, gamma) = (ProvinceId(0), ProvinceId(1), ProvinceId(2));
+        session.begin_pipeline(alpha, "crude_line").unwrap();
+        let crude = session.catalogue.id_of("crude_line").unwrap();
+        assert_eq!(session.placing_pipeline, Some((alpha, crude)));
+        // Not to itself, and not into another country.
+        assert!(session.place_pipeline(alpha, crude, alpha).is_err());
+        assert!(session.place_pipeline(alpha, crude, gamma).is_err());
+        assert!(session.state.pipelines.is_empty());
+
+        let before = money(&session);
+        let quote = session.pipeline_quote(alpha, crude, beta).unwrap();
+        assert_eq!(quote.route, vec![0, 1]);
+        assert!(quote.sections > 1, "{quote:?}");
+        session.place_pipeline(alpha, crude, beta).unwrap();
+        assert_eq!(money(&session), before - quote.price.0);
+        assert_eq!(session.placing_pipeline, None);
+        // The same line cannot be laid twice, from either end.
+        assert!(session.place_pipeline(beta, crude, alpha).is_err());
+        let rows = session.pipelines_at(beta);
+        assert_eq!((rows[0].standing, rows[0].working), (0, false));
+
+        // Put up all but one section, then the last.
+        let plot = session.plot_at(alpha).unwrap();
+        session
+            .state
+            .construction
+            .take_where(plot.holding(), |site| site.building == Pipeline);
+        session.state.industry.place(plot, Pipeline, quote.sections);
+        session
+            .specialise(alpha, Pipeline, "crude_line", quote.sections - 1)
+            .unwrap();
+        assert!(!session.pipelines_at(alpha)[0].working);
+        session
+            .specialise(alpha, Pipeline, "crude_line", 1)
+            .unwrap();
+        assert!(session.pipelines_at(alpha)[0].working);
+        let routes = session.pipeline_routes();
+        assert_eq!((routes[0].points.len(), routes[0].works), (2, true));
+
+        // A second line of the same kind, still queued, is not touched by taking up the first.
+        session.state.pipelines.push(moc_core::pipeline::Pipeline {
+            kind: crude,
+            route: vec![0, 1],
+            sections: 2,
+        });
+        session
+            .build_subtype(alpha, Pipeline, "crude_line", 2)
+            .unwrap();
+        session.remove_pipeline(0).unwrap();
+        assert_eq!(session.queued(plot, Pipeline), 2);
+        session.remove_pipeline(0).unwrap();
+        assert_eq!(session.queued(plot, Pipeline), 0);
+        assert!(session.state.pipelines.is_empty());
+        assert!(session.state.industry.get(plot, Pipeline).is_none());
+        assert!(session.remove_pipeline(0).is_err());
     }
 
     #[test]

@@ -64,3 +64,5 @@ housing,skyscraper,1200,,
 # A creamery changes what it makes as quickly as a bakery changes its bread.
 creamery,,,,0.1
 factory_creamery,,,,0.1
+pipeline,gas_line,350,,
+pipeline,fuel_line,350,,

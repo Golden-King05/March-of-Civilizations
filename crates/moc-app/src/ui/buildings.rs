@@ -820,9 +820,11 @@ fn build_infos(
             | Building::FossilPowerPlant
             | Building::RenewablePowerPlant
             | Building::NuclearPowerPlant
-            | Building::Substation => (
+            | Building::Substation
+            | Building::Pipeline => (
                 u32::MAX,
                 match building {
+                    Building::Pipeline => tr!("buildings.build_infos.pipeline_sections"),
                     Building::PublicWorks => tr!("buildings.build_infos.adds_labour_whole_state"),
                     Building::Housing => {
                         let (needed, homes, price) = session.housing_here(details.province);
@@ -1080,6 +1082,10 @@ fn build_card(
                 );
             }
             ui.add_space(6.0);
+            if picked.building == Building::Pipeline {
+                pipeline_buttons(ui, session, actions, province, treasury, &picked);
+                return;
+            }
             let count = quantity_row(ui, state, most(picked.room, picked.price, treasury));
             let reason = if picked.room == 0 {
                 Some(tr!("buildings.build_card.no_room"))
@@ -1425,6 +1431,90 @@ fn substation_buttons(
     }
 }
 
+/// A pipeline is laid toward another province, so it is ordered by the line, not by the number; under the button
+/// are the lines that start or end here.
+fn pipeline_buttons(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    actions: &mut Vec<Action>,
+    province: moc_map::ProvinceId,
+    treasury: moc_core::Money,
+    picked: &SubtypeOffer,
+) {
+    ui.label(
+        egui::RichText::new(tr!(
+            "buildings.pipeline.per_section",
+            km = moc_core::i18n::integer(moc_core::pipeline::SECTION_KM as i64)
+        ))
+        .size(12.5)
+        .color(theme::text_dim()),
+    );
+    if matches!(session.placing_pipeline, Some((from, _)) if from == province) {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(
+                egui::RichText::new(tr!("buildings.pipeline.click_map"))
+                    .size(13.0)
+                    .color(theme::accent()),
+            );
+            if ui.button(tr!("buildings.pipeline.cancel")).clicked() {
+                actions.push(Action::CancelPlacing);
+            }
+        });
+    } else {
+        let reason = (!treasury.covers(picked.price)).then(|| {
+            tr!(
+                "buildings.build_card.one_costs_price_treasury_has",
+                price = picked.price,
+                treasury = treasury
+            )
+        });
+        if build_button(ui, tr!("buildings.pipeline.lay"), reason) {
+            actions.push(Action::LayPipeline(province, picked.good.clone()));
+        }
+        widgets::caption(ui, &tr!("buildings.pipeline.lay_hint"));
+    }
+    ui.add_space(8.0);
+    widgets::caption(ui, &tr!("buildings.pipeline.lines_here"));
+    let lines = session.pipelines_at(province);
+    if lines.is_empty() {
+        widgets::caption(ui, &tr!("buildings.pipeline.none_here"));
+    }
+    for line in lines {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(
+                egui::RichText::new(tr!(
+                    "buildings.pipeline.line",
+                    name = line.name,
+                    other = line.other
+                ))
+                .size(13.0),
+            );
+            let (state, color) = if line.working {
+                (tr!("buildings.pipeline.carrying"), theme::good())
+            } else if line.standing < line.sections {
+                (
+                    tr!(
+                        "buildings.pipeline.building",
+                        done = line.standing,
+                        total = line.sections
+                    ),
+                    theme::warn(),
+                )
+            } else {
+                (tr!("buildings.pipeline.cut"), theme::danger())
+            };
+            ui.label(egui::RichText::new(state).size(12.0).color(color));
+            if ui
+                .small_button(tr!("buildings.pipeline.remove"))
+                .on_hover_text(tr!("buildings.pipeline.remove_hint"))
+                .clicked()
+            {
+                actions.push(Action::RemovePipeline(line.index));
+            }
+        });
+    }
+}
+
 /// The buildings of this kind that are standing: what they are set to, and the controls for
 /// that.
 fn standing_card(
@@ -1497,6 +1587,10 @@ fn standing_card(
                         }
                     }
                 });
+            }
+            // A pipeline's sections are its lines', which are listed and taken up under "build more".
+            if building == Building::Pipeline {
+                return;
             }
             let idle = if building == Building::Substation {
                 0

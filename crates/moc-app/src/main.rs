@@ -19,6 +19,7 @@ mod errorlog;
 mod input;
 mod launch;
 mod pad;
+mod pipeline_lines;
 mod session;
 mod settings;
 mod ui;

@@ -175,7 +175,7 @@ pub fn category(building: Building) -> (String, Color32) {
             tr!("widgets.category.power"),
             theme::adapt(Color32::from_rgb(226, 198, 84)),
         ),
-        Building::Port | Building::FreightDepot => (
+        Building::Port | Building::FreightDepot | Building::Pipeline => (
             tr!("widgets.category.trade"),
             theme::adapt(Color32::from_rgb(92, 150, 196)),
         ),
@@ -237,6 +237,7 @@ pub fn blurb(building: Building) -> String {
         Building::RenewablePowerPlant => tr!("widgets.blurb.makes_electricity_from_water_sun"),
         Building::NuclearPowerPlant => tr!("widgets.blurb.splits_atoms_great_deal_power"),
         Building::Substation => tr!("widgets.blurb.joins_this_province_its_neighbours"),
+        Building::Pipeline => tr!("widgets.blurb.pipes_liquids"),
     }
 }
 
