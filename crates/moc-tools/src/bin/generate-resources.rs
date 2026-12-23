@@ -10,6 +10,7 @@
 //! climate_crops.csv    30 climates × what grows, grazes and runs wild
 //!                                                           (authored)
 //! species_range.csv    species tied to a continent or a country (authored)
+//! herds_kept.csv       animals a country keeps despite its climate (authored)
 //!         ↓  generate-resources
 //! province_farming.csv one row per province: what it can farm and hunt
 //!                                                          (generated)
@@ -152,6 +153,7 @@ fn main() -> Result<()> {
     let rules = read_climate_rules(&economy.join("climate_crops.csv"), &catalogue)?;
     let ranges = read_species_range(&economy.join("species_range.csv"), &catalogue)?;
     check_everything_grows_somewhere(&catalogue, &rules, &ranges)?;
+    let kept_herds = read_herds_kept(&economy.join("herds_kept.csv"), &catalogue)?;
     let grid = read_climate_grid(&options.climate)?;
 
     let hierarchy = moc_map::load_hierarchy(&map).context("loading the map hierarchy")?;
@@ -170,6 +172,7 @@ fn main() -> Result<()> {
             &province_climate,
             &rules,
             &ranges,
+            &kept_herds,
             &catalogue,
             &coast,
         )?;
@@ -785,6 +788,34 @@ fn check_everything_grows_somewhere(
     Ok(())
 }
 
+/// Reads the animals each country keeps despite its climate.
+fn read_herds_kept(
+    path: &Path,
+    catalogue: &moc_core::Catalogue,
+) -> Result<HashMap<String, HashSet<String>>> {
+    let mut kept = HashMap::new();
+    for (index, record) in csv_reader(path)?.records().enumerate() {
+        let record = record?;
+        let good = field(&record, 0);
+        if good.is_empty() {
+            continue;
+        }
+        if catalogue.by_key(good).is_none() {
+            bail!(
+                "{} row {}: `{good}` is not a good",
+                path.display(),
+                index + 1
+            );
+        }
+        let countries: HashSet<String> = field(&record, 1)
+            .split_whitespace()
+            .map(str::to_uppercase)
+            .collect();
+        kept.insert(good.to_owned(), countries);
+    }
+    Ok(kept)
+}
+
 /// Reads the continent and country restrictions.
 fn read_species_range(
     path: &Path,
@@ -937,6 +968,7 @@ fn write_province_farming(
     province_climate: &[Option<String>],
     rules: &HashMap<String, ClimateRule>,
     ranges: &HashMap<String, SpeciesRange>,
+    kept_herds: &HashMap<String, HashSet<String>>,
     catalogue: &moc_core::Catalogue,
     coast: &[u32],
 ) -> Result<()> {
@@ -985,6 +1017,15 @@ fn write_province_farming(
                     .filter(|g| allowed(g)),
             );
             game.extend(rule.game.iter().map(String::as_str).filter(|g| allowed(g)));
+        }
+
+        // Animals the country keeps whatever the climate says, on its farmed land.
+        if !crops.is_empty() {
+            for (good, countries) in kept_herds {
+                if country.is_some_and(|tag| countries.contains(&tag.to_uppercase())) {
+                    pastures.insert(good.as_str());
+                }
+            }
         }
 
         // The endemics never come from a climate rule — no climate can say

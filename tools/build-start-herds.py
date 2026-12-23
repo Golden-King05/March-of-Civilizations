@@ -3,7 +3,7 @@
 
 Pastures are sized to the real herds: the FAO's live animal stocks for 2016 (FAOSTAT, Crops and livestock
 products, CC BY-NC-SA 3.0 IGO), by country, one pasture to about 150,000 cattle or their equal in smaller
-animals. They go where the climate keeps the animal, first on the farmland the fields have left (favouring the
+animals. They go where the climate keeps the animal (or `herds_kept.csv` says the country does anyway), first on the farmland the fields have left (favouring the
 land least good for crops) and then among the fields, as mixed farms do in China or India, and no further than
 the people there could staff.
 

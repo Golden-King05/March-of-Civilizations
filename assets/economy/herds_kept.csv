@@ -1,0 +1,17 @@
+# Animals a country really keeps although its climate rules say no: cattle and buffalo on the Nile, hens in the
+# Arabian desert, pigs in West Africa. Each is allowed on the country's farmed provinces (those that grow something).
+# Taken from the FAO's live animals for 2016. `generate-resources` adds them when it rebuilds
+# `province_farming.csv`; after editing this file without the climate data, add them to that file by hand.
+#
+# Columns
+#   good       the animal.
+#   countries  three-letter tags, space separated.
+good,countries
+cattle,EGY YEM OMN SAU ARE
+water_buffalo,EGY BRA COL AZE IRN IRQ TUR
+chickens,EGY SAU KWT YEM ARE QAT
+ducks,EGY
+geese,EGY
+turkeys,EGY DZA ISR MAR TUN
+pigs,BDI BEN BFA CAF CUB GHA GNB HTI SEN TGO TLS
+horses,CUB HTI HND IDN NIC PAN SLE

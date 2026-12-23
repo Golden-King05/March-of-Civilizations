@@ -160,7 +160,7 @@ fn a_cannery_cans_meat_fish_beans_and_milk_and_a_creamery_churns_butter() {
     }
 }
 
-const CHEESES: [&str; 20] = [
+const CHEESES: [&str; 21] = [
     "cheddar",
     "gouda",
     "swiss_cheese",
@@ -168,6 +168,7 @@ const CHEESES: [&str; 20] = [
     "brie",
     "blue_cheese",
     "feta",
+    "white_cheese",
     "mozzarella",
     "cream_cheese",
     "paneer",
@@ -184,7 +185,7 @@ const CHEESES: [&str; 20] = [
 ];
 
 #[test]
-fn a_farmhouse_or_a_factory_makes_any_of_twenty_cheeses() {
+fn a_farmhouse_or_a_factory_makes_any_of_the_cheeses() {
     let catalogue = catalogue();
     assert!(Building::Creamery.can_become(Building::FactoryCreamery));
     for key in CHEESES {

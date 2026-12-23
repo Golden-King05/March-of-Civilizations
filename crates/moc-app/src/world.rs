@@ -656,9 +656,9 @@ impl WorldMap {
             ("ARG", "mozzarella", "", 2, false),
             ("BRA", "mozzarella", "", 3, false),
             ("GRC", "feta", "", 3, false),
-            ("TUR", "butter", "", 2, false),
-            ("EGY", "butter", "", 2, false),
-            ("IRN", "butter", "", 2, false),
+            ("TUR", "white_cheese", "", 2, false),
+            ("EGY", "white_cheese", "", 2, false),
+            ("IRN", "white_cheese", "", 2, false),
             ("IND", "paneer", "", 4, true),
         ];
         /// The most pastures one family dairy is given.
@@ -2327,6 +2327,8 @@ mod tests {
             ("CHN", "pigs", 700),
             ("AUS", "sheep", 30),
             ("PAK", "water_buffalo", 150),
+            ("EGY", "cattle", 20),
+            ("EGY", "water_buffalo", 15),
             ("NGA", "goats", 30),
         ] {
             assert!(
@@ -2344,6 +2346,12 @@ mod tests {
             assert!(making("ITA", code) > 0, "Italy makes no {code}");
         }
         assert!(making("USA", "american_cheese") > 0);
+        for code in ["TUR", "EGY", "IRN"] {
+            assert!(
+                making(code, "white_cheese") > 0,
+                "{code} makes no white cheese"
+            );
+        }
         let parma = state
             .industry
             .specialised()

@@ -594,6 +594,8 @@ good.american_cheese.name	Name of a good, shown wherever the good is (assets/eco
 good.american_cheese.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Cheese melted down, blended and poured: it keeps, slices and melts.
 good.artificial_parmesan.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Artificial parmesan
 good.artificial_parmesan.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Grated factory cheese in a shaker, at a fraction of the price of the real one.
+good.white_cheese.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	White cheese
+good.white_cheese.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A soft cheese kept in brine, on tables from Turkey and Egypt to Iran.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre

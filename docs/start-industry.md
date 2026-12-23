@@ -143,6 +143,8 @@ people to staff a mine, and none of them worked at the start. Nothing already pl
 ## Herds
 
 The pastures are the FAO's live animals for 2016 (cattle, buffalo, sheep, goats, pigs, chickens, ducks, geese,
-turkeys, camels and horses), one pasture to about 150,000 cattle or their equal in smaller animals: about 18,700 in all.
+turkeys, camels and horses), one pasture to about 150,000 cattle or their equal in smaller animals: about 18,900 in all.
 They go on open farmland first and then among the fields, as mixed farms do in China and India, no further than the
-people there could staff. `tools/build-start-herds.py` rebuilds them; run it after `tools/build-start-industry.py`.
+people there could staff. Where a country really keeps an animal its climate rules out (cattle and buffalo on the Nile,
+hens in Arabia, pigs in West Africa), `assets/economy/herds_kept.csv` allows it on that country's farmed land, for the
+start and for building more. `tools/build-start-herds.py` rebuilds them; run it after `tools/build-start-industry.py`.

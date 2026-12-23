@@ -44,7 +44,7 @@ needs the Compound Steam Engine.
 | Kind | Cheeses | Milk per unit (farmhouse) |
 | --- | --- | --- |
 | Fresh | mozzarella, cream cheese, paneer; *buffalo mozzarella, burrata* | 3.3 |
-| Soft | brie, feta; *camembert, chevre, epoisses* | 4.2 |
+| Soft | brie, feta, white cheese; *camembert, chevre, epoisses* | 4.2 |
 | Firm | cheddar, gouda, blue; *roquefort, gorgonzola, taleggio* | 5 |
 | Hard and long aged | Swiss; *Parmigiano Reggiano, comte, pecorino romano* | 6.3 |
 
@@ -74,7 +74,8 @@ and the marked milk is never traded abroad. The area may keep that animal even w
 | Buffalo mozzarella | Campania and Lazio | water buffalo |
 | Feta | Greece | sheep |
 
-The rest (cheddar, camembert, brie and so on) are made anywhere, as they are in life.
+The rest (cheddar, camembert, brie, white cheese and so on) are made anywhere, as they are in life. **White cheese** is
+the plain brined kind of Turkey, Egypt and Iran, from cow's milk.
 
 **American cheese** and **artificial parmesan** come only out of factory creameries. They stretch the milk further and
 wait on Bacteriology and Synthetic Polymers.
@@ -88,7 +89,7 @@ preserves butter and cans.
 
 The 2016 start has each country's real herds (FAO live animals, one pasture to about 150,000 cattle or their equal;
 `tools/build-start-herds.py`). Dairy countries are given their creameries among them, in the regions the cheese is from:
-Wisconsin and Somerset cheddar, Camembert in Calvados, Roquefort in Aveyron, Parmigiano Reggiano in Emilia-Romagna and
+Wisconsin and Somerset cheddar, white cheese in Turkey, Egypt and Iran, Camembert in Calvados, Roquefort in Aveyron, Parmigiano Reggiano in Emilia-Romagna and
 so on, with more animals where a region's own are too few (`STAND-IN(dairies-by-cheese)` in `moc-app/src/world.rs`). A
 canned-meat cannery stands for every 100 cattle pastures and a fish cannery for every 20 fisheries. Salt works stand on
 each country's real salt deposits, as many as its people want (`STAND-IN(salt-by-people)`).
