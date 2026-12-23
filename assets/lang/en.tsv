@@ -652,6 +652,7 @@ buildings.build_card.build_count_subtype_total	Building page: the button that la
 buildings.build_card.building_subtype	Building page: heading over the choice of building subtype (iron mine, rice field, industrial bakery)	Building subtype
 buildings.build_card.what_it_bakes	Bakery page: heading over the choice of bread	What it bakes
 buildings.build_card.what_it_makes	Creamery page: heading over the choice of butter or a cheese	What it makes
+buildings.build_card.cheeses_of_one_place	Creamery page: why some cheeses are missing from the list	Cheeses that belong to one place are listed only there.
 buildings.build_card.price_each_weeks	Building page: what one costs and about how long it takes to build. Values: {price}, {weeks}	{price} each  ·  about {weeks} weeks
 buildings.build_card.dug_as	Mine page: heading over the choice of open pit or underground for a new mine	Dug as
 buildings.build_card.usual_form	Mine or bakery page: tooltip of the form the country has built most of. Values: {blurb}	{blurb}\nThe one you usually build.

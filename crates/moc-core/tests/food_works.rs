@@ -164,7 +164,7 @@ const CHEESES: [&str; 20] = [
     "cheddar",
     "gouda",
     "swiss_cheese",
-    "parmesan",
+    "parmigiano_reggiano",
     "brie",
     "blue_cheese",
     "feta",
@@ -217,7 +217,7 @@ fn the_fine_cheeses_are_a_pleasure_of_the_better_off() {
         .find(|need| need.key == "fine_cheese")
         .expect("a need for fine cheese");
     assert!(fine.min_tier >= 6);
-    for key in ["roquefort", "camembert", "parmesan", "burrata"] {
+    for key in ["roquefort", "camembert", "parmigiano_reggiano", "burrata"] {
         assert!(fine.goods.contains(&id(&catalogue, key)), "{key}");
     }
     assert!(!fine.goods.contains(&id(&catalogue, "cheddar")));
@@ -252,5 +252,66 @@ fn with_expanded_goods_a_cheese_keeps_to_its_own_milk() {
                 .unwrap();
             assert_eq!(recipe.input, id(&catalogue, milk), "{cheese}");
         }
+    }
+}
+
+#[test]
+fn american_cheese_and_artificial_parmesan_come_only_out_of_factories() {
+    let catalogue = catalogue();
+    for key in ["american_cheese", "artificial_parmesan"] {
+        let good = id(&catalogue, key);
+        assert!(catalogue.recipe_for(Building::Creamery, good).is_none());
+        assert!(
+            catalogue
+                .recipe_for(Building::FactoryCreamery, good)
+                .is_some()
+        );
+        assert!(catalogue.protection(good).is_none());
+    }
+}
+
+#[test]
+fn a_protected_cheese_takes_the_milk_of_its_home_and_only_herds_there_give_it() {
+    let catalogue = catalogue();
+    let cheese = id(&catalogue, "parmigiano_reggiano");
+    let row = catalogue.protection(cheese).expect("protected");
+    assert_eq!(row.herd, id(&catalogue, "cattle"));
+    for building in [Building::Creamery, Building::FactoryCreamery] {
+        let recipe = catalogue.recipe_for(building, cheese).unwrap();
+        assert_eq!(recipe.mark, Some(row.mark));
+    }
+    // Marked milk is not eaten and never leaves the country.
+    let mark = catalogue.get(row.mark).unwrap();
+    assert!(!mark.is_traded() && mark.food.is_none());
+    // A herd gives it in the home of the cheese and nowhere else.
+    let owner = moc_core::CountryTag::new("ITA").unwrap();
+    let mut ledger = moc_core::IndustryLedger::default();
+    let plot = |province| moc_core::Plot {
+        state: 1,
+        province,
+        owner,
+    };
+    for province in [1, 2] {
+        ledger.place(plot(province), Building::Pasture, 4);
+        ledger.assign(
+            plot(province),
+            Building::Pasture,
+            id(&catalogue, "cattle"),
+            4,
+        );
+    }
+    ledger.set_marks([(1, vec![row.mark])].into());
+    for operation in moc_core::market::operations(&ledger, owner, &catalogue) {
+        let marked = operation
+            .outputs
+            .iter()
+            .find(|(good, _)| *good == row.mark)
+            .map(|(_, amount)| *amount);
+        let milk = operation
+            .outputs
+            .iter()
+            .find(|(good, _)| *good == id(&catalogue, "milk"))
+            .map(|(_, amount)| *amount);
+        assert_eq!(marked, milk.filter(|_| operation.province == 1));
     }
 }

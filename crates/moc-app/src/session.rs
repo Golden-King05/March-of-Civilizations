@@ -259,6 +259,7 @@ impl GameSession {
         world.seed_education(&mut state, &cultures, &catalogue);
         world.seed_migration_map(&mut state, &cultures);
         world.seed_islands(&mut state);
+        world.seed_marks(&mut state, &catalogue);
         world.seed_tastes(&mut state, &cultures, true);
         world.seed_industry(&mut state, &catalogue);
         world.seed_housing(&mut state, &catalogue);
@@ -303,6 +304,7 @@ impl GameSession {
         world.seed_stock_room(&mut state);
         world.seed_migration_map(&mut state, &cultures);
         world.seed_islands(&mut state);
+        world.seed_marks(&mut state, &catalogue);
         // A save from before there was housing has nobody housed: give it the homes a new campaign opens with.
         if !state
             .industry
@@ -3137,6 +3139,19 @@ impl GameSession {
                 .market
                 .can_teach(level, province.0, &self.catalogue)?;
         }
+        // A protected cheese is made only where its milk comes from.
+        if let Some(row) = self.catalogue.protection(product)
+            && matches!(
+                building,
+                moc_core::Building::Creamery | moc_core::Building::FactoryCreamery
+            )
+            && !self.state.industry.marks_in(province.0).contains(&row.mark)
+        {
+            return Err(format!(
+                "{} can only be made where its milk comes from.",
+                entry.name
+            ));
+        }
         // What the ground allows. A field can only grow what this province's
         // climate permits, and a mine only what is actually buried there.
         if let Some(provinces) = self.world.provinces.as_ref() {
@@ -3176,10 +3191,16 @@ impl GameSession {
                 }
                 moc_core::Resource::Inputs => true,
                 moc_core::Resource::Forest => provinces.resources.forest(province) > 0,
-                _ => provinces
-                    .resources
-                    .farming(province)
-                    .is_some_and(|farming| farming.allows(good)),
+                _ => {
+                    provinces
+                        .resources
+                        .farming(province)
+                        .is_some_and(|farming| farming.allows(good))
+                        || self.catalogue.protected().iter().any(|row| {
+                            row.herd == product
+                                && self.state.industry.marks_in(province.0).contains(&row.mark)
+                        })
+                }
             };
             if !allowed {
                 return Err(format!("{} cannot be had here.", entry.name));
@@ -3459,6 +3480,25 @@ impl GameSession {
         let Some(provinces) = self.world.provinces.as_ref() else {
             return true;
         };
+        let marks = self.state.industry.marks_in(province.0);
+        if let Some(row) = self.catalogue.protection(good.id)
+            && matches!(
+                building,
+                moc_core::Building::Creamery | moc_core::Building::FactoryCreamery
+            )
+        {
+            return marks.contains(&row.mark);
+        }
+        // The home of a protected cheese may keep its animal whatever the climate says.
+        if building == moc_core::Building::Pasture
+            && self
+                .catalogue
+                .protected()
+                .iter()
+                .any(|row| row.herd == good.id && marks.contains(&row.mark))
+        {
+            return true;
+        }
         match if good.is_deposit() {
             moc_core::Resource::Deposit
         } else {

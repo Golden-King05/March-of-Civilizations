@@ -498,9 +498,23 @@ impl std::fmt::Display for BuildError {
 pub struct IndustryLedger {
     #[serde(with = "crate::serde_pairs")]
     built: BTreeMap<(Plot, Building), Industry>,
+    /// The marked milks each province's herds give (`protected.csv`). It is the map's to say, so it is put back
+    /// whenever a game is begun or loaded and not saved.
+    #[serde(skip)]
+    marks: BTreeMap<u32, Vec<GoodId>>,
 }
 
 impl IndustryLedger {
+    /// Says which marked milks each province's herds give.
+    pub fn set_marks(&mut self, marks: BTreeMap<u32, Vec<GoodId>>) {
+        self.marks = marks;
+    }
+
+    /// The marked milks a province's herds give.
+    pub fn marks_in(&self, province: u32) -> &[GoodId] {
+        self.marks.get(&province).map_or(&[], Vec::as_slice)
+    }
+
     pub fn is_empty(&self) -> bool {
         self.built.is_empty()
     }
@@ -945,6 +959,9 @@ impl IndustryLedger {
     /// to. What is shared out is counted building by building with a carry, so the parts add up to what there
     /// was. Returns how many buildings changed province.
     pub fn split_off(&mut self, parent: u32, child: Plot, subs: usize) -> u32 {
+        if let Some(marks) = self.marks.get(&parent).cloned() {
+            self.marks.insert(child.province, marks);
+        }
         let mut share = crate::subdivision::Share::new(subs);
         let keys: Vec<(Plot, Building)> = self
             .built

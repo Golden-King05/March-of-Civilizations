@@ -99,6 +99,7 @@ const MADE_TO_ORDER: &[&str] = &[
 /// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
 pub const SUBTYPES_FILE: &str = "subtypes.csv";
 pub const MATERIALS_FILE: &str = "materials.csv";
+pub const PROTECTED_FILE: &str = "protected.csv";
 
 /// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
 pub const KINDS_FILE: &str = "kinds.csv";
@@ -184,6 +185,16 @@ impl Family {
             Family::Creamery => tr!("building_family.creamery"),
         }
     }
+}
+
+/// A cheese that can only be made in one place: from the marked milk that herds of one animal give there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Protected {
+    pub good: GoodId,
+    pub mark: GoodId,
+    pub herd: GoodId,
+    /// State or region keys of the map.
+    pub areas: Vec<String>,
 }
 
 /// How much of a new building's price switching building subtype costs, unless `subtypes.csv` says less.
@@ -643,6 +654,9 @@ pub const ELECTRICITY: &str = "electricity";
 pub const HOUSING: &str = "housing";
 /// Goods that only name what a house is built as (mobile homes, skyscrapers).
 const DWELLING_CATEGORY: &str = "dwelling";
+/// Marked milk from the home of a protected cheese: made by the herds there, taken only by its creameries, and
+/// neither eaten nor sold abroad.
+const MARK_CATEGORY: &str = "mark";
 /// Goods that only name a building subtype by what it takes in (a cane sugar mill, soy candles).
 const WORKS_CATEGORY: &str = "works";
 
@@ -786,6 +800,7 @@ impl Good {
                 | "renewable"
                 | DWELLING_CATEGORY
                 | WORKS_CATEGORY
+                | MARK_CATEGORY
                 | HEAT_CATEGORY
                 | TRADE_CATEGORY
         )
@@ -1114,6 +1129,8 @@ pub struct Output {
 /// One good made from another.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Recipe {
+    /// Marked milk taken beside the input, in the same amount: a protected cheese's (`protected.csv`).
+    pub mark: Option<GoodId>,
     pub building: Building,
     pub output: GoodId,
     pub input: GoodId,
@@ -1183,6 +1200,8 @@ pub struct Catalogue {
     product_switch: HashMap<Building, f32>,
     /// What putting up a building takes besides money and labour, for the building or one subtype.
     materials: HashMap<(Building, Option<GoodId>), Vec<(GoodId, f32)>>,
+    /// The cheeses that can only be made in one place, from its milk.
+    protected: Vec<Protected>,
     /// What each specialisation yields. Keyed on the source and, where a source
     /// yields different things from different buildings, on the building too.
     /// A source absent from this map yields itself.
@@ -1748,6 +1767,59 @@ impl Catalogue {
             .collect()
     }
 
+    /// The cheeses that can only be made in one place.
+    pub fn protected(&self) -> &[Protected] {
+        &self.protected
+    }
+
+    /// Where a good can only be made, if it is protected.
+    pub fn protection(&self, good: GoodId) -> Option<&Protected> {
+        self.protected.iter().find(|row| row.good == good)
+    }
+
+    /// Reads the protected cheeses, and has their recipes take the marked milk as well.
+    fn read_protected(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            if field(&record, 0).is_empty() {
+                continue;
+            }
+            let good = |column: usize| {
+                let key = field(&record, column);
+                self.by_key
+                    .get(key)
+                    .copied()
+                    .ok_or_else(|| bad(line, format!("`{key}` is not a good")))
+            };
+            let row = Protected {
+                good: good(0)?,
+                mark: good(1)?,
+                herd: good(2)?,
+                areas: field(&record, 3)
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect(),
+            };
+            for recipe in self.recipes.iter_mut().filter(|r| r.output == row.good) {
+                recipe.mark = Some(row.mark);
+            }
+            self.protected.push(row);
+        }
+        Ok(())
+    }
+
     /// Reads the bills of materials.
     fn read_materials(&mut self, path: &Path) -> Result<()> {
         if !path.exists() {
@@ -1818,6 +1890,7 @@ impl Catalogue {
         catalogue.read_costs(&directory.join(BUILDINGS_FILE))?;
         catalogue.read_fuels(&directory.join(FUELS_FILE))?;
         catalogue.read_recipes(&directory.join(RECIPES_FILE))?;
+        catalogue.read_protected(&directory.join(PROTECTED_FILE))?;
         catalogue.read_outputs(&directory.join(OUTPUTS_FILE))?;
         catalogue.read_needs(&directory.join(NEEDS_FILE))?;
         catalogue.read_nutrition(&directory.join(NUTRITION_FILE))?;
@@ -2514,6 +2587,7 @@ impl Catalogue {
                 });
             }
             self.recipes.push(Recipe {
+                mark: None,
                 building,
                 output,
                 input,
@@ -2955,6 +3029,7 @@ impl Catalogue {
                     "shelter",
                     "sweetener",
                     "works",
+                    "mark",
                     "household",
                     "equipment",
                     "preserved",
@@ -3517,6 +3592,8 @@ impl Catalogue {
                 }
             }
         }
+        // A marked milk comes off the herds in the home of its cheese.
+        reachable.extend(self.protected.iter().map(|row| row.mark));
         for recipe in &self.recipes {
             reachable.insert(recipe.output);
             // What a press set to olive oil makes is cooking oil, and that is reachable too.
@@ -3589,6 +3666,7 @@ impl Catalogue {
             subtypes: HashMap::new(),
             product_switch: HashMap::new(),
             materials: HashMap::new(),
+            protected: Vec::new(),
             outputs: HashMap::new(),
             recipes: Vec::new(),
             needs: Vec::new(),

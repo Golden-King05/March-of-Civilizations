@@ -11,8 +11,8 @@ creamery,gouda,cows_milk
 factory_creamery,gouda,cows_milk
 creamery,swiss_cheese,cows_milk
 factory_creamery,swiss_cheese,cows_milk
-creamery,parmesan,cows_milk
-factory_creamery,parmesan,cows_milk
+creamery,parmigiano_reggiano,cows_milk
+factory_creamery,parmigiano_reggiano,cows_milk
 creamery,brie,cows_milk
 factory_creamery,brie,cows_milk
 creamery,blue_cheese,cows_milk
@@ -43,3 +43,5 @@ creamery,buffalo_mozzarella,buffalo_milk
 factory_creamery,buffalo_mozzarella,buffalo_milk
 creamery,burrata,cows_milk
 factory_creamery,burrata,cows_milk
+factory_creamery,american_cheese,cows_milk
+factory_creamery,artificial_parmesan,cows_milk

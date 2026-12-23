@@ -492,6 +492,7 @@ impl WorldMap {
             return 0;
         };
         self.seed_islands(state);
+        self.seed_marks(state, catalogue);
         // The tariffs each country really charged.
         state
             .tariffs
@@ -625,6 +626,8 @@ impl WorldMap {
             ("USA", "mozzarella", "usa_california", 3, true),
             ("USA", "cream_cheese", "usa_new_york", 2, true),
             ("USA", "butter", "usa_wisconsin", 2, false),
+            ("USA", "american_cheese", "usa_wisconsin", 0, true),
+            ("USA", "artificial_parmesan", "", 0, true),
             ("CAN", "cheddar", "can_quebec", 2, false),
             ("FRA", "brie", "", 2, false),
             ("FRA", "camembert", "fra_calvados", 2, false),
@@ -633,7 +636,7 @@ impl WorldMap {
             ("FRA", "chevre", "fra_deux_sevres", 2, false),
             ("FRA", "epoisses", "fra_cote_d_or", 2, false),
             ("FRA", "butter", "fra_normandie", 1, false),
-            ("ITA", "parmesan", "ita_emilia_romagna", 3, false),
+            ("ITA", "parmigiano_reggiano", "ita_emilia_romagna", 3, false),
             ("ITA", "mozzarella", "ita_campania", 2, true),
             ("ITA", "buffalo_mozzarella", "ita_campania", 2, false),
             ("ITA", "gorgonzola", "ita_piemonte", 2, false),
@@ -681,8 +684,17 @@ impl WorldMap {
             ) else {
                 continue;
             };
-            // How many pastures fill one family dairy.
-            let Some(recipe) = catalogue.recipe_for(Building::Creamery, good) else {
+            // How many pastures fill one family dairy. A cheese only factories make is measured by theirs, which
+            // takes a fifth as much milk for each unit, so the same herd.
+            let Some(per_unit) = catalogue
+                .recipe_for(Building::Creamery, good)
+                .map(|recipe| recipe.per_unit)
+                .or_else(|| {
+                    catalogue
+                        .recipe_for(Building::FactoryCreamery, good)
+                        .map(|recipe| recipe.per_unit * 5.0)
+                })
+            else {
                 continue;
             };
             let per_pasture: f32 = catalogue
@@ -694,7 +706,7 @@ impl WorldMap {
             if per_pasture <= 0.0 {
                 continue;
             }
-            let pastures = ((1.0 / recipe.per_unit / per_pasture).ceil() as u32).min(MOST_PASTURES);
+            let pastures = ((1.0 / per_unit / per_pasture).ceil() as u32).min(MOST_PASTURES);
             // Where it is made, if the herd can be kept there; the most open country first.
             let free = |state: &GameState, id: moc_map::ProvinceId, plot: moc_core::Plot| {
                 provinces
@@ -722,7 +734,13 @@ impl WorldMap {
                                 })
                     })
                     .filter(|province| {
-                        provinces
+                        // The home of a protected cheese may keep its animal whatever the climate says.
+                        state.industry.marks_in(province.id.0).iter().any(|&mark| {
+                            catalogue
+                                .protected()
+                                .iter()
+                                .any(|row| row.mark == mark && row.herd == herd)
+                        }) || provinces
                             .resources
                             .farming(province.id)
                             .is_some_and(|farming| farming.allows(herd_key))
@@ -896,6 +914,29 @@ impl WorldMap {
             }
         }
         placed
+    }
+
+    /// Says which provinces are the home of a protected cheese, so that their herds give its marked milk. It is
+    /// the map's to say, so it is put back whenever a game is begun or loaded.
+    pub fn seed_marks(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) {
+        let mut marks: std::collections::BTreeMap<u32, Vec<moc_core::GoodId>> = Default::default();
+        if let Some(provinces) = self.provinces.as_ref() {
+            for province in provinces.hierarchy.provinces() {
+                let Some(home) = provinces.hierarchy.state(province.state) else {
+                    continue;
+                };
+                let region = provinces.hierarchy.region(home.region);
+                for row in catalogue.protected() {
+                    let there = row.areas.iter().any(|area| {
+                        *area == home.key || region.is_some_and(|region| *area == region.key)
+                    });
+                    if there {
+                        marks.entry(province.id.0).or_default().push(row.mark);
+                    }
+                }
+            }
+        }
+        state.industry.set_marks(marks);
     }
 
     /// Puts the island provinces, the provinces made of several islands, into the game: what the economy has to ship
@@ -2227,7 +2268,7 @@ mod tests {
         for (code, cheese) in [
             ("USA", "cheddar"),
             ("FRA", "camembert"),
-            ("ITA", "parmesan"),
+            ("ITA", "parmigiano_reggiano"),
             ("NLD", "gouda"),
         ] {
             assert!(making(code, cheese) > 0, "{code} makes no {cheese}");
@@ -2246,6 +2287,23 @@ mod tests {
         assert!(making("USA", "cattle") > 100, "{}", making("USA", "cattle"));
         assert!(making("FRA", "sheep") > 0, "no flocks for roquefort");
         assert!(making("USA", "canned_meat") > 0, "herds feed canneries too");
+        // The protected cheeses are made at home, buffalo and all.
+        for code in ["parmigiano_reggiano", "buffalo_mozzarella", "gorgonzola"] {
+            assert!(making("ITA", code) > 0, "Italy makes no {code}");
+        }
+        assert!(making("USA", "american_cheese") > 0);
+        let parma = state
+            .industry
+            .specialised()
+            .find(|(_, _, g, _)| *g == good("parmigiano_reggiano"))
+            .map(|(plot, ..)| plot.province)
+            .unwrap();
+        assert!(
+            state
+                .industry
+                .marks_in(parma)
+                .contains(&good("parmigiano_reggiano_milk"))
+        );
     }
 
     #[test]

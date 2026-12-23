@@ -75,6 +75,6 @@ pleasure_craft,0.00000002,wooden_ship metal_ship,,,8,
 yachts,0.00000001,metal_ship wooden_ship,,,9,
 
 # Fine cheese: what the better off buy for the pleasure of it.
-fine_cheese,0.000001,parmesan roquefort camembert comte chevre epoisses gorgonzola pecorino_romano taleggio buffalo_mozzarella burrata,,,6,
+fine_cheese,0.000001,parmigiano_reggiano roquefort camembert comte chevre epoisses gorgonzola pecorino_romano taleggio buffalo_mozzarella burrata,,,6,
 # Salt is salt: nothing else answers for it.
 salt,0.0000002,salt,

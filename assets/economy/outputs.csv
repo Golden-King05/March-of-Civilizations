@@ -314,7 +314,7 @@ butter,factory_creamery,butter,5.0
 cheddar,factory_creamery,cheddar,5.0
 gouda,factory_creamery,gouda,5.0
 swiss_cheese,factory_creamery,swiss_cheese,5.0
-parmesan,factory_creamery,parmesan,5.0
+parmigiano_reggiano,factory_creamery,parmigiano_reggiano,5.0
 brie,factory_creamery,brie,5.0
 blue_cheese,factory_creamery,blue_cheese,5.0
 feta,factory_creamery,feta,5.0
@@ -331,3 +331,5 @@ pecorino_romano,factory_creamery,pecorino_romano,5.0
 taleggio,factory_creamery,taleggio,5.0
 buffalo_mozzarella,factory_creamery,buffalo_mozzarella,5.0
 burrata,factory_creamery,burrata,5.0
+american_cheese,factory_creamery,american_cheese,5.0
+artificial_parmesan,factory_creamery,artificial_parmesan,5.0

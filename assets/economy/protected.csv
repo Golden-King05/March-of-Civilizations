@@ -1,0 +1,21 @@
+# Cheeses that can only be made in one place, from the milk of that place.
+#
+# A herd of the right animal in one of the areas gives, besides its milk, a marked milk that counts for that cheese
+# only, and a creamery making it takes both, and can only stand in the area. The area may keep that animal even where
+# the climate rules say otherwise (Campania's water buffalo).
+#
+# Columns
+#   good    the cheese.
+#   mark    the marked milk, a good of category `mark` in `goods.csv`.
+#   herd    the animal that gives it.
+#   areas   state or region keys of the map, space separated.
+good,mark,herd,areas
+parmigiano_reggiano,parmigiano_reggiano_milk,cattle,ita_emilia_romagna
+roquefort,roquefort_milk,sheep,fra_occitanie
+comte,comte_milk,cattle,fra_doubs fra_jura
+epoisses,epoisses_milk,cattle,fra_cote_d_or fra_yonne fra_haute_marne
+gorgonzola,gorgonzola_milk,cattle,ita_piemonte ita_lombardia
+pecorino_romano,pecorino_romano_milk,sheep,ita_lazio ita_sardegna ita_toscana
+taleggio,taleggio_milk,cattle,ita_lombardia
+buffalo_mozzarella,buffalo_mozzarella_milk,water_buffalo,ita_campania ita_lazio
+feta,feta_milk,sheep,grc

@@ -125,7 +125,7 @@ butter,18,1,0,99,0
 cheddar,16,32,2,66,0
 gouda,16,32,2,66,0
 swiss_cheese,19,40,2,58,0
-parmesan,19,40,2,58,0
+parmigiano_reggiano,19,40,2,58,0
 brie,13,33,2,65,0
 blue_cheese,16,32,2,66,0
 feta,13,33,2,65,0
@@ -142,3 +142,5 @@ pecorino_romano,19,40,2,58,0
 taleggio,16,32,2,66,0
 buffalo_mozzarella,11,40,5,55,0
 burrata,11,40,5,55,0
+american_cheese,14,25,8,67,0
+artificial_parmesan,16,35,8,57,0

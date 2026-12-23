@@ -269,8 +269,8 @@ creamery,gouda,milk,0.2,
 factory_creamery,gouda,milk,0.04,
 creamery,swiss_cheese,milk,0.16,
 factory_creamery,swiss_cheese,milk,0.032,
-creamery,parmesan,milk,0.136,
-factory_creamery,parmesan,milk,0.0272,
+creamery,parmigiano_reggiano,milk,0.136,
+factory_creamery,parmigiano_reggiano,milk,0.0272,
 creamery,brie,milk,0.24,
 factory_creamery,brie,milk,0.048,
 creamery,blue_cheese,milk,0.2,
@@ -303,3 +303,7 @@ creamery,buffalo_mozzarella,milk,0.255,
 factory_creamery,buffalo_mozzarella,milk,0.051,
 creamery,burrata,milk,0.255,
 factory_creamery,burrata,milk,0.051,
+
+# Made only in factories: processed cheese and grated imitation, stretched further from the milk.
+factory_creamery,american_cheese,milk,0.07,bacteriology
+factory_creamery,artificial_parmesan,milk,0.07,synthetic_polymers

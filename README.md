@@ -68,7 +68,7 @@ The simulation itself is not written yet.
   machinery, which households buy and modern buildings are built with (`docs/materials.md`).
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
 - **Cannery, butter and cheese.** Meat, fish, beans and milk are canned; farmhouse and factory creameries make butter
-  and twenty cheeses; and every household wants salt (`docs/food-works.md`).
+  and cheeses, some only in their home region; and every household wants salt (`docs/food-works.md`).
 - **Beehives and candles.** Hives give honey and beeswax without taking ground, and a candle maker turns beeswax or soy
   into candles, for light where there is no electricity and as a luxury (`docs/candles.md`).
 - **Building materials.** Building takes wood, stone, lumber, iron, steel and glass drawn from the market, in a pyramid

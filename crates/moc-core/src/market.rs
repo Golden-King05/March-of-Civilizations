@@ -4435,11 +4435,20 @@ pub fn operations_with_stocks(
             // nothing.
             if !matches!(building, Building::School | Building::Substation) {
                 for output in catalogue.outputs_of(product, building) {
-                    add(
-                        &mut outputs,
-                        output.good,
-                        output.amount * scale * throughput * stock,
-                    );
+                    let amount = output.amount * scale * throughput * stock;
+                    add(&mut outputs, output.good, amount);
+                    // A herd in the home of a protected cheese gives marked milk for it besides.
+                    if is_milk(catalogue, output.good) {
+                        for &mark in industry.marks_in(plot.province) {
+                            if catalogue
+                                .protected()
+                                .iter()
+                                .any(|row| row.mark == mark && row.herd == product)
+                            {
+                                add(&mut outputs, mark, amount);
+                            }
+                        }
+                    }
                 }
             }
             if let Some(recipe) = recipe {
@@ -4448,6 +4457,9 @@ pub fn operations_with_stocks(
                 // takes more of what it is made from.
                 let made = scale * throughput;
                 add(&mut inputs, recipe.input, made / recipe.per_unit.max(0.001));
+                if let Some(mark) = recipe.mark {
+                    add(&mut inputs, mark, made / recipe.per_unit.max(0.001));
+                }
                 // Fuel burned against it, per unit made.
                 if let Some((fuel, per_unit)) = catalogue.fuel_for(recipe, &working) {
                     add(&mut inputs, fuel, made * per_unit);
@@ -4488,6 +4500,13 @@ pub fn operations_with_stocks(
         });
     }
     operations
+}
+
+/// Whether a good is milk, or one of the kinds milk is sold as when goods are expanded.
+fn is_milk(catalogue: &Catalogue, good: GoodId) -> bool {
+    catalogue
+        .id_of("milk")
+        .is_some_and(|milk| good == milk || catalogue.split_of(milk).contains(&good))
 }
 
 #[cfg(test)]

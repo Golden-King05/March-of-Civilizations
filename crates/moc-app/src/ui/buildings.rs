@@ -1018,6 +1018,9 @@ fn build_card(
                     tr!("buildings.build_card.building_subtype")
                 },
             );
+            if creamery {
+                widgets::caption(ui, &tr!("buildings.build_card.cheeses_of_one_place"));
+            }
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
                 for offer in &offers {

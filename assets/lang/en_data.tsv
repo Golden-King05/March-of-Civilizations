@@ -538,8 +538,8 @@ good.gouda.name	Name of a good, shown wherever the good is (assets/economy/goods
 good.gouda.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A mild, waxed wheel from the Low Countries.
 good.swiss_cheese.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Swiss cheese
 good.swiss_cheese.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A great wheel with holes in it, from the mountain dairies.
-good.parmesan.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Parmesan
-good.parmesan.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Aged for a year or more until it is hard, sharp and grated.
+good.parmigiano_reggiano.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Parmigiano Reggiano
+good.parmigiano_reggiano.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The great wheel of Emilia, aged a year or more until it is hard, sharp and grated.
 good.brie.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Brie
 good.brie.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A flat, soft wheel under a white rind.
 good.blue_cheese.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Blue cheese
@@ -572,6 +572,28 @@ good.buffalo_mozzarella.name	Name of a good, shown wherever the good is (assets/
 good.buffalo_mozzarella.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Mozzarella as it began, from the milk of the water buffalo.
 good.burrata.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Burrata
 good.burrata.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A pouch of mozzarella filled with cream and curd.
+good.parmigiano_reggiano_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Parmigiano Reggiano
+good.parmigiano_reggiano_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Parmigiano Reggiano, the only milk it may be made from.
+good.roquefort_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Roquefort
+good.roquefort_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Roquefort, the only milk it may be made from.
+good.comte_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Comté
+good.comte_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Comté, the only milk it may be made from.
+good.epoisses_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Époisses
+good.epoisses_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Époisses, the only milk it may be made from.
+good.gorgonzola_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Gorgonzola
+good.gorgonzola_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Gorgonzola, the only milk it may be made from.
+good.pecorino_romano_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Pecorino Romano
+good.pecorino_romano_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Pecorino Romano, the only milk it may be made from.
+good.taleggio_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Taleggio
+good.taleggio_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Taleggio, the only milk it may be made from.
+good.buffalo_mozzarella_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Buffalo mozzarella
+good.buffalo_mozzarella_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Buffalo mozzarella, the only milk it may be made from.
+good.feta_milk.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Milk for Feta
+good.feta_milk.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Milk from the home of Feta, the only milk it may be made from.
+good.american_cheese.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	American cheese
+good.american_cheese.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Cheese melted down, blended and poured: it keeps, slices and melts.
+good.artificial_parmesan.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Artificial parmesan
+good.artificial_parmesan.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Grated factory cheese in a shaker, at a fraction of the price of the real one.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -611,6 +633,7 @@ good_category.household	Name of a group of goods, over its goods in the market s
 good_category.equipment	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	equipment
 good_category.preserved	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	preserved
 good_category.dairy	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	dairy
+good_category.mark	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	mark
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat
