@@ -656,9 +656,9 @@ impl WorldMap {
             ("ARG", "mozzarella", "", 2, false),
             ("BRA", "mozzarella", "", 3, false),
             ("GRC", "feta", "", 3, false),
-            ("TUR", "feta", "", 2, false),
-            ("EGY", "feta", "", 2, false),
-            ("IRN", "feta", "", 2, false),
+            ("TUR", "butter", "", 2, false),
+            ("EGY", "butter", "", 2, false),
+            ("IRN", "butter", "", 2, false),
             ("IND", "paneer", "", 4, true),
         ];
         /// The most pastures one family dairy is given.
@@ -732,6 +732,12 @@ impl WorldMap {
                                             .region(home.region)
                                             .is_some_and(|region| region.key == within)
                                 })
+                    })
+                    .filter(|province| {
+                        // A protected cheese never leaves its home.
+                        catalogue.protection(good).is_none_or(|row| {
+                            state.industry.marks_in(province.id.0).contains(&row.mark)
+                        })
                     })
                     .filter(|province| {
                         // The home of a protected cheese may keep its animal whatever the climate says.
@@ -2300,6 +2306,19 @@ mod tests {
         };
         assert!(by(Building::Creamery));
         assert!(by(Building::FactoryCreamery));
+        // No creamery starts making a protected cheese away from its home, where it would get no milk for it.
+        for (plot, building, made, _) in state.industry.specialised() {
+            if matches!(building, Building::Creamery | Building::FactoryCreamery)
+                && let Some(row) = catalogue.protection(made)
+            {
+                assert!(
+                    state.industry.marks_in(plot.province).contains(&row.mark),
+                    "{} makes {} away from home",
+                    plot.owner,
+                    catalogue.get(made).unwrap().key
+                );
+            }
+        }
         // The world starts with its real herds, so most of it has meat, milk and wool from the first week.
         let herds = |code: &str, animal: &str| making(code, animal);
         for (code, animal, least) in [
