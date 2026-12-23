@@ -214,10 +214,10 @@ fn a_fuel_burns_as_much_as_gives_the_heat_the_usual_one_does() {
     assert_eq!(coal.len(), 1);
     assert_eq!(coal[0].0, "coal");
     let heat = coal[0].1;
-    // Gas is worth two of coal, oil one and six tenths, electricity two fifths, cordwood a fifth.
+    // Gas is worth two of coal, fuel oil one and six tenths, electricity two fifths, cordwood a fifth.
     for (way, fuel, worth) in [
         ("gas_fired", "natural_gas", 2.0),
-        ("oil_fired", "oil", 1.6),
+        ("oil_fired", "fuel_oil", 1.6),
         ("electric_furnace", "electricity", 0.4),
         ("charcoal", "wood", 0.2),
     ] {

@@ -648,6 +648,26 @@ good.electric_car_haulage.name	Name of a good, shown wherever the good is (asset
 good.electric_car_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Parcels in the boots of electric cars.
 good.horse_haulage.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Horse and Cart Haulage
 good.horse_haulage.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Carters and their teams, fed on oats, barley and maize.
+good.gasoline.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Gasoline
+good.gasoline.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Petrol: what cars, pickups and SUVs burn.
+good.diesel.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Diesel
+good.diesel.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The heavy fuel of lorries, mine shovels and trawlers.
+good.jet_fuel.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Jet Fuel
+good.jet_fuel.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A clean, cold-hardy cut for jet engines: what flying burns.
+good.kerosene.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Kerosene
+good.kerosene.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Lamp oil first, and still a stove and lamp fuel where the wires do not reach.
+good.lpg.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Bottled Gas
+good.lpg.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Propane and butane squeezed into cylinders for cooking and heating.
+good.fuel_oil.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Heavy Fuel Oil
+good.fuel_oil.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The thick remainder, burned under boilers, in furnaces and in ships.
+good.lubricants.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Lubricants
+good.lubricants.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Engine oil and grease: what keeps every machine turning.
+good.paraffin_wax.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Paraffin Wax
+good.paraffin_wax.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A clean white wax: cheap candles and waterproofing.
+good.petroleum_jelly.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Petroleum Jelly
+good.petroleum_jelly.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Vaseline: a soft salve for skin and small wounds.
+good.paraffin_candles.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Paraffin candles
+good.paraffin_candles.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Pours candles from paraffin wax out of the refinery.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -1489,6 +1509,14 @@ mode.parts_works.ev_battery.nickel_cells.name	Name of a way of working a buildin
 mode.parts_works.ev_battery.nickel_cells.description	What a way of working a building does (assets/economy/modes.csv)	Cells rich in nickel and cobalt: the most range for their weight.
 mode.parts_works.ev_battery.iron_phosphate_cells.name	Name of a way of working a building (assets/economy/modes.csv)	Iron phosphate cells
 mode.parts_works.ev_battery.iron_phosphate_cells.description	What a way of working a building does (assets/economy/modes.csv)	Cheaper, long-lived cells with iron in place of much of the dearer metal.
+mode.refinery.all.batch_stills.name	Name of a way of working a building (assets/economy/modes.csv)	Batch stills
+mode.refinery.all.batch_stills.description	What a way of working a building does (assets/economy/modes.csv)	Crude boiled a batch at a time, each part drawn off as it comes over.
+mode.refinery.all.fractionating_columns.name	Name of a way of working a building (assets/economy/modes.csv)	Fractionating columns
+mode.refinery.all.fractionating_columns.description	What a way of working a building does (assets/economy/modes.csv)	Tall towers that separate every part at once and never stop.
+mode.refinery.all.catalytic_units.name	Name of a way of working a building (assets/economy/modes.csv)	Catalytic cracking
+mode.refinery.all.catalytic_units.description	What a way of working a building does (assets/economy/modes.csv)	Heavy oil broken into lighter fuels over a catalyst.
+mode.refinery.all.computer_control.name	Name of a way of working a building (assets/economy/modes.csv)	Computer-controlled units
+mode.refinery.all.computer_control.description	What a way of working a building does (assets/economy/modes.csv)	The whole plant watched and adjusted from one control room.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling

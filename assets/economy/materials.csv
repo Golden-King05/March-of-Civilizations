@@ -38,6 +38,7 @@ textile_mill,,lumber:4 stone:2 brick:4 machinery:2
 industrial_mill,,lumber:8 stone:10 iron:8
 parts_works,,lumber:6 brick:6 iron:6
 vehicle_plant,,lumber:6 brick:10 steel:8
+refinery,,lumber:4 brick:8 steel:8
 dry_dock,,lumber:10 iron:6 tools:4
 port,,lumber:6 stone:12
 oil_well,,lumber:4 iron:6 machinery:4

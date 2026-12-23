@@ -121,9 +121,22 @@ fn fishermen_without_a_yard_drive_the_price_of_boats_to_the_ceiling() {
 #[test]
 fn with_a_dry_dock_beside_the_fishermen_the_boats_get_built_and_the_fish_get_caught() {
     let catalogue = catalogue();
-    let market = run(&catalogue, &coast(&catalogue, 2, 1, 6, 0));
-    let ships = market.quote(id(&catalogue, "wooden_ship"));
-    assert!(ships.supply > 0.0, "{ships:?}");
+    let operations = coast(&catalogue, 2, 1, 6, 0);
+    let ship = id(&catalogue, "wooden_ship");
+    // The yard sells more than two fisheries wear out, so it hires and lays off by turns: what matters is what
+    // it builds over a stretch, not what it did in one week of it.
+    let mut market = Market::default();
+    for province in [NATIONAL, 0, 1] {
+        market.set_education(province, [0.5, 0.3, 0.15, 0.05], &catalogue);
+    }
+    let people = Population::new([(0, 3_000_000), (1, 3_000_000)]);
+    let mut built = 0.0;
+    for _ in 0..80 {
+        market.resolve(&operations, people.clone(), &catalogue, &|_| false, None);
+        built += market.quote(ship).supply;
+    }
+    assert!(built > 1.0, "{built} boats built");
+    let ships = market.quote(ship);
     assert!(ships.demand > 0.0, "the fishery asks for them: {ships:?}");
     assert!(market.quote(id(&catalogue, "fish")).supply > 0.0);
 }
@@ -178,8 +191,12 @@ fn the_very_rich_buy_ships_for_pleasure_and_nobody_else_does() {
     let wanted: Vec<_> = catalogue
         .needs()
         .iter()
-        // Fine cheese and motor cars start lower down than a yacht (`tests/food_works.rs`, `tests/vehicles.rs`).
-        .filter(|need| need.min_tier > 0 && need.key != "fine_cheese" && need.key != "motorcars")
+        // Fine cheese, motor cars, driving and flying start lower down than a yacht.
+        .filter(|need| {
+            need.min_tier > 0
+                && !["fine_cheese", "motorcars", "motoring", "air_travel"]
+                    .contains(&need.key.as_str())
+        })
         .collect();
     assert!(!wanted.is_empty(), "some need is for the rich alone");
     for need in &wanted {
@@ -258,8 +275,10 @@ fn steam_ships_burn_coal_and_diesel_ships_burn_oil_instead() {
         let by_steam = inputs_of(&catalogue, building, good, steam);
         let by_diesel = inputs_of(&catalogue, building, good, diesel);
         assert!(takes(&by_steam, "coal") > 0.0, "{steam}");
-        assert_eq!(takes(&by_steam, "oil"), 0.0, "{steam}");
-        assert!(takes(&by_diesel, "oil") > 0.0, "{diesel}");
+        // Trawlers burn diesel and merchant ships the heavier fuel oil.
+        let oils = |ship| takes(ship, "diesel") + takes(ship, "fuel_oil");
+        assert_eq!(oils(&by_steam), 0.0, "{steam}");
+        assert!(oils(&by_diesel) > 0.0, "{diesel}");
         assert_eq!(takes(&by_diesel, "coal"), 0.0, "{diesel}");
         // Both are metal hulls.
         assert!(takes(&by_steam, "metal_ship") > 0.0);
@@ -290,12 +309,12 @@ fn a_dry_dock_can_forge_hulls_with_oil_instead_of_coal() {
     assert_eq!(takes(&by_oil, "coal"), 0.0);
     // Oil is worth more than coal, so less of it does the same work.
     assert!(
-        takes(&by_oil, "oil") > 0.0 && takes(&by_oil, "oil") < takes(&by_coal, "coal"),
+        takes(&by_oil, "fuel_oil") > 0.0 && takes(&by_oil, "fuel_oil") < takes(&by_coal, "coal"),
         "{by_oil:?} against {by_coal:?}"
     );
     // A wooden ship burns nothing.
     let wooden = inputs_of(&catalogue, Building::DryDock, "wooden_ship", "");
-    assert_eq!(takes(&wooden, "coal") + takes(&wooden, "oil"), 0.0);
+    assert_eq!(takes(&wooden, "coal") + takes(&wooden, "fuel_oil"), 0.0);
 }
 
 #[test]
@@ -348,7 +367,7 @@ fn a_nuclear_ship_carries_most_and_costs_most() {
         "nuclear_freighters",
     );
     assert!(takes(&nuclear, "uranium") > 0.0);
-    assert_eq!(takes(&nuclear, "coal") + takes(&nuclear, "oil"), 0.0);
+    assert_eq!(takes(&nuclear, "coal") + takes(&nuclear, "fuel_oil"), 0.0);
     // The most a hull can carry, for twice the hull of a steamer.
     assert!(capacity("nuclear_freighters") > capacity("motor_ships"));
     assert!(hull("nuclear_freighters") >= 2.0 * hull("steamers"));
@@ -361,7 +380,7 @@ fn a_nuclear_ship_carries_most_and_costs_most() {
     );
     assert!(takes(&electric, "electricity") > 0.0);
     assert_eq!(
-        takes(&electric, "coal") + takes(&electric, "oil") + takes(&electric, "uranium"),
+        takes(&electric, "coal") + takes(&electric, "fuel_oil") + takes(&electric, "uranium"),
         0.0
     );
 }

@@ -473,3 +473,16 @@ electric_suv_haulage,Electric SUV Haulage,transport,"Whatever fits behind the ba
 car_haulage,Car Haulage,transport,"Parcels in the boots of cars.",,
 electric_car_haulage,Electric Car Haulage,transport,"Parcels in the boots of electric cars.",,
 horse_haulage,Horse and Cart Haulage,transport,"Carters and their teams, fed on oats, barley and maize.",,
+
+# Refined from crude (`docs/oil.md`), and the candles made of its wax. New goods go at the end of this file:
+# saves remember a good by its place in it, so inserting one higher up would scramble an old save.
+gasoline,Gasoline,fuel,"Petrol: what cars, pickups and SUVs burn."
+diesel,Diesel,fuel,"The heavy fuel of lorries, mine shovels and trawlers."
+jet_fuel,Jet Fuel,fuel,"A clean, cold-hardy cut for jet engines: what flying burns."
+kerosene,Kerosene,fuel,"Lamp oil first, and still a stove and lamp fuel where the wires do not reach."
+lpg,Bottled Gas,fuel,"Propane and butane squeezed into cylinders for cooking and heating."
+fuel_oil,Heavy Fuel Oil,fuel,"The thick remainder, burned under boilers, in furnaces and in ships."
+lubricants,Lubricants,product,"Engine oil and grease: what keeps every machine turning."
+paraffin_wax,Paraffin Wax,product,"A clean white wax: cheap candles and waterproofing."
+petroleum_jelly,Petroleum Jelly,product,"Vaseline: a soft salve for skin and small wounds."
+paraffin_candles,Paraffin candles,works,Pours candles from paraffin wax out of the refinery.

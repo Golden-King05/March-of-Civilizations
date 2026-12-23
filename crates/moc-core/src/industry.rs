@@ -95,6 +95,7 @@ impl Pools {
             | Building::Creamery
             | Building::FactoryCreamery
             | Building::CandleMaker
+            | Building::Refinery
             | Building::Bakery
             | Building::IndustrialBakery
             | Building::LeavenWorks

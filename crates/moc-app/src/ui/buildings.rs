@@ -802,6 +802,7 @@ fn build_infos(
             | Building::Creamery
             | Building::FactoryCreamery
             | Building::CandleMaker
+            | Building::Refinery
             | Building::Bakery
             | Building::IndustrialBakery
             | Building::LeavenWorks

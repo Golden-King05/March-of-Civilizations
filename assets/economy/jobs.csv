@@ -45,6 +45,7 @@ bore_well,,,uneducated
 bore_well,,rotary_drilling,high_school
 oil_well,,,high_school
 oil_well,,offshore_drilling,college
+refinery,,,high_school
 oil_press,,,uneducated
 oil_press,,petrochemicals,high_school
 public_works,,,uneducated

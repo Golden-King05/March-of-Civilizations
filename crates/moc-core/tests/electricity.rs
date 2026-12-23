@@ -151,7 +151,7 @@ fn a_unit_of_fuel_makes_the_most_power_as_gas_then_oil_then_coal_then_wood() {
         made / burned
     };
     let gas = per_fuel("gas_fired", "natural_gas");
-    let oil = per_fuel("oil_fired", "oil");
+    let oil = per_fuel("oil_fired", "fuel_oil");
     let coal = per_fuel("coal_fired", "coal");
     let wood = per_fuel("wood_fired", "wood");
     assert!(

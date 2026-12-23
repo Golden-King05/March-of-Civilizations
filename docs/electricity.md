@@ -25,7 +25,7 @@ burns; the fuels differ in how much of them it takes.
 | Set to | Burns | Takes a week | Electricity per unit | Needs |
 | --- | --- | --- | --- | --- |
 | Coal-fired | coal | 12 | 2.5 | Electric Power Grid |
-| Oil-fired | oil | 7.5 | 4 | Oil Refining |
+| Oil-fired | heavy fuel oil | 7.5 | 4 | Oil Refining |
 | Gas-fired | natural gas | 6 | 5 | Natural Gas Pipelines |
 | Wood-fired | wood | 60 | 0.5 | Electric Power Grid |
 
@@ -108,7 +108,7 @@ then, so there is nothing to dig until there is something to do with it.
   keeps its lamps however much the rest of the country has learned. Homesteaders are
   off the grid and keep their lamps. (The old `incandescent_lighting` technology no
   longer switches the lamps off by itself.)
-- **Heating** is a separate need now: coal, peat, wood, oil and natural gas.
+- **Heating** is a separate need now: coal, peat, wood, natural gas, bottled gas and kerosene.
 
 ## How it is priced
 

@@ -72,6 +72,8 @@ The simulation itself is not written yet.
   on their own, hire drivers and burn fuel. A campaign opens with them staffed, and horse and cart gives way to
   trucks a little at a time once those are sold. What depots cannot haul is carried by hand at four times the cost
   (`docs/logistics.md`).
+- **Oil refineries.** Crude is refined into gasoline, diesel, jet fuel, kerosene, bottled gas, fuel oil, lubricants,
+  paraffin wax and petroleum jelly, and vehicles, lamps and furnaces burn those instead of crude (`docs/oil.md`).
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
 - **Cannery, butter and cheese.** Meat, fish, beans and milk are canned; farmhouse and factory creameries make butter
   and cheeses, some only in their home region; and every household wants salt (`docs/food-works.md`). A 2016 game starts with each

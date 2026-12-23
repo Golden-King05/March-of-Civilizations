@@ -325,6 +325,8 @@ pub enum Building {
     Apiary,
     /// Makes candles: its building subtype says which wax.
     CandleMaker,
+    /// Separates crude oil: its building subtype says which of its products it turns out.
+    Refinery,
     /// Seals food in cans: its building subtype says what goes in them.
     Cannery,
     /// A farmhouse dairy: butter or a cheese, whichever it is set to.
@@ -409,6 +411,7 @@ impl Building {
             Building::FactoryCreamery => "factory_creamery",
             Building::Apiary => "apiary",
             Building::CandleMaker => "candle_maker",
+            Building::Refinery => "refinery",
             Building::Bakery => "bakery",
             Building::IndustrialBakery => "industrial_bakery",
             Building::LeavenWorks => "leaven_works",
@@ -453,6 +456,7 @@ impl Building {
             Building::FactoryCreamery => tr!("building.factory_creamery"),
             Building::Apiary => tr!("building.apiary"),
             Building::CandleMaker => tr!("building.candle_maker"),
+            Building::Refinery => tr!("building.refinery"),
             Building::Bakery => tr!("building.bakery"),
             Building::IndustrialBakery => tr!("building.industrial_bakery"),
             Building::LeavenWorks => tr!("building.leaven_works"),
@@ -498,6 +502,7 @@ impl Building {
             "factory_creamery" => Building::FactoryCreamery,
             "apiary" => Building::Apiary,
             "candle_maker" => Building::CandleMaker,
+            "refinery" => Building::Refinery,
             "bakery" => Building::Bakery,
             "industrial_bakery" => Building::IndustrialBakery,
             "leaven_works" => Building::LeavenWorks,
@@ -541,6 +546,7 @@ impl Building {
             | Building::Creamery
             | Building::FactoryCreamery
             | Building::CandleMaker
+            | Building::Refinery
             | Building::Bakery
             | Building::IndustrialBakery
             | Building::LeavenWorks
@@ -561,7 +567,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 39] = [
+    pub const ALL: [Building; 40] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -591,6 +597,7 @@ impl Building {
         Building::FactoryCreamery,
         Building::Apiary,
         Building::CandleMaker,
+        Building::Refinery,
         Building::Bakery,
         Building::IndustrialBakery,
         Building::LeavenWorks,

@@ -82,21 +82,21 @@ smelter,aluminium,bauxite,0.22,hall_heroult_process,electricity,12
 # cordwood and charcoal where there is a forest and no coalfield, gas and oil where there are pipelines and refineries, and
 # electricity where there is a grid. Aluminium and cobalt cannot: one is electrolysis, the other electro-winning.
 # Iron: A blast furnace: about three fifths of the ore comes out as iron, and a tonne of iron wants about a tonne of coal behind it.
-smelter,iron,iron_ore,0.6,,coal,0.9,wood natural_gas oil electricity
+smelter,iron,iron_ore,0.6,,coal,0.9,wood natural_gas fuel_oil electricity
 # Copper: A great deal of rock for a little metal, and a fuel bill to match.
-smelter,copper,copper_ore,0.35,,coal,1.2,wood natural_gas oil electricity
+smelter,copper,copper_ore,0.35,,coal,1.2,wood natural_gas fuel_oil electricity
 # Tin: Tin melts easily: it was the first metal anyone smelted, a campfire hotter than usual.
-smelter,tin,tin_ore,0.4,,coal,0.7,wood natural_gas oil electricity
+smelter,tin,tin_ore,0.4,,coal,0.7,wood natural_gas fuel_oil electricity
 # Lead: Lead melts at a hearth fire, which is why every age has had it.
-smelter,lead,lead_ore,0.55,,coal,0.5,wood natural_gas oil electricity
+smelter,lead,lead_ore,0.55,,coal,0.5,wood natural_gas fuel_oil electricity
 # Zinc: Zinc boils off before it can be run: it is distilled in a retort, and the retort burns coal.
-smelter,zinc,zinc_ore,0.5,,coal,1.0,wood natural_gas oil electricity
+smelter,zinc,zinc_ore,0.5,,coal,1.0,wood natural_gas fuel_oil electricity
 # Nickel: Hard to smelt and hard to separate from the iron and cobalt it comes with: a great deal of fuel.
-smelter,nickel,nickel_ore,0.3,periodic_table,coal,1.5,natural_gas oil electricity
+smelter,nickel,nickel_ore,0.3,periodic_table,coal,1.5,natural_gas fuel_oil electricity
 # Gold: Fifty parts of ore to one of gold, roasted, crushed and run off: not much fuel, but a great deal of ore.
-smelter,gold,gold_ore,0.2,,coal,0.4,wood natural_gas oil electricity
+smelter,gold,gold_ore,0.2,,coal,0.4,wood natural_gas fuel_oil electricity
 # Silver: Smelted with the lead it travels with, then cupelled.
-smelter,silver,silver_ore,0.25,,coal,0.4,wood natural_gas oil electricity
+smelter,silver,silver_ore,0.25,,coal,0.4,wood natural_gas fuel_oil electricity
 # Cobalt: Leached and electro-won rather than burned: one of the most electricity-hungry metals there is, and a metal of the electric age.
 smelter,cobalt,cobalt_ore,0.25,electric_power_grid,electricity,6.0
 # Lithium: Electrolysed from a molten chloride, as aluminium is from its oxide: a poor concentrate (eight parts of it to
@@ -108,7 +108,7 @@ smelter,lithium,lithium_ore,0.12,electric_power_grid,electricity,10.0
 # under the plates and the rivets; and it waits on the steamship, which is what an iron hull was for. A dry dock makes one a
 # week, which is a fleet's worth: fishing boats and ships for ports are a small number of ships in the great scale.
 dry_dock,wooden_ship,wood,1.0,
-dry_dock,metal_ship,iron,4.0,steam_shipping_lines,coal,0.25,wood natural_gas oil electricity
+dry_dock,metal_ship,iron,4.0,steam_shipping_lines,coal,0.25,wood natural_gas fuel_oil electricity
 
 # --- Power plants ---------------------------------------------------------------
 # What a plant burns, and how much of it, to be set to each fuel. One over
@@ -122,7 +122,7 @@ dry_dock,metal_ship,iron,4.0,steam_shipping_lines,coal,0.25,wood natural_gas oil
 # Each waits on the invention that made the fuel usable for power.
 fossil_power_plant,coal_fired,coal,0.0833,electric_power_grid
 fossil_power_plant,wood_fired,wood,0.0167,electric_power_grid
-fossil_power_plant,oil_fired,oil,0.1333,oil_refining
+fossil_power_plant,oil_fired,fuel_oil,0.1333,oil_refining
 fossil_power_plant,gas_fired,natural_gas,0.1667,natural_gas_pipelines
 # A reactor takes about a unit of uranium a week for a hundred and fifty units of
 # electricity: sixty times what coal gives, which is why a country can run a
@@ -242,6 +242,7 @@ food_works,agave_syrup,agave,0.3,
 # hardened, and most of a bean is not oil.
 candle_maker,beeswax_candles,wax,2.0,
 candle_maker,soy_candles,soybeans,0.5,haber_process
+candle_maker,paraffin_candles,paraffin_wax,1.0,kerosene_refining
 
 # --- Industrial Mill: what is made of the iron and the steel -----------------------
 # Tools are iron with wooden handles, so a unit of iron goes further than it went in. Machinery is steel, a good part of
@@ -372,21 +373,35 @@ vehicle_plant,electric_semi,tyres,4,electric_vehicles
 vehicle_plant,electric_semi,steel,10,electric_vehicles
 vehicle_plant,electric_semi,copper,20,electric_vehicles
 
-# Freight depots wear their vehicles out and burn fuel. Crude oil stands in for petrol and diesel until there are
-# refineries; electric vehicles draw on the grid; horses eat.
+# Freight depots wear their vehicles out, burn fuel and use up lubricants. Semi-trucks run on diesel, lighter
+# vehicles on gasoline; horses eat.
 freight_depot,semi_haulage,semi_truck,600,diesel_engine
-freight_depot,semi_haulage,oil,2,diesel_engine
+freight_depot,semi_haulage,diesel,2,diesel_engine
+freight_depot,semi_haulage,lubricants,20,diesel_engine
 freight_depot,electric_semi_haulage,electric_semi,600,electric_vehicles,electricity,1.5,
 freight_depot,pickup_haulage,pickup_truck,200,assembly_line
-freight_depot,pickup_haulage,oil,2.2,assembly_line
+freight_depot,pickup_haulage,gasoline,2.2,assembly_line
+freight_depot,pickup_haulage,lubricants,20,assembly_line
 freight_depot,electric_pickup_haulage,electric_pickup,200,electric_vehicles,electricity,1.35,
 freight_depot,suv_haulage,suv,150,assembly_line
-freight_depot,suv_haulage,oil,2.5,assembly_line
+freight_depot,suv_haulage,gasoline,2.5,assembly_line
+freight_depot,suv_haulage,lubricants,20,assembly_line
 freight_depot,electric_suv_haulage,electric_suv,150,electric_vehicles,electricity,1.2,
 freight_depot,car_haulage,car,100,automobile
-freight_depot,car_haulage,oil,2.5,automobile
+freight_depot,car_haulage,gasoline,2.5,automobile
+freight_depot,car_haulage,lubricants,20,automobile
 freight_depot,electric_car_haulage,electric_car,100,electric_vehicles,electricity,1.2,
 freight_depot,horse_haulage,horses,60,
 freight_depot,horse_haulage,oats,10,
 freight_depot,horse_haulage,barley,10,
 freight_depot,horse_haulage,corn,10,
+# A refinery takes crude oil and is set to one of what can be drawn from it, 10 a week from 10 of crude.
+refinery,kerosene,oil,0.1,kerosene_refining
+refinery,gasoline,oil,0.1,kerosene_refining
+refinery,diesel,oil,0.1,kerosene_refining
+refinery,fuel_oil,oil,0.1,kerosene_refining
+refinery,lubricants,oil,0.1,kerosene_refining
+refinery,paraffin_wax,oil,0.1,kerosene_refining
+refinery,petroleum_jelly,oil,0.1,kerosene_refining
+refinery,lpg,oil,0.1,oil_refining
+refinery,jet_fuel,oil,0.1,jet_engine

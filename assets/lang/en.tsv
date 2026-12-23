@@ -272,6 +272,7 @@ building.creamery	Name of a kind of building: makes butter from milk	Creamery
 building.factory_creamery	Name of a kind of building: a creamery on a factory's scale	Factory Creamery
 building.apiary	Name of a kind of building: hives of bees, giving honey and beeswax	Beehives
 building.candle_maker	Name of a kind of building: makes candles; its building subtypes are the waxes	Candle Maker
+building.refinery	Name of a building, shown in the building list and on its page	Refinery
 building.bakery	Name of a kind of building: Bakery	Bakery
 building.industrial_bakery	Name of a kind of building: Industrial Bakery	Industrial Bakery
 building.leaven_works	Name of a kind of building, whose building subtypes are yeast and sourdough starter	Leaven Works
@@ -945,6 +946,7 @@ widgets.blurb.makes_dairy_on_factory_scale	What the factory creamery does	Butter
 widgets.blurb.makes_butter_and_cheese	Creamery page: what the building does, whichever its building subtype	Makes butter or cheese from milk, on a family farm or in a factory.
 widgets.blurb.keeps_bees_for_honey_and_wax	What Beehives do, on their page	Keeps bees for honey and beeswax. The hives take no ground from fields, pastures or hunting.
 widgets.blurb.makes_candles_from_wax	What the Candle Maker does, on its page	Makes candles from beeswax or soy. Homes without electricity light them, and others buy them for pleasure.
+widgets.blurb.refines_crude_oil	Buildings panel: the one-line description under the Refinery building name	Refines crude oil into fuels and waxes.
 widgets.blurb.bakes_bread_province_small_ovens	Shared widgets, in `blurb`: text	Bakes bread in small ovens for its own province and the ones beside it. Limited by supply, not by land.
 widgets.blurb.bakes_bread_whole_country_factory_ovens	Shared widgets, in `blurb`: text	Bakes bread in factory ovens, a great deal of it, for the whole country. Limited by supply, not by land.
 widgets.blurb.keeps_yeast_and_starter	What the Leaven Works does, on its page	Keeps what makes dough rise for the bakeries: yeast, or a sourdough starter.

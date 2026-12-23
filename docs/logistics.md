@@ -14,14 +14,14 @@ A freight depot is a building that nobody builds or demolishes. Its building sub
 
 | Building subtype | Hauls a week | Runs on | Needs |
 |---|---|---|---|
-| Semi-truck haulage | 5 | crude oil | Diesel Engine |
+| Semi-truck haulage | 5 | diesel | Diesel Engine |
 | Electric semi haulage | 5 | electricity | Electric Vehicles |
-| Pickup haulage (and electric) | 1.8 | oil (electricity) | Assembly Line (Electric Vehicles) |
-| SUV haulage (and electric) | 1.2 | oil (electricity) | Assembly Line (Electric Vehicles) |
-| Car haulage (and electric) | 1.0 | oil (electricity) | Automobile (Electric Vehicles) |
+| Pickup haulage (and electric) | 1.8 | gasoline (electricity) | Assembly Line (Electric Vehicles) |
+| SUV haulage (and electric) | 1.2 | gasoline (electricity) | Assembly Line (Electric Vehicles) |
+| Car haulage (and electric) | 1.0 | gasoline (electricity) | Automobile (Electric Vehicles) |
 | Horse and cart haulage | 0.6 | oats, barley, maize | nothing |
 
-Motorcycles carry no freight. Crude oil stands in for petrol and diesel until there are refineries.
+Motorcycles carry no freight. Motor depots also use up lubricants. The fuels come from refineries (`oil.md`).
 
 Depots open and close on their own (`freight.rs`):
 

@@ -100,6 +100,8 @@ bore_well,480,22,,600,12
 # than something to buy — and everything downstream of it, refining and
 # cracking and petrochemicals, hangs off the same technology.
 oil_well,1100,50,petroleum_drilling,800,16
+# Crude in, fuels and waxes out: its building subtype says which (`docs/oil.md`).
+refinery,1800,80,kerosene_refining,400,12
 
 # Teaching. A school is built once and set to a level, like a field to a crop:
 # high school, college or university. It draws on nothing the map has, only on

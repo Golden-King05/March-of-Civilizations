@@ -528,11 +528,12 @@ fn a_press_is_limited_by_supply_rather_than_by_the_map() {
             "nuclear_power_plant",
             "substation",
             "factory_creamery",
+            "refinery",
             "industrial_bakery",
             "parts_works",
             "vehicle_plant"
         ],
-        "only the oil well, the power plants, the substation and the two factories for food are gated behind a \
+        "only the oil well, the refinery, the power plants, the substation and the factories are gated behind a \
          technology"
     );
 }

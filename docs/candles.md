@@ -15,6 +15,7 @@ hand (plain), honey extractors, powered extraction lines.
 | --- | --- | --- | --- |
 | Beeswax candles | beeswax | 2 | |
 | Soy candles | soybeans | 0.5 | The Haber Process |
+| Paraffin candles | paraffin wax | 1 | Kerosene Refining |
 
 Production methods: hand dipping (plain), tin moulds, moulding machines, continuous lines; and plain candles (plain),
 braided wicks, scented candles, jar candles.

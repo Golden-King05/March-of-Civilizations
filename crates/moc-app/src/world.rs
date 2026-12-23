@@ -560,21 +560,17 @@ impl WorldMap {
         placed += self.seed_mills(state, catalogue);
         placed += self.seed_salt(state, catalogue);
         placed += self.seed_vehicles(state, catalogue);
+        placed += self.seed_refineries(state, catalogue);
         self.seed_horse_meat(state, catalogue);
         placed + self.seed_island_ports(state, catalogue)
     }
 
-    /// Stands up each country's car industry as it was in 2016 (`vehicle_plants_2016.csv`), and beside its Vehicle
-    /// Plants the Parts Works that make enough of each part for them.
-    ///
-    /// STAND-IN(vehicle-plants): one plant stands for so many thousand vehicles a year, and the parts are taken to be
-    /// made in the country that assembles them; really they cross borders in every direction.
-    fn seed_vehicles(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
-        use moc_core::Building;
-        let Some(provinces) = self.provinces.as_ref() else {
-            return 0;
-        };
-        // The provinces of each country, most lived-in first, with the keys of their state and region.
+    /// The provinces of each country, most lived-in first, with the keys of their state and region.
+    fn provinces_by_country(
+        provinces: &Provinces,
+        state: &GameState,
+    ) -> std::collections::BTreeMap<moc_core::CountryTag, Vec<(u32, moc_core::Plot, String, String)>>
+    {
         let mut ground: std::collections::BTreeMap<
             moc_core::CountryTag,
             Vec<(u32, moc_core::Plot, String, String)>,
@@ -609,6 +605,166 @@ impl WorldMap {
         for places in ground.values_mut() {
             places.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.province.cmp(&b.1.province)));
         }
+        ground
+    }
+
+    /// The refineries a 2016 campaign begins with, by each country's capacity that year, so that its motor vehicles
+    /// have something to burn.
+    ///
+    /// STAND-IN(refineries): capacities are rounded public figures, and every country's refineries are taken to
+    /// turn out the same mix.
+    fn seed_refineries(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        use moc_core::Building;
+        /// Thousands of barrels a day in 2016, and the states the refineries stand in (none named: where most live).
+        const REFINERIES: &[(&str, u32, &[&str])] = &[
+            (
+                "USA",
+                18_600,
+                &["usa_texas", "usa_louisiana", "usa_california"],
+            ),
+            (
+                "CHN",
+                14_200,
+                &["chn_shandong", "chn_liaoning", "chn_guangdong"],
+            ),
+            (
+                "RUS",
+                6_600,
+                &[
+                    "rus_bashkortostan",
+                    "rus_omsk",
+                    "rus_samara",
+                    "rus_tatarstan",
+                ],
+            ),
+            ("IND", 4_600, &["ind_gujarat"]),
+            ("JPN", 3_600, &["jpn_chiba", "jpn_kanagawa"]),
+            ("KOR", 3_300, &["kor_ulsan", "kor_south_jeolla"]),
+            ("SAU", 2_900, &["sau_ash_sharqiyah"]),
+            ("BRA", 2_300, &["bra_sao_paulo", "bra_rio_de_janeiro"]),
+            ("IRN", 2_100, &["irn_khuzestan", "irn_hormozgan"]),
+            (
+                "DEU",
+                2_000,
+                &["deu_niedersachsen", "deu_nordrhein_westfalen", "deu_bayern"],
+            ),
+            ("ITA", 1_900, &["ita_sicily", "ita_sardegna"]),
+            ("CAN", 1_900, &["can_alberta", "can_quebec", "can_ontario"]),
+            ("MEX", 1_600, &["mex_veracruz", "mex_tamaulipas"]),
+            ("ESP", 1_600, &["esp_andalucia", "esp_cataluna"]),
+            ("SGP", 1_500, &[]),
+            ("VEN", 1_300, &[]),
+            ("NLD", 1_300, &["nld_zuid_holland"]),
+            (
+                "FRA",
+                1_300,
+                &["fra_normandie", "fra_provence_alpes_cote_d_azur"],
+            ),
+            ("GBR", 1_200, &["gbr_hampshire", "gbr_essex"]),
+            ("THA", 1_200, &[]),
+            ("TWN", 1_200, &[]),
+            ("ARE", 1_100, &["are_abu_dhabi"]),
+            ("IDN", 1_100, &[]),
+            ("KWT", 900, &["kwt_al_ahmadi"]),
+            ("IRQ", 900, &["irq_al_basrah"]),
+            ("EGY", 800, &[]),
+            ("BEL", 800, &[]),
+            ("TUR", 600, &[]),
+            ("ARG", 600, &[]),
+            ("DZA", 600, &[]),
+            ("MYS", 600, &[]),
+            ("ZAF", 500, &[]),
+            ("POL", 500, &[]),
+            ("GRC", 500, &[]),
+            ("AUS", 400, &[]),
+            ("NGA", 400, &[]),
+            ("PAK", 400, &[]),
+        ];
+        /// A refinery for every so many thousand barrels a day.
+        const EACH: u32 = 500;
+        /// What a country's refineries are set to, in hundredths.
+        const MIX: [(&str, u32); 7] = [
+            ("diesel", 25),
+            ("lpg", 22),
+            ("gasoline", 22),
+            ("kerosene", 15),
+            ("fuel_oil", 13),
+            ("jet_fuel", 2),
+            ("lubricants", 1),
+        ];
+        /// The small products, too little wanted to be a share of every country's mix.
+        const SPECIALS: [(&str, &str); 6] = [
+            ("USA", "lubricants"),
+            ("USA", "paraffin_wax"),
+            ("CHN", "paraffin_wax"),
+            ("USA", "petroleum_jelly"),
+            ("CHN", "petroleum_jelly"),
+            ("DEU", "lubricants"),
+        ];
+        let Some(provinces) = self.provinces.as_ref() else {
+            return 0;
+        };
+        let ground = Self::provinces_by_country(provinces, state);
+        let mut placed = 0;
+        for &(tag, barrels, areas) in REFINERIES {
+            let Some(places) = moc_core::CountryTag::new(tag)
+                .ok()
+                .and_then(|owner| ground.get(&owner))
+            else {
+                continue;
+            };
+            // The most lived-in province of each state named, or else of the country.
+            let mut homes: Vec<moc_core::Plot> = areas
+                .iter()
+                .filter_map(|area| {
+                    places
+                        .iter()
+                        .find(|(_, _, home, region)| home == area || region == area)
+                })
+                .map(|place| place.1)
+                .collect();
+            if homes.is_empty() {
+                homes = places.iter().take(2).map(|place| place.1).collect();
+            }
+            // Each in turn goes to the product furthest behind its share.
+            let total = barrels.div_ceil(EACH);
+            let mut made = [0u32; MIX.len()];
+            for turn in 0..total {
+                let next = (0..MIX.len())
+                    .max_by_key(|&at| i64::from(MIX[at].1 * (turn + 1)) - i64::from(made[at] * 100))
+                    .expect("there is a mix");
+                made[next] += 1;
+                let Some(good) = catalogue.id_of(MIX[next].0) else {
+                    continue;
+                };
+                let plot = homes[turn as usize % homes.len()];
+                state.industry.place(plot, Building::Refinery, 1);
+                state.industry.assign(plot, Building::Refinery, good, 1);
+                placed += 1;
+            }
+            for (_, product) in SPECIALS.iter().filter(|(country, _)| *country == tag) {
+                let Some(good) = catalogue.id_of(product) else {
+                    continue;
+                };
+                state.industry.place(homes[0], Building::Refinery, 1);
+                state.industry.assign(homes[0], Building::Refinery, good, 1);
+                placed += 1;
+            }
+        }
+        placed
+    }
+
+    /// Stands up each country's car industry as it was in 2016 (`vehicle_plants_2016.csv`), and beside its Vehicle
+    /// Plants the Parts Works that make enough of each part for them.
+    ///
+    /// STAND-IN(vehicle-plants): one plant stands for so many thousand vehicles a year, and the parts are taken to be
+    /// made in the country that assembles them; really they cross borders in every direction.
+    fn seed_vehicles(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        use moc_core::Building;
+        let Some(provinces) = self.provinces.as_ref() else {
+            return 0;
+        };
+        let ground = Self::provinces_by_country(provinces, state);
         let mut placed = 0;
         // How many parts, in plants' worth, each country's assembly asks for, and where its plants are.
         let mut parts: std::collections::BTreeMap<
@@ -1246,6 +1402,7 @@ impl WorldMap {
                 | Building::FactoryCreamery
                 | Building::Apiary
                 | Building::CandleMaker
+                | Building::Refinery
                 | Building::Bakery
                 | Building::IndustrialBakery
                 | Building::LeavenWorks
@@ -2543,6 +2700,13 @@ mod tests {
         assert!(making("THA", Building::VehiclePlant, "pickup_truck") > 0);
         assert!(making("IND", Building::VehiclePlant, "motorcycle") > 0);
         assert!(making("USA", Building::VehiclePlant, "semi_truck") > 0);
+        // The refineries that keep those vehicles running, the small products among them.
+        for code in ["USA", "CHN", "SAU", "DEU"] {
+            assert!(making(code, Building::Refinery, "diesel") > 0, "{code}");
+            assert!(making(code, Building::Refinery, "gasoline") > 0, "{code}");
+        }
+        assert!(making("USA", Building::Refinery, "petroleum_jelly") > 0);
+        assert!(making("USA", Building::Refinery, "paraffin_wax") > 0);
         assert!(making("CHN", Building::VehiclePlant, "electric_car") > 0);
         assert!(making("CHN", Building::VehiclePlant, "electric_motorcycle") > 0);
         assert!(making("CHN", Building::PartsWorks, "ev_battery") > 0);
@@ -2817,7 +2981,8 @@ mod tests {
                 "{product:?} is worked past its deposit of {size}"
             );
         }
-        // Plants burn what their own country digs: no fleet is bigger than its fuel can run.
+        // Plants burn what their own country digs: no fleet is bigger than its fuel can run. Fuel oil is the
+        // exception, being refined, and traded to countries with no refinery.
         let mut supply: std::collections::BTreeMap<(CountryTag, moc_core::GoodId), f32> =
             Default::default();
         for (plot, building, product, number) in state.industry.specialised() {
@@ -2837,7 +3002,6 @@ mod tests {
             {
                 (Building::FossilPowerPlant, Some("coal_fired")) => ("coal", 12.0),
                 (Building::FossilPowerPlant, Some("gas_fired")) => ("natural_gas", 6.0),
-                (Building::FossilPowerPlant, Some("oil_fired")) => ("oil", 7.5),
                 (Building::NuclearPowerPlant, Some("uranium_fuelled")) => ("uranium", 1.0),
                 _ => continue,
             };

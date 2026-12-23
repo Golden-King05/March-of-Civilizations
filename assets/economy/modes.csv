@@ -85,7 +85,7 @@ mineshaft,coal,gas_drainage,Gas drainage,natural_gas_pipelines,1.4,1.0,iron:0.5,
 surface_mine,,hand_digging,Hand digging,,1.0,1.0,,,"Picks, shovels and barrows."
 surface_mine,,horse_teams,Horse teams,canal_networks,1.3,1.0,oats:0.6,,"Scrapers and carts behind horses, which have to be fed.",,,,,15
 surface_mine,,steam_shovels,Steam shovels,railway_networks,1.8,0.7,coal:1.0 iron:0.3,,A railway-mounted shovel loads wagons faster than a gang can fill barrows.,,,,,60
-surface_mine,,diesel_shovels,Diesel shovels,diesel_engine,2.2,0.45,oil:0.6 iron:0.3,,Diesel excavators and haul trucks.,,,,,70
+surface_mine,,diesel_shovels,Diesel shovels,diesel_engine,2.2,0.45,diesel:0.6 iron:0.3,,Diesel excavators and haul trucks.,,,,,70
 surface_mine,,autonomous_haulage,Autonomous haulage,autonomous_vehicles,2.6,0.25,electricity:3 iron:0.2,,Driverless trucks and a handful of people watching screens.,,,,,180
 # Uranium lies in sandstone that will give it up to a weak acid, and the ore never has
 # to be dug: the acid is pumped down one well and up another.
@@ -98,7 +98,7 @@ surface_mine,uranium,in_situ_leaching,In-situ leaching,solution_mining,1.5,0.5,s
 # what the second choice is for.
 lumber_camp,,hand_tools,Axes and saws,,1.0,1.0,,,Felling axes and two-man crosscut saws; a tree takes a morning.,tools,
 lumber_camp,,steam_donkeys,Steam donkey engines,compound_steam_engine,1.7,0.8,coal:0.6 iron:0.2,,A coal-fired winch hauls the logs to the landing: far more wood moves with fewer people.,tools,,,,8
-lumber_camp,,chainsaws,Chainsaws,tractor_mechanisation,2.6,0.45,oil:0.5 iron:0.2,,Petrol saws and skidders: a tree is down in a minute and the camp needs under half the people.,tools,,,,5
+lumber_camp,,chainsaws,Chainsaws,tractor_mechanisation,2.6,0.45,gasoline:0.5 iron:0.2,,Petrol saws and skidders: a tree is down in a minute and the camp needs under half the people.,tools,,,,5
 # The second is how the forest is harvested, and it decides whether there is a forest
 # afterwards. Each way down takes less than the one before; the last takes only what the
 # forest grows, which is a forest that never runs out.
@@ -123,7 +123,7 @@ hunting_post,,hunting_seasons,Hunting seasons,,0.35,1.0,,,Short seasons and a qu
 smelter,,usual_fuel,The usual fuel,,1,1,,,"The fuel the metal is smelted with in the ordinary way.",fuel,,
 smelter,,charcoal,Charcoal and cordwood,,1,1,,,"Wood burned in a heap or a furnace: the fuel of every smelter before coal, and still the one wherever there is a forest and no coalfield. It takes five times as much of it as of coal.",fuel,,wood,,80
 smelter,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Natural gas piped to the furnace: the same heat from half the fuel and none of the soot.",fuel,,natural_gas,,200
-smelter,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil under the furnace: more heat in a unit than coal, and a pipe in place of a stoker.",fuel,,oil,,200
+smelter,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil under the furnace: more heat in a unit than coal, and a pipe in place of a stoker.",fuel,,fuel_oil,,200
 smelter,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"An arc or an induction furnace: clean, hot and easily controlled, and a great deal of current. It needs a power plant in its own province.",fuel,,electricity,,500
 
 # --- Fishery and port: the ships they use up ------------------------------------------
@@ -135,18 +135,18 @@ smelter,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"An arc or 
 # builds.
 fishery,,wooden_boats,Wooden boats,,1,1,wooden_ship:0.03,,"Smacks, luggers and dories: the boats fishermen have worked from for thousands of years, built of wood and replaced when they are lost.",vessel,,
 fishery,,steel_trawlers,Steel trawlers,steam_shipping_lines,1.7,0.7,metal_ship:0.04 coal:0.06,,"Iron and steel trawlers with a winch and a steam engine under the deck, burning coal: more fish out of the sea for fewer hands, at the cost of a dearer hull and a bunker to fill.",vessel,,,,60
-fishery,,diesel_trawlers,Diesel trawlers,diesel_engine,2.0,0.55,metal_ship:0.04 oil:0.04,,"Trawlers with a diesel engine: no stokers, a fuel that goes further in the tank and a longer time at sea. Coal is behind them.",vessel,,,,70
+fishery,,diesel_trawlers,Diesel trawlers,diesel_engine,2.0,0.55,metal_ship:0.04 diesel:0.04,,"Trawlers with a diesel engine: no stokers, a fuel that goes further in the tank and a longer time at sea. Coal is behind them.",vessel,,,,70
 fishery,,electric_trawlers,Electric trawlers,electric_ships,2.2,0.5,metal_ship:0.04 electricity:0.12,,"Battery and fuel-cell trawlers that charge in port: no engine room to speak of, almost no crew to run it, and a fleet that does not burn a drop.",vessel,,,,90
 port,,wooden_merchantmen,Wooden merchant ships,,1,1,wooden_ship:0.2,,"Barques, brigs and schooners: what carried the world's trade under sail, and still carries a good deal of the poor world's.",vessel,,
 port,,personal_boats,Personal boats,,0.3,1,,,"Fishing boats, lighters and outriggers that belong to the people who sail them: no ships to buy and none to wear out, enough to keep an island in touch with the rest of the world. A province can work no more than five ports this way; the sixth has to have real ships.",vessel,,,5
 port,,steamers,Steamers,steam_shipping_lines,4,0.8,metal_ship:0.25 coal:0.4,,"Iron and then steel hulls under steam: four times what a sailing ship carries, in a fraction of the time.",vessel,,,,250
-port,,motor_ships,Motor ships,diesel_engine,6,0.7,metal_ship:0.25 oil:0.25,,"Diesel merchant ships: half the crew of a steamer, and the cargo of one and a half. A ship no longer needs a coaling station at every port of call.",vessel,,,,250
+port,,motor_ships,Motor ships,diesel_engine,6,0.7,metal_ship:0.25 fuel_oil:0.25,,"Diesel merchant ships: half the crew of a steamer, and the cargo of one and a half. A ship no longer needs a coaling station at every port of call.",vessel,,,,250
 port,,nuclear_freighters,Nuclear merchant ships,civil_nuclear_shipping,8,0.65,metal_ship:0.5 uranium:0.02,,"A reactor in place of a bunker: the most a hull can carry and years between refuelling. The hull costs twice a steamer's, the fuel is among the most strategic goods there is, and almost no port in the world will let one in. Nearly every nuclear ship afloat is a warship.",vessel,,,,700
 port,,electric_ships,Electric ships,electric_ships,6.5,0.6,metal_ship:0.25 electricity:1,,"Short-sea and then deep-sea hulls on batteries and fuel cells, charged at the quay: a port that serves them needs a power plant to match.",vessel,,,,350
 dry_dock,,usual_fuel,The usual fuel,,1,1,,,"The fuel the hull is forged and rolled with in the ordinary way: coal.",fuel,,
 dry_dock,,charcoal,Charcoal and cordwood,,1,1,,,"Wood in the forge where there is a forest and no coalfield. It takes five times as much of it as of coal.",fuel,,wood,,60
 dry_dock,,gas_fired,Gas-fired,natural_gas_pipelines,1,1,,,"Piped gas under the plate furnaces: the same heat from half the fuel.",fuel,,natural_gas,,150
-dry_dock,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil in the furnaces and the riveters' heaters: more heat in a unit than coal, and no stokers.",fuel,,oil,,150
+dry_dock,,oil_fired,Oil-fired,oil_refining,1,1,,,"Fuel oil in the furnaces and the riveters' heaters: more heat in a unit than coal, and no stokers.",fuel,,fuel_oil,,150
 dry_dock,,electric_furnace,Electric furnace,electric_power_grid,1,1,,,"Electric heating for plate and rivet: clean and controllable, and a great deal of current.",fuel,,electricity,,350
 
 # --- Flour mill ------------------------------------------------------------------
@@ -178,7 +178,7 @@ flour_mill,millet_flour,hammer_mills,Hammer mills,electric_motors,1.4,0.7,electr
 flour_mill,cassava_flour,graters_and_presses,Grating and pressing machines,watt_engine,1.3,0.8,coal:0.2,,"The root is grated and pressed by machine to squeeze the poison out, in an hour instead of a day.",milling,,,,60
 flour_mill,cassava_flour,flash_drying,Flash drying,electric_motors,1.5,0.75,electricity:2,,"Hot air dries the starch in seconds instead of in the sun for days.",milling,,,,60
 flour_mill,soy_flour,dehulling,Dehulling and cracking rolls,compound_steam_engine,1.2,0.9,coal:0.2,,"The beans are cracked and dehulled before grinding: a smoother, paler flour.",milling,,,,60
-flour_mill,soy_flour,solvent_extraction,Solvent extraction plants,organic_chemistry,1.4,0.8,oil:0.1,cooking_oil:0.15,"A solvent washes the oil out of the beans, leaving a protein-rich flour and a great deal of cooking oil.",milling,,,,60
+flour_mill,soy_flour,solvent_extraction,Solvent extraction plants,organic_chemistry,1.4,0.8,gasoline:0.1,cooking_oil:0.15,"A solvent washes the oil out of the beans, leaving a protein-rich flour and a great deal of cooking oil.",milling,,,,60
 flour_mill,potato_flour,starch_washing,Rasping and starch washing,watt_engine,1.3,0.85,coal:0.2,,"Rasps tear the tubers and water washes the starch out of the pulp.",milling,,,,60
 flour_mill,potato_flour,drum_dryers,Drum dryers,electric_motors,1.4,0.8,electricity:2,,"The mash is rolled onto a steam-heated drum and comes off dry as flakes and flour.",milling,,,,60
 
@@ -231,7 +231,7 @@ textile_mill,linen_cloth,chlorine_bleach,Chlorine bleaching,chemical_elements,1.
 textile_mill,silk_cloth,jacquard_looms,Jacquard looms,mechanised_textiles,1.4,0.8,iron:0.1,,"A chain of punched cards weaves any pattern: the first machine that was programmed.",weave,,,,70
 textile_mill,silk_cloth,synthetic_dyeing,Synthetic dyeing,synthetic_dyes,1.2,0.9,,,"Aniline colours in place of cochineal and murex: brighter, cheaper and fast in the wash.",weave,,,,70
 textile_mill,hemp_canvas,duck_looms,Heavy duck looms,compound_steam_engine,1.4,0.8,coal:0.3 iron:0.1,,"Heavy looms weave the stiff sailcloth duck that a man at a hand loom wove a yard at a time.",weave,,,,70
-textile_mill,hemp_canvas,canvas_proofing,Canvas proofing,organic_chemistry,1.2,0.9,oil:0.1,,"Oil and wax in the weave: tents and tarpaulins that keep the rain out.",weave,,,,70
+textile_mill,hemp_canvas,canvas_proofing,Canvas proofing,organic_chemistry,1.2,0.9,paraffin_wax:0.1,,"Oil and wax in the weave: tents and tarpaulins that keep the rain out.",weave,,,,70
 
 # --- Bakery ----------------------------------------------------------------------
 # Two choices. The first is what heats and works the dough, a ladder that is the history of the baker's trade: a brick
@@ -351,8 +351,8 @@ sawmill,,band_saws,Electric band saws,electric_motors,2.8,0.4,electricity:2 iron
 sawmill,,computer_sawing,Computer-guided sawing,computer_aided_design,3.4,0.2,electricity:3,,Each log is scanned and cut to get the most out of it.,,,,,180
 sawmill,,air_drying,Air drying,,1.0,1.0,,,Boards stacked under a roof until the weather has dried them.,seasoning
 sawmill,,kiln_drying,Kiln drying,coke_smelting,1.15,1.0,coal:0.2,,Heated sheds dry in days what took a year and spoil far less.,seasoning,,,,40
-sawmill,,pressure_treating,Pressure treating,organic_chemistry,1.25,1.1,oil:0.15,,Preservative forced into the wood so that sleepers and poles outlast rot.,seasoning,,,,70
-sawmill,,engineered_timber,Engineered timber,synthetic_polymers,1.4,1.0,oil:0.25,,Boards and beams glued up from what would have been offcuts.,seasoning,,,,120
+sawmill,,pressure_treating,Pressure treating,organic_chemistry,1.25,1.1,fuel_oil:0.15,,Preservative forced into the wood so that sleepers and poles outlast rot.,seasoning,,,,70
+sawmill,,engineered_timber,Engineered timber,synthetic_polymers,1.4,1.0,fuel_oil:0.25,,Boards and beams glued up from what would have been offcuts.,seasoning,,,,120
 
 # --- Industrial mill: steel -------------------------------------------------------
 # How the steel is made is one choice; what goes into it is another.
@@ -383,7 +383,7 @@ kiln,,hand_finished,Worked by hand,,1.0,1.0,,,Every piece shaped and finished by
 kiln,glass,cast_plate,Cast plate glass,watt_engine,1.2,1.0,iron:0.1,,"Poured on an iron table, rolled and ground to make great mirrors and shop windows.",finishing,,,,60
 kiln,glass,drawn_sheet,Drawn sheet glass,electric_motors,1.4,0.7,electricity:1,,Sheets pulled straight up out of the tank by machine.,finishing,,,,90
 kiln,glass,lead_crystal,Lead crystal,chemical_elements,1.3,1.1,lead:0.1,,"Heavy, brilliant glass for tables and lenses, worth more than common glass.",finishing,,,,50
-kiln,glass,laminated,Laminated safety glass,synthetic_polymers,1.35,0.9,oil:0.1,,A film between two panes holds the pieces when it breaks.,finishing,,,,110
+kiln,glass,laminated,Laminated safety glass,synthetic_polymers,1.35,0.9,fuel_oil:0.1,,A film between two panes holds the pieces when it breaks.,finishing,,,,110
 
 # --- Housing ------------------------------------------------------------------------
 # What a home is fitted with is shared by every building subtype; the rest is each one's own.
@@ -433,7 +433,7 @@ food_works,corn_syrup,enzyme_conversion,Enzyme conversion,bacteriology,1.6,0.8,e
 # --- Beehives ------------------------------------------------------------------------
 apiary,,skep_hives,Straw skeps,,1.0,1.0,,,Bees kept in straw baskets; the comb is broken to get the honey.
 apiary,,movable_frames,Movable-frame hives,chemical_elements,1.8,0.8,,,"Combs on frames that lift out, so the honey is taken and the bees live.",,,,,30
-apiary,,migratory_hives,Migratory beekeeping,automobile,2.4,0.7,oil:0.2,,Hives trucked from blossom to blossom through the year.,,,,,60
+apiary,,migratory_hives,Migratory beekeeping,automobile,2.4,0.7,gasoline:0.2,,Hives trucked from blossom to blossom through the year.,,,,,60
 apiary,,pressed_comb,Comb pressed by hand,,1.0,1.0,,,The comb is squeezed or left to drain.,harvest
 apiary,,honey_extractors,Honey extractors,compound_steam_engine,1.25,0.9,,,"A drum spins the honey out and leaves the comb to be filled again.",harvest,,,,30
 apiary,,powered_extraction,Powered extraction lines,electric_motors,1.45,0.7,electricity:1,,Machines uncap and spin a truckload of frames an hour.,harvest,,,,70
@@ -509,3 +509,10 @@ parts_works,tyres,cross_ply,Cross-ply tyres,,1,1,,,"Layers of cord laid crosswis
 parts_works,tyres,radial,Radial tyres,automated_machine_tools,1.25,1,steel:0.05,,"Cords laid straight across under a belt of steel: they last far longer.",tyre,,,,120
 parts_works,ev_battery,nickel_cells,Nickel and cobalt cells,,1,1,,,"Cells rich in nickel and cobalt: the most range for their weight.",cell
 parts_works,ev_battery,iron_phosphate_cells,Iron phosphate cells,industrial_robotics,1.15,1,iron:0.05,,"Cheaper, long-lived cells with iron in place of much of the dearer metal.",cell,,,,200
+
+# --- Refinery ----------------------------------------------------------------------
+# The same columns whatever is drawn off them, so these are every subtype's.
+refinery,,batch_stills,Batch stills,,1.0,1.0,,,"Crude boiled a batch at a time, each part drawn off as it comes over."
+refinery,,fractionating_columns,Fractionating columns,oil_refining,1.6,0.7,natural_gas:0.3 iron:0.1,,Tall towers that separate every part at once and never stop.,,,,,150
+refinery,,catalytic_units,Catalytic cracking,catalytic_cracking,2.4,0.55,electricity:2 natural_gas:0.5,,Heavy oil broken into lighter fuels over a catalyst.,,,,,300
+refinery,,computer_control,Computer-controlled units,computer_aided_design,2.8,0.25,electricity:4,,The whole plant watched and adjusted from one control room.,,,,,400

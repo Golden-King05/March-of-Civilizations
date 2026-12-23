@@ -346,3 +346,14 @@ electric_suv_haulage,freight_depot,freight,1.2
 car_haulage,freight_depot,freight,1.0
 electric_car_haulage,freight_depot,freight,1.0
 horse_haulage,freight_depot,freight,0.6
+paraffin_candles,candle_maker,candles,1.0
+# Refineries (`docs/oil.md`).
+kerosene,refinery,kerosene,10
+gasoline,refinery,gasoline,10
+diesel,refinery,diesel,10
+fuel_oil,refinery,fuel_oil,10
+lubricants,refinery,lubricants,10
+paraffin_wax,refinery,paraffin_wax,10
+petroleum_jelly,refinery,petroleum_jelly,10
+lpg,refinery,lpg,10
+jet_fuel,refinery,jet_fuel,10

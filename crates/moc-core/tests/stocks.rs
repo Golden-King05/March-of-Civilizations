@@ -152,7 +152,7 @@ fn a_lumber_camp_has_a_choice_of_tool_and_a_choice_of_harvest() {
             .collect()
     };
     assert!(uses("steam_donkeys").contains(&id(&catalogue, "coal")));
-    assert!(uses("chainsaws").contains(&id(&catalogue, "oil")));
+    assert!(uses("chainsaws").contains(&id(&catalogue, "gasoline")));
     assert!(uses("hand_tools").is_empty());
 }
 
@@ -191,7 +191,7 @@ fn the_two_choices_stack_and_each_replaces_only_its_own() {
         stacked[0]
             .inputs
             .iter()
-            .any(|(good, _)| *good == id(&catalogue, "oil"))
+            .any(|(good, _)| *good == id(&catalogue, "gasoline"))
     );
 
     // Going back to hand tools drops the saw and keeps the regenerative way.
@@ -532,7 +532,7 @@ fn three_camps_on_coal_and_one_on_oil_are_one_workplace_that_burns_both() {
     let wood = id(&catalogue, "wood");
     let (coal, oil, iron) = (
         id(&catalogue, "coal"),
-        id(&catalogue, "oil"),
+        id(&catalogue, "gasoline"),
         id(&catalogue, "iron"),
     );
     let (ledger, _) = mixed_camps(&catalogue, 4, 1, None);
