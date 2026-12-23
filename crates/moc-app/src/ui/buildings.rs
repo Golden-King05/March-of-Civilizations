@@ -786,6 +786,8 @@ fn build_infos(
             | Building::Sawmill
             | Building::IndustrialMill
             | Building::Kiln
+            | Building::PartsWorks
+            | Building::VehiclePlant
             | Building::Housing
             | Building::PublicWorks
             | Building::School

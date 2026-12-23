@@ -74,6 +74,10 @@ sawmill,,,uneducated
 sawmill,,automated_machine_tools,high_school
 industrial_mill,,,high_school
 industrial_mill,,automated_machine_tools,college
+parts_works,,,high_school
+parts_works,,industrial_robotics,college
+vehicle_plant,,,high_school
+vehicle_plant,,industrial_robotics,college
 kiln,,,uneducated
 kiln,,automated_machine_tools,high_school
 housing,,,uneducated

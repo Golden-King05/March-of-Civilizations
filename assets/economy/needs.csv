@@ -78,3 +78,11 @@ yachts,0.00000001,metal_ship wooden_ship,,,9,
 fine_cheese,0.000001,parmigiano_reggiano roquefort camembert comte chevre epoisses gorgonzola pecorino_romano taleggio buffalo_mozzarella burrata,,,6,
 # Salt is salt: nothing else answers for it.
 salt,0.0000002,salt,
+
+# Getting about. A horse is the old answer and the vehicles are the new ones, so they sit together: each is wanted
+# only once somebody makes it, and the split goes by price, which keeps some people on horseback. Everyone can want
+# a horse or a motorcycle; motor cars are for those who are doing a little better. Freight is the last row: nobody
+# buys a semi-truck for themselves, but what everybody buys has to be hauled.
+riding,0.000000012,horses motorcycle electric_motorcycle,,,
+motorcars,0.00000014,car electric_car suv electric_suv pickup_truck electric_pickup horses,,,4,
+haulage,0.00000001,semi_truck electric_semi horses,,,

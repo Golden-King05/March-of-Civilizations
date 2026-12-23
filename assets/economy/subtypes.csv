@@ -13,6 +13,7 @@
 building,good,cost,work,switch
 bakery,,,,0.1
 industrial_bakery,,,,0.1
+vehicle_plant,,,,0.25
 surface_mine,uranium,500,,
 surface_mine,thorium,500,,
 surface_mine,gold,420,,

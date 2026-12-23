@@ -532,7 +532,201 @@ impl WorldMap {
         placed += self.seed_dairies(state, catalogue);
         placed += self.seed_mills(state, catalogue);
         placed += self.seed_salt(state, catalogue);
+        placed += self.seed_vehicles(state, catalogue);
+        self.seed_horse_meat(state, catalogue);
         placed + self.seed_island_ports(state, catalogue)
+    }
+
+    /// Stands up each country's car industry as it was in 2016 (`vehicle_plants_2016.csv`), and beside its Vehicle
+    /// Plants the Parts Works that make enough of each part for them.
+    ///
+    /// STAND-IN(vehicle-plants): one plant stands for so many thousand vehicles a year, and the parts are taken to be
+    /// made in the country that assembles them; really they cross borders in every direction.
+    fn seed_vehicles(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        use moc_core::Building;
+        let Some(provinces) = self.provinces.as_ref() else {
+            return 0;
+        };
+        // The provinces of each country, most lived-in first, with the keys of their state and region.
+        let mut ground: std::collections::BTreeMap<
+            moc_core::CountryTag,
+            Vec<(u32, moc_core::Plot, String, String)>,
+        > = Default::default();
+        for province in provinces.hierarchy.provinces() {
+            let id = province.id.0;
+            let Some(owner) = state.province_owner(id) else {
+                continue;
+            };
+            if !state.countries.contains_key(&owner) {
+                continue;
+            }
+            let Some(home) = provinces.hierarchy.state(province.state) else {
+                continue;
+            };
+            let region = provinces
+                .hierarchy
+                .region(home.region)
+                .map_or_else(String::new, |region| region.key.clone());
+            let plot = moc_core::Plot {
+                state: province.state.0,
+                province: id,
+                owner,
+            };
+            ground.entry(owner).or_default().push((
+                state.province_population(id),
+                plot,
+                home.key.clone(),
+                region,
+            ));
+        }
+        for places in ground.values_mut() {
+            places.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.province.cmp(&b.1.province)));
+        }
+        let mut placed = 0;
+        // How many parts, in plants' worth, each country's assembly asks for, and where its plants are.
+        let mut parts: std::collections::BTreeMap<
+            (moc_core::CountryTag, moc_core::GoodId),
+            (f32, String, Vec<String>),
+        > = Default::default();
+        // Where the next plant of each country goes, so that they spread over its car towns.
+        let mut next: std::collections::BTreeMap<moc_core::CountryTag, usize> = Default::default();
+        let mut put = |state: &mut GameState,
+                       owner: moc_core::CountryTag,
+                       building: Building,
+                       good: moc_core::GoodId,
+                       method: &str,
+                       areas: &[String],
+                       count: u32| {
+            let Some(places) = ground.get(&owner) else {
+                return 0;
+            };
+            let mut there: Vec<moc_core::Plot> = places
+                .iter()
+                .filter(|(_, _, home, region)| {
+                    areas.iter().any(|area| area == home || area == region)
+                })
+                .map(|place| place.1)
+                .collect();
+            if there.is_empty() {
+                there = places.iter().take(8).map(|place| place.1).collect();
+            }
+            // One in each state named before a second in any of them: the most lived-in province of each first.
+            let mut seen = std::collections::BTreeSet::new();
+            let (mut spread, rest): (Vec<_>, Vec<_>) =
+                there.into_iter().partition(|plot| seen.insert(plot.state));
+            spread.extend(rest);
+            let turn = next.entry(owner).or_default();
+            for _ in 0..count {
+                let plot = spread[*turn % spread.len()];
+                *turn += 1;
+                state.industry.place(plot, building, 1);
+                state.industry.assign(plot, building, good, 1);
+                state.industry.set_mode(plot, building, good, Some(method));
+            }
+            count
+        };
+        for maker in catalogue.car_makers() {
+            let Ok(owner) = moc_core::CountryTag::new(&maker.country) else {
+                continue;
+            };
+            if !state.countries.contains_key(&owner) {
+                continue;
+            }
+            // Rounded up from a quarter of a plant, so that a smaller maker still has one.
+            let count =
+                (maker.thousands / thousands_a_plant(catalogue, maker.good) + 0.25).round() as u32;
+            if count == 0 {
+                continue;
+            }
+            placed += put(
+                state,
+                owner,
+                Building::VehiclePlant,
+                maker.good,
+                &maker.method,
+                &maker.areas,
+                count,
+            );
+            if let Some(recipe) = catalogue.recipe_for(Building::VehiclePlant, maker.good) {
+                for &(input, per_unit) in
+                    [(recipe.input, recipe.per_unit)].iter().chain(&recipe.also)
+                {
+                    if catalogue.recipe_for(Building::PartsWorks, input).is_some() {
+                        let wanted = parts
+                            .entry((owner, input))
+                            .or_insert_with(|| (0.0, maker.method.clone(), maker.areas.clone()));
+                        wanted.0 += count as f32 / per_unit;
+                    }
+                }
+            }
+        }
+        // The same method at both ends, so a plant's worth of parts is what one Parts Works makes.
+        for ((owner, part), (wanted, method, areas)) in parts {
+            if wanted < 0.25 {
+                continue;
+            }
+            let count = wanted.round().max(1.0) as u32;
+            placed += put(
+                state,
+                owner,
+                Building::PartsWorks,
+                part,
+                &method,
+                &areas,
+                count,
+            );
+        }
+        placed
+    }
+
+    /// Keeps a share of the horse herds for meat in the countries that eat it, so that there is horse meat in 2016.
+    ///
+    /// STAND-IN(horse-meat): the shares are estimates from how much horse meat each country produces.
+    fn seed_horse_meat(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) {
+        use moc_core::Building;
+        const SHARES: &[(&str, f32)] = &[
+            ("ARG", 0.25),
+            ("AUS", 0.1),
+            ("BEL", 0.25),
+            ("BRA", 0.05),
+            ("CAN", 0.2),
+            ("CHN", 0.35),
+            ("FRA", 0.1),
+            ("ITA", 0.3),
+            ("KAZ", 0.6),
+            ("KGZ", 0.5),
+            ("MEX", 0.15),
+            ("MNG", 0.4),
+            ("POL", 0.1),
+            ("RUS", 0.3),
+        ];
+        let Some(horses) = catalogue.id_of("horses") else {
+            return;
+        };
+        for &(tag, share) in SHARES {
+            let Ok(owner) = moc_core::CountryTag::new(tag) else {
+                continue;
+            };
+            let herds: Vec<(moc_core::Plot, u32)> = state
+                .industry
+                .specialised()
+                .filter(|(plot, building, good, _)| {
+                    plot.owner == owner && *building == Building::Pasture && *good == horses
+                })
+                .map(|(plot, _, _, count)| (plot, count))
+                .collect();
+            let total: u32 = herds.iter().map(|(_, count)| count).sum();
+            let mut left = (total as f32 * share).ceil() as u32;
+            for (plot, count) in herds {
+                if left == 0 {
+                    break;
+                }
+                state
+                    .industry
+                    .set_mode(plot, Building::Pasture, horses, Some("meat_horses"));
+                left = left.saturating_sub(count);
+            }
+        }
     }
 
     /// Gives each country the salt works its people want, on its real salt deposits.
@@ -1031,6 +1225,8 @@ impl WorldMap {
                 | Building::Sawmill
                 | Building::IndustrialMill
                 | Building::Kiln
+                | Building::PartsWorks
+                | Building::VehiclePlant
                 | Building::OilPress => {
                     *made.entry(plot.province).or_default() += count as f32;
                 }
@@ -1698,6 +1894,17 @@ impl WorldLoader {
     }
 }
 
+/// How many thousand vehicles a year one Vehicle Plant stands for in the 2016 start. A semi-truck or an electric car
+/// is built in far smaller numbers than an ordinary car, and a motorcycle in far greater.
+fn thousands_a_plant(catalogue: &moc_core::Catalogue, good: moc_core::GoodId) -> f32 {
+    match catalogue.get(good).map_or("", |good| good.key.as_str()) {
+        "motorcycle" | "electric_motorcycle" => 4000.0,
+        "semi_truck" | "electric_semi" => 300.0,
+        "electric_car" | "electric_suv" | "electric_pickup" => 400.0,
+        _ => 2000.0,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2264,6 +2471,70 @@ mod tests {
             state.update(1.0, &tech, &catalogue);
         }
         (world, cultures, state)
+    }
+
+    #[test]
+    fn a_2016_campaign_starts_with_the_car_industry_and_herds_kept_for_meat() {
+        use moc_core::Building;
+        let (_, _, state) = real_2016_run(0);
+        let catalogue = moc_core::Catalogue::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets"),
+        )
+        .unwrap();
+        let good = |key: &str| catalogue.id_of(key).unwrap();
+        // How many buildings of a kind a country has set to one good.
+        let making = |code: &str, building: Building, product: &str| -> u32 {
+            let owner = CountryTag::new(code).unwrap();
+            state
+                .industry
+                .specialised()
+                .filter(|(plot, b, g, _)| {
+                    plot.owner == owner && *b == building && *g == good(product)
+                })
+                .map(|(.., count)| count)
+                .sum()
+        };
+        for code in ["CHN", "USA", "JPN", "DEU", "IND", "MEX", "KOR"] {
+            assert!(making(code, Building::VehiclePlant, "car") > 0, "{code}");
+            assert!(
+                making(code, Building::PartsWorks, "car_engine") > 0,
+                "{code}"
+            );
+            assert!(making(code, Building::PartsWorks, "tyres") > 0, "{code}");
+        }
+        assert!(making("USA", Building::VehiclePlant, "pickup_truck") > 0);
+        assert!(making("THA", Building::VehiclePlant, "pickup_truck") > 0);
+        assert!(making("IND", Building::VehiclePlant, "motorcycle") > 0);
+        assert!(making("USA", Building::VehiclePlant, "semi_truck") > 0);
+        assert!(making("CHN", Building::VehiclePlant, "electric_car") > 0);
+        assert!(making("CHN", Building::VehiclePlant, "electric_motorcycle") > 0);
+        assert!(making("CHN", Building::PartsWorks, "ev_battery") > 0);
+        // Nobody built electric pickups or electric semi-trucks in numbers in 2016.
+        for code in ["USA", "CHN"] {
+            assert_eq!(making(code, Building::VehiclePlant, "electric_semi"), 0);
+            assert_eq!(making(code, Building::VehiclePlant, "electric_pickup"), 0);
+        }
+        // Some horse herds are kept for meat where horse is eaten, and none in the United States.
+        let meat_herds = |code: &str| {
+            let owner = CountryTag::new(code).unwrap();
+            state
+                .industry
+                .specialised()
+                .filter(|(plot, b, g, _)| {
+                    plot.owner == owner && *b == Building::Pasture && *g == good("horses")
+                })
+                .filter(|(plot, b, g, _)| {
+                    state
+                        .industry
+                        .groups(*plot, *b, *g)
+                        .iter()
+                        .any(|(modes, _)| modes.contains("meat_horses"))
+                })
+                .count()
+        };
+        assert!(meat_herds("KAZ") > 0);
+        assert!(meat_herds("ITA") > 0);
+        assert_eq!(meat_herds("USA"), 0);
     }
 
     #[test]

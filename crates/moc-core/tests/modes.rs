@@ -82,8 +82,18 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
                 continue;
             }
             axes.push(first.axis.as_str());
-            // It is for every good, needs nothing and changes nothing.
-            assert_eq!(first.good, None, "{building:?}");
+            // It is for every good (or the whole choice is one good's), needs nothing and changes nothing.
+            if first.good.is_some() {
+                assert!(
+                    catalogue
+                        .modes()
+                        .iter()
+                        .filter(|mode| mode.building == building && mode.axis == first.axis)
+                        .all(|mode| mode.good == first.good),
+                    "{building:?}"
+                );
+            }
+            assert!(first.drops.is_empty());
             assert!(first.requires.is_none());
             assert_eq!((first.output, first.jobs), (1.0, 1.0));
             // The ships a fishery or a port wears out are the one thing a plain way may use.
@@ -116,6 +126,8 @@ fn every_building_with_ways_of_working_starts_with_the_plain_one() {
             .filter(|mode| mode.axis != "harvest" && mode.key != "hand_tools")
             // Nor is the fuel a smelter burns: cordwood is what there was before coal.
             .filter(|mode| mode.fuel.is_none() && mode.key != "usual_fuel")
+            // Nor is keeping horses for meat instead of for work.
+            .filter(|mode| mode.axis != "herd")
             .filter(|mode| mode.key != "wooden_boats" && mode.key != "wooden_merchantmen")
             // Personal boats are what a small place has before it has ships; they are limited instead.
             .filter(|mode| mode.limit.is_none())
@@ -139,6 +151,8 @@ fn the_ladder_does_more_makes_new_things_or_needs_fewer_people() {
         .filter(|mode| mode.axis != "fuel")
         // Which ships are used up is the same: the plain way is the wooden ship.
         .filter(|mode| mode.axis != "vessel")
+        // And what a herd of horses is kept for.
+        .filter(|mode| mode.axis != "herd")
         .skip(1)
     {
         more += usize::from(mode.output > 1.0);

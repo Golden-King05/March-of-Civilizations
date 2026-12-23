@@ -97,6 +97,9 @@ pub const EQUILIBRIUM_PRICE: f32 = 10.0;
 pub const MAX_SCARCITY: f32 = 10.0;
 pub const MIN_SCARCITY: f32 = 0.1;
 
+/// The lowest income tier a need can start at and still count as a luxury, the first thing given up.
+const LUXURY_TIER: u8 = 6;
+
 /// How much of the way to the target a price moves in one week.
 ///
 /// Not all of it, deliberately. Snapping to the balance point makes every price
@@ -3797,7 +3800,8 @@ impl Market {
             {
                 continue;
             }
-            let is_luxury = need.key == LUXURY_NEED || need.min_tier > 0;
+            // What only the rich want is a luxury too. A car is not: those who can want one want it as they want a coat.
+            let is_luxury = need.key == LUXURY_NEED || need.min_tier >= LUXURY_TIER;
             // Where the people are wired they buy electricity and no lamp goods, so
             // only the share that is not lit asks for any.
             let unlit = if need.electric.is_some() {
@@ -4435,6 +4439,10 @@ pub fn operations_with_stocks(
             // nothing.
             if !matches!(building, Building::School | Building::Substation) {
                 for output in catalogue.outputs_of(product, building) {
+                    // A way of working may give up one of the usual outputs for something else.
+                    if working.iter().any(|mode| mode.drops.contains(&output.good)) {
+                        continue;
+                    }
                     let amount = output.amount * scale * throughput * stock;
                     add(&mut outputs, output.good, amount);
                     // A herd in the home of a protected cheese gives marked milk for it besides.
@@ -4457,6 +4465,9 @@ pub fn operations_with_stocks(
                 // takes more of what it is made from.
                 let made = scale * throughput;
                 add(&mut inputs, recipe.input, made / recipe.per_unit.max(0.001));
+                for &(good, per_unit) in &recipe.also {
+                    add(&mut inputs, good, made / per_unit.max(0.001));
+                }
                 if let Some(mark) = recipe.mark {
                     add(&mut inputs, mark, made / recipe.per_unit.max(0.001));
                 }

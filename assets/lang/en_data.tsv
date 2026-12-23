@@ -596,6 +596,38 @@ good.artificial_parmesan.name	Name of a good, shown wherever the good is (assets
 good.artificial_parmesan.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Grated factory cheese in a shaker, at a fraction of the price of the real one.
 good.white_cheese.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	White cheese
 good.white_cheese.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A soft cheese kept in brine, on tables from Turkey and Egypt to Iran.
+good.motorcycle_engine.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Motorcycle engines
+good.motorcycle_engine.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Small engines for two wheels.
+good.car_engine.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Car engines
+good.car_engine.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The engine of a car, an SUV or a pickup.
+good.semi_engine.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Semi-truck engines
+good.semi_engine.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The great diesel that pulls a loaded trailer.
+good.tyres.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Tyres
+good.tyres.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Rubber round a wheel, on a frame of steel cord.
+good.car_battery.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Car batteries
+good.car_battery.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The lead battery that starts an engine.
+good.ev_battery.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	EV batteries
+good.ev_battery.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The great pack of lithium cells that drives an electric vehicle.
+good.motorcycle.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Motorcycles
+good.motorcycle.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Two wheels and an engine: the cheapest way to have your own.
+good.electric_motorcycle.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric motorcycles
+good.electric_motorcycle.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Motorcycles and scooters that run off a battery.
+good.car.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Cars
+good.car.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A family's own carriage, with no horse.
+good.electric_car.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric cars
+good.electric_car.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A car that runs off a battery.
+good.suv.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	SUVs
+good.suv.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	Taller, roomier and heavier than a car.
+good.electric_suv.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric SUVs
+good.electric_suv.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	An SUV that runs off a battery.
+good.pickup_truck.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Pickup trucks
+good.pickup_truck.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A cab in front and an open bed behind, for work and for show.
+good.electric_pickup.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric pickups
+good.electric_pickup.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A pickup truck that runs off a battery.
+good.semi_truck.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Semi-trucks
+good.semi_truck.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	The tractor unit that hauls the country's freight.
+good.electric_semi.name	Name of a good, shown wherever the good is (assets/economy/goods.csv)	Electric semi-trucks
+good.electric_semi.description	What a good is, shown when the player points at it (assets/economy/goods.csv)	A semi-truck that runs off a great many batteries.
 good_category.grain	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	grain
 good_category.produce	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	produce
 good_category.fibre	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	fibre
@@ -636,6 +668,8 @@ good_category.equipment	Name of a group of goods, over its goods in the market s
 good_category.preserved	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	preserved
 good_category.dairy	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	dairy
 good_category.mark	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	mark
+good_category.vehicle_part	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	vehicle_part
+good_category.vehicle	Name of a group of goods, over its goods in the market screen (assets/economy/goods.csv)	vehicle
 expanded_good.beef.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Beef
 expanded_good.beef.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of cattle: the biggest cuts and the biggest herds, and the most expensive to raise.
 expanded_good.bison_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Bison meat
@@ -647,7 +681,7 @@ expanded_good.mutton.description	What an expanded good is (assets/economy/expand
 expanded_good.goat_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Goat meat
 expanded_good.goat_meat.description	What an expanded good is (assets/economy/expanded_goods.csv)	The commonest red meat of the hot and the poor: goats thrive where nothing else does.
 expanded_good.horse_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Horse meat
-expanded_good.horse_meat.description	What an expanded good is (assets/economy/expanded_goods.csv)	Eaten where horses are plentiful and a good deal of shame is not attached to it.
+expanded_good.horse_meat.description	What an expanded good is (assets/economy/expanded_goods.csv)	Eaten in much of Central Asia and China and in parts of Europe, southern Italy among them. Many elsewhere will not touch it.
 expanded_good.camel_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Camel meat
 expanded_good.camel_meat.description	What an expanded good is (assets/economy/expanded_goods.csv)	The meat of the desert, eaten when a camel is past its work.
 expanded_good.buffalo_meat.name	Name of a good that is its own good only when goods are expanded (assets/economy/expanded_goods.csv)	Buffalo meat
@@ -1394,6 +1428,46 @@ mode.factory_creamery.all.unsalted_batch.name	Name of a way of working a buildin
 mode.factory_creamery.all.unsalted_batch.description	What a way of working a building does (assets/economy/modes.csv)	Nothing added.
 mode.factory_creamery.all.salted_batch.name	Name of a way of working a building (assets/economy/modes.csv)	Salted
 mode.factory_creamery.all.salted_batch.description	What a way of working a building does (assets/economy/modes.csv)	Salted, so that it keeps and travels.
+mode.pasture.horses.riding_and_draught.name	Name of a way of working a building (assets/economy/modes.csv)	Riding and working horses
+mode.pasture.horses.riding_and_draught.description	What a way of working a building does (assets/economy/modes.csv)	Horses broken to saddle and harness: for riding, for the plough and the cart, and for those who love them.
+mode.pasture.horses.meat_horses.name	Name of a way of working a building (assets/economy/modes.csv)	Horses for meat
+mode.pasture.horses.meat_horses.description	What a way of working a building does (assets/economy/modes.csv)	A heavy breed raised for the butcher. No horses are sold to ride or to work.
+mode.parts_works.all.hand_assembly.name	Name of a way of working a building (assets/economy/modes.csv)	Built by hand
+mode.parts_works.all.hand_assembly.description	What a way of working a building does (assets/economy/modes.csv)	Each part is put together at a bench by the same few hands from start to finish.
+mode.parts_works.all.moving_line.name	Name of a way of working a building (assets/economy/modes.csv)	Moving assembly line
+mode.parts_works.all.moving_line.description	What a way of working a building does (assets/economy/modes.csv)	The work moves past the workers, and each does one thing over and over.
+mode.parts_works.all.lean_line.name	Name of a way of working a building (assets/economy/modes.csv)	Lean production
+mode.parts_works.all.lean_line.description	What a way of working a building does (assets/economy/modes.csv)	Parts arrive as they are needed and a fault stops the line until it is put right.
+mode.parts_works.all.robot_line.name	Name of a way of working a building (assets/economy/modes.csv)	Robot line
+mode.parts_works.all.robot_line.description	What a way of working a building does (assets/economy/modes.csv)	Arms weld, paint and fit while a handful of people watch over them.
+mode.vehicle_plant.all.hand_assembly.name	Name of a way of working a building (assets/economy/modes.csv)	Built by hand
+mode.vehicle_plant.all.hand_assembly.description	What a way of working a building does (assets/economy/modes.csv)	Each vehicle is put together at a bench by the same few hands from start to finish.
+mode.vehicle_plant.all.moving_line.name	Name of a way of working a building (assets/economy/modes.csv)	Moving assembly line
+mode.vehicle_plant.all.moving_line.description	What a way of working a building does (assets/economy/modes.csv)	The work moves past the workers, and each does one thing over and over.
+mode.vehicle_plant.all.lean_line.name	Name of a way of working a building (assets/economy/modes.csv)	Lean production
+mode.vehicle_plant.all.lean_line.description	What a way of working a building does (assets/economy/modes.csv)	Parts arrive as they are needed and a fault stops the line until it is put right.
+mode.vehicle_plant.all.robot_line.name	Name of a way of working a building (assets/economy/modes.csv)	Robot line
+mode.vehicle_plant.all.robot_line.description	What a way of working a building does (assets/economy/modes.csv)	Arms weld, paint and fit while a handful of people watch over them.
+mode.parts_works.car_engine.petrol_engines.name	Name of a way of working a building (assets/economy/modes.csv)	Petrol engines
+mode.parts_works.car_engine.petrol_engines.description	What a way of working a building does (assets/economy/modes.csv)	The ordinary engine: a spark in a cylinder of petrol vapour.
+mode.parts_works.car_engine.diesel_engines.name	Name of a way of working a building (assets/economy/modes.csv)	Diesel engines
+mode.parts_works.car_engine.diesel_engines.description	What a way of working a building does (assets/economy/modes.csv)	Heavier engines that fire by pressure alone and go further on their fuel.
+mode.parts_works.car_engine.turbo_engines.name	Name of a way of working a building (assets/economy/modes.csv)	Turbocharged engines
+mode.parts_works.car_engine.turbo_engines.description	What a way of working a building does (assets/economy/modes.csv)	The exhaust drives a fan that forces more air in: more power from a smaller engine.
+mode.parts_works.car_engine.hybrid_engines.name	Name of a way of working a building (assets/economy/modes.csv)	Hybrid engines
+mode.parts_works.car_engine.hybrid_engines.description	What a way of working a building does (assets/economy/modes.csv)	An engine paired with an electric motor and a small battery.
+mode.parts_works.semi_engine.diesel_blocks.name	Name of a way of working a building (assets/economy/modes.csv)	Diesel engines
+mode.parts_works.semi_engine.diesel_blocks.description	What a way of working a building does (assets/economy/modes.csv)	The usual engine of heavy haulage.
+mode.parts_works.semi_engine.natural_gas_engines.name	Name of a way of working a building (assets/economy/modes.csv)	Natural gas engines
+mode.parts_works.semi_engine.natural_gas_engines.description	What a way of working a building does (assets/economy/modes.csv)	Engines that burn compressed gas, cleaner and quieter than diesel.
+mode.parts_works.tyres.cross_ply.name	Name of a way of working a building (assets/economy/modes.csv)	Cross-ply tyres
+mode.parts_works.tyres.cross_ply.description	What a way of working a building does (assets/economy/modes.csv)	Layers of cord laid crosswise in the rubber.
+mode.parts_works.tyres.radial.name	Name of a way of working a building (assets/economy/modes.csv)	Radial tyres
+mode.parts_works.tyres.radial.description	What a way of working a building does (assets/economy/modes.csv)	Cords laid straight across under a belt of steel: they last far longer.
+mode.parts_works.ev_battery.nickel_cells.name	Name of a way of working a building (assets/economy/modes.csv)	Nickel and cobalt cells
+mode.parts_works.ev_battery.nickel_cells.description	What a way of working a building does (assets/economy/modes.csv)	Cells rich in nickel and cobalt: the most range for their weight.
+mode.parts_works.ev_battery.iron_phosphate_cells.name	Name of a way of working a building (assets/economy/modes.csv)	Iron phosphate cells
+mode.parts_works.ev_battery.iron_phosphate_cells.description	What a way of working a building does (assets/economy/modes.csv)	Cheaper, long-lived cells with iron in place of much of the dearer metal.
 income_tier.1.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Destitute
 income_tier.2.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Poor
 income_tier.3.name	Name of an income tier of the people, from the poorest to the richest (assets/economy/income_tiers.csv)	Struggling
@@ -10680,3 +10754,34 @@ taste.fixation.culture.aegean_islander.olive_oil.note	The reason a people or a f
 taste.fixation.culture.peloponnesian.olive_oil.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Peloponnesians: olive oil comes right after food, as it does everywhere in Greek country.
 taste.fixation.culture.greek_cypriot.olive_oil.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Greek Cypriots: olive oil comes right after food, as it does everywhere in Greek country.
 taste.fixation.culture.arvanite.olive_oil.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Arvanites: olive oil comes right after food, as it does everywhere in Greek country.
+taste.taboo.religion.old_order_amish.car.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	The Old Order Amish keep no motor vehicles of their own: they go by horse and buggy.
+taste.taboo.religion.old_order_amish.electric_car.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	The Old Order Amish keep no motor vehicles of their own: they go by horse and buggy.
+taste.taboo.religion.old_order_amish.suv.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	The Old Order Amish keep no motor vehicles of their own: they go by horse and buggy.
+taste.taboo.religion.old_order_amish.electric_suv.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	The Old Order Amish keep no motor vehicles of their own: they go by horse and buggy.
+taste.taboo.religion.old_order_amish.pickup_truck.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	The Old Order Amish keep no motor vehicles of their own: they go by horse and buggy.
+taste.taboo.religion.old_order_amish.electric_pickup.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	The Old Order Amish keep no motor vehicles of their own: they go by horse and buggy.
+taste.taboo.religion.old_order_amish.motorcycle.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	The Old Order Amish keep no motor vehicles of their own: they go by horse and buggy.
+taste.taboo.religion.old_order_amish.electric_motorcycle.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	The Old Order Amish keep no motor vehicles of their own: they go by horse and buggy.
+taste.taboo.culture.yankee.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.dixie.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.midwesterner.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.texan.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.californian.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.cascadian.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.west_coaster.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.appalachian.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.african_american.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.cajun.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.italian_american.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.irish_american.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.polish_american.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.canadian.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.english.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.scottish.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.welsh.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.australian.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse meat is not eaten: a horse is a companion and a worker, not a dinner.
+taste.taboo.culture.ashkenazi_jewish.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse is not among the meats Jewish dietary law allows.
+taste.taboo.culture.sephardi_jewish.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse is not among the meats Jewish dietary law allows.
+taste.taboo.culture.mizrahi_jewish.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse is not among the meats Jewish dietary law allows.
+taste.taboo.culture.jewish_american.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse is not among the meats Jewish dietary law allows.
+taste.taboo.culture.jewish_canadian.meat_horses.note	The reason a people or a faith refuses, craves or fancies a good, shown to the player (assets/culture/tastes.csv)	Horse is not among the meats Jewish dietary law allows.

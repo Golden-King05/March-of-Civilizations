@@ -26,9 +26,9 @@ wild_boar,meat,pork,Pork,"The meat of pigs and the wild boar: fast to raise on a
 peccary,meat,pork,Pork,"The meat of pigs and the wild boar: fast to raise on almost anything, and forbidden to Muslims and to Jews."
 sheep,meat,mutton,Mutton,"Sheep meat, from the flocks kept mainly for their wool and milk."
 goats,meat,goat_meat,Goat meat,The commonest red meat of the hot and the poor: goats thrive where nothing else does.
-horses,meat,horse_meat,Horse meat,Eaten where horses are plentiful and a good deal of shame is not attached to it.
-quagga,meat,horse_meat,Horse meat,Eaten where horses are plentiful and a good deal of shame is not attached to it.
-zebra,meat,horse_meat,Horse meat,Eaten where horses are plentiful and a good deal of shame is not attached to it.
+horses,meat,horse_meat,Horse meat,"Eaten in much of Central Asia and China and in parts of Europe, southern Italy among them. Many elsewhere will not touch it."
+quagga,meat,horse_meat,Horse meat,"Eaten in much of Central Asia and China and in parts of Europe, southern Italy among them. Many elsewhere will not touch it."
+zebra,meat,horse_meat,Horse meat,"Eaten in much of Central Asia and China and in parts of Europe, southern Italy among them. Many elsewhere will not touch it."
 camels,meat,camel_meat,Camel meat,"The meat of the desert, eaten when a camel is past its work."
 water_buffalo,meat,buffalo_meat,Buffalo meat,"Water buffalo, tough and lean, the ploughman of the paddy."
 yaks,meat,yak_meat,Yak meat,"The red meat of the high plateau, dried in the cold air."

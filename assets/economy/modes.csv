@@ -62,6 +62,8 @@
 #                start. A plain way is always blank.
 #   limit        the most buildings in one province that may be worked this way, or blank for no limit. A way that
 #                needs no ships or fuel, say, that is for a small place to start with and cannot carry a big one.
+#   drops        goods of the building's usual outputs that this way does not make: a horse stud kept for meat sells
+#                no horses. A choice that is one good's alone may name that good on its plain way too.
 
 building,good,mode,name,requires,output,jobs,inputs,outputs,description,axis,renewal,fuel,limit,build
 
@@ -484,3 +486,26 @@ factory_creamery,,mechanised_dairy,Mechanised lines,electric_motors,2.2,0.45,ele
 factory_creamery,,automated_dairy,Automated dairies,automated_machine_tools,3.0,0.2,electricity:10,,A handful of people watch the gauges.,,,,,700
 factory_creamery,,unsalted_batch,As it comes,,1.0,1.0,,,Nothing added.,seasoning
 factory_creamery,,salted_batch,Salted,chemical_elements,1.15,1.0,salt:0.25,,"Salted, so that it keeps and travels.",seasoning,,,,75
+# --- Horses: what the herd is kept for ----------------------------------------
+pasture,horses,riding_and_draught,Riding and working horses,,1,1,,,"Horses broken to saddle and harness: for riding, for the plough and the cart, and for those who love them.",herd
+pasture,horses,meat_horses,Horses for meat,,1,1,,meat:1 leather:0.2,"A heavy breed raised for the butcher. No horses are sold to ride or to work.",herd,,,,,horses
+# --- Parts Works ----------------------------------------------------------
+parts_works,,hand_assembly,Built by hand,,1,1,,,"Each part is put together at a bench by the same few hands from start to finish.",assembly
+parts_works,,moving_line,Moving assembly line,assembly_line,2.2,0.7,electricity:0.2,,"The work moves past the workers, and each does one thing over and over.",assembly,,,,200
+parts_works,,lean_line,Lean production,lean_manufacturing,2.6,0.55,electricity:0.25,,"Parts arrive as they are needed and a fault stops the line until it is put right.",assembly,,,,300
+parts_works,,robot_line,Robot line,industrial_robotics,3,0.3,electricity:0.4 machinery:0.05,,"Arms weld, paint and fit while a handful of people watch over them.",assembly,,,,600
+# --- Vehicle Plant ----------------------------------------------------------
+vehicle_plant,,hand_assembly,Built by hand,,1,1,,,"Each vehicle is put together at a bench by the same few hands from start to finish.",assembly
+vehicle_plant,,moving_line,Moving assembly line,assembly_line,2.2,0.7,electricity:0.2,,"The work moves past the workers, and each does one thing over and over.",assembly,,,,200
+vehicle_plant,,lean_line,Lean production,lean_manufacturing,2.6,0.55,electricity:0.25,,"Parts arrive as they are needed and a fault stops the line until it is put right.",assembly,,,,300
+vehicle_plant,,robot_line,Robot line,industrial_robotics,3,0.3,electricity:0.4 machinery:0.05,,"Arms weld, paint and fit while a handful of people watch over them.",assembly,,,,600
+parts_works,car_engine,petrol_engines,Petrol engines,,1,1,,,"The ordinary engine: a spark in a cylinder of petrol vapour.",engine
+parts_works,car_engine,diesel_engines,Diesel engines,diesel_engine,1.1,1,iron:0.1,,"Heavier engines that fire by pressure alone and go further on their fuel.",engine,,,,80
+parts_works,car_engine,turbo_engines,Turbocharged engines,computer_aided_design,1.2,1,aluminium:0.1,,"The exhaust drives a fan that forces more air in: more power from a smaller engine.",engine,,,,150
+parts_works,car_engine,hybrid_engines,Hybrid engines,lithium_ion_batteries,1.3,1,ev_battery:0.05 copper:0.1,,"An engine paired with an electric motor and a small battery.",engine,,,,300
+parts_works,semi_engine,diesel_blocks,Diesel engines,,1,1,,,"The usual engine of heavy haulage.",truck_engine
+parts_works,semi_engine,natural_gas_engines,Natural gas engines,natural_gas_pipelines,1.1,1,copper:0.05,,"Engines that burn compressed gas, cleaner and quieter than diesel.",truck_engine,,,,80
+parts_works,tyres,cross_ply,Cross-ply tyres,,1,1,,,"Layers of cord laid crosswise in the rubber.",tyre
+parts_works,tyres,radial,Radial tyres,automated_machine_tools,1.25,1,steel:0.05,,"Cords laid straight across under a belt of steel: they last far longer.",tyre,,,,120
+parts_works,ev_battery,nickel_cells,Nickel and cobalt cells,,1,1,,,"Cells rich in nickel and cobalt: the most range for their weight.",cell
+parts_works,ev_battery,iron_phosphate_cells,Iron phosphate cells,industrial_robotics,1.15,1,iron:0.05,,"Cheaper, long-lived cells with iron in place of much of the dearer metal.",cell,,,,200

@@ -1,0 +1,177 @@
+# The vehicles each country made in 2016, so that a 2016 campaign begins with its car industry standing.
+#
+# `thousands` is thousands of vehicles that year. The totals of motor vehicles are OICA's (as listed by Wikipedia,
+# "List of countries by motor vehicle production"); how a total splits into cars, SUVs, pickups, semi-trucks and
+# electric cars, and the motorcycle figures, are estimates and want checking. The game puts up one Vehicle Plant for
+# every so many thousands (`seed_vehicles` in `world.rs`), and the Parts Works its plants need beside them.
+# `method` is the assembly method they are worked with; `areas` the states they stand in (blank: where most live).
+country,vehicle,thousands,method,areas
+ARG,car,227,moving_line,arg_cordoba arg_buenos_aires
+ARG,suv,47,moving_line,arg_cordoba arg_buenos_aires
+ARG,pickup_truck,189,moving_line,arg_cordoba arg_buenos_aires
+ARG,semi_truck,9,moving_line,arg_cordoba arg_buenos_aires
+AUS,car,122,lean_line,
+AUS,suv,32,lean_line,
+AUS,pickup_truck,3,lean_line,
+AUS,semi_truck,3,lean_line,
+AUT,car,82,robot_line,
+AUT,suv,22,robot_line,
+AUT,pickup_truck,2,robot_line,
+AUT,semi_truck,2,robot_line,
+AUT,motorcycle,200,robot_line,
+BEL,car,303,robot_line,bel_east_flanders
+BEL,suv,80,robot_line,bel_east_flanders
+BEL,pickup_truck,8,robot_line,bel_east_flanders
+BEL,semi_truck,8,robot_line,bel_east_flanders
+BGD,motorcycle,400,moving_line,
+BRA,car,1552,lean_line,bra_sao_paulo bra_minas_gerais bra_parana bra_rio_grande_do_sul
+BRA,suv,259,lean_line,bra_sao_paulo bra_minas_gerais bra_parana bra_rio_grande_do_sul
+BRA,pickup_truck,259,lean_line,bra_sao_paulo bra_minas_gerais bra_parana bra_rio_grande_do_sul
+BRA,semi_truck,86,lean_line,bra_sao_paulo bra_minas_gerais bra_parana bra_rio_grande_do_sul
+BRA,motorcycle,890,lean_line,bra_sao_paulo bra_minas_gerais bra_parana bra_rio_grande_do_sul
+CAN,car,1043,robot_line,can_ontario
+CAN,suv,830,robot_line,can_ontario
+CAN,pickup_truck,474,robot_line,can_ontario
+CAN,semi_truck,24,robot_line,can_ontario
+CHN,car,17215,lean_line,chn_guangdong chn_shanghai chn_jilin chn_hubei chn_chongqing chn_beijing chn_anhui chn_guangxi chn_hebei chn_jiangsu
+CHN,suv,8998,lean_line,chn_guangdong chn_shanghai chn_jilin chn_hubei chn_chongqing chn_beijing chn_anhui chn_guangxi chn_hebei chn_jiangsu
+CHN,pickup_truck,562,lean_line,chn_guangdong chn_shanghai chn_jilin chn_hubei chn_chongqing chn_beijing chn_anhui chn_guangxi chn_hebei chn_jiangsu
+CHN,semi_truck,844,lean_line,chn_guangdong chn_shanghai chn_jilin chn_hubei chn_chongqing chn_beijing chn_anhui chn_guangxi chn_hebei chn_jiangsu
+CHN,electric_car,500,lean_line,chn_guangdong chn_shanghai chn_jilin chn_hubei chn_chongqing chn_beijing chn_anhui chn_guangxi chn_hebei chn_jiangsu
+CHN,motorcycle,16800,lean_line,chn_guangdong chn_shanghai chn_jilin chn_hubei chn_chongqing chn_beijing chn_anhui chn_guangxi chn_hebei chn_jiangsu
+CHN,electric_motorcycle,3000,lean_line,chn_guangdong chn_shanghai chn_jilin chn_hubei chn_chongqing chn_beijing chn_anhui chn_guangxi chn_hebei chn_jiangsu
+COL,motorcycle,600,moving_line,
+CZE,car,1026,robot_line,cze_stredocesky cze_moravskoslezsky
+CZE,suv,270,robot_line,cze_stredocesky cze_moravskoslezsky
+CZE,pickup_truck,27,robot_line,cze_stredocesky cze_moravskoslezsky
+CZE,semi_truck,27,robot_line,cze_stredocesky cze_moravskoslezsky
+DEU,car,4230,robot_line,deu_niedersachsen deu_baden_wurttemberg deu_bayern deu_nordrhein_westfalen deu_sachsen deu_hessen
+DEU,suv,1264,robot_line,deu_niedersachsen deu_baden_wurttemberg deu_bayern deu_nordrhein_westfalen deu_sachsen deu_hessen
+DEU,semi_truck,172,robot_line,deu_niedersachsen deu_baden_wurttemberg deu_bayern deu_nordrhein_westfalen deu_sachsen deu_hessen
+DEU,electric_car,80,robot_line,deu_niedersachsen deu_baden_wurttemberg deu_bayern deu_nordrhein_westfalen deu_sachsen deu_hessen
+DEU,motorcycle,150,robot_line,deu_niedersachsen deu_baden_wurttemberg deu_bayern deu_nordrhein_westfalen deu_sachsen deu_hessen
+ESP,car,2193,robot_line,esp_valencia esp_barcelona esp_zaragoza esp_valladolid esp_pontevedra esp_navarra
+ESP,suv,577,robot_line,esp_valencia esp_barcelona esp_zaragoza esp_valladolid esp_pontevedra esp_navarra
+ESP,pickup_truck,58,robot_line,esp_valencia esp_barcelona esp_zaragoza esp_valladolid esp_pontevedra esp_navarra
+ESP,semi_truck,58,robot_line,esp_valencia esp_barcelona esp_zaragoza esp_valladolid esp_pontevedra esp_navarra
+ESP,motorcycle,100,robot_line,esp_valencia esp_barcelona esp_zaragoza esp_valladolid esp_pontevedra esp_navarra
+FRA,car,1542,robot_line,fra_nord fra_doubs fra_yvelines fra_ille_et_vilaine fra_moselle
+FRA,suv,416,robot_line,fra_nord fra_doubs fra_yvelines fra_ille_et_vilaine fra_moselle
+FRA,pickup_truck,42,robot_line,fra_nord fra_doubs fra_yvelines fra_ille_et_vilaine fra_moselle
+FRA,semi_truck,42,robot_line,fra_nord fra_doubs fra_yvelines fra_ille_et_vilaine fra_moselle
+FRA,electric_car,40,robot_line,fra_nord fra_doubs fra_yvelines fra_ille_et_vilaine fra_moselle
+GBR,car,1234,robot_line,gbr_warwickshire gbr_liverpool gbr_oxfordshire gbr_south_tyneside gbr_derbyshire
+GBR,suv,545,robot_line,gbr_warwickshire gbr_liverpool gbr_oxfordshire gbr_south_tyneside gbr_derbyshire
+GBR,semi_truck,18,robot_line,gbr_warwickshire gbr_liverpool gbr_oxfordshire gbr_south_tyneside gbr_derbyshire
+GBR,electric_car,20,robot_line,gbr_warwickshire gbr_liverpool gbr_oxfordshire gbr_south_tyneside gbr_derbyshire
+HUN,car,359,lean_line,hun_gyor_moson_sopron hun_bacs_kiskun
+HUN,suv,94,lean_line,hun_gyor_moson_sopron hun_bacs_kiskun
+HUN,pickup_truck,9,lean_line,hun_gyor_moson_sopron hun_bacs_kiskun
+HUN,semi_truck,9,lean_line,hun_gyor_moson_sopron hun_bacs_kiskun
+IDN,car,895,moving_line,idn_jawa_barat
+IDN,suv,235,moving_line,idn_jawa_barat
+IDN,pickup_truck,24,moving_line,idn_jawa_barat
+IDN,semi_truck,24,moving_line,idn_jawa_barat
+IDN,motorcycle,5900,moving_line,idn_jawa_barat
+IND,car,3254,moving_line,ind_tamil_nadu ind_maharashtra ind_haryana ind_gujarat ind_karnataka ind_uttarakhand
+IND,suv,678,moving_line,ind_tamil_nadu ind_maharashtra ind_haryana ind_gujarat ind_karnataka ind_uttarakhand
+IND,pickup_truck,271,moving_line,ind_tamil_nadu ind_maharashtra ind_haryana ind_gujarat ind_karnataka ind_uttarakhand
+IND,semi_truck,316,moving_line,ind_tamil_nadu ind_maharashtra ind_haryana ind_gujarat ind_karnataka ind_uttarakhand
+IND,motorcycle,19900,moving_line,ind_tamil_nadu ind_maharashtra ind_haryana ind_gujarat ind_karnataka ind_uttarakhand
+IRN,car,1129,moving_line,irn_tehran irn_esfahan
+IRN,suv,297,moving_line,irn_tehran irn_esfahan
+IRN,pickup_truck,30,moving_line,irn_tehran irn_esfahan
+IRN,semi_truck,30,moving_line,irn_tehran irn_esfahan
+IRN,motorcycle,400,moving_line,irn_tehran irn_esfahan
+ITA,car,751,robot_line,ita_turin ita_potenza ita_frosinone ita_modena
+ITA,suv,276,robot_line,ita_turin ita_potenza ita_frosinone ita_modena
+ITA,pickup_truck,22,robot_line,ita_turin ita_potenza ita_frosinone ita_modena
+ITA,semi_truck,55,robot_line,ita_turin ita_potenza ita_frosinone ita_modena
+ITA,motorcycle,300,robot_line,ita_turin ita_potenza ita_frosinone ita_modena
+JPN,car,6538,robot_line,jpn_aichi jpn_shizuoka jpn_kanagawa jpn_gunma jpn_hiroshima jpn_fukuoka jpn_mie jpn_saitama jpn_tochigi
+JPN,suv,2301,robot_line,jpn_aichi jpn_shizuoka jpn_kanagawa jpn_gunma jpn_hiroshima jpn_fukuoka jpn_mie jpn_saitama jpn_tochigi
+JPN,semi_truck,276,robot_line,jpn_aichi jpn_shizuoka jpn_kanagawa jpn_gunma jpn_hiroshima jpn_fukuoka jpn_mie jpn_saitama jpn_tochigi
+JPN,electric_car,90,robot_line,jpn_aichi jpn_shizuoka jpn_kanagawa jpn_gunma jpn_hiroshima jpn_fukuoka jpn_mie jpn_saitama jpn_tochigi
+JPN,motorcycle,560,robot_line,jpn_aichi jpn_shizuoka jpn_kanagawa jpn_gunma jpn_hiroshima jpn_fukuoka jpn_mie jpn_saitama jpn_tochigi
+KOR,car,2851,robot_line,kor_ulsan kor_gyeonggi kor_south_chungcheong
+KOR,suv,1269,robot_line,kor_ulsan kor_gyeonggi kor_south_chungcheong
+KOR,semi_truck,85,robot_line,kor_ulsan kor_gyeonggi kor_south_chungcheong
+KOR,electric_car,25,robot_line,kor_ulsan kor_gyeonggi kor_south_chungcheong
+MAR,car,262,moving_line,mar_tanger_tetouan mar_grand_casablanca
+MAR,suv,69,moving_line,mar_tanger_tetouan mar_grand_casablanca
+MAR,pickup_truck,7,moving_line,mar_tanger_tetouan mar_grand_casablanca
+MAR,semi_truck,7,moving_line,mar_tanger_tetouan mar_grand_casablanca
+MEX,car,2374,lean_line,mex_coahuila mex_guanajuato mex_puebla mex_aguascalientes mex_sonora mex_chihuahua mex_san_luis_potosi
+MEX,suv,879,lean_line,mex_coahuila mex_guanajuato mex_puebla mex_aguascalientes mex_sonora mex_chihuahua mex_san_luis_potosi
+MEX,pickup_truck,967,lean_line,mex_coahuila mex_guanajuato mex_puebla mex_aguascalientes mex_sonora mex_chihuahua mex_san_luis_potosi
+MEX,semi_truck,176,lean_line,mex_coahuila mex_guanajuato mex_puebla mex_aguascalientes mex_sonora mex_chihuahua mex_san_luis_potosi
+MEX,motorcycle,500,lean_line,mex_coahuila mex_guanajuato mex_puebla mex_aguascalientes mex_sonora mex_chihuahua mex_san_luis_potosi
+MYS,car,390,lean_line,mys_selangor
+MYS,suv,103,lean_line,mys_selangor
+MYS,pickup_truck,10,lean_line,mys_selangor
+MYS,semi_truck,10,lean_line,mys_selangor
+PAK,car,163,moving_line,pak_sind pak_punjab
+PAK,suv,43,moving_line,pak_sind pak_punjab
+PAK,pickup_truck,4,moving_line,pak_sind pak_punjab
+PAK,semi_truck,4,moving_line,pak_sind pak_punjab
+PAK,motorcycle,2000,moving_line,pak_sind pak_punjab
+PHL,car,89,moving_line,
+PHL,suv,23,moving_line,
+PHL,pickup_truck,2,moving_line,
+PHL,semi_truck,2,moving_line,
+PHL,motorcycle,1100,moving_line,
+POL,car,594,lean_line,pol_silesian pol_greater_poland
+POL,suv,156,lean_line,pol_silesian pol_greater_poland
+POL,pickup_truck,16,lean_line,pol_silesian pol_greater_poland
+POL,semi_truck,16,lean_line,pol_silesian pol_greater_poland
+PRT,car,109,lean_line,
+PRT,suv,29,lean_line,
+PRT,pickup_truck,3,lean_line,
+PRT,semi_truck,3,lean_line,
+ROU,car,273,lean_line,rou_arges rou_dolj
+ROU,suv,72,lean_line,rou_arges rou_dolj
+ROU,pickup_truck,7,lean_line,rou_arges rou_dolj
+ROU,semi_truck,7,lean_line,rou_arges rou_dolj
+RUS,car,913,moving_line,rus_samara rus_kaluga rus_tatarstan rus_leningrad rus_nizhegorod rus_kaliningrad
+RUS,suv,261,moving_line,rus_samara rus_kaluga rus_tatarstan rus_leningrad rus_nizhegorod rus_kaliningrad
+RUS,pickup_truck,39,moving_line,rus_samara rus_kaluga rus_tatarstan rus_leningrad rus_nizhegorod rus_kaliningrad
+RUS,semi_truck,91,moving_line,rus_samara rus_kaluga rus_tatarstan rus_leningrad rus_nizhegorod rus_kaliningrad
+SVK,car,790,robot_line,svk_bratislavsky svk_trnavsky svk_nitriansky
+SVK,suv,208,robot_line,svk_bratislavsky svk_trnavsky svk_nitriansky
+SVK,pickup_truck,21,robot_line,svk_bratislavsky svk_trnavsky svk_nitriansky
+SVK,semi_truck,21,robot_line,svk_bratislavsky svk_trnavsky svk_nitriansky
+SVN,car,102,lean_line,
+SVN,suv,27,lean_line,
+SVN,pickup_truck,3,lean_line,
+SVN,semi_truck,3,lean_line,
+SWE,car,102,robot_line,
+SWE,suv,68,robot_line,
+SWE,semi_truck,56,robot_line,
+THA,car,661,lean_line,tha_rayong tha_chon_buri tha_samut_prakan tha_chachoengsao
+THA,suv,194,lean_line,tha_rayong tha_chon_buri tha_samut_prakan tha_chachoengsao
+THA,pickup_truck,1069,lean_line,tha_rayong tha_chon_buri tha_samut_prakan tha_chachoengsao
+THA,semi_truck,19,lean_line,tha_rayong tha_chon_buri tha_samut_prakan tha_chachoengsao
+THA,motorcycle,1800,lean_line,tha_rayong tha_chon_buri tha_samut_prakan tha_chachoengsao
+TUR,car,1002,lean_line,tur_bursa tur_kocaeli tur_sakarya
+TUR,suv,116,lean_line,tur_bursa tur_kocaeli tur_sakarya
+TUR,semi_truck,47,lean_line,tur_bursa tur_kocaeli tur_sakarya
+TWN,car,236,lean_line,twn_taoyuan twn_miaoli
+TWN,suv,62,lean_line,twn_taoyuan twn_miaoli
+TWN,pickup_truck,6,lean_line,twn_taoyuan twn_miaoli
+TWN,semi_truck,6,lean_line,twn_taoyuan twn_miaoli
+TWN,motorcycle,900,lean_line,twn_taoyuan twn_miaoli
+USA,car,3865,robot_line,usa_michigan usa_ohio usa_indiana usa_kentucky usa_tennessee usa_alabama usa_texas usa_missouri usa_illinois usa_south_carolina usa_california
+USA,suv,4635,robot_line,usa_michigan usa_ohio usa_indiana usa_kentucky usa_tennessee usa_alabama usa_texas usa_missouri usa_illinois usa_south_carolina usa_california
+USA,pickup_truck,3171,robot_line,usa_michigan usa_ohio usa_indiana usa_kentucky usa_tennessee usa_alabama usa_texas usa_missouri usa_illinois usa_south_carolina usa_california
+USA,semi_truck,366,robot_line,usa_michigan usa_ohio usa_indiana usa_kentucky usa_tennessee usa_alabama usa_texas usa_missouri usa_illinois usa_south_carolina usa_california
+USA,electric_car,160,robot_line,usa_michigan usa_ohio usa_indiana usa_kentucky usa_tennessee usa_alabama usa_texas usa_missouri usa_illinois usa_south_carolina usa_california
+USA,motorcycle,200,robot_line,usa_michigan usa_ohio usa_indiana usa_kentucky usa_tennessee usa_alabama usa_texas usa_missouri usa_illinois usa_south_carolina usa_california
+VNM,car,179,moving_line,vnm_ha_noi vnm_h_chi_minh_city
+VNM,suv,47,moving_line,vnm_ha_noi vnm_h_chi_minh_city
+VNM,pickup_truck,5,moving_line,vnm_ha_noi vnm_h_chi_minh_city
+VNM,semi_truck,5,moving_line,vnm_ha_noi vnm_h_chi_minh_city
+VNM,motorcycle,3100,moving_line,vnm_ha_noi vnm_h_chi_minh_city
+ZAF,car,329,lean_line,zaf_gauteng zaf_eastern_cape zaf_kwazulu_natal
+ZAF,suv,60,lean_line,zaf_gauteng zaf_eastern_cape zaf_kwazulu_natal
+ZAF,pickup_truck,192,lean_line,zaf_gauteng zaf_eastern_cape zaf_kwazulu_natal
+ZAF,semi_truck,18,lean_line,zaf_gauteng zaf_eastern_cape zaf_kwazulu_natal

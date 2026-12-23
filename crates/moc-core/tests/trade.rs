@@ -178,8 +178,8 @@ fn the_very_rich_buy_ships_for_pleasure_and_nobody_else_does() {
     let wanted: Vec<_> = catalogue
         .needs()
         .iter()
-        // Fine cheese starts lower down than a yacht (`tests/food_works.rs`).
-        .filter(|need| need.min_tier > 0 && need.key != "fine_cheese")
+        // Fine cheese and motor cars start lower down than a yacht (`tests/food_works.rs`, `tests/vehicles.rs`).
+        .filter(|need| need.min_tier > 0 && need.key != "fine_cheese" && need.key != "motorcars")
         .collect();
     assert!(!wanted.is_empty(), "some need is for the rich alone");
     for need in &wanted {

@@ -4589,6 +4589,12 @@ fn axis_label(axis: &str) -> String {
         "layout" => tr!("building.axis.layout"),
         "boiling" => tr!("building.axis.boiling"),
         "cooking" => tr!("building.axis.cooking"),
+        "assembly" => tr!("building.axis.assembly"),
+        "engine" => tr!("building.axis.engine"),
+        "truck_engine" => tr!("building.axis.truck_engine"),
+        "tyre" => tr!("building.axis.tyre"),
+        "cell" => tr!("building.axis.cell"),
+        "herd" => tr!("building.axis.herd"),
         // The one ordinary choice has no heading; a new axis in the data shows its own word until it is added here.
         other => other.to_owned(),
     }

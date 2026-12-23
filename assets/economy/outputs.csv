@@ -50,10 +50,10 @@ goats,,leather,0.2
 pigs,,meat,1.0
 pigs,,tallow,0.3
 pigs,,leather,0.2
-# A horse is kept to pull things, and there is no good in this game yet for
-# traction. What it leaves behind when it stops pulling is all this can say.
-horses,,meat,0.2
-horses,,leather,0.3
+# A horse is kept to ride and to pull things, so what a herd of them gives is horses; the hides of those
+# that die are a little leather. A herd kept for meat instead is a way of working the pasture (`modes.csv`).
+horses,,horses,1.0
+horses,,leather,0.1
 camels,,milk,0.4
 camels,,wool,0.3
 camels,,meat,0.3

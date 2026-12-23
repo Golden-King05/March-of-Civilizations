@@ -70,6 +70,9 @@ The simulation itself is not written yet.
 - **Cannery, butter and cheese.** Meat, fish, beans and milk are canned; farmhouse and factory creameries make butter
   and cheeses, some only in their home region; and every household wants salt (`docs/food-works.md`). A 2016 game starts with each
   country's real herds (`docs/start-industry.md`).
+- **Vehicles and horses.** Parts Works make engines, tyres and batteries; Vehicle Plants put them together into
+  motorcycles, cars, SUVs, pickups and semi-trucks, petrol or electric; horse pastures raise horses to ride and pull,
+  or for meat. A 2016 game starts with each country's car industry standing (`docs/vehicles.md`).
 - **Beehives and candles.** Hives give honey and beeswax without taking ground, and a candle maker turns beeswax or soy
   into candles, for light where there is no electricity and as a luxury (`docs/candles.md`).
 - **Building materials.** Building takes wood, stone, lumber, iron, steel and glass drawn from the market, in a pyramid

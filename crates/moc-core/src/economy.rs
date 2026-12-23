@@ -94,12 +94,15 @@ const MADE_TO_ORDER: &[&str] = &[
     "equipment",
     "preserved",
     "dairy",
+    "vehicle",
 ];
 
 /// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
 pub const SUBTYPES_FILE: &str = "subtypes.csv";
 pub const MATERIALS_FILE: &str = "materials.csv";
 pub const PROTECTED_FILE: &str = "protected.csv";
+/// What each country's car industry made in 2016. Optional.
+pub const VEHICLE_PLANTS_FILE: &str = "vehicle_plants_2016.csv";
 
 /// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
 pub const KINDS_FILE: &str = "kinds.csv";
@@ -194,6 +197,21 @@ pub struct Protected {
     pub mark: GoodId,
     pub herd: GoodId,
     /// State or region keys of the map.
+    pub areas: Vec<String>,
+}
+
+/// One line of a country's car industry in 2016 (`vehicle_plants_2016.csv`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CarMaker {
+    /// The country's tag.
+    pub country: String,
+    /// The vehicle.
+    pub good: GoodId,
+    /// Thousands of it made that year.
+    pub thousands: f32,
+    /// The assembly method it was made with, a key of `modes.csv`.
+    pub method: String,
+    /// State or region keys of the map where it was made; empty where the file does not say.
     pub areas: Vec<String>,
 }
 
@@ -320,6 +338,10 @@ pub enum Building {
     /// Homes. Its building subtype is the kind of home (mobile homes to skyscrapers), and what it makes is
     /// *housing*, which stays in the province it stands in.
     Housing,
+    /// Makes the parts vehicles are put together from: engines, tyres and batteries, one of them at a time.
+    PartsWorks,
+    /// Puts vehicles together from their parts: a motorcycle, a car, a lorry or one of their electric forms.
+    VehiclePlant,
 }
 
 impl Building {
@@ -390,6 +412,8 @@ impl Building {
             Building::IndustrialMill => "industrial_mill",
             Building::Kiln => "kiln",
             Building::Housing => "housing",
+            Building::PartsWorks => "parts_works",
+            Building::VehiclePlant => "vehicle_plant",
         }
     }
 
@@ -431,6 +455,8 @@ impl Building {
             Building::IndustrialMill => tr!("building.industrial_mill"),
             Building::Kiln => tr!("building.kiln"),
             Building::Housing => tr!("building.housing"),
+            Building::PartsWorks => tr!("building.parts_works"),
+            Building::VehiclePlant => tr!("building.vehicle_plant"),
         }
     }
 
@@ -473,6 +499,8 @@ impl Building {
             "industrial_mill" => Building::IndustrialMill,
             "kiln" => Building::Kiln,
             "housing" => Building::Housing,
+            "parts_works" => Building::PartsWorks,
+            "vehicle_plant" => Building::VehiclePlant,
             _ => return None,
         })
     }
@@ -513,6 +541,8 @@ impl Building {
             | Building::IndustrialMill
             | Building::Kiln
             | Building::Housing
+            | Building::PartsWorks
+            | Building::VehiclePlant
             | Building::DryDock => Resource::Inputs,
             Building::SurfaceMine
             | Building::Mineshaft
@@ -523,7 +553,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 36] = [
+    pub const ALL: [Building; 38] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -560,6 +590,8 @@ impl Building {
         Building::IndustrialMill,
         Building::Kiln,
         Building::Housing,
+        Building::PartsWorks,
+        Building::VehiclePlant,
     ];
 
     /// How much of a whole building this one is: the buildings that stand on a slot of farmland, game or forest
@@ -1144,6 +1176,9 @@ pub struct Recipe {
     /// The other fuels it may be burned with, besides the one above: a way of working the building (a mode
     /// with a `fuel`) that swaps one for another, burning as much of it as gives the same heat.
     pub fuels: Vec<GoodId>,
+    /// The other materials it is put together from, each with its output per unit: a car is its engine above and
+    /// its tyres, battery, steel and glass here. Every further row of `recipes.csv` for the same thing made.
+    pub also: Vec<(GoodId, f32)>,
 }
 
 /// One way of extracting one good.
@@ -1202,6 +1237,7 @@ pub struct Catalogue {
     materials: HashMap<(Building, Option<GoodId>), Vec<(GoodId, f32)>>,
     /// The cheeses that can only be made in one place, from its milk.
     protected: Vec<Protected>,
+    car_makers: Vec<CarMaker>,
     /// What each specialisation yields. Keyed on the source and, where a source
     /// yields different things from different buildings, on the building too.
     /// A source absent from this map yields itself.
@@ -1324,6 +1360,8 @@ pub struct Mode {
     /// What putting this way into one building costs, to be done as construction work before it is worked
     /// that way. Zero where there is nothing to build.
     pub build: crate::money::Money,
+    /// What the building usually makes that it does not make worked this way: a stud kept for meat sells no horses.
+    pub drops: Vec<GoodId>,
 }
 
 impl Mode {
@@ -1346,6 +1384,9 @@ impl Mode {
                 "puts back {:.0}% of what it takes",
                 self.renewal * 100.0
             ));
+        }
+        for &good in &self.drops {
+            parts.push(format!("no {}", name(good)));
         }
         for &(good, amount) in &self.outputs {
             parts.push(format!("also makes {amount} {}", name(good)));
@@ -1419,6 +1460,10 @@ impl Catalogue {
         self.expansion_of(good, source).is_some()
             || self.outputs.iter().any(|((from, _), outputs)| {
                 *from == source && outputs.iter().any(|out| out.good == good)
+            })
+            // Or only when worked a certain way: a herd of horses gives meat where it is kept for it.
+            || self.modes.iter().any(|mode| {
+                mode.good == Some(source) && mode.outputs.iter().any(|&(made, _)| made == good)
             })
     }
 
@@ -1768,6 +1813,60 @@ impl Catalogue {
     }
 
     /// The cheeses that can only be made in one place.
+    pub fn car_makers(&self) -> &[CarMaker] {
+        &self.car_makers
+    }
+
+    /// Reads what each country's car industry made.
+    fn read_car_makers(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let country = field(&record, 0);
+            if country.is_empty() {
+                continue;
+            }
+            let key = field(&record, 1);
+            let good = self
+                .id_of(key)
+                .filter(|&good| self.recipe_for(Building::VehiclePlant, good).is_some())
+                .ok_or_else(|| bad(line, format!("`{key}` is not a vehicle a plant makes")))?;
+            let raw = field(&record, 2);
+            let thousands: f32 = raw
+                .parse()
+                .ok()
+                .filter(|thousands| *thousands > 0.0)
+                .ok_or_else(|| bad(line, format!("`{raw}` is not a number of vehicles")))?;
+            let method = field(&record, 3);
+            if self.mode(Building::VehiclePlant, good, method).is_none() {
+                return Err(bad(line, format!("`{method}` is not a way of assembly")));
+            }
+            self.car_makers.push(CarMaker {
+                country: country.to_owned(),
+                good,
+                thousands,
+                method: method.to_owned(),
+                areas: field(&record, 4)
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect(),
+            });
+        }
+        Ok(())
+    }
+
     pub fn protected(&self) -> &[Protected] {
         &self.protected
     }
@@ -1910,6 +2009,7 @@ impl Catalogue {
         catalogue.read_income(&directory.join(INCOME_FILE), &directory.join(TIERS_FILE))?;
         catalogue.read_power_grid(&directory.join(POWER_GRID_FILE))?;
         catalogue.read_modes(&directory.join(MODES_FILE))?;
+        catalogue.read_car_makers(&directory.join(VEHICLE_PLANTS_FILE))?;
         catalogue.read_stocks(&directory.join(STOCKS_FILE))?;
         catalogue.read_start_industry(&directory.join(START_INDUSTRY_FILE))?;
         catalogue.read_statutes(
@@ -2219,12 +2319,33 @@ impl Catalogue {
             };
             let inputs = amounts(7)?;
             let outputs = amounts(8)?;
-            // The plain way comes first, for everything, and is what a building was
-            // before there were ways of working: it needs nothing, costs nothing and
-            // changes nothing.
+            let mut drops = Vec::new();
+            for name in field(&record, 15).split_whitespace() {
+                let id = self
+                    .by_key
+                    .get(name)
+                    .copied()
+                    .ok_or_else(|| bad(line, format!("`{name}` is not a good")))?;
+                drops.push(id);
+            }
+            // The plain way comes first and is what a building was before there were ways of
+            // working: it needs nothing, costs nothing and changes nothing. It is for every
+            // good, unless the whole choice is one good's (what a herd of horses is kept for).
+            if let Some(only) = self
+                .modes
+                .iter()
+                .find(|mode| mode.building == building && mode.axis == axis)
+                .and_then(|first| first.good)
+                && good != Some(only)
+            {
+                return Err(bad(
+                    line,
+                    format!("the `{axis}` choice of a {building_key} is one good's alone"),
+                ));
+            }
             if with_plain_way.insert((building, axis.clone())) {
-                let plain = good.is_none()
-                    && requires.is_none()
+                let plain = requires.is_none()
+                    && drops.is_empty()
                     && renewal == 0.0
                     && (output - 1.0).abs() < f32::EPSILON
                     && (jobs - 1.0).abs() < f32::EPSILON
@@ -2262,6 +2383,7 @@ impl Catalogue {
                 fuel,
                 limit: field(&record, 13).parse().ok().filter(|limit| *limit > 0),
                 build,
+                drops,
             });
         }
         Ok(())
@@ -2586,8 +2708,28 @@ impl Catalogue {
                     requires: requires.clone(),
                 });
             }
+            if let Some(first) = self
+                .recipes
+                .iter_mut()
+                .find(|recipe| recipe.building == building && recipe.output == output)
+            {
+                // Another of the materials the same thing is made from.
+                if energy.is_some() || first.input == input || first.requires != requires {
+                    return Err(EconomyError::Malformed {
+                        path: path.to_owned(),
+                        line,
+                        problem:
+                            "a further material of a recipe names a new good, the same technology \
+                                  as the first row and no energy"
+                                .to_owned(),
+                    });
+                }
+                first.also.push((input, per_unit));
+                continue;
+            }
             self.recipes.push(Recipe {
                 mark: None,
+                also: Vec::new(),
                 building,
                 output,
                 input,
@@ -3034,6 +3176,8 @@ impl Catalogue {
                     "equipment",
                     "preserved",
                     "dairy",
+                    "vehicle_part",
+                    "vehicle",
                 ];
                 if FORBIDDEN.contains(&entry.category.as_str()) {
                     return Err(bad(
@@ -3667,6 +3811,7 @@ impl Catalogue {
             product_switch: HashMap::new(),
             materials: HashMap::new(),
             protected: Vec::new(),
+            car_makers: Vec::new(),
             outputs: HashMap::new(),
             recipes: Vec::new(),
             needs: Vec::new(),
@@ -4002,6 +4147,26 @@ impl Catalogue {
                 }
             }
         }
+        for mode in &self.modes {
+            let Some(source) = mode.good else {
+                continue;
+            };
+            for &(made, _) in &mode.outputs {
+                // Only where the goods table says what that product from this source is called; anything else a way
+                // of working gives stays as it is.
+                let named = rows.iter().any(|(_, row)| {
+                    row.source == self.goods[source.index()].key
+                        && row.product == self.goods[made.index()].key
+                });
+                if !named {
+                    continue;
+                }
+                let list = sources_of.entry(made).or_default();
+                if !list.contains(&source) && source != made {
+                    list.push(source);
+                }
+            }
+        }
         for list in sources_of.values_mut() {
             list.sort();
         }
@@ -4063,6 +4228,16 @@ impl Catalogue {
             for output in outputs.iter_mut() {
                 if let Some(&made) = self.expansions_for(&out.expansions, output.good, *source) {
                     output.good = made;
+                }
+            }
+        }
+        for mode in out.modes.iter_mut() {
+            let Some(source) = mode.good else {
+                continue;
+            };
+            for (good, _) in mode.outputs.iter_mut() {
+                if let Some(&made) = self.expansions_for(&out.expansions, *good, source) {
+                    *good = made;
                 }
             }
         }

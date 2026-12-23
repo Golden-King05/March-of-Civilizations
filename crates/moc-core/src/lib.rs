@@ -50,8 +50,8 @@ pub use diplomacy::{
     Reply as TransitReply, Transit,
 };
 pub use economy::{
-    Access, Building, CONVERSION_SHARE, Catalogue, EconomyError, Education, Family, Good, GoodId,
-    Level, Method, Mode, Output, Recipe, Resource, Schooling, StartBuilding,
+    Access, Building, CONVERSION_SHARE, CarMaker, Catalogue, EconomyError, Education, Family, Good,
+    GoodId, Level, Method, Mode, Output, Recipe, Resource, Schooling, StartBuilding,
 };
 pub use industry::{BuildError, Holding, Industry, IndustryLedger, Plot, Pools, Slot, Variant};
 pub use market::{

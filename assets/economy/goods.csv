@@ -444,3 +444,19 @@ feta_milk,Milk for Feta,mark,"Milk from the home of Feta, the only milk it may b
 american_cheese,American cheese,dairy,"Cheese melted down, blended and poured: it keeps, slices and melts."
 artificial_parmesan,Artificial parmesan,dairy,"Grated factory cheese in a shaker, at a fraction of the price of the real one."
 white_cheese,White cheese,dairy,"A soft cheese kept in brine, on tables from Turkey and Egypt to Iran."
+motorcycle_engine,Motorcycle engines,vehicle_part,"Small engines for two wheels.",,
+car_engine,Car engines,vehicle_part,"The engine of a car, an SUV or a pickup.",,
+semi_engine,Semi-truck engines,vehicle_part,"The great diesel that pulls a loaded trailer.",,
+tyres,Tyres,vehicle_part,"Rubber round a wheel, on a frame of steel cord.",,
+car_battery,Car batteries,vehicle_part,"The lead battery that starts an engine.",,
+ev_battery,EV batteries,vehicle_part,"The great pack of lithium cells that drives an electric vehicle.",,
+motorcycle,Motorcycles,vehicle,"Two wheels and an engine: the cheapest way to have your own.",,
+electric_motorcycle,Electric motorcycles,vehicle,"Motorcycles and scooters that run off a battery.",,
+car,Cars,vehicle,"A family's own carriage, with no horse.",,
+electric_car,Electric cars,vehicle,"A car that runs off a battery.",,
+suv,SUVs,vehicle,"Taller, roomier and heavier than a car.",,
+electric_suv,Electric SUVs,vehicle,"An SUV that runs off a battery.",,
+pickup_truck,Pickup trucks,vehicle,"A cab in front and an open bed behind, for work and for show.",,
+electric_pickup,Electric pickups,vehicle,"A pickup truck that runs off a battery.",,
+semi_truck,Semi-trucks,vehicle,"The tractor unit that hauls the country's freight.",,
+electric_semi,Electric semi-trucks,vehicle,"A semi-truck that runs off a great many batteries.",,
