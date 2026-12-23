@@ -530,3 +530,46 @@ fn a_fixation_on_olive_oil_is_on_cooking_oil_until_goods_are_expanded() {
     assert_eq!(b.priority_of(id(&wide, "palm_oil")), 0.0);
     assert_eq!(b.priority_of(id(&wide, "cooking_oil")), 0.0);
 }
+
+/// A country of 100,000 with these works standing, run for half a year.
+fn year_of(catalogue: &Catalogue, works: &[(Building, &str, u32)]) -> Market {
+    let owner = CountryTag::new("USA").unwrap();
+    let mut ledger = moc_core::IndustryLedger::default();
+    let plot = Plot {
+        state: 1,
+        province: 1,
+        owner,
+    };
+    for &(building, good, count) in works {
+        ledger.place(plot, building, count);
+        ledger.assign(plot, building, id(catalogue, good), count);
+    }
+    let operations: Vec<Operation> = moc_core::market::operations(&ledger, owner, catalogue);
+    let mut market = Market::default();
+    market.set_education(1, [0.5, 0.3, 0.15, 0.05], catalogue);
+    let people = moc_core::market::Population::new([(1, 100_000)]);
+    for _ in 0..26 {
+        market.resolve(&operations, people.clone(), catalogue, &|_| true, None);
+    }
+    market
+}
+
+#[test]
+fn a_factory_takes_any_kind_of_what_it_is_made_from() {
+    let catalogue = expanded();
+    let works = [
+        (Building::Pasture, "sheep", 40),
+        (Building::SpinningMill, "wool_yarn", 1),
+        // A weaver to buy the yarn, and households to buy the cloth.
+        (Building::TextileMill, "wool_cloth", 1),
+    ];
+    let market = year_of(&catalogue, &works);
+    // Plain wool is no longer sold, so the mill must be fed on the kinds of wool there are.
+    let wool = market.input_quote(id(&catalogue, "wool"));
+    assert!(wool.supply > 0.0 && wool.demand > 0.0, "{wool:?}");
+    assert!(
+        market.quote(id(&catalogue, "wool_yarn")).supply > 0.0,
+        "{:?}",
+        market.quote(id(&catalogue, "wool_yarn"))
+    );
+}

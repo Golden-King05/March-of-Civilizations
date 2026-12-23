@@ -248,3 +248,14 @@ candle_maker,soy_candles,soybeans,0.5,haber_process
 # which is turned and filed away.
 industrial_mill,tools,iron,1.2,,coal,0.4
 industrial_mill,machinery,steel,0.7,watt_engine,coal,0.5
+
+# --- Cannery ----------------------------------------------------------------------
+# What is canned loses a little in the trimming and wastes less at the table. Beans take up water as they cook.
+cannery,canned_meat,meat,0.9,,wood,0.2
+cannery,canned_fish,fish,0.9,,wood,0.2
+cannery,canned_beans,beans,2.0,,wood,0.2
+cannery,condensed_milk,milk,0.45,,wood,0.2
+
+# --- Creamery ---------------------------------------------------------------------
+# Only the cream of the milk goes into butter.
+creamery,butter,milk,0.2,

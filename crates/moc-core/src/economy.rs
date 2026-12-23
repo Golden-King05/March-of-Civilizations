@@ -91,6 +91,8 @@ const MADE_TO_ORDER: &[&str] = &[
     "sweetener",
     "household",
     "equipment",
+    "preserved",
+    "dairy",
 ];
 
 /// What each building subtype costs and how long it takes, where that is not its building's figure. Optional.
@@ -290,6 +292,10 @@ pub enum Building {
     Apiary,
     /// Makes candles: its building subtype says which wax.
     CandleMaker,
+    /// Seals food in cans: its building subtype says what goes in them.
+    Cannery,
+    /// Makes things of milk: butter first.
+    Creamery,
     /// Turns crops into food: its building subtype says what it takes in, the first being the sugar mills.
     FoodWorks,
     /// Bakes and melts earth: its building subtype says what comes out of the fire, the first being a glass kiln.
@@ -352,6 +358,8 @@ impl Building {
             Building::SpinningMill => "spinning_mill",
             Building::FlourMill => "flour_mill",
             Building::FoodWorks => "food_works",
+            Building::Cannery => "cannery",
+            Building::Creamery => "creamery",
             Building::Apiary => "apiary",
             Building::CandleMaker => "candle_maker",
             Building::Bakery => "bakery",
@@ -390,6 +398,8 @@ impl Building {
             Building::SpinningMill => tr!("building.spinning_mill"),
             Building::FlourMill => tr!("building.flour_mill"),
             Building::FoodWorks => tr!("building.food_works"),
+            Building::Cannery => tr!("building.cannery"),
+            Building::Creamery => tr!("building.creamery"),
             Building::Apiary => tr!("building.apiary"),
             Building::CandleMaker => tr!("building.candle_maker"),
             Building::Bakery => tr!("building.bakery"),
@@ -429,6 +439,8 @@ impl Building {
             "spinning_mill" => Building::SpinningMill,
             "flour_mill" => Building::FlourMill,
             "food_works" => Building::FoodWorks,
+            "cannery" => Building::Cannery,
+            "creamery" => Building::Creamery,
             "apiary" => Building::Apiary,
             "candle_maker" => Building::CandleMaker,
             "bakery" => Building::Bakery,
@@ -467,6 +479,8 @@ impl Building {
             | Building::SpinningMill
             | Building::FlourMill
             | Building::FoodWorks
+            | Building::Cannery
+            | Building::Creamery
             | Building::CandleMaker
             | Building::Bakery
             | Building::IndustrialBakery
@@ -485,7 +499,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 33] = [
+    pub const ALL: [Building; 35] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -510,6 +524,8 @@ impl Building {
         Building::SpinningMill,
         Building::FlourMill,
         Building::FoodWorks,
+        Building::Cannery,
+        Building::Creamery,
         Building::Apiary,
         Building::CandleMaker,
         Building::Bakery,
@@ -2927,6 +2943,8 @@ impl Catalogue {
                     "works",
                     "household",
                     "equipment",
+                    "preserved",
+                    "dairy",
                 ];
                 if FORBIDDEN.contains(&entry.category.as_str()) {
                     return Err(bad(

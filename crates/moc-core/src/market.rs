@@ -384,6 +384,12 @@ pub struct Market {
     /// What building work and repairs want this week, by good.
     #[serde(default)]
     building: std::collections::BTreeMap<GoodId, f32>,
+    /// Goods sold only as their kinds (meat, as beef and pork and the rest), for the works that take any of them.
+    #[serde(skip)]
+    splits: std::collections::BTreeMap<GoodId, Vec<GoodId>>,
+    /// What works wanted of each of those last week.
+    #[serde(skip)]
+    any_kind: std::collections::BTreeMap<GoodId, f32>,
     /// Every good there has ever been a supply of: what a flour, bread or cloth has to have been before a
     /// household asks for it.
     #[serde(default)]
@@ -1145,7 +1151,7 @@ impl Market {
     /// How much of what was wanted of a good last week there was, from none to all of it. A good nobody has
     /// asked for is all there if there is any of it.
     pub fn supplied(&self, good: GoodId) -> f32 {
-        let quote = self.quote(good);
+        let quote = self.input_quote(good);
         if quote.demand > 0.0 {
             (quote.available() / quote.demand).clamp(0.0, 1.0)
         } else if quote.available() > 0.0 {
@@ -1380,6 +1386,8 @@ impl Market {
         let mut ports: Vec<(u32, f32, Vec<(GoodId, f32)>)> = Vec::new();
         let mut power_supply = std::collections::BTreeMap::<u32, f32>::new();
         let mut power_demand = std::collections::BTreeMap::<u32, f32>::new();
+        // What works want of a good that is sold only as its kinds.
+        let mut any_kind = std::collections::BTreeMap::<GoodId, f32>::new();
         for operation in &running {
             for (good, amount) in &operation.outputs {
                 if self.electricity == Some(*good) {
@@ -1410,6 +1418,8 @@ impl Market {
             for (good, amount) in &operation.inputs {
                 if self.electricity == Some(*good) {
                     *power_demand.entry(operation.province).or_default() += amount;
+                } else if self.splits.contains_key(good) {
+                    *any_kind.entry(*good).or_default() += amount;
                 } else if let Some(quote) = self.quotes.get_mut(good.index()) {
                     quote.demand += amount;
                 }
@@ -1449,6 +1459,7 @@ impl Market {
                 }
             }
         }
+        self.share_among_kinds(&any_kind);
         let (earnings, raised) = self.earnings_taxed(&operations, &population, catalogue);
         self.raised = raised;
         let (mut plans, median_income) =
@@ -1502,7 +1513,57 @@ impl Market {
         for quote in self.power.values_mut().chain(self.homes.values_mut()) {
             quote.reprice();
         }
+        self.any_kind = any_kind;
         self.pulses += 1;
+    }
+
+    /// A works takes whichever kinds of its input there are, more of the commoner ones.
+    fn share_among_kinds(&mut self, wanted: &std::collections::BTreeMap<GoodId, f32>) {
+        for (whole, &amount) in wanted {
+            let Some(kinds) = self.splits.get(whole) else {
+                continue;
+            };
+            let total: f32 = kinds
+                .iter()
+                .filter_map(|kind| self.quotes.get(kind.index()))
+                .map(|quote| quote.supply)
+                .sum();
+            if total <= 0.0 {
+                continue;
+            }
+            for kind in kinds {
+                if let Some(quote) = self.quotes.get_mut(kind.index()) {
+                    quote.demand += amount * quote.supply / total;
+                }
+            }
+        }
+    }
+
+    /// What a works that takes `good` finds in the market. The same as [`Self::quote`], except for a good sold
+    /// only as its kinds: then it is all the kinds together, at what they cost on average.
+    pub fn input_quote(&self, good: GoodId) -> Quote {
+        let Some(kinds) = self.splits.get(&good) else {
+            return self.quote(good);
+        };
+        let mut sum = Quote::default();
+        let mut value = 0.0;
+        for &kind in kinds {
+            let quote = self.quote(kind);
+            sum.supply += quote.supply;
+            sum.demand += quote.demand;
+            sum.unsold += quote.unsold;
+            value += quote.price * quote.supply;
+        }
+        if sum.supply > 0.0 {
+            sum.price = value / sum.supply;
+        } else {
+            // None of any kind: if it was wanted, it is priced as anything wanted and not to be had.
+            sum.demand = self.any_kind.get(&good).copied().unwrap_or(0.0);
+            if sum.demand > 0.0 {
+                sum.price = EQUILIBRIUM_PRICE * MAX_SCARCITY;
+            }
+        }
+        sum
     }
 
     /// The share of the people at each level of schooling, across the country.
@@ -3912,6 +3973,9 @@ impl Market {
         if self.housing == Some(good) {
             return Some(self.homes.get(&province).map_or(0.0, |quote| quote.price));
         }
+        if self.splits.contains_key(&good) {
+            return Some(self.input_quote(good).price);
+        }
         self.quotes.get(good.index()).map(|quote| quote.price)
     }
 
@@ -4217,6 +4281,13 @@ impl Market {
         }
         self.electricity = catalogue.electricity();
         self.housing = catalogue.housing();
+        self.splits = catalogue
+            .goods()
+            .iter()
+            .filter(|good| catalogue.is_hidden(good.id))
+            .map(|good| (good.id, catalogue.split_of(good.id).to_vec()))
+            .filter(|(_, kinds)| !kinds.is_empty())
+            .collect();
     }
 }
 

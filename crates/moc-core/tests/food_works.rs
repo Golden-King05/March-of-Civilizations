@@ -126,3 +126,36 @@ fn candles_are_made_from_beeswax_or_soy_and_wanted_for_light_and_pleasure() {
     }
     assert!(catalogue.is_made_to_order(candles));
 }
+
+#[test]
+fn a_cannery_cans_meat_fish_beans_and_milk_and_a_creamery_churns_butter() {
+    let catalogue = catalogue();
+    for (building, product, input) in [
+        (Building::Cannery, "canned_meat", "meat"),
+        (Building::Cannery, "canned_fish", "fish"),
+        (Building::Cannery, "canned_beans", "beans"),
+        (Building::Cannery, "condensed_milk", "milk"),
+        (Building::Creamery, "butter", "milk"),
+    ] {
+        let good = id(&catalogue, product);
+        let recipe = catalogue
+            .recipe_for(building, good)
+            .unwrap_or_else(|| panic!("no recipe for {product}"));
+        assert_eq!(recipe.input, id(&catalogue, input));
+        assert!(catalogue.is_made_to_order(good), "{product}");
+        assert!(catalogue.get(good).unwrap().food.is_some(), "{product}");
+    }
+    // Salt, which only one cloth used before, preserves the cans and the butter.
+    let salt = id(&catalogue, "salt");
+    for (building, product) in [
+        (Building::Cannery, "canned_fish"),
+        (Building::Creamery, "butter"),
+    ] {
+        assert!(
+            catalogue
+                .modes_for(building, id(&catalogue, product))
+                .iter()
+                .any(|mode| mode.inputs.iter().any(|&(good, _)| good == salt))
+        );
+    }
+}

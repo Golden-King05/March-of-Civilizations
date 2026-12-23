@@ -4548,6 +4548,7 @@ fn axis_label(axis: &str) -> String {
         "heating" => tr!("building.axis.heating"),
         "layout" => tr!("building.axis.layout"),
         "boiling" => tr!("building.axis.boiling"),
+        "cooking" => tr!("building.axis.cooking"),
         // The one ordinary choice has no heading; a new axis in the data shows its own word until it is added here.
         other => other.to_owned(),
     }

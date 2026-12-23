@@ -457,3 +457,22 @@ industrial_mill,machinery,engine_lathes,Engine lathes,watt_engine,1.5,0.85,coal:
 industrial_mill,machinery,standard_parts,Standard parts,interchangeable_parts,2.0,0.65,coal:0.3 tools:0.1,,Parts cut to gauges so that any one fits any machine.,,,,,300
 industrial_mill,machinery,assembly_halls,Assembly lines,assembly_line,3.0,0.4,electricity:2,,The work rolls past and each hand does one thing to it.,,,,,600
 industrial_mill,machinery,robot_cells,Robot cells,industrial_robotics,3.8,0.2,electricity:4,,"Arms weld, cut and fit behind a fence.",,,,,900
+
+# --- Cannery ---------------------------------------------------------------------------
+cannery,,glass_jars,Glass jars and crocks,,1.0,1.0,,,"Food sealed in jars with corks and wax, then boiled."
+cannery,,soldered_cans,Hand-soldered tin cans,puddling_furnace,1.4,0.9,tin:0.05 iron:0.05,,Cans cut and soldered shut one at a time.,,,,,60
+cannery,,machine_cans,Machine-made cans,industrial_canning,2.2,0.55,tin:0.03 steel:0.1,,Machines make the cans and seal them by the thousand.,,,,,200
+cannery,,aluminium_cans,Aluminium cans,automated_machine_tools,2.8,0.3,aluminium:0.1 electricity:1,,"Light cans drawn from a single disc, filled on a line.",,,,,400
+cannery,,open_kettles,Open boiling kettles,,1.0,1.0,,,The sealed food is boiled in open pots.,cooking
+cannery,,steam_retorts,Steam retorts,compound_steam_engine,1.25,0.9,coal:0.2,,Steam under pressure cooks in minutes what took hours.,cooking,,,,70
+cannery,,continuous_cookers,Continuous cookers,electric_motors,1.4,0.7,electricity:1,,The cans roll through the heat without stopping.,cooking,,,,120
+cannery,,unsalted,As it comes,,1.0,1.0,,,Sealed with nothing added.,seasoning
+cannery,,salted_brine,Salted and brined,chemical_elements,1.15,1.0,salt:0.1,,Salt or brine in every can: it keeps better and sells better.,seasoning,,,,20
+
+# --- Creamery --------------------------------------------------------------------------
+creamery,,hand_churns,Hand churns,,1.0,1.0,,,A plunger worked up and down in a tub of cream.
+creamery,,water_churns,Water-powered churns,classical_mechanics,1.4,0.8,,,A wheel turns the barrel churn.,,,,,30
+creamery,,cream_separators,Cream separators,compound_steam_engine,2.2,0.55,coal:0.3,,A spinning bowl takes every drop of cream from the milk.,,,,,90
+creamery,,continuous_churns,Continuous churns,electric_motors,3.0,0.3,electricity:2,,"Cream in at one end, butter out at the other.",,,,,160
+creamery,,sweet_cream,As it comes,,1.0,1.0,,,Fresh and unsalted.,seasoning
+creamery,,salted_butter,Salted,chemical_elements,1.15,1.0,salt:0.05,,"Salted, so that it keeps through a summer.",seasoning,,,,15

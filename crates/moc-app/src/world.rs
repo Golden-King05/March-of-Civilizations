@@ -588,6 +588,27 @@ impl WorldMap {
                 30,
             ),
             (
+                Building::Pasture,
+                "cattle",
+                Building::Cannery,
+                "canned_meat",
+                100,
+            ),
+            (
+                Building::Fishery,
+                "fish",
+                Building::Cannery,
+                "canned_fish",
+                20,
+            ),
+            (
+                Building::Pasture,
+                "cattle",
+                Building::Creamery,
+                "butter",
+                50,
+            ),
+            (
                 Building::Field,
                 "soybeans",
                 Building::CandleMaker,
@@ -698,6 +719,8 @@ impl WorldMap {
                 | Building::SpinningMill
                 | Building::FlourMill
                 | Building::FoodWorks
+                | Building::Cannery
+                | Building::Creamery
                 | Building::Apiary
                 | Building::CandleMaker
                 | Building::Bakery

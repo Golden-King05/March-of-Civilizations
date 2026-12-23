@@ -21,3 +21,31 @@ and all of them make the same good: **sugar**.
 
 Sugar is food, nearly all energy. Like flour and bread it is **wanted only once made**. It feeds a little more than the
 crop it came from. Cane and beets are still eaten as they are grown too.
+
+## Cannery
+
+| Building subtype | From | Makes per unit |
+| --- | --- | --- |
+| Canned meat | meat | 0.9 |
+| Canned fish | fish | 0.9 |
+| Canned beans | beans | 2 |
+| Condensed milk | milk | 0.45 |
+
+All burn a little wood. Production methods: the cans (glass jars, plain; hand-soldered tin cans; machine-made cans;
+aluminium cans), the cooking (open kettles, plain; steam retorts; continuous cookers) and the seasoning (salted and
+brined).
+
+## Creamery
+
+Its one building subtype so far is **butter**: a fifth of a unit from a unit of milk. Production methods: hand churns
+(plain), water-powered churns, cream separators, continuous churns; and salted butter. **Cheese is not in yet.**
+
+## At the start of 2016
+
+A canned-meat cannery for every 100 cattle pastures, a fish cannery for every 20 fisheries and a creamery for every 50
+cattle pastures, as stand-ins.
+
+## Expanded goods
+
+With expanded goods, meat, milk and wool are sold only as their kinds (beef, goat milk, merino). A works that takes one
+of them takes whichever kinds there are.

@@ -775,6 +775,8 @@ fn build_infos(
             | Building::SpinningMill
             | Building::FlourMill
             | Building::FoodWorks
+            | Building::Cannery
+            | Building::Creamery
             | Building::CandleMaker
             | Building::Bakery
             | Building::IndustrialBakery

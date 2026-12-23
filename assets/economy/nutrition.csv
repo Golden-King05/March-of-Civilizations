@@ -113,3 +113,10 @@ sourdough_millet_flatbread,12,12,69,6,13
 
 # Refined sugar is nearly pure energy.
 sugar,12,0,100,0,0
+
+# Preserved and dairy foods: a little more to eat than what they were made from.
+canned_meat,7,55,0,45,0
+canned_fish,3.5,75,0,25,0
+canned_beans,5,25,58,2,15
+condensed_milk,8,25,45,30,0
+butter,18,1,0,99,0
