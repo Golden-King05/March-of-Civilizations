@@ -443,6 +443,9 @@ pub struct Market {
     /// market by whoever holds the links each week, so it is not kept here.
     #[serde(skip)]
     links: Vec<(u32, u32)>,
+    /// What delivery adds to each good's price in each province. See [`crate::delivery`].
+    #[serde(skip)]
+    delivery: crate::delivery::Delivery,
     /// What this country takes from every wage and every building's profit. A market
     /// made on its own takes nothing; a country's is set when it is made, and a save from
     /// before taxes is given the standard rate.
@@ -1112,7 +1115,11 @@ impl Market {
         if self.housing == Some(good) {
             return Self::local_total(&self.homes);
         }
-        self.quotes.get(good.index()).copied().unwrap_or_default()
+        let mut quote = self.quotes.get(good.index()).copied().unwrap_or_default();
+        // The country's price is the average of its provinces': what it costs where it is made, and the average
+        // of what delivery adds to that.
+        quote.price *= 1.0 + self.delivery.mean(good);
+        quote
     }
 
     /// Electricity in one province: made there, wanted there, and priced there.
@@ -1276,6 +1283,23 @@ impl Market {
         self.links = links;
     }
 
+    /// Gives the market the map its delivery charges are measured on.
+    pub fn set_freight(&mut self, map: Option<std::sync::Arc<crate::delivery::FreightMap>>) {
+        self.delivery.set_map(map);
+    }
+
+    /// What a good costs in a province: the price where it is made and what it costs to bring it there.
+    pub fn price_in_province(&self, good: GoodId, province: u32) -> f32 {
+        self.price_in(good, province).unwrap_or(0.0)
+    }
+
+    /// What a good costs where it is made and where it costs most, when that is not the same everywhere.
+    pub fn price_range(&self, good: GoodId) -> Option<(f32, f32)> {
+        let price = self.quotes.get(good.index())?.price;
+        let most = self.delivery.most(good);
+        (price > 0.0 && most > 0.0).then(|| (price, price * (1.0 + most)))
+    }
+
     /// What a province sent along the grid last week, and what it took in.
     pub fn power_flow(&self, province: u32) -> (f32, f32) {
         self.flows.get(&province).copied().unwrap_or((0.0, 0.0))
@@ -1310,7 +1334,7 @@ impl Market {
     /// is not eaten or has never been priced here.
     pub fn tier(&self, good: GoodId, catalogue: &Catalogue) -> Option<Tier> {
         let food = catalogue.get(good)?.food?;
-        let price = self.quotes.get(good.index())?.price;
+        let price = self.quote(good).price;
         if price <= 0.0 {
             return None;
         }
@@ -1330,7 +1354,7 @@ impl Market {
                     if only_carbs && food.share[Nutrient::Carbs.index()] < 0.5 {
                         return None;
                     }
-                    let price = self.quotes.get(good.id.index())?.price;
+                    let price = self.quote(good.id).price;
                     (price > 0.0).then_some(price / food.calories)
                 })
                 .fold(None, |least: Option<f32>, cost| {
@@ -1364,6 +1388,7 @@ impl Market {
         // Buildings of one kind making one thing are one workplace: they hire
         // and fire together.
         let operations = merge(operations, population.is_national());
+        self.update_delivery(&operations, &population);
         // Hiring and firing happen at the prices everyone could see on Monday,
         // for the same reason everything else does: the loop between profit,
         // staffing, output and price has to be cut somewhere.
@@ -3811,12 +3836,7 @@ impl Market {
                         .is_some_and(|quote| quote.supply > 0.0)
             })
             .map(|(index, amount)| {
-                let price = self
-                    .quotes
-                    .get(index)
-                    .map(|quote| quote.price)
-                    .filter(|price| *price > 0.0)
-                    .unwrap_or(EQUILIBRIUM_PRICE);
+                let price = self.price_or_assumed(GoodId(index as u16));
                 amount * price
             })
             .sum()
@@ -4030,7 +4050,29 @@ impl Market {
         if self.splits.contains_key(&good) {
             return Some(self.input_quote(good).price);
         }
-        self.quotes.get(good.index()).map(|quote| quote.price)
+        self.quotes
+            .get(good.index())
+            .map(|quote| quote.price * (1.0 + self.delivery.charge(good, province)))
+    }
+
+    /// Works out what delivery costs this week, from where each good is made and where the people are.
+    fn update_delivery(&mut self, operations: &[Operation], population: &Population) {
+        if !self.delivery.mapped() {
+            return;
+        }
+        let mut makers = Vec::new();
+        for operation in operations.iter().filter(|op| op.province != NATIONAL) {
+            for &(good, amount) in &operation.outputs {
+                // Electricity and homes are priced province by province on their own.
+                if amount > 0.0 && self.electricity != Some(good) && self.housing != Some(good) {
+                    makers.push((good, operation.province));
+                }
+            }
+        }
+        let people = population
+            .iter()
+            .map(|(province, people)| (province, people as f64));
+        self.delivery.update(people, makers);
     }
 
     /// Like [`Self::price_or_assumed`], for a workplace in `province`.
@@ -4063,8 +4105,7 @@ impl Market {
         let price = self
             .quotes
             .get(good.index())
-            .map(|quote| quote.price)
-            .unwrap_or(0.0);
+            .map_or(0.0, |quote| quote.price * (1.0 + self.delivery.mean(good)));
         if price > 0.0 {
             price
         } else {

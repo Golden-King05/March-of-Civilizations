@@ -258,6 +258,7 @@ impl GameSession {
         world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_freight_map(&mut state);
         world.seed_islands(&mut state);
         world.seed_marks(&mut state, &catalogue);
         world.seed_tastes(&mut state, &cultures, true);
@@ -303,6 +304,7 @@ impl GameSession {
         world.seed_local_goods(&mut state, &catalogue);
         world.seed_stock_room(&mut state);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_freight_map(&mut state);
         world.seed_islands(&mut state);
         world.seed_marks(&mut state, &catalogue);
         // A save from before there was housing has nobody housed: give it the homes a new campaign opens with.

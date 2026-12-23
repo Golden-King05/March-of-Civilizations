@@ -320,6 +320,33 @@ impl WorldMap {
     ///
     /// Read from the map, which does not change, and not saved: a loaded game calls this again. Only
     /// the modern campaign has the data; without it people leave at a flat rate instead.
+    /// Puts into the game which provinces touch over land and how far apart they are, which delivery charges are
+    /// measured on. The map's, so it is put back when a game is loaded.
+    pub fn seed_freight_map(&self, state: &mut GameState) {
+        let Some(provinces) = self.provinces.as_ref() else {
+            return;
+        };
+        let all = provinces.hierarchy.provinces();
+        let shapes = provinces.raster.shapes();
+        let is_land = |id: moc_map::ProvinceId| {
+            provinces
+                .hierarchy
+                .province(id)
+                .is_some_and(|province| !province.is_water)
+        };
+        let pairs = provinces.raster.adjacency().iter().filter_map(|&(a, b)| {
+            if !is_land(a) || !is_land(b) {
+                return None;
+            }
+            let (from, to) = (shapes.get(a.index())?.center, shapes.get(b.index())?.center);
+            Some((a.0, b.0, kilometres(from, to)))
+        });
+        state.freight_map = Some(std::sync::Arc::new(moc_core::delivery::FreightMap::new(
+            all.len(),
+            pairs,
+        )));
+    }
+
     pub fn seed_migration_map(&self, state: &mut GameState, cultures: &moc_core::Cultures) {
         use moc_core::immigration::{MapInput, MigrationMap};
         if state.scenario != moc_core::ScenarioId::ModernDay2016 {
@@ -1905,6 +1932,15 @@ fn thousands_a_plant(catalogue: &moc_core::Catalogue, good: moc_core::GoodId) ->
     }
 }
 
+/// The distance over the globe between two places given as longitude and latitude in degrees.
+fn kilometres(from: [f32; 2], to: [f32; 2]) -> f32 {
+    let (lat_a, lat_b) = (from[1].to_radians(), to[1].to_radians());
+    let north = (lat_b - lat_a) / 2.0;
+    let east = (to[0] - from[0]).to_radians() / 2.0;
+    let half = north.sin().powi(2) + lat_a.cos() * lat_b.cos() * east.sin().powi(2);
+    2.0 * 6371.0 * half.sqrt().min(1.0).asin()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2458,6 +2494,7 @@ mod tests {
         world.seed_stock_room(&mut state);
         world.seed_education(&mut state, &cultures, &catalogue);
         world.seed_migration_map(&mut state, &cultures);
+        world.seed_freight_map(&mut state);
         world.seed_tastes(&mut state, &cultures, true);
         world.seed_industry(&mut state, &catalogue);
         assert!(

@@ -24,6 +24,8 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
 
 - **Top bar**: menu, the nation, the treasury (hover for where it came from), the date and the speed cells.
 - **Rail**: Country, People, Market, Trade, Diplomacy (with a count of offers waiting), Build and Tech.
+- **Prices**: the Market screen's price is the country's average; hovering a good shows where it is cheapest and
+  dearest and what it costs in the picked province (`docs/prices-and-delivery.md`).
 - **Panels**: Economy (Goods, People, Budget), Trade (Orders, Tariffs, World market), Diplomacy, the player's Country,
   and the province panel (Overview, Buildings, Stats).
 - **Map mode** is the pill at the foot of the free map; it opens the list of modes.

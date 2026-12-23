@@ -373,8 +373,15 @@ fn good_row(
             // What it was made from, where that is more than one thing: the pork and the beef in the meat,
             // which sell at one price.
             let made_from = market.sources_of(good.id);
+            let mut notes = Vec::new();
+            if let Some(places) = places_note(session, market, good.id) {
+                notes.push(places);
+            }
             if made_from.len() > 1 || quote.unsold > 0.0 {
-                response.on_hover_text(source_note(catalogue, &made_from, &quote));
+                notes.push(source_note(catalogue, &made_from, &quote));
+            }
+            if !notes.is_empty() {
+                response.on_hover_text(notes.join("\n\n"));
             }
         }
         None => {
@@ -436,6 +443,34 @@ fn fit(painter: &egui::Painter, text: &str, font: &egui::FontId, room: f32) -> S
         }
     }
     "\u{2026}".to_owned()
+}
+
+/// What a good costs in different places, for a tooltip: where it is made, farthest from there, and in the
+/// province the player has picked. Nothing to say for a good that costs the same everywhere.
+fn places_note(session: &GameSession, market: &Market, good: moc_core::GoodId) -> Option<String> {
+    let (low, high) = market.price_range(good)?;
+    let money = |price: f32| moc_core::i18n::number(f64::from(price), 2);
+    let mut note = tr!(
+        "economy.places_note.range",
+        low = money(low),
+        high = money(high)
+    );
+    // The province picked on the map, when it is one of the country whose market this is.
+    let own = session
+        .state
+        .player
+        .is_none_or(|player| session.selection_owner() == Some(player));
+    if let Some(province) = session.selected_province().filter(|_| own)
+        && let Some(details) = session.selection_details()
+    {
+        note.push('\n');
+        note.push_str(&tr!(
+            "economy.places_note.here",
+            province = details.name,
+            price = money(market.price_in_province(good, province.0))
+        ));
+    }
+    Some(note)
 }
 
 /// What a good was made from last week, for a tooltip: each source and how much it made, and how much

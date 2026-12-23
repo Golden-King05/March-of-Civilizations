@@ -193,6 +193,10 @@ pub struct GameState {
     /// absent nobody moves between countries, and the jobless leave at a flat rate instead.
     #[serde(skip)]
     pub migration_map: Option<crate::immigration::MigrationMap>,
+    /// Which provinces touch and how far apart they are, which delivery charges are measured on. Read from the map,
+    /// so not saved. While it is absent nothing costs more for being far from where it is made.
+    #[serde(skip)]
+    pub freight_map: Option<std::sync::Arc<crate::delivery::FreightMap>>,
     /// Who lives in the provinces whose peoples have changed since the map was drawn, by culture key and
     /// share of the province's people: where migrants have settled. A province not listed is as the map
     /// has it.
@@ -267,6 +271,7 @@ impl GameState {
             province_semicontacted: BTreeMap::new(),
             province_local_goods: BTreeMap::new(),
             migration_map: None,
+            freight_map: None,
             tastes: crate::taste::Tastes::default(),
             trends: Vec::new(),
             province_peoples: BTreeMap::new(),
@@ -898,6 +903,7 @@ impl GameState {
                 continue;
             };
             country.market.set_power_links(links);
+            country.market.set_freight(self.freight_map.clone());
             let population = populations.get(&tag).cloned().unwrap_or_default();
             let appetites =
                 appetites_of(&tastes, &trends, date, &population, map.as_ref(), catalogue);

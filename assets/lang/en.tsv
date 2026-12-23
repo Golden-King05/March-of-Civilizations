@@ -796,6 +796,8 @@ economy.goods_tab.no_good_by_that_name	Market screen, in `goods_tab`: text	No go
 economy.column_heads.made_by	Market screen, in `column_heads`: text	MADE BY
 economy.good_row.more	Market screen, in `good_row`: text built from values. Values: {more}	 +{more}
 economy.good_row.nothing_yet	Market screen, in `good_row`: text	nothing yet
+economy.places_note.range	Market screen: tooltip on a good's row, saying how its price differs from place to place. The price in the row is the average. Values: {low}, {high}	The price is the average across the country: {low} where it is made, up to {high} farthest from there, for the cost of delivery.
+economy.places_note.here	Market screen: tooltip on a good's row, the price in the province picked on the map. Values: {province}, {price}	In {province} it costs {price}.
 economy.source_note.made_supply_from	Market screen, in `source_note`: text built from values. Values: {supply}	Made {supply}, from:
 economy.source_note.name_amount	Market screen, in `source_note`: text built from values. Values: {name}, {amount}	  {name}: {amount}
 economy.source_note.unsold_could_not_be_sold	Market screen, in `source_note`: text built from values. Values: {unsold}	{unsold} could not be sold: some buyers will not take some of what it is made from.

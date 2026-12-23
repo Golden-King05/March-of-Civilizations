@@ -66,6 +66,8 @@ The simulation itself is not written yet.
   with ladders of machinery, and alloy steels that use manganese, nickel, chromium and tungsten. A glass kiln melts
   sand into glass, and fires bricks from clay and cement from limestone. The industrial mill also makes tools and
   machinery, which households buy and modern buildings are built with (`docs/materials.md`).
+- **Prices by province.** A good is cheapest where it is made and dearer the farther it has to travel; a country's price
+  is the average of its provinces' (`docs/prices-and-delivery.md`).
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
 - **Cannery, butter and cheese.** Meat, fish, beans and milk are canned; farmhouse and factory creameries make butter
   and cheeses, some only in their home region; and every household wants salt (`docs/food-works.md`). A 2016 game starts with each
