@@ -1864,6 +1864,7 @@ mod tests {
             feature_tags: Vec::new(),
             countries: BTreeMap::new(),
             provinces: Some(crate::world::Provinces {
+                canals: Vec::new(),
                 hierarchy,
                 raster,
                 overlay: moc_map::ProvinceOverlay::default(),

@@ -153,3 +153,4 @@ factory_creamery,1200,50,compound_steam_engine,1600,32
 
 # A yard, a barn and the drivers. Depots open and close on their own (`docs/logistics.md`).
 freight_depot,300,10,,500,8
+canal,2000,60,,100,2

@@ -35,6 +35,8 @@ pub struct Provinces {
     /// Where a province speaks something other than what its cultures speak at home: the
     /// Cherokee of North Carolina speak English, those of Oklahoma English and Cherokee.
     pub languages: moc_map::LanguageTable,
+    /// The real canals, each with the provinces it crosses and the canal buildings in each.
+    pub canals: Vec<CanalStretches>,
     /// National totals per year, summed from the table once at load.
     ///
     /// The new game screen shows a nation's population before any campaign
@@ -507,6 +509,49 @@ impl WorldMap {
                 .industry
                 .assign(plot, moc_core::Building::Housing, kind, count);
             placed += count;
+        }
+        placed
+    }
+
+    /// Stands the canals that were open when the campaign's first day came, in every province they cross.
+    pub fn seed_canals(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
+        use moc_core::Building;
+        let Some(provinces) = self.provinces.as_ref() else {
+            return 0;
+        };
+        let year = state.scenario.start_date().year();
+        let mut placed = 0;
+        for (canal, stretches) in &provinces.canals {
+            let Some(subtype) = catalogue.id_of(&canal.subtype) else {
+                log::warn!(
+                    "canal {}: no building subtype `{}`",
+                    canal.key,
+                    canal.subtype
+                );
+                continue;
+            };
+            if canal.opened > year {
+                continue;
+            }
+            for &(id, count) in stretches {
+                let Some(owner) = state.province_owner(id) else {
+                    continue;
+                };
+                let Some(province) = provinces.hierarchy.province(moc_map::ProvinceId(id)) else {
+                    continue;
+                };
+                if !state.countries.contains_key(&owner) {
+                    continue;
+                }
+                let plot = moc_core::Plot {
+                    state: province.state.0,
+                    province: id,
+                    owner,
+                };
+                state.industry.place(plot, Building::Canal, count);
+                state.industry.assign(plot, Building::Canal, subtype, count);
+                placed += count;
+            }
         }
         placed
     }
@@ -1817,7 +1862,10 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         moc_map::overlay::build(&outlines)
     });
 
+    let canals = load_canals(directory, &hierarchy, &raster);
+
     Some(Provinces {
+        canals,
         hierarchy,
         raster,
         overlay,
@@ -1831,6 +1879,39 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         subprovinces,
         sub_overlay,
     })
+}
+
+/// A canal and, along its way, each province with the canal buildings that stand there.
+pub type CanalStretches = (moc_core::canal::Canal, Vec<(u32, u32)>);
+
+/// The canals of `canals.csv`, laid over the provinces. A map without the file has none.
+fn load_canals(
+    directory: &std::path::Path,
+    hierarchy: &Hierarchy,
+    raster: &ProvinceRaster,
+) -> Vec<CanalStretches> {
+    let canals = match std::fs::read_to_string(directory.join("canals.csv")) {
+        Ok(text) => moc_core::canal::parse(&text),
+        Err(error) => Err(error.to_string()),
+    };
+    let canals = canals.unwrap_or_else(|error| {
+        log::warn!("no canals: {error}");
+        Vec::new()
+    });
+    canals
+        .into_iter()
+        .map(|mut canal| {
+            let id = format!("canal.{}.name", moc_core::i18n::slug(&canal.key));
+            canal.name = moc_core::i18n::data(&id, &canal.name);
+            let stretches = canal.stretches(|[lon, lat]| {
+                raster
+                    .at_world(lon, lat)
+                    .filter(|&id| hierarchy.province(id).is_some_and(|p| !p.is_water))
+                    .map(|id| id.0)
+            });
+            (canal, stretches)
+        })
+        .collect()
 }
 
 /// Gives every country and every holding a seat of government.
@@ -2635,6 +2716,49 @@ mod tests {
             .expect("the province has an owner")
             .market
             .education_in(province, catalogue)
+    }
+
+    #[test]
+    fn the_canals_of_each_start_stand_where_they_run_and_stay_staffed() {
+        use moc_core::Building;
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let world = WorldMap::load(&assets).expect("the shipped map must load");
+        let catalogue = moc_core::Catalogue::load(&assets).expect("the catalogue must load");
+        let provinces = world.provinces.as_ref().expect("the map has provinces");
+        assert!(provinces.canals.len() >= 18);
+        for (canal, stretches) in &provinces.canals {
+            assert!(!stretches.is_empty(), "{} crosses no province", canal.key);
+            assert!(
+                catalogue.id_of(&canal.subtype).is_some(),
+                "{}",
+                canal.subtype
+            );
+        }
+        // Suez opened in 1869: it is not there in 1836, and the Erie Canal of 1825 is.
+        let standing = |scenario| {
+            let mut state = GameState::new(scenario);
+            world.seed(&mut state);
+            assert!(world.seed_canals(&mut state, &catalogue) > 0);
+            let at: std::collections::HashSet<u32> = state
+                .industry
+                .specialised()
+                .filter(|(_, building, ..)| *building == Building::Canal)
+                .map(|(plot, ..)| plot.province)
+                .collect();
+            let has = |key: &str| {
+                let (_, stretches) = provinces.canals.iter().find(|(c, _)| c.key == key).unwrap();
+                stretches.iter().any(|(province, _)| at.contains(province))
+            };
+            (has("suez"), has("erie"), has("panama"))
+        };
+        assert_eq!(
+            standing(moc_core::ScenarioId::GrandCampaign1836),
+            (false, true, false)
+        );
+        assert_eq!(
+            standing(moc_core::ScenarioId::ModernDay2016),
+            (true, true, true)
+        );
     }
 
     /// The real 2016 world as a new game seeds it, with who lives where as well, run for some weeks.

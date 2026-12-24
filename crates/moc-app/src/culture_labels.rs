@@ -388,7 +388,7 @@ pub fn path_length(path: &[[f32; 2]]) -> f32 {
 /// names. Sized and laid out from the camera each frame, so a name grows as the
 /// player zooms toward its block, follows the block's curve, and drops out when
 /// the block gets too small for it.
-pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession) {
+pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession, free: egui::Rect) {
     use crate::session::MapMode;
     if !matches!(session.map_mode, MapMode::Culture | MapMode::Language) {
         return;
@@ -397,6 +397,7 @@ pub fn draw(ctx: &egui::Context, session: &crate::session::GameSession) {
         egui::Order::Background,
         egui::Id::new("culture map labels"),
     ));
+    let painter = painter.with_clip_rect(free);
     let camera = &session.camera;
     let points_per_pixel = 1.0 / ctx.pixels_per_point();
     let degrees_per_pixel = camera.world_per_pixel();

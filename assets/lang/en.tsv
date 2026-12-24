@@ -1116,3 +1116,8 @@ buildings.pipeline.cut	Buildings panel, Pipeline: state of a finished line whose
 buildings.pipeline.remove	Buildings panel, Pipeline: button that takes a line up	Remove
 buildings.pipeline.remove_hint	Buildings panel, Pipeline: tooltip of the remove button	Tear this line down. Nothing is refunded.
 buildings.build_infos.pipeline_sections	Buildings panel, Pipeline: note above the choice of pipeline	Laid from this province to another of yours. What it carries goes both ways without hauling.
+building.canal	Name of a kind of building: Canal, a stretch of a canal and the people who run it	Canal
+widgets.blurb.joins_waters	Buildings panel: one line on what a Canal is for	Joins one water to another, and needs people to run it
+buildings.build_infos.canals_stand	Buildings panel: note under a Canal	This canal was dug long ago. New canals cannot be built yet.
+buildings.canal.opened_and_workers	Canal page: under a canal's name ({year} it opened, {workers} people here)	Opened {year}. {workers} people work on it here.
+session.build.no_new_canals	Error shown when someone tries to build or change a canal	Canals cannot be built or changed yet.

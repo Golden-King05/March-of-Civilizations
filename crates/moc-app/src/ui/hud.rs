@@ -113,9 +113,6 @@ pub fn draw(
     // everything and attach to the context.
     let ctx = ui.ctx().clone();
 
-    // First, so the names sit on the background layer under every panel.
-    crate::culture_labels::draw(&ctx, session);
-    crate::pipeline_lines::draw(&ctx, session);
     top_bar(ui, session, dialog, picker, actions);
     // A foreign country has opened its own panel in the same place: the player's can wait.
     if session.foreign_selection().is_some() && bar.open == super::commandbar::Panel::Country {
@@ -148,6 +145,13 @@ pub fn draw(
         // Nothing selected: drop any half-finished rename rather than having it
         // reappear against the next province clicked.
         sidebar.cancel_edit();
+    }
+    // What is lettered and drawn on the map itself, kept to the part of it that the panels leave free.
+    if !tech_screen.open {
+        let free = ui.available_rect_before_wrap();
+        crate::culture_labels::draw(&ctx, session, free);
+        crate::canal_marks::draw(&ctx, session, free);
+        crate::pipeline_lines::draw(&ctx, session, free);
     }
     // With every panel in, so the switcher sits in the middle of the map that is left.
     super::commandbar::floating(ui, session, bar, tech_screen.open, actions);

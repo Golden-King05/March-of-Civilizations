@@ -489,3 +489,5 @@ paraffin_candles,Paraffin candles,works,Pours candles from paraffin wax out of t
 crude_line,Crude Oil Pipeline,transport,"Crude carried from the wells to a refinery without a wagon or a truck.",,
 gas_line,Natural Gas Pipeline,transport,"Gas under pressure to wherever it is burned.",,
 fuel_line,Fuel Pipeline,transport,"Gasoline, diesel, jet fuel and the other fuels, sent down one line in batches.",,
+ship_canal,Ship Canal,transport,"A cut deep and wide enough for sea-going ships.",,
+barge_canal,Barge Canal,transport,"A narrow water for barges and boats, with locks.",,

@@ -385,6 +385,25 @@ impl GameState {
             .collect()
     }
 
+    /// Fills the jobs on the canals a campaign opens with: they have been worked for years.
+    pub fn open_canals(&mut self, catalogue: &crate::economy::Catalogue, tech: &TechTree) {
+        let canals: Vec<_> = self
+            .industry
+            .specialised()
+            .filter(|(_, building, ..)| *building == crate::economy::Building::Canal)
+            .collect();
+        for (plot, building, subtype, count) in canals {
+            let Some(country) = self.countries.get_mut(&plot.owner) else {
+                continue;
+            };
+            let researched = &country.technologies;
+            let knows = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));
+            country
+                .market
+                .staff_fully(plot.province, building, subtype, count, catalogue, &knows);
+        }
+    }
+
     /// Which of the pipelines carry, in the order of `pipelines`.
     pub fn working_pipelines(&self) -> Vec<bool> {
         crate::pipeline::working(&self.pipelines, &self.industry, |province| {

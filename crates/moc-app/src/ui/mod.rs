@@ -6,6 +6,7 @@
 //! through button handlers, and lets the screens be reasoned about on their own.
 
 pub mod buildings;
+pub mod canal_art;
 pub mod commandbar;
 pub mod console;
 pub mod country;

@@ -267,7 +267,9 @@ impl GameSession {
         world.seed_tastes(&mut state, &cultures, true);
         world.seed_industry(&mut state, &catalogue);
         world.seed_housing(&mut state, &catalogue);
+        world.seed_canals(&mut state, &catalogue);
         state.seed_technology(&tech, levels);
+        state.open_canals(&catalogue, &tech);
         state.open_starting_depots(&catalogue, &tech);
         state.player = player;
         state.end_date_disabled = disable_end_date;
@@ -318,6 +320,15 @@ impl GameSession {
             .any(|(_, building, ..)| building == moc_core::Building::Housing)
         {
             world.seed_housing(&mut state, &catalogue);
+        }
+        // Likewise a save from before there were canals.
+        if !state
+            .industry
+            .specialised()
+            .any(|(_, building, ..)| building == moc_core::Building::Canal)
+        {
+            world.seed_canals(&mut state, &catalogue);
+            state.open_canals(&catalogue, &tech);
         }
         world.seed_tastes(&mut state, &cultures, false);
         Self::new(state, world, tech, catalogue, cultures, viewport)
@@ -1420,6 +1431,9 @@ impl GameSession {
         if building == moc_core::Building::FreightDepot {
             return Err(moc_core::tr!("session.build.depots_open_alone"));
         }
+        if building == moc_core::Building::Canal {
+            return Err(moc_core::tr!("session.build.no_new_canals"));
+        }
         self.forget_habits();
         // With nothing in the state to build with, its homesteaders can be hired to raise a first works: dear,
         // slow, one at a time.
@@ -1788,6 +1802,9 @@ impl GameSession {
         count: u32,
     ) -> Result<String, String> {
         self.forget_habits();
+        if building == moc_core::Building::Canal {
+            return Err(moc_core::tr!("session.build.no_new_canals"));
+        }
         let product = self.good_id(good)?;
         self.check_subtype(province, building, product)?;
         self.check_building_technology(province, building)?;
@@ -1842,6 +1859,9 @@ impl GameSession {
         count: u32,
     ) -> Result<String, String> {
         self.forget_habits();
+        if building == moc_core::Building::Canal {
+            return Err(moc_core::tr!("session.build.no_new_canals"));
+        }
         let from_id = from.good.as_deref().map(|k| self.good_id(k)).transpose()?;
         let product = self.good_id(&to.good)?;
         let to_building = to.building;
@@ -3098,6 +3118,45 @@ impl GameSession {
             "session.pipeline.removed",
             name = self.good_name(line.kind)
         ))
+    }
+
+    /// The canals through a province, each with the canal buildings it has there.
+    pub fn canals_at(&self, province: ProvinceId) -> Vec<CanalHere> {
+        self.open_canal_stretches()
+            .filter_map(|(canal, stretches)| {
+                let &(_, buildings) = stretches.iter().find(|(id, _)| *id == province.0)?;
+                Some(CanalHere {
+                    name: canal.name.clone(),
+                    opened: canal.opened,
+                    workers: buildings * moc_core::canal::WORKERS_PER_BUILDING,
+                })
+            })
+            .collect()
+    }
+
+    /// Where each canal is half way, for its picture on the map.
+    pub fn canal_marks(&self) -> Vec<CanalMark> {
+        self.open_canal_stretches()
+            .map(|(canal, _)| CanalMark {
+                name: canal.name.clone(),
+                banks: canal.banks.clone(),
+                narrow: canal.subtype == "barge_canal",
+                middle: canal.middle(),
+                route: canal.route.clone(),
+                legs: canal.legs.clone(),
+                locks: canal.locks.clone(),
+            })
+            .collect()
+    }
+
+    /// The canals this campaign has: those open on its first day.
+    fn open_canal_stretches(&self) -> impl Iterator<Item = &crate::world::CanalStretches> {
+        let year = self.state.scenario.start_date().year();
+        self.world
+            .provinces
+            .iter()
+            .flat_map(|provinces| &provinces.canals)
+            .filter(move |(canal, _)| canal.opened <= year)
     }
 
     /// Every pipeline as a line over the map.
@@ -4698,6 +4757,28 @@ pub struct PipelineRoute {
     pub points: Vec<[f32; 2]>,
 }
 
+/// A canal through a province.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CanalHere {
+    pub name: String,
+    pub opened: i32,
+    /// The people its buildings in this province employ.
+    pub workers: u32,
+}
+
+/// A canal as the map shows it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CanalMark {
+    pub name: String,
+    pub banks: String,
+    /// A barge canal, drawn narrower than a ship canal.
+    pub narrow: bool,
+    pub middle: [f32; 2],
+    pub route: Vec<[f32; 2]>,
+    pub legs: Vec<moc_core::canal::Leg>,
+    pub locks: Vec<moc_core::canal::Lock>,
+}
+
 /// One pipeline that starts or ends in a province.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PipelineRow {
@@ -5311,6 +5392,23 @@ mod tests {
                 population: moc_map::PopulationTable::default(),
                 country_population: std::collections::BTreeMap::new(),
                 historical_names: moc_map::HistoricalNames::default(),
+                canals: vec![(
+                    moc_core::canal::Canal {
+                        key: "test".to_owned(),
+                        name: "Test Canal".to_owned(),
+                        subtype: "barge_canal".to_owned(),
+                        banks: "fields".to_owned(),
+                        opened: 1800,
+                        workers: 200,
+                        route: vec![[0.0, 0.0], [1.0, 0.0]],
+                        legs: vec![moc_core::canal::Leg::Dug],
+                        locks: vec![moc_core::canal::Lock {
+                            at: [0.5, 0.0],
+                            chambers: 2,
+                        }],
+                    },
+                    vec![(0, 2)],
+                )],
                 resources: Default::default(),
                 capitals: Default::default(),
                 cultures: Default::default(),
@@ -5866,6 +5964,26 @@ mod tests {
         session.begin_pipeline(alpha, "crude_line").unwrap();
         let (from, kind) = session.placing_pipeline.unwrap();
         session.place_pipeline(from, kind, ProvinceId(1)).unwrap();
+        // A canal that was dug long ago: listed where it stands, with its picture, and not to be built or changed.
+        session
+            .state
+            .industry
+            .place(plot, moc_core::Building::Canal, 2);
+        let barge = session.good_id("barge_canal").unwrap();
+        session
+            .state
+            .industry
+            .assign(plot, moc_core::Building::Canal, barge, 2);
+        let here = session.canals_at(alpha);
+        assert_eq!(here.len(), 1);
+        assert_eq!((here[0].opened, here[0].workers), (1800, 200));
+        assert!(session.canals_at(ProvinceId(1)).is_empty());
+        assert!(session.build(alpha, moc_core::Building::Canal, 1).is_err());
+        assert!(
+            session
+                .build_subtype(alpha, moc_core::Building::Canal, "ship_canal", 1)
+                .is_err()
+        );
 
         let ctx = egui::Context::default();
         crate::ui::theme::install(&ctx);
@@ -5879,13 +5997,15 @@ mod tests {
             Some(moc_core::Building::Field),
             Some(moc_core::Building::PublicWorks),
             Some(moc_core::Building::Pipeline),
+            Some(moc_core::Building::Canal),
         ] {
             if let Some(building) = page {
                 state.open_page(building);
             }
             for _ in 0..2 {
                 let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
-                    crate::pipeline_lines::draw(ui.ctx(), &session);
+                    crate::pipeline_lines::draw(ui.ctx(), &session, ui.max_rect());
+                    crate::canal_marks::draw(ui.ctx(), &session, ui.max_rect());
                     match page {
                         None => crate::ui::buildings::tab(ui, &session, &mut state, &details),
                         Some(_) => crate::ui::buildings::page(

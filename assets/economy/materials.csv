@@ -60,3 +60,4 @@ housing,mid_rise,brick:8 stone:4 steel:4 glass:4
 housing,high_rise,cement:8 gravel:6 steel:10 glass:8
 housing,skyscraper,cement:12 gravel:10 steel:18 glass:12 machinery:4
 freight_depot,,wood:2
+canal,,stone:12 lumber:6

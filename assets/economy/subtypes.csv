@@ -66,3 +66,4 @@ creamery,,,,0.1
 factory_creamery,,,,0.1
 pipeline,gas_line,350,,
 pipeline,fuel_line,350,,
+canal,barge_canal,1200,,

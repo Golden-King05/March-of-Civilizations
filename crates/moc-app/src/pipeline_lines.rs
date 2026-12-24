@@ -7,7 +7,7 @@ use crate::session::GameSession;
 use crate::ui::theme;
 
 /// Draws them on the background layer, under every panel.
-pub fn draw(ctx: &egui::Context, session: &GameSession) {
+pub fn draw(ctx: &egui::Context, session: &GameSession, free: egui::Rect) {
     let routes = session.pipeline_routes();
     if routes.is_empty() {
         return;
@@ -16,6 +16,7 @@ pub fn draw(ctx: &egui::Context, session: &GameSession) {
         egui::Order::Background,
         egui::Id::new("pipeline lines"),
     ));
+    let painter = painter.with_clip_rect(free);
     let camera = &session.camera;
     let points_per_pixel = 1.0 / ctx.pixels_per_point();
     let at = |point: [f32; 2]| {

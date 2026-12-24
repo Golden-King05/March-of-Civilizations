@@ -319,8 +319,10 @@ impl GameSession {
         }
         let mut groups: BTreeMap<CountryTag, Vec<(Plot, Building, GoodId, u32)>> = BTreeMap::new();
         for group in self.state.industry.specialised() {
-            // Freight depots open, close and choose their vehicles on their own.
-            if owned.contains_key(&group.0.owner) && group.1 != Building::FreightDepot {
+            // Freight depots open, close and choose their vehicles on their own, and a canal is what it is.
+            if owned.contains_key(&group.0.owner)
+                && !matches!(group.1, Building::FreightDepot | Building::Canal)
+            {
                 groups.entry(group.0.owner).or_default().push(group);
             }
         }
@@ -518,7 +520,7 @@ impl GameSession {
             .market
             .idle()
             .iter()
-            .filter(|idled| idled.building != Building::FreightDepot)
+            .filter(|idled| !matches!(idled.building, Building::FreightDepot | Building::Canal))
             .map(|idled| (idled.province, idled.building, idled.product.0, idled.count))
             .collect();
         for &(plot, building, count) in unset {

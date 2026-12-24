@@ -55,6 +55,10 @@ another province…** and click that province on the map. Under the button are t
 province, each with its state in words (carrying, sections up, or cut) and a Remove button. Lines are drawn over the
 map, solid, dashed or dotted by which line it is, and faint while they carry nothing (`docs/pipelines.md`).
 
+**Canals** are drawn on the map once you zoom in: the channel between its banks, the dredged line across any lake it
+runs through, the chief locks closer still, and the name. A province with a canal lists it under Buildings, with the
+year it opened and how many work on it; there is nothing to build (`docs/canals.md`).
+
 ## The map
 
 The map has a look of its own, picked apart from the interface's in the Interface window (`map = auto | classic |

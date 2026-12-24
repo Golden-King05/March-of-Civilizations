@@ -114,6 +114,7 @@ impl Pools {
             | Building::NuclearPowerPlant
             | Building::Substation
             | Building::Pipeline
+            | Building::Canal
             | Building::DryDock => 0,
             // Mines and quarries are limited by the deposits they can work.
             Building::SurfaceMine => self.surface_mine,

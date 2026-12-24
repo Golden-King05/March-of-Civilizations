@@ -336,3 +336,5 @@ skyscraper,housing,1.0,reinforced_concrete
 crude_line,pipeline,1.0,petroleum_drilling
 gas_line,pipeline,1.0,natural_gas_pipelines
 fuel_line,pipeline,1.0,oil_refining
+ship_canal,canal,1.0,
+barge_canal,canal,1.0,

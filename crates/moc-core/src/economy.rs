@@ -292,6 +292,9 @@ pub enum Building {
     Substation,
     /// One section of a pipeline; its building subtype is which pipeline (`crate::pipeline`).
     Pipeline,
+    /// A stretch of one of the real canals, and the people who run it; its building subtype is ship or barge canal
+    /// (`crate::canal`). It stands where the canal was dug and cannot be put up.
+    Canal,
     /// Where ships are built: of wood, until iron and steam make hulls of metal. It sells ships to whoever
     /// wants one, which is chiefly the fishing fleets, the ports and, at the top of the scale, the very rich.
     DryDock,
@@ -405,6 +408,7 @@ impl Building {
             Building::NuclearPowerPlant => "nuclear_power_plant",
             Building::Substation => "substation",
             Building::Pipeline => "pipeline",
+            Building::Canal => "canal",
             Building::DryDock => "dry_dock",
             Building::Port => "port",
             Building::TextileMill => "textile_mill",
@@ -451,6 +455,7 @@ impl Building {
             Building::NuclearPowerPlant => tr!("building.nuclear_power_plant"),
             Building::Substation => tr!("building.substation"),
             Building::Pipeline => tr!("building.pipeline"),
+            Building::Canal => tr!("building.canal"),
             Building::DryDock => tr!("building.dry_dock"),
             Building::Port => tr!("building.port"),
             Building::TextileMill => tr!("building.textile_mill"),
@@ -498,6 +503,7 @@ impl Building {
             "nuclear_power_plant" => Building::NuclearPowerPlant,
             "substation" => Building::Substation,
             "pipeline" => Building::Pipeline,
+            "canal" => Building::Canal,
             "dry_dock" => Building::DryDock,
             "port" => Building::Port,
             "textile_mill" => Building::TextileMill,
@@ -546,6 +552,7 @@ impl Building {
             | Building::NuclearPowerPlant
             | Building::Substation
             | Building::Pipeline
+            | Building::Canal
             | Building::TextileMill
             | Building::SpinningMill
             | Building::FlourMill
@@ -575,7 +582,7 @@ impl Building {
     }
 
     /// Every building, for iteration and for validating a file.
-    pub const ALL: [Building; 41] = [
+    pub const ALL: [Building; 42] = [
         Building::Field,
         Building::Pasture,
         Building::Fishery,
@@ -595,6 +602,7 @@ impl Building {
         Building::NuclearPowerPlant,
         Building::Substation,
         Building::Pipeline,
+        Building::Canal,
         Building::DryDock,
         Building::Port,
         Building::TextileMill,

@@ -14,6 +14,7 @@ mod ai_trade;
 mod app;
 mod assets;
 mod audio;
+mod canal_marks;
 mod culture_labels;
 mod errorlog;
 mod input;

@@ -175,7 +175,7 @@ pub fn category(building: Building) -> (String, Color32) {
             tr!("widgets.category.power"),
             theme::adapt(Color32::from_rgb(226, 198, 84)),
         ),
-        Building::Port | Building::FreightDepot | Building::Pipeline => (
+        Building::Port | Building::FreightDepot | Building::Pipeline | Building::Canal => (
             tr!("widgets.category.trade"),
             theme::adapt(Color32::from_rgb(92, 150, 196)),
         ),
@@ -194,6 +194,7 @@ pub fn category(building: Building) -> (String, Color32) {
 pub fn blurb(building: Building) -> String {
     match building {
         Building::Field => tr!("widgets.blurb.grows_crops_province_s_farmland"),
+        Building::Canal => tr!("widgets.blurb.joins_waters"),
         Building::Pasture => tr!("widgets.blurb.raises_herds_grazing_land"),
         Building::Fishery => tr!("widgets.blurb.fishes_coast_needs_coastline"),
         Building::HuntingPost => {

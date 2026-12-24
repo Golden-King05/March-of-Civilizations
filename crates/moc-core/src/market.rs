@@ -2645,7 +2645,7 @@ impl Market {
             if school_level(operation, catalogue).is_none()
                 && !matches!(
                     operation.building,
-                    Building::Substation | Building::Pipeline
+                    Building::Substation | Building::Pipeline | Building::Canal
                 )
             {
                 let profit =
@@ -2950,6 +2950,7 @@ impl Market {
                     operation.building,
                     Building::Substation
                         | Building::Pipeline
+                        | Building::Canal
                         | Building::Port
                         | Building::FreightDepot
                 );

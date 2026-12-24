@@ -403,6 +403,11 @@ pub fn page(
         widgets::caption(ui, &depot_note(session));
         return;
     }
+    // Canals are as they were found: what can be done with them is still to come.
+    if building == Building::Canal {
+        widgets::caption(ui, &tr!("buildings.build_infos.canals_stand"));
+        return;
+    }
     works_card(ui, session, details.province, &buildings_of(&members));
     build_card(ui, session, state, actions, details, &members);
 }
@@ -617,8 +622,8 @@ fn build_infos(
         if !industry.available.contains(&building) {
             continue;
         }
-        // Freight depots are listed where they stand; they cannot be put up by hand.
-        if building == Building::FreightDepot
+        // Freight depots and canals are listed where they stand; they cannot be put up by hand.
+        if matches!(building, Building::FreightDepot | Building::Canal)
             && !industry
                 .standing
                 .iter()
@@ -821,9 +826,11 @@ fn build_infos(
             | Building::RenewablePowerPlant
             | Building::NuclearPowerPlant
             | Building::Substation
-            | Building::Pipeline => (
+            | Building::Pipeline
+            | Building::Canal => (
                 u32::MAX,
                 match building {
+                    Building::Canal => tr!("buildings.build_infos.canals_stand"),
                     Building::Pipeline => tr!("buildings.build_infos.pipeline_sections"),
                     Building::PublicWorks => tr!("buildings.build_infos.adds_labour_whole_state"),
                     Building::Housing => {
@@ -1587,6 +1594,25 @@ fn standing_card(
                         }
                     }
                 });
+            }
+            if building == Building::Canal {
+                for canal in session.canals_at(province) {
+                    ui.add_space(8.0);
+                    ui.label(
+                        egui::RichText::new(&canal.name)
+                            .font(theme::strong(15.0))
+                            .color(theme::text()),
+                    );
+                    widgets::caption(
+                        ui,
+                        tr!(
+                            "buildings.canal.opened_and_workers",
+                            year = canal.opened,
+                            workers = moc_core::i18n::count(u64::from(canal.workers))
+                        ),
+                    );
+                }
+                return;
             }
             // A pipeline's sections are its lines', which are listed and taken up under "build more".
             if building == Building::Pipeline {

@@ -7,6 +7,7 @@
 //! server or AI harness later.
 
 pub mod attainment;
+pub mod canal;
 pub mod clock;
 pub mod competition;
 pub mod construction;
