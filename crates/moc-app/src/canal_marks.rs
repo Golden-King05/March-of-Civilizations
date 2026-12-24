@@ -1,12 +1,13 @@
-//! The canals on the map: each runs as water along its true way once the player is close enough, with its name
-//! beside it.
+//! The canals on the map: each runs as water along its true way at every zoom, with its name beside it once the
+//! player is close enough.
 
 use crate::session::{CanalMark, GameSession};
 use crate::ui::{canal_art, theme};
 
-/// The view's half height, in degrees, below which the canals are drawn, and named.
-const CANALS_FROM: f32 = 28.0;
+/// The view's half height, in degrees, below which the canals are named.
 const NAMES_FROM: f32 = 14.0;
+/// Above this half height the rivers fade from the map, so a canal draws its whole way itself, open water and all.
+const WHOLE_FROM: f32 = 20.0;
 
 /// The width of a ship canal's water, in degrees (wider than life, to be seen), and the least and most it takes on
 /// screen, in points. A barge canal is narrower.
@@ -17,9 +18,6 @@ const BARGE: f32 = 0.7;
 /// Draws them on the background layer, under every panel.
 pub fn draw(ctx: &egui::Context, session: &GameSession, free: egui::Rect) {
     let camera = &session.camera;
-    if camera.half_height() > CANALS_FROM {
-        return;
-    }
     let painter = ctx.layer_painter(egui::LayerId::new(
         egui::Order::Background,
         egui::Id::new("canals"),
@@ -46,8 +44,9 @@ pub fn draw(ctx: &egui::Context, session: &GameSession, free: egui::Rect) {
         })
         .filter(|(_, path)| screen.intersects(egui::Rect::from_points(path)))
         .collect();
+    let whole = camera.half_height() > WHOLE_FROM;
     for (mark, path) in &marks {
-        canal_art::channel(&painter, path, &mark.legs, width(mark));
+        canal_art::channel(&painter, path, &mark.legs, width(mark), whole);
     }
     if camera.half_height() > NAMES_FROM {
         return;

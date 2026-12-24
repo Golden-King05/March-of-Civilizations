@@ -32,10 +32,11 @@ An 1836 start has the first six.
 
 ## On the map
 
-Zoomed in, each canal is water along its real route, the colour of the lakes, with its name beside it. There are no
+Each canal is water along its real route, the colour of the lakes, at every zoom, with its name beside it once you zoom in. There are no
 banks, locks or ships: it reads as part of the geography. Where it runs through a lake (Gatun Lake at Panama, the
 Bitter Lakes at Suez, the lochs of the Caledonian) nothing is drawn over the water: the lake is the way. The water
-data's own river lines for these canals are left off the map (`water.rs`), so zoomed far out no canal shows.
+data's own river lines for these canals are left off the map (`water.rs`). From far out, where rivers have faded,
+each canal draws its whole route so that it stays in one piece.
 
 ## In a province
 
