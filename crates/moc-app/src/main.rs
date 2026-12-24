@@ -16,6 +16,7 @@ mod assets;
 mod audio;
 mod canal_marks;
 mod culture_labels;
+mod dig;
 mod errorlog;
 mod input;
 mod launch;

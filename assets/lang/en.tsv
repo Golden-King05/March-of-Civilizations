@@ -609,6 +609,8 @@ buildings.building_row.no_limit_here	Buildings panel, in `building_row`: text	no
 buildings.building_row.room_room	Buildings panel, in `building_row`: text built from values. Values: {room}	room for {room}
 buildings.building_row.at_safe_limit	Buildings panel, in `building_row`: text	at the safe limit
 buildings.building_row.under_way	Buildings list, under a building name: how many are being built or switched there. Values: {count}	{count} under way
+buildings.building_row.canal_price	Buildings list, on the right of the Canal row when none stands here: what digging costs for each province crossed. Values: {price}	{price} a province
+buildings.building_row.canal_way	Buildings list, small line under the Canal row when none stands here: a canal is picked on the map rather than ordered by number	dug province by province
 buildings.building_row.from_price	Buildings list, on the right of a building none of which stands: the cheapest of its building subtypes. Values: {price}	from {price}
 buildings.back_bar.buildings	Buildings panel, in `back_bar`: text	< Buildings
 buildings.back_bar.back_list_buildings	Buildings panel, in `back_bar`: tooltip	Back to the list of buildings
@@ -1118,9 +1120,9 @@ buildings.pipeline.remove_hint	Buildings panel, Pipeline: tooltip of the remove 
 buildings.build_infos.pipeline_sections	Buildings panel, Pipeline: note above the choice of pipeline	Laid from this province to another of yours. What it carries goes both ways without hauling.
 building.canal	Name of a kind of building: Canal, a stretch of a canal and the people who run it	Canal
 widgets.blurb.joins_waters	Buildings panel: one line on what a Canal is for	Joins one water to another, and needs people to run it
-buildings.build_infos.canals_stand	Buildings panel: note under a Canal	This canal was dug long ago. New canals cannot be built yet.
+buildings.build_infos.canals_stand	Buildings panel: note under a Canal	Canals are not built by the number: their way is picked on the map.
 buildings.canal.opened_and_workers	Canal page: under a canal's name ({year} it opened, {workers} people here)	Opened {year}. {workers} people work on it here.
-session.build.no_new_canals	Error shown when someone tries to build or change a canal	Canals cannot be built or changed yet.
+session.build.no_new_canals	Error shown when someone tries to build or change a canal	Canals are not built by the number: pick the way on the map.
 trade.panel.canals	Tab of the Trade screen: the canals, their tolls and traffic	Canals
 trade.canals.what_a_toll_is	Note at the top of the Canals tab	A canal saves ships days, so they need less trade capacity. Cargoes use it while what it saves is worth more than its toll. The country that holds a canal sets the toll; its own ships pass free.
 trade.canals.there_are_none	Canals tab when the campaign has no canal that shortens a voyage	No canal is open that shortens a voyage.
@@ -1181,3 +1183,46 @@ trade.canals.let_back_in	Button that lifts the bar on a country	Let back in
 trade.canals.choose_a_country	Shown in the choice of country to bar before one is picked	Choose a country
 trade.canals.bar_country	Button that shuts the canal to the chosen country	Shut them out
 kit.search	Faint words in the box at the top of a long dropdown list, where typing narrows it	search…
+canal.dig.no_sea	Why a canal cannot be dug: this world has no sea routes	There is no sea to dig a canal to.
+canal.dig.no_route	Why a canal cannot be dug: no province picked	Pick the province the canal starts in.
+canal.dig.not_yours	Why a canal cannot be dug: a province on its way belongs to another country	A canal can only be dug through your own land.
+canal.dig.crosses_itself	Why a canal cannot be dug: its way passes a province twice	The canal runs through the same province twice.
+canal.dig.gap	Why a canal cannot be dug: two provinces on its way do not touch	Each province of the canal has to touch the one before it.
+canal.dig.ends_on_water	Why a canal cannot be dug: an end of it is inland	A canal has to start and end on the sea or a large lake.
+canal.dig.same_water	Why a canal cannot be dug: both ends reach only the same stretch of water	Both ends are on the same stretch of water.
+canal.dig.already	Why a canal cannot be dug: there is already one between the two provinces	There is already a canal between these two provinces.
+canal.dig.cannot_afford	Why a canal cannot be dug: too little money; price and treasury are sums	The canal costs {price}; the treasury holds {treasury}.
+canal.dig.nothing_to_abandon	Why a canal cannot be given up: it is open already or not yours	There is no canal of yours being dug to give up.
+canal.dug.name	The name of a canal a country dug, after the two places it joins	{from}–{to} Canal
+canal.dug.name_one	The name of a dug canal that never leaves one province	{place} Canal
+canal.dig.started	Message after paying for a canal; name is the canal's	Digging the {name} has begun.
+canal.dig.given_up	Message after giving up a canal; name is the canal's	The {name} has been given up.
+canal.card.title	Title of the card over the map while a canal's way is picked	Dig a canal
+canal.card.how_to	Card over the map: how to pick the way	Click or drag across your own provinces, from water to water.
+canal.card.from_to	Card over the map: the two provinces the way runs between	From {from} to {to}
+canal.card.provinces	Row on the card: how many provinces the canal runs through	Provinces
+canal.card.price	Row on the card: what the canal costs	Price
+canal.card.time	Row on the card: how long the digging takes	Time to dig
+canal.card.years.one	A length of time in years	About {n} year
+canal.card.years.other	A length of time in years	About {n} years
+canal.card.joins_waters	Card: the canal joins two waters that no ship can pass between now	Joins two waters that no ship can sail between now.
+canal.card.shortens	Card: how much shorter a voyage between the two waters becomes; km is a number	Shortens voyages between these waters by up to {km} km.
+canal.card.no_shorter	Card: the canal would not shorten any voyage	It would not shorten any voyage: the way round by sea is quicker.
+canal.card.materials_old	What a canal is dug with in the 1836 campaign	Takes stone and lumber while it is dug; a shortage of either slows it.
+canal.card.materials_new	What a canal is dug with in the 2016 campaign	Takes stone, cement and steel while it is dug; a shortage of any of them slows it.
+canal.card.dig	Button that pays for the canal and starts digging	Dig it
+canal.card.step_back	Button that takes the last province off the way	Step back
+canal.card.cancel	Button that stops picking the way	Cancel
+canal.card.what_it_takes	Buildings panel, under Canal: the price and what else it takes; materials is a whole sentence	Each province of a canal costs {price}, paid when digging starts, and takes about a year. It is dug from both ends at once. {materials}
+canal.card.picking	Buildings panel, under Canal, while the way is picked	Pick the way on the map.
+canal.card.dig_from_here	Button that starts picking a canal's way from this province	Dig a canal from here
+canal.card.not_from_here	Buildings panel: why no canal can start in this province	A canal starts in one of your own provinces on the sea or a large lake.
+canal.list.dug_and_left	A canal being dug: share dug, and the time left as a phrase	{share} dug. {time} left.
+canal.list.dug_and_left_slowed	A canal being dug that is short of a material: share dug, and the time it would still take if fully supplied, as a phrase	{share} dug. {time} left once fully supplied.
+canal.list.land_lost	A canal being dug: its builder no longer holds all the land	Stopped: you no longer hold all the land it runs through.
+canal.list.short_of	A canal being dug: the material holding it up	Slowed for want of {good}.
+canal.list.give_up	Button that asks to give up a canal being dug	Give up
+canal.list.sure	Warning before giving up a canal	Give it up? What was paid and dug is lost.
+canal.list.give_up_for_good	Button that confirms giving up a canal	Give it up for good
+canal.list.keep_digging	Button that keeps digging	Keep digging
+trade.canals.being_dug	Heading on the Canals tab over the canals still being dug	Being dug

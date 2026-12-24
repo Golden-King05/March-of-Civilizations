@@ -35,6 +35,10 @@ pub struct MapInput {
     pressed_at: Option<Vec2>,
     /// A completed click waiting to be consumed.
     click: Option<Vec2>,
+    /// A drag begun where the pointer is would draw on the map rather than move it.
+    draws: bool,
+    /// Such a drag is under way.
+    drawing: bool,
     pan_left: bool,
     pan_right: bool,
     pan_up: bool,
@@ -62,6 +66,8 @@ impl Default for MapInput {
             dragging_from: None,
             pressed_at: None,
             click: None,
+            draws: false,
+            drawing: false,
             pan_left: false,
             pan_right: false,
             pan_up: false,
@@ -95,6 +101,7 @@ impl MapInput {
 
     pub fn release_all(&mut self) {
         self.dragging_from = None;
+        self.drawing = false;
         self.pressed_at = None;
         self.click = None;
         self.pan_left = false;
@@ -160,15 +167,33 @@ impl MapInput {
             WindowEvent::CursorLeft { .. } => {
                 self.dragging_from = None;
                 self.pressed_at = None;
+                self.drawing = false;
             }
 
             _ => {}
         }
     }
 
+    /// Where the pointer is, in the window's pixels.
+    pub fn cursor(&self) -> Vec2 {
+        self.cursor
+    }
+
+    /// Says whether a drag begun now would draw on the map instead of moving it.
+    pub fn set_draws(&mut self, draws: bool) {
+        self.draws = draws;
+    }
+
+    /// Whether a drag that draws is under way.
+    pub fn drawing(&self) -> bool {
+        self.drawing
+    }
+
     /// Moves the pointer, dragging the map if a button is held. The mouse and a controller's pointer both come here.
     pub fn pointer_to(&mut self, position: Vec2, camera: &mut Camera2d) {
-        if let Some(previous) = self.dragging_from {
+        if let Some(previous) = self.dragging_from
+            && !self.drawing
+        {
             camera.pan_pixels(position.x - previous.x, position.y - previous.y);
             self.dragging_from = Some(position);
         }
@@ -186,6 +211,7 @@ impl MapInput {
             ElementState::Pressed if !ui_has_pointer => {
                 self.dragging_from = Some(self.cursor);
                 self.pressed_at = Some(self.cursor);
+                self.drawing = self.draws && button == MouseButton::Left;
             }
             ElementState::Released => {
                 // A press and release in nearly the same place is a
@@ -198,10 +224,12 @@ impl MapInput {
                     self.click = Some(self.cursor);
                 }
                 self.dragging_from = None;
+                self.drawing = false;
             }
             _ => {
                 self.dragging_from = None;
                 self.pressed_at = None;
+                self.drawing = false;
             }
         }
     }
@@ -438,6 +466,29 @@ mod tests {
         };
         input.update(&mut camera, 0.5);
         assert_eq!(camera.center(), start);
+    }
+
+    #[test]
+    fn a_drag_that_draws_leaves_the_map_where_it_is() {
+        let mut camera = camera();
+        camera.zoom(5.0);
+        let mut input = MapInput::default();
+        input.pointer_to(Vec2::new(100.0, 100.0), &mut camera);
+        input.set_draws(true);
+        input.button(MouseButton::Left, ElementState::Pressed, false);
+        let start = camera.center();
+        input.pointer_to(Vec2::new(300.0, 200.0), &mut camera);
+        assert!(input.drawing());
+        assert_eq!(camera.center(), start);
+        input.button(MouseButton::Left, ElementState::Released, false);
+        assert!(!input.drawing());
+        assert!(input.take_click().is_none(), "a drag is not also a click");
+
+        // Elsewhere a drag still moves the map.
+        input.set_draws(false);
+        input.button(MouseButton::Left, ElementState::Pressed, false);
+        input.pointer_to(Vec2::new(100.0, 100.0), &mut camera);
+        assert_ne!(camera.center(), start);
     }
 
     #[test]

@@ -17,6 +17,7 @@ pub mod date;
 pub mod delivery;
 pub mod demography;
 pub mod diplomacy;
+pub mod dug;
 pub mod economy;
 mod freight;
 pub mod grid;

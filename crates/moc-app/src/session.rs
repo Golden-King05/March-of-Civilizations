@@ -193,6 +193,10 @@ pub struct GameSession {
     /// A pipeline is being laid from this province, of this building subtype, and the next click on another
     /// province says where it goes.
     pub placing_pipeline: Option<(ProvinceId, moc_core::GoodId)>,
+    /// A canal is being dug: the way picked on the map so far, from its first province.
+    pub placing_canal: Option<Vec<u32>>,
+    /// Where each province that a dug canal ends in meets the water, as worked out.
+    pub(crate) shores: std::cell::RefCell<std::collections::BTreeMap<(u32, bool), [f32; 2]>>,
     /// A campaign that has just opened, with nobody in charge yet: the player picks a nation off the map or
     /// the country list, and the clock stays stopped until they have.
     pub choosing_nation: bool,
@@ -350,7 +354,7 @@ impl GameSession {
             .and_then(|provinces| provinces.sea.clone());
         let camera = Camera2d::new(world.geometry.bounds, viewport.0, viewport.1);
         let save_name = default_save_name(&state_summary(&state));
-        Self {
+        let mut session = Self {
             state,
             world,
             tech,
@@ -362,6 +366,8 @@ impl GameSession {
             selected: None,
             placing_substation: None,
             placing_pipeline: None,
+            placing_canal: None,
+            shores: Default::default(),
             choosing_nation: false,
             redirecting_link: None,
             colors_dirty: true,
@@ -376,7 +382,9 @@ impl GameSession {
             habits: Default::default(),
             schooling_refreshed: 0,
             schooling_range: (0.0, 1.0),
-        }
+        };
+        session.name_canals();
+        session
     }
 
     /// Advances the simulation by the elapsed real time.
@@ -384,6 +392,9 @@ impl GameSession {
         let days = self
             .state
             .update(delta_seconds, &self.tech, &self.catalogue);
+        if self.state.canals_changed {
+            self.name_canals();
+        }
         if days > 0 {
             self.run_country_ais();
         }
@@ -2962,8 +2973,7 @@ impl GameSession {
         if self.holding_at(province).is_none() {
             return Err("That province belongs to no country.".to_owned());
         }
-        self.redirecting_link = None;
-        self.placing_pipeline = None;
+        self.cancel_placing();
         self.placing_substation = Some(province);
         Ok(format!(
             "Click a province next to {} to run the wire to, or press Escape.",
@@ -3069,7 +3079,7 @@ impl GameSession {
         self.check_subtype(province, moc_core::Building::Pipeline, product)?;
         self.check_building_technology(province, moc_core::Building::Pipeline)?;
         self.redirecting_link = None;
-        self.placing_substation = None;
+        self.cancel_placing();
         self.placing_pipeline = Some((province, product));
         Ok(moc_core::tr!(
             "session.pipeline.click_where_it_goes",
@@ -3185,9 +3195,26 @@ impl GameSession {
         ))
     }
 
+    /// Stops whatever is being placed on the map.
+    pub fn cancel_placing(&mut self) {
+        self.placing_substation = None;
+        self.placing_pipeline = None;
+        self.placing_canal = None;
+        self.redirecting_link = None;
+    }
+
+    /// Whether a click or Escape has something being placed to answer to.
+    pub fn is_placing(&self) -> bool {
+        self.placing_substation.is_some()
+            || self.placing_pipeline.is_some()
+            || self.placing_canal.is_some()
+            || self.redirecting_link.is_some()
+    }
+
     /// The canals through a province, each with the canal buildings it has there.
     pub fn canals_at(&self, province: ProvinceId) -> Vec<CanalHere> {
-        self.open_canal_stretches()
+        let mut here: Vec<CanalHere> = self
+            .open_canal_stretches()
             .filter_map(|(canal, stretches)| {
                 let &(_, buildings) = stretches.iter().find(|(id, _)| *id == province.0)?;
                 Some(CanalHere {
@@ -3196,12 +3223,15 @@ impl GameSession {
                     workers: buildings * moc_core::canal::WORKERS_PER_BUILDING,
                 })
             })
-            .collect()
+            .collect();
+        here.extend(self.dug_canals_at(province));
+        here
     }
 
     /// Where each canal is half way, for its picture on the map.
     pub fn canal_marks(&self) -> Vec<CanalMark> {
-        self.open_canal_stretches()
+        let mut marks: Vec<CanalMark> = self
+            .open_canal_stretches()
             .map(|(canal, _)| CanalMark {
                 name: canal.name.clone(),
                 narrow: canal.subtype == "barge_canal",
@@ -3209,7 +3239,9 @@ impl GameSession {
                 route: canal.route.clone(),
                 legs: canal.legs.clone(),
             })
-            .collect()
+            .collect();
+        marks.extend(self.dug_marks());
+        marks
     }
 
     /// The canals this campaign has: those open on its first day.
@@ -3318,8 +3350,7 @@ impl GameSession {
         if !self.state.power_neighbours(from.0).contains(&old.0) {
             return Err("There is no line there.".to_owned());
         }
-        self.placing_substation = None;
-        self.placing_pipeline = None;
+        self.cancel_placing();
         self.redirecting_link = Some((from, old));
         Ok(format!(
             "Click the province to run {}'s line to instead of {}, or press Escape.",
@@ -6009,6 +6040,132 @@ mod tests {
         assert_eq!(offer.building, pit);
         assert_eq!(offer.ways, "");
         assert_eq!(offer.price, session.catalogue.subtype_cost(pit, Some(iron)));
+    }
+
+    #[test]
+    fn a_canal_is_picked_on_the_map_dug_and_then_shown() {
+        let mut session = mine_fixture();
+        let (alpha, beta) = (ProvinceId(0), ProvinceId(1));
+        session.world.clone().seed_freight_map(&mut session.state);
+        let usa = tag("USA");
+        for province in [alpha, beta] {
+            session.state.set_province_owner(province.0, usa);
+        }
+        let ports = [alpha, beta].map(|id| id.0);
+        let sea = moc_core::shipping::SeaRoutes::parse(
+            "anchorage,0,0,0\nanchorage,1,0,0\nport,a,0\nport,b,1\ndist,0,30000\ndist,1\n",
+            |hex| match hex {
+                "a" => Some(ports[0]),
+                "b" => Some(ports[1]),
+                _ => None,
+            },
+            |_| None,
+        )
+        .unwrap();
+        session.state.sea = Some(Arc::new(sea));
+        session.state.player = None;
+        assert!(!session.can_dig_from(alpha), "nobody to dig it");
+        session.state.player = Some(usa);
+        assert!(session.can_dig_from(alpha));
+
+        session.begin_canal(alpha);
+        assert!(session.is_placing() && session.canal_ends_at(alpha));
+        session.extend_canal(beta).unwrap();
+        session.shorten_canal();
+        assert!(session.canal_ends_at(alpha), "stepped back");
+        session.extend_canal(beta).unwrap();
+        session.extend_canal(alpha).unwrap();
+        assert!(session.canal_ends_at(alpha), "clicking back over it");
+        session.extend_canal(beta).unwrap();
+        let preview = session.canal_preview().unwrap();
+        assert_eq!(preview.provinces, 2);
+        let price = preview.plan.unwrap().price;
+        // Out of one water, through the middle of each province and into the other.
+        assert_eq!(session.picked_way().len(), 4);
+
+        // Too poor, nothing happens and the way stays picked; with the money it is dug.
+        let country = |session: &mut GameSession, money: i64| {
+            session.state.countries.get_mut(&usa).unwrap().treasury = moc_core::Money(money);
+        };
+        country(&mut session, 1);
+        assert!(session.start_digging().is_err());
+        assert!(session.is_placing());
+        country(&mut session, price.0);
+        session.start_digging().unwrap();
+        assert!(!session.is_placing());
+        let works = session.canal_works();
+        assert_eq!(works.len(), 1);
+        assert_eq!(works[0].points.len(), works[0].dug.len());
+        assert_eq!(session.my_digs().len(), 1);
+        assert_eq!(session.digs_at(beta)[0].progress, 0.0);
+        assert!(session.dug_marks().is_empty());
+
+        // Dug through: a canal like any other, on the map, in the provinces and in the sea.
+        session.state.dug_canals[0].dug = vec![1.0, 1.0];
+        session.state.dug_canals[0].opened = Some(400);
+        session.state.canals_changed = true;
+        session.name_canals();
+        assert!(session.canal_works().is_empty() && session.my_digs().is_empty());
+        let name = session.dug_canal_name(&session.state.dug_canals[0]);
+        assert!(name.ends_with("Canal"), "{name}");
+        let mark = session.dug_marks().remove(0);
+        assert_eq!(mark.legs.len() + 1, mark.route.len());
+        assert_eq!(mark.name, name);
+        let year = session.state.scenario.start_date().year() + 1;
+        assert!(
+            session
+                .canals_at(alpha)
+                .iter()
+                .any(|c| c.name == name && c.opened == year)
+        );
+        assert_eq!(session.state.sea.as_ref().unwrap().canals()[0].name, name);
+    }
+
+    #[test]
+    fn the_canal_cards_draw_and_ask_for_nothing() {
+        let mut session = mine_fixture();
+        let (alpha, beta) = (ProvinceId(0), ProvinceId(1));
+        session.world.clone().seed_freight_map(&mut session.state);
+        let usa = tag("USA");
+        for province in [alpha, beta] {
+            session.state.set_province_owner(province.0, usa);
+        }
+        session.state.player = Some(usa);
+        let sea = moc_core::shipping::SeaRoutes::parse(
+            "anchorage,0,0,0\nanchorage,1,0,0\nport,a,0\nport,b,1\ndist,0,30000\ndist,1\n",
+            |hex| match hex {
+                "a" => Some(0),
+                "b" => Some(1),
+                _ => None,
+            },
+            |_| None,
+        )
+        .unwrap();
+        session.state.sea = Some(Arc::new(sea));
+        let ctx = egui::Context::default();
+        crate::ui::theme::install(&ctx);
+        let mut actions = Vec::new();
+        let mut draw = |session: &GameSession| {
+            for _ in 0..2 {
+                let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+                    let free = ui.max_rect();
+                    crate::canal_marks::draw(ui.ctx(), session, free);
+                    crate::ui::canal_dig::map_card(ui.ctx(), session, free, &mut actions);
+                    crate::ui::canal_dig::province_card(ui, session, alpha, &mut actions);
+                    crate::ui::canal_dig::dig_list(ui, &session.my_digs(), &mut actions);
+                });
+            }
+        };
+        draw(&session);
+        session.begin_canal(alpha);
+        draw(&session);
+        session.extend_canal(beta).unwrap();
+        draw(&session);
+        session.state.countries.get_mut(&usa).unwrap().treasury = moc_core::Money(1_000_000);
+        draw(&session);
+        session.start_digging().unwrap();
+        draw(&session);
+        assert!(actions.is_empty());
     }
 
     #[test]

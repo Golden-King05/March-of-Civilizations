@@ -152,6 +152,7 @@ pub fn draw(
         crate::culture_labels::draw(&ctx, session, free);
         crate::canal_marks::draw(&ctx, session, free);
         crate::pipeline_lines::draw(&ctx, session, free);
+        super::canal_dig::map_card(&ctx, session, free, actions);
     }
     // With every panel in, so the switcher sits in the middle of the map that is left.
     super::commandbar::floating(ui, session, bar, tech_screen.open, actions);

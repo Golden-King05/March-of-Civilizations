@@ -36,6 +36,9 @@ pub fn load_of(km: f64) -> f64 {
     (PORT_DAYS + km / KM_PER_DAY) / REFERENCE_DAYS
 }
 
+/// What the key of a canal a country dug starts with (`crate::dug`).
+pub const DUG_PREFIX: &str = "dug:";
+
 /// A canal that ships can use, between two nodes of the route table.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SeaCanal {
@@ -47,6 +50,24 @@ pub struct SeaCanal {
     /// The provinces it crosses, each with the canal buildings that stood there at first: who holds most of them
     /// holds the canal.
     pub stretches: Vec<(u32, u32)>,
+}
+
+impl SeaCanal {
+    pub(crate) fn new(
+        key: String,
+        name: String,
+        km: f64,
+        ends: (u16, u16),
+        stretches: Vec<(u32, u32)>,
+    ) -> Self {
+        SeaCanal {
+            key,
+            name,
+            km,
+            ends: [usize::from(ends.0), usize::from(ends.1)],
+            stretches,
+        }
+    }
 }
 
 /// The measured ways over the sea.
@@ -199,6 +220,34 @@ impl SeaRoutes {
     /// Whether a province lies on water a ship can use.
     pub fn is_port(&self, province: u32) -> bool {
         self.ports.contains_key(&province)
+    }
+
+    /// These routes with the dug canals `open` in them, in place of any dug canal they had.
+    pub fn with_dug(&self, open: impl IntoIterator<Item = SeaCanal>) -> Self {
+        let mut routes = self.clone();
+        routes
+            .canals
+            .retain(|canal| !canal.key.starts_with(DUG_PREFIX));
+        routes.canals.extend(open);
+        routes
+    }
+
+    /// Where a canal `km` long from province `from` to province `to` would let out: the two waters it joins, being
+    /// the pair off those shores that it shortens the most, and the kilometres it saves between them (`None` where no
+    /// water joins them now). `None` if both shores only reach the same water.
+    pub fn best_ends(&self, from: u32, to: u32, km: f64) -> Option<((u16, u16), Option<f64>)> {
+        let mut best: Option<((u16, u16), u32)> = None;
+        for &a in self.ports.get(&from)? {
+            for &b in self.ports.get(&to)? {
+                let apart = self.between(usize::from(a), usize::from(b));
+                if a != b && best.is_none_or(|(_, far)| apart > far) {
+                    best = Some(((a, b), apart));
+                }
+            }
+        }
+        let (ends, apart) = best?;
+        let saved = (apart != u32::MAX).then(|| f64::from(apart) - km * CANAL_SLOWNESS);
+        Some((ends, saved))
     }
 
     fn between(&self, a: usize, b: usize) -> u32 {
@@ -502,6 +551,33 @@ impl<'a> Sailing<'a> {
     /// What a voyage that takes one unit of capacity costs a unit of goods: the seller's ships and the buyer's.
     fn both(&self) -> f64 {
         2.0 * self.rate.max(LEAST_RUNNING_COST)
+    }
+
+    /// Whether canal `index` alone would make a shorter way between two countries than the open water does: a quick
+    /// look, before working out what it is worth to their cargoes.
+    pub fn shortens(&self, seller: CountryTag, buyer: CountryTag, index: usize) -> bool {
+        let (Some(from), Some(to)) = (self.harbours.get(&seller), self.harbours.get(&buyer)) else {
+            return false;
+        };
+        let through = self.routes.canals()[index].km * CANAL_SLOWNESS;
+        let via = [0, 1]
+            .into_iter()
+            .filter_map(|end| {
+                let near = *from.to_ends.get(index * 2 + end)?;
+                let far = *to.to_ends.get(index * 2 + (end ^ 1))?;
+                (near != u32::MAX && far != u32::MAX)
+                    .then(|| f64::from(near) + through + f64::from(far))
+            })
+            .min_by(f64::total_cmp);
+        let Some(via) = via else {
+            return false;
+        };
+        let open = *self
+            .open
+            .borrow_mut()
+            .entry((seller, buyer))
+            .or_insert_with(|| self.routes.open_water(from, to));
+        open.is_none_or(|open| via < open)
     }
 
     /// The way from `seller` to `buyer` with a cargo of `good`. `shut` leaves a canal out, and `free` asks nothing

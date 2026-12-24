@@ -77,7 +77,8 @@ The simulation itself is not written yet.
 - **Pipelines.** Lay a crude, gas or fuel line from one province to another by clicking it on the map; what it carries
   then goes both ways without hauling (`docs/pipelines.md`).
 - **Canals.** Eighteen real canals are on the map along their true routes and employ people in every
-  province they cross (`docs/canals.md`).
+  province they cross. You can dig your own through your own land, from water to water: very dear, about a year a
+  province, dug from both ends (`docs/canals.md`).
 - **Trade distance and canal tolls.** The farther goods sail, the more trade capacity they take, so canals make trade
   cheaper. A canal's holder sets its tolls, or shuts it, for everyone or by country and good, and can bar countries of its choosing
   from the canal's card; ships go round if it asks too much.

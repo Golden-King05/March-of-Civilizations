@@ -860,9 +860,37 @@ impl App {
             }
             Action::CancelPlacing => {
                 if let Some(session) = &mut self.session {
-                    session.placing_pipeline = None;
-                    session.placing_substation = None;
-                    session.redirecting_link = None;
+                    session.cancel_placing();
+                }
+            }
+            Action::DigCanalFrom(province) => {
+                if let Some(session) = &mut self.session {
+                    session.begin_canal(province);
+                }
+            }
+            Action::ShortenCanal => {
+                if let Some(session) = &mut self.session {
+                    session.shorten_canal();
+                }
+            }
+            Action::StartDigging => {
+                if let Some(session) = &mut self.session {
+                    let result = session.start_digging();
+                    let message = match &result {
+                        Ok(message) | Err(message) => message.clone(),
+                    };
+                    self.status = Some((message, Instant::now()));
+                    self.console.log_result(result);
+                }
+            }
+            Action::GiveUpCanal(id) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.give_up_canal(id);
+                    let message = match &result {
+                        Ok(message) | Err(message) => message.clone(),
+                    };
+                    self.status = Some((message, Instant::now()));
+                    self.console.log_result(result);
                 }
             }
             Action::RemoveLink(from, to) => {
@@ -959,6 +987,16 @@ impl App {
             }
             session.update(delta);
             self.input.update(&mut session.camera, delta as f32);
+            // A drag from where a canal's way ends draws it on, province by province, instead of moving the map.
+            let under = session.province_at(session.camera.screen_to_world(self.input.cursor()));
+            if let Some(province) = under
+                && self.input.drawing()
+                && let Err(message) = session.extend_canal(province)
+            {
+                self.status = Some((message, Instant::now()));
+            }
+            self.input
+                .set_draws(under.is_some_and(|province| session.canal_ends_at(province)));
 
             // A click on the map selects the province under it. Resolved here
             // rather than in the event handler because it needs the camera as
@@ -989,6 +1027,13 @@ impl App {
                     if let Some(to) = session.province_at(world) {
                         let result = session.redirect_link(from, old, to);
                         self.console.log_result(result);
+                    }
+                } else if session.placing_canal.is_some() {
+                    // Digging a canal: the click takes its way on to that province.
+                    if let Some(to) = session.province_at(world)
+                        && let Err(message) = session.extend_canal(to)
+                    {
+                        self.status = Some((message, Instant::now()));
                     }
                 } else if let Some((from, kind)) = session.placing_pipeline {
                     // Laying a pipeline: the click names the province it runs to.
@@ -1291,13 +1336,8 @@ impl App {
         let Some(session) = &mut self.session else {
             return;
         };
-        if session.placing_substation.is_some()
-            || session.placing_pipeline.is_some()
-            || session.redirecting_link.is_some()
-        {
-            session.placing_pipeline = None;
-            session.placing_substation = None;
-            session.redirecting_link = None;
+        if session.is_placing() {
+            session.cancel_placing();
         } else {
             self.dialog = match self.dialog {
                 Dialog::None => Dialog::Paused,

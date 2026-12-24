@@ -91,6 +91,12 @@ pub struct GameState {
     /// Last week's cargoes that a canal would shorten the way of, for its owner to set rates by.
     #[serde(default)]
     pub canal_passages: Vec<crate::shipping::Passage>,
+    /// The canals countries have dug for themselves, or are digging (`docs/canals.md`).
+    #[serde(default)]
+    pub dug_canals: Vec<crate::dug::DugCanal>,
+    /// A dug canal opened since the sea was last given its names.
+    #[serde(skip)]
+    pub canals_changed: bool,
     /// Who held each canal when last week's trade was settled.
     #[serde(skip)]
     pub canal_holders: Vec<Option<CountryTag>>,
@@ -279,6 +285,8 @@ impl GameState {
             tariffs: crate::tariff::TariffBook::default(),
             subsidies: crate::subsidy::SubsidyBook::default(),
             pair_flows: Vec::new(),
+            dug_canals: Vec::new(),
+            canals_changed: false,
             diplomacy: crate::diplomacy::Diplomacy::default(),
             lands: BTreeMap::new(),
             islands: BTreeMap::new(),
@@ -750,6 +758,10 @@ impl GameState {
             // Construction first: a building that finishes this week should
             // produce in this week's market rather than waiting for the next.
             self.tick_construction();
+            self.tick_canals(catalogue);
+            if self.canals_changed {
+                self.refresh_sea(crate::dug::DugCanal::key);
+            }
             self.tick_market(catalogue, tech);
         }
     }
@@ -966,6 +978,12 @@ impl GameState {
         self.apply_transit_agreements();
         self.ship_between_lands(&mut all_operations, &populations, catalogue);
         let mut building = self.building_demand();
+        for (tag, materials) in self.canal_demand(catalogue) {
+            let wanted = building.entry(tag).or_default();
+            for (good, amount) in materials {
+                *wanted.entry(good).or_default() += amount;
+            }
+        }
         for (tag, vehicles) in vehicles_bought {
             let wanted = building.entry(tag).or_default();
             for (good, amount) in vehicles {
@@ -1743,7 +1761,7 @@ impl GameState {
     }
 
     /// The sea as it stands: every country's harbours and running costs, the land borders and the canals.
-    fn sailing<'a>(
+    pub(crate) fn sailing<'a>(
         &self,
         routes: &'a crate::shipping::SeaRoutes,
         tolls: &'a crate::shipping::TollBook,

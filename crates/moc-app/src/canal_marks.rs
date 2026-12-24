@@ -1,5 +1,6 @@
 //! The canals on the map: each runs as water along its true way at every zoom, with its name beside it once the
-//! player is close enough.
+//! player is close enough. One being dug is water where it is dug and a broken line where it is not, and the way
+//! being picked for a new one is a bold broken line.
 
 use crate::session::{CanalMark, GameSession};
 use crate::ui::{canal_art, theme};
@@ -48,6 +49,17 @@ pub fn draw(ctx: &egui::Context, session: &GameSession, free: egui::Rect) {
     for (mark, path) in &marks {
         canal_art::channel(&painter, path, &mark.legs, width(mark), whole);
     }
+    let ship = (per_degree * WATER_DEGREES).clamp(WATER_POINTS[0], WATER_POINTS[1]);
+    for works in session.canal_works() {
+        let path: Vec<egui::Pos2> = works.points.iter().map(|&point| at(point)).collect();
+        dig_marks(&painter, &path, &works.dug, ship);
+    }
+    let picked: Vec<egui::Pos2> = session
+        .picked_way()
+        .iter()
+        .map(|&point| at(point))
+        .collect();
+    picked_marks(&painter, &picked);
     if camera.half_height() > NAMES_FROM {
         return;
     }
@@ -118,5 +130,52 @@ mod tests {
         assert_eq!(foot, egui::pos2(10.0, 10.0));
         assert_eq!(along, egui::vec2(0.0, 1.0));
         assert_eq!(half_way(&path[..1]), None);
+    }
+}
+
+/// A canal being dug: water between two dug provinces and a broken line elsewhere, with a disc on each province that
+/// is dug and a ring on each that is not, so the difference is not only one of colour.
+fn dig_marks(painter: &egui::Painter, path: &[egui::Pos2], dug: &[f32], width: f32) {
+    let done = |index: usize| dug.get(index).is_some_and(|&dug| dug >= 1.0);
+    for (index, pair) in path.windows(2).enumerate() {
+        if done(index) && done(index + 1) {
+            painter.line_segment(
+                [pair[0], pair[1]],
+                egui::Stroke::new(width, theme::map_water()),
+            );
+        } else {
+            let casing = egui::Stroke::new(4.5, egui::Color32::from_black_alpha(170));
+            painter.extend(egui::Shape::dashed_line(pair, casing, 7.0, 5.0));
+            painter.extend(egui::Shape::dashed_line(
+                pair,
+                egui::Stroke::new(2.0, theme::warn()),
+                7.0,
+                5.0,
+            ));
+        }
+    }
+    for (index, &point) in path.iter().enumerate() {
+        painter.circle_filled(point, 4.5, egui::Color32::from_black_alpha(170));
+        if done(index) {
+            painter.circle_filled(point, 3.0, theme::map_water());
+        } else {
+            painter.circle_stroke(point, 3.0, egui::Stroke::new(1.5, theme::warn()));
+        }
+    }
+}
+
+/// The way being picked: a bold broken line with a disc on each province, the first and last larger.
+fn picked_marks(painter: &egui::Painter, path: &[egui::Pos2]) {
+    let casing = egui::Stroke::new(7.0, egui::Color32::from_black_alpha(190));
+    let stroke = egui::Stroke::new(3.5, theme::accent_hi());
+    for pair in path.windows(2) {
+        painter.extend(egui::Shape::dashed_line(pair, casing, 11.0, 6.0));
+        painter.extend(egui::Shape::dashed_line(pair, stroke, 11.0, 6.0));
+    }
+    for (index, &point) in path.iter().enumerate() {
+        let end = index == 0 || index + 1 == path.len();
+        let radius = if end { 6.5 } else { 3.5 };
+        painter.circle_filled(point, radius + 2.0, egui::Color32::from_black_alpha(190));
+        painter.circle_filled(point, radius, theme::accent_hi());
     }
 }

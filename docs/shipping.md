@@ -90,4 +90,4 @@ share it asks and goes on following. A free canal stays free. Their exceptions a
 - Trade across a land border is a short hop; road logistics are not used for it.
 - An embargo does not close a canal to anybody.
 - Barge canals, and the North Sea and Manchester canals, shorten no voyage.
-- Canals cannot be built.
+- A canal a country digs (`docs/canals.md`) joins the anchorages off its two ends; no new water is measured.

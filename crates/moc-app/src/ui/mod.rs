@@ -7,6 +7,7 @@
 
 pub mod buildings;
 pub mod canal_art;
+pub mod canal_dig;
 pub mod canals;
 pub mod commandbar;
 pub mod console;
@@ -207,8 +208,16 @@ pub enum Action {
     TransitAnswer(u32, moc_core::TransitReply),
     /// End a transit agreement, or take back an offer.
     TransitEnd(u32),
-    /// Give up placing a substation or a pipeline, or redirecting a line.
+    /// Give up placing a substation, a pipeline or a canal, or redirecting a line.
     CancelPlacing,
+    /// Start picking a canal's way from a province: clicks and drags on the map take it on.
+    DigCanalFrom(ProvinceId),
+    /// Take the last province off the canal's way being picked.
+    ShortenCanal,
+    /// Pay for the canal picked on the map and start digging it.
+    StartDigging,
+    /// Stop digging a canal, by its number. What was paid is lost.
+    GiveUpCanal(u32),
     /// Take out the line between a substation's province and a neighbour.
     RemoveLink(ProvinceId, ProvinceId),
     /// Start redirecting a line: the province it runs from and the one it ran to.

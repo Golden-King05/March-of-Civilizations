@@ -1210,6 +1210,12 @@ impl Market {
         self.quotes[good.index()].supply = supply;
     }
 
+    /// For tests: gives a province's port some trade capacity.
+    #[cfg(test)]
+    pub(crate) fn put_port(&mut self, province: u32, capacity: f32) {
+        self.trade.insert(province, capacity);
+    }
+
     pub fn set_building_demand(&mut self, wanted: std::collections::BTreeMap<GoodId, f32>) {
         self.building = wanted;
     }

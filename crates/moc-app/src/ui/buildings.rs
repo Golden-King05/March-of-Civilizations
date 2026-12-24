@@ -264,6 +264,8 @@ fn building_row(
             ));
         }
         parts.join("  \u{b7}  ")
+    } else if first.building == Building::Canal {
+        tr!("buildings.building_row.canal_way")
     } else if row.members.iter().any(|info| info.room == u32::MAX) {
         tr!("buildings.building_row.no_limit_here")
     } else if let Some(info) = row.members.iter().find(|info| info.room > 0) {
@@ -306,6 +308,12 @@ fn building_row(
     );
     let right = if standing > 0 {
         tr!("buildings.standing_times", count = standing)
+    } else if first.building == Building::Canal {
+        // A canal is priced by the province it crosses, not by the building.
+        tr!(
+            "buildings.building_row.canal_price",
+            price = moc_core::Money(moc_core::dug::PRICE_PER_PROVINCE)
+        )
     } else {
         // The cheapest of what could be built of it.
         let offers = session.subtype_offers(province, &buildings_of(&row.members), None);
@@ -403,9 +411,9 @@ pub fn page(
         widgets::caption(ui, &depot_note(session));
         return;
     }
-    // Canals are as they were found: what can be done with them is still to come.
+    // A canal is not ordered by the number: its way is picked on the map.
     if building == Building::Canal {
-        widgets::caption(ui, &tr!("buildings.build_infos.canals_stand"));
+        super::canal_dig::province_card(ui, session, details.province, actions);
         return;
     }
     works_card(ui, session, details.province, &buildings_of(&members));
@@ -622,12 +630,16 @@ fn build_infos(
         if !industry.available.contains(&building) {
             continue;
         }
-        // Freight depots and canals are listed where they stand; they cannot be put up by hand.
+        // Freight depots are listed where they stand; they cannot be put up by hand. Canals are listed where
+        // they stand or run, and where one could be dug from.
         if matches!(building, Building::FreightDepot | Building::Canal)
             && !industry
                 .standing
                 .iter()
                 .any(|&(kind, count)| kind == building && count > 0)
+            && !(building == Building::Canal
+                && (session.can_dig_from(details.province)
+                    || !session.digs_at(details.province).is_empty()))
         {
             continue;
         }

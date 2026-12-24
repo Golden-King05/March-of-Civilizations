@@ -60,6 +60,19 @@ impl FreightMap {
         self.states.get(province as usize).copied().unwrap_or(0)
     }
 
+    /// The kilometres between two provinces that touch, or `None` where they do not.
+    pub fn step(&self, a: u32, b: u32) -> Option<f32> {
+        self.beside(a)
+            .iter()
+            .find(|&&(next, _)| next == b)
+            .map(|&(_, km)| km)
+    }
+
+    /// The provinces that touch a province over land.
+    pub fn neighbours(&self, province: u32) -> impl Iterator<Item = u32> + '_ {
+        self.beside(province).iter().map(|&(next, _)| next)
+    }
+
     fn beside(&self, province: u32) -> &[(u32, f32)] {
         self.links.get(province as usize).map_or(&[], Vec::as_slice)
     }

@@ -153,6 +153,12 @@ pub fn tab(
             .color(theme::text_dim())
             .italics(),
     );
+    let digs = session.my_digs();
+    if !digs.is_empty() {
+        kit::section(ui, &tr!("trade.canals.being_dug"), |ui| {
+            super::canal_dig::dig_list(ui, &digs, actions);
+        });
+    }
     let lines = lines(session, tag);
     if lines.is_empty() {
         kit::empty_note(ui, &tr!("trade.canals.there_are_none"));
