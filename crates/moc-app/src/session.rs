@@ -3139,12 +3139,10 @@ impl GameSession {
         self.open_canal_stretches()
             .map(|(canal, _)| CanalMark {
                 name: canal.name.clone(),
-                banks: canal.banks.clone(),
                 narrow: canal.subtype == "barge_canal",
                 middle: canal.middle(),
                 route: canal.route.clone(),
                 legs: canal.legs.clone(),
-                locks: canal.locks.clone(),
             })
             .collect()
     }
@@ -4770,13 +4768,11 @@ pub struct CanalHere {
 #[derive(Debug, Clone, PartialEq)]
 pub struct CanalMark {
     pub name: String,
-    pub banks: String,
     /// A barge canal, drawn narrower than a ship canal.
     pub narrow: bool,
     pub middle: [f32; 2],
     pub route: Vec<[f32; 2]>,
     pub legs: Vec<moc_core::canal::Leg>,
-    pub locks: Vec<moc_core::canal::Lock>,
 }
 
 /// One pipeline that starts or ends in a province.

@@ -81,6 +81,17 @@ impl WaterBody {
     }
 }
 
+/// Canals the water data also carries as rivers. `canal_marks` draws them as canals, so their river lines are left
+/// off the game's map.
+const DRAWN_AS_CANALS: [&str; 6] = [
+    "river_suez_canal",
+    "river_panama_canal",
+    "river_caledonian_canal",
+    "river_welland_canal",
+    "river_erie_canal",
+    "river_oneida_river_erie_canal",
+];
+
 /// Reads `water_bodies.csv` into a table keyed by identifier.
 pub fn load_bodies(directory: &Path) -> HashMap<String, WaterBody> {
     let path = directory.join(BODIES_FILE);
@@ -204,6 +215,10 @@ impl Source {
                 continue;
             }
 
+            if DRAWN_AS_CANALS.contains(&id.as_str()) {
+                continue;
+            }
+
             if !feature.polygons.is_empty() {
                 geometry.colors.push(lake_color(style, body.salinity));
                 lakes.push(feature.clone());
@@ -258,6 +273,15 @@ fn lake_color(style: &WaterStyle, salinity: Salinity) -> [f32; 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_lines_left_to_the_canals_are_in_the_water_data() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let bodies = load_bodies(&assets.join("map"));
+        for id in DRAWN_AS_CANALS {
+            assert!(bodies.contains_key(id), "{id}");
+        }
+    }
 
     fn body(from_year: Option<i32>) -> WaterBody {
         WaterBody {

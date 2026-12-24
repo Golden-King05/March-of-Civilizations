@@ -32,9 +32,10 @@ An 1836 start has the first six.
 
 ## On the map
 
-Zoomed in, each canal is cut along its way between low banks. Where it runs through a lake (Gatun Lake at Panama,
-the Bitter Lakes at Suez, the lochs of the Caledonian) there is only the line of the dredged channel. Closer still the
-chief locks show, with as many chambers as they have. The canal's name is lettered beside it.
+Zoomed in, each canal is water along its real route, the colour of the lakes, with its name beside it. There are no
+banks, locks or ships: it reads as part of the geography. Where it runs through a lake (Gatun Lake at Panama, the
+Bitter Lakes at Suez, the lochs of the Caledonian) nothing is drawn over the water: the lake is the way. The water
+data's own river lines for these canals are left off the map (`water.rs`), so zoomed far out no canal shows.
 
 ## In a province
 
@@ -45,7 +46,7 @@ leaves it alone.
 ## The data
 
 `assets/map/canals.csv`, one row a canal: the ground it is cut through, the year, the workers, the route and the chief
-locks. The file's header says how a route is written. Routes are to about a kilometre; where the map's water layer
+locks (the ground and the locks are not drawn). The file's header says how a route is written. Routes are to about a kilometre; where the map's water layer
 already had a canal's line (Suez, Panama, Welland, Erie, Caledonian), the route follows it. Lock places, and the
 stretches of the smaller lakes, are approximate. Workers are rounded stand-ins.
 
