@@ -82,7 +82,10 @@ fn ignores_stencil() -> wgpu::DepthStencilState {
 /// Colours and weights for the map. Authored in sRGB, uploaded linear.
 #[derive(Debug, Clone)]
 pub struct MapStyle {
+    /// The sea by the shore, and the colour of every lake, river and canal.
     pub ocean: Color,
+    /// The sea at its deepest.
+    pub deep: Color,
     pub land: Color,
     pub border: Color,
     /// How much of itself the neutral land fill lays over what is under it: all of it for a flat map, none for one
@@ -100,7 +103,8 @@ impl Default for MapStyle {
             // A desaturated slate blue: dark enough that light landmasses read
             // clearly against it, muted enough not to fight the political
             // colours that will sit on top.
-            ocean: Color([28, 44, 62]),
+            ocean: Color([52, 80, 110]),
+            deep: Color([22, 36, 56]),
             land: Color([206, 199, 182]),
             border: Color([54, 48, 42]),
             neutral_opacity: 1.0,

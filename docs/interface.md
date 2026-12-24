@@ -72,14 +72,21 @@ chart | graphite | realistic` in `interface.txt`):
 | Graphite | Cool grey land on a deep ground. |
 | Realistic | The earth as it looks from above, with the countries tinted over it. |
 
-**Shade the mountains and valleys** (`terrain = on | off`) lays the earth's relief over the land of any of them, so
-that mountains can be seen where they are, and the rivers and valleys with them.
+**Shade the mountains and the sea floor** (`terrain = on | off`) lays the earth's relief over the land of any of
+them, so that mountains can be seen where they are, and shades the sea by its depth: the shore's colour over the
+shelves, darker over the deeps, with the ridges and trenches between.
+
+Each map has one water colour. The sea by the shore, lakes, rivers and canals are all drawn in it, so that they run
+into one another without a seam (`theme::water_style`); the deep sea has a darker one of its own.
 
 The pictures are `assets/map/relief_shade.jpg` (shaded relief, grey) and `assets/map/relief_colour.jpg` (the earth,
 with its water), from [Natural Earth](https://www.naturalearthdata.com/) (*Shaded Relief* and *Natural Earth I with
 Shaded Relief and Water*, 1:50m), which is in the public domain. They are in the map's own projection, so that they
 line up with the countries; `moc-render` draws them as one picture over the whole world (`relief.rs`), the shading
 multiplied over the land the countries are painted on.
+
+The sea's depth is `assets/map/ocean_depth.jpg`, made by `tools/make-ocean-depth.py` from NOAA's
+[ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) global relief (public domain).
 
 In the map editor the base maps include **Terrain** (Esri's shaded relief) and **Topographic**, read live like the
 satellite picture, to draw provinces along the ridges and valleys that really divide them.

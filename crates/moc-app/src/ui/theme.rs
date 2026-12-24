@@ -555,17 +555,21 @@ pub fn map_style(look: Kind, choice: MapChoice) -> moc_render::MapStyle {
         MapChoice::Auto | MapChoice::Classic => {}
         MapChoice::Chart => {
             style.ocean = moc_core::Color([160, 180, 184]);
+            style.deep = moc_core::Color([112, 140, 156]);
             style.land = moc_core::Color([234, 221, 188]);
             style.border = moc_core::Color([96, 62, 40]);
         }
         MapChoice::Graphite => {
-            style.ocean = moc_core::Color([16, 25, 38]);
+            style.ocean = moc_core::Color([36, 54, 76]);
+            style.deep = moc_core::Color([9, 15, 26]);
             style.land = moc_core::Color([176, 185, 198]);
             style.border = moc_core::Color([38, 46, 60]);
         }
         MapChoice::Realistic => {
-            // The sea and the land are in the picture; what is laid over it is only a tint.
-            style.ocean = moc_core::Color([104, 150, 190]);
+            // The sea and the land are in the picture; what is laid over it is only a tint. The sea's colour here is
+            // the picture's own, for the lakes and rivers laid over it.
+            style.ocean = moc_core::Color([121, 170, 205]);
+            style.deep = moc_core::Color([58, 100, 148]);
             style.land = moc_core::Color([210, 200, 170]);
             style.border = moc_core::Color([58, 48, 40]);
             style.neutral_opacity = 0.0;
@@ -575,8 +579,40 @@ pub fn map_style(look: Kind, choice: MapChoice) -> moc_render::MapStyle {
     style
 }
 
+/// Lakes, rivers and canals for this map: all the colour of the sea by the shore, so that they run into it without a
+/// seam. A salt lake is that colour gone half grey.
+pub fn water_style(look: Kind, choice: MapChoice) -> moc_render::WaterStyle {
+    let sea = map_style(look, choice).ocean;
+    let salt = moc_core::Color(sea.0.map(|c| ((u16::from(c) + 140) / 2) as u8));
+    moc_render::WaterStyle {
+        fresh: sea,
+        saline: salt,
+        river: sea,
+        ..Default::default()
+    }
+}
+
+/// The map chosen, for what paints water over it (the canals).
+static MAP: AtomicU8 = AtomicU8::new(0);
+
+pub fn set_map_choice(choice: MapChoice) {
+    let index = MapChoice::ALL
+        .iter()
+        .position(|&c| c == choice)
+        .unwrap_or(0);
+    MAP.store(index as u8, Ordering::Relaxed);
+}
+
+/// The colour of the water on the map in use.
+pub fn map_water() -> Color32 {
+    let choice = MapChoice::ALL[usize::from(MAP.load(Ordering::Relaxed)) % MapChoice::ALL.len()];
+    let [r, g, b] = map_style(kind(), choice).ocean.0;
+    adapt(Color32::from_rgb(r, g, b))
+}
+
 /// What of the relief is drawn for these choices.
-pub fn relief_style(choice: MapChoice, terrain: bool) -> moc_render::ReliefStyle {
+pub fn relief_style(look: Kind, choice: MapChoice, terrain: bool) -> moc_render::ReliefStyle {
+    let map = map_style(look, choice);
     moc_render::ReliefStyle {
         terrain,
         strength: if choice == MapChoice::Realistic {
@@ -585,6 +621,8 @@ pub fn relief_style(choice: MapChoice, terrain: bool) -> moc_render::ReliefStyle
             1.0
         },
         realistic: choice == MapChoice::Realistic,
+        sea: map.ocean,
+        deep: map.deep,
     }
 }
 
@@ -825,6 +863,22 @@ fn apply_style(style: &mut egui::Style, kind: Kind, palette: &Palette) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lakes_and_rivers_are_the_colour_of_the_sea_on_every_map() {
+        let light = |c: moc_core::Color| c.0.iter().map(|&v| u32::from(v)).sum::<u32>();
+        for look in [Kind::BrassInk, Kind::Parchment, Kind::Modern] {
+            for choice in MapChoice::ALL {
+                let map = map_style(look, choice);
+                let water = water_style(look, choice);
+                assert_eq!(water.fresh, map.ocean, "{look:?} {choice:?}");
+                assert_eq!(water.river, map.ocean, "{look:?} {choice:?}");
+                assert!(light(map.deep) < light(map.ocean), "{look:?} {choice:?}");
+                let relief = relief_style(look, choice, true);
+                assert_eq!((relief.sea, relief.deep), (map.ocean, map.deep));
+            }
+        }
+    }
 
     #[test]
     fn the_choice_is_read_and_written_as_one_line() {

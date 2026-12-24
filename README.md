@@ -78,6 +78,8 @@ The simulation itself is not written yet.
   then goes both ways without hauling (`docs/pipelines.md`).
 - **Canals.** Eighteen real canals are on the map along their true routes and employ people in every
   province they cross (`docs/canals.md`).
+- **Water and sea floor.** On every map style the lakes, rivers and canals are the colour of the sea by the shore, and
+  the ocean is shaded by its real depth.
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).
 - **Cannery, butter and cheese.** Meat, fish, beans and milk are canned; farmhouse and factory creameries make butter
   and cheeses, some only in their home region; and every household wants salt (`docs/food-works.md`). A 2016 game starts with each

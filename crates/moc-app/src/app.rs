@@ -128,7 +128,28 @@ pub struct App {
     relief_images: Option<moc_render::ReliefImages>,
 }
 
-/// Reads the two pictures of the earth's relief on a thread of their own, so the game does not wait for them.
+/// Puts the lakes and rivers of the campaign's year on the map, in the colours of the map in use. Built here rather
+/// than with the map, because which of them exist depends on the year, and the world map is loaded before a scenario
+/// has been picked.
+fn upload_water(
+    renderer: &mut Renderer,
+    session: &GameSession,
+    look: (
+        ui::theme::Kind,
+        ui::theme::MapChoice,
+        bool,
+        moc_render::colour_vision::Vision,
+    ),
+) {
+    if let Some(water) = &session.world.water {
+        let style = ui::theme::water_style(look.0, look.1);
+        let year = session.state.scenario.start_date().year();
+        let geometry = water.geometry(&moc_geo::Equirectangular, &style, year);
+        renderer.set_water(&geometry, style);
+    }
+}
+
+/// Reads the pictures of the earth's relief on a thread of their own, so the game does not wait for them.
 fn load_relief(assets: &std::path::Path) -> std::sync::mpsc::Receiver<moc_render::ReliefImages> {
     let (sender, receiver) = std::sync::mpsc::channel();
     let folder = assets.join("map");
@@ -149,7 +170,19 @@ fn load_relief(assets: &std::path::Path) -> std::sync::mpsc::Receiver<moc_render
                 height: picture.height(),
                 pixels: picture.into_raw(),
             });
-        let _ = sender.send(moc_render::ReliefImages { shade, colour });
+        let depth = image::open(folder.join("ocean_depth.jpg"))
+            .ok()
+            .map(|picture| picture.into_luma8())
+            .map(|picture| moc_render::GrayImage {
+                width: picture.width(),
+                height: picture.height(),
+                pixels: picture.into_raw(),
+            });
+        let _ = sender.send(moc_render::ReliefImages {
+            shade,
+            colour,
+            depth,
+        });
     });
     receiver
 }
@@ -311,7 +344,7 @@ impl App {
                 &session.world.geometry,
                 ui::theme::map_style(look.0, look.1),
             );
-            renderer.set_relief_style(ui::theme::relief_style(look.1, look.2));
+            renderer.set_relief_style(ui::theme::relief_style(look.0, look.1, look.2));
             self.map_look = Some(look);
             if let Some(provinces) = &session.world.provinces {
                 renderer.set_provinces(&provinces.overlay, OverlayStyle::default());
@@ -319,15 +352,7 @@ impl App {
                     renderer.set_subprovinces(overlay, OverlayStyle::default());
                 }
             }
-            // Built here rather than with the map, because which lakes and
-            // canals exist depends on the year, and the world map is loaded
-            // before a scenario has been picked.
-            if let Some(water) = &session.world.water {
-                let style = moc_render::WaterStyle::default();
-                let year = session.state.scenario.start_date().year();
-                let geometry = water.geometry(&moc_geo::Equirectangular, &style, year);
-                renderer.set_water(&geometry, style);
-            }
+            upload_water(renderer, &session, look);
         }
         self.session = Some(session);
         self.dialog = Dialog::None;
@@ -990,6 +1015,7 @@ impl App {
             _ => self.session.as_ref().map(|session| session.state.scenario),
         };
         ui::theme::set_kind(self.interface.theme.resolve(scenario));
+        ui::theme::set_map_choice(self.interface.map);
         // Colours are adapted for the player's colour vision, if they have said it needs it: the interface's and
         // the map's.
         moc_render::colour_vision::set(self.interface.effective_vision());
@@ -1013,15 +1039,16 @@ impl App {
                 renderer.set_relief(images);
                 if renderer.has_relief() {
                     self.relief_images = None;
-                    renderer.set_relief_style(ui::theme::relief_style(look.1, look.2));
+                    renderer.set_relief_style(ui::theme::relief_style(look.0, look.1, look.2));
                 }
             }
         }
         if self.map_look.is_some_and(|applied| applied != look) {
             renderer.set_map_style(ui::theme::map_style(look.0, look.1));
-            renderer.set_relief_style(ui::theme::relief_style(look.1, look.2));
+            renderer.set_relief_style(ui::theme::relief_style(look.0, look.1, look.2));
             if let Some(session) = &mut self.session {
                 session.mark_colors_dirty();
+                upload_water(renderer, session, look);
             }
             self.map_look = Some(look);
         }

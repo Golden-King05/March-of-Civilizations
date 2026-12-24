@@ -1,19 +1,13 @@
-//! The canals as part of the map: plain water, the colour of the lakes, running where the canal really runs.
+//! The canals as part of the map: plain water, the colour of the map's lakes and sea, running where the canal really runs.
 //!
 //! Nothing is drawn along the canal but the water, so that it reads as geography and joins its lakes and seas without
 //! a seam. Where the way runs through open water nothing is drawn: the lake or the sea is the way. From far out,
 //! where the map's rivers have faded, the whole way is drawn so that it does not break up.
 
-use egui::{Color32, Pos2, Shape, Stroke};
+use egui::{Pos2, Shape, Stroke};
 use moc_core::canal::Leg;
 
 use crate::ui::theme;
-
-/// The colour of the lakes on the map.
-fn water() -> Color32 {
-    let [r, g, b] = moc_render::WaterStyle::default().fresh.0;
-    theme::adapt(Color32::from_rgb(r, g, b))
-}
 
 /// Draws one canal along `path`, whose legs are `legs`, with water `width` points across. With `whole`, the open
 /// water legs are drawn too.
@@ -33,7 +27,7 @@ pub fn channel(painter: &egui::Painter, path: &[Pos2], legs: &[Leg], width: f32,
         running = true;
     }
     for points in runs {
-        painter.add(Shape::line(points, Stroke::new(width, water())));
+        painter.add(Shape::line(points, Stroke::new(width, theme::map_water())));
     }
 }
 

@@ -111,7 +111,7 @@ map.classic_blurb	Interface settings: description of the Classic map look	Slate 
 map.chart_blurb	Interface settings: description of the Old chart map look	A pale wash of sea round cream land, ruled in sepia.
 map.graphite_blurb	Interface settings: description of the Graphite map look	Cool grey land on a deep ground.
 map.realistic_blurb	Interface settings: description of the Realistic map look	The earth as it looks from above, the countries tinted over it.
-map.terrain	Interface settings: checkbox that shades mountains and valleys on the map	Shade the mountains and valleys on the map
+map.terrain	Interface settings: checkbox that shades mountains, valleys and the depth of the sea on the map	Shade the mountains and the sea floor
 settings.title	Settings window: title, and the name of the button that opens it	Settings
 settings.tab.interface	Settings window: tab for how the interface and the map look	Interface
 settings.tab.sound	Settings window: tab for volumes	Sound

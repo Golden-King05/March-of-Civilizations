@@ -1,11 +1,14 @@
-//! The relief of the world: mountains and valleys shaded over the land, and a realistic picture of the earth to lay
-//! under the countries.
+//! The relief of the world: mountains and valleys shaded over the land, the floor of the sea, and a realistic picture
+//! of the earth to lay under the countries.
 //!
-//! Both are pictures of the whole world in the map's own projection, uploaded once and drawn as a single quad. The
+//! All are pictures of the whole world in the map's own projection, uploaded once and drawn as a single quad. The
 //! shading is grey and is *multiplied* over the land that has been painted, so it works under any colours. The
 //! realistic picture is drawn first and the land fill goes over it, with as much of its own colour as the style asks.
+//! The sea's depth goes down before the land too: it colours the sea from the shore's colour to the deep's, or, over
+//! the realistic picture, darkens it the same way.
 
 use bytemuck::{Pod, Zeroable};
+use moc_core::Color;
 use wgpu::util::DeviceExt;
 
 use crate::gpu::{GpuContext, LAND_STENCIL, STENCIL_FORMAT};
@@ -31,17 +34,22 @@ pub struct RgbaImage {
 pub struct ReliefImages {
     pub shade: Option<GrayImage>,
     pub colour: Option<RgbaImage>,
+    /// How deep the sea is: nought on land, rising with the square root of the depth.
+    pub depth: Option<GrayImage>,
 }
 
 /// What of the relief is drawn.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ReliefStyle {
-    /// Shade the land with its mountains.
+    /// Shade the land with its mountains, and the sea with its depth.
     pub terrain: bool,
     /// How dark and light the shading goes, around 1.0.
     pub strength: f32,
     /// Lay the realistic picture of the earth under the land.
     pub realistic: bool,
+    /// The sea by the shore and at its deepest.
+    pub sea: Color,
+    pub deep: Color,
 }
 
 impl Default for ReliefStyle {
@@ -50,6 +58,8 @@ impl Default for ReliefStyle {
             terrain: false,
             strength: 1.0,
             realistic: false,
+            sea: crate::MapStyle::default().ocean,
+            deep: crate::MapStyle::default().deep,
         }
     }
 }
@@ -59,6 +69,8 @@ impl Default for ReliefStyle {
 struct ReliefUniform {
     rect: [f32; 4],
     params: [f32; 4],
+    sea: [f32; 4],
+    deep: [f32; 4],
 }
 
 /// The grey a flat place has in the shaded-relief picture, which is a light grey rather than white.
@@ -75,8 +87,11 @@ struct Picture {
 pub struct Relief {
     base_pipeline: wgpu::RenderPipeline,
     shade_pipeline: wgpu::RenderPipeline,
+    ocean_pipeline: wgpu::RenderPipeline,
+    deepen_pipeline: wgpu::RenderPipeline,
     shade: Option<Picture>,
     colour: Option<Picture>,
+    depth: Option<Picture>,
     world: [f32; 4],
     style: ReliefStyle,
 }
@@ -192,6 +207,14 @@ impl Relief {
             alpha: wgpu::BlendComponent::OVER,
         };
         let shade_pipeline = pipeline("relief shade", "fs_shade", multiply, masked_by_land());
+        // The sea goes down under the land, in its own colours or darkening the realistic picture.
+        let ocean_pipeline = pipeline(
+            "relief ocean",
+            "fs_ocean",
+            wgpu::BlendState::REPLACE,
+            ignores_stencil(),
+        );
+        let deepen_pipeline = pipeline("relief deepen", "fs_deepen", multiply, ignores_stencil());
 
         let shade = images.shade.as_ref().map(|image| {
             picture(
@@ -221,12 +244,29 @@ impl Relief {
                 world,
             )
         });
+        let depth = images.depth.as_ref().map(|image| {
+            picture(
+                gpu,
+                &layout,
+                &sampler,
+                "relief depth",
+                wgpu::TextureFormat::R8Unorm,
+                1,
+                image.width,
+                image.height,
+                &image.pixels,
+                world,
+            )
+        });
 
         Self {
             base_pipeline,
             shade_pipeline,
+            ocean_pipeline,
+            deepen_pipeline,
             shade,
             colour,
+            depth,
             world,
             style: ReliefStyle::default(),
         }
@@ -244,32 +284,37 @@ impl Relief {
         self.style
     }
 
-    /// Chooses what is drawn, and how strongly the shading is laid on.
+    /// Chooses what is drawn, how strongly the shading is laid on, and the colours of the sea.
     pub fn set_style(&mut self, queue: &wgpu::Queue, style: ReliefStyle) {
         self.style = style;
-        if let Some(shade) = &self.shade {
+        for picture in [&self.shade, &self.depth].into_iter().flatten() {
             queue.write_buffer(
-                &shade.uniform,
+                &picture.uniform,
                 0,
-                bytemuck::bytes_of(&uniform(self.world, style.strength)),
+                bytemuck::bytes_of(&uniform(self.world, style)),
             );
         }
     }
 
-    /// Whether anything is to be laid under the land.
-    pub fn draws_base(&self) -> bool {
-        self.style.realistic && self.colour.is_some()
-    }
-
-    /// The realistic picture, under the land fill.
+    /// What is laid under the land fill: the realistic picture, and the sea's depth.
     pub fn draw_base(&self, pass: &mut wgpu::RenderPass<'_>, camera: &wgpu::BindGroup) {
-        let Some(colour) = self.colour.as_ref().filter(|_| self.style.realistic) else {
-            return;
-        };
+        let colour = self.colour.as_ref().filter(|_| self.style.realistic);
+        let depth = self.depth.as_ref().filter(|_| self.style.terrain);
         pass.set_bind_group(0, camera, &[]);
-        pass.set_pipeline(&self.base_pipeline);
-        pass.set_bind_group(1, &colour.bind_group, &[]);
-        pass.draw(0..6, 0..1);
+        if let Some(colour) = colour {
+            pass.set_pipeline(&self.base_pipeline);
+            pass.set_bind_group(1, &colour.bind_group, &[]);
+            pass.draw(0..6, 0..1);
+        }
+        if let Some(depth) = depth {
+            pass.set_pipeline(if colour.is_some() {
+                &self.deepen_pipeline
+            } else {
+                &self.ocean_pipeline
+            });
+            pass.set_bind_group(1, &depth.bind_group, &[]);
+            pass.draw(0..6, 0..1);
+        }
     }
 
     /// The shading, over the land fill and under whatever else is drawn on it.
@@ -285,10 +330,16 @@ impl Relief {
     }
 }
 
-fn uniform(world: [f32; 4], strength: f32) -> ReliefUniform {
+fn uniform(world: [f32; 4], style: ReliefStyle) -> ReliefUniform {
+    let linear = |color: Color| {
+        let [r, g, b] = crate::colour_vision::adapt_linear(color.to_linear_rgb());
+        [r, g, b, 1.0]
+    };
     ReliefUniform {
         rect: world,
-        params: [GAIN * strength, FLAT_GREY, 0.0, 0.0],
+        params: [GAIN * style.strength, FLAT_GREY, 0.0, 0.0],
+        sea: linear(style.sea),
+        deep: linear(style.deep),
     }
 }
 
@@ -358,7 +409,7 @@ fn picture(
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
     let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some(label),
-        contents: bytemuck::bytes_of(&uniform(world, 1.0)),
+        contents: bytemuck::bytes_of(&uniform(world, ReliefStyle::default())),
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
     });
     let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -461,8 +512,8 @@ mod tests {
 
     #[test]
     fn the_uniform_matches_the_shader_layout() {
-        // Two vec4s: 32 bytes, which WGSL's 16-byte uniform alignment divides.
-        assert_eq!(std::mem::size_of::<ReliefUniform>(), 32);
+        // Four vec4s: 64 bytes, which WGSL's 16-byte uniform alignment divides.
+        assert_eq!(std::mem::size_of::<ReliefUniform>(), 64);
     }
 
     #[test]
@@ -485,7 +536,13 @@ mod tests {
     #[test]
     fn the_shading_leaves_flat_ground_alone() {
         // The shader's factor for the flat grey is exactly one, whatever the strength.
-        let u = uniform([0.0; 4], 1.7);
+        let u = uniform(
+            [0.0; 4],
+            ReliefStyle {
+                strength: 1.7,
+                ..Default::default()
+            },
+        );
         assert!((1.0 + (u.params[1] - FLAT_GREY) * u.params[0] - 1.0).abs() < 1e-6);
     }
 }

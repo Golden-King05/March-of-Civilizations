@@ -5,6 +5,9 @@
 //
 // `fs_shade` draws a grey shaded-relief picture so that it darkens and lightens what is under it: mountains cast
 // their shadows over the colour of the land, wherever the land has been painted.
+//
+// `fs_ocean` and `fs_deepen` draw the depth of the sea under the land: the first as the sea's own colours, from the
+// shore's to the deep's, and the second darkening the realistic picture by as much.
 
 struct Camera {
     view_projection: mat4x4<f32>,
@@ -18,6 +21,9 @@ struct Relief {
     rect: vec4<f32>,
     // How much the shading is made of, and the grey a flat place has in the picture.
     params: vec4<f32>,
+    // The sea by the shore and at its deepest.
+    sea: vec4<f32>,
+    deep: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> camera: Camera;
@@ -63,4 +69,20 @@ fn fs_shade(input: VertexOutput) -> @location(0) vec4<f32> {
     // Flat ground leaves the colour as it was; a slope in shadow darkens it and one in light brightens it.
     let factor = clamp(1.0 + (grey - relief.params.y) * relief.params.x, 0.15, 1.35);
     return vec4<f32>(factor, factor, factor, 1.0);
+}
+
+// How far down toward the deep's colour a place in the sea is. The shelves stay near the shore's.
+fn depth_at(uv: vec2<f32>) -> f32 {
+    return smoothstep(0.05, 0.9, textureSample(relief_texture, relief_sampler, uv).r);
+}
+
+@fragment
+fn fs_ocean(input: VertexOutput) -> @location(0) vec4<f32> {
+    return vec4<f32>(mix(relief.sea.rgb, relief.deep.rgb, depth_at(input.uv)), 1.0);
+}
+
+@fragment
+fn fs_deepen(input: VertexOutput) -> @location(0) vec4<f32> {
+    let darkest = relief.deep.rgb / max(relief.sea.rgb, vec3<f32>(0.001));
+    return vec4<f32>(mix(vec3<f32>(1.0), darkest, depth_at(input.uv)), 1.0);
 }
