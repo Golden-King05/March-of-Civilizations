@@ -1,0 +1,40 @@
+# What each canal charged at each start date (`docs/shipping.md`).
+#
+# Goods in the game have no real weight or dollar price, and its sea freight is far cheaper beside them than real
+# freight is. So a toll is carried over against the cost of sailing: the real charge on a tonne of cargo over what it
+# cost to carry a tonne 8,400 km by sea that year (the voyage that takes one unit of trade capacity). A campaign
+# opens with each canal asking that share of what such a voyage costs in the game; its holder may change it from then
+# on.
+#
+# Columns
+#   canal                    key from `canals.csv`
+#   year                     the year of the start date
+#   usd_per_tonne            what a tonne of cargo paid to pass, in the dollars of that year
+#   freight_usd_per_tonne    what carrying a tonne 8,400 km by sea cost that year, in the same dollars
+#   basis                    measured | tariff | estimate
+#
+# Sources
+#   suez 2016      measured: toll revenue $5.005bn (Reuters) over 819.1 million tonnes of cargo (inforMARE).
+#   panama 2016    measured: toll revenue $1,933m, fiscal 2016 (La Prensa), over about 205 million long tons of
+#                  cargo (the tonnage is the usual published figure and was not re-checked).
+#   welland 2016, st_lawrence_seaway 2016
+#                  tariff: Seaway Tariff of Tolls 2016 (bulk cargo and ship tonnage charges), C$ at about 0.755 US$.
+#   corinth 2016   tariff: the canal's published per-net-ton fees (a 2022 sheet).
+#   kiel 2016      estimate: traffic dues of about EUR 30m on about 84 million tonnes.
+#   volga_don, white_sea_baltic 2016
+#                  estimate: Russian waterways charge little; no published rate was found.
+#   welland 1836   estimate: no 1830s schedule was found.
+#   freight 2016   estimate from grain freight (USDA Grain Transportation Report: US Gulf to Europe about $13 a
+#                  tonne, to Japan about $36, four-year averages), allowing for dearer container cargo.
+#   freight 1836   estimate: Atlantic sailing-ship freights.
+#   Canals not opened by 1836 have no 1836 row.
+canal,year,usd_per_tonne,freight_usd_per_tonne,basis
+welland,1836,0.50,12,estimate
+suez,2016,6.11,18,measured
+panama,2016,9.40,18,measured
+kiel,2016,0.40,18,estimate
+corinth,2016,0.55,18,tariff
+welland,2016,0.78,18,tariff
+st_lawrence_seaway,2016,0.89,18,tariff
+volga_don,2016,0.30,18,estimate
+white_sea_baltic,2016,0.30,18,estimate

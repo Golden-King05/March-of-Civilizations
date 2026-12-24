@@ -3,7 +3,8 @@
 A campaign starts with the world's canals that were open by its year. They are part of the map, and each province
 a canal crosses has canal buildings that employ people.
 
-Canals cannot be built or changed yet, and do not yet speed shipping or change sea routes.
+Canals cannot be built or changed yet. The ship canals that join two waters shorten sea voyages, and whoever holds one
+sets what it charges to pass (`docs/shipping.md`).
 
 ## Which canals
 

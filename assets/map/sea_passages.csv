@@ -1,0 +1,48 @@
+# What a ship can and cannot do on the game's map, read by `generate-sea-routes` (`docs/shipping.md`).
+#   kind    canal: a ship canal of canals.csv that shortens voyages or lets ships through; its ends and length come
+#           from its route there. open: water too narrow to show in provinces.png, cut open along the points.
+#           close: land too narrow to stop a ship, shut along the points. ice: a box no ship crosses, two corners.
+#   key     the canal's key, or a name for the passage.
+#   points  `longitude latitude` separated by semicolons.
+kind,key,points
+canal,suez,
+canal,panama,
+canal,kiel,
+canal,corinth,
+canal,welland,
+canal,st_lawrence_seaway,
+canal,volga_don,
+canal,white_sea_baltic,
+open,gibraltar,-6.3 35.9;-5.6 35.95;-4.8 36.0
+open,dover,1.0 50.6;1.6 51.1;2.2 51.4
+open,messina,15.55 38.4;15.62 38.15;15.55 37.8
+open,great_belt,11.0 57.2;11.2 56.4;10.9 55.7;11.0 55.0;11.5 54.5;12.0 54.6
+open,oresund,12.2 56.4;12.7 56.0;12.8 55.5;12.8 55.1
+open,dardanelles,25.8 39.9;26.4 40.15;26.9 40.45;27.6 40.75;28.3 40.8;29.0 40.95
+open,bosphorus,29.0 40.95;29.05 41.1;29.15 41.35
+open,kerch,36.5 44.9;36.55 45.3;36.6 45.6
+open,hormuz,56.0 26.5;56.5 26.6;57.0 25.8
+open,bab_el_mandeb,43.0 13.2;43.35 12.6;43.8 12.2
+open,singapore,101.0 2.5;103.0 1.4;103.9 1.15;104.6 1.3;105.0 1.7
+open,sunda,105.4 -5.6;105.85 -6.0;106.3 -5.6
+open,torres,141.8 -10.5;142.6 -10.6;143.4 -10.0
+open,juan_de_fuca,-124.9 48.45;-123.4 48.25;-122.9 48.5;-123.3 49.1
+open,st_lawrence_estuary,-64.0 49.5;-66.5 49.3;-69.0 48.5;-70.2 47.4;-71.2 46.8;-72.5 46.3;-73.52 45.5
+open,lake_ontario,-76.3 44.18;-76.9 43.75;-78.0 43.6;-79.25 43.3;-79.6 43.45
+open,lake_erie,-79.26 42.85;-80.0 42.55;-81.5 42.0;-82.7 41.8;-83.1 41.9
+open,lake_huron,-82.4 43.3;-82.2 44.0;-82.8 45.0;-83.8 45.7;-84.3 45.7
+open,lake_michigan,-85.3 45.9;-86.2 45.0;-87.0 44.0;-87.2 42.8;-87.5 41.85
+open,lake_superior,-85.2 46.8;-87.0 47.5;-89.0 47.6;-90.5 47.0;-92.0 46.75
+open,detroit_river,-83.1 41.9;-83.15 42.2;-82.9 42.35;-82.6 42.55;-82.45 43.0;-82.4 43.3
+open,mackinac,-84.3 45.7;-84.75 45.82;-85.3 45.9
+open,st_marys,-84.0 45.9;-84.1 46.1;-84.35 46.5;-84.7 46.5;-85.2 46.8
+open,volga,48.6 45.4;48.0 46.3;46.9 47.3;45.8 48.0;44.8 48.55;44.56 48.52
+open,don,43.5 48.68;42.6 48.0;42.0 47.5;40.9 47.4;39.7 47.2;38.8 47.0
+open,neva_svir,29.5 60.0;30.3 59.95;31.0 59.95;31.6 60.3;32.5 60.6;33.0 60.85;33.6 60.9;34.8 61.0;35.4 61.4;35.3 62.0;34.82 62.85
+open,white_sea_throat,42.0 67.5;41.3 66.7;39.5 65.8;37.0 65.0;34.9 64.6
+close,suez_isthmus,32.3 31.2;32.45 30.6;32.55 30.0
+close,panama_isthmus,-80.6 8.8;-80.0 9.1;-79.6 9.1;-79.1 9.2;-78.4 9.1
+close,corinth_isthmus,22.95 37.85;23.05 38.0
+ice,arctic,-180 72;180 90
+ice,siberia,62 68.5;180 72
+ice,canada,-168 68;-58 72

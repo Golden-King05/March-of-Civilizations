@@ -78,6 +78,11 @@ The simulation itself is not written yet.
   then goes both ways without hauling (`docs/pipelines.md`).
 - **Canals.** Eighteen real canals are on the map along their true routes and employ people in every
   province they cross (`docs/canals.md`).
+- **Trade distance and canal tolls.** The farther goods sail, the more trade capacity they take, so canals make trade
+  cheaper. A canal's holder sets its tolls, or shuts it, for everyone or by country and good; ships go round if it asks too much.
+  Canals open at what they charged in 1836 or 2016 (`docs/shipping.md`).
+- **Bans.** A country can ban any good from coming in or going out, with every country or one
+  (`docs/trade-and-ports.md`).
 - **Water and sea floor.** On every map style the lakes, rivers and canals are the colour of the sea by the shore, and
   the ocean is shaded by its real depth.
 - **Food Works.** Sugar mills for cane, beet, corn, coconut and agave turn crops into sugar (`docs/food-works.md`).

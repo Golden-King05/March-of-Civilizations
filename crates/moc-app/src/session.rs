@@ -268,6 +268,7 @@ impl GameSession {
         world.seed_industry(&mut state, &catalogue);
         world.seed_housing(&mut state, &catalogue);
         world.seed_canals(&mut state, &catalogue);
+        world.seed_canal_tolls(&mut state);
         state.seed_technology(&tech, levels);
         state.open_canals(&catalogue, &tech);
         state.open_starting_depots(&catalogue, &tech);
@@ -342,6 +343,11 @@ impl GameSession {
         cultures: Arc<moc_core::Cultures>,
         viewport: (u32, u32),
     ) -> Self {
+        let mut state = state;
+        state.sea = world
+            .provinces
+            .as_ref()
+            .and_then(|provinces| provinces.sea.clone());
         let camera = Camera2d::new(world.geometry.bounds, viewport.0, viewport.1);
         let save_name = default_save_name(&state_summary(&state));
         Self {
@@ -710,10 +716,12 @@ impl GameSession {
         let country = self.state.player_country()?;
         let raised = country.market.raised();
         let money = |amount: f64| moc_core::Money(amount.round() as i64);
-        // What the tariffs raised on imports comes in with the taxes; the one thing the treasury pays out week by
-        // week so far is the subsidies. (No upkeep, services or interest yet: when there are, they go here.)
-        let income = money(raised.total() + country.market.duties());
-        let expenses = money(raised.subsidies);
+        // What the tariffs raised on imports and the canal tolls taken come in with the taxes; the treasury pays out
+        // week by week the subsidies and its own canal tolls. (No upkeep, services or interest yet: when there are,
+        // they go here.)
+        let income =
+            money(raised.total() + country.market.duties() + country.market.tolls_earned());
+        let expenses = money(raised.subsidies + country.market.tolls_paid());
         Some(TreasuryReport {
             balance: country.treasury,
             income,
@@ -1160,6 +1168,63 @@ impl GameSession {
         let player = self.player_tag()?;
         self.state.lift_tariff(player, id)?;
         Ok(format!("Tariff {id} is lifted."))
+    }
+
+    /// The player bans a good coming in or going out, with everybody or with one country.
+    pub fn set_ban(
+        &mut self,
+        direction: moc_core::trade::Direction,
+        good: moc_core::economy::GoodId,
+        partner: Option<CountryTag>,
+    ) -> Result<String, String> {
+        let player = self.player_tag()?;
+        let id = self.state.set_ban(player, direction, good, partner)?;
+        let what = self
+            .catalogue
+            .get(good)
+            .map_or("?".to_owned(), |good| good.name.to_lowercase());
+        let way = match direction {
+            moc_core::trade::Direction::Import => "coming in from",
+            moc_core::trade::Direction::Export => "going out to",
+        };
+        let whom = partner.map_or("anywhere".to_owned(), |partner| partner.to_string());
+        Ok(format!("Ban {id}: no {what} {way} {whom}."))
+    }
+
+    /// The player takes a ban of theirs off.
+    pub fn lift_ban(&mut self, id: u32) -> Result<String, String> {
+        let player = self.player_tag()?;
+        self.state.lift_ban(player, id)?;
+        Ok(format!("Ban {id} is lifted."))
+    }
+
+    /// The player changes a toll on a canal they hold.
+    pub fn set_canal_toll(
+        &mut self,
+        canal: &str,
+        country: Option<CountryTag>,
+        good: Option<moc_core::economy::GoodId>,
+        toll: Option<moc_core::shipping::Toll>,
+    ) -> Result<String, String> {
+        use moc_core::shipping::Toll;
+        let player = self.player_tag()?;
+        self.state
+            .set_canal_toll(player, canal, country, good, toll)?;
+        let goods = good
+            .and_then(|good| self.catalogue.get(good))
+            .map_or("every good".to_owned(), |good| good.name.to_lowercase());
+        let whom = country.map_or("every country".to_owned(), |country| country.to_string());
+        Ok(match toll {
+            Some(Toll::Flat(price)) => {
+                format!("{canal}: {price} a unit on {goods} of {whom}.")
+            }
+            Some(Toll::Share(share)) => format!(
+                "{canal}: {:.0}% of the gain on {goods} of {whom}.",
+                share * 100.0
+            ),
+            Some(Toll::Barred) => format!("{canal}: {goods} of {whom} is not let through."),
+            None => format!("{canal}: the toll on {goods} of {whom} is taken away."),
+        })
     }
 
     /// The player embargoes another country.
@@ -5382,6 +5447,8 @@ mod tests {
             feature_tags: Vec::new(),
             countries: std::collections::BTreeMap::new(),
             provinces: Some(crate::world::Provinces {
+                sea: None,
+                toll_history: Vec::new(),
                 hierarchy,
                 raster,
                 overlay: moc_map::ProvinceOverlay::default(),

@@ -81,6 +81,22 @@ pub struct GameState {
     /// Whose goods went into whose market in the week just settled.
     #[serde(default)]
     pub pair_flows: Vec<crate::trade::PairFlow>,
+    /// What each canal's owner charges to pass it (`docs/shipping.md`).
+    #[serde(default)]
+    pub canal_tolls: crate::shipping::TollBook,
+    /// What each canal charged at this campaign's start. Each becomes the canal's toll once ships have sailed and
+    /// what a voyage costs is known.
+    #[serde(default)]
+    pub canal_history: Vec<crate::shipping::HistoricToll>,
+    /// Last week's cargoes that a canal would shorten the way of, for its owner to set rates by.
+    #[serde(default)]
+    pub canal_passages: Vec<crate::shipping::Passage>,
+    /// Who held each canal when last week's trade was settled.
+    #[serde(skip)]
+    pub canal_holders: Vec<Option<CountryTag>>,
+    /// The measured ways over the sea. `None` in a world without them: every voyage is then alike.
+    #[serde(skip)]
+    pub sea: Option<std::sync::Arc<crate::shipping::SeaRoutes>>,
     /// The agreements between countries, and the offers on the table.
     #[serde(default)]
     pub diplomacy: crate::diplomacy::Diplomacy,
@@ -278,6 +294,11 @@ impl GameState {
             province_semicontacted: BTreeMap::new(),
             province_local_goods: BTreeMap::new(),
             migration_map: None,
+            canal_tolls: Default::default(),
+            canal_history: Vec::new(),
+            canal_passages: Vec::new(),
+            canal_holders: Vec::new(),
+            sea: None,
             freight_map: None,
             freight_fleets: BTreeSet::new(),
             tastes: crate::taste::Tastes::default(),
@@ -959,7 +980,7 @@ impl GameState {
             }
         }
         let map = self.migration_map.take();
-        let mut moved = self.settle_trade();
+        let mut moved = self.settle_trade(map.as_ref());
         self.sour_on_competition(catalogue);
         let mut supports = self.supports_this_week(catalogue);
         let working_pipelines = self.working_pipelines();
@@ -992,6 +1013,9 @@ impl GameState {
                 .market
                 .set_supports(supports.remove(&tag).unwrap_or_default());
             country.market.set_duties(flows.duties);
+            country
+                .market
+                .set_tolls(flows.tolls_earned, flows.tolls_paid);
             country.market.set_trade(flows.imports, flows.exports);
             country
                 .market
@@ -1067,6 +1091,18 @@ impl GameState {
         for (target, by, rate) in aimed {
             self.diplomacy
                 .shift_opinion(target, by, -crate::tariff::OPINION_DRAG * rate.min(1.0));
+        }
+        // A ban aimed at one country rankles it as a tariff as high as the price does.
+        let barred: Vec<(CountryTag, CountryTag)> = self
+            .tariffs
+            .bans
+            .all()
+            .iter()
+            .filter_map(|ban| Some((ban.partner?, ban.by)))
+            .collect();
+        for (target, by) in barred {
+            self.diplomacy
+                .shift_opinion(target, by, -crate::tariff::OPINION_DRAG);
         }
         let active: Vec<crate::diplomacy::Transit> = self
             .diplomacy
@@ -1536,7 +1572,232 @@ impl GameState {
 
     /// Settles this week's trades against what every market saw last week, and says what each country's market and
     /// treasury have to take in.
-    fn settle_trade(&mut self) -> BTreeMap<CountryTag, crate::trade::Flows> {
+    /// Who holds each canal, as of last week's trade: cheap enough for a screen to ask every frame. Before any trade
+    /// has been settled it is worked out on the spot.
+    pub fn canal_holders(&self) -> std::borrow::Cow<'_, [Option<CountryTag>]> {
+        let canals = self.sea.as_ref().map_or(0, |sea| sea.canals().len());
+        if canals > 0 && self.canal_holders.len() == canals {
+            std::borrow::Cow::Borrowed(&self.canal_holders)
+        } else {
+            std::borrow::Cow::Owned(self.canal_owners())
+        }
+    }
+
+    /// The holder of a canal sets (or, with no toll, takes away) a toll. Taking away the toll for everybody makes
+    /// the canal free.
+    pub fn set_canal_toll(
+        &mut self,
+        by: CountryTag,
+        canal: &str,
+        country: Option<CountryTag>,
+        good: Option<crate::economy::GoodId>,
+        toll: Option<crate::shipping::Toll>,
+    ) -> Result<(), String> {
+        let held = self
+            .sea
+            .as_ref()
+            .and_then(|sea| sea.canal(canal))
+            .and_then(|(index, _)| self.canal_owners().get(index).copied().flatten());
+        match held {
+            None => return Err(format!("There is no canal '{canal}' open.")),
+            Some(holder) if holder != by => {
+                return Err(format!("{canal} is held by {holder}, not {by}."));
+            }
+            Some(_) => {}
+        }
+        if country.is_some_and(|country| !self.countries.contains_key(&country)) {
+            return Err("No such country.".to_owned());
+        }
+        let toll = match toll {
+            Some(toll) => toll,
+            None if country.is_none() && good.is_none() => crate::shipping::Toll::Flat(0.0),
+            None => {
+                return if self.canal_tolls.clear(canal, country, good) {
+                    Ok(())
+                } else {
+                    Err("There is no such toll to take away.".to_owned())
+                };
+            }
+        };
+        let shuts_out = country.filter(|&named| {
+            named != by
+                && toll == crate::shipping::Toll::Barred
+                && !self
+                    .canal_tolls
+                    .of(canal)
+                    .any(|rule| rule.country == country && rule.good == good && rule.toll == toll)
+        });
+        self.canal_tolls.set(crate::shipping::TollRule {
+            canal: canal.to_owned(),
+            country,
+            good,
+            toll,
+        })?;
+        if let Some(target) = shuts_out {
+            self.rankle(target, by);
+        }
+        Ok(())
+    }
+
+    /// A country bans a good coming in or going out, with everybody or with one country. One aimed at a country
+    /// costs that country's opinion of it. Returns the ban's id.
+    pub fn set_ban(
+        &mut self,
+        by: CountryTag,
+        direction: crate::trade::Direction,
+        good: crate::economy::GoodId,
+        partner: Option<CountryTag>,
+    ) -> Result<u32, String> {
+        for tag in [Some(by), partner].into_iter().flatten() {
+            if !self.countries.contains_key(&tag) {
+                return Err(format!("there is no country {tag}"));
+            }
+        }
+        let day = self.days_elapsed;
+        let id = self.tariffs.bans.set(by, direction, good, partner, day)?;
+        if let Some(target) = partner {
+            self.rankle(target, by);
+        }
+        Ok(id)
+    }
+
+    /// A country takes a ban of its own off.
+    pub fn lift_ban(&mut self, by: CountryTag, id: u32) -> Result<(), String> {
+        self.tariffs.bans.lift(id, by).map(|_| ())
+    }
+
+    /// What being shut out costs `by` in `target`'s opinion, at once, and the word of it.
+    fn rankle(&mut self, target: CountryTag, by: CountryTag) {
+        let day = self.days_elapsed;
+        self.diplomacy
+            .shift_opinion(target, by, -crate::tariff::OPINION_HIT);
+        self.diplomacy.tell(
+            target,
+            day,
+            crate::tr!("diplomacy.news.shut_out", country = by.to_string()),
+        );
+    }
+
+    /// Who holds each canal: the owner of most of the canal buildings along it, or nobody where none stand.
+    pub fn canal_owners(&self) -> Vec<Option<CountryTag>> {
+        let Some(sea) = self.sea.as_ref() else {
+            return Vec::new();
+        };
+        let mut standing: BTreeMap<u32, u32> = BTreeMap::new();
+        for (plot, building, _, count) in self.industry.specialised() {
+            if building == crate::Building::Canal {
+                *standing.entry(plot.province).or_default() += count;
+            }
+        }
+        sea.canals()
+            .iter()
+            .map(|canal| {
+                let mut held: BTreeMap<CountryTag, u32> = BTreeMap::new();
+                for (province, _) in &canal.stretches {
+                    let count = standing.get(province).copied().unwrap_or(0);
+                    if let Some(Some(owner)) = self.province_owners.get(*province as usize)
+                        && count > 0
+                    {
+                        *held.entry(*owner).or_default() += count;
+                    }
+                }
+                held.into_iter()
+                    .max_by_key(|&(_, count)| count)
+                    .map(|(owner, _)| owner)
+            })
+            .collect()
+    }
+
+    /// Gives each canal the toll it charged at the campaign's start, once any country's ships have sailed and so what
+    /// a voyage costs is known.
+    fn set_historic_tolls(&mut self) {
+        if self
+            .canal_history
+            .iter()
+            .all(|historic| self.canal_tolls.standard(&historic.canal).is_some())
+        {
+            return;
+        }
+        let costs: Vec<f64> = self
+            .countries
+            .values()
+            .filter_map(|country| country.market.running_cost())
+            .collect();
+        if costs.is_empty() {
+            return;
+        }
+        // A voyage that takes one unit of capacity takes it of the seller and of the buyer.
+        let voyage = 2.0
+            * (costs.iter().sum::<f64>() / costs.len() as f64)
+                .max(crate::shipping::LEAST_RUNNING_COST);
+        for historic in &self.canal_history {
+            if self.canal_tolls.standard(&historic.canal).is_none() {
+                let _ = self.canal_tolls.set(crate::shipping::TollRule {
+                    canal: historic.canal.clone(),
+                    country: None,
+                    good: None,
+                    toll: crate::shipping::Toll::Flat(historic.share_of_voyage * voyage as f32),
+                });
+            }
+        }
+    }
+
+    /// The sea as it stands: every country's harbours and running costs, the land borders and the canals.
+    fn sailing<'a>(
+        &self,
+        routes: &'a crate::shipping::SeaRoutes,
+        tolls: &'a crate::shipping::TollBook,
+        map: Option<&crate::immigration::MigrationMap>,
+    ) -> crate::shipping::Sailing<'a> {
+        let mut sailing = crate::shipping::Sailing::new(routes, tolls);
+        sailing.owners = self.canal_owners();
+        let (mut cost, mut counted) = (0.0, 0u32);
+        for (tag, country) in &self.countries {
+            let ports = country
+                .market
+                .trade_capacity()
+                .filter(|&(_, capacity)| capacity > 0.0)
+                .map(|(province, _)| province);
+            let harbours = routes.harbours(ports);
+            if !harbours.is_empty() {
+                sailing.harbours.insert(*tag, harbours);
+            }
+            if let Some(running) = country.market.running_cost() {
+                sailing.costs.insert(*tag, running);
+                cost += running;
+                counted += 1;
+            }
+        }
+        if counted > 0 {
+            sailing.usual_cost = cost / f64::from(counted);
+        }
+        // A country that trades through another's ports sails from them.
+        for transit in self.diplomacy.transits().iter().filter(|t| t.is_active()) {
+            if !sailing.harbours.contains_key(&transit.requester)
+                && let Some(lent) = sailing.harbours.get(&transit.grantor).cloned()
+            {
+                sailing.harbours.insert(transit.requester, lent);
+            }
+        }
+        if let Some(map) = map {
+            for (province, owner) in self.province_owners.iter().enumerate() {
+                let Some(owner) = owner else { continue };
+                for next in map.neighbours_of(province as u32) {
+                    if let Some(Some(other)) = self.province_owners.get(*next as usize)
+                        && other > owner
+                    {
+                        sailing.borders.insert((*owner, *other));
+                    }
+                }
+            }
+        }
+        sailing
+    }
+
+    fn settle_trade(
+        &mut self,
+        map: Option<&crate::immigration::MigrationMap>,
+    ) -> BTreeMap<CountryTag, crate::trade::Flows> {
         let countries = &self.countries;
         self.trades
             .retain_countries(|tag| countries.contains_key(&tag));
@@ -1544,8 +1805,16 @@ impl GameState {
             .retain_countries(|tag| countries.contains_key(&tag));
         if self.trades.all().is_empty() {
             self.pair_flows.clear();
+            self.canal_passages.clear();
             return BTreeMap::new();
         }
+        self.set_historic_tolls();
+        let sea = self.sea.clone();
+        let tolls = self.canal_tolls.clone();
+        let sailing = sea
+            .as_deref()
+            .map(|routes| self.sailing(routes, &tolls, map));
+        let countries = &self.countries;
         let capacity = |tag: CountryTag| {
             countries
                 .get(&tag)
@@ -1625,6 +1894,30 @@ impl GameState {
         let tariff = |importer: CountryTag, exporter: CountryTag, good: crate::economy::GoodId| {
             tariffs.rate(importer, exporter, good)
         };
+        // What each side makes a unit at this price, for a toll that takes a share of it.
+        let margins =
+            |seller: CountryTag, buyer: CountryTag, good: crate::economy::GoodId, price: f32| {
+                crate::shipping::Margins {
+                    seller: f64::from(price - seen(seller, good).price).max(0.0),
+                    buyer: f64::from(seen(buyer, good).price - price).max(0.0),
+                }
+            };
+        let voyage =
+            |seller: CountryTag, buyer: CountryTag, good: crate::economy::GoodId, price: f32| {
+                sailing.as_ref().map_or_else(Default::default, |sailing| {
+                    let margins = margins(seller, buyer, good, price);
+                    sailing
+                        .way(
+                            seller,
+                            buyer,
+                            good,
+                            margins,
+                            None,
+                            crate::shipping::Free::None,
+                        )
+                        .voyage
+                })
+            };
         let flows = crate::trade::settle(
             &mut self.trades,
             &mut self.world_market,
@@ -1633,7 +1926,61 @@ impl GameState {
             &reference,
             &access,
             &tariff,
+            &voyage,
+            &self.tariffs.bans,
         );
+        // What the canals were worth to what was carried, for their owners.
+        let mut passages = Vec::new();
+        if let Some(sailing) = sailing.as_ref() {
+            for (importer, flow) in &flows {
+                for (&(exporter, good), &units) in &flow.imports_from {
+                    let price = self
+                        .world_market
+                        .price(good)
+                        .unwrap_or_else(|| seen(exporter, good).price);
+                    let margins = margins(exporter, *importer, good, price);
+                    for (canal, worth, paid, used) in
+                        sailing.worth(exporter, *importer, good, margins)
+                    {
+                        passages.push(crate::shipping::Passage {
+                            canal: sailing.routes.canals()[canal].key.clone(),
+                            exporter,
+                            importer: *importer,
+                            good,
+                            units,
+                            worth: worth as f32,
+                            paid: paid as f32,
+                            used,
+                        });
+                    }
+                }
+            }
+        }
+        // A canal with no rate of its own, from history or its owner, is given the one that would have brought the
+        // most: its owner is not asked to give it away until they look.
+        if let Some(sailing) = sailing.as_ref() {
+            for (canal, owner) in sailing.routes.canals().iter().zip(&sailing.owners) {
+                if owner.is_none()
+                    || self.canal_tolls.standard(&canal.key).is_some()
+                    || self.canal_history.iter().any(|h| h.canal == canal.key)
+                {
+                    continue;
+                }
+                let through = passages.iter().filter(|passage| passage.canal == canal.key);
+                if let Some(rate) = crate::shipping::best_flat_rate(through) {
+                    let _ = self.canal_tolls.set(crate::shipping::TollRule {
+                        canal: canal.key.clone(),
+                        country: None,
+                        good: None,
+                        toll: crate::shipping::Toll::Flat(rate),
+                    });
+                }
+            }
+        }
+        if let Some(sailing) = sailing {
+            self.canal_holders = sailing.owners;
+        }
+        self.canal_passages = passages;
         // Who sent what to whom, and what it does to what each thinks of the other.
         self.pair_flows.clear();
         for (importer, flow) in &flows {

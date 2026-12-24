@@ -82,10 +82,20 @@ the **world market** or (for an import) a named country. Put it in from the **Tr
 
 ### Capacity is one pool
 
-Imports and exports share the country's trade capacity, and every unit that crosses uses one of it, either way. A country
+Imports and exports share the country's trade capacity, and every unit that crosses uses some of it, either way: more the
+farther it sails (`docs/shipping.md`). A country
 that imports to its limit has nothing left to export. Orders are served oldest first, so an old import can starve a new
 export, and the screen says how much of the pool is spoken for. Capacity counts country-wide, with one cost taken out first: what it takes to carry goods between a country's separated
 lands (below). Whatever is left is what imports and exports share.
+
+### Bans
+
+A country can ban a good from **coming in** or from **going out**, with every country or with one. A banned good does not
+move at all, whatever its price: an order for it delivers nothing and holds no ships, the world market matches around
+it, and nobody can buy it from the country by name. It is set under **Tariffs & bans** on the Trade screen, or by console
+(`trade bans`, `trade ban import|export <good> [country|all]`, `trade unban <id>`). A ban that names a country costs
+that country's opinion, at once and a little every week. Countries run by the game do not ban anything yet. Bans on
+passing through a canal are part of its tolls (`docs/shipping.md`).
 
 ### Separated lands
 

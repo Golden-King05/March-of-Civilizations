@@ -177,6 +177,7 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
         "tastes" => run_tastes(&args, session),
         "ai" => run_ai(&args, session),
         "trade" => run_trade(&args, session),
+        "canal" => run_canal(&args, session),
         "subsidy" => run_subsidy(&args, session),
         "diplomacy" => run_diplomacy(&args, session),
         "error" => run_error(&args),
@@ -201,11 +202,15 @@ pub fn run(console: &mut Console, session: &mut GameSession, line: &str) {
              trade capacity|list|world [tag|good] — trade capacity by state, your standing orders, the world market's prices\n\
              subsidy [list] | subsidy <building> <good> <count> <percent> [ways] — pay toward a group's output in the selected province\n\
              trade tariffs [tag], `trade tariff <good|all> <country|all> <percent>`, `trade untariff <id>` — what a country charges on imports\n\
+             trade bans, `trade ban import|export <good> [country|all]`, `trade unban <id>` — goods not let in or out\n\
              trade import|export <good> <amount> [world|tag] — a standing order a week; `trade set <id> <amount>`, `trade cancel <id>`\n\
              diplomacy [list|notices] — your agreements and offers; `diplomacy request <tag> <share%> <payment> [restricted]` asks\n\
              a country for a share of its ports, `diplomacy accept|reject|end <id>`, `diplomacy counter <id> <share%> <payment>`\n\
              diplomacy embargo <tag> to|from|both, `lift <tag>`, `release <tag> <payment> <days>` (offer money and a promise to have\n\
              an embargo lifted), `improve|worsen|stop <tag>` (their opinion of you), `opinion <tag>`\n\
+             canal [list] — the canals, who holds them, their tolls and last week's traffic\n\
+             canal toll <canal> flat|share <amount> [tag|all] [good|all], `canal toll <canal> bar [tag|all] [good|all]`, `canal toll <canal> clear <tag|all> <good|all>` — for\n\
+             a canal you hold: a price a unit, or a percentage of the traders' gain\n\
              ai [tag] — what the countries nobody plays have done: built, set, reworked, pulled down\n\
              error — list every error the game has logged this session\n\
              copyerrorlog — copy that list to the clipboard\n\
@@ -435,14 +440,172 @@ fn run_trade(args: &[&str], session: &mut GameSession) -> Result<String, String>
                 / 100.0;
             session.set_tariff(good, on, rate)
         }
+        ["bans"] => {
+            let player = owner(session)?;
+            let catalogue = session.catalogue();
+            let lines: Vec<String> = session
+                .state
+                .tariffs
+                .bans
+                .all()
+                .iter()
+                .filter(|ban| ban.by == player || ban.partner == Some(player))
+                .map(|ban| {
+                    format!(
+                        "  {}: {} bans the {} of {} ({})",
+                        ban.id,
+                        ban.by,
+                        match ban.direction {
+                            moc_core::trade::Direction::Import => "import",
+                            moc_core::trade::Direction::Export => "export",
+                        },
+                        catalogue
+                            .get(ban.good)
+                            .map_or("?".to_owned(), |good| good.name.to_lowercase()),
+                        ban.partner
+                            .map_or("everywhere".to_owned(), |partner| partner.to_string())
+                    )
+                })
+                .collect();
+            Ok(if lines.is_empty() {
+                "No bans.".to_owned()
+            } else {
+                lines.join("\n")
+            })
+        }
+        // `trade ban import|export <good> [country|all]`
+        ["ban", way @ ("import" | "export"), good, rest @ ..] => {
+            let direction = if *way == "import" {
+                moc_core::trade::Direction::Import
+            } else {
+                moc_core::trade::Direction::Export
+            };
+            let good = session
+                .catalogue()
+                .id_of(good)
+                .ok_or_else(|| format!("`{good}` is not a good."))?;
+            let partner = match rest.first() {
+                None | Some(&"all") => None,
+                Some(tag) => Some(tag_of(tag)?),
+            };
+            session.set_ban(direction, good, partner)
+        }
+        ["unban", id] => {
+            let id: u32 = id.parse().map_err(|_| format!("`{id}` is not a ban."))?;
+            session.lift_ban(id)
+        }
         ["untariff", id] => {
             let id: u32 = id.parse().map_err(|_| format!("`{id}` is not a tariff."))?;
             session.lift_tariff(id)
         }
         _ => Err(
-            "`trade [capacity|list|world|import|export|set|cancel|tariffs|tariff|untariff] ...`: see `help`."
+            "`trade [capacity|list|world|import|export|set|cancel|tariffs|tariff|untariff|bans|ban|unban] ...`: see `help`."
                 .to_owned(),
         ),
+    }
+}
+
+/// `canal [list]`: the canals and their traffic. `canal toll ...`: the player's tolls on a canal they hold.
+fn run_canal(args: &[&str], session: &mut GameSession) -> Result<String, String> {
+    use moc_core::shipping::Toll;
+    const USAGE: &str = "`canal [list]`, `canal toll <canal> flat|share <amount> [tag|all] [good|all]`, \
+                         `canal toll <canal> bar [tag|all] [good|all]` or `canal toll <canal> clear <tag|all> <good|all>`.";
+    let describe = |toll: Toll| match toll {
+        Toll::Flat(price) => format!("{price} a unit"),
+        Toll::Share(share) => format!("{:.0}% of the gain", share * 100.0),
+        Toll::Barred => "not let through".to_owned(),
+    };
+    match args {
+        [] | ["list"] => {
+            let Some(sea) = session.state.sea.clone() else {
+                return Ok("The map has no measured sea routes.".to_owned());
+            };
+            let mut text = String::new();
+            let holders = session.state.canal_holders().into_owned();
+            for (canal, holder) in sea.canals().iter().zip(holders) {
+                let Some(holder) = holder else {
+                    continue;
+                };
+                let rows = session
+                    .state
+                    .canal_passages
+                    .iter()
+                    .filter(|passage| passage.canal == canal.key);
+                let (mut through, mut round, mut takings) = (0.0f32, 0.0f32, 0.0f32);
+                for passage in rows {
+                    if passage.used {
+                        through += passage.units;
+                        takings += passage.units * passage.paid;
+                    } else {
+                        round += passage.units;
+                    }
+                }
+                let toll = session
+                    .state
+                    .canal_tolls
+                    .standard(&canal.key)
+                    .map_or("not set".to_owned(), describe);
+                text.push_str(&format!(
+                    "{} ({holder}): {toll}; through {through:.0}, round {round:.0}, takings {takings:.2}\n",
+                    canal.key
+                ));
+                for rule in session.state.canal_tolls.of(&canal.key) {
+                    if rule.country.is_none() && rule.good.is_none() {
+                        continue;
+                    }
+                    let whom = rule
+                        .country
+                        .map_or("everyone".to_owned(), |country| country.to_string());
+                    let goods = rule
+                        .good
+                        .and_then(|good| session.catalogue().get(good))
+                        .map_or("every good".to_owned(), |good| good.name.to_lowercase());
+                    text.push_str(&format!("  {goods} of {whom}: {}\n", describe(rule.toll)));
+                }
+            }
+            if text.is_empty() {
+                text = "No canal is open that shortens a voyage.".to_owned();
+            }
+            Ok(text.trim_end().to_owned())
+        }
+        ["toll", canal, kind, rest @ ..] => {
+            let (amount, rest) = match *kind {
+                "clear" => (None, rest),
+                "bar" => (Some(Toll::Barred), rest),
+                "flat" | "share" => {
+                    let (amount, rest) = rest.split_first().ok_or(USAGE)?;
+                    let number: f32 = amount
+                        .trim_end_matches('%')
+                        .parse()
+                        .map_err(|_| format!("`{amount}` is not an amount."))?;
+                    let toll = if *kind == "share" {
+                        Toll::Share(number / 100.0)
+                    } else {
+                        Toll::Flat(number)
+                    };
+                    (Some(toll), rest)
+                }
+                _ => return Err(USAGE.to_owned()),
+            };
+            let country = match rest.first() {
+                None | Some(&"all") => None,
+                Some(tag) => Some(
+                    moc_core::CountryTag::new(&tag.to_uppercase())
+                        .map_err(|_| format!("`{tag}` is not a country tag."))?,
+                ),
+            };
+            let good = match rest.get(1) {
+                None | Some(&"all") => None,
+                Some(key) => Some(
+                    session
+                        .catalogue()
+                        .id_of(key)
+                        .ok_or_else(|| format!("`{key}` is not a good."))?,
+                ),
+            };
+            session.set_canal_toll(canal, country, good, amount)
+        }
+        _ => Err(USAGE.to_owned()),
     }
 }
 
@@ -1864,6 +2027,8 @@ mod tests {
             feature_tags: Vec::new(),
             countries: BTreeMap::new(),
             provinces: Some(crate::world::Provinces {
+                sea: None,
+                toll_history: Vec::new(),
                 canals: Vec::new(),
                 hierarchy,
                 raster,

@@ -397,6 +397,7 @@ impl GameSession {
         let catalogue = std::sync::Arc::clone(&self.catalogue);
 
         self.run_country_trade(tag);
+        self.run_country_tolls(tag);
         self.run_country_diplomacy(tag);
         self.seat_every_state(provinces);
 

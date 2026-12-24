@@ -52,6 +52,10 @@ name = "generate-split-guide"
 path = "src/bin/generate-split-guide.rs"
 
 [[bin]]
+name = "generate-sea-routes"
+path = "src/bin/generate-sea-routes.rs"
+
+[[bin]]
 name = "i18n"
 path = "src/bin/i18n.rs"
 

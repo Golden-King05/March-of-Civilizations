@@ -18,6 +18,10 @@ use moc_map::{
 /// The administrative map: the hierarchy, the artwork it indexes and the
 /// overlay geometry drawn from it.
 pub struct Provinces {
+    /// The measured ways over the sea (`docs/shipping.md`). `None` when the map ships none.
+    pub sea: Option<Arc<moc_core::shipping::SeaRoutes>>,
+    /// What each canal charged at each start date.
+    pub toll_history: Vec<moc_core::shipping::HistoricToll>,
     pub hierarchy: Hierarchy,
     /// Province index per pixel; what a click resolves through.
     pub raster: ProvinceRaster,
@@ -511,6 +515,20 @@ impl WorldMap {
             placed += count;
         }
         placed
+    }
+
+    /// Notes what each canal charged at the campaign's start date, for its opening toll.
+    pub fn seed_canal_tolls(&self, state: &mut GameState) {
+        let Some(provinces) = self.provinces.as_ref() else {
+            return;
+        };
+        let year = state.scenario.start_date().year();
+        state.canal_history = provinces
+            .toll_history
+            .iter()
+            .filter(|toll| toll.year == year)
+            .cloned()
+            .collect();
     }
 
     /// Stands the canals that were open when the campaign's first day came, in every province they cross.
@@ -1863,8 +1881,14 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
     });
 
     let canals = load_canals(directory, &hierarchy, &raster);
+    let sea = load_sea(directory, &hierarchy, &canals);
+    let toll_history = std::fs::read_to_string(directory.join("canal_tolls.csv"))
+        .map(|text| moc_core::shipping::parse_history(&text))
+        .unwrap_or_default();
 
     Some(Provinces {
+        sea,
+        toll_history,
         canals,
         hierarchy,
         raster,
@@ -1879,6 +1903,36 @@ fn load_provinces(directory: &std::path::Path) -> Option<Provinces> {
         subprovinces,
         sub_overlay,
     })
+}
+
+/// The sea routes of `sea_routes.csv`, with each canal that shortens them.
+fn load_sea(
+    directory: &std::path::Path,
+    hierarchy: &Hierarchy,
+    canals: &[CanalStretches],
+) -> Option<Arc<moc_core::shipping::SeaRoutes>> {
+    let text = std::fs::read_to_string(directory.join("sea_routes.csv")).ok()?;
+    let parsed = moc_core::shipping::SeaRoutes::parse(
+        &text,
+        |hex| {
+            moc_map::Rgb::parse_hex(hex)
+                .and_then(|color| hierarchy.province_by_color(color))
+                .map(|id| id.0)
+        },
+        |key| {
+            canals
+                .iter()
+                .find(|(canal, _)| canal.key == key)
+                .map(|(canal, stretches)| (canal.name.clone(), stretches.clone()))
+        },
+    );
+    match parsed {
+        Ok(sea) => Some(Arc::new(sea)),
+        Err(error) => {
+            log::warn!("no sea routes: {error}");
+            None
+        }
+    }
 }
 
 /// A canal and, along its way, each province with the canal buildings that stand there.

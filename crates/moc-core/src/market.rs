@@ -404,6 +404,9 @@ pub struct Market {
     /// price: it is a number, and the state the province is in is the one it is kept for.
     #[serde(default)]
     trade: std::collections::BTreeMap<u32, f32>,
+    /// What a unit of that capacity cost to run last week.
+    #[serde(default)]
+    running_cost: f64,
     /// What came in from abroad this week, by good: supply at home that no building here made. Set by the
     /// trade settlement before the week resolves and counted as the week's supply when it does.
     #[serde(default)]
@@ -411,6 +414,11 @@ pub struct Market {
     /// What tariffs raised on last week's imports.
     #[serde(default)]
     duties: f64,
+    /// What last week's canal tolls brought the treasury, and what it paid on its own cargoes.
+    #[serde(default)]
+    tolls_earned: f64,
+    #[serde(default)]
+    tolls_paid: f64,
     /// What the government pays toward its buildings' output this week. Set before the week resolves.
     #[serde(skip)]
     supports: Vec<Support>,
@@ -1147,6 +1155,12 @@ impl Market {
         self.trade.values().sum()
     }
 
+    /// What a unit of the country's trade capacity cost to run last week: ships, fuel and crews. `None` with no
+    /// capacity.
+    pub fn running_cost(&self) -> Option<f64> {
+        (self.running_cost > 0.0).then_some(self.running_cost)
+    }
+
     /// What is left of the trade capacity after the country's own ships have carried what its separated lands
     /// need: what its trade with other countries can use.
     pub fn trade_capacity_free(&self) -> f32 {
@@ -1216,6 +1230,22 @@ impl Market {
     /// Sets what the country's tariffs raised on the week's imports (the treasury has it already; this is to be seen).
     pub fn set_duties(&mut self, duties: f64) {
         self.duties = duties.max(0.0);
+    }
+
+    /// Sets the week's canal tolls (the treasury has them already; this is to be seen).
+    pub fn set_tolls(&mut self, earned: f64, paid: f64) {
+        self.tolls_earned = earned.max(0.0);
+        self.tolls_paid = paid.max(0.0);
+    }
+
+    /// What canal tolls brought the country last week.
+    pub fn tolls_earned(&self) -> f64 {
+        self.tolls_earned
+    }
+
+    /// What the country paid in canal tolls last week.
+    pub fn tolls_paid(&self) -> f64 {
+        self.tolls_paid
     }
 
     /// What the country's tariffs raised last week.
@@ -1460,6 +1490,11 @@ impl Market {
         self.trade.clear();
         let trade_good = catalogue.trade_capacity();
         let mut ports: Vec<(u32, f32, Vec<(GoodId, f32)>)> = Vec::new();
+        // What the ports' crews cost, for working out what a voyage costs.
+        let mut crews = 0.0f64;
+        let subsistence = catalogue
+            .income()
+            .map_or(0.0, |income| f64::from(income.subsistence));
         let mut power_supply = std::collections::BTreeMap::<u32, f32>::new();
         let mut power_demand = std::collections::BTreeMap::<u32, f32>::new();
         // What works want of a good that is sold only as its kinds.
@@ -1472,6 +1507,9 @@ impl Market {
                     self.homes.entry(operation.province).or_default().supply += amount;
                 } else if trade_good == Some(*good) {
                     // Counted once the week's ships are all in: a port carries what its ships let it.
+                    crews += f64::from(operation.count * catalogue.jobs(operation.building))
+                        * f64::from(operation.jobs_scale)
+                        * subsistence;
                     ports.push((
                         operation.province,
                         *amount * crate::economy::TRADE_CAPACITY_PER_PORT,
@@ -1503,7 +1541,15 @@ impl Market {
         }
         // A port can move only as much as the ships it was supplied with: when the yards turn out
         // half of what the ports and the fishermen want, each gets half.
+        let mut outlay = crews;
         for (province, amount, inputs) in ports {
+            outlay += inputs
+                .iter()
+                .filter_map(|(good, needed)| {
+                    let quote = self.quotes.get(good.index())?;
+                    Some(f64::from(*needed) * f64::from(quote.price))
+                })
+                .sum::<f64>();
             let fill = inputs
                 .iter()
                 .filter_map(|(good, _)| self.quotes.get(good.index()))
@@ -1512,6 +1558,8 @@ impl Market {
                 .fold(1.0f32, f32::min);
             *self.trade.entry(province).or_default() += amount * fill;
         }
+        let carried = f64::from(self.trade.values().sum::<f32>());
+        self.running_cost = if carried > 0.0 { outlay / carried } else { 0.0 };
         self.settle_power(
             power_supply,
             power_demand,

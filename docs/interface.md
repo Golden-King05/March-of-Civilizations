@@ -29,9 +29,14 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
   where they stand, with no controls: they open and close on their own (`docs/logistics.md`).
 - **Prices**: the Market screen's price is the country's average; hovering a good shows where it is cheapest and
   dearest and what it costs in the picked province (`docs/prices-and-delivery.md`).
-- **Panels**: Economy (Goods, People, Budget), Trade (Orders, Tariffs, World market), Diplomacy, the player's Country,
+- **Panels**: Economy (Goods, People, Budget), Trade (Orders, Tariffs & bans, Canals, World market), Diplomacy, the player's Country,
   and the province panel (Overview, Buildings, Stats).
 - **Map mode** is the pill at the foot of the free map; it opens the list of modes.
+
+On the Trade panel, **Tariffs & bans** ends with the bans: what is banned (each with Lift), other countries' bans that fall
+on the player, and a form (import or export, good, country). A banned order says so. **Canals** has a card for each canal
+(holder, toll, traffic, cargoes that went round); the player's own cards add takings, the best price and the toll form: a
+price, a share of the gain, or not let through, for every country or one, on every good or one.
 
 ## The Buildings tab
 

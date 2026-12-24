@@ -25,6 +25,12 @@
 //! trade capacity) at its own price, and it is paid for them. Nothing here asks the other country's leave, yet: that
 //! is for diplomacy to add.
 //!
+//! # Voyages
+//!
+//! How far a cargo has to go says how much merchant capacity it takes, at both ends (`docs/shipping.md`): a [`Voyage`]
+//! gives the load of each unit and what each side owes for the canals on the way. Buyers lean to the sellers that
+//! are nearer.
+//!
 //! # The week
 //!
 //! Orders are settled once a week, before the markets resolve, from what each market saw last week: the supply it had,
@@ -39,6 +45,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::country::CountryTag;
 use crate::economy::GoodId;
+use crate::tariff::Bans;
 
 /// How far the world price moves in a week when everything on one side goes unmatched: ten percent.
 pub const WORLD_STEP: f32 = 0.10;
@@ -81,6 +88,38 @@ pub struct Settled {
     pub price: f32,
     /// What the same unit was worth in the market at home.
     pub domestic: f32,
+    /// The merchant capacity a unit took: more the farther it went.
+    #[serde(default)]
+    pub load: f32,
+    /// What the country paid in canal tolls on what moved.
+    #[serde(default)]
+    pub toll: f32,
+}
+
+/// What it takes to get a unit of goods from a seller to a buyer.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Voyage {
+    /// Merchant capacity a unit takes of each side.
+    pub load: f32,
+    pub dues: Vec<Due>,
+}
+
+impl Default for Voyage {
+    fn default() -> Self {
+        Voyage {
+            load: 1.0,
+            dues: Vec::new(),
+        }
+    }
+}
+
+/// What a unit owes for one canal on its way.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Due {
+    /// Who holds the canal, and is paid.
+    pub owner: CountryTag,
+    pub seller_pays: f64,
+    pub buyer_pays: f64,
 }
 
 /// One standing order.
@@ -275,6 +314,10 @@ pub struct Flows {
     pub used: f32,
     /// What the country's tariffs raised on what came in.
     pub duties: f64,
+    /// What it paid to take goods through other countries' canals.
+    pub tolls_paid: f64,
+    /// What others paid it to pass through its own.
+    pub tolls_earned: f64,
     /// Units that came in, by where they came from and what they were.
     pub imports_from: BTreeMap<(CountryTag, GoodId), f32>,
     /// Units that went out, by where they went and what they were.
@@ -284,7 +327,7 @@ pub struct Flows {
 impl Flows {
     /// What the treasury gains in the week, negative when imports cost more than exports fetched.
     pub fn net(&self) -> f64 {
-        self.earned - self.spent + self.duties
+        self.earned - self.spent + self.duties - self.tolls_paid + self.tolls_earned
     }
 }
 
@@ -313,6 +356,8 @@ pub struct Seen {
 ///   is what an embargo does, to the world market's meeting of offers and wants as to a trade between two countries.
 /// - `tariff` is what the importing country (first) charges on a good from the exporting one (second), as a share of
 ///   the price: it keeps out part of what would come in ([`crate::tariff::wedge`]) and raises a duty on what does.
+/// - `voyage` is what it takes to get a good from the first country to the second, sold at a given price.
+/// - `bans` is what countries will not let in or out. A banned order moves nothing and holds no ships.
 ///
 /// Updates the orders' last-week record and the world prices, and returns what each country's market and treasury
 /// have to take in.
@@ -324,6 +369,8 @@ pub fn settle(
     reference: &dyn Fn(GoodId) -> f32,
     access: &dyn Fn(CountryTag, CountryTag) -> f32,
     tariff: &dyn Fn(CountryTag, CountryTag, GoodId) -> f32,
+    voyage: &dyn Fn(CountryTag, CountryTag, GoodId, f32) -> Voyage,
+    bans: &Bans,
 ) -> BTreeMap<CountryTag, Flows> {
     let mut flows: BTreeMap<CountryTag, Flows> = BTreeMap::new();
     let mut room: BTreeMap<CountryTag, f32> = BTreeMap::new();
@@ -333,10 +380,24 @@ pub fn settle(
     };
 
     // 1. Each country's own capacity, oldest order first. An export cannot send more than the country had to sell.
+    // What a unit will take of the capacity depends on where it goes: an order that names its partner knows, and one
+    // with the world market goes by the mean over those it may meet.
+    let expected: Vec<f32> = ledger
+        .trades
+        .iter()
+        .map(|trade| expected_load(ledger, world, trade, reference, seen, access, voyage, bans))
+        .collect();
     let mut asked = vec![0.0f32; ledger.trades.len()];
+    let mut allotted = vec![0.0f32; ledger.trades.len()];
     for (index, trade) in ledger.trades.iter().enumerate() {
         let left = room_of(&mut room, trade.country);
-        let mut give = trade.amount.min(left);
+        let load = expected[index];
+        let mut give = trade.amount.min((left / load).max(0.0));
+        if bans.shuts(trade.country, trade.direction, trade.good)
+            || matches!(trade.partner, Partner::Country(seller) if bans.stops(seller, trade.country, trade.good))
+        {
+            give = 0.0;
+        }
         if trade.direction == Direction::Export {
             let had = stock
                 .entry((trade.country, trade.good))
@@ -345,7 +406,8 @@ pub fn settle(
             *had -= give;
         }
         asked[index] = give;
-        *room.entry(trade.country).or_default() -= give;
+        allotted[index] = give * load;
+        *room.entry(trade.country).or_default() -= give * load;
     }
 
     // 2. The world market: what is offered against what is wanted, good by good.
@@ -362,8 +424,8 @@ pub fn settle(
         *side.entry(trade.good).or_default() += asked[index];
     }
     let mut world_delivered = vec![0.0f32; ledger.trades.len()];
-    // Who sent what to whom on the world market: (exporter, importer, good, units).
-    let mut world_pairs: Vec<(CountryTag, CountryTag, GoodId, f32)> = Vec::new();
+    // What is carried between the world market's buyers and sellers, before the ships are counted.
+    let mut cargoes: Vec<Cargo> = Vec::new();
     // What tariffs raised, by the country that charged them.
     let mut duties: BTreeMap<CountryTag, f64> = BTreeMap::new();
     let mut world_price: BTreeMap<GoodId, f32> = BTreeMap::new();
@@ -426,59 +488,106 @@ pub fn settle(
             .map(|(index, trade)| (index, trade.country))
             .collect();
         let mut requested: Vec<Vec<f32>> = Vec::with_capacity(importers.len());
+        let mut voyages: Vec<Vec<Voyage>> = Vec::with_capacity(importers.len());
         let mut asked_of = vec![0.0f32; exporters.len()];
         for (want_index, buyer) in &importers {
             let visible: Vec<f32> = exporters
                 .iter()
                 .map(|(offer_index, seller)| {
                     asked[*offer_index]
-                        * if seller == buyer {
+                        * if seller == buyer || bans.stops(*seller, *buyer, good) {
                             0.0
                         } else {
                             access(*seller, *buyer).clamp(0.0, 1.0)
                         }
                 })
                 .collect();
-            let total: f32 = visible.iter().sum();
-            let want = asked[*want_index].min(total);
-            let row: Vec<f32> = visible
+            let ways: Vec<Voyage> = exporters
                 .iter()
-                .map(|seen| {
-                    if total > 0.0 {
-                        want * seen / total
+                .zip(&visible)
+                .map(|((_, seller), there)| {
+                    if *there > 0.0 {
+                        voyage(*seller, *buyer, good, price)
                     } else {
-                        0.0
+                        Voyage::default()
                     }
                 })
                 .collect();
+            let row = share_out(
+                asked[*want_index],
+                &visible,
+                &ways.iter().map(|way| way.load).collect::<Vec<_>>(),
+            );
             for (slot, part) in asked_of.iter_mut().zip(&row) {
                 *slot += part;
             }
             requested.push(row);
+            voyages.push(ways);
         }
-        for (row, (want_index, buyer)) in requested.iter().zip(&importers) {
-            for (i, part) in row.iter().enumerate() {
+        for ((row, ways), (want_index, buyer)) in requested.iter().zip(voyages).zip(&importers) {
+            for (i, (part, way)) in row.iter().zip(ways).enumerate() {
                 let offer_index = exporters[i].0;
                 let scale = if asked_of[i] > asked[offer_index] {
                     asked[offer_index] / asked_of[i]
                 } else {
                     1.0
                 };
-                // What the importer's tariff keeps out of it, and the duty on what is let in.
+                // What the importer's tariff keeps out of it.
                 let rate = tariff(*buyer, exporters[i].1, good);
                 let kept =
                     part * scale * crate::tariff::wedge(rate, price, seen(*buyer, good).price);
-                world_delivered[*want_index] += kept;
-                world_delivered[offer_index] += kept;
                 if kept > 0.0 {
-                    world_pairs.push((exporters[i].1, *buyer, good, kept));
-                    if rate > 0.0 {
-                        *duties.entry(*buyer).or_default() +=
-                            f64::from(kept) * f64::from(price) * f64::from(rate);
-                    }
+                    cargoes.push(Cargo {
+                        sold_by: offer_index,
+                        bought_by: *want_index,
+                        seller: exporters[i].1,
+                        buyer: *buyer,
+                        good,
+                        units: kept,
+                        price,
+                        rate,
+                        voyage: way,
+                    });
                 }
             }
         }
+    }
+    // A cargo that goes farther than was expected may leave an order short of ships: it moves less.
+    let mut taken = vec![0.0f32; ledger.trades.len()];
+    for cargo in &cargoes {
+        taken[cargo.sold_by] += cargo.units * cargo.voyage.load;
+        taken[cargo.bought_by] += cargo.units * cargo.voyage.load;
+    }
+    let fits = |order: usize| {
+        if taken[order] > allotted[order] {
+            allotted[order] / taken[order]
+        } else {
+            1.0
+        }
+    };
+    let mut loads = vec![0.0f32; ledger.trades.len()];
+    let mut tolls = vec![0.0f64; ledger.trades.len()];
+    for cargo in &mut cargoes {
+        cargo.units *= fits(cargo.sold_by).min(fits(cargo.bought_by));
+    }
+    for cargo in &cargoes {
+        for order in [cargo.sold_by, cargo.bought_by] {
+            world_delivered[order] += cargo.units;
+            loads[order] += cargo.units * cargo.voyage.load;
+        }
+        if cargo.rate > 0.0 {
+            *duties.entry(cargo.buyer).or_default() +=
+                f64::from(cargo.units) * f64::from(cargo.price) * f64::from(cargo.rate);
+        }
+        let paid = pay_dues(
+            &mut flows,
+            &cargo.voyage,
+            cargo.seller,
+            cargo.buyer,
+            cargo.units,
+        );
+        tolls[cargo.sold_by] += paid.0;
+        tolls[cargo.bought_by] += paid.1;
     }
     // A good nobody traded this week shows no activity.
     for (good, quote) in world.quotes.iter_mut() {
@@ -507,7 +616,8 @@ pub fn settle(
             continue;
         };
         let price = seen(seller, trade.good).price;
-        let left = room_of(&mut room, seller);
+        let way = voyage(seller, trade.country, trade.good, price);
+        let left = (room_of(&mut room, seller) / way.load).max(0.0);
         let had = stock
             .entry((seller, trade.good))
             .or_insert_with(|| seen(seller, trade.good).supply.max(0.0));
@@ -522,17 +632,19 @@ pub fn settle(
             continue;
         }
         *had -= give;
-        *room.entry(seller).or_default() -= give;
+        *room.entry(seller).or_default() -= give * way.load;
         if rate > 0.0 {
             *duties.entry(trade.country).or_default() +=
                 f64::from(give) * f64::from(price) * f64::from(rate);
         }
         delivered[index] = give;
         prices[index] = price;
+        loads[index] = give * way.load;
+        tolls[index] = pay_dues(&mut flows, &way, seller, trade.country, give).1;
         let sold = flows.entry(seller).or_default();
         *sold.exports.entry(trade.good).or_default() += give;
         sold.earned += f64::from(give) * f64::from(price);
-        sold.used += give;
+        sold.used += give * way.load;
         *sold
             .exports_to
             .entry((trade.country, trade.good))
@@ -545,7 +657,17 @@ pub fn settle(
             .and_modify(|units| *units += give)
             .or_insert(give);
     }
-    for (seller, buyer, good, units) in world_pairs {
+    for Cargo {
+        seller,
+        buyer,
+        good,
+        units,
+        ..
+    } in cargoes
+    {
+        if units <= 0.0 {
+            continue;
+        }
         *flows
             .entry(seller)
             .or_default()
@@ -565,12 +687,18 @@ pub fn settle(
             delivered: units,
             price: prices[index],
             domestic: seen(trade.country, trade.good).price,
+            load: if units > 0.0 {
+                loads[index] / units
+            } else {
+                expected[index]
+            },
+            toll: tolls[index] as f32,
         };
         if units <= 0.0 {
             continue;
         }
         let own = flows.entry(trade.country).or_default();
-        own.used += units;
+        own.used += loads[index];
         let money = f64::from(units) * f64::from(prices[index]);
         match trade.direction {
             Direction::Import => {
@@ -587,6 +715,136 @@ pub fn settle(
         flows.entry(importer).or_default().duties += duty;
     }
     flows
+}
+
+/// Goods on their way from a world export order to a world import order.
+struct Cargo {
+    sold_by: usize,
+    bought_by: usize,
+    seller: CountryTag,
+    buyer: CountryTag,
+    good: GoodId,
+    units: f32,
+    price: f32,
+    rate: f32,
+    voyage: Voyage,
+}
+
+/// The merchant capacity a unit of an order is expected to take.
+fn expected_load(
+    ledger: &TradeLedger,
+    world: &WorldMarket,
+    trade: &Trade,
+    reference: &dyn Fn(GoodId) -> f32,
+    seen: &dyn Fn(CountryTag, GoodId) -> Seen,
+    access: &dyn Fn(CountryTag, CountryTag) -> f32,
+    voyage: &dyn Fn(CountryTag, CountryTag, GoodId, f32) -> Voyage,
+    bans: &Bans,
+) -> f32 {
+    if let Partner::Country(seller) = trade.partner {
+        return voyage(
+            seller,
+            trade.country,
+            trade.good,
+            seen(seller, trade.good).price,
+        )
+        .load
+        .max(LEAST_LOAD);
+    }
+    let price = world.price(trade.good).unwrap_or_else(|| {
+        let first = reference(trade.good);
+        if first > 0.0 { first } else { FIRST_PRICE }
+    });
+    let (mut total, mut weight) = (0.0f32, 0.0f32);
+    for other in ledger.trades.iter().filter(|other| {
+        other.partner == Partner::World
+            && other.good == trade.good
+            && other.direction != trade.direction
+            && other.country != trade.country
+    }) {
+        let (seller, buyer) = match trade.direction {
+            Direction::Export => (trade.country, other.country),
+            Direction::Import => (other.country, trade.country),
+        };
+        let open = other.amount * access(seller, buyer).clamp(0.0, 1.0);
+        if open <= 0.0 || bans.stops(seller, buyer, trade.good) {
+            continue;
+        }
+        let load = voyage(seller, buyer, trade.good, price)
+            .load
+            .max(LEAST_LOAD);
+        // Weighed as buying is shared out: the nearer of two equal partners gets more of the order.
+        total += open;
+        weight += open / load;
+    }
+    if weight > 0.0 { total / weight } else { 1.0 }
+}
+
+/// No voyage is taken to use less capacity than this.
+const LEAST_LOAD: f32 = 0.05;
+
+/// Shares what a buyer wants among the sellers: in proportion to what each offers, the nearer counting for more, and
+/// nobody asked for more than they offer.
+fn share_out(want: f32, offers: &[f32], loads: &[f32]) -> Vec<f32> {
+    let mut row = vec![0.0f32; offers.len()];
+    let mut left = want.min(offers.iter().sum());
+    let mut full = vec![false; offers.len()];
+    while left > 1e-6 {
+        let pull = |i: usize| offers[i] / loads[i].max(LEAST_LOAD);
+        let total: f32 = (0..offers.len()).filter(|&i| !full[i]).map(pull).sum();
+        if total <= 0.0 {
+            break;
+        }
+        let share = left;
+        let mut filled = false;
+        for i in 0..offers.len() {
+            if full[i] {
+                continue;
+            }
+            let ask = share * pull(i) / total;
+            let room = offers[i] - row[i];
+            if ask >= room {
+                row[i] = offers[i];
+                left -= room;
+                full[i] = true;
+                filled = true;
+            } else {
+                row[i] += ask;
+                left -= ask;
+            }
+        }
+        if !filled {
+            break;
+        }
+    }
+    row
+}
+
+/// Moves the tolls on `units` from the two sides to the canals' owners, who pay nothing to themselves; what the
+/// seller and the buyer paid.
+fn pay_dues(
+    flows: &mut BTreeMap<CountryTag, Flows>,
+    voyage: &Voyage,
+    seller: CountryTag,
+    buyer: CountryTag,
+    units: f32,
+) -> (f64, f64) {
+    let mut paid = (0.0, 0.0);
+    for due in &voyage.dues {
+        for (payer, rate, total) in [
+            (seller, due.seller_pays, &mut paid.0),
+            (buyer, due.buyer_pays, &mut paid.1),
+        ] {
+            let money = f64::from(units) * rate;
+            if payer == due.owner || money <= 0.0 {
+                continue;
+            }
+            *total += money;
+            flows.entry(payer).or_default().tolls_paid += money;
+            flows.entry(due.owner).or_default().tolls_earned += money;
+        }
+    }
+    paid
 }
 
 #[cfg(test)]
@@ -616,6 +874,8 @@ mod tests {
             &|_| 10.0,
             &|_, _| 1.0,
             &|_, _, _| 0.0,
+            &|_, _, _, _| Voyage::default(),
+            &Bans::default(),
         )
     }
 
@@ -671,6 +931,48 @@ mod tests {
         assert_eq!(flows[&usa].imports[&BEEF], 30.0);
         assert!(!flows[&usa].exports.contains_key(&WOOD));
         assert!((flows[&usa].used - 30.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_banned_order_moves_nothing_and_holds_no_ships() {
+        let (usa, can) = (tag("USA"), tag("CAN"));
+        let mut ledger = TradeLedger::default();
+        let mut world = WorldMarket::default();
+        ledger
+            .add(usa, Direction::Import, BEEF, 30.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(usa, Direction::Export, WOOD, 30.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(can, Direction::Export, BEEF, 30.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(can, Direction::Import, WOOD, 30.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(usa, Direction::Import, BEEF, 30.0, Partner::Country(can))
+            .unwrap();
+        let mut bans = Bans::default();
+        bans.set(usa, Direction::Import, BEEF, None, 0).unwrap();
+        let flows = settle(
+            &mut ledger,
+            &mut world,
+            &|country| if country == usa { 30.0 } else { 100.0 },
+            &|_, _| Seen {
+                supply: 100.0,
+                price: 12.0,
+            },
+            &|_| 10.0,
+            &|_, _| 1.0,
+            &|_, _, _| 0.0,
+            &|_, _, _, _| Voyage::default(),
+            &bans,
+        );
+        // No beef comes in either way, and the capacity the first order held is the export's.
+        assert!(!flows[&usa].imports.contains_key(&BEEF));
+        assert_eq!(flows[&usa].exports[&WOOD], 30.0);
+        assert!(!flows[&can].exports.contains_key(&BEEF));
     }
 
     #[test]
@@ -754,6 +1056,8 @@ mod tests {
             &|_| 10.0,
             &|_, _| 1.0,
             &|_, _, _| 0.0,
+            &|_, _, _, _| Voyage::default(),
+            &Bans::default(),
         );
         // Only five were there to send, and with nobody buying none leave.
         assert!(!flows.contains_key(&usa) || flows[&usa].exports.is_empty());
@@ -779,6 +1083,8 @@ mod tests {
             &|_| 10.0,
             &|_, _| 1.0,
             &|_, _, _| 0.0,
+            &|_, _, _, _| Voyage::default(),
+            &Bans::default(),
         );
         // Canada can only carry eight.
         assert!((flows[&usa].imports[&BEEF] - 8.0).abs() < 1e-3);
@@ -806,6 +1112,8 @@ mod tests {
             &|_| 10.0,
             &|from, to| if (from, to) == blocked { 0.0 } else { 1.0 },
             &|_, _, _| 0.0,
+            &|_, _, _, _| Voyage::default(),
+            &Bans::default(),
         )
     }
 
@@ -931,6 +1239,8 @@ mod tests {
                         0.0
                     }
                 },
+                &|_, _, _, _| Voyage::default(),
+                &Bans::default(),
             )
         };
         let free = go(0.0);
@@ -950,5 +1260,76 @@ mod tests {
         );
         // The seller sells only what got in.
         assert!((taxed[&usa].exports[&WOOD] - 8.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_long_voyage_takes_more_ships_and_the_canal_owner_is_paid() {
+        let (usa, can, mex, egy) = (tag("USA"), tag("CAN"), tag("MEX"), tag("EGY"));
+        let mut ledger = TradeLedger::default();
+        let mut world = WorldMarket::default();
+        ledger
+            .add(can, Direction::Export, WOOD, 100.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(mex, Direction::Export, WOOD, 100.0, Partner::World)
+            .unwrap();
+        ledger
+            .add(usa, Direction::Import, WOOD, 100.0, Partner::World)
+            .unwrap();
+        // Canada's wood is near; Mexico's goes a long way round, through a canal of Egypt's.
+        let flows = settle(
+            &mut ledger,
+            &mut world,
+            &|_| 100.0,
+            &|_, _| Seen {
+                supply: 100.0,
+                price: 12.0,
+            },
+            &|_| 10.0,
+            &|_, _| 1.0,
+            &|_, _, _| 0.0,
+            &|seller, _, _, _| {
+                if seller == mex {
+                    Voyage {
+                        load: 2.0,
+                        dues: vec![Due {
+                            owner: egy,
+                            seller_pays: 0.5,
+                            buyer_pays: 0.5,
+                        }],
+                    }
+                } else {
+                    Voyage {
+                        load: 0.5,
+                        dues: Vec::new(),
+                    }
+                }
+            },
+            &Bans::default(),
+        );
+        let near = flows[&usa].imports_from[&(can, WOOD)];
+        let far = flows[&usa].imports_from[&(mex, WOOD)];
+        assert!(near > far * 3.0, "{near} {far}");
+        // The buyer's ships: no more than it has.
+        assert!(flows[&usa].used <= 100.0 + 1e-3, "{}", flows[&usa].used);
+        assert!((flows[&usa].used - (near * 0.5 + far * 2.0)).abs() < 1e-3);
+        let toll = f64::from(far) * 0.5;
+        assert!((flows[&usa].tolls_paid - toll).abs() < 1e-3);
+        assert!((flows[&mex].tolls_paid - toll).abs() < 1e-3);
+        assert!((flows[&egy].tolls_earned - 2.0 * toll).abs() < 1e-3);
+        assert!((ledger.all()[2].last.toll - toll as f32).abs() < 1e-3);
+    }
+
+    #[test]
+    fn what_a_buyer_wants_is_shared_by_offer_and_nearness_without_overasking() {
+        let row = share_out(30.0, &[10.0, 100.0], &[0.25, 1.0]);
+        assert!((row[0] - 30.0 * 40.0 / 140.0).abs() < 1e-3, "{row:?}");
+        assert!((row.iter().sum::<f32>() - 30.0).abs() < 1e-3);
+        // The near one runs out, and the rest comes from farther.
+        let row = share_out(60.0, &[10.0, 100.0], &[0.1, 1.0]);
+        assert!(
+            (row[0] - 10.0).abs() < 1e-3 && (row[1] - 50.0).abs() < 1e-3,
+            "{row:?}"
+        );
     }
 }

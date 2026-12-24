@@ -745,9 +745,36 @@ impl App {
                     self.console.log_result(result);
                 }
             }
+            Action::SetCanalToll {
+                canal,
+                country,
+                good,
+                toll,
+            } => {
+                if let Some(session) = &mut self.session {
+                    let result = session.set_canal_toll(&canal, country, good, toll);
+                    self.console.log_result(result);
+                }
+            }
             Action::LiftTariff(id) => {
                 if let Some(session) = &mut self.session {
                     let result = session.lift_tariff(id);
+                    self.console.log_result(result);
+                }
+            }
+            Action::SetBan {
+                direction,
+                good,
+                partner,
+            } => {
+                if let Some(session) = &mut self.session {
+                    let result = session.set_ban(direction, good, partner);
+                    self.console.log_result(result);
+                }
+            }
+            Action::LiftBan(id) => {
+                if let Some(session) = &mut self.session {
+                    let result = session.lift_ban(id);
                     self.console.log_result(result);
                 }
             }

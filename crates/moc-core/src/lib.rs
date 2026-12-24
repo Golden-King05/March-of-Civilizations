@@ -32,6 +32,7 @@ pub mod save;
 pub mod scenario;
 mod serde_pairs;
 pub mod settings;
+pub mod shipping;
 pub mod state;
 pub mod stock;
 pub mod subdivision;

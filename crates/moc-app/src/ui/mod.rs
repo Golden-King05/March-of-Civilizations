@@ -7,6 +7,7 @@
 
 pub mod buildings;
 pub mod canal_art;
+pub mod canals;
 pub mod commandbar;
 pub mod console;
 pub mod country;
@@ -175,6 +176,21 @@ pub enum Action {
     SetTariff(Option<moc_core::economy::GoodId>, Option<CountryTag>, f32),
     /// Take one of the player's tariffs off.
     LiftTariff(u32),
+    /// Ban a good coming in or going out, with everybody or with one country.
+    SetBan {
+        direction: moc_core::trade::Direction,
+        good: moc_core::economy::GoodId,
+        partner: Option<CountryTag>,
+    },
+    /// Take one of the player's bans off.
+    LiftBan(u32),
+    /// Set a toll on a canal the player holds; `toll: None` takes an exception away.
+    SetCanalToll {
+        canal: String,
+        country: Option<CountryTag>,
+        good: Option<moc_core::economy::GoodId>,
+        toll: Option<moc_core::shipping::Toll>,
+    },
     /// Embargo a country: it sells nothing to it, buys nothing from it, or both.
     Embargo(CountryTag, bool, bool),
     /// Lift the player's own embargo on a country.

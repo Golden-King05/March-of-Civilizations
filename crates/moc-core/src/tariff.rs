@@ -27,6 +27,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::country::CountryTag;
 use crate::economy::GoodId;
+use crate::trade::Direction;
 
 /// The highest tariff: three times the price.
 pub const MOST: f32 = 3.0;
@@ -95,6 +96,114 @@ impl Tariff {
     }
 }
 
+/// A good a country will not let cross its border one way: with everybody, or with one country.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Ban {
+    pub id: u32,
+    /// The country that bans it.
+    pub by: CountryTag,
+    /// Whether it is the good coming in or going out that is banned.
+    pub direction: Direction,
+    pub good: GoodId,
+    /// The one country the ban is about; `None` is every country.
+    pub partner: Option<CountryTag>,
+    /// The day of the game it was set.
+    pub since: u64,
+}
+
+/// Every import and export ban in the world.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Bans {
+    next: u32,
+    bans: Vec<Ban>,
+}
+
+impl Bans {
+    pub fn all(&self) -> &[Ban] {
+        &self.bans
+    }
+
+    /// The bans a country has put on.
+    pub fn of(&self, by: CountryTag) -> impl Iterator<Item = &Ban> {
+        self.bans.iter().filter(move |ban| ban.by == by)
+    }
+
+    /// The bans that name one country.
+    pub fn against(&self, partner: CountryTag) -> impl Iterator<Item = &Ban> {
+        self.bans
+            .iter()
+            .filter(move |ban| ban.partner == Some(partner))
+    }
+
+    /// Whether `country` has banned `good` that way with everybody.
+    pub fn shuts(&self, country: CountryTag, direction: Direction, good: GoodId) -> bool {
+        self.bans.iter().any(|ban| {
+            ban.by == country
+                && ban.direction == direction
+                && ban.good == good
+                && ban.partner.is_none()
+        })
+    }
+
+    /// Whether `good` may not go from `seller` to `buyer`: the one will not send it, or the other will not take it.
+    pub fn stops(&self, seller: CountryTag, buyer: CountryTag, good: GoodId) -> bool {
+        self.bans.iter().any(|ban| {
+            let (other, way) = if ban.by == seller {
+                (buyer, Direction::Export)
+            } else if ban.by == buyer {
+                (seller, Direction::Import)
+            } else {
+                return false;
+            };
+            ban.good == good
+                && ban.direction == way
+                && ban.partner.is_none_or(|named| named == other)
+        })
+    }
+
+    /// Puts a ban on. The same one twice is refused. Returns its id.
+    pub fn set(
+        &mut self,
+        by: CountryTag,
+        direction: Direction,
+        good: GoodId,
+        partner: Option<CountryTag>,
+        day: u64,
+    ) -> Result<u32, String> {
+        if partner == Some(by) {
+            return Err("a country does not ban trade with itself".to_owned());
+        }
+        if self.bans.iter().any(|ban| {
+            ban.by == by && ban.direction == direction && ban.good == good && ban.partner == partner
+        }) {
+            return Err("that is banned already".to_owned());
+        }
+        self.next += 1;
+        self.bans.push(Ban {
+            id: self.next,
+            by,
+            direction,
+            good,
+            partner,
+            since: day,
+        });
+        Ok(self.next)
+    }
+
+    /// Takes a ban off. Only the country that set it can.
+    pub fn lift(&mut self, id: u32, by: CountryTag) -> Result<Ban, String> {
+        let index = self
+            .bans
+            .iter()
+            .position(|ban| ban.id == id)
+            .ok_or_else(|| "there is no such ban".to_owned())?;
+        if self.bans[index].by != by {
+            return Err("that is another country's ban".to_owned());
+        }
+        Ok(self.bans.remove(index))
+    }
+}
+
 /// Every tariff in the world.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct TariffBook {
@@ -109,6 +218,9 @@ pub struct TariffBook {
     /// The blocs whose members charge each other nothing.
     #[serde(default)]
     blocs: Vec<(String, Vec<CountryTag>)>,
+    /// The goods countries will not let in or out at all.
+    #[serde(default)]
+    pub bans: Bans,
 }
 
 impl TariffBook {
@@ -284,6 +396,9 @@ impl TariffBook {
         self.tariffs
             .retain(|tariff| keep(tariff.by) && tariff.on.is_none_or(&keep));
         self.schedules.retain(|tag, _| keep(*tag));
+        self.bans
+            .bans
+            .retain(|ban| keep(ban.by) && ban.partner.is_none_or(&keep));
         for (_, members) in &mut self.blocs {
             members.retain(|tag| keep(*tag));
         }
@@ -312,6 +427,35 @@ mod tests {
 
     const SHIPS: GoodId = GoodId(7);
     const WHEAT: GoodId = GoodId(8);
+
+    #[test]
+    fn a_ban_stops_the_good_the_way_it_was_banned_and_no_other() {
+        let (usa, chn, can) = (tag("USA"), tag("CHN"), tag("CAN"));
+        let mut bans = Bans::default();
+        let id = bans
+            .set(usa, Direction::Import, SHIPS, Some(chn), 0)
+            .unwrap();
+        assert!(bans.stops(chn, usa, SHIPS));
+        assert!(!bans.stops(usa, chn, SHIPS), "its own ships still go there");
+        assert!(!bans.stops(can, usa, SHIPS));
+        assert!(!bans.stops(chn, usa, WHEAT));
+        assert!(!bans.shuts(usa, Direction::Import, SHIPS), "only China's");
+        assert!(
+            bans.set(usa, Direction::Import, SHIPS, Some(chn), 0)
+                .is_err()
+        );
+        assert!(
+            bans.set(usa, Direction::Export, SHIPS, Some(usa), 0)
+                .is_err()
+        );
+        bans.set(usa, Direction::Export, WHEAT, None, 0).unwrap();
+        assert!(bans.shuts(usa, Direction::Export, WHEAT));
+        assert!(bans.stops(usa, can, WHEAT) && bans.stops(usa, chn, WHEAT));
+        assert!(!bans.stops(can, usa, WHEAT), "wheat still comes in");
+        assert!(bans.lift(id, chn).is_err());
+        bans.lift(id, usa).unwrap();
+        assert!(!bans.stops(chn, usa, SHIPS));
+    }
 
     #[test]
     fn the_highest_rule_that_covers_a_trade_counts() {

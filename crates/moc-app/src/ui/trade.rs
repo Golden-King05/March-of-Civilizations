@@ -29,7 +29,14 @@ pub struct Draft {
     pub tariff_on: Option<CountryTag>,
     pub tariff_percent: f32,
     pub tariff_filter: String,
-    /// The tab: 0 orders, 1 tariffs, 2 the world market.
+    /// The ban being drafted: which way, the good and the country (`None` is every country).
+    pub ban_direction: TradeDirection,
+    pub ban_good: Option<GoodId>,
+    pub ban_partner: Option<CountryTag>,
+    pub ban_filter: String,
+    /// The toll being drafted on a canal.
+    pub canal: super::canals::Draft,
+    /// The tab: 0 orders, 1 tariffs, 2 canals, 3 the world market.
     pub tab: usize,
 }
 
@@ -45,6 +52,11 @@ impl Default for Draft {
             tariff_on: None,
             tariff_percent: 20.0,
             tariff_filter: String::new(),
+            ban_direction: TradeDirection::Import,
+            ban_good: None,
+            ban_partner: None,
+            ban_filter: String::new(),
+            canal: super::canals::Draft::default(),
             tab: 0,
         }
     }
@@ -77,6 +89,7 @@ pub fn panel(
                 &[
                     &tr!("trade.panel.orders"),
                     &tr!("trade.panel.tariffs"),
+                    &tr!("trade.panel.canals"),
                     &tr!("trade.panel.world_market"),
                 ],
             );
@@ -98,6 +111,7 @@ pub fn panel(
                             orders(ui, session, tag, actions);
                         }
                         1 => tariffs(ui, session, tag, draft, actions),
+                        2 => super::canals::tab(ui, session, tag, &mut draft.canal, actions),
                         _ => world(ui, session),
                     }
                 });
@@ -430,6 +444,31 @@ fn orders(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag, actions: &m
                             theme::danger()
                         }),
                 );
+                let bans = &session.state.tariffs.bans;
+                if bans.shuts(tag, trade.direction, trade.good)
+                    || matches!(trade.partner, TradePartner::Country(seller)
+                        if bans.stops(seller, tag, trade.good))
+                {
+                    ui.label(
+                        egui::RichText::new(tr!("trade.row.banned"))
+                            .size(12.0)
+                            .color(theme::warn()),
+                    );
+                }
+                // How far the goods had to go: it is what decides how many ships they take.
+                if delivered > 0.0 && trade.last.load > 0.0 {
+                    let load = moc_core::i18n::number(f64::from(trade.last.load), 2);
+                    let voyage = if trade.last.toll > 0.0 {
+                        tr!(
+                            "trade.row.voyage_with_toll",
+                            load = load,
+                            toll = moc_core::i18n::number(f64::from(trade.last.toll), 1)
+                        )
+                    } else {
+                        tr!("trade.row.voyage", load = load)
+                    };
+                    super::widgets::caption(ui, voyage);
+                }
             });
     }
 }
@@ -628,6 +667,176 @@ fn tariffs(
                 ));
             }
         });
+    bans(ui, session, tag, draft, actions);
+}
+
+/// What the country will not let in or out, what others will not trade with it, and a form for a new ban.
+fn bans(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    tag: CountryTag,
+    draft: &mut Draft,
+    actions: &mut Vec<Action>,
+) {
+    let catalogue = session.catalogue();
+    let good_name = |good: GoodId| {
+        catalogue
+            .get(good)
+            .map_or_else(|| "?".to_owned(), |good| good.name.to_lowercase())
+    };
+    let country_name = |other: CountryTag| {
+        session
+            .state
+            .country(other)
+            .map_or(other.to_string(), |country| country.name.clone())
+    };
+    ui.add_space(8.0);
+    super::widgets::caption(ui, &tr!("trade.bans.heading"));
+    ui.label(
+        egui::RichText::new(tr!("trade.bans.what_a_ban_is"))
+            .size(12.0)
+            .color(theme::text_dim())
+            .italics(),
+    );
+    let book = &session.state.tariffs.bans;
+    if book.of(tag).next().is_none() {
+        super::kit::empty_note(ui, &tr!("trade.bans.none"));
+    }
+    for ban in book.of(tag) {
+        let good = good_name(ban.good);
+        let text = match (ban.direction, ban.partner) {
+            (TradeDirection::Import, Some(partner)) => tr!(
+                "trade.bans.no_imports",
+                good = good,
+                country = country_name(partner)
+            ),
+            (TradeDirection::Import, None) => tr!("trade.bans.no_imports_anywhere", good = good),
+            (TradeDirection::Export, Some(partner)) => tr!(
+                "trade.bans.no_exports",
+                good = good,
+                country = country_name(partner)
+            ),
+            (TradeDirection::Export, None) => tr!("trade.bans.no_exports_anywhere", good = good),
+        };
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new(text).size(13.0).color(theme::text()));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.small_button(tr!("trade.tariffs.lift")).clicked() {
+                    actions.push(Action::LiftBan(ban.id));
+                }
+            });
+        });
+    }
+    for ban in book.against(tag) {
+        let good = good_name(ban.good);
+        let country = country_name(ban.by);
+        let text = match ban.direction {
+            TradeDirection::Export => {
+                tr!("trade.bans.will_not_sell", good = good, country = country)
+            }
+            TradeDirection::Import => {
+                tr!("trade.bans.will_not_buy", good = good, country = country)
+            }
+        };
+        ui.label(egui::RichText::new(text).size(12.0).color(theme::danger()));
+    }
+    egui::Frame::new()
+        .fill(theme::panel_raised())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
+        .corner_radius(theme::rounding())
+        .inner_margin(egui::Margin::symmetric(12, 10))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                for direction in [TradeDirection::Import, TradeDirection::Export] {
+                    ui.selectable_value(&mut draft.ban_direction, direction, direction.name());
+                }
+            });
+            ui.horizontal(|ui| {
+                ui.label(tr!("trade.bans.good"));
+                let chosen = draft.ban_good.map_or_else(
+                    || tr!("trade.bans.choose_a_good"),
+                    |good| {
+                        catalogue
+                            .get(good)
+                            .map_or_else(|| "?".to_owned(), |good| good.name.clone())
+                    },
+                );
+                egui::ComboBox::from_id_salt("ban good")
+                    .selected_text(chosen)
+                    .width(220.0)
+                    .show_ui(ui, |ui| {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut draft.ban_filter)
+                                .hint_text(tr!("trade.canals.search"))
+                                .desired_width(170.0),
+                        );
+                        let needle = draft.ban_filter.to_lowercase();
+                        egui::ScrollArea::vertical()
+                            .max_height(260.0)
+                            .show(ui, |ui| {
+                                for good in catalogue.goods() {
+                                    if !good.is_traded()
+                                        || catalogue.is_hidden(good.id)
+                                        || catalogue.is_local(good.id)
+                                        || !good.name.to_lowercase().contains(&needle)
+                                    {
+                                        continue;
+                                    }
+                                    ui.selectable_value(
+                                        &mut draft.ban_good,
+                                        Some(good.id),
+                                        &good.name,
+                                    );
+                                }
+                            });
+                    });
+            });
+            ui.horizontal(|ui| {
+                ui.label(tr!("trade.bans.with"));
+                let chosen = draft
+                    .ban_partner
+                    .map_or_else(|| tr!("trade.canals.every_country"), country_name);
+                egui::ComboBox::from_id_salt("ban country")
+                    .selected_text(chosen)
+                    .width(220.0)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(
+                            &mut draft.ban_partner,
+                            None,
+                            tr!("trade.canals.every_country"),
+                        );
+                        for (other, country) in &session.state.countries {
+                            if *other != tag {
+                                ui.selectable_value(
+                                    &mut draft.ban_partner,
+                                    Some(*other),
+                                    &country.name,
+                                );
+                            }
+                        }
+                    });
+            });
+            if draft.ban_partner.is_some() {
+                ui.label(
+                    egui::RichText::new(tr!("trade.bans.aimed_at_one_costs"))
+                        .size(12.0)
+                        .color(theme::warn())
+                        .italics(),
+                );
+            }
+            ui.add_enabled_ui(draft.ban_good.is_some(), |ui| {
+                if super::kit::button_danger(ui, &tr!("trade.bans.ban_it")).clicked()
+                    && let Some(good) = draft.ban_good
+                {
+                    actions.push(Action::SetBan {
+                        direction: draft.ban_direction,
+                        good,
+                        partner: draft.ban_partner,
+                    });
+                }
+            });
+        });
 }
 
 /// The world market's prices, the busiest goods first.
@@ -738,5 +947,46 @@ fn lands(ui: &mut egui::Ui, session: &GameSession, tag: CountryTag) {
                 }
             });
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use moc_core::CountryTag;
+
+    #[test]
+    fn the_bans_draw_both_ways_and_ask_for_nothing() {
+        let mut session = super::super::canals::tests::session_with_a_canal();
+        let (egypt, states) = (
+            CountryTag::new("EGY").unwrap(),
+            CountryTag::new("USA").unwrap(),
+        );
+        let wheat = session.catalogue().id_of("wheat").unwrap();
+        session
+            .set_ban(TradeDirection::Import, wheat, None)
+            .unwrap();
+        session
+            .set_ban(TradeDirection::Export, wheat, Some(states))
+            .unwrap();
+        session
+            .state
+            .set_ban(states, TradeDirection::Export, wheat, Some(egypt))
+            .unwrap();
+        assert_eq!(session.state.tariffs.bans.of(egypt).count(), 2);
+        let ctx = egui::Context::default();
+        theme::install(&ctx);
+        let mut draft = Draft {
+            ban_good: Some(wheat),
+            ban_partner: Some(states),
+            ..Draft::default()
+        };
+        let mut actions = Vec::new();
+        for _ in 0..2 {
+            let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+                tariffs(ui, &session, egypt, &mut draft, &mut actions);
+            });
+        }
+        assert!(actions.is_empty());
     }
 }

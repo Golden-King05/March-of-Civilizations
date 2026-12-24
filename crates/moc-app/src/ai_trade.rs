@@ -1332,6 +1332,42 @@ impl GameSession {
 
     /// Sets the standing trade orders of a country nobody plays, by its personality, and keeps them up to date:
     /// the ones it still wants are changed, the ones it does not are taken out, the rest are put in.
+    /// Every four weeks a country looks at the cargoes of the canals it holds and moves its rate for all a little
+    /// (a twentieth at most) towards the one that would have brought the most, so a campaign's opening rates change
+    /// gradually. A free canal stays free. Rates it keeps for a country or a good are left alone.
+    pub(crate) fn run_country_tolls(&mut self, tag: CountryTag) {
+        use moc_core::shipping::{Passage, Toll, TollRule, best_flat_rate};
+        let weeks = self.state.days_elapsed / 7;
+        if weeks % 4 != crate::ai::country_day(tag) % 4 {
+            return;
+        }
+        let Some(sea) = self.state.sea.clone() else {
+            return;
+        };
+        let holders = self.state.canal_holders().into_owned();
+        for (canal, owner) in sea.canals().iter().zip(holders) {
+            if owner != Some(tag) {
+                continue;
+            }
+            let others = |passage: &&Passage| {
+                passage.canal == canal.key && (passage.exporter != tag || passage.importer != tag)
+            };
+            let Some(best) = best_flat_rate(self.state.canal_passages.iter().filter(others)) else {
+                continue;
+            };
+            let rate = match self.state.canal_tolls.standard(&canal.key) {
+                Some(Toll::Flat(old)) => best.clamp(old * 0.95, old * 1.05),
+                _ => best,
+            };
+            let _ = self.state.canal_tolls.set(TollRule {
+                canal: canal.key.clone(),
+                country: None,
+                good: None,
+                toll: Toll::Flat(rate),
+            });
+        }
+    }
+
     pub(crate) fn run_country_trade(&mut self, tag: CountryTag) {
         let Some(country) = self.state.country(tag) else {
             return;
@@ -1442,6 +1478,7 @@ impl GameSession {
             .filter(|(other, _)| **other != tag)
             .filter_map(|(other, country)| {
                 if diplomacy.embargo_between(tag, *other)
+                    || self.state.tariffs.bans.stops(*other, tag, order.good)
                     || moc_core::diplomacy::dealings(diplomacy.opinion(*other, tag)) < 0.5
                 {
                     return None;

@@ -735,10 +735,10 @@ trade.panel.trade	Trade screen, in `panel`: text	Trade
 trade.panel.what_comes_goes_out_duties	Trade screen, in `panel`: text	What comes in and goes out, the duties on it, and what the world is asking
 trade.panel.take_charge_country_trade_it	Trade screen, in `panel`: text	Take charge of a country to trade for it.
 trade.panel.orders	Trade screen, in `panel`: text	Orders
-trade.panel.tariffs	Trade screen, in `panel`: text	Tariffs
+trade.panel.tariffs	Tab of the Trade screen: the duties on imports and the bans on goods	Tariffs & bans
 trade.panel.world_market	Trade screen, in `panel`: text	World market
 trade.capacity.trade_capacity	Trade screen, in `capacity`: text	TRADE CAPACITY
-trade.capacity.used_total_used_last_week	Trade screen, in `capacity`: text built from values. Values: {used}, {total}, {asked}, {value1}	{used} of {total} used last week · {asked} asked for. Imports and exports share it: every unit either way uses one.{value1}
+trade.capacity.used_total_used_last_week	Trade screen, in `capacity`: text built from values. Values: {used}, {total}, {asked}, {value1}	{used} of {total} used last week · {asked} asked for. Imports and exports share it: every unit either way uses some, more the farther it sails.{value1}
 trade.capacity.states_states_with_port	Trade screen, in `capacity`: text built from values. Values: {states}	{states} states with a port
 trade.capacity.state_capacity	Trade screen, in `capacity`: text built from values. Values: {state}, {capacity}	{state}: {capacity}
 trade.form.new_trade	Trade screen, in `form`: text	NEW TRADE
@@ -1121,3 +1121,58 @@ widgets.blurb.joins_waters	Buildings panel: one line on what a Canal is for	Join
 buildings.build_infos.canals_stand	Buildings panel: note under a Canal	This canal was dug long ago. New canals cannot be built yet.
 buildings.canal.opened_and_workers	Canal page: under a canal's name ({year} it opened, {workers} people here)	Opened {year}. {workers} people work on it here.
 session.build.no_new_canals	Error shown when someone tries to build or change a canal	Canals cannot be built or changed yet.
+trade.panel.canals	Tab of the Trade screen: the canals, their tolls and traffic	Canals
+trade.canals.what_a_toll_is	Note at the top of the Canals tab	A canal saves ships days, so they need less trade capacity. Cargoes use it while what it saves is worth more than its toll. The country that holds a canal sets the toll; its own ships pass free.
+trade.canals.there_are_none	Canals tab when the campaign has no canal that shortens a voyage	No canal is open that shortens a voyage.
+trade.canals.yours	Small label on a canal the player's country holds	Yours
+trade.canals.held_by	Row on a canal's card: the country that holds it	Held by
+trade.canals.toll	Row on a canal's card: what it charges everybody	Toll
+trade.canals.not_set_yet	Value of the toll row in a new campaign, before any ship has sailed	Set once ships have sailed
+trade.canals.free	A canal that charges nothing	Free
+trade.canals.price_a_unit	A toll that is a fixed price for each unit of goods	{price} a unit
+trade.canals.share_of_the_gain	A toll that is a part of what the traders make on the cargo	{percent}% of the traders' gain
+trade.canals.passed_last_week	Row on a canal's card: units of goods shipped through it	Units through last week
+trade.canals.went_the_long_way	Row on a canal's card: units it would have shortened the way of that sailed round it instead	Units that went round
+trade.canals.tolls_taken	Row on the holder's card: money from tolls last week	Tolls taken last week
+trade.canals.exception	A toll that differs for some cargoes: whom it is for, then what it is	{scope}: {toll}
+trade.canals.scope_everyone	Whom a toll is for	Everyone
+trade.canals.scope_country	Whom a toll is for: one country's cargoes	{country}
+trade.canals.scope_good	What a toll is for: one good from anybody	{good}
+trade.canals.scope_good_of_country	What a toll is for: one good of one country	{good} of {country}
+trade.canals.remove	Button beside a special toll: take it away	Remove
+trade.canals.best_price	Advice to the holder, from last week's cargoes	A price of {price} a unit would have taken the most last week.
+trade.canals.change_the_toll	Button that opens the toll form on the holder's canal	Change the toll
+trade.canals.close	Button that closes the toll form	Close
+trade.canals.kind_price	Toll form: choose a fixed price for each unit	A price a unit
+trade.canals.kind_share	Toll form: choose a part of what the traders make	A share of the gain
+trade.canals.percent_of_the_gain	Toll form: label of the percentage	Share of the gain
+trade.canals.price_of_a_unit	Toll form: label of the price	Price of a unit
+trade.canals.for_country	Toll form: label of the country list	For
+trade.canals.every_country	Toll form: the toll applies to every country	Every country
+trade.canals.for_good	Toll form: label of the good list	On
+trade.canals.every_good	Toll form: the toll applies to every good	Every good
+trade.canals.search	Hint in the box that narrows the list of goods	search…
+trade.canals.set_this_toll	Button that sets the drafted toll	Set this toll
+trade.row.voyage	Under an order: how much trade capacity each unit took, which grows with the distance	Each unit took {load} of your trade capacity for the voyage.
+trade.row.voyage_with_toll	Under an order: the capacity each unit took and what was paid to pass canals	Each unit took {load} of your trade capacity for the voyage. Canal tolls: {toll}.
+diplomacy.news.shut_out	News in the Diplomacy panel when another country bans your goods or bars them from its canal; {country} is its code	{country} has shut your trade out.
+trade.canals.barred	Value of a canal's toll row, or of one exception, when those ships may not pass at all	Not let through
+trade.canals.kind_closed	One of the three choices when setting a toll: a price, a share, or shut	Not let through
+trade.canals.closed_note	Under the toll form when "Not let through" is chosen	These ships go the long way. Trade you buy or sell yourself still passes.
+trade.canals.closing_to_one_costs	Warning when shutting a canal to one country	Shutting one country out costs you its good opinion.
+trade.canals.bar_it	Button that shuts the canal to the chosen country and good	Shut it
+trade.bans.heading	Heading of the bans section of the Tariffs & bans tab	Bans
+trade.bans.what_a_ban_is	Under the Bans heading	A banned good does not move at all, whatever its price.
+trade.bans.none	Shown when the player has banned nothing	You have banned nothing.
+trade.bans.no_imports	One of the player's bans; {good} is a good, {country} a country	No {good} comes in from {country}.
+trade.bans.no_imports_anywhere	One of the player's bans; {good} is a good	No {good} comes in.
+trade.bans.no_exports	One of the player's bans; {good} is a good, {country} a country	No {good} goes out to {country}.
+trade.bans.no_exports_anywhere	One of the player's bans; {good} is a good	No {good} goes out.
+trade.bans.will_not_sell	Another country's ban that falls on the player	{country} will not sell you {good}.
+trade.bans.will_not_buy	Another country's ban that falls on the player	{country} will not buy your {good}.
+trade.bans.good	Label before the choice of good in the ban form	Good
+trade.bans.choose_a_good	Shown in the ban form before a good is picked	Choose a good
+trade.bans.with	Label before the choice of country in the ban form	With
+trade.bans.aimed_at_one_costs	Warning when a ban names one country	A ban on one country costs you its good opinion.
+trade.bans.ban_it	Button that puts the ban on	Ban it
+trade.row.banned	Under an order that a ban stops	Banned: nothing moves.
