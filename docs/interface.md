@@ -36,7 +36,11 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
 On the Trade panel, **Tariffs & bans** ends with the bans: what is banned (each with Lift), other countries' bans that fall
 on the player, and a form (import or export, good, country). A banned order says so. **Canals** has a card for each canal
 (holder, toll, traffic, cargoes that went round); the player's own cards add takings, the best price and the toll form: a
-price, a share of the gain, or not let through, for every country or one, on every good or one.
+price, a share of the gain, or not let through, for every country or one, on every good or one. Above the form the holder's card
+lists the **countries not let through**, each with Let back in, and a searchable choice of another country with **Shut
+them out**. A starting toll says it follows the cost of sailing until the holder sets one.
+Long lists (countries, goods) are all `kit::search_combo`: listed by name, with a search box, open until a choice or a
+click outside.
 
 ## The Buildings tab
 

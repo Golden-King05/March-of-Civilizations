@@ -13,6 +13,10 @@ A voyage of 8,400 km takes 1.0, the old flat amount. Rotterdam to New York takes
 The ships burn their fuel and pay their crews for the whole voyage, because a longer voyage needs more of the ports that
 run them.
 
+What a unit of capacity costs for a week is **one rate the world over**: everything every port spent on ships, fuel and
+crews last week over what they could carry. Ships are hired on a world market, so a voyage costs the same whoever's cargo
+it is, and whether a canal is worth its toll does not depend on who is asking.
+
 - Countries that share a land border take 0.25, and no canal is involved.
 - A country trading through another's ports (a transit agreement) sails from those ports.
 - Where there is no way by water, the load is 1.0.
@@ -46,7 +50,8 @@ which is where laws and treaties between countries will reach in later.
 
 A barred cargo goes the long way, or overland where there is no other water. The holder's own trade, anything it buys
 or sells itself, always passes: its import and export bans are what govern that. Shutting one country out costs that
-country's good opinion.
+country's good opinion. The holder's card on the Canals tab lists the countries shut out, with a button to let each back
+in and a choice of another to shut out.
 
 ### What canals charged at the start
 
@@ -54,7 +59,8 @@ country's good opinion.
 tonne 8,400 km by sea cost that year. The game's sea freight is much cheaper beside its goods than real freight is, so a
 toll is measured against sailing, not against the price of anything: each canal opens asking that share of what a voyage
 of one unit of capacity costs in the game. So Suez and Panama are worth taking for the same cargoes they were worth
-taking in the world. The tolls are set as soon as ships have sailed, in the campaign's first weeks.
+taking in the world. The tolls are set as soon as ships have sailed, and **follow the cost of sailing** week by week,
+keeping that share, until the holder sets a price for everybody; from then on it is the holder's own figure.
 
 The file says which figures are measured from revenue, taken from a published tariff, or estimated. The freight costs are
 estimates, and so is the only 1836 toll, the Welland's.
@@ -65,13 +71,14 @@ it.
 ### Countries run by the game
 
 Every four weeks each one moves its price for everybody by at most a twentieth towards the price that would have brought
-the most last week, so the opening tolls drift rather than jump. A free canal stays free. Their exceptions are left
-alone.
+the most last week, so the opening tolls drift rather than jump. A toll still following the cost of sailing moves the
+share it asks and goes on following. A free canal stays free. Their exceptions are left alone.
 
 ### Where it shows
 
-- **Trade screen, Canals tab**: each canal's holder, toll, traffic and the cargoes that went round; for the player's own
-  canals, last week's takings, the best price, and the form to set tolls.
+- **Trade screen, Canals tab**: each canal's holder, toll, traffic and the cargoes that went another way (most of
+  which the canal would barely have shortened); for the player's own canals, last week's takings, the best price, the
+  countries shut out and the form to set tolls.
 - **Orders**: what capacity each unit took and the tolls paid.
 - **Treasury**: tolls taken are income, tolls paid an expense.
 - **Console**: `canal list`, `canal toll <canal> flat|share <amount> [tag|all] [good|all]`,

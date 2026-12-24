@@ -4,7 +4,7 @@
 //! narrowest one that fits a cargo is the one it pays (`docs/shipping.md`).
 
 use moc_core::economy::GoodId;
-use moc_core::shipping::{Passage, Toll, best_flat_rate};
+use moc_core::shipping::{Passage, Toll, TollRule, best_flat_rate};
 use moc_core::{CountryTag, i18n, tr};
 
 use super::{Action, kit, theme};
@@ -22,6 +22,8 @@ pub enum Kind {
 /// A toll being drafted.
 #[derive(Debug, Clone, Default)]
 pub struct Draft {
+    /// The country picked to be shut out of a canal, by canal.
+    pub bar: Option<(String, CountryTag)>,
     /// The canal whose toll is being changed.
     pub editing: Option<String>,
     /// Whether the form sets a price, a share of the gain, or shuts the way.
@@ -32,8 +34,6 @@ pub struct Draft {
     pub country: Option<CountryTag>,
     /// `None` for every good.
     pub good: Option<GoodId>,
-    /// What has been typed to narrow the list of goods.
-    pub filter: String,
 }
 
 /// One canal as it stood last week.
@@ -221,11 +221,26 @@ fn card_body(
     if mine {
         kit::stat_row(ui, &tr!("trade.canals.tolls_taken"), money(line.takings));
     }
+    if mine
+        && session
+            .state
+            .canal_history
+            .iter()
+            .any(|following| following.canal == line.key)
+    {
+        ui.label(
+            egui::RichText::new(tr!("trade.canals.follows_the_going_rate"))
+                .size(12.0)
+                .color(theme::text_dim()),
+        );
+    }
     // The exceptions: all of them for the holder, those that touch the player for anyone else.
     let exceptions: Vec<_> = tolls
         .of(line.key)
         .filter(|rule| rule.country.is_some() || rule.good.is_some())
         .filter(|rule| mine || rule.country.is_none_or(|country| country == tag))
+        // The holder's shut-out countries have their own list below.
+        .filter(|rule| !(mine && shut_out(rule)))
         .collect();
     for rule in &exceptions {
         ui.horizontal(|ui| {
@@ -265,6 +280,7 @@ fn card_body(
                 .color(theme::text_dim()),
         );
     }
+    barred_countries(ui, session, tag, line.key, draft, actions);
     let open = draft.editing.as_deref() == Some(line.key);
     let label = if open {
         tr!("trade.canals.close")
@@ -288,6 +304,97 @@ fn card_body(
     }
     if open {
         form(ui, session, tag, line.key, draft, actions);
+    }
+}
+
+/// Whether a rule shuts one country out altogether.
+fn shut_out(rule: &TollRule) -> bool {
+    rule.country.is_some() && rule.good.is_none() && rule.toll == Toll::Barred
+}
+
+/// The countries the holder has shut out of a canal, and the choice of another.
+fn barred_countries(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    tag: CountryTag,
+    canal: &str,
+    draft: &mut Draft,
+    actions: &mut Vec<Action>,
+) {
+    ui.add_space(4.0);
+    super::widgets::caption(ui, &tr!("trade.canals.shut_out_heading"));
+    let barred: Vec<CountryTag> = session
+        .state
+        .canal_tolls
+        .of(canal)
+        .filter(|rule| shut_out(rule))
+        .filter_map(|rule| rule.country)
+        .collect();
+    for country in &barred {
+        ui.horizontal(|ui| {
+            ui.label(
+                egui::RichText::new(country_name(session, *country))
+                    .size(13.0)
+                    .color(theme::danger()),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.small_button(tr!("trade.canals.let_back_in")).clicked() {
+                    actions.push(Action::SetCanalToll {
+                        canal: canal.to_owned(),
+                        country: Some(*country),
+                        good: None,
+                        toll: None,
+                    });
+                }
+            });
+        });
+    }
+    let picked = draft
+        .bar
+        .as_ref()
+        .filter(|(on, country)| on == canal && !barred.contains(country))
+        .map(|(_, country)| *country);
+    ui.horizontal_wrapped(|ui| {
+        let chosen = picked.map_or_else(
+            || tr!("trade.canals.choose_a_country"),
+            |country| country_name(session, country),
+        );
+        let countries = session
+            .state
+            .countries
+            .iter()
+            .filter(|(other, _)| **other != tag && !barred.contains(other))
+            .map(|(other, country)| (*other, country.name.as_str()));
+        if let Some(other) = kit::search_combo(
+            ui,
+            ("canal shut out", canal),
+            chosen,
+            picked,
+            None,
+            countries,
+        ) {
+            draft.bar = Some((canal.to_owned(), other));
+        }
+        ui.add_enabled_ui(picked.is_some(), |ui| {
+            if kit::button_danger(ui, &tr!("trade.canals.bar_country")).clicked()
+                && let Some(country) = picked
+            {
+                actions.push(Action::SetCanalToll {
+                    canal: canal.to_owned(),
+                    country: Some(country),
+                    good: None,
+                    toll: Some(Toll::Barred),
+                });
+            }
+        });
+    });
+    if picked.is_some() {
+        ui.label(
+            egui::RichText::new(tr!("trade.canals.closing_to_one_costs"))
+                .size(12.0)
+                .color(theme::warn())
+                .italics(),
+        );
     }
 }
 
@@ -346,17 +453,22 @@ fn form(
             || tr!("trade.canals.every_country"),
             |country| country_name(session, country),
         );
-        egui::ComboBox::from_id_salt("canal toll country")
-            .selected_text(chosen)
-            .width(220.0)
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut draft.country, None, tr!("trade.canals.every_country"));
-                for (other, country) in &session.state.countries {
-                    if *other != tag {
-                        ui.selectable_value(&mut draft.country, Some(*other), &country.name);
-                    }
-                }
-            });
+        let countries = session
+            .state
+            .countries
+            .iter()
+            .filter(|(other, _)| **other != tag)
+            .map(|(other, country)| (Some(*other), country.name.as_str()));
+        if let Some(country) = kit::search_combo(
+            ui,
+            "canal toll country",
+            chosen,
+            Some(draft.country),
+            Some((None, tr!("trade.canals.every_country"))),
+            countries,
+        ) {
+            draft.country = country;
+        }
     });
     ui.horizontal(|ui| {
         ui.label(tr!("trade.canals.for_good"));
@@ -365,32 +477,16 @@ fn form(
             .good
             .and_then(|good| catalogue.get(good))
             .map_or_else(|| tr!("trade.canals.every_good"), |good| good.name.clone());
-        egui::ComboBox::from_id_salt("canal toll good")
-            .selected_text(chosen)
-            .width(220.0)
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut draft.good, None, tr!("trade.canals.every_good"));
-                ui.add(
-                    egui::TextEdit::singleline(&mut draft.filter)
-                        .hint_text(tr!("trade.canals.search"))
-                        .desired_width(170.0),
-                );
-                let needle = draft.filter.to_lowercase();
-                egui::ScrollArea::vertical()
-                    .max_height(260.0)
-                    .show(ui, |ui| {
-                        for good in catalogue.goods() {
-                            if !good.is_traded()
-                                || catalogue.is_hidden(good.id)
-                                || catalogue.is_local(good.id)
-                                || !good.name.to_lowercase().contains(&needle)
-                            {
-                                continue;
-                            }
-                            ui.selectable_value(&mut draft.good, Some(good.id), &good.name);
-                        }
-                    });
-            });
+        if let Some(good) = kit::search_combo(
+            ui,
+            "canal toll good",
+            chosen,
+            Some(draft.good),
+            Some((None, tr!("trade.canals.every_good"))),
+            super::trade::traded_goods(catalogue).map(|(good, name)| (Some(good), name)),
+        ) {
+            draft.good = good;
+        }
     });
     let set = if draft.kind == Kind::Closed {
         if draft.country.is_some() {
@@ -574,5 +670,47 @@ pub(crate) mod tests {
             ..Draft::default()
         };
         assert!(draw(&session, &mut draft).is_empty());
+    }
+
+    #[test]
+    fn a_shut_out_country_is_listed_on_the_holders_card() {
+        let mut session = session_with_a_canal();
+        let states = tag("USA");
+        session
+            .set_canal_toll("suez", Some(states), None, Some(Toll::Barred))
+            .unwrap();
+        assert!(session.state.canal_tolls.of("suez").any(shut_out));
+        let mut draft = Draft {
+            bar: Some(("suez".to_owned(), states)),
+            ..Draft::default()
+        };
+        assert!(draw(&session, &mut draft).is_empty());
+        session
+            .set_canal_toll("suez", Some(states), None, None)
+            .unwrap();
+        assert!(!session.state.canal_tolls.of("suez").any(shut_out));
+    }
+
+    #[test]
+    fn a_starting_toll_follows_the_cost_of_sailing_until_the_holder_sets_one() {
+        let mut session = session_with_a_canal();
+        session.state.canal_history = vec![moc_core::shipping::HistoricToll {
+            canal: "suez".to_owned(),
+            year: 2016,
+            share_of_voyage: 0.3,
+        }];
+        let price = |session: &GameSession| match session.state.canal_tolls.standard("suez") {
+            Some(Toll::Flat(price)) => price,
+            other => panic!("{other:?}"),
+        };
+        session.state.index_canal_tolls(0.25);
+        assert!((price(&session) - 0.15).abs() < 1e-6);
+        session.state.index_canal_tolls(0.5);
+        assert!((price(&session) - 0.3).abs() < 1e-6);
+        session
+            .set_canal_toll("suez", None, None, Some(Toll::Flat(1.0)))
+            .unwrap();
+        session.state.index_canal_tolls(0.25);
+        assert!((price(&session) - 1.0).abs() < 1e-6);
     }
 }

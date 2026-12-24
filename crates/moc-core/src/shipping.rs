@@ -478,10 +478,9 @@ pub struct Sailing<'a> {
     /// Who holds each canal; `None` for one that is not there.
     pub owners: Vec<Option<CountryTag>>,
     pub harbours: BTreeMap<CountryTag, Harbours>,
-    /// What a unit of each country's capacity costs to run.
-    pub costs: BTreeMap<CountryTag, f64>,
-    /// The same across the world, for a country with no ports of its own.
-    pub usual_cost: f64,
+    /// What a unit of capacity costs to run for a week, the world over: ships, fuel and crews are hired on one market,
+    /// so a voyage costs the same whoever's cargo it is.
+    pub rate: f64,
     /// Countries that share a land border, each pair with the lesser tag first.
     pub borders: BTreeSet<(CountryTag, CountryTag)>,
     open: RefCell<BTreeMap<(CountryTag, CountryTag), Option<f64>>>,
@@ -494,19 +493,15 @@ impl<'a> Sailing<'a> {
             tolls,
             owners: vec![None; routes.canals().len()],
             harbours: BTreeMap::new(),
-            costs: BTreeMap::new(),
-            usual_cost: LEAST_RUNNING_COST,
+            rate: LEAST_RUNNING_COST,
             borders: BTreeSet::new(),
             open: RefCell::default(),
         }
     }
 
-    fn cost_of(&self, country: CountryTag) -> f64 {
-        self.costs
-            .get(&country)
-            .copied()
-            .unwrap_or(self.usual_cost)
-            .max(LEAST_RUNNING_COST)
+    /// What a voyage that takes one unit of capacity costs a unit of goods: the seller's ships and the buyer's.
+    fn both(&self) -> f64 {
+        2.0 * self.rate.max(LEAST_RUNNING_COST)
     }
 
     /// The way from `seller` to `buyer` with a cargo of `good`. `shut` leaves a canal out, and `free` asks nothing
@@ -520,7 +515,7 @@ impl<'a> Sailing<'a> {
         shut: Option<usize>,
         free: Free,
     ) -> Way {
-        let both = self.cost_of(seller) + self.cost_of(buyer);
+        let both = self.both();
         let plain = |load: f64| Way {
             voyage: Voyage {
                 load: load as f32,
@@ -650,7 +645,7 @@ impl<'a> Sailing<'a> {
             let without = self.way(seller, buyer, good, margins, Some(index), Free::None);
             // Without it, a way with no water at all is a haul overland.
             let without = if without.km == 0.0 && free.km > 0.0 {
-                OVERLAND_LOAD * (self.cost_of(seller) + self.cost_of(buyer))
+                OVERLAND_LOAD * self.both()
             } else {
                 without.cost
             };
@@ -675,7 +670,8 @@ impl<'a> Sailing<'a> {
     }
 }
 
-/// What a canal charged at a start date, against the cost of sailing (`canal_tolls.csv`).
+/// A canal whose price for everybody follows the cost of sailing: what it charged at the start date
+/// (`canal_tolls.csv`), until its holder sets a price of their own.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HistoricToll {
     pub canal: String,
@@ -911,8 +907,7 @@ mod tests {
             ]
             .into_iter()
             .collect(),
-            costs: Default::default(),
-            usual_cost: 1.0,
+            rate: 1.0,
             borders: Default::default(),
             open: Default::default(),
         };

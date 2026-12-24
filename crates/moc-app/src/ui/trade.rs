@@ -21,19 +21,15 @@ pub struct Draft {
     pub amount: f32,
     /// `None` for the world market.
     pub partner: Option<CountryTag>,
-    /// What has been typed to narrow the list of goods.
-    pub filter: String,
     /// The tariff being drafted: the good (`None` is every good), the country it falls on (`None` is everybody) and
     /// the percentage of the price.
     pub tariff_good: Option<GoodId>,
     pub tariff_on: Option<CountryTag>,
     pub tariff_percent: f32,
-    pub tariff_filter: String,
     /// The ban being drafted: which way, the good and the country (`None` is every country).
     pub ban_direction: TradeDirection,
     pub ban_good: Option<GoodId>,
     pub ban_partner: Option<CountryTag>,
-    pub ban_filter: String,
     /// The toll being drafted on a canal.
     pub canal: super::canals::Draft,
     /// The tab: 0 orders, 1 tariffs, 2 canals, 3 the world market.
@@ -47,15 +43,12 @@ impl Default for Draft {
             good: None,
             amount: 10.0,
             partner: None,
-            filter: String::new(),
             tariff_good: None,
             tariff_on: None,
             tariff_percent: 20.0,
-            tariff_filter: String::new(),
             ban_direction: TradeDirection::Import,
             ban_good: None,
             ban_partner: None,
-            ban_filter: String::new(),
             canal: super::canals::Draft::default(),
             tab: 0,
         }
@@ -219,29 +212,16 @@ fn form(
                     .good
                     .and_then(|good| catalogue.get(good))
                     .map_or(tr!("trade.form.choose_good"), |good| good.name.clone());
-                egui::ComboBox::from_id_salt("trade good")
-                    .selected_text(chosen)
-                    .width(190.0)
-                    .show_ui(ui, |ui| {
-                        ui.add(
-                            egui::TextEdit::singleline(&mut draft.filter)
-                                .hint_text("search\u{2026}")
-                                .desired_width(170.0),
-                        );
-                        let needle = draft.filter.to_lowercase();
-                        egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
-                            for good in catalogue.goods() {
-                                if !good.is_traded()
-                                    || catalogue.is_hidden(good.id)
-                                    || catalogue.is_local(good.id)
-                                    || !good.name.to_lowercase().contains(&needle)
-                                {
-                                    continue;
-                                }
-                                ui.selectable_value(&mut draft.good, Some(good.id), &good.name);
-                            }
-                        });
-                    });
+                if let Some(good) = super::kit::search_combo(
+                    ui,
+                    "trade good",
+                    chosen,
+                    draft.good,
+                    None,
+                    traded_goods(catalogue),
+                ) {
+                    draft.good = Some(good);
+                }
                 ui.label(tr!("trade.form.week"));
                 ui.add(
                     egui::DragValue::new(&mut draft.amount)
@@ -265,21 +245,22 @@ fn form(
                 if draft.direction == TradeDirection::Export {
                     ui.label(egui::RichText::new(tr!("trade.form.world_market_2")).color(theme::text()));
                 } else {
-                    egui::ComboBox::from_id_salt("trade partner")
-                        .selected_text(name)
-                        .width(220.0)
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut draft.partner, None, tr!("trade.form.world_market_3"));
-                            for (other, country) in &session.state.countries {
-                                if *other != tag {
-                                    ui.selectable_value(
-                                        &mut draft.partner,
-                                        Some(*other),
-                                        &country.name,
-                                    );
-                                }
-                            }
-                        });
+                    let countries = session
+                        .state
+                        .countries
+                        .iter()
+                        .filter(|(other, _)| **other != tag)
+                        .map(|(other, country)| (Some(*other), country.name.as_str()));
+                    if let Some(partner) = super::kit::search_combo(
+                        ui,
+                        "trade partner",
+                        name,
+                        Some(draft.partner),
+                        Some((None, tr!("trade.form.world_market_3"))),
+                        countries,
+                    ) {
+                        draft.partner = partner;
+                    }
                 }
             });
             // What it would be worth, before it is put in.
@@ -582,65 +563,38 @@ fn tariffs(
             ui.horizontal(|ui| {
                 ui.label(tr!("trade.tariffs.on"));
                 let chosen = name_of(draft.tariff_good);
-                egui::ComboBox::from_id_salt("tariff good")
-                    .selected_text(chosen)
-                    .width(190.0)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(
-                            &mut draft.tariff_good,
-                            None,
-                            tr!("trade.tariffs.everything"),
-                        );
-                        ui.add(
-                            egui::TextEdit::singleline(&mut draft.tariff_filter)
-                                .hint_text("search\u{2026}")
-                                .desired_width(170.0),
-                        );
-                        let needle = draft.tariff_filter.to_lowercase();
-                        egui::ScrollArea::vertical()
-                            .max_height(260.0)
-                            .show(ui, |ui| {
-                                for good in catalogue.goods() {
-                                    if !good.is_traded()
-                                        || catalogue.is_hidden(good.id)
-                                        || catalogue.is_local(good.id)
-                                        || !good.name.to_lowercase().contains(&needle)
-                                    {
-                                        continue;
-                                    }
-                                    ui.selectable_value(
-                                        &mut draft.tariff_good,
-                                        Some(good.id),
-                                        &good.name,
-                                    );
-                                }
-                            });
-                    });
+                if let Some(good) = super::kit::search_combo(
+                    ui,
+                    "tariff good",
+                    chosen,
+                    Some(draft.tariff_good),
+                    Some((None, tr!("trade.tariffs.everything"))),
+                    traded_goods(catalogue).map(|(good, name)| (Some(good), name)),
+                ) {
+                    draft.tariff_good = good;
+                }
             });
             ui.horizontal(|ui| {
                 ui.label(tr!("trade.tariffs.from"));
                 let chosen = draft
                     .tariff_on
                     .map_or(tr!("trade.tariffs.everywhere_global"), country_name);
-                egui::ComboBox::from_id_salt("tariff country")
-                    .selected_text(chosen)
-                    .width(220.0)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(
-                            &mut draft.tariff_on,
-                            None,
-                            tr!("trade.tariffs.everywhere_global_2"),
-                        );
-                        for (other, country) in &session.state.countries {
-                            if *other != tag {
-                                ui.selectable_value(
-                                    &mut draft.tariff_on,
-                                    Some(*other),
-                                    &country.name,
-                                );
-                            }
-                        }
-                    });
+                let countries = session
+                    .state
+                    .countries
+                    .iter()
+                    .filter(|(other, _)| **other != tag)
+                    .map(|(other, country)| (Some(*other), country.name.as_str()));
+                if let Some(on) = super::kit::search_combo(
+                    ui,
+                    "tariff country",
+                    chosen,
+                    Some(draft.tariff_on),
+                    Some((None, tr!("trade.tariffs.everywhere_global_2"))),
+                    countries,
+                ) {
+                    draft.tariff_on = on;
+                }
             });
             ui.horizontal(|ui| {
                 ui.label(tr!("trade.tariffs.price"));
@@ -762,60 +716,38 @@ fn bans(
                             .map_or_else(|| "?".to_owned(), |good| good.name.clone())
                     },
                 );
-                egui::ComboBox::from_id_salt("ban good")
-                    .selected_text(chosen)
-                    .width(220.0)
-                    .show_ui(ui, |ui| {
-                        ui.add(
-                            egui::TextEdit::singleline(&mut draft.ban_filter)
-                                .hint_text(tr!("trade.canals.search"))
-                                .desired_width(170.0),
-                        );
-                        let needle = draft.ban_filter.to_lowercase();
-                        egui::ScrollArea::vertical()
-                            .max_height(260.0)
-                            .show(ui, |ui| {
-                                for good in catalogue.goods() {
-                                    if !good.is_traded()
-                                        || catalogue.is_hidden(good.id)
-                                        || catalogue.is_local(good.id)
-                                        || !good.name.to_lowercase().contains(&needle)
-                                    {
-                                        continue;
-                                    }
-                                    ui.selectable_value(
-                                        &mut draft.ban_good,
-                                        Some(good.id),
-                                        &good.name,
-                                    );
-                                }
-                            });
-                    });
+                if let Some(good) = super::kit::search_combo(
+                    ui,
+                    "ban good",
+                    chosen,
+                    draft.ban_good,
+                    None,
+                    traded_goods(catalogue),
+                ) {
+                    draft.ban_good = Some(good);
+                }
             });
             ui.horizontal(|ui| {
                 ui.label(tr!("trade.bans.with"));
                 let chosen = draft
                     .ban_partner
                     .map_or_else(|| tr!("trade.canals.every_country"), country_name);
-                egui::ComboBox::from_id_salt("ban country")
-                    .selected_text(chosen)
-                    .width(220.0)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(
-                            &mut draft.ban_partner,
-                            None,
-                            tr!("trade.canals.every_country"),
-                        );
-                        for (other, country) in &session.state.countries {
-                            if *other != tag {
-                                ui.selectable_value(
-                                    &mut draft.ban_partner,
-                                    Some(*other),
-                                    &country.name,
-                                );
-                            }
-                        }
-                    });
+                let countries = session
+                    .state
+                    .countries
+                    .iter()
+                    .filter(|(other, _)| **other != tag)
+                    .map(|(other, country)| (Some(*other), country.name.as_str()));
+                if let Some(partner) = super::kit::search_combo(
+                    ui,
+                    "ban country",
+                    chosen,
+                    Some(draft.ban_partner),
+                    Some((None, tr!("trade.canals.every_country"))),
+                    countries,
+                ) {
+                    draft.ban_partner = partner;
+                }
             });
             if draft.ban_partner.is_some() {
                 ui.label(
@@ -837,6 +769,19 @@ fn bans(
                 }
             });
         });
+}
+
+/// The goods that can be traded, to pick one from.
+pub(super) fn traded_goods(
+    catalogue: &moc_core::Catalogue,
+) -> impl Iterator<Item = (moc_core::economy::GoodId, &str)> {
+    catalogue
+        .goods()
+        .iter()
+        .filter(|good| {
+            good.is_traded() && !catalogue.is_hidden(good.id) && !catalogue.is_local(good.id)
+        })
+        .map(|good| (good.id, good.name.as_str()))
 }
 
 /// The world market's prices, the busiest goods first.

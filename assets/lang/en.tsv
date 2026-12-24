@@ -1132,7 +1132,7 @@ trade.canals.free	A canal that charges nothing	Free
 trade.canals.price_a_unit	A toll that is a fixed price for each unit of goods	{price} a unit
 trade.canals.share_of_the_gain	A toll that is a part of what the traders make on the cargo	{percent}% of the traders' gain
 trade.canals.passed_last_week	Row on a canal's card: units of goods shipped through it	Units through last week
-trade.canals.went_the_long_way	Row on a canal's card: units it would have shortened the way of that sailed round it instead	Units that went round
+trade.canals.went_the_long_way	Row on a canal card: cargoes that would have saved by this canal at no toll but sailed another way	Units that went another way
 trade.canals.tolls_taken	Row on the holder's card: money from tolls last week	Tolls taken last week
 trade.canals.exception	A toll that differs for some cargoes: whom it is for, then what it is	{scope}: {toll}
 trade.canals.scope_everyone	Whom a toll is for	Everyone
@@ -1151,7 +1151,6 @@ trade.canals.for_country	Toll form: label of the country list	For
 trade.canals.every_country	Toll form: the toll applies to every country	Every country
 trade.canals.for_good	Toll form: label of the good list	On
 trade.canals.every_good	Toll form: the toll applies to every good	Every good
-trade.canals.search	Hint in the box that narrows the list of goods	search…
 trade.canals.set_this_toll	Button that sets the drafted toll	Set this toll
 trade.row.voyage	Under an order: how much trade capacity each unit took, which grows with the distance	Each unit took {load} of your trade capacity for the voyage.
 trade.row.voyage_with_toll	Under an order: the capacity each unit took and what was paid to pass canals	Each unit took {load} of your trade capacity for the voyage. Canal tolls: {toll}.
@@ -1176,3 +1175,9 @@ trade.bans.with	Label before the choice of country in the ban form	With
 trade.bans.aimed_at_one_costs	Warning when a ban names one country	A ban on one country costs you its good opinion.
 trade.bans.ban_it	Button that puts the ban on	Ban it
 trade.row.banned	Under an order that a ban stops	Banned: nothing moves.
+trade.canals.follows_the_going_rate	Under the player's own canal before they have set a price	This price rises and falls with the cost of sailing until you set your own.
+trade.canals.shut_out_heading	Heading on the player's own canal card, over the countries barred from it	Countries not let through
+trade.canals.let_back_in	Button that lifts the bar on a country	Let back in
+trade.canals.choose_a_country	Shown in the choice of country to bar before one is picked	Choose a country
+trade.canals.bar_country	Button that shuts the canal to the chosen country	Shut them out
+kit.search	Faint words in the box at the top of a long dropdown list, where typing narrows it	search…

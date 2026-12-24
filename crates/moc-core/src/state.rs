@@ -84,8 +84,8 @@ pub struct GameState {
     /// What each canal's owner charges to pass it (`docs/shipping.md`).
     #[serde(default)]
     pub canal_tolls: crate::shipping::TollBook,
-    /// What each canal charged at this campaign's start. Each becomes the canal's toll once ships have sailed and
-    /// what a voyage costs is known.
+    /// The canals whose price for everybody follows the cost of sailing: each asks the share of a voyage it did at
+    /// this campaign's start, until its holder sets a price.
     #[serde(default)]
     pub canal_history: Vec<crate::shipping::HistoricToll>,
     /// Last week's cargoes that a canal would shorten the way of, for its owner to set rates by.
@@ -1633,6 +1633,11 @@ impl GameState {
             good,
             toll,
         })?;
+        // A price of the holder's own for everybody no longer follows the cost of sailing.
+        if country.is_none() && good.is_none() {
+            self.canal_history
+                .retain(|historic| historic.canal != canal);
+        }
         if let Some(target) = shuts_out {
             self.rankle(target, by);
         }
@@ -1708,37 +1713,32 @@ impl GameState {
             .collect()
     }
 
-    /// Gives each canal the toll it charged at the campaign's start, once any country's ships have sailed and so what
-    /// a voyage costs is known.
-    fn set_historic_tolls(&mut self) {
-        if self
-            .canal_history
-            .iter()
-            .all(|historic| self.canal_tolls.standard(&historic.canal).is_some())
-        {
-            return;
-        }
-        let costs: Vec<f64> = self
-            .countries
-            .values()
-            .filter_map(|country| country.market.running_cost())
-            .collect();
-        if costs.is_empty() {
-            return;
-        }
-        // A voyage that takes one unit of capacity takes it of the seller and of the buyer.
-        let voyage = 2.0
-            * (costs.iter().sum::<f64>() / costs.len() as f64)
-                .max(crate::shipping::LEAST_RUNNING_COST);
-        for historic in &self.canal_history {
-            if self.canal_tolls.standard(&historic.canal).is_none() {
-                let _ = self.canal_tolls.set(crate::shipping::TollRule {
-                    canal: historic.canal.clone(),
-                    country: None,
-                    good: None,
-                    toll: crate::shipping::Toll::Flat(historic.share_of_voyage * voyage as f32),
-                });
+    /// What a unit of trade capacity costs to run for a week the world over: what every port spent on ships, fuel and
+    /// crews last week over what they could carry. `None` until ships have sailed.
+    pub fn freight_rate(&self) -> Option<f64> {
+        let (mut spent, mut carried) = (0.0, 0.0);
+        for country in self.countries.values() {
+            if let Some(running) = country.market.running_cost() {
+                let capacity = f64::from(country.market.trade_capacity_total());
+                spent += running * capacity;
+                carried += capacity;
             }
+        }
+        (carried > 0.0).then(|| spent / carried)
+    }
+
+    /// Sets the price of each canal that follows the cost of sailing: the same share of a voyage as it asked at the
+    /// campaign's start, at what a voyage costs now.
+    pub fn index_canal_tolls(&mut self, rate: f64) {
+        // A voyage that takes one unit of capacity takes it of the seller and of the buyer.
+        let voyage = 2.0 * rate.max(crate::shipping::LEAST_RUNNING_COST);
+        for historic in &self.canal_history {
+            let _ = self.canal_tolls.set(crate::shipping::TollRule {
+                canal: historic.canal.clone(),
+                country: None,
+                good: None,
+                toll: crate::shipping::Toll::Flat(historic.share_of_voyage * voyage as f32),
+            });
         }
     }
 
@@ -1751,7 +1751,6 @@ impl GameState {
     ) -> crate::shipping::Sailing<'a> {
         let mut sailing = crate::shipping::Sailing::new(routes, tolls);
         sailing.owners = self.canal_owners();
-        let (mut cost, mut counted) = (0.0, 0u32);
         for (tag, country) in &self.countries {
             let ports = country
                 .market
@@ -1762,14 +1761,9 @@ impl GameState {
             if !harbours.is_empty() {
                 sailing.harbours.insert(*tag, harbours);
             }
-            if let Some(running) = country.market.running_cost() {
-                sailing.costs.insert(*tag, running);
-                cost += running;
-                counted += 1;
-            }
         }
-        if counted > 0 {
-            sailing.usual_cost = cost / f64::from(counted);
+        if let Some(rate) = self.freight_rate() {
+            sailing.rate = rate;
         }
         // A country that trades through another's ports sails from them.
         for transit in self.diplomacy.transits().iter().filter(|t| t.is_active()) {
@@ -1808,7 +1802,9 @@ impl GameState {
             self.canal_passages.clear();
             return BTreeMap::new();
         }
-        self.set_historic_tolls();
+        if let Some(rate) = self.freight_rate() {
+            self.index_canal_tolls(rate);
+        }
         let sea = self.sea.clone();
         let tolls = self.canal_tolls.clone();
         let sailing = sea

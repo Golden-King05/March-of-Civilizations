@@ -357,6 +357,68 @@ pub fn button_icon(ui: &mut Ui, icon: Icon, tooltip: &str) -> Response {
     response.on_hover_text(tooltip)
 }
 
+/// The id of a searchable list's search box.
+fn search_box_id(id: impl egui::AsIdSalt) -> egui::Id {
+    egui::Id::new("search combo").with(id)
+}
+
+/// A dropdown that can be searched, for any list too long to scan: countries, goods. The choices are listed by name,
+/// the list stays open while the search box is used, and it closes on a choice. `first` is offered whatever is typed
+/// ("every country"). Returns what was picked this frame.
+pub fn search_combo<'a, T: Copy + PartialEq>(
+    ui: &mut Ui,
+    id: impl egui::AsIdSalt + Copy,
+    shown: String,
+    current: Option<T>,
+    first: Option<(T, String)>,
+    choices: impl IntoIterator<Item = (T, &'a str)>,
+) -> Option<T> {
+    let search = search_box_id(id);
+    egui::ComboBox::from_id_salt(id)
+        .selected_text(shown)
+        .width(220.0)
+        .height(330.0)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show_ui(ui, |ui| {
+            let mut typed: String = ui.data(|data| data.get_temp(search)).unwrap_or_default();
+            ui.add(
+                egui::TextEdit::singleline(&mut typed)
+                    .id(search)
+                    .hint_text(tr!("kit.search"))
+                    .desired_width(200.0),
+            );
+            let needle = typed.to_lowercase();
+            let mut picked = None;
+            if let Some((value, label)) = first
+                && ui.selectable_label(current == Some(value), label).clicked()
+            {
+                picked = Some(value);
+            }
+            let mut listed: Vec<(T, &str)> = choices
+                .into_iter()
+                .filter(|(_, name)| name.to_lowercase().contains(&needle))
+                .collect();
+            listed.sort_by_cached_key(|(_, name)| name.to_lowercase());
+            egui::ScrollArea::vertical()
+                .max_height(260.0)
+                .show(ui, |ui| {
+                    for (value, name) in listed {
+                        if ui.selectable_label(current == Some(value), name).clicked() {
+                            picked = Some(value);
+                        }
+                    }
+                });
+            if picked.is_some() {
+                typed.clear();
+                ui.close();
+            }
+            ui.data_mut(|data| data.insert_temp(search, typed));
+            picked
+        })
+        .inner
+        .flatten()
+}
+
 /// A line of dim italic text for a place with nothing in it.
 pub fn empty_note(ui: &mut Ui, text: &str) {
     ui.label(
@@ -460,4 +522,69 @@ pub fn rail_divider(ui: &mut Ui) {
         rect.center().y,
         Stroke::new(1.0, theme::border()),
     );
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_searchable_list_stays_open_while_searching_and_closes_on_a_choice() {
+        let ctx = egui::Context::default();
+        crate::ui::theme::install(&ctx);
+        let mut button = egui::Pos2::ZERO;
+        let mut picked = None;
+        let mut frame = |events: Vec<egui::Event>| {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(800.0, 600.0),
+                )),
+                events,
+                ..Default::default()
+            };
+            let _ = ctx.run_ui(input, |ui| {
+                button = ui.next_widget_position();
+                let choices = [(1u32, "Zambia"), (2, "Albania")];
+                if let Some(choice) =
+                    super::search_combo(ui, "test", "Choose".to_owned(), None, None, choices)
+                {
+                    picked = Some(choice);
+                }
+            });
+            (button, picked)
+        };
+        let click = |at: egui::Pos2, pressed: bool| {
+            vec![
+                egui::Event::PointerMoved(at),
+                egui::Event::PointerButton {
+                    pos: at,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: Default::default(),
+                },
+            ]
+        };
+        frame(vec![]);
+        let (button, _) = frame(vec![]);
+        let open = button + egui::vec2(30.0, 10.0);
+        frame(click(open, true));
+        frame(click(open, false));
+        frame(vec![]);
+        let search = ctx
+            .read_response(super::search_box_id("test"))
+            .expect("the list is open")
+            .rect
+            .center();
+        frame(click(search, true));
+        frame(click(search, false));
+        frame(vec![egui::Event::Text("alb".to_owned())]);
+        frame(vec![]);
+        assert!(egui::Popup::is_any_open(&ctx), "searching closed the list");
+        // The one match sits just under the search box.
+        let first = search + egui::vec2(0.0, 30.0);
+        frame(click(first, true));
+        let (_, picked) = frame(click(first, false));
+        assert_eq!(picked, Some(2));
+        frame(vec![]);
+        assert!(!egui::Popup::is_any_open(&ctx));
+    }
 }

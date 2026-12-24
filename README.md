@@ -79,7 +79,8 @@ The simulation itself is not written yet.
 - **Canals.** Eighteen real canals are on the map along their true routes and employ people in every
   province they cross (`docs/canals.md`).
 - **Trade distance and canal tolls.** The farther goods sail, the more trade capacity they take, so canals make trade
-  cheaper. A canal's holder sets its tolls, or shuts it, for everyone or by country and good; ships go round if it asks too much.
+  cheaper. A canal's holder sets its tolls, or shuts it, for everyone or by country and good, and can bar countries of its choosing
+  from the canal's card; ships go round if it asks too much.
   Canals open at what they charged in 1836 or 2016 (`docs/shipping.md`).
 - **Bans.** A country can ban any good from coming in or going out, with every country or one
   (`docs/trade-and-ports.md`).

@@ -1355,6 +1355,22 @@ impl GameSession {
             let Some(best) = best_flat_rate(self.state.canal_passages.iter().filter(others)) else {
                 continue;
             };
+            // A canal whose price follows the cost of sailing moves the share of a voyage it asks, and goes on
+            // following it.
+            let freight = self.state.freight_rate();
+            if let Some(following) = self
+                .state
+                .canal_history
+                .iter_mut()
+                .find(|following| following.canal == canal.key)
+            {
+                if let Some(freight) = freight {
+                    let best_share = (f64::from(best) / (2.0 * freight)) as f32;
+                    let old = following.share_of_voyage;
+                    following.share_of_voyage = best_share.clamp(old * 0.95, old * 1.05);
+                }
+                continue;
+            }
             let rate = match self.state.canal_tolls.standard(&canal.key) {
                 Some(Toll::Flat(old)) => best.clamp(old * 0.95, old * 1.05),
                 _ => best,
