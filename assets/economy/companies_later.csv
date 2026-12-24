@@ -1,0 +1,28 @@
+# Parody companies for lines of business the game does not have yet. Nothing loads this file: move a row to
+# `companies.csv` once its goods exist, with a `sectors` entry for them.
+#
+# Columns
+#   key       unique id of the company.
+#   name      what the player will see.
+#   country   tag of the country it belongs to.
+#   goods     what it would make, in words.
+key,name,country,goods
+
+enviddy,Enviddy,USA,computer chips
+inhell,Inhell,USA,computer chips
+tsmaybe,TSMaybe,TWN,computer chips
+pear,Pear,USA,mobile phones; computers
+sameson_electronics,Sameson Electronics,KOR,mobile phones; computer chips; appliances
+who_are_we,Who Are We,CHN,mobile phones; network equipment
+sonny,Sonny,JPN,electronics
+macrohard,Macrohard,USA,software
+goggle,Goggle,USA,software; advertising
+boing,Boing,USA,aircraft
+airbust,Airbust,FRA,aircraft
+embargoer,Embargoer,BRA,aircraft
+lockheed_and_loaded,Lockheed-and-Loaded,USA,arms
+fizzer,Fizzer,USA,medicines
+koka_kolla,Koka-Kolla,USA,soft drinks
+bud_heavy,Bud Heavy,USA,beer
+eyekia,Eye-Kea,SWE,furniture
+basftard,BA-Sofa,DEU,chemicals; plastics

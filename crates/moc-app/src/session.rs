@@ -5,7 +5,9 @@
 //! idle group, a province's number) are phrases in the registry all the same.
 
 use moc_core::tr;
-use std::collections::BTreeSet;
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use moc_core::{Color, CountryTag, GameState, Level, ScenarioId, StartingLevels, TechTree};
@@ -197,6 +199,8 @@ pub struct GameSession {
     pub placing_canal: Option<Vec<u32>>,
     /// Where each province that a dug canal ends in meets the water, as worked out.
     pub(crate) shores: std::cell::RefCell<std::collections::BTreeMap<(u32, bool), [f32; 2]>>,
+    /// The companies screen's list, kept until the companies change.
+    company_cache: CompanyCache,
     /// A campaign that has just opened, with nobody in charge yet: the player picks a nation off the map or
     /// the country list, and the clock stays stopped until they have.
     pub choosing_nation: bool,
@@ -276,6 +280,7 @@ impl GameSession {
         state.seed_technology(&tech, levels);
         state.open_canals(&catalogue, &tech);
         state.open_starting_depots(&catalogue, &tech);
+        state.seed_companies(&catalogue);
         state.player = player;
         state.end_date_disabled = disable_end_date;
 
@@ -336,6 +341,8 @@ impl GameSession {
             state.open_canals(&catalogue, &tech);
         }
         world.seed_tastes(&mut state, &cultures, false);
+        // Nor was there anybody to own the farms and works.
+        state.seed_companies(&catalogue);
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
 
@@ -361,6 +368,7 @@ impl GameSession {
             catalogue,
             cultures,
             camera,
+            company_cache: CompanyCache::default(),
             map_mode: MapMode::default(),
             save_name,
             selected: None,
@@ -720,6 +728,158 @@ impl GameSession {
         Some((country.name.clone(), self.state.country_change(country.tag)))
     }
 
+    /// The country whose companies the screens show: the player's, or in an observer game the selected one.
+    fn shown_country(&self) -> Option<moc_core::CountryTag> {
+        self.state
+            .player
+            .or_else(|| self.selected.and_then(|id| self.effective_owner(id)))
+    }
+
+    /// What a company is called.
+    fn company_name(&self, company: &moc_core::Company) -> String {
+        company.title(&self.catalogue, |state| {
+            self.state_name(moc_map::StateId(state))
+        })
+    }
+
+    /// The companies of the country shown, the biggest owners first. Kept until the book changes: a world has
+    /// too many holdings to add up every frame.
+    pub fn company_list(&self) -> Rc<CompanyList> {
+        let tag = self.shown_country();
+        let key = (tag, self.state.companies.revision());
+        if let Some((at, list)) = self.company_cache.borrow().as_ref()
+            && *at == key
+        {
+            return Rc::clone(list);
+        }
+        let list = Rc::new(tag.map_or_else(CompanyList::default, |tag| self.list_companies(tag)));
+        *self.company_cache.borrow_mut() = Some((key, Rc::clone(&list)));
+        list
+    }
+
+    fn list_companies(&self, tag: moc_core::CountryTag) -> CompanyList {
+        let portfolios = self.state.companies.portfolios(tag);
+        let mut list = CompanyList::default();
+        for company in self.state.companies.of_country(tag) {
+            let mut held: Vec<(String, u32)> = portfolios
+                .get(&company.id)
+                .into_iter()
+                .flatten()
+                .map(|(&(building, good), &count)| {
+                    let kind = building.name().to_owned();
+                    let label = match good.and_then(|good| self.catalogue.get(good)) {
+                        Some(good) => tr!(
+                            "economy.companies.kind_of",
+                            building = kind,
+                            good = good.name.clone()
+                        ),
+                        None => kind,
+                    };
+                    (label, count)
+                })
+                .collect();
+            held.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+            list.rows.push(CompanyRow {
+                id: company.id,
+                name: self.company_name(company),
+                lines: company
+                    .sectors
+                    .iter()
+                    .map(|sector| sector.label())
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                buildings: held.iter().map(|(_, count)| count).sum(),
+                profit: company.profit,
+                tax: company.tax,
+                cash: company.cash,
+                held,
+            });
+        }
+        list.rows
+            .sort_by(|a, b| b.buildings.cmp(&a.buildings).then(a.name.cmp(&b.name)));
+        list
+    }
+
+    /// Who owns the buildings of one kind in a province: a line for each building subtype, and one for all of them
+    /// together when there is more than one.
+    pub fn building_owners(
+        &self,
+        province: ProvinceId,
+        building: moc_core::Building,
+    ) -> Vec<OwnersLine> {
+        let Some(plot) = self.plot_at(province) else {
+            return Vec::new();
+        };
+        let Some(industry) = self.state.industry.get(plot, building) else {
+            return Vec::new();
+        };
+        let goods = industry
+            .assigned
+            .keys()
+            .copied()
+            .map(Some)
+            .chain((industry.unassigned > 0).then_some(None));
+        let mut joint: BTreeMap<moc_core::CompanyId, u32> = BTreeMap::new();
+        let mut joint_state = 0;
+        let line = |what: String, state: u32, owners: &[(moc_core::CompanyId, u32)]| {
+            let mut companies: Vec<(String, u32)> = owners
+                .iter()
+                .filter_map(|&(id, count)| {
+                    let company = self.state.companies.get(id)?;
+                    Some((self.company_name(company), count))
+                })
+                .collect();
+            companies.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+            OwnersLine {
+                what,
+                state,
+                companies,
+            }
+        };
+        let mut lines = Vec::new();
+        for good in goods {
+            let lot = (plot, building, good);
+            let state = self.state.companies.state_owned(&self.state.industry, lot);
+            joint_state += state;
+            for &(id, count) in self.state.companies.owners(lot) {
+                *joint.entry(id).or_default() += count;
+            }
+            let what = match good.and_then(|good| self.catalogue.get(good)) {
+                Some(good) => good.name.clone(),
+                None => tr!("economy.companies.idle"),
+            };
+            lines.push(line(what, state, self.state.companies.owners(lot)));
+        }
+        if lines.len() > 1 {
+            let owners: Vec<(moc_core::CompanyId, u32)> = joint.into_iter().collect();
+            lines.push(line(
+                tr!("economy.companies.all_of_them"),
+                joint_state,
+                &owners,
+            ));
+        }
+        lines
+    }
+
+    /// The taxes the government of the country shown has set.
+    pub fn tax_policy(&self) -> Option<moc_core::tax::Policy> {
+        let tag = self.state.player?;
+        self.state.country(tag).map(|country| country.tax_policy)
+    }
+
+    /// Sets what share the player's government takes of the profit of its own buildings, and its company tax.
+    pub fn set_tax_policy(&mut self, policy: moc_core::tax::Policy) {
+        let Some(tag) = self.state.player else {
+            return;
+        };
+        if let Some(country) = self.state.countries.get_mut(&tag) {
+            country.tax_policy = moc_core::tax::Policy {
+                state_profit: policy.state_profit.clamp(0.0, 1.0),
+                company: policy.company.clamp(0.0, 1.0),
+            };
+        }
+    }
+
     /// The player's treasury: what is in it, what came in last week and from where, and what went out.
     /// `None` in an observer game.
     pub fn treasury_report(&self) -> Option<TreasuryReport> {
@@ -739,15 +899,18 @@ impl GameSession {
             expenses,
             wages: money(raised.wages),
             profits: money(raised.profits),
+            company: money(raised.company),
             by_building: raised
                 .by_building()
                 .into_iter()
+                .filter(|(_, amount)| *amount > 0.0)
                 .take(SHOWN)
                 .map(|(building, amount)| (building.name().to_owned(), money(amount)))
                 .collect(),
             by_province: raised
                 .by_province()
                 .into_iter()
+                .filter(|(_, amount)| *amount > 0.0)
                 .take(SHOWN)
                 .map(|(province, amount)| {
                     let name = self.province_name(ProvinceId(province)).map_or_else(
@@ -757,7 +920,11 @@ impl GameSession {
                     (name, money(amount))
                 })
                 .collect(),
-            provinces_paying: raised.by_province().len(),
+            provinces_paying: raised
+                .by_province()
+                .iter()
+                .filter(|(_, amount)| *amount > 0.0)
+                .count(),
         })
     }
 
@@ -1923,6 +2090,26 @@ impl GameSession {
         ))
     }
 
+    /// How many of `available` buildings of a group the state may switch or close: those it owns. An error if
+    /// companies hold every one.
+    fn states_share(
+        &self,
+        plot: moc_core::Plot,
+        building: moc_core::Building,
+        good: Option<moc_core::GoodId>,
+        available: u32,
+    ) -> Result<u32, String> {
+        let ours = self
+            .state
+            .companies
+            .state_owned(&self.state.industry, (plot, building, good))
+            .min(available);
+        if ours == 0 {
+            return Err(moc_core::tr!("session.companies.not_yours"));
+        }
+        Ok(ours)
+    }
+
     /// Switches up to `count` buildings of one group here to another building subtype. It is a construction job:
     /// they make nothing until it is done, it takes construction labour, and it costs a share of the new subtype's
     /// price. The new one may be the other form of the same family (a neighbourhood bakery made industrial).
@@ -1971,7 +2158,7 @@ impl GameSession {
                 building.name().to_lowercase()
             ));
         }
-        let wanted = count.clamp(1, available);
+        let wanted = count.clamp(1, self.states_share(plot, building, from_id, available)?);
 
         // The methods they will be worked with: those asked for, or else the ones they had that the new subtype
         // has too (a shared method carries over, a personal one is left behind), or else the country's habit.
@@ -3814,7 +4001,12 @@ impl GameSession {
         if available == 0 {
             return Err(format!("No {kind} is set to {from_name} here."));
         }
-        let count = count.clamp(1, available);
+        // Closing them is the owner's to do; how they are worked is open to the government either way.
+        let count = if to_id.is_none() {
+            count.clamp(1, self.states_share(plot, building, from_id, available)?)
+        } else {
+            count.clamp(1, available)
+        };
         if let Some(good) = to_id {
             self.check_ways(province, building, good, &to_slot.modes)?;
             for key in to_slot.modes.split(',').filter(|key| !key.is_empty()) {
@@ -4552,8 +4744,10 @@ pub struct TreasuryReport {
     pub expenses: moc_core::Money,
     /// Of the income, what the wage tax raised.
     pub wages: moc_core::Money,
-    /// Of the income, what the profit tax raised.
+    /// Of the income, what the state took of its own buildings' profit.
     pub profits: moc_core::Money,
+    /// Of the income, what the company tax raised.
+    pub company: moc_core::Money,
     /// The kinds of building that paid the most, with what each paid.
     pub by_building: Vec<(String, moc_core::Money)>,
     /// The provinces that paid the most, with what each paid.
@@ -4786,6 +4980,41 @@ pub struct Material {
     pub amount: f32,
     /// Whether the country's market had any of it last week.
     pub supplied: bool,
+}
+
+/// A company as the Market panel lists it.
+#[derive(Debug, Clone)]
+pub struct CompanyRow {
+    pub id: moc_core::CompanyId,
+    pub name: String,
+    /// Its lines of business, in words.
+    pub lines: String,
+    pub buildings: u32,
+    /// What it made last week before tax.
+    pub profit: f64,
+    pub tax: f64,
+    pub cash: f64,
+    /// What it holds, by building subtype, most first.
+    pub held: Vec<(String, u32)>,
+}
+
+/// The companies of one country.
+#[derive(Debug, Default)]
+pub struct CompanyList {
+    pub rows: Vec<CompanyRow>,
+}
+
+/// The list as last made, and what it was made from.
+type CompanyCache = RefCell<Option<((Option<moc_core::CountryTag>, u64), Rc<CompanyList>)>>;
+
+/// Who owns the buildings of one building subtype, or of all of one kind.
+#[derive(Debug, Clone)]
+pub struct OwnersLine {
+    /// What they make, or "all of them".
+    pub what: String,
+    /// How many the state owns.
+    pub state: u32,
+    pub companies: Vec<(String, u32)>,
 }
 
 /// A group of buildings to move to or from: what it is set to (`None` for idle) and how it is

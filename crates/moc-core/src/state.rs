@@ -124,6 +124,9 @@ pub struct GameState {
     /// load with an empty ledger rather than refusing to open.
     #[serde(default)]
     pub industry: crate::industry::IndustryLedger,
+    /// The companies, and which buildings are whose (`docs/companies.md`).
+    #[serde(default)]
+    pub companies: crate::company::CompanyBook,
     /// Days simulated since the scenario start. Redundant with `date`, but
     /// stored so the save browser can show play length without doing calendar
     /// arithmetic against a scenario table that may have shifted.
@@ -293,6 +296,7 @@ impl GameState {
             archipelagos: BTreeMap::new(),
             countries: BTreeMap::new(),
             industry: crate::industry::IndustryLedger::default(),
+            companies: Default::default(),
             days_elapsed: 0,
             province_names: BTreeMap::new(),
             province_owners: Vec::new(),
@@ -577,6 +581,7 @@ impl GameState {
             country.market.accept_cohort(cohort);
         }
         let buildings = self.industry.split_off(parent, child, subs);
+        self.companies.split_off(parent, child, &self.industry);
         self.stocks.copy_levels(parent, child.province);
         if let Some((taken, left)) = pools {
             self.stocks
@@ -928,6 +933,16 @@ impl GameState {
         }
     }
 
+    /// Sets up the companies of every country that does not have its own yet (see [`crate::company`]): at the
+    /// start of a campaign, and in a saved one from before there were companies.
+    pub fn seed_companies(&mut self, catalogue: &crate::economy::Catalogue) {
+        let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
+        let year = self.date.year();
+        for tag in tags {
+            self.companies.seed(tag, &self.industry, catalogue, year);
+        }
+    }
+
     /// Resolves one week of production and prices, for every country.
     ///
     /// Each country's market is its own: what its buildings make goes in, what
@@ -1002,6 +1017,9 @@ impl GameState {
         self.sour_on_competition(catalogue);
         let mut supports = self.supports_this_week(catalogue);
         let working_pipelines = self.working_pipelines();
+        // Whose the buildings are, for sharing out what they make.
+        self.companies.reconcile(&self.industry);
+        let owners = self.companies.profit_index(&self.industry);
         for (tag, operations) in all_operations {
             let links = self.power_links_of(tag);
             let pipes = self.pipes_of(tag, &working_pipelines, catalogue);
@@ -1018,8 +1036,19 @@ impl GameState {
             let researched = &country.technologies;
             let has = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));
             // A game set up without taxes takes none.
+            let policy = if taxes_enabled {
+                country.tax_policy
+            } else {
+                crate::tax::Policy {
+                    state_profit: 0.0,
+                    company: 0.0,
+                }
+            };
             country.market.taxes = if taxes_enabled {
-                crate::tax::Taxes::standard()
+                crate::tax::Taxes {
+                    wage: crate::tax::STANDARD_RATE,
+                    profit: policy.state_profit,
+                }
             } else {
                 crate::tax::Taxes::NONE
             };
@@ -1041,6 +1070,8 @@ impl GameState {
             country
                 .market
                 .resolve(&operations, population, catalogue, &has, world);
+            self.companies
+                .settle(tag, &owners, country.market.raised_mut(), policy.company);
             // Whatever the week's taxes raised is the country's to spend.
             country.treasury += country.market.raised().money();
         }

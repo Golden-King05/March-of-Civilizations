@@ -38,6 +38,8 @@ use crate::session::MapMode;
 /// Something the player asked for.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Action {
+    /// Set what the player's government takes of state buildings' profit, and its company tax.
+    SetTaxPolicy(moc_core::tax::Policy),
     /// Move to a different screen.
     ShowMainMenu,
     ShowNewGame,

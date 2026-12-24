@@ -1,9 +1,9 @@
 //! Taxes.
 //!
-//! A country takes a share of every wage and of every building's profit. For now
-//! the share is one stagnant number, the same for every country
-//! ([`STANDARD_RATE`]), because there are no tax laws yet to say otherwise: when
-//! there are, a law sets a country's [`Taxes`] and nothing else here changes.
+//! A country takes a share of every wage, a share of the profit of each building
+//! the state owns, and a company tax on what each company makes (see
+//! [`crate::company`]). The wage share is one number for every country
+//! ([`STANDARD_RATE`]); the other two are each government's to set ([`Policy`]).
 //!
 //! What is taxed, week by week:
 //!
@@ -81,10 +81,32 @@ pub struct Source {
     pub province: u32,
     /// What kind of building it is.
     pub building: crate::economy::Building,
+    /// What it makes.
+    pub product: crate::economy::GoodId,
+    /// What it made this week before any tax, in GSC, below nothing for a loss. Nothing for a public building.
+    pub gross: f64,
     /// The wage tax its workers paid, in GSC.
     pub wages: f64,
     /// The profit tax it paid, in GSC.
     pub profits: f64,
+}
+
+/// What a government sets of its taxes.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Policy {
+    /// The share it takes of the profit of each building the state owns.
+    pub state_profit: f32,
+    /// The company tax: the share of what a company makes.
+    pub company: f32,
+}
+
+impl Default for Policy {
+    fn default() -> Self {
+        Policy {
+            state_profit: STANDARD_RATE,
+            company: STANDARD_RATE,
+        }
+    }
 }
 
 /// What a week's taxes raised, in GSC.
@@ -92,8 +114,11 @@ pub struct Source {
 pub struct Raised {
     /// From wages.
     pub wages: f64,
-    /// From the profit of buildings.
+    /// From the profit of the state's own buildings.
     pub profits: f64,
+    /// From the company tax.
+    #[serde(default)]
+    pub company: f64,
     /// What the treasury paid in subsidies to the buildings it covers (see [`crate::subsidy`]).
     #[serde(default)]
     pub subsidies: f64,
@@ -105,7 +130,7 @@ pub struct Raised {
 impl Raised {
     /// Everything raised.
     pub fn total(&self) -> f64 {
-        self.wages + self.profits
+        self.wages + self.profits + self.company
     }
 
     /// What the treasury gets for the week: everything raised, less the subsidies it paid.
@@ -117,7 +142,7 @@ impl Raised {
     pub fn add(&mut self, source: Source) {
         self.wages += source.wages;
         self.profits += source.profits;
-        if source.wages + source.profits > 0.0 {
+        if source.wages + source.profits > 0.0 || source.gross != 0.0 {
             self.sources.push(source);
         }
     }
@@ -165,6 +190,7 @@ mod tests {
     fn a_weeks_taxes_add_up_to_money() {
         let raised = Raised {
             wages: 10.4,
+            company: 0.0,
             profits: 5.3,
             subsidies: 0.0,
             sources: Vec::new(),
@@ -192,6 +218,8 @@ mod tests {
             raised.add(Source {
                 province,
                 building,
+                product: crate::economy::GoodId(0),
+                gross: 0.0,
                 wages,
                 profits,
             });

@@ -165,6 +165,9 @@ pub struct Country {
     /// buildings make and its own people want.
     #[serde(default)]
     pub market: crate::market::Market,
+    /// The taxes this government has set.
+    #[serde(default)]
+    pub tax_policy: crate::tax::Policy,
     /// What it is working on, if anything.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub research: Option<Research>,
@@ -179,6 +182,7 @@ impl Country {
             population: 0,
             treasury: crate::money::Money::ZERO,
             capital: None,
+            tax_policy: Default::default(),
             technologies: TechSet::new(),
             market: crate::market::Market::taxing(crate::tax::Taxes::standard()),
             research: None,

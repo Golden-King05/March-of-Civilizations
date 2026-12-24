@@ -1930,6 +1930,11 @@ impl Market {
         &self.raised
     }
 
+    /// The same, to settle the companies' share of it (see [`crate::company`]).
+    pub(crate) fn raised_mut(&mut self) -> &mut crate::tax::Raised {
+        &mut self.raised
+    }
+
     /// What the country's earners are paid, against what they were when first measured: one is the same,
     /// above is better. One until there is something to compare.
     pub fn income_ratio(&self) -> f64 {
@@ -2647,6 +2652,18 @@ impl Market {
             let capacity = capacity(operation, catalogue);
             let workers = self.workers_of(&operation).min(capacity);
             if workers <= 0.0 {
+                // Nobody is hired to be a house, but what it is let for is its owner's.
+                if operation.building == Building::Housing {
+                    let rent = f64::from(self.added_by(operation, 1.0));
+                    raised.add(crate::tax::Source {
+                        province: operation.province,
+                        building: operation.building,
+                        product: operation.product,
+                        gross: rent,
+                        wages: 0.0,
+                        profits: rent.max(0.0) * f64::from(profit_rate),
+                    });
+                }
                 continue;
             }
             let staff = self.staff_record(operation);
@@ -2675,6 +2692,8 @@ impl Market {
             let mut source = crate::tax::Source {
                 province: operation.province,
                 building: operation.building,
+                product: operation.product,
+                gross: 0.0,
                 wages: workers * f64::from(pay) * f64::from(wage_rate),
                 profits: 0.0,
             };
@@ -2704,6 +2723,7 @@ impl Market {
             {
                 let profit =
                     f64::from(added) - workers * f64::from(pay) - bosses * f64::from(boss_pay);
+                source.gross = profit;
                 source.profits = profit.max(0.0) * f64::from(profit_rate);
             }
             raised.add(source);
@@ -4917,6 +4937,34 @@ mod tests {
             overhead: 0.0,
             jobs_scale: 1.0,
         }
+    }
+
+    #[test]
+    fn a_home_nobody_works_in_still_earns_rent_for_whoever_owns_it() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let catalogue = Catalogue::load(&assets).unwrap();
+        let housing = good(&catalogue, "housing");
+        let homes = Operation {
+            province: 0,
+            building: Building::Housing,
+            product: housing,
+            count: 10,
+            outputs: vec![(housing, 10.0)],
+            inputs: Vec::new(),
+            overhead: 0.0,
+            jobs_scale: 1.0,
+        };
+        let mut market = Market::default();
+        market.taxes = crate::tax::Taxes::default();
+        market.resolve(&[homes], 100_000, &catalogue, &|_| false, None);
+        let rent: f64 = market
+            .raised()
+            .sources
+            .iter()
+            .filter(|source| source.building == Building::Housing)
+            .map(|source| source.gross)
+            .sum();
+        assert!(rent > 0.0, "the landlord was paid nothing");
     }
 
     #[test]

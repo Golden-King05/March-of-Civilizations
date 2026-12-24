@@ -1607,6 +1607,7 @@ fn standing_card(
                     }
                 });
             }
+            owners_list(ui, session, province, building);
             if building == Building::Canal {
                 for canal in session.canals_at(province) {
                     ui.add_space(8.0);
@@ -1886,6 +1887,47 @@ fn substation_lines(
 /// A group is the buildings set to one thing *and* worked one way, so three logging camps on
 /// coal and one on oil are two groups of wood, and the second is made by splitting one camp
 /// off to the same thing with another tool.
+/// Whose they are: the state and each company, for every building subtype and for all of them together.
+fn owners_list(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    province: moc_map::ProvinceId,
+    building: Building,
+) {
+    let lines = session.building_owners(province, building);
+    // Where only the state holds them there is nothing to tell apart.
+    if lines.iter().all(|line| line.companies.is_empty()) {
+        return;
+    }
+    ui.add_space(4.0);
+    widgets::caption(ui, &tr!("buildings.owners.heading"));
+    for line in &lines {
+        let mut owners = Vec::new();
+        if line.state > 0 {
+            owners.push(tr!("buildings.owners.state", count = line.state));
+        }
+        owners.extend(line.companies.iter().map(|(name, count)| {
+            tr!(
+                "buildings.owners.company",
+                name = name.clone(),
+                count = *count
+            )
+        }));
+        ui.label(
+            egui::RichText::new(tr!(
+                "buildings.owners.line",
+                what = line.what.clone(),
+                owners = owners.join(&tr!("buildings.owners.between"))
+            ))
+            .size(12.0)
+            .color(theme::text_dim()),
+        );
+    }
+    if lines.iter().all(|line| line.state == 0) {
+        widgets::caption(ui, &tr!("buildings.owners.none_are_yours"));
+    }
+}
+
 fn groups_panel(
     ui: &mut egui::Ui,
     session: &GameSession,

@@ -9,6 +9,7 @@
 pub mod attainment;
 pub mod canal;
 pub mod clock;
+pub mod company;
 pub mod competition;
 pub mod construction;
 pub mod country;
@@ -46,6 +47,7 @@ pub mod trade;
 pub mod vitals;
 
 pub use clock::{Clock, Speed};
+pub use company::{Company, CompanyBook, CompanyId, CompanyName, Lot, NamedCompany, Sector};
 pub use construction::{Completed, ConstructionLedger, Install, Origin, Site};
 pub use country::{Color, Country, CountryTag, TagError};
 pub use culture::{Culture, CultureError, CultureId, Cultures, Language, LanguageId};

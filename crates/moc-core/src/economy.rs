@@ -103,6 +103,8 @@ pub const MATERIALS_FILE: &str = "materials.csv";
 pub const PROTECTED_FILE: &str = "protected.csv";
 /// What each country's car industry made in 2016. Optional.
 pub const VEHICLE_PLANTS_FILE: &str = "vehicle_plants_2016.csv";
+/// The companies with names of their own. Optional.
+pub const COMPANIES_FILE: &str = "companies.csv";
 
 /// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
 pub const KINDS_FILE: &str = "kinds.csv";
@@ -1276,6 +1278,8 @@ pub struct Catalogue {
     /// The cheeses that can only be made in one place, from its milk.
     protected: Vec<Protected>,
     car_makers: Vec<CarMaker>,
+    /// The companies with names of their own (`companies.csv`).
+    companies: Vec<crate::company::NamedCompany>,
     /// What each specialisation yields. Keyed on the source and, where a source
     /// yields different things from different buildings, on the building too.
     /// A source absent from this map yields itself.
@@ -1871,6 +1875,75 @@ impl Catalogue {
     }
 
     /// Reads what each country's car industry made.
+    fn read_companies(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let english = field(&record, 1);
+            if english.is_empty() || self.companies.iter().any(|company| company.key == key) {
+                return Err(bad(
+                    line,
+                    format!("`{key}` needs a name, and a key of its own"),
+                ));
+            }
+            let country = crate::country::CountryTag::new(field(&record, 2))
+                .map_err(|_| bad(line, "that is not a country tag".to_owned()))?;
+            let year = |column: usize| -> Result<Option<i32>> {
+                let text = field(&record, column);
+                if text.is_empty() {
+                    return Ok(None);
+                }
+                text.parse()
+                    .map(Some)
+                    .map_err(|_| bad(line, format!("`{text}` is not a year")))
+            };
+            let sectors = field(&record, 5)
+                .split_whitespace()
+                .map(|key| {
+                    crate::company::Sector::from_key(key)
+                        .ok_or_else(|| bad(line, format!("`{key}` is not a line of business")))
+                })
+                .collect::<Result<Vec<_>>>()?;
+            if sectors.is_empty() {
+                return Err(bad(line, "a company needs a line of business".to_owned()));
+            }
+            self.companies.push(crate::company::NamedCompany {
+                key: key.to_owned(),
+                english: english.to_owned(),
+                country,
+                from: year(3)?,
+                until: year(4)?,
+                sectors,
+            });
+        }
+        Ok(())
+    }
+
+    /// The companies with names of their own, in the order of the file.
+    pub fn named_companies(&self) -> &[crate::company::NamedCompany] {
+        &self.companies
+    }
+
+    pub fn named_company(&self, key: &str) -> Option<&crate::company::NamedCompany> {
+        self.companies.iter().find(|company| company.key == key)
+    }
+
     fn read_car_makers(&mut self, path: &Path) -> Result<()> {
         if !path.exists() {
             return Ok(());
@@ -2064,6 +2137,7 @@ impl Catalogue {
         catalogue.read_pipelines(&directory.join(PIPELINES_FILE))?;
         catalogue.read_modes(&directory.join(MODES_FILE))?;
         catalogue.read_car_makers(&directory.join(VEHICLE_PLANTS_FILE))?;
+        catalogue.read_companies(&directory.join(COMPANIES_FILE))?;
         catalogue.read_stocks(&directory.join(STOCKS_FILE))?;
         catalogue.read_start_industry(&directory.join(START_INDUSTRY_FILE))?;
         catalogue.read_statutes(
@@ -3899,6 +3973,7 @@ impl Catalogue {
             materials: HashMap::new(),
             protected: Vec::new(),
             car_makers: Vec::new(),
+            companies: Vec::new(),
             outputs: HashMap::new(),
             recipes: Vec::new(),
             needs: Vec::new(),

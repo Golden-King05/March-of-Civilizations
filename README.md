@@ -145,8 +145,11 @@ The simulation itself is not written yet.
   (fixations, for good), and what a country takes to for a while (fads) or drops (disfavours): a framework
   for cultures and religions, with the Old Order Amish and their taboo on electricity as the first. A taboo can be
   on one source of a good (the pork in meat, sold at one price). Fads can be started from the console (`docs/tastes.md`, `crates/moc-core/src/taste.rs`).
-- **Taxes.** Every country takes a fifth of every wage and of every building's profit, into its
-  treasury, at a single stagnant rate until there are tax laws. The top bar opens with the treasury: its
+- **Companies.** Farms, mines and works start in the hands of companies (parodies of real ones, and others
+  named after their states); the state keeps schools, public works, power and transport. The Market panel
+  lists them and a building shows its owners (`docs/companies.md`).
+- **Taxes.** Every country takes a fifth of every wage. The share it takes of its own buildings' profit and
+  the company tax are yours to set, a fifth of each to begin with. The top bar opens with the treasury: its
   balance, the week's surplus or deficit, and on hover where the money came from (`docs/taxes.md`,
   `crates/moc-core/src/tax.rs`).
 - **Sub-provinces.** A second layer of coloured parts inside provinces (`subprovinces.png` and

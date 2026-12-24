@@ -482,7 +482,8 @@ hud.treasury_breakdown.surplus_net_week	HUD, in `treasury_breakdown`: text built
 hud.treasury_breakdown.deficit_net_week	HUD, in `treasury_breakdown`: text built from values. Values: {net}	A deficit of {net} a week
 hud.treasury_breakdown.coming_income	HUD, in `treasury_breakdown`: text built from values. Values: {income}	Coming in: {income}
 hud.treasury_breakdown.tax_wages	HUD, in `treasury_breakdown`: text	  Tax on wages
-hud.treasury_breakdown.tax_profit	HUD, in `treasury_breakdown`: text	  Tax on profit
+hud.treasury_breakdown.tax_profit	HUD, in `treasury_breakdown`: text	State buildings’ profit
+hud.treasury_breakdown.tax_companies	Treasury hover: income from the company tax	Company tax
 hud.treasury_breakdown.paid_by	HUD, in `treasury_breakdown`: text	Paid by
 hud.treasury_breakdown.building	HUD, in `treasury_breakdown`: text built from values. Values: {building}	  {building}
 hud.treasury_breakdown.raised_provinces_paying_province_s	HUD, in `treasury_breakdown`: text built from values. Values: {provinces_paying}, {value1}	Raised in {provinces_paying} province{value1}
@@ -825,7 +826,7 @@ economy.budget_tab.surplus_week	Market screen, in `budget_tab`: text	A surplus a
 economy.budget_tab.deficit_week	Market screen, in `budget_tab`: text	A deficit a week
 economy.budget_tab.coming	Market screen, in `budget_tab`: text	Coming in
 economy.budget_tab.tax_wages	Market screen, in `budget_tab`: text	Tax on wages
-economy.budget_tab.tax_profit	Market screen, in `budget_tab`: text	Tax on profit
+economy.budget_tab.tax_profit	Market screen, in `budget_tab`: text	State buildings’ profit
 economy.budget_tab.everything	Market screen, in `budget_tab`: text	Everything
 economy.budget_tab.paid_by	Market screen, in `budget_tab`: text	Paid by
 economy.budget_tab.raised_provinces_paying_province_s	Market screen, in `budget_tab`: text built from values. Values: {provinces_paying}, {value1}	Raised in {provinces_paying} province{value1}
@@ -1226,3 +1227,69 @@ canal.list.sure	Warning before giving up a canal	Give it up? What was paid and d
 canal.list.give_up_for_good	Button that confirms giving up a canal	Give it up for good
 canal.list.keep_digging	Button that keeps digging	Keep digging
 trade.canals.being_dug	Heading on the Canals tab over the canals still being dug	Being dug
+company.sector.grain	A company's line of business, shown in the Companies list	Grain farming
+company.sector.produce	A company's line of business, shown in the Companies list	Fruit and vegetables
+company.sector.plantation	A company's line of business, shown in the Companies list	Plantations
+company.sector.ranching	A company's line of business, shown in the Companies list	Ranching
+company.sector.fishing	A company's line of business, shown in the Companies list	Fishing
+company.sector.hunting	A company's line of business, shown in the Companies list	Furs and game
+company.sector.timber	A company's line of business, shown in the Companies list	Timber
+company.sector.mining	A company's line of business, shown in the Companies list	Mining
+company.sector.materials	A company's line of business, shown in the Companies list	Building materials
+company.sector.energy	A company's line of business, shown in the Companies list	Oil and gas
+company.sector.metals	A company's line of business, shown in the Companies list	Metals
+company.sector.machinery	A company's line of business, shown in the Companies list	Tools and machinery
+company.sector.food	A company's line of business, shown in the Companies list	Food
+company.sector.dairy	A company's line of business, shown in the Companies list	Dairy
+company.sector.textiles	A company's line of business, shown in the Companies list	Textiles
+company.sector.candles	A company's line of business, shown in the Companies list	Honey and candles
+company.sector.vehicles	A company's line of business, shown in the Companies list	Vehicles
+company.sector.shipbuilding	A company's line of business, shown in the Companies list	Shipbuilding
+company.sector.housing	A company's line of business, shown in the Companies list	Housing
+company.local.grain	Name of a company in the grain farming business, after the state it mostly works in ({place})	{place} Grain Company
+company.local.produce	Name of a company in the fruit and vegetables business, after the state it mostly works in ({place})	{place} Produce Company
+company.local.plantation	Name of a company in the plantations business, after the state it mostly works in ({place})	{place} Plantation Company
+company.local.ranching	Name of a company in the ranching business, after the state it mostly works in ({place})	{place} Cattle Company
+company.local.fishing	Name of a company in the fishing business, after the state it mostly works in ({place})	{place} Fisheries
+company.local.hunting	Name of a company in the furs and game business, after the state it mostly works in ({place})	{place} Fur Company
+company.local.timber	Name of a company in the timber business, after the state it mostly works in ({place})	{place} Lumber Company
+company.local.mining	Name of a company in the mining business, after the state it mostly works in ({place})	{place} Mining Company
+company.local.materials	Name of a company in the building materials business, after the state it mostly works in ({place})	{place} Stone & Brick
+company.local.energy	Name of a company in the oil and gas business, after the state it mostly works in ({place})	{place} Oil Company
+company.local.metals	Name of a company in the metals business, after the state it mostly works in ({place})	{place} Iron & Steel
+company.local.machinery	Name of a company in the tools and machinery business, after the state it mostly works in ({place})	{place} Machine Works
+company.local.food	Name of a company in the food business, after the state it mostly works in ({place})	{place} Foods
+company.local.dairy	Name of a company in the dairy business, after the state it mostly works in ({place})	{place} Creameries
+company.local.textiles	Name of a company in the textiles business, after the state it mostly works in ({place})	{place} Textile Mills
+company.local.candles	Name of a company in the honey and candles business, after the state it mostly works in ({place})	{place} Chandlers
+company.local.vehicles	Name of a company in the vehicles business, after the state it mostly works in ({place})	{place} Motor Works
+company.local.shipbuilding	Name of a company in the shipbuilding business, after the state it mostly works in ({place})	{place} Shipyards
+company.local.housing	Name of a company in the housing business, after the state it mostly works in ({place})	{place} Home Builders
+company.local.numbered	Tells apart two companies of the same name: {name} is the name, {number} counts from 2	{name} No. {number}
+session.companies.not_yours	Shown when the player tries to switch or close buildings that companies own	Companies own these. Only buildings the state owns can be switched or closed.
+economy.panel.companies	Market panel: the tab listing the companies	Companies
+economy.budget_tab.tax_companies	Budget: income from the company tax	Company tax
+economy.budget_tab.taxes_you_set	Budget: heading over the tax sliders	Taxes you set
+economy.budget_tab.state_profit_share	Budget: slider for the share taken of state buildings profit	Profit taken from state buildings
+economy.budget_tab.state_profit_share_hover	Tooltip of that slider	The share of each state-owned building’s profit that goes to the treasury.
+economy.budget_tab.company_tax	Budget: slider for the tax on company profits	Company tax
+economy.budget_tab.company_tax_hover	Tooltip of that slider	The share of each company’s weekly profit that goes to the treasury.
+economy.companies.none	Companies tab when there are none	No companies own anything here.
+economy.companies.count	Companies tab: how many companies	Companies
+economy.companies.buildings_owned	Companies tab: how many buildings companies own	Buildings they own
+economy.companies.tax_paid	Companies tab: company tax paid by all last week	Company tax last week
+economy.companies.search	Companies tab: hint in the search box	Search by name or business
+economy.companies.week	A company’s profit or loss last week: {amount} has its sign	{amount} a week
+economy.companies.lines_and_size	Under a company name: its lines of business, then how many buildings it owns	{lines} · buildings: {count}
+economy.companies.details	Opens a company’s details	Details
+economy.companies.cash	A company’s money in the bank	In the bank
+economy.companies.tax_week	Company tax this company paid last week	Tax last week
+economy.companies.kind_of	A building subtype in a company’s list: {building} is the building, {good} what it makes	{building} ({good})
+economy.companies.idle	Owners list: the buildings not set to make anything	Idle
+economy.companies.all_of_them	Owners list: all building subtypes of one building together	All of them
+buildings.owners.heading	Building page: heading over who owns the buildings	Owners
+buildings.owners.state	Owners list: how many the state owns	State {count}
+buildings.owners.company	Owners list: a company and how many it owns	{name} {count}
+buildings.owners.line	Owners list: what is made, then the owners	{what}: {owners}
+buildings.owners.between	Put between two owners in the list	 · 
+buildings.owners.none_are_yours	Under the owners when companies own every building here	Companies own all of these, so only they can switch or close them.

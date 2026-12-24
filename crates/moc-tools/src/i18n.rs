@@ -440,6 +440,15 @@ struct DataSource {
 
 const DATA_SOURCES: &[DataSource] = &[
     DataSource {
+        file: "economy/companies.csv",
+        id: "company.{key}",
+        texts: &[(
+            "name",
+            ".name",
+            "Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)",
+        )],
+    },
+    DataSource {
         file: "map/canals.csv",
         id: "canal.{canal}",
         texts: &[(

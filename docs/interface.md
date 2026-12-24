@@ -29,7 +29,11 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
   where they stand, with no controls: they open and close on their own (`docs/logistics.md`).
 - **Prices**: the Market screen's price is the country's average; hovering a good shows where it is cheapest and
   dearest and what it costs in the picked province (`docs/prices-and-delivery.md`).
-- **Panels**: Economy (Goods, People, Budget), Trade (Orders, Tariffs & bans, Canals, World market), Diplomacy, the player's Country,
+- **Companies**: the Economy panel's Companies tab lists the country's companies, biggest owners first, with a search,
+  what each made last week (signed, as well as coloured) and, under Details, its cash, tax and holdings by building
+  subtype. A building's page lists its **Owners** for each subtype and for all together. The Budget tab has the two
+  tax sliders a government sets (`docs/companies.md`).
+- **Panels**: Economy (Goods, People, Budget, Companies), Trade (Orders, Tariffs & bans, Canals, World market), Diplomacy, the player's Country,
   and the province panel (Overview, Buildings, Stats).
 - **Map mode** is the pill at the foot of the free map; it opens the list of modes.
 

@@ -569,6 +569,16 @@ impl GameSession {
         }
         for (province, building, product, count) in doomed {
             let plot = self.plot_of(province, tag);
+            // A government pulls down only its own.
+            let good = (product != NOTHING).then_some(GoodId(product));
+            let count = count.min(
+                self.state
+                    .companies
+                    .state_owned(&self.state.industry, (plot, building, good)),
+            );
+            if count == 0 {
+                continue;
+            }
             if product != NOTHING {
                 self.state
                     .industry

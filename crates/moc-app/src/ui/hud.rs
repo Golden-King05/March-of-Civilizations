@@ -330,6 +330,12 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
         report.profits,
         theme::text(),
     );
+    row(
+        ui,
+        &tr!("hud.treasury_breakdown.tax_companies"),
+        report.company,
+        theme::text(),
+    );
     if !report.by_building.is_empty() {
         ui.add_space(4.0);
         ui.label(
@@ -1777,6 +1783,7 @@ mod tests {
             expenses: Money(expenses),
             wages: Money(income / 2),
             profits: Money(income - income / 2),
+            company: Money(0),
             by_building: vec![("Field".to_owned(), Money(income))],
             by_province: vec![("Des Moines".to_owned(), Money(income))],
             provinces_paying: 9,

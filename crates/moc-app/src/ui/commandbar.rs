@@ -99,7 +99,7 @@ pub fn draw(
     // that open beside it follow, and the bottom ones sit across the foot of what is left.
     rail(ui, session, bar, tech_open, buildings_active, actions);
     match bar.open {
-        Panel::Market => super::economy::panel(ui, session, bar),
+        Panel::Market => super::economy::panel(ui, session, bar, actions),
         Panel::Trade => super::trade::panel(ui, session, bar, actions),
         Panel::Diplomacy => diplomacy_panel(ui, session, bar, actions),
         Panel::Country => own_country_panel(ui, session, bar, actions),

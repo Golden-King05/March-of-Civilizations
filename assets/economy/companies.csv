@@ -1,0 +1,126 @@
+# The companies with names of their own: parodies of real ones, never the real names. A country gets those of these that
+# are its own and were trading in the campaign's year; every other company is named after the state it mostly works in
+# ("Ohio Grain Company"). Nobody is in here without a line of business that the game has (`sectors`). Companies whose
+# goods do not exist yet are kept in `companies_later.csv`.
+#
+# Columns
+#   key       unique id of the company.
+#   name      what the player sees.
+#   country   tag of the country it belongs to.
+#   from      first campaign year it appears in. Blank for any.
+#   until     last campaign year it appears in. Blank for any.
+#   sectors   space-separated lines of business: grain produce plantation ranching fishing hunting timber mining
+#             materials energy metals machinery food dairy textiles candles vehicles shipbuilding housing
+key,name,country,from,until,sectors
+
+cargoyle,Cargoyle,USA,1900,,grain food
+middling,Archer Daniels Middling,USA,1900,,grain food
+dull_food,Dull Food Company,USA,1900,,produce
+chiquiter,Chiquiter Brands,USA,1900,,produce plantation
+moorish,Philip Moorish,USA,1900,,plantation
+tyrant_foods,Tyrant Foods,USA,1900,,ranching food
+crafty_hindz,Crafty Hindz,USA,1900,,dairy food
+amnesia_dairy,Dairy Farmers of Amnesia,USA,1900,,dairy
+general_spills,General Spills,USA,1900,,food
+killjoys,Killjoy's,USA,1900,,food
+tridumb,Tridumb Seafoods,USA,1900,,fishing food
+wherehouser,Wherehouser Timber,USA,1900,,timber
+freeloader,Freeloader McMiner,USA,1900,,mining metals
+newmount,Newmount Gold,USA,1900,,mining
+peabrain,Peabrain Energy,USA,1900,,mining
+vulgar,Vulgar Materials,USA,1900,,materials
+newcore,Newcore Steel,USA,1900,,metals
+us_steal,US Steal,USA,1900,,metals mining
+caterwauler,Caterwauler,USA,1900,,machinery
+john_dear,John Dear & Co,USA,1900,,machinery
+exxtra,Exxtra Mobil,USA,1900,,energy
+chevrot,Chevrot,USA,1900,,energy
+fjord,Fjord Motor Co,USA,1900,,vehicles
+generic_motors,Generic Motors,USA,1900,,vehicles
+tesslar,Tesslar,USA,2000,,vehicles
+hardly_davidson,Hardly-Davidson,USA,1900,,vehicles
+hunting_ingots,Hunting Ingots,USA,1900,,shipbuilding
+dr_hoarder,Dr. Hoarder Homes,USA,1900,,housing
+cone_of_denim,Cone of Denim,USA,1900,,textiles
+yankee_doodle,Yankee Doodle Candle,USA,1900,,candles
+
+american_fuzz,American Fuzz Company,USA,,1899,hunting
+lowbrow_mills,Lowbrow Mills,USA,,1899,textiles
+lie_high,Lie-High Coal & Navigation,USA,,1899,mining
+
+sapputo,Sapputo Dairy,CAN,1900,,dairy
+barrack_gold,Barrack Gold,CAN,1900,,mining
+nutty_ent,Nutty-ent,CAN,1900,,mining
+stray_company,Hudson's Stray Company,CAN,,1899,hunting
+
+yeast_indies,Yeast Indie Company,GBR,,1899,plantation textiles
+dowdy_iron,Dowdy Iron Works,GBR,,1899,metals mining
+shellfish_oil,Shellfish Oil,GBR,1900,,energy
+bpeeved,BPeeved,GBR,1900,,energy
+unilaver,Unilaver,GBR,1900,,food
+rio_tintype,Rio Tintype,GBR,1900,,mining metals
+
+folkswagon,Folkswagon,DEU,1900,,vehicles
+dimmler,Dimmler-Benz,DEU,1900,,vehicles
+thisisnt_krupp,Thisisn't Krupp,DEU,1900,,metals machinery
+crupp,Crupp Works,DEU,,1899,metals machinery
+siemons,Siemons,DEU,1900,,machinery
+
+renno,Renno,FRA,1900,,vehicles
+pew_joe,Pew-Joe,FRA,1900,,vehicles
+dan_own,Dan-Own,FRA,1900,,dairy food
+subtotal,Subtotal Energies,FRA,1900,,energy
+le_crouton,Le Crouton Ironworks,FRA,,1899,metals
+
+friesian_camping,Friesian Camping,NLD,1900,,dairy
+damsel,Damsel Shipyards,NLD,1900,,shipbuilding
+nether_handle,Nether Handle Society,NLD,,1899,plantation
+
+nestlay,Nestlay,CHE,1900,,food dairy
+glencurse,Glencurse,CHE,1900,,mining metals
+
+fiasco,Fiasco,ITA,1900,,vehicles
+parmalot,Parmalot,ITA,1900,,dairy
+
+indie_tex,Indie-Tex,ESP,1900,,textiles
+vroomvo,Vroomvo,SWE,1900,,vehicles
+meowi,Meow-i Salmon,NOR,1900,,fishing
+yarn_a,Yarn-a Fertiliser,NOR,1900,,mining
+arlarm,Arlarm Dairy,DNK,1900,,dairy
+
+gaspromise,Gaspromise,RUS,1900,,energy
+rustneft,Rustneft,RUS,1900,,energy
+snorilsk,Snorilsk Nickel,RUS,1900,,mining metals
+rushin_american,Rushin' American Company,RUS,,1899,hunting
+
+toyotta,Toyotta,JPN,1900,,vehicles
+honder,Honder,JPN,1900,,vehicles
+mitsubishy,Mitsubishy,JPN,1900,,shipbuilding vehicles metals
+nappin_steel,Nappin' Steel,JPN,1900,,metals
+
+sameson,Sameson,KOR,1900,,shipbuilding
+hyundull,Hyundull,KOR,1900,,vehicles shipbuilding
+pose_co,Pose-Co Steel,KOR,1900,,metals
+
+sinopeck,Sinopeck,CHN,1900,,energy
+coffco,Coffco Foods,CHN,1900,,grain food
+bow_wow,Bow-Wow Steel,CHN,1900,,metals
+byod,BYOD Auto,CHN,2000,,vehicles
+chalkco,Chalkco Aluminium,CHN,1900,,metals mining
+
+ta_ta,Ta-Ta-For-Now Group,IND,1900,,vehicles metals plantation
+reliantish,Reliantish Industries,IND,1900,,energy textiles
+a_mule,A Mule Dairy,IND,1900,,dairy
+
+veil,Veil Mining,BRA,1900,,mining
+petrobrass,Petrobrass,BRA,1900,,energy
+jb_yes,JB Yes,BRA,1900,,ranching food
+
+bambo,Bambo Breads,MEX,1900,,food
+semi_mix,Semi-Mix Cement,MEX,1900,,materials
+grumpa,Grumpa Flour,MEX,1900,,food grain
+
+aramaybe,Aramaybe,SAU,1900,,energy
+big_hole,Big Hole Proprietary,AUS,1900,,mining energy
+de_bears,De Bears,ZAF,,,mining
+squmm,SQUMM Lithium,CHL,1900,,mining

@@ -1,26 +1,30 @@
 //! The economy panel: what the country makes and wants, who is eating, and where the money goes.
 //!
-//! One panel with three tabs, because they answer three questions a player asks about the same thing —
-//! how is my country doing — and used to be a wall of small print:
+//! One panel with tabs, because they answer questions a player asks about the same thing — how is my
+//! country doing — and used to be a wall of small print:
 //!
 //! - **Goods**: every good, what was made, what was wanted and the price, in columns that line up, with a
 //!   search and a switch that hides the goods nobody is making or wanting.
 //! - **People**: how well they ate, what each income tier earns, and how far through school they are.
-//! - **Budget**: what came into the treasury last week, from what, and what went out.
+//! - **Budget**: what came into the treasury last week, from what, what went out, and the taxes the
+//!   government sets.
+//! - **Companies**: who owns the country's farms, mines and works, and how each company is doing.
 
 use moc_core::tr;
 use moc_core::{Good, Market};
 
 use super::commandbar::{CommandBar, MARKET_PANEL_WIDTH};
 use super::icons::Icon;
-use super::{kit, theme, widgets};
+use super::{Action, kit, theme, widgets};
 use crate::session::GameSession;
 
 /// What the panel remembers between frames.
 #[derive(Debug, Clone)]
 pub struct EconomyState {
-    /// The tab: 0 goods, 1 people, 2 budget.
+    /// The tab: 0 goods, 1 people, 2 budget, 3 companies.
     pub tab: usize,
+    /// What has been typed into the company search.
+    pub company_search: String,
     /// What has been typed into the goods search.
     pub search: String,
     /// Whether the goods list leaves out those nobody makes or wants.
@@ -32,6 +36,7 @@ impl Default for EconomyState {
         Self {
             tab: 0,
             search: String::new(),
+            company_search: String::new(),
             only_active: true,
         }
     }
@@ -42,7 +47,12 @@ const PRICE_WIDTH: f32 = 70.0;
 const FLOW_WIDTH: f32 = 64.0;
 
 /// The panel, down the left beside the rail.
-pub fn panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
+pub fn panel(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    bar: &mut CommandBar,
+    actions: &mut Vec<Action>,
+) {
     let mut closed = false;
     egui::Panel::left("market panel")
         .exact_size(MARKET_PANEL_WIDTH)
@@ -68,13 +78,15 @@ pub fn panel(ui: &mut egui::Ui, session: &GameSession, bar: &mut CommandBar) {
                     &tr!("economy.panel.goods"),
                     &tr!("economy.panel.people"),
                     &tr!("economy.panel.budget"),
+                    &tr!("economy.panel.companies"),
                 ],
             );
             ui.add_space(4.0);
             match state.tab {
                 0 => goods_tab(ui, session, state, market),
                 1 => people_tab(ui, session, market),
-                _ => budget_tab(ui, session),
+                2 => budget_tab(ui, session, actions),
+                _ => companies_tab(ui, session, state),
             }
         });
     if closed {
@@ -734,7 +746,7 @@ fn schooling(ui: &mut egui::Ui, market: &Market, catalogue: &moc_core::Catalogue
 
 // --------------------------------------------------------------- budget
 
-fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
+fn budget_tab(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Action>) {
     ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
     egui::ScrollArea::vertical()
         .auto_shrink([false, false])
@@ -776,6 +788,10 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
                 );
             });
 
+            if let Some(policy) = session.tax_policy() {
+                taxes_section(ui, policy, actions);
+            }
+
             kit::section(ui, &tr!("economy.budget_tab.coming"), |ui| {
                 kit::stat_row_in(
                     ui,
@@ -787,6 +803,12 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
                     ui,
                     &tr!("economy.budget_tab.tax_profit"),
                     report.profits.digits(),
+                    theme::text(),
+                );
+                kit::stat_row_in(
+                    ui,
+                    &tr!("economy.budget_tab.tax_companies"),
+                    report.company.digits(),
                     theme::text(),
                 );
                 kit::stat_row_in(
@@ -852,4 +874,184 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession) {
             ui.add_space(4.0);
             widgets::caption(ui, &tr!("economy.budget_tab.last_week_s_figures"));
         });
+}
+
+/// The two taxes a government sets: its share of its own buildings' profit, and the company tax.
+fn taxes_section(ui: &mut egui::Ui, policy: moc_core::tax::Policy, actions: &mut Vec<Action>) {
+    kit::section(ui, &tr!("economy.budget_tab.taxes_you_set"), |ui| {
+        let mut changed = policy;
+        let mut moved = false;
+        for (label, hover, rate) in [
+            (
+                tr!("economy.budget_tab.state_profit_share"),
+                tr!("economy.budget_tab.state_profit_share_hover"),
+                &mut changed.state_profit,
+            ),
+            (
+                tr!("economy.budget_tab.company_tax"),
+                tr!("economy.budget_tab.company_tax_hover"),
+                &mut changed.company,
+            ),
+        ] {
+            let mut percent = (*rate * 100.0).round();
+            ui.label(egui::RichText::new(label).color(theme::text_dim()))
+                .on_hover_text(&hover);
+            let slider = ui
+                .add(
+                    egui::Slider::new(&mut percent, 0.0..=100.0)
+                        .suffix("%")
+                        .step_by(1.0),
+                )
+                .on_hover_text(&hover);
+            if slider.changed() {
+                *rate = percent / 100.0;
+                moved = true;
+            }
+        }
+        if moved {
+            actions.push(Action::SetTaxPolicy(changed));
+        }
+    });
+}
+
+// ---------------------------------------------------------------- companies
+
+/// Money a company holds or makes, rounded for reading.
+fn money(amount: f64) -> String {
+    moc_core::Money(amount.round() as i64).digits()
+}
+
+fn companies_tab(ui: &mut egui::Ui, session: &GameSession, state: &mut EconomyState) {
+    let list = session.company_list();
+    let rows = &list.rows;
+    if rows.is_empty() {
+        ui.add_space(8.0);
+        kit::empty_note(ui, &tr!("economy.companies.none"));
+        return;
+    }
+    let buildings: u32 = rows.iter().map(|row| row.buildings).sum();
+    let tax: f64 = rows.iter().map(|row| row.tax).sum();
+    kit::stat_row(
+        ui,
+        &tr!("economy.companies.count"),
+        moc_core::i18n::integer(rows.len() as i64),
+    );
+    kit::stat_row(
+        ui,
+        &tr!("economy.companies.buildings_owned"),
+        moc_core::i18n::integer(i64::from(buildings)),
+    );
+    kit::stat_row(ui, &tr!("economy.companies.tax_paid"), money(tax));
+    ui.add_space(4.0);
+    ui.add(
+        egui::TextEdit::singleline(&mut state.company_search)
+            .hint_text(tr!("economy.companies.search"))
+            .desired_width(f32::INFINITY),
+    );
+    ui.add_space(4.0);
+    let sought = state.company_search.to_lowercase();
+    ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+    egui::ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .id_salt("economy companies")
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            for row in rows.iter().filter(|row| {
+                row.name.to_lowercase().contains(&sought)
+                    || row.lines.to_lowercase().contains(&sought)
+            }) {
+                company_card(ui, row);
+                ui.add_space(3.0);
+            }
+        });
+}
+
+fn company_card(ui: &mut egui::Ui, row: &crate::session::CompanyRow) {
+    kit::framed(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new(&row.name).font(theme::strong(14.0)));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // A sign as well as a colour: up, down or neither.
+                let (colour, sign) = if row.profit >= 0.5 {
+                    (theme::good(), "+")
+                } else if row.profit <= -0.5 {
+                    (theme::danger(), "")
+                } else {
+                    (theme::text_dim(), "")
+                };
+                ui.label(
+                    egui::RichText::new(tr!(
+                        "economy.companies.week",
+                        amount = format!("{sign}{}", money(row.profit))
+                    ))
+                    .color(colour),
+                );
+            });
+        });
+        ui.label(
+            egui::RichText::new(tr!(
+                "economy.companies.lines_and_size",
+                lines = row.lines.clone(),
+                count = moc_core::i18n::integer(i64::from(row.buildings))
+            ))
+            .size(12.0)
+            .color(theme::text_dim()),
+        );
+        egui::CollapsingHeader::new(
+            egui::RichText::new(tr!("economy.companies.details")).size(12.0),
+        )
+        .id_salt(("company", row.id))
+        .show(ui, |ui| {
+            kit::stat_row(ui, &tr!("economy.companies.cash"), money(row.cash));
+            kit::stat_row(ui, &tr!("economy.companies.tax_week"), money(row.tax));
+            for (kind, count) in &row.held {
+                kit::stat_row(ui, kind, moc_core::i18n::integer(i64::from(*count)));
+            }
+        });
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_companies_and_budget_tabs_draw_and_ask_for_nothing_unasked() {
+        let mut session = crate::ui::canals::tests::session_with_a_canal();
+        let states = moc_core::CountryTag::new("USA").unwrap();
+        let wheat = session.catalogue().id_of("wheat").unwrap();
+        let plot = moc_core::Plot {
+            state: 1,
+            province: 1,
+            owner: states,
+        };
+        let catalogue = session.catalogue.clone();
+        let state = &mut session.state;
+        state.player = Some(states);
+        state.industry.place(plot, moc_core::Building::Field, 9);
+        state
+            .industry
+            .assign(plot, moc_core::Building::Field, wheat, 9);
+        state.seed_companies(&catalogue);
+        let companies = session.company_list();
+        assert!(!companies.rows.is_empty());
+        assert_eq!(
+            companies.rows.iter().map(|row| row.buildings).sum::<u32>(),
+            9
+        );
+        for tab in [2, 3] {
+            let mut bar = CommandBar::default();
+            bar.economy.tab = tab;
+            let ctx = egui::Context::default();
+            theme::install(&ctx);
+            let mut actions = Vec::new();
+            for _ in 0..2 {
+                let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+                    panel(ui, &session, &mut bar, &mut actions);
+                });
+            }
+            assert!(actions.is_empty());
+        }
+    }
 }
