@@ -196,7 +196,10 @@ impl Renderer {
         let clear = match &mut self.map {
             Some(map) => {
                 map.prepare(&self.gpu.queue, camera);
-                map.clear_color()
+                self.relief
+                    .as_ref()
+                    .and_then(Relief::open_sea)
+                    .unwrap_or_else(|| map.clear_color())
             }
             None => {
                 let [r, g, b] =

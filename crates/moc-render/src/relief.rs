@@ -29,6 +29,9 @@ pub struct RgbaImage {
     pub pixels: Vec<u8>,
 }
 
+/// How far from the shore colour to the deepest the open ocean sits: most of it is some four kilometres down.
+const OPEN_OCEAN: f32 = 0.85;
+
 /// The pictures to upload. Either may be missing, and what needs it is then left out.
 #[derive(Debug, Clone, Default)]
 pub struct ReliefImages {
@@ -294,6 +297,21 @@ impl Relief {
                 bytemuck::bytes_of(&uniform(self.world, style)),
             );
         }
+    }
+
+    /// The colour of the sea beyond the edges of the map: that of open ocean, when the depth of the sea is shaded.
+    pub fn open_sea(&self) -> Option<wgpu::Color> {
+        let shaded = self.style.terrain && self.depth.is_some();
+        shaded.then(|| {
+            let ends = uniform(self.world, self.style);
+            let at = |i: usize| f64::from(ends.sea[i] + (ends.deep[i] - ends.sea[i]) * OPEN_OCEAN);
+            wgpu::Color {
+                r: at(0),
+                g: at(1),
+                b: at(2),
+                a: 1.0,
+            }
+        })
     }
 
     /// What is laid under the land fill: the realistic picture, and the sea's depth.
