@@ -113,8 +113,15 @@ households' is spent the week after, and other companies' goes to their banks.
   its own name. The government's shares are never taken.
 - A company that takes another over whole (above) pays its shareholders for theirs.
 
-**Tax.** Every trade by households and companies is taxed, 1% to begin with and at most 10%, set under Market,
-Budget. The government's own trades are not.
+**Tax.** Every trade in shares is taxed, 1% to begin with and at most 10%, set under Market, Budget. The
+government's own trades are not.
+
+Most of the trading is between one holder and another: each week part of every listed company's shares (all but the
+government's) changes hands. That leaves households, investment companies and founders with as much as before, so
+only the tax moves: households pay their part out of savings, investment companies out of their banks, founders from
+outside the game's money. A higher tax slows trading: 3% a week changes hands untaxed (about one and a half times
+over in a year, as in the United States), 0.6% at a tax of 1%, and under 0.1% at 10%. So the tax raises 0.006% of
+the market a week at 1% and only a little more at 10%.
 
 A saved game from before exchanges gets the starting ones when it is loaded.
 

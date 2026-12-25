@@ -51,6 +51,11 @@ const SMOOTHED_OVER: f64 = 12.0;
 const DIVIDEND_SHARE: f64 = 0.5;
 /// The share of what households save in a week that goes into shares.
 const HOUSEHOLDS_INVEST: f64 = 0.02;
+/// Shares also pass from one holder to another. This is the part of an untaxed market that does so in a week, about
+/// one and a half times over in a year,
+const TURNOVER: f64 = 0.03;
+/// and at this tax on a trade there is half as much of it.
+const TURNOVER_HALVED_AT: f64 = 0.0025;
 /// An investment company keeps this much in the bank, and puts a tenth of the rest into shares each week.
 const INVESTOR_RESERVE: f64 = 1_000.0;
 const INVESTORS_START_WITH: f64 = 0.02;
@@ -62,6 +67,12 @@ const WEEKS_BETWEEN_TAKEOVERS: u64 = 12;
 /// How often a country's exchanges take on a new company, and what one must be worth.
 const WEEKS_BETWEEN_LISTINGS: u64 = 4;
 const WORTH_LISTING: f64 = 10_000.0;
+
+/// The part of the shares that changes hands in a week when each trade is taxed `tax`. The tax on it rises with the
+/// rate but ever more slowly, and never passes what [`TURNOVER_HALVED_AT`] of an untaxed week's trading would be.
+pub fn turnover(tax: f64) -> f64 {
+    TURNOVER / (1.0 + tax.max(0.0) / TURNOVER_HALVED_AT)
+}
 
 /// An exchange with a name of its own, from `exchanges.csv`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -462,6 +473,25 @@ impl CompanyBook {
             * INVESTORS_START_WITH
     }
 
+    /// The week's dealing between one holder and another, which leaves each kind of holder with as much as before:
+    /// only the tax on it moves. The government's shares are not dealt in. Households pay out of what they were
+    /// saving, investment companies out of their banks, and founders from outside the game's money. Returns the tax.
+    fn change_hands(&mut self, tag: CountryTag, tax: f64) -> f64 {
+        let part = turnover(tax) * tax;
+        let mut raised = 0.0;
+        let mut investors: BTreeMap<CompanyId, f64> = BTreeMap::new();
+        for (_, listing) in self.listed_in(tag) {
+            raised += (listing.shares - listing.state) as f64 * listing.price * part;
+            for (&holder, &held) in &listing.investors {
+                *investors.entry(holder).or_default() += held as f64 * listing.price * part;
+            }
+        }
+        for (holder, due) in investors {
+            self.pay(holder, -due);
+        }
+        raised
+    }
+
     /// Households put some of their savings into the shares on offer, more into the bigger companies, and get out
     /// of those losing money. Returns the tax raised.
     fn households_trade(&mut self, tag: CountryTag, savings: f64, tax: f64) -> f64 {
@@ -695,7 +725,8 @@ impl GameState {
                 .iter()
                 .map(|class| f64::from(class.saved))
                 .sum();
-            let raised = self.companies.households_trade(tag, savings, tax)
+            let raised = self.companies.change_hands(tag, tax)
+                + self.companies.households_trade(tag, savings, tax)
                 + self.companies.investors_trade(
                     tag,
                     tax,
@@ -898,6 +929,39 @@ mod tests {
 
     fn listing(state: &GameState, id: CompanyId) -> Listing {
         state.companies.get(id).unwrap().listing.clone().unwrap()
+    }
+
+    #[test]
+    fn shares_change_hands_every_week_and_a_higher_tax_slows_it_without_raising_much_more() {
+        let (mut state, catalogue, id) = listed();
+        state
+            .countries
+            .get_mut(&usa())
+            .unwrap()
+            .tax_policy
+            .share_trade = 0.01;
+        state.run_exchanges(&catalogue);
+        let now = listing(&state, id);
+        let expected = (now.shares - now.state) as f64 * now.price * turnover(0.01) * 0.01;
+        assert!(expected > 1.0);
+        assert!((state.companies.trade_tax(usa()) - expected).abs() < 0.01);
+        // Ten times the tax raises more, but nothing like ten times as much.
+        let raised = |tax: f64| turnover(tax) * tax;
+        assert!(raised(0.1) > raised(0.01) && raised(0.1) < 1.5 * raised(0.01));
+        assert_eq!(raised(0.0), 0.0);
+
+        // The government's own shares are not dealt in.
+        let shares = now.shares;
+        state
+            .companies
+            .get_mut(id)
+            .unwrap()
+            .listing
+            .as_mut()
+            .unwrap()
+            .state = shares;
+        state.run_exchanges(&catalogue);
+        assert_eq!(state.companies.trade_tax(usa()), 0.0);
     }
 
     #[test]

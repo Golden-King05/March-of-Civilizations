@@ -1306,7 +1306,7 @@ economy.budget_tab.construction	Market > Budget: heading over how construction l
 economy.budget_tab.tax_shares	Budget tab: money raised last week by the tax on share trades	Tax on share trades
 economy.budget_tab.dividends	Budget tab: money the government's shares paid it last week	Dividends on your shares
 economy.budget_tab.share_trade	Budget tab: label of the slider for the tax on share trades	Tax on share trades
-economy.budget_tab.share_trade_hover	Budget tab: what the tax on share trades is	Taken from every trade in shares by households and companies. Your own trades are not taxed.
+economy.budget_tab.share_trade_hover	Budget tab: what the tax on share trades is	Taken from every trade in shares by households, companies and founders. Shares change hands every week; the higher the tax the less they are traded, so raising it brings in only a little more. Your own shares and trades are not taxed.
 economy.construction.all_labour	Market > Budget: the country’s construction labour each week	Construction labour a week
 economy.construction.companies_may_use	Market > Budget: label over the setting of how much labour companies may use	Companies may use
 economy.construction.companies_may_use_hover	Market > Budget: what the setting does	Companies build for themselves with this much of each state’s labour and pay with their own money. They use it only while they have something to build; the state has the rest. At nothing, companies stop building.
