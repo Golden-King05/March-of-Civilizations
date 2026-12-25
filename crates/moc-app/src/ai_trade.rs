@@ -76,6 +76,8 @@ pub struct Position {
     pub good: GoodId,
     /// What a unit fetches at home now.
     pub home: f32,
+    /// What a unit is worth when as much is offered as wanted ([`Catalogue::base_value`]).
+    pub value: f32,
     /// Units made last week (that somebody could take), and units wanted.
     pub supply: f32,
     pub demand: f32,
@@ -302,11 +304,11 @@ fn protective(positions: &[Position], limits: Limits) -> Vec<Order> {
         if position.home <= 0.0 {
             continue;
         }
-        let dear = position.home / EQUILIBRIUM_PRICE;
+        let dear = position.home / position.value;
         if let Some(world) = position.world
-            && dear > 1.1
+            && dear > 1.05
             && world <= position.home * 1.5
-            && (position.shortage() > LEAST || dear > 1.5)
+            && (position.shortage() > LEAST || dear > 1.22)
         {
             // Enough to meet the want, and more of what is very dear: the price follows the supply.
             let amount = position.shortage() + position.supply * 0.2 * (dear - 1.0).min(1.0);
@@ -318,13 +320,13 @@ fn protective(positions: &[Position], limits: Limits) -> Vec<Order> {
                         amount,
                     },
                     // How much the unit costs people over what it should.
-                    amount * (position.home - EQUILIBRIUM_PRICE).max(0.0),
+                    amount * (position.home - position.value).max(0.0),
                 ));
             }
             continue;
         }
         // Only what is cheap, and only so much that it stays cheap.
-        if dear < 0.7 && position.surplus() > LEAST {
+        if dear < 0.84 && position.surplus() > LEAST {
             let price = position.world.unwrap_or(position.home);
             if position.world.is_none_or(|world| world >= position.home) {
                 wants.push((
@@ -1404,6 +1406,7 @@ impl GameSession {
             positions.push(Position {
                 good: good.id,
                 home: quote.price,
+                value: self.catalogue.base_value(good.id),
                 supply: quote.supply,
                 demand: quote.demand,
                 unsold: quote.unsold,
@@ -1535,6 +1538,7 @@ mod tests {
         Position {
             good,
             home,
+            value: EQUILIBRIUM_PRICE,
             supply,
             demand,
             unsold: 0.0,

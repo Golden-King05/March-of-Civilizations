@@ -17,12 +17,11 @@
 #   from_year   first year the good is in the world, blank for always.
 #   until_year  last year the good is in the world, blank for still.
 #
-# There is deliberately no price column. A good is worth nothing here until a
-# market trades it, and after that it is worth whatever scarcity says it is —
-# see `market.rs`. Writing a price down would be asserting the answer the
-# simulation exists to find, and it was already wrong once: olive oil was
-# priced below the olives it takes to press, so the building could never have
-# run in any campaign. A market discovers that in a week.
+# There is deliberately no price column. What a good is worth is worked out from
+# what goes into it (`Catalogue::price_goods`), and supply and demand move its
+# price around that — see `market.rs`. A price typed here was already wrong once:
+# olive oil was priced below the olives it takes to press, so the building could
+# never have run in any campaign.
 #
 # The two year columns are for species the world had already lost before anyone
 # could play them out. The moa was gone by about 1440 and the dodo by 1662, so

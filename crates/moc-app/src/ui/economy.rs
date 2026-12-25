@@ -353,13 +353,14 @@ fn good_row(
     match market.filter(|market| market.has_run()) {
         Some(market) => {
             let quote = market.quote(good.id);
-            // Coloured against the price of an ordinary building-week, which is the only fixed point the
-            // market has: above it the good is scarce here, below it there is more than anyone wants.
+            // Coloured against what the good is worth when as much is offered as wanted: above it the good is
+            // scarce here, below it there is more than anyone wants.
+            let value = catalogue.base_value(good.id);
             let price_colour = if !quote.traded() {
                 theme::text_dim()
-            } else if quote.price > moc_core::market::EQUILIBRIUM_PRICE * 1.25 {
+            } else if quote.price > value * 1.12 {
                 theme::danger()
-            } else if quote.price < moc_core::market::EQUILIBRIUM_PRICE * 0.8 {
+            } else if quote.price < value * 0.9 {
                 theme::good()
             } else {
                 theme::text()

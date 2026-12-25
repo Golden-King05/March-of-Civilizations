@@ -23,7 +23,7 @@ mod companies;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
-use moc_core::market::{EQUILIBRIUM_PRICE, MAX_SCARCITY, MIN_SCARCITY, PULSE_DAYS};
+use moc_core::market::{MAX_SCARCITY, PULSE_DAYS, price_at};
 use moc_core::{Building, CountryTag, GoodId, Market, Money, Operation, Plot, Quote};
 use moc_map::ProvinceId;
 
@@ -213,7 +213,7 @@ impl Prices<'_> {
         if quote.price > 0.0 {
             quote.price
         } else {
-            EQUILIBRIUM_PRICE
+            self.catalogue.base_value(good)
         }
     }
 
@@ -221,7 +221,7 @@ impl Prices<'_> {
     fn after(&self, good: GoodId, province: u32, change: f32) -> f32 {
         let quote = self.quote(good, province);
         if quote.price <= 0.0 {
-            return EQUILIBRIUM_PRICE;
+            return self.catalogue.base_value(good);
         }
         let supply = (quote.available() + self.coming_of(good, province) + change).max(0.0);
         let scarcity = if supply <= 0.0 {
@@ -231,9 +231,9 @@ impl Prices<'_> {
                 return quote.price;
             }
         } else {
-            (quote.demand / supply).clamp(MIN_SCARCITY, MAX_SCARCITY)
+            quote.demand / supply
         };
-        EQUILIBRIUM_PRICE * scarcity
+        price_at(self.catalogue.base_value(good), scarcity)
     }
 
     /// What one building of this kind adds in a week, over what its people could earn without it, when `count` of

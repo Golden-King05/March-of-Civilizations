@@ -1052,8 +1052,15 @@ impl GameState {
         // working.
         let wanted = self.freight_wanted(catalogue);
         let vehicles_bought = self.run_freight_depots(catalogue, tech, &populations, &wanted);
-        let mut operations_of =
-            crate::market::operations_by_owner(&self.industry, None, catalogue, &self.stocks);
+        let countries_differ =
+            self.scenario.start_date().year() >= crate::economy::PRODUCTIVITY_FROM;
+        let mut operations_of = crate::market::operations_by_owner(
+            &self.industry,
+            None,
+            catalogue,
+            &self.stocks,
+            countries_differ,
+        );
         let all_operations: Vec<_> = tags
             .into_iter()
             .map(|tag| (tag, operations_of.remove(&tag).unwrap_or_default()))
@@ -1149,7 +1156,7 @@ impl GameState {
             }
         }
         let map = self.migration_map.take();
-        let mut moved = self.settle_trade(map.as_ref());
+        let mut moved = self.settle_trade(catalogue, map.as_ref());
         self.sour_on_competition(catalogue);
         let mut supports = self.supports_this_week(catalogue);
         let working_pipelines = self.working_pipelines();
@@ -2039,6 +2046,7 @@ impl GameState {
 
     fn settle_trade(
         &mut self,
+        catalogue: &crate::economy::Catalogue,
         map: Option<&crate::immigration::MigrationMap>,
     ) -> BTreeMap<CountryTag, crate::trade::Flows> {
         let countries = &self.countries;
@@ -2077,7 +2085,7 @@ impl GameState {
                 })
         };
         // What a good is worth around the world before the world market has priced it: the mean of what it
-        // fetches in the countries that have a price for it.
+        // fetches in the countries that have a price for it, or its value where none has.
         let reference = |good: crate::economy::GoodId| {
             let (sum, count) = countries
                 .values()
@@ -2086,7 +2094,11 @@ impl GameState {
                 .fold((0.0f32, 0u32), |(sum, count), price| {
                     (sum + price, count + 1)
                 });
-            if count == 0 { 0.0 } else { sum / count as f32 }
+            if count == 0 {
+                catalogue.base_value(good)
+            } else {
+                sum / count as f32
+            }
         };
         // What an embargo keeps out of whose hands. Goods go through ports: a country that trades through another's
         // (a transit agreement under its trade restrictions) is bound by that country's embargoes in proportion to how

@@ -63,6 +63,10 @@ pub const EDUCATION_FILE: &str = "education.csv";
 pub const JOBS_FILE: &str = "jobs.csv";
 /// How fast people move between provinces. Optional: without it nobody moves.
 pub const MIGRATION_FILE: &str = "migration.csv";
+pub const PRODUCTIVITY_FILE: &str = "productivity_2016.csv";
+/// The first year the figures in [`PRODUCTIVITY_FILE`] stand for: a campaign begun before it has every country
+/// working alike.
+pub const PRODUCTIVITY_FROM: i32 = 2016;
 pub const START_INDUSTRY_FILE: &str = "start_industry_2016.csv";
 /// What each country charged on imports in 2016, as the primary and the manufactured general rates.
 pub const TARIFFS_FILE: &str = "tariffs_2016.csv";
@@ -644,6 +648,16 @@ impl Building {
         }
     }
 
+    /// How much a building makes, and uses to make it, against [`OUTPUT_PER_BUILDING`]. A field or a pasture takes
+    /// a quarter of the land a pool once held ([`Building::slot_share`]) but makes what a whole one did: at a quarter
+    /// the world grew a fifth of the food it needed.
+    pub fn output_share(self) -> f32 {
+        match self {
+            Building::Field | Building::Pasture => 1.0,
+            other => other.slot_share(),
+        }
+    }
+
     /// Whether this building lives on a stock that can be used up and grows back: the
     /// game a hunting post takes, the trees a lumber camp fells.
     pub fn renews(self) -> bool {
@@ -1098,6 +1112,10 @@ pub struct IncomeTier {
 pub struct Income {
     /// The fraction of a building's value added that goes to its workers.
     pub wage_share: f32,
+    /// What a week of one job adds to the price of what it makes, GSC.
+    pub job_value: f32,
+    /// What a week of a building adds to the price of what it makes, as a share of what it cost to build.
+    pub capital_return: f32,
     /// What a person with no job lives on, GSC per week.
     pub subsistence: f32,
     /// Units of housing each person needs a week. Homesteaders build their own.
@@ -1336,6 +1354,12 @@ pub struct Catalogue {
     splits: std::collections::BTreeMap<GoodId, Vec<GoodId>>,
     /// What a good made from a source became: (meat, pigs) is pork.
     expansions: HashMap<(GoodId, GoodId), GoodId>,
+    /// How much more or less than usual each country's workers and fields make ([`Catalogue::productivity`]), by
+    /// country tag and, for a crop, the crop.
+    productivity: HashMap<(String, Option<GoodId>), f32>,
+    /// What a unit of each good is worth when as much is offered as wanted, by [`GoodId`]: see
+    /// [`Catalogue::price_goods`].
+    values: Vec<f32>,
     /// The goods that were split and have nothing left to be: they are in the catalogue so that every
     /// good keeps its place, but are not sold or wanted.
     hidden: std::collections::BTreeSet<GoodId>,
@@ -1558,6 +1582,127 @@ impl Catalogue {
     /// Every way of working every building.
     pub fn modes(&self) -> &[Mode] {
         &self.modes
+    }
+
+    /// What a unit of a good is worth when as much of it is offered as is wanted: the price it settles at, which
+    /// scarcity moves it from. [`EQUILIBRIUM_PRICE`](crate::market::EQUILIBRIUM_PRICE) for what nothing makes.
+    pub fn base_value(&self, good: GoodId) -> f32 {
+        self.values
+            .get(good.index())
+            .copied()
+            .unwrap_or(crate::market::EQUILIBRIUM_PRICE)
+    }
+
+    /// Works out every good's base value. What is grown, dug, herded or fished is worth
+    /// [`EQUILIBRIUM_PRICE`](crate::market::EQUILIBRIUM_PRICE), a building's week. What is made from other goods is
+    /// worth what it takes to make, worked the plain way: what goes into the building, the pay of the people in it
+    /// and a return on what it cost, over what comes out. A car is therefore worth more than its engine, tyres and
+    /// steel, and iron more than its ore and coal, and making either pays when it is wanted as much as it is
+    /// offered. A good made several ways takes the cheapest, and none is worth less than a raw one.
+    pub(crate) fn price_goods(&mut self) {
+        let count = self.goods.len();
+        let usual = crate::market::EQUILIBRIUM_PRICE;
+        self.values = vec![usual; count];
+        let Some(income) = &self.income else {
+            return;
+        };
+        let (job_value, capital_return) = (income.job_value, income.capital_return);
+
+        // Whatever some building takes from the land, the water, a herd or the sky is raw: electricity is, since
+        // a dam makes it from nothing that is bought.
+        let mut raw = vec![false; count];
+        // Every way of making something out of something: what a building pays besides its inputs, what goes in
+        // and what comes out.
+        struct Way {
+            fixed: f32,
+            inputs: Vec<(GoodId, f32)>,
+            outputs: Vec<(GoodId, f32)>,
+        }
+        let mut ways = Vec::new();
+        for good in &self.goods {
+            for method in &good.methods {
+                let building = method.building;
+                if matches!(building, Building::School | Building::Substation) {
+                    continue;
+                }
+                let working = self.working_modes(building, good.id, Some(""));
+                let scale = OUTPUT_PER_BUILDING * building.output_share() * method.yield_fraction;
+                let made = scale * working.iter().map(|mode| mode.output).product::<f32>();
+                let mut outputs: Vec<(GoodId, f32)> = self
+                    .outputs_of(good.id, building)
+                    .iter()
+                    .filter(|output| !working.iter().any(|mode| mode.drops.contains(&output.good)))
+                    .map(|output| (output.good, output.amount * made))
+                    .collect();
+                let recipe = self.recipe_for(building, good.id);
+                let mut inputs: Vec<(GoodId, f32)> = Vec::new();
+                if let Some(recipe) = recipe {
+                    inputs.push((recipe.input, made / recipe.per_unit.max(0.001)));
+                    for &(input, per_unit) in &recipe.also {
+                        inputs.push((input, made / per_unit.max(0.001)));
+                    }
+                    if let Some((fuel, per_unit)) = self.fuel_for(recipe, &working) {
+                        inputs.push((fuel, made * per_unit));
+                    }
+                }
+                for mode in &working {
+                    for &(input, amount) in &mode.inputs {
+                        inputs.push((input, amount * building.output_share()));
+                    }
+                    for &(output, amount) in &mode.outputs {
+                        outputs.push((output, amount * building.output_share()));
+                    }
+                }
+                if recipe.is_none() {
+                    for &(output, _) in &outputs {
+                        raw[output.index()] = true;
+                    }
+                    continue;
+                }
+                let jobs = self.jobs(building) as f32
+                    * working.iter().map(|mode| mode.jobs).product::<f32>();
+                let cost = self.subtype_cost(building, Some(good.id)).0 as f32;
+                ways.push(Way {
+                    fixed: jobs * job_value + cost * capital_return,
+                    inputs,
+                    outputs,
+                });
+            }
+        }
+
+        // What is made goes into other things made, so the sums are done over until they stop moving. Each starts
+        // at a raw good's value, and a chain is only so long.
+        for _ in 0..32 {
+            let mut next: Vec<Option<f32>> = vec![None; count];
+            for way in &ways {
+                let cost = way.fixed
+                    + way
+                        .inputs
+                        .iter()
+                        .map(|&(input, amount)| self.values[input.index()] * amount)
+                        .sum::<f32>();
+                let made: f32 = way.outputs.iter().map(|(_, amount)| amount).sum();
+                for &(good, amount) in &way.outputs {
+                    if amount > 0.0 && made > 0.0 {
+                        let slot = &mut next[good.index()];
+                        let value = cost / made;
+                        *slot = Some(slot.map_or(value, |best| best.min(value)));
+                    }
+                }
+            }
+            for (index, value) in next.into_iter().enumerate() {
+                if let Some(value) = value.filter(|_| !raw[index]) {
+                    self.values[index] = value.max(usual);
+                }
+            }
+        }
+        // A marked milk is worth what milk is.
+        let marks: Vec<GoodId> = self.protected().iter().map(|row| row.mark).collect();
+        if let Some(milk) = self.id_of("milk") {
+            for mark in marks {
+                self.values[mark.index()] = self.values[milk.index()];
+            }
+        }
     }
 
     /// The ways a building set to this good can be worked, plain way first: those
@@ -2205,12 +2350,14 @@ impl Catalogue {
         catalogue.read_exchanges(&directory.join(EXCHANGES_FILE))?;
         catalogue.read_stocks(&directory.join(STOCKS_FILE))?;
         catalogue.read_start_industry(&directory.join(START_INDUSTRY_FILE))?;
+        catalogue.read_productivity(&directory.join(PRODUCTIVITY_FILE))?;
         catalogue.read_statutes(
             &directory.join(TARIFFS_FILE),
             &directory.join(TARIFF_SPECIALS_FILE),
             &directory.join(TRADE_BLOCS_FILE),
         )?;
         catalogue.check_everything_is_reachable(&directory.join(GOODS_FILE))?;
+        catalogue.price_goods();
         Ok(catalogue)
     }
 
@@ -2311,6 +2458,67 @@ impl Catalogue {
         statutes.primary.sort();
         self.statutes = statutes;
         Ok(())
+    }
+
+    /// Reads how much more or less than usual each country works. A row naming a good the game does not have
+    /// is passed over: the file is built from the whole world's figures.
+    fn read_productivity(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        for (index, record) in csv_reader(path)?.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let tag = field(&record, 0);
+            if tag.is_empty() {
+                continue;
+            }
+            let good = match field(&record, 1) {
+                "" => None,
+                key => match self.id_of(key) {
+                    Some(good) => Some(good),
+                    None => continue,
+                },
+            };
+            let factor = field(&record, 2)
+                .parse::<f32>()
+                .ok()
+                .filter(|factor| factor.is_finite() && *factor > 0.0)
+                .ok_or_else(|| EconomyError::Malformed {
+                    path: path.to_owned(),
+                    line,
+                    problem: "the factor is a number above zero".to_owned(),
+                })?;
+            self.productivity.insert((tag.to_owned(), good), factor);
+        }
+        Ok(())
+    }
+
+    /// What a week of a building of `country`'s makes, and takes in, against the usual: by the country's harvest
+    /// per hectare for a crop in its fields, and by what its people make in a day's work for the rest. Works that
+    /// make what nature and the machine decide (power plants, ports, canals, freight depots) and schools are the
+    /// same everywhere. 1 for a country or crop with no figure.
+    pub fn productivity(&self, country: &str, building: Building, good: GoodId) -> f32 {
+        let good = match building {
+            Building::Field => Some(good),
+            Building::FossilPowerPlant
+            | Building::RenewablePowerPlant
+            | Building::NuclearPowerPlant
+            | Building::Substation
+            | Building::Pipeline
+            | Building::School
+            | Building::Port
+            | Building::Canal
+            | Building::FreightDepot => return 1.0,
+            _ => None,
+        };
+        self.productivity
+            .get(&(country.to_owned(), good))
+            .copied()
+            .unwrap_or(1.0)
     }
 
     /// Reads the buildings a 2016 campaign begins with, checking each against the goods and the ways
@@ -3722,6 +3930,8 @@ impl Catalogue {
             problem,
         };
         let mut wage_share = None;
+        let mut job_value = 0.008;
+        let mut capital_return = 0.01;
         let mut subsistence = None;
         let mut hiring_rate = 0.25;
         let mut firing_rate = 0.25;
@@ -3751,6 +3961,8 @@ impl Catalogue {
             match key {
                 "wage_share" if (0.0..=1.0).contains(&value) => wage_share = Some(value),
                 "wage_share" => return Err(bad(path, line, "wage_share is a fraction".to_owned())),
+                "job_value" if value > 0.0 => job_value = value,
+                "capital_return" if value >= 0.0 => capital_return = value,
                 "subsistence" if value > 0.0 => subsistence = Some(value),
                 "subsistence" => {
                     return Err(bad(path, line, "subsistence must be above zero".to_owned()));
@@ -3851,6 +4063,8 @@ impl Catalogue {
         }
         self.income = Some(Income {
             wage_share,
+            job_value,
+            capital_return,
             subsistence,
             housing_per_capita,
             hiring_rate,
@@ -4065,6 +4279,8 @@ impl Catalogue {
             expanded: false,
             splits: std::collections::BTreeMap::new(),
             expansions: HashMap::new(),
+            productivity: HashMap::new(),
+            values: Vec::new(),
             hidden: std::collections::BTreeSet::new(),
             kinds: Vec::new(),
         })
@@ -4555,6 +4771,7 @@ impl Catalogue {
             out.homestead = Some(homestead);
         }
         out.read_expanded_recipes(&path.with_file_name(EXPANDED_RECIPES_FILE))?;
+        out.price_goods();
         Ok(out)
     }
 

@@ -107,6 +107,21 @@ real 2016. A plant is fed by the mines of whoever holds the province it stands i
 A labour budget keeps every province honest: four in ten of its people at most can be in work, shared in the
 order power, nuclear and fossil plants, mines and wells, logging, fishing, farming.
 
+## How much each country makes
+
+The same building makes more in one country than in another. `assets/economy/productivity_2016.csv`, built by
+`tools/build-productivity.py`, gives a campaign that starts in 2016 or later:
+
+- **a general figure for each country**: what a worker there produces (World Bank, output per person employed)
+  against the world's, held between a third and three and a half times. The United States is at 3.1, Germany
+  2.8, Brazil 0.9, China 0.7 and India 0.45.
+- **a figure for each crop a country grows** on at least 5,000 hectares: its 2016 harvest per hectare (FAOSTAT)
+  against the world's, held between 0.4 and 2.5 times. Fields use this one.
+
+The figure scales what a building makes and what it uses to make it. Power plants, substations, pipelines,
+ports, canals, freight depots and schools are the same everywhere. A country or crop with no figure is at 1, and
+so is every campaign before 2016.
+
 ## What it does not do
 
 - **No grid.** Electricity is made and used in one province unless substations join provinces (docs/electricity.md),
@@ -127,9 +142,11 @@ order power, nuclear and fossil plants, mines and wells, logging, fishing, farmi
 
 A field stands on a slot of farmland of 250 km² (a thousand, until a province had only a handful to build). A
 hunting post stands on 1,250 km² of wilderness and a lumber camp on 625 km² of forest. Each of those buildings
-is a quarter of what it was: `buildings.csv` has a quarter the jobs, managers and cost, and `Building::slot_share`
-makes it a quarter of the output and of what its ways of working use, so a country's farming and logging are
-what they were and a province has four times as many to build. `generate-resources` writes the pools.
+is a quarter of what it was in jobs, managers and cost (`buildings.csv`), and a province has four times as many
+to build. A hunting post and a lumber camp make a quarter as much too (`Building::slot_share`), so a country's
+hunting and logging are what they were. A field and a pasture make as much as a whole one did
+(`Building::output_share`), so each worker on the land grows four times as much: at a quarter the world grew a
+fifth of the food it needed. `generate-resources` writes the pools.
 
 ## Headroom to mine more
 

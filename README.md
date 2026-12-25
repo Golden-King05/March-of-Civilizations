@@ -856,27 +856,32 @@ watches between pulses is a trend rather than a staircase.
 Nothing is stockpiled. A week's production meets a week's demand and the
 difference shows up as a price, not a warehouse.
 
-### Nothing is worth anything until it is traded
+### What a thing is worth, and what it costs today
 
-There is no price list. A good is worth **zero** until some market produces it
-or wants it, and after that it is worth whatever scarcity says:
+Every good has a **value**, worked out from what goes into it. What is grown, dug,
+herded or caught is worth 10 GSC a unit. What is made is worth the work, the
+building and the materials that go into one, by the cheapest way of making it, so
+a car is worth more than its engine and the engine more than the metal in it.
+
+Supply and demand then move the **price** around that value:
 
 ```text
 scarcity = clamp(demand / supply, 0.1, 10)
-target   = 10 GSC × scarcity
+target   = value × √scarcity
 price    += (target − price) × 0.25      (snapped outright on the first trade)
 ```
 
-A hundred olives in a country with no use for them are nearly free; the same
-hundred where people live on them are dear. Neither figure is written down.
+A thing twice as wanted as it is made costs about 1.4 times its value; a glut of
+ten to one brings it to about a third. A good is worth **zero** until some market
+produces it or wants it.
 
-The one asserted number is the equilibrium price — what a unit is worth when
-exactly as much was wanted as was made. It is a unit of account rather than a
-claim about any particular good: **a building-week of work, priced at ten**. So
-at equal scarcity a week of silkworms and a week of wheat come out the same,
-which is the honest consequence of both having cost one building one week. Silk
-gets dear anyway, because almost nowhere can raise silkworms and everywhere can
-grow wheat. That is the model working rather than a number somebody typed.
+### Only what sells is paid for
+
+A workplace is paid for the share of its good that found a buyer last week. What
+nobody buys earns nothing and is not kept, so a building that makes too much
+loses workers. Money that is not spent (savings, and what owners and the state
+keep out of profits) is lent on and spent the next week, by people in proportion
+to what they earn.
 
 **Somebody has to go first.** Nothing has a price until it is traded, so
 demanding a profit before the first week would deadlock the whole economy — no

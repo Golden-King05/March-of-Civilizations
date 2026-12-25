@@ -242,8 +242,10 @@ tested, and a real pad should be tried when one is at hand.
 - Natural Earth rasters (public domain) back the relief: `relief_shade.jpg` and `relief_colour.jpg` in `assets/map`.
 - Economy findings to revisit when the user asks: wheat demand flips weekly because household food demand is split by
   points-per-price with tier gating and unmade goods soak demand; potato/cassava yields are far below real calories
-  per hectare (extraction.csv); the US makes about a quarter of the food energy it needs since buildings were made a
-  quarter the size without raising seeded farm counts (untested).
+  per hectare (extraction.csv); the start's mix of buildings does not match what people buy (farm gluts beside
+  shortages), so paying only for what sells leaves about a quarter fewer at work and the world is about half fed.
+- Each good has a value (`Catalogue::base_value`, cost-plus for made goods) that price moves around with the square
+  root of scarcity; a workplace is paid only for the share sold last week and unspent money is lent on.
 
 ## 6. Buildings: building, building subtype, production methods
 

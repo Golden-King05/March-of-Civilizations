@@ -41,8 +41,9 @@ building,cost,upkeep,requires,jobs,managers
 #
 # A field, a pasture, a hunting post and a lumber camp are each a quarter of what they were: they stand on a
 # slot of land a quarter the size (250 km2 of farmland rather than a thousand), employ a quarter the people,
-# cost a quarter as much and make a quarter as much (`Building::slot_share`). A province has four times as
-# many to build, and a country's farming is what it was.
+# cost a quarter as much (`Building::slot_share`). A province has four times as many to build. A hunting post
+# and a lumber camp make a quarter as much too, but a field and a pasture make as much as a whole one did
+# (`Building::output_share`): at a quarter the world grew a fifth of the food it needed.
 field,25,1,,1250,25
 pasture,20,1,,750,15
 

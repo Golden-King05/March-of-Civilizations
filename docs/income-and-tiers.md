@@ -94,13 +94,17 @@ at most nine classes.
 
 For each class, per week:
 
-1. A share of income is saved (`savings` for the home tier). Savings leave the
-   economy for now.
+1. A share of income is saved (`savings` for the home tier).
 2. The rest is the budget. It buys **food first**, then the other **needs**
    (fuel, clothing), then **luxuries**. Where the money runs out, what would have
    been bought is not bought, which is how a poor class goes hungry in a land
    with food in it.
 3. Whatever the budget could not use is also counted as saved.
+
+Savings do not leave the economy. They are lent on with what owners and the state
+kept out of profits (never more than the week's work added), and spent the next
+week: each class's budget grows in proportion to what it earns. A workplace, in
+turn, is paid only for the share of its good that found a buyer the week before.
 
 What a class can buy is decided by its money and the market's prices, never by
 its tier. Its food is the widest diet its budget reaches once the other needs are

@@ -1170,7 +1170,7 @@ impl WorldMap {
                 .outputs_of(herd, Building::Pasture)
                 .iter()
                 .filter(|output| output.good == milk)
-                .map(|output| output.amount * Building::Pasture.slot_share())
+                .map(|output| output.amount * Building::Pasture.output_share())
                 .sum();
             if per_pasture <= 0.0 {
                 continue;

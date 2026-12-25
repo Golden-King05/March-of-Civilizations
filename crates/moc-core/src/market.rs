@@ -33,30 +33,23 @@
 //!
 //! # Nothing is worth anything until it is traded
 //!
-//! There is no price list in this game. A good is worth **zero** until some
-//! market either produces it or wants it, and after that it is worth whatever
-//! scarcity says: demand against supply, and nothing else. A hundred olives in
-//! a country that has no use for them are nearly free; the same hundred where
-//! people live on them are dear. Neither figure is written down anywhere.
+//! Every good has a value, worked out from what goes into it
+//! ([`Catalogue::base_value`]): what is grown, dug or caught is worth
+//! [`EQUILIBRIUM_PRICE`], and what is made is worth the work, the building and
+//! the materials in it. Demand against supply moves the price around that value
+//! ([`price_at`]). A good no market produces or wants is worth **zero**.
 //!
-//! The one asserted number is [`EQUILIBRIUM_PRICE`], what a unit is worth when
-//! exactly as much was wanted as was made. It is a unit of account rather than
-//! a claim about any good — a building-week of work, priced at ten — so at
-//! equal scarcity a week of silkworms and a week of wheat come out the same,
-//! which is the honest consequence of both having cost one building one week.
-//! Silk gets dear anyway, because almost nowhere can raise silkworms and
-//! everywhere can grow wheat.
+//! Nobody has to check that a press's oil is worth more than its olives, or a
+//! car more than its engine: the value is worked out from them. A workplace that
+//! still cannot pay, because its inputs are short or nobody wants what it makes,
+//! simply stops, and in stopping it stops bidding for its inputs.
 //!
-//! This is what makes the input/output question answer itself. A press turns
-//! five olives into one oil; whether that is worth doing is not a fact about
-//! olives, it is a fact about the country the press stands in, and it changes
-//! from week to week. Nobody has to check that oil is priced above olives,
-//! because nobody sets either price — an unprofitable press simply stops, and
-//! in stopping it stops bidding for olives, which lets them come back down.
+//! # Only what sells is paid for
 //!
-//! It also removes a whole class of content bug. Olive oil once shipped priced
-//! below the olives it takes to press, which made the building unbuildable in
-//! every campaign ever played. A market finds that out in a week.
+//! A workplace is paid for the share of its good that found a buyer the week
+//! before. Money that is not spent, saved by households or kept by owners and the
+//! state, is lent on and spent the week after, so it does not drain out of the
+//! economy.
 //!
 //! # Prices are measured, money is counted
 //!
@@ -76,28 +69,21 @@ use crate::vitals::{Ages, BAND_YEARS, BANDS};
 /// Days between pulses.
 pub const PULSE_DAYS: u64 = 7;
 
-/// What a unit is worth when exactly as much is wanted as was made.
-///
-/// The one number in the whole market that is asserted rather than discovered,
-/// and it is a unit of account rather than a claim about any particular good: a
-/// building-week of work, priced at ten. Everything else is measured against it
-/// by scarcity, so at equal scarcity a week of silkworms and a week of wheat
-/// come out at the same price — which is the honest consequence of both having
-/// cost one building a week.
-///
-/// Silk gets dear anyway, because almost nowhere can raise silkworms and
-/// everywhere can grow wheat. That is the model working rather than a number
-/// somebody typed.
+/// What a unit of something grown, dug, herded or caught is worth, and the least anything is: the unit of account
+/// the other values are built up from ([`Catalogue::base_value`]).
 pub const EQUILIBRIUM_PRICE: f32 = 10.0;
 
-/// How far scarcity may push a price, as a multiple of equilibrium.
-///
-/// A good nobody wants is nearly free and a good nobody supplies is dear, but
-/// neither runs away: an unbounded ratio divides by zero the first time a
-/// harvest fails. A hundredfold spread between the cheapest and dearest thing
-/// in the world is wide enough for anything this game needs to say.
+/// How far demand against supply is followed, either way. An unbounded ratio divides by zero the first time a harvest
+/// fails.
 pub const MAX_SCARCITY: f32 = 10.0;
 pub const MIN_SCARCITY: f32 = 0.1;
+
+/// The price a good worth `value` heads for when this much of it is wanted for each unit offered. It moves half as
+/// fast as scarcity does, in proportion: four times as much wanted as offered doubles it. So a price goes no more
+/// than about three times over its value, or a third of it, and one bad week does not ruin whoever buys the thing.
+pub fn price_at(value: f32, scarcity: f32) -> f32 {
+    value * scarcity.clamp(MIN_SCARCITY, MAX_SCARCITY).sqrt()
+}
 
 /// The profit or loss, as a share of what it sells, at which a workplace hires or lets go at the full rate.
 const FULL_PACE_MARGIN: f64 = 0.3;
@@ -151,11 +137,9 @@ impl Quote {
         (self.supply - self.unsold).max(0.0)
     }
 
-    /// Moves the price towards what this week's scarcity says it should be.
-    ///
-    /// Scarcity, and nothing else: what a good is worth is how much of it was
-    /// wanted against how much of it there was.
-    fn reprice(&mut self) {
+    /// Moves the price towards what this week's scarcity says it should be, for a good worth `value` when as
+    /// much is offered as wanted ([`price_at`]).
+    fn reprice(&mut self, value: f32) {
         let (supply, demand) = (self.available(), self.demand);
         if supply <= 0.0 && demand <= 0.0 {
             // No trade at all. A good nobody has ever touched keeps its zero, and
@@ -168,9 +152,9 @@ impl Quote {
             // that a division by zero cannot.
             MAX_SCARCITY
         } else {
-            (demand / supply).clamp(MIN_SCARCITY, MAX_SCARCITY)
+            demand / supply
         };
-        let target = EQUILIBRIUM_PRICE * scarcity;
+        let target = price_at(value, scarcity);
         self.price = if self.price <= 0.0 {
             // The first market for a good sets its price outright. Easing up from
             // nothing would spend a year pretending a scarce thing was cheap.
@@ -321,6 +305,22 @@ pub struct Market {
     /// Indexed by [`GoodId`]. Grown to fit the catalogue on first use, so a
     /// save made before a good was added still loads.
     quotes: Vec<Quote>,
+    /// Each good's value ([`Catalogue::base_value`]), for the sums that have no catalogue to hand.
+    #[serde(default)]
+    values: Vec<f32>,
+    /// The share of each good that found a buyer last week, by [`GoodId`]: only that much of what a workplace
+    /// makes is paid for. Worked out from the quotes at the start of each week.
+    #[serde(default)]
+    sold: Vec<f32>,
+    /// The same for electricity and homes, which are each province's own.
+    #[serde(default)]
+    power_sold: std::collections::BTreeMap<u32, f32>,
+    #[serde(default)]
+    homes_sold: std::collections::BTreeMap<u32, f32>,
+    /// Money made last week that was not spent: savings, what owners and the state kept, and what households could
+    /// find nothing to spend on. It is lent and spent this week, by people in proportion to what they earn.
+    #[serde(default)]
+    recycled: f32,
     /// What stood idle last week for want of affordable inputs. Kept so the
     /// player can be told *why* nothing came out, which is the difference
     /// between a market screen and a spreadsheet.
@@ -1460,6 +1460,7 @@ impl Market {
         let operations = merge(operations, population.is_national());
         self.delivery.set_rate(self.carrying_rate(catalogue));
         self.update_delivery(&operations, &population);
+        self.note_sales(catalogue);
         // Hiring and firing happen at the prices everyone could see on Monday,
         // for the same reason everything else does: the loop between profit,
         // staffing, output and price has to be cut somewhere.
@@ -1598,12 +1599,22 @@ impl Market {
             }
         }
         self.share_among_kinds(&any_kind);
-        let (earnings, raised) = self.earnings_taxed(&operations, &population, catalogue);
+        let (earnings, raised, added) = self.earnings_taxed(&operations, &population, catalogue);
         self.raised = raised;
         let (mut plans, median_income) =
             self.plan_classes(&earnings, total, catalogue, world_median);
         let for_buildings: Vec<f32> = self.quotes.iter().map(|quote| quote.demand).collect();
         self.add_population_demand(&mut plans, catalogue, has_technology);
+        // What households put by and what the workplaces' owners and the state kept is lent on, up to what the
+        // week made.
+        let put_by: f64 = plans.iter().map(|plan| f64::from(plan.set_aside)).sum();
+        let kept: f64 = self
+            .raised
+            .sources
+            .iter()
+            .map(|source| source.gross.max(0.0))
+            .sum();
+        self.recycled = (put_by + kept).min(added.max(0.0)) as f32;
         self.ration_sources(&for_buildings);
         let nutrition = self.measure_nutrition(&plans, catalogue);
         self.advance_education(&population, catalogue, &operations);
@@ -1638,19 +1649,25 @@ impl Market {
         }
 
         // --- 3. Prices --------------------------------------------------------
-        // Scarcity, and nothing else. What a good is worth is how much of it
-        // was wanted against how much of it there was — so a hundred olives
-        // nobody wants are nearly free, and the same hundred in a country that
-        // lives on them are dear. Neither figure is written down anywhere.
+        // Each good's value, moved by how much of it was wanted against how much
+        // of it there was: a hundred olives nobody wants are cheap, and the same
+        // hundred in a country that lives on them are dear.
         self.set_freight_demand(catalogue);
         for (index, quote) in self.quotes.iter_mut().enumerate() {
-            quote.reprice();
+            quote.reprice(catalogue.base_value(GoodId(index as u16)));
             if quote.supply > 0.0 {
                 self.made.insert(GoodId(index as u16));
             }
         }
-        for quote in self.power.values_mut().chain(self.homes.values_mut()) {
-            quote.reprice();
+        let value = |good: Option<GoodId>| {
+            good.map_or(EQUILIBRIUM_PRICE, |good| catalogue.base_value(good))
+        };
+        let (power, home) = (value(catalogue.electricity()), value(catalogue.housing()));
+        for quote in self.power.values_mut() {
+            quote.reprice(power);
+        }
+        for quote in self.homes.values_mut() {
+            quote.reprice(home);
         }
         self.any_kind = any_kind;
         self.pulses += 1;
@@ -1699,7 +1716,7 @@ impl Market {
             // None of any kind: if it was wanted, it is priced as anything wanted and not to be had.
             sum.demand = self.any_kind.get(&good).copied().unwrap_or(0.0);
             if sum.demand > 0.0 {
-                sum.price = EQUILIBRIUM_PRICE * MAX_SCARCITY;
+                sum.price = price_at(self.value_of(good), MAX_SCARCITY);
             }
         }
         sum
@@ -2643,14 +2660,16 @@ impl Market {
         operations: impl IntoIterator<Item = &'a Operation>,
         population: impl Into<Population>,
         catalogue: &Catalogue,
-    ) -> (Vec<Earnings>, crate::tax::Raised) {
+    ) -> (Vec<Earnings>, crate::tax::Raised, f64) {
         let mut raised = crate::tax::Raised::default();
+        // Everything the workplaces add, for what of it goes unspent.
+        let mut all_added = 0.0;
         let Some(income) = catalogue.income() else {
-            return (Vec::new(), raised);
+            return (Vec::new(), raised, all_added);
         };
         let population: Population = population.into();
         if population.total() + population.semicontacted_total() == 0 {
-            return (Vec::new(), raised);
+            return (Vec::new(), raised, all_added);
         }
         let wage_rate = self.taxes.wage_rate();
         let profit_rate = self.taxes.profit_rate();
@@ -2663,6 +2682,7 @@ impl Market {
                 // Nobody is hired to be a house, but what it is let for is its owner's.
                 if operation.building == Building::Housing {
                     let rent = f64::from(self.added_by(operation, 1.0));
+                    all_added += rent;
                     raised.add(crate::tax::Source {
                         province: operation.province,
                         building: operation.building,
@@ -2689,6 +2709,7 @@ impl Market {
             };
             let share = (workers / capacity * managed) as f32;
             let added = self.added_by(operation, share);
+            all_added += f64::from(added);
             raised.subsidies += f64::from(self.support_value(operation) * share);
             let pay = if school_level(operation, catalogue).is_some() {
                 income.subsistence * income.teacher_pay
@@ -2764,7 +2785,7 @@ impl Market {
                 self_fed: true,
             });
         }
-        (earnings, raised)
+        (earnings, raised, all_added)
     }
 
     /// How many people hold a job in each province: workers, managers and
@@ -2836,7 +2857,9 @@ impl Market {
         };
         let sold: f32 = homestead_amounts(province, population, homestead)
             .into_iter()
-            .map(|(good, amount)| amount * self.price_or_assumed(good))
+            .map(|(good, amount)| {
+                amount * self.sold_share(good, province) * self.price_or_assumed(good)
+            })
             .sum();
         income.subsistence * homestead.cash + sold
     }
@@ -2856,10 +2879,15 @@ impl Market {
     }
 
     fn added_by(&self, operation: &Operation, share: f32) -> f32 {
+        // What is made and finds no buyer brings in nothing.
         let sold: f32 = operation
             .outputs
             .iter()
-            .map(|(good, amount)| amount * self.price_or_assumed_in(*good, operation.province))
+            .map(|&(good, amount)| {
+                amount
+                    * self.sold_share(good, operation.province)
+                    * self.price_or_assumed_in(good, operation.province)
+            })
             .sum();
         let bought: f32 = operation
             .inputs
@@ -2867,6 +2895,59 @@ impl Market {
             .map(|(good, amount)| amount * self.price_or_assumed_in(*good, operation.province))
             .sum();
         (sold - bought + self.support_value(operation)) * share - operation.overhead
+    }
+
+    /// Notes, from last week's quotes, how much of what was offered of each good found a buyer.
+    fn note_sales(&mut self, catalogue: &Catalogue) {
+        let share = |quote: &Quote| {
+            if quote.supply <= 0.0 {
+                1.0
+            } else {
+                (quote.demand.min(quote.available()) / quote.supply).clamp(0.0, 1.0)
+            }
+        };
+        let freight = catalogue.freight();
+        self.sold = self
+            .quotes
+            .iter()
+            .enumerate()
+            .map(|(index, quote)| {
+                let good = GoodId(index as u16);
+                // What ports, pipelines and canals give is used, not bought.
+                let used = catalogue.get(good).is_some_and(|entry| {
+                    entry.category == "trade"
+                        || (entry.category == "transport" && Some(good) != freight)
+                });
+                // Before the first week nothing has been offered to anyone.
+                if used || self.pulses == 0 {
+                    1.0
+                } else {
+                    share(quote)
+                }
+            })
+            .collect();
+        self.power_sold = self
+            .power
+            .iter()
+            .map(|(&province, quote)| (province, share(quote)))
+            .collect();
+        self.homes_sold = self
+            .homes
+            .iter()
+            .map(|(&province, quote)| (province, share(quote)))
+            .collect();
+    }
+
+    /// The share of a good made in a province that finds a buyer, by last week.
+    fn sold_share(&self, good: GoodId, province: u32) -> f32 {
+        let share = if self.electricity == Some(good) {
+            self.power_sold.get(&province)
+        } else if self.housing == Some(good) {
+            self.homes_sold.get(&province)
+        } else {
+            self.sold.get(good.index())
+        };
+        share.copied().unwrap_or(1.0)
     }
 
     /// What one worker at this workplace is paid, with `workers` of them and
@@ -3713,9 +3794,11 @@ impl Market {
             .iter()
             .map(|plan| plan.headcount * f64::from(plan.income))
             .sum();
-        if self.dividends > 0.0 && earned > 0.0 {
+        // Dividends, and last week's unspent money lent on.
+        let extra = self.dividends + self.recycled;
+        if extra > 0.0 && earned > 0.0 {
             for plan in &mut plans {
-                plan.budget += (f64::from(self.dividends) * f64::from(plan.income) / earned) as f32;
+                plan.budget += (f64::from(extra) * f64::from(plan.income) / earned) as f32;
             }
         }
         (plans, median)
@@ -4178,6 +4261,9 @@ impl Market {
         if self.housing.is_none() || rate <= 0.0 {
             return;
         }
+        let value = self
+            .housing
+            .map_or(EQUILIBRIUM_PRICE, |good| catalogue.base_value(good));
         let (mut paid, mut housed) = (0.0_f64, 0.0_f64);
         for (province, people) in population.iter() {
             let wanting = (people as f64 - self.homesteaders_in(province)).max(0.0);
@@ -4189,7 +4275,7 @@ impl Market {
             let price = if quote.price > 0.0 {
                 quote.price
             } else {
-                EQUILIBRIUM_PRICE
+                value
             };
             paid += f64::from(quote.supply.min(quote.demand) * price);
             housed += wanting;
@@ -4270,7 +4356,10 @@ impl Market {
             .and_then(|good| self.quotes.get(good.index()))
             .map_or(0.0, |quote| quote.price);
         let asked = if price > 0.0 {
-            (price / EQUILIBRIUM_PRICE).clamp(CHEAPEST_HAULING, DEAREST_HAULING)
+            let value = catalogue
+                .freight()
+                .map_or(EQUILIBRIUM_PRICE, |good| catalogue.base_value(good));
+            (price / value).clamp(CHEAPEST_HAULING, DEAREST_HAULING)
         } else {
             1.0
         };
@@ -4324,7 +4413,7 @@ impl Market {
     fn price_or_assumed_in(&self, good: GoodId, province: u32) -> f32 {
         match self.price_in(good, province) {
             Some(price) if price > 0.0 => price,
-            _ => EQUILIBRIUM_PRICE,
+            _ => self.value_of(good),
         }
     }
 
@@ -4345,7 +4434,7 @@ impl Market {
     /// A good with no price yet is not free, it is unknown, and weighting it as
     /// free would pile the entire need onto whatever nobody has traded — every
     /// good at once, in the first week of every campaign. An unknown thing is
-    /// assumed to cost about what things cost.
+    /// assumed to cost what it is worth.
     fn price_or_assumed(&self, good: GoodId) -> f32 {
         let price = self
             .quotes
@@ -4354,8 +4443,17 @@ impl Market {
         if price > 0.0 {
             price
         } else {
-            EQUILIBRIUM_PRICE
+            self.value_of(good)
         }
+    }
+
+    /// What a good is worth when as much is offered as wanted ([`Catalogue::base_value`]), as of the last week
+    /// worked out.
+    fn value_of(&self, good: GoodId) -> f32 {
+        self.values
+            .get(good.index())
+            .copied()
+            .unwrap_or(EQUILIBRIUM_PRICE)
     }
 
     /// What `people` would buy to eat, in units of each good.
@@ -4621,6 +4719,11 @@ impl Market {
         }
         self.electricity = catalogue.electricity();
         self.housing = catalogue.housing();
+        self.values = catalogue
+            .goods()
+            .iter()
+            .map(|good| catalogue.base_value(good.id))
+            .collect();
         self.splits = catalogue
             .goods()
             .iter()
@@ -4688,18 +4791,22 @@ pub fn operations_with_stocks(
     catalogue: &Catalogue,
     stocks: &crate::stock::StockLedger,
 ) -> Vec<Operation> {
-    operations_by_owner(industry, Some(owner), catalogue, stocks)
+    operations_by_owner(industry, Some(owner), catalogue, stocks, false)
         .remove(&owner)
         .unwrap_or_default()
 }
 
 /// The workplaces of every country, or of `only` one, from a single pass over the buildings. The week asks for all
 /// of them: going through the whole world's buildings once for each country is most of a week's work wasted.
+///
+/// With `countries_differ`, each country's buildings make as much as its workers and fields do
+/// ([`Catalogue::productivity`]); without, every country works alike.
 pub fn operations_by_owner(
     industry: &crate::industry::IndustryLedger,
     only: Option<crate::country::CountryTag>,
     catalogue: &Catalogue,
     stocks: &crate::stock::StockLedger,
+    countries_differ: bool,
 ) -> std::collections::BTreeMap<crate::country::CountryTag, Vec<Operation>> {
     let wanted = |owner: crate::country::CountryTag| only.is_none_or(|only| only == owner);
     /// A week's output from one building, before yields and outputs are
@@ -4763,6 +4870,11 @@ pub fn operations_by_owner(
             1.0
         };
         let recipe = catalogue.recipe_for(building, product);
+        let ability = if countries_differ {
+            catalogue.productivity(plot.owner.as_str(), building, product)
+        } else {
+            1.0
+        };
 
         let mut outputs: Vec<(GoodId, f32)> = Vec::new();
         let mut inputs: Vec<(GoodId, f32)> = Vec::new();
@@ -4776,7 +4888,8 @@ pub fn operations_by_owner(
         };
         for (modes, group) in &groups {
             let group = *group;
-            let scale = PER_BUILDING * building.slot_share() * yield_fraction * group as f32;
+            let scale =
+                PER_BUILDING * building.output_share() * yield_fraction * ability * group as f32;
             // The way this group of buildings is worked: on each choice the building has,
             // the plain way unless somebody chose a better one. The choices stack: a
             // lumber camp's tool and its method of harvest both change what it makes.
@@ -4833,14 +4946,14 @@ pub fn operations_by_owner(
                     add(
                         &mut inputs,
                         good,
-                        amount * building.slot_share() * group as f32,
+                        amount * building.output_share() * ability * group as f32,
                     );
                 }
                 for &(good, amount) in &mode.outputs {
                     add(
                         &mut outputs,
                         good,
-                        amount * building.slot_share() * group as f32 * stock,
+                        amount * building.output_share() * ability * group as f32 * stock,
                     );
                 }
             }
@@ -5311,8 +5424,8 @@ mod tests {
             unsold: 0.0,
             ..crowded
         };
-        crowded.reprice();
-        plain.reprice();
+        crowded.reprice(EQUILIBRIUM_PRICE);
+        plain.reprice(EQUILIBRIUM_PRICE);
         assert!(crowded.price > plain.price, "{crowded:?} against {plain:?}");
     }
 }
