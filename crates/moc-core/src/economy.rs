@@ -1703,6 +1703,18 @@ impl Catalogue {
                 self.values[mark.index()] = self.values[milk.index()];
             }
         }
+        // What a way of working uses up is written as so much of a good worth the usual: a saw's iron is the same
+        // money's worth whatever iron itself costs, so less of a dear good is got through. A port's ships are not
+        // used up in that way: they are what it carries with.
+        for mode in self
+            .modes
+            .iter_mut()
+            .filter(|mode| mode.building != Building::Port)
+        {
+            for (good, amount) in &mut mode.inputs {
+                *amount *= usual / self.values[good.index()];
+            }
+        }
     }
 
     /// The ways a building set to this good can be worked, plain way first: those

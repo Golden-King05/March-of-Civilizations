@@ -134,7 +134,8 @@ fn each_province_has_its_own_price_for_electricity() {
     // Where the dams stand nobody wants the power, so it is nearly free; where
     // somebody does and nothing is made it has run to the ceiling (or the
     // smelter has given up and stopped asking, which leaves its last price).
-    assert!(glut.price < 5.0, "{glut:?}");
+    let value = catalogue.base_value(catalogue.id_of("electricity").unwrap());
+    assert!(glut.price < value * 0.7, "{glut:?}");
     assert!(famine.price > glut.price, "{famine:?}");
 }
 

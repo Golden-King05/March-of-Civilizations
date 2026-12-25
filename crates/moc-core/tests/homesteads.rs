@@ -29,6 +29,14 @@ fn weeks(state: &mut GameState, catalogue: &Catalogue, weeks: u32) {
     }
 }
 
+/// The government buys what these fields grow, all of which its people could never eat.
+fn buy_the_crop(state: &mut GameState, plot: Plot, wheat: GoodId, fields: u32) {
+    state.countries.get_mut(&usa()).unwrap().treasury = moc_core::Money(1_000_000_000_000);
+    state
+        .set_subsidy(usa(), plot, Building::Field, wheat, "", fields, 1.0)
+        .unwrap();
+}
+
 /// A country of one province holding `people`.
 fn province(people: u32) -> GameState {
     let mut state = GameState::new(ScenarioId::GrandCampaign1836);
@@ -145,6 +153,8 @@ fn self_sufficient_people_take_jobs_when_there_are_jobs() {
     let mut idle = Market::default();
     run(&mut idle, &catalogue, &[], &people, 20);
     let mut busy = Market::default();
+    // A buyer abroad for the whole crop: a hundred thousand people could not eat it.
+    busy.set_trade(Default::default(), [(wheat, 200.0)].into_iter().collect());
     run(&mut busy, &catalogue, &[field], &people, 20);
     // With work, far fewer are left to work homesteads.
     assert!(busy.homesteaders_in(1) < idle.homesteaders_in(1) * 0.3);
@@ -270,6 +280,7 @@ fn children_of_working_parents_are_mostly_reliant_so_a_collapse_drives_people_ou
         .build(plot, Building::Field, 80, pools)
         .unwrap();
     state.industry.assign(plot, Building::Field, wheat, 80);
+    buy_the_crop(&mut state, plot, wheat, 80);
     weeks(&mut state, &catalogue, 52 * 60);
     let share_with_jobs = state
         .country(usa())

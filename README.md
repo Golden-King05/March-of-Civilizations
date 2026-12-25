@@ -881,7 +881,13 @@ A workplace is paid for the share of its good that found a buyer last week. What
 nobody buys earns nothing and is not kept, so a building that makes too much
 loses workers. Money that is not spent (savings, and what owners and the state
 keep out of profits) is lent on and spent the next week, by people in proportion
-to what they earn.
+to what they earn. A works that needs materials or fuel, where there are none at
+all to be had, makes nothing it can sell. Power sent over the grid to another
+province counts as sold.
+
+What a way of working uses up (a saw's iron, a shovel's coal) is written in
+`modes.csv` as so much of a good worth 10. Of a dearer good less is got through,
+so it costs the same money. A port's ships are as written.
 
 **Somebody has to go first.** Nothing has a price until it is traded, so
 demanding a profit before the first week would deadlock the whole economy — no

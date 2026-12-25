@@ -308,6 +308,10 @@ pub struct Market {
     /// Each good's value ([`Catalogue::base_value`]), for the sums that have no catalogue to hand.
     #[serde(default)]
     values: Vec<f32>,
+    /// What each kind of building cannot do without: the materials of what it makes, and the fuel it is made
+    /// with. What only wears out, such as a fleet's boats or a camp's axes, is not among them.
+    #[serde(default)]
+    essential: std::collections::BTreeSet<(Building, GoodId)>,
     /// The share of each good that found a buyer last week, by [`GoodId`]: only that much of what a workplace
     /// makes is paid for. Worked out from the quotes at the start of each week.
     #[serde(default)]
@@ -2879,6 +2883,14 @@ impl Market {
     }
 
     fn added_by(&self, operation: &Operation, share: f32) -> f32 {
+        // Nothing comes of nothing: with none of its materials or fuel to be had there is nothing to sell. A depot
+        // short of fuel only hauls less, which its own share sees to.
+        let starved = operation.building != Building::FreightDepot
+            && operation.inputs.iter().any(|&(good, amount)| {
+                amount > 0.0
+                    && self.essential.contains(&(operation.building, good))
+                    && self.none_to_be_had(good, operation.province)
+            });
         // What is made and finds no buyer brings in nothing.
         let sold: f32 = operation
             .outputs
@@ -2889,6 +2901,7 @@ impl Market {
                     * self.price_or_assumed_in(good, operation.province)
             })
             .sum();
+        let sold = if starved { 0.0 } else { sold };
         let bought: f32 = operation
             .inputs
             .iter()
@@ -2926,16 +2939,37 @@ impl Market {
                 }
             })
             .collect();
+        // Power sent down the wires has found its buyer as much as what is used where it was made.
         self.power_sold = self
             .power
             .iter()
-            .map(|(&province, quote)| (province, share(quote)))
+            .map(|(&province, quote)| {
+                let sent = self.flows.get(&province).map_or(0.0, |&(sent, _)| sent);
+                let used = quote.demand.min(quote.available());
+                let offered = quote.supply + sent;
+                let sold = if offered <= 0.0 {
+                    1.0
+                } else {
+                    ((used + sent) / offered).clamp(0.0, 1.0)
+                };
+                (province, sold)
+            })
             .collect();
         self.homes_sold = self
             .homes
             .iter()
             .map(|(&province, quote)| (province, share(quote)))
             .collect();
+    }
+
+    /// Whether a good has been wanted or traded and there is none of it at all, for a buyer in a province.
+    fn none_to_be_had(&self, good: GoodId, province: u32) -> bool {
+        let quote = if self.electricity == Some(good) {
+            self.power.get(&province).copied().unwrap_or_default()
+        } else {
+            self.input_quote(good)
+        };
+        quote.price > 0.0 && quote.available() <= 0.0
     }
 
     /// The share of a good made in a province that finds a buyer, by last week.
@@ -4724,6 +4758,17 @@ impl Market {
             .iter()
             .map(|good| catalogue.base_value(good.id))
             .collect();
+        self.essential = catalogue
+            .recipes()
+            .iter()
+            .flat_map(|recipe| {
+                std::iter::once(recipe.input)
+                    .chain(recipe.also.iter().map(|&(good, _)| good))
+                    .chain(recipe.energy.map(|(fuel, _)| fuel))
+                    .chain(recipe.fuels.iter().copied())
+                    .map(|good| (recipe.building, good))
+            })
+            .collect();
         self.splits = catalogue
             .goods()
             .iter()
@@ -5200,7 +5245,8 @@ mod tests {
         for _ in 0..20 {
             glut.resolve(&[grove(&catalogue, 500)], 0, &catalogue, &|_| false, None);
         }
-        assert!(short.quote(olives).price > glut.quote(olives).price * 10.0);
+        // Ten times the floor to the ceiling in price, for a hundred times in scarcity.
+        assert!(short.quote(olives).price > glut.quote(olives).price * 9.9);
         assert!(glut.quote(olives).price >= EQUILIBRIUM_PRICE * MIN_SCARCITY - 0.001);
         assert!(short.quote(olives).price <= EQUILIBRIUM_PRICE * MAX_SCARCITY + 0.001);
     }
@@ -5427,5 +5473,47 @@ mod tests {
         crowded.reprice(EQUILIBRIUM_PRICE);
         plain.reprice(EQUILIBRIUM_PRICE);
         assert!(crowded.price > plain.price, "{crowded:?} against {plain:?}");
+    }
+
+    #[test]
+    fn twice_the_scarcity_is_the_square_root_of_two_in_price() {
+        let double = price_at(10.0, 2.0);
+        assert!((double - 10.0 * 2.0_f32.sqrt()).abs() < 0.001);
+        assert_eq!(price_at(10.0, 100.0), price_at(10.0, MAX_SCARCITY));
+    }
+
+    #[test]
+    fn only_what_sells_is_paid_for_and_what_is_not_spent_is_lent_on() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let catalogue = Catalogue::load(&assets).unwrap();
+        let wheat = good(&catalogue, "wheat");
+        // Far more wheat than a thousand people could eat.
+        let fields = Operation {
+            province: 0,
+            building: Building::Field,
+            product: wheat,
+            count: 1_000,
+            outputs: vec![(wheat, 10_000.0)],
+            inputs: Vec::new(),
+            overhead: 0.0,
+            jobs_scale: 1.0,
+        };
+        let mut market = Market::default();
+        let week = |market: &mut Market| {
+            market.resolve(
+                std::slice::from_ref(&fields),
+                1_000,
+                &catalogue,
+                &|_| false,
+                None,
+            );
+        };
+        // The first week is worked on spec and paid in full, and what of it is saved or kept is lent on.
+        week(&mut market);
+        assert!(market.recycled > 0.0, "nothing was lent on");
+        week(&mut market);
+        let paid = market.added_by(&fields, 1.0);
+        let offered = 10_000.0 * market.price_or_assumed_in(wheat, 0);
+        assert!(paid < offered * 0.2, "paid {paid} for {offered} of wheat");
     }
 }

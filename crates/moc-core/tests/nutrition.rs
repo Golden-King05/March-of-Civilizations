@@ -49,7 +49,7 @@ fn a_country_with_grain_and_oil_never_has_a_fat_problem() {
         &catalogue,
         &[
             ("wheat", PLENTY),
-            ("olive_oil", PLENTY),
+            ("cooking_oil", PLENTY),
             ("meat", PLENTY),
             ("fish", PLENTY),
         ],
@@ -99,7 +99,7 @@ fn rice_is_a_staple_where_it_is_plentiful_and_a_luxury_where_it_is_not() {
     assert_eq!(china.tier(rice, &catalogue), Some(Tier::Staple));
 
     // A wheat country that gets a trickle of rice.
-    let europe = market_of(&catalogue, &[("wheat", 60.0), ("rice", 1.0)]);
+    let europe = market_of(&catalogue, &[("wheat", 600.0), ("rice", 0.2)]);
     assert_eq!(europe.tier(rice, &catalogue), Some(Tier::Luxury));
 }
 

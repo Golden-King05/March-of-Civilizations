@@ -8166,7 +8166,9 @@ mod tests {
             .filter(|(good, _)| *good == iron)
             .map(|(_, amount)| *amount)
             .sum();
-        assert!((used - 0.3).abs() < 1e-4, "{used}");
+        // 0.3 of a good worth the usual 10, and iron is worth more, so less of it.
+        let iron_used = 0.3 * 10.0 / session.catalogue.base_value(iron);
+        assert!((used - iron_used).abs() < 1e-4, "{used}");
 
         // The Modes panel reports the choice as mixed, and picking one makes them alike.
         let modes = session.mode_groups(alpha, shaft);

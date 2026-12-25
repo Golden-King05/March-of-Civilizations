@@ -38,7 +38,9 @@
 #   jobs         multiple of the plain way's workers and managers. Below one is a
 #                way that needs fewer hands.
 #   inputs       `good:amount` pairs, space separated: goods used each week by each
-#                building, whatever it makes.
+#                building, whatever it makes. An amount is what that much of a good
+#                worth the usual 10 would cost: of a good worth 60, a sixth as much
+#                is used. A port's ships are as written.
 #   outputs      the same, for goods it makes each week besides its usual.
 #   description  one line on what it is.
 #   axis         a building can have more than one *choice* of how it is worked, each

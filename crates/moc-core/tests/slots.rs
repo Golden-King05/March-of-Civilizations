@@ -42,16 +42,16 @@ fn the_buildings_on_a_slot_of_land_are_a_quarter_of_a_building() {
 }
 
 #[test]
-fn four_fields_are_what_one_field_was() {
+fn a_field_grows_what_a_whole_building_did_with_a_quarter_of_the_people() {
     let catalogue = catalogue();
     let (one, people_one) = made_by(&catalogue, 1);
     let (four, people_four) = made_by(&catalogue, 4);
     assert!((four / one - 4.0).abs() < 1e-4, "{one} {four}");
-    // A field makes a quarter of what a whole building does, with a quarter of the people.
+    // A field makes as much as a whole building does, with a quarter of the people.
     let wheat = catalogue.get(catalogue.id_of("wheat").unwrap()).unwrap();
     let yield_fraction = wheat.yield_from(Building::Field).unwrap();
     assert!(
-        (four - yield_fraction).abs() < 1e-4,
+        (one - yield_fraction).abs() < 1e-4,
         "{four} {yield_fraction}"
     );
     assert_eq!(catalogue.jobs(Building::Field) * 4, 5000);

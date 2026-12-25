@@ -39,6 +39,15 @@ fn weeks(
     market
 }
 
+/// A buyer abroad for this much of a good every week, so that farms far bigger than the people could eat sell it.
+fn order(market: &mut Market, catalogue: &Catalogue, orders: &[(&str, f32)]) {
+    let wanted = orders
+        .iter()
+        .map(|&(key, amount)| (catalogue.id_of(key).unwrap(), amount))
+        .collect();
+    market.set_trade(Default::default(), wanted);
+}
+
 #[test]
 fn a_country_with_no_jobs_is_all_middle_class_on_subsistence() {
     // Everyone is paid the same, so everyone is the median.
@@ -79,12 +88,12 @@ fn people_with_jobs_are_paid_more_and_rank_above_those_without() {
 fn more_jobs_than_people_means_higher_pay_not_more_workers() {
     let catalogue = catalogue();
     // 16,000 fields offer twenty million jobs to a hundred thousand people.
-    let few = weeks(
-        &catalogue,
-        &[wheat_fields(&catalogue, 16_000, 4_000.0)],
-        100_000,
-        None,
-    );
+    let fields = [wheat_fields(&catalogue, 16_000, 4_000.0)];
+    let mut few = Market::default();
+    order(&mut few, &catalogue, &[("wheat", 4_000.0)]);
+    for _ in 0..30 {
+        few.resolve(&fields, 100_000, &catalogue, &|_| false, None);
+    }
     let people: u64 = few.classes().iter().map(|class| class.headcount).sum();
     assert!(people.abs_diff(100_000) <= 2);
     // Hardly anybody is left on subsistence; the labour was all taken.
@@ -99,7 +108,7 @@ fn more_jobs_than_people_means_higher_pay_not_more_workers() {
 }
 
 #[test]
-fn only_the_better_off_save_and_what_is_saved_leaves_the_economy() {
+fn only_the_better_off_save() {
     let catalogue = catalogue();
     let market = weeks(
         &catalogue,
@@ -113,7 +122,8 @@ fn only_the_better_off_save_and_what_is_saved_leaves_the_economy() {
     assert!(workers.tier >= 8, "tier {}", workers.tier);
     assert!(workers.saved >= income * 0.25 - 1e-6);
     // Spending and saving together account for the week's pay.
-    assert!(workers.spent + workers.saved <= income * 1.0001);
+    // What was saved and kept the week before is lent on, so there can be more to spend than the pay.
+    assert!(workers.spent + workers.saved >= income * 0.999);
 }
 
 #[test]

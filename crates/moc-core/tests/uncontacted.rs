@@ -100,6 +100,11 @@ fn an_uncontacted_people_is_part_of_a_province_but_not_of_its_economy() {
         .build(plot, Building::Field, 5, pools)
         .unwrap();
     state.industry.assign(plot, Building::Field, wheat, 5);
+    // The government buys the crop, all of which ten thousand people could never eat.
+    state.countries.get_mut(&usa()).unwrap().treasury = moc_core::Money(1_000_000_000_000);
+    state
+        .set_subsidy(usa(), plot, Building::Field, wheat, "", 5, 1.0)
+        .unwrap();
 
     weeks(&mut state, &catalogue, 20);
 

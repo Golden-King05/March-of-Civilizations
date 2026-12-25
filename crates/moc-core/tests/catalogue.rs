@@ -840,3 +840,42 @@ fn a_working_smelter_asks_the_market_for_ore_and_for_electricity() {
     assert!((wants("bauxite").unwrap() - made / recipe.per_unit).abs() < 1e-3);
     assert!((wants("electricity").unwrap() - made * recipe.energy.unwrap().1).abs() < 1e-3);
 }
+
+#[test]
+fn what_is_made_is_worth_more_than_what_goes_into_it() {
+    let catalogue = catalogue();
+    let value = |key: &str| catalogue.base_value(catalogue.id_of(key).unwrap());
+    assert_eq!(
+        value("wheat"),
+        10.0,
+        "what is grown is worth the usual price"
+    );
+    assert!(value("steel") > value("iron"));
+    assert!(value("car") > value("car_engine"));
+    assert!(
+        value("car") > value("wheat") * 3.0,
+        "a car is not a sack of wheat: {}",
+        value("car")
+    );
+}
+
+#[test]
+fn the_same_field_grows_more_in_some_countries_than_others() {
+    let catalogue = catalogue();
+    let wheat = catalogue.id_of("wheat").unwrap();
+    let field = |tag| catalogue.productivity(tag, Building::Field, wheat);
+    assert!(field("DEU") > field("IND"));
+    assert_eq!(
+        field("ZZZ"),
+        1.0,
+        "a country with no figures is the usual one"
+    );
+    let power = catalogue.id_of("electricity").unwrap();
+    assert_eq!(
+        catalogue.productivity("USA", Building::FossilPowerPlant, power),
+        1.0,
+        "a power plant makes the same anywhere"
+    );
+    assert_eq!(Building::Field.output_share(), 1.0);
+    assert!(Building::Field.slot_share() < 1.0);
+}

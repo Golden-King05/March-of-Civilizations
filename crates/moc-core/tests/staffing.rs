@@ -24,6 +24,15 @@ fn fields(catalogue: &Catalogue, key: &str, count: u32, amount: f32) -> Operatio
     }
 }
 
+/// A buyer abroad for this much of a good every week, so that farms far bigger than the people could eat sell it.
+fn order(market: &mut Market, catalogue: &Catalogue, orders: &[(&str, f32)]) {
+    let wanted = orders
+        .iter()
+        .map(|&(key, amount)| (catalogue.id_of(key).unwrap(), amount))
+        .collect();
+    market.set_trade(Default::default(), wanted);
+}
+
 fn run(market: &mut Market, catalogue: &Catalogue, operations: &[Operation], people: u64, n: u32) {
     for _ in 0..n {
         market.resolve(operations, people, catalogue, &|_| false, None);
@@ -92,6 +101,7 @@ fn a_building_short_of_people_makes_only_what_its_people_can() {
     // Ten thousand jobs and two thousand people to fill them, managers and all.
     let ops = [fields(&catalogue, "wheat", 8, 10.0)];
     let mut market = Market::default();
+    order(&mut market, &catalogue, &[("wheat", 10.0)]);
     market.set_education(NATIONAL, [0.8, 0.2, 0.0, 0.0], &catalogue);
     run(&mut market, &catalogue, &ops, 2_000, 20);
     let (workers, managers) = staff(&market, Building::Field);
@@ -149,7 +159,7 @@ fn a_building_that_cannot_turn_a_profit_lets_everyone_go_and_waits() {
         market.idle().iter().any(|idled| idled.product == rye),
         "and the field is reported idle"
     );
-    assert!(market.quote(rye).price < 1.5);
+    assert!(market.quote(rye).price < catalogue.base_value(rye) * 0.4);
 
     // The flood stops. Scarcity brings the price back, and the field hires again.
     let ops_dry = [ops[0].clone(), thin];
@@ -222,6 +232,7 @@ fn workers_leave_a_collapsing_workplace_for_better_pay_and_fast() {
     // wheat fields is out of the pasture.
     let people = 9_000;
     let mut market = Market::default();
+    order(&mut market, &catalogue, &[("wheat", 10.0), ("rye", 6.0)]);
     run(
         &mut market,
         &catalogue,

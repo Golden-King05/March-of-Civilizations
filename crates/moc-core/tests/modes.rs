@@ -226,8 +226,11 @@ fn carts_get_more_out_of_the_ground_and_cost_iron() {
     let carts = shafts(&catalogue, "coal", Some("mine_carts"));
     let ratio = amount(&carts.outputs, coal) / amount(&plain.outputs, coal);
     assert!((ratio - 1.4).abs() < 1e-3, "{ratio}");
-    // Fed with iron for as long as it works that way: 0.3 each, two of them.
-    assert!((amount(&carts.inputs, iron) - 0.6).abs() < 1e-3);
+    // Fed with iron for as long as it works that way: 0.3 each of a good worth the usual 10, two of them, and so
+    // less of iron, which is worth more.
+    let dear = catalogue.base_value(iron) / 10.0;
+    assert!(dear > 1.0);
+    assert!((amount(&carts.inputs, iron) - 0.6 / dear).abs() < 1e-3);
     assert_eq!(carts.jobs_scale, 1.0);
 }
 

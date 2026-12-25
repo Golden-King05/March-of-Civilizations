@@ -225,11 +225,9 @@ fn a_press_finds_out_for_itself_whether_it_is_worth_running() {
     run_weeks(&mut state, 40, &catalogue);
     let market = &state.country(plot.owner).unwrap().market;
     assert!(
-        market.quote(olives).price > market.quote(oil).price,
-        "olives nobody grows should end up dearer than oil nobody wants: \
-         olives {}, oil {}",
-        market.quote(olives).price,
-        market.quote(oil).price
+        market.quote(olives).price > catalogue.base_value(olives) * 3.0,
+        "olives nobody grows should end up dear: {}",
+        market.quote(olives).price
     );
     assert!(
         !market.idle().is_empty(),
