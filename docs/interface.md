@@ -37,11 +37,15 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
   The Budget tab has the two tax sliders and the **Construction** setting: a share or a weekly amount of labour for
   companies (`docs/companies.md`).
 - **Stock exchanges**: the Economy panel's fifth tab. A button to open one (100,000 GSC; the next click on a
-  province of the player's places it, with a card over the map saying so and a Cancel button), then each exchange as
-  a fold with the companies on it, the most valuable first: price and last week's change (signed, as well as
-  coloured), worth, what it pays a year, what the government and households hold, who controls it, and Buy 5% and
+  province of the player's places it, with a card over the map saying so and a Cancel button), then graphs and
+  each exchange. Three chips set how far back every graph goes (3 months, 1 year, 5 years). At the top is what all
+  the country's listed shares are worth, how far that moved over the time shown and its graph; each exchange is a
+  fold with a graph of its own and the companies on it, the most valuable first: price and last week's change
+  (signed, as well as coloured), a small graph of the price, worth, what it pays a year, what the government and households hold, who controls it, and Buy 5% and
   Sell 5% buttons. The Companies tab says which exchange each company is on. A province's Buildings tab names the
-  exchanges standing in it. The Budget tab has the slider for the tax on share trades.
+  exchanges standing in it. The Budget tab has the slider for the tax on share trades. Graphs are
+  `kit::line_chart`: a line with the ground filled under it, the highest and lowest written in the corners of the
+  large ones, and the figure and how many weeks ago it was under the pointer.
 - **Construction**: the top bar reads the country's construction labour a week and what companies may use of it;
   clicking it opens the Budget tab. A province's Buildings tab can give its state a limit of its own, and lists
   what companies are building in the province.

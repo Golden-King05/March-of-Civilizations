@@ -254,6 +254,96 @@ pub fn kpi(ui: &mut Ui, label: &str, value: impl Into<String>, colour: Color32) 
     });
 }
 
+/// A figure over time, oldest first, as a line with the ground under it filled. Its highest and lowest are written
+/// in the corners where `marks` gives their words, and `readout` says what the point under the pointer is, told how
+/// many places it is from the newest. Nothing is drawn of fewer than two points.
+pub fn line_chart(
+    ui: &mut Ui,
+    values: &[f32],
+    height: f32,
+    colour: Color32,
+    marks: Option<&dyn Fn(f32) -> String>,
+    readout: &dyn Fn(f32, usize) -> String,
+) {
+    if values.len() < 2 {
+        return;
+    }
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
+    let low = values.iter().copied().fold(f32::INFINITY, f32::min);
+    let high = values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let painter = ui.painter_at(rect);
+    painter.rect(
+        rect,
+        round(),
+        theme::panel_sunken(),
+        Stroke::new(1.0, theme::border()),
+        egui::StrokeKind::Inside,
+    );
+    // Room at the top and foot for the words, and a flat line down the middle where nothing has changed.
+    let inset = if marks.is_some() { 15.0 } else { 4.0 };
+    let plot = rect.shrink2(vec2(4.0, inset));
+    let at = |index: usize, value: f32| {
+        let along = index as f32 / (values.len() - 1) as f32;
+        let up = if high > low {
+            (value - low) / (high - low)
+        } else {
+            0.5
+        };
+        egui::pos2(
+            plot.left() + along * plot.width(),
+            plot.bottom() - up * plot.height(),
+        )
+    };
+    let points: Vec<egui::Pos2> = values
+        .iter()
+        .enumerate()
+        .map(|(index, &value)| at(index, value))
+        .collect();
+    let mut ground = egui::Mesh::default();
+    let fill = colour.gamma_multiply(0.18);
+    for point in &points {
+        ground.colored_vertex(*point, fill);
+        ground.colored_vertex(egui::pos2(point.x, plot.bottom()), fill);
+    }
+    for left in 0..points.len() as u32 - 1 {
+        let first = left * 2;
+        ground.add_triangle(first, first + 1, first + 2);
+        ground.add_triangle(first + 1, first + 3, first + 2);
+    }
+    painter.add(egui::Shape::mesh(ground));
+    painter.add(egui::Shape::line(points.clone(), Stroke::new(1.6, colour)));
+    if let Some(words) = marks {
+        let font = theme::prose(11.0);
+        painter.text(
+            rect.left_top() + vec2(6.0, 2.0),
+            egui::Align2::LEFT_TOP,
+            words(high),
+            font.clone(),
+            theme::text_dim(),
+        );
+        painter.text(
+            rect.left_bottom() + vec2(6.0, -2.0),
+            egui::Align2::LEFT_BOTTOM,
+            words(low),
+            font,
+            theme::text_dim(),
+        );
+    }
+    if let Some(pointer) = response.hover_pos() {
+        let along = ((pointer.x - plot.left()) / plot.width()).clamp(0.0, 1.0);
+        let index = (along * (values.len() - 1) as f32).round() as usize;
+        let point = points[index];
+        painter.vline(
+            point.x,
+            rect.y_range(),
+            Stroke::new(1.0, theme::border_strong()),
+        );
+        painter.circle_filled(point, 3.0, colour);
+        response.on_hover_text_at_pointer(readout(values[index], values.len() - 1 - index));
+    }
+}
+
 /// A small label in a tinted pill.
 pub fn pill(ui: &mut Ui, text: &str, colour: Color32) {
     let font = theme::strong(12.0);

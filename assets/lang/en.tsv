@@ -1357,6 +1357,16 @@ economy.exchanges.empty	Under a stock exchange with no companies on it	No compan
 economy.exchanges.waiting.one	Under a stock exchange: companies listed there that have no share price yet, early in a campaign	{n} company starts trading once the campaign is three months old.
 economy.exchanges.waiting.other	Under a stock exchange: companies listed there that have no share price yet, early in a campaign	{n} companies start trading once the campaign is three months old.
 economy.exchanges.worth_and_yield	Under a listed company: its lines of business, what all its shares are worth, and what its payments to shareholders come to a year	{lines} · worth {worth} GSC · pays {yields} a year
+economy.exchanges.all_worth	Stock exchanges tab: label over the big figure and graph	All shares are worth
+economy.exchanges.worth_now	Stock exchanges tab: the big figure, what all shares are worth today	{worth} GSC
+economy.exchanges.over_range	Stock exchanges tab: how far that figure moved over the time the graph shows	{change} over the time shown
+economy.exchanges.range_quarter	Stock exchanges tab: button choosing how far back the graphs go	3 months
+economy.exchanges.range_year	Stock exchanges tab: button choosing how far back the graphs go	1 year
+economy.exchanges.range_five	Stock exchanges tab: button choosing how far back the graphs go	5 years
+economy.exchanges.no_graph	Stock exchanges tab: shown before there is anything to draw	The graphs fill in week by week once shares are trading.
+economy.exchanges.readout_now	Stock exchanges graphs: what the newest point says under the pointer	{value} GSC now
+economy.exchanges.readout_ago.one	Stock exchanges graphs: what an older point says under the pointer	{value} GSC, {n} week ago
+economy.exchanges.readout_ago.other	Stock exchanges graphs: what an older point says under the pointer	{value} GSC, {n} weeks ago
 economy.exchanges.holders	Under a listed company: how much of it the government and households own ({state} and {households} are percentages)	You own {state} · households {households}
 economy.exchanges.controlled_by	Under a listed company that another owns more than half of	Controlled by {name}
 economy.exchanges.buy	Button: the government buys this share of the company; {percent} is a whole number	Buy {percent}%

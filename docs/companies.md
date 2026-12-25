@@ -98,6 +98,10 @@ has been making (smoothed over some months), less one year of it if it has been 
 the way to that each week. There is no chance in it: a price falls because the company earns less. No share is
 priced before a campaign is three months old, since the first weeks' earnings say little.
 
+**History.** Each week's price, and what all the shares on each exchange are worth, are written down and kept for
+five years (`HISTORY_WEEKS`), saved with the campaign, and drawn on the exchanges tab. A save from before has none
+and starts filling in the week it is loaded.
+
 **Dividends.** Each week a listed company pays, by the share, half of what it has been making and of what its own
 shares paid it. The part due to its founders stays in the company. The government's part goes to the treasury,
 households' is spent the week after, and other companies' goes to their banks.

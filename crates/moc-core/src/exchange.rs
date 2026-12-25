@@ -56,6 +56,8 @@ const HOUSEHOLDS_INVEST: f64 = 0.02;
 const TURNOVER: f64 = 0.03;
 /// and at this tax on a trade there is half as much of it.
 const TURNOVER_HALVED_AT: f64 = 0.0025;
+/// How many weeks of prices and of an exchange's worth are kept, to be drawn: five years.
+pub const HISTORY_WEEKS: usize = 260;
 /// An investment company keeps this much in the bank, and puts a tenth of the rest into shares each week.
 const INVESTOR_RESERVE: f64 = 1_000.0;
 const INVESTORS_START_WITH: f64 = 0.02;
@@ -127,6 +129,9 @@ pub struct Exchange {
     pub name: ExchangeName,
     /// The day of the campaign it opened.
     pub opened: u64,
+    /// What all the shares traded on it were worth, week by week, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub history: Vec<f32>,
 }
 
 /// A company's place on an exchange, and who holds its shares.
@@ -151,6 +156,17 @@ pub struct Listing {
     /// before the first reckoning.
     #[serde(default)]
     pub households_due: u64,
+    /// What a share cost, week by week, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub history: Vec<f32>,
+}
+
+/// Adds a week to a history, letting go of what is older than [`HISTORY_WEEKS`].
+fn record(history: &mut Vec<f32>, value: f64) {
+    if history.len() >= HISTORY_WEEKS {
+        history.drain(..=history.len() - HISTORY_WEEKS);
+    }
+    history.push(value as f32);
 }
 
 impl Listing {
@@ -233,6 +249,7 @@ impl CompanyBook {
                 state,
                 name,
                 opened: day,
+                history: Vec::new(),
             },
         );
         self.changed();
@@ -311,8 +328,32 @@ impl CompanyBook {
                 listing.price =
                     (listing.price + (target - listing.price) * PRICE_STEP).max(LOWEST_PRICE);
             }
+            record(
+                &mut listing.history,
+                (listing.price * 100.0).round() / 100.0,
+            );
         }
+        self.record_exchanges();
         self.changed();
+    }
+
+    /// Writes down what the shares traded on each exchange are worth this week.
+    fn record_exchanges(&mut self) {
+        let mut worth: BTreeMap<ExchangeId, f64> = BTreeMap::new();
+        for company in self.companies() {
+            if let Some(listing) = &company.listing
+                && listing.shares > 0
+            {
+                *worth.entry(listing.exchange).or_default() += listing.worth();
+            }
+        }
+        for (id, exchange) in &mut self.exchanges {
+            // Nothing is drawn of an exchange before it has had anything to trade.
+            let now = worth.get(id).copied().unwrap_or(0.0);
+            if now > 0.0 || !exchange.history.is_empty() {
+                record(&mut exchange.history, now.round());
+            }
+        }
     }
 
     /// Each listed company pays its shareholders, by the share, half of what it has been making and half of what
@@ -962,6 +1003,20 @@ mod tests {
             .state = shares;
         state.run_exchanges(&catalogue);
         assert_eq!(state.companies.trade_tax(usa()), 0.0);
+    }
+
+    #[test]
+    fn prices_and_an_exchanges_worth_are_written_down_each_week_for_five_years() {
+        let (mut state, catalogue, id) = listed();
+        for _ in 0..HISTORY_WEEKS + 3 {
+            state.run_exchanges(&catalogue);
+        }
+        let now = listing(&state, id);
+        assert_eq!(now.history.len(), HISTORY_WEEKS);
+        assert!((f64::from(*now.history.last().unwrap()) - now.price).abs() < 0.01);
+        let exchange = state.companies.exchange(now.exchange).unwrap();
+        assert_eq!(exchange.history.len(), HISTORY_WEEKS);
+        assert!((f64::from(*exchange.history.last().unwrap()) - now.worth()).abs() < 1.0);
     }
 
     #[test]

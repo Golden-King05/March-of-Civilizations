@@ -30,6 +30,8 @@ pub struct EconomyState {
     pub search: String,
     /// Whether the goods list leaves out those nobody makes or wants.
     pub only_active: bool,
+    /// How many weeks the share graphs show.
+    pub share_weeks: usize,
 }
 
 impl Default for EconomyState {
@@ -39,6 +41,7 @@ impl Default for EconomyState {
             search: String::new(),
             company_search: String::new(),
             only_active: true,
+            share_weeks: 52,
         }
     }
 }
@@ -89,7 +92,7 @@ pub fn panel(
                 1 => people_tab(ui, session, market),
                 2 => budget_tab(ui, session, actions),
                 3 => companies_tab(ui, session, state),
-                _ => super::exchanges::tab(ui, session, actions),
+                _ => super::exchanges::tab(ui, session, &mut state.share_weeks, actions),
             }
         });
     if closed {

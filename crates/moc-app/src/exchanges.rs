@@ -32,6 +32,8 @@ pub struct ShareRow {
     pub can_buy: bool,
     pub at_most: bool,
     pub can_sell: bool,
+    /// What a share cost week by week, oldest first.
+    pub history: Vec<f32>,
 }
 
 #[derive(Debug, Clone)]
@@ -45,6 +47,8 @@ pub struct ExchangeRow {
     pub worth: f64,
     /// How many are listed and have no price yet.
     pub waiting: usize,
+    /// What all of them were worth week by week, oldest first.
+    pub history: Vec<f32>,
 }
 
 #[derive(Debug, Default)]
@@ -56,6 +60,8 @@ pub struct ExchangeList {
     pub affordable: bool,
     /// Whether there is a player to buy and sell for.
     pub mine: bool,
+    /// What the shares on all the country's exchanges were worth, week by week, oldest first.
+    pub history: Vec<f32>,
 }
 
 /// The list as last made, and what it was made from: the country, the changes to the book and its treasury.
@@ -97,6 +103,7 @@ impl GameSession {
                 companies: Vec::new(),
                 worth: 0.0,
                 waiting: 0,
+                history: exchange.history.clone(),
             })
             .collect();
         for company in book.of_country(tag) {
@@ -140,13 +147,23 @@ impl GameSession {
                 can_buy: mine && !at_most && treasury as f64 >= listing.price,
                 at_most,
                 can_sell: mine && listing.state > 0,
+                history: listing.history.clone(),
             });
         }
         for row in &mut rows {
             row.companies
                 .sort_by(|a, b| b.worth.total_cmp(&a.worth).then(a.id.cmp(&b.id)));
         }
+        // Added up from the newest week back: a younger exchange has a shorter history.
+        let weeks = rows.iter().map(|row| row.history.len()).max().unwrap_or(0);
+        let mut history = vec![0.0; weeks];
+        for row in &rows {
+            for (total, value) in history.iter_mut().rev().zip(row.history.iter().rev()) {
+                *total += value;
+            }
+        }
         ExchangeList {
+            history,
             rows,
             private: book
                 .of_country(tag)
