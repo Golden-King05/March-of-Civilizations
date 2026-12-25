@@ -271,8 +271,11 @@ impl GameState {
             .filter(|company| company.profit < 0.0 && company.cash < -company.profit * 8.0)
             .map(|company| (company.id, company.sectors.clone()))
             .collect();
+        // Nothing changes hands before the one buyout there can be, so what each holds is read once.
+        let ids: Vec<CompanyId> = struggling.iter().map(|&(id, _)| id).collect();
+        let mut holdings = self.companies.holdings_of_each(&ids);
         for (id, sectors) in struggling {
-            let lots: Vec<(Lot, u32)> = self.companies.holdings_of(id).collect();
+            let lots = holdings.remove(&id).unwrap_or_default();
             let worth: f64 = lots
                 .iter()
                 .map(|&(lot, count)| {
@@ -333,7 +336,9 @@ impl GameState {
             .map(|company| company.id)
             .collect();
         let mut sales = 0;
-        for id in losing {
+        // What each holds, read again only after a sale has changed it.
+        let mut holdings = self.companies.holdings_of_each(&losing);
+        for (turn, &id) in losing.iter().enumerate() {
             if sales >= SALES_A_LOOK {
                 break;
             }
@@ -343,9 +348,10 @@ impl GameState {
                     .copied()
                     .unwrap_or(0.0)
             };
-            let Some((lot, count)) = self
-                .companies
-                .holdings_of(id)
+            let Some(&(lot, count)) = holdings
+                .get(&id)
+                .into_iter()
+                .flatten()
                 .min_by(|a, b| earned(&a.0).total_cmp(&earned(&b.0)))
             else {
                 continue;
@@ -360,6 +366,7 @@ impl GameState {
             };
             if self.sell_to(lot, Some(id), buyer, count.min(BUILDINGS_A_SALE), price) > 0 {
                 sales += 1;
+                holdings = self.companies.holdings_of_each(&losing[turn + 1..]);
             }
         }
     }

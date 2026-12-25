@@ -234,6 +234,123 @@ struct Home {
     speech: Vec<(u16, f32)>,
 }
 
+/// How many of `people` belong to each people, where the peoples are shared out as in `mix`.
+fn heads_of(mix: &[(u16, f32)], people: f64, heads: &mut Vec<(u16, f64)>) {
+    heads.clear();
+    heads.extend(
+        mix.iter()
+            .map(|&(id, share)| (id, f64::from(share) * people))
+            .filter(|&(_, heads)| heads > 0.0),
+    );
+}
+
+/// Room to add up a province's peoples and languages in, kept from one move to the next: there are well over a
+/// hundred thousand moves in a week.
+#[derive(Default)]
+struct Scratch {
+    mix: Vec<(u16, f64)>,
+    speech: Vec<(u16, f64)>,
+}
+
+/// Adds the peoples `heads` to a province of `before` people, whose peoples are `mix` and languages `speech`,
+/// each as (id, share) in id order.
+fn settle(
+    mix: &mut Vec<(u16, f32)>,
+    speech: &mut Vec<(u16, f32)>,
+    culture_speech: &[Vec<(u16, f32)>],
+    before: f64,
+    heads: &[(u16, f64)],
+    scratch: &mut Scratch,
+) {
+    let total = before + heads.iter().map(|&(_, count)| count).sum::<f64>();
+    let weigh = |shares: &[(u16, f32)], table: &mut Vec<(u16, f64)>| {
+        table.clear();
+        for &(id, share) in shares {
+            let weight = f64::from(share) * before;
+            match table.binary_search_by_key(&id, |&(at, _)| at) {
+                Ok(found) => table[found].1 = weight,
+                Err(place) => table.insert(place, (id, weight)),
+            }
+        }
+    };
+    let add = |table: &mut Vec<(u16, f64)>, id: u16, weight: f64| match table
+        .binary_search_by_key(&id, |&(at, _)| at)
+    {
+        Ok(found) => table[found].1 += weight,
+        Err(place) => table.insert(place, (id, weight)),
+    };
+    weigh(mix, &mut scratch.mix);
+    weigh(speech, &mut scratch.speech);
+    for &(id, count) in heads {
+        add(&mut scratch.mix, id, count);
+        for &(language, share) in &culture_speech[id as usize] {
+            add(&mut scratch.speech, language, count * f64::from(share));
+        }
+    }
+    let normal = |shares: &mut Vec<(u16, f32)>, table: &[(u16, f64)]| {
+        shares.clear();
+        shares.extend(
+            table
+                .iter()
+                .map(|&(id, weight)| (id, (weight / total) as f32))
+                .filter(|&(_, share)| share > 1e-6),
+        );
+    };
+    normal(mix, &scratch.mix);
+    normal(speech, &scratch.speech);
+}
+
+/// A province's peoples and languages, each as (id, share).
+struct Peoples {
+    mix: Vec<(u16, f32)>,
+    speech: Vec<(u16, f32)>,
+}
+
+/// The provinces [`Moves`] changed, to be put back into the map.
+pub struct Settled(BTreeMap<u32, Peoples>);
+
+/// People moving about one country's provinces. Only the provinces people have come to are copied; the rest are
+/// read from the map.
+pub struct Moves<'a> {
+    map: &'a MigrationMap,
+    settled: BTreeMap<u32, Peoples>,
+    heads: Vec<(u16, f64)>,
+    scratch: Scratch,
+}
+
+impl Moves<'_> {
+    /// `people` of the peoples of `from` go to `to`, which holds `before` people: what
+    /// [`MigrationMap::take_mix`] and [`MigrationMap::add_people`] do on the map itself.
+    pub fn send(&mut self, from: u32, people: f64, to: u32, before: f64) {
+        let mix = self
+            .settled
+            .get(&from)
+            .map_or_else(|| self.map.mix_ids(from), |peoples| peoples.mix.as_slice());
+        heads_of(mix, people, &mut self.heads);
+        let coming: f64 = self.heads.iter().map(|&(_, count)| count).sum();
+        let at = to as usize;
+        if coming <= 0.0 || at >= self.map.mix.len() {
+            return;
+        }
+        let there = self.settled.entry(to).or_insert_with(|| Peoples {
+            mix: self.map.mix[at].clone(),
+            speech: self.map.speech[at].clone(),
+        });
+        settle(
+            &mut there.mix,
+            &mut there.speech,
+            &self.map.culture_speech,
+            before,
+            &self.heads,
+            &mut self.scratch,
+        );
+    }
+
+    pub fn into_settled(self) -> Settled {
+        Settled(self.settled)
+    }
+}
+
 /// The people who leave one country, as tables to read a province against.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Leavers {
@@ -494,13 +611,30 @@ impl MigrationMap {
 
     /// How many of `people` leaving a province belong to each people: the province's mix, as heads.
     pub fn take_mix(&self, province: u32, people: f64) -> Vec<(u16, f64)> {
-        self.mix
-            .get(province as usize)
-            .into_iter()
-            .flatten()
-            .map(|&(id, share)| (id, f64::from(share) * people))
-            .filter(|&(_, heads)| heads > 0.0)
-            .collect()
+        let mut heads = Vec::new();
+        heads_of(self.mix_ids(province), people, &mut heads);
+        heads
+    }
+
+    /// A place to move people about one country's provinces apart from the map, so that every country can be
+    /// worked at once. [`MigrationMap::apply`] puts what became of it back.
+    pub fn moves(&self) -> Moves<'_> {
+        Moves {
+            map: self,
+            settled: BTreeMap::new(),
+            heads: Vec::new(),
+            scratch: Scratch::default(),
+        }
+    }
+
+    /// Writes back the provinces that [`Moves`] changed.
+    pub fn apply(&mut self, settled: Settled) {
+        for (province, peoples) in settled.0 {
+            let at = province as usize;
+            self.mix[at] = peoples.mix;
+            self.speech[at] = peoples.speech;
+            self.changed.insert(province);
+        }
     }
 
     /// People of these peoples settle in a province that held `before` people: its mix and its
@@ -515,30 +649,14 @@ impl MigrationMap {
         if coming <= 0.0 || at >= self.mix.len() {
             return;
         }
-        let total = before + coming;
-        let mut mix: BTreeMap<u16, f64> = self.mix[at]
-            .iter()
-            .map(|&(id, share)| (id, f64::from(share) * before))
-            .collect();
-        let mut speech: BTreeMap<u16, f64> = self.speech[at]
-            .iter()
-            .map(|&(id, share)| (id, f64::from(share) * before))
-            .collect();
-        for &(id, count) in heads {
-            *mix.entry(id).or_default() += count;
-            for &(language, share) in &self.culture_speech[id as usize] {
-                *speech.entry(language).or_default() += count * f64::from(share);
-            }
-        }
-        let normal = |table: BTreeMap<u16, f64>| -> Vec<(u16, f32)> {
-            table
-                .into_iter()
-                .map(|(id, weight)| (id, (weight / total) as f32))
-                .filter(|&(_, share)| share > 1e-6)
-                .collect()
-        };
-        self.mix[at] = normal(mix);
-        self.speech[at] = normal(speech);
+        settle(
+            &mut self.mix[at],
+            &mut self.speech[at],
+            &self.culture_speech,
+            before,
+            heads,
+            &mut Scratch::default(),
+        );
         self.changed.insert(province);
     }
 
@@ -591,10 +709,18 @@ impl MigrationMap {
 
     /// How much of `to`'s people are kin to `from`'s, and how many more speak its language, as shares.
     pub fn kinship(&self, from: CountryTag, to: CountryTag) -> (f64, f64) {
-        let (Some(row), Some(column)) = (
-            self.homes.keys().position(|tag| *tag == from),
-            self.homes.keys().position(|tag| *tag == to),
-        ) else {
+        self.kinship_at(self.place_of(from), self.place_of(to))
+    }
+
+    /// A country's place in the table of kinship, if it is in it. Looking it up is a search, so anything that
+    /// reads the whole table finds each country's place once.
+    fn place_of(&self, tag: CountryTag) -> Option<usize> {
+        self.homes.keys().position(|at| *at == tag)
+    }
+
+    /// [`MigrationMap::kinship`] between the countries in two places.
+    fn kinship_at(&self, from: Option<usize>, to: Option<usize>) -> (f64, f64) {
+        let (Some(row), Some(column)) = (from, to) else {
             return (0.0, 0.0);
         };
         let (kin, speech) = self.kinship[row * self.homes.len() + column];
@@ -744,12 +870,16 @@ pub fn plan(settings: &Settings, map: &MigrationMap, countries: &[Country]) -> P
 
     // The table before fitting: where a country draws from, by its people, its kin and its border.
     let mut flows = vec![0.0; n * n];
+    let places: Vec<Option<usize>> = countries
+        .iter()
+        .map(|country| map.place_of(country.tag))
+        .collect();
     for (from, leaver) in countries.iter().enumerate() {
         for (to, there) in countries.iter().enumerate() {
             if from == to {
                 continue;
             }
-            let (kin, tongue) = map.kinship(leaver.tag, there.tag);
+            let (kin, tongue) = map.kinship_at(places[from], places[to]);
             let mut weight = there.people
                 * (1.0 + kin * settings.country_kin_pull + tongue * settings.country_language_pull);
             if map.borders(leaver.tag, there.tag) {
@@ -761,13 +891,25 @@ pub fn plan(settings: &Settings, map: &MigrationMap, countries: &[Country]) -> P
     // Iterative proportional fitting: scale the rows to the departures, the columns to the arrivals, and
     // again, until the table agrees with both. Finishing on the rows makes every country's departures
     // exact, which is what the game takes people by.
+    // The columns are added up and scaled a row at a time, which is the order the table lies in memory; each
+    // column is still added from the first row to the last.
+    let mut scales = vec![0.0; n];
     for _ in 0..60 {
-        for to in 0..n {
-            let sum: f64 = (0..n).map(|from| flows[from * n + to]).sum();
-            if sum > 0.0 {
-                let scale = arriving[to] / sum;
-                (0..n).for_each(|from| flows[from * n + to] *= scale);
-            }
+        // `-0.0` is what a sum of floats starts from.
+        scales.fill(-0.0);
+        for row in flows.chunks_exact(n.max(1)) {
+            scales
+                .iter_mut()
+                .zip(row)
+                .for_each(|(sum, flow)| *sum += flow);
+        }
+        for (scale, arrive) in scales.iter_mut().zip(&arriving) {
+            *scale = if *scale > 0.0 { arrive / *scale } else { 1.0 };
+        }
+        for row in flows.chunks_exact_mut(n.max(1)) {
+            row.iter_mut()
+                .zip(&scales)
+                .for_each(|(flow, scale)| *flow *= scale);
         }
         for from in 0..n {
             let sum: f64 = flows[from * n..(from + 1) * n].iter().sum();

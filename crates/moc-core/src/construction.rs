@@ -216,6 +216,9 @@ impl Site {
 pub struct ConstructionLedger {
     #[serde(with = "crate::serde_pairs")]
     sites: BTreeMap<Holding, Vec<Site>>,
+    /// The holdings with work laid out on them since it was last checked against their buildings.
+    #[serde(skip)]
+    touched: crate::touched::Touched<Holding>,
 }
 
 /// What one holding finished this week.
@@ -251,7 +254,13 @@ impl ConstructionLedger {
 
     /// Lays out a site with the building subtype it will stand as, or a switch of subtype.
     pub fn lay(&mut self, holding: Holding, site: Site) {
+        self.touched.add(holding);
         self.sites.entry(holding).or_default().push(site);
+    }
+
+    /// The holdings with work laid out since this was last asked, or `None` if any may have.
+    pub(crate) fn take_touched(&mut self) -> Option<std::collections::BTreeSet<Holding>> {
+        self.touched.take()
     }
 
     /// Every holding with anything under way.
@@ -392,6 +401,7 @@ impl ConstructionLedger {
         let Some(moving) = self.sites.remove(&from) else {
             return;
         };
+        self.touched.add(to);
         self.sites.entry(to).or_default().extend(moving);
     }
 }

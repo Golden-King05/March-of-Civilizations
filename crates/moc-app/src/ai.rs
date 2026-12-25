@@ -21,6 +21,7 @@
 mod companies;
 
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 use moc_core::market::{EQUILIBRIUM_PRICE, MAX_SCARCITY, MIN_SCARCITY, PULSE_DAYS};
 use moc_core::{Building, CountryTag, GoodId, Market, Money, Operation, Plot, Quote};
@@ -120,7 +121,7 @@ pub struct AiMemory {
     /// How many weeks running a building has been idle: by province, kind, and what it was set to.
     idle_weeks: HashMap<(u32, Building, u16), u32>,
     /// What one building of a kind set to a good and worked a way makes and uses. Rules, so kept for good.
-    operations: HashMap<(Building, GoodId, String), Option<Operation>>,
+    operations: HashMap<(Building, GoodId, String), Option<Arc<Operation>>>,
     /// What each has done.
     tally: HashMap<CountryTag, Tally>,
     /// How many times a group has had its way of working changed, by province, kind and what it is set to.
@@ -150,10 +151,12 @@ impl AiMemory {
         building: Building,
         good: GoodId,
         modes: &str,
-    ) -> Option<Operation> {
+    ) -> Option<Arc<Operation>> {
         self.operations
             .entry((building, good, modes.to_owned()))
-            .or_insert_with(|| moc_core::market::unit_operation(catalogue, building, good, modes))
+            .or_insert_with(|| {
+                moc_core::market::unit_operation(catalogue, building, good, modes).map(Arc::new)
+            })
             .clone()
     }
 }
@@ -297,7 +300,7 @@ struct Seen {
 /// For each kind of building, what it could be set to and what one building of it would add, best first.
 #[derive(Default)]
 struct Ranked {
-    by_building: HashMap<Building, Vec<(GoodId, f32, Operation)>>,
+    by_building: HashMap<Building, Vec<(GoodId, f32, Arc<Operation>)>>,
 }
 
 /// What an AI means to do with one place to build.
@@ -487,7 +490,7 @@ impl GameSession {
         };
         let year = self.state.date.year();
         for building in BUILDINGS {
-            let mut list: Vec<(GoodId, f32, Operation)> = Vec::new();
+            let mut list: Vec<(GoodId, f32, Arc<Operation>)> = Vec::new();
             for good in catalogue.extractable_by(building) {
                 if !good.exists_in(year)
                     || good

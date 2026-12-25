@@ -516,6 +516,29 @@ impl CompanyBook {
         })
     }
 
+    /// [`CompanyBook::holdings_of`] for several companies at once: it reads every lot there is, so one reading
+    /// does for all of them.
+    pub(crate) fn holdings_of_each(
+        &self,
+        ids: &[CompanyId],
+    ) -> BTreeMap<CompanyId, Vec<(Lot, u32)>> {
+        let mut each: BTreeMap<CompanyId, Vec<(Lot, u32)>> =
+            ids.iter().map(|&id| (id, Vec::new())).collect();
+        if each.is_empty() {
+            return each;
+        }
+        for (lot, owners) in &self.holdings {
+            for (owner, count) in owners {
+                if let Some(lots) = each.get_mut(owner)
+                    && lots.last().is_none_or(|(last, _)| last != lot)
+                {
+                    lots.push((*lot, *count));
+                }
+            }
+        }
+        each
+    }
+
     /// Moves up to `count` buildings of a lot from one owner to another; none is the state. Returns how many
     /// went: a company gives up no more than it holds. The caller settles the money.
     pub fn transfer(

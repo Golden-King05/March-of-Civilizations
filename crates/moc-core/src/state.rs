@@ -778,8 +778,21 @@ impl GameState {
     /// get a fifth each, which is the whole of the compounding rule.
     /// Drops installations that no longer have a building to go into (it was switched, let go or pulled down
     /// meanwhile) and pays back the part of them not yet built.
+    ///
+    /// Only holdings whose buildings or building work have changed since the last call are looked at: nowhere
+    /// else can an installation have lost its building, and the countries the game plays call this thousands of
+    /// times a week.
     pub fn prune_installs(&mut self) {
-        for holding in self.construction.holdings() {
+        let built = self.industry.take_touched();
+        let laid = self.construction.take_touched();
+        let holdings: Vec<_> = match (built, laid) {
+            (Some(mut built), Some(laid)) => {
+                built.extend(laid);
+                built.into_iter().collect()
+            }
+            _ => self.construction.holdings(),
+        };
+        for holding in holdings {
             // How many of each installation the standing buildings can still take.
             let mut left: std::collections::BTreeMap<
                 (
@@ -971,21 +984,28 @@ impl GameState {
         // working.
         let wanted = self.freight_wanted(catalogue);
         let vehicles_bought = self.run_freight_depots(catalogue, tech, &populations, &wanted);
-        let mut all_operations = Vec::with_capacity(tags.len());
-        let mut earnings = Vec::new();
         let mut operations_of =
             crate::market::operations_by_owner(&self.industry, None, catalogue, &self.stocks);
-        for tag in tags {
-            let operations = operations_of.remove(&tag).unwrap_or_default();
-            if let (Some(country), Some(population)) =
-                (self.countries.get_mut(&tag), populations.get(&tag))
-            {
-                let own = country.market.earnings(&operations, population, catalogue);
+        let mut all_operations: Vec<_> = tags
+            .into_iter()
+            .map(|tag| (tag, operations_of.remove(&tag).unwrap_or_default()))
+            .collect();
+        let jobs = all_operations
+            .iter()
+            .filter_map(|(tag, operations)| Some((*tag, (operations, populations.get(tag)?))))
+            .collect();
+        let earnings: Vec<_> = each_country(
+            &mut self.countries,
+            jobs,
+            |country, (operations, population)| {
+                let own = country.market.earnings(operations, population, catalogue);
                 country.market.record_income(&own);
-                earnings.extend(own);
-            }
-            all_operations.push((tag, operations));
-        }
+                own
+            },
+        )
+        .into_values()
+        .flatten()
+        .collect();
         let world = crate::market::median(&earnings);
         let world = (world > 0.0).then_some(world);
         // A fashion that has come and gone is forgotten.
@@ -1027,6 +1047,9 @@ impl GameState {
         // Whose the buildings are, for sharing out what they make.
         self.companies.reconcile(&self.industry);
         let owners = self.companies.profit_index(&self.industry);
+        // Each country's week is set out in turn, the markets are then worked all at once, and what the companies
+        // and the treasury take out of them is settled in turn again.
+        let mut ready = BTreeMap::new();
         for (tag, operations) in all_operations {
             let links = self.power_links_of(tag);
             let pipes = self.pipes_of(tag, &working_pipelines, catalogue);
@@ -1039,9 +1062,6 @@ impl GameState {
             let population = populations.get(&tag).cloned().unwrap_or_default();
             let appetites =
                 appetites_of(&tastes, &trends, date, &population, map.as_ref(), catalogue);
-            // What a country has learned decides which goods still answer a need.
-            let researched = &country.technologies;
-            let has = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));
             // A game set up without taxes takes none.
             let policy = if taxes_enabled {
                 country.tax_policy
@@ -1078,11 +1098,27 @@ impl GameState {
             country
                 .market
                 .set_dividends(self.companies.take_household_dividends(tag));
-            country
-                .market
-                .resolve(&operations, population, catalogue, &has, world);
+            ready.insert(tag, (operations, population, policy.company));
+        }
+        let settling = each_country(
+            &mut self.countries,
+            ready,
+            |country, (operations, population, company_tax)| {
+                // What a country has learned decides which goods still answer a need.
+                let researched = &country.technologies;
+                let has = |key: &str| tech.by_key(key).is_some_and(|id| researched.contains(id));
+                country
+                    .market
+                    .resolve(&operations, population, catalogue, &has, world);
+                company_tax
+            },
+        );
+        for (tag, company_tax) in settling {
+            let Some(country) = self.countries.get_mut(&tag) else {
+                continue;
+            };
             self.companies
-                .settle(tag, &owners, country.market.raised_mut(), policy.company);
+                .settle(tag, &owners, country.market.raised_mut(), company_tax);
             // Whatever the week's taxes raised is the country's to spend.
             country.treasury += country.market.raised().money();
         }
@@ -2425,34 +2461,57 @@ impl GameState {
         if self.province_owners.is_empty() {
             return;
         }
-        let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
-        for tag in tags {
-            let moves = match self.countries.get(&tag) {
-                Some(country) => crate::migration::plan(
-                    country.market.labour(),
-                    catalogue.education(),
-                    &rates,
-                    catalogue
-                        .homestead()
-                        .map_or(1.0, |homestead| f64::from(homestead.leave_factor)),
-                ),
-                None => continue,
+        // People only move within a country, so each country's moves are worked at once with the others', and
+        // what became of its provinces is written back in turn.
+        struct Moved {
+            people: BTreeMap<u32, u32>,
+            moves: Vec<(u32, u32, u32)>,
+            peoples: Option<crate::immigration::Settled>,
+        }
+        let populations = &self.province_population;
+        let uncontacted = &self.province_uncontacted;
+        let semicontacted = &self.province_semicontacted;
+        let map = self.migration_map.as_ref();
+        let leave_factor = catalogue
+            .homestead()
+            .map_or(1.0, |homestead| f64::from(homestead.leave_factor));
+        let jobs = self.countries.keys().map(|&tag| (tag, ())).collect();
+        let done = each_country(&mut self.countries, jobs, |country, ()| {
+            let moves = crate::migration::plan(
+                country.market.labour(),
+                catalogue.education(),
+                &rates,
+                leave_factor,
+            );
+            let mut done = Moved {
+                people: BTreeMap::new(),
+                moves: Vec::new(),
+                peoples: None,
             };
+            let mut peoples = map.map(|map| map.moves());
             for step in moves {
                 let count = step.count.round() as u32;
                 let (from, to) = (step.from, step.to);
-                let from_people = self.province_population(from);
+                let population = |people: &BTreeMap<u32, u32>, province: u32| {
+                    people
+                        .get(&province)
+                        .copied()
+                        .unwrap_or_else(|| populations.get(province as usize).copied().unwrap_or(0))
+                };
                 // The shares a market keeps are of the contacted: the tribal peoples
                 // take no part.
-                let from_contacted = self.contacted_in(from);
+                let contacted = |people: u32, province: u32| {
+                    people
+                        .saturating_sub(uncontacted.get(&province).copied().unwrap_or(0))
+                        .saturating_sub(semicontacted.get(&province).copied().unwrap_or(0))
+                };
+                let from_people = population(&done.people, from);
+                let from_contacted = contacted(from_people, from);
                 if count == 0 || from_contacted <= count {
                     continue;
                 }
-                let to_people = self.province_population(to);
-                let to_contacted = self.contacted_in(to);
-                let Some(country) = self.countries.get_mut(&tag) else {
-                    continue;
-                };
+                let to_people = population(&done.people, to);
+                let to_contacted = contacted(to_people, to);
                 // Self-sufficient people stay so wherever they go.
                 let moved_self = f64::from(count) * step.self_sufficient;
                 let leaving_share = country.market.self_sufficient_in(from, catalogue);
@@ -2489,14 +2548,26 @@ impl GameState {
                     (arriving_share * f64::from(to_contacted) + moved_self) / total,
                     catalogue,
                 );
-                self.set_province_population(from, from_people - count);
-                self.set_province_population(to, to_people + count);
-                week.moved(from, to, count);
+                done.people.insert(from, from_people - count);
+                done.people.insert(to, to_people + count);
+                done.moves.push((from, to, count));
                 // The people who move take their peoples with them.
-                if let Some(map) = self.migration_map.as_mut() {
-                    let heads = map.take_mix(from, f64::from(count));
-                    map.add_people(to, f64::from(to_people), &heads);
+                if let Some(peoples) = peoples.as_mut() {
+                    peoples.send(from, f64::from(count), to, f64::from(to_people));
                 }
+            }
+            done.peoples = peoples.map(crate::immigration::Moves::into_settled);
+            done
+        });
+        for moved in done.into_values() {
+            for (province, people) in moved.people {
+                self.set_province_population(province, people);
+            }
+            for (from, to, count) in moved.moves {
+                week.moved(from, to, count);
+            }
+            if let (Some(map), Some(peoples)) = (self.migration_map.as_mut(), moved.peoples) {
+                map.apply(peoples);
             }
         }
         if let Some(mut map) = self.migration_map.take() {
@@ -2881,6 +2952,28 @@ fn companies_may_use(
             national.get(&holding.owner).copied().unwrap_or(0.0),
         )
     })
+}
+
+/// Does `work` for each country there is a job for, on as many cores as there are, and gives back what each made
+/// of it in tag order. `work` has one country and its job to go on, so it comes out the same whichever is done
+/// first.
+fn each_country<J: Send, R: Send>(
+    countries: &mut BTreeMap<CountryTag, Country>,
+    mut jobs: BTreeMap<CountryTag, J>,
+    work: impl Fn(&mut Country, J) -> R + Sync,
+) -> BTreeMap<CountryTag, R> {
+    use rayon::prelude::*;
+    let paired: Vec<_> = countries
+        .iter_mut()
+        .filter_map(|(tag, country)| jobs.remove(tag).map(|job| (*tag, country, job)))
+        .collect();
+    // Countries differ hugely in size, so they are handed out one at a time.
+    let done: Vec<_> = paired
+        .into_par_iter()
+        .with_max_len(1)
+        .map(|(tag, country, job)| (tag, work(country, job)))
+        .collect();
+    done.into_iter().collect()
 }
 
 #[cfg(test)]

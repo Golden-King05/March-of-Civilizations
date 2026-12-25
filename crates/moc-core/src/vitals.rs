@@ -17,7 +17,7 @@
 //! The starting figures, 2016's, are in `assets/economy/demography_countries.csv`; how they came to be and
 //! what each part of the model stands in for is in `docs/population-growth.md`.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::sync::Mutex;
 
@@ -182,7 +182,7 @@ pub struct Vitals {
     ladder: Vec<Rung>,
     countries: HashMap<String, CountryVitals>,
     /// Years of life expectancy each medical technology adds.
-    medicine: HashMap<String, f64>,
+    medicine: BTreeMap<String, f64>,
     /// Death rates already worked out, by life expectancy in hundredths of a year.
     cache: Mutex<HashMap<i64, Ages>>,
 }
@@ -359,7 +359,7 @@ impl Vitals {
     }
 
     /// The technologies that add to life expectancy, and by how much.
-    pub fn medicine(&self) -> &HashMap<String, f64> {
+    pub fn medicine(&self) -> &BTreeMap<String, f64> {
         &self.medicine
     }
 
@@ -511,8 +511,8 @@ fn read_countries(path: &Path) -> Result<HashMap<String, CountryVitals>, Economy
     Ok(countries)
 }
 
-fn read_medicine(path: &Path) -> Result<HashMap<String, f64>, EconomyError> {
-    let mut medicine = HashMap::new();
+fn read_medicine(path: &Path) -> Result<BTreeMap<String, f64>, EconomyError> {
+    let mut medicine = BTreeMap::new();
     if !path.exists() {
         return Ok(medicine);
     }

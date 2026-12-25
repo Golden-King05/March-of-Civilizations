@@ -1265,6 +1265,9 @@ type Result<T> = std::result::Result<T, EconomyError>;
 pub struct Catalogue {
     goods: Vec<Good>,
     by_key: HashMap<String, GoodId>,
+    /// The two goods that stay in their province, looked up once: they are asked after for every price.
+    electricity: Option<GoodId>,
+    housing: Option<GoodId>,
     /// What each building costs to put up, and to keep running for a year.
     costs: HashMap<Building, (crate::money::Money, crate::money::Money)>,
     /// Technology each building waits on, for those that wait on one.
@@ -1742,12 +1745,12 @@ impl Catalogue {
 
     /// The electricity good, if the catalogue has one.
     pub fn electricity(&self) -> Option<GoodId> {
-        self.by_key.get(ELECTRICITY).copied()
+        self.electricity
     }
 
     /// The housing good, if the catalogue has one.
     pub fn housing(&self) -> Option<GoodId> {
-        self.by_key.get(HOUSING).copied()
+        self.housing
     }
 
     /// Whether a good is made and used within one province and never carried or traded: electricity, which can
@@ -4027,6 +4030,8 @@ impl Catalogue {
         validate(&goods, extraction_path)?;
         Ok(Self {
             goods,
+            electricity: by_key.get(ELECTRICITY).copied(),
+            housing: by_key.get(HOUSING).copied(),
             by_key,
             costs: HashMap::new(),
             requires: HashMap::new(),

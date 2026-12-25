@@ -508,9 +508,18 @@ pub struct IndustryLedger {
     /// whenever a game is begun or loaded and not saved.
     #[serde(skip)]
     marks: BTreeMap<u32, Vec<GoodId>>,
+    /// The holdings whose buildings have changed since building work was last checked against them. Everything
+    /// that changes `built` in a way that could take a building from a subtype or a way of working says so here.
+    #[serde(skip)]
+    touched: crate::touched::Touched<Holding>,
 }
 
 impl IndustryLedger {
+    /// The holdings whose buildings have changed since this was last asked, or `None` if any may have.
+    pub(crate) fn take_touched(&mut self) -> Option<std::collections::BTreeSet<Holding>> {
+        self.touched.take()
+    }
+
     /// Says which marked milks each province's herds give.
     pub fn set_marks(&mut self, marks: BTreeMap<u32, Vec<GoodId>>) {
         self.marks = marks;
@@ -602,6 +611,7 @@ impl IndustryLedger {
         good: GoodId,
         mode: Option<&str>,
     ) -> bool {
+        self.touched.add(plot.holding());
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return false;
         };
@@ -636,6 +646,7 @@ impl IndustryLedger {
         axis_keys: &[&str],
         plain: bool,
     ) -> bool {
+        self.touched.add(plot.holding());
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return false;
         };
@@ -668,6 +679,7 @@ impl IndustryLedger {
         to: &Slot,
         count: u32,
     ) -> u32 {
+        self.touched.add(plot.holding());
         let from_slot = Slot {
             modes: if from.good.is_some() {
                 normalize_modes(&from.modes)
@@ -744,6 +756,7 @@ impl IndustryLedger {
 
     /// Puts back what [`IndustryLedger::snapshot`] took.
     pub fn restore(&mut self, plot: Plot, building: Building, industry: Option<Industry>) {
+        self.touched.add(plot.holding());
         match industry {
             Some(industry) => {
                 self.built.insert((plot, building), industry);
@@ -940,6 +953,7 @@ impl IndustryLedger {
     /// is lost by assigning fewer than asked, and a player dragging a slider is
     /// better served by it stopping than by it refusing.
     pub fn assign(&mut self, plot: Plot, building: Building, good: GoodId, count: u32) -> u32 {
+        self.touched.add(plot.holding());
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return 0;
         };
@@ -959,6 +973,7 @@ impl IndustryLedger {
 
     /// Returns `count` buildings from a product to the idle pile, first group first.
     pub fn unassign(&mut self, plot: Plot, building: Building, good: GoodId, count: u32) -> u32 {
+        self.touched.add(plot.holding());
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return 0;
         };
@@ -976,6 +991,7 @@ impl IndustryLedger {
     /// to. What is shared out is counted building by building with a carry, so the parts add up to what there
     /// was. Returns how many buildings changed province.
     pub fn split_off(&mut self, parent: u32, child: Plot, subs: usize) -> u32 {
+        self.touched.add_everything();
         if let Some(marks) = self.marks.get(&parent).cloned() {
             self.marks.insert(child.province, marks);
         }
@@ -1037,6 +1053,7 @@ impl IndustryLedger {
     /// the least: taking a producing building while an empty one stands is
     /// never what was wanted.
     pub fn demolish(&mut self, plot: Plot, building: Building, count: u32) -> u32 {
+        self.touched.add(plot.holding());
         let Some(industry) = self.built.get_mut(&(plot, building)) else {
             return 0;
         };
@@ -1069,6 +1086,7 @@ impl IndustryLedger {
     /// Used when a country is annexed: its industry does not vanish, it
     /// changes hands, merging into whatever the new owner already had there.
     pub fn transfer(&mut self, from: CountryTag, to: CountryTag) {
+        self.touched.add_everything();
         let moving: Vec<_> = self
             .built
             .keys()
