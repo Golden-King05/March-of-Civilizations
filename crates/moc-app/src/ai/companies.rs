@@ -7,6 +7,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use moc_core::exchange::EXCHANGE_COST;
 use moc_core::market::PULSE_DAYS;
 use moc_core::{Building, CompanyId, CountryTag, Event, GoodId, Money, Plot, Sector};
 use moc_map::ProvinceId;
@@ -30,6 +31,9 @@ const WEEKS_BETWEEN_FOUNDINGS: u64 = 8;
 const COMPANIES_A_LINE: usize = 5;
 /// A gap is worth founding a company for if the building pays for itself in this many weeks.
 const FOUNDING_PAYBACK_WEEKS: f32 = 104.0;
+/// A country opens a stock exchange with this many times its price in the treasury, and this many companies.
+const EXCHANGE_SPARE: i64 = 2;
+const COMPANIES_FOR_AN_EXCHANGE: usize = 5;
 
 /// What is gathered about one country's companies, for all the countries thinking today in one walk of the world.
 #[derive(Default)]
@@ -96,6 +100,41 @@ impl GameSession {
             let week = weeks.remove(&tag).unwrap_or_default();
             self.run_country_companies(tag, &provinces, &idle, &week);
         }
+    }
+
+    /// A country with no stock exchange opens one once it can spare the price twice over and has companies to
+    /// list, in its capital or else where most of its people are. One is all a country the game runs wants.
+    pub(super) fn run_country_exchange(&mut self, tag: CountryTag, provinces: &[u32]) {
+        if self.state.companies.exchanges_of(tag).next().is_some() {
+            return;
+        }
+        let Some(country) = self.state.country(tag) else {
+            return;
+        };
+        if country.treasury.0 < EXCHANGE_COST * EXCHANGE_SPARE
+            || self.state.companies.of_country(tag).count() < COMPANIES_FOR_AN_EXCHANGE
+        {
+            return;
+        }
+        let capital = country
+            .capital
+            .filter(|province| provinces.contains(province));
+        let Some(province) = capital.or_else(|| {
+            provinces
+                .iter()
+                .copied()
+                .max_by_key(|&province| self.state.province_population(province))
+        }) else {
+            return;
+        };
+        let Some(state) = self.plot_at(ProvinceId(province)).map(|plot| plot.state) else {
+            return;
+        };
+        let catalogue = std::sync::Arc::clone(&self.catalogue);
+        // It can pay, as was just seen.
+        let _ = self
+            .state
+            .found_exchange(tag, province, state, Some(&catalogue));
     }
 
     /// The labour, the works under way and the users of each good, for each of the countries thinking today.

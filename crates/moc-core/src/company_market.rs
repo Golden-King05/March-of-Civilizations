@@ -279,7 +279,13 @@ impl GameState {
                     self.building_worth(catalogue, earnings, lot) * f64::from(count)
                 })
                 .sum();
-            let price = worth * BUYOUT_PREMIUM;
+            // A company with shares on an exchange is not to be had below what they trade at.
+            let traded = self
+                .companies
+                .get(id)
+                .and_then(|company| company.listing.as_ref())
+                .map_or(0.0, |listing| listing.worth());
+            let price = worth.max(traded) * BUYOUT_PREMIUM;
             let Some(&sector) = sectors.first() else {
                 continue;
             };
@@ -294,6 +300,11 @@ impl GameState {
                 continue;
             };
             self.companies.pay(buyer, bought.cash - price);
+            if let Some(listing) = &bought.listing
+                && listing.shares > 0
+            {
+                self.pay_off_shareholders(listing, tag, price / listing.shares as f64);
+            }
             for sector in bought.sectors {
                 self.companies.take_up(buyer, sector);
             }

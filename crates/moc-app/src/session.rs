@@ -197,10 +197,13 @@ pub struct GameSession {
     pub placing_pipeline: Option<(ProvinceId, moc_core::GoodId)>,
     /// A canal is being dug: the way picked on the map so far, from its first province.
     pub placing_canal: Option<Vec<u32>>,
+    /// Whether the next click on the map says where a new stock exchange goes.
+    pub placing_exchange: bool,
     /// Where each province that a dug canal ends in meets the water, as worked out.
     pub(crate) shores: std::cell::RefCell<std::collections::BTreeMap<(u32, bool), [f32; 2]>>,
     /// The companies screen's list, kept until the companies change.
     company_cache: CompanyCache,
+    pub(crate) exchange_cache: crate::exchanges::ExchangeCache,
     /// The player's construction labour, worked out once a day since the top bar asks every frame.
     construction_cache: RefCell<Option<((u64, CountryTag), f32)>>,
     /// What a company last answered to an offer for its buildings.
@@ -285,6 +288,8 @@ impl GameSession {
         state.open_canals(&catalogue, &tech);
         state.open_starting_depots(&catalogue, &tech);
         state.seed_companies(&catalogue);
+        let sites = world.exchange_sites(&state, &catalogue);
+        state.open_first_exchanges(&catalogue, &sites);
         state.player = player;
         state.end_date_disabled = disable_end_date;
 
@@ -345,8 +350,10 @@ impl GameSession {
             state.open_canals(&catalogue, &tech);
         }
         world.seed_tastes(&mut state, &cultures, false);
-        // Nor was there anybody to own the farms and works.
+        // Nor was there anybody to own the farms and works, or anywhere to trade their shares.
         state.seed_companies(&catalogue);
+        let sites = world.exchange_sites(&state, &catalogue);
+        state.open_first_exchanges(&catalogue, &sites);
         Self::new(state, world, tech, catalogue, cultures, viewport)
     }
 
@@ -373,6 +380,7 @@ impl GameSession {
             cultures,
             camera,
             company_cache: CompanyCache::default(),
+            exchange_cache: Default::default(),
             construction_cache: RefCell::default(),
             offer_reply: None,
             map_mode: MapMode::default(),
@@ -381,6 +389,7 @@ impl GameSession {
             placing_substation: None,
             placing_pipeline: None,
             placing_canal: None,
+            placing_exchange: false,
             shores: Default::default(),
             choosing_nation: false,
             redirecting_link: None,
@@ -736,7 +745,7 @@ impl GameSession {
     }
 
     /// The country whose companies the screens show: the player's, or in an observer game the selected one.
-    fn shown_country(&self) -> Option<moc_core::CountryTag> {
+    pub(crate) fn shown_country(&self) -> Option<moc_core::CountryTag> {
         self.state
             .player
             .or_else(|| self.selected.and_then(|id| self.effective_owner(id)))
@@ -747,7 +756,7 @@ impl GameSession {
         self.company_name_of(&company.name)
     }
 
-    fn company_name_of(&self, name: &moc_core::CompanyName) -> String {
+    pub(crate) fn company_name_of(&self, name: &moc_core::CompanyName) -> String {
         name.title(&self.catalogue, |state| {
             self.state_name(moc_map::StateId(state))
         })
@@ -790,7 +799,15 @@ impl GameSession {
                 })
                 .collect();
             held.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+            let listed = company.listing.as_ref().and_then(|listing| {
+                let exchange = self.state.companies.exchange(listing.exchange)?;
+                let name = exchange.name.title(&self.catalogue, |state| {
+                    self.state_name(moc_map::StateId(state))
+                });
+                Some((name, listing.price))
+            });
             list.rows.push(CompanyRow {
+                listed,
                 id: company.id,
                 name: self.company_name(company),
                 lines: company
@@ -800,7 +817,7 @@ impl GameSession {
                     .collect::<Vec<_>>()
                     .join(", "),
                 buildings: held.iter().map(|(_, count)| count).sum(),
-                profit: company.profit,
+                profit: company.profit + company.received,
                 tax: company.tax,
                 cash: company.cash,
                 held,
@@ -1004,6 +1021,11 @@ impl GameSession {
             return Vec::new();
         };
         let name = |name: &moc_core::CompanyName| self.company_name_of(name);
+        let exchange_name = |name: &moc_core::exchange::ExchangeName| {
+            name.title(&self.catalogue, |state| {
+                self.state_name(moc_map::StateId(state))
+            })
+        };
         self.state
             .companies
             .news(tag)
@@ -1050,6 +1072,20 @@ impl GameSession {
                         ),
                     }
                 }
+                Event::ExchangeOpened { exchange } => tr!(
+                    "economy.companies.news.exchange_opened",
+                    name = exchange_name(exchange)
+                ),
+                Event::Listed { company, exchange } => tr!(
+                    "economy.companies.news.listed",
+                    name = name(company),
+                    exchange = exchange_name(exchange)
+                ),
+                Event::TookControl { company, other } => tr!(
+                    "economy.companies.news.took_control",
+                    name = name(company),
+                    other = name(other)
+                ),
                 Event::Absorbed { company, other } => tr!(
                     "economy.companies.news.absorbed",
                     name = name(company),
@@ -1151,6 +1187,7 @@ impl GameSession {
             country.tax_policy = moc_core::tax::Policy {
                 state_profit: policy.state_profit.clamp(0.0, 1.0),
                 company: policy.company.clamp(0.0, 1.0),
+                share_trade: policy.share_trade.clamp(0.0, MOST_SHARE_TRADE_TAX),
             };
         }
     }
@@ -1165,8 +1202,15 @@ impl GameSession {
         // What the tariffs raised on imports and the canal tolls taken come in with the taxes; the treasury pays out
         // week by week the subsidies and its own canal tolls. (No upkeep, services or interest yet: when there are,
         // they go here.)
-        let income =
-            money(raised.total() + country.market.duties() + country.market.tolls_earned());
+        let traded = self.state.companies.trade_tax(country.tag);
+        let dividends = self.state.companies.state_dividends(country.tag);
+        let income = money(
+            raised.total()
+                + country.market.duties()
+                + country.market.tolls_earned()
+                + traded
+                + dividends,
+        );
         let expenses = money(raised.subsidies + country.market.tolls_paid());
         Some(TreasuryReport {
             balance: country.treasury,
@@ -1175,6 +1219,8 @@ impl GameSession {
             wages: money(raised.wages),
             profits: money(raised.profits),
             company: money(raised.company),
+            share_trade: money(traded),
+            dividends: money(dividends),
             by_building: raised
                 .by_building()
                 .into_iter()
@@ -3736,6 +3782,7 @@ impl GameSession {
         self.placing_substation = None;
         self.placing_pipeline = None;
         self.placing_canal = None;
+        self.placing_exchange = false;
         self.redirecting_link = None;
     }
 
@@ -3744,6 +3791,7 @@ impl GameSession {
         self.placing_substation.is_some()
             || self.placing_pipeline.is_some()
             || self.placing_canal.is_some()
+            || self.placing_exchange
             || self.redirecting_link.is_some()
     }
 
@@ -5082,6 +5130,9 @@ impl GameSession {
     }
 }
 
+/// The highest tax on share trades that can be set.
+pub const MOST_SHARE_TRADE_TAX: f32 = 0.1;
+
 /// What is in the player's treasury, and where last week's money came from.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TreasuryReport {
@@ -5097,6 +5148,9 @@ pub struct TreasuryReport {
     pub profits: moc_core::Money,
     /// Of the income, what the company tax raised.
     pub company: moc_core::Money,
+    /// Of the income, what the tax on share trades raised and what the government's shares paid it.
+    pub share_trade: moc_core::Money,
+    pub dividends: moc_core::Money,
     /// The kinds of building that paid the most, with what each paid.
     pub by_building: Vec<(String, moc_core::Money)>,
     /// The provinces that paid the most, with what each paid.
@@ -5345,6 +5399,8 @@ pub struct CompanyRow {
     pub cash: f64,
     /// What it holds, by building subtype, most first.
     pub held: Vec<(String, u32)>,
+    /// The exchange its shares are on and what one costs; none is a private company.
+    pub listed: Option<(String, f64)>,
 }
 
 /// The companies of one country.
@@ -7169,6 +7225,50 @@ mod tests {
             }
         }
         assert!(session.state.companies.holdings_of(id).count() > 0);
+    }
+
+    #[test]
+    fn a_rich_country_with_companies_opens_one_stock_exchange() {
+        let mut session = ai_fixture();
+        let usa = tag("USA");
+        for _ in 0..5 {
+            session
+                .state
+                .companies
+                .open(usa, 0, moc_core::Sector::Mining, 1_000.0);
+        }
+        // Not on a thin treasury.
+        session.state.countries.get_mut(&usa).unwrap().treasury =
+            moc_core::Money(moc_core::exchange::EXCHANGE_COST);
+        session.run_country_ais();
+        assert!(session.state.companies.exchanges_of(usa).next().is_none());
+        session.state.countries.get_mut(&usa).unwrap().treasury =
+            moc_core::Money(3 * moc_core::exchange::EXCHANGE_COST);
+        for _ in 0..3 {
+            session.state.days_elapsed += 7;
+            session.run_country_ais();
+        }
+        assert_eq!(session.state.companies.exchanges_of(usa).count(), 1);
+    }
+
+    #[test]
+    fn the_player_places_a_stock_exchange_on_their_own_ground() {
+        let mut session = ai_fixture();
+        let usa = tag("USA");
+        session.state.player = Some(usa);
+        let cost = moc_core::exchange::EXCHANGE_COST;
+        session.state.countries.get_mut(&usa).unwrap().treasury = moc_core::Money(2 * cost);
+        session.start_placing_exchange();
+        assert!(session.placing_exchange && session.is_placing());
+        // Nowhere that is not theirs.
+        assert!(session.place_exchange(ProvinceId(999)).is_err());
+        session.place_exchange(ProvinceId(0)).unwrap();
+        assert!(!session.placing_exchange);
+        assert_eq!(
+            session.state.country(usa).unwrap().treasury,
+            moc_core::Money(cost)
+        );
+        assert_eq!(session.exchanges_at(ProvinceId(0)).len(), 1);
     }
 
     #[test]

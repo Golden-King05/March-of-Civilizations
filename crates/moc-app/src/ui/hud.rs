@@ -153,6 +153,7 @@ pub fn draw(
         crate::canal_marks::draw(&ctx, session, free);
         crate::pipeline_lines::draw(&ctx, session, free);
         super::canal_dig::map_card(&ctx, session, free, actions);
+        super::exchanges::map_card(&ctx, session, free, actions);
     }
     // With every panel in, so the switcher sits in the middle of the map that is left.
     super::commandbar::floating(ui, session, bar, tech_screen.open, actions);
@@ -370,6 +371,20 @@ fn treasury_breakdown(ui: &mut egui::Ui, report: &crate::session::TreasuryReport
         report.company,
         theme::text(),
     );
+    if report.share_trade.0 != 0 || report.dividends.0 != 0 {
+        row(
+            ui,
+            &tr!("hud.treasury_breakdown.tax_shares"),
+            report.share_trade,
+            theme::text(),
+        );
+        row(
+            ui,
+            &tr!("hud.treasury_breakdown.dividends"),
+            report.dividends,
+            theme::text(),
+        );
+    }
     if !report.by_building.is_empty() {
         ui.add_space(4.0);
         ui.label(
@@ -1632,7 +1647,7 @@ fn percentage(value: f64) -> String {
 
 fn status_toast(ctx: &egui::Context, message: &str) {
     egui::Area::new(egui::Id::new("status toast"))
-        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -32.0))
+        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -72.0))
         .interactable(false)
         .show(ctx, |ui| {
             egui::Frame::new()
@@ -1818,6 +1833,8 @@ mod tests {
             wages: Money(income / 2),
             profits: Money(income - income / 2),
             company: Money(0),
+            share_trade: moc_core::Money(0),
+            dividends: moc_core::Money(0),
             by_building: vec![("Field".to_owned(), Money(income))],
             by_province: vec![("Des Moines".to_owned(), Money(income))],
             provinces_paying: 9,

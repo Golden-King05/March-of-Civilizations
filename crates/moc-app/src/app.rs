@@ -863,6 +863,18 @@ impl App {
                     session.cancel_placing();
                 }
             }
+            Action::PlaceExchange => {
+                if let Some(session) = &mut self.session {
+                    session.start_placing_exchange();
+                }
+            }
+            Action::TradeShares(company, percent, buy) => {
+                if let Some(session) = &mut self.session
+                    && let Some(message) = session.trade_shares(company, percent, buy)
+                {
+                    self.status = Some((message, Instant::now()));
+                }
+            }
             Action::DigCanalFrom(province) => {
                 if let Some(session) = &mut self.session {
                     session.begin_canal(province);
@@ -1068,6 +1080,14 @@ impl App {
                     if let Some(to) = session.province_at(world) {
                         let result = session.redirect_link(from, old, to);
                         self.console.log_result(result);
+                    }
+                } else if session.placing_exchange {
+                    // Opening a stock exchange: the click names the province it stands in.
+                    if let Some(to) = session.province_at(world) {
+                        let message = match session.place_exchange(to) {
+                            Ok(message) | Err(message) => message,
+                        };
+                        self.status = Some((message, Instant::now()));
                     }
                 } else if session.placing_canal.is_some() {
                     // Digging a canal: the click takes its way on to that province.

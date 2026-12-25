@@ -14,6 +14,7 @@ pub mod console;
 pub mod country;
 pub mod demography;
 pub mod economy;
+pub mod exchanges;
 pub mod fonts;
 pub mod gallery;
 pub mod hud;
@@ -235,6 +236,10 @@ pub enum Action {
     TransitEnd(u32),
     /// Give up placing a substation, a pipeline or a canal, or redirecting a line.
     CancelPlacing,
+    /// Start picking where a new stock exchange goes: the next click on the map places it.
+    PlaceExchange,
+    /// Buy (or, when not, sell) so many hundredths of a listed company's shares for the government.
+    TradeShares(moc_core::CompanyId, u32, bool),
     /// Start picking a canal's way from a province: clicks and drags on the map take it on.
     DigCanalFrom(ProvinceId),
     /// Take the last province off the canal's way being picked.

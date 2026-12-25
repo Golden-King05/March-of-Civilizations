@@ -18,6 +18,7 @@ mod canal_marks;
 mod culture_labels;
 mod dig;
 mod errorlog;
+mod exchanges;
 mod input;
 mod launch;
 mod pad;

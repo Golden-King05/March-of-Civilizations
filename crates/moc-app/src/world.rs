@@ -531,6 +531,35 @@ impl WorldMap {
             .collect();
     }
 
+    /// Where the stock exchanges a campaign begins with stand: their key, the country that holds the place, and
+    /// the most lived-in province of their state there, with the state.
+    pub fn exchange_sites(
+        &self,
+        state: &GameState,
+        catalogue: &moc_core::Catalogue,
+    ) -> Vec<(String, moc_core::CountryTag, u32, u16)> {
+        let Some(provinces) = self.provinces.as_ref() else {
+            return Vec::new();
+        };
+        let year = state.scenario.start_date().year();
+        let ground = Self::provinces_by_country(provinces, state);
+        catalogue
+            .named_exchanges()
+            .iter()
+            .filter(|exchange| exchange.from.is_none_or(|from| year >= from))
+            .filter_map(|exchange| {
+                ground
+                    .values()
+                    .flatten()
+                    .filter(|(_, _, key, _)| *key == exchange.state)
+                    .max_by_key(|(people, ..)| *people)
+                    .map(|(_, plot, ..)| {
+                        (exchange.key.clone(), plot.owner, plot.province, plot.state)
+                    })
+            })
+            .collect()
+    }
+
     /// Stands the canals that were open when the campaign's first day came, in every province they cross.
     pub fn seed_canals(&self, state: &mut GameState, catalogue: &moc_core::Catalogue) -> u32 {
         use moc_core::Building;

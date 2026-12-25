@@ -105,6 +105,7 @@ pub const PROTECTED_FILE: &str = "protected.csv";
 pub const VEHICLE_PLANTS_FILE: &str = "vehicle_plants_2016.csv";
 /// The companies with names of their own. Optional.
 pub const COMPANIES_FILE: &str = "companies.csv";
+pub const EXCHANGES_FILE: &str = "exchanges.csv";
 
 /// The kinds of one good that are one good until goods are expanded (the oils of cooking oil). Optional.
 pub const KINDS_FILE: &str = "kinds.csv";
@@ -1280,6 +1281,7 @@ pub struct Catalogue {
     car_makers: Vec<CarMaker>,
     /// The companies with names of their own (`companies.csv`).
     companies: Vec<crate::company::NamedCompany>,
+    exchanges: Vec<crate::exchange::NamedExchange>,
     /// What each specialisation yields. Keyed on the source and, where a source
     /// yields different things from different buildings, on the building too.
     /// A source absent from this map yields itself.
@@ -1935,6 +1937,65 @@ impl Catalogue {
         Ok(())
     }
 
+    fn read_exchanges(&mut self, path: &Path) -> Result<()> {
+        if !path.exists() {
+            return Ok(());
+        }
+        let bad = |line: u64, problem: String| EconomyError::Malformed {
+            path: path.to_owned(),
+            line,
+            problem,
+        };
+        let mut reader = csv_reader(path)?;
+        for (index, record) in reader.records().enumerate() {
+            let line = index as u64 + 2;
+            let record = record.map_err(|source| EconomyError::Csv {
+                path: path.to_owned(),
+                source,
+            })?;
+            let key = field(&record, 0);
+            if key.is_empty() {
+                continue;
+            }
+            let english = field(&record, 1);
+            let state = field(&record, 2);
+            if english.is_empty()
+                || state.is_empty()
+                || self.exchanges.iter().any(|exchange| exchange.key == key)
+            {
+                return Err(bad(
+                    line,
+                    format!("`{key}` needs a name, a state, and a key of its own"),
+                ));
+            }
+            let from = field(&record, 3);
+            let from = if from.is_empty() {
+                None
+            } else {
+                Some(
+                    from.parse()
+                        .map_err(|_| bad(line, format!("`{from}` is not a year")))?,
+                )
+            };
+            self.exchanges.push(crate::exchange::NamedExchange {
+                key: key.to_owned(),
+                english: english.to_owned(),
+                state: state.to_owned(),
+                from,
+            });
+        }
+        Ok(())
+    }
+
+    /// The stock exchanges a campaign begins with, in the order of the file.
+    pub fn named_exchanges(&self) -> &[crate::exchange::NamedExchange] {
+        &self.exchanges
+    }
+
+    pub fn named_exchange(&self, key: &str) -> Option<&crate::exchange::NamedExchange> {
+        self.exchanges.iter().find(|exchange| exchange.key == key)
+    }
+
     /// The companies with names of their own, in the order of the file.
     pub fn named_companies(&self) -> &[crate::company::NamedCompany] {
         &self.companies
@@ -2138,6 +2199,7 @@ impl Catalogue {
         catalogue.read_modes(&directory.join(MODES_FILE))?;
         catalogue.read_car_makers(&directory.join(VEHICLE_PLANTS_FILE))?;
         catalogue.read_companies(&directory.join(COMPANIES_FILE))?;
+        catalogue.read_exchanges(&directory.join(EXCHANGES_FILE))?;
         catalogue.read_stocks(&directory.join(STOCKS_FILE))?;
         catalogue.read_start_industry(&directory.join(START_INDUSTRY_FILE))?;
         catalogue.read_statutes(
@@ -3974,6 +4036,7 @@ impl Catalogue {
             protected: Vec::new(),
             car_makers: Vec::new(),
             companies: Vec::new(),
+            exchanges: Vec::new(),
             outputs: HashMap::new(),
             recipes: Vec::new(),
             needs: Vec::new(),

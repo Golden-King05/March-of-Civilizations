@@ -127,6 +127,7 @@ pub fn tab(
         }
     });
     companies_here(ui, session, details, actions);
+    super::exchanges::province_card(ui, session, details.province);
     ui.add_space(6.0);
 
     let infos = build_infos(session, details);

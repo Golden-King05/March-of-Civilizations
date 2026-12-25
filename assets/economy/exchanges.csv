@@ -1,0 +1,39 @@
+# The stock exchanges a campaign begins with: parodies of real ones, never the real names. Each opens in the most
+# lived-in province of its state, for the country that holds it, if the campaign starts no earlier than `from`.
+# Exchanges opened during play are named after the place.
+key,name,state,from
+lundun,London Shock Exchange,gbr_westminster,1801
+new_yolk,New Yolk Stock Exchange,usa_new_york,1792
+nazduck,NASDUCK,usa_new_york,1971
+chicago_stack,Chicago Stack Exchange,usa_illinois,1882
+philly,Philly Cheese Stake Exchange,usa_pennsylvania,1790
+purse,Paris Purse,fra_paris,1724
+tulip,Amsterdam Tulip Exchange,nld_noord_holland,1602
+ant_werp,Antwerp Ant Exchange,bel_antwerp,1801
+frankfurter,Frankfurter Exchange,deu_hessen,1585
+waltz,Vienna Waltz Exchange,aut_niederosterreich,1771
+cheese,Swiss Cheese Exchange,che_zurich,1873
+bull,Madrid Bull Exchange,esp_madrid,1831
+borsalino,Borsalino di Milano,ita_milano,1808
+pastry,Danish Pastry Exchange,dnk_hovedstaden,1808
+oh_slow,Oh-Slow Exchange,nor_oslo,1819
+stock_home,Stock-Home Exchange,swe_stockholm,1863
+wares,Warsaw Wares Exchange,pol_masovian,1991
+matryoshka,Moscow Matryoshka Exchange,rus_moskva,1990
+bazaar,Istanbul Grand Bazaar Exchange,tur_istanbul,1866
+sock,Tokyo Sock Exchange,jpn_tokyo,1878
+soul,Soul Exchange,kor_gyeonggi,1956
+surprise,Shanghai Surprise Exchange,chn_shanghai,1990
+stonks,Shenzhen Stonks,chn_guangdong,1990
+hang_song,Hang Song Exchange,hkg_eastern,1891
+chips,Taipei Chip Exchange,twn_new_taipei_city,1962
+sling,Singapore Sling Exchange,sgp_central_singapore,1973
+bang_buck,Bangkok Buck Exchange,tha_bangkok_metropolis,1975
+duck,Bombay Duck Exchange,ind_maharashtra,1875
+read_all,Riyadh Ta-Da-Wul,sau_ar_riyad,2007
+gold_rush,Joburg Gold Rush Exchange,zaf_gauteng,1887
+stork,Toronto Stork Exchange,can_ontario,1861
+salsa,Bolsa Salsa,mex_distrito_federal,1894
+bovine,Sao Paulo Bovine Spa,bra_sao_paulo,1890
+beef,Buenos Aires Beef Exchange,arg_buenos_aires,1854
+stake,Aussie Stake Exchange,aus_new_south_wales,1871

@@ -150,6 +150,9 @@ The simulation itself is not written yet.
   themselves with the share of construction labour you allow (countrywide, or state by state), found new firms to
   fill shortages, buy from each other and go bust. You can buy their buildings or sell them the state's. The Market
   panel lists them and a building shows its owners (`docs/companies.md`).
+- **Stock exchanges.** Companies go public on exchanges (parodies of the real ones, and any you open for 100,000
+  GSC). Share prices follow what each company has and earns, dividends go to whoever holds the shares, households
+  and investment companies trade them, and you can hold up to 49% of a company and tax the trades.
 - **Taxes.** Every country takes a fifth of every wage. The share it takes of its own buildings' profit and
   the company tax are yours to set, a fifth of each to begin with. The top bar opens with the treasury: its
   balance, the week's surplus or deficit, and on hover where the money came from (`docs/taxes.md`,

@@ -94,6 +94,58 @@ company.aramaybe.name	Name of a company, a parody of a real one: keep the joke i
 company.big_hole.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Big Hole Proprietary
 company.de_bears.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	De Bears
 company.squmm.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	SQUMM Lithium
+company.goldman_sacks.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Goldman Sacks
+company.berkshire_hatchaway.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Berkshire Hatchaway
+company.blackpebble.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	BlackPebble
+company.vanguardian.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Vanguardian
+company.aster_son.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Aster & Son
+company.brookfeeld.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Brookfeeld
+company.barks_bank.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Bark's Bank
+company.boring_brothers.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Boring Brothers
+company.nope_co.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Nope & Co
+company.la_feet.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	La Feet & Co
+company.axe_capital.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	AXE Capital
+company.allyance.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Allyance
+company.onion_bank.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Onion Bank of Switzerland
+company.investor_abby.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Investor Abby
+company.softbonk.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	SoftBonk
+company.citric.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	CITRIC Holdings
+company.tema_sock.name	Name of a company, a parody of a real one: keep the joke if your language can (assets/economy/companies.csv)	Tema-Sock
+exchange.lundun.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	London Shock Exchange
+exchange.new_yolk.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	New Yolk Stock Exchange
+exchange.nazduck.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	NASDUCK
+exchange.chicago_stack.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Chicago Stack Exchange
+exchange.philly.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Philly Cheese Stake Exchange
+exchange.purse.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Paris Purse
+exchange.tulip.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Amsterdam Tulip Exchange
+exchange.ant_werp.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Antwerp Ant Exchange
+exchange.frankfurter.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Frankfurter Exchange
+exchange.waltz.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Vienna Waltz Exchange
+exchange.cheese.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Swiss Cheese Exchange
+exchange.bull.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Madrid Bull Exchange
+exchange.borsalino.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Borsalino di Milano
+exchange.pastry.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Danish Pastry Exchange
+exchange.oh_slow.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Oh-Slow Exchange
+exchange.stock_home.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Stock-Home Exchange
+exchange.wares.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Warsaw Wares Exchange
+exchange.matryoshka.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Moscow Matryoshka Exchange
+exchange.bazaar.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Istanbul Grand Bazaar Exchange
+exchange.sock.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Tokyo Sock Exchange
+exchange.soul.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Soul Exchange
+exchange.surprise.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Shanghai Surprise Exchange
+exchange.stonks.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Shenzhen Stonks
+exchange.hang_song.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Hang Song Exchange
+exchange.chips.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Taipei Chip Exchange
+exchange.sling.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Singapore Sling Exchange
+exchange.bang_buck.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Bangkok Buck Exchange
+exchange.duck.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Bombay Duck Exchange
+exchange.read_all.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Riyadh Ta-Da-Wul
+exchange.gold_rush.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Joburg Gold Rush Exchange
+exchange.stork.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Toronto Stork Exchange
+exchange.salsa.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Bolsa Salsa
+exchange.bovine.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Sao Paulo Bovine Spa
+exchange.beef.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Buenos Aires Beef Exchange
+exchange.stake.name	Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)	Aussie Stake Exchange
 canal.suez.name	Name of a real canal, shown on its building's page (assets/map/canals.csv)	Suez Canal
 canal.panama.name	Name of a real canal, shown on its building's page (assets/map/canals.csv)	Panama Canal
 canal.kiel.name	Name of a real canal, shown on its building's page (assets/map/canals.csv)	Kiel Canal

@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::country::CountryTag;
 use crate::economy::{Building, Catalogue, GoodId};
+use crate::exchange::{Exchange, ExchangeId, ExchangeName, Listing};
 use crate::industry::{IndustryLedger, Plot};
 
 pub type CompanyId = u32;
@@ -48,6 +49,8 @@ pub enum Sector {
     Vehicles,
     Shipbuilding,
     Housing,
+    /// Buying and selling the shares of other companies. No building is of this line.
+    Finance,
 }
 
 impl Sector {
@@ -71,6 +74,7 @@ impl Sector {
         Sector::Vehicles,
         Sector::Shipbuilding,
         Sector::Housing,
+        Sector::Finance,
     ];
 
     /// The key the data files use.
@@ -95,6 +99,7 @@ impl Sector {
             Sector::Vehicles => "vehicles",
             Sector::Shipbuilding => "shipbuilding",
             Sector::Housing => "housing",
+            Sector::Finance => "finance",
         }
     }
 
@@ -186,6 +191,7 @@ impl Sector {
             Sector::Vehicles => crate::tr!("company.sector.vehicles"),
             Sector::Shipbuilding => crate::tr!("company.sector.shipbuilding"),
             Sector::Housing => crate::tr!("company.sector.housing"),
+            Sector::Finance => crate::tr!("company.sector.finance"),
         }
     }
 
@@ -211,6 +217,7 @@ impl Sector {
             Sector::Vehicles => crate::tr!("company.local.vehicles", place = place),
             Sector::Shipbuilding => crate::tr!("company.local.shipbuilding", place = place),
             Sector::Housing => crate::tr!("company.local.housing", place = place),
+            Sector::Finance => crate::tr!("company.local.finance", place = place),
         }
     }
 }
@@ -268,6 +275,15 @@ pub struct Company {
     /// How many weeks running it has had less than nothing in the bank.
     #[serde(default)]
     pub broke_weeks: u16,
+    /// What it has been making a week, smoothed over some months.
+    #[serde(default)]
+    pub average: f64,
+    /// What other companies' shares paid it last week.
+    #[serde(default)]
+    pub received: f64,
+    /// Its place on a stock exchange. None is a private company.
+    #[serde(default)]
+    pub listing: Option<Listing>,
 }
 
 /// Something that happened among a country's companies.
@@ -307,6 +323,20 @@ pub enum Event {
     },
     Bankrupt {
         company: CompanyName,
+    },
+    /// The government opened a stock exchange.
+    ExchangeOpened {
+        exchange: ExchangeName,
+    },
+    /// A company's shares went on sale on an exchange.
+    Listed {
+        company: CompanyName,
+        exchange: ExchangeName,
+    },
+    /// A company bought more than half of another's shares. The other carries on.
+    TookControl {
+        company: CompanyName,
+        other: CompanyName,
     },
 }
 
@@ -369,6 +399,22 @@ pub struct CompanyBook {
     /// What has happened lately among each country's companies, the latest last.
     #[serde(default)]
     news: BTreeMap<CountryTag, Vec<News>>,
+    /// The stock exchanges standing (`exchange.rs`).
+    #[serde(default)]
+    pub(crate) exchanges: BTreeMap<ExchangeId, Exchange>,
+    #[serde(default)]
+    pub(crate) next_exchange: ExchangeId,
+    /// Whether the exchanges a campaign starts with have been opened.
+    #[serde(default)]
+    pub(crate) exchanges_opened: bool,
+    /// What households were paid for their shares and have yet to spend.
+    #[serde(default)]
+    pub(crate) household_dividends: BTreeMap<CountryTag, f64>,
+    /// What the tax on share trades raised, and what the government's shares paid it, last week.
+    #[serde(default)]
+    pub(crate) trade_tax: BTreeMap<CountryTag, f64>,
+    #[serde(default)]
+    pub(crate) state_dividends: BTreeMap<CountryTag, f64>,
     /// Counts the changes made, so that a screen knows when to read the book again. Not saved.
     #[serde(skip)]
     revision: u64,
@@ -399,6 +445,29 @@ impl CompanyBook {
 
     pub fn companies(&self) -> impl Iterator<Item = &Company> {
         self.companies.values()
+    }
+
+    pub(crate) fn get_mut(&mut self, id: CompanyId) -> Option<&mut Company> {
+        self.companies.get_mut(&id)
+    }
+
+    pub(crate) fn companies_mut(&mut self) -> impl Iterator<Item = &mut Company> {
+        self.companies.values_mut()
+    }
+
+    pub(crate) fn changed(&mut self) {
+        self.revision += 1;
+    }
+
+    /// Moves each company's smoothed earnings toward what it made last week.
+    pub(crate) fn smooth_earnings(&mut self, weeks: f64) {
+        for company in self.companies.values_mut() {
+            if company.average == 0.0 {
+                company.average = company.profit;
+            } else {
+                company.average += (company.profit - company.average) / weeks;
+            }
+        }
     }
 
     pub fn of_country(&self, tag: CountryTag) -> impl Iterator<Item = &Company> {
@@ -483,6 +552,11 @@ impl CompanyBook {
             owners.retain(|(owner, _)| *owner != id);
             !owners.is_empty()
         });
+        for other in self.companies.values_mut() {
+            if let Some(listing) = &mut other.listing {
+                listing.investors.remove(&id);
+            }
+        }
         Some(company)
     }
 
@@ -772,7 +846,12 @@ impl CompanyBook {
         self.seeded.contains(&tag)
     }
 
-    fn found(&mut self, country: CountryTag, name: CompanyName, sectors: Vec<Sector>) -> CompanyId {
+    pub(crate) fn found(
+        &mut self,
+        country: CountryTag,
+        name: CompanyName,
+        sectors: Vec<Sector>,
+    ) -> CompanyId {
         self.next += 1;
         let id = self.next;
         self.companies.insert(
@@ -786,6 +865,9 @@ impl CompanyBook {
                 profit: 0.0,
                 tax: 0.0,
                 broke_weeks: 0,
+                average: 0.0,
+                received: 0.0,
+                listing: None,
             },
         );
         id

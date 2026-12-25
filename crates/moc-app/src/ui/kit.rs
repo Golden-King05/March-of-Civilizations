@@ -144,10 +144,24 @@ pub fn section<R>(ui: &mut Ui, title: &str, add_contents: impl FnOnce(&mut Ui) -
 }
 
 /// A strip of tabs. The one in use is lit with an accent line under it. Returns whether another was picked.
+/// Tabs close up to fit the width they have, and go on to a second row if the words alone are too many.
 pub fn tabs(ui: &mut Ui, current: &mut usize, labels: &[&str]) -> bool {
+    const SPACING: f32 = 4.0;
     let mut changed = false;
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
+    let words: f32 = labels
+        .iter()
+        .map(|label| {
+            ui.painter()
+                .layout_no_wrap((*label).to_owned(), theme::strong(14.0), theme::text())
+                .size()
+                .x
+        })
+        .sum();
+    let count = labels.len() as f32;
+    let room = ui.available_width() - words - SPACING * (count - 1.0).max(0.0);
+    let padding = (room / count.max(1.0)).floor().clamp(8.0, 22.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = SPACING;
         for (index, label) in labels.iter().enumerate() {
             let selected = *current == index;
             let font = theme::strong(14.0);
@@ -160,7 +174,7 @@ pub fn tabs(ui: &mut Ui, current: &mut usize, labels: &[&str]) -> bool {
                     theme::text_dim()
                 },
             );
-            let size = vec2(galley.size().x + 22.0, 30.0);
+            let size = vec2(galley.size().x + padding, 30.0);
             let (rect, response) = ui.allocate_exact_size(size, Sense::click());
             if ui.is_rect_visible(rect) {
                 if response.hovered() && !selected {

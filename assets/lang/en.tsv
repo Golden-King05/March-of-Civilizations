@@ -492,6 +492,8 @@ hud.treasury_breakdown.by_province_more	HUD, in `treasury_breakdown`: text built
 hud.treasury_breakdown.going_out_expenses	HUD, in `treasury_breakdown`: text built from values. Values: {expenses}	Going out: {expenses}
 hud.treasury_breakdown.nothing_spent_yet_no_upkeep	HUD, in `treasury_breakdown`: text	  Nothing is spent yet: no upkeep, wages or services.
 hud.treasury_breakdown.last_week_s_figures	HUD, in `treasury_breakdown`: text	Last week's figures
+hud.treasury_breakdown.tax_shares	Treasury breakdown under the top bar: the tax on share trades	Tax on share trades
+hud.treasury_breakdown.dividends	Treasury breakdown under the top bar: what the government's shares paid	Dividends on your shares
 hud.nation_readout.population_people	HUD, in `nation_readout`: text built from values. Values: {population}	{population} people
 hud.nation_readout.tag_population_population_new	HUD, in `nation_readout`: text built from values. Values: {tag}, {population}, {value1}	{tag}\nPopulation {population}{value1}
 hud.nation_readout.choose_your_nation	HUD, in `nation_readout`: text	Choose your nation
@@ -1246,6 +1248,7 @@ company.sector.candles	A company's line of business, shown in the Companies list
 company.sector.vehicles	A company's line of business, shown in the Companies list	Vehicles
 company.sector.shipbuilding	A company's line of business, shown in the Companies list	Shipbuilding
 company.sector.housing	A company's line of business, shown in the Companies list	Housing
+company.sector.finance	A company's line of business, shown in the Companies list: it buys and sells other companies' shares	Investment
 company.local.grain	Name of a company in the grain farming business, after the state it mostly works in ({place})	{place} Grain Company
 company.local.produce	Name of a company in the fruit and vegetables business, after the state it mostly works in ({place})	{place} Produce Company
 company.local.plantation	Name of a company in the plantations business, after the state it mostly works in ({place})	{place} Plantation Company
@@ -1266,8 +1269,10 @@ company.local.vehicles	Name of a company in the vehicles business, after the sta
 company.local.shipbuilding	Name of a company in the shipbuilding business, after the state it mostly works in ({place})	{place} Shipyards
 company.local.housing	Name of a company in the housing business, after the state it mostly works in ({place})	{place} Home Builders
 company.local.numbered	Tells apart two companies of the same name: {name} is the name, {number} counts from 2	{name} No. {number}
+company.local.finance	Name of an investment company, after the state it is in ({place})	{place} Investments
 session.companies.not_yours	Shown when the player tries to switch or close buildings that companies own	Companies own these. Only buildings the state owns can be switched or closed.
 economy.panel.companies	Market panel: the tab listing the companies	Companies
+economy.panel.exchanges	Market panel: the fifth tab	Stock exchanges
 economy.budget_tab.tax_companies	Budget: income from the company tax	Company tax
 economy.budget_tab.taxes_you_set	Budget: heading over the tax sliders	Taxes you set
 economy.budget_tab.state_profit_share	Budget: slider for the share taken of state buildings profit	Profit taken from state buildings
@@ -1298,6 +1303,10 @@ hud.construction.companies_share	Top bar, under the labour: the share of it comp
 hud.construction.companies_amount	Top bar, under the labour: how much of it a week companies may use	Companies: {amount} a week
 hud.construction.hover	Top bar: what hovering the construction readout says. Clicking it opens the Budget tab	Sites under way: {sites}, of which companies’: {companies}. Click to choose how much companies may build.
 economy.budget_tab.construction	Market > Budget: heading over how construction labour is divided	Construction
+economy.budget_tab.tax_shares	Budget tab: money raised last week by the tax on share trades	Tax on share trades
+economy.budget_tab.dividends	Budget tab: money the government's shares paid it last week	Dividends on your shares
+economy.budget_tab.share_trade	Budget tab: label of the slider for the tax on share trades	Tax on share trades
+economy.budget_tab.share_trade_hover	Budget tab: what the tax on share trades is	Taken from every trade in shares by households and companies. Your own trades are not taxed.
 economy.construction.all_labour	Market > Budget: the country’s construction labour each week	Construction labour a week
 economy.construction.companies_may_use	Market > Budget: label over the setting of how much labour companies may use	Companies may use
 economy.construction.companies_may_use_hover	Market > Budget: what the setting does	Companies build for themselves with this much of each state’s labour and pay with their own money. They use it only while they have something to build; the state has the rest. At nothing, companies stop building.
@@ -1329,3 +1338,39 @@ economy.companies.news.bought	Market > Companies: a happening; from is the compa
 economy.companies.news.bought_from_state	Market > Companies: a happening	{name} bought {what} × {count} from the state.
 economy.companies.news.absorbed	Market > Companies: a happening; other is the company taken over	{name} took over {other}.
 economy.companies.news.bankrupt	Market > Companies: a happening	{name} went out of business.
+economy.companies.news.exchange_opened	Companies news: a stock exchange has opened	{name} has opened.
+economy.companies.news.listed	Companies news: a company's shares went on sale	{name} went public on {exchange}.
+economy.companies.news.took_control	Companies news: one company bought more than half of another	{name} took control of {other}.
+economy.companies.listed_on	Under a company name: the stock exchange its shares are on and the price of one share	{exchange} · {price} a share
+economy.companies.private	Under a company name: it has no shares on any exchange	Private company
+company.exchange.local	Name of a stock exchange the player or a country opened, after the state it stands in ({place})	{place} Stock Exchange
+economy.exchanges.picking	Stock exchanges tab: shown while the player picks a place on the map	Click a province of yours on the map to open the exchange there.
+economy.exchanges.cancel	Button: stop picking the place for a new stock exchange	Cancel
+economy.exchanges.open	Stock exchanges tab: button to open a new exchange; {price} is money	Open a stock exchange ({price} GSC)
+economy.exchanges.open_hover	Stock exchanges tab: what the button does	Then click a province of yours on the map. Companies go public on it over time.
+economy.exchanges.cannot_afford	Stock exchanges tab: shown when the treasury is too small; {price} is money	Opening a stock exchange takes {price} GSC, more than the treasury has.
+economy.exchanges.none	Stock exchanges tab: no exchange stands	No stock exchange yet. Companies stay private until there is one.
+economy.exchanges.private	Stock exchanges tab: how many companies have no shares on any exchange	Private companies
+economy.exchanges.summary.one	Under a stock exchange: where it is, how many companies trade on it and what their shares are worth together	{place} · {n} company · shares worth {worth} GSC
+economy.exchanges.summary.other	Under a stock exchange: where it is, how many companies trade on it and what their shares are worth together	{place} · {n} companies · shares worth {worth} GSC
+economy.exchanges.empty	Under a stock exchange with no companies on it	No company has gone public here yet.
+economy.exchanges.waiting.one	Under a stock exchange: companies listed there that have no share price yet, early in a campaign	{n} company starts trading once the campaign is three months old.
+economy.exchanges.waiting.other	Under a stock exchange: companies listed there that have no share price yet, early in a campaign	{n} companies start trading once the campaign is three months old.
+economy.exchanges.worth_and_yield	Under a listed company: its lines of business, what all its shares are worth, and what its payments to shareholders come to a year	{lines} · worth {worth} GSC · pays {yields} a year
+economy.exchanges.holders	Under a listed company: how much of it the government and households own ({state} and {households} are percentages)	You own {state} · households {households}
+economy.exchanges.controlled_by	Under a listed company that another owns more than half of	Controlled by {name}
+economy.exchanges.buy	Button: the government buys this share of the company; {percent} is a whole number	Buy {percent}%
+economy.exchanges.sell	Button: the government sells this share of the company; {percent} is a whole number	Sell {percent}%
+economy.exchanges.buy_hover	Hover on the Buy button	Buy with the treasury at today's price. You can own at most 49% of a company.
+economy.exchanges.sell_hover	Hover on the Sell button	Sell at today's price, into the treasury.
+economy.exchanges.card_title	Card over the map while placing a stock exchange: title	New stock exchange
+economy.exchanges.card_how	Card over the map while placing a stock exchange; {price} is money	Click a province of yours to open it there for {price} GSC.
+session.shares.most	Why the government cannot buy more of a company	You already own as much of this company as a government may (49%).
+session.shares.money	Why the government cannot buy shares	The treasury cannot pay for a single share.
+session.shares.nothing	Why shares could not be bought or sold	There are no shares to trade.
+session.shares.none_held	Hover on a Sell button the player cannot press	You own none of this company.
+session.exchange.not_yours	Message: the province clicked for a new stock exchange is not the player's	A stock exchange can only be opened in a province of yours.
+session.exchange.cannot_afford	Message: the treasury cannot pay for a new stock exchange; {price} is money	Opening a stock exchange takes {price} GSC.
+session.exchange.opened	Message: a new stock exchange has opened; {name} is its name and {place} the province	{name} has opened in {place}.
+buildings.exchanges.title	Province buildings: heading over the stock exchanges standing there	Stock exchanges
+buildings.exchanges.note	Province buildings: note under the stock exchanges there	Trade in them is under Market, Stock exchanges.

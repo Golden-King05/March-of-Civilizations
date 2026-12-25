@@ -449,6 +449,15 @@ const DATA_SOURCES: &[DataSource] = &[
         )],
     },
     DataSource {
+        file: "economy/exchanges.csv",
+        id: "exchange.{key}",
+        texts: &[(
+            "name",
+            ".name",
+            "Name of a stock exchange, a parody of a real one: keep the joke if your language can (assets/economy/exchanges.csv)",
+        )],
+    },
+    DataSource {
         file: "map/canals.csv",
         id: "canal.{canal}",
         texts: &[(

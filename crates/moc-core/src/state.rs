@@ -1049,6 +1049,7 @@ impl GameState {
                 crate::tax::Policy {
                     state_profit: 0.0,
                     company: 0.0,
+                    share_trade: 0.0,
                 }
             };
             country.market.taxes = if taxes_enabled {
@@ -1076,6 +1077,9 @@ impl GameState {
                 .set_building_demand(building.remove(&tag).unwrap_or_default());
             country
                 .market
+                .set_dividends(self.companies.take_household_dividends(tag));
+            country
+                .market
                 .resolve(&operations, population, catalogue, &has, world);
             self.companies
                 .settle(tag, &owners, country.market.raised_mut(), policy.company);
@@ -1084,6 +1088,7 @@ impl GameState {
         }
         self.migration_map = map;
         self.run_company_market(catalogue);
+        self.run_exchanges(catalogue);
         // The forests and herds that were worked this week are the less for it, and
         // the ones that were not have grown a little.
         let workers: BTreeMap<(u32, crate::economy::Building, crate::economy::GoodId), f64> = self

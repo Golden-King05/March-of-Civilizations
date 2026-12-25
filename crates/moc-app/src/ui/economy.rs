@@ -80,6 +80,7 @@ pub fn panel(
                     &tr!("economy.panel.people"),
                     &tr!("economy.panel.budget"),
                     &tr!("economy.panel.companies"),
+                    &tr!("economy.panel.exchanges"),
                 ],
             );
             ui.add_space(4.0);
@@ -87,7 +88,8 @@ pub fn panel(
                 0 => goods_tab(ui, session, state, market),
                 1 => people_tab(ui, session, market),
                 2 => budget_tab(ui, session, actions),
-                _ => companies_tab(ui, session, state),
+                3 => companies_tab(ui, session, state),
+                _ => super::exchanges::tab(ui, session, actions),
             }
         });
     if closed {
@@ -898,6 +900,18 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Action
                 );
                 kit::stat_row_in(
                     ui,
+                    &tr!("economy.budget_tab.tax_shares"),
+                    report.share_trade.digits(),
+                    theme::text(),
+                );
+                kit::stat_row_in(
+                    ui,
+                    &tr!("economy.budget_tab.dividends"),
+                    report.dividends.digits(),
+                    theme::text(),
+                );
+                kit::stat_row_in(
+                    ui,
                     &tr!("economy.budget_tab.everything"),
                     report.income.digits(),
                     theme::good(),
@@ -992,6 +1006,28 @@ fn taxes_section(ui: &mut egui::Ui, policy: moc_core::tax::Policy, actions: &mut
                 *rate = percent / 100.0;
                 moved = true;
             }
+        }
+        // Trades are taxed lightly: a tenth is the most.
+        let mut percent = changed.share_trade * 100.0;
+        let hover = tr!("economy.budget_tab.share_trade_hover");
+        ui.label(
+            egui::RichText::new(tr!("economy.budget_tab.share_trade")).color(theme::text_dim()),
+        )
+        .on_hover_text(&hover);
+        let slider = ui
+            .add(
+                egui::Slider::new(
+                    &mut percent,
+                    0.0..=crate::session::MOST_SHARE_TRADE_TAX * 100.0,
+                )
+                .suffix("%")
+                .fixed_decimals(1)
+                .step_by(0.1),
+            )
+            .on_hover_text(&hover);
+        if slider.changed() {
+            changed.share_trade = percent / 100.0;
+            moved = true;
         }
         if moved {
             actions.push(Action::SetTaxPolicy(changed));
@@ -1097,6 +1133,18 @@ fn company_card(ui: &mut egui::Ui, row: &crate::session::CompanyRow) {
             });
         });
         ui.label(
+            egui::RichText::new(match &row.listed {
+                Some((exchange, price)) => tr!(
+                    "economy.companies.listed_on",
+                    exchange = exchange.clone(),
+                    price = moc_core::i18n::number(*price, 2)
+                ),
+                None => tr!("economy.companies.private"),
+            })
+            .size(12.0)
+            .color(theme::text_dim()),
+        );
+        ui.label(
             egui::RichText::new(tr!(
                 "economy.companies.lines_and_size",
                 lines = row.lines.clone(),
@@ -1147,7 +1195,7 @@ mod tests {
             companies.rows.iter().map(|row| row.buildings).sum::<u32>(),
             9
         );
-        for tab in [2, 3] {
+        for tab in [2, 3, 4] {
             let mut bar = CommandBar::default();
             bar.economy.tab = tab;
             let ctx = egui::Context::default();

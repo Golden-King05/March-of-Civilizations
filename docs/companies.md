@@ -9,7 +9,7 @@ groups of one subtype share that record.
 The state keeps schools, public works, power stations, substations, pipelines, canals, ports and freight depots.
 Everything else goes to companies, by line of business (`Sector`): grain, produce, plantation, ranching, fishing,
 hunting, timber, mining, materials, energy, metals, machinery, food, dairy, textiles, candles, vehicles,
-shipbuilding and housing.
+shipbuilding and housing. A last line, investment, owns no buildings: it buys and sells shares.
 
 Each country has its own companies, and none reaches into another country yet.
 
@@ -75,9 +75,50 @@ Once a week, on its country's day (`crates/moc-app/src/ai/companies.rs`):
 - In its own provinces, offer a company a price for its buildings (refused under what it asks), and put state
   buildings up for sale: a company in that line buys each week it can pay what they are worth.
 
-Founding, building, buying, take-overs and closures are listed under **Lately** on the Companies tab.
+Founding, building, buying, take-overs, exchanges opened, listings and closures are listed under **Lately** on the
+Companies tab.
+
+## Stock exchanges
+
+(`crates/moc-core/src/exchange.rs`)
+
+An exchange stands in a province and carries companies of its own country. It is not a building anyone can order:
+a campaign starts with parodies of the real ones (`assets/economy/exchanges.csv`, each in the most lived-in
+province of its state), and a government opens more from the Market panel's **Stock exchanges** tab for 100,000
+GSC, picking the province on the map. It opens at once and employs nobody. All exchanges are alike, and none has a
+limit on the companies it carries. A country the game runs opens one only if it has none, has at least five
+companies and can spare the price twice over.
+
+**Going public.** The companies with names start listed, with households holding 30% of each. After that, every
+four weeks a country's most valuable private company that means to go public does, on the exchange in its own state
+or else the one carrying fewest. About a third of companies never do.
+
+**Price.** A company is worth its bank, 60% of what its buildings cost, the shares it holds and ten years of what it
+has been making (smoothed over some months), less one year of it if it has been losing. Its shares move a tenth of
+the way to that each week. There is no chance in it: a price falls because the company earns less. No share is
+priced before a campaign is three months old, since the first weeks' earnings say little.
+
+**Dividends.** Each week a listed company pays, by the share, half of what it has been making and of what its own
+shares paid it. The part due to its founders stays in the company. The government's part goes to the treasury,
+households' is spent the week after, and other companies' goes to their banks.
+
+**Who holds shares.** Whatever nobody else holds is with the founders, who are outside the game's money.
+
+- **Households** put 2% of what they save each week into shares, and sell out of companies losing money. The founders
+  keep at least 40% at the market price.
+- **The government** buys and sells 5% at a time, and can never hold more than 49% of a company.
+- **Investment companies** (parodies, seeded with a little money where there are exchanges; a new exchange founds
+  one if the country has none) buy whatever pays best for its price, up to 30% of a company. Now and then one that
+  holds a quarter of a company buys it up to just over half at a fifth over the price: the company carries on under
+  its own name. The government's shares are never taken.
+- A company that takes another over whole (above) pays its shareholders for theirs.
+
+**Tax.** Every trade by households and companies is taxed, 1% to begin with and at most 10%, set under Market,
+Budget. The government's own trades are not.
+
+A saved game from before exchanges gets the starting ones when it is loaded.
 
 ## Not yet
 
-There are no stock exchanges or shares, a company is never sold to the government whole, companies do not switch a
-working building to another subtype, and nobody owns across a border.
+A government cannot take a company over, one exchange is as good as another, companies do not switch a working
+building to another subtype, and nobody owns or lists across a border.

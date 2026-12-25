@@ -98,6 +98,16 @@ pub struct Policy {
     pub state_profit: f32,
     /// The company tax: the share of what a company makes.
     pub company: f32,
+    /// The share of every trade in shares.
+    #[serde(default = "standard_share_trade")]
+    pub share_trade: f32,
+}
+
+/// The tax on share trades a government starts with.
+pub const SHARE_TRADE_RATE: f32 = 0.01;
+
+fn standard_share_trade() -> f32 {
+    SHARE_TRADE_RATE
 }
 
 impl Default for Policy {
@@ -105,6 +115,7 @@ impl Default for Policy {
         Policy {
             state_profit: STANDARD_RATE,
             company: STANDARD_RATE,
+            share_trade: SHARE_TRADE_RATE,
         }
     }
 }

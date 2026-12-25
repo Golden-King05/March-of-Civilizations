@@ -331,6 +331,9 @@ pub struct Market {
     /// How the country ate last week.
     #[serde(default)]
     nutrition: Nutrition,
+    /// What households were paid for their shares, to spend this week.
+    #[serde(skip)]
+    dividends: f32,
     /// Who lives how: the country's people grouped by where their income puts
     /// them against their neighbours, poorest first. Empty in a catalogue with no
     /// income.
@@ -1214,6 +1217,11 @@ impl Market {
     #[cfg(test)]
     pub(crate) fn put_port(&mut self, province: u32, capacity: f32) {
         self.trade.insert(province, capacity);
+    }
+
+    /// What households were paid for their shares, which they can spend in the week to come.
+    pub fn set_dividends(&mut self, amount: f64) {
+        self.dividends = amount.max(0.0) as f32;
     }
 
     pub fn set_building_demand(&mut self, wanted: std::collections::BTreeMap<GoodId, f32>) {
@@ -3680,7 +3688,7 @@ impl Market {
         }
         // Richest first, which is the order the shortages are shared out in.
         merged.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
-        let plans = merged
+        let mut plans: Vec<Plan> = merged
             .into_iter()
             .map(|(tier, self_fed, headcount, total)| {
                 let per_head = (total / headcount) as f32;
@@ -3700,6 +3708,16 @@ impl Market {
                 }
             })
             .collect();
+        // Shares are held where the money is, so what they pay is spread as incomes are.
+        let earned: f64 = plans
+            .iter()
+            .map(|plan| plan.headcount * f64::from(plan.income))
+            .sum();
+        if self.dividends > 0.0 && earned > 0.0 {
+            for plan in &mut plans {
+                plan.budget += (f64::from(self.dividends) * f64::from(plan.income) / earned) as f32;
+            }
+        }
         (plans, median)
     }
 
