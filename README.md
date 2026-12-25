@@ -815,7 +815,24 @@ land.
 
 ### The weekly pulse
 
-Every seventh day each country resolves one week of its economy, in
+The week's work is shared out over its seven days (`GameState::tick_day`), so
+that no one day takes much longer than the rest. The markets still settle on
+every seventh day; the other steps happen around it, each once a week:
+
+| Day | Step |
+|---|---|
+| 3 before | building work and canals |
+| 2 before | the count: who lives where, what every building will make and use |
+| 1 before | earnings, and shipping between a country's separated lands |
+| market day | trade, prices, pay |
+| 1 after | companies and exchanges, forests and herds, births and deaths |
+| 2 after | people move within their countries |
+| 3 after | people move between countries |
+
+So a building finished or changed after the count is taken shows up in the
+following week's market. What one day hands to the next is saved with the game.
+
+On market day each country resolves one week of its economy, in
 `moc-core::market`. Three steps, in this order:
 
 1. **Decide what runs**, at *last* week's prices. A building covers its input

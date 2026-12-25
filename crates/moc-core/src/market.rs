@@ -500,7 +500,7 @@ pub const NATIONAL: u32 = u32::MAX;
 ///
 /// Jobs belong to buildings and buildings belong to provinces, so people are
 /// counted where they live: a province's buildings hire that province's people.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Population {
     provinces: Vec<(u32, u64)>,
     /// Semi-contacted people, by province: permanently self-sufficient homesteaders
@@ -1097,7 +1097,7 @@ pub struct Support {
 /// Assembled by the caller, which is the only part of the game that knows who
 /// owns what. Keeping it out of [`Market`] means the market can be tested
 /// against a handful of hand-written lines rather than against a world map.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Operation {
     /// The province the buildings stand in. Their jobs are that province's.
     pub province: u32,

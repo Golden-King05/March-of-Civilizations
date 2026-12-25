@@ -1038,7 +1038,8 @@ impl App {
             if session.choosing_nation {
                 session.state.clock.set_speed(moc_core::Speed::Paused);
             }
-            session.update(delta);
+            // A day at a time: the screen is drawn and the player heard between one day and the next.
+            session.update(session.state.clock.at_most_a_day(delta));
             self.input.update(&mut session.camera, delta as f32);
             // A drag from where a canal's way ends draws it on, province by province, instead of moving the map.
             let under = session.province_at(session.camera.screen_to_world(self.input.cursor()));

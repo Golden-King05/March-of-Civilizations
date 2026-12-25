@@ -146,6 +146,15 @@ impl Clock {
         self.set_speed(self.speed.slower());
     }
 
+    /// `delta_seconds` cut down to no more than one day at the speed running. A game gives [`Self::advance`] a
+    /// frame's time through this, so that a slow frame is not made up for by running several days in the next
+    /// one, which would be slower still.
+    pub fn at_most_a_day(&self, delta_seconds: f64) -> f64 {
+        self.speed
+            .seconds_per_day()
+            .map_or(delta_seconds, |day| delta_seconds.min(day))
+    }
+
     /// Banks `delta_seconds` of real time and returns how many whole
     /// simulation days elapsed.
     ///
@@ -190,6 +199,17 @@ impl Clock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_slow_frame_passes_one_day_and_no_more() {
+        let mut clock = Clock::new();
+        clock.set_speed(Speed::Speed5);
+        // Part of a day is already banked, and then a frame takes a second.
+        assert_eq!(clock.advance(0.015, 32), 0);
+        for _ in 0..10 {
+            assert_eq!(clock.advance(clock.at_most_a_day(1.0), 32), 1);
+        }
+    }
 
     #[test]
     fn paused_clock_never_advances() {

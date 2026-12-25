@@ -14,6 +14,17 @@ use crate::tech::{Research, StartingLevels, TechTree};
 /// into a burst of ticks that stalls the game further.
 const MAX_DAYS_PER_FRAME: u32 = 32;
 
+/// Which day of the week each step of its reckoning is taken on, as what is left of `days_elapsed` over seven. The
+/// markets settle on day zero; the count they are settled on is taken on the days before, and what follows from
+/// them happens on the days after.
+const BUILDING_DAY: u64 = 4;
+const COUNTING_DAY: u64 = 5;
+const SHIPPING_DAY: u64 = 6;
+const MARKET_DAY: u64 = 0;
+const FOLLOWING_DAY: u64 = 1;
+const HOME_MOVES_DAY: u64 = 2;
+const ABROAD_MOVES_DAY: u64 = 3;
+
 /// What a province gave up when a sub-province was split off it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Split {
@@ -21,6 +32,35 @@ pub struct Split {
     pub people: u32,
     /// Buildings that went with them.
     pub buildings: u32,
+}
+
+/// What a week's reckoning has in hand between one of its days and the next.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Reckoning {
+    /// The count the coming markets will be settled on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    counted: Option<Box<Counted>>,
+    /// The births, deaths and moves since the markets last settled: there from then until they are written down.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    people: Option<crate::demography::Week>,
+}
+
+impl Reckoning {
+    fn is_idle(&self) -> bool {
+        self.counted.is_none() && self.people.is_none()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+struct Counted {
+    populations: BTreeMap<CountryTag, crate::market::Population>,
+    operations: Vec<(CountryTag, Vec<crate::market::Operation>)>,
+    /// The vehicles the freight depots bought.
+    vehicles: BTreeMap<CountryTag, BTreeMap<crate::economy::GoodId, f32>>,
+    /// The middle income of the whole world.
+    world_median: Option<f32>,
+    /// Whether the earnings and the shipping have been worked out over it.
+    shipped: bool,
 }
 
 /// The authoritative game state.
@@ -127,6 +167,9 @@ pub struct GameState {
     /// The companies, and which buildings are whose (`docs/companies.md`).
     #[serde(default)]
     pub companies: crate::company::CompanyBook,
+    /// The week's reckoning, part way through: what one day of it has handed on to the next.
+    #[serde(default, skip_serializing_if = "Reckoning::is_idle")]
+    reckoning: Reckoning,
     /// Days simulated since the scenario start. Redundant with `date`, but
     /// stored so the save browser can show play length without doing calendar
     /// arithmetic against a scenario table that may have shifted.
@@ -289,6 +332,7 @@ impl GameState {
             subsidies: crate::subsidy::SubsidyBook::default(),
             pair_flows: Vec::new(),
             dug_canals: Vec::new(),
+            reckoning: Reckoning::default(),
             canals_changed: false,
             diplomacy: crate::diplomacy::Diplomacy::default(),
             lands: BTreeMap::new(),
@@ -758,16 +802,34 @@ impl GameState {
         // The economy runs on a slower clock than everything else. A day is too
         // fine to be worth simulating and far too expensive to run over two
         // hundred countries for a century; a week is cheap and still fast
-        // enough that a player watching a price sees it move.
-        if self.days_elapsed.is_multiple_of(crate::market::PULSE_DAYS) {
+        // enough that a player watching a price sees it move. The week's work
+        // is shared out over its days, so that none of them takes much longer
+        // than the rest; each step still happens once a week, in this order.
+        match self.days_elapsed % crate::market::PULSE_DAYS {
             // Construction first: a building that finishes this week should
-            // produce in this week's market rather than waiting for the next.
-            self.tick_construction();
-            self.tick_canals(catalogue);
-            if self.canals_changed {
-                self.refresh_sea(crate::dug::DugCanal::key);
+            // be counted for this week's market rather than waiting for the next.
+            BUILDING_DAY => {
+                self.tick_construction();
+                self.tick_canals(catalogue);
+                if self.canals_changed {
+                    self.refresh_sea(crate::dug::DugCanal::key);
+                }
             }
-            self.tick_market(catalogue, tech);
+            COUNTING_DAY if !catalogue.is_empty() => {
+                let counted = self.count_the_week(catalogue, tech);
+                self.reckoning.counted = Some(Box::new(counted));
+            }
+            SHIPPING_DAY if !catalogue.is_empty() => {
+                if let Some(mut counted) = self.reckoning.counted.take() {
+                    self.ship_the_count(catalogue, &mut counted);
+                    self.reckoning.counted = Some(counted);
+                }
+            }
+            MARKET_DAY => self.settle_markets(catalogue, tech),
+            FOLLOWING_DAY => self.follow_the_markets(catalogue, tech),
+            HOME_MOVES_DAY => self.move_at_home(catalogue),
+            ABROAD_MOVES_DAY => self.move_abroad(catalogue),
+            _ => {}
         }
     }
 
@@ -963,7 +1025,8 @@ impl GameState {
         }
     }
 
-    /// Resolves one week of production and prices, for every country.
+    /// Resolves one week of production and prices, for every country, all at once: the count, the markets and all
+    /// that follows from them. A campaign's clock takes the same steps on separate days (see [`Self::tick_day`]).
     ///
     /// Each country's market is its own: what its buildings make goes in, what
     /// its buildings and its people want comes out, and the price is whatever
@@ -971,28 +1034,50 @@ impl GameState {
     /// grows no food starves next to one throwing grain away — which is wrong,
     /// and is what trade is for.
     pub(crate) fn tick_market(&mut self, catalogue: &crate::economy::Catalogue, tech: &TechTree) {
-        if catalogue.is_empty() {
-            return;
-        }
+        self.settle_markets(catalogue, tech);
+        self.follow_the_markets(catalogue, tech);
+        self.move_at_home(catalogue);
+        self.move_abroad(catalogue);
+    }
+
+    /// The count the week's markets are settled on: who lives where, and what every building will make and use.
+    fn count_the_week(
+        &mut self,
+        catalogue: &crate::economy::Catalogue,
+        tech: &TechTree,
+    ) -> Counted {
         let tags: Vec<CountryTag> = self.countries.keys().copied().collect();
         let populations = self.country_populations();
-        // Everyone's earnings first, at the prices they already had, so that each
-        // country can be placed against the middle income of the whole world.
-        // That middle is a fact about all of them at once, so it cannot be
-        // found one country at a time.
         // Freight depots open, close and change over for the hauling there was last week, before anyone is counted as
         // working.
         let wanted = self.freight_wanted(catalogue);
         let vehicles_bought = self.run_freight_depots(catalogue, tech, &populations, &wanted);
         let mut operations_of =
             crate::market::operations_by_owner(&self.industry, None, catalogue, &self.stocks);
-        let mut all_operations: Vec<_> = tags
+        let all_operations: Vec<_> = tags
             .into_iter()
             .map(|tag| (tag, operations_of.remove(&tag).unwrap_or_default()))
             .collect();
-        let jobs = all_operations
+        Counted {
+            populations,
+            operations: all_operations,
+            vehicles: vehicles_bought,
+            world_median: None,
+            shipped: false,
+        }
+    }
+
+    /// What everyone earns by the count, and what has to be shipped between a country's lands to carry it out.
+    fn ship_the_count(&mut self, catalogue: &crate::economy::Catalogue, counted: &mut Counted) {
+        // Everyone's earnings first, at the prices they already had, so that each country can be placed against
+        // the middle income of the whole world. That middle is a fact about all of them at once, so it cannot be
+        // found one country at a time.
+        let jobs = counted
+            .operations
             .iter()
-            .filter_map(|(tag, operations)| Some((*tag, (operations, populations.get(tag)?))))
+            .filter_map(|(tag, operations)| {
+                Some((*tag, (operations, counted.populations.get(tag)?)))
+            })
             .collect();
         let earnings: Vec<_> = each_country(
             &mut self.countries,
@@ -1008,6 +1093,32 @@ impl GameState {
         .collect();
         let world = crate::market::median(&earnings);
         let world = (world > 0.0).then_some(world);
+        counted.world_median = world;
+        self.apply_transit_agreements();
+        self.ship_between_lands(&mut counted.operations, &counted.populations, catalogue);
+        counted.shipped = true;
+    }
+
+    /// Settles the week's markets and the trade between them, and shares out what was made. The count is taken and
+    /// shipped here if that has not been done already.
+    fn settle_markets(&mut self, catalogue: &crate::economy::Catalogue, tech: &TechTree) {
+        if catalogue.is_empty() {
+            return;
+        }
+        let mut counted = match self.reckoning.counted.take() {
+            Some(counted) => *counted,
+            None => self.count_the_week(catalogue, tech),
+        };
+        if !counted.shipped {
+            self.ship_the_count(catalogue, &mut counted);
+        }
+        let Counted {
+            populations,
+            operations: all_operations,
+            vehicles: vehicles_bought,
+            world_median: world,
+            ..
+        } = counted;
         // A fashion that has come and gone is forgotten.
         let today = self.date;
         self.trends.retain(|trend| !trend.is_over(today));
@@ -1017,8 +1128,6 @@ impl GameState {
         } else {
             (crate::taste::Tastes::default(), Vec::new(), self.date)
         };
-        self.apply_transit_agreements();
-        self.ship_between_lands(&mut all_operations, &populations, catalogue);
         let mut building = self.building_demand();
         for (tag, materials) in self.canal_demand(catalogue) {
             let wanted = building.entry(tag).or_default();
@@ -1123,6 +1232,16 @@ impl GameState {
             country.treasury += country.market.raised().money();
         }
         self.migration_map = map;
+        self.reckoning.people = Some(crate::demography::Week::new());
+    }
+
+    /// What follows the markets: companies deal with each other and on the exchanges, the land that was worked is
+    /// the less for it, and people are born and die. Like the two after it, it does nothing until the markets have
+    /// settled.
+    fn follow_the_markets(&mut self, catalogue: &crate::economy::Catalogue, tech: &TechTree) {
+        let Some(mut week) = self.reckoning.people.take() else {
+            return;
+        };
         self.run_company_market(catalogue);
         self.run_exchanges(catalogue);
         // The forests and herds that were worked this week are the less for it, and
@@ -1143,9 +1262,24 @@ impl GameState {
             catalogue,
             (!workers.is_empty()).then_some(&workers),
         );
-        let mut week = crate::demography::Week::new();
         self.grow(catalogue, tech, &mut week);
+        self.reckoning.people = Some(week);
+    }
+
+    /// People move within their countries, to where there is work and schooling.
+    fn move_at_home(&mut self, catalogue: &crate::economy::Catalogue) {
+        let Some(mut week) = self.reckoning.people.take() else {
+            return;
+        };
         self.migrate(catalogue, &mut week);
+        self.reckoning.people = Some(week);
+    }
+
+    /// People move between countries, and the week's comings and goings are written down.
+    fn move_abroad(&mut self, catalogue: &crate::economy::Catalogue) {
+        let Some(mut week) = self.reckoning.people.take() else {
+            return;
+        };
         self.migrate_abroad(catalogue, &mut week);
         self.record_week(&week);
         self.refresh_country_populations();
@@ -2984,6 +3118,54 @@ mod tests {
 
     fn tag(text: &str) -> CountryTag {
         CountryTag::new(text).unwrap()
+    }
+
+    #[test]
+    fn the_weeks_work_is_shared_over_its_days_and_a_save_keeps_what_is_half_done() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let catalogue = Catalogue::load(&assets).unwrap();
+        let tree = TechTree::default();
+        let mut state = GameState::new(ScenarioId::ModernDay2016);
+        state
+            .countries
+            .insert(tag("USA"), Country::new(tag("USA"), "USA"));
+        state.set_province_owners(vec![Some(tag("USA"))]);
+        state.set_province_populations(vec![50_000]);
+        let plot = crate::industry::Plot {
+            state: 1,
+            province: 0,
+            owner: tag("USA"),
+        };
+        let wheat = catalogue.id_of("wheat").unwrap();
+        state
+            .industry
+            .place(plot, crate::economy::Building::Field, 10);
+        state
+            .industry
+            .assign(plot, crate::economy::Building::Field, wheat, 10);
+        state.clock.set_speed(Speed::Speed1);
+        let ran = |state: &GameState| state.countries[&tag("USA")].market.has_run();
+
+        // Two days before the markets settle the count is taken, and a save made then keeps it.
+        assert_eq!(state.update(5.0, &tree, &catalogue), 5);
+        assert!(state.reckoning.counted.is_some());
+        assert!(!ran(&state));
+        let bytes = crate::save::encode("Mid week", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert_eq!(restored.reckoning, state.reckoning);
+
+        // The markets settle on the seventh day, and people are born and die on the days after.
+        state.update(2.0, &tree, &catalogue);
+        assert!(ran(&state));
+        assert!(state.reckoning.counted.is_none());
+        assert!(state.reckoning.people.is_some());
+        let bytes = crate::save::encode("Mid week", &state).unwrap();
+        let (_, restored) = crate::save::decode(&bytes, std::path::Path::new("test")).unwrap();
+        assert_eq!(restored.reckoning, state.reckoning);
+
+        // By the third day after, nothing is left in hand.
+        state.update(3.0, &tree, &catalogue);
+        assert!(state.reckoning.is_idle());
     }
 
     #[test]

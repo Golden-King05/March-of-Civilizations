@@ -64,7 +64,7 @@ impl Flow {
 }
 
 /// One week's tally while the week is being run: people, not people a year, province by province.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Week {
     provinces: BTreeMap<u32, Flow>,
 }
