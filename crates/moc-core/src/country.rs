@@ -168,6 +168,9 @@ pub struct Country {
     /// The taxes this government has set.
     #[serde(default)]
     pub tax_policy: crate::tax::Policy,
+    /// How much construction labour the government leaves to the country's companies.
+    #[serde(default)]
+    pub company_building: crate::construction::Allocation,
     /// What it is working on, if anything.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub research: Option<Research>,
@@ -183,6 +186,7 @@ impl Country {
             treasury: crate::money::Money::ZERO,
             capital: None,
             tax_policy: Default::default(),
+            company_building: Default::default(),
             technologies: TechSet::new(),
             market: crate::market::Market::taxing(crate::tax::Taxes::standard()),
             research: None,

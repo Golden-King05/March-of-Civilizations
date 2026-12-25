@@ -39,6 +39,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::company::CompanyId;
 use crate::economy::{Building, GoodId};
 use crate::industry::{Holding, IndustryLedger};
 
@@ -70,6 +71,47 @@ pub const HOMESTEAD_BUILDERS: f64 = 50.0;
 /// Tying the two together means a cheap thing is quick and an oil derrick is a
 /// project, without a second column to keep in step with the first.
 pub const WORK_PER_GSC: f32 = 1.0;
+
+/// The share of every state's construction labour that companies may use until a government says otherwise.
+pub const COMPANY_SHARE: f32 = 0.5;
+
+/// How much construction labour companies may use: a share of what there is, or so much a week.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum Allotment {
+    Share(f32),
+    Amount(f32),
+}
+
+/// What a government leaves to its companies: for the whole country, and for any state it says otherwise for.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Allocation {
+    /// An amount here is for the whole country, shared among the states by what each can build with.
+    pub national: Allotment,
+    /// The states with a setting of their own, which the national one gives way to.
+    #[serde(default)]
+    pub states: BTreeMap<u16, Allotment>,
+}
+
+impl Default for Allocation {
+    fn default() -> Self {
+        Allocation {
+            national: Allotment::Share(COMPANY_SHARE),
+            states: BTreeMap::new(),
+        }
+    }
+}
+
+impl Allocation {
+    /// The most of a state's `labour` that companies may use, in a country with `national` labour in all.
+    pub fn most(&self, state: u16, labour: f32, national: f32) -> f32 {
+        let most = match (self.states.get(&state), self.national) {
+            (Some(&Allotment::Share(share)), _) | (None, Allotment::Share(share)) => labour * share,
+            (Some(&Allotment::Amount(amount)), _) => amount,
+            (None, Allotment::Amount(amount)) => amount * labour / national.max(labour).max(1.0),
+        };
+        most.clamp(0.0, labour.max(0.0))
+    }
+}
 
 /// One building under construction.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -104,6 +146,9 @@ pub struct Site {
     /// Raised by homesteaders where nobody else can build: they work at their own slow pace.
     #[serde(default)]
     pub homestead: bool,
+    /// The company putting it up and paying for it; none for the state's own.
+    #[serde(default)]
+    pub company: Option<CompanyId>,
 }
 
 /// A method being put into a standing building set to `good`.
@@ -140,6 +185,7 @@ impl Site {
             materials: Vec::new(),
             waiting: None,
             homestead: false,
+            company: None,
         }
     }
 
@@ -181,6 +227,8 @@ pub struct Completed {
     pub good: Option<GoodId>,
     pub modes: Option<String>,
     pub install: Option<Install>,
+    /// Whose it is, if a company built it.
+    pub company: Option<CompanyId>,
 }
 
 impl ConstructionLedger {
@@ -235,8 +283,8 @@ impl ConstructionLedger {
         taken
     }
 
-    /// Abandons the most recently started site of a kind in a province, if
-    /// there is one.
+    /// Abandons the state's most recently started site of a kind in a province, if
+    /// there is one. A company's own works are not the state's to call off.
     ///
     /// Work already done is lost, which is the honest outcome: a half-dug
     /// foundation is not worth anything to anybody.
@@ -244,10 +292,9 @@ impl ConstructionLedger {
         let Some(sites) = self.sites.get_mut(&holding) else {
             return false;
         };
-        match sites
-            .iter()
-            .rposition(|site| site.building == building && site.province == province)
-        {
+        match sites.iter().rposition(|site| {
+            site.building == building && site.province == province && site.company.is_none()
+        }) {
             Some(index) => {
                 sites.remove(index);
                 true
@@ -257,15 +304,19 @@ impl ConstructionLedger {
     }
 
     /// The materials the sites would use this week at full supply, by holding. This is what construction asks
-    /// the market for.
-    pub fn demand(&self, mut labour: impl FnMut(Holding) -> f32) -> Vec<(Holding, GoodId, f32)> {
+    /// the market for. `labour` and `companies` are as in [`ConstructionLedger::tick_week`].
+    pub fn demand(
+        &self,
+        mut labour: impl FnMut(Holding) -> f32,
+        mut companies: impl FnMut(Holding, f32) -> f32,
+    ) -> Vec<(Holding, GoodId, f32)> {
         let mut wanted = Vec::new();
         for (holding, sites) in &self.sites {
             let available = labour(*holding);
+            let shares = Shares::of(sites, available, companies(*holding, available));
             for site in sites {
-                let work = Self::share_of(site, available, sites.len());
                 wanted.extend(
-                    site.materials_for(work)
+                    site.materials_for(shares.work(site))
                         .filter(|(_, amount)| *amount > 0.0)
                         .map(|(good, amount)| (*holding, good, amount)),
                 );
@@ -274,30 +325,19 @@ impl ConstructionLedger {
         wanted
     }
 
-    /// The labour one of a holding's `count` sites gets. Where there is no labour at all, only homesteaders' sites
-    /// move, at [`HOMESTEAD_LABOUR`].
-    fn share_of(site: &Site, available: f32, count: usize) -> f32 {
-        if available > 0.0 {
-            available / count.max(1) as f32
-        } else if site.homestead {
-            HOMESTEAD_LABOUR
-        } else {
-            0.0
-        }
-    }
-
     /// Advances every site by one week and reports what finished.
     ///
-    /// `labour` answers how much a holding has to spend. The share each site
-    /// gets is the holding's labour divided by the number of sites, which is
-    /// the whole of the compounding rule: one site gets everything, five get a
-    /// fifth each.
+    /// `labour` answers how much a holding has to spend, and `companies` how much of that the companies' sites may
+    /// take between them. The state's sites share what theirs leave. Within each, a site gets the labour divided by
+    /// the number of sites, which is the whole of the compounding rule: one site gets everything, five get a fifth
+    /// each.
     ///
     /// `supplied` answers how much of what a holding's market wanted of a good it got, from none to all of it. A
     /// site that takes materials goes no faster than the scarcest of them arrives.
     pub fn tick_week(
         &mut self,
         mut labour: impl FnMut(Holding) -> f32,
+        mut companies: impl FnMut(Holding, f32) -> f32,
         mut supplied: impl FnMut(Holding, GoodId) -> f32,
     ) -> Vec<Completed> {
         let mut finished = Vec::new();
@@ -308,9 +348,9 @@ impl ConstructionLedger {
             let available = labour(*holding);
             // With nothing to build with, a holding whose capital was taken and whose works were levelled stops
             // dead, which is right: only homesteaders' sites go on.
-            let count = sites.len();
+            let shares = Shares::of(sites, available, companies(*holding, available));
             for site in sites.iter_mut() {
-                let work = Self::share_of(site, available, count);
+                let work = shares.work(site);
                 let mut fill = 1.0_f32;
                 site.waiting = None;
                 for &(good, _) in &site.materials {
@@ -331,6 +371,7 @@ impl ConstructionLedger {
                         good: site.good,
                         modes: site.modes.clone(),
                         install: site.install.clone(),
+                        company: site.company,
                     });
                     false
                 } else {
@@ -352,6 +393,43 @@ impl ConstructionLedger {
             return;
         };
         self.sites.entry(to).or_default().extend(moving);
+    }
+}
+
+/// What each site of one holding gets in a week.
+struct Shares {
+    available: f32,
+    state: f32,
+    company: f32,
+}
+
+impl Shares {
+    /// The companies' sites take at most `most` of the `available` labour between them, and nothing is set aside
+    /// for them when they have none; the state's sites share the rest.
+    fn of(sites: &[Site], available: f32, most: f32) -> Shares {
+        let companies = sites.iter().filter(|site| site.company.is_some()).count();
+        let states = sites.len() - companies;
+        let theirs = if companies > 0 {
+            most.clamp(0.0, available.max(0.0))
+        } else {
+            0.0
+        };
+        Shares {
+            available,
+            state: (available - theirs).max(0.0) / states.max(1) as f32,
+            company: theirs / companies.max(1) as f32,
+        }
+    }
+
+    /// Where there is no labour at all, only homesteaders' sites move, at [`HOMESTEAD_LABOUR`].
+    fn work(&self, site: &Site) -> f32 {
+        if site.company.is_some() {
+            self.company
+        } else if self.available <= 0.0 && site.homestead {
+            HOMESTEAD_LABOUR
+        } else {
+            self.state
+        }
     }
 }
 
@@ -403,7 +481,7 @@ mod tests {
     /// Runs weeks at a fixed labour rate until everything is finished.
     fn weeks_to_finish(ledger: &mut ConstructionLedger, rate: f32, cap: u32) -> u32 {
         for week in 1..=cap {
-            ledger.tick_week(|_| rate, |_, _| 1.0);
+            ledger.tick_week(|_| rate, |_, _| 0.0, |_, _| 1.0);
             if ledger.is_empty() {
                 return week;
             }
@@ -438,7 +516,7 @@ mod tests {
             together.begin(usa, 1, Building::Field, 100.0);
         }
         // Nothing at all is standing while the five share the labour.
-        together.tick_week(|_| 10.0, |_, _| 1.0);
+        together.tick_week(|_| 10.0, |_, _| 0.0, |_, _| 1.0);
         assert_eq!(together.sites(usa).len(), 5, "none of them finished yet");
         let five = weeks_to_finish(&mut together, 10.0, 200);
 
@@ -493,7 +571,7 @@ mod tests {
         let mut ledger = ConstructionLedger::default();
         ledger.begin(usa, 1, Building::Field, 100.0);
         for _ in 0..50 {
-            ledger.tick_week(|_| 0.0, |_, _| 1.0);
+            ledger.tick_week(|_| 0.0, |_, _| 0.0, |_, _| 1.0);
         }
         assert_eq!(
             ledger.sites(usa).len(),
@@ -557,7 +635,7 @@ mod tests {
         let mut ledger = ConstructionLedger::default();
         let usa = holding("USA");
         ledger.begin(usa, 42, Building::Field, 10.0);
-        let done = ledger.tick_week(|_| 100.0, |_, _| 1.0);
+        let done = ledger.tick_week(|_| 100.0, |_, _| 0.0, |_, _| 1.0);
         assert_eq!(done.len(), 1);
         assert_eq!(done[0].province, 42);
         assert_eq!(done[0].holding, usa);
@@ -568,7 +646,7 @@ mod tests {
         let mut ledger = ConstructionLedger::default();
         let usa = holding("USA");
         ledger.begin(usa, 1, Building::Field, 100.0);
-        ledger.tick_week(|_| 50.0, |_, _| 1.0);
+        ledger.tick_week(|_| 50.0, |_, _| 0.0, |_, _| 1.0);
         assert!(ledger.sites(usa)[0].progress() > 0.0);
         assert!(ledger.cancel(usa, 1, Building::Field));
         assert!(ledger.is_empty());
@@ -586,19 +664,20 @@ mod tests {
         site.materials = vec![(GoodId(1), 4.0), (GoodId(2), 8.0)];
         ledger.lay(usa, site);
         // A tenth of the work a week wants a tenth of the bill.
-        let wanted = ledger.demand(|_| 10.0);
+        let wanted = ledger.demand(|_| 10.0, |_, _| 0.0);
         assert_eq!(wanted.len(), 2);
         assert!((wanted[1].2 - 0.8).abs() < 1e-5, "{wanted:?}");
         // All of one and half of the other: half the pace.
         ledger.tick_week(
             |_| 10.0,
+            |_, _| 0.0,
             |_, good| if good == GoodId(2) { 0.5 } else { 1.0 },
         );
         let site = &ledger.sites(usa)[0];
         assert!((site.remaining - 95.0).abs() < 1e-4, "{}", site.remaining);
         assert_eq!(site.waiting, Some(GoodId(2)));
         // None at all: nothing moves.
-        ledger.tick_week(|_| 10.0, |_, _| 0.0);
+        ledger.tick_week(|_| 10.0, |_, _| 0.0, |_, _| 0.0);
         assert!((ledger.sites(usa)[0].remaining - 95.0).abs() < 1e-4);
     }
 
@@ -610,9 +689,9 @@ mod tests {
         site.homestead = true;
         ledger.lay(usa, site);
         for _ in 0..9 {
-            assert!(ledger.tick_week(|_| 0.0, |_, _| 1.0).is_empty());
+            assert!(ledger.tick_week(|_| 0.0, |_, _| 0.0, |_, _| 1.0).is_empty());
         }
-        assert_eq!(ledger.tick_week(|_| 0.0, |_, _| 1.0).len(), 1);
+        assert_eq!(ledger.tick_week(|_| 0.0, |_, _| 0.0, |_, _| 1.0).len(), 1);
     }
 
     #[test]
@@ -621,7 +700,53 @@ mod tests {
         let usa = holding("USA");
         ledger.begin(usa, 1, Building::Field, 100.0);
         assert_eq!(ledger.sites(usa)[0].progress(), 0.0);
-        ledger.tick_week(|_| 25.0, |_, _| 1.0);
+        ledger.tick_week(|_| 25.0, |_, _| 0.0, |_, _| 1.0);
         assert!((ledger.sites(usa)[0].progress() - 0.25).abs() < 0.01);
+    }
+
+    #[test]
+    fn companies_build_with_their_allotment_and_the_state_with_the_rest() {
+        let mut ledger = ConstructionLedger::default();
+        let usa = holding("USA");
+        ledger.begin(usa, 1, Building::Field, 100.0);
+        let mut theirs = Site::new(1, Building::Field, 100.0, None);
+        theirs.company = Some(7);
+        ledger.lay(usa, theirs);
+        // A quarter of ten labour is the companies'.
+        ledger.tick_week(|_| 10.0, |_, _| 2.5, |_, _| 1.0);
+        let left: Vec<f32> = ledger
+            .sites(usa)
+            .iter()
+            .map(|site| site.remaining)
+            .collect();
+        assert_eq!(left, [92.5, 97.5]);
+        // With no company at work nothing is kept back from the state.
+        ledger.cancel(usa, 1, Building::Field);
+        assert_eq!(
+            ledger.sites(usa).len(),
+            1,
+            "a company's site is not the state's to cancel"
+        );
+        assert_eq!(ledger.sites(usa)[0].company, Some(7));
+    }
+
+    #[test]
+    fn a_state_with_a_setting_of_its_own_ignores_the_national_one() {
+        let mut allocation = Allocation::default();
+        assert_eq!(allocation.most(3, 20.0, 100.0), 10.0);
+        allocation.national = Allotment::Amount(30.0);
+        assert_eq!(
+            allocation.most(3, 20.0, 100.0),
+            6.0,
+            "a fifth of the labour, a fifth of the amount"
+        );
+        allocation.states.insert(3, Allotment::Share(0.0));
+        assert_eq!(allocation.most(3, 20.0, 100.0), 0.0);
+        allocation.states.insert(3, Allotment::Amount(500.0));
+        assert_eq!(
+            allocation.most(3, 20.0, 100.0),
+            20.0,
+            "no more than there is"
+        );
     }
 }

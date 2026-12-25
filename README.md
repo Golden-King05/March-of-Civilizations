@@ -146,8 +146,10 @@ The simulation itself is not written yet.
   for cultures and religions, with the Old Order Amish and their taboo on electricity as the first. A taboo can be
   on one source of a good (the pork in meat, sold at one price). Fads can be started from the console (`docs/tastes.md`, `crates/moc-core/src/taste.rs`).
 - **Companies.** Farms, mines and works start in the hands of companies (parodies of real ones, and others
-  named after their states); the state keeps schools, public works, power and transport. The Market panel
-  lists them and a building shows its owners (`docs/companies.md`).
+  named after their states); the state keeps schools, public works, power and transport. Companies build for
+  themselves with the share of construction labour you allow (countrywide, or state by state), found new firms to
+  fill shortages, buy from each other and go bust. You can buy their buildings or sell them the state's. The Market
+  panel lists them and a building shows its owners (`docs/companies.md`).
 - **Taxes.** Every country takes a fifth of every wage. The share it takes of its own buildings' profit and
   the company tax are yours to set, a fifth of each to begin with. The top bar opens with the treasury: its
   balance, the week's surplus or deficit, and on hover where the money came from (`docs/taxes.md`,

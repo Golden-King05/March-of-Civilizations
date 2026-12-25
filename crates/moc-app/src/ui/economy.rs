@@ -10,6 +10,7 @@
 //!   government sets.
 //! - **Companies**: who owns the country's farms, mines and works, and how each company is doing.
 
+use moc_core::construction::Allotment;
 use moc_core::tr;
 use moc_core::{Good, Market};
 
@@ -21,7 +22,7 @@ use crate::session::GameSession;
 /// What the panel remembers between frames.
 #[derive(Debug, Clone)]
 pub struct EconomyState {
-    /// The tab: 0 goods, 1 people, 2 budget, 3 companies.
+    /// The tab: 0 goods, 1 people, [`BUDGET_TAB`], 3 companies.
     pub tab: usize,
     /// What has been typed into the company search.
     pub company_search: String,
@@ -746,6 +747,89 @@ fn schooling(ui: &mut egui::Ui, market: &Market, catalogue: &moc_core::Catalogue
 
 // --------------------------------------------------------------- budget
 
+/// The Budget tab, where the top bar's construction readout goes.
+pub(crate) const BUDGET_TAB: usize = 2;
+
+/// A choice of a share or an amount of `labour` a week. Returns what it was changed to.
+pub(super) fn allotment_controls(
+    ui: &mut egui::Ui,
+    current: Allotment,
+    labour: f32,
+) -> Option<Allotment> {
+    let mut changed = None;
+    let by_share = matches!(current, Allotment::Share(_));
+    ui.horizontal(|ui| {
+        if ui
+            .selectable_label(by_share, tr!("economy.construction.by_share"))
+            .clicked()
+            && let Allotment::Amount(amount) = current
+        {
+            changed = Some(Allotment::Share((amount / labour.max(1.0)).clamp(0.0, 1.0)));
+        }
+        if ui
+            .selectable_label(!by_share, tr!("economy.construction.by_amount"))
+            .clicked()
+            && let Allotment::Share(share) = current
+        {
+            changed = Some(Allotment::Amount((share * labour).round()));
+        }
+        match current {
+            Allotment::Share(share) => {
+                let mut percent = (share * 100.0).round();
+                if ui
+                    .add(
+                        egui::Slider::new(&mut percent, 0.0..=100.0)
+                            .suffix("%")
+                            .step_by(1.0),
+                    )
+                    .changed()
+                {
+                    changed = Some(Allotment::Share(percent / 100.0));
+                }
+            }
+            Allotment::Amount(amount) => {
+                let mut value = amount;
+                if ui
+                    .add(
+                        egui::DragValue::new(&mut value)
+                            .range(0.0..=f32::MAX)
+                            .speed(1.0)
+                            .max_decimals(0),
+                    )
+                    .changed()
+                {
+                    changed = Some(Allotment::Amount(value));
+                }
+                widgets::caption(ui, &tr!("economy.construction.labour_a_week"));
+            }
+        }
+    });
+    changed
+}
+
+/// How much of the country's construction labour its companies may use.
+fn construction_section(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Action>) {
+    let Some(report) = session.construction_report() else {
+        return;
+    };
+    kit::section(ui, &tr!("economy.budget_tab.construction"), |ui| {
+        kit::stat_row(
+            ui,
+            &tr!("economy.construction.all_labour"),
+            moc_core::i18n::number(f64::from(report.labour), 0),
+        );
+        ui.label(
+            egui::RichText::new(tr!("economy.construction.companies_may_use"))
+                .color(theme::text_dim()),
+        )
+        .on_hover_text(tr!("economy.construction.companies_may_use_hover"));
+        if let Some(allotment) = allotment_controls(ui, report.national, report.labour) {
+            actions.push(Action::SetCompanyBuilding(allotment));
+        }
+        widgets::caption(ui, &tr!("economy.construction.states_may_differ"));
+    });
+}
+
 fn budget_tab(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Action>) {
     ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
     egui::ScrollArea::vertical()
@@ -791,6 +875,7 @@ fn budget_tab(ui: &mut egui::Ui, session: &GameSession, actions: &mut Vec<Action
             if let Some(policy) = session.tax_policy() {
                 taxes_section(ui, policy, actions);
             }
+            construction_section(ui, session, actions);
 
             kit::section(ui, &tr!("economy.budget_tab.coming"), |ui| {
                 kit::stat_row_in(
@@ -943,6 +1028,28 @@ fn companies_tab(ui: &mut egui::Ui, session: &GameSession, state: &mut EconomySt
     );
     kit::stat_row(ui, &tr!("economy.companies.tax_paid"), money(tax));
     ui.add_space(4.0);
+    let news = session.company_news();
+    if !news.is_empty() {
+        egui::CollapsingHeader::new(
+            egui::RichText::new(tr!("economy.companies.lately")).font(theme::strong(13.0)),
+        )
+        .id_salt("company news")
+        .show(ui, |ui| {
+            egui::ScrollArea::vertical()
+                .id_salt("company news list")
+                .max_height(160.0)
+                .show(ui, |ui| {
+                    for line in &news {
+                        ui.label(
+                            egui::RichText::new(line)
+                                .size(12.0)
+                                .color(theme::text_dim()),
+                        );
+                    }
+                });
+        });
+        ui.add_space(4.0);
+    }
     ui.add(
         egui::TextEdit::singleline(&mut state.company_search)
             .hint_text(tr!("economy.companies.search"))

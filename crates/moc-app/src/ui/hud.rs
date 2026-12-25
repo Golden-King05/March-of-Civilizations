@@ -203,6 +203,12 @@ fn top_bar(
                     bar_rule(ui);
                     treasury_readout(ui, session);
                 }
+                if let Some(report) = session.construction_report() {
+                    bar_rule(ui);
+                    if construction_readout(ui, &report) {
+                        actions.push(Action::OpenBudget);
+                    }
+                }
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     // Furthest right, where it can be found: every country, searchable.
@@ -270,6 +276,34 @@ fn treasury_readout(ui: &mut egui::Ui, session: &GameSession) -> bool {
         .interact(egui::Sense::hover());
     readout.on_hover_ui(|ui| treasury_breakdown(ui, &report));
     true
+}
+
+/// The country's construction labour, and under it what companies may use of it. Clicking it opens where that is
+/// set; returns whether it was clicked.
+fn construction_readout(ui: &mut egui::Ui, report: &crate::session::ConstructionReport) -> bool {
+    let allowed = match report.national {
+        moc_core::construction::Allotment::Share(share) => tr!(
+            "hud.construction.companies_share",
+            share = moc_core::i18n::number(f64::from(share * 100.0), 0)
+        ),
+        moc_core::construction::Allotment::Amount(amount) => tr!(
+            "hud.construction.companies_amount",
+            amount = moc_core::i18n::number(f64::from(amount), 0)
+        ),
+    };
+    kit::readout_button(
+        ui,
+        &tr!(
+            "hud.construction.labour",
+            labour = moc_core::i18n::number(f64::from(report.labour), 0)
+        ),
+        &allowed,
+        &tr!(
+            "hud.construction.hover",
+            sites = report.sites,
+            companies = report.company_sites
+        ),
+    )
 }
 
 /// What the treasury's tooltip says: the balance, what came in and from where, what went out.
@@ -648,7 +682,7 @@ fn province_sidebar(
                             buildings::page(ui, session, &mut sidebar.buildings, actions, details);
                         }
                         SidebarTab::Buildings => {
-                            buildings::tab(ui, session, &mut sidebar.buildings, details);
+                            buildings::tab(ui, session, &mut sidebar.buildings, details, actions);
                         }
                         SidebarTab::Stats => {
                             stats_tab(ui, &mut sidebar.lookup, session, details, actions);

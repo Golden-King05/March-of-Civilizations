@@ -31,8 +31,14 @@ Fonts are bundled in `assets/fonts` (Inter and Caladea, both under the SIL Open 
   dearest and what it costs in the picked province (`docs/prices-and-delivery.md`).
 - **Companies**: the Economy panel's Companies tab lists the country's companies, biggest owners first, with a search,
   what each made last week (signed, as well as coloured) and, under Details, its cash, tax and holdings by building
-  subtype. A building's page lists its **Owners** for each subtype and for all together. The Budget tab has the two
-  tax sliders a government sets (`docs/companies.md`).
+  subtype, and **Lately**, a folded feed of what companies have founded, built, bought and closed. A building's page
+  lists its **Owners** for each subtype and for all together, with a folded **Buy or sell** section in the player's
+  own provinces (a price box and offer buttons for each company, and buttons to put state buildings up for sale).
+  The Budget tab has the two tax sliders and the **Construction** setting: a share or a weekly amount of labour for
+  companies (`docs/companies.md`).
+- **Construction**: the top bar reads the country's construction labour a week and what companies may use of it;
+  clicking it opens the Budget tab. A province's Buildings tab can give its state a limit of its own, and lists
+  what companies are building in the province.
 - **Panels**: Economy (Goods, People, Budget, Companies), Trade (Orders, Tariffs & bans, Canals, World market), Diplomacy, the player's Country,
   and the province panel (Overview, Buildings, Stats).
 - **Map mode** is the pill at the foot of the free map; it opens the list of modes.

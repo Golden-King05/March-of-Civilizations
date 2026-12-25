@@ -18,6 +18,8 @@
 //!
 //! See `docs/country-ai.md`.
 
+mod companies;
+
 use std::collections::{BTreeMap, HashMap};
 
 use moc_core::market::{EQUILIBRIUM_PRICE, MAX_SCARCITY, MIN_SCARCITY, PULSE_DAYS};
@@ -123,6 +125,12 @@ pub struct AiMemory {
     tally: HashMap<CountryTag, Tally>,
     /// How many times a group has had its way of working changed, by province, kind and what it is set to.
     switches: HashMap<(u32, Building, u16), (u32, u64)>,
+    /// The last day the companies were looked at.
+    company_day: u64,
+    /// Where in its provinces each country's companies are.
+    company_cursor: HashMap<CountryTag, usize>,
+    /// The day each country last had a new company founded to fill a gap.
+    company_founded: HashMap<CountryTag, u64>,
 }
 
 impl AiMemory {
@@ -150,6 +158,18 @@ impl AiMemory {
     }
 }
 
+/// What is on the way to being made, of each good: in one province for a good that stays where it is made.
+type Coming = HashMap<(Option<u32>, GoodId), f32>;
+
+fn coming_key(
+    catalogue: &moc_core::Catalogue,
+    good: GoodId,
+    province: u32,
+) -> (Option<u32>, GoodId) {
+    let local = catalogue.electricity() == Some(good) || catalogue.housing() == Some(good);
+    (local.then_some(province), good)
+}
+
 /// A country's market as an AI reads it.
 struct Prices<'a> {
     market: &'a Market,
@@ -158,9 +178,19 @@ struct Prices<'a> {
     subsistence: f32,
     /// What a manager costs, as a multiple of that.
     manager_pay: f32,
+    /// What is being built already, to be counted as supply.
+    coming: Option<&'a Coming>,
 }
 
 impl Prices<'_> {
+    fn coming_of(&self, good: GoodId, province: u32) -> f32 {
+        let key = coming_key(self.catalogue, good, province);
+        self.coming
+            .and_then(|coming| coming.get(&key))
+            .copied()
+            .unwrap_or(0.0)
+    }
+
     fn quote(&self, good: GoodId, province: u32) -> Quote {
         if self.catalogue.electricity() == Some(good) {
             self.market.power_quote(province)
@@ -173,6 +203,9 @@ impl Prices<'_> {
 
     /// What a good costs here now: its price, or the base price for something nobody has traded yet.
     fn price(&self, good: GoodId, province: u32) -> f32 {
+        if self.coming_of(good, province) > 0.0 {
+            return self.after(good, province, 0.0);
+        }
         let quote = self.quote(good, province);
         if quote.price > 0.0 {
             quote.price
@@ -187,7 +220,7 @@ impl Prices<'_> {
         if quote.price <= 0.0 {
             return EQUILIBRIUM_PRICE;
         }
-        let supply = (quote.available() + change).max(0.0);
+        let supply = (quote.available() + self.coming_of(good, province) + change).max(0.0);
         let scarcity = if supply <= 0.0 {
             if quote.demand > 0.0 {
                 MAX_SCARCITY
@@ -449,6 +482,7 @@ impl GameSession {
             catalogue,
             subsistence: income.subsistence,
             manager_pay: income.manager_pay,
+            coming: None,
         };
         let year = self.state.date.year();
         for building in BUILDINGS {
@@ -516,6 +550,7 @@ impl GameSession {
             catalogue,
             subsistence: income.subsistence,
             manager_pay: income.manager_pay,
+            coming: None,
         };
         // Idle this week: what the market could not staff, and what nobody has set to anything.
         let mut idle_now: Vec<(u32, Building, u16, u32)> = country
@@ -628,6 +663,7 @@ impl GameSession {
                         catalogue,
                         subsistence: income.subsistence,
                         manager_pay: income.manager_pay,
+                        coming: None,
                     };
                     self.best_here(&prices, ranked, province, building, left)
                         .map(|(_, key)| key)
@@ -756,6 +792,7 @@ impl GameSession {
                     catalogue,
                     subsistence: income.subsistence,
                     manager_pay: income.manager_pay,
+                    coming: None,
                 };
                 let Some(current) = self.ai.operation(catalogue, building, good, &chosen) else {
                     continue;
@@ -859,6 +896,7 @@ impl GameSession {
             catalogue,
             subsistence: income.subsistence,
             manager_pay: income.manager_pay,
+            coming: None,
         };
 
         let mut plans: Vec<Plan> = Vec::new();

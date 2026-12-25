@@ -759,6 +759,17 @@ impl IndustryLedger {
         self.built.get(&(plot, building))
     }
 
+    /// How many public works each holding has.
+    pub fn works_by_holding(&self) -> BTreeMap<Holding, u32> {
+        let mut works: BTreeMap<Holding, u32> = BTreeMap::new();
+        for ((plot, building), industry) in &self.built {
+            if *building == Building::PublicWorks {
+                *works.entry(plot.holding()).or_default() += industry.total();
+            }
+        }
+        works
+    }
+
     /// How many Public Works a holding has, across every province in it.
     ///
     /// This is the one place buildings are summed over more than a plot,

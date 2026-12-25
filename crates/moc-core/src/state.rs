@@ -824,11 +824,13 @@ impl GameState {
 
     pub fn tick_construction(&mut self) {
         self.prune_installs();
+        let national = self.labour_by_country();
         let industry = &self.industry;
         let capitals = &self.capital_holdings;
         let countries = &self.countries;
         let finished = self.construction.tick_week(
             |holding| crate::construction::labour(industry, holding, capitals.contains(&holding)),
+            |holding, labour| companies_may_use(countries, &national, holding, labour),
             // What the country's market had of it last week.
             |holding, good| {
                 countries
@@ -860,6 +862,11 @@ impl GameState {
                 continue;
             }
             self.industry.place(plot, done.building, 1);
+            // A company's own is its own when it stands.
+            if let Some(company) = done.company {
+                self.companies
+                    .give((plot, done.building, done.good), company, 1);
+            }
             if let Some(good) = done.good {
                 match &done.modes {
                     // It is worked as the others of its subtype here are.
@@ -1076,6 +1083,7 @@ impl GameState {
             country.treasury += country.market.raised().money();
         }
         self.migration_map = map;
+        self.run_company_market(catalogue);
         // The forests and herds that were worked this week are the less for it, and
         // the ones that were not have grown a little.
         let workers: BTreeMap<(u32, crate::economy::Building, crate::economy::GoodId), f64> = self
@@ -1102,17 +1110,34 @@ impl GameState {
         self.refresh_country_populations();
     }
 
+    /// All the construction labour each country has in a week.
+    pub fn labour_by_country(&self) -> BTreeMap<CountryTag, f32> {
+        let mut labour: BTreeMap<CountryTag, f32> = BTreeMap::new();
+        for (holding, works) in self.industry.works_by_holding() {
+            *labour.entry(holding.owner).or_default() +=
+                works as f32 * crate::construction::LABOUR_PER_WORKS;
+        }
+        for holding in &self.capital_holdings {
+            *labour.entry(holding.owner).or_default() += crate::construction::CAPITAL_LABOUR;
+        }
+        labour
+    }
+
     /// The materials each country's building sites want this week.
     fn building_demand(&self) -> BTreeMap<CountryTag, BTreeMap<crate::economy::GoodId, f32>> {
         let mut wanted: BTreeMap<CountryTag, BTreeMap<crate::economy::GoodId, f32>> =
             BTreeMap::new();
-        for (holding, good, amount) in self.construction.demand(|holding| {
-            crate::construction::labour(
-                &self.industry,
-                holding,
-                self.capital_holdings.contains(&holding),
-            )
-        }) {
+        let national = self.labour_by_country();
+        for (holding, good, amount) in self.construction.demand(
+            |holding| {
+                crate::construction::labour(
+                    &self.industry,
+                    holding,
+                    self.capital_holdings.contains(&holding),
+                )
+            },
+            |holding, labour| companies_may_use(&self.countries, &national, holding, labour),
+        ) {
             *wanted
                 .entry(holding.owner)
                 .or_default()
@@ -2835,6 +2860,22 @@ fn appetites_of(
         .map(|(province, people)| (province, people as f64))
         .collect();
     tastes.appetites(trends, today, &provinces, map, catalogue)
+}
+
+/// How much of a holding's `labour` its country's government leaves to companies.
+fn companies_may_use(
+    countries: &BTreeMap<CountryTag, Country>,
+    national: &BTreeMap<CountryTag, f32>,
+    holding: crate::industry::Holding,
+    labour: f32,
+) -> f32 {
+    countries.get(&holding.owner).map_or(0.0, |country| {
+        country.company_building.most(
+            holding.state,
+            labour,
+            national.get(&holding.owner).copied().unwrap_or(0.0),
+        )
+    })
 }
 
 #[cfg(test)]

@@ -29,12 +29,55 @@ A company is credited with its share of what each of its buildings made or lost,
 the total if it is above nothing. The rest goes to its bank. A state-owned building pays the state its share of
 that building's profit instead (`docs/taxes.md`).
 
+## Construction
+
+Companies build with a share of each state's construction labour and pay with their own money, at the price the state
+would pay; their sites draw materials from the market like anyone's. The government says how much
+(`Allocation`, `crates/moc-core/src/construction.rs`): a share of every state's labour, or a fixed amount a week for
+the whole country, shared among the states by what each can build with. A state can have a setting of its own, which
+wins over the country's. Every country starts at half. Companies only hold labour back while they have a site there;
+the state's sites have the rest. At nothing, companies stop building.
+
+## What companies decide
+
+Once a week, on its country's day (`crates/moc-app/src/ai/companies.rs`):
+
+- They look at 60 provinces spread across the country, different ones each week, and reckon what one more building would add, as a country's AI does
+  (`docs/country-ai.md`), counting what is already being built as supply. A building must pay for itself in under five
+  years, and its materials must be there to buy.
+- A company orders only what it can pay for. If the country is short of a good, a company that **uses** it gets first
+  claim to make it, and takes up that line of business: a food company may start a dairy herd of its own.
+- If nobody in a line can pay for something badly wanted that would pay for itself within two years, a new company is
+  founded, with its owners' money, and builds it. That happens at most once in eight weeks in a country, and not in a
+  line that already has five companies there.
+- A country's companies place at most six orders a week, each for a different good and in a different state, of up to
+  four buildings. A state has no more company sites under way than one for every four labour a week they may use
+  there (at most eight), so a state with little to build with finishes one before starting the next.
+- Buildings of theirs standing idle are set to the best thing they could make.
+
+## Trading
+
+(`crates/moc-core/src/company_market.rs`)
+
+- A company that has had less than nothing in the bank for 26 weeks is broken up. Its buildings are sold at half what
+  they cost to companies in the same line; what nobody can pay for goes to the state.
+- Every four weeks, one company that is losing money and nearly out of it is bought whole by a richer one in its line,
+  at a fifth over what its buildings are worth, and others losing money sell some of their worst buildings.
+- A building is worth 60% of what it costs to put up, plus a year of what it earns. An owner doing well asks a fifth
+  more than that; one losing money takes a fifth less.
+
 ## What the government can do
 
-- Set the two tax rates (Market panel, Budget).
+- Set the two tax rates and what companies may build (Market panel, Budget; the construction readout on the top bar
+  goes there). A state's own limit is on the Buildings tab of any of its provinces.
 - Choose production methods on any building, whoever owns it, and subsidise it.
 - Switch or close only the buildings the state owns. What the player builds is the state's.
+- In its own provinces, offer a company a price for its buildings (refused under what it asks), and put state
+  buildings up for sale: a company in that line buys each week it can pay what they are worth.
+
+Founding, building, buying, take-overs and closures are listed under **Lately** on the Companies tab.
 
 ## Not yet
 
-Companies do not build, buy, sell or go under, there are no stock exchanges, and nobody owns across a border.
+There are no stock exchanges or shares, a company is never sold to the government whole, companies do not switch a
+working building to another subtype, and nobody owns across a border.

@@ -332,6 +332,39 @@ pub fn button_danger(ui: &mut Ui, text: &str) -> Response {
     )
 }
 
+/// Two lines for the top bar, a figure over what it is doing, that open something when clicked. Returns whether
+/// it was.
+pub fn readout_button(ui: &mut Ui, figure: &str, under: &str, tooltip: &str) -> bool {
+    let response = ui
+        .vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            ui.add(
+                egui::Label::new(
+                    RichText::new(figure)
+                        .font(theme::display(20.0))
+                        .color(theme::text()),
+                )
+                .selectable(false),
+            );
+            ui.add(
+                egui::Label::new(RichText::new(under).size(12.0).color(theme::text_dim()))
+                    .selectable(false),
+            );
+        })
+        .response
+        .interact(Sense::click());
+    // The outline says it can be clicked, to a pointer and to a controller that has tabbed to it.
+    if response.hovered() || response.has_focus() {
+        ui.painter().rect_stroke(
+            response.rect.expand(4.0),
+            round(),
+            Stroke::new(1.0, theme::accent()),
+            egui::StrokeKind::Outside,
+        );
+    }
+    response.on_hover_text(tooltip).clicked()
+}
+
 /// A square button with an icon in it and a tooltip to say what it does.
 pub fn button_icon(ui: &mut Ui, icon: Icon, tooltip: &str) -> Response {
     let (rect, response) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());

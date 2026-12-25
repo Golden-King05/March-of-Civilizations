@@ -108,6 +108,16 @@ pub fn split_bar(ui: &mut Ui, parts: &[(f32, Color32)]) {
 
 /// A small rounded label, for a fact worth marking.
 pub fn chip(ui: &mut Ui, text: &str, color: Color32) {
+    // In a wrapping row a chip that will not fit goes to the next one whole, not squeezed a letter at a time.
+    let width = ui
+        .painter()
+        .layout_no_wrap(text.to_owned(), theme::strong(11.5), color)
+        .size()
+        .x
+        + 18.0;
+    if ui.layout().main_wrap() && width > ui.available_size_before_wrap().x {
+        ui.end_row();
+    }
     egui::Frame::new()
         .fill(color.gamma_multiply(0.20))
         .stroke(Stroke::new(1.0, color.gamma_multiply(0.65)))
@@ -120,7 +130,9 @@ pub fn chip(ui: &mut Ui, text: &str, color: Color32) {
             } else {
                 color.lerp_to_gamma(theme::text(), 0.55)
             };
-            ui.label(RichText::new(text).font(theme::strong(11.5)).color(ink));
+            ui.add(
+                egui::Label::new(RichText::new(text).font(theme::strong(11.5)).color(ink)).extend(),
+            );
         });
 }
 

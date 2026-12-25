@@ -3,6 +3,7 @@
 //! switching, dividing and working what is standing. A mine or a bakery is one row and one
 //! page, though underneath each is two kinds (`moc_core::Family`).
 
+use moc_core::construction::Allotment;
 use moc_core::tr;
 use moc_core::{Building, Family};
 
@@ -31,6 +32,8 @@ pub struct BuildingState {
     subtype: Option<(Building, String)>,
     /// The form of a mine or a bakery picked to build, where the player has picked one.
     form: Option<Building>,
+    /// What the player means to offer a company for each building, where they have changed it.
+    offers: std::collections::BTreeMap<(Option<moc_core::GoodId>, moc_core::CompanyId), i64>,
 }
 
 impl BuildingState {
@@ -57,6 +60,7 @@ impl BuildingState {
         self.split = None;
         self.subtype = None;
         self.form = None;
+        self.offers.clear();
     }
 }
 
@@ -66,6 +70,7 @@ pub fn tab(
     session: &GameSession,
     state: &mut BuildingState,
     details: &crate::session::SelectionDetails<'_>,
+    actions: &mut Vec<Action>,
 ) {
     // The number that decides everything else here. Labour does not travel, so this is
     // what *this state* can build with, in any of its provinces.
@@ -121,6 +126,7 @@ pub fn tab(
             );
         }
     });
+    companies_here(ui, session, details, actions);
     ui.add_space(6.0);
 
     let infos = build_infos(session, details);
@@ -1607,7 +1613,7 @@ fn standing_card(
                     }
                 });
             }
-            owners_list(ui, session, province, building);
+            owners_list(ui, session, state, actions, province, building);
             if building == Building::Canal {
                 for canal in session.canals_at(province) {
                     ui.add_space(8.0);
@@ -1887,44 +1893,203 @@ fn substation_lines(
 /// A group is the buildings set to one thing *and* worked one way, so three logging camps on
 /// coal and one on oil are two groups of wood, and the second is made by splitting one camp
 /// off to the same thing with another tool.
-/// Whose they are: the state and each company, for every building subtype and for all of them together.
+/// What companies may build with in this state, for the player to set apart from the country's setting, and what
+/// they have under way in this province.
+fn companies_here(
+    ui: &mut egui::Ui,
+    session: &GameSession,
+    details: &crate::session::SelectionDetails<'_>,
+    actions: &mut Vec<Action>,
+) {
+    let province = details.province;
+    if session.is_ours(province)
+        && let Some((state, _)) = session.holding_at(province)
+        && let Some(report) = session.construction_report()
+    {
+        let labour = details.industry.labour;
+        let own = session.state_company_building(state.0);
+        let mut ticked = own.is_some();
+        if ui
+            .checkbox(&mut ticked, tr!("buildings.companies.own_setting"))
+            .on_hover_text(tr!("buildings.companies.own_setting_hover"))
+            .changed()
+        {
+            // It starts from what the country's setting comes to here.
+            let start = match report.national {
+                Allotment::Share(share) => Allotment::Share(share),
+                Allotment::Amount(amount) => {
+                    Allotment::Amount((amount * labour / report.labour.max(1.0)).round())
+                }
+            };
+            actions.push(Action::SetStateCompanyBuilding(
+                state.0,
+                ticked.then_some(start),
+            ));
+        }
+        if let Some(own) = own
+            && let Some(allotment) = super::economy::allotment_controls(ui, own, labour)
+        {
+            actions.push(Action::SetStateCompanyBuilding(state.0, Some(allotment)));
+        }
+    }
+    let works = session.company_works(province);
+    if !works.is_empty() {
+        ui.add_space(4.0);
+        widgets::caption(ui, &tr!("buildings.companies.building_here"));
+        for (company, what, count) in works {
+            ui.label(
+                egui::RichText::new(tr!(
+                    "buildings.companies.work",
+                    name = company,
+                    what = what,
+                    count = count
+                ))
+                .size(12.0)
+                .color(theme::text_dim()),
+            );
+        }
+    }
+}
+
+/// Whose they are: the state and each company, for every building subtype and for all of them together. In the
+/// player's own provinces they can be bought from a company and put up for sale to one.
 fn owners_list(
     ui: &mut egui::Ui,
     session: &GameSession,
+    state: &mut BuildingState,
+    actions: &mut Vec<Action>,
     province: moc_map::ProvinceId,
     building: Building,
 ) {
     let lines = session.building_owners(province, building);
+    let ours = session.is_ours(province);
+    let any_company = lines.iter().any(|line| !line.companies.is_empty());
     // Where only the state holds them there is nothing to tell apart.
-    if lines.iter().all(|line| line.companies.is_empty()) {
+    if any_company {
+        ui.add_space(4.0);
+        widgets::caption(ui, &tr!("buildings.owners.heading"));
+        for line in &lines {
+            let mut owners = Vec::new();
+            if line.state > 0 {
+                owners.push(tr!("buildings.owners.state", count = line.state));
+            }
+            owners.extend(line.companies.iter().map(|owner| {
+                tr!(
+                    "buildings.owners.company",
+                    name = owner.name.clone(),
+                    count = owner.count
+                )
+            }));
+            ui.label(
+                egui::RichText::new(tr!(
+                    "buildings.owners.line",
+                    what = line.what.clone(),
+                    owners = owners.join(&tr!("buildings.owners.between"))
+                ))
+                .size(12.0)
+                .color(theme::text_dim()),
+            );
+        }
+        if lines.iter().all(|line| line.state == 0) {
+            widgets::caption(ui, &tr!("buildings.owners.none_are_yours"));
+        }
+    }
+    if !ours || lines.is_empty() {
         return;
     }
-    ui.add_space(4.0);
-    widgets::caption(ui, &tr!("buildings.owners.heading"));
-    for line in &lines {
-        let mut owners = Vec::new();
-        if line.state > 0 {
-            owners.push(tr!("buildings.owners.state", count = line.state));
-        }
-        owners.extend(line.companies.iter().map(|(name, count)| {
-            tr!(
-                "buildings.owners.company",
-                name = name.clone(),
-                count = *count
-            )
-        }));
+    egui::CollapsingHeader::new(egui::RichText::new(tr!("buildings.owners.trade")).size(12.0))
+        .id_salt(("trade", building.key()))
+        .show(ui, |ui| {
+            for line in &lines {
+                let Some(good) = line.lot else {
+                    continue;
+                };
+                widgets::caption(
+                    ui,
+                    &tr!(
+                        "buildings.owners.worth",
+                        what = line.what.clone(),
+                        price = moc_core::Money(line.worth).digits()
+                    ),
+                );
+                for owner in &line.companies {
+                    ui.label(
+                        egui::RichText::new(tr!(
+                            "buildings.owners.company",
+                            name = owner.name.clone(),
+                            count = owner.count
+                        ))
+                        .size(12.0),
+                    );
+                    ui.horizontal_wrapped(|ui| {
+                        let price = state.offers.entry((good, owner.id)).or_insert(line.worth);
+                        ui.add(
+                            egui::DragValue::new(price)
+                                .range(0..=i64::MAX)
+                                .speed((line.worth as f64 / 200.0).max(1.0)),
+                        )
+                        .on_hover_text(tr!("buildings.owners.price_hover"));
+                        let price = *price;
+                        let offer = |count| Action::OfferForBuildings {
+                            province,
+                            building,
+                            good,
+                            company: owner.id,
+                            count,
+                            price,
+                        };
+                        if ui.button(tr!("buildings.owners.buy_one")).clicked() {
+                            actions.push(offer(1));
+                        }
+                        if owner.count > 1
+                            && ui
+                                .button(tr!("buildings.owners.buy_all", count = owner.count))
+                                .clicked()
+                        {
+                            actions.push(offer(owner.count));
+                        }
+                    });
+                }
+                if line.state > 0 {
+                    let sale = |count| Action::OfferBuildingsForSale {
+                        province,
+                        building,
+                        good,
+                        count,
+                    };
+                    ui.horizontal_wrapped(|ui| {
+                        if line.on_sale > 0 {
+                            widgets::caption(
+                                ui,
+                                &tr!("buildings.owners.on_sale", count = line.on_sale),
+                            );
+                        }
+                        if line.on_sale < line.state
+                            && ui
+                                .button(tr!("buildings.owners.sell_one"))
+                                .on_hover_text(tr!("buildings.owners.sell_hover"))
+                                .clicked()
+                        {
+                            actions.push(sale(line.on_sale + 1));
+                        }
+                        if line.on_sale > 0
+                            && ui.button(tr!("buildings.owners.take_back")).clicked()
+                        {
+                            actions.push(sale(0));
+                        }
+                    });
+                }
+            }
+        });
+    if let Some(reply) = &session.offer_reply
+        && reply.province == province
+        && reply.building == building
+    {
         ui.label(
-            egui::RichText::new(tr!(
-                "buildings.owners.line",
-                what = line.what.clone(),
-                owners = owners.join(&tr!("buildings.owners.between"))
-            ))
-            .size(12.0)
-            .color(theme::text_dim()),
+            egui::RichText::new(&reply.text)
+                .size(12.0)
+                .color(theme::info()),
         );
-    }
-    if lines.iter().all(|line| line.state == 0) {
-        widgets::caption(ui, &tr!("buildings.owners.none_are_yours"));
     }
 }
 

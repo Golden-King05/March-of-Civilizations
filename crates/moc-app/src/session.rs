@@ -201,6 +201,10 @@ pub struct GameSession {
     pub(crate) shores: std::cell::RefCell<std::collections::BTreeMap<(u32, bool), [f32; 2]>>,
     /// The companies screen's list, kept until the companies change.
     company_cache: CompanyCache,
+    /// The player's construction labour, worked out once a day since the top bar asks every frame.
+    construction_cache: RefCell<Option<((u64, CountryTag), f32)>>,
+    /// What a company last answered to an offer for its buildings.
+    pub offer_reply: Option<OfferReply>,
     /// A campaign that has just opened, with nobody in charge yet: the player picks a nation off the map or
     /// the country list, and the clock stays stopped until they have.
     pub choosing_nation: bool,
@@ -369,6 +373,8 @@ impl GameSession {
             cultures,
             camera,
             company_cache: CompanyCache::default(),
+            construction_cache: RefCell::default(),
+            offer_reply: None,
             map_mode: MapMode::default(),
             save_name,
             selected: None,
@@ -405,6 +411,7 @@ impl GameSession {
         }
         if days > 0 {
             self.run_country_ais();
+            self.run_companies();
         }
         if days > 0 && self.map_mode == MapMode::Political {
             self.province_colors_dirty = true;
@@ -737,7 +744,11 @@ impl GameSession {
 
     /// What a company is called.
     fn company_name(&self, company: &moc_core::Company) -> String {
-        company.title(&self.catalogue, |state| {
+        self.company_name_of(&company.name)
+    }
+
+    fn company_name_of(&self, name: &moc_core::CompanyName) -> String {
+        name.title(&self.catalogue, |state| {
             self.state_name(moc_map::StateId(state))
         })
     }
@@ -819,22 +830,23 @@ impl GameSession {
             .copied()
             .map(Some)
             .chain((industry.unassigned > 0).then_some(None));
+        let earnings = self.state.earnings_on(plot, building);
         let mut joint: BTreeMap<moc_core::CompanyId, u32> = BTreeMap::new();
         let mut joint_state = 0;
-        let line = |what: String, state: u32, owners: &[(moc_core::CompanyId, u32)]| {
-            let mut companies: Vec<(String, u32)> = owners
+        let named = |owners: &[(moc_core::CompanyId, u32)]| {
+            let mut companies: Vec<Owner> = owners
                 .iter()
                 .filter_map(|&(id, count)| {
                     let company = self.state.companies.get(id)?;
-                    Some((self.company_name(company), count))
+                    Some(Owner {
+                        id,
+                        name: self.company_name(company),
+                        count,
+                    })
                 })
                 .collect();
-            companies.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-            OwnersLine {
-                what,
-                state,
-                companies,
-            }
+            companies.sort_by(|a, b| b.count.cmp(&a.count).then(a.name.cmp(&b.name)));
+            companies
         };
         let mut lines = Vec::new();
         for good in goods {
@@ -848,17 +860,280 @@ impl GameSession {
                 Some(good) => good.name.clone(),
                 None => tr!("economy.companies.idle"),
             };
-            lines.push(line(what, state, self.state.companies.owners(lot)));
+            let worth = self.state.building_worth(&self.catalogue, &earnings, lot);
+            lines.push(OwnersLine {
+                what,
+                lot: Some(good),
+                state,
+                on_sale: self.state.companies.on_sale(lot),
+                worth: worth.round() as i64,
+                companies: named(self.state.companies.owners(lot)),
+            });
         }
         if lines.len() > 1 {
             let owners: Vec<(moc_core::CompanyId, u32)> = joint.into_iter().collect();
-            lines.push(line(
-                tr!("economy.companies.all_of_them"),
-                joint_state,
-                &owners,
-            ));
+            lines.push(OwnersLine {
+                what: tr!("economy.companies.all_of_them"),
+                lot: None,
+                state: joint_state,
+                on_sale: 0,
+                worth: 0,
+                companies: named(&owners),
+            });
         }
         lines
+    }
+
+    /// Whether the player governs the place a province is in.
+    pub fn is_ours(&self, province: ProvinceId) -> bool {
+        self.state.player.is_some() && self.effective_owner(province) == self.state.player
+    }
+
+    /// Offers a company `price` for each of some of its buildings in one of the player's provinces. What it
+    /// answered is kept in `offer_reply`.
+    pub fn offer_for_buildings(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: Option<moc_core::GoodId>,
+        company: moc_core::CompanyId,
+        count: u32,
+        price: i64,
+    ) {
+        if !self.is_ours(province) {
+            return;
+        }
+        let Some(plot) = self.plot_at(province) else {
+            return;
+        };
+        let Some(name) = self
+            .state
+            .companies
+            .get(company)
+            .map(|company| self.company_name(company))
+        else {
+            return;
+        };
+        let cost = moc_core::Money(price.max(0).saturating_mul(i64::from(count)));
+        let treasury = self
+            .state
+            .player_country()
+            .map_or(moc_core::Money::ZERO, |country| country.treasury);
+        let text = if !treasury.covers(cost) {
+            tr!("buildings.owners.cannot_afford", price = cost.digits())
+        } else {
+            let catalogue = Arc::clone(&self.catalogue);
+            let lot = (plot, building, good);
+            match self
+                .state
+                .buy_from_company(&catalogue, lot, company, count, price.max(0) as f64)
+            {
+                Ok(bought) => tr!("buildings.owners.sold_to_us", name = name, count = bought),
+                Err(asking) => tr!(
+                    "buildings.owners.refused",
+                    name = name,
+                    price = moc_core::Money(asking.ceil() as i64).digits()
+                ),
+            }
+        };
+        self.offer_reply = Some(OfferReply {
+            province,
+            building,
+            text,
+        });
+    }
+
+    /// Puts `count` of the state's buildings of one subtype in a province up for sale to companies, or takes
+    /// them back with none.
+    pub fn offer_for_sale(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: Option<moc_core::GoodId>,
+        count: u32,
+    ) {
+        if !self.is_ours(province) {
+            return;
+        }
+        let Some(plot) = self.plot_at(province) else {
+            return;
+        };
+        let lot = (plot, building, good);
+        let ours = self.state.companies.state_owned(&self.state.industry, lot);
+        self.state.companies.put_up(lot, count.min(ours));
+    }
+
+    /// The works companies have under way in a province: who is putting up what, and how many.
+    pub fn company_works(&self, province: ProvinceId) -> Vec<(String, String, u32)> {
+        let Some(plot) = self.plot_at(province) else {
+            return Vec::new();
+        };
+        let mut works: BTreeMap<(String, String), u32> = BTreeMap::new();
+        for site in self.state.construction.sites(plot.holding()) {
+            if site.province != province.0 {
+                continue;
+            }
+            let Some(company) = site.company.and_then(|id| self.state.companies.get(id)) else {
+                continue;
+            };
+            let what = self.what_stands(site.building, site.good);
+            *works.entry((self.company_name(company), what)).or_default() += 1;
+        }
+        works
+            .into_iter()
+            .map(|((company, what), count)| (company, what, count))
+            .collect()
+    }
+
+    /// A building subtype as a phrase's worth of name: the good and the building, or the building alone.
+    fn what_stands(&self, building: moc_core::Building, good: Option<moc_core::GoodId>) -> String {
+        match good.and_then(|good| self.catalogue.get(good)) {
+            Some(good) => without_doubles(&tr!(
+                "economy.companies.what",
+                good = good.name.clone(),
+                building = building.name()
+            )),
+            None => building.name().to_owned(),
+        }
+    }
+
+    /// What has happened lately among the companies of the country shown, the latest first.
+    pub fn company_news(&self) -> Vec<String> {
+        use moc_core::Event;
+        let Some(tag) = self.shown_country() else {
+            return Vec::new();
+        };
+        let name = |name: &moc_core::CompanyName| self.company_name_of(name);
+        self.state
+            .companies
+            .news(tag)
+            .map(|news| match &news.event {
+                Event::Founded { company } => {
+                    tr!("economy.companies.news.founded", name = name(company))
+                }
+                Event::Building {
+                    company,
+                    building,
+                    good,
+                    province,
+                    count,
+                } => tr!(
+                    "economy.companies.news.building",
+                    name = name(company),
+                    count = *count,
+                    what = self.what_stands(*building, *good),
+                    place = self
+                        .province_name(ProvinceId(*province))
+                        .unwrap_or_default()
+                ),
+                Event::Bought {
+                    company,
+                    from,
+                    building,
+                    good,
+                    count,
+                } => {
+                    let what = self.what_stands(*building, *good);
+                    match from {
+                        Some(from) => tr!(
+                            "economy.companies.news.bought",
+                            name = name(company),
+                            count = *count,
+                            what = what,
+                            from = name(from)
+                        ),
+                        None => tr!(
+                            "economy.companies.news.bought_from_state",
+                            name = name(company),
+                            count = *count,
+                            what = what
+                        ),
+                    }
+                }
+                Event::Absorbed { company, other } => tr!(
+                    "economy.companies.news.absorbed",
+                    name = name(company),
+                    other = name(other)
+                ),
+                Event::Bankrupt { company } => {
+                    tr!("economy.companies.news.bankrupt", name = name(company))
+                }
+            })
+            .collect()
+    }
+
+    /// The player's construction labour and how it is divided. None in an observer game.
+    pub fn construction_report(&self) -> Option<ConstructionReport> {
+        let tag = self.state.player?;
+        let country = self.state.country(tag)?;
+        let day = (self.state.days_elapsed, tag);
+        let cached = *self.construction_cache.borrow();
+        let labour = match cached {
+            Some((at, labour)) if at == day => labour,
+            _ => {
+                let labour = self
+                    .state
+                    .labour_by_country()
+                    .get(&tag)
+                    .copied()
+                    .unwrap_or(0.0);
+                *self.construction_cache.borrow_mut() = Some((day, labour));
+                labour
+            }
+        };
+        let (mut sites, mut company_sites) = (0, 0);
+        for holding in self.state.construction.holdings() {
+            if holding.owner == tag {
+                for site in self.state.construction.sites(holding) {
+                    sites += 1;
+                    company_sites += u32::from(site.company.is_some());
+                }
+            }
+        }
+        Some(ConstructionReport {
+            labour,
+            national: country.company_building.national,
+            sites,
+            company_sites,
+        })
+    }
+
+    /// What the player's government leaves to companies in one state, where it has said otherwise for it.
+    pub fn state_company_building(&self, state: u16) -> Option<moc_core::construction::Allotment> {
+        let country = self.state.player_country()?;
+        country.company_building.states.get(&state).copied()
+    }
+
+    /// How much construction labour the player's companies may use.
+    pub fn set_company_building(&mut self, allotment: moc_core::construction::Allotment) {
+        let Some(tag) = self.state.player else {
+            return;
+        };
+        if let Some(country) = self.state.countries.get_mut(&tag) {
+            country.company_building.national = sane(allotment);
+        }
+    }
+
+    /// The same for one state, or back to the country's setting with none.
+    pub fn set_state_company_building(
+        &mut self,
+        state: u16,
+        allotment: Option<moc_core::construction::Allotment>,
+    ) {
+        let Some(tag) = self.state.player else {
+            return;
+        };
+        if let Some(country) = self.state.countries.get_mut(&tag) {
+            let states = &mut country.company_building.states;
+            match allotment {
+                Some(allotment) => {
+                    states.insert(state, sane(allotment));
+                }
+                None => {
+                    states.remove(&state);
+                }
+            }
+        }
     }
 
     /// The taxes the government of the country shown has set.
@@ -1848,6 +2123,37 @@ impl GameSession {
             .ok_or_else(|| format!("There is no good called `{key}`."))
     }
 
+    /// Whether whoever is to pay for works can: the state, or the company ordering them.
+    fn payer_covers(
+        &self,
+        holding: moc_core::Holding,
+        company: Option<moc_core::CompanyId>,
+        price: moc_core::Money,
+    ) -> Result<(), String> {
+        let Some(id) = company else {
+            return self.treasury_covers(holding, price);
+        };
+        let cash = self.state.companies.get(id).map_or(0.0, |it| it.cash);
+        if cash < price.0 as f64 {
+            return Err(format!("The company cannot afford {price}."));
+        }
+        Ok(())
+    }
+
+    /// Takes the price of works from the state's treasury or a company's bank.
+    fn charge(
+        &mut self,
+        holding: moc_core::Holding,
+        company: Option<moc_core::CompanyId>,
+        price: moc_core::Money,
+    ) {
+        if let Some(id) = company {
+            self.state.companies.pay(id, -(price.0 as f64));
+        } else if let Some(country) = self.state.countries.get_mut(&holding.owner) {
+            country.treasury -= price;
+        }
+    }
+
     fn treasury_covers(
         &self,
         holding: moc_core::Holding,
@@ -2045,6 +2351,18 @@ impl GameSession {
         count: u32,
     ) -> Result<String, String> {
         self.forget_habits();
+        self.order_subtype(province, building, good, count, None)
+    }
+
+    /// [`GameSession::build_subtype`] for whoever pays: the state from its treasury, or a company from its bank.
+    pub(crate) fn order_subtype(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        good: &str,
+        count: u32,
+        company: Option<moc_core::CompanyId>,
+    ) -> Result<String, String> {
         if building == moc_core::Building::Canal {
             return Err(moc_core::tr!("session.build.no_new_canals"));
         }
@@ -2073,17 +2391,16 @@ impl GameSession {
         }
         let (each, work, modes) = self.build_price(province, building, product);
         let price = each * count;
-        self.treasury_covers(holding, price)?;
+        self.payer_covers(holding, company, price)?;
 
         for _ in 0..count {
             let mut site = moc_core::Site::new(province.0, building, work, Some(product));
             site.modes = Some(modes.clone());
             site.materials = self.catalogue.materials(building, Some(product)).to_vec();
+            site.company = company;
             self.state.construction.lay(holding, site);
         }
-        if let Some(country) = self.state.countries.get_mut(&holding.owner) {
-            country.treasury -= price;
-        }
+        self.charge(holding, company, price);
         let weeks = self.weeks_for(holding, work, labour);
         Ok(format!(
             "Laid out {count} {name} for {price}. About {weeks} weeks at the present rate."
@@ -2122,6 +2439,19 @@ impl GameSession {
         count: u32,
     ) -> Result<String, String> {
         self.forget_habits();
+        self.order_switch(province, building, from, to, count, None)
+    }
+
+    /// [`GameSession::switch_subtype`] for whoever owns the buildings: the state's, or a company's at its own cost.
+    pub(crate) fn order_switch(
+        &mut self,
+        province: ProvinceId,
+        building: moc_core::Building,
+        from: &GroupRef,
+        to: &SwitchTo,
+        count: u32,
+        company: Option<moc_core::CompanyId>,
+    ) -> Result<String, String> {
         if building == moc_core::Building::Canal {
             return Err(moc_core::tr!("session.build.no_new_canals"));
         }
@@ -2158,7 +2488,21 @@ impl GameSession {
                 building.name().to_lowercase()
             ));
         }
-        let wanted = count.clamp(1, self.states_share(plot, building, from_id, available)?);
+        let owners_share = match company {
+            None => self.states_share(plot, building, from_id, available)?,
+            Some(id) => self
+                .state
+                .companies
+                .owners((plot, building, from_id))
+                .iter()
+                .find(|(owner, _)| *owner == id)
+                .map_or(0, |(_, held)| *held)
+                .min(available),
+        };
+        if owners_share == 0 {
+            return Err(moc_core::tr!("session.companies.not_yours"));
+        }
+        let wanted = count.clamp(1, owners_share);
 
         // The methods they will be worked with: those asked for, or else the ones they had that the new subtype
         // has too (a shared method carries over, a personal one is left behind), or else the country's habit.
@@ -2236,7 +2580,7 @@ impl GameSession {
                 .0
                 + install.0,
         ) * moved;
-        if let Err(error) = self.treasury_covers(holding, price) {
+        if let Err(error) = self.payer_covers(holding, company, price) {
             self.state.industry.restore(plot, building, before);
             return Err(error);
         }
@@ -2256,11 +2600,16 @@ impl GameSession {
                 good: from_id,
                 modes: from_slot.modes.clone(),
             });
+            site.company = company;
             self.state.construction.lay(holding, site);
         }
-        if let Some(country) = self.state.countries.get_mut(&holding.owner) {
-            country.treasury -= price;
+        // The company gets them back as what they become, once they stand.
+        if let Some(id) = company {
+            self.state
+                .companies
+                .take((plot, building, from_id), id, moved);
         }
+        self.charge(holding, company, price);
         // Anything still being put into the ones taken away is called off.
         self.state.prune_installs();
         let weeks = self.weeks_for(holding, work, labour);
@@ -5012,9 +5361,60 @@ type CompanyCache = RefCell<Option<((Option<moc_core::CountryTag>, u64), Rc<Comp
 pub struct OwnersLine {
     /// What they make, or "all of them".
     pub what: String,
+    /// The building subtype the line is of (what it makes, none standing idle); none for all of them together.
+    pub lot: Option<Option<moc_core::GoodId>>,
     /// How many the state owns.
     pub state: u32,
-    pub companies: Vec<(String, u32)>,
+    /// How many of the state's are up for sale.
+    pub on_sale: u32,
+    /// What one is worth, for the lines of one subtype.
+    pub worth: i64,
+    pub companies: Vec<Owner>,
+}
+
+/// A company that owns some of a line of buildings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Owner {
+    pub id: moc_core::CompanyId,
+    pub name: String,
+    pub count: u32,
+}
+
+/// What a company answered to the player's offer for its buildings, shown where it was made.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OfferReply {
+    pub province: ProvinceId,
+    pub building: moc_core::Building,
+    pub text: String,
+}
+
+/// The player's construction labour and how it is divided.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ConstructionReport {
+    /// All of it, each week.
+    pub labour: f32,
+    /// What companies may use of it, unless a state says otherwise.
+    pub national: moc_core::construction::Allotment,
+    pub sites: u32,
+    /// How many of the sites are companies'.
+    pub company_sites: u32,
+}
+
+/// `text` with a word said twice running said once: the Oil Press that makes soybean oil is a "Soybean Oil
+/// Press".
+fn without_doubles(text: &str) -> String {
+    let mut words: Vec<&str> = text.split(' ').collect();
+    words.dedup_by(|a, b| a.to_lowercase() == b.to_lowercase());
+    words.join(" ")
+}
+
+/// An allotment as it is kept: a share between nothing and all, an amount not below nothing.
+fn sane(allotment: moc_core::construction::Allotment) -> moc_core::construction::Allotment {
+    use moc_core::construction::Allotment;
+    match allotment {
+        Allotment::Share(share) => Allotment::Share(share.clamp(0.0, 1.0)),
+        Allotment::Amount(amount) => Allotment::Amount(amount.max(0.0)),
+    }
 }
 
 /// A group of buildings to move to or from: what it is set to (`None` for idle) and how it is
@@ -6456,7 +6856,13 @@ mod tests {
                     crate::pipeline_lines::draw(ui.ctx(), &session, ui.max_rect());
                     crate::canal_marks::draw(ui.ctx(), &session, ui.max_rect());
                     match page {
-                        None => crate::ui::buildings::tab(ui, &session, &mut state, &details),
+                        None => crate::ui::buildings::tab(
+                            ui,
+                            &session,
+                            &mut state,
+                            &details,
+                            &mut actions,
+                        ),
                         Some(_) => crate::ui::buildings::page(
                             ui,
                             &session,
@@ -6706,6 +7112,127 @@ mod tests {
         let alpha = session.plot_at(ProvinceId(0)).unwrap();
         let holding = alpha.holding();
         assert!(!session.state.construction.sites(holding).is_empty());
+    }
+
+    /// The fixture's country with one company in mining and two ores' worth of money in its bank.
+    fn mining_company_fixture() -> (GameSession, moc_core::CompanyId) {
+        let mut session = ai_fixture();
+        let id = session
+            .state
+            .companies
+            .open(tag("USA"), 0, moc_core::Sector::Mining, 1_000_000.0);
+        // Stone is what pays in the fixture's ground, which is a line of its own.
+        session
+            .state
+            .companies
+            .take_up(id, moc_core::Sector::Materials);
+        (session, id)
+    }
+
+    fn company_sites(session: &GameSession) -> Vec<moc_core::Site> {
+        session
+            .state
+            .construction
+            .holdings()
+            .into_iter()
+            .flat_map(|holding| session.state.construction.sites(holding).to_vec())
+            .filter(|site| site.company.is_some())
+            .collect()
+    }
+
+    #[test]
+    fn a_company_builds_with_its_own_money_and_owns_what_it_built() {
+        let (mut session, id) = mining_company_fixture();
+        let before = session.state.country(tag("USA")).unwrap().treasury;
+        session.run_companies();
+        let sites = company_sites(&session);
+        assert!(!sites.is_empty(), "it ordered something");
+        assert!(sites.iter().all(|site| site.company == Some(id)));
+        // Three labour a week for companies keeps one site moving in a state, not four.
+        for holding in session.state.construction.holdings() {
+            let theirs = session.state.construction.sites(holding);
+            assert!(theirs.iter().filter(|site| site.company.is_some()).count() <= 1);
+        }
+        assert_eq!(
+            super::without_doubles("Soybean Oil Oil Press"),
+            "Soybean Oil Press"
+        );
+        assert!(session.state.companies.get(id).unwrap().cash < 1_000_000.0);
+        let after = session.state.country(tag("USA")).unwrap().treasury;
+        assert_eq!(before, after, "the treasury pays nothing");
+        assert!(session.state.companies.news(tag("USA")).next().is_some());
+        // Built out, they are the company's.
+        for _ in 0..2_000 {
+            session.state.tick_construction();
+            if company_sites(&session).is_empty() {
+                break;
+            }
+        }
+        assert!(session.state.companies.holdings_of(id).count() > 0);
+    }
+
+    #[test]
+    fn companies_given_no_labour_do_not_build() {
+        let (mut session, id) = mining_company_fixture();
+        let usa = tag("USA");
+        session
+            .state
+            .countries
+            .get_mut(&usa)
+            .unwrap()
+            .company_building
+            .national = moc_core::construction::Allotment::Share(0.0);
+        session.run_companies();
+        assert!(company_sites(&session).is_empty());
+        assert_eq!(session.state.companies.get(id).unwrap().cash, 1_000_000.0);
+    }
+
+    #[test]
+    fn the_player_buys_from_a_company_at_its_price_and_offers_the_states_for_sale() {
+        let (mut session, id) = mining_company_fixture();
+        let usa = tag("USA");
+        session.state.player = Some(usa);
+        session.state.countries.get_mut(&usa).unwrap().treasury = moc_core::Money(1_000_000);
+        let alpha = ProvinceId(0);
+        session
+            .place_finished(alpha, moc_core::Building::Mineshaft, 3)
+            .unwrap();
+        let plot = session.plot_at(alpha).unwrap();
+        let lot = (plot, moc_core::Building::Mineshaft, None);
+        session.state.companies.give(lot, id, 2);
+
+        session.offer_for_buildings(alpha, moc_core::Building::Mineshaft, None, id, 2, 0);
+        assert_eq!(session.state.companies.privately_owned(lot), 2, "refused");
+        assert!(session.offer_reply.take().is_some());
+        session.offer_for_buildings(alpha, moc_core::Building::Mineshaft, None, id, 2, 50_000);
+        assert_eq!(session.state.companies.privately_owned(lot), 0);
+        assert!(session.offer_reply.is_some());
+
+        // No more can be offered than the state has.
+        session.offer_for_sale(alpha, moc_core::Building::Mineshaft, None, 99);
+        assert_eq!(session.state.companies.on_sale(lot), 3);
+        let catalogue = Arc::clone(&session.catalogue);
+        session.state.run_company_market(&catalogue);
+        assert_eq!(session.state.companies.privately_owned(lot), 3);
+
+        // The screen that offers all this draws without asking for anything.
+        session.selected = Some(alpha);
+        let details = session.selection_details().expect("a province is selected");
+        let ctx = egui::Context::default();
+        crate::ui::theme::install(&ctx);
+        let mut state = crate::ui::buildings::BuildingState::default();
+        let mut actions = Vec::new();
+        for _ in 0..2 {
+            let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+                crate::ui::buildings::tab(ui, &session, &mut state, &details, &mut actions);
+                state.open_page(moc_core::Building::Mineshaft);
+                crate::ui::buildings::page(ui, &session, &mut state, &mut actions, &details);
+                state.close();
+            });
+        }
+        assert!(actions.is_empty(), "{actions:?}");
+        assert!(session.construction_report().is_some());
+        assert!(!session.company_news().is_empty());
     }
 
     #[test]

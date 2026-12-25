@@ -934,6 +934,42 @@ impl App {
                     session.set_tax_policy(policy);
                 }
             }
+            Action::OpenBudget => {
+                self.command_bar.open = ui::commandbar::Panel::Market;
+                self.command_bar.economy.tab = ui::economy::BUDGET_TAB;
+            }
+            Action::SetCompanyBuilding(allotment) => {
+                if let Some(session) = &mut self.session {
+                    session.set_company_building(allotment);
+                }
+            }
+            Action::SetStateCompanyBuilding(state, allotment) => {
+                if let Some(session) = &mut self.session {
+                    session.set_state_company_building(state, allotment);
+                }
+            }
+            Action::OfferForBuildings {
+                province,
+                building,
+                good,
+                company,
+                count,
+                price,
+            } => {
+                if let Some(session) = &mut self.session {
+                    session.offer_for_buildings(province, building, good, company, count, price);
+                }
+            }
+            Action::OfferBuildingsForSale {
+                province,
+                building,
+                good,
+                count,
+            } => {
+                if let Some(session) = &mut self.session {
+                    session.offer_for_sale(province, building, good, count);
+                }
+            }
             Action::ShowSidebarTab(tab) => {
                 self.sidebar.tab = tab;
                 // The tab is shown in the province panel, which needs a province.

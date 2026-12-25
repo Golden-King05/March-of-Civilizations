@@ -1293,3 +1293,39 @@ buildings.owners.company	Owners list: a company and how many it owns	{name} {cou
 buildings.owners.line	Owners list: what is made, then the owners	{what}: {owners}
 buildings.owners.between	Put between two owners in the list	 · 
 buildings.owners.none_are_yours	Under the owners when companies own every building here	Companies own all of these, so only they can switch or close them.
+hud.construction.labour	Top bar: the country’s construction labour each week	{labour} labour a week
+hud.construction.companies_share	Top bar, under the labour: the share of it companies may use	Companies: {share}%
+hud.construction.companies_amount	Top bar, under the labour: how much of it a week companies may use	Companies: {amount} a week
+hud.construction.hover	Top bar: what hovering the construction readout says. Clicking it opens the Budget tab	Sites under way: {sites}, of which companies’: {companies}. Click to choose how much companies may build.
+economy.budget_tab.construction	Market > Budget: heading over how construction labour is divided	Construction
+economy.construction.all_labour	Market > Budget: the country’s construction labour each week	Construction labour a week
+economy.construction.companies_may_use	Market > Budget: label over the setting of how much labour companies may use	Companies may use
+economy.construction.companies_may_use_hover	Market > Budget: what the setting does	Companies build for themselves with this much of each state’s labour and pay with their own money. They use it only while they have something to build; the state has the rest. At nothing, companies stop building.
+economy.construction.states_may_differ	Market > Budget: note under the setting	A state can have a setting of its own on its Buildings tab.
+economy.construction.by_share	Choice: give companies a share of the labour	Share
+economy.construction.by_amount	Choice: give companies a fixed amount of labour a week	Amount
+economy.construction.labour_a_week	After the number box: what the number counts	labour a week
+buildings.companies.own_setting	Province Buildings tab: tick box to give this state its own limit for companies	Own limit for companies in this state
+buildings.companies.own_setting_hover	Province Buildings tab: what the tick box does	Ticked, this state ignores the country’s setting and uses its own.
+buildings.companies.building_here	Province Buildings tab: heading over what companies are building in this province	Companies are building here:
+buildings.companies.work	Province Buildings tab: one company’s works here; what is like Wheat field	{name}: {what} × {count}
+buildings.owners.trade	Building card: folded section for buying and selling these buildings	Buy or sell
+buildings.owners.worth	Building card: a building subtype and roughly what one is worth	{what} (one is worth about {price})
+buildings.owners.price_hover	Building card: the box holding the price offered	What you offer for each building. Owners who are doing well want more than it is worth.
+buildings.owners.buy_one	Building card: button offering to buy one building	Offer for one
+buildings.owners.buy_all	Building card: button offering to buy all of one company’s buildings here	Offer for all {count}
+buildings.owners.sell_one	Building card: button putting one more of the state’s buildings up for sale	Put one up for sale
+buildings.owners.sell_hover	Building card: what putting up for sale does	A company in this line buys it when one can pay what it is worth. It is checked every week.
+buildings.owners.on_sale	Building card: how many of the state’s buildings are up for sale	Up for sale: {count}
+buildings.owners.take_back	Building card: button taking the state’s buildings off the market	Take back
+buildings.owners.cannot_afford	Reply under the building card: the treasury cannot pay the offer	The treasury cannot pay {price}.
+buildings.owners.sold_to_us	Reply under the building card: the company sold	{name} sold you {count}.
+buildings.owners.refused	Reply under the building card: the company refused the price	{name} turns that down. They want at least {price} each.
+economy.companies.what	A building subtype by name, like Wheat field	{good} {building}
+economy.companies.lately	Market > Companies: folded list of recent happenings	Lately
+economy.companies.news.founded	Market > Companies: a happening	{name} was founded.
+economy.companies.news.building	Market > Companies: a happening; what is like Wheat Field, place is a province	{name} began building {what} × {count} in {place}.
+economy.companies.news.bought	Market > Companies: a happening; from is the company that sold	{name} bought {what} × {count} from {from}.
+economy.companies.news.bought_from_state	Market > Companies: a happening	{name} bought {what} × {count} from the state.
+economy.companies.news.absorbed	Market > Companies: a happening; other is the company taken over	{name} took over {other}.
+economy.companies.news.bankrupt	Market > Companies: a happening	{name} went out of business.

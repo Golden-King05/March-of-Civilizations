@@ -40,6 +40,29 @@ use crate::session::MapMode;
 pub enum Action {
     /// Set what the player's government takes of state buildings' profit, and its company tax.
     SetTaxPolicy(moc_core::tax::Policy),
+    /// Opens the Market panel where the government's taxes and construction are set.
+    OpenBudget,
+    /// How much of the country's construction labour companies may use.
+    SetCompanyBuilding(moc_core::construction::Allotment),
+    /// The same for one state, or back to the country's setting with none.
+    SetStateCompanyBuilding(u16, Option<moc_core::construction::Allotment>),
+    /// Offers a company a price each for some of its buildings here.
+    OfferForBuildings {
+        province: moc_map::ProvinceId,
+        building: moc_core::Building,
+        good: Option<moc_core::GoodId>,
+        company: moc_core::CompanyId,
+        count: u32,
+        /// What is offered for each.
+        price: i64,
+    },
+    /// Puts some of the state's buildings here up for sale to companies, or takes them back with none.
+    OfferBuildingsForSale {
+        province: moc_map::ProvinceId,
+        building: moc_core::Building,
+        good: Option<moc_core::GoodId>,
+        count: u32,
+    },
     /// Move to a different screen.
     ShowMainMenu,
     ShowNewGame,

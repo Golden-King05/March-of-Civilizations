@@ -265,12 +265,65 @@ pub struct Company {
     /// The company tax it paid last week.
     #[serde(default)]
     pub tax: f64,
+    /// How many weeks running it has had less than nothing in the bank.
+    #[serde(default)]
+    pub broke_weeks: u16,
 }
+
+/// Something that happened among a country's companies.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct News {
+    /// The day of the campaign it happened on.
+    pub day: u64,
+    pub event: Event,
+}
+
+/// Companies are named rather than pointed at, since some of these are the end of one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum Event {
+    Founded {
+        company: CompanyName,
+    },
+    /// It began putting up buildings, or changing them to another building subtype.
+    Building {
+        company: CompanyName,
+        building: Building,
+        good: Option<GoodId>,
+        province: u32,
+        count: u32,
+    },
+    /// Buildings changed hands, from the state if `from` is none.
+    Bought {
+        company: CompanyName,
+        from: Option<CompanyName>,
+        building: Building,
+        good: Option<GoodId>,
+        count: u32,
+    },
+    /// It bought another company outright.
+    Absorbed {
+        company: CompanyName,
+        other: CompanyName,
+    },
+    Bankrupt {
+        company: CompanyName,
+    },
+}
+
+/// How many happenings are remembered for each country.
+const NEWS_KEPT: usize = 20;
 
 impl Company {
     /// What the player sees it called. `place` names a state.
     pub fn title(&self, catalogue: &Catalogue, place: impl Fn(u16) -> String) -> String {
-        match &self.name {
+        self.name.title(catalogue, place)
+    }
+}
+
+impl CompanyName {
+    /// What the player sees. `place` names a state.
+    pub fn title(&self, catalogue: &Catalogue, place: impl Fn(u16) -> String) -> String {
+        match self {
             CompanyName::Named(key) => catalogue
                 .named_company(key)
                 .map_or_else(|| key.clone(), NamedCompany::name),
@@ -310,6 +363,12 @@ pub struct CompanyBook {
     /// The countries whose companies have been set up, so that a saved game does not do it twice.
     #[serde(default)]
     seeded: BTreeSet<CountryTag>,
+    /// The state's buildings its government has put up for sale.
+    #[serde(default, with = "crate::serde_pairs")]
+    for_sale: BTreeMap<Lot, u32>,
+    /// What has happened lately among each country's companies, the latest last.
+    #[serde(default)]
+    news: BTreeMap<CountryTag, Vec<News>>,
     /// Counts the changes made, so that a screen knows when to read the book again. Not saved.
     #[serde(skip)]
     revision: u64,
@@ -352,6 +411,22 @@ impl CompanyBook {
         self.holdings.get(&lot).map_or(&[], Vec::as_slice)
     }
 
+    /// Every lot companies hold buildings of, with who holds how many.
+    pub fn lots(&self) -> impl Iterator<Item = (Lot, &[(CompanyId, u32)])> {
+        self.holdings
+            .iter()
+            .map(|(lot, owners)| (*lot, owners.as_slice()))
+    }
+
+    /// Every company holding buildings on a plot, once for each lot it holds there.
+    pub fn owners_on(&self, plot: Plot) -> impl Iterator<Item = (CompanyId, u32)> + '_ {
+        let first = *Building::ALL.iter().min().expect("there are buildings");
+        self.holdings
+            .range((plot, first, None)..)
+            .take_while(move |((at, ..), _)| *at == plot)
+            .flat_map(|(_, owners)| owners.iter().copied())
+    }
+
     /// How many of a lot companies hold.
     pub fn privately_owned(&self, lot: Lot) -> u32 {
         self.owners(lot).iter().map(|(_, count)| count).sum()
@@ -370,6 +445,133 @@ impl CompanyBook {
                 .find(|(owner, _)| *owner == id)
                 .map(|(_, count)| (*lot, *count))
         })
+    }
+
+    /// Moves up to `count` buildings of a lot from one owner to another; none is the state. Returns how many
+    /// went: a company gives up no more than it holds. The caller settles the money.
+    pub fn transfer(
+        &mut self,
+        industry: &IndustryLedger,
+        lot: Lot,
+        from: Option<CompanyId>,
+        to: Option<CompanyId>,
+        count: u32,
+    ) -> u32 {
+        let count = match from {
+            Some(id) => self.take(lot, id, count),
+            None => count.min(self.state_owned(industry, lot)),
+        };
+        if let Some(id) = to {
+            self.give(lot, id, count);
+        }
+        count
+    }
+
+    /// Adds to (or, below nothing, takes from) what a company has in the bank.
+    pub fn pay(&mut self, id: CompanyId, amount: f64) {
+        if let Some(company) = self.companies.get_mut(&id) {
+            company.cash += amount;
+            self.revision += 1;
+        }
+    }
+
+    /// Ends a company. Whatever it still holds is the state's.
+    pub fn close(&mut self, id: CompanyId) -> Option<Company> {
+        let company = self.companies.remove(&id)?;
+        self.revision += 1;
+        self.holdings.retain(|_, owners| {
+            owners.retain(|(owner, _)| *owner != id);
+            !owners.is_empty()
+        });
+        Some(company)
+    }
+
+    /// Sets up a new company named after a state, with `cash` to start on.
+    pub fn open(
+        &mut self,
+        country: CountryTag,
+        state: u16,
+        sector: Sector,
+        cash: f64,
+    ) -> CompanyId {
+        let others = self
+            .of_country(country)
+            .filter(|company| {
+                matches!(company.name, CompanyName::Local { state: at, sector: of, .. }
+                    if at == state && of == sector)
+            })
+            .count();
+        let number = u8::try_from(others + 1).unwrap_or(u8::MAX);
+        let name = CompanyName::Local {
+            state,
+            sector,
+            number,
+        };
+        let id = self.found(country, name, vec![sector]);
+        self.pay(id, cash);
+        id
+    }
+
+    /// Takes a company into another line of business.
+    pub fn take_up(&mut self, id: CompanyId, sector: Sector) {
+        if let Some(company) = self.companies.get_mut(&id)
+            && !company.sectors.contains(&sector)
+        {
+            company.sectors.push(sector);
+            self.revision += 1;
+        }
+    }
+
+    /// Counts another week for every company with less than nothing in the bank, and lists those it has been
+    /// too long for.
+    pub fn count_the_broke(&mut self, too_long: u16) -> Vec<CompanyId> {
+        let mut closing = Vec::new();
+        for company in self.companies.values_mut() {
+            if company.cash < 0.0 {
+                company.broke_weeks = company.broke_weeks.saturating_add(1);
+                if company.broke_weeks >= too_long {
+                    closing.push(company.id);
+                }
+            } else {
+                company.broke_weeks = 0;
+            }
+        }
+        closing
+    }
+
+    /// Puts `count` of the state's buildings of a lot up for sale, or withdraws them with none.
+    pub fn put_up(&mut self, lot: Lot, count: u32) {
+        if count == 0 {
+            self.for_sale.remove(&lot);
+        } else {
+            self.for_sale.insert(lot, count);
+        }
+        self.revision += 1;
+    }
+
+    /// How many of a lot the state is offering.
+    pub fn on_sale(&self, lot: Lot) -> u32 {
+        self.for_sale.get(&lot).copied().unwrap_or(0)
+    }
+
+    /// Everything on offer.
+    pub fn offers(&self) -> impl Iterator<Item = (Lot, u32)> + '_ {
+        self.for_sale.iter().map(|(lot, count)| (*lot, *count))
+    }
+
+    /// Remembers something that happened among a country's companies.
+    pub fn report(&mut self, country: CountryTag, day: u64, event: Event) {
+        let news = self.news.entry(country).or_default();
+        news.push(News { day, event });
+        if news.len() > NEWS_KEPT {
+            news.remove(0);
+        }
+        self.revision += 1;
+    }
+
+    /// What has happened lately in a country, the latest first.
+    pub fn news(&self, tag: CountryTag) -> impl Iterator<Item = &News> {
+        self.news.get(&tag).into_iter().flatten().rev()
     }
 
     /// What each company of a country holds of each building subtype, found in one pass.
@@ -461,6 +663,13 @@ impl CompanyBook {
             }
             !owners.is_empty()
         });
+        let offers: Vec<(Lot, u32)> = self.offers().collect();
+        for (lot, count) in offers {
+            let left = count.min(self.state_owned(industry, lot));
+            if left < count {
+                self.put_up(lot, left);
+            }
+        }
     }
 
     /// Shares out owners when buildings of province `parent` have gone to a new province `child`: what a lot
@@ -576,6 +785,7 @@ impl CompanyBook {
                 cash: 0.0,
                 profit: 0.0,
                 tax: 0.0,
+                broke_weeks: 0,
             },
         );
         id
